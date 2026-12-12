@@ -1,0 +1,44 @@
+---
+id: empty
+status: beta
+summary: Placeholder for a list or panel with nothing in it, with an icon, a title, a short explanation and one action.
+anatomy: [root, icon, title, description, action]
+api:
+  props:
+    icon: { type: string, default: inbox-outline }
+    title: { type: string, default: '' }
+    description: { type: string, default: '' }
+  slots: [action]
+  events: []
+states: [idle]
+keyboard: []
+aria:
+  attributes: []
+motion: []
+footprint: { width: fluid }
+strings:
+  ispa.empty.title: Nothing here yet
+depends_on: [icon]
+gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
+replaces:
+  antd: a-empty
+  props: { description: description }
+  slots: { default: action }
+  unsupported: [image, imageStyle]
+---
+
+# Empty
+
+Say what is missing and what the person can do about it.
+
+- `title`: what this place holds when it is not empty, or that nothing matched. Without it the string
+  `ispa.empty.title` ("Nothing here yet") shows.
+- `description`: one sentence on why it is empty or what to do next.
+- `action` slot: one primary action, such as "Add a post" or "Clear filters". More than one splits attention.
+- `icon`: a name from the icon registry. The application must register the default, `inbox-outline`.
+
+The icon is decorative. The title is a paragraph, not a heading: an empty state sits inside a section that
+already has one.
+
+For a first-use screen, name the thing ("No posts yet") and offer to create it. For an empty search, say so
+("No posts match these filters") and offer to clear the filters; "Nothing here yet" would be wrong there.

@@ -1,4 +1,4 @@
-import { mdiAccountGroup, mdiArrowDown, mdiArrowUp, mdiCheck, mdiCog, mdiHome, mdiReloadAlert } from '@mdi/js'
+import { mdiAccountGroup, mdiArrowDown, mdiArrowUp, mdiCheck, mdiCog, mdiHome, mdiInboxOutline, mdiMagnify, mdiReloadAlert } from '@mdi/js'
 import { createApp } from 'vue'
 import { IspaElement } from '@ispa-tech/element-vue'
 import App from './App.vue'
@@ -13,6 +13,8 @@ const icons = {
   check: mdiCheck,
   cog: mdiCog,
   home: mdiHome,
+  'inbox-outline': mdiInboxOutline,
+  magnify: mdiMagnify,
   'reload-alert': mdiReloadAlert,
 }
 
