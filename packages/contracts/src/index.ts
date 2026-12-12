@@ -55,6 +55,14 @@ export function parseContract(source: string, name: string): Contract {
       }),
     )
   }
+  // Optional replaces fields are filled so the Contract type holds for every consumer (phase A codemod).
+  if (data.replaces) {
+    const r = data.replaces
+    r.props ??= {}
+    r.events ??= {}
+    r.slots ??= {}
+    r.unsupported ??= []
+  }
   return data
 }
 

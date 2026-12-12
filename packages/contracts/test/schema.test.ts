@@ -16,6 +16,13 @@ describe('contract schema', () => {
     expect(loadContract('with-replaces', fixtures).replaces?.antd).toBe('a-switch')
   })
 
+  it('replaces defaults are filled', () => {
+    const { data, content } = matter(source('with-replaces'))
+    data.replaces = { antd: 'a-switch' }
+    const c = parseContract(matter.stringify(content, data), 'defaults')
+    expect(c.replaces).toEqual({ antd: 'a-switch', props: {}, events: {}, slots: {}, unsupported: [] })
+  })
+
   it('rejects replaces without antd', () => {
     const { data, content } = matter(source('with-replaces'))
     delete data.replaces.antd
