@@ -1,0 +1,1120 @@
+{
+  "source": "base-admin/src/libs/chart-options.js buildChartOptions, captured once. `locale` is the admin form (vi, en).",
+  "samples": [
+    1248,
+    1234567.5,
+    0.4,
+    3,
+    "abc",
+    "2.5",
+    null
+  ],
+  "colors": {
+    "categorical": [
+      "#17a2b8",
+      "#df5930",
+      "#7c3aed",
+      "#65a30d",
+      "#c026d3"
+    ],
+    "other": "#94a3b8",
+    "status": {
+      "success": "#16a34a",
+      "warning": "#d97706",
+      "danger": "#dc2626",
+      "info": "#4f46e5"
+    },
+    "surface": "#ffffff",
+    "grid": "#e2e8f0",
+    "axis": "#64748b",
+    "ink": "#0f172a"
+  },
+  "cases": [
+    {
+      "name": "trend, two series, 12 categories, vi",
+      "input": {
+        "type": "trend",
+        "categories": [
+          "01/11",
+          "02/11",
+          "03/11",
+          "04/11",
+          "05/11",
+          "06/11",
+          "07/11",
+          "08/11",
+          "09/11",
+          "10/11",
+          "11/11",
+          "12/11"
+        ],
+        "seriesCount": 2,
+        "locale": "vi"
+      },
+      "output": {
+        "chart": {
+          "type": "area",
+          "height": 260,
+          "toolbar": {
+            "show": false
+          },
+          "zoom": {
+            "enabled": false
+          },
+          "fontFamily": "inherit",
+          "animations": {
+            "enabled": true,
+            "speed": 200
+          }
+        },
+        "colors": [
+          "#17a2b8",
+          "#df5930",
+          "#7c3aed",
+          "#65a30d",
+          "#c026d3"
+        ],
+        "grid": {
+          "borderColor": "#e2e8f0",
+          "strokeDashArray": 3
+        },
+        "xaxis": {
+          "labels": {
+            "rotate": 0,
+            "hideOverlappingLabels": true,
+            "style": {
+              "colors": "#64748b"
+            }
+          },
+          "axisTicks": {
+            "show": false
+          },
+          "categories": [
+            "01/11",
+            "02/11",
+            "03/11",
+            "04/11",
+            "05/11",
+            "06/11",
+            "07/11",
+            "08/11",
+            "09/11",
+            "10/11",
+            "11/11",
+            "12/11"
+          ],
+          "tickAmount": 8
+        },
+        "yaxis": {
+          "min": 0,
+          "forceNiceScale": true,
+          "decimalsInFloat": 0,
+          "labels": {
+            "style": {
+              "colors": "#64748b"
+            },
+            "formatter": {
+              "$fn": [
+                "1.248",
+                "1.234.567,5",
+                "0,4",
+                "3",
+                "abc",
+                "2.5",
+                null
+              ]
+            }
+          }
+        },
+        "tooltip": {
+          "shared": true,
+          "intersect": false,
+          "y": {
+            "formatter": {
+              "$fn": [
+                "1.248",
+                "1.234.567,5",
+                "0,4",
+                "3",
+                "abc",
+                "2.5",
+                null
+              ]
+            }
+          }
+        },
+        "legend": {
+          "show": true,
+          "position": "top",
+          "horizontalAlign": "left",
+          "labels": {
+            "colors": "#64748b"
+          }
+        },
+        "dataLabels": {
+          "enabled": false
+        },
+        "stroke": {
+          "curve": "smooth",
+          "width": 2
+        },
+        "fill": {
+          "type": "gradient",
+          "gradient": {
+            "opacityFrom": 0.25,
+            "opacityTo": 0.02
+          }
+        },
+        "markers": {
+          "size": 0,
+          "hover": {
+            "size": 5
+          }
+        }
+      }
+    },
+    {
+      "name": "trend, one series, no categories, en",
+      "input": {
+        "type": "trend",
+        "seriesCount": 1,
+        "locale": "en"
+      },
+      "output": {
+        "chart": {
+          "type": "area",
+          "height": 260,
+          "toolbar": {
+            "show": false
+          },
+          "zoom": {
+            "enabled": false
+          },
+          "fontFamily": "inherit",
+          "animations": {
+            "enabled": true,
+            "speed": 200
+          }
+        },
+        "colors": [
+          "#17a2b8",
+          "#df5930",
+          "#7c3aed",
+          "#65a30d",
+          "#c026d3"
+        ],
+        "grid": {
+          "borderColor": "#e2e8f0",
+          "strokeDashArray": 3
+        },
+        "xaxis": {
+          "labels": {
+            "rotate": 0,
+            "hideOverlappingLabels": true,
+            "style": {
+              "colors": "#64748b"
+            }
+          },
+          "axisTicks": {
+            "show": false
+          }
+        },
+        "yaxis": {
+          "min": 0,
+          "forceNiceScale": true,
+          "decimalsInFloat": 0,
+          "labels": {
+            "style": {
+              "colors": "#64748b"
+            },
+            "formatter": {
+              "$fn": [
+                "1,248",
+                "1,234,567.5",
+                "0.4",
+                "3",
+                "abc",
+                "2.5",
+                null
+              ]
+            }
+          }
+        },
+        "tooltip": {
+          "shared": true,
+          "intersect": false,
+          "y": {
+            "formatter": {
+              "$fn": [
+                "1,248",
+                "1,234,567.5",
+                "0.4",
+                "3",
+                "abc",
+                "2.5",
+                null
+              ]
+            }
+          }
+        },
+        "legend": {
+          "show": false,
+          "position": "top",
+          "horizontalAlign": "left",
+          "labels": {
+            "colors": "#64748b"
+          }
+        },
+        "dataLabels": {
+          "enabled": false
+        },
+        "stroke": {
+          "curve": "smooth",
+          "width": 2
+        },
+        "fill": {
+          "type": "gradient",
+          "gradient": {
+            "opacityFrom": 0.25,
+            "opacityTo": 0.02
+          }
+        },
+        "markers": {
+          "size": 0,
+          "hover": {
+            "size": 5
+          }
+        }
+      }
+    },
+    {
+      "name": "trend, height override",
+      "input": {
+        "type": "trend",
+        "height": 300,
+        "categories": [
+          "a",
+          "b"
+        ],
+        "locale": "en"
+      },
+      "output": {
+        "chart": {
+          "type": "area",
+          "height": 300,
+          "toolbar": {
+            "show": false
+          },
+          "zoom": {
+            "enabled": false
+          },
+          "fontFamily": "inherit",
+          "animations": {
+            "enabled": true,
+            "speed": 200
+          }
+        },
+        "colors": [
+          "#17a2b8",
+          "#df5930",
+          "#7c3aed",
+          "#65a30d",
+          "#c026d3"
+        ],
+        "grid": {
+          "borderColor": "#e2e8f0",
+          "strokeDashArray": 3
+        },
+        "xaxis": {
+          "labels": {
+            "rotate": 0,
+            "hideOverlappingLabels": true,
+            "style": {
+              "colors": "#64748b"
+            }
+          },
+          "axisTicks": {
+            "show": false
+          },
+          "categories": [
+            "a",
+            "b"
+          ]
+        },
+        "yaxis": {
+          "min": 0,
+          "forceNiceScale": true,
+          "decimalsInFloat": 0,
+          "labels": {
+            "style": {
+              "colors": "#64748b"
+            },
+            "formatter": {
+              "$fn": [
+                "1,248",
+                "1,234,567.5",
+                "0.4",
+                "3",
+                "abc",
+                "2.5",
+                null
+              ]
+            }
+          }
+        },
+        "tooltip": {
+          "shared": true,
+          "intersect": false,
+          "y": {
+            "formatter": {
+              "$fn": [
+                "1,248",
+                "1,234,567.5",
+                "0.4",
+                "3",
+                "abc",
+                "2.5",
+                null
+              ]
+            }
+          }
+        },
+        "legend": {
+          "show": false,
+          "position": "top",
+          "horizontalAlign": "left",
+          "labels": {
+            "colors": "#64748b"
+          }
+        },
+        "dataLabels": {
+          "enabled": false
+        },
+        "stroke": {
+          "curve": "smooth",
+          "width": 2
+        },
+        "fill": {
+          "type": "gradient",
+          "gradient": {
+            "opacityFrom": 0.25,
+            "opacityTo": 0.02
+          }
+        },
+        "markers": {
+          "size": 0,
+          "hover": {
+            "size": 5
+          }
+        }
+      }
+    },
+    {
+      "name": "bars, vertical",
+      "input": {
+        "type": "bars",
+        "categories": [
+          "Mon",
+          "Tue",
+          "Wed"
+        ],
+        "seriesCount": 1,
+        "locale": "en"
+      },
+      "output": {
+        "chart": {
+          "type": "bar",
+          "height": 260,
+          "toolbar": {
+            "show": false
+          },
+          "zoom": {
+            "enabled": false
+          },
+          "fontFamily": "inherit",
+          "animations": {
+            "enabled": true,
+            "speed": 200
+          }
+        },
+        "colors": [
+          "#17a2b8",
+          "#df5930",
+          "#7c3aed",
+          "#65a30d",
+          "#c026d3"
+        ],
+        "grid": {
+          "borderColor": "#e2e8f0",
+          "strokeDashArray": 3
+        },
+        "xaxis": {
+          "labels": {
+            "rotate": 0,
+            "hideOverlappingLabels": true,
+            "style": {
+              "colors": "#64748b"
+            }
+          },
+          "axisTicks": {
+            "show": false
+          },
+          "categories": [
+            "Mon",
+            "Tue",
+            "Wed"
+          ]
+        },
+        "yaxis": {
+          "min": 0,
+          "forceNiceScale": true,
+          "decimalsInFloat": 0,
+          "labels": {
+            "style": {
+              "colors": "#64748b"
+            },
+            "formatter": {
+              "$fn": [
+                "1,248",
+                "1,234,567.5",
+                "0.4",
+                "3",
+                "abc",
+                "2.5",
+                null
+              ]
+            }
+          }
+        },
+        "tooltip": {
+          "shared": true,
+          "intersect": false,
+          "y": {
+            "formatter": {
+              "$fn": [
+                "1,248",
+                "1,234,567.5",
+                "0.4",
+                "3",
+                "abc",
+                "2.5",
+                null
+              ]
+            }
+          }
+        },
+        "legend": {
+          "show": false,
+          "position": "top",
+          "horizontalAlign": "left",
+          "labels": {
+            "colors": "#64748b"
+          }
+        },
+        "dataLabels": {
+          "enabled": false
+        },
+        "plotOptions": {
+          "bar": {
+            "columnWidth": "70%",
+            "borderRadius": 2,
+            "borderRadiusApplication": "end"
+          }
+        },
+        "stroke": {
+          "width": 2,
+          "colors": [
+            "#ffffff"
+          ]
+        }
+      }
+    },
+    {
+      "name": "bars, horizontal, 12 categories",
+      "input": {
+        "type": "bars",
+        "categories": [
+          "01/11",
+          "02/11",
+          "03/11",
+          "04/11",
+          "05/11",
+          "06/11",
+          "07/11",
+          "08/11",
+          "09/11",
+          "10/11",
+          "11/11",
+          "12/11"
+        ],
+        "horizontal": true,
+        "seriesCount": 2,
+        "locale": "vi"
+      },
+      "output": {
+        "chart": {
+          "type": "bar",
+          "height": 260,
+          "toolbar": {
+            "show": false
+          },
+          "zoom": {
+            "enabled": false
+          },
+          "fontFamily": "inherit",
+          "animations": {
+            "enabled": true,
+            "speed": 200
+          }
+        },
+        "colors": [
+          "#17a2b8",
+          "#df5930",
+          "#7c3aed",
+          "#65a30d",
+          "#c026d3"
+        ],
+        "grid": {
+          "borderColor": "#e2e8f0",
+          "strokeDashArray": 3
+        },
+        "xaxis": {
+          "labels": {
+            "rotate": 0,
+            "hideOverlappingLabels": true,
+            "style": {
+              "colors": "#64748b"
+            },
+            "formatter": {
+              "$fn": [
+                "1.248",
+                "",
+                "",
+                "3",
+                "abc",
+                "",
+                "0"
+              ]
+            }
+          },
+          "axisTicks": {
+            "show": false
+          },
+          "categories": [
+            "01/11",
+            "02/11",
+            "03/11",
+            "04/11",
+            "05/11",
+            "06/11",
+            "07/11",
+            "08/11",
+            "09/11",
+            "10/11",
+            "11/11",
+            "12/11"
+          ]
+        },
+        "yaxis": {
+          "min": 0,
+          "forceNiceScale": true,
+          "decimalsInFloat": 0,
+          "labels": {
+            "style": {
+              "colors": "#64748b"
+            },
+            "maxWidth": 160
+          }
+        },
+        "tooltip": {
+          "shared": true,
+          "intersect": false,
+          "y": {
+            "formatter": {
+              "$fn": [
+                "1.248",
+                "1.234.567,5",
+                "0,4",
+                "3",
+                "abc",
+                "2.5",
+                null
+              ]
+            }
+          }
+        },
+        "legend": {
+          "show": true,
+          "position": "top",
+          "horizontalAlign": "left",
+          "labels": {
+            "colors": "#64748b"
+          }
+        },
+        "dataLabels": {
+          "enabled": false
+        },
+        "plotOptions": {
+          "bar": {
+            "horizontal": true,
+            "barHeight": "60%",
+            "borderRadius": 2,
+            "borderRadiusApplication": "end"
+          }
+        },
+        "stroke": {
+          "width": 2,
+          "colors": [
+            "#ffffff"
+          ]
+        }
+      }
+    },
+    {
+      "name": "bars, status palette",
+      "input": {
+        "type": "bars",
+        "palette": "status",
+        "statusKeys": [
+          "danger",
+          "success",
+          "info"
+        ],
+        "seriesCount": 3,
+        "locale": "en"
+      },
+      "output": {
+        "chart": {
+          "type": "bar",
+          "height": 260,
+          "toolbar": {
+            "show": false
+          },
+          "zoom": {
+            "enabled": false
+          },
+          "fontFamily": "inherit",
+          "animations": {
+            "enabled": true,
+            "speed": 200
+          }
+        },
+        "colors": [
+          "#dc2626",
+          "#16a34a",
+          "#4f46e5"
+        ],
+        "grid": {
+          "borderColor": "#e2e8f0",
+          "strokeDashArray": 3
+        },
+        "xaxis": {
+          "labels": {
+            "rotate": 0,
+            "hideOverlappingLabels": true,
+            "style": {
+              "colors": "#64748b"
+            }
+          },
+          "axisTicks": {
+            "show": false
+          }
+        },
+        "yaxis": {
+          "min": 0,
+          "forceNiceScale": true,
+          "decimalsInFloat": 0,
+          "labels": {
+            "style": {
+              "colors": "#64748b"
+            },
+            "formatter": {
+              "$fn": [
+                "1,248",
+                "1,234,567.5",
+                "0.4",
+                "3",
+                "abc",
+                "2.5",
+                null
+              ]
+            }
+          }
+        },
+        "tooltip": {
+          "shared": true,
+          "intersect": false,
+          "y": {
+            "formatter": {
+              "$fn": [
+                "1,248",
+                "1,234,567.5",
+                "0.4",
+                "3",
+                "abc",
+                "2.5",
+                null
+              ]
+            }
+          }
+        },
+        "legend": {
+          "show": true,
+          "position": "top",
+          "horizontalAlign": "left",
+          "labels": {
+            "colors": "#64748b"
+          }
+        },
+        "dataLabels": {
+          "enabled": false
+        },
+        "plotOptions": {
+          "bar": {
+            "columnWidth": "70%",
+            "borderRadius": 2,
+            "borderRadiusApplication": "end"
+          }
+        },
+        "stroke": {
+          "width": 2,
+          "colors": [
+            "#ffffff"
+          ]
+        }
+      }
+    },
+    {
+      "name": "donut",
+      "input": {
+        "type": "donut",
+        "seriesCount": 4,
+        "locale": "vi"
+      },
+      "output": {
+        "chart": {
+          "type": "donut",
+          "height": 280,
+          "toolbar": {
+            "show": false
+          },
+          "zoom": {
+            "enabled": false
+          },
+          "fontFamily": "inherit",
+          "animations": {
+            "enabled": true,
+            "speed": 200
+          }
+        },
+        "colors": [
+          "#17a2b8",
+          "#df5930",
+          "#7c3aed",
+          "#65a30d",
+          "#c026d3"
+        ],
+        "grid": {
+          "borderColor": "#e2e8f0",
+          "strokeDashArray": 3
+        },
+        "xaxis": {
+          "labels": {
+            "rotate": 0,
+            "hideOverlappingLabels": true,
+            "style": {
+              "colors": "#64748b"
+            }
+          },
+          "axisTicks": {
+            "show": false
+          }
+        },
+        "yaxis": {
+          "min": 0,
+          "forceNiceScale": true,
+          "decimalsInFloat": 0,
+          "labels": {
+            "style": {
+              "colors": "#64748b"
+            },
+            "formatter": {
+              "$fn": [
+                "1.248",
+                "1.234.567,5",
+                "0,4",
+                "3",
+                "abc",
+                "2.5",
+                null
+              ]
+            }
+          }
+        },
+        "tooltip": {
+          "shared": false,
+          "intersect": true,
+          "y": {
+            "formatter": {
+              "$fn": [
+                "1.248",
+                "1.234.567,5",
+                "0,4",
+                "3",
+                "abc",
+                "2.5",
+                null
+              ]
+            }
+          }
+        },
+        "legend": {
+          "show": false,
+          "position": "top",
+          "horizontalAlign": "left",
+          "labels": {
+            "colors": "#64748b"
+          }
+        },
+        "dataLabels": {
+          "enabled": false
+        },
+        "stroke": {
+          "width": 2,
+          "colors": [
+            "#ffffff"
+          ]
+        },
+        "plotOptions": {
+          "pie": {
+            "donut": {
+              "size": "70%",
+              "labels": {
+                "name": {
+                  "color": "#64748b"
+                },
+                "value": {
+                  "color": "#0f172a"
+                },
+                "total": {
+                  "color": "#64748b"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "spark, first slot 3",
+      "input": {
+        "type": "spark",
+        "firstSlot": 3,
+        "seriesCount": 1,
+        "locale": "en"
+      },
+      "output": {
+        "chart": {
+          "type": "area",
+          "height": 32,
+          "toolbar": {
+            "show": false
+          },
+          "zoom": {
+            "enabled": false
+          },
+          "fontFamily": "inherit",
+          "animations": {
+            "enabled": true,
+            "speed": 200
+          },
+          "sparkline": {
+            "enabled": true
+          }
+        },
+        "colors": [
+          "#7c3aed",
+          "#65a30d",
+          "#c026d3",
+          "#17a2b8",
+          "#df5930"
+        ],
+        "grid": {
+          "borderColor": "#e2e8f0",
+          "strokeDashArray": 3
+        },
+        "xaxis": {
+          "labels": {
+            "rotate": 0,
+            "hideOverlappingLabels": true,
+            "style": {
+              "colors": "#64748b"
+            }
+          },
+          "axisTicks": {
+            "show": false
+          }
+        },
+        "yaxis": {
+          "min": 0,
+          "forceNiceScale": true,
+          "decimalsInFloat": 0,
+          "labels": {
+            "style": {
+              "colors": "#64748b"
+            },
+            "formatter": {
+              "$fn": [
+                "1,248",
+                "1,234,567.5",
+                "0.4",
+                "3",
+                "abc",
+                "2.5",
+                null
+              ]
+            }
+          }
+        },
+        "tooltip": {
+          "shared": true,
+          "intersect": false,
+          "y": {
+            "formatter": {
+              "$fn": [
+                "1,248",
+                "1,234,567.5",
+                "0.4",
+                "3",
+                "abc",
+                "2.5",
+                null
+              ]
+            }
+          },
+          "enabled": false
+        },
+        "legend": {
+          "show": false,
+          "position": "top",
+          "horizontalAlign": "left",
+          "labels": {
+            "colors": "#64748b"
+          }
+        },
+        "dataLabels": {
+          "enabled": false
+        },
+        "stroke": {
+          "curve": "smooth",
+          "width": 2
+        }
+      }
+    },
+    {
+      "name": "spark, first slot out of range",
+      "input": {
+        "type": "spark",
+        "firstSlot": 9,
+        "locale": "en"
+      },
+      "output": {
+        "chart": {
+          "type": "area",
+          "height": 32,
+          "toolbar": {
+            "show": false
+          },
+          "zoom": {
+            "enabled": false
+          },
+          "fontFamily": "inherit",
+          "animations": {
+            "enabled": true,
+            "speed": 200
+          },
+          "sparkline": {
+            "enabled": true
+          }
+        },
+        "colors": [
+          "#c026d3",
+          "#17a2b8",
+          "#df5930",
+          "#7c3aed",
+          "#65a30d"
+        ],
+        "grid": {
+          "borderColor": "#e2e8f0",
+          "strokeDashArray": 3
+        },
+        "xaxis": {
+          "labels": {
+            "rotate": 0,
+            "hideOverlappingLabels": true,
+            "style": {
+              "colors": "#64748b"
+            }
+          },
+          "axisTicks": {
+            "show": false
+          }
+        },
+        "yaxis": {
+          "min": 0,
+          "forceNiceScale": true,
+          "decimalsInFloat": 0,
+          "labels": {
+            "style": {
+              "colors": "#64748b"
+            },
+            "formatter": {
+              "$fn": [
+                "1,248",
+                "1,234,567.5",
+                "0.4",
+                "3",
+                "abc",
+                "2.5",
+                null
+              ]
+            }
+          }
+        },
+        "tooltip": {
+          "shared": true,
+          "intersect": false,
+          "y": {
+            "formatter": {
+              "$fn": [
+                "1,248",
+                "1,234,567.5",
+                "0.4",
+                "3",
+                "abc",
+                "2.5",
+                null
+              ]
+            }
+          },
+          "enabled": false
+        },
+        "legend": {
+          "show": false,
+          "position": "top",
+          "horizontalAlign": "left",
+          "labels": {
+            "colors": "#64748b"
+          }
+        },
+        "dataLabels": {
+          "enabled": false
+        },
+        "stroke": {
+          "curve": "smooth",
+          "width": 2
+        }
+      }
+    }
+  ]
+}

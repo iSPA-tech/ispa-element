@@ -110,9 +110,6 @@ importers:
       '@ispa-tech/element-core':
         specifier: workspace:*
         version: link:../core
-      apexcharts:
-        specifier: '*'
-        version: 8.10.0
     devDependencies:
       '@ispa-tech/element-contracts':
         specifier: workspace:*
@@ -132,6 +129,9 @@ importers:
       '@vue/test-utils':
         specifier: ^2.6.0
         version: 2.6.0(@vue/compiler-dom@3.5.47)(@vue/server-renderer@3.5.47)(vue@3.5.47(typescript@5.9.3))
+      apexcharts:
+        specifier: ^5.16.0
+        version: 5.16.0
       jsdom:
         specifier: ^27.0.0
         version: 27.4.0
@@ -696,12 +696,8 @@ packages:
   alien-signals@3.2.1:
     resolution: {integrity: sha512-I8FjmltrfnDFoZedi5CG8DghVYNhzb/Ijluz7tCSJH0xpd0484Kowhbb1XDYOxfJpU1p5wnM2X54dA+IfGyD1g==}
 
-  apex-commons@0.11.1:
-    resolution: {integrity: sha512-NZSuYHD8Yhag7c9a7eeRoYjd01XaIRQ5bE2KBgZU3J59FSs9CzZa7kzYIIs5ibLfEGES3ShbD8aDYhqrMisKSQ==}
-
-  apexcharts@8.10.0:
-    resolution: {integrity: sha512-aX0/ukrXT0Cg9rHdFAmDgOFnEAq4zb263oZtlWHENP1xx+15iYS2hRKlQC4JCU54AO8Iwkw70LCk2FEr8hYL8A==}
-    engines: {node: ^20.19.0 || ^22.12.0 || >=24.0.0}
+  apexcharts@5.16.0:
+    resolution: {integrity: sha512-ULO3Gqrm0/26uwBcYz49u181uIp8Fy6BQQgg9QUDajs+JAs/EbXxiAmdc6BLy1JY29/JXroM7P0j0t2JPDApdg==}
 
   argparse@1.0.10:
     resolution: {integrity: sha512-o5Roy6tNG4SL/FOkCAN6RzjiakZS25RLYFrcMttJqbdd8BWrnA+fGz57iN5Pb06pvBGvl5gQ0B48dJlslXvoTg==}
@@ -2069,11 +2065,7 @@ snapshots:
 
   alien-signals@3.2.1: {}
 
-  apex-commons@0.11.1: {}
-
-  apexcharts@8.10.0:
-    dependencies:
-      apex-commons: 0.11.1
+  apexcharts@5.16.0: {}
 
   argparse@1.0.10:
     dependencies:

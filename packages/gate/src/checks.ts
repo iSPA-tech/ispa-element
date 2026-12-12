@@ -13,6 +13,11 @@ export async function openExample(page: Page, example: string, theme: 'light' | 
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`))
   await page.goto(exampleUrl(example, theme))
   await expect(page.locator('[data-example-root] > *').first()).toBeAttached()
+  // Charts draw after their library loads (a dynamic import), so every check waits for each chart host to have
+  // content. Without this, a check could pass on an empty chart.
+  await page.waitForFunction(() => [...document.querySelectorAll('.i-chart')].every((el) => el.childElementCount > 0), null, {
+    timeout: 10_000,
+  })
   return errors
 }
 
@@ -21,6 +26,8 @@ export async function checkTheme(page: Page, example: string, theme: 'light' | '
   await openExample(page, example, theme)
   await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
   expect(await page.locator('[data-example-root]').innerHTML()).not.toBe('')
+  // Charts animate in with the library's own timers; the screenshot is evidence, so it waits for the final frame.
+  if (await page.locator('.i-chart').count()) await page.waitForTimeout(900)
   await page.screenshot({ path: outFile, fullPage: true })
 }
 

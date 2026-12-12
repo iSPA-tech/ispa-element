@@ -154,7 +154,8 @@ describe('i-stat-tile', () => {
     const mountWithChart = (props: Record<string, unknown>) =>
       mount(IStatTile, {
         props: { label: 'Views', value: 4, ...props },
-        global: { ...globalFor('en-US', { IChart: ChartStub }), stubs: { IIcon: true, IChart: true } },
+        // No plugin here: it would register the real IChart over the stub.
+        global: { components: { RouterLink: RouterLinkStub, IChart: ChartStub }, stubs: { IIcon: true, IChart: true } },
       })
 
     it('draws a spark when the series has values', () => {
@@ -186,7 +187,8 @@ describe('i-stat-tile', () => {
 
     it('draws no spark and does not warn when the application has no IChart', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-      const w = mountTile({ spark: [0, 2, 5] })
+      // No plugin here: the plugin registers IChart.
+      const w = mount(IStatTile, { props: { label: 'Views', value: 4, spark: [0, 2, 5] }, global: { stubs: { IIcon: true } } })
       expect(w.find('[data-testid="stat-tile-spark"]').exists()).toBe(false)
       expect(warn).not.toHaveBeenCalled()
       warn.mockRestore()

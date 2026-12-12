@@ -58,6 +58,7 @@
     "@types/node": "^24.0.0",
     "@vitejs/plugin-vue": "^6.1.1",
     "@vue/test-utils": "^2.6.0",
+    "apexcharts": "^5.16.0",
     "jsdom": "^27.0.0",
     "vite": "^8.4.2",
     "vite-plugin-dts": "^5.1.2",
