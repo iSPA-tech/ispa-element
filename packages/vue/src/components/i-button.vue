@@ -6,8 +6,8 @@
   Docs: https://element.ispa.io/components/button
 -->
 <script setup lang="ts">
-import { computed, getCurrentInstance, useAttrs, useSlots, type Component, type PropType } from 'vue'
-import { useIspaConfig } from '../config'
+import { computed, useAttrs, useSlots, type PropType } from 'vue'
+import { useRouterLink } from '../composables/router-link'
 
 // Attributes are bound by hand below so the class list is built once, in a fixed order.
 defineOptions({ name: 'IButton', inheritAttrs: false })
@@ -31,9 +31,8 @@ const props = defineProps({
 
 const attrs = useAttrs()
 const slots = useSlots()
-const config = useIspaConfig()
-// vue-router is never imported: the link component is the one the application registered, when it has a router.
-const routerLink = getCurrentInstance()?.appContext.components.RouterLink as Component | undefined
+// The application's RouterLink when the plugin option `router` is on; otherwise links are plain anchors.
+const routerLink = useRouterLink()
 
 // Disabled when explicitly disabled or while loading.
 const isDisabled = computed(() => props.disabled || props.loading)
@@ -41,7 +40,7 @@ const isDisabled = computed(() => props.disabled || props.loading)
 // and pages pass `:to` without `as` throughout.
 const resolvedAs = computed(() => (props.as === 'button' && props.to ? 'router-link' : props.as))
 const isButton = computed(() => resolvedAs.value === 'button')
-const useRouterLink = computed(() => resolvedAs.value === 'router-link' && config.router && !!routerLink)
+const asRouterLink = computed(() => resolvedAs.value === 'router-link' && !!routerLink)
 const hasIconSlot = computed(() => Boolean(slots.icon))
 
 // Class strings below are the admin's, unchanged.
@@ -160,7 +159,7 @@ const resolvedClass = computed(() => {
 })
 
 const resolvedTag = computed(() => {
-  if (useRouterLink.value) return routerLink as Component
+  if (asRouterLink.value && routerLink) return routerLink
   return resolvedAs.value === 'router-link' || resolvedAs.value === 'a' ? 'a' : 'button'
 })
 
@@ -169,7 +168,7 @@ const resolvedTag = computed(() => {
 const elementBindings = computed(() => {
   const bindings: Record<string, unknown> = {}
   if (resolvedAs.value === 'router-link' && props.to) {
-    if (useRouterLink.value) bindings.to = props.to
+    if (asRouterLink.value) bindings.to = props.to
     // Without a router only a string target can be an href.
     else if (typeof props.to === 'string') bindings.href = props.to
   }

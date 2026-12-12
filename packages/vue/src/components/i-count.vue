@@ -6,8 +6,9 @@
   Docs: https://element.ispa.io/components/count
 -->
 <script setup lang="ts">
-import { countUp, odometerDigits, readDuration, type CountUpHandle } from '@ispa-tech/element-core'
-import { computed, onBeforeUnmount, ref, watch, type PropType } from 'vue'
+import { odometerDigits } from '@ispa-tech/element-core'
+import { computed, ref, watch, type PropType } from 'vue'
+import { useCountUp } from '../composables/count-up'
 import { useIspaConfig } from '../config'
 
 defineOptions({ name: 'ICount' })
@@ -27,49 +28,15 @@ const root = ref<HTMLElement | null>(null)
 const formatter = computed(() => new Intl.NumberFormat(config.locale(), props.format))
 const finalText = computed(() => (props.value == null ? props.placeholder : formatter.value.format(props.value)))
 
-// Count-up state: `shown` is the number on screen, which trails `value` while an animation runs.
-const shown = ref<number | null>(props.value)
-const animating = ref(false)
-let run: CountUpHandle | null = null
-let target = 0
-let scale = 1
-
-const decimals = (n: number) => {
-  const s = String(n)
-  const dot = s.indexOf('.')
-  return dot < 0 || s.includes('e') ? 0 : s.length - dot - 1
-}
-
-function stop() {
-  run?.cancel()
-  run = null
-  animating.value = false
-  shown.value = props.value
-}
-
-function onFrame(v: number) {
-  // Steps keep the decimals of the two values, so an integer never shows decimals on the way.
-  shown.value = v === target ? target : Math.round(v * scale) / scale
-  animating.value = v !== target
-}
-
-watch(
-  () => props.value,
-  (next, prev) => {
-    // First render, null on either side and odometer mode (moved by CSS) do not count.
-    if (props.mode !== 'countup' || next == null || prev == null || !root.value) return stop()
-    const max = formatter.value.resolvedOptions().maximumFractionDigits ?? 0
-    scale = 10 ** Math.min(max, Math.max(decimals(prev), decimals(next)))
-    target = next
-    if (run && animating.value) return run.retarget(next)
-    // readDuration returns 0 under reduced motion, and countUp then delivers the target synchronously.
-    const duration = readDuration(root.value, `transition-duration-${props.duration}`)
-    animating.value = true
-    run = countUp({ from: shown.value ?? prev, to: next, duration, onFrame })
-  },
-)
+const { shown, animating, stop } = useCountUp({
+  value: () => props.value,
+  el: root,
+  duration: () => props.duration,
+  // Odometer digits are moved by CSS, not counted.
+  enabled: () => props.mode === 'countup',
+  maxDecimals: () => formatter.value.resolvedOptions().maximumFractionDigits ?? 0,
+})
 watch(() => props.mode, stop)
-onBeforeUnmount(() => run?.cancel())
 
 const odometer = computed(() => props.mode === 'odometer' && props.value != null)
 const columns = computed(() => (odometer.value ? odometerDigits(finalText.value) : []))
