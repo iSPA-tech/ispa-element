@@ -3,7 +3,6 @@ import matter from 'gray-matter'
 import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
-import schema from '../schema.json' with { type: 'json' }
 
 export type Contract = {
   id: string
@@ -39,6 +38,9 @@ export class ContractError extends Error {
 }
 
 export const DEFAULT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../components')
+
+// Read at runtime so the same path works from src/ and from dist/ (schema.json sits in the package root).
+const schema = JSON.parse(readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../schema.json'), 'utf8'))
 
 const validate = new Ajv({ allErrors: true, strict: true }).compile<Contract>(schema)
 

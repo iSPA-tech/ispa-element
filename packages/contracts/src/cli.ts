@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Runs as TypeScript through Node's built-in type stripping (Node >= 24); no build step.
+// In the workspace this runs as TypeScript through Node's built-in type stripping (Node >= 24); published, it is dist/cli.js.
 import { globSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { ContractError, DEFAULT_DIR, listContracts, loadContract, renderHeader } from '../src/index.ts'
+import { ContractError, DEFAULT_DIR, listContracts, loadContract, renderHeader } from './index.ts'
 
 const USAGE = `Usage:
   contracts check [dir]                      validate every contract
