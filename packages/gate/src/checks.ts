@@ -66,7 +66,14 @@ export async function checkKeyboard(page: Page, example: string) {
   }
 }
 
-/** reduced-motion: after every scripted action all animations are finished within 50ms. */
+/**
+ * reduced-motion: after every scripted action, nothing may really animate.
+ *
+ * Judged by each animation's own timing, not by a wall-clock budget (a busy headless browser makes any fixed wait
+ * flaky): two frames after the action, every animation still running must have an active duration of at most 1ms
+ * (the tokens clamp gives 0.01ms) or zero iterations, and none may repeat forever. Then all must reach the
+ * finished state within 1s, so a long delay cannot hide motion either.
+ */
 export async function checkReducedMotion(page: Page, example: string, actions: GateAction[]) {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openExample(page, example)
@@ -84,11 +91,31 @@ export async function checkReducedMotion(page: Page, example: string, actions: G
     })
   for (const [i, action] of actions.entries()) {
     await action(page)
-    await page.waitForTimeout(50)
-    const running = await page.evaluate(() =>
-      document.getAnimations().filter((a) => a.playState !== 'finished').map((a) => `${a.constructor.name}:${a.playState}`),
-    )
-    expect(running, `animations still running after action ${i + 1}`).toEqual([])
+    const moving = await page.evaluate(async () => {
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+      const found: string[] = []
+      for (const a of document.getAnimations()) {
+        if (a.playState === 'finished') continue
+        const timing = a.effect?.getComputedTiming()
+        const active = Number(timing?.activeDuration ?? 0)
+        const iterations = Number(timing?.iterations ?? 1)
+        if (iterations !== Infinity && (active <= 1 || iterations === 0)) continue
+        const target = (a.effect as KeyframeEffect | null)?.target
+        const what = (a as CSSTransition).transitionProperty ?? (a as CSSAnimation).animationName ?? a.constructor.name
+        const where = target ? `${target.tagName.toLowerCase()}.${String(target.getAttribute('class') ?? '').split(' ')[0]}` : '?'
+        found.push(`${what} on ${where}: ${iterations === Infinity ? 'repeats forever' : `${active}ms`}`)
+      }
+      return found
+    })
+    expect(moving, `real motion after action ${i + 1} under reduced motion`).toEqual([])
+    await page
+      .waitForFunction(() => document.getAnimations().every((a) => a.playState === 'finished'), null, {
+        polling: 'raf',
+        timeout: 1_000,
+      })
+      .catch(() => {
+        throw new Error(`animations not finished 1s after action ${i + 1} under reduced motion`)
+      })
   }
 }
 
