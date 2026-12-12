@@ -42,12 +42,21 @@ export async function checkNarrow(page: Page, example: string) {
 /** keyboard: Tab through the example; every focused element is inside the root and shows a focus indicator. */
 export async function checkKeyboard(page: Page, example: string) {
   await openExample(page, example)
-  const count = await page.evaluate(
-    () =>
-      document.querySelectorAll(
-        '[data-example-root] :is(a[href],button,input,select,textarea,summary,[tabindex]):not([tabindex="-1"]):not([disabled])',
-      ).length,
-  )
+  const count = await page.evaluate(() => {
+    const focusable = document.querySelectorAll<HTMLElement>(
+      '[data-example-root] :is(a[href],button,input,select,textarea,summary,[tabindex]):not([tabindex="-1"]):not([disabled])',
+    )
+    // Native radio buttons that share a name are one tab stop, whatever their number.
+    const radioGroups = new Set<string>()
+    let stops = 0
+    for (const el of focusable) {
+      const name = el instanceof HTMLInputElement && el.type === 'radio' ? el.name : ''
+      if (name && radioGroups.has(name)) continue
+      if (name) radioGroups.add(name)
+      stops++
+    }
+    return stops
+  })
   for (let i = 0; i < count; i++) {
     await page.keyboard.press('Tab')
     const result = await page.evaluate(() => {
@@ -122,6 +131,13 @@ export async function checkReducedMotion(page: Page, example: string, actions: G
 /** axe: no serious or critical violations. */
 export async function checkAxe(page: Page, example: string, theme: 'light' | 'dark') {
   await openExample(page, example, theme)
+  // Entry animations (a fade-in) pass through low-contrast frames; axe judges the settled page. Endless
+  // animations (a spinner) are left running: they never settle and do not change contrast.
+  await page.waitForFunction(
+    () => document.getAnimations().every((a) => a.playState === 'finished' || a.effect?.getComputedTiming().iterations === Infinity),
+    null,
+    { polling: 'raf', timeout: 5_000 },
+  )
   const { violations } = await new AxeBuilder({ page }).analyze()
   const bad = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
   expect(bad.map((v) => `${v.id} (${v.impact}): ${v.help}`), `axe violations (${theme})`).toEqual([])
