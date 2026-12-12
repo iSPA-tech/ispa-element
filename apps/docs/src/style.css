@@ -1,0 +1,4 @@
+@import "tailwindcss";
+@import "@ispa-tech/element-tokens";
+@import "@ispa-tech/element-tokens/dark-variant.css";
+@source "../../../packages/vue/src";
