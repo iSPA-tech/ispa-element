@@ -1,0 +1,18 @@
+{
+  "name": "@ispa-tech/element-core",
+  "version": "2.0.0-next.0",
+  "description": "iSPA Element framework-free core: motion and cleanup primitives.",
+  "license": "MIT",
+  "type": "module",
+  "files": ["src"],
+  "exports": { ".": "./src/index.ts" },
+  "publishConfig": { "access": "public" },
+  "repository": { "type": "git", "url": "git+https://github.com/iSPA-tech/ispa-element.git", "directory": "packages/core" },
+  "scripts": {
+    "test": "vitest run",
+    "lint": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "jsdom": "^27.0.0"
+  }
+}
