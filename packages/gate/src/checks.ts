@@ -66,6 +66,10 @@ export async function checkReducedMotion(page: Page, example: string, actions: G
   for (const [i, action] of actions.entries()) {
     await action(page)
     await page.waitForTimeout(50)
+    // Headless Chromium produces no frame while nothing needs painting, so a clamped 0.01ms transition on a
+    // non-painting property (tab-size, set when the stylesheet arrives) would stay at currentTime 0 forever.
+    // Two frames let every finished animation report as finished; an infinite or long one still shows as running.
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
     const running = await page.evaluate(() =>
       document.getAnimations().filter((a) => a.playState !== 'finished').map((a) => `${a.constructor.name}:${a.playState}`),
     )

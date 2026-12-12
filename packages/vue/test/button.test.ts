@@ -98,6 +98,8 @@ describe('i-button', () => {
     expect(button.attributes('aria-disabled')).toBe('true')
     expect(button.attributes('disabled')).toBeDefined()
     expect(w.find('.i-button__icon.animate-spin').exists()).toBe(true)
+    // An infinite spin never settles under the reduced-motion clamp, so the ring is static there.
+    expect(w.get('.i-button__icon').classes()).toContain('motion-reduce:animate-none')
     expect(w.find('[data-testid="icon"]').exists()).toBe(false)
 
     const idle = mount(IButton, { slots: { icon: '<i data-testid="icon" />' } })

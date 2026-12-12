@@ -1,3 +1,9 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+
+const publishing = ref(false)
+</script>
+
 <template>
   <div class="space-y-4 p-6">
     <p class="text-sm text-ink-muted">
@@ -13,11 +19,11 @@
       <i-button variant="primary" size="lg" loading>Publishing</i-button>
     </div>
     <div class="flex flex-wrap items-center gap-2">
-      <i-button>Idle, for comparison</i-button>
-      <i-button variant="primary">
+      <i-button variant="primary" :loading="publishing" @click="publishing = true">
         <template #icon><i-icon icon="check" :size="16" aria-hidden="true" /></template>
-        Save
+        Publish
       </i-button>
+      <i-button :disabled="!publishing" @click="publishing = false">Cancel publishing</i-button>
     </div>
   </div>
 </template>

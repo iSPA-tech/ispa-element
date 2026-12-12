@@ -188,7 +188,8 @@ const attrsWithoutClass = computed(() => {
 
 const spinnerClass = computed(() => {
   const sizeClass = props.size === 'lg' || props.size === 'md' ? 'h-4 w-4' : 'h-3 w-3'
-  return `${sizeClass} rounded-full border-2 border-current border-r-transparent animate-spin`
+  // motion-reduce: an infinite spin never settles under the tokens clamp and would flicker; the ring is static there.
+  return `${sizeClass} rounded-full border-2 border-current border-r-transparent animate-spin motion-reduce:animate-none`
 })
 
 function handleClick(event: MouseEvent) {
