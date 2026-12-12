@@ -40,15 +40,15 @@ function resolve(tokens: Record<string, string>, name: string): string {
 /*
  * Pairs that miss their floor with the admin's current values (copied unchanged). They run as `it.fails`, so the
  * suite stays green now and turns red the day someone fixes the colour (then delete the entry). Owner decides.
+ * Fixed since: dark danger-ink on danger-soft over surface (#f87171 at 4.34:1 became #f98080 at 4.8:1, spec 9.2).
+ * The border-strong pairs stay: those borders are decorative.
  *  - light ink-faint on surface-sunken: 4.34:1 (floor 4.5)
  *  - light border-strong on surface: 1.48:1 (floor 3)
- *  - dark  danger-ink on danger-soft over surface: 4.34:1 (floor 4.5)
  *  - dark  border-strong on surface: 1.93:1 (floor 3)
  */
 const KNOWN_FAILING = new Set([
   'light:ink-faint on surface-sunken',
   'light:border-strong on surface',
-  'dark:danger-ink on danger-soft over surface',
   'dark:border-strong on surface',
 ])
 
