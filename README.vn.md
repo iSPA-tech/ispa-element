@@ -1,3 +1,5 @@
+> The 0.x library (Vue 3, Tailwind) lives on branch `legacy/0.x`. The v2 monorepo is described in [README.md](README.md).
+
 # iSPA Element UI
 
 Một Thư viện hoạt động trên VueJS bản 3.x dựa trên TailwindCss.
