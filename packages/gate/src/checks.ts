@@ -21,12 +21,26 @@ export async function openExample(page: Page, example: string, theme: 'light' | 
   return errors
 }
 
-/** light / dark: page loads, root has content, screenshot saved. */
+/**
+ * Wait until every finite animation and transition has finished, so a check sees the settled page.
+ * Endless animations (a spinner) are left running: they never settle.
+ */
+export async function settle(page: Page) {
+  await page.waitForFunction(
+    () => document.getAnimations().every((a) => a.playState === 'finished' || a.effect?.getComputedTiming().iterations === Infinity),
+    null,
+    { polling: 'raf', timeout: 5_000 },
+  )
+}
+
+/** light / dark: page loads, root has content, screenshot of the settled page saved. */
 export async function checkTheme(page: Page, example: string, theme: 'light' | 'dark', outFile: string) {
   await openExample(page, example, theme)
   await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
   expect(await page.locator('[data-example-root]').innerHTML()).not.toBe('')
-  // Charts animate in with the library's own timers; the screenshot is evidence, so it waits for the final frame.
+  // The screenshot is evidence, so it shows the settled page: CSS animations finished, and charts (which
+  // animate with the library's own timers, invisible to getAnimations) given time to draw.
+  await settle(page)
   if (await page.locator('.i-chart').count()) await page.waitForTimeout(900)
   await page.screenshot({ path: outFile, fullPage: true })
 }
@@ -131,13 +145,8 @@ export async function checkReducedMotion(page: Page, example: string, actions: G
 /** axe: no serious or critical violations. */
 export async function checkAxe(page: Page, example: string, theme: 'light' | 'dark') {
   await openExample(page, example, theme)
-  // Entry animations (a fade-in) pass through low-contrast frames; axe judges the settled page. Endless
-  // animations (a spinner) are left running: they never settle and do not change contrast.
-  await page.waitForFunction(
-    () => document.getAnimations().every((a) => a.playState === 'finished' || a.effect?.getComputedTiming().iterations === Infinity),
-    null,
-    { polling: 'raf', timeout: 5_000 },
-  )
+  // Entry animations (a fade-in) pass through low-contrast frames; axe judges the settled page.
+  await settle(page)
   const { violations } = await new AxeBuilder({ page }).analyze()
   const bad = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
   expect(bad.map((v) => `${v.id} (${v.impact}): ${v.help}`), `axe violations (${theme})`).toEqual([])
