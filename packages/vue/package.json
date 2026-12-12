@@ -5,18 +5,27 @@
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "exports": {
     ".": "./src/index.ts"
   },
   "publishConfig": {
     "access": "public",
     "exports": {
-      ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
       "./classes.txt": "./dist/classes.txt"
     }
   },
-  "repository": { "type": "git", "url": "git+https://github.com/iSPA-tech/ispa-element.git", "directory": "packages/vue" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iSPA-tech/ispa-element.git",
+    "directory": "packages/vue"
+  },
   "scripts": {
     "build": "vite build",
     "test": "vitest run",
@@ -32,12 +41,19 @@
     "vue-router": "*"
   },
   "peerDependenciesMeta": {
-    "@jamescoyle/vue-icon": { "optional": true },
-    "apexcharts": { "optional": true },
-    "vue-router": { "optional": true }
+    "@jamescoyle/vue-icon": {
+      "optional": true
+    },
+    "apexcharts": {
+      "optional": true
+    },
+    "vue-router": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@ispa-tech/element-contracts": "workspace:*",
+    "@tailwindcss/oxide": "^4.3.5",
     "@types/node": "^24.0.0",
     "@vitejs/plugin-vue": "^6.1.1",
     "@vue/test-utils": "^2.6.0",
