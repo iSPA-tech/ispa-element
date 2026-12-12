@@ -33,6 +33,9 @@ importers:
         specifier: ^3.5.47
         version: 3.5.47(typescript@5.9.3)
     devDependencies:
+      '@mdi/js':
+        specifier: ^7.4.47
+        version: 7.4.47
       '@playwright/test':
         specifier: ^1.66.0
         version: 1.66.0
@@ -107,9 +110,6 @@ importers:
       '@ispa-tech/element-core':
         specifier: workspace:*
         version: link:../core
-      '@jamescoyle/vue-icon':
-        specifier: '*'
-        version: 0.1.2
       apexcharts:
         specifier: '*'
         version: 8.10.0
@@ -120,6 +120,9 @@ importers:
       '@ispa-tech/element-contracts':
         specifier: workspace:*
         version: link:../contracts
+      '@jamescoyle/vue-icon':
+        specifier: ^0.1.2
+        version: 0.1.2
       '@tailwindcss/oxide':
         specifier: ^4.3.5
         version: 4.3.5
@@ -346,6 +349,9 @@ packages:
   '@manypkg/tools@2.1.2':
     resolution: {integrity: sha512-6QEf6yqFbETdwGITKq57aYoPfX/3K8XFNwsAlx0C1M7o8cb79sv1M3w+tWuWvIcSbNqrLF7OD7YpZMVVz335hQ==}
     engines: {node: '>=20.0.0'}
+
+  '@mdi/js@7.4.47':
+    resolution: {integrity: sha512-KPnNOtm5i2pMabqZxpUz7iQf+mfrYZyKCZ8QNz85czgEt7cuHcGorWfdzUMWYA0SD+a6Hn4FmJ+YhzzzjkTZrQ==}
 
   '@one-ini/wasm@0.2.1':
     resolution: {integrity: sha512-TUqERXGNTifZ9y2g3wPxQrw3HpHv/02DsW3D90T9x0hhonrL1ZqpSmNrU2XkoIq0fP1N6gZfVQzy2Fw1ZvGBNg==}
@@ -1759,6 +1765,8 @@ snapshots:
       jju: 1.4.0
       tinyglobby: 0.2.17
       yaml: 2.9.1
+
+  '@mdi/js@7.4.47': {}
 
   '@one-ini/wasm@0.2.1': {}
 

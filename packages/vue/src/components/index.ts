@@ -1,3 +1,3 @@
-// Components are exported here as `export { default as IButton } from './IButton.vue'`.
-// The plugin registers every export and the resolver maps tags to these names. Empty until phase 1.
-export {}
+// Every export here is registered by the plugin, and the resolver maps tags to these names.
+export { default as IBox } from './i-box.vue'
+export { default as IIcon } from './i-icon.vue'

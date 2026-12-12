@@ -7,9 +7,10 @@ import { ContractError, DEFAULT_DIR, listContracts, loadContract, renderHeader }
 const USAGE = `Usage:
   contracts check [dir]                      validate every contract
   contracts headers --check|--write <glob>   compare or write each component file's first comment
-                                             (component id = kebab-case file name, e.g. StatTile.vue -> stat-tile)`
+                                             (component id = kebab-case file name without the "i-" tag prefix,
+                                              e.g. i-stat-tile.vue or StatTile.vue -> stat-tile)`
 
-const kebab = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
+const kebab = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase().replace(/^i-/, '')
 const FIRST_COMMENT = /^\s*<!--[\s\S]*?-->/
 
 function check(dir: string): number {

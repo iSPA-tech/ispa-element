@@ -1,6 +1,17 @@
+import { mdiAccountGroup, mdiCheck, mdiCog, mdiHome, mdiReloadAlert } from '@mdi/js'
 import { createApp } from 'vue'
 import { IspaElement } from '@ispa-tech/element-vue'
 import App from './App.vue'
 import './style.css'
 
-createApp(App).use(IspaElement).mount('#app')
+// The package ships no icon map: an application registers the icons it uses. `reload-alert` is the fallback
+// for unknown names.
+const icons = {
+  'account-group': mdiAccountGroup,
+  check: mdiCheck,
+  cog: mdiCog,
+  home: mdiHome,
+  'reload-alert': mdiReloadAlert,
+}
+
+createApp(App).use(IspaElement, { icons }).mount('#app')

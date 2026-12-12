@@ -9,7 +9,7 @@ const src = path.resolve(import.meta.dirname, 'src')
 const external = [/^vue($|\/)/, /^vue-router($|\/)/, /^apexcharts($|\/)/, /^@jamescoyle\/vue-icon($|\/)/, /^@ispa-tech\/element-core($|\/)/]
 
 export default defineConfig({
-  plugins: [vue(), dts({ include: ['src'], tsconfigPath: './tsconfig.json', entryRoot: 'src' }), classesPlugin(src)],
+  plugins: [vue(), dts({ include: ['src/**/*.ts', 'src/**/*.vue'], tsconfigPath: './tsconfig.json', entryRoot: 'src' }), classesPlugin(src)],
   build: {
     lib: { entry: path.resolve(src, 'index.ts'), formats: ['es'], fileName: () => 'index.js' },
     rollupOptions: { external },
