@@ -34,4 +34,19 @@ export const gateActions: Array<(page: Page) => Promise<void>> = [
     await page.getByRole('button', { name: 'Close all' }).click()
     await expect(page.locator('[data-part="toast"]')).toHaveCount(0)
   },
+  // Focus is kept: dismissing the focused message moves to the next one, and after the last one the focus
+  // returns to the button it came from.
+  async (page) => {
+    await page.getByRole('button', { name: 'Warning (6s)' }).click()
+    const opener = page.getByRole('button', { name: 'Error (stays)' })
+    await opener.click()
+    await expect(page.locator('[data-part="toast"]')).toHaveCount(2)
+    await toast(page, 'Storage is almost full').getByRole('button', { name: 'Dismiss' }).focus()
+    await page.keyboard.press('Escape')
+    await expect(toast(page, 'Storage is almost full')).toHaveCount(0)
+    await expect(toast(page, 'Could not save').getByRole('button', { name: 'Dismiss' })).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('[data-part="toast"]')).toHaveCount(0)
+    await expect(opener).toBeFocused()
+  },
 ]

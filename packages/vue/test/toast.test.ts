@@ -236,6 +236,90 @@ describe('message and IToast', () => {
     expect(texts(again)).toEqual(['Xin chào', 'Later'])
   })
 
+  describe('focus when a message is dismissed', () => {
+    const outside = () => {
+      const button = document.createElement('button')
+      button.textContent = 'Save'
+      document.body.append(button)
+      return button
+    }
+    const dismissButtons = (w: ReturnType<typeof mountHost>) => w.findAll('[data-part="dismiss"]').map((b) => b.element as HTMLElement)
+    // jsdom moves the focus but leaves relatedTarget empty on the events it fires, so the entry is dispatched
+    // the way a browser reports it (the gate proves the real thing).
+    // The clock moves 1ms first: Vue ignores an event that is not newer than the listener it reaches, and under
+    // fake timers the clock has not moved since the host was mounted.
+    const enterStack = (target: HTMLElement, from: HTMLElement) => {
+      vi.advanceTimersByTime(1)
+      target.focus()
+      target.dispatchEvent(new FocusEvent('focusin', { bubbles: true, relatedTarget: from }))
+    }
+
+    it('moves to the next message, and to the previous one when the last is dismissed', async () => {
+      const w = mountHost()
+      message.info('One', 0)
+      message.info('Two', 0)
+      message.info('Three', 0)
+      await flushPromises()
+      dismissButtons(w)[1]!.focus()
+      await toasts(w)[1]!.trigger('keydown', { key: 'Escape' })
+      await flushPromises()
+      // "Three" took the place of "Two".
+      expect(texts(w)).toEqual(['One', 'Three'])
+      expect(document.activeElement).toBe(dismissButtons(w)[1])
+      // Dismissing the last one goes back to the one before it.
+      await w.findAll('[data-part="dismiss"]')[1]!.trigger('click')
+      await flushPromises()
+      expect(texts(w)).toEqual(['One'])
+      expect(document.activeElement).toBe(dismissButtons(w)[0])
+    })
+
+    it('returns to the element that had the focus before the stack when none is left', async () => {
+      const save = outside()
+      const w = mountHost()
+      message.error('Could not save', 0)
+      await flushPromises()
+      save.focus()
+      enterStack(dismissButtons(w)[0]!, save)
+      await toasts(w)[0]!.trigger('keydown', { key: 'Escape' })
+      await flushPromises()
+      expect(toasts(w)).toHaveLength(0)
+      expect(document.activeElement).toBe(save)
+    })
+
+    it('falls back to the document when that element is gone', async () => {
+      const save = outside()
+      const w = mountHost()
+      message.error('Could not save', 0)
+      await flushPromises()
+      save.focus()
+      enterStack(dismissButtons(w)[0]!, save)
+      save.remove()
+      await w.get('[data-part="dismiss"]').trigger('click')
+      await flushPromises()
+      expect(document.activeElement).toBe(document.body)
+    })
+
+    it('leaves the focus alone when the dismissed message did not hold it', async () => {
+      const save = outside()
+      const w = mountHost()
+      const close = message.info('Background', 0)
+      message.info('Other', 0)
+      await flushPromises()
+      save.focus()
+      close()
+      await flushPromises()
+      expect(texts(w)).toEqual(['Other'])
+      expect(document.activeElement).toBe(save)
+    })
+  })
+
+  it('has one root element, so attributes fall through to the host', () => {
+    const w = mountHost({ attrs: { class: 'print:hidden', 'data-testid': 'toasts' } })
+    expect(w.element.tagName).toBe('DIV')
+    expect(w.classes()).toEqual(expect.arrayContaining(['i-toast', 'print:hidden']))
+    expect(w.attributes('data-testid')).toBe('toasts')
+  })
+
   it('toast matches its contract', () => {
     expectContract(IToast, 'toast')
   })

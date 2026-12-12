@@ -35,6 +35,8 @@ const ICON_TONES: Record<string, string> = {
 const Content: FunctionalComponent<{ content: ToastContent }> = (props) => props.content
 Content.props = ['content']
 
+// Layout of the root: bottom right from 640px, full width along the bottom on a phone; only the messages take
+// pointer events. (This note is not in the template: a comment at its root would make the root a fragment.)
 let host: HTMLElement | null = null
 const setHost = (el: unknown) => {
   host = el as HTMLElement | null
@@ -61,9 +63,43 @@ async function announce(toast: Toast<ToastContent>) {
   region.value = text
 }
 
+// Focus must not be lost when the message that holds it is dismissed. `returnTo` is where the focus was before
+// it entered the stack.
+let returnTo: HTMLElement | null = null
+function onFocusIn(event: FocusEvent) {
+  const from = event.relatedTarget
+  if (from instanceof HTMLElement && host && !host.contains(from)) returnTo = from
+}
+const toastElements = () => Array.from(host?.querySelectorAll<HTMLElement>('[data-part="toast"]') ?? [])
+
+/** Index of the message that holds the focus and is not in `next`, or -1. Read before the list changes. */
+function focusedAndLeaving(next: Toast<ToastContent>[]): number {
+  const active = document.activeElement
+  const index = toastElements().findIndex((el) => el.contains(active))
+  if (index < 0) return -1
+  return next.some((t) => t.id === list.value[index]?.id) ? -1 : index
+}
+/** After the list changed: the message that took the place, else the one before, else where the focus came from. */
+async function restoreFocus(index: number, next: Toast<ToastContent>[]) {
+  await nextTick()
+  const target = next[index] ?? next[index - 1]
+  if (target) {
+    const el = toastElements().find((t) => t.dataset.id === target.id)
+    el?.querySelector<HTMLElement>('[data-part="dismiss"]')?.focus()
+    return
+  }
+  const back = returnTo
+  returnTo = null
+  if (back?.isConnected) back.focus()
+  // Nothing to return to: release the focus, so it is not left on a message that is going away.
+  else if (document.activeElement instanceof HTMLElement && host?.contains(document.activeElement)) document.activeElement.blur()
+}
+
 onMounted(() => {
   unsubscribe = queue.subscribe((next) => {
+    const leaving = focusedAndLeaving(next)
     list.value = next
+    if (leaving >= 0) void restoreFocus(leaving, next)
     const ids = new Set(next.map((t) => t.id))
     for (const id of announced.keys()) if (!ids.has(id)) announced.delete(id)
     for (const toast of next) {
@@ -77,6 +113,7 @@ onBeforeUnmount(() => {
   unsubscribe?.()
   unsubscribe = null
   host = null
+  returnTo = null
 })
 
 // Swipe right to dismiss, touch only. The drag is written straight to the element; nothing here is reactive.
@@ -104,8 +141,11 @@ function onPointerEnd(event: PointerEvent, id: string) {
 </script>
 
 <template>
-  <!-- Bottom right from 640px; full width along the bottom on a phone. Only the messages take pointer events. -->
-  <div :ref="setHost" class="i-toast pointer-events-none fixed inset-x-0 bottom-0 z-2000 p-4 sm:left-auto sm:w-104 sm:max-w-full">
+  <div
+    :ref="setHost"
+    class="i-toast pointer-events-none fixed inset-x-0 bottom-0 z-2000 p-4 sm:left-auto sm:w-104 sm:max-w-full"
+    @focusin="onFocusIn"
+  >
     <div class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-part="announcer">{{ polite }}</div>
     <div class="sr-only" role="alert" aria-live="assertive" aria-atomic="true" data-part="announcer">{{ assertive }}</div>
     <!-- Leaving: the entry animation is dropped first, because its filled end state would hold the opacity at 1. -->

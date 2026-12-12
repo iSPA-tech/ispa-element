@@ -78,6 +78,9 @@ when the host appears.
 - Each message has a dismiss button. Escape dismisses the message that holds the focus. On a touch screen a
   swipe to the right dismisses.
 - Position: bottom right from 640px; full width along the bottom on a phone.
+- Focus is never lost: when the message that holds the focus is dismissed, the focus moves to the next message's
+  dismiss button, or to the previous one. When none is left it returns to the element that had the focus before
+  the stack.
 
 ## Accessibility
 
