@@ -63,13 +63,21 @@ export async function checkKeyboard(page: Page, example: string) {
 export async function checkReducedMotion(page: Page, example: string, actions: GateAction[]) {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openExample(page, example)
+  // Baseline: let page-load transitions end before the first action. The tokens clamp gives every element a
+  // 0.01ms transition, so the stylesheet arriving (tab-size 8 -> 4 on <html>) starts one per element, each a
+  // frame after its parent, and headless Chromium only produces frames on demand. Polling on rAF drives them.
+  // An example that animates forever on load fails here.
+  await page
+    .waitForFunction(() => document.getAnimations().every((a) => a.playState === 'finished'), null, {
+      polling: 'raf',
+      timeout: 5_000,
+    })
+    .catch(() => {
+      throw new Error('animations still running 5s after load under reduced motion')
+    })
   for (const [i, action] of actions.entries()) {
     await action(page)
     await page.waitForTimeout(50)
-    // Headless Chromium produces no frame while nothing needs painting, so a clamped 0.01ms transition on a
-    // non-painting property (tab-size, set when the stylesheet arrives) would stay at currentTime 0 forever.
-    // Two frames let every finished animation report as finished; an infinite or long one still shows as running.
-    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
     const running = await page.evaluate(() =>
       document.getAnimations().filter((a) => a.playState !== 'finished').map((a) => `${a.constructor.name}:${a.playState}`),
     )
