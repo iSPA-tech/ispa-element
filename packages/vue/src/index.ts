@@ -1,0 +1,5 @@
+export { IspaElement } from './plugin'
+export { ISPA_ELEMENT_CONFIG, useIspaConfig, type IspaElementOptions } from './config'
+export { IspaElementResolver, type ComponentResolver, type ResolvedComponent } from './resolver'
+export * from './components/index'
+export { IspaElement as default } from './plugin'
