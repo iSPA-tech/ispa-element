@@ -1,0 +1,15 @@
+/*
+ * Opt-in dark variant for consumers that have none. Matches the three ways the tokens switch to dark:
+ * `.dark`, `[data-theme="dark"]`, and the OS preference unless the page forces light.
+ * tokens.css never declares this, so a consumer's own `@custom-variant dark` keeps its meaning.
+ */
+@custom-variant dark {
+  &:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:not(.light, .light *, [data-theme="light"], [data-theme="light"] *)) {
+      @slot;
+    }
+  }
+}
