@@ -1,0 +1,107 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ispa.io/schemas/element-contract.json",
+  "title": "iSPA Element component contract (front matter)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "status", "summary", "anatomy", "api", "states", "keyboard", "aria", "motion", "footprint", "strings", "depends_on", "gate"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "status": { "enum": ["stable", "beta", "planned"] },
+    "summary": { "type": "string", "minLength": 1 },
+    "anatomy": { "type": "array", "items": { "type": "string" } },
+    "api": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["props", "slots", "events"],
+      "properties": {
+        "props": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type"],
+            "properties": {
+              "type": { "type": "string" },
+              "default": {},
+              "values": { "type": "array" },
+              "since": { "type": "string" },
+              "deprecated_alias": { "type": "string" }
+            }
+          }
+        },
+        "slots": { "type": "array", "items": { "type": "string" } },
+        "events": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "states": { "type": "array", "items": { "type": "string" } },
+    "keyboard": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["keys", "action"],
+        "properties": {
+          "keys": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "action": { "type": "string" },
+          "wraps": { "type": "boolean" }
+        }
+      }
+    },
+    "aria": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["attributes"],
+      "properties": {
+        "role": { "type": "string" },
+        "item_role": { "type": "string" },
+        "attributes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "motion": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["part", "property", "duration", "curve", "reduced"],
+        "properties": {
+          "part": { "type": "string" },
+          "property": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "duration": { "type": "string" },
+          "curve": { "type": "string" },
+          "delay": { "type": "string" },
+          "stagger": { "type": "string" },
+          "reduced": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "footprint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width"],
+      "properties": {
+        "width": { "enum": ["fluid", "fixed"] },
+        "min_width": { "type": "string" },
+        "height": { "type": "string" }
+      }
+    },
+    "strings": { "type": "object", "additionalProperties": { "type": "string" } },
+    "depends_on": { "type": "array", "items": { "type": "string" } },
+    "gate": {
+      "type": "array",
+      "items": { "enum": ["light", "dark", "375px", "keyboard", "reduced-motion", "axe", "no-console-errors"] }
+    },
+    "replaces": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["antd"],
+      "properties": {
+        "antd": { "type": "string", "minLength": 1 },
+        "props": { "type": "object", "additionalProperties": { "type": "string" } },
+        "events": { "type": "object", "additionalProperties": { "type": "string" } },
+        "slots": { "type": "object", "additionalProperties": { "type": "string" } },
+        "unsupported": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}
