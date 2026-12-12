@@ -32,4 +32,6 @@ const Example = computed(() => {
       </ul>
     </nav>
   </main>
+  <!-- One toast host for the whole app, outside the example root: it is fixed to the viewport. -->
+  <i-toast />
 </template>

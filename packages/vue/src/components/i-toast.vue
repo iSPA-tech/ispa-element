@@ -1,0 +1,163 @@
+<!--
+  What it does: Host for short messages that stack in a corner and leave by themselves, raised from code with message or useToast.
+  How to use it: props none; slots none; events none.
+  Footprint: fixed, min-width full width up to 640px, 384px from 640px.
+  Needs: none.
+  Docs: https://element.ispa.io/components/toast
+-->
+<script setup lang="ts">
+import type { Toast } from '@ispa-tech/element-core'
+import { nextTick, onBeforeUnmount, onMounted, ref, shallowRef, type FunctionalComponent } from 'vue'
+import { useIspaConfig } from '../config'
+import { CLOSE_ICON, STATUS_ICONS } from '../icons'
+import { toastQueue, type ToastContent } from '../toast'
+
+defineOptions({ name: 'IToast' })
+
+const config = useIspaConfig()
+const queue = toastQueue()
+
+const list = shallowRef<Toast<ToastContent>[]>([])
+// Text of the two hidden live regions. They exist before any message, which is what makes a screen reader
+// announce reliably; the visible messages are not live regions themselves.
+const polite = ref('')
+const assertive = ref('')
+
+// Literal class names so the Tailwind scanner finds them.
+const ICON_TONES: Record<string, string> = {
+  info: 'text-info',
+  success: 'text-success',
+  warning: 'text-warning',
+  danger: 'text-danger',
+}
+
+// Renders a VNode passed as content (a link, an Undo button).
+const Content: FunctionalComponent<{ content: ToastContent }> = (props) => props.content
+Content.props = ['content']
+
+let host: HTMLElement | null = null
+const setHost = (el: unknown) => {
+  host = el as HTMLElement | null
+}
+let unsubscribe: (() => void) | null = null
+// What has been announced, by toast id, so a message is announced once and again only when it is replaced.
+const announced = new Map<string, ToastContent>()
+
+async function announce(toast: Toast<ToastContent>) {
+  let text = typeof toast.content === 'string' ? toast.content : ''
+  if (!text) {
+    // VNode content: read the words it rendered.
+    await nextTick()
+    // Matched by dataset, not by a selector: an id is a caller's key and may hold any character.
+    const el = Array.from(host?.querySelectorAll<HTMLElement>('[data-part="toast"]') ?? []).find((t) => t.dataset.id === toast.id)
+    text = el?.querySelector('[data-part="content"]')?.textContent?.trim() ?? ''
+  }
+  const region = toast.variant === 'danger' ? assertive : polite
+  if (region.value === text) {
+    // The same words again: empty the region first, or nothing is announced.
+    region.value = ''
+    await nextTick()
+  }
+  region.value = text
+}
+
+onMounted(() => {
+  unsubscribe = queue.subscribe((next) => {
+    list.value = next
+    const ids = new Set(next.map((t) => t.id))
+    for (const id of announced.keys()) if (!ids.has(id)) announced.delete(id)
+    for (const toast of next) {
+      if (announced.get(toast.id) === toast.content) continue
+      announced.set(toast.id, toast.content)
+      void announce(toast)
+    }
+  })
+})
+onBeforeUnmount(() => {
+  unsubscribe?.()
+  unsubscribe = null
+  host = null
+})
+
+// Swipe right to dismiss, touch only. The drag is written straight to the element; nothing here is reactive.
+const SWIPE_DISMISS = 80
+const drags = new WeakMap<EventTarget, { start: number; dx: number }>()
+
+function onPointerDown(event: PointerEvent) {
+  if (event.pointerType !== 'touch' || !event.currentTarget) return
+  drags.set(event.currentTarget, { start: event.clientX, dx: 0 })
+}
+function onPointerMove(event: PointerEvent) {
+  const drag = event.currentTarget && drags.get(event.currentTarget)
+  if (!drag) return
+  drag.dx = Math.max(0, event.clientX - drag.start)
+  ;(event.currentTarget as HTMLElement).style.setProperty('--dx', `${drag.dx}px`)
+}
+function onPointerEnd(event: PointerEvent, id: string) {
+  const el = event.currentTarget as HTMLElement | null
+  const drag = el && drags.get(el)
+  if (!el || !drag) return
+  drags.delete(el)
+  if (event.type === 'pointerup' && drag.dx > SWIPE_DISMISS) queue.dismiss(id)
+  else el.style.setProperty('--dx', '0px')
+}
+</script>
+
+<template>
+  <!-- Bottom right from 640px; full width along the bottom on a phone. Only the messages take pointer events. -->
+  <div :ref="setHost" class="i-toast pointer-events-none fixed inset-x-0 bottom-0 z-2000 p-4 sm:left-auto sm:w-104 sm:max-w-full">
+    <div class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-part="announcer">{{ polite }}</div>
+    <div class="sr-only" role="alert" aria-live="assertive" aria-atomic="true" data-part="announcer">{{ assertive }}</div>
+    <!-- Leaving: the entry animation is dropped first, because its filled end state would hold the opacity at 1. -->
+    <TransitionGroup
+      tag="div"
+      class="flex flex-col gap-2"
+      leave-active-class="animate-none transition-opacity duration-fast ease-standard"
+      leave-to-class="opacity-0"
+    >
+      <div
+        v-for="toast in list"
+        :key="toast.id"
+        class="pointer-events-auto flex translate-x-(--dx) touch-pan-y animate-slide-in items-start gap-3 rounded-lg bg-surface p-3 text-sm text-ink shadow-lg inset-ring inset-ring-border"
+        :data-id="toast.id"
+        :data-variant="toast.variant"
+        data-part="toast"
+        @mouseenter="queue.pause(toast.id)"
+        @mouseleave="queue.resume(toast.id)"
+        @focusin="queue.pause(toast.id)"
+        @focusout="queue.resume(toast.id)"
+        @keydown.esc="queue.dismiss(toast.id)"
+        @pointerdown="onPointerDown"
+        @pointermove="onPointerMove"
+        @pointerup="onPointerEnd($event, toast.id)"
+        @pointercancel="onPointerEnd($event, toast.id)"
+      >
+        <!-- motion-reduce: an endless spin never settles under the tokens clamp; the ring stands still there. -->
+        <span
+          v-if="toast.variant === 'loading'"
+          class="m-0.5 size-4 shrink-0 animate-spin rounded-full border-2 border-current border-r-transparent text-ink-muted motion-reduce:animate-none"
+          aria-hidden="true"
+          data-part="icon"
+        />
+        <svg v-else class="size-5 shrink-0" :class="ICON_TONES[toast.variant]" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-part="icon">
+          <path fill-rule="evenodd" clip-rule="evenodd" :d="STATUS_ICONS[toast.variant]" />
+        </svg>
+        <div class="min-w-0 flex-1 wrap-break-word" data-part="content">
+          <template v-if="typeof toast.content === 'string'">{{ toast.content }}</template>
+          <Content v-else :content="toast.content" />
+        </div>
+        <button
+          type="button"
+          class="-m-1 inline-flex shrink-0 cursor-pointer rounded-md p-1 text-ink-muted hover:bg-surface-hover hover:text-ink"
+          :aria-label="config.t('ispa.toast.dismiss', 'Dismiss')"
+          data-part="dismiss"
+          @click="queue.dismiss(toast.id)"
+        >
+          <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd" :d="CLOSE_ICON" />
+          </svg>
+        </button>
+      </div>
+    </TransitionGroup>
+  </div>
+</template>
