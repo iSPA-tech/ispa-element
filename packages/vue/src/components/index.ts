@@ -1,5 +1,7 @@
 // Every export here is registered by the plugin, and the resolver maps tags to these names.
+export { default as IAlert } from './i-alert.vue'
 export { default as IAttentionStrip } from './i-attention-strip.vue'
+export { default as IBadge } from './i-badge.vue'
 export { default as IBox } from './i-box.vue'
 export { default as IButton } from './i-button.vue'
 export { default as IChart } from './i-chart.vue'
