@@ -1,0 +1,84 @@
+---
+id: segmented
+status: beta
+summary: Switch between two to five options, with an indicator that slides to the chosen one.
+anatomy: [root, indicator, option]
+api:
+  props:
+    modelValue: { type: string | number | null, default: null }
+    options: { type: array, default: [] }
+    size: { type: string, default: md, values: [sm, md] }
+    ariaLabel: { type: string, default: '' }
+  slots: []
+  events: [update:modelValue, change]
+states: [idle, hover, focus-visible, selected, disabled]
+keyboard:
+  - { keys: [ArrowRight, ArrowDown], action: select and focus the next option, wraps: true }
+  - { keys: [ArrowLeft, ArrowUp], action: select and focus the previous option, wraps: true }
+  - { keys: [Home], action: select and focus the first option }
+  - { keys: [End], action: select and focus the last option }
+  - { keys: [Space, Enter], action: select the focused option }
+  - { keys: [Tab], action: 'enter the group on the selected option, then leave it' }
+aria:
+  role: radiogroup
+  item_role: radio
+  attributes: [aria-checked, aria-label, aria-disabled]
+motion:
+  - part: indicator
+    property: [translate, width]
+    duration: base
+    curve: selection
+    reduced: sits on the chosen option at once
+  - part: option
+    property: [color]
+    duration: base
+    curve: standard
+    reduced: changes at once
+footprint: { width: fixed, height: '28px sm, 36px md' }
+strings: {}
+depends_on: []
+gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
+replaces:
+  antd: a-segmented
+  props: { value: modelValue, options: options, size: size }
+  events: { change: change }
+  unsupported: [block, vertical, shape, 'option icon', 'option className']
+---
+
+# Segmented
+
+A single choice among a few options that are all visible. For more than five options, or for options with
+long text, use a select or a radio list.
+
+## Options
+
+```ts
+{ label: string; value: string | number; disabled?: boolean }
+```
+
+Two to five options; a development build warns outside that range. Labels do not wrap. When the group is wider
+than its container it scrolls sideways inside itself, so the page never overflows.
+
+## Value
+
+`v-model` holds the `value` of the chosen option. Choosing emits `update:modelValue`, then `change`, both with
+the value. Choosing the option that is already chosen emits nothing. A value that matches no option shows no
+indicator, and the first enabled option takes the tab stop.
+
+## Keyboard
+
+The group is one tab stop: Tab lands on the chosen option. Arrow keys move the choice and the focus together
+and wrap around; Home and End go to the ends. Disabled options are skipped; they stay visible and are marked
+`aria-disabled`.
+
+## Indicator
+
+The indicator is measured, not computed: it takes the offset and width of the chosen option, so labels of any
+length work. It is measured again when the group changes size (a longer translation, a font that loads late, a
+narrower container). The first placement has no transition.
+
+The curve is the token `--ease-selection`: standard in the calm preset, spring in the expressive one.
+
+## Naming
+
+Give the group a name with `ariaLabel`, or `aria-labelledby` when a visible heading names it.

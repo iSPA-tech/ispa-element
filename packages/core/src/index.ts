@@ -1,3 +1,5 @@
 export { prefersReducedMotion, readDuration } from './motion.ts'
 export { createCleanup } from './cleanup.ts'
 export { countUp, odometerDigits, type CountUpHandle, type CountUpOptions } from './count.ts'
+export { measureIndicator, observeIndicator, type IndicatorMeasure } from './indicator.ts'
+export { rovingKeys } from './roving.ts'
