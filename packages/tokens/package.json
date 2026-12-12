@@ -4,14 +4,27 @@
   "description": "iSPA Element design tokens: Tailwind 4 @theme, light and dark semantics, calm and expressive motion.",
   "license": "MIT",
   "type": "module",
-  "files": ["tokens.css", "dark-variant.css"],
+  "files": [
+    "tokens.css",
+    "dark-variant.css",
+    "system-dark.css"
+  ],
   "exports": {
     ".": "./tokens.css",
-    "./dark-variant.css": "./dark-variant.css"
+    "./dark-variant.css": "./dark-variant.css",
+    "./system-dark.css": "./system-dark.css"
   },
-  "publishConfig": { "access": "public" },
-  "repository": { "type": "git", "url": "git+https://github.com/iSPA-tech/ispa-element.git", "directory": "packages/tokens" },
-  "peerDependencies": { "tailwindcss": ">=4.2" },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iSPA-tech/ispa-element.git",
+    "directory": "packages/tokens"
+  },
+  "peerDependencies": {
+    "tailwindcss": ">=4.2"
+  },
   "scripts": {
     "test": "vitest run",
     "lint": "tsc --noEmit"

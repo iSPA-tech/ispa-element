@@ -3,6 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { compileWith, TOKENS_IMPORT } from './compile'
 
 const squash = (s: string) => s.replace(/\s+/g, '')
+const systemDark = readFileSync(new URL('../system-dark.css', import.meta.url), 'utf8')
+const declarations = (block: string) =>
+  Object.fromEntries([...block.matchAll(/([\w-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2]!.trim()]))
 const tokensSource = readFileSync(new URL('../tokens.css', import.meta.url), 'utf8')
 
 describe('tokens.css', () => {
@@ -37,10 +40,22 @@ describe('tokens.css', () => {
     expect(squash(rule)).toBe('.dark\\:bg-surface:where(.dark,.dark*)')
   })
 
-  it('dark selectors cover class, attribute and OS', async () => {
+  it('default tokens ignore OS scheme', async () => {
     const out = await compileWith(TOKENS_IMPORT, [])
     expect(out).toContain('.dark')
     expect(out).toContain('[data-theme="dark"]')
-    expect(out).toContain('prefers-color-scheme: dark')
+    expect(out).not.toContain('prefers-color-scheme')
+  })
+
+  it('system-dark follows OS unless light is chosen', () => {
+    expect(systemDark).toMatch(/@media \(prefers-color-scheme: dark\)/)
+    expect(systemDark).toContain(':root:not(.light):not([data-theme="light"])')
+  })
+
+  it('system-dark values equal the .dark values', () => {
+    const fromTokens = declarations(tokensSource.match(/\.dark,\n\[data-theme="dark"\] \{([\s\S]*?)\n\}/)![1]!)
+    const fromSystem = declarations(systemDark.match(/:not\(\[data-theme="light"\]\) \{([\s\S]*?)\n  \}/)![1]!)
+    expect(Object.keys(fromTokens).length).toBeGreaterThan(10)
+    expect(fromSystem).toEqual(fromTokens)
   })
 })
