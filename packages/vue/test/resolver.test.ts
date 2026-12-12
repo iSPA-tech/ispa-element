@@ -15,7 +15,10 @@ describe('IspaElementResolver', () => {
     expect(resolve('i-unknown')).toBeUndefined()
   })
 
-  it('defaults to the exported components (none yet)', () => {
-    expect(IspaElementResolver()('i-button')).toBeUndefined()
+  it('defaults to the exported components', () => {
+    const fromPackage = IspaElementResolver()
+    expect(fromPackage('i-button')).toEqual({ name: 'IButton', from: '@ispa-tech/element-vue' })
+    expect(fromPackage('i-box')).toEqual({ name: 'IBox', from: '@ispa-tech/element-vue' })
+    expect(fromPackage('i-not-exported')).toBeUndefined()
   })
 })

@@ -1,3 +1,4 @@
 // Every export here is registered by the plugin, and the resolver maps tags to these names.
 export { default as IBox } from './i-box.vue'
+export { default as IButton } from './i-button.vue'
 export { default as IIcon } from './i-icon.vue'

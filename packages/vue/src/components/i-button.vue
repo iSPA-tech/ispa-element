@@ -1,0 +1,222 @@
+<!--
+  What it does: Action button that also renders as a link, with colour variants, four sizes and a loading state.
+  How to use it: props variant, shape, size, loading, disabled, block, as, to, href, nativeType, ariaLabel, title; slots icon, left, default, right; events click.
+  Footprint: fluid, height 26px xs, 28px sm, 36px md, 40px lg.
+  Needs: none.
+  Docs: https://element.ispa.io/components/button
+-->
+<script setup lang="ts">
+import { computed, getCurrentInstance, useAttrs, useSlots, type Component, type PropType } from 'vue'
+import { useIspaConfig } from '../config'
+
+// Attributes are bound by hand below so the class list is built once, in a fixed order.
+defineOptions({ name: 'IButton', inheritAttrs: false })
+
+const emit = defineEmits(['click'])
+
+const props = defineProps({
+  variant: { type: String, default: 'default' },
+  shape: { type: String, default: 'default' },
+  size: { type: String, default: 'sm' },
+  loading: { type: Boolean, default: false },
+  disabled: { type: Boolean, default: false },
+  block: { type: Boolean, default: false },
+  as: { type: String, default: 'button' },
+  to: { type: [String, Object, Array] as PropType<string | Record<string, unknown> | unknown[] | null>, default: null },
+  href: { type: String, default: '' },
+  nativeType: { type: String, default: 'button' },
+  ariaLabel: { type: String, default: '' },
+  title: { type: String, default: '' },
+})
+
+const attrs = useAttrs()
+const slots = useSlots()
+const config = useIspaConfig()
+// vue-router is never imported: the link component is the one the application registered, when it has a router.
+const routerLink = getCurrentInstance()?.appContext.components.RouterLink as Component | undefined
+
+// Disabled when explicitly disabled or while loading.
+const isDisabled = computed(() => props.disabled || props.loading)
+// A `to` target makes it a link even when `as` stays at its default: a plain <button> silently ignores `to`,
+// and pages pass `:to` without `as` throughout.
+const resolvedAs = computed(() => (props.as === 'button' && props.to ? 'router-link' : props.as))
+const isButton = computed(() => resolvedAs.value === 'button')
+const useRouterLink = computed(() => resolvedAs.value === 'router-link' && config.router && !!routerLink)
+const hasIconSlot = computed(() => Boolean(slots.icon))
+
+// Class strings below are the admin's, unchanged.
+const baseClass = 'inline-flex items-center justify-center gap-1.5 font-semibold inset-ring transition-all'
+const iconClass = 'i-button__icon'
+
+const sizeClasses: Record<string, string> = {
+  xs: 'px-2 py-[5px] text-xs',
+  sm: 'px-2.5 py-1.5 text-xs',
+  md: 'px-3 py-2 text-sm',
+  lg: 'px-3.5 py-2.5 text-sm',
+}
+
+const shapeClasses: Record<string, string> = {
+  flat: 'rounded-none',
+  default: 'rounded-md',
+  circle: 'rounded-full',
+}
+
+// Brand and neutral variants need no dark: classes, because the tokens swap in dark mode.
+const primaryClasses = 'bg-primary text-on-primary hover:bg-primary-hover inset-ring-transparent'
+const ghostClasses = 'bg-transparent text-ink-muted hover:bg-surface-sunken hover:text-ink inset-ring-transparent'
+const neutralClasses = 'bg-surface text-ink inset-ring-border-strong hover:bg-surface-hover'
+
+// Semantic variants use design tokens (soft fill, ink text). Raw colour names stay for existing call sites.
+const variantEnabledClasses: Record<string, string> = {
+  primary: primaryClasses,
+  ghost: ghostClasses,
+  neutral: neutralClasses,
+  'tone-success': 'bg-success-soft text-success-ink inset-ring-transparent hover:opacity-90',
+  'tone-warning': 'bg-warning-soft text-warning-ink inset-ring-transparent hover:opacity-90',
+  'tone-danger': 'bg-danger-soft text-danger-ink inset-ring-transparent hover:opacity-90',
+  'tone-info': 'bg-info-soft text-info-ink inset-ring-transparent hover:opacity-90',
+  gray:
+    'bg-gray-50 text-gray-600 inset-ring-gray-500/10 hover:bg-gray-100 ' +
+    'dark:bg-gray-400/10 dark:text-gray-400 dark:inset-ring-gray-400/20 dark:hover:bg-gray-400/20',
+  red:
+    'bg-red-50 text-red-700 inset-ring-red-600/10 hover:bg-red-100 ' +
+    'dark:bg-red-400/10 dark:text-red-400 dark:inset-ring-red-400/20 dark:hover:bg-red-400/20',
+  yellow:
+    'bg-yellow-50 text-yellow-800 inset-ring-yellow-600/20 hover:bg-yellow-100 ' +
+    'dark:bg-yellow-400/10 dark:text-yellow-500 dark:inset-ring-yellow-400/20 dark:hover:bg-yellow-400/20',
+  green:
+    'bg-green-50 text-green-700 inset-ring-green-600/20 hover:bg-green-100 ' +
+    'dark:bg-green-400/10 dark:text-green-400 dark:inset-ring-green-400/20 dark:hover:bg-green-400/20',
+  blue:
+    'bg-blue-50 text-blue-700 inset-ring-blue-700/10 hover:bg-blue-100 ' +
+    'dark:bg-blue-400/10 dark:text-blue-400 dark:inset-ring-blue-400/30 dark:hover:bg-blue-400/20',
+  indigo:
+    'bg-indigo-50 text-indigo-700 inset-ring-indigo-700/10 hover:bg-indigo-100 ' +
+    'dark:bg-indigo-400/10 dark:text-indigo-400 dark:inset-ring-indigo-400/30 dark:hover:bg-indigo-400/20',
+  purple:
+    'bg-purple-50 text-purple-700 inset-ring-purple-700/10 hover:bg-purple-100 ' +
+    'dark:bg-purple-400/10 dark:text-purple-400 dark:inset-ring-purple-400/30 dark:hover:bg-purple-400/20',
+  pink:
+    'bg-pink-50 text-pink-700 inset-ring-pink-700/10 hover:bg-pink-100 ' +
+    'dark:bg-pink-400/10 dark:text-pink-400 dark:inset-ring-pink-400/20 dark:hover:bg-pink-400/20',
+}
+
+const variantDisabledClasses: Record<string, string> = {
+  primary: 'bg-primary text-on-primary inset-ring-transparent',
+  ghost: 'bg-transparent text-ink-muted inset-ring-transparent',
+  neutral: 'bg-surface text-ink-faint inset-ring-border',
+  'tone-success': 'bg-success-soft text-success-ink inset-ring-transparent',
+  'tone-warning': 'bg-warning-soft text-warning-ink inset-ring-transparent',
+  'tone-danger': 'bg-danger-soft text-danger-ink inset-ring-transparent',
+  'tone-info': 'bg-info-soft text-info-ink inset-ring-transparent',
+  gray:
+    'bg-gray-50 text-gray-600 inset-ring-gray-500/10 ' +
+    'dark:bg-gray-400/10 dark:text-gray-400 dark:inset-ring-gray-400/20',
+  red:
+    'bg-red-50 text-red-700 inset-ring-red-600/10 ' +
+    'dark:bg-red-400/10 dark:text-red-400 dark:inset-ring-red-400/20',
+  yellow:
+    'bg-yellow-50 text-yellow-800 inset-ring-yellow-600/20 ' +
+    'dark:bg-yellow-400/10 dark:text-yellow-500 dark:inset-ring-yellow-400/20',
+  green:
+    'bg-green-50 text-green-700 inset-ring-green-600/20 ' +
+    'dark:bg-green-400/10 dark:text-green-400 dark:inset-ring-green-400/20',
+  blue:
+    'bg-blue-50 text-blue-700 inset-ring-blue-700/10 ' +
+    'dark:bg-blue-400/10 dark:text-blue-400 dark:inset-ring-blue-400/30',
+  indigo:
+    'bg-indigo-50 text-indigo-700 inset-ring-indigo-700/10 ' +
+    'dark:bg-indigo-400/10 dark:text-indigo-400 dark:inset-ring-indigo-400/30',
+  purple:
+    'bg-purple-50 text-purple-700 inset-ring-purple-700/10 ' +
+    'dark:bg-purple-400/10 dark:text-purple-400 dark:inset-ring-purple-400/30',
+  pink:
+    'bg-pink-50 text-pink-700 inset-ring-pink-700/10 ' +
+    'dark:bg-pink-400/10 dark:text-pink-400 dark:inset-ring-pink-400/20',
+}
+
+const variantKeyMap: Record<string, string> = {
+  default: 'neutral',
+  muted: 'ghost',
+  secondary: 'ghost',
+  success: 'tone-success',
+  warning: 'tone-warning',
+  danger: 'tone-danger',
+  info: 'tone-info',
+}
+
+const resolvedClass = computed(() => {
+  const key = variantKeyMap[props.variant] || props.variant
+  const variants = isDisabled.value ? variantDisabledClasses : variantEnabledClasses
+  return [
+    baseClass,
+    variants[key] || variants.gray,
+    sizeClasses[props.size] || sizeClasses.sm,
+    shapeClasses[props.shape] || shapeClasses.default,
+    props.block ? 'w-full' : null,
+    isDisabled.value ? 'pointer-events-none select-none opacity-40 cursor-not-allowed!' : null,
+    attrs.class,
+  ]
+})
+
+const resolvedTag = computed(() => {
+  if (useRouterLink.value) return routerLink as Component
+  return resolvedAs.value === 'router-link' || resolvedAs.value === 'a' ? 'a' : 'button'
+})
+
+// Only the attributes that apply to the rendered tag: an `href: undefined` handed to RouterLink overrides the
+// href it resolves, so a router link would end up with no href (no open-in-new-tab, no URL on hover).
+const elementBindings = computed(() => {
+  const bindings: Record<string, unknown> = {}
+  if (resolvedAs.value === 'router-link' && props.to) {
+    if (useRouterLink.value) bindings.to = props.to
+    // Without a router only a string target can be an href.
+    else if (typeof props.to === 'string') bindings.href = props.to
+  }
+  if (resolvedAs.value === 'a' && props.href) bindings.href = props.href
+  if (isButton.value) {
+    if (props.nativeType) bindings.type = props.nativeType
+    bindings.disabled = isDisabled.value
+  }
+  return bindings
+})
+
+const attrsWithoutClass = computed(() => {
+  const { class: _class, ...rest } = attrs
+  return rest
+})
+
+const spinnerClass = computed(() => {
+  const sizeClass = props.size === 'lg' || props.size === 'md' ? 'h-4 w-4' : 'h-3 w-3'
+  return `${sizeClass} rounded-full border-2 border-current border-r-transparent animate-spin`
+})
+
+function handleClick(event: MouseEvent) {
+  if (isDisabled.value) {
+    event.preventDefault()
+    event.stopPropagation()
+    return
+  }
+  emit('click', event)
+}
+</script>
+
+<template>
+  <component
+    :is="resolvedTag"
+    :aria-busy="loading ? 'true' : undefined"
+    :aria-disabled="isDisabled ? 'true' : undefined"
+    :aria-label="ariaLabel || undefined"
+    :class="resolvedClass"
+    :tabindex="isDisabled && !isButton ? -1 : undefined"
+    :title="title || undefined"
+    v-bind="{ ...elementBindings, ...attrsWithoutClass }"
+    @click="handleClick"
+  >
+    <span v-if="loading" :class="[iconClass, spinnerClass]" aria-hidden="true" />
+    <slot v-else-if="hasIconSlot" name="icon" />
+    <slot name="left" />
+    <slot />
+    <slot name="right" />
+  </component>
+</template>
