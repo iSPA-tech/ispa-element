@@ -1,7 +1,7 @@
 <!--
   What it does: Placeholder for a list or panel with nothing in it, with an icon, a title, a short explanation and one action.
   How to use it: props icon, title, description; slots action; events none.
-  Footprint: fluid width; 100px image area, 8px gap and a 22px title, 130px high with a title only, no vertical padding (Ant Design Vue 4 empty).
+  Footprint: fluid, height 130px with a title only: 100px image area, 8px gap and a 22px title, no vertical padding (Ant Design Vue 4 empty).
   Needs: icon.
   Docs: https://element.ispa.io/components/empty
 -->

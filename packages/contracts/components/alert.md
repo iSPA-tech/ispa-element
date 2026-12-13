@@ -23,7 +23,7 @@ aria:
   role: alert
   attributes: [aria-label]
 motion: []
-footprint: { width: fluid }
+footprint: { width: fluid, height: '40px with a message only, 88px with a title and a description, no outer margin (Ant Design Vue 4 alert)' }
 strings:
   ispa.alert.dismiss: Dismiss
 depends_on: []

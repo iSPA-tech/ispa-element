@@ -49,7 +49,7 @@ motion:
     duration: fast
     curve: standard
     reduced: turns at once
-footprint: { width: fluid, min_width: '120px; full width inside a form item', height: '26px xs, 28px sm, 32px base, 36px md, 40px lg; multiple grows with its tags' }
+footprint: { width: fluid, min_width: '120px; full width inside a form item (no minimum there)', height: '26px xs, 28px sm, 32px base, 36px md, 40px lg; multiple grows with its tags' }
 strings:
   ispa.select.empty: No data
   ispa.select.clear: Clear

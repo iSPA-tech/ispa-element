@@ -15,7 +15,7 @@ keyboard: []
 aria:
   attributes: []
 motion: []
-footprint: { width: fluid }
+footprint: { width: fluid, height: '130px with a title only: 100px image area, 8px gap and a 22px title, no vertical padding (Ant Design Vue 4 empty)' }
 strings:
   ispa.empty.title: Nothing here yet
 depends_on: [icon]

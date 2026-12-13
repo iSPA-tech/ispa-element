@@ -1,7 +1,7 @@
 <!--
   What it does: Inline message in a status colour, with an icon, an optional title and an optional dismiss button.
   How to use it: props modelValue, variant, title, dismissible, accent, message, description, showIcon; slots default, title, action; events update:modelValue, close.
-  Footprint: fluid width; 40px high with a message only, 88px with a title and a description, no outer margin (Ant Design Vue 4 alert).
+  Footprint: fluid, height 40px with a message only, 88px with a title and a description, no outer margin (Ant Design Vue 4 alert).
   Needs: none.
   Docs: https://element.ispa.io/components/alert
 -->
