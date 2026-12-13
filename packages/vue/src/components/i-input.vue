@@ -1,7 +1,7 @@
 <!--
   What it does: Single-line text field with an optional clear button, character count, password toggle, search button, and text attached before or after it.
   How to use it: props modelValue, defaultValue, type, size, placeholder, disabled, readonly, maxlength, allowClear, showCount, visibilityToggle, addonBefore, addonAfter, status; slots prefix, suffix, addonBefore, addonAfter; events update:modelValue, change, input, pressEnter, search, focus, blur.
-  Footprint: fluid, height 26px xs, 28px sm, 32px base, 36px md, 40px lg.
+  Footprint: fluid, height 24px xs, 28px sm, 32px base, 36px md, 40px lg.
   Needs: none.
   Docs: https://element.ispa.io/components/input
 -->

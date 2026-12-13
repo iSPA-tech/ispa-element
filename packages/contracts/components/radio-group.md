@@ -25,7 +25,7 @@ aria:
   item_role: radio
   attributes: [aria-label, aria-labelledby]
 motion: []
-footprint: { width: fluid, height: 'button segments: 26px xs, 28px sm, 32px base, 36px md, 40px lg' }
+footprint: { width: fluid, height: 'button segments: 24px xs, 28px sm, 32px base, 36px md, 40px lg' }
 strings: {}
 depends_on: [radio, radio-button]
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]

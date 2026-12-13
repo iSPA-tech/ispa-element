@@ -20,7 +20,7 @@ motion:
     duration: fast
     curve: standard
     reduced: changes state at once
-footprint: { width: fixed, min_width: 'the label plus 30px at base', height: '26px xs, 28px sm, 32px base, 36px md, 40px lg, from the group' }
+footprint: { width: fixed, min_width: 'the label plus 30px at base', height: '24px xs, 28px sm, 32px base, 36px md, 40px lg, from the group' }
 strings: {}
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]

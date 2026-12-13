@@ -1,7 +1,7 @@
 <!--
   What it does: Text field that suggests values while the person types; any text is allowed.
   How to use it: props modelValue, options, placeholder, disabled, allowClear, filterOption, size, status; slots none; events update:modelValue, change, search, select, clear, dropdownVisibleChange, focus, blur.
-  Footprint: fluid, height 26px xs, 28px sm, 32px base, 36px md, 40px lg.
+  Footprint: fluid, height 24px xs, 28px sm, 32px base, 36px md, 40px lg.
   Needs: none.
   Docs: https://element.ispa.io/components/auto-complete
 -->

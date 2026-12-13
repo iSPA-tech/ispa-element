@@ -26,7 +26,7 @@ aria:
   role: navigation
   attributes: [aria-current, aria-label, aria-disabled]
 motion: []
-footprint: { width: fluid, height: '32px base, 24px xs; the page size select is the select at xs, 26px, so a small row with the size changer is 2px taller than in ant-design' }
+footprint: { width: fluid, height: '32px base, 24px xs' }
 strings:
   ispa.pagination.label: Pagination
   ispa.pagination.prev: Previous Page

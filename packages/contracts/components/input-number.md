@@ -42,7 +42,7 @@ motion:
     duration: fast
     curve: standard
     reduced: appears at once
-footprint: { width: fixed, min_width: '90px by default; a width class on the root changes it', height: '26px xs, 28px sm, 32px base, 36px md, 40px lg' }
+footprint: { width: fixed, min_width: '90px by default; a width class on the root changes it', height: '24px xs, 28px sm, 32px base, 36px md, 40px lg' }
 strings:
   ispa.input-number.increase: Increase
   ispa.input-number.decrease: Decrease
@@ -87,7 +87,7 @@ It reports change and blur to the form item through the plugin option `formField
 
 ## Sizes
 
-The control scale: `xs` 26px, `sm` 28px, `base` 32px (default), `md` 36px, `lg` 40px. The width is 90px unless a
+The control scale: `xs` 24px, `sm` 28px, `base` 32px (default), `md` 36px, `lg` 40px. The width is 90px unless a
 class on the root sets another (`class="w-full"`).
 
 ## Replacing ant-design-vue

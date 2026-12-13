@@ -1,7 +1,7 @@
 <!--
   What it does: One choice of a radio group, drawn as a segment of a joined row of buttons.
   How to use it: props value, disabled; slots default; events change.
-  Footprint: fixed, min-width the label plus 30px at base, height 26px xs, 28px sm, 32px base, 36px md, 40px lg, from the group.
+  Footprint: fixed, min-width the label plus 30px at base, height 24px xs, 28px sm, 32px base, 36px md, 40px lg, from the group.
   Needs: none.
   Docs: https://element.ispa.io/components/radio-button
 -->

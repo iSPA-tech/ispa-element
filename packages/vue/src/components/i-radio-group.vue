@@ -1,7 +1,7 @@
 <!--
   What it does: Set of radios or joined button segments that holds the one chosen value.
   How to use it: props modelValue, options, disabled, name, optionType, buttonStyle, size; slots default; events update:modelValue, change.
-  Footprint: fluid, height button segments: 26px xs, 28px sm, 32px base, 36px md, 40px lg.
+  Footprint: fluid, height button segments: 24px xs, 28px sm, 32px base, 36px md, 40px lg.
   Needs: radio, radio-button.
   Docs: https://element.ispa.io/components/radio-group
 -->

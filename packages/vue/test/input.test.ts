@@ -179,7 +179,7 @@ describe('IInput', () => {
   })
 
   it('has the control heights of its contract, and a base input is as tall as a base button', () => {
-    expect(CONTROL_HEIGHT_PX).toEqual({ xs: 26, sm: 28, base: 32, md: 36, lg: 40 })
+    expect(CONTROL_HEIGHT_PX).toEqual({ xs: 24, sm: 28, base: 32, md: 36, lg: 40 })
     for (const size of ['xs', 'sm', 'base', 'md', 'lg'] as const) {
       const w = mountInput({ size })
       expect(w.classes(), size).toContain(CONTROL_HEIGHT[size])

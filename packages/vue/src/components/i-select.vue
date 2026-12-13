@@ -1,7 +1,7 @@
 <!--
   What it does: Field that chooses one or several options from a list, with search, tags, option groups and long lists.
   How to use it: props modelValue, options, fieldNames, mode, placeholder, disabled, allowClear, showSearch, filterOption, optionFilterProp, loading, notFoundContent, maxTagCount, labelInValue, tokenSeparators, size, status; slots default, option, tagRender, notFoundContent; events update:modelValue, change, search, select, deselect, clear, dropdownVisibleChange, focus, blur.
-  Footprint: fluid, min-width 120px; full width inside a form item (no minimum there), height 26px xs, 28px sm, 32px base, 36px md, 40px lg; multiple grows with its tags.
+  Footprint: fluid, min-width 120px; full width inside a form item (no minimum there), height 24px xs, 28px sm, 32px base, 36px md, 40px lg; multiple grows with its tags.
   Needs: select-option, select-opt-group.
   Docs: https://element.ispa.io/components/select
 -->
@@ -391,7 +391,7 @@ const inputAttrs = computed(() => {
   return rest
 })
 // Literal class names so the Tailwind scanner finds them.
-const MIN_HEIGHT: Record<string, string> = { xs: 'min-h-[26px]', sm: 'min-h-7', base: 'min-h-8', md: 'min-h-9', lg: 'min-h-10' }
+const MIN_HEIGHT: Record<string, string> = { xs: 'min-h-6', sm: 'min-h-7', base: 'min-h-8', md: 'min-h-9', lg: 'min-h-10' }
 const PADDING: Record<string, string> = { xs: 'pl-2 pr-1.5', sm: 'pl-2 pr-1.5', base: 'pl-[11px] pr-2', md: 'pl-3 pr-2', lg: 'pl-3 pr-2.5' }
 
 defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(), open, close, input })

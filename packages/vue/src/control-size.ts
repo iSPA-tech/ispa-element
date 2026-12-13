@@ -2,18 +2,19 @@
  * One height scale for every control (button, input, input-number, select, auto-complete): a size name means the
  * same height everywhere, so a `base` input sits level with a `base` button.
  *
- *   xs 26px, sm 28px, base 32px, md 36px, lg 40px
+ *   xs 24px, sm 28px, base 32px, md 36px, lg 40px
  *
- * Ant Design's small, middle and large are 24, 32 and 40px: the codemod writes xs, base and lg for them.
+ * Ant Design's small, middle and large are 24, 32 and 40px: the codemod writes xs, base and lg for them, so the
+ * heights match.
  */
 import { normalizeClass } from 'vue'
 
 export type ControlSize = 'xs' | 'sm' | 'base' | 'md' | 'lg'
 
-export const CONTROL_HEIGHT_PX: Record<ControlSize, number> = { xs: 26, sm: 28, base: 32, md: 36, lg: 40 }
+export const CONTROL_HEIGHT_PX: Record<ControlSize, number> = { xs: 24, sm: 28, base: 32, md: 36, lg: 40 }
 
 // Literal class names so the Tailwind scanner finds them.
-export const CONTROL_HEIGHT: Record<ControlSize, string> = { xs: 'h-[26px]', sm: 'h-7', base: 'h-8', md: 'h-9', lg: 'h-10' }
+export const CONTROL_HEIGHT: Record<ControlSize, string> = { xs: 'h-6', sm: 'h-7', base: 'h-8', md: 'h-9', lg: 'h-10' }
 /** Text size and side padding of a field of that height. */
 export const FIELD_TEXT: Record<ControlSize, string> = { xs: 'text-xs', sm: 'text-xs', base: 'text-sm', md: 'text-sm', lg: 'text-base' }
 export const FIELD_PADDING: Record<ControlSize, string> = { xs: 'px-2', sm: 'px-2', base: 'px-[11px]', md: 'px-3', lg: 'px-3' }

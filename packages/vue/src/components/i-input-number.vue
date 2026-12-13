@@ -1,7 +1,7 @@
 <!--
   What it does: Number field with limits, a step, fixed decimals, and a formatter for units or grouping.
   How to use it: props modelValue, min, max, step, precision, formatter, parser, size, placeholder, disabled, readonly, controls, keyboard, addonBefore, addonAfter, status; slots addonBefore, addonAfter; events update:modelValue, change, pressEnter, step, focus, blur.
-  Footprint: fixed, min-width 90px by default; a width class on the root changes it, height 26px xs, 28px sm, 32px base, 36px md, 40px lg.
+  Footprint: fixed, min-width 90px by default; a width class on the root changes it, height 24px xs, 28px sm, 32px base, 36px md, 40px lg.
   Needs: none.
   Docs: https://element.ispa.io/components/input-number
 -->

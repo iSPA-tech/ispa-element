@@ -30,7 +30,7 @@
 
     // Class strings below are the Vue component's, unchanged.
     $sizes = [
-        'xs' => 'px-2 py-[5px] text-xs',
+        'xs' => 'px-2 py-1 text-xs',
         'sm' => 'px-2.5 py-1.5 text-xs',
         // 32px, the height of a base input. The others get their height from the padding.
         'base' => 'h-8 px-3 text-sm',

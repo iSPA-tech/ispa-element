@@ -33,7 +33,7 @@ motion:
     duration: fast
     curve: standard
     reduced: changes state at once
-footprint: { width: fluid, height: '26px xs, 28px sm, 32px base, 36px md, 40px lg' }
+footprint: { width: fluid, height: '24px xs, 28px sm, 32px base, 36px md, 40px lg' }
 strings:
   ispa.input.clear: Clear
   ispa.input.show_password: Show password
@@ -105,7 +105,7 @@ and wins over the form item.
 
 ## Sizes
 
-One scale for every control: `xs` 26px, `sm` 28px, `base` 32px (default), `md` 36px, `lg` 40px. A `base` input is
+One scale for every control: `xs` 24px, `sm` 28px, `base` 32px (default), `md` 36px, `lg` 40px. A `base` input is
 as tall as a `base` button. An unknown size renders as `base`.
 
 ## Replacing ant-design-vue

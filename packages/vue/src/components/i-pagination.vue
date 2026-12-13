@@ -1,7 +1,7 @@
 <!--
   What it does: Page numbers with previous and next buttons, an optional page size select and an optional total text.
   How to use it: props modelValue, pageSize, total, size, showSizeChanger, pageSizeOptions, showLessItems, simple, showTotal, disabled; slots none; events update:modelValue, update:pageSize, change, showSizeChange.
-  Footprint: fluid, height 32px base, 24px xs; the page size select is the select at xs, 26px, so a small row with the size changer is 2px taller than in ant-design.
+  Footprint: fluid, height 32px base, 24px xs.
   Needs: select, select-option.
   Docs: https://element.ispa.io/components/pagination
 -->

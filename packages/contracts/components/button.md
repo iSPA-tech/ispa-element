@@ -43,7 +43,7 @@ motion:
     duration: 1s
     curve: linear
     reduced: the tokens base rule clamps the turn to 0.01ms, so the ring no longer reads as moving
-footprint: { width: fluid, height: '26px xs, 28px sm, 32px base, 36px md, 40px lg' }
+footprint: { width: fluid, height: '24px xs, 28px sm, 32px base, 36px md, 40px lg' }
 strings: {}
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
@@ -86,7 +86,7 @@ label. While `loading`, the spinner takes its place.
 
 `a-button`: `type` becomes `variant`, with the same names; a type ant-design does not know becomes `default`, as
 ant-design renders it. `htmlType` becomes `native-type`. Sizes: `small`
-becomes `xs` (26px), `large` becomes `lg`, and a button without a size gets `size="base"` (32px, ant-design's
+becomes `xs` (24px), `large` becomes `lg`, and a button without a size gets `size="base"` (32px, ant-design's
 middle), because the default of `i-button` is `sm`.
 
 ## Rendered element

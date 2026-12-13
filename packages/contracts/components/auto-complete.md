@@ -31,7 +31,7 @@ motion:
     duration: base
     curve: standard
     reduced: appears at once
-footprint: { width: fluid, height: '26px xs, 28px sm, 32px base, 36px md, 40px lg' }
+footprint: { width: fluid, height: '24px xs, 28px sm, 32px base, 36px md, 40px lg' }
 strings:
   ispa.select.clear: Clear
 depends_on: []

@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 
-const HEIGHTS = { xs: 26, sm: 28, base: 32, md: 36, lg: 40 }
+const HEIGHTS = { xs: 24, sm: 28, base: 32, md: 36, lg: 40 }
 
 /** Footprint: every size of the control scale, in pixels. */
 export const gateActions = [

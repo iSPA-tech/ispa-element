@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 
-const HEIGHTS = { xs: 26, sm: 28, base: 32, md: 36, lg: 40 }
+const HEIGHTS = { xs: 24, sm: 28, base: 32, md: 36, lg: 40 }
 
 /** Scripted actions for the gate: type and clear, show the password, search, and measure every size. */
 export const gateActions = [
