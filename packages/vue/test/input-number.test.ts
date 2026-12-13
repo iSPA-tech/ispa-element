@@ -152,6 +152,11 @@ describe('IInputNumber', () => {
     for (const size of ['xs', 'sm', 'base', 'md', 'lg'] as const) expect(mountNumber({ size }).classes(), size).toContain(CONTROL_HEIGHT[size])
     expect(mountNumber().classes()).toContain('h-8')
     expect(mountNumber({ addonAfter: 'kg' }).get('[data-part="addon-after"]').text()).toBe('kg')
+    // 90px wide, as ant-design's, unless the page sets a width.
+    expect(mountNumber().classes()).toContain('w-[90px]')
+    const wide = mount(IInputNumber, { attrs: { class: 'w-full' } })
+    expect(wide.classes()).toContain('w-full')
+    expect(wide.classes()).not.toContain('w-[90px]')
   })
 
   it('input-number matches its contract', () => {

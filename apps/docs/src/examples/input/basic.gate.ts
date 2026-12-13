@@ -31,6 +31,8 @@ export const gateActions = [
       const input = await row.locator('.i-input').boundingBox()
       const button = await row.getByRole('button', { name: 'Save' }).boundingBox()
       expect(input?.height, `input ${size}`).toBe(height)
+      // The page's width class replaces the full-width default.
+      expect(input?.width, `input ${size} width`).toBe(160)
       expect(button?.height, `button ${size}`).toBe(height)
     }
   },

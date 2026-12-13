@@ -6,6 +6,8 @@
  *
  * Ant Design's small, middle and large are 24, 32 and 40px: the codemod writes xs, base and lg for them.
  */
+import { normalizeClass } from 'vue'
+
 export type ControlSize = 'xs' | 'sm' | 'base' | 'md' | 'lg'
 
 export const CONTROL_HEIGHT_PX: Record<ControlSize, number> = { xs: 26, sm: 28, base: 32, md: 36, lg: 40 }
@@ -30,3 +32,12 @@ export const FIELD_TONE: Record<string, string> = {
   warning: 'inset-ring-warning',
 }
 export const FIELD_DISABLED = 'bg-surface-sunken text-ink-faint cursor-not-allowed hover:inset-ring-border-strong'
+
+// A width the page sets on the root (`class="w-48"`, `class="flex-1"`), with or without a variant prefix.
+const SETS_WIDTH = /(?:^|\s)!?(?:[\w-]+:)*(?:w-|size-|min-w-|max-w-|flex-|grow|basis-)/
+
+/**
+ * The default width of a field, unless the page's own class sets one. Two width utilities on one element do not
+ * resolve by the order they are written in, so the default has to step aside.
+ */
+export const fieldWidth = (pageClass: unknown, fallback: string): string | null => (SETS_WIDTH.test(normalizeClass(pageClass)) ? null : fallback)

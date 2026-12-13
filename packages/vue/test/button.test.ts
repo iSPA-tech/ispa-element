@@ -1,4 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
+import { h } from 'vue'
 import { describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { IButton, IspaElement } from '../src/index.ts'
@@ -131,6 +132,38 @@ describe('i-button', () => {
       'inline-flex items-center justify-center gap-1.5 font-semibold inset-ring transition-all ' +
         'bg-surface text-ink inset-ring-border-strong hover:bg-surface-hover px-2.5 py-1.5 text-xs rounded-md ml-2',
     )
+  })
+
+  it('has the ant-design styles: link, dashed, and danger and ghost on the variants that take them', () => {
+    const look = (props: Record<string, unknown>) => mount(IButton, { props }).classes()
+    expect(look({ variant: 'link' })).toEqual(expect.arrayContaining(['bg-transparent', 'text-primary-ink']))
+    expect(look({ variant: 'dashed' })).toEqual(expect.arrayContaining(['outline-dashed', 'outline-border-strong']))
+    // danger keeps the style of the variant: filled, outlined, or text.
+    expect(look({ variant: 'primary', danger: true })).toEqual(expect.arrayContaining(['bg-danger', 'text-white']))
+    expect(look({ danger: true })).toEqual(expect.arrayContaining(['bg-surface', 'text-danger-ink', 'inset-ring-danger']))
+    expect(look({ variant: 'link', danger: true })).toEqual(expect.arrayContaining(['bg-transparent', 'text-danger-ink']))
+    expect(look({ variant: 'ghost', danger: true })).toContain('hover:bg-danger-soft')
+    // ghost drops the fill and keeps the edge.
+    expect(look({ variant: 'primary', ghost: true })).toEqual(expect.arrayContaining(['bg-transparent', 'inset-ring-primary']))
+    expect(look({ variant: 'primary', ghost: true, danger: true })).toEqual(expect.arrayContaining(['bg-transparent', 'inset-ring-danger']))
+    // A variant without that style ignores the modifier, and a disabled button looks disabled.
+    expect(look({ variant: 'success', danger: true })).toContain('bg-success-soft')
+    expect(look({ variant: 'primary', danger: true, disabled: true })).toContain('bg-primary')
+  })
+
+  it('renders the icon prop, a VNode or a component, and the slot wins', () => {
+    const Icon = { render: () => h('i', { class: 'from-component' }) }
+    expect(mount(IButton, { props: { icon: h('i', { class: 'from-vnode' }) }, slots: { default: 'Save' } }).find('i.from-vnode').exists()).toBe(true)
+    expect(mount(IButton, { props: { icon: Icon } }).find('i.from-component').exists()).toBe(true)
+    const both = mount(IButton, { props: { icon: Icon }, slots: { icon: () => h('b', { class: 'from-slot' }) } })
+    expect(both.find('b.from-slot').exists()).toBe(true)
+    expect(both.find('i.from-component').exists()).toBe(false)
+    // While loading, the spinner takes the icon's place.
+    expect(mount(IButton, { props: { icon: Icon, loading: true } }).find('i.from-component').exists()).toBe(false)
+  })
+
+  it('base is 32px, between sm and md', () => {
+    expect(mount(IButton, { props: { size: 'base' } }).classes()).toEqual(expect.arrayContaining(['h-8', 'text-sm']))
   })
 
   it('renders an unknown variant as gray and forwards attributes', () => {

@@ -192,6 +192,17 @@ describe('IInput', () => {
     expect(button.classes()).toContain(CONTROL_HEIGHT.base)
   })
 
+  it('is full width unless the page sets a width on it', () => {
+    expect(mountInput().classes()).toContain('w-full')
+    for (const width of ['w-40', 'md:w-64', 'flex-1', 'max-w-xs']) {
+      const classes = mountInput({}, { attrs: { class: width } }).classes()
+      expect(classes, width).toContain(width)
+      expect(classes, width).not.toContain('w-full')
+    }
+    // A class that is not about width leaves the default.
+    expect(mountInput({}, { attrs: { class: 'mt-2' } }).classes()).toContain('w-full')
+  })
+
   it('input matches its contract', () => {
     expectContract(IInput, 'input')
   })

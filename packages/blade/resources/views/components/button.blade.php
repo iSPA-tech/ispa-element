@@ -1,7 +1,7 @@
 {{--
   What it does: Action button that also renders as a link, with colour variants, five sizes and a loading state.
-  How to use it: props variant, shape, size, loading, disabled, block, as, to, href, nativeType, ariaLabel, title; slots icon, left, default, right.
-  Vue twin: i-button. There is no router here: `to` (a string) and `href` both make a plain link.
+  How to use it: props variant, shape, size, loading, disabled, block, as, to, href, nativeType, ariaLabel, title, danger, ghost, icon; slots icon, left, default, right.
+  Vue twin: i-button. There is no router here: `to` (a string) and `href` both make a plain link. The `icon` prop is markup (a string or an Htmlable); the `icon` slot overrides it.
 --}}
 @props([
     'variant' => 'default',
@@ -16,6 +16,9 @@
     'nativeType' => 'button',
     'ariaLabel' => '',
     'title' => '',
+    'danger' => false,
+    'ghost' => false,
+    'icon' => null,
 ])
 @php
     // Disabled when explicitly disabled or while loading.
@@ -40,6 +43,10 @@
         'primary' => 'bg-primary text-on-primary hover:bg-primary-hover inset-ring-transparent',
         'ghost' => 'bg-transparent text-ink-muted hover:bg-surface-sunken hover:text-ink inset-ring-transparent',
         'neutral' => 'bg-surface text-ink inset-ring-border-strong hover:bg-surface-hover',
+        // The ant-design styles: text in the brand colour, and a neutral button with a dashed edge (an outline, so
+        // it adds nothing to the height).
+        'link' => 'bg-transparent text-primary-ink hover:text-primary inset-ring-transparent',
+        'dashed' => 'bg-surface text-ink inset-ring-transparent outline-1 -outline-offset-1 outline-dashed outline-border-strong hover:text-primary-ink hover:outline-primary',
         'tone-success' => 'bg-success-soft text-success-ink inset-ring-transparent hover:opacity-90',
         'tone-warning' => 'bg-warning-soft text-warning-ink inset-ring-transparent hover:opacity-90',
         'tone-danger' => 'bg-danger-soft text-danger-ink inset-ring-transparent hover:opacity-90',
@@ -57,6 +64,8 @@
         'primary' => 'bg-primary text-on-primary inset-ring-transparent',
         'ghost' => 'bg-transparent text-ink-muted inset-ring-transparent',
         'neutral' => 'bg-surface text-ink-faint inset-ring-border',
+        'link' => 'bg-transparent text-ink-faint inset-ring-transparent',
+        'dashed' => 'bg-surface text-ink-faint inset-ring-transparent outline-1 -outline-offset-1 outline-dashed outline-border',
         'tone-success' => 'bg-success-soft text-success-ink inset-ring-transparent',
         'tone-warning' => 'bg-warning-soft text-warning-ink inset-ring-transparent',
         'tone-danger' => 'bg-danger-soft text-danger-ink inset-ring-transparent',
@@ -81,10 +90,33 @@
     ];
     $key = $aliases[$variant] ?? $variant;
     $variants = $isDisabled ? $disabledVariants : $enabled;
+    // `danger` and `ghost` restyle the variant they are on; a disabled button looks disabled.
+    $dangerLooks = [
+        'primary' => 'bg-danger text-white hover:opacity-90 inset-ring-transparent',
+        'neutral' => 'bg-surface text-danger-ink inset-ring-danger hover:bg-danger-soft',
+        'dashed' => 'bg-surface text-danger-ink inset-ring-transparent outline-1 -outline-offset-1 outline-dashed outline-danger hover:bg-danger-soft',
+        'ghost' => 'bg-transparent text-danger-ink hover:bg-danger-soft inset-ring-transparent',
+        'link' => 'bg-transparent text-danger-ink hover:opacity-80 inset-ring-transparent',
+    ];
+    $ghostLooks = [
+        'primary' => 'bg-transparent text-primary-ink inset-ring-primary hover:bg-primary-soft',
+        'neutral' => 'bg-transparent text-ink inset-ring-border-strong hover:bg-surface-hover',
+        'dashed' => 'bg-transparent text-ink inset-ring-transparent outline-1 -outline-offset-1 outline-dashed outline-border-strong hover:text-primary-ink',
+    ];
+    $look = $variants[$key] ?? $variants['gray'];
+    if (! $isDisabled) {
+        if ($danger && $ghost && in_array($key, ['primary', 'neutral'], true)) {
+            $look = 'bg-transparent text-danger-ink inset-ring-danger hover:bg-danger-soft';
+        } elseif ($danger && isset($dangerLooks[$key])) {
+            $look = $dangerLooks[$key];
+        } elseif ($ghost && isset($ghostLooks[$key])) {
+            $look = $ghostLooks[$key];
+        }
+    }
 
     $classes = [
         'inline-flex items-center justify-center gap-1.5 font-semibold inset-ring transition-all',
-        $variants[$key] ?? $variants['gray'],
+        $look,
         $sizes[$size] ?? $sizes['sm'],
         $shapes[$shape] ?? $shapes['default'],
         'w-full' => $block,
@@ -105,4 +137,4 @@
     // motion-reduce: an infinite spin never settles under the tokens clamp and would flicker; the ring is static there.
     $spinner = (in_array($size, ['md', 'lg'], true) ? 'h-4 w-4' : 'h-3 w-3').' rounded-full border-2 border-current border-r-transparent animate-spin motion-reduce:animate-none';
 @endphp
-<{{ $tag }} {{ $attributes->class($classes)->merge($bindings) }}>@if ($loading)<span class="i-button__icon {{ $spinner }}" aria-hidden="true"></span>@else{{ $icon ?? '' }}@endif{{ $left ?? '' }}{{ $slot }}{{ $right ?? '' }}</{{ $tag }}>
+<{{ $tag }} {{ $attributes->class($classes)->merge($bindings) }}>@if ($loading)<span class="i-button__icon {{ $spinner }}" aria-hidden="true"></span>@else{{ is_string($icon) || $icon instanceof \Illuminate\Contracts\Support\Htmlable ? $icon : '' }}@endif{{ $left ?? '' }}{{ $slot }}{{ $right ?? '' }}</{{ $tag }}>

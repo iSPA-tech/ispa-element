@@ -8,7 +8,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useAttrs, useSlots, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
-import { CONTROL_HEIGHT, controlSize, FIELD_BOX, FIELD_DISABLED, FIELD_PADDING, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE } from '../control-size'
+import { CONTROL_HEIGHT, controlSize, FIELD_BOX, FIELD_DISABLED, FIELD_PADDING, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, fieldWidth } from '../control-size'
 import { useFormField } from '../form-field'
 import { CLOSE_ICON } from '../icons'
 import { countGraphemes } from '../text'
@@ -149,7 +149,7 @@ defineExpose({
 </script>
 
 <template>
-  <span class="i-input inline-flex w-full min-w-0 items-stretch align-middle" :class="[CONTROL_HEIGHT[size], FIELD_TEXT[size], rootAttrs.class]" :style="rootAttrs.style" :data-size="size">
+  <span class="i-input inline-flex min-w-0 items-stretch align-middle" :class="[CONTROL_HEIGHT[size], FIELD_TEXT[size], fieldWidth(rootAttrs.class, 'w-full'), rootAttrs.class]" :style="rootAttrs.style" :data-size="size">
     <span v-if="hasBefore" class="-mr-px rounded-l-lg" :class="[ADDON, FIELD_PADDING[size]]" data-part="addon-before">
       <slot name="addonBefore">{{ addonBefore }}</slot>
     </span>

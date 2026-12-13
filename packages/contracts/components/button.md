@@ -8,7 +8,7 @@ api:
     variant:
       type: string
       default: default
-      values: [default, neutral, primary, ghost, muted, secondary, success, warning, danger, info, tone-success, tone-warning, tone-danger, tone-info, gray, red, yellow, green, blue, indigo, purple, pink]
+      values: [default, neutral, primary, ghost, muted, secondary, link, dashed, success, warning, danger, info, tone-success, tone-warning, tone-danger, tone-info, gray, red, yellow, green, blue, indigo, purple, pink]
     shape: { type: string, default: default, values: [default, flat, circle] }
     size: { type: string, default: sm, values: [xs, sm, base, md, lg] }
     loading: { type: boolean, default: false }
@@ -20,6 +20,9 @@ api:
     nativeType: { type: string, default: button, values: [button, submit, reset] }
     ariaLabel: { type: string, default: '' }
     title: { type: string, default: '' }
+    danger: { type: boolean, default: false }
+    ghost: { type: boolean, default: false }
+    icon: { type: object | function, default: null }
   slots: [icon, left, default, right]
   events: [click]
 states: [idle, hover, focus-visible, disabled, loading]
@@ -44,6 +47,16 @@ footprint: { width: fluid, height: '26px xs, 28px sm, 32px base, 36px md, 40px l
 strings: {}
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
+replaces:
+  antd: a-button
+  props: { type: variant, size: size, loading: loading, disabled: disabled, danger: danger, ghost: ghost, block: block, shape: shape, htmlType: nativeType, icon: icon, href: href, title: title, target: target, rel: rel, form: form, name: name }
+  slots: { icon: icon }
+  values:
+    type: { text: ghost }
+    size: { small: xs, middle: base, large: lg }
+    shape: { round: default }
+  adds: { size: base }
+  unsupported: [autofocus, download]
 ---
 
 # Button
@@ -55,7 +68,23 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 - `ghost`, `muted`, `secondary`: transparent until hovered.
 - `success`, `warning`, `danger`, `info` (also `tone-*`): soft status fill with ink text.
 - `gray`, `red`, `yellow`, `green`, `blue`, `indigo`, `purple`, `pink`: raw palette colours, kept for existing call sites.
+- `link`: text in the brand colour, no fill. `dashed`: a neutral button with a dashed edge.
 - An unknown variant renders as `gray`.
+
+`danger` turns a `primary`, `default`, `dashed`, `ghost` or `link` button red in its own style: filled, outlined
+or text. `ghost` removes the fill of a `primary`, `default` or `dashed` button and keeps the edge and text, for a
+coloured background. Other variants ignore both.
+
+## Icon
+
+The `icon` slot, or the `icon` prop with a VNode or a component (`:icon="h(SaveOutlined)"`), sits before the
+label. While `loading`, the spinner takes its place.
+
+## Replacing ant-design-vue
+
+`a-button`: `type` becomes `variant` (`text` becomes `ghost`), `htmlType` becomes `native-type`. Sizes: `small`
+becomes `xs` (26px), `large` becomes `lg`, and a button without a size gets `size="base"` (32px, ant-design's
+middle), because the default of `i-button` is `sm`.
 
 ## Rendered element
 

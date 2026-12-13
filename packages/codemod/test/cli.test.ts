@@ -20,7 +20,7 @@ describe('element-codemod CLI', () => {
     cpSync(path.join(fixtures, 'empty.vue'), path.join(dir, 'empty.vue'))
     const before = readFileSync(path.join(dir, 'empty.vue'), 'utf8')
 
-    expect(run('rewrite', dir, '--dry-run')).toContain('Dry run: nothing was written. 1 file(s) read, 1 changed, 1 rewrite(s), 1 left for a person.')
+    expect(run('rewrite', dir, '--dry-run')).toContain('Dry run: nothing was written. 1 file(s) read, 1 changed, 2 rewrite(s), 1 left for a person.')
     expect(readFileSync(path.join(dir, 'empty.vue'), 'utf8')).toBe(before)
 
     const report = path.join(dir, 'report.json')

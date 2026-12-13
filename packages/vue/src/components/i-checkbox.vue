@@ -1,0 +1,86 @@
+<!--
+  What it does: Box to tick, on its own for a yes or no, or inside a checkbox group for one of several values.
+  How to use it: props modelValue, value, disabled, indeterminate, name; slots default; events update:modelValue, change.
+  Footprint: fixed, min-width 16px box, plus the label, height 16px box; the row is one line of text.
+  Needs: none.
+  Docs: https://element.ispa.io/components/checkbox
+-->
+<script setup lang="ts">
+import { computed, inject, onMounted, ref, useAttrs, watch, type PropType } from 'vue'
+import { CHECKBOX_GROUP, type ChoiceValue } from '../choice-group'
+import { useFormField } from '../form-field'
+
+// class and style go to the label; every other attribute goes to the native checkbox.
+defineOptions({ name: 'ICheckbox', inheritAttrs: false })
+
+const props = defineProps({
+  modelValue: { type: Boolean, default: false },
+  /** Inside a group: the value this box adds to the group's list. */
+  value: { type: [String, Number, Boolean] as PropType<ChoiceValue | null>, default: null },
+  disabled: { type: Boolean, default: false },
+  /** Some, not all, of what this box stands for is chosen. It shows a bar and is announced as mixed. */
+  indeterminate: { type: Boolean, default: false },
+  name: { type: String, default: '' },
+})
+
+const emit = defineEmits(['update:modelValue', 'change'])
+
+const attrs = useAttrs()
+const group = inject(CHECKBOX_GROUP, null)
+// A box in a group reports through the group; a box on its own reports to the form item itself.
+const field = group ? null : useFormField()
+
+const input = ref<HTMLInputElement | null>(null)
+const inGroup = computed(() => group !== null && props.value !== null)
+const checked = computed(() => (inGroup.value ? group!.has(props.value!) : props.modelValue))
+const isDisabled = computed(() => props.disabled || (group?.disabled() ?? false))
+
+// `indeterminate` is a property of the element, not an attribute.
+const syncIndeterminate = () => {
+  if (input.value) input.value.indeterminate = props.indeterminate
+}
+onMounted(syncIndeterminate)
+watch(() => props.indeterminate, syncIndeterminate)
+
+function onChange(event: Event) {
+  const next = (event.target as HTMLInputElement).checked
+  if (inGroup.value) group!.toggle(props.value!, next)
+  else emit('update:modelValue', next)
+  emit('change', event)
+  field?.onFieldChange()
+}
+
+const inputAttrs = computed(() => {
+  const { class: _class, style: _style, ...rest } = attrs
+  return rest
+})
+
+defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(), input })
+</script>
+
+<template>
+  <label class="i-checkbox inline-flex items-center gap-2 text-sm text-ink" :class="[isDisabled ? 'cursor-not-allowed text-ink-faint' : 'cursor-pointer', attrs.class]" :style="attrs.style as never">
+    <span class="relative inline-flex size-4 shrink-0">
+      <input
+        ref="input"
+        class="peer size-4 cursor-[inherit] appearance-none rounded-sm bg-surface inset-ring inset-ring-border-strong transition-colors duration-fast ease-standard checked:bg-primary checked:inset-ring-primary indeterminate:bg-primary indeterminate:inset-ring-primary enabled:hover:inset-ring-primary disabled:bg-surface-sunken disabled:checked:bg-border-strong disabled:checked:inset-ring-border-strong disabled:indeterminate:bg-border-strong disabled:indeterminate:inset-ring-border-strong motion-reduce:transition-none"
+        v-bind="inputAttrs"
+        type="checkbox"
+        :name="name || group?.name() || undefined"
+        :value="value ?? undefined"
+        :checked="checked"
+        :disabled="isDisabled"
+        :aria-checked="indeterminate ? 'mixed' : undefined"
+        @change="onChange"
+      />
+      <!-- The mark is drawn over the box: a tick when checked, a bar when indeterminate. -->
+      <svg class="pointer-events-none absolute inset-0 hidden size-4 text-on-primary peer-checked:block peer-indeterminate:hidden" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-part="tick">
+        <path d="M4 8.5l2.5 2.5L12 5.5" />
+      </svg>
+      <svg class="pointer-events-none absolute inset-0 hidden size-4 text-on-primary peer-indeterminate:block" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" data-part="bar">
+        <path d="M4.5 8h7" />
+      </svg>
+    </span>
+    <span v-if="$slots.default" data-part="label"><slot /></span>
+  </label>
+</template>

@@ -18,7 +18,8 @@ describe('rewrite with the real contracts', () => {
     const { code, report } = run(`  <a-alert type="error" show-icon closable :message="error" description="Check the connection." @close="error = ''">\n    <template #action><a-button size="small">Retry</a-button></template>\n  </a-alert>`)
     expect(report).toEqual([])
     expect(code).toContain(`<i-alert variant="error" show-icon dismissible :message="error" description="Check the connection." @close="error = ''">`)
-    expect(code).toContain(`<template #action><a-button size="small">Retry</a-button></template>\n  </i-alert>`)
+    // The button inside is rewritten too, with its size on the control scale.
+    expect(code).toContain(`<template #action><i-button size="xs">Retry</i-button></template>\n  </i-alert>`)
     // The ant-design slots: message is the heading, description the body.
     expect(run(`  <a-alert type="info"><template #message>Heading</template><template #description>Body</template></a-alert>`).code).toContain(
       `<i-alert variant="info"><template #title>Heading</template><template #default>Body</template></i-alert>`,
@@ -74,6 +75,41 @@ describe('rewrite with the real contracts', () => {
     expect(run(`  <a-input-search v-model:value="q" enter-button />`).report.map((row) => row.reason)).toEqual(['unsupported prop "enterButton" (listed in the contract)'])
     // A type the page already sets is not added again.
     expect(run(`  <a-input-password v-model:value="p" visibility-toggle />`).code).toContain('<i-input type="password" v-model="p" visibility-toggle />')
+  })
+
+  it('rewrites a-button type danger', () => {
+    const cases: Array<[string, string]> = [
+      // No size is ant-design's middle, 32px: written as base, because i-button's own default is sm.
+      [`<a-button type="primary" danger :loading="saving" html-type="submit" @click="remove">Delete</a-button>`, `<i-button size="base" variant="primary" danger :loading="saving" native-type="submit" @click="remove">Delete</i-button>`],
+      [`<a-button danger size="small" @click="remove">Delete</a-button>`, `<i-button danger size="xs" @click="remove">Delete</i-button>`],
+      [`<a-button type="link" size="small" :disabled="busy">Open</a-button>`, `<i-button variant="link" size="xs" :disabled="busy">Open</i-button>`],
+      // ant-design's text button is the element ghost variant.
+      [`<a-button type="text" size="large" block>More</a-button>`, `<i-button variant="ghost" size="lg" block>More</i-button>`],
+      [`<a-button type="dashed" ghost :icon="h(PlusOutlined)" title="Add">Add</a-button>`, `<i-button size="base" variant="dashed" ghost :icon="h(PlusOutlined)" title="Add">Add</i-button>`],
+      [`<a-button :type="row.on ? 'primary' : 'default'" size="small"><template #icon><b /></template>On</a-button>`, `<i-button :variant="row.on ? 'primary' : 'default'" size="xs"><template #icon><b /></template>On</i-button>`],
+      [`<a-button href="https://ispa.io" target="_blank" rel="noopener" form="f">Site</a-button>`, `<i-button size="base" href="https://ispa.io" target="_blank" rel="noopener" form="f">Site</i-button>`],
+    ]
+    for (const [before, after] of cases) {
+      const { code, report } = run(`  ${before}`)
+      expect(report, before).toEqual([])
+      expect(code, before).toContain(after)
+    }
+    // A size held in a variable cannot be read: the button is left for a person.
+    expect(run(`  <a-button :size="ctl">Save</a-button>`).report.map((row) => row.reason)).toEqual([`bound "size": its value cannot be checked against the contract's value table`])
+  })
+
+  it('rewrites checkboxes and radios, with the group size on the control scale', () => {
+    const cases: Array<[string, string]> = [
+      [`<a-checkbox v-model:checked="form.agree" :disabled="busy" @change="touch">Agree</a-checkbox>`, `<i-checkbox v-model="form.agree" :disabled="busy" @change="touch">Agree</i-checkbox>`],
+      [`<a-checkbox :checked="all" :indeterminate="some" @change="toggleAll" />`, `<i-checkbox :modelValue="all" :indeterminate="some" @change="toggleAll" />`],
+      [`<a-checkbox-group v-model:value="form.days" :options="days" />`, `<i-checkbox-group v-model="form.days" :options="days" />`],
+      [`<a-radio-group v-model:value="form.mode" button-style="solid" size="small" @change="load"><a-radio-button value="a">A</a-radio-button><a-radio value="b" :disabled="x">B</a-radio></a-radio-group>`, `<i-radio-group v-model="form.mode" button-style="solid" size="xs" @change="load"><i-radio-button value="a">A</i-radio-button><i-radio value="b" :disabled="x">B</i-radio></i-radio-group>`],
+    ]
+    for (const [before, after] of cases) {
+      const { code, report } = run(`  ${before}`)
+      expect(report, before).toEqual([])
+      expect(code, before).toContain(after)
+    }
   })
 
   it('moves Modal with its one-button dialogs, and keeps it for anything else', () => {

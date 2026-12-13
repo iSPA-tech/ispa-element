@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, useAttrs, watch, type PropType } from 'vue'
-import { FIELD_BOX, FIELD_DISABLED, FIELD_TONE } from '../control-size'
+import { FIELD_BOX, FIELD_DISABLED, FIELD_TONE, fieldWidth } from '../control-size'
 import { useFormField } from '../form-field'
 import { countGraphemes } from '../text'
 
@@ -116,7 +116,7 @@ defineExpose({ focus: () => textarea.value?.focus(), blur: () => textarea.value?
 </script>
 
 <template>
-  <span class="i-textarea relative block w-full min-w-0 text-sm" :class="rootAttrs.class" :style="rootAttrs.style">
+  <span class="i-textarea relative block min-w-0 text-sm" :class="[fieldWidth(rootAttrs.class, 'w-full'), rootAttrs.class]" :style="rootAttrs.style">
     <span class="block rounded-lg" :class="[FIELD_BOX, tone, disabled ? FIELD_DISABLED : null]" data-part="field" data-focus-ring>
       <textarea
         :id="field.id()"

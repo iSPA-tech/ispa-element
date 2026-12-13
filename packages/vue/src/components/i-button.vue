@@ -1,12 +1,12 @@
 <!--
   What it does: Action button that also renders as a link, with colour variants, five sizes and a loading state.
-  How to use it: props variant, shape, size, loading, disabled, block, as, to, href, nativeType, ariaLabel, title; slots icon, left, default, right; events click.
+  How to use it: props variant, shape, size, loading, disabled, block, as, to, href, nativeType, ariaLabel, title, danger, ghost, icon; slots icon, left, default, right; events click.
   Footprint: fluid, height 26px xs, 28px sm, 32px base, 36px md, 40px lg.
   Needs: none.
   Docs: https://element.ispa.io/components/button
 -->
 <script setup lang="ts">
-import { computed, useAttrs, useSlots, type PropType } from 'vue'
+import { computed, h, isVNode, useAttrs, useSlots, type Component, type PropType, type VNode } from 'vue'
 import { useRouterLink } from '../composables/router-link'
 
 // Attributes are bound by hand below so the class list is built once, in a fixed order.
@@ -27,6 +27,12 @@ const props = defineProps({
   nativeType: { type: String, default: 'button' },
   ariaLabel: { type: String, default: '' },
   title: { type: String, default: '' },
+  /** A destructive action: red in the style of the variant (filled for primary, outlined for default, text for link and ghost). */
+  danger: { type: Boolean, default: false },
+  /** A see-through button for a coloured or busy background: the fill goes, the edge and text keep the colour. */
+  ghost: { type: Boolean, default: false },
+  /** An icon before the label, as a VNode or a component. The `icon` slot overrides it. */
+  icon: { type: [Object, Function] as PropType<VNode | Component | null>, default: null },
 })
 
 const attrs = useAttrs()
@@ -41,7 +47,9 @@ const isDisabled = computed(() => props.disabled || props.loading)
 const resolvedAs = computed(() => (props.as === 'button' && props.to ? 'router-link' : props.as))
 const isButton = computed(() => resolvedAs.value === 'button')
 const asRouterLink = computed(() => resolvedAs.value === 'router-link' && !!routerLink)
-const hasIconSlot = computed(() => Boolean(slots.icon))
+const hasIconSlot = computed(() => Boolean(slots.icon || props.icon))
+// The `icon` prop: a VNode is rendered as it is, a component is instantiated.
+const IconNode = () => (props.icon ? (isVNode(props.icon) ? props.icon : h(props.icon as Component)) : null)
 
 // Class strings below are the admin's, unchanged.
 const baseClass = 'inline-flex items-center justify-center gap-1.5 font-semibold inset-ring transition-all'
@@ -102,7 +110,31 @@ const variantEnabledClasses: Record<string, string> = {
     'dark:bg-pink-400/10 dark:text-pink-400 dark:inset-ring-pink-400/20 dark:hover:bg-pink-400/20',
 }
 
+// The ant-design styles: `link` is text in the brand colour, `dashed` a neutral button with a dashed edge (drawn
+// as an outline, so it adds nothing to the height; the focus outline takes its place while focused).
+const linkClasses = 'bg-transparent text-primary-ink hover:text-primary inset-ring-transparent'
+const dashedClasses = 'bg-surface text-ink inset-ring-transparent outline-1 -outline-offset-1 outline-dashed outline-border-strong hover:text-primary-ink hover:outline-primary'
+variantEnabledClasses.link = linkClasses
+variantEnabledClasses.dashed = dashedClasses
+
+// `danger` and `ghost` restyle the variant they are on. Keys are the resolved variant names.
+const dangerClasses: Record<string, string> = {
+  primary: 'bg-danger text-white hover:opacity-90 inset-ring-transparent',
+  neutral: 'bg-surface text-danger-ink inset-ring-danger hover:bg-danger-soft',
+  dashed: 'bg-surface text-danger-ink inset-ring-transparent outline-1 -outline-offset-1 outline-dashed outline-danger hover:bg-danger-soft',
+  ghost: 'bg-transparent text-danger-ink hover:bg-danger-soft inset-ring-transparent',
+  link: 'bg-transparent text-danger-ink hover:opacity-80 inset-ring-transparent',
+}
+const ghostFillClasses: Record<string, string> = {
+  primary: 'bg-transparent text-primary-ink inset-ring-primary hover:bg-primary-soft',
+  neutral: 'bg-transparent text-ink inset-ring-border-strong hover:bg-surface-hover',
+  dashed: 'bg-transparent text-ink inset-ring-transparent outline-1 -outline-offset-1 outline-dashed outline-border-strong hover:text-primary-ink',
+}
+const dangerGhostClasses = 'bg-transparent text-danger-ink inset-ring-danger hover:bg-danger-soft'
+
 const variantDisabledClasses: Record<string, string> = {
+  link: 'bg-transparent text-ink-faint inset-ring-transparent',
+  dashed: 'bg-surface text-ink-faint inset-ring-transparent outline-1 -outline-offset-1 outline-dashed outline-border',
   primary: 'bg-primary text-on-primary inset-ring-transparent',
   ghost: 'bg-transparent text-ink-muted inset-ring-transparent',
   neutral: 'bg-surface text-ink-faint inset-ring-border',
@@ -149,9 +181,16 @@ const variantKeyMap: Record<string, string> = {
 const resolvedClass = computed(() => {
   const key = variantKeyMap[props.variant] || props.variant
   const variants = isDisabled.value ? variantDisabledClasses : variantEnabledClasses
+  // The modifiers apply to an enabled button of a variant that has that style; a disabled one looks disabled.
+  let look = variants[key] || variants.gray
+  if (!isDisabled.value) {
+    if (props.danger && props.ghost && (key === 'primary' || key === 'neutral')) look = dangerGhostClasses
+    else if (props.danger && dangerClasses[key]) look = dangerClasses[key]
+    else if (props.ghost && ghostFillClasses[key]) look = ghostFillClasses[key]
+  }
   return [
     baseClass,
-    variants[key] || variants.gray,
+    look,
     sizeClasses[props.size] || sizeClasses.sm,
     shapeClasses[props.shape] || shapeClasses.default,
     props.block ? 'w-full' : null,
@@ -216,7 +255,7 @@ function handleClick(event: MouseEvent) {
     @click="handleClick"
   >
     <span v-if="loading" :class="[iconClass, spinnerClass]" aria-hidden="true" />
-    <slot v-else-if="hasIconSlot" name="icon" />
+    <slot v-else-if="hasIconSlot" name="icon"><IconNode /></slot>
     <slot name="left" />
     <slot />
     <slot name="right" />
