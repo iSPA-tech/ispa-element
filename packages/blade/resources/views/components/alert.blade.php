@@ -2,6 +2,7 @@
   What it does: Inline message in a status colour, with an icon, an optional title and an optional dismiss button.
   How to use it: props modelValue, variant, title, dismissible, accent, message, description, showIcon; slots default, title, action. With `dismissible`,
   Alpine hides the alert (`ispaAlert`), dispatches `close`, and the state binds with `x-model` on the tag.
+  Footprint: 40px high with a message only, 88px with a title and a description, no outer margin (Ant Design Vue 4 alert).
   Vue twin: i-alert. With `modelValue` false the alert is not rendered.
 --}}
 @props([
@@ -44,16 +45,16 @@
     $behavior = $canDismiss ? ['x-data' => 'ispaAlert()', 'x-show' => 'visible', 'x-modelable' => 'visible'] : [];
 @endphp
 @if ($modelValue)
-<div {{ $attributes->class(['i-alert rounded-md p-4 mb-2', $tones[$tone]['box'], 'border-l-4 rounded-l-none '.$tones[$tone]['accent'] => $accent])->merge(['role' => $role] + $behavior) }}>
-    <div class="flex">
+<div {{ $attributes->class(['i-alert rounded-md', $hasTitle ? 'py-[17px] px-[25px]' : 'py-[9px] px-[13px]', $tones[$tone]['box'], 'border-l-4 rounded-l-none '.$tones[$tone]['accent'] => $accent])->merge(['role' => $role] + $behavior) }}>
+    <div @class(['flex', 'items-start' => $hasTitle, 'items-center' => ! $hasTitle])>
         @if ($showIcon)
-            <svg class="size-5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="{{ \IspaTech\Element\Blade\Support::STATUS_ICONS[$tone] }}" /></svg>
+            <svg @class(['shrink-0', 'size-6' => $hasTitle, 'size-4' => ! $hasTitle]) viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="{{ \IspaTech\Element\Blade\Support::STATUS_ICONS[$tone] }}" /></svg>
         @endif
-        <div @class(['min-w-0', 'ml-3' => $showIcon])>
+        <div @class(['min-w-0', 'ml-3' => $showIcon && $hasTitle, 'ml-2' => $showIcon && ! $hasTitle])>
             @if ($hasTitle)
-                <h3 class="m-0 p-0 text-sm font-medium" data-part="title">{{ $heading }}</h3>
+                <h3 class="m-0 p-0 text-base leading-6 font-medium" data-part="title">{{ $heading }}</h3>
             @endif
-            <div @class(['text-sm', 'mt-2' => $hasTitle]) data-part="message">@if ($slot->isNotEmpty()){{ $slot }}@else{{ filled($description) ? $description : ($hasTitle ? '' : $message) }}@endif</div>
+            <div @class(['text-sm leading-[22px]', 'mt-2' => $hasTitle]) data-part="message">@if ($slot->isNotEmpty()){{ $slot }}@else{{ filled($description) ? $description : ($hasTitle ? '' : $message) }}@endif</div>
         </div>
         @isset($action)
             <div class="ml-auto shrink-0 pl-3" data-part="action">{{ $action }}</div>

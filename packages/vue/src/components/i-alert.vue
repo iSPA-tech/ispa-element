@@ -1,7 +1,7 @@
 <!--
   What it does: Inline message in a status colour, with an icon, an optional title and an optional dismiss button.
   How to use it: props modelValue, variant, title, dismissible, accent, message, description, showIcon; slots default, title, action; events update:modelValue, close.
-  Footprint: fluid.
+  Footprint: fluid width; 40px high with a message only, 88px with a title and a description, no outer margin (Ant Design Vue 4 alert).
   Needs: none.
   Docs: https://element.ispa.io/components/alert
 -->
@@ -63,6 +63,8 @@ const canDismiss = computed(() => props.dismissible || props.dismiss)
 const hasBody = computed(() => Boolean(props.description || slots.default))
 const heading = computed(() => props.title || (hasBody.value ? props.message : ''))
 const hasTitle = computed(() => Boolean(heading.value || slots.title))
+// A title makes the large box (ant-design `with-description`): 24px icon, 16px heading.
+const rich = computed(() => hasTitle.value)
 // Announced at once only when the person must act.
 const role = computed(() => (variant.value === 'danger' || variant.value === 'warning' ? 'alert' : 'status'))
 
@@ -85,19 +87,19 @@ function close(event: MouseEvent) {
 <template>
   <div
     v-if="visible"
-    class="i-alert rounded-md p-4 mb-2"
-    :class="[tone.box, accent ? ['border-l-4 rounded-l-none', tone.accent] : null]"
+    class="i-alert rounded-md"
+    :class="[tone.box, rich ? 'py-[17px] px-[25px]' : 'py-[9px] px-[13px]', accent ? ['border-l-4 rounded-l-none', tone.accent] : null]"
     :role="role"
   >
-    <div class="flex">
-      <svg v-if="showIcon" class="size-5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+    <div class="flex" :class="rich ? 'items-start' : 'items-center'">
+      <svg v-if="showIcon" class="shrink-0" :class="rich ? 'size-6' : 'size-4'" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
         <path fill-rule="evenodd" clip-rule="evenodd" :d="STATUS_ICONS[variant]" />
       </svg>
-      <div class="min-w-0" :class="showIcon ? 'ml-3' : null">
-        <h3 v-if="hasTitle" class="m-0 p-0 text-sm font-medium" data-part="title">
+      <div class="min-w-0" :class="showIcon ? (rich ? 'ml-3' : 'ml-2') : null">
+        <h3 v-if="hasTitle" class="m-0 p-0 text-base leading-6 font-medium" data-part="title">
           <slot name="title">{{ heading }}</slot>
         </h3>
-        <div class="text-sm" :class="hasTitle ? 'mt-2' : null" data-part="message">
+        <div class="text-sm leading-[22px]" :class="hasTitle ? 'mt-2' : null" data-part="message">
           <slot>{{ description || (hasTitle ? '' : message) }}</slot>
         </div>
       </div>

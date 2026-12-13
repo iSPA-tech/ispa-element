@@ -115,6 +115,17 @@ class ComponentsTest extends TestCase
 
         // A hidden alert is not rendered at all.
         $this->assertSame('', $this->render('<x-ispa::alert :model-value="false">Gone</x-ispa::alert>'));
+
+        // Alert and empty keep the Ant Design footprint: 40px (message) or 88px (title) alert, 100px image area, no outer margin.
+        $plain = $this->root($this->render('<x-ispa::alert>Saved.</x-ispa::alert>'))->getAttribute('class');
+        $this->assertStringContainsString('py-[9px] px-[13px]', $plain);
+        $this->assertStringNotContainsString('mb-2', $plain);
+        $this->assertStringNotContainsString('p-4', $plain);
+        $rich = $this->root($this->render('<x-ispa::alert title="Heads up">Body</x-ispa::alert>'))->getAttribute('class');
+        $this->assertStringContainsString('py-[17px] px-[25px]', $rich);
+        $empty = $this->render('<x-ispa::empty title="None" />');
+        $this->assertStringContainsString('h-[100px]', $empty);
+        $this->assertStringNotContainsString('py-8', $empty);
     }
 
     #[DataProvider('components')]

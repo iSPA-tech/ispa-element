@@ -53,4 +53,14 @@ describe('IEmpty', () => {
   it('empty matches its contract', () => {
     expectContract(IEmpty, 'empty')
   })
+
+  it('keeps the Ant Design footprint: 100px image area, 8px gap, 22px title, no vertical padding', () => {
+    const w = mountEmpty({ title: 'No posts yet' })
+    expect(w.classes()).toEqual(expect.arrayContaining(['mx-2']))
+    expect(w.classes()).not.toContain('py-8')
+    expect(w.classes()).not.toContain('gap-2')
+    const image = w.get('[data-part="image"]')
+    expect(image.classes()).toEqual(expect.arrayContaining(['h-[100px]', 'mb-2']))
+    expect(w.get('[data-part="title"]').classes()).toContain('leading-[22px]')
+  })
 })

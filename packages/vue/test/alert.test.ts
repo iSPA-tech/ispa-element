@@ -105,12 +105,26 @@ describe('IAlert', () => {
     expect(w.get('button').attributes('aria-label')).toBe('Đóng')
   })
 
-  it('keeps the 0.x box: padding, radius, bottom margin, and caller classes', () => {
+  it('keeps the 0.x box: radius and caller classes', () => {
     const w = mount(IAlert, { props: { type: 'danger', accent: true }, attrs: { class: 'mx-auto' } })
-    expect(w.classes()).toEqual(expect.arrayContaining(['i-alert', 'rounded-md', 'p-4', 'mb-2', 'rounded-l-none', 'mx-auto']))
+    expect(w.classes()).toEqual(expect.arrayContaining(['i-alert', 'rounded-md', 'rounded-l-none', 'mx-auto']))
   })
 
   it('alert matches its contract', () => {
     expectContract(IAlert, 'alert')
+  })
+
+  it('keeps the Ant Design footprint: 40px for a message, 88px with a description, no outer margin', () => {
+    // Message only: 1px border + 8px padding + 22px line + 8px + 1px = 40px.
+    const plain = mountAlert()
+    expect(plain.classes()).toEqual(expect.arrayContaining(['py-[9px]', 'px-[13px]']))
+    expect(plain.classes()).not.toContain('mb-2')
+    expect(plain.classes()).not.toContain('p-4')
+    expect(plain.get('[data-part="message"]').classes()).toContain('leading-[22px]')
+    // Title and message: 1px + 16px padding, 24px title, 8px gap, 22px line = 88px.
+    const rich = mountAlert({ title: 'Heads up' })
+    expect(rich.classes()).toEqual(expect.arrayContaining(['py-[17px]', 'px-[25px]']))
+    expect(rich.get('[data-part="title"]').classes()).toEqual(expect.arrayContaining(['text-base', 'leading-6']))
+    expect(rich.get('[data-part="message"]').classes()).toEqual(expect.arrayContaining(['mt-2', 'leading-[22px]']))
   })
 })
