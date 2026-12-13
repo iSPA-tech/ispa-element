@@ -31,7 +31,7 @@ Alpine.start()
 
 ## Components
 
-`box`, `button`, `badge`, `alert`, `empty`, `skeleton`, `count`, `stat-tile`, `segmented`, `switch`, `toast`.
+`box`, `button`, `badge`, `alert`, `empty`, `skeleton`, `count`, `stat-tile`, `segmented`, `switch`, `toast`, `pricing-toggle`.
 
 ```blade
 <x-ispa::alert variant="success" title="Saved" dismissible>Your changes are saved.</x-ispa::alert>

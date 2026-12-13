@@ -12,6 +12,7 @@ export const COMPONENT_NAMES = [
   'ICount',
   'IEmpty',
   'IIcon',
+  'IPricingToggle',
   'ISegmented',
   'ISkeleton',
   'IStatStrip',

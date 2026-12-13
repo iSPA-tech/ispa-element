@@ -12,7 +12,7 @@ use Orchestra\Testbench\TestCase as Orchestra;
 abstract class TestCase extends Orchestra
 {
     /** Every component of the package, by contract id. */
-    protected const COMPONENTS = ['box', 'button', 'badge', 'alert', 'empty', 'skeleton', 'count', 'stat-tile', 'segmented', 'switch', 'toast'];
+    protected const COMPONENTS = ['box', 'button', 'badge', 'alert', 'empty', 'skeleton', 'count', 'stat-tile', 'segmented', 'switch', 'toast', 'pricing-toggle'];
 
     protected function getPackageProviders($app): array
     {
@@ -58,6 +58,7 @@ abstract class TestCase extends Orchestra
             'segmented' => "<x-ispa::segmented model-value=\"week\" aria-label=\"Period\" :options=\"[['label' => 'Day', 'value' => 'day'], ['label' => 'Week', 'value' => 'week'], ['label' => 'Month', 'value' => 'month', 'disabled' => true]]\" {$attributes} />",
             'switch' => "<x-ispa::switch :model-value=\"true\" text-on=\"On\" text-off=\"Off\" title=\"Email alerts\" {$attributes} />",
             'toast' => "<x-ispa::toast {$attributes} />",
+            'pricing-toggle' => "<x-ispa::pricing-toggle :plan=\"1\" yearly-note=\"2 months free\" :plans=\"[['name' => 'Basic', 'hint' => 'One workspace', 'monthly' => 199000, 'yearly' => 166000, 'features' => ['3 projects']], ['name' => 'Pro', 'monthly' => 399000, 'yearly' => 333000, 'features' => ['Unlimited projects', 'Priority support'], 'recommended' => true]]\" {$attributes}><x-slot:action><button type=\"button\">Start</button></x-slot:action></x-ispa::pricing-toggle>",
         };
     }
 }

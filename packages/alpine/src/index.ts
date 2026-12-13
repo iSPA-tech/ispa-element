@@ -1,6 +1,7 @@
 import type { Alpine } from 'alpinejs'
 import { ispaAlert } from './alert.ts'
 import { count } from './count.ts'
+import { ispaPricingToggle } from './pricing-toggle.ts'
 import { reveal } from './reveal.ts'
 import { ispaSegmented } from './segmented.ts'
 import { ispaSwitch } from './switch.ts'
@@ -26,7 +27,7 @@ const magicToast = {
 /**
  * The Alpine plugin: `Alpine.plugin(IspaAlpine)` before `Alpine.start()`.
  * Registers the directives `x-ispa-reveal` and `x-ispa-count`, the data components `ispaSegmented`, `ispaSwitch`,
- * `ispaAlert` and `ispaToast` that the Blade components use, and the magic `$ispaToast`.
+ * `ispaAlert`, `ispaToast` and `ispaPricingToggle` that the Blade components use, and the magic `$ispaToast`.
  */
 export default function IspaAlpine(Alpine: Alpine): void {
   Alpine.directive('ispa-reveal', reveal)
@@ -35,12 +36,14 @@ export default function IspaAlpine(Alpine: Alpine): void {
   Alpine.data('ispaSwitch', ispaSwitch)
   Alpine.data('ispaAlert', ispaAlert)
   Alpine.data('ispaToast', ispaToast)
+  Alpine.data('ispaPricingToggle', ispaPricingToggle)
   Alpine.magic('ispaToast', () => magicToast)
 }
 
 export { IspaAlpine }
 export { ispaAlert } from './alert.ts'
 export { renderOdometer } from './odometer.ts'
+export { ispaPricingToggle, type PricingToggleOptions } from './pricing-toggle.ts'
 export { ispaSegmented, type SegmentedOptions } from './segmented.ts'
 export { ispaSwitch, type SwitchOptions } from './switch.ts'
 export { ispaToast, toast, toastQueue, type ToastApi, type ToastConfig, type ToastMethod } from './toast.ts'

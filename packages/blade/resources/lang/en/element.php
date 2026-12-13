@@ -7,4 +7,13 @@ return [
     'toast' => ['dismiss' => 'Dismiss'],
     'empty' => ['title' => 'Nothing here yet'],
     'skeleton' => ['loading' => 'Loading'],
+    'pricing' => [
+        'cycle' => 'Billing cycle',
+        'monthly' => 'Monthly',
+        'yearly' => 'Yearly',
+        'plans' => 'Plan',
+        'recommended' => 'Recommended',
+        'per_month' => 'per month',
+        'per_year' => 'per year',
+    ],
 ];

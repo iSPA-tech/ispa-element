@@ -89,6 +89,22 @@ class ComponentsTest extends TestCase
         $this->assertSame('Nothing here yet', $text($xpath('empty'), '//*[@data-part="title"]'));
         $this->assertSame('Remove', $xpath('badge')->query('//button')->item(0)->getAttribute('aria-label'));
 
+        // Pricing toggle: the chosen plan is checked, prices are final, and only the chosen plan's features show.
+        $pricing = $xpath('pricing-toggle');
+        $checked = array_map(fn (DOMElement $input) => $input->hasAttribute('checked'), iterator_to_array($pricing->query('//input[@type="radio"]')));
+        $this->assertSame([false, true], $checked);
+        $prices = array_map(fn (DOMElement $el) => $el->textContent, iterator_to_array($pricing->query('//*[@data-part="final-text"]')));
+        $this->assertSame(['₫199,000', '₫399,000'], $prices);
+        $lists = array_map(fn (DOMElement $ul) => $ul->getAttribute('style'), iterator_to_array($pricing->query('//*[@data-part="features"]/ul')));
+        $this->assertSame(['display: none', ''], $lists);
+        $this->assertSame('display: none', $pricing->query('//*[@data-part="per-year"]')->item(0)->getAttribute('style'));
+        $this->assertSame('Recommended', $text($pricing, '//em'));
+        $this->assertSame('Start', $text($pricing, '//*[@data-part="action"]'));
+        $yearly = $this->dom($this->render('<x-ispa::pricing-toggle cycle="yearly" :plans="[[\'name\' => \'Pro\', \'monthly\' => 399000, \'yearly\' => 333000]]" />'));
+        $this->assertSame('₫333,000', $text($yearly, '//*[@data-part="final-text"]'));
+        $this->assertSame('₫3,996,000 per year', $text($yearly, '//*[@data-part="per-year"]'));
+        $this->assertSame('', $yearly->query('//*[@data-part="per-year"]')->item(0)->getAttribute('style'));
+
         // A hidden alert is not rendered at all.
         $this->assertSame('', $this->render('<x-ispa::alert :model-value="false">Gone</x-ispa::alert>'));
     }
@@ -164,6 +180,7 @@ class ComponentsTest extends TestCase
             '<x-ispa::count :placeholder="$t" />',
             '<x-ispa::stat-tile :label="$t" :value="$t" :suffix="$t" :badge="$t" :description="$t" :to="$t" :currency="$t" />',
             '<x-ispa::segmented :options="$options" :model-value="$t" :aria-label="$t" :size="$t" />',
+            '<x-ispa::pricing-toggle :plans="[[\'name\' => $t, \'hint\' => $t, \'monthly\' => 1, \'yearly\' => 1, \'features\' => [$t]]]" :yearly-note="$t" :name="$t" :currency="$t" :cycle="$t" />',
             '<x-ispa::switch :model-value="$t" :value-on="$t" :value-off="$t" :text-on="$t" :text-off="$t" :title="$t" :desc="$t" :icon-on="$t" :icon-off="$t" :color-on="$t" />',
         ];
         foreach ($cases as $blade) {
@@ -245,6 +262,9 @@ class ComponentsTest extends TestCase
 
     private function sampleValue(string $id, string $name, array $spec): mixed
     {
+        if ($id === 'pricing-toggle' && $name === 'plans') {
+            return [['name' => 'A', 'monthly' => 10, 'yearly' => 8, 'features' => ['One']]];
+        }
         if ($id === 'segmented' && $name === 'options') {
             return [['label' => 'A', 'value' => 'a'], ['label' => 'B', 'value' => 'b']];
         }

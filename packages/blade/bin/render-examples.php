@@ -9,7 +9,7 @@
  * as its IIFE file and Alpine as a static script, the way a site without a bundler does. Run `pnpm build` first:
  * the IIFE file comes from packages/alpine/dist.
  *
- * An example sets its language with a first-line comment: {{-- lang: vi --}}. The default is `en`.
+ * An example sets its language with a comment of its own near the top: {{-- lang: vi --}}. The default is `en`.
  */
 
 use Illuminate\Support\Facades\Blade;
@@ -53,7 +53,7 @@ foreach (glob($source.'/*/*.blade.php') as $file) {
     $id = basename(dirname($file));
     $name = basename($file, '.blade.php');
     $blade = file_get_contents($file);
-    $lang = preg_match('/\A\{\{--\s*lang:\s*([A-Za-z-]+)\s*--\}\}/', $blade, $match) ? $match[1] : 'en';
+    $lang = preg_match('/^\{\{--\s*lang:\s*([A-Za-z-]+)\s*--\}\}$/m', $blade, $match) ? $match[1] : 'en';
     $app->setLocale($lang);
 
     $body = trim(Blade::render($blade));
