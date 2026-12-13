@@ -159,7 +159,8 @@ export function rewriteSource(source: string, file: string, rules: Rules, option
   // A `<script setup>` binding wins over a registered component: with `iAlert` in scope, Vue renders that binding
   // for `<i-alert>`. An element whose new tag meets such a name is left alone and reported.
   const setupCode = parsed.scripts.filter((script) => script.setup).map((script) => source.slice(script.start, script.end)).join('\n')
-  const bound = (name: string) => new RegExp(`(?<![\\w$.])${name}(?![\\w$])`).test(setupCode)
+  // `import { iAlert as notify }` binds `notify`, not `iAlert`.
+  const bound = (name: string) => new RegExp(`(?<![\\w$.])${name}(?![\\w$])(?!\\s+as\\s)`).test(setupCode)
 
   for (const element of elements(parsed.template)) {
     const antd = antdTag(element.tag)

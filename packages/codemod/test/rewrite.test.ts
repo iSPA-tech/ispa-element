@@ -40,8 +40,8 @@ describe('rewrite: template', () => {
     expect(code).toContain('<i-tag variant="blue">A</i-tag>')
     expect(rewritten).toBe(1)
     expect(report).toEqual([{ file: 'page.vue', line: 7, tag: 'a-switch', reason: 'the script binds "iSwitch", which Vue would render for <i-switch>: rename the binding, then run again' }])
-    // A member of another object, a longer name, or a plain <script> block is not that binding.
-    for (const script of [`api.iSwitch()`, `const iSwitchboard = 1`]) expect(run(vue(`  <a-switch />`, script)).report).toEqual([])
+    // A member of another object, a longer name, an import under another name, or a plain <script> block is not that binding.
+    for (const script of [`api.iSwitch()`, `const iSwitchboard = 1`, `import { iSwitch as notify } from '@/mixins'\nnotify('saved')`]) expect(run(vue(`  <a-switch />`, script)).report).toEqual([])
     expect(run(`<script>\nimport { iSwitch } from '@/mixins'\nexport default {}\n</script>\n<template>\n  <a-switch />\n</template>\n`).code).toContain('<i-switch />')
   })
 
