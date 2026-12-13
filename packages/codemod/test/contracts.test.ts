@@ -115,6 +115,23 @@ describe('rewrite with the real contracts', () => {
     }
   })
 
+  it('rewrites a-select with its options, and a-auto-complete', () => {
+    const cases: Array<[string, string]> = [
+      [`<a-select v-model:value="form.status" :options="statuses" :placeholder="t('status')" allow-clear show-search option-filter-prop="label" size="small" @change="load" />`, `<i-select v-model="form.status" :options="statuses" :placeholder="t('status')" allow-clear show-search option-filter-prop="label" size="xs" @change="load" />`],
+      [`<a-select v-model:value="form.tags" mode="tags" :token-separators="[',']" :filter-option="false" :loading="busy" :not-found-content="null" @search="find" @dropdown-visible-change="opened" />`, `<i-select v-model="form.tags" mode="tags" :token-separators="[',']" :filter-option="false" :loading="busy" :not-found-content="null" @search="find" @dropdown-visible-change="opened" />`],
+      [`<a-select v-model:value="form.city"><a-select-opt-group label="North"><a-select-option v-for="c in cities" :key="c.id" :value="c.id" :disabled="c.off">{{ c.name }}</a-select-option></a-select-opt-group></a-select>`, `<i-select v-model="form.city"><i-select-opt-group label="North"><i-select-option v-for="c in cities" :key="c.id" :value="c.id" :disabled="c.off">{{ c.name }}</i-select-option></i-select-opt-group></i-select>`],
+      [`<a-select :value="x" :options="o"><template #option="{ label }">{{ label }}</template><template #notFoundContent><b /></template></a-select>`, `<i-select :modelValue="x" :options="o"><template #option="{ label }">{{ label }}</template><template #notFoundContent><b /></template></i-select>`],
+      [`<a-auto-complete v-model:value="form.name" :options="names" allow-clear :placeholder="t('name')" />`, `<i-auto-complete v-model="form.name" :options="names" allow-clear :placeholder="t('name')" />`],
+    ]
+    for (const [before, after] of cases) {
+      const { code, report } = run(`  ${before}`)
+      expect(report, before).toEqual([])
+      expect(code, before).toContain(after)
+    }
+    // A select that draws its own dropdown has no twin: it is left for a person.
+    expect(run(`  <a-select :value="x"><template #dropdownRender><b /></template></a-select>`).report.map((row) => row.reason)).toEqual(['unsupported slot "dropdownRender" (listed in the contract)'])
+  })
+
   it('moves Modal with its one-button dialogs, and keeps it for anything else', () => {
     const moved = rewriteSource(`import { Modal } from 'ant-design-vue'\nModal.warning({})\nModal.error({})\n`, 'a.js', rules)
     expect(moved.code).toBe(`import { Modal } from '@ispa-tech/element-vue'\nModal.warning({})\nModal.error({})\n`)

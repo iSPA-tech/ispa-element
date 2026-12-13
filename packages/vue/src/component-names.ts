@@ -5,6 +5,7 @@
 export const COMPONENT_NAMES = [
   'IAlert',
   'IAttentionStrip',
+  'IAutoComplete',
   'IBadge',
   'IBadgeCount',
   'IBox',
@@ -28,6 +29,9 @@ export const COMPONENT_NAMES = [
   'IRadioGroup',
   'IResult',
   'ISegmented',
+  'ISelect',
+  'ISelectOptGroup',
+  'ISelectOption',
   'ISkeleton',
   'ISpin',
   'IStatStrip',

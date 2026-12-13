@@ -7,3 +7,4 @@ export { createToastQueue, type Toast, type ToastInput, type ToastQueue, type To
 export { observeReveal, type RevealOptions } from './reveal.ts'
 export { CLOSE_ICON, STATUS_ICONS } from './icons.ts'
 export { anchorTo, type Placement } from './anchor.ts'
+export { createListbox, type ListboxController, type ListboxOptions, type ListboxWindow } from './listbox.ts'

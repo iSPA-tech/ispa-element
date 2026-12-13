@@ -1,0 +1,241 @@
+<!--
+  What it does: Text field that suggests values while the person types; any text is allowed.
+  How to use it: props modelValue, options, placeholder, disabled, allowClear, filterOption, size, status; slots none; events update:modelValue, change, search, select, clear, dropdownVisibleChange, focus, blur.
+  Footprint: fluid, height 26px xs, 28px sm, 32px base, 36px md, 40px lg.
+  Needs: none.
+  Docs: https://element.ispa.io/components/auto-complete
+-->
+<script setup lang="ts">
+import { anchorTo, createListbox } from '@ispa-tech/element-core'
+import { computed, nextTick, onBeforeUnmount, ref, useAttrs, useId, watch, type PropType } from 'vue'
+import { useIspaConfig } from '../config'
+import { CONTROL_HEIGHT, controlSize, FIELD_BOX, FIELD_DISABLED, FIELD_PADDING, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, fieldWidth } from '../control-size'
+import { useFormField } from '../form-field'
+import { CLOSE_ICON } from '../icons'
+import { entriesFromData, type SelectEntry } from '../select-options'
+
+// class and style go to the root; every other attribute goes to the input.
+defineOptions({ name: 'IAutoComplete', inheritAttrs: false })
+
+type Filter = boolean | ((input: string, option: Record<string, unknown>) => boolean)
+
+const props = defineProps({
+  modelValue: { type: [String, Number] as PropType<string | number | null>, default: '' },
+  /** Suggestions: strings, or `{ value, label }`. Choosing one puts its value in the field. */
+  options: { type: Array as PropType<unknown[]>, default: () => [] },
+  placeholder: { type: String, default: '' },
+  disabled: { type: Boolean, default: false },
+  allowClear: { type: Boolean, default: false },
+  /** `true` keeps the suggestions that contain the typed text; a function decides; `false` shows them as given. */
+  filterOption: { type: [Boolean, Function] as PropType<Filter>, default: true },
+  size: { type: String, default: 'base' },
+  /** `error` or `warning`. Inside a form item, the item's state applies when this is empty. */
+  status: { type: String, default: '' },
+})
+
+const emit = defineEmits(['update:modelValue', 'change', 'search', 'select', 'clear', 'dropdownVisibleChange', 'focus', 'blur'])
+
+const attrs = useAttrs()
+const config = useIspaConfig()
+const field = useFormField()
+const id = useId()
+
+const root = ref<HTMLElement | null>(null)
+const input = ref<HTMLInputElement | null>(null)
+const panel = ref<HTMLElement | null>(null)
+const wanted = ref(false)
+const active = ref(-1)
+const text = ref(String(props.modelValue ?? ''))
+watch(
+  () => props.modelValue,
+  (value) => {
+    const next = String(value ?? '')
+    if (next !== text.value) text.value = next
+  },
+)
+
+const size = computed(() => controlSize(props.size))
+const state = computed(() => props.status || field.status())
+const tone = computed(() => (props.disabled ? FIELD_TONE.default! : (FIELD_TONE[state.value] ?? FIELD_TONE.default!)))
+const entries = computed(() => entriesFromData(props.options, {}))
+const visible = computed<SelectEntry[]>(() => {
+  const typed = text.value
+  if (props.filterOption === false || typed === '') return entries.value
+  if (typeof props.filterOption === 'function') return entries.value.filter((entry) => (props.filterOption as (i: string, o: Record<string, unknown>) => boolean)(typed, entry.raw))
+  return entries.value.filter((entry) => String(entry.value).toLowerCase().includes(typed.toLowerCase()))
+})
+// The list shows only while there is something to suggest.
+const isOpen = computed(() => wanted.value && visible.value.length > 0 && !props.disabled)
+
+const listbox = createListbox({
+  count: () => visible.value.length,
+  isDisabled: (index) => visible.value[index]?.disabled === true,
+  onSelect: (index) => choose(visible.value[index]!),
+})
+const stopListbox = listbox.subscribe((index) => {
+  active.value = index
+  void nextTick(() => index >= 0 && document.getElementById(optionId(index))?.scrollIntoView?.({ block: 'nearest' }))
+})
+const optionId = (index: number) => `${id}-option-${index}`
+
+let stopAnchor: (() => void) | null = null
+const onOutside = (event: Event) => {
+  const target = event.target as Node
+  if (!root.value?.contains(target) && !panel.value?.contains(target)) wanted.value = false
+}
+watch(isOpen, async (now) => {
+  emit('dropdownVisibleChange', now)
+  if (now) {
+    document.addEventListener('pointerdown', onOutside, true)
+    await nextTick()
+    if (!panel.value || !root.value) return
+    panel.value.style.minWidth = `${root.value.getBoundingClientRect().width}px`
+    stopAnchor = anchorTo(root.value, panel.value, { placement: 'bottom-start', offset: 4 })
+  } else {
+    document.removeEventListener('pointerdown', onOutside, true)
+    stopAnchor?.()
+    stopAnchor = null
+    listbox.reset()
+  }
+})
+watch(visible, () => listbox.setActive(-1))
+onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', onOutside, true)
+  stopAnchor?.()
+  stopListbox()
+})
+
+function set(value: string) {
+  text.value = value
+  emit('update:modelValue', value)
+  emit('change', value)
+  field.onFieldChange()
+}
+function choose(entry: SelectEntry) {
+  if (entry.disabled) return
+  set(String(entry.value))
+  emit('select', entry.value, entry.raw)
+  // Focus first: taking the focus asks for the list, and the choice has just answered it.
+  input.value?.focus()
+  wanted.value = false
+}
+function onInput(event: Event) {
+  const value = (event.target as HTMLInputElement).value
+  set(value)
+  emit('search', value)
+  wanted.value = true
+}
+function onKeydown(event: KeyboardEvent) {
+  if (event.isComposing) return
+  if (event.key === 'Escape' && isOpen.value) {
+    event.preventDefault()
+    event.stopPropagation()
+    wanted.value = false
+    return
+  }
+  if (event.key === 'Tab') return void (wanted.value = false)
+  if (!isOpen.value) {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') wanted.value = true
+    return
+  }
+  // Enter with no suggestion active belongs to the form around the field.
+  if (event.key === 'Enter' && active.value < 0) return
+  // Home, End and the page keys move the caret here: only the arrows and Enter drive the list.
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Enter') listbox.onKeydown(event)
+}
+function onFocus(event: FocusEvent) {
+  wanted.value = true
+  emit('focus', event)
+}
+function onBlur(event: FocusEvent) {
+  wanted.value = false
+  emit('blur', event)
+  field.onFieldBlur()
+}
+function clear() {
+  set('')
+  emit('clear')
+  input.value?.focus()
+}
+
+const rootAttrs = computed(() => ({ class: attrs.class, style: attrs.style as never }))
+const inputAttrs = computed(() => {
+  const { class: _class, style: _style, ...rest } = attrs
+  return rest
+})
+
+defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(), input })
+</script>
+
+<template>
+  <span
+    ref="root"
+    class="i-auto-complete relative inline-flex min-w-0 align-middle"
+    :class="[CONTROL_HEIGHT[size], FIELD_TEXT[size], fieldWidth(rootAttrs.class, 'w-full'), rootAttrs.class]"
+    :style="rootAttrs.style"
+    :data-size="size"
+  >
+    <span class="flex min-w-0 flex-1 items-center gap-1.5" :class="[FIELD_BOX, FIELD_RADIUS[size], FIELD_PADDING[size], tone, disabled ? FIELD_DISABLED : null]" data-part="field" data-focus-ring>
+      <input
+        :id="field.id()"
+        ref="input"
+        class="h-full min-w-0 flex-1 bg-transparent p-0 text-inherit outline-none placeholder:text-ink-faint disabled:cursor-not-allowed"
+        v-bind="inputAttrs"
+        type="text"
+        role="combobox"
+        autocomplete="off"
+        aria-autocomplete="list"
+        aria-haspopup="listbox"
+        :aria-expanded="isOpen ? 'true' : 'false'"
+        :aria-controls="`${id}-list`"
+        :aria-activedescendant="isOpen && active >= 0 ? optionId(active) : undefined"
+        :aria-invalid="state === 'error' ? 'true' : undefined"
+        :value="text"
+        :placeholder="placeholder || undefined"
+        :disabled="disabled"
+        @input="onInput"
+        @keydown="onKeydown"
+        @focus="onFocus"
+        @blur="onBlur"
+      />
+      <button
+        v-if="allowClear && text !== '' && !disabled"
+        type="button"
+        tabindex="-1"
+        class="flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-faint hover:text-ink-muted"
+        :aria-label="config.t('ispa.select.clear', 'Clear')"
+        data-part="clear"
+        @mousedown.prevent
+        @click="clear"
+      >
+        <svg class="size-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path :d="CLOSE_ICON" /></svg>
+      </button>
+    </span>
+    <Teleport to="body">
+      <div
+        v-if="isOpen"
+        :id="`${id}-list`"
+        ref="panel"
+        class="i-select-list fixed top-0 left-0 z-2100 max-h-64 animate-fade-in overflow-y-auto not-data-placement:invisible rounded-lg bg-surface p-1 text-sm text-ink shadow-lg inset-ring inset-ring-border"
+        role="listbox"
+        :aria-label="(attrs['aria-label'] as string | undefined) ?? (placeholder || undefined)"
+        @mousedown.prevent
+      >
+        <div
+          v-for="(entry, index) in visible"
+          :id="optionId(index)"
+          :key="String(entry.value)"
+          class="flex h-8 cursor-pointer items-center rounded-md px-3"
+          :class="[entry.disabled ? 'cursor-not-allowed text-ink-faint' : null, index === active && !entry.disabled ? 'bg-surface-sunken' : null]"
+          role="option"
+          :aria-selected="index === active ? 'true' : 'false'"
+          :aria-disabled="entry.disabled ? 'true' : undefined"
+          @mousemove="listbox.setActive(index)"
+          @click="choose(entry)"
+        >
+          <span class="truncate">{{ entry.label }}</span>
+        </div>
+      </div>
+    </Teleport>
+  </span>
+</template>

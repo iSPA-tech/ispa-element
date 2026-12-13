@@ -158,7 +158,9 @@ export async function checkAxe(page: Page, example: string, theme: 'light' | 'da
   await settle(page)
   const { violations } = await new AxeBuilder({ page }).analyze()
   const bad = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
-  expect(bad.map((v) => `${v.id} (${v.impact}): ${v.help}`), `axe violations (${theme})`).toEqual([])
+  // The first elements at fault are named, so a failure says where to look.
+  const where = (v: (typeof bad)[number]) => v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join('; ')
+  expect(bad.map((v) => `${v.id} (${v.impact}): ${v.help} [${where(v)}]`), `axe violations (${theme})`).toEqual([])
 }
 
 /** no-console-errors: zero console errors and page errors while loading and running the actions. */
