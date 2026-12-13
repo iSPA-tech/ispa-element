@@ -14,7 +14,8 @@ const sizes = ['xs', 'sm', 'base', 'md', 'lg'] as const
         <i-button size="base" variant="primary">Primary</i-button>
         <i-button size="base">Default</i-button>
         <i-button size="base" variant="dashed" :icon="plus">Dashed</i-button>
-        <i-button size="base" variant="ghost">Text</i-button>
+        <i-button size="base" variant="text" data-testid="text-button">Text</i-button>
+        <i-button size="base" variant="ghost">Ghost</i-button>
         <i-button size="base" variant="link">Link</i-button>
       </div>
     </section>
@@ -25,7 +26,7 @@ const sizes = ['xs', 'sm', 'base', 'md', 'lg'] as const
         <i-button size="base" variant="primary" danger>Delete</i-button>
         <i-button size="base" danger>Delete</i-button>
         <i-button size="base" variant="dashed" danger>Delete</i-button>
-        <i-button size="base" variant="ghost" danger>Delete</i-button>
+        <i-button size="base" variant="text" danger>Delete</i-button>
         <i-button size="base" variant="link" danger>Delete</i-button>
         <i-button size="base" variant="primary" danger disabled>Disabled</i-button>
       </div>

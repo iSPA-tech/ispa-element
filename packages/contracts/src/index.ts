@@ -35,7 +35,7 @@ export type Replaces = {
   events: Record<string, string>
   slots: Record<string, string>
   unsupported: string[]
-  /** Values that change, by antd prop: `{ size: { small: xs, middle: base, large: lg } }`. A value not listed stays. */
+  /** Values that change, by antd prop: `{ size: { small: xs, middle: base, large: lg } }`. A value not listed stays, unless the table has `'*'`: then it becomes that. */
   values: Record<string, Record<string, string>>
   /** Attributes the rewritten element gets when the page did not set them: `{ type: password }`. Element names. */
   adds: Record<string, string>

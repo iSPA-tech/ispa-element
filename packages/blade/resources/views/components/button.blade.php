@@ -46,6 +46,8 @@
         // The ant-design styles: text in the brand colour, and a neutral button with a dashed edge (an outline, so
         // it adds nothing to the height).
         'link' => 'bg-transparent text-primary-ink hover:text-primary inset-ring-transparent',
+        // ant-design's text button: the full text colour, no edge, a soft fill on hover.
+        'text' => 'bg-transparent text-ink hover:bg-surface-sunken inset-ring-transparent',
         'dashed' => 'bg-surface text-ink inset-ring-transparent outline-1 -outline-offset-1 outline-dashed outline-border-strong hover:text-primary-ink hover:outline-primary',
         'tone-success' => 'bg-success-soft text-success-ink inset-ring-transparent hover:opacity-90',
         'tone-warning' => 'bg-warning-soft text-warning-ink inset-ring-transparent hover:opacity-90',
@@ -65,6 +67,7 @@
         'ghost' => 'bg-transparent text-ink-muted inset-ring-transparent',
         'neutral' => 'bg-surface text-ink-faint inset-ring-border',
         'link' => 'bg-transparent text-ink-faint inset-ring-transparent',
+        'text' => 'bg-transparent text-ink-faint inset-ring-transparent',
         'dashed' => 'bg-surface text-ink-faint inset-ring-transparent outline-1 -outline-offset-1 outline-dashed outline-border',
         'tone-success' => 'bg-success-soft text-success-ink inset-ring-transparent',
         'tone-warning' => 'bg-warning-soft text-warning-ink inset-ring-transparent',
@@ -96,6 +99,7 @@
         'neutral' => 'bg-surface text-danger-ink inset-ring-danger hover:bg-danger-soft',
         'dashed' => 'bg-surface text-danger-ink inset-ring-transparent outline-1 -outline-offset-1 outline-dashed outline-danger hover:bg-danger-soft',
         'ghost' => 'bg-transparent text-danger-ink hover:bg-danger-soft inset-ring-transparent',
+        'text' => 'bg-transparent text-danger-ink hover:bg-danger-soft inset-ring-transparent',
         'link' => 'bg-transparent text-danger-ink hover:opacity-80 inset-ring-transparent',
     ];
     $ghostLooks = [

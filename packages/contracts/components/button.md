@@ -8,7 +8,7 @@ api:
     variant:
       type: string
       default: default
-      values: [default, neutral, primary, ghost, muted, secondary, link, dashed, success, warning, danger, info, tone-success, tone-warning, tone-danger, tone-info, gray, red, yellow, green, blue, indigo, purple, pink]
+      values: [default, neutral, primary, ghost, muted, secondary, link, text, dashed, success, warning, danger, info, tone-success, tone-warning, tone-danger, tone-info, gray, red, yellow, green, blue, indigo, purple, pink]
     shape: { type: string, default: default, values: [default, flat, circle] }
     size: { type: string, default: sm, values: [xs, sm, base, md, lg] }
     loading: { type: boolean, default: false }
@@ -52,7 +52,8 @@ replaces:
   props: { type: variant, size: size, loading: loading, disabled: disabled, danger: danger, ghost: ghost, block: block, shape: shape, htmlType: nativeType, icon: icon, href: href, title: title, target: target, rel: rel, form: form, name: name }
   slots: { icon: icon }
   values:
-    type: { text: ghost }
+    # ant-design renders a type it does not know as its default button: so does the codemod ('*').
+    type: { primary: primary, default: default, dashed: dashed, link: link, text: text, '*': default }
     size: { small: xs, middle: base, large: lg }
     shape: { round: default }
   adds: { size: base }
@@ -68,11 +69,12 @@ replaces:
 - `ghost`, `muted`, `secondary`: transparent until hovered.
 - `success`, `warning`, `danger`, `info` (also `tone-*`): soft status fill with ink text.
 - `gray`, `red`, `yellow`, `green`, `blue`, `indigo`, `purple`, `pink`: raw palette colours, kept for existing call sites.
-- `link`: text in the brand colour, no fill. `dashed`: a neutral button with a dashed edge.
+- `link`: text in the brand colour, no fill. `text`: the full text colour, no edge, a soft fill on hover.
+  `dashed`: a neutral button with a dashed edge.
 - An unknown variant renders as `gray`.
 
-`danger` turns a `primary`, `default`, `dashed`, `ghost` or `link` button red in its own style: filled, outlined
-or text. `ghost` removes the fill of a `primary`, `default` or `dashed` button and keeps the edge and text, for a
+`danger` turns a `primary`, `default`, `dashed`, `ghost`, `text` or `link` button red in its own style: filled,
+outlined or text. `ghost` removes the fill of a `primary`, `default` or `dashed` button and keeps the edge and text, for a
 coloured background. Other variants ignore both.
 
 ## Icon
@@ -82,7 +84,8 @@ label. While `loading`, the spinner takes its place.
 
 ## Replacing ant-design-vue
 
-`a-button`: `type` becomes `variant` (`text` becomes `ghost`), `htmlType` becomes `native-type`. Sizes: `small`
+`a-button`: `type` becomes `variant`, with the same names; a type ant-design does not know becomes `default`, as
+ant-design renders it. `htmlType` becomes `native-type`. Sizes: `small`
 becomes `xs` (26px), `large` becomes `lg`, and a button without a size gets `size="base"` (32px, ant-design's
 middle), because the default of `i-button` is `sm`.
 

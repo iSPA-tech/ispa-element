@@ -83,8 +83,11 @@ describe('rewrite with the real contracts', () => {
       [`<a-button type="primary" danger :loading="saving" html-type="submit" @click="remove">Delete</a-button>`, `<i-button size="base" variant="primary" danger :loading="saving" native-type="submit" @click="remove">Delete</i-button>`],
       [`<a-button danger size="small" @click="remove">Delete</a-button>`, `<i-button danger size="xs" @click="remove">Delete</i-button>`],
       [`<a-button type="link" size="small" :disabled="busy">Open</a-button>`, `<i-button variant="link" size="xs" :disabled="busy">Open</i-button>`],
-      // ant-design's text button is the element ghost variant.
-      [`<a-button type="text" size="large" block>More</a-button>`, `<i-button variant="ghost" size="lg" block>More</i-button>`],
+      // ant-design's text button keeps its own look: the text variant, not the muted ghost.
+      [`<a-button type="text" size="large" block>More</a-button>`, `<i-button variant="text" size="lg" block>More</i-button>`],
+      // A type ant-design does not know renders as its default button there, so it becomes default here.
+      [`<a-button type="button" size="small">Old</a-button>`, `<i-button variant="default" size="xs">Old</i-button>`],
+      [`<a-button :type="on ? 'primary' : 'ghost'" size="small">On</a-button>`, `<i-button :variant="on ? 'primary' : 'default'" size="xs">On</i-button>`],
       [`<a-button type="dashed" ghost :icon="h(PlusOutlined)" title="Add">Add</a-button>`, `<i-button size="base" variant="dashed" ghost :icon="h(PlusOutlined)" title="Add">Add</i-button>`],
       [`<a-button :type="row.on ? 'primary' : 'default'" size="small"><template #icon><b /></template>On</a-button>`, `<i-button :variant="row.on ? 'primary' : 'default'" size="xs"><template #icon><b /></template>On</i-button>`],
       [`<a-button href="https://ispa.io" target="_blank" rel="noopener" form="f">Site</a-button>`, `<i-button size="base" href="https://ispa.io" target="_blank" rel="noopener" form="f">Site</i-button>`],

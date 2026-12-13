@@ -49,7 +49,9 @@ function planElement(source: string, element: ElementNode, rule: TagRule): { edi
   const present = new Set<string>()
   /** A static value the contract's table changes: `size="small"` becomes `size="xs"`. */
   const mapStaticValue = (antdName: string, value: AttributeNode['value']) => {
-    const next = value && rule.values[antdName]?.[value.content]
+    const table = rule.values[antdName]
+    // `'*'` in a table is the value for anything the table does not list.
+    const next = value && table && (table[value.content] ?? table['*'])
     // The location covers the quotes.
     if (value && next !== undefined && next !== value.content) edits.push((ms) => ms.overwrite(value.loc.start.offset + 1, value.loc.end.offset - 1, next))
   }
@@ -63,7 +65,7 @@ function planElement(source: string, element: ElementNode, rule: TagRule): { edi
     const literals = [...exp.content.matchAll(/(['"`])([^'"`]*)\1/g)]
     if (!literals.length) return void reasons.push(`bound "${antdName}": its value cannot be checked against the contract's value table`)
     for (const literal of literals) {
-      const next = table[literal[2]!]
+      const next = table[literal[2]!] ?? table['*']
       if (next === undefined || next === literal[2]) continue
       const start = exp.loc.start.offset + literal.index + 1
       edits.push((ms) => ms.overwrite(start, start + literal[2]!.length, next))

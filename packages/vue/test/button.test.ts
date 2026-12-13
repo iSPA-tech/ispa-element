@@ -138,6 +138,10 @@ describe('i-button', () => {
     const look = (props: Record<string, unknown>) => mount(IButton, { props }).classes()
     expect(look({ variant: 'link' })).toEqual(expect.arrayContaining(['bg-transparent', 'text-primary-ink']))
     expect(look({ variant: 'dashed' })).toEqual(expect.arrayContaining(['outline-dashed', 'outline-border-strong']))
+    // ant-design's text button: full text colour, no edge; ghost is the muted one.
+    expect(look({ variant: 'text' })).toEqual(expect.arrayContaining(['bg-transparent', 'text-ink', 'hover:bg-surface-sunken', 'inset-ring-transparent']))
+    expect(look({ variant: 'ghost' })).toContain('text-ink-muted')
+    expect(look({ variant: 'text', danger: true })).toContain('text-danger-ink')
     // danger keeps the style of the variant: filled, outlined, or text.
     expect(look({ variant: 'primary', danger: true })).toEqual(expect.arrayContaining(['bg-danger', 'text-white']))
     expect(look({ danger: true })).toEqual(expect.arrayContaining(['bg-surface', 'text-danger-ink', 'inset-ring-danger']))

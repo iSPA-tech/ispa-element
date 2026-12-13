@@ -44,6 +44,9 @@ describe('rewrite: template', () => {
     expect(go(`  <a-field v-model:value="x" />`).code).toContain(`<i-field size="base" v-model="x" />`)
     expect(go(`  <AField :size="dense ? 'small' : 'middle'" />`).code).toContain(`<IField :size="dense ? 'xs' : 'base'" />`)
     expect(go(`  <a-field :size="size" />`).report).toEqual([{ file: 'page.vue', line: 2, tag: 'a-field', reason: `bound "size": its value cannot be checked against the contract's value table` }])
+    // '*' is the value for anything a table does not list.
+    const strict = createRules([{ id: 'field', replaces: { antd: 'a-field', props: { kind: 'kind' }, values: { kind: { a: 'a', '*': 'other' } } } }])
+    expect(rewriteSource(vue(`  <a-field kind="a" />\n  <a-field kind="zzz" />`), 'page.vue', strict).code).toContain(`<i-field kind="a" />\n  <i-field kind="other" />`)
     // A second antd tag of the same component, with an attribute of its own; not added when the page maps to it.
     expect(go(`  <a-field-secret v-model:value="x"></a-field-secret>`).code).toContain(`<i-field type="password" v-model="x"></i-field>`)
     expect(go(`  <a-field kind="text" />`).code).toContain(`<i-field size="base" type="text" />`)

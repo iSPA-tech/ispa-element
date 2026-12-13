@@ -115,6 +115,8 @@ const variantEnabledClasses: Record<string, string> = {
 const linkClasses = 'bg-transparent text-primary-ink hover:text-primary inset-ring-transparent'
 const dashedClasses = 'bg-surface text-ink inset-ring-transparent outline-1 -outline-offset-1 outline-dashed outline-border-strong hover:text-primary-ink hover:outline-primary'
 variantEnabledClasses.link = linkClasses
+// `text`: ant-design's text button. The full text colour, no edge, a soft fill on hover. (`ghost` is the muted one.)
+variantEnabledClasses.text = 'bg-transparent text-ink hover:bg-surface-sunken inset-ring-transparent'
 variantEnabledClasses.dashed = dashedClasses
 
 // `danger` and `ghost` restyle the variant they are on. Keys are the resolved variant names.
@@ -123,6 +125,7 @@ const dangerClasses: Record<string, string> = {
   neutral: 'bg-surface text-danger-ink inset-ring-danger hover:bg-danger-soft',
   dashed: 'bg-surface text-danger-ink inset-ring-transparent outline-1 -outline-offset-1 outline-dashed outline-danger hover:bg-danger-soft',
   ghost: 'bg-transparent text-danger-ink hover:bg-danger-soft inset-ring-transparent',
+  text: 'bg-transparent text-danger-ink hover:bg-danger-soft inset-ring-transparent',
   link: 'bg-transparent text-danger-ink hover:opacity-80 inset-ring-transparent',
 }
 const ghostFillClasses: Record<string, string> = {
@@ -134,6 +137,7 @@ const dangerGhostClasses = 'bg-transparent text-danger-ink inset-ring-danger hov
 
 const variantDisabledClasses: Record<string, string> = {
   link: 'bg-transparent text-ink-faint inset-ring-transparent',
+  text: 'bg-transparent text-ink-faint inset-ring-transparent',
   dashed: 'bg-surface text-ink-faint inset-ring-transparent outline-1 -outline-offset-1 outline-dashed outline-border',
   primary: 'bg-primary text-on-primary inset-ring-transparent',
   ghost: 'bg-transparent text-ink-muted inset-ring-transparent',
