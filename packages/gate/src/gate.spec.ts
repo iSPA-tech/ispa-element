@@ -3,11 +3,14 @@ import path from 'node:path'
 import { test } from '@playwright/test'
 import { listContracts } from '@ispa-tech/element-contracts'
 import {
-  checkAxe, checkKeyboard, checkNarrow, checkNoConsoleErrors, checkReducedMotion, checkTheme, type GateAction,
+  adapter, checkAxe, checkKeyboard, checkNarrow, checkNoConsoleErrors, checkReducedMotion, checkTheme, type GateAction,
 } from './checks.ts'
 
 const here = import.meta.dirname
-const examplesDir = path.resolve(here, '../../../apps/docs/src/examples')
+// Vue examples are components of the docs app; Blade examples are rendered to static pages before the run
+// (`pnpm gate:blade`). Both keep their scripted actions in `<name>.gate.ts` next to the example.
+const examplesDir = path.resolve(here, adapter === 'blade' ? '../../../apps/docs/src/blade' : '../../../apps/docs/src/examples')
+const extension = adapter === 'blade' ? '.blade.php' : '.vue'
 const outDir = path.resolve(here, '../output')
 mkdirSync(outDir, { recursive: true })
 
@@ -19,13 +22,13 @@ async function loadActions(id: string, name: string): Promise<GateAction[]> {
 // One test per contract x example x check named in the contract's `gate` list (beta and stable contracts only).
 for (const contract of listContracts().filter((c) => c.status !== 'planned')) {
   const dir = path.join(examplesDir, contract.id)
-  const names = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.vue')).map((f) => f.slice(0, -4)) : []
+  const names = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(extension)).map((f) => f.slice(0, -extension.length)) : []
   for (const name of names) {
     const example = `${contract.id}/${name}`
     test.describe(example, () => {
       for (const check of contract.gate) {
         test(`${example} ${check}`, async ({ page }) => {
-          const shot = (theme: string) => path.join(outDir, `${contract.id}-${name}-${theme}.png`)
+          const shot = (theme: string) => path.join(outDir, `${adapter === 'blade' ? 'blade-' : ''}${contract.id}-${name}-${theme}.png`)
           switch (check) {
             case 'light':
             case 'dark':

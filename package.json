@@ -13,6 +13,7 @@
     "test": "vitest run",
     "lint": "pnpm -r --if-present lint",
     "gate": "pnpm --filter @ispa-tech/element-gate --if-present gate",
+    "gate:blade": "php packages/blade/bin/render-examples.php && GATE_ADAPTER=blade pnpm --filter @ispa-tech/element-gate --if-present gate",
     "changeset": "changeset"
   },
   "devDependencies": {

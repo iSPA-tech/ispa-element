@@ -1,0 +1,183 @@
+<?php
+
+namespace IspaTech\Element\Blade;
+
+use NumberFormatter;
+
+/**
+ * Helpers the component views share: icon paths, ids, and number formatting that matches what
+ * `Intl.NumberFormat` gives in the browser, so the server text and the text Alpine writes are the same.
+ */
+final class Support
+{
+    /**
+     * Status icon paths for a 20 by 20 view box, drawn with fill-rule and clip-rule "evenodd".
+     * The same paths as `packages/core/src/icons.ts`; a test keeps the two equal.
+     */
+    public const STATUS_ICONS = [
+        'default' => 'M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z',
+        'info' => 'M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z',
+        'success' => 'M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z',
+        'warning' => 'M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z',
+        'danger' => 'M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z',
+    ];
+
+    public const CLOSE_ICON = 'M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z';
+
+    /** ICU's compact short decimal style (`UNUM_DECIMAL_COMPACT_SHORT`); PHP 8.3 has no constant for it. */
+    private const COMPACT_SHORT = 14;
+
+    private static int $serial = 0;
+
+    /** An id that is unique in this response, for example `ispa-switch-3`. */
+    public static function id(string $prefix): string
+    {
+        return 'ispa-'.$prefix.'-'.(++self::$serial);
+    }
+
+    /** The application locale as a BCP 47 tag (`vi`, `en-US`). */
+    public static function locale(): string
+    {
+        return str_replace('_', '-', app()->getLocale());
+    }
+
+    /** SVG path of a registered icon (`config('ispa-element.icons')`); an unknown name gives `reload-alert`. */
+    public static function icon(string $name): ?string
+    {
+        $icons = (array) config('ispa-element.icons', []);
+
+        return $icons[$name] ?? $icons['reload-alert'] ?? null;
+    }
+
+    /**
+     * Format a number the way `new Intl.NumberFormat($locale, $options).format($number)` does.
+     *
+     * Supported options: `style` (decimal, percent, currency), `currency`, `notation` (compact),
+     * `minimumFractionDigits`, `maximumFractionDigits`, `useGrouping`. Other options are ignored.
+     *
+     * @param  array<string, mixed>  $options
+     */
+    public static function formatNumber(int|float $number, array $options = [], ?string $locale = null): string
+    {
+        $locale ??= self::locale();
+        $style = $options['style'] ?? 'decimal';
+        $compact = ($options['notation'] ?? '') === 'compact';
+
+        $configure = function (NumberFormatter $formatter) use ($options): NumberFormatter {
+            if (isset($options['minimumFractionDigits'])) {
+                $formatter->setAttribute(NumberFormatter::MIN_FRACTION_DIGITS, (int) $options['minimumFractionDigits']);
+            }
+            if (isset($options['maximumFractionDigits'])) {
+                $formatter->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, (int) $options['maximumFractionDigits']);
+            }
+            if (($options['useGrouping'] ?? true) === false) {
+                $formatter->setAttribute(NumberFormatter::GROUPING_USED, 0);
+            }
+
+            return $formatter;
+        };
+
+        if ($style === 'currency') {
+            $currency = (string) ($options['currency'] ?? 'USD');
+            if (! $compact) {
+                return (string) $configure(new NumberFormatter($locale, NumberFormatter::CURRENCY))->formatCurrency($number, $currency);
+            }
+            // ICU's C API has no compact currency style: the compact number takes the place of the zero in the
+            // locale's currency pattern ("0 ₫", "$0").
+            $shell = new NumberFormatter($locale, NumberFormatter::CURRENCY);
+            $shell->setAttribute(NumberFormatter::MIN_FRACTION_DIGITS, 0);
+            $shell->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, 0);
+            $value = (string) $configure(new NumberFormatter($locale, self::COMPACT_SHORT))->format($number);
+
+            return implode($value, explode('0', (string) $shell->formatCurrency(0, $currency), 2));
+        }
+
+        $formatter = new NumberFormatter($locale, match (true) {
+            $compact => self::COMPACT_SHORT,
+            $style === 'percent' => NumberFormatter::PERCENT,
+            default => NumberFormatter::DECIMAL,
+        });
+
+        return (string) $configure($formatter)->format($number);
+    }
+
+    /**
+     * Split a formatted number into characters. Digits carry their value so each can be an odometer column;
+     * separators, signs and currency marks have `digit` null. The PHP twin of `odometerDigits` in the core package.
+     *
+     * @return list<array{char: string, digit: int|null}>
+     */
+    public static function digits(string $formatted): array
+    {
+        return array_map(
+            fn (string $char) => ['char' => $char, 'digit' => strlen($char) === 1 && ctype_digit($char) ? (int) $char : null],
+            mb_str_split($formatted),
+        );
+    }
+
+    /**
+     * Everything the stat tile shows, worked out from its props. The PHP twin of the computed values in
+     * `i-stat-tile.vue`.
+     *
+     * @param  array<string, mixed>  $props
+     * @return array{main: string, unit: string, full: string|null, zero: bool, delta: float|int|null, deltaText: string, deltaIcon: string, deltaClass: string, meter: float|int|null}
+     */
+    public static function stat(array $props): array
+    {
+        $value = $props['value'];
+        $numeric = ($value === null || $value === '' || ! is_numeric($value)) ? null : $value + 0;
+
+        $format = function (int|float|null $n, bool $compact) use ($props, $value): string {
+            if ($n === null) {
+                return (string) ($value ?? '-');
+            }
+            if ($props['format'] === 'percent') {
+                return self::formatNumber($n, ['maximumFractionDigits' => 1]).'%';
+            }
+            // Compact notation applies from one million up.
+            $options = $compact && abs($n) >= 1_000_000
+                ? ['notation' => 'compact', 'maximumFractionDigits' => 1]
+                : ['maximumFractionDigits' => $props['format'] === 'number' ? (int) $props['fractionDigits'] : 0];
+            if ($props['format'] === 'currency') {
+                $options += ['style' => 'currency', 'currency' => (string) $props['currency']];
+            }
+
+            return self::formatNumber($n, $options);
+        };
+
+        $final = $format($numeric, (bool) $props['compact']);
+        $full = $format($numeric, false);
+
+        // The figure and a muted unit (currency symbol or %).
+        $main = $final;
+        $unit = '';
+        if (preg_match('/^(.*?)\s*(₫|%|VND|đ)$/u', $final, $match)) {
+            [$main, $unit] = [$match[1], $match[2]];
+        } elseif (preg_match('/^(₫|\$|€)\s*(.*)$/u', $final, $match)) {
+            [$main, $unit] = [$match[2], $match[1]];
+        }
+
+        // The change in percent: the `delta` prop, else derived from `previous`, else none.
+        $delta = null;
+        if (is_numeric($props['delta'])) {
+            $delta = $props['delta'] + 0;
+        } elseif (is_numeric($props['previous']) && $props['previous'] > 0 && $numeric !== null) {
+            $delta = round((($numeric - $props['previous']) / $props['previous']) * 1000) / 10;
+        }
+        $d = $delta ?? 0;
+        $good = $props['reverse'] ? $d < 0 : $d > 0;
+        $meter = is_numeric($props['meter']) ? min(100, max(0, $props['meter'] + 0)) : null;
+
+        return [
+            'main' => $main,
+            'unit' => $unit,
+            'full' => $final === $full ? null : $full,
+            'zero' => $value === 0 || $value === '0',
+            'delta' => $delta,
+            'deltaText' => ($d > 0 ? '+' : ($d < 0 ? '-' : '')).self::formatNumber(abs($d), ['maximumFractionDigits' => 1]).'%',
+            'deltaIcon' => $d > 0 ? 'arrow-up' : ($d < 0 ? 'arrow-down' : ''),
+            'deltaClass' => $d == 0 ? 'neutral' : ($good ? 'good' : 'bad'),
+            'meter' => $meter,
+        ];
+    }
+}

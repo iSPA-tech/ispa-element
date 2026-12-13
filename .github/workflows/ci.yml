@@ -22,3 +22,12 @@ jobs:
       - run: pnpm build
       - run: pnpm --filter @ispa-tech/element-gate exec playwright install --with-deps chromium
       - run: pnpm gate
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl
+      - run: composer install --no-interaction --no-progress
+        working-directory: packages/blade
+      - run: composer test
+        working-directory: packages/blade
+      - run: pnpm gate:blade

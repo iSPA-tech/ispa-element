@@ -11,6 +11,7 @@ This is the v2 monorepo (`2.0.0-next` on the `next` dist-tag). Packages:
 | `@ispa-tech/element-core` | Framework-free TypeScript logic |
 | `@ispa-tech/element-vue` | Vue 3 plugin, resolver and components |
 | `@ispa-tech/element-alpine` | Alpine.js 3 plugin: reveal and count directives, behavior of the Blade components |
+| `ispa-tech/element-blade` (Composer, `packages/blade`) | Laravel Blade components with the same props and markup as the Vue components |
 
 Peer dependencies: `tailwindcss >= 4.2`, `vue >= 3.5` (Vue adapter), `alpinejs >= 3.13` (Alpine adapter). See `CONTRIBUTING.md` for development.
 

@@ -69,3 +69,10 @@ The component is not a live region. Put it inside one when a change must be anno
 ## Reduced motion
 
 The final value shows at once in both modes.
+
+## On site pages (Alpine and Blade)
+
+The Blade component renders the final number on the server, and the `x-ispa-count` directive moves it. One rule
+differs from the Vue component: a number that is below the fold when the page starts counts up from zero when it
+scrolls into view. A number already on screen at the start does not count, because that would replace a value
+the visitor is reading with zero. Under reduced motion nothing counts.

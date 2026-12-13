@@ -1,0 +1,43 @@
+{
+    "name": "ispa-tech/element-blade",
+    "description": "iSPA Element for Laravel Blade: the element components as anonymous Blade components, with Alpine.js behavior.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["laravel", "blade", "components", "tailwindcss", "alpinejs"],
+    "homepage": "https://github.com/iSPA-tech/ispa-element",
+    "require": {
+        "php": "^8.3",
+        "ext-intl": "*",
+        "illuminate/support": "^12.0|^13.0",
+        "illuminate/view": "^12.0|^13.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^10.0|^11.0",
+        "phpunit/phpunit": "^11.5|^12.0",
+        "symfony/yaml": "^7.0|^8.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "IspaTech\\Element\\Blade\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "IspaTech\\Element\\Blade\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "IspaTech\\Element\\Blade\\ElementServiceProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable"
+}

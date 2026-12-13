@@ -3,8 +3,13 @@ import { expect, type Page } from '@playwright/test'
 
 export type GateAction = (page: Page) => Promise<void>
 
+/** Which examples the run checks: the Vue ones in the docs app, or the Blade ones rendered to static pages. */
+export const adapter: 'vue' | 'blade' = process.env.GATE_ADAPTER === 'blade' ? 'blade' : 'vue'
+
 export const exampleUrl = (example: string, theme: 'light' | 'dark' = 'light') =>
-  `/?example=${example}&theme=${theme}&motion=calm&dir=ltr`
+  adapter === 'blade'
+    ? `/blade/${example}.html?theme=${theme}&motion=calm&dir=ltr`
+    : `/?example=${example}&theme=${theme}&motion=calm&dir=ltr`
 
 /** Open an example and wait for its root to have content. Collects console errors and page errors. */
 export async function openExample(page: Page, example: string, theme: 'light' | 'dark' = 'light') {

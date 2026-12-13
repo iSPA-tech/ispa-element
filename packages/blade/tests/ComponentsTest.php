@@ -1,0 +1,261 @@
+<?php
+
+namespace IspaTech\Element\Blade\Tests;
+
+use DOMElement;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\Yaml\Yaml;
+
+class ComponentsTest extends TestCase
+{
+    /**
+     * Contract props a Blade component does not take, with the reason.
+     *
+     * @var array<string, array<string, string>>
+     */
+    private const SKIPPED_PROPS = [
+        'stat-tile' => [
+            'spark' => 'The small chart needs the chart component, which has no Blade adapter yet.',
+            'sparkSlot' => 'Colour slot of the small chart; see spark.',
+        ],
+    ];
+
+    public static function components(): array
+    {
+        return array_combine(self::COMPONENTS, array_map(fn (string $id) => [$id], self::COMPONENTS));
+    }
+
+    #[DataProvider('components')]
+    public function test_renders_final_state_without_alpine(string $id): void
+    {
+        $html = $this->render($this->sample($id));
+        $root = $this->root($html);
+
+        // Nothing waits for JavaScript to become visible.
+        $this->assertStringNotContainsString('x-cloak', $html);
+        $this->assertFalse($root->hasAttribute('hidden'), 'the root is hidden');
+        $this->assertStringNotContainsString('display:', (string) $root->getAttribute('style'));
+        $this->assertDoesNotMatchRegularExpression('/\{\{|\}\}/', $html, 'an Alpine or Blade expression was left in the text');
+    }
+
+    public function test_final_state_holds_the_real_values(): void
+    {
+        $xpath = fn (string $id, string $attributes = '') => $this->dom($this->render($this->sample($id, $attributes)));
+        $text = fn (\DOMXPath $dom, string $query) => trim((string) $dom->query($query)->item(0)?->textContent);
+
+        // Alert: the message, the title and the right live role are in the markup.
+        $alert = $xpath('alert');
+        $this->assertSame('alert', $this->root($this->render($this->sample('alert')))->getAttribute('role'));
+        $this->assertSame('Check the form', $text($alert, '//*[@data-part="title"]'));
+        $this->assertSame('Two fields are empty.', $text($alert, '//*[@data-part="message"]'));
+        $this->assertSame('Dismiss', $alert->query('//button')->item(0)->getAttribute('aria-label'));
+
+        // Count: the formatted number, as plain text.
+        $this->assertSame('1,234.5', $text($xpath('count'), '//*[@data-part="value"]'));
+        $this->assertSame('—', $text($this->dom($this->render('<x-ispa::count />')), '//*[@data-part="value"]'));
+
+        // Odometer: one column per digit already at its digit, and the final text for assistive technology.
+        $odometer = $this->dom($this->render('<x-ispa::count :value="1290" mode="odometer" />'));
+        $columns = $odometer->query('//*[@data-part="digit-column"]/span');
+        $this->assertSame(['--d: 1', '--d: 2', '--d: 9', '--d: 0'], array_map(fn (DOMElement $c) => $c->getAttribute('style'), iterator_to_array($columns)));
+        $this->assertSame('1,290', $text($odometer, '//*[@data-part="final-text"]'));
+        $this->assertSame('true', $odometer->query('//*[@data-part="value"]')->item(0)->getAttribute('aria-hidden'));
+
+        // Segmented: the chosen option is checked and is the one tab stop.
+        $radios = iterator_to_array($xpath('segmented')->query('//*[@role="radio"]'));
+        $this->assertSame(['false:-1', 'true:0', 'false:-1'], array_map(fn (DOMElement $r) => $r->getAttribute('aria-checked').':'.$r->getAttribute('tabindex'), $radios));
+        $this->assertSame('true', $radios[2]->getAttribute('aria-disabled'));
+
+        // Switch: on, with the "on" classes and text.
+        $switch = $xpath('switch');
+        $this->assertSame('true', $switch->query('//*[@role="switch"]')->item(0)->getAttribute('aria-checked'));
+        $this->assertStringContainsString('bg-success', $switch->query('//*[@data-part="track"]')->item(0)->getAttribute('class'));
+        $this->assertStringContainsString('translate-x-5', $switch->query('//*[@data-part="knob"]')->item(0)->getAttribute('class'));
+        $this->assertSame('On', $text($switch, '//label'));
+        $off = $this->dom($this->render('<x-ispa::switch text-on="On" text-off="Off" />'));
+        $this->assertSame('false', $off->query('//*[@role="switch"]')->item(0)->getAttribute('aria-checked'));
+        $this->assertStringContainsString('bg-border-strong', $off->query('//*[@data-part="track"]')->item(0)->getAttribute('class'));
+        $this->assertStringNotContainsString('translate-x-5', $off->query('//*[@data-part="knob"]')->item(0)->getAttribute('class'));
+        $this->assertSame('Off', $text($off, '//label'));
+
+        // Stat tile: value, and the change derived from the previous period.
+        $tile = $xpath('stat-tile');
+        $this->assertSame('12,480', $text($tile, '//*[@data-testid="stat-tile-value"]'));
+        $this->assertSame('+20%', $text($tile, '//*[@data-testid="stat-tile-delta"]'));
+
+        // Skeleton, empty state, badge.
+        $this->assertSame('Loading', $text($xpath('skeleton'), '//*[@data-part="label"]'));
+        $this->assertSame('Loaded', $this->render('<x-ispa::skeleton :loading="false">Loaded</x-ispa::skeleton>'));
+        $this->assertSame('Nothing here yet', $text($xpath('empty'), '//*[@data-part="title"]'));
+        $this->assertSame('Remove', $xpath('badge')->query('//button')->item(0)->getAttribute('aria-label'));
+
+        // A hidden alert is not rendered at all.
+        $this->assertSame('', $this->render('<x-ispa::alert :model-value="false">Gone</x-ispa::alert>'));
+    }
+
+    #[DataProvider('components')]
+    public function test_merges_attributes_onto_root(string $id): void
+    {
+        $root = $this->root($this->render($this->sample($id, 'class="mt-8 extra" data-test="yes" wire:model.live="form.field" x-on:change="saved = true" id="mine"')));
+
+        $classes = explode(' ', $root->getAttribute('class'));
+        $this->assertContains('mt-8', $classes);
+        $this->assertContains('extra', $classes);
+        // The component's own classes are still there (the count root has none, as in the Vue component).
+        $this->assertGreaterThan($id === 'count' ? 1 : 2, count($classes));
+        $this->assertSame('yes', $root->getAttribute('data-test'));
+        $this->assertSame('form.field', $root->getAttribute('wire:model.live'));
+        $this->assertSame('saved = true', $root->getAttribute('x-on:change'));
+        $this->assertSame('mine', $root->getAttribute('id'));
+    }
+
+    public function test_switch_sends_aria_attributes_to_the_control(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::switch aria-label="Dark mode" data-test="yes" />'));
+        $this->assertSame('Dark mode', $dom->query('//*[@role="switch"]')->item(0)->getAttribute('aria-label'));
+        $this->assertFalse($dom->query('//body/*')->item(0)->hasAttribute('aria-label'));
+        $this->assertSame('yes', $dom->query('//body/*')->item(0)->getAttribute('data-test'));
+    }
+
+    #[DataProvider('components')]
+    public function test_accepts_every_contract_prop(string $id): void
+    {
+        $contract = $this->contract($id);
+        $declared = $this->declaredProps($id);
+
+        foreach ($contract['api']['props'] ?? [] as $name => $spec) {
+            if (isset(self::SKIPPED_PROPS[$id][$name])) {
+                $this->assertArrayNotHasKey($name, $declared, "{$id}: {$name} is in the skip map but the component declares it");
+
+                continue;
+            }
+            $this->assertArrayHasKey($name, $declared, "{$id}: contract prop {$name} is not declared in @props");
+            if (array_key_exists('default', $spec)) {
+                // YAML reads `{}` and `[]` as empty arrays, and so does PHP.
+                $this->assertEquals($spec['default'], $declared[$name], "{$id}: default of {$name}");
+            }
+            if (isset($spec['deprecated_alias'])) {
+                $this->assertArrayHasKey($spec['deprecated_alias'], $declared, "{$id}: alias {$spec['deprecated_alias']}");
+            }
+
+            // The component renders with the prop set, and the prop does not leak into the markup as an attribute.
+            $value = $this->sampleValue($id, $name, $spec);
+            $kebab = strtolower(preg_replace('/(?<!^)[A-Z]/', '-$0', $name));
+            $html = $this->render("<x-ispa::{$id} :{$kebab}=\"\$value\">Text</x-ispa::{$id}>", ['value' => $value]);
+            if (is_string($value) && str_starts_with($value, 'zz-')) {
+                $this->assertStringNotContainsString(" {$kebab}=\"{$value}\"", str_replace(['title="zz-', 'aria-label="zz-', 'href="zz-'], 'ok="zz-', $html), "{$id}: {$name} leaked as an attribute");
+            }
+        }
+        $this->addToAssertionCount(1);
+    }
+
+    public function test_escapes_slot_and_prop_text(): void
+    {
+        $attack = '<script>alert(1)</script>"\'><img src=x onerror=alert(2)>';
+        $options = [['label' => $attack, 'value' => $attack], ['label' => 'B', 'value' => 'b']];
+
+        $cases = [
+            '<x-ispa::alert :title="$t" dismissible>{{ $t }}</x-ispa::alert>',
+            '<x-ispa::badge :variant="$t" :size="$t">{{ $t }}</x-ispa::badge>',
+            '<x-ispa::button :title="$t" :aria-label="$t" :href="$t" :variant="$t" :native-type="$t">{{ $t }}</x-ispa::button>',
+            '<x-ispa::box>{{ $t }}</x-ispa::box>',
+            '<x-ispa::empty :title="$t" :description="$t" :icon="$t" />',
+            '<x-ispa::count :value="12" :placeholder="$t" :duration="$t" :format="[\'style\' => $t]" />',
+            '<x-ispa::count :placeholder="$t" />',
+            '<x-ispa::stat-tile :label="$t" :value="$t" :suffix="$t" :badge="$t" :description="$t" :to="$t" :currency="$t" />',
+            '<x-ispa::segmented :options="$options" :model-value="$t" :aria-label="$t" :size="$t" />',
+            '<x-ispa::switch :model-value="$t" :value-on="$t" :value-off="$t" :text-on="$t" :text-off="$t" :title="$t" :desc="$t" :icon-on="$t" :icon-off="$t" :color-on="$t" />',
+        ];
+        foreach ($cases as $blade) {
+            $html = $this->render($blade, ['t' => $attack, 'options' => $options]);
+            $this->assertStringNotContainsString('<script', $html, $blade);
+            $this->assertStringNotContainsString('<img', $html, $blade);
+            // No attribute is closed early: the parsed markup has no element or handler the attack tried to add.
+            $dom = $this->dom($html);
+            $this->assertSame(0, $dom->query('//script | //img | //*[@onerror]')->length, $blade);
+        }
+
+        // The text arrives intact where it is shown.
+        $dom = $this->dom($this->render('<x-ispa::alert :title="$t">{{ $t }}</x-ispa::alert>', ['t' => $attack]));
+        $this->assertSame($attack, trim($dom->query('//*[@data-part="title"]')->item(0)->textContent));
+        $this->assertSame($attack, trim($dom->query('//*[@data-part="message"]')->item(0)->textContent));
+
+        // A slot is markup the page author wrote, so it is passed through as it is.
+        $this->assertStringContainsString('<strong>now</strong>', $this->render('<x-ispa::box>Do it <strong>now</strong></x-ispa::box>'));
+    }
+
+    public function test_strings_follow_the_application_language(): void
+    {
+        $this->app->setLocale('vi');
+        $dom = fn (string $id) => $this->dom($this->render($this->sample($id)));
+
+        $this->assertSame('Đóng', $dom('alert')->query('//button')->item(0)->getAttribute('aria-label'));
+        $this->assertSame('Gỡ thẻ', $dom('badge')->query('//button')->item(0)->getAttribute('aria-label'));
+        $this->assertSame('Chưa có dữ liệu', trim($dom('empty')->query('//*[@data-part="title"]')->item(0)->textContent));
+        $this->assertSame('Đang tải…', trim($dom('skeleton')->query('//*[@data-part="label"]')->item(0)->textContent));
+        $this->assertStringContainsString('Đóng thông báo', $this->render($this->sample('toast')));
+        // Numbers follow the language too.
+        $this->assertSame('1.234,5', trim($dom('count')->query('//*[@data-part="value"]')->item(0)->textContent));
+    }
+
+    public function test_button_renders_a_link_or_a_button(): void
+    {
+        $button = $this->root($this->render('<x-ispa::button native-type="submit" disabled>Save</x-ispa::button>'));
+        $this->assertSame('button', $button->tagName);
+        $this->assertSame('submit', $button->getAttribute('type'));
+        $this->assertTrue($button->hasAttribute('disabled'));
+        $this->assertSame('true', $button->getAttribute('aria-disabled'));
+
+        foreach (['<x-ispa::button href="/posts">Posts</x-ispa::button>', '<x-ispa::button as="a" href="/posts">Posts</x-ispa::button>', '<x-ispa::button to="/posts">Posts</x-ispa::button>'] as $blade) {
+            $link = $this->root($this->render($blade));
+            $this->assertSame('a', $link->tagName, $blade);
+            $this->assertSame('/posts', $link->getAttribute('href'), $blade);
+            $this->assertFalse($link->hasAttribute('type'), $blade);
+        }
+
+        $loading = $this->root($this->render('<x-ispa::button href="/posts" loading>Posts</x-ispa::button>'));
+        $this->assertSame('true', $loading->getAttribute('aria-busy'));
+        $this->assertSame('-1', $loading->getAttribute('tabindex'));
+        $this->assertStringContainsString('animate-spin', $loading->firstElementChild->getAttribute('class'));
+    }
+
+    /** Front matter of `packages/contracts/components/<id>.md`. */
+    private function contract(string $id): array
+    {
+        $source = file_get_contents(__DIR__."/../../contracts/components/{$id}.md");
+        $this->assertSame(1, preg_match('/\A---\n(.*?)\n---\n/s', $source, $match), "{$id}: no front matter");
+
+        return Yaml::parse($match[1]);
+    }
+
+    /**
+     * The `@props([...])` array of the component view, evaluated.
+     *
+     * @return array<string, mixed>
+     */
+    private function declaredProps(string $id): array
+    {
+        $source = file_get_contents(__DIR__."/../resources/views/components/{$id}.blade.php");
+        if (! preg_match('/@props\((\[.*?\])\)\n/s', $source, $match)) {
+            return [];
+        }
+
+        return eval("return {$match[1]};");
+    }
+
+    private function sampleValue(string $id, string $name, array $spec): mixed
+    {
+        if ($id === 'segmented' && $name === 'options') {
+            return [['label' => 'A', 'value' => 'a'], ['label' => 'B', 'value' => 'b']];
+        }
+        $type = trim(explode('|', (string) $spec['type'])[0]);
+
+        return match ($type) {
+            'boolean' => true,
+            'number' => 3,
+            'object' => ['maximumFractionDigits' => 1],
+            'array' => [1, 2, 3],
+            default => $spec['values'][1] ?? 'zz-sample',
+        };
+    }
+}
