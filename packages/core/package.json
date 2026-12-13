@@ -1,6 +1,6 @@
 {
   "name": "@ispa-tech/element-core",
-  "version": "2.0.0-next.2",
+  "version": "2.0.0-next.3",
   "description": "iSPA Element framework-free core: motion and cleanup primitives.",
   "license": "MIT",
   "type": "module",
