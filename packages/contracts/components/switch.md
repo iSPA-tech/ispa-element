@@ -22,7 +22,7 @@ api:
     iconOff: { type: string, default: '' }
     float: { type: string, default: left, values: [left, right] }
   slots: []
-  events: [update:modelValue, change]
+  events: [update:modelValue, change, toggle]
 states: [off, on, hover, focus-visible, disabled]
 keyboard:
   - { keys: [Space, Enter], action: toggle }
@@ -52,7 +52,7 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 replaces:
   antd: a-switch
   props: { checked: modelValue, checkedValue: valueOn, unCheckedValue: valueOff, checkedChildren: textOn, unCheckedChildren: textOff, disabled: disabled, loading: loading, size: size, showIcon: showIcon }
-  events: { change: 'update:modelValue' }
+  events: { change: toggle }
   unsupported: [placeholder, name, autofocus, checkedIcon, unCheckedIcon]
 ---
 
@@ -68,7 +68,12 @@ A native `button` with `role="switch"`, so Space and Enter toggle it and it is s
 On mount, a value that is neither of the two is normalised: the switch emits `update:modelValue` with `valueOff`
 once. Pages rely on this to turn `null` or an unexpected value into a clean "off".
 
-Toggling emits `update:modelValue` with the new value, then `change` with the event and the new value.
+Toggling emits `update:modelValue` with the new value, then `change` with the event and the new value, then
+`toggle` with the new value and the event.
+
+Run a side effect (a save, a request) from `toggle`, not from `update:modelValue`: the normalisation on mount
+emits `update:modelValue` too, and a listener there would run when the page opens. An ant-design-vue
+`@change` listener becomes `@toggle`: same moment, same argument order.
 
 ## Text
 

@@ -10,7 +10,7 @@ describe('rewrite with the real contracts', () => {
   it('rewrites a-switch checked binding', () => {
     const { code, report } = run(`  <a-switch v-model:checked="form.active" :checked-value="1" :un-checked-value="0" checked-children="On" un-checked-children="Off" :disabled="busy" size="small" :loading="saving" @change="save" />`)
     expect(report).toEqual([])
-    expect(code).toContain(`<i-switch v-model="form.active" :value-on="1" :value-off="0" text-on="On" text-off="Off" :disabled="busy" size="small" :loading="saving" @update:modelValue="save" />`)
+    expect(code).toContain(`<i-switch v-model="form.active" :value-on="1" :value-off="0" text-on="On" text-off="Off" :disabled="busy" size="small" :loading="saving" @toggle="save" />`)
     expect(run(`  <a-switch :checked="on" @update:checked="on = $event" />`).code).toContain(`<i-switch :modelValue="on" @update:modelValue="on = $event" />`)
   })
 

@@ -98,8 +98,20 @@ describe('ISwitch', () => {
     expect(event).toBeInstanceOf(Event)
     expect(value).toBe(true)
     // update:modelValue first, then change (0.x order).
-    expect(Object.keys(w.emitted()).filter((name) => name !== 'click')).toEqual(['update:modelValue', 'change'])
+    expect(Object.keys(w.emitted()).filter((name) => name !== 'click')).toEqual(['update:modelValue', 'change', 'toggle'])
     expect(w.emitted('change')![0]![1]).toBe(true)
+  })
+
+  it('toggle fires only for a person, with the value first', async () => {
+    const onToggle = vi.fn()
+    // 1 is neither true nor false: the mount normalises it, which must not look like a toggle.
+    const w = mountSwitch({ modelValue: 1 }, { onToggle })
+    expect(w.emitted('update:modelValue')).toEqual([[false]])
+    expect(onToggle).not.toHaveBeenCalled()
+    await control(w).trigger('click')
+    expect(onToggle).toHaveBeenCalledOnce()
+    expect(onToggle.mock.calls[0]![0]).toBe(true)
+    expect(onToggle.mock.calls[0]![1]).toBeInstanceOf(Event)
   })
 
   it('names the switch by its title and state text, and describes it with desc', () => {

@@ -1,6 +1,6 @@
 <!--
   What it does: On/off control with a sliding knob, optional state text, and an optional title and description beside it.
-  How to use it: props modelValue, valueOn, valueOff, textOn, textOff, title, desc, size, disabled, loading, colorOn, colorOff, showIcon, iconOn, iconOff, float; slots none; events update:modelValue, change.
+  How to use it: props modelValue, valueOn, valueOff, textOn, textOff, title, desc, size, disabled, loading, colorOn, colorOff, showIcon, iconOn, iconOff, float; slots none; events update:modelValue, change, toggle.
   Footprint: fixed, min-width 40px small, 44px default, 48px big, height 20px small, 24px default, 28px big.
   Needs: none.
   Docs: https://element.ispa.io/components/switch
@@ -40,7 +40,7 @@ const props = defineProps({
   float: { type: String, default: 'left' },
 })
 
-const emit = defineEmits(['update:modelValue', 'change'])
+const emit = defineEmits(['update:modelValue', 'change', 'toggle'])
 
 const attrs = useAttrs()
 const id = useId()
@@ -84,6 +84,9 @@ function toggle(event: MouseEvent) {
   const next = checked.value ? props.valueOff : props.valueOn
   emit('update:modelValue', next)
   emit('change', event, next)
+  // Only a person's toggle, with the value first: what a migrated ant-design `change` listener expects. It never
+  // fires for the normalisation on mount.
+  emit('toggle', next, event)
 }
 </script>
 
