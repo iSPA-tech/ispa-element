@@ -6,6 +6,7 @@
   Docs: https://element.ispa.io/components/popconfirm
 -->
 <script setup lang="ts">
+import { floatTarget } from '../overlays-float'
 import { anchorTo, type Placement } from '@ispa-tech/element-core'
 import { computed, getCurrentInstance, nextTick, onBeforeUnmount, ref, useId, useSlots, watch, type PropType } from 'vue'
 import { useTriggerElement } from '../composables/trigger'
@@ -156,7 +157,7 @@ async function ok(event: MouseEvent) {
 
 <template>
   <TriggerSlot><slot /></TriggerSlot>
-  <Teleport to="body">
+  <Teleport :to="floatTarget(trigger())">
     <div
       v-if="shown"
       :ref="setPanel"

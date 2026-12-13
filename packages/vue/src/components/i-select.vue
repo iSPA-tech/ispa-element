@@ -6,6 +6,7 @@
   Docs: https://element.ispa.io/components/select
 -->
 <script setup lang="ts">
+import { floatTarget } from '../overlays-float'
 import { anchorTo, createListbox } from '@ispa-tech/element-core'
 import { computed, nextTick, onBeforeUnmount, ref, useAttrs, useId, useSlots, watch, type FunctionalComponent, type PropType, type VNode } from 'vue'
 import { useIspaConfig } from '../config'
@@ -490,7 +491,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
       </span>
     </span>
 
-    <Teleport to="body">
+    <Teleport :to="floatTarget(root)">
       <div
         v-if="showPanel"
         :id="`${id}-list`"

@@ -6,6 +6,7 @@
   Docs: https://element.ispa.io/components/tooltip
 -->
 <script setup lang="ts">
+import { floatTarget } from '../overlays-float'
 import { anchorTo, type Placement } from '@ispa-tech/element-core'
 import { computed, onBeforeUnmount, ref, useId, useSlots, watch, type PropType } from 'vue'
 import { useTriggerElement } from '../composables/trigger'
@@ -114,7 +115,7 @@ onBeforeUnmount(() => {
 
 <template>
   <TriggerSlot><slot /></TriggerSlot>
-  <Teleport to="body">
+  <Teleport :to="floatTarget(trigger())">
     <!-- The pointer may rest on the tooltip: it stays open, so its text can be read and selected. -->
     <div
       v-if="shown"

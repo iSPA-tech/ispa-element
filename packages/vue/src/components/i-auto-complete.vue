@@ -6,6 +6,7 @@
   Docs: https://element.ispa.io/components/auto-complete
 -->
 <script setup lang="ts">
+import { floatTarget } from '../overlays-float'
 import { anchorTo, createListbox } from '@ispa-tech/element-core'
 import { computed, nextTick, onBeforeUnmount, ref, useAttrs, useId, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
@@ -212,7 +213,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
         <svg class="size-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path :d="CLOSE_ICON" /></svg>
       </button>
     </span>
-    <Teleport to="body">
+    <Teleport :to="floatTarget(root)">
       <div
         v-if="isOpen"
         :id="`${id}-list`"
