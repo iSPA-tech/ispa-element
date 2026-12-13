@@ -1,5 +1,12 @@
 # @ispa-tech/element-codemod
 
+## 2.0.0-next.6
+
+### Patch Changes
+
+- Updated dependencies [a4a3382]
+  - @ispa-tech/element-contracts@2.0.0-next.7
+
 ## 2.0.0-next.5
 
 ### Patch Changes

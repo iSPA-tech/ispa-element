@@ -1,5 +1,11 @@
 # @ispa-tech/element-contracts
 
+## 2.0.0-next.7
+
+### Patch Changes
+
+- a4a3382: A disabled primary button is grey, as Ant Design draws every disabled button (a loading one keeps its colour). New variants `solid-green`, `solid-cyan`, `solid-yellow`, `solid-indigo` (filled, white text) and `outline-green`, `outline-cyan` (white with a coloured edge that fills on hover) carry the admin's old colour buttons.
+
 ## 2.0.0-next.6
 
 ### Patch Changes
