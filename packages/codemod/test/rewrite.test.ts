@@ -27,9 +27,22 @@ describe('rewrite: template', () => {
 
   it('moves default content into the slot the contract names', () => {
     const { code } = run(vue(`  <a-empty description="Nothing">\n    <a-button>Add</a-button>\n  </a-empty>`))
-    expect(code).toContain(`<i-empty description="Nothing"><template #action>\n    <a-button>Add</a-button>\n  </template></i-empty>`)
+    expect(code).toContain(`<i-empty title="Nothing"><template #action>\n    <a-button>Add</a-button>\n  </template></i-empty>`)
     // No content: nothing to wrap.
-    expect(run(vue(`  <a-empty description="Nothing"></a-empty>`)).code).toContain(`<i-empty description="Nothing"></i-empty>`)
+    expect(run(vue(`  <a-empty description="Nothing"></a-empty>`)).code).toContain(`<i-empty title="Nothing"></i-empty>`)
+  })
+
+  it('leaves an element whose new tag meets a script setup binding of the same name', () => {
+    // `iSwitch` in scope: Vue would render it for <i-switch>, calling the helper as a component.
+    const source = vue(`  <a-switch v-model:checked="on" />\n  <a-tag color="blue">A</a-tag>`, `import { iSwitch } from '@/mixins'\niSwitch('saved')`)
+    const { code, rewritten, report } = run(source)
+    expect(code).toContain('<a-switch v-model:checked="on" />')
+    expect(code).toContain('<i-tag variant="blue">A</i-tag>')
+    expect(rewritten).toBe(1)
+    expect(report).toEqual([{ file: 'page.vue', line: 7, tag: 'a-switch', reason: 'the script binds "iSwitch", which Vue would render for <i-switch>: rename the binding, then run again' }])
+    // A member of another object, a longer name, or a plain <script> block is not that binding.
+    for (const script of [`api.iSwitch()`, `const iSwitchboard = 1`]) expect(run(vue(`  <a-switch />`, script)).report).toEqual([])
+    expect(run(`<script>\nimport { iSwitch } from '@/mixins'\nexport default {}\n</script>\n<template>\n  <a-switch />\n</template>\n`).code).toContain('<i-switch />')
   })
 
   it('keeps formatting outside the rewritten element', () => {

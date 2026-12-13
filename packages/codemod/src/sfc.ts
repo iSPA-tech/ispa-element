@@ -18,7 +18,7 @@ export type ParsedFile = {
   /** Root nodes of the template, or an empty list when there is no HTML template. */
   template: TemplateNode[]
   /** Where each `<script>` block's content sits in the file. */
-  scripts: Array<{ start: number; end: number }>
+  scripts: Array<{ start: number; end: number; setup: boolean }>
   /** Set when the file could not be parsed. */
   error?: string
 }
@@ -28,7 +28,7 @@ export function parseVue(source: string, file: string): ParsedFile {
   const { descriptor, errors } = parse(source, { filename: file, sourceMap: false, ignoreEmpty: false })
   const scripts = [descriptor.script, descriptor.scriptSetup]
     .filter((block) => block != null)
-    .map((block) => ({ start: block.loc.start.offset, end: block.loc.end.offset }))
+    .map((block) => ({ start: block.loc.start.offset, end: block.loc.end.offset, setup: block === descriptor.scriptSetup }))
   const template = descriptor.template
   if (errors.length && !template?.ast) return { template: [], scripts, error: String(errors[0]) }
   if (!template?.ast || (template.lang && template.lang !== 'html')) return { template: [], scripts }

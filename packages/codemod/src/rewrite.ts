@@ -156,10 +156,20 @@ export function rewriteSource(source: string, file: string, rules: Rules, option
   const parsed = parseVue(source, file)
   if (parsed.error) return { code: source, rewritten: 0, report: [{ file, line: 1, tag: '', reason: `the file could not be parsed: ${parsed.error}` }] }
 
+  // A `<script setup>` binding wins over a registered component: with `iAlert` in scope, Vue renders that binding
+  // for `<i-alert>`. An element whose new tag meets such a name is left alone and reported.
+  const setupCode = parsed.scripts.filter((script) => script.setup).map((script) => source.slice(script.start, script.end)).join('\n')
+  const bound = (name: string) => new RegExp(`(?<![\\w$.])${name}(?![\\w$])`).test(setupCode)
+
   for (const element of elements(parsed.template)) {
     const antd = antdTag(element.tag)
     const rule = antd ? rules.tags.get(antd) : undefined
     if (!antd || !rule || (options.only && !options.only.includes(antd))) continue
+    const binding = camelize(`i-${rule.id}`)
+    if (bound(binding)) {
+      report.push({ file, line: element.loc.start.line, tag: antd, reason: `the script binds "${binding}", which Vue would render for <i-${rule.id}>: rename the binding, then run again` })
+      continue
+    }
     const { edits, reasons } = planElement(source, element, rule)
     if (reasons.length) {
       for (const reason of reasons) report.push({ file, line: element.loc.start.line, tag: antd, reason })

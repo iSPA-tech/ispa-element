@@ -22,7 +22,7 @@ depends_on: [icon]
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 replaces:
   antd: a-empty
-  props: { description: description }
+  props: { description: title }
   slots: { default: action }
   unsupported: [image, imageStyle]
 ---

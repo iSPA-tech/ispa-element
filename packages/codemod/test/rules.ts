@@ -7,7 +7,7 @@ export const SOURCES: ReplaceSource[] = [
     replaces: { antd: 'a-tag', props: { color: 'variant', closable: 'dismissible' }, events: { close: 'dismiss' }, slots: { icon: 'icon' }, unsupported: ['bordered'] },
   },
   { id: 'switch', replaces: { antd: 'a-switch', props: { checked: 'modelValue', checkedValue: 'valueOn', disabled: 'disabled' }, events: { change: 'change' }, slots: {}, unsupported: [] } },
-  { id: 'empty', replaces: { antd: 'a-empty', props: { description: 'description' }, events: {}, slots: { default: 'action' }, unsupported: ['image'] } },
+  { id: 'empty', replaces: { antd: 'a-empty', props: { description: 'title' }, events: {}, slots: { default: 'action' }, unsupported: ['image'] } },
   { id: 'toast', replaces: { antd: 'message', props: {}, events: {}, slots: {}, unsupported: [] } },
   { id: 'notification', replaces: { antd: 'notification', props: {}, events: {}, slots: {}, unsupported: [] } },
   { id: 'confirm', replaces: { antd: 'Modal.confirm', props: {}, events: {}, slots: {}, unsupported: [] } },

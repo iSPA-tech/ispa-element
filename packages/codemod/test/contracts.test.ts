@@ -36,7 +36,8 @@ describe('rewrite with the real contracts', () => {
       [`<a-popconfirm :title="t('x')" ok-text="Yes" cancel-text="No" ok-type="danger" :ok-button-props="{ danger: true }" @confirm="go"><a>Del</a></a-popconfirm>`, `<i-popconfirm :title="t('x')" ok-text="Yes" cancel-text="No" ok-type="danger" :ok-button-props="{ danger: true }" @confirm="go"><a>Del</a></i-popconfirm>`],
       [`<a-skeleton active :paragraph="{ rows: 6 }" />`, `<i-skeleton active :paragraph="{ rows: 6 }" />`],
       [`<a-spin :spinning="loading"><div /></a-spin>`, `<i-spin :spinning="loading"><div /></i-spin>`],
-      [`<a-empty :description="t('none')" />`, `<i-empty :description="t('none')" />`],
+      // The one message of a-empty is the title of i-empty; as a description it would sit under the default title.
+      [`<a-empty :description="t('none')" />`, `<i-empty :title="t('none')" />`],
       [`<a-segmented v-model:value="tab" :options="tabs" size="small" @change="load" />`, `<i-segmented v-model="tab" :options="tabs" size="small" @change="load" />`],
       [`<a-badge :count="n" :overflow-count="99" show-zero :number-style="s" />`, `<i-badge-count :count="n" :overflow-count="99" show-zero :number-style="s" />`],
       [`<a-divider orientation="left">More</a-divider>`, `<i-divider orientation="left">More</i-divider>`],

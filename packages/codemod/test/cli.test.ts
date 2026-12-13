@@ -26,7 +26,7 @@ describe('element-codemod CLI', () => {
     const report = path.join(dir, 'report.json')
     run('rewrite', dir, '--report', report)
     const after = readFileSync(path.join(dir, 'empty.vue'), 'utf8')
-    expect(after).toContain('<i-empty description="No posts yet"><template #action>')
+    expect(after).toContain('<i-empty title="No posts yet"><template #action>')
     // The second one uses a prop the empty contract lists as unsupported, so it is untouched and reported.
     expect(after).toContain('<a-empty :image="simpleImage" />')
     expect(JSON.parse(readFileSync(report, 'utf8'))).toEqual([
