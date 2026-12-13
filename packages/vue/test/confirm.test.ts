@@ -1,0 +1,186 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { h } from 'vue'
+import { confirm, IConfirm, IspaElement, Modal } from '../src/index.ts'
+import { expectContract } from './contract.ts'
+
+// jsdom has no modal dialogs: the two methods the component calls are stood in for.
+beforeAll(() => {
+  const proto = HTMLDialogElement.prototype as HTMLDialogElement & { showModal?: () => void; close?: () => void }
+  proto.showModal ??= function (this: HTMLDialogElement) {
+    this.setAttribute('open', '')
+  }
+  proto.close ??= function (this: HTMLDialogElement) {
+    this.removeAttribute('open')
+    this.dispatchEvent(new Event('close'))
+  }
+})
+
+const hosts: Array<{ unmount(): void }> = []
+const handles: Array<{ destroy(): void }> = []
+const mountHost = (options: Record<string, unknown> = {}) => {
+  const w = mount(IConfirm, { attachTo: document.body, global: { plugins: [[IspaElement, options]] } })
+  hosts.push(w)
+  return w
+}
+const ask = (config: Parameters<typeof confirm>[0]) => {
+  const handle = confirm(config)
+  handles.push(handle)
+  return handle
+}
+type Host = ReturnType<typeof mountHost>
+const dialog = (w: Host) => w.get<HTMLDialogElement>('dialog')
+const isOpen = (w: Host) => dialog(w).element.hasAttribute('open')
+
+afterEach(() => {
+  for (const handle of handles.splice(0)) handle.destroy()
+  for (const host of hosts.splice(0)) host.unmount()
+  document.body.innerHTML = ''
+})
+
+describe('confirm and IConfirm', () => {
+  it('queues before host mounts', async () => {
+    ask({ title: 'Leave without saving?', content: 'Your changes will be lost.' })
+    const w = mountHost()
+    await flushPromises()
+    expect(isOpen(w)).toBe(true)
+    expect(w.get('[data-part="title"]').text()).toBe('Leave without saving?')
+    expect(w.get('[data-part="content"]').text()).toBe('Your changes will be lost.')
+    // Named for assistive technology by its title and described by its content.
+    expect(dialog(w).attributes('role')).toBe('alertdialog')
+    expect(document.getElementById(dialog(w).attributes('aria-labelledby')!)!.textContent).toBe('Leave without saving?')
+    expect(document.getElementById(dialog(w).attributes('aria-describedby')!)!.textContent).toBe('Your changes will be lost.')
+  })
+
+  it('confirm resolves on OK', async () => {
+    const w = mountHost()
+    let finish: () => void = () => {}
+    const onOk = vi.fn(() => new Promise<void>((resolve) => (finish = resolve)))
+    ask({ title: 'Delete this post?', okText: 'Delete', cancelText: 'Keep', okType: 'danger', onOk })
+    await flushPromises()
+    const ok = w.get('[data-part="ok"]')
+    expect(ok.text()).toBe('Delete')
+    expect(w.get('[data-part="cancel"]').text()).toBe('Keep')
+    // The focus starts on OK, so Enter confirms.
+    expect(document.activeElement).toBe(ok.element)
+
+    await ok.trigger('click')
+    expect(onOk).toHaveBeenCalledOnce()
+    // The promise is pending: OK is busy, the dialog stays, and Cancel does nothing.
+    expect(ok.attributes('aria-busy')).toBe('true')
+    await w.get('[data-part="cancel"]').trigger('click')
+    expect(isOpen(w)).toBe(true)
+
+    finish()
+    await flushPromises()
+    expect(isOpen(w)).toBe(false)
+  })
+
+  it('closes at once when onOk is not a promise, and without onOk', async () => {
+    const w = mountHost()
+    const onOk = vi.fn()
+    ask({ title: 'Publish?', onOk })
+    await flushPromises()
+    await w.get('[data-part="ok"]').trigger('click')
+    await flushPromises()
+    expect(onOk).toHaveBeenCalledOnce()
+    expect(isOpen(w)).toBe(false)
+
+    Modal.confirm({ title: 'Just OK' })
+    await flushPromises()
+    expect(w.get('[data-part="ok"]').text()).toBe('OK')
+    expect(w.get('[data-part="cancel"]').text()).toBe('Cancel')
+    await w.get('[data-part="ok"]').trigger('click')
+    await flushPromises()
+    expect(isOpen(w)).toBe(false)
+  })
+
+  it('rejected onOk keeps dialog open', async () => {
+    const w = mountHost()
+    const unhandled = vi.fn()
+    process.on('unhandledRejection', unhandled)
+    ask({ title: 'Delete?', onOk: () => Promise.reject(new Error('Server said no')) })
+    await flushPromises()
+    await w.get('[data-part="ok"]').trigger('click')
+    await flushPromises()
+    await new Promise((resolve) => setTimeout(resolve))
+    process.off('unhandledRejection', unhandled)
+
+    expect(isOpen(w)).toBe(true)
+    // The spinner stopped and OK can be pressed again; nothing was thrown.
+    expect(w.get('[data-part="ok"]').attributes('aria-busy')).toBeUndefined()
+    expect(w.get('[data-part="ok"]').attributes('disabled')).toBeUndefined()
+    expect(unhandled).not.toHaveBeenCalled()
+    expect(document.activeElement).toBe(w.get('[data-part="ok"]').element)
+
+    // A function that throws is treated the same way.
+    handles.splice(0).forEach((handle) => handle.destroy())
+    await flushPromises()
+    ask({
+      title: 'Throws',
+      onOk: () => {
+        throw new Error('Broken')
+      },
+    })
+    await flushPromises()
+    await w.get('[data-part="ok"]').trigger('click')
+    await flushPromises()
+    expect(isOpen(w)).toBe(true)
+  })
+
+  it('Esc cancels and restores focus', async () => {
+    const opener = document.createElement('button')
+    document.body.append(opener)
+    opener.focus()
+    const w = mountHost()
+    const onCancel = vi.fn()
+    const onOk = vi.fn()
+    ask({ title: 'Discard draft?', onCancel, onOk })
+    await flushPromises()
+    expect(document.activeElement).toBe(w.get('[data-part="ok"]').element)
+
+    // The browser fires `cancel` on the dialog for Escape.
+    const event = new Event('cancel', { cancelable: true })
+    dialog(w).element.dispatchEvent(event)
+    await flushPromises()
+    expect(event.defaultPrevented).toBe(true)
+    expect(onCancel).toHaveBeenCalledOnce()
+    expect(onOk).not.toHaveBeenCalled()
+    expect(isOpen(w)).toBe(false)
+    expect(document.activeElement).toBe(opener)
+  })
+
+  it('stacks a second dialog on the first, and destroy and update work from the handle', async () => {
+    const w = mountHost()
+    const first = ask({ title: 'First' })
+    const second = ask({ title: 'Second', content: h('em', 'With markup') })
+    await flushPromises()
+    expect(w.get('[data-part="title"]').text()).toBe('Second')
+    expect(w.get('[data-part="content"] em').text()).toBe('With markup')
+
+    second.update({ title: 'Second, renamed', okButtonProps: { disabled: true } })
+    await flushPromises()
+    expect(w.get('[data-part="title"]').text()).toBe('Second, renamed')
+    expect(w.get('[data-part="ok"]').attributes('disabled')).toBeDefined()
+
+    second.destroy()
+    await flushPromises()
+    expect(isOpen(w)).toBe(true)
+    expect(w.get('[data-part="title"]').text()).toBe('First')
+    first.destroy()
+    await flushPromises()
+    expect(isOpen(w)).toBe(false)
+  })
+
+  it('takes the button labels from t', async () => {
+    const w = mountHost({ t: (key: string, fallback: string) => ({ 'ispa.confirm.ok': 'Đồng ý', 'ispa.confirm.cancel': 'Huỷ' })[key] ?? fallback })
+    ask({ title: 'Xoá?' })
+    await flushPromises()
+    expect(w.get('[data-part="ok"]').text()).toBe('Đồng ý')
+    expect(w.get('[data-part="cancel"]').text()).toBe('Huỷ')
+  })
+
+  it('confirm matches its contract', () => {
+    expectContract(IConfirm, 'confirm')
+  })
+})

@@ -131,4 +131,27 @@ describe('createToastQueue', () => {
     expect(a).not.toBe(b)
     expect(queue.push(input('c', { key: 'upload' }))).toBe('upload')
   })
+  it('calls onClose when a toast leaves, not when it is replaced', () => {
+    vi.useFakeTimers()
+    const queue = createToastQueue({ max: 2 })
+    const stop = queue.subscribe(() => {})
+    const closed: string[] = []
+    const push = (name: string, extra: object = {}) => queue.push({ content: name, variant: 'info', duration: 0, onClose: () => closed.push(name), ...extra })
+
+    const first = push('dismissed')
+    queue.dismiss(first)
+    push('timed out', { duration: 1 })
+    vi.advanceTimersByTime(1000)
+    push('replaced', { key: 'k' })
+    push('replacement', { key: 'k' })
+    expect(closed).toEqual(['dismissed', 'timed out'])
+    // Over the limit: the oldest leaves. Then clear closes the rest.
+    push('pushes out the oldest')
+    push('last')
+    expect(closed).toEqual(['dismissed', 'timed out', 'replacement'])
+    queue.clear()
+    expect(closed).toEqual(['dismissed', 'timed out', 'replacement', 'pushes out the oldest', 'last'])
+    stop()
+    vi.useRealTimers()
+  })
 })

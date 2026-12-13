@@ -7,14 +7,14 @@ export const gateActions: Array<(page: Page) => Promise<void>> = [
   async (page) => {
     await page.getByRole('button', { name: 'Success' }).click()
     await expect(toast(page, 'Changes saved')).toBeVisible()
-    await expect(page.locator('[data-part="announcer"][aria-live="polite"]')).toHaveText('Changes saved')
+    await expect(page.locator('.i-toast [data-part="announcer"][aria-live="polite"]')).toHaveText('Changes saved')
   },
   // An error stays, is announced assertively, and Escape dismisses it while the focus is inside it.
   async (page) => {
     await page.getByRole('button', { name: 'Error (stays)' }).click()
     const error = toast(page, 'Could not save')
     await expect(error).toBeVisible()
-    await expect(page.locator('[data-part="announcer"][aria-live="assertive"]')).toContainText('Could not save')
+    await expect(page.locator('.i-toast [data-part="announcer"][aria-live="assertive"]')).toContainText('Could not save')
     await error.getByRole('button', { name: 'Dismiss' }).focus()
     await page.keyboard.press('Escape')
     await expect(error).toHaveCount(0)

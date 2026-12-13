@@ -4,8 +4,9 @@ import { isVNode, type VNode } from 'vue'
 /** Text, or a VNode when the message needs a link or a button. */
 export type ToastContent = string | VNode
 /** The ant-design-vue object form of a message call. */
-export type MessageConfig = { content: ToastContent; duration?: number; key?: string }
-export type MessageMethod = (content: ToastContent | MessageConfig, duration?: number) => () => void
+export type MessageConfig = { content: ToastContent; duration?: number; key?: string; onClose?: () => void }
+/** `(content, duration = 3, onClose?)`; `onClose` may also be the second argument, as in ant-design-vue. */
+export type MessageMethod = (content: ToastContent | MessageConfig, duration?: number | (() => void), onClose?: () => void) => () => void
 export type MessageApi = {
   success: MessageMethod
   error: MessageMethod
@@ -32,15 +33,18 @@ const isConfig = (value: ToastContent | MessageConfig): value is MessageConfig =
 
 const open =
   (variant: ToastVariant): MessageMethod =>
-  (content, duration = 3) => {
-    const config = isConfig(content) ? content : { content, duration }
-    const id = toastQueue().push({ content: config.content, variant, duration: config.duration ?? duration, key: config.key })
+  (content, duration, onClose) => {
+    // `message.success(content, onClose)`: the second argument is the callback and the duration is the default.
+    const callback = typeof duration === 'function' ? duration : onClose
+    const seconds = typeof duration === 'number' ? duration : 3
+    const config: MessageConfig = isConfig(content) ? content : { content }
+    const id = toastQueue().push({ content: config.content, variant, duration: config.duration ?? seconds, key: config.key, onClose: config.onClose ?? callback })
     return () => toastQueue().dismiss(id)
   }
 
 /**
- * Raise a toast from anywhere. Same call signatures as ant-design-vue's `message`: `(content, duration = 3)`
- * with the duration in seconds (0 keeps the message), or `({ content, duration, key })`. Each call returns a
+ * Raise a toast from anywhere. Same call signatures as ant-design-vue's `message`: `(content, duration = 3, onClose?)`
+ * with the duration in seconds (0 keeps the message), or `({ content, duration, key, onClose })`. Each call returns a
  * function that closes its message. Needs one `<i-toast />` in the application.
  */
 export const message: MessageApi = {

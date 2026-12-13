@@ -36,6 +36,8 @@ strings:
   ispa.toast.dismiss: Dismiss
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
+replaces:
+  antd: message
 ---
 
 # Toast
@@ -55,8 +57,9 @@ const close = message.loading('Uploading', 0)   // 0 keeps it until closed
 close()
 ```
 
-`message` has `success`, `error`, `warning`, `info` and `loading`, each `(content, duration = 3)` in seconds,
-and each returns a function that closes that message. This is the ant-design-vue `message` signature, so a page
+`message` has `success`, `error`, `warning`, `info` and `loading`, each `(content, duration = 3, onClose?)` with
+the duration in seconds, and each returns a function that closes that message. `onClose` is called when the
+message leaves; it may also be the second argument, or `onClose` in the object form. This is the ant-design-vue `message` signature, so a page
 changes only its import. The object form works too:
 
 ```ts

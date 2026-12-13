@@ -70,6 +70,33 @@ describe('message and IToast', () => {
     expect(toasts(w).map((t) => t.attributes('data-variant'))).toEqual(['success', 'danger', 'warning', 'info', 'loading'])
   })
 
+  it('key replaces in place, and onClose is called when a message leaves', async () => {
+    const w = mountHost()
+    const onClose = vi.fn()
+    // The antd pattern: a loading message with no timer, then its result under the same key.
+    message.loading({ content: 'Saving', key: 'save', duration: 0 })
+    message.info('Something else', 0)
+    await flushPromises()
+    message.success({ content: 'Saved', key: 'save', onClose })
+    await flushPromises()
+    expect(texts(w)).toEqual(['Saved', 'Something else'])
+    expect(toasts(w)[0]!.attributes('data-variant')).toBe('success')
+    vi.advanceTimersByTime(3000)
+    await flushPromises()
+    expect(texts(w)).toEqual(['Something else'])
+    expect(onClose).toHaveBeenCalledOnce()
+
+    // onClose as the third argument, and as the second one.
+    const third = vi.fn()
+    const second = vi.fn()
+    message.warning('Third', 1, third)
+    message.error('Second', second)
+    vi.advanceTimersByTime(3000)
+    await flushPromises()
+    expect(third).toHaveBeenCalledOnce()
+    expect(second).toHaveBeenCalledOnce()
+  })
+
   it('accepts the antd object form, replaces by key and destroys by key', async () => {
     const w = mountHost()
     message.loading({ content: 'Publishing', key: 'publish', duration: 0 })

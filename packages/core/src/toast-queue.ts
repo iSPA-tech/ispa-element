@@ -7,6 +7,8 @@ export type ToastInput<C = string> = {
   duration: number
   /** Pushing a key that is already in the queue replaces that toast in place. */
   key?: string
+  /** Called once when the toast leaves: dismissed, timed out, cleared or pushed out. Not called when it is replaced by key. */
+  onClose?: () => void
 }
 
 export type Toast<C = string> = ToastInput<C> & { id: string; paused: boolean }
@@ -63,10 +65,12 @@ export function createToastQueue<C = string>(opts: { max?: number } = {}): Toast
   }
 
   function dismiss(id: string) {
-    if (!list.some((t) => t.id === id)) return
+    const toast = list.find((t) => t.id === id)
+    if (!toast) return
     forget(id)
     list = list.filter((t) => t.id !== id)
     notify()
+    toast.onClose?.()
   }
 
   function setPaused(id: string, paused: boolean) {
@@ -88,19 +92,24 @@ export function createToastQueue<C = string>(opts: { max?: number } = {}): Toast
       if (at >= 0) list = list.map((t, i) => (i === at ? toast : t))
       else list = [...list, toast]
       // Over the limit: the oldest go first.
+      const pushedOut: Toast<C>[] = []
       while (list.length > max) {
         forget(list[0]!.id)
+        pushedOut.push(list[0]!)
         list = list.slice(1)
       }
       start(id)
       notify()
+      for (const old of pushedOut) old.onClose?.()
       return id
     },
     dismiss,
     clear() {
+      const closed = list
       for (const t of list) forget(t.id)
       list = []
       notify()
+      for (const t of closed) t.onClose?.()
     },
     pause: (id) => setPaused(id, true),
     resume: (id) => setPaused(id, false),
