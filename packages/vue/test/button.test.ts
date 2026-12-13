@@ -152,7 +152,8 @@ describe('i-button', () => {
     expect(look({ variant: 'primary', ghost: true, danger: true })).toEqual(expect.arrayContaining(['bg-transparent', 'inset-ring-danger']))
     // A variant without that style ignores the modifier, and a disabled button looks disabled.
     expect(look({ variant: 'success', danger: true })).toContain('bg-success-soft')
-    expect(look({ variant: 'primary', danger: true, disabled: true })).toContain('bg-primary')
+    // A disabled primary is antd's grey disabled button, whatever its modifiers.
+    expect(look({ variant: 'primary', danger: true, disabled: true })).toContain('bg-surface')
   })
 
   it('renders the icon prop, a VNode or a component, and the slot wins', () => {
@@ -179,5 +180,27 @@ describe('i-button', () => {
 
   it('button matches its contract', () => {
     expectContract(IButton, 'button')
+  })
+})
+
+describe('IButton antd parity for the admin colour buttons', () => {
+  it('a disabled primary button looks like a disabled default one, as antd draws it; a loading one keeps its colour', () => {
+    const disabled = mount(IButton, { props: { variant: 'primary', disabled: true } }).classes()
+    expect(disabled).toContain('bg-surface')
+    expect(disabled).not.toContain('bg-primary')
+    const loading = mount(IButton, { props: { variant: 'primary', loading: true } }).classes()
+    expect(loading).toContain('bg-primary')
+  })
+
+  it('has the solid and outline colours of the admin buttons it replaces', () => {
+    const classes = (variant: string) => mount(IButton, { props: { variant } }).classes()
+    expect(classes('solid-green')).toEqual(expect.arrayContaining(['bg-green-500', 'text-white']))
+    expect(classes('solid-cyan')).toEqual(expect.arrayContaining(['bg-cyan-500', 'text-white']))
+    expect(classes('solid-yellow')).toEqual(expect.arrayContaining(['bg-yellow-500', 'text-white']))
+    expect(classes('solid-indigo')).toEqual(expect.arrayContaining(['bg-indigo-500', 'text-white']))
+    expect(classes('outline-green')).toEqual(expect.arrayContaining(['bg-surface', 'text-green-600', 'inset-ring-green-400']))
+    expect(classes('outline-cyan')).toEqual(expect.arrayContaining(['bg-surface', 'text-cyan-600', 'inset-ring-cyan-400']))
+    // Disabled, they look like any disabled button.
+    expect(mount(IButton, { props: { variant: 'solid-green', disabled: true } }).classes()).toContain('bg-surface')
   })
 })

@@ -105,6 +105,14 @@ const variantEnabledClasses: Record<string, string> = {
   purple:
     'bg-purple-50 text-purple-700 inset-ring-purple-700/10 hover:bg-purple-100 ' +
     'dark:bg-purple-400/10 dark:text-purple-400 dark:inset-ring-purple-400/30 dark:hover:bg-purple-400/20',
+  // The admin's old colour buttons (antd plus app.css btn-success, btn-info, btn-warning, btn-help): filled with white
+  // text, or white with a coloured edge that fills on hover.
+  'solid-green': 'bg-green-500 text-white hover:bg-green-600 inset-ring-transparent',
+  'solid-cyan': 'bg-cyan-500 text-white hover:bg-cyan-600 inset-ring-transparent',
+  'solid-yellow': 'bg-yellow-500 text-white hover:bg-yellow-600 inset-ring-transparent',
+  'solid-indigo': 'bg-indigo-500 text-white hover:bg-indigo-600 inset-ring-transparent',
+  'outline-green': 'bg-surface text-green-600 inset-ring-green-400 hover:bg-green-600 hover:text-white hover:inset-ring-transparent',
+  'outline-cyan': 'bg-surface text-cyan-600 inset-ring-cyan-400 hover:bg-cyan-600 hover:text-white hover:inset-ring-transparent',
   pink:
     'bg-pink-50 text-pink-700 inset-ring-pink-700/10 hover:bg-pink-100 ' +
     'dark:bg-pink-400/10 dark:text-pink-400 dark:inset-ring-pink-400/20 dark:hover:bg-pink-400/20',
@@ -186,7 +194,9 @@ const resolvedClass = computed(() => {
   const key = variantKeyMap[props.variant] || props.variant
   const variants = isDisabled.value ? variantDisabledClasses : variantEnabledClasses
   // The modifiers apply to an enabled button of a variant that has that style; a disabled one looks disabled.
-  let look = variants[key] || variants.gray
+  // A disabled button looks like antd's: one grey look for the filled and the colour variants (a loading one keeps its colour).
+  const greyed = props.disabled && !props.loading && (key === 'primary' || key.startsWith('solid-') || key.startsWith('outline-'))
+  let look = greyed ? variantDisabledClasses.neutral : variants[key] || variants.gray
   if (!isDisabled.value) {
     if (props.danger && props.ghost && (key === 'primary' || key === 'neutral')) look = dangerGhostClasses
     else if (props.danger && dangerClasses[key]) look = dangerClasses[key]

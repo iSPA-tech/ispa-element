@@ -8,7 +8,7 @@ api:
     variant:
       type: string
       default: default
-      values: [default, neutral, primary, ghost, muted, secondary, link, text, dashed, success, warning, danger, info, tone-success, tone-warning, tone-danger, tone-info, gray, red, yellow, green, blue, indigo, purple, pink]
+      values: [default, neutral, primary, ghost, muted, secondary, link, text, dashed, success, warning, danger, info, tone-success, tone-warning, tone-danger, tone-info, gray, red, yellow, green, blue, indigo, purple, pink, solid-green, solid-cyan, solid-yellow, solid-indigo, outline-green, outline-cyan]
     shape: { type: string, default: default, values: [default, flat, circle] }
     size: { type: string, default: sm, values: [xs, sm, base, md, lg] }
     loading: { type: boolean, default: false }
