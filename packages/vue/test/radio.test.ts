@@ -124,4 +124,12 @@ describe('choice groups and the page display', () => {
       expect(flex).not.toContain('inline-flex')
     }
   })
+
+  it('a radio group the page stacks in a column keeps its radios at the start edge, as Ant Design did', () => {
+    // A row group centres its radios on the cross axis; in a `flex-col` group that axis is horizontal, so
+    // centring put every radio in the middle and the last one (no trailing margin) off the others' line.
+    const column = mount(IRadioGroup, { props: { options: OPTIONS }, attrs: { class: 'flex flex-col gap-2' } })
+    expect(column.classes()).toContain('[&.flex-col]:items-start')
+    expect(column.classes()).toContain('flex-col')
+  })
 })

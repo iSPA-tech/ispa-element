@@ -81,7 +81,7 @@ function onKeydown(event: KeyboardEvent) {
 <template>
   <div
     ref="root"
-    class="i-radio-group flex-wrap items-center gap-y-2"
+    class="i-radio-group flex-wrap items-center gap-y-2 [&.flex-col]:items-start"
     :class="ownDisplay($attrs.class, 'inline-flex')"
     role="radiogroup"
     :data-option-type="optionType"
