@@ -22,3 +22,28 @@ describe('IspaElementResolver', () => {
     expect(fromPackage('i-not-exported')).toBeUndefined()
   })
 })
+
+// A Vite config runs in Node, which cannot load a .vue file: the resolver entry must not reach a component.
+describe('@ispa-tech/element-vue/resolver', () => {
+  it('lists exactly the exported components', async () => {
+    const { COMPONENT_NAMES } = await import('../src/component-names.ts')
+    const components = await import('../src/components/index.ts')
+    expect([...COMPONENT_NAMES]).toEqual(Object.keys(components).sort())
+  })
+
+  it('imports nothing but the name list', async () => {
+    const { readFileSync } = await import('node:fs')
+    const path = await import('node:path')
+    const read = (file: string) => readFileSync(path.resolve(import.meta.dirname, '../src', file), 'utf8')
+    expect([...read('resolver.ts').matchAll(/from '([^']+)'/g)].map((m) => m[1])).toEqual(['./component-names'])
+    expect(read('component-names.ts')).not.toMatch(/\bimport\b/)
+  })
+
+  it('is a package entry', async () => {
+    const { readFileSync } = await import('node:fs')
+    const path = await import('node:path')
+    const pkg = JSON.parse(readFileSync(path.resolve(import.meta.dirname, '../package.json'), 'utf8'))
+    expect(pkg.exports['./resolver']).toBe('./src/resolver.ts')
+    expect(pkg.publishConfig.exports['./resolver']).toEqual({ types: './dist/resolver.d.ts', import: './dist/resolver.js' })
+  })
+})

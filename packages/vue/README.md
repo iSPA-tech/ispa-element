@@ -25,7 +25,8 @@ The `@source` line covers both `dist/index.js` and `dist/classes.txt`. `classes.
 
 ```ts
 import Components from 'unplugin-vue-components/vite'
-import { IspaElementResolver } from '@ispa-tech/element-vue'
+// The resolver has its own entry: a Vite config runs in Node, which cannot load the components.
+import { IspaElementResolver } from '@ispa-tech/element-vue/resolver'
 
 Components({ resolvers: [IspaElementResolver()] }) // <i-button> and <IButton>
 ```
