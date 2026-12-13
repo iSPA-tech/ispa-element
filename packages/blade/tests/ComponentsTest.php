@@ -66,6 +66,14 @@ class ComponentsTest extends TestCase
         $this->assertSame(['false:-1', 'true:0', 'false:-1'], array_map(fn (DOMElement $r) => $r->getAttribute('aria-checked').':'.$r->getAttribute('tabindex'), $radios));
         $this->assertSame('true', $radios[2]->getAttribute('aria-disabled'));
 
+        // Segmented footprint: 36px md and 28px sm, the track padding plus the option height (as i-segmented).
+        foreach (['md' => ['p-1', 'inset-y-1', 'h-7'], 'sm' => ['p-0.5', 'inset-y-0.5', 'h-6']] as $size => [$track, $inset, $height]) {
+            $dom = $xpath('segmented', 'size="'.$size.'"');
+            $this->assertContains($track, explode(' ', $dom->query('//*[@role="radiogroup"]')->item(0)->getAttribute('class')));
+            $this->assertContains($inset, explode(' ', $dom->query('//*[@data-part="indicator"]')->item(0)->getAttribute('class')));
+            $this->assertContains($height, explode(' ', $dom->query('//*[@role="radio"]')->item(0)->getAttribute('class')));
+        }
+
         // Switch: on, with the "on" classes and text.
         $switch = $xpath('switch');
         $this->assertSame('true', $switch->query('//*[@role="switch"]')->item(0)->getAttribute('aria-checked'));

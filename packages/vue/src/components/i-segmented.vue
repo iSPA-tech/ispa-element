@@ -26,8 +26,13 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'change'])
 
 // Literal class names so the Tailwind scanner finds them.
-const SIZES: Record<string, string> = { sm: 'h-7 px-2.5 text-xs', md: 'h-9 px-3 text-sm' }
-const sizeClass = computed(() => SIZES[props.size] ?? SIZES.md)
+// The track padding plus the option height give the footprint: 28px sm and 36px md, as i-button sm and md, so a
+// group sits level with the buttons beside it.
+const SIZES: Record<string, { track: string; indicator: string; option: string }> = {
+  sm: { track: 'p-0.5', indicator: 'inset-y-0.5', option: 'h-6 px-2.5 text-xs' },
+  md: { track: 'p-1', indicator: 'inset-y-1', option: 'h-7 px-3 text-sm' },
+}
+const sizeClass = computed(() => SIZES[props.size] ?? SIZES.md!)
 
 const selected = computed(() => props.options.findIndex((o) => o.value === props.modelValue))
 // One tab stop: the chosen option, or the first enabled one when nothing is chosen.
@@ -115,13 +120,15 @@ function onKeydown(event: KeyboardEvent, index: number) {
 <template>
   <div
     :ref="setTrack"
-    class="i-segmented relative inline-flex max-w-full overflow-x-auto rounded-lg bg-surface-sunken p-1 inset-ring inset-ring-border"
+    class="i-segmented relative inline-flex max-w-full overflow-x-auto rounded-lg bg-surface-sunken inset-ring inset-ring-border"
+    :class="sizeClass.track"
     role="radiogroup"
     :aria-label="ariaLabel || undefined"
   >
     <span
       :ref="setIndicator"
-      class="pointer-events-none absolute inset-y-1 left-0 w-(--w) translate-x-(--x) rounded-md bg-surface shadow-xs data-ready:transition-[translate,width] duration-base ease-selection motion-reduce:transition-none"
+      class="pointer-events-none absolute left-0 w-(--w) translate-x-(--x) rounded-md bg-surface shadow-xs data-ready:transition-[translate,width] duration-base ease-selection motion-reduce:transition-none"
+      :class="sizeClass.indicator"
       aria-hidden="true"
       hidden
       data-part="indicator"
@@ -132,7 +139,7 @@ function onKeydown(event: KeyboardEvent, index: number) {
       type="button"
       role="radio"
       class="relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md font-medium whitespace-nowrap text-ink-muted transition-colors duration-base ease-standard motion-reduce:transition-none hover:text-ink aria-checked:text-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:text-ink-muted"
-      :class="sizeClass"
+      :class="sizeClass.option"
       :aria-checked="index === selected ? 'true' : 'false'"
       :aria-disabled="option.disabled ? 'true' : undefined"
       :tabindex="index === tabStop ? 0 : -1"

@@ -196,8 +196,15 @@ describe('ISegmented', () => {
 
   it('sizes the options and warns in development outside two to five options', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    expect(mountGroup({ options: OPTIONS }).radios()[0]!.classes()).toEqual(expect.arrayContaining(['h-9', 'text-sm']))
-    expect(mountGroup({ options: OPTIONS, size: 'sm' }).radios()[0]!.classes()).toEqual(expect.arrayContaining(['h-7', 'text-xs']))
+    // Footprint 36px md and 28px sm, the heights of i-button md and sm: the track padding plus the option height.
+    const md = mountGroup({ options: OPTIONS })
+    expect(md.radios()[0]!.classes()).toEqual(expect.arrayContaining(['h-7', 'text-sm']))
+    expect(md.w.get('[role="radiogroup"]').classes()).toContain('p-1')
+    expect(md.w.get('[data-part="indicator"]').classes()).toContain('inset-y-1')
+    const sm = mountGroup({ options: OPTIONS, size: 'sm' })
+    expect(sm.radios()[0]!.classes()).toEqual(expect.arrayContaining(['h-6', 'text-xs']))
+    expect(sm.w.get('[role="radiogroup"]').classes()).toContain('p-0.5')
+    expect(sm.w.get('[data-part="indicator"]').classes()).toContain('inset-y-0.5')
     expect(warn).not.toHaveBeenCalled()
     mountGroup({ options: OPTIONS.slice(0, 1) })
     mountGroup({ options: [...OPTIONS, ...OPTIONS].map((o, i) => ({ ...o, value: i })) })

@@ -12,7 +12,11 @@
     'ariaLabel' => '',
 ])
 @php
-    $sizes = ['sm' => 'h-7 px-2.5 text-xs', 'md' => 'h-9 px-3 text-sm'];
+    // The track padding plus the option height give the footprint: 28px sm and 36px md, as the buttons beside it.
+    $sizes = [
+        'sm' => ['track' => 'p-0.5', 'indicator' => 'inset-y-0.5', 'option' => 'h-6 px-2.5 text-xs'],
+        'md' => ['track' => 'p-1', 'indicator' => 'inset-y-1', 'option' => 'h-7 px-3 text-sm'],
+    ];
     $sizeClass = $sizes[$size] ?? $sizes['md'];
     $options = array_values(array_map(fn ($option) => [
         'label' => (string) data_get($option, 'label', ''),
@@ -25,14 +29,14 @@
     $tabStop = $selected !== false ? $selected : array_search(false, array_column($options, 'disabled'), true);
     $config = \Illuminate\Support\Js::from(['value' => $selected === false ? null : $modelValue, 'values' => $values]);
 @endphp
-<div {{ $attributes->class('i-segmented relative inline-flex max-w-full overflow-x-auto rounded-lg bg-surface-sunken p-1 inset-ring inset-ring-border')->merge([
+<div {{ $attributes->class('i-segmented relative inline-flex max-w-full overflow-x-auto rounded-lg bg-surface-sunken inset-ring inset-ring-border '.$sizeClass['track'])->merge([
     'role' => 'radiogroup',
     'aria-label' => $ariaLabel ?: null,
     'x-data' => "ispaSegmented({$config})",
     'x-modelable' => 'value',
 ]) }}>
     <span
-        class="pointer-events-none absolute inset-y-1 left-0 w-(--w) translate-x-(--x) rounded-md bg-surface shadow-xs data-ready:transition-[translate,width] duration-base ease-selection motion-reduce:transition-none"
+        class="pointer-events-none absolute {{ $sizeClass['indicator'] }} left-0 w-(--w) translate-x-(--x) rounded-md bg-surface shadow-xs data-ready:transition-[translate,width] duration-base ease-selection motion-reduce:transition-none"
         aria-hidden="true"
         hidden
         data-part="indicator"
@@ -41,7 +45,7 @@
         <button
             type="button"
             role="radio"
-            class="relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md font-medium whitespace-nowrap text-ink-muted transition-colors duration-base ease-standard motion-reduce:transition-none hover:text-ink aria-checked:text-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:text-ink-muted {{ $sizeClass }}"
+            class="relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md font-medium whitespace-nowrap text-ink-muted transition-colors duration-base ease-standard motion-reduce:transition-none hover:text-ink aria-checked:text-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:text-ink-muted {{ $sizeClass['option'] }}"
             aria-checked="{{ $index === $selected ? 'true' : 'false' }}"
             @if ($option['disabled']) aria-disabled="true" @endif
             tabindex="{{ $index === $tabStop ? 0 : -1 }}"
