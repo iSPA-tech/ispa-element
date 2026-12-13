@@ -220,6 +220,9 @@ describe('ISelect', () => {
   it('keeps its 120px minimum unless the page sets a width, a minimum or a maximum', () => {
     const root = (cls: string) => mountWith(`<ISelect :options="options" class="${cls}" />`, { options: FRUIT }).get('.i-select').classes()
     expect(root('mt-2')).toContain('min-w-[120px]')
+    // The search input adds no width of its own (a native input is about 20 characters wide), so a select sized by
+    // its content is as wide as its label or its minimum, as ant-design's is.
+    expect(mountWith('<ISelect :options="options" show-search />', { options: FRUIT }).get('input[role="combobox"]').classes()).toEqual(expect.arrayContaining(['w-0', 'flex-1']))
     // Inside a form item it takes the item's width, however narrow, as ant-design's select does.
     expect(root('mt-2')).toContain('in-[.ant-form-item]:min-w-0')
     for (const cls of ['w-24', 'min-w-[200px]', 'max-w-28', 'flex-1']) {

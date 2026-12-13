@@ -443,7 +443,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
         <input
           :id="field.id()"
           ref="input"
-          class="h-full min-w-0 flex-1 bg-transparent p-0 text-inherit outline-none disabled:cursor-not-allowed"
+          class="h-full w-0 min-w-0 flex-1 bg-transparent p-0 text-inherit outline-none disabled:cursor-not-allowed"
           :class="[NATIVE_CONTROL_RESET, searchable ? null : 'cursor-pointer caret-transparent']"
           v-bind="inputAttrs"
           type="text"
