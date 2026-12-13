@@ -69,6 +69,8 @@ export async function checkKeyboard(page: Page, example: string) {
     const radioGroups = new Set<string>()
     let stops = 0
     for (const el of focusable) {
+      // Content inside an inert block (behind a loading overlay) is out of the tab order.
+      if (el.closest('[inert]')) continue
       const name = el instanceof HTMLInputElement && el.type === 'radio' ? el.name : ''
       if (name && radioGroups.has(name)) continue
       if (name) radioGroups.add(name)
