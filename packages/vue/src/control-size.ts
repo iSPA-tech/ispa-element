@@ -31,6 +31,13 @@ export const FIELD_TONE: Record<string, string> = {
   error: 'inset-ring-danger',
   warning: 'inset-ring-warning',
 }
+/**
+ * Classes for the native control inside an element field (`<input>`, `<textarea>`). The field draws the box, so the
+ * control must carry none of its own: a host that styles native controls from its base layer (@tailwindcss/forms
+ * gives every text input a 1px border, a 1rem font size and a ring on focus; every checkbox and radio a border, a
+ * tick image and a ring) would otherwise show a second box inside the field. A utility beats the base layer.
+ */
+export const NATIVE_CONTROL_RESET = 'border-0 bg-none text-[length:inherit] focus:ring-0 focus:ring-offset-0'
 export const FIELD_DISABLED = 'bg-surface-sunken text-ink-faint cursor-not-allowed hover:inset-ring-border-strong'
 
 // A width the page sets on the root (`class="w-48"`, `class="flex-1"`), with or without a variant prefix.

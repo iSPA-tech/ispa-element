@@ -6,6 +6,7 @@
   Docs: https://element.ispa.io/components/checkbox
 -->
 <script setup lang="ts">
+import { NATIVE_CONTROL_RESET } from '../control-size'
 import { computed, inject, onMounted, ref, useAttrs, watch, type PropType } from 'vue'
 import { CHECKBOX_GROUP, type ChoiceValue } from '../choice-group'
 import { useFormField } from '../form-field'
@@ -64,6 +65,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
       <input
         ref="input"
         class="peer size-4 cursor-[inherit] appearance-none rounded-sm bg-surface inset-ring inset-ring-border-strong transition-colors duration-fast ease-standard checked:bg-primary checked:inset-ring-primary indeterminate:bg-primary indeterminate:inset-ring-primary enabled:hover:inset-ring-primary disabled:bg-surface-sunken disabled:checked:bg-border-strong disabled:checked:inset-ring-border-strong disabled:indeterminate:bg-border-strong disabled:indeterminate:inset-ring-border-strong motion-reduce:transition-none"
+        :class="NATIVE_CONTROL_RESET"
         v-bind="inputAttrs"
         type="checkbox"
         :name="name || group?.name() || undefined"

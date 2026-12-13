@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, useAttrs, watch, type PropType } from 'vue'
-import { FIELD_BOX, FIELD_DISABLED, FIELD_TONE, fieldWidth } from '../control-size'
+import { FIELD_BOX, FIELD_DISABLED, FIELD_TONE, fieldWidth, NATIVE_CONTROL_RESET } from '../control-size'
 import { useFormField } from '../form-field'
 import { countGraphemes } from '../text'
 
@@ -122,7 +122,7 @@ defineExpose({ focus: () => textarea.value?.focus(), blur: () => textarea.value?
         :id="field.id()"
         ref="textarea"
         class="block w-full min-w-0 bg-transparent px-[11px] py-[5px] leading-[22px] text-inherit outline-none placeholder:text-ink-faint disabled:cursor-not-allowed"
-        :class="autoSize ? 'resize-none' : 'resize-y'"
+        :class="[NATIVE_CONTROL_RESET, autoSize ? 'resize-none' : 'resize-y']"
         :style="{ height, overflowY: overflow as never }"
         v-bind="areaAttrs"
         :rows="autoSize ? (typeof autoSize === 'object' && autoSize.minRows) || 1 : rows"

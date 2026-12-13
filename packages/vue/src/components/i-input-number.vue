@@ -8,7 +8,7 @@
 <script setup lang="ts">
 import { computed, ref, useAttrs, useSlots, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
-import { CONTROL_HEIGHT, controlSize, FIELD_BOX, FIELD_DISABLED, FIELD_PADDING, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, fieldWidth } from '../control-size'
+import { CONTROL_HEIGHT, controlSize, FIELD_BOX, FIELD_DISABLED, FIELD_PADDING, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, fieldWidth, NATIVE_CONTROL_RESET } from '../control-size'
 import { useFormField } from '../form-field'
 
 // class and style go to the root; every other attribute, listeners included, goes to the input.
@@ -202,7 +202,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
         :id="field.id()"
         ref="input"
         class="h-full min-w-0 flex-1 bg-transparent py-0 text-inherit outline-none placeholder:text-ink-faint disabled:cursor-not-allowed"
-        :class="FIELD_PADDING[size]"
+        :class="[NATIVE_CONTROL_RESET, FIELD_PADDING[size]]"
         v-bind="inputAttrs"
         type="text"
         inputmode="decimal"

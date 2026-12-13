@@ -9,7 +9,7 @@
 import { anchorTo, createListbox } from '@ispa-tech/element-core'
 import { computed, nextTick, onBeforeUnmount, ref, useAttrs, useId, useSlots, watch, type FunctionalComponent, type PropType, type VNode } from 'vue'
 import { useIspaConfig } from '../config'
-import { CONTROL_HEIGHT, controlSize, FIELD_BOX, FIELD_DISABLED, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, fieldWidth } from '../control-size'
+import { CONTROL_HEIGHT, controlSize, FIELD_BOX, FIELD_DISABLED, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, fieldWidth, NATIVE_CONTROL_RESET } from '../control-size'
 import { useFormField } from '../form-field'
 import { CLOSE_ICON } from '../icons'
 import { entriesFromData, entriesFromSlot, type FieldNames, type SelectEntry, type SelectValue } from '../select-options'
@@ -444,7 +444,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
           :id="field.id()"
           ref="input"
           class="h-full min-w-0 flex-1 bg-transparent p-0 text-inherit outline-none disabled:cursor-not-allowed"
-          :class="searchable ? null : 'cursor-pointer caret-transparent'"
+          :class="[NATIVE_CONTROL_RESET, searchable ? null : 'cursor-pointer caret-transparent']"
           v-bind="inputAttrs"
           type="text"
           role="combobox"

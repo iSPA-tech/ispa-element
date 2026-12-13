@@ -8,7 +8,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useAttrs, useSlots, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
-import { CONTROL_HEIGHT, controlSize, FIELD_BOX, FIELD_DISABLED, FIELD_PADDING, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, fieldWidth } from '../control-size'
+import { CONTROL_HEIGHT, controlSize, FIELD_BOX, FIELD_DISABLED, FIELD_PADDING, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, fieldWidth, NATIVE_CONTROL_RESET } from '../control-size'
 import { useFormField } from '../form-field'
 import { CLOSE_ICON } from '../icons'
 import { countGraphemes } from '../text'
@@ -164,6 +164,7 @@ defineExpose({
         :id="field.id()"
         ref="input"
         class="h-full min-w-0 flex-1 bg-transparent p-0 text-inherit outline-none placeholder:text-ink-faint disabled:cursor-not-allowed"
+        :class="NATIVE_CONTROL_RESET"
         v-bind="inputAttrs"
         :type="nativeType"
         :value="text"

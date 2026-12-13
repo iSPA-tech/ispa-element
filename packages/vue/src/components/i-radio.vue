@@ -6,6 +6,7 @@
   Docs: https://element.ispa.io/components/radio
 -->
 <script setup lang="ts">
+import { NATIVE_CONTROL_RESET } from '../control-size'
 import { computed, inject, ref, useAttrs, type PropType } from 'vue'
 import { RADIO_GROUP, type ChoiceValue } from '../choice-group'
 
@@ -48,6 +49,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
     <input
       ref="input"
       class="size-4 shrink-0 cursor-[inherit] appearance-none rounded-full bg-surface inset-ring inset-ring-border-strong transition-[box-shadow] duration-fast ease-standard checked:inset-ring-[5px] checked:inset-ring-primary enabled:hover:inset-ring-primary disabled:bg-surface-sunken disabled:checked:inset-ring-border-strong motion-reduce:transition-none"
+      :class="NATIVE_CONTROL_RESET"
       v-bind="inputAttrs"
       type="radio"
       :name="group?.name()"
