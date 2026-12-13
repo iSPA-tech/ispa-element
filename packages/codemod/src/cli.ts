@@ -82,7 +82,14 @@ if ((command !== 'inventory' && command !== 'rewrite') || !targets.length) {
     let rewritten = 0
     for (const file of files) {
       const source = readFileSync(file, 'utf8')
-      const result = rewriteSource(source, file, rules, { only: list(flags['--only']) })
+      let result
+      try {
+        result = rewriteSource(source, file, rules, { only: list(flags['--only']) })
+      } catch (error) {
+        // One file that cannot be rewritten must not stop the run, and must not be half written.
+        report.push({ file, line: 1, tag: '', reason: `the file was skipped: ${(error as Error).message}` })
+        continue
+      }
       report.push(...result.report)
       rewritten += result.rewritten
       if (result.code === source) continue

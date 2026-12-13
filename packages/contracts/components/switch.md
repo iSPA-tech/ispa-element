@@ -14,6 +14,7 @@ api:
     desc: { type: string, default: '' }
     size: { type: string, default: default, values: [small, default, big] }
     disabled: { type: boolean, default: false }
+    loading: { type: boolean, default: false }
     colorOn: { type: string, default: success, values: [default, secondary, primary, success, warning, danger, info] }
     colorOff: { type: string, default: default, values: [default, secondary, primary, success, warning, danger, info] }
     showIcon: { type: boolean, default: false }
@@ -48,6 +49,11 @@ footprint: { width: fixed, min_width: '40px small, 44px default, 48px big', heig
 strings: {}
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
+replaces:
+  antd: a-switch
+  props: { checked: modelValue, checkedValue: valueOn, unCheckedValue: valueOff, checkedChildren: textOn, unCheckedChildren: textOff, disabled: disabled, loading: loading, size: size, showIcon: showIcon }
+  events: { change: 'update:modelValue' }
+  unsupported: [placeholder, name, autofocus, checkedIcon, unCheckedIcon]
 ---
 
 # Switch
@@ -97,3 +103,17 @@ drawing; they are kept for 0.x pages and are deprecated.
   when off.
 - Colours come from tokens. `violet` and `pink` are gone; no page used them.
 - A `valueOn` of `0` or `''` now works; 0.x treated a falsy `valueOn` as `true`.
+
+## Loading
+
+`loading` shows a small ring on the knob, sets `aria-busy`, and the switch cannot be toggled until it ends.
+
+## Coming from ant-design
+
+`a-switch` pages keep their props: `checked` is `modelValue`, `checkedValue` and `unCheckedValue` are `valueOn`
+and `valueOff`. Two things differ and are worth a look after a rewrite:
+
+- `checkedChildren` and `unCheckedChildren` become `textOn` and `textOff`. Ant-design draws that text inside
+  the track; here it is a label after the switch, so the control is wider.
+- ant-design's `change` gives the new value first. It becomes `update:modelValue`, which does the same. The
+  element's own `change` event gives the click event first, then the value.

@@ -1,12 +1,12 @@
 <!--
   What it does: Grey lines that stand in for text while it loads, replaced by the real content when it is ready.
-  How to use it: props lines, avatar, loading; slots default; events none.
+  How to use it: props lines, avatar, loading, paragraph, title, rows, active; slots default; events none.
   Footprint: fluid.
   Needs: none.
   Docs: https://element.ispa.io/components/skeleton
 -->
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 
 // Attributes belong to the skeleton, not to the slot content that replaces it.
@@ -19,10 +19,23 @@ const props = defineProps({
   avatar: { type: Boolean, default: false },
   /** False renders the default slot instead of the skeleton. */
   loading: { type: Boolean, default: true },
+  /** The ant-design object: `{ rows }` lines under a title line. */
+  paragraph: { type: Object as PropType<{ rows?: number }>, default: undefined },
+  /** With `paragraph`: false leaves the title line out. */
+  title: { type: Boolean, default: true },
+  /** A number of lines, without a title line. */
+  rows: { type: Number, default: undefined },
+  /** Accepted for ant-design pages; the sweep always runs, except under reduced motion. */
+  active: { type: Boolean, default: true },
 })
 
 const config = useIspaConfig()
-const count = computed(() => Math.max(1, Math.trunc(props.lines) || 1))
+// ant-design draws a title line over the paragraph rows, so `{ rows: 4 }` is five lines.
+const asked = computed(() => {
+  if (typeof props.paragraph?.rows === 'number') return props.paragraph.rows + (props.title ? 1 : 0)
+  return props.rows ?? props.lines
+})
+const count = computed(() => Math.max(1, Math.trunc(asked.value) || 1))
 
 // The base colour is the border token: it shows on the page and on a surface in both themes (the sunken surface
 // equals the page background in dark). A lighter band sweeps across it.

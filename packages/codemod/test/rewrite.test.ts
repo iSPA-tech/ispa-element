@@ -97,6 +97,14 @@ describe('rewrite: template', () => {
     expect(clean.code).toContain(`<i-tag v-if="show" :key="id" ref="el" :class="cls" style="top: 0" data-id="1" aria-label="Tag" v-permission="'x'" @click.stop="go">T</i-tag>`)
   })
 
+  it('rewrites nested antd elements whose closing tags touch', () => {
+    // On one line, the inner closing tag is followed at once by the outer one.
+    const { code, rewritten, report } = run(vue(`  <a-tag color="blue"><a-switch v-model:checked="on"></a-switch></a-tag><a-tag>Next</a-tag>`))
+    expect(report).toEqual([])
+    expect(rewritten).toBe(3)
+    expect(code).toContain(`<i-tag variant="blue"><i-switch v-model="on"></i-switch></i-tag><i-tag>Next</i-tag>`)
+  })
+
   it('rewrites only the tags asked for', () => {
     const { code, rewritten } = run(vue(`  <a-tag color="blue">A</a-tag>\n  <a-switch v-model:checked="on" />`), 'page.vue', ['a-switch'])
     expect(rewritten).toBe(1)

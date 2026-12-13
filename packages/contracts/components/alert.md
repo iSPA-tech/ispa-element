@@ -2,15 +2,18 @@
 id: alert
 status: beta
 summary: Inline message in a status colour, with an icon, an optional title and an optional dismiss button.
-anatomy: [root, icon, title, message, dismiss]
+anatomy: [root, icon, title, message, action, dismiss]
 api:
   props:
     modelValue: { type: boolean, default: true }
-    variant: { type: string, default: default, values: [default, info, success, warning, danger], deprecated_alias: type }
+    variant: { type: string, default: default, values: [default, info, success, warning, danger, error], deprecated_alias: type }
     title: { type: string, default: '' }
     dismissible: { type: boolean, default: false, deprecated_alias: dismiss }
     accent: { type: boolean, default: false }
-  slots: [default, title]
+    message: { type: string, default: '' }
+    description: { type: string, default: '' }
+    showIcon: { type: boolean, default: true }
+  slots: [default, title, action]
   events: [update:modelValue, close]
 states: [idle, hidden]
 keyboard:
@@ -25,6 +28,12 @@ strings:
   ispa.alert.dismiss: Dismiss
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
+replaces:
+  antd: a-alert
+  props: { type: variant, message: message, description: description, showIcon: showIcon, closable: dismissible }
+  events: { close: close }
+  slots: { message: title, description: default, action: action }
+  unsupported: [banner, closeText, closeIcon, icon, afterClose]
 ---
 
 # Alert
@@ -48,7 +57,14 @@ with `false` and `close` with the click event. The alert also hides itself when 
 
 - `title` (or the `title` slot) is a short heading. It is rendered as text; 0.x rendered it as HTML.
 - The default slot is the message.
-- The icon follows the variant and is decorative.
+- The icon follows the variant and is decorative. `showIcon` set to false leaves it out.
+- The `action` slot sits at the end of the alert, before the dismiss button: a link or a small button.
+
+## Coming from ant-design
+
+`a-alert` pages keep their props. `type="error"` is the `danger` variant. `message` and `description` are the
+ant-design texts: with a description (or content in the default slot), `message` is the heading; alone, it is
+the message itself, in normal weight, as ant-design shows it. `closable` is `dismissible`.
 
 ## Spacing
 

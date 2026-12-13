@@ -1,6 +1,6 @@
 <!--
   What it does: Inline message in a status colour, with an icon, an optional title and an optional dismiss button.
-  How to use it: props modelValue, variant, title, dismissible, accent; slots default, title; events update:modelValue, close.
+  How to use it: props modelValue, variant, title, dismissible, accent, message, description, showIcon; slots default, title, action; events update:modelValue, close.
   Footprint: fluid.
   Needs: none.
   Docs: https://element.ispa.io/components/alert
@@ -22,6 +22,12 @@ const props = defineProps({
   dismissible: { type: Boolean, default: false },
   /** Left border in the variant colour. */
   accent: { type: Boolean, default: false },
+  /** The ant-design text: the message itself, or the heading when there is a description or slot content. */
+  message: { type: String, default: '' },
+  /** The ant-design text under the heading. The default slot overrides it. */
+  description: { type: String, default: '' },
+  /** False leaves the icon out. */
+  showIcon: { type: Boolean, default: true },
   /** @deprecated 0.x name of `variant`. */
   type: { type: String, default: undefined },
   /** @deprecated 0.x name of `dismissible`. */
@@ -46,11 +52,17 @@ const TONES: Record<string, { box: string; accent: string }> = {
 // The new prop wins; the 0.x alias applies while `variant` is at its default. Unknown values render as default.
 const variant = computed(() => {
   const asked = props.variant !== 'default' ? props.variant : (props.type ?? 'default')
-  return asked in TONES ? asked : 'default'
+  // `error` is the ant-design name of `danger`.
+  const name = asked === 'error' ? 'danger' : asked
+  return name in TONES ? name : 'default'
 })
 const tone = computed(() => TONES[variant.value]!)
 const canDismiss = computed(() => props.dismissible || props.dismiss)
-const hasTitle = computed(() => Boolean(props.title || slots.title))
+// With a description or slot content, `message` is the heading; alone it is the message, in normal weight, as
+// ant-design shows it.
+const hasBody = computed(() => Boolean(props.description || slots.default))
+const heading = computed(() => props.title || (hasBody.value ? props.message : ''))
+const hasTitle = computed(() => Boolean(heading.value || slots.title))
 // Announced at once only when the person must act.
 const role = computed(() => (variant.value === 'danger' || variant.value === 'warning' ? 'alert' : 'status'))
 
@@ -78,16 +90,19 @@ function close(event: MouseEvent) {
     :role="role"
   >
     <div class="flex">
-      <svg class="size-5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+      <svg v-if="showIcon" class="size-5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
         <path fill-rule="evenodd" clip-rule="evenodd" :d="STATUS_ICONS[variant]" />
       </svg>
-      <div class="ml-3 min-w-0">
+      <div class="min-w-0" :class="showIcon ? 'ml-3' : null">
         <h3 v-if="hasTitle" class="m-0 p-0 text-sm font-medium" data-part="title">
-          <slot name="title">{{ title }}</slot>
+          <slot name="title">{{ heading }}</slot>
         </h3>
-        <div class="text-sm" :class="hasTitle ? 'mt-2' : null" data-part="message"><slot /></div>
+        <div class="text-sm" :class="hasTitle ? 'mt-2' : null" data-part="message">
+          <slot>{{ description || (hasTitle ? '' : message) }}</slot>
+        </div>
       </div>
-      <div v-if="canDismiss" class="ml-auto pl-3">
+      <div v-if="$slots.action" class="ml-auto shrink-0 pl-3" data-part="action"><slot name="action" /></div>
+      <div v-if="canDismiss" class="pl-3" :class="$slots.action ? null : 'ml-auto'">
         <div class="-mx-1.5 -my-1.5">
           <button
             type="button"

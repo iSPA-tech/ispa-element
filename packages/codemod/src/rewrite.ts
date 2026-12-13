@@ -118,7 +118,9 @@ function planElement(source: string, element: ElementNode, rule: TagRule): { edi
   const start = element.loc.start.offset
   edits.push((ms) => ms.overwrite(start + 1, start + 1 + element.tag.length, name))
   if (!element.isSelfClosing) {
-    const close = source.lastIndexOf('</', element.loc.end.offset)
+    // The search starts one character before the element's end: at the end itself, the next thing in the file can
+    // be the parent's closing tag, when the two tags touch.
+    const close = source.lastIndexOf('</', element.loc.end.offset - 1)
     edits.push((ms) => ms.overwrite(close + 2, close + 2 + element.tag.length, name))
 
     // Default content that belongs in a named slot of the element component.

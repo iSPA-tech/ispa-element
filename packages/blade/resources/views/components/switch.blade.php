@@ -1,6 +1,6 @@
 {{--
   What it does: On/off control with a sliding knob, optional state text, and an optional title and description beside it.
-  How to use it: props modelValue, valueOn, valueOff, textOn, textOff, title, desc, size, disabled, colorOn, colorOff, showIcon, iconOn, iconOff, float; slots none.
+  How to use it: props modelValue, valueOn, valueOff, textOn, textOff, title, desc, size, disabled, loading, colorOn, colorOff, showIcon, iconOn, iconOff, float; slots none.
   Alpine (`ispaSwitch`) toggles it, dispatches `change` with the value, and the value binds with `x-model` on the
   tag. `aria-*` attributes go to the button; every other attribute goes to the root.
   Vue twin: i-switch. `data-class-on` and `data-class-off` hold the classes Alpine swaps on a change.
@@ -15,6 +15,7 @@
     'desc' => '',
     'size' => 'default',
     'disabled' => false,
+    'loading' => false,
     'colorOn' => 'success',
     'colorOff' => 'default',
     'showIcon' => false,
@@ -77,7 +78,8 @@
         'aria-checked' => $checked ? 'true' : 'false',
         'aria-labelledby' => $labelledBy ?: null,
         'aria-describedby' => filled($desc) ? "{$id}-desc" : null,
-        'disabled' => (bool) $disabled,
+        'aria-busy' => $loading ? 'true' : null,
+        'disabled' => $disabled || $loading,
     ]) }}>
         <span
             class="absolute rounded-full transition-colors duration-base ease-standard motion-reduce:transition-none {{ $dimensions['track'] }} {{ $tone['track'] }}"
@@ -93,7 +95,10 @@
             data-class-on="{{ $knobOn }}"
             data-class-off=""
         >
-            @if ($showIcon)
+            @if ($loading)
+                {{-- motion-reduce: an endless turn never settles under the tokens clamp; the ring stands still there. --}}
+                <span class="absolute inset-1 animate-spin rounded-full border-2 border-current border-r-transparent text-ink-faint motion-reduce:animate-none" aria-hidden="true" data-part="spinner"></span>
+            @elseif ($showIcon)
                 <span
                     class="absolute inset-0 flex items-center justify-center transition-opacity duration-base ease-standard motion-reduce:transition-none {{ $tone['icon'] }} {{ $checked ? 'opacity-0' : 'opacity-100' }}"
                     aria-hidden="true"
@@ -128,7 +133,7 @@
         <label
             id="{{ $id }}-label"
             for="{{ $id }}-control"
-            class="ml-3 mr-auto text-sm font-medium {{ $checked ? 'text-ink' : 'text-ink-muted' }} {{ $disabled ? 'cursor-not-allowed' : 'cursor-pointer' }}"
+            class="ml-3 mr-auto text-sm font-medium {{ $checked ? 'text-ink' : 'text-ink-muted' }} {{ $disabled || $loading ? 'cursor-not-allowed' : 'cursor-pointer' }}"
             data-class-on="text-ink"
             data-class-off="text-ink-muted"
             data-text-on="{{ $textOn }}"

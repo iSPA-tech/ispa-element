@@ -1,6 +1,6 @@
 {{--
   What it does: Inline message in a status colour, with an icon, an optional title and an optional dismiss button.
-  How to use it: props modelValue, variant, title, dismissible, accent; slots default, title. With `dismissible`,
+  How to use it: props modelValue, variant, title, dismissible, accent, message, description, showIcon; slots default, title, action. With `dismissible`,
   Alpine hides the alert (`ispaAlert`), dispatches `close`, and the state binds with `x-model` on the tag.
   Vue twin: i-alert. With `modelValue` false the alert is not rendered.
 --}}
@@ -10,6 +10,10 @@
     'title' => '',
     'dismissible' => false,
     'accent' => false,
+    // The ant-design texts and switch: see the alert contract, "Coming from ant-design".
+    'message' => '',
+    'description' => '',
+    'showIcon' => true,
     // Deprecated 0.x names of `variant` and `dismissible`.
     'type' => null,
     'dismiss' => false,
@@ -26,10 +30,15 @@
     ];
     // The new prop wins; the 0.x alias applies while `variant` is at its default. Unknown values render as default.
     $asked = $variant !== 'default' ? $variant : ($type ?? 'default');
+    // `error` is the ant-design name of `danger`.
+    $asked = $asked === 'error' ? 'danger' : $asked;
     $tone = isset($tones[$asked]) ? $asked : 'default';
     $canDismiss = $dismissible || $dismiss;
     // `$title` is the prop (text) or the `title` slot (markup); both print through the same echo.
-    $hasTitle = filled((string) $title);
+    // With a description or slot content, `message` is the heading; alone it is the message, in normal weight.
+    $hasBody = filled($description) || $slot->isNotEmpty();
+    $heading = filled((string) $title) ? $title : ($hasBody ? $message : '');
+    $hasTitle = filled((string) $heading);
     // Announced at once only when the person must act.
     $role = in_array($tone, ['danger', 'warning'], true) ? 'alert' : 'status';
     $behavior = $canDismiss ? ['x-data' => 'ispaAlert()', 'x-show' => 'visible', 'x-modelable' => 'visible'] : [];
@@ -37,15 +46,20 @@
 @if ($modelValue)
 <div {{ $attributes->class(['i-alert rounded-md p-4 mb-2', $tones[$tone]['box'], 'border-l-4 rounded-l-none '.$tones[$tone]['accent'] => $accent])->merge(['role' => $role] + $behavior) }}>
     <div class="flex">
-        <svg class="size-5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="{{ \IspaTech\Element\Blade\Support::STATUS_ICONS[$tone] }}" /></svg>
-        <div class="ml-3 min-w-0">
+        @if ($showIcon)
+            <svg class="size-5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="{{ \IspaTech\Element\Blade\Support::STATUS_ICONS[$tone] }}" /></svg>
+        @endif
+        <div @class(['min-w-0', 'ml-3' => $showIcon])>
             @if ($hasTitle)
-                <h3 class="m-0 p-0 text-sm font-medium" data-part="title">{{ $title }}</h3>
+                <h3 class="m-0 p-0 text-sm font-medium" data-part="title">{{ $heading }}</h3>
             @endif
-            <div @class(['text-sm', 'mt-2' => $hasTitle]) data-part="message">{{ $slot }}</div>
+            <div @class(['text-sm', 'mt-2' => $hasTitle]) data-part="message">@if ($slot->isNotEmpty()){{ $slot }}@else{{ filled($description) ? $description : ($hasTitle ? '' : $message) }}@endif</div>
         </div>
+        @isset($action)
+            <div class="ml-auto shrink-0 pl-3" data-part="action">{{ $action }}</div>
+        @endisset
         @if ($canDismiss)
-            <div class="ml-auto pl-3">
+            <div @class(['pl-3', 'ml-auto' => ! isset($action)])>
                 <div class="-mx-1.5 -my-1.5">
                     <button type="button" class="inline-flex cursor-pointer rounded-md p-1.5 hover:bg-current/10" aria-label="{{ __('ispa-element::element.alert.dismiss') }}" x-on:click="close()">
                         <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="{{ \IspaTech\Element\Blade\Support::CLOSE_ICON }}" /></svg>

@@ -1,6 +1,6 @@
 <!--
   What it does: On/off control with a sliding knob, optional state text, and an optional title and description beside it.
-  How to use it: props modelValue, valueOn, valueOff, textOn, textOff, title, desc, size, disabled, colorOn, colorOff, showIcon, iconOn, iconOff, float; slots none; events update:modelValue, change.
+  How to use it: props modelValue, valueOn, valueOff, textOn, textOff, title, desc, size, disabled, loading, colorOn, colorOff, showIcon, iconOn, iconOff, float; slots none; events update:modelValue, change.
   Footprint: fixed, min-width 40px small, 44px default, 48px big, height 20px small, 24px default, 28px big.
   Needs: none.
   Docs: https://element.ispa.io/components/switch
@@ -25,6 +25,8 @@ const props = defineProps({
   desc: { type: String, default: '' },
   size: { type: String, default: 'default' },
   disabled: { type: Boolean, default: false },
+  /** A request is running: a ring shows on the knob and the switch cannot be toggled. */
+  loading: { type: Boolean, default: false },
   /** Track tone when on and when off. */
   colorOn: { type: String, default: 'success' },
   colorOff: { type: String, default: 'default' },
@@ -78,6 +80,7 @@ const rootAttrs = computed(() => Object.fromEntries(Object.entries(attrs).filter
 const labelledBy = computed(() => [props.title && ids.title, label.value && ids.label].filter(Boolean).join(' ') || undefined)
 
 function toggle(event: MouseEvent) {
+  if (props.loading) return
   const next = checked.value ? props.valueOff : props.valueOn
   emit('update:modelValue', next)
   emit('change', event, next)
@@ -100,7 +103,8 @@ function toggle(event: MouseEvent) {
       :aria-checked="checked ? 'true' : 'false'"
       :aria-labelledby="labelledBy"
       :aria-describedby="desc ? ids.desc : undefined"
-      :disabled="disabled"
+      :aria-busy="loading ? 'true' : undefined"
+      :disabled="disabled || loading"
       v-bind="controlAttrs"
       @click="toggle"
     >
@@ -116,7 +120,14 @@ function toggle(event: MouseEvent) {
         aria-hidden="true"
         data-part="knob"
       >
-        <template v-if="showIcon">
+        <!-- motion-reduce: an endless turn never settles under the tokens clamp; the ring stands still there. -->
+        <span
+          v-if="loading"
+          class="absolute inset-1 animate-spin rounded-full border-2 border-current border-r-transparent text-ink-faint motion-reduce:animate-none"
+          aria-hidden="true"
+          data-part="spinner"
+        />
+        <template v-else-if="showIcon">
           <span
             class="absolute inset-0 flex items-center justify-center transition-opacity duration-base ease-standard motion-reduce:transition-none"
             :class="[tone.icon, checked ? 'opacity-0' : 'opacity-100']"
@@ -148,7 +159,7 @@ function toggle(event: MouseEvent) {
       :id="ids.label"
       :for="ids.control"
       class="ml-3 mr-auto text-sm font-medium"
-      :class="[checked ? 'text-ink' : 'text-ink-muted', disabled ? 'cursor-not-allowed' : 'cursor-pointer']"
+      :class="[checked ? 'text-ink' : 'text-ink-muted', disabled || loading ? 'cursor-not-allowed' : 'cursor-pointer']"
     >
       {{ label }}
     </label>

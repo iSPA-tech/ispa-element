@@ -8,6 +8,10 @@ api:
     lines: { type: number, default: 3 }
     avatar: { type: boolean, default: false }
     loading: { type: boolean, default: true }
+    paragraph: { type: object }
+    title: { type: boolean, default: true }
+    rows: { type: number }
+    active: { type: boolean, default: true }
   slots: [default]
   events: []
 states: [loading, loaded]
@@ -28,9 +32,9 @@ depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 replaces:
   antd: a-skeleton
-  props: { loading: loading, avatar: avatar, 'paragraph.rows': lines }
+  props: { loading: loading, avatar: avatar, active: active, paragraph: paragraph, title: title, rows: rows }
   slots: { default: default }
-  unsupported: [active, title, round, 'a-skeleton-button', 'a-skeleton-input', 'a-skeleton-image']
+  unsupported: [round, 'a-skeleton-button', 'a-skeleton-input', 'a-skeleton-image']
 ---
 
 # Skeleton
@@ -58,3 +62,10 @@ The blocks are decorative.
 ## Reduced motion
 
 The shimmer is switched off and its gradient removed, so the lines are plain, still blocks.
+
+## Coming from ant-design
+
+`a-skeleton` pages keep their props. `paragraph` is the ant-design object: `{ rows: 4 }` gives four lines plus
+the title line, five in all, as ant-design draws it; `title` set to false leaves the title line out. `rows` is a
+number of lines without a title line. `active` is accepted and changes nothing: the sweep always runs, except
+under reduced motion. `lines` wins when none of the three is given.
