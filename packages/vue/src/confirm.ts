@@ -15,6 +15,10 @@ export type ConfirmConfig = {
   onOk?: () => unknown
   /** Called on Cancel and on Escape. */
   onCancel?: () => void
+  /** False leaves the Cancel button out: a message to acknowledge. `Modal.info|success|warning|error` set it. */
+  okCancel?: boolean
+  /** The icon: `confirm` (default), `info`, `success`, `warning` or `error`. */
+  type?: string
 }
 export type ConfirmHandle = {
   /** Close the dialog without calling `onOk` or `onCancel`. */
@@ -86,5 +90,11 @@ export function confirm(config: ConfirmConfig): ConfirmHandle {
   }
 }
 
-/** `Modal.confirm(...)` call sites of ant-design-vue keep working with only the import changed. */
-export const Modal = { confirm }
+/** A message to acknowledge: the dialog of `confirm` with its icon and one button. */
+const acknowledge = (type: string) => (config: ConfirmConfig) => confirm({ ...config, type, okCancel: false })
+
+/**
+ * `Modal.confirm(...)` and the one-button `Modal.info|success|warning|error(...)` call sites of ant-design-vue
+ * keep working with only the import changed.
+ */
+export const Modal = { confirm, info: acknowledge('info'), success: acknowledge('success'), warning: acknowledge('warning'), error: acknowledge('error') }

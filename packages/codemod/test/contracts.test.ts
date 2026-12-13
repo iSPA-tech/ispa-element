@@ -52,6 +52,14 @@ describe('rewrite with the real contracts', () => {
     }
   })
 
+  it('moves Modal with its one-button dialogs, and keeps it for anything else', () => {
+    const moved = rewriteSource(`import { Modal } from 'ant-design-vue'\nModal.warning({})\nModal.error({})\n`, 'a.js', rules)
+    expect(moved.code).toBe(`import { Modal } from '@ispa-tech/element-vue'\nModal.warning({})\nModal.error({})\n`)
+    const kept = rewriteSource(`import { Modal } from 'ant-design-vue'\nModal.destroyAll()\n`, 'a.js', rules)
+    expect(kept.code).toContain(`from 'ant-design-vue'`)
+    expect(kept.report.map((row) => row.reason)).toEqual(['Modal is used beyond Modal.confirm (Modal.destroyAll); the import stays'])
+  })
+
   it('moves the imperative APIs', () => {
     const { code } = rewriteSource(`import { message, notification, Modal, Form } from 'ant-design-vue'\nModal.confirm({})\n`, 'a.js', rules)
     expect(code).toBe(`import { Form } from 'ant-design-vue'\nimport { message, notification, Modal } from '@ispa-tech/element-vue'\nModal.confirm({})\n`)

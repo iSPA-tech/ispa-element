@@ -62,6 +62,11 @@ also exports `Modal` with `confirm`):
 | `okButtonProps` | `{ danger, disabled }` |
 | `onOk` | Called on OK. When it returns a promise, OK shows a spinner until the promise settles |
 | `onCancel` | Called on Cancel and on Escape |
+| `okCancel` | `false` leaves the Cancel button out |
+| `type` | The icon: `confirm` (default), `info`, `success`, `warning` or `error` |
+
+`Modal.info`, `Modal.success`, `Modal.warning` and `Modal.error` raise the same dialog with that icon and one
+button, for a message the person must acknowledge. Escape still closes it and calls `onCancel`.
 
 `confirm()` returns `{ destroy, update }`: `destroy()` closes the dialog without calling anything, and
 `update(options)` changes it while it is open. A dialog raised before the host is mounted opens when the host

@@ -139,8 +139,8 @@ describe('rewrite: imports', () => {
     expect(js.code).toBe(`import { message as toast, notification } from '@ispa-tech/element-vue'\n\nexport const ok = () => toast.success('ok')\n`)
 
     // An element import that is already there takes the moved names.
-    const merged = run(`import { IButton } from '@ispa-tech/element-vue'\nimport { message, Modal } from 'ant-design-vue'\nModal.info({})\nmessage.info('x')\n`, 'a.ts')
-    expect(merged.code).toBe(`import { IButton, message } from '@ispa-tech/element-vue'\nimport { Modal } from 'ant-design-vue'\nModal.info({})\nmessage.info('x')\n`)
+    const merged = run(`import { IButton } from '@ispa-tech/element-vue'\nimport { message, Modal } from 'ant-design-vue'\nModal.destroyAll()\nmessage.info('x')\n`, 'a.ts')
+    expect(merged.code).toBe(`import { IButton, message } from '@ispa-tech/element-vue'\nimport { Modal } from 'ant-design-vue'\nModal.destroyAll()\nmessage.info('x')\n`)
   })
 
   it('moves Modal when it is used for confirm only', () => {
@@ -149,10 +149,10 @@ describe('rewrite: imports', () => {
   })
 
   it('leaves Modal import when Modal is used beyond confirm', () => {
-    const source = `import { Modal, message } from 'ant-design-vue'\n\nexport const ask = () => Modal.confirm({ title: 'Delete?' })\nexport const tell = () => Modal.info({ title: 'Done' })\nmessage.info('x')\n`
+    const source = `import { Modal, message } from 'ant-design-vue'\n\nexport const ask = () => Modal.confirm({ title: 'Delete?' })\nexport const tell = () => Modal.destroyAll()\nmessage.info('x')\n`
     const { code, report } = run(source, 'ask.js')
-    expect(code).toBe(`import { Modal } from 'ant-design-vue'\nimport { message } from '@ispa-tech/element-vue'\n\nexport const ask = () => Modal.confirm({ title: 'Delete?' })\nexport const tell = () => Modal.info({ title: 'Done' })\nmessage.info('x')\n`)
-    expect(report).toEqual([{ file: 'ask.js', line: 1, tag: 'Modal', reason: 'Modal is used beyond Modal.confirm (Modal.info); the import stays' }])
+    expect(code).toBe(`import { Modal } from 'ant-design-vue'\nimport { message } from '@ispa-tech/element-vue'\n\nexport const ask = () => Modal.confirm({ title: 'Delete?' })\nexport const tell = () => Modal.destroyAll()\nmessage.info('x')\n`)
+    expect(report).toEqual([{ file: 'ask.js', line: 1, tag: 'Modal', reason: 'Modal is used beyond Modal.confirm (Modal.destroyAll); the import stays' }])
   })
 
   it('handles a multi-line import and leaves other packages alone', () => {

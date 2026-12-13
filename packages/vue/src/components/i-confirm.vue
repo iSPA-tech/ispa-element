@@ -26,6 +26,13 @@ const current = computed(() => list.value[list.value.length - 1] ?? null)
 const pending = ref<number | null>(null)
 const loading = computed(() => current.value !== null && pending.value === current.value.id)
 const danger = computed(() => current.value?.config.okType === 'danger' || current.value?.config.okButtonProps?.danger === true)
+// Literal class names so the Tailwind scanner finds them. A question keeps the warning mark.
+const ICONS: Record<string, { path: string; tone: string }> = {
+  info: { path: STATUS_ICONS.info!, tone: 'text-info' },
+  success: { path: STATUS_ICONS.success!, tone: 'text-success' },
+  error: { path: STATUS_ICONS.danger!, tone: 'text-danger' },
+}
+const icon = computed(() => ICONS[current.value?.config.type ?? ''] ?? { path: STATUS_ICONS.warning!, tone: danger.value ? 'text-danger' : 'text-warning' })
 
 // Renders a VNode passed as title or content.
 const Content: FunctionalComponent<{ content: VNode }> = (props) => props.content
@@ -120,8 +127,8 @@ function cancel() {
   >
     <div v-if="current" class="p-6">
       <div class="flex items-start gap-3">
-        <svg class="mt-0.5 size-5 shrink-0" :class="danger ? 'text-danger' : 'text-warning'" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-part="icon">
-          <path fill-rule="evenodd" clip-rule="evenodd" :d="STATUS_ICONS.warning" />
+        <svg class="mt-0.5 size-5 shrink-0" :class="icon.tone" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-part="icon">
+          <path fill-rule="evenodd" clip-rule="evenodd" :d="icon.path" />
         </svg>
         <div class="min-w-0 flex-1 wrap-break-word">
           <h2 v-if="current.config.title" :id="ids.title" class="m-0 text-base font-semibold" data-part="title">
@@ -135,7 +142,7 @@ function cancel() {
         </div>
       </div>
       <div class="mt-6 flex flex-wrap justify-end gap-2" data-part="actions">
-        <IButton size="md" :disabled="loading" data-part="cancel" @click="cancel">{{ current.config.cancelText || config.t('ispa.confirm.cancel', 'Cancel') }}</IButton>
+        <IButton v-if="current.config.okCancel !== false" size="md" :disabled="loading" data-part="cancel" @click="cancel">{{ current.config.cancelText || config.t('ispa.confirm.cancel', 'Cancel') }}</IButton>
         <IButton
           size="md"
           :variant="danger ? 'danger' : 'primary'"

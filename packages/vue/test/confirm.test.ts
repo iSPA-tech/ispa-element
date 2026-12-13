@@ -180,6 +180,41 @@ describe('confirm and IConfirm', () => {
     expect(w.get('[data-part="cancel"]').text()).toBe('Huỷ')
   })
 
+  it('Modal.warning and its siblings raise a one-button dialog', async () => {
+    const w = mountHost()
+    const onOk = vi.fn()
+    const onCancel = vi.fn()
+    handles.push(Modal.warning({ title: 'A rule refused this', content: h('p', { 'data-test': 'why' }, 'Nothing changed.'), okText: 'Understood', onOk }))
+    await flushPromises()
+    expect(isOpen(w)).toBe(true)
+    expect(w.find('[data-part="cancel"]').exists()).toBe(false)
+    expect(w.get('[data-test="why"]').text()).toBe('Nothing changed.')
+    const ok = w.get('[data-part="ok"]')
+    expect(ok.text()).toBe('Understood')
+    expect(document.activeElement).toBe(ok.element)
+    await ok.trigger('click')
+    await flushPromises()
+    expect(onOk).toHaveBeenCalledOnce()
+    expect(isOpen(w)).toBe(false)
+
+    // Each kind has its own icon colour; Escape still closes and calls onCancel.
+    for (const [kind, tone] of [['info', 'text-info'], ['success', 'text-success'], ['error', 'text-danger'], ['warning', 'text-warning']] as const) {
+      const handle = Modal[kind]({ title: kind, onCancel })
+      handles.push(handle)
+      await flushPromises()
+      expect(w.get('[data-part="icon"]').classes(), kind).toContain(tone)
+      expect(w.find('[data-part="cancel"]').exists(), kind).toBe(false)
+      handle.destroy()
+      await flushPromises()
+    }
+    handles.push(Modal.error({ title: 'Failed', onCancel }))
+    await flushPromises()
+    await dialog(w).trigger('cancel')
+    await flushPromises()
+    expect(onCancel).toHaveBeenCalledOnce()
+    expect(isOpen(w)).toBe(false)
+  })
+
   it('confirm matches its contract', () => {
     expectContract(IConfirm, 'confirm')
   })

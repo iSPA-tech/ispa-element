@@ -6,6 +6,10 @@ const ANTD_IMPORT = /import\s+\{([^}]*)\}\s+from\s+(['"])ant-design-vue\2(;?)/g
 const ELEMENT_IMPORT = /import\s+\{([^}]*)\}\s+from\s+(['"])@ispa-tech\/element-vue\2/g
 const TARGET = '@ispa-tech/element-vue'
 
+// Members the element export of a name has beside the one its contract names: `Modal` also carries the
+// one-button dialogs, with the ant-design-vue signatures.
+const ALSO: Record<string, string[]> = { 'Modal.confirm': ['info', 'success', 'warning', 'error'] }
+
 const lineAt = (source: string, offset: number) => source.slice(0, offset).split('\n').length
 
 /** Members of `name` used in `text`, for example `Modal.info(` gives `info`; a use without a member gives ''. */
@@ -59,7 +63,7 @@ export function rewriteImports(
         continue
       }
       if (api.member) {
-        const others = [...membersUsed(elsewhere, local!)].filter((member) => member !== api.member)
+        const others = [...membersUsed(elsewhere, local!)].filter((member) => member !== api.member && !ALSO[api.antd]?.includes(member))
         if (others.length) {
           const uses = others.map((member) => (member ? `${local}.${member}` : local)).join(', ')
           report.push({ file, line: lineAt(source, start), tag: api.name, reason: `${api.name} is used beyond ${api.antd} (${uses}); the import stays` })
