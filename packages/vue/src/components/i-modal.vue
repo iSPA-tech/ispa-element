@@ -94,7 +94,9 @@ const setBody = (el: unknown) => {
 function applyWidth() {
   const el = panel.value
   if (!el) return
-  const width = props.fullscreen ? '' : fieldWidth(attrs.class, cssLength(props.width))
+  // A percentage is of the viewport, as on ant-design's modal (its wrap has no side padding); ours sits in a padded layout.
+  const length = cssLength(props.width).replace(/^(\d+(?:\.\d+)?)%$/, '$1vw')
+  const width = props.fullscreen ? '' : fieldWidth(attrs.class, length)
   if (width) el.style.setProperty('width', width, 'important')
   else el.style.removeProperty('width')
 }

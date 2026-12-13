@@ -235,12 +235,13 @@ describe('IModal', () => {
     width.value = '640'
     await flushPromises()
     expect(panel().style.getPropertyValue('width')).toBe('640px')
+    // A percentage is of the viewport, as on ant-design's modal.
     width.value = '75%'
     await flushPromises()
-    expect(panel().style.getPropertyValue('width')).toBe('75%')
+    expect(panel().style.getPropertyValue('width')).toBe('75vw')
     width.value = '100%'
     await flushPromises()
-    expect(panel().style.getPropertyValue('width')).toBe('100%')
+    expect(panel().style.getPropertyValue('width')).toBe('100vw')
     expect(panel().className).toContain('max-w-[calc(100vw-32px)]')
   })
 
