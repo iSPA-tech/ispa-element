@@ -1,0 +1,181 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { ref } from 'vue'
+import IPagination from '../src/components/i-pagination.vue'
+import { IspaElement } from '../src/index.ts'
+import { pageWindow } from '../src/overlays-pagination.ts'
+import { expectContract } from './contract.ts'
+
+const wrappers: Array<{ unmount(): void }> = []
+function mountPg(props: Record<string, unknown> = {}, options: Record<string, unknown> = {}) {
+  const w = mount(IPagination, { props, attachTo: document.body, global: { plugins: [[IspaElement, options]] } })
+  wrappers.push(w)
+  return w
+}
+/** The visible list as text: numbers and "..." for a jump. */
+const list = (w: ReturnType<typeof mountPg>) => w.findAll('[data-part="item"],[data-part="jump-prev"],[data-part="jump-next"]').map((el) => (el.attributes('data-part') === 'item' ? el.text() : '...')).join(' ')
+
+afterEach(() => {
+  for (const w of wrappers.splice(0)) w.unmount()
+  document.body.innerHTML = ''
+})
+
+describe('pageWindow', () => {
+  it('pagination ellipsis windows for current 1, 6 and last', () => {
+    const show = (c: number, all: number, less = false) => pageWindow(c, all, less).map((e) => (e === 'prev' || e === 'next' ? '...' : e)).join(' ')
+    expect(show(1, 20)).toBe('1 2 3 4 5 ... 20')
+    expect(show(6, 20)).toBe('1 ... 4 5 6 7 8 ... 20')
+    expect(show(20, 20)).toBe('1 ... 16 17 18 19 20')
+    // The windows next to the ends have no jump on that side.
+    expect(show(3, 20)).toBe('1 2 3 4 5 ... 20')
+    expect(show(4, 20)).toBe('1 2 3 4 5 6 ... 20')
+    expect(show(17, 20)).toBe('1 ... 15 16 17 18 19 20')
+    expect(show(7, 7)).toBe('1 2 3 4 5 6 7')
+    expect(show(1, 0)).toBe('')
+  })
+
+  it('showLessItems windows', () => {
+    const show = (c: number, all: number) => pageWindow(c, all, true).map((e) => (e === 'prev' || e === 'next' ? '...' : e)).join(' ')
+    expect(show(1, 20)).toBe('1 2 3 ... 20')
+    expect(show(6, 20)).toBe('1 ... 5 6 7 ... 20')
+    expect(show(20, 20)).toBe('1 ... 18 19 20')
+    expect(show(3, 5)).toBe('1 2 3 4 5')
+  })
+})
+
+describe('IPagination', () => {
+  it('pagination emits change(page,size)', async () => {
+    const w = mountPg({ modelValue: 1, total: 95, pageSize: 10 })
+    expect(list(w)).toBe('1 2 3 4 5 ... 10')
+    await w.get('[data-page="3"]').trigger('click')
+    expect(w.emitted('change')).toEqual([[3, 10]])
+    expect(w.emitted('update:modelValue')).toEqual([[3]])
+    // The current page emits nothing.
+    await w.get('[data-page="1"]').trigger('click')
+    expect(w.emitted('change')).toHaveLength(1)
+    // Next goes one forward; prev is disabled on the first page.
+    expect(w.get('[data-part="prev"]').attributes('disabled')).toBeDefined()
+    await w.get('[data-part="next"]').trigger('click')
+    expect(w.emitted('change')![1]).toEqual([2, 10])
+  })
+
+  it('marks the current page and jumps by five, or three with showLessItems', async () => {
+    const w = mountPg({ modelValue: 8, total: 300, pageSize: 10 })
+    expect(w.get('[data-page="8"]').attributes('aria-current')).toBe('page')
+    expect(w.findAll('[aria-current="page"]')).toHaveLength(1)
+    expect(w.get('[data-part="jump-next"]').attributes('title')).toBe('Next 5 Pages')
+    await w.get('[data-part="jump-next"]').trigger('click')
+    expect(w.emitted('change')![0]).toEqual([13, 10])
+    await w.get('[data-part="jump-prev"]').trigger('click')
+    expect(w.emitted('change')![1]).toEqual([3, 10])
+    const less = mountPg({ modelValue: 8, total: 300, pageSize: 10, showLessItems: true })
+    expect(less.get('[data-part="jump-prev"]').attributes('title')).toBe('Previous 3 Pages')
+    await less.get('[data-part="jump-next"]').trigger('click')
+    expect(less.emitted('change')![0]).toEqual([11, 10])
+    // The jump stops at the ends.
+    const end = mountPg({ modelValue: 25, total: 300, pageSize: 10 })
+    await end.get('[data-part="jump-next"]').trigger('click')
+    expect(end.emitted('change')![0]).toEqual([30, 10])
+  })
+
+  it('works without v-model, keeping its own page', async () => {
+    const w = mountPg({ total: 50, pageSize: 10 })
+    await w.get('[data-page="4"]').trigger('click')
+    await flushPromises()
+    expect(w.get('[data-page="4"]').attributes('aria-current')).toBe('page')
+  })
+
+  it('page size change keeps the page, clamped to the new last page, and emits in order', async () => {
+    const order: string[] = []
+    const w = mountPg({
+      modelValue: 9,
+      total: 95,
+      pageSize: 10,
+      showSizeChanger: true,
+      'onUpdate:pageSize': (s: number) => order.push(`size ${s}`),
+      'onUpdate:modelValue': (p: number) => order.push(`page ${p}`),
+      onShowSizeChange: (p: number, s: number) => order.push(`showSizeChange ${p} ${s}`),
+      onChange: (p: number, s: number) => order.push(`change ${p} ${s}`),
+    })
+    const select = w.findComponent({ name: 'ISelect' })
+    expect(select.exists()).toBe(true)
+    select.vm.$emit('update:modelValue', 50)
+    await flushPromises()
+    // 95 items at 50 per page: two pages, so page 9 becomes 2.
+    expect(order).toEqual(['size 50', 'page 2', 'showSizeChange 2 50', 'change 2 50'])
+    order.length = 0
+    // The page stays when it still exists.
+    const w2 = mountPg({ modelValue: 2, total: 95, pageSize: 10, showSizeChanger: true, 'onUpdate:modelValue': (p: number) => order.push(`page ${p}`), onChange: (p: number, s: number) => order.push(`change ${p} ${s}`) })
+    w2.findComponent({ name: 'ISelect' }).vm.$emit('update:modelValue', 20)
+    await flushPromises()
+    expect(order).toEqual(['change 2 20'])
+  })
+
+  it('size changer is shown above 50 items by default, and by showSizeChanger', () => {
+    expect(mountPg({ modelValue: 1, total: 50 }).findComponent({ name: 'ISelect' }).exists()).toBe(false)
+    expect(mountPg({ modelValue: 1, total: 51 }).findComponent({ name: 'ISelect' }).exists()).toBe(true)
+    expect(mountPg({ modelValue: 1, total: 500, showSizeChanger: false }).findComponent({ name: 'ISelect' }).exists()).toBe(false)
+    expect(mountPg({ modelValue: 1, total: 10, showSizeChanger: true }).findComponent({ name: 'ISelect' }).exists()).toBe(true)
+  })
+
+  it('size changer options read "N / page" and include an odd page size', async () => {
+    const w = mountPg({ modelValue: 1, total: 100, pageSize: 15, showSizeChanger: true, pageSizeOptions: ['10', '20'] })
+    const select = w.findComponent({ name: 'ISelect' })
+    expect(select.props('options')).toEqual([
+      { value: 10, label: '10 / page' },
+      { value: 15, label: '15 / page' },
+      { value: 20, label: '20 / page' },
+    ])
+    expect(select.props('modelValue')).toBe(15)
+  })
+
+  it('showTotal gets the total and the range', () => {
+    const showTotal = vi.fn((total: number, range: [number, number]) => `${range[0]}-${range[1]} of ${total}`)
+    const w = mountPg({ modelValue: 3, total: 45, pageSize: 20, showTotal })
+    expect(showTotal).toHaveBeenCalledWith(45, [41, 45])
+    expect(w.get('[data-part="total"]').text()).toBe('41-45 of 45')
+    expect(mountPg({ modelValue: 1, total: 0, showTotal }).get('[data-part="total"]').text()).toBe('0-0 of 0')
+  })
+
+  it('size classes: base is 32px and xs is 24px', () => {
+    const base = mountPg({ modelValue: 1, total: 30 })
+    const xs = mountPg({ modelValue: 1, total: 30, size: 'xs' })
+    expect(base.get('[data-part="item"]').classes()).toEqual(expect.arrayContaining(['h-8', 'min-w-8', 'rounded-md']))
+    expect(xs.get('[data-part="item"]').classes()).toEqual(expect.arrayContaining(['h-6', 'min-w-6']))
+  })
+
+  it('simple mode shows the input, commits on Enter and clamps', async () => {
+    const w = mountPg({ modelValue: 2, total: 50, pageSize: 10, simple: true })
+    const input = w.get('input')
+    expect((input.element as HTMLInputElement).value).toBe('2')
+    expect(w.text()).toContain('/ 5')
+    await input.setValue('99')
+    await input.trigger('keydown', { key: 'Enter' })
+    expect(w.emitted('change')![0]).toEqual([5, 10])
+    await w.get('[data-part="prev"]').trigger('click')
+    expect(w.emitted('change')![1]).toEqual([1, 10])
+  })
+
+  it('disabled pagination emits nothing', async () => {
+    const w = mountPg({ modelValue: 1, total: 50, disabled: true })
+    await w.get('[data-page="2"]').trigger('click')
+    expect(w.emitted('change')).toBeUndefined()
+  })
+
+  it('strings come from the plugin t', () => {
+    const t = (key: string, fallback: string) => (key === 'ispa.pagination.next' ? 'Trang sau' : fallback)
+    const w = mountPg({ modelValue: 1, total: 30 }, { t })
+    expect(w.get('[data-part="next"]').attributes('title')).toBe('Trang sau')
+    expect(w.get('nav').attributes('aria-label')).toBe('Pagination')
+  })
+
+  it('matches the pagination contract', () => expectContract(IPagination, 'pagination'))
+
+  it('v-model keeps the page in sync', async () => {
+    const page = ref(1)
+    const w = mount({ components: { IPagination }, setup: () => ({ page }), template: `<IPagination v-model="page" :total="100" />` }, { attachTo: document.body })
+    wrappers.push(w)
+    await w.get('[data-page="2"]').trigger('click')
+    expect(page.value).toBe(2)
+  })
+})

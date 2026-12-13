@@ -1,0 +1,154 @@
+<!--
+  What it does: Page numbers with previous and next buttons, an optional page size select and an optional total text.
+  How to use it: props modelValue, pageSize, total, size, showSizeChanger, pageSizeOptions, showLessItems, simple, showTotal, disabled; slots none; events update:modelValue, update:pageSize, change, showSizeChange.
+  Footprint: fluid, height 32px base, 24px xs; the page size select is the select at xs, 26px, so a small row with the size changer is 2px taller than in ant-design.
+  Needs: select, select-option.
+  Docs: https://element.ispa.io/components/pagination
+-->
+<script setup lang="ts">
+import { computed, getCurrentInstance, ref, watch, type PropType } from 'vue'
+import { useIspaConfig } from '../config'
+import { NATIVE_CONTROL_RESET } from '../control-size'
+import { pageCount, pageRange, pageWindow } from '../overlays-pagination'
+import ISelect from './i-select.vue'
+
+defineOptions({ name: 'IPagination' })
+
+const props = defineProps({
+  /** The page, from 1 (`v-model:current`). Left out, the component keeps the page itself. */
+  modelValue: { type: Number, default: undefined },
+  /** Items on a page (`v-model:page-size`). */
+  pageSize: { type: Number, default: 10 },
+  total: { type: Number, default: 0 },
+  /** `xs` is ant-design's small. */
+  size: { type: String as PropType<'base' | 'xs'>, default: 'base' },
+  /** The page size select. Left out, it shows when there are more than 50 items. */
+  showSizeChanger: { type: Boolean, default: undefined },
+  pageSizeOptions: { type: Array as PropType<Array<string | number>>, default: () => ['10', '20', '50', '100'] },
+  /** One page less on each side of the current page, and jumps of three pages. */
+  showLessItems: { type: Boolean, default: false },
+  /** Previous, a page input and next, nothing else. */
+  simple: { type: Boolean, default: false },
+  /** The text before the pages, from the total and the first and last item number of the page. */
+  showTotal: { type: Function as PropType<(total: number, range: [number, number]) => string>, default: undefined },
+  disabled: { type: Boolean, default: false },
+})
+
+const emit = defineEmits(['update:modelValue', 'update:pageSize', 'change', 'showSizeChange'])
+const config = useIspaConfig()
+const t = (key: string, fallback: string) => config.t(`ispa.pagination.${key}`, fallback)
+const instance = getCurrentInstance()
+// A page size the page gives stays the page's: it changes when the page changes it.
+const sizeIsGiven = () => {
+  const given = instance?.vnode.props ?? {}
+  return 'pageSize' in given || 'page-size' in given
+}
+
+const innerPage = ref(1)
+const innerSize = ref(props.pageSize)
+watch(() => props.pageSize, (value) => (innerSize.value = value))
+const size = computed(() => innerSize.value)
+const current = computed(() => props.modelValue ?? innerPage.value)
+const pages = computed(() => pageCount(props.total, size.value))
+const slots = computed(() => pageWindow(current.value, pages.value, props.showLessItems))
+const jump = computed(() => (props.showLessItems ? 3 : 5))
+const changer = computed(() => props.showSizeChanger ?? props.total > 50)
+const sizeOptions = computed(() => {
+  const list = props.pageSizeOptions.map(Number)
+  if (!list.includes(size.value)) list.push(size.value)
+  return list.sort((a, b) => a - b).map((value) => ({ value, label: `${value} ${t('perPage', '/ page')}` }))
+})
+const hasPrev = computed(() => current.value > 1 && !props.disabled)
+const hasNext = computed(() => current.value < pages.value && !props.disabled)
+const totalText = computed(() => props.showTotal?.(props.total, pageRange(current.value, size.value, props.total)))
+
+function go(page: number) {
+  if (props.disabled || !Number.isFinite(page)) return
+  const next = Math.min(Math.max(1, Math.trunc(page)), Math.max(1, pages.value))
+  if (next === current.value) return
+  if (props.modelValue === undefined) innerPage.value = next
+  emit('update:modelValue', next)
+  emit('change', next, size.value)
+}
+function changeSize(next: number) {
+  if (props.disabled || !Number.isFinite(next)) return
+  const before = current.value
+  const last = pageCount(props.total, next)
+  // The page stays when it still exists; with fewer pages it moves to the last one (ant-design 4.2.6).
+  const page = last > 0 && before > last ? last : before
+  if (!sizeIsGiven()) innerSize.value = next
+  if (props.modelValue === undefined) innerPage.value = page
+  emit('update:pageSize', next)
+  if (page !== before) emit('update:modelValue', page)
+  emit('showSizeChange', page, next)
+  emit('change', page, next)
+}
+
+// The page input of `simple` mode.
+const draft = ref(String(current.value))
+watch(current, (value) => (draft.value = String(value)))
+function commit() {
+  const typed = Number(draft.value)
+  if (draft.value.trim() === '' || Number.isNaN(typed)) draft.value = String(current.value)
+  else go(typed)
+}
+
+// Literal class names, so the Tailwind scanner finds them.
+const ITEM = computed(() => (props.size === 'xs' ? 'h-6 min-w-6' : 'h-8 min-w-8'))
+const BOX = 'inline-flex shrink-0 items-center justify-center rounded-md px-1 text-sm leading-none transition-colors duration-fast ease-standard motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
+const itemClass = (active: boolean) => [BOX, ITEM.value, active ? 'bg-surface text-primary-ink inset-ring inset-ring-primary' : 'text-ink hover:bg-surface-hover', props.disabled ? 'cursor-not-allowed' : 'cursor-pointer']
+const stepClass = (enabled: boolean) => [BOX, ITEM.value, enabled ? 'cursor-pointer text-ink hover:bg-surface-hover' : 'cursor-not-allowed text-ink-faint']
+</script>
+
+<template>
+  <nav :aria-label="t('label', 'Pagination')" class="text-sm text-ink">
+    <ul class="m-0 flex list-none flex-wrap items-center gap-2 p-0">
+      <li v-if="totalText !== undefined" data-part="total">{{ totalText }}</li>
+      <li>
+        <button type="button" data-part="prev" :class="stepClass(hasPrev)" :disabled="!hasPrev" :title="t('prev', 'Previous Page')" :aria-label="t('prev', 'Previous Page')" @click="go(current - 1)">
+          <svg class="size-3" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" /></svg>
+        </button>
+      </li>
+      <template v-if="simple">
+        <li class="inline-flex items-center gap-2" data-part="simple">
+          <input
+            v-model="draft"
+            type="text"
+            inputmode="numeric"
+            size="3"
+            :disabled="disabled"
+            :aria-label="t('label', 'Pagination')"
+            :class="[NATIVE_CONTROL_RESET, ITEM, 'w-12 rounded-md bg-surface px-[11px] text-center text-sm text-ink inset-ring inset-ring-border-strong focus:inset-ring-primary disabled:cursor-not-allowed disabled:bg-surface-sunken']"
+            @keydown.enter="commit"
+            @blur="commit"
+          />
+          <span>/ {{ pages }}</span>
+        </li>
+      </template>
+      <template v-else>
+        <li v-if="pages === 0">
+          <button type="button" data-part="item" data-page="1" disabled :class="[...itemClass(false), 'cursor-not-allowed text-ink-faint']">1</button>
+        </li>
+        <template v-for="slot in slots" :key="slot">
+          <li v-if="slot === 'prev'">
+            <button type="button" data-part="jump-prev" :class="stepClass(!disabled)" :disabled="disabled" :title="showLessItems ? t('prev3', 'Previous 3 Pages') : t('prev5', 'Previous 5 Pages')" @click="go(current - jump)">•••</button>
+          </li>
+          <li v-else-if="slot === 'next'">
+            <button type="button" data-part="jump-next" :class="stepClass(!disabled)" :disabled="disabled" :title="showLessItems ? t('next3', 'Next 3 Pages') : t('next5', 'Next 5 Pages')" @click="go(current + jump)">•••</button>
+          </li>
+          <li v-else>
+            <button type="button" data-part="item" :data-page="slot" :class="itemClass(slot === current)" :disabled="disabled" :aria-current="slot === current ? 'page' : undefined" :title="String(slot)" @click="go(slot)">{{ slot }}</button>
+          </li>
+        </template>
+      </template>
+      <li>
+        <button type="button" data-part="next" :class="stepClass(hasNext)" :disabled="!hasNext" :title="t('next', 'Next Page')" :aria-label="t('next', 'Next Page')" @click="go(current + 1)">
+          <svg class="size-3" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.5 4 6 6-6 6" /></svg>
+        </button>
+      </li>
+      <li v-if="changer" data-part="size-changer">
+        <ISelect class="w-28" :model-value="size" :options="sizeOptions" :size="props.size" :disabled="disabled" @update:model-value="changeSize(Number($event))" />
+      </li>
+    </ul>
+  </nav>
+</template>
