@@ -44,6 +44,7 @@ describe('@ispa-tech/element-vue/resolver', () => {
     const path = await import('node:path')
     const pkg = JSON.parse(readFileSync(path.resolve(import.meta.dirname, '../package.json'), 'utf8'))
     expect(pkg.exports['./resolver']).toBe('./src/resolver.ts')
-    expect(pkg.publishConfig.exports['./resolver']).toEqual({ types: './dist/resolver.d.ts', import: './dist/resolver.js' })
+    // `require` too: a vite.config.js in a project without "type": "module" is loaded as CommonJS.
+    expect(pkg.publishConfig.exports['./resolver']).toEqual({ types: './dist/resolver.d.ts', import: './dist/resolver.js', require: './dist/resolver.cjs' })
   })
 })

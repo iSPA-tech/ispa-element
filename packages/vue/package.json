@@ -26,7 +26,8 @@
       },
       "./resolver": {
         "types": "./dist/resolver.d.ts",
-        "import": "./dist/resolver.js"
+        "import": "./dist/resolver.js",
+        "require": "./dist/resolver.cjs"
       },
       "./classes.txt": "./dist/classes.txt"
     }

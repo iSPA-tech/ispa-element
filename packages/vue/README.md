@@ -26,6 +26,7 @@ The `@source` line covers both `dist/index.js` and `dist/classes.txt`. `classes.
 ```ts
 import Components from 'unplugin-vue-components/vite'
 // The resolver has its own entry: a Vite config runs in Node, which cannot load the components.
+// It ships as ESM and CommonJS, so it also loads from a vite.config.js without "type": "module".
 import { IspaElementResolver } from '@ispa-tech/element-vue/resolver'
 
 Components({ resolvers: [IspaElementResolver()] }) // <i-button> and <IButton>
@@ -44,3 +45,11 @@ const { light, darkTokens, darkComponents } = createAntdTheme()
 ```
 
 `light` is right while the root is light; `darkTokens` and `darkComponents` are right while it has `.dark` or `[data-theme="dark"]`.
+
+## Unit tests with Vitest
+
+Let Vite process the package and the icon component it uses (which ships a `.vue` file), so the tests share one copy of Vue:
+
+```ts
+test: { server: { deps: { inline: [/@ispa-tech\/element-/, '@jamescoyle/vue-icon'] } } }
+```
