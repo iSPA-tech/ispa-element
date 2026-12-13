@@ -1,5 +1,6 @@
 import MagicString from 'magic-string'
 import { rewriteImports } from './imports.ts'
+import { LAYOUT_TAGS, planLayout } from './layout.ts'
 import type { ReportRow } from './report.ts'
 import type { Rules, TagRule } from './rules.ts'
 import {
@@ -211,6 +212,17 @@ export function rewriteSource(source: string, file: string, rules: Rules, option
 
   for (const element of elements(parsed.template)) {
     const antd = antdTag(element.tag)
+    // Layout tags have no component: they become a div with Tailwind utilities (see layout.ts).
+    if (antd && LAYOUT_TAGS.has(antd)) {
+      if (options.only && !options.only.includes(antd)) continue
+      const { edits, reasons } = planLayout(source, element, antd)
+      for (const reason of reasons) report.push({ file, line: element.loc.start.line, tag: antd, reason })
+      if (!reasons.length) {
+        for (const edit of edits) edit(ms)
+        rewritten++
+      }
+      continue
+    }
     const rule = antd ? rules.tags.get(antd) : undefined
     if (!antd || !rule || (options.only && !options.only.includes(antd))) continue
     const binding = camelize(`i-${rule.id}`)
