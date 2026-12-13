@@ -1,5 +1,12 @@
 # @ispa-tech/element-alpine
 
+## 2.0.0-next.2
+
+### Patch Changes
+
+- Updated dependencies [9f26842]
+  - @ispa-tech/element-core@2.0.0-next.3
+
 ## 2.0.0-next.1
 
 ### Minor Changes
