@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 
-const tab = (page: Page, name: string) => page.getByRole('tablist', { name: 'Account sections' }).getByRole('tab', { name })
+const tab = (page: Page, name: string | RegExp) => page.getByRole('tablist', { name: 'Account sections' }).getByRole('tab', { name })
 
 export const gateActions: Array<(page: Page) => Promise<void>> = [
   // Tab lands on the chosen tab. Arrow keys move the focus past the disabled tab and wrap; the choice stays.

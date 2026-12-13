@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 
-const header = (page: Page, name: string) => page.getByRole('button', { name })
+const header = (page: Page, name: string | RegExp) => page.getByRole('button', { name })
 
 export const gateActions: Array<(page: Page) => Promise<void>> = [
   // Enter and Space open and close; the first panel starts open.
