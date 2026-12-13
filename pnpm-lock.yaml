@@ -83,6 +83,22 @@ importers:
         specifier: ^8.4.2
         version: 8.4.2(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1)
 
+  packages/codemod:
+    dependencies:
+      '@ispa-tech/element-contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@vue/compiler-sfc':
+        specifier: ^3.5.47
+        version: 3.5.47
+      magic-string:
+        specifier: ^0.30.21
+        version: 0.30.21
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.5
+
   packages/contracts:
     dependencies:
       ajv:
