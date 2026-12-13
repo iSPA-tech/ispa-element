@@ -1,5 +1,25 @@
 # @ispa-tech/element-vue
 
+## 2.0.0-next.5
+
+### Minor Changes
+
+- da970d4: New `i-tabs` (with `i-tab-panel`), `i-card`, `i-collapse` (with `i-collapse-panel`) and `i-descriptions` (with `i-descriptions-item`), with `replaces` blocks for their antd tags. Panels take their id from the Vue `key`, as antd's do. Tabs move with the arrow keys, Home and End on one tab stop; an accordion keeps one panel open; descriptions take a number or antd's responsive column object. Footprints follow antd 4.2.6.
+- 190a4d6: New `i-modal` and `i-drawer` on a native modal dialog, with `replaces` blocks for `a-modal` and `a-drawer`. They keep antd's footprints (modal 520px wide, 100px from the top, 20px 24px padding; drawer 378px, header 16px 24px, body 24px), close on Escape and on the mask unless turned off, return the focus to the opener, stack when nested, and lock the page scroll once.
+- 551bb6f: New `i-dropdown`, `i-menu` (with `i-menu-item` and `i-menu-divider`), `i-popover` and `i-pagination`, with `replaces` blocks for their antd tags. The dropdown opens on hover after 0.15s, on click or on the context menu, closes on an outside click, on Escape and after an item is chosen; the menu moves with the arrow keys, Home, End and type-ahead and reports `{ key, keyPath, domEvent }`; the pagination shows antd's page windows and emits `change(page, pageSize)`. Floating panels open inside an open dialog so a modal does not hide them.
+
+### Patch Changes
+
+- 3bbd0e5: `i-alert` and `i-empty` keep the footprint of the Ant Design Vue 4 components they replace. An alert with a message is 40px high (it was 52px) and one with a title and a description is 88px, with no bottom margin. An empty state has a 100px image area, an 8px gap and a 22px title, 130px high with a title only (it was taller, with 32px of padding above and below). The Blade `x-ispa::alert` and `x-ispa::empty` get the same fix.
+- 51b01f0: An input, textarea or auto-complete with only a minimum or maximum width on it (`class="max-w-xs"`) stays full width inside that bound, as an Ant Design input does, instead of shrinking to its text. A select still drops its 120px minimum for a page's own width, minimum or maximum.
+- e393a8e: Select, auto-complete, tooltip and popconfirm panels open inside an open dialog instead of the page body, so an `i-modal` or `i-drawer` (which sit in the browser's top layer) no longer hides them.
+- 32091ee: A radio or checkbox group takes the display the page gives it (`class="flex"`) instead of keeping its own inline-flex next to it; an empty inline group no longer leaves a blank line.
+- e35f50a: Inputs, textareas, selects, number inputs, auto-completes, checkboxes and radios no longer show a second box on a page that styles native controls from its base layer (@tailwindcss/forms): the native control inside the field drops the border, the tick image, the 1rem font size and the focus ring that such a page gives it.
+- 42a684b: A select inside a form item takes the item's width however narrow it is, as an Ant Design select does: its 120px minimum applies only outside form items, so it no longer spills out of a narrow grid column.
+- ef2fbcf: A select whose width comes from its content (in a toolbar row, or with only a minimum width) is as wide as its label or its minimum, as an Ant Design select is: its search input no longer adds a native input's default width.
+- Updated dependencies [d06d10a]
+  - @ispa-tech/element-core@2.0.0-next.4
+
 ## 2.0.0-next.4
 
 ### Minor Changes
