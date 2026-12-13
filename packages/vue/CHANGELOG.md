@@ -1,5 +1,12 @@
 # @ispa-tech/element-vue
 
+## 2.0.0-next.7
+
+### Patch Changes
+
+- 0db9e89: A modal `width` in percent (`width="50%"`) is a share of the viewport, as on Ant Design's modal, instead of a share of the padded layout around the panel (16px to 24px narrower before).
+- ba12b6f: A modal or drawer `width` or `height` given as a string of digits (`width="480"`) is read as pixels, as Ant Design does. It used to be written as an invalid CSS length and ignored, so such drawers and modals fell back to another width.
+
 ## 2.0.0-next.6
 
 ### Patch Changes
