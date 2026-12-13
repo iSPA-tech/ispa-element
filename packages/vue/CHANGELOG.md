@@ -1,5 +1,13 @@
 # @ispa-tech/element-vue
 
+## 2.0.0-next.6
+
+### Patch Changes
+
+- a2aeab2: The `xs` control size is 24px high, as Ant Design's small (it was 26px). Buttons, inputs, input-numbers, selects, auto-completes and radio buttons at `xs` now sit at the same height as the small controls they replace, and the pagination's page-size select matches the 24px pagination row. 24px is also the WCAG 2.2 minimum target size. The Blade `x-ispa::button` at `xs` gets the same height.
+- 011c208: `i-modal` gets `fullscreen`, `i-drawer` gets `headerStyle`, `maskStyle`, `contentWrapperStyle` and `rootClassName`, `i-collapse-panel` gets `forceRender`, and `i-popover` gets `overlayClassName`, `overlayStyle` and `overlayInnerStyle`. The codemod now maps these Ant Design props instead of reporting them.
+- 1bbd7c7: A radio group that the page stacks in a column (`class="flex flex-col"`) keeps its radios at the start edge, as Ant Design did. The group centred its radios on the cross axis, which in a column is horizontal, so every radio sat in the middle and the last one, which has no trailing margin, sat off the others' line.
+
 ## 2.0.0-next.5
 
 ### Minor Changes
