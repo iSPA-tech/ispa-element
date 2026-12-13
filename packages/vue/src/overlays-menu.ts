@@ -42,10 +42,10 @@ export function readMenuItems(nodes: VNode[], isItem: (type: unknown) => boolean
 // Literal class names, so the Tailwind scanner finds them.
 export const MENU_ROOT: Record<MenuContext['look'], string> = {
   dropdown: 'm-0 list-none rounded-lg bg-surface p-1 text-sm text-ink shadow-lg inset-ring inset-ring-border outline-none',
-  standalone: 'm-0 list-none p-0 text-sm text-ink outline-none',
-  inline: 'm-0 list-none p-0 text-sm text-ink outline-none',
+  standalone: 'm-0 list-none p-0 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
+  inline: 'm-0 list-none p-0 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
 }
-const ITEM_BASE = 'relative flex items-center text-sm gap-2 outline-none transition-colors duration-fast ease-standard select-none motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus'
+const ITEM_BASE = 'relative flex items-center text-sm gap-2 transition-colors duration-fast ease-standard select-none motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus'
 const ITEM_SHAPE: Record<MenuContext['look'], string> = {
   dropdown: 'rounded px-3 py-[5px] leading-[22px]',
   standalone: 'rounded px-3 py-[5px] leading-[22px]',
@@ -58,7 +58,7 @@ export function menuItemClass(look: MenuContext['look'], state: { disabled: bool
     : state.selected
       ? 'cursor-pointer bg-primary-soft text-primary-ink'
       : state.danger
-        ? 'cursor-pointer text-danger hover:bg-danger-soft focus:bg-danger-soft'
+        ? 'cursor-pointer text-danger-ink hover:bg-danger-soft focus:bg-danger-soft'
         : 'cursor-pointer text-ink hover:bg-surface-hover focus:bg-surface-hover'
   return `${ITEM_BASE} ${ITEM_SHAPE[look]} ${tone}`
 }

@@ -70,6 +70,9 @@ function onKeydown(event: KeyboardEvent) {
     }
     return
   }
+  // Enter is used up here. Left alone, its key press would reach the trigger the focus returns to (a dropdown
+  // closes on the choice) and click it open again.
+  if (event.key === 'Enter') event.preventDefault()
   if (listbox.onKeydown(event)) return
   if (event.key.length === 1) listbox.typeahead(event.key)
 }

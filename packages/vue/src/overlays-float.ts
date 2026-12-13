@@ -16,6 +16,13 @@ export function triggerNames(value: unknown): string[] {
   return Array.isArray(value) ? value.map(String) : typeof value === 'string' && value ? [value] : []
 }
 
+/**
+ * Only an element with a role that supports them may carry `aria-haspopup` and `aria-expanded`: a wrapper such as
+ * the root of an input would fail an accessibility check.
+ */
+const EXPOSES = 'button, a[href], summary, [role="button"], [role="link"], [role="combobox"], [role="menuitem"]'
+const canExpose = (el: Element | null): el is Element => !!el && el.matches(EXPOSES)
+
 type FloatOptions = {
   /** The page's props: the open state, the side and whether the panel may open at all. */
   props: { modelValue?: boolean; placement: Placement; disabled?: boolean }
@@ -144,8 +151,10 @@ export function useFloatingPanel(options: FloatOptions) {
     }
     previous?.removeAttribute('aria-haspopup')
     previous?.removeAttribute('aria-expanded')
-    el?.setAttribute('aria-haspopup', options.haspopup)
-    el?.setAttribute('aria-expanded', String(shown.value))
+    if (canExpose(el)) {
+      el.setAttribute('aria-haspopup', options.haspopup)
+      el.setAttribute('aria-expanded', String(shown.value))
+    }
   })
 
   // A press outside the panel and the trigger closes it. It is not an answer: nothing is returned.
@@ -171,7 +180,7 @@ export function useFloatingPanel(options: FloatOptions) {
     shown,
     async (now, before) => {
       const el = trigger()
-      el?.setAttribute('aria-expanded', String(now))
+      if (canExpose(el)) el.setAttribute('aria-expanded', String(now))
       stopAnchor?.()
       stopAnchor = null
       if (now) {

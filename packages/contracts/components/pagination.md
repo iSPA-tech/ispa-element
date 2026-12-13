@@ -36,6 +36,7 @@ strings:
   ispa.pagination.prev3: Previous 3 Pages
   ispa.pagination.next3: Next 3 Pages
   ispa.pagination.perPage: / page
+  ispa.pagination.pageSize: Page size
 depends_on: [select, select-option]
 gate: [light, dark, 375px, keyboard, axe, no-console-errors]
 replaces:

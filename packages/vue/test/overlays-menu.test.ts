@@ -87,6 +87,14 @@ describe('IMenu', () => {
     expect(onClick).toHaveBeenCalledTimes(3)
   })
 
+  it('Enter on an item is consumed, so its key press cannot click the trigger the focus returns to', async () => {
+    mountView(`<IMenu><IMenuItem key="a">A</IMenuItem></IMenu>`)
+    items()[0]!.focus()
+    const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
+    items()[0]!.dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(true)
+  })
+
   it('selectable menu keeps selectedKeys and selectable=false does not', async () => {
     const keys = ref<string[]>(['b'])
     const onSelect = vi.fn()

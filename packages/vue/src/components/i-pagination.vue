@@ -131,10 +131,10 @@ const stepClass = (enabled: boolean) => [BOX, ITEM.value, enabled ? 'cursor-poin
         </li>
         <template v-for="slot in slots" :key="slot">
           <li v-if="slot === 'prev'">
-            <button type="button" data-part="jump-prev" :class="stepClass(!disabled)" :disabled="disabled" :title="showLessItems ? t('prev3', 'Previous 3 Pages') : t('prev5', 'Previous 5 Pages')" @click="go(current - jump)">•••</button>
+            <button type="button" data-part="jump-prev" :class="stepClass(!disabled)" :disabled="disabled" :title="showLessItems ? t('prev3', 'Previous 3 Pages') : t('prev5', 'Previous 5 Pages')" :aria-label="showLessItems ? t('prev3', 'Previous 3 Pages') : t('prev5', 'Previous 5 Pages')" @click="go(current - jump)">•••</button>
           </li>
           <li v-else-if="slot === 'next'">
-            <button type="button" data-part="jump-next" :class="stepClass(!disabled)" :disabled="disabled" :title="showLessItems ? t('next3', 'Next 3 Pages') : t('next5', 'Next 5 Pages')" @click="go(current + jump)">•••</button>
+            <button type="button" data-part="jump-next" :class="stepClass(!disabled)" :disabled="disabled" :title="showLessItems ? t('next3', 'Next 3 Pages') : t('next5', 'Next 5 Pages')" :aria-label="showLessItems ? t('next3', 'Next 3 Pages') : t('next5', 'Next 5 Pages')" @click="go(current + jump)">•••</button>
           </li>
           <li v-else>
             <button type="button" data-part="item" :data-page="slot" :class="itemClass(slot === current)" :disabled="disabled" :aria-current="slot === current ? 'page' : undefined" :title="String(slot)" @click="go(slot)">{{ slot }}</button>
@@ -147,7 +147,7 @@ const stepClass = (enabled: boolean) => [BOX, ITEM.value, enabled ? 'cursor-poin
         </button>
       </li>
       <li v-if="changer" data-part="size-changer">
-        <ISelect class="w-28" :model-value="size" :options="sizeOptions" :size="props.size" :disabled="disabled" @update:model-value="changeSize(Number($event))" />
+        <ISelect class="w-28" :model-value="size" :options="sizeOptions" :size="props.size" :disabled="disabled" :aria-label="t('pageSize', 'Page size')" @update:model-value="changeSize(Number($event))" />
       </li>
     </ul>
   </nav>
