@@ -35,6 +35,18 @@ describe('anchorTo', () => {
     stop()
   })
 
+  it('writes the position as important, so a page built with Tailwind important mode cannot pin it to 0,0', async () => {
+    // base-admin and the client sites compile Tailwind with `important`: `.top-0 { top: 0 !important }` beats a
+    // plain inline style, and the popconfirm opened at the top-left corner of the page.
+    const { t, f } = layout({ top: 300, left: 400 }, { width: 120, height: 40 })
+    const stop = anchorTo(t, f, { placement: 'top', offset: 8 })
+    await settled()
+    // jsdom drops the priority of `position`; browsers keep it, and `fixed` is the value the panel class sets anyway.
+    for (const property of ['left', 'top']) expect(f.style.getPropertyPriority(property)).toBe('important')
+    expect(f.style.left).toBe('380px')
+    stop()
+  })
+
   it('flips placement at viewport edge', async () => {
     // 5px from the top: a 40px tooltip does not fit above, so it goes below.
     const { t, f } = layout({ top: 5, left: 400 }, { width: 120, height: 40 })

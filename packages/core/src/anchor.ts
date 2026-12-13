@@ -35,9 +35,11 @@ export function anchorTo(trigger: Element, floating: HTMLElement, opts: { placem
       middleware: [offsetBy(opts.offset ?? 8), flip({ padding: EDGE }), shift({ padding: EDGE })],
     }).then((result) => {
       if (stopped) return
-      floating.style.position = 'fixed'
-      floating.style.left = `${result.x}px`
-      floating.style.top = `${result.y}px`
+      // Important: pages built with Tailwind's `important` mode (base-admin, client sites) turn utilities such as
+      // `top-0` into `!important` rules, which beat a plain inline style.
+      floating.style.setProperty('position', 'fixed', 'important')
+      floating.style.setProperty('left', `${result.x}px`, 'important')
+      floating.style.setProperty('top', `${result.y}px`, 'important')
       floating.dataset.placement = result.placement
     })
   }
