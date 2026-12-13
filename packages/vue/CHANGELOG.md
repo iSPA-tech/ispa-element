@@ -1,5 +1,12 @@
 # @ispa-tech/element-vue
 
+## 2.0.0-next.8
+
+### Patch Changes
+
+- a4a3382: A disabled primary button is grey, as Ant Design draws every disabled button (a loading one keeps its colour). New variants `solid-green`, `solid-cyan`, `solid-yellow`, `solid-indigo` (filled, white text) and `outline-green`, `outline-cyan` (white with a coloured edge that fills on hover) carry the admin's old colour buttons.
+- a223f38: Buttons use the normal font weight for every variant, primary included, as Ant Design draws its buttons. They were semibold.
+
 ## 2.0.0-next.7
 
 ### Patch Changes
