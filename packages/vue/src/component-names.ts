@@ -14,6 +14,7 @@ export const COMPONENT_NAMES = [
   'IEmpty',
   'IIcon',
   'INotification',
+  'IPopconfirm',
   'IPricingToggle',
   'ISegmented',
   'ISkeleton',
@@ -21,4 +22,5 @@ export const COMPONENT_NAMES = [
   'IStatTile',
   'ISwitch',
   'IToast',
+  'ITooltip',
 ] as const

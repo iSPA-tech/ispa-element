@@ -31,5 +31,8 @@
   },
   "devDependencies": {
     "jsdom": "^27.0.0"
+  },
+  "dependencies": {
+    "@floating-ui/dom": "^1.8.0"
   }
 }
