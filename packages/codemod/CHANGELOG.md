@@ -1,5 +1,19 @@
 # @ispa-tech/element-codemod
 
+## 2.0.0-next.4
+
+### Minor Changes
+
+- 16cd0e5: The codemod rewrites antd layout tags to a `div` with Tailwind utilities: `a-space` (inline-flex, gap from `size`, `direction`, `wrap`, `align`), `a-row` (24-column grid, `gutter` as gap) and `a-col` (`span`, `offset` and the responsive spans at antd's breakpoints). A dynamic value, an unknown attribute and the `a-layout` page shell are reported for a person.
+
+### Patch Changes
+
+- 08cdb23: A bound value goes through a contract's value table only where it is a value of the expression: the whole expression, a branch of a ternary, or a fallback after `||` or `??`. A literal that is compared or passed to a call stays as it is. Before, `:type="status === 'pending' ? 'primary' : 'default'"` came out with `'pending'` replaced by the table's catch-all value.
+- Updated dependencies [da970d4]
+- Updated dependencies [190a4d6]
+- Updated dependencies [551bb6f]
+  - @ispa-tech/element-contracts@2.0.0-next.5
+
 ## 2.0.0-next.3
 
 ### Minor Changes

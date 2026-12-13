@@ -1,5 +1,11 @@
 # @ispa-tech/element-core
 
+## 2.0.0-next.4
+
+### Patch Changes
+
+- d06d10a: Floating panels (popconfirm, tooltip, select and auto-complete lists) write their position as `!important`, so a page built with Tailwind's `important` mode no longer pins them to the top-left corner.
+
 ## 2.0.0-next.3
 
 ### Minor Changes
