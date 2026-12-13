@@ -56,3 +56,9 @@ export const fieldWidth = (pageClass: unknown, fallback: string): string | null 
   // replaces a minimum default: two min-width utilities, or a max below the min, do not resolve by order either.
   return fallback.startsWith('min-w-') && BOUNDS_WIDTH.test(page) ? null : fallback
 }
+
+// A display the page sets on the root (`class="flex"`, `class="grid"`), without a variant prefix.
+const SETS_DISPLAY = /(?:^|\s)!?(?:flex|grid|block|inline-block|inline-grid|inline|contents|hidden|table)(?=\s|$)/
+
+/** The default display of a root, unless the page's own class sets one: two display utilities do not resolve by order. */
+export const ownDisplay = (pageClass: unknown, fallback: string): string | null => (SETS_DISPLAY.test(normalizeClass(pageClass)) ? null : fallback)

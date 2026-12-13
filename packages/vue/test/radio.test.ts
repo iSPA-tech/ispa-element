@@ -113,3 +113,15 @@ describe('IRadioGroup', () => {
     expectContract(IRadioGroup, 'radio-group')
   })
 })
+
+describe('choice groups and the page display', () => {
+  it('are inline-flex unless the page sets a display, which then wins alone', async () => {
+    const { IRadioGroup, ICheckboxGroup } = await import('../src/index.ts')
+    for (const group of [IRadioGroup, ICheckboxGroup]) {
+      expect(mount(group as never, { props: { options: [] } as never }).classes()).toContain('inline-flex')
+      const flex = mount(group as never, { props: { options: [] } as never, attrs: { class: 'flex gap-2' } }).classes()
+      expect(flex).toContain('flex')
+      expect(flex).not.toContain('inline-flex')
+    }
+  })
+})

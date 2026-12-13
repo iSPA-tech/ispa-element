@@ -6,6 +6,7 @@
   Docs: https://element.ispa.io/components/checkbox-group
 -->
 <script setup lang="ts">
+import { ownDisplay } from '../control-size'
 import { computed, provide, type PropType } from 'vue'
 import { CHECKBOX_GROUP, normalizeOption, type ChoiceOption, type ChoiceValue } from '../choice-group'
 import { useFormField } from '../form-field'
@@ -41,7 +42,7 @@ provide(CHECKBOX_GROUP, {
 </script>
 
 <template>
-  <div class="i-checkbox-group inline-flex flex-wrap gap-x-4 gap-y-2" role="group">
+  <div class="i-checkbox-group flex-wrap gap-x-4 gap-y-2" :class="ownDisplay($attrs.class, 'inline-flex')" role="group">
     <slot>
       <ICheckbox v-for="item in items" :key="String(item.value)" :value="item.value" :disabled="item.disabled">{{ item.label }}</ICheckbox>
     </slot>

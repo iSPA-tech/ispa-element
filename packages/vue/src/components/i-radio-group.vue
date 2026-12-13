@@ -6,6 +6,7 @@
   Docs: https://element.ispa.io/components/radio-group
 -->
 <script setup lang="ts">
+import { ownDisplay } from '../control-size'
 import { rovingKeys } from '@ispa-tech/element-core'
 import { computed, provide, ref, useId, type PropType } from 'vue'
 import { normalizeOption, RADIO_GROUP, type ChoiceOption, type ChoiceValue } from '../choice-group'
@@ -80,7 +81,8 @@ function onKeydown(event: KeyboardEvent) {
 <template>
   <div
     ref="root"
-    class="i-radio-group inline-flex flex-wrap items-center gap-y-2"
+    class="i-radio-group flex-wrap items-center gap-y-2"
+    :class="ownDisplay($attrs.class, 'inline-flex')"
     role="radiogroup"
     :data-option-type="optionType"
     @keydown="onKeydown"
