@@ -1,0 +1,45 @@
+# @ispa-tech/element-alpine
+
+iSPA Element for Alpine.js 3: entrance and count directives for site pages, and the behavior of the Blade components (`ispa-tech/element-blade`). The logic comes from `@ispa-tech/element-core`, the same code the Vue adapter uses.
+
+## Use
+
+With a bundler:
+
+```js
+import Alpine from 'alpinejs'
+import IspaAlpine from '@ispa-tech/element-alpine'
+
+Alpine.plugin(IspaAlpine)
+Alpine.start()
+```
+
+With Alpine as a static script, load the IIFE file first; it registers itself when Alpine starts:
+
+```html
+<script defer src="/vendor/element-alpine.iife.js"></script>
+<script defer src="/vendor/alpine.min.js"></script>
+```
+
+## What it registers
+
+| Name | Kind | Purpose |
+| --- | --- | --- |
+| `x-ispa-reveal` | directive | Sets `data-reveal="pending"` on an element below the fold, then `data-revealed` when it scrolls into view. Style the waiting state with `data-[reveal=pending]:` utilities. |
+| `x-ispa-count` | directive | Formats a number for `<html lang>`, counts to a new value, and counts up from zero when it first scrolls into view. `.odometer` rolls digit columns. |
+| `ispaSegmented`, `ispaSwitch`, `ispaAlert`, `ispaToast` | data | Behavior of the Blade components with the same names. |
+| `$ispaToast` | magic | `$ispaToast.success('Saved')`. In scripts, import `toast`, or use `window.IspaElement.toast` with the IIFE file. |
+
+Every page is readable and usable before Alpine starts: markup is rendered in its final state, an element already on screen is never hidden, and under reduced motion nothing moves.
+
+## Tailwind
+
+The plugin adds a few classes from JavaScript (odometer columns, the visually hidden final number). Sites that do not use the Blade package add them as a source:
+
+```css
+@source "../node_modules/@ispa-tech/element-alpine/dist/classes.txt";
+```
+
+## License
+
+MIT

@@ -5,3 +5,4 @@ export { measureIndicator, observeIndicator, type IndicatorMeasure } from './ind
 export { rovingKeys } from './roving.ts'
 export { createToastQueue, type Toast, type ToastInput, type ToastQueue, type ToastVariant } from './toast-queue.ts'
 export { observeReveal, type RevealOptions } from './reveal.ts'
+export { CLOSE_ICON, STATUS_ICONS } from './icons.ts'
