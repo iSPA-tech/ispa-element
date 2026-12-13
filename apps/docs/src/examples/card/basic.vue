@@ -18,7 +18,7 @@ const loading = ref(true)
     </i-card>
     <i-card title="Loading" :loading="loading">
       <p class="text-sm">Loaded content.</p>
-      <button class="mt-2 text-sm underline" type="button" @click="loading = !loading">Toggle loading</button>
     </i-card>
+    <button class="self-start text-sm underline" type="button" @click="loading = !loading">Toggle loading</button>
   </div>
 </template>
