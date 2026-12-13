@@ -41,10 +41,18 @@ export const NATIVE_CONTROL_RESET = 'border-0 bg-none text-[length:inherit] focu
 export const FIELD_DISABLED = 'bg-surface-sunken text-ink-faint cursor-not-allowed hover:inset-ring-border-strong'
 
 // A width the page sets on the root (`class="w-48"`, `class="flex-1"`), with or without a variant prefix.
-const SETS_WIDTH = /(?:^|\s)!?(?:[\w-]+:)*(?:w-|size-|min-w-|max-w-|flex-|grow|basis-)/
+const SETS_WIDTH = /(?:^|\s)!?(?:[\w-]+:)*(?:w-|size-|flex-|grow|basis-)/
+// A minimum or maximum width the page sets on the root.
+const BOUNDS_WIDTH = /(?:^|\s)!?(?:[\w-]+:)*(?:min-w-|max-w-)/
 
 /**
  * The default width of a field, unless the page's own class sets one. Two width utilities on one element do not
  * resolve by the order they are written in, so the default has to step aside.
  */
-export const fieldWidth = (pageClass: unknown, fallback: string): string | null => (SETS_WIDTH.test(normalizeClass(pageClass)) ? null : fallback)
+export const fieldWidth = (pageClass: unknown, fallback: string): string | null => {
+  const page = normalizeClass(pageClass)
+  if (SETS_WIDTH.test(page)) return null
+  // A minimum or maximum bounds a width default (ant-design's inputs are 100% wide inside any max-width), but it
+  // replaces a minimum default: two min-width utilities, or a max below the min, do not resolve by order either.
+  return fallback.startsWith('min-w-') && BOUNDS_WIDTH.test(page) ? null : fallback
+}

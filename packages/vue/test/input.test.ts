@@ -194,13 +194,16 @@ describe('IInput', () => {
 
   it('is full width unless the page sets a width on it', () => {
     expect(mountInput().classes()).toContain('w-full')
-    for (const width of ['w-40', 'md:w-64', 'flex-1', 'max-w-xs']) {
+    for (const width of ['w-40', 'md:w-64', 'flex-1', 'size-20', 'basis-1/2']) {
       const classes = mountInput({}, { attrs: { class: width } }).classes()
       expect(classes, width).toContain(width)
       expect(classes, width).not.toContain('w-full')
     }
     // A class that is not about width leaves the default.
     expect(mountInput({}, { attrs: { class: 'mt-2' } }).classes()).toContain('w-full')
+    // A min or max width bounds the full width, as it bounds ant-design's 100% wide input: `max-w-xs` is full width
+    // up to 20rem, not as wide as the text.
+    for (const bound of ['max-w-xs', 'sm:max-w-lg', 'min-w-[200px]']) expect(mountInput({}, { attrs: { class: bound } }).classes(), bound).toEqual(expect.arrayContaining(['w-full', bound]))
   })
 
   it('input matches its contract', () => {
