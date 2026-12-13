@@ -39,7 +39,10 @@ const reset = () => {
   document.body.innerHTML = ''
   document.body.removeAttribute('style')
 }
-afterEach(reset)
+afterEach(() => {
+  reset()
+  vi.restoreAllMocks()
+})
 
 describe('IDrawer', () => {
   it('matches its contract', () => {
@@ -236,5 +239,32 @@ describe('IDrawer', () => {
     drawer.value = false
     await flushPromises()
     expect(document.body.style.getPropertyValue('overflow')).toBe('auto')
+  })
+
+  it('headerStyle, maskStyle and contentWrapperStyle are set with important', async () => {
+    const calls: Array<[string, string, string]> = []
+    const original = CSSStyleDeclaration.prototype.setProperty
+    vi.spyOn(CSSStyleDeclaration.prototype, 'setProperty').mockImplementation(function (this: CSSStyleDeclaration, name: string, value: string | null, priority?: string) {
+      calls.push([name, String(value), priority ?? ''])
+      return original.call(this, name, value, priority)
+    })
+    mountDrawer(
+      `<IDrawer :model-value="true" title="T" :header-style="{ display: 'none' }" :mask-style="{ backgroundColor: 'red' }" :content-wrapper-style="{ maxWidth: '50vw' }">x</IDrawer>`,
+    )
+    await flushPromises()
+    for (const [el, name, value] of [
+      [part('header')!, 'display', 'none'],
+      [dialog(), 'background-color', 'red'],
+      [part('panel')!, 'max-width', '50vw'],
+    ] as const) {
+      expect(el.style.getPropertyValue(name)).toBe(value)
+      expect(calls).toContainEqual([name, value, 'important'])
+    }
+  })
+
+  it('rootClassName goes to the dialog root', async () => {
+    mountDrawer(`<IDrawer :model-value="true" title="T" root-class-name="page-root">x</IDrawer>`)
+    await flushPromises()
+    expect(dialog().classList.contains('page-root')).toBe(true)
   })
 })

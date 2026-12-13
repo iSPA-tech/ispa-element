@@ -52,9 +52,10 @@ describe('rewrite the wave A3 containers', () => {
     expect(code).toContain(`<i-collapse-panel key="b"><template #header>Billing</template>y</i-collapse-panel>`)
     expect(run(`  <a-collapse size="large" />`).code).toContain(`<i-collapse size="base" />`)
     expect(run(`  <a-collapse :size="dense ? 'small' : 'middle'" />`).code).toContain(`<i-collapse :size="dense ? 'base' : 'base'" />`)
-    // forceRender has no twin.
+    // forceRender maps one to one.
     const forced = run(`  <a-collapse><a-collapse-panel key="a" force-render header="A" /></a-collapse>`)
-    expect(forced.report.map((row) => row.reason)).toEqual(['unsupported prop "forceRender" (listed in the contract)'])
+    expect(forced.report).toEqual([])
+    expect(forced.code).toContain('<i-collapse-panel key="a" force-render header="A" />')
   })
 
   it('rewrites a-descriptions and its items, and keeps a responsive column object', () => {

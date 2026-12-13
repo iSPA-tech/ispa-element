@@ -45,7 +45,13 @@ describe('a-modal and a-drawer rewrite', () => {
     // ant-design 4.2.6 never fires close on a-modal, so the page's handler is dead code: reported, not moved.
     expect(run(`  <a-modal v-model:open="s" @close="x" />`).report.map((row) => row.reason)).toEqual(['unsupported event "close" (listed in the contract)'])
     expect(run(`  <a-modal v-model:open="s" :cancel-button-props="{ danger: true }" />`).report.map((row) => row.reason)).toEqual(['unsupported prop "cancelButtonProps" (listed in the contract)'])
-    expect(run(`  <a-modal v-model:open="s" fullscreen />`).report.map((row) => row.reason)).toEqual(['unsupported prop "fullscreen" (listed in the contract)'])
+    expect(run(`  <a-modal v-model:open="s" :z-index="5" />`).report.map((row) => row.reason)).toEqual(['unsupported prop "zIndex" (listed in the contract)'])
+  })
+
+  it('maps a-modal fullscreen', () => {
+    const { code, report } = run(`  <a-modal v-model:open="s" fullscreen />`)
+    expect(report).toEqual([])
+    expect(code).toContain('<i-modal v-model="s" fullscreen />')
   })
 
   it('rewrites a-drawer: v-model, placement, close, slots', () => {
@@ -62,7 +68,12 @@ describe('a-modal and a-drawer rewrite', () => {
   })
 
   it('reports what a-drawer has that the element does not', () => {
-    const rows = run(`  <a-drawer v-model:open="s" :header-style="{ padding: 0 }" root-class-name="r" :z-index="1" />`).report.map((row) => row.reason)
-    expect(rows).toEqual(expect.arrayContaining(['unsupported prop "headerStyle" (listed in the contract)', 'unsupported prop "rootClassName" (listed in the contract)', 'unsupported prop "zIndex" (listed in the contract)']))
+    expect(run(`  <a-drawer v-model:open="s" :z-index="1" />`).report.map((row) => row.reason)).toEqual(['unsupported prop "zIndex" (listed in the contract)'])
+  })
+
+  it('maps the a-drawer header, mask, wrapper styles and root class', () => {
+    const { code, report } = run(`  <a-drawer v-model:open="s" :header-style="{ padding: 0 }" :mask-style="{ opacity: 0 }" :content-wrapper-style="{ width: '50%' }" root-class-name="r" />`)
+    expect(report).toEqual([])
+    expect(code).toContain(`<i-drawer v-model="s" :header-style="{ padding: 0 }" :mask-style="{ opacity: 0 }" :content-wrapper-style="{ width: '50%' }" root-class-name="r" />`)
   })
 })

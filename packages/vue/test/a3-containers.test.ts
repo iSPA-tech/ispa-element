@@ -510,4 +510,15 @@ describe('IDescriptions', () => {
     await nextTick()
     expect(cells(w)).toEqual([1, 1, 1])
   })
+
+  it('forceRender builds the content of a closed panel, hidden', () => {
+    const forced = mountCollapse(
+      [],
+      {},
+      `<ICollapse v-model="open"><ICollapsePanel key="a" header="A" force-render><p id="fa">A body</p></ICollapsePanel><ICollapsePanel key="b" header="B"><p id="fb">B body</p></ICollapsePanel></ICollapse>`,
+    )
+    expect(forced.w.find('#fa').exists()).toBe(true)
+    expect(forced.w.get('#fa').element.closest('[role="region"]')!.hasAttribute('hidden')).toBe(true)
+    expect(forced.w.find('#fb').exists()).toBe(false)
+  })
 })

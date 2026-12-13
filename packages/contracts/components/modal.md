@@ -17,6 +17,7 @@ api:
     maskClosable: { type: boolean, default: true }
     destroyOnClose: { type: boolean, default: false }
     centered: { type: boolean, default: false }
+    fullscreen: { type: boolean, default: false }
     closable: { type: boolean, default: true }
     keyboard: { type: boolean, default: true }
     wrapClassName: { type: string, default: '' }
@@ -46,11 +47,11 @@ depends_on: [button]
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 replaces:
   antd: a-modal
-  props: { open: modelValue, title: title, width: width, footer: footer, okText: okText, cancelText: cancelText, okType: okType, okButtonProps: okButtonProps, confirmLoading: confirmLoading, maskClosable: maskClosable, destroyOnClose: destroyOnClose, centered: centered, closable: closable, keyboard: keyboard, wrapClassName: wrapClassName, bodyStyle: bodyStyle }
+  props: { open: modelValue, title: title, width: width, footer: footer, okText: okText, cancelText: cancelText, okType: okType, okButtonProps: okButtonProps, confirmLoading: confirmLoading, maskClosable: maskClosable, destroyOnClose: destroyOnClose, centered: centered, closable: closable, keyboard: keyboard, wrapClassName: wrapClassName, bodyStyle: bodyStyle, fullscreen: fullscreen }
   events: { ok: ok, cancel: cancel, afterClose: afterClose }
   slots: { default: default, title: title, footer: footer }
   # ant-design 4.2.6 never fires close on a-modal: the page's @close is dead code there, so it is reported, not moved.
-  unsupported: [close, onCancel, cancelButtonProps, fullscreen, zIndex, getContainer, closeIcon, mask, maskStyle, forceRender, focusTriggerAfterClose]
+  unsupported: [close, onCancel, cancelButtonProps, zIndex, getContainer, closeIcon, mask, maskStyle, forceRender, focusTriggerAfterClose]
   values:
     # An okType ant-design does not know renders as its default button there, so it does here ('*').
     okType: { primary: primary, danger: danger, default: default, '*': default }
@@ -86,4 +87,6 @@ ant-design's modal works.
 - `okType="danger"` is ant-design's red default button; for a filled red OK use `:ok-button-props="{ danger: true }"`.
 - `width` is a number in pixels or any CSS length, `100%` included. It never exceeds the viewport width minus 32px.
 - `wrapClassName` is added to the root `<dialog>`; `class` and `style` on the component go to the panel.
+- `fullscreen` makes the panel fill the viewport: no width, top offset, margin or radius, a flex column whose body takes
+  the remaining height and scrolls, with the header and the footer in place.
 - `bodyStyle` is an object of CSS properties set on the body element.

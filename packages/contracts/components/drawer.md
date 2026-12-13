@@ -16,6 +16,10 @@ api:
     destroyOnClose: { type: boolean, default: false }
     keyboard: { type: boolean, default: true }
     bodyStyle: { type: object }
+    headerStyle: { type: object }
+    maskStyle: { type: object }
+    contentWrapperStyle: { type: object }
+    rootClassName: { type: string, default: '' }
   slots: [default, title, extra, footer]
   events: [close, afterOpenChange, 'update:modelValue']
 states: [closed, open]
@@ -39,10 +43,10 @@ depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 replaces:
   antd: a-drawer
-  props: { open: modelValue, title: title, placement: placement, width: width, height: height, footer: footer, closable: closable, maskClosable: maskClosable, destroyOnClose: destroyOnClose, keyboard: keyboard, bodyStyle: bodyStyle }
+  props: { open: modelValue, title: title, placement: placement, width: width, height: height, footer: footer, closable: closable, maskClosable: maskClosable, destroyOnClose: destroyOnClose, keyboard: keyboard, bodyStyle: bodyStyle, headerStyle: headerStyle, maskStyle: maskStyle, contentWrapperStyle: contentWrapperStyle, rootClassName: rootClassName }
   events: { close: close, afterOpenChange: afterOpenChange }
   slots: { default: default, title: title, extra: extra, footer: footer }
-  unsupported: [headerStyle, rootClassName, contentWrapperStyle, maskStyle, zIndex, getContainer, mask, closeIcon, size, forceRender, push, drawerStyle, footerStyle]
+  unsupported: [zIndex, getContainer, mask, closeIcon, size, forceRender, push, drawerStyle, footerStyle]
 ---
 
 # Drawer
@@ -73,4 +77,6 @@ The component never closes itself: the close button, a click on the dark area an
 - `afterOpenChange` is emitted with `true` once it has opened and with `false` once it has closed.
 - When it closes, the focus returns to the element that had it before. The page does not scroll behind it; nested
   drawers and modals lock the page once.
-- `bodyStyle` is an object of CSS properties set on the body element.
+- `bodyStyle` is an object of CSS properties set on the body element. `headerStyle`, `maskStyle` (the dark area) and
+  `contentWrapperStyle` (the panel) work the same way on their parts, all with `important`; `headerStyle` of
+  `{ display: 'none' }` hides the header. `rootClassName` is added to the root `<dialog>`.

@@ -7,7 +7,7 @@
 -->
 <script lang="ts">
 import { computed, defineComponent, h, ref, useId, watch, type PropType } from 'vue'
-import { readPanels } from '../containers-panels'
+import { isOn, readPanels } from '../containers-panels'
 import ICollapsePanel from './i-collapse-panel.vue'
 
 type Key = string | number
@@ -123,7 +123,7 @@ export default defineComponent({
               class: framed ? 'border-t border-border bg-surface' : 'bg-transparent',
               'data-part': 'content-wrap',
             },
-            visited.has(key) ? [h('div', { class: contentClass, 'data-part': 'content' }, panel.slots.default?.())] : undefined,
+            visited.has(key) || isOn(panel.props.forceRender ?? panel.props['force-render']) ? [h('div', { class: contentClass, 'data-part': 'content' }, panel.slots.default?.())] : undefined,
           ),
         ])
       })

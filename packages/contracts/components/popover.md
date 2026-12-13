@@ -9,6 +9,9 @@ api:
     title: { type: string, default: '' }
     placement: { type: string, default: top, values: [top, topLeft, topRight, bottom, bottomLeft, bottomRight, left, leftTop, leftBottom, right, rightTop, rightBottom] }
     trigger: { type: string | array, default: hover, values: [hover, click, focus] }
+    overlayClassName: { type: string, default: '' }
+    overlayStyle: { type: object }
+    overlayInnerStyle: { type: object }
   slots: [default, title, content]
   events: ['update:modelValue', openChange]
 states: [closed, open]
@@ -30,10 +33,10 @@ depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 replaces:
   antd: a-popover
-  props: { open: modelValue, title: title, placement: placement, trigger: trigger }
+  props: { open: modelValue, title: title, placement: placement, trigger: trigger, overlayClassName: overlayClassName, overlayStyle: overlayStyle, overlayInnerStyle: overlayInnerStyle }
   events: { openChange: openChange }
   slots: { title: title, content: content }
-  unsupported: [overlayClassName, overlayInnerStyle, zIndex, overlayStyle, arrow, color, getPopupContainer, mouseEnterDelay, mouseLeaveDelay]
+  unsupported: [zIndex, arrow, color, getPopupContainer, mouseEnterDelay, mouseLeaveDelay]
 ---
 
 # Popover
@@ -54,4 +57,7 @@ The padding is 12px, the radius 8px, the title 14px semibold with 8px under it, 
 
 - `hover` (the default) opens 0.1 s after the pointer enters and closes 0.1 s after it leaves; the pointer may
   rest on the panel. `click` toggles and closes on a click outside or Escape. `focus` opens on focus.
+- `overlayClassName` is added to the panel. `overlayStyle` and `overlayInnerStyle` are objects of CSS properties set on
+  the panel with `important`; ant-design's outer and inner layers are one panel here, and the inner style wins.
+  `zIndex` is not supported: the panel lives in the top layer or in the dialog.
 - Inside an open dialog the panel is placed inside that dialog.

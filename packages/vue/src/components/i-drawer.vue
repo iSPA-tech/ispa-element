@@ -1,6 +1,6 @@
 <!--
   What it does: Panel that slides in from an edge of the screen over the page, with a title, a body and an optional footer, on a native modal dialog element.
-  How to use it: props modelValue, title, placement, width, height, footer, closable, maskClosable, destroyOnClose, keyboard, bodyStyle; slots default, title, extra, footer; events close, afterOpenChange, update:modelValue.
+  How to use it: props modelValue, title, placement, width, height, footer, closable, maskClosable, destroyOnClose, keyboard, bodyStyle, headerStyle, maskStyle, contentWrapperStyle, rootClassName; slots default, title, extra, footer; events close, afterOpenChange, update:modelValue.
   Footprint: fixed, min-width 378px wide on the left and right, at most the viewport width, height the full height on the left and right; 378px on the top and bottom.
   Needs: none.
   Docs: https://element.ispa.io/components/drawer
@@ -32,6 +32,12 @@ const props = defineProps({
   destroyOnClose: { type: Boolean, default: false },
   keyboard: { type: Boolean, default: true },
   bodyStyle: { type: Object as PropType<Record<string, string | number>>, default: undefined },
+  /** Styles for the header, the dark area (the dialog) and the panel, set with `important`. */
+  headerStyle: { type: Object as PropType<Record<string, string | number>>, default: undefined },
+  maskStyle: { type: Object as PropType<Record<string, string | number>>, default: undefined },
+  contentWrapperStyle: { type: Object as PropType<Record<string, string | number>>, default: undefined },
+  /** Class for the dialog root. */
+  rootClassName: { type: String, default: '' },
 })
 
 const emit = defineEmits(['close', 'afterOpenChange', 'update:modelValue'])
@@ -77,6 +83,19 @@ const PLACEMENT: Record<string, string> = {
 }
 const placementClass = computed(() => PLACEMENT[props.placement] ?? PLACEMENT.right)
 
+const root = shallowRef<HTMLElement | null>(null)
+const setRoot = (el: unknown) => {
+  root.value = el as HTMLElement | null
+  setDialog(el)
+}
+const header = shallowRef<HTMLElement | null>(null)
+const setHeader = (el: unknown) => {
+  header.value = el as HTMLElement | null
+}
+let wrapperApplied: string[] = []
+let maskApplied: string[] = []
+let headerApplied: string[] = []
+
 // Width or height is an inline style set with `important`.
 const panel = shallowRef<HTMLElement | null>(null)
 const setPanel = (el: unknown) => {
@@ -92,8 +111,16 @@ function applySize() {
     el.style.setProperty('height', cssLength(props.height), 'important')
     el.style.removeProperty('width')
   }
+  // After the size, so a width of the page's own wins.
+  wrapperApplied = applyImportant(el, props.contentWrapperStyle, wrapperApplied)
 }
 watchPostEffect(applySize)
+watchPostEffect(() => {
+  if (root.value) maskApplied = applyImportant(root.value, props.maskStyle, maskApplied)
+})
+watchPostEffect(() => {
+  if (header.value) headerApplied = applyImportant(header.value, props.headerStyle, headerApplied)
+})
 onUpdated(applySize)
 const body = shallowRef<HTMLElement | null>(null)
 const setBody = (el: unknown) => {
@@ -115,8 +142,9 @@ const hasFooter = computed(() => Boolean(props.footer) || Boolean(slots.footer))
     <!-- `cancel` is the browser's event for Escape: it is prevented, so the dialog closes only when the page says so. -->
     <dialog
       v-if="built"
-      :ref="setDialog"
+      :ref="setRoot"
       class="i-drawer fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden bg-black/45 p-0 text-ink open:animate-fade-in"
+      :class="rootClassName"
       data-part="root"
       :aria-labelledby="hasTitle ? titleId : undefined"
       @cancel="onCancel"
@@ -130,7 +158,7 @@ const hasFooter = computed(() => Boolean(props.footer) || Boolean(slots.footer))
           :class="placementClass"
           data-part="panel"
         >
-          <div v-if="hasHeader" class="flex shrink-0 items-center border-b border-border px-6 py-4" data-part="header">
+          <div v-if="hasHeader" :ref="setHeader" class="flex shrink-0 items-center border-b border-border px-6 py-4" data-part="header">
             <button
               v-if="closable"
               type="button"

@@ -1,6 +1,6 @@
 <!--
   What it does: Dialog over the page with a title, a body and OK and Cancel buttons, on a native modal dialog element.
-  How to use it: props modelValue, title, width, footer, okText, cancelText, okType, okButtonProps, confirmLoading, maskClosable, destroyOnClose, centered, closable, keyboard, wrapClassName, bodyStyle; slots default, title, footer; events ok, cancel, afterClose, update:modelValue.
+  How to use it: props modelValue, title, width, footer, okText, cancelText, okType, okButtonProps, confirmLoading, maskClosable, destroyOnClose, centered, fullscreen, closable, keyboard, wrapClassName, bodyStyle; slots default, title, footer; events ok, cancel, afterClose, update:modelValue.
   Footprint: fixed, min-width 520px by default, at most the viewport width minus 32px, height the content; 100px from the top, or centered.
   Needs: button.
   Docs: https://element.ispa.io/components/modal
@@ -35,6 +35,8 @@ const props = defineProps({
   maskClosable: { type: Boolean, default: true },
   destroyOnClose: { type: Boolean, default: false },
   centered: { type: Boolean, default: false },
+  /** The panel fills the viewport: no width, offset or radius, and the body takes the height and scrolls. */
+  fullscreen: { type: Boolean, default: false },
   closable: { type: Boolean, default: true },
   keyboard: { type: Boolean, default: true },
   /** Class for the dialog root. */
@@ -92,7 +94,7 @@ const setBody = (el: unknown) => {
 function applyWidth() {
   const el = panel.value
   if (!el) return
-  const width = fieldWidth(attrs.class, cssLength(props.width))
+  const width = props.fullscreen ? '' : fieldWidth(attrs.class, cssLength(props.width))
   if (width) el.style.setProperty('width', width, 'important')
   else el.style.removeProperty('width')
 }
@@ -103,6 +105,8 @@ watchPostEffect(() => {
   if (body.value) bodyApplied = applyImportant(body.value, props.bodyStyle, bodyApplied)
 })
 
+// Fullscreen: the layout is as high as the viewport and has no side margin, so the body can scroll by itself.
+const layoutClass = computed(() => (props.fullscreen ? 'h-full items-stretch' : props.centered ? 'items-center px-4 py-6' : 'items-start px-4 pt-[100px] pb-6'))
 const showFooter = computed(() => props.footer !== null && props.footer !== false)
 const danger = computed(() => props.okType === 'danger' || props.okButtonProps?.danger === true)
 // ant-design: okType danger is the default button in red; a primary one is red only through okButtonProps.
@@ -124,20 +128,21 @@ const okVariant = computed(() => (props.okType === 'primary' ? 'primary' : 'defa
       @click="onClick"
     >
       <div class="h-full overflow-y-auto" data-mask data-part="wrap">
-        <div class="flex min-h-full justify-center px-4" :class="centered ? 'items-center py-6' : 'items-start pt-[100px] pb-6'" data-mask data-part="layout">
+        <div class="flex min-h-full justify-center" :class="layoutClass" data-mask data-part="layout">
           <div
             v-bind="attrs"
             :ref="setPanel"
-            class="i-modal__panel relative max-w-[calc(100vw-32px)] min-w-0 rounded-lg bg-surface px-6 py-5 text-sm leading-[1.5715] text-ink shadow-lg"
+            class="i-modal__panel relative min-w-0 bg-surface px-6 py-5 text-sm leading-[1.5715] text-ink shadow-lg"
+            :class="fullscreen ? 'flex h-full w-screen max-w-none flex-col rounded-none' : 'max-w-[calc(100vw-32px)] rounded-lg'"
             data-part="panel"
           >
-            <div v-if="hasTitle" class="mb-2" data-part="header">
+            <div v-if="hasTitle" class="mb-2 shrink-0" data-part="header">
               <h2 :id="titleId" class="m-0 text-base leading-normal font-semibold wrap-break-word text-ink" data-part="title">
                 <slot name="title">{{ title }}</slot>
               </h2>
             </div>
-            <div v-if="bodyOn" :ref="setBody" class="wrap-break-word" data-part="body"><slot /></div>
-            <div v-if="showFooter" class="mt-3 flex justify-end gap-2" data-part="footer">
+            <div v-if="bodyOn" :ref="setBody" class="wrap-break-word" :class="fullscreen ? 'min-h-0 flex-1 overflow-y-scroll' : null" data-part="body"><slot /></div>
+            <div v-if="showFooter" class="mt-3 flex shrink-0 justify-end gap-2" data-part="footer">
               <slot name="footer">
                 <template v-if="typeof footer === 'string' && footer">{{ footer }}</template>
                 <template v-else>

@@ -1,6 +1,6 @@
 <!--
   What it does: One section of a collapse, with a header and content.
-  How to use it: props header; slots default, header, extra; events none.
+  How to use it: props header, forceRender; slots default, header, extra; events none.
   Footprint: fluid.
   Needs: none.
   Docs: https://element.ispa.io/components/collapse-panel
@@ -13,6 +13,8 @@ defineOptions({ name: 'ICollapsePanel' })
 defineProps({
   /** The title as text; the `header` slot takes markup. */
   header: { type: String, default: '' },
+  /** Build the content before the panel is first opened (hidden), so form items inside are registered. */
+  forceRender: { type: Boolean, default: false },
 })
 </script>
 

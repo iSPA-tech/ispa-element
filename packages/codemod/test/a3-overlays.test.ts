@@ -35,8 +35,14 @@ describe('wave A3 overlays rewrite with the real contracts', () => {
   })
 
   it('reports the popover attributes that have no twin', () => {
-    const { code, report } = run(`  <a-popover overlay-class-name="x" :z-index="9"><template #content>c</template><b /></a-popover>`)
+    const { code, report } = run(`  <a-popover :z-index="9"><template #content>c</template><b /></a-popover>`)
     expect(code).toContain('<a-popover')
-    expect(report.map((row) => row.reason).sort()).toEqual(['unsupported prop "overlayClassName" (listed in the contract)', 'unsupported prop "zIndex" (listed in the contract)'].sort())
+    expect(report.map((row) => row.reason)).toEqual(['unsupported prop "zIndex" (listed in the contract)'])
+  })
+
+  it('maps the popover overlay class and styles', () => {
+    const { code, report } = run(`  <a-popover overlay-class-name="x" :overlay-style="{ width: '9px' }" :overlay-inner-style="{ padding: 0 }"><template #content>c</template><b /></a-popover>`)
+    expect(report).toEqual([])
+    expect(code).toContain(`<i-popover overlay-class-name="x" :overlay-style="{ width: '9px' }" :overlay-inner-style="{ padding: 0 }">`)
   })
 })

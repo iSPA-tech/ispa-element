@@ -15,6 +15,7 @@ const panel = () => document.body.querySelector<HTMLElement>('.i-popover')
 afterEach(() => {
   for (const w of wrappers.splice(0)) w.unmount()
   vi.useRealTimers()
+  vi.restoreAllMocks()
   document.body.innerHTML = ''
 })
 
@@ -102,4 +103,24 @@ describe('IPopover', () => {
   })
 
   it('matches the popover contract', () => expectContract(IPopover, 'popover'))
+
+  it('overlayClassName, overlayStyle and overlayInnerStyle go to the panel', async () => {
+    const calls: Array<[string, string, string]> = []
+    const original = CSSStyleDeclaration.prototype.setProperty
+    vi.spyOn(CSSStyleDeclaration.prototype, 'setProperty').mockImplementation(function (this: CSSStyleDeclaration, name: string, value: string | null, priority?: string) {
+      calls.push([name, String(value), priority ?? ''])
+      return original.call(this, name, value, priority)
+    })
+    const w = mountView(
+      `<IPopover trigger="click" overlay-class-name="page-pop" :overlay-style="{ maxWidth: '300px' }" :overlay-inner-style="{ padding: '0px' }"><template #content>B</template><button id="t" type="button">x</button></IPopover>`,
+    )
+    await w.get('#t').trigger('click')
+    await flushPromises()
+    const el = panel()!
+    expect(el.classList.contains('page-pop')).toBe(true)
+    expect(el.style.getPropertyValue('max-width')).toBe('300px')
+    expect(calls).toContainEqual(['max-width', '300px', 'important'])
+    expect(el.style.getPropertyValue('padding')).toBe('0px')
+    expect(calls).toContainEqual(['padding', '0px', 'important'])
+  })
 })
