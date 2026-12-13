@@ -1,0 +1,32 @@
+/**
+ * One height scale for every control (button, input, input-number, select, auto-complete): a size name means the
+ * same height everywhere, so a `base` input sits level with a `base` button.
+ *
+ *   xs 26px, sm 28px, base 32px, md 36px, lg 40px
+ *
+ * Ant Design's small, middle and large are 24, 32 and 40px: the codemod writes xs, base and lg for them.
+ */
+export type ControlSize = 'xs' | 'sm' | 'base' | 'md' | 'lg'
+
+export const CONTROL_HEIGHT_PX: Record<ControlSize, number> = { xs: 26, sm: 28, base: 32, md: 36, lg: 40 }
+
+// Literal class names so the Tailwind scanner finds them.
+export const CONTROL_HEIGHT: Record<ControlSize, string> = { xs: 'h-[26px]', sm: 'h-7', base: 'h-8', md: 'h-9', lg: 'h-10' }
+/** Text size and side padding of a field of that height. */
+export const FIELD_TEXT: Record<ControlSize, string> = { xs: 'text-xs', sm: 'text-xs', base: 'text-sm', md: 'text-sm', lg: 'text-base' }
+export const FIELD_PADDING: Record<ControlSize, string> = { xs: 'px-2', sm: 'px-2', base: 'px-[11px]', md: 'px-3', lg: 'px-3' }
+export const FIELD_RADIUS: Record<ControlSize, string> = { xs: 'rounded-md', sm: 'rounded-md', base: 'rounded-lg', md: 'rounded-lg', lg: 'rounded-lg' }
+
+/** The size to render: an unknown name falls back to `base`. */
+export const controlSize = (size: string): ControlSize => (size in CONTROL_HEIGHT ? (size as ControlSize) : 'base')
+
+// Shared look of a text field's box. The ring is inset, so the box is exactly the height of its size.
+export const FIELD_BOX =
+  'bg-surface text-ink inset-ring transition-[box-shadow,background-color] duration-fast ease-standard motion-reduce:transition-none ' +
+  'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus'
+export const FIELD_TONE: Record<string, string> = {
+  default: 'inset-ring-border-strong hover:inset-ring-primary has-[:focus-visible]:inset-ring-primary',
+  error: 'inset-ring-danger',
+  warning: 'inset-ring-warning',
+}
+export const FIELD_DISABLED = 'bg-surface-sunken text-ink-faint cursor-not-allowed hover:inset-ring-border-strong'

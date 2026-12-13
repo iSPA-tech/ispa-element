@@ -1,5 +1,7 @@
 export { IspaElement } from './plugin'
 export { ISPA_ELEMENT_CONFIG, useIspaConfig, type IspaElementOptions } from './config'
+export { useFormField, type FormField, type FormFieldContext } from './form-field'
+export { CONTROL_HEIGHT_PX, type ControlSize } from './control-size'
 export { IspaElementResolver, type ComponentResolver, type ResolvedComponent } from './resolver'
 export * from './components/index'
 export { confirm, confirmStore, Modal, type ConfirmConfig, type ConfirmHandle } from './confirm'

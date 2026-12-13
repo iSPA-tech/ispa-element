@@ -1,7 +1,7 @@
 ---
 id: button
 status: beta
-summary: Action button that also renders as a link, with colour variants, four sizes and a loading state.
+summary: Action button that also renders as a link, with colour variants, five sizes and a loading state.
 anatomy: [root, spinner, icon, left, label, right]
 api:
   props:
@@ -10,7 +10,7 @@ api:
       default: default
       values: [default, neutral, primary, ghost, muted, secondary, success, warning, danger, info, tone-success, tone-warning, tone-danger, tone-info, gray, red, yellow, green, blue, indigo, purple, pink]
     shape: { type: string, default: default, values: [default, flat, circle] }
-    size: { type: string, default: sm, values: [xs, sm, md, lg] }
+    size: { type: string, default: sm, values: [xs, sm, base, md, lg] }
     loading: { type: boolean, default: false }
     disabled: { type: boolean, default: false }
     block: { type: boolean, default: false }
@@ -40,7 +40,7 @@ motion:
     duration: 1s
     curve: linear
     reduced: the tokens base rule clamps the turn to 0.01ms, so the ring no longer reads as moving
-footprint: { width: fluid, height: '26px xs, 28px sm, 36px md, 40px lg' }
+footprint: { width: fluid, height: '26px xs, 28px sm, 32px base, 36px md, 40px lg' }
 strings: {}
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]

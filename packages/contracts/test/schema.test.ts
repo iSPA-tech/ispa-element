@@ -20,7 +20,7 @@ describe('contract schema', () => {
     const { data, content } = matter(source('with-replaces'))
     data.replaces = { antd: 'a-switch' }
     const c = parseContract(matter.stringify(content, data), 'defaults')
-    expect(c.replaces).toEqual({ antd: 'a-switch', props: {}, events: {}, slots: {}, unsupported: [] })
+    expect(c.replaces).toEqual({ antd: 'a-switch', props: {}, events: {}, slots: {}, unsupported: [], values: {}, adds: {} })
   })
 
   it('rejects replaces without antd', () => {

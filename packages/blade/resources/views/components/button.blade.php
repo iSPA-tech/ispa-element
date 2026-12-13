@@ -1,5 +1,5 @@
 {{--
-  What it does: Action button that also renders as a link, with colour variants, four sizes and a loading state.
+  What it does: Action button that also renders as a link, with colour variants, five sizes and a loading state.
   How to use it: props variant, shape, size, loading, disabled, block, as, to, href, nativeType, ariaLabel, title; slots icon, left, default, right.
   Vue twin: i-button. There is no router here: `to` (a string) and `href` both make a plain link.
 --}}
@@ -29,6 +29,8 @@
     $sizes = [
         'xs' => 'px-2 py-[5px] text-xs',
         'sm' => 'px-2.5 py-1.5 text-xs',
+        // 32px, the height of a base input. The others get their height from the padding.
+        'base' => 'h-8 px-3 text-sm',
         'md' => 'px-3 py-2 text-sm',
         'lg' => 'px-3.5 py-2.5 text-sm',
     ];

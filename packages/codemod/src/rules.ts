@@ -3,7 +3,18 @@ import { listContracts } from '@ispa-tech/element-contracts'
 /** What the codemod reads from a contract: its id and its `replaces` block. */
 export type ReplaceSource = {
   id: string
-  replaces?: { antd: string; props?: Record<string, string>; events?: Record<string, string>; slots?: Record<string, string>; unsupported?: string[] }
+  replaces?: ReplaceBlock
+  /** More antd tags that become the same component (`a-input-password` on `input`). */
+  also_replaces?: ReplaceBlock[]
+}
+export type ReplaceBlock = {
+  antd: string
+  props?: Record<string, string>
+  events?: Record<string, string>
+  slots?: Record<string, string>
+  unsupported?: string[]
+  values?: Record<string, Record<string, string>>
+  adds?: Record<string, string>
 }
 
 /** How one antd element becomes an element component. Names are camelCase. */
@@ -16,6 +27,10 @@ export type TagRule = {
   events: Record<string, string>
   slots: Record<string, string>
   unsupported: Set<string>
+  /** Values that change, by antd prop name: `{ size: { small: 'xs' } }`. */
+  values: Record<string, Record<string, string>>
+  /** Attributes (element names) the new element gets when the page did not set them: `{ type: 'password' }`. */
+  adds: Record<string, string>
 }
 
 /** An imperative antd API that `@ispa-tech/element-vue` exports with the same signature. */
@@ -36,8 +51,7 @@ export type Rules = { tags: Map<string, TagRule>; apis: ApiRule[] }
  */
 export function createRules(sources: ReplaceSource[]): Rules {
   const rules: Rules = { tags: new Map(), apis: [] }
-  for (const source of sources) {
-    const replaces = source.replaces
+  for (const source of sources) for (const replaces of [source.replaces, ...(source.also_replaces ?? [])]) {
     if (!replaces) continue
     if (replaces.antd.startsWith('a-')) {
       rules.tags.set(replaces.antd, {
@@ -47,6 +61,8 @@ export function createRules(sources: ReplaceSource[]): Rules {
         events: replaces.events ?? {},
         slots: replaces.slots ?? {},
         unsupported: new Set(replaces.unsupported ?? []),
+        values: replaces.values ?? {},
+        adds: replaces.adds ?? {},
       })
     } else {
       const [name, member] = replaces.antd.split('.')

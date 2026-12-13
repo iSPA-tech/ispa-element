@@ -52,6 +52,30 @@ describe('rewrite with the real contracts', () => {
     }
   })
 
+  it('rewrites the input family: v-model, sizes on the control scale, password and search as types', () => {
+    const cases: Array<[string, string]> = [
+      [`<a-input v-model:value="form.name" :placeholder="t('name')" :maxlength="120" allow-clear show-count size="small" @change="touch" @press-enter="save" />`, `<i-input v-model="form.name" :placeholder="t('name')" :maxlength="120" allow-clear show-count size="xs" @change="touch" @press-enter="save" />`],
+      [`<a-input v-model:value="q" size="large"><template #prefix><b /></template><template #addonAfter>.vn</template></a-input>`, `<i-input v-model="q" size="lg"><template #prefix><b /></template><template #addonAfter>.vn</template></i-input>`],
+      // ant-design's middle is the 32px default: base.
+      [`<a-input :value="x" size="middle" autocomplete="off" inputmode="numeric" />`, `<i-input :modelValue="x" size="base" autocomplete="off" inputmode="numeric" />`],
+      [`<a-input :value="x" :size="dense ? 'small' : 'middle'" />`, `<i-input :modelValue="x" :size="dense ? 'xs' : 'base'" />`],
+      [`<a-input-password v-model:value="form.password" autocomplete="new-password" />`, `<i-input type="password" v-model="form.password" autocomplete="new-password" />`],
+      [`<a-input-search v-model:value="keyword" allow-clear :placeholder="t('search')" @search="load" />`, `<i-input type="search" v-model="keyword" allow-clear :placeholder="t('search')" @search="load" />`],
+      [`<a-textarea v-model:value="form.note" :rows="4" :auto-size="{ minRows: 2, maxRows: 6 }" show-count :maxlength="500" />`, `<i-textarea v-model="form.note" :rows="4" :auto-size="{ minRows: 2, maxRows: 6 }" show-count :maxlength="500" />`],
+      [`<a-input-number v-model:value="form.price" :min="0" :max="999" :step="0.5" :precision="2" :formatter="money" :parser="digits" addon-after="đ" size="small" @change="total" />`, `<i-input-number v-model="form.price" :min="0" :max="999" :step="0.5" :precision="2" :formatter="money" :parser="digits" addon-after="đ" size="xs" @change="total" />`],
+    ]
+    for (const [before, after] of cases) {
+      const { code, report } = run(`  ${before}`)
+      expect(report, before).toEqual([])
+      expect(code, before).toContain(after)
+    }
+    // A size the codemod cannot read is left for a person, and so is a search input with its own button.
+    expect(run(`  <a-input :value="x" :size="size" />`).report.map((row) => row.reason)).toEqual([`bound "size": its value cannot be checked against the contract's value table`])
+    expect(run(`  <a-input-search v-model:value="q" enter-button />`).report.map((row) => row.reason)).toEqual(['unsupported prop "enterButton" (listed in the contract)'])
+    // A type the page already sets is not added again.
+    expect(run(`  <a-input-password v-model:value="p" visibility-toggle />`).code).toContain('<i-input type="password" v-model="p" visibility-toggle />')
+  })
+
   it('moves Modal with its one-button dialogs, and keeps it for anything else', () => {
     const moved = rewriteSource(`import { Modal } from 'ant-design-vue'\nModal.warning({})\nModal.error({})\n`, 'a.js', rules)
     expect(moved.code).toBe(`import { Modal } from '@ispa-tech/element-vue'\nModal.warning({})\nModal.error({})\n`)

@@ -4,7 +4,7 @@ import type { ReportRow } from './report.ts'
 import type { Rules, TagRule } from './rules.ts'
 import {
   antdTag, camelize, elements, hasDefaultContent, hyphenate, isUniversalAttribute, NATIVE_EVENTS, parseVue, pascalize, slotDirective, slotTemplates,
-  type DirectiveNode, type ElementNode,
+  type AttributeNode, type DirectiveNode, type ElementNode,
 } from './sfc.ts'
 
 export type RewriteOptions = {
@@ -45,6 +45,31 @@ function planElement(source: string, element: ElementNode, rule: TagRule): { edi
     if (name === 'default') return 'default'
     return unsupported('slot', name), null
   }
+  // The element names the page sets, so an attribute the contract adds is not written twice.
+  const present = new Set<string>()
+  /** A static value the contract's table changes: `size="small"` becomes `size="xs"`. */
+  const mapStaticValue = (antdName: string, value: AttributeNode['value']) => {
+    const next = value && rule.values[antdName]?.[value.content]
+    // The location covers the quotes.
+    if (value && next !== undefined && next !== value.content) edits.push((ms) => ms.overwrite(value.loc.start.offset + 1, value.loc.end.offset - 1, next))
+  }
+  /**
+   * A bound value of a prop that has a table: every quoted literal in the expression that the table knows is
+   * changed (`compact ? 'small' : 'middle'`). An expression without a literal cannot be checked.
+   */
+  const mapBoundValue = (antdName: string, exp: DirectiveNode['exp']) => {
+    const table = rule.values[antdName]
+    if (!table || !exp) return
+    const literals = [...exp.content.matchAll(/(['"`])([^'"`]*)\1/g)]
+    if (!literals.length) return void reasons.push(`bound "${antdName}": its value cannot be checked against the contract's value table`)
+    for (const literal of literals) {
+      const next = table[literal[2]!]
+      if (next === undefined || next === literal[2]) continue
+      const start = exp.loc.start.offset + literal.index + 1
+      edits.push((ms) => ms.overwrite(start, start + literal[2]!.length, next))
+    }
+  }
+
   const renameSlot = (directive: DirectiveNode) => {
     if (directive.arg && !directive.arg.isStatic) return void reasons.push('dynamic slot name: the slot cannot be checked')
     const name = directive.arg?.content ?? 'default'
@@ -60,7 +85,10 @@ function planElement(source: string, element: ElementNode, rule: TagRule): { edi
     if (prop.type === 6) {
       if (isUniversalAttribute(prop.name)) continue
       const mapped = mapProp(camelize(prop.name))
-      if (mapped === null || mapped === camelize(prop.name)) continue
+      if (mapped === null) continue
+      present.add(mapped)
+      mapStaticValue(camelize(prop.name), prop.value)
+      if (mapped === camelize(prop.name)) continue
       edits.push((ms) => ms.overwrite(prop.nameLoc.start.offset, prop.nameLoc.end.offset, styled(mapped, prop.name, true)))
       continue
     }
@@ -101,6 +129,8 @@ function planElement(source: string, element: ElementNode, rule: TagRule): { edi
     if (prop.name === 'bind' && isUniversalAttribute(arg.content)) continue
     const mapped = mapProp(camelize(arg.content))
     if (mapped === null) continue
+    present.add(mapped)
+    if (prop.name === 'bind') mapBoundValue(camelize(arg.content), prop.exp)
     if (prop.name === 'model' && mapped === 'modelValue') {
       // `v-model:checked` becomes plain `v-model`; modifiers after the argument stay.
       edits.push((ms) => ms.remove(arg.loc.start.offset - 1, arg.loc.end.offset))
@@ -117,6 +147,9 @@ function planElement(source: string, element: ElementNode, rule: TagRule): { edi
   const name = pascal ? `I${pascalize(rule.id)}` : `i-${rule.id}`
   const start = element.loc.start.offset
   edits.push((ms) => ms.overwrite(start + 1, start + 1 + element.tag.length, name))
+  // Attributes the contract adds (`type="password"` for a-input-password), right after the tag name.
+  const added = Object.entries(rule.adds).filter(([attribute]) => !present.has(attribute))
+  if (added.length) edits.push((ms) => ms.appendRight(start + 1 + element.tag.length, added.map(([attribute, value]) => ` ${hyphenate(attribute)}="${value}"`).join('')))
   if (!element.isSelfClosing) {
     // The search starts one character before the element's end: at the end itself, the next thing in the file can
     // be the parent's closing tag, when the two tags touch.

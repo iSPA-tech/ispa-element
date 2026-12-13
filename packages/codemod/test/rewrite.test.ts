@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { rewriteSource } from '../src/index.ts'
+import { createRules, rewriteSource } from '../src/index.ts'
 import { RULES } from './rules.ts'
 
 const fixture = (name: string) => readFileSync(path.resolve(import.meta.dirname, 'fixtures', name), 'utf8')
@@ -30,6 +30,23 @@ describe('rewrite: template', () => {
     expect(code).toContain(`<i-empty title="Nothing"><template #action>\n    <a-button>Add</a-button>\n  </template></i-empty>`)
     // No content: nothing to wrap.
     expect(run(vue(`  <a-empty description="Nothing"></a-empty>`)).code).toContain(`<i-empty title="Nothing"></i-empty>`)
+  })
+
+  it('changes values through the table of the contract and adds the attributes it names', () => {
+    const rules = createRules([
+      { id: 'field', replaces: { antd: 'a-field', props: { value: 'modelValue', size: 'size', kind: 'type' }, values: { size: { small: 'xs', middle: 'base' } }, adds: { size: 'base' } } },
+      { id: 'field', also_replaces: [{ antd: 'a-field-secret', props: { value: 'modelValue' }, adds: { type: 'password' } }] },
+    ])
+    const go = (template: string) => rewriteSource(vue(template), 'page.vue', rules)
+    expect(go(`  <a-field v-model:value="x" size="small" />`).code).toContain(`<i-field v-model="x" size="xs" />`)
+    // A value outside the table stays; a missing attribute is added with the contract's value.
+    expect(go(`  <a-field size="lg" />`).code).toContain(`<i-field size="lg" />`)
+    expect(go(`  <a-field v-model:value="x" />`).code).toContain(`<i-field size="base" v-model="x" />`)
+    expect(go(`  <AField :size="dense ? 'small' : 'middle'" />`).code).toContain(`<IField :size="dense ? 'xs' : 'base'" />`)
+    expect(go(`  <a-field :size="size" />`).report).toEqual([{ file: 'page.vue', line: 2, tag: 'a-field', reason: `bound "size": its value cannot be checked against the contract's value table` }])
+    // A second antd tag of the same component, with an attribute of its own; not added when the page maps to it.
+    expect(go(`  <a-field-secret v-model:value="x"></a-field-secret>`).code).toContain(`<i-field type="password" v-model="x"></i-field>`)
+    expect(go(`  <a-field kind="text" />`).code).toContain(`<i-field size="base" type="text" />`)
   })
 
   it('leaves an element whose new tag meets a script setup binding of the same name', () => {

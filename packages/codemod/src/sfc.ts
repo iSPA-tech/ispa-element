@@ -2,13 +2,14 @@ import { parse } from '@vue/compiler-sfc'
 
 // The template AST of @vue/compiler-sfc, reduced to what the codemod reads. Offsets are positions in the whole file.
 export type Loc = { start: { offset: number; line: number }; end: { offset: number } }
-export type AttributeNode = { type: 6; name: string; loc: Loc; nameLoc: Loc }
+export type AttributeNode = { type: 6; name: string; loc: Loc; nameLoc: Loc; value?: { content: string; loc: Loc } }
 export type DirectiveNode = {
   type: 7
   /** `bind`, `on`, `model`, `slot`, `if`, ... */
   name: string
   rawName?: string
   arg?: { content: string; isStatic: boolean; loc: Loc }
+  exp?: { content: string; loc: Loc }
   loc: Loc
 }
 export type ElementNode = { type: 1; tag: string; isSelfClosing?: boolean; props: Array<AttributeNode | DirectiveNode>; children: TemplateNode[]; loc: Loc }
