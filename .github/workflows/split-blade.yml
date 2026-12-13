@@ -2,10 +2,13 @@ name: Split Blade package
 
 # Packagist reads a package from the root of a repository, so packages/blade is mirrored to the read-only repository
 # iSPA-tech/element-blade (Composer name ispa-tech/element-blade). Branch pushes update its main branch; a version tag
-# here (v2.0.0-next.N, later vYYYY.M.N) becomes the same tag there, which Packagist publishes as a version.
+# here (v2.0.0-alpha.N, later vYYYY.M.N) becomes the same tag there, which Packagist publishes as a version.
 #
-# Needs the secret ELEMENT_BLADE_DEPLOY_KEY: the private half of a deploy key with write access on
-# iSPA-tech/element-blade.
+# Uses the secret ELEMENT_BLADE_DEPLOY_KEY: the private half of a deploy key with write access on
+# iSPA-tech/element-blade. Without it the job only prints a notice, and the mirror is pushed by hand, the way
+# iSPA CMS releases are pushed from a maintainer's machine:
+#   s=$(git subtree split --prefix packages/blade <ref>)
+#   git push git@github.com:iSPA-tech/element-blade.git "${s}:refs/heads/main"      # or "${s}:refs/tags/<tag>"
 
 on:
   push:
@@ -31,7 +34,10 @@ jobs:
         env:
           DEPLOY_KEY: ${{ secrets.ELEMENT_BLADE_DEPLOY_KEY }}
         run: |
-          test -n "$DEPLOY_KEY" || { echo "::error::ELEMENT_BLADE_DEPLOY_KEY is not set"; exit 1; }
+          if [ -z "$DEPLOY_KEY" ]; then
+            echo "::notice::ELEMENT_BLADE_DEPLOY_KEY is not set; push the mirror by hand (see the comment at the top)."
+            exit 0
+          fi
           install -m 700 -d ~/.ssh
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/element_blade
           chmod 600 ~/.ssh/element_blade
