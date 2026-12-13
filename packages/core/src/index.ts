@@ -4,3 +4,4 @@ export { countUp, odometerDigits, type CountUpHandle, type CountUpOptions } from
 export { measureIndicator, observeIndicator, type IndicatorMeasure } from './indicator.ts'
 export { rovingKeys } from './roving.ts'
 export { createToastQueue, type Toast, type ToastInput, type ToastQueue, type ToastVariant } from './toast-queue.ts'
+export { observeReveal, type RevealOptions } from './reveal.ts'
