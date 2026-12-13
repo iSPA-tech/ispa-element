@@ -24,11 +24,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       # Versions packages (2.0.0-next.N, pre mode) in a PR; on merge of that PR, publishes under the `next` tag.
-      - uses: changesets/action@v1
+      # v2 of the action reads the Changesets 3 layout (consumed pre-mode changesets live in .changeset/pre/);
+      # v1 mistook that folder for an old v1 changeset and failed. npm auth comes from setup-node's .npmrc.
+      - uses: changesets/action@v2
         with:
-          version: pnpm changeset version
-          publish: pnpm -r publish --tag next --access public
+          version-script: pnpm changeset version
+          publish-script: pnpm -r publish --tag next --access public --no-git-checks
+          github-token: ${{ secrets.GITHUB_TOKEN }}
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
