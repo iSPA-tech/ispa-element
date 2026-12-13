@@ -221,7 +221,7 @@ describe('IModal', () => {
     expect(document.body.style.getPropertyValue('overflow')).toBe('scroll')
   })
 
-  it('width is 520px by default, a number in pixels, a string as it is', async () => {
+  it('width is 520px by default, a number or a string of digits in pixels, another string as it is', async () => {
     const width = ref<number | string | undefined>(undefined)
     mountModal(`<IModal :model-value="true" :width="width" title="T">x</IModal>`, () => ({ width }))
     await flushPromises()
@@ -231,6 +231,10 @@ describe('IModal', () => {
     width.value = 720
     await flushPromises()
     expect(panel().style.getPropertyValue('width')).toBe('720px')
+    // A string of digits is pixels, as ant-design reads width="640".
+    width.value = '640'
+    await flushPromises()
+    expect(panel().style.getPropertyValue('width')).toBe('640px')
     width.value = '75%'
     await flushPromises()
     expect(panel().style.getPropertyValue('width')).toBe('75%')

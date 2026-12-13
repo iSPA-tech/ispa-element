@@ -117,6 +117,10 @@ describe('IDrawer', () => {
     width.value = 480
     await flushPromises()
     expect(size('width')).toBe('480px')
+    // A string of digits is pixels, as ant-design reads width="720".
+    width.value = '720'
+    await flushPromises()
+    expect(size('width')).toBe('720px')
     width.value = '40%'
     await flushPromises()
     expect(size('width')).toBe('40%')
