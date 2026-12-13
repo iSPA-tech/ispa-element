@@ -58,4 +58,31 @@ describe('tokens.css', () => {
     expect(Object.keys(fromTokens).length).toBeGreaterThan(10)
     expect(fromSystem).toEqual(fromTokens)
   })
+  it('does not redefine Tailwind default theme names', () => {
+    // A site that imports the tokens must keep its own look: no name of Tailwind's default theme may be set here.
+    // An overlap needs an entry in this list, with the reason. The list is expected to stay empty.
+    const ALLOWED: Record<string, string> = {}
+    const names = (css: string) => new Set([...css.matchAll(/^\s*(--[\w-]+)\s*:/gm)].map((m) => m[1]!))
+    const tailwind = names(readFileSync(new URL('../node_modules/tailwindcss/theme.css', import.meta.url), 'utf8'))
+    expect(tailwind.size).toBeGreaterThan(300)
+    for (const file of ['../tokens.css', '../system-dark.css', '../dark-variant.css']) {
+      const overlap = [...names(readFileSync(new URL(file, import.meta.url), 'utf8'))].filter((name) => tailwind.has(name) && !(name in ALLOWED))
+      expect(overlap, `${file} sets names that belong to Tailwind`).toEqual([])
+    }
+  })
+
+  it('admin.css is the one file that sets Tailwind names, for the admin look', async () => {
+    const admin = readFileSync(new URL('../admin.css', import.meta.url), 'utf8')
+    for (const name of ['--font-sans', '--font-mono', '--shadow-xs', '--shadow-md', '--shadow-lg', '--color-neutral-50', '--color-neutral-950']) expect(admin).toContain(`${name}:`)
+    // With it, `neutral-*` is the slate ladder again and equals the package's own `base-*` ladder.
+    const out = squash(await compileWith('@import "./tokens.css";\n@import "./admin.css";\n@tailwind utilities;\n', ['bg-neutral-900', 'bg-base-900', 'shadow-md', 'font-sans']))
+    const value = (name: string) => out.match(new RegExp(`${name}:([^;}]+)`))![1]
+    expect(value('--color-neutral-900')).toBe(value('--color-base-900'))
+    expect(value('--color-base-900')).toBe('#0f172a')
+    expect(out).toContain('--font-sans:system-ui')
+    // Without it, the tokens leave `neutral-*` alone: the name is whatever the site's Tailwind theme says.
+    const plain = squash(await compileWith(TOKENS_IMPORT, ['bg-neutral-900', 'bg-base-900']))
+    expect(plain).not.toContain('--color-neutral-900:')
+    expect(plain).toContain('.bg-base-900{')
+  })
 })

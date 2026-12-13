@@ -27,8 +27,8 @@
 @php
     // Track fill, and icon colour on the white knob.
     $tones = [
-        'default' => ['track' => 'bg-border-strong', 'icon' => 'text-neutral-500'],
-        'secondary' => ['track' => 'bg-ink-faint', 'icon' => 'text-neutral-500'],
+        'default' => ['track' => 'bg-border-strong', 'icon' => 'text-base-500'],
+        'secondary' => ['track' => 'bg-ink-faint', 'icon' => 'text-base-500'],
         'primary' => ['track' => 'bg-primary', 'icon' => 'text-primary'],
         'success' => ['track' => 'bg-success', 'icon' => 'text-success'],
         'warning' => ['track' => 'bg-warning', 'icon' => 'text-warning'],

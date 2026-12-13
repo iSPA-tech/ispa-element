@@ -9,7 +9,13 @@ import current from './fixtures/antd-theme.current.json' with { type: 'json' }
 const source = readFileSync(path.resolve(import.meta.dirname, '../../tokens/tokens.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
 const declarations = (block: string) =>
   Object.fromEntries([...block.matchAll(/(--[\w-]+)\s*:\s*([^;{}]+);/g)].map((m) => [m[1]!, m[2]!.trim()]))
-const LIGHT = declarations(source.slice(source.indexOf('@theme static'), source.indexOf('[data-motion="expressive"]')))
+// The admin imports admin.css after the tokens: its primitives (the font stack the theme reads) are part of the
+// admin's values.
+const adminSource = readFileSync(path.resolve(import.meta.dirname, '../../tokens/admin.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+const LIGHT = {
+  ...declarations(source.slice(source.indexOf('@theme static'), source.indexOf('[data-motion="expressive"]'))),
+  ...declarations(adminSource.slice(adminSource.indexOf('@theme static'), adminSource.indexOf('.dark,'))),
+}
 const DARK = declarations(source.match(/\[data-theme="dark"\]\s*\{([\s\S]*?)\}/)![1]!)
 
 /** A root that reports the tokens the way a browser does: every `var()` already substituted. */

@@ -1,0 +1,44 @@
+/* iSPA Element: the admin's primitives. MIT License. */
+
+/*
+ * Optional. Import after the tokens when the page should look like the iSPA admin:
+ *
+ *   @import "@ispa-tech/element-tokens";
+ *   @import "@ispa-tech/element-tokens/admin.css";
+ *
+ * This is the one file of the package that sets names of Tailwind's default theme: the system font stacks, three
+ * slate-tinted shadows, and `neutral-*` as the slate ladder (the same values as the package's own `base-*`).
+ * A site that has its own fonts, shadows or uses Tailwind's grey `neutral-*` does not import it.
+ */
+
+@theme static {
+  /* Neutral: slate values, so `neutral-*` utilities match the `slate-*` ones already used on most admin pages. */
+  --color-neutral-50:  #f8fafc;
+  --color-neutral-100: #f1f5f9;
+  --color-neutral-200: #e2e8f0;
+  --color-neutral-300: #cbd5e1;
+  --color-neutral-400: #94a3b8;
+  --color-neutral-500: #64748b;
+  --color-neutral-600: #475569;
+  --color-neutral-700: #334155;
+  --color-neutral-800: #1e293b;
+  --color-neutral-900: #0f172a;
+  --color-neutral-950: #020617;
+
+  /* Type: system stack, no webfont. */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Shadow: three levels, slate-tinted. */
+  --shadow-xs: 0 1px 2px 0 rgb(15 23 42 / 0.06);
+  --shadow-md: 0 4px 12px -2px rgb(15 23 42 / 0.12), 0 1px 2px 0 rgb(15 23 42 / 0.06);
+  --shadow-lg: 0 16px 40px -8px rgb(15 23 42 / 0.24), 0 2px 6px 0 rgb(15 23 42 / 0.08);
+}
+
+/* Dark shadows are stronger: a slate tint does not read on a dark surface. Same selectors as the tokens' dark block. */
+.dark,
+[data-theme="dark"] {
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+  --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 16px 40px -8px rgb(0 0 0 / 0.7);
+}

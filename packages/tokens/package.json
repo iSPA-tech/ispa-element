@@ -6,11 +6,13 @@
   "type": "module",
   "files": [
     "tokens.css",
+    "admin.css",
     "dark-variant.css",
     "system-dark.css"
   ],
   "exports": {
     ".": "./tokens.css",
+    "./admin.css": "./admin.css",
     "./dark-variant.css": "./dark-variant.css",
     "./system-dark.css": "./system-dark.css"
   },

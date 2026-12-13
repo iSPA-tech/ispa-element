@@ -48,8 +48,8 @@ const ids = { control: `${id}-control`, title: `${id}-title`, desc: `${id}-desc`
 
 // Literal class names so the Tailwind scanner finds them: track fill, and icon colour on the white knob.
 const TONES: Record<string, { track: string; icon: string }> = {
-  default: { track: 'bg-border-strong', icon: 'text-neutral-500' },
-  secondary: { track: 'bg-ink-faint', icon: 'text-neutral-500' },
+  default: { track: 'bg-border-strong', icon: 'text-base-500' },
+  secondary: { track: 'bg-ink-faint', icon: 'text-base-500' },
   primary: { track: 'bg-primary', icon: 'text-primary' },
   success: { track: 'bg-success', icon: 'text-success' },
   warning: { track: 'bg-warning', icon: 'text-warning' },
