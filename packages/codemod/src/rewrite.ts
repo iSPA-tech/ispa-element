@@ -56,15 +56,27 @@ function planElement(source: string, element: ElementNode, rule: TagRule): { edi
     if (value && next !== undefined && next !== value.content) edits.push((ms) => ms.overwrite(value.loc.start.offset + 1, value.loc.end.offset - 1, next))
   }
   /**
-   * A bound value of a prop that has a table: every quoted literal in the expression that the table knows is
-   * changed (`compact ? 'small' : 'middle'`). An expression without a literal cannot be checked.
+   * A bound value of a prop that has a table. Only a literal that is a value of the expression is changed: the
+   * whole expression, a branch of a ternary, or a fallback after `||` or `??`
+   * (`compact ? 'small' : 'middle'`, `size || 'small'`). A literal that is compared or passed to a call
+   * (`status === 'pending' ? 'primary' : 'default'`) is data of the page and stays as it is. An expression
+   * without a value literal cannot be checked.
    */
   const mapBoundValue = (antdName: string, exp: DirectiveNode['exp']) => {
     const table = rule.values[antdName]
     if (!table || !exp) return
-    const literals = [...exp.content.matchAll(/(['"`])([^'"`]*)\1/g)]
-    if (!literals.length) return void reasons.push(`bound "${antdName}": its value cannot be checked against the contract's value table`)
-    for (const literal of literals) {
+    const text = exp.content
+    const values = [...text.matchAll(/(['"`])([^'"`]*)\1/g)].filter((literal) => {
+      const before = text.slice(0, literal.index).trimEnd()
+      const after = text.slice(literal.index + literal[0].length).trimStart()
+      const opens = before === '' || /(?:\?|:|\|\||\?\?|\()$/.test(before)
+      // After `(` only a parenthesised value counts, not a call argument: what stands before the `(` decides.
+      const call = /[\w$\])]\s*\($/.test(before)
+      const closes = after === '' || /^(?::|\)|\|\||\?\?)/.test(after)
+      return opens && !call && closes
+    })
+    if (!values.length) return void reasons.push(`bound "${antdName}": its value cannot be checked against the contract's value table`)
+    for (const literal of values) {
       const next = table[literal[2]!] ?? table['*']
       if (next === undefined || next === literal[2]) continue
       const start = exp.loc.start.offset + literal.index + 1

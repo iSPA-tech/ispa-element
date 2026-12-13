@@ -97,6 +97,18 @@ describe('rewrite with the real contracts', () => {
       expect(report, before).toEqual([])
       expect(code, before).toContain(after)
     }
+    // Regression: a literal that is compared, or passed to a call, is data of the page. Only the values of the
+    // expression go through the table; here 'pending', '100%' and 'activate' must survive.
+    const data: Array<[string, string]> = [
+      [`<a-button :type="approval.status === 'pending' ? 'primary' : 'default'">Open</a-button>`, `<i-button size="base" :variant="approval.status === 'pending' ? 'primary' : 'default'">Open</i-button>`],
+      [`<a-button size="small" :type="previewWidth === '100%' ? 'primary' : 'default'">Full</a-button>`, `<i-button size="xs" :variant="previewWidth === '100%' ? 'primary' : 'default'">Full</i-button>`],
+      [`<a-button :type="action(row) === 'activate' || action(row) === 'reactivate' ? 'primary' : 'default'">Go</a-button>`, `<i-button size="base" :variant="action(row) === 'activate' || action(row) === 'reactivate' ? 'primary' : 'default'">Go</i-button>`],
+      [`<a-button :type="isOn('text') ? 'text' : 'ghost'">T</a-button>`, `<i-button size="base" :variant="isOn('text') ? 'text' : 'default'">T</i-button>`],
+      [`<a-button :size="mode === 'small' ? 'small' : (dense || 'middle')">S</a-button>`, `<i-button :size="mode === 'small' ? 'xs' : (dense || 'base')">S</i-button>`],
+    ]
+    for (const [before, after] of data) expect(run(`  ${before}`).code, before).toContain(after)
+    // A literal that is only compared gives no value to check: left for a person.
+    expect(run(`  <a-button :type="kinds[status === 'pending' ? 0 : 1]">K</a-button>`).report.map((row) => row.reason)).toEqual([`bound "type": its value cannot be checked against the contract's value table`])
     // A size held in a variable cannot be read: the button is left for a person.
     expect(run(`  <a-button :size="ctl">Save</a-button>`).report.map((row) => row.reason)).toEqual([`bound "size": its value cannot be checked against the contract's value table`])
   })
