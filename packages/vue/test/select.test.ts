@@ -220,6 +220,8 @@ describe('ISelect', () => {
   it('keeps its 120px minimum unless the page sets a width, a minimum or a maximum', () => {
     const root = (cls: string) => mountWith(`<ISelect :options="options" class="${cls}" />`, { options: FRUIT }).get('.i-select').classes()
     expect(root('mt-2')).toContain('min-w-[120px]')
+    // Inside a form item it takes the item's width, however narrow, as ant-design's select does.
+    expect(root('mt-2')).toContain('in-[.ant-form-item]:min-w-0')
     for (const cls of ['w-24', 'min-w-[200px]', 'max-w-28', 'flex-1']) {
       expect(root(cls), cls).not.toContain('min-w-[120px]')
       expect(root(cls), cls).toContain(cls)

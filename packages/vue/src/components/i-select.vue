@@ -1,7 +1,7 @@
 <!--
   What it does: Field that chooses one or several options from a list, with search, tags, option groups and long lists.
   How to use it: props modelValue, options, fieldNames, mode, placeholder, disabled, allowClear, showSearch, filterOption, optionFilterProp, loading, notFoundContent, maxTagCount, labelInValue, tokenSeparators, size, status; slots default, option, tagRender, notFoundContent; events update:modelValue, change, search, select, deselect, clear, dropdownVisibleChange, focus, blur.
-  Footprint: fluid, min-width 120px; full width inside a form item, height 26px xs, 28px sm, 32px base, 36px md, 40px lg; multiple grows with its tags.
+  Footprint: fluid, min-width 120px; full width inside a form item (no minimum there), height 26px xs, 28px sm, 32px base, 36px md, 40px lg; multiple grows with its tags.
   Needs: select-option, select-opt-group.
   Docs: https://element.ispa.io/components/select
 -->
@@ -400,7 +400,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
   <span
     ref="root"
     class="i-select group/select relative inline-flex min-w-0 align-middle in-[.ant-form-item]:w-full"
-    :class="[multiple ? MIN_HEIGHT[size] : CONTROL_HEIGHT[size], FIELD_TEXT[size], fieldWidth(rootAttrs.class, 'min-w-[120px]'), rootAttrs.class]"
+    :class="[multiple ? MIN_HEIGHT[size] : CONTROL_HEIGHT[size], FIELD_TEXT[size], fieldWidth(rootAttrs.class, 'min-w-[120px] in-[.ant-form-item]:min-w-0'), rootAttrs.class]"
     :style="rootAttrs.style"
     :data-size="size"
     :data-open="isOpen ? '' : undefined"
