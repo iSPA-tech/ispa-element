@@ -29,3 +29,17 @@ import { IspaElementResolver } from '@ispa-tech/element-vue'
 
 Components({ resolvers: [IspaElementResolver()] }) // <i-button> and <IButton>
 ```
+
+## Ant Design Vue side by side
+
+An application that still shows Ant Design Vue components gives them the same colours with the bridge. It reads the token values in effect on the root, so call it again when the theme changes:
+
+```ts
+import { createAntdTheme } from '@ispa-tech/element-vue/antd-theme'
+
+const { light, darkTokens, darkComponents } = createAntdTheme()
+// light theme:  <a-config-provider :theme="light">
+// dark theme:   { ...light, algorithm: theme.darkAlgorithm, token: { ...light.token, ...darkTokens }, components: darkComponents }
+```
+
+`light` is right while the root is light; `darkTokens` and `darkComponents` are right while it has `.dark` or `[data-theme="dark"]`.

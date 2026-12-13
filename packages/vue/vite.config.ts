@@ -11,7 +11,7 @@ const external = [/^vue($|\/)/, /^vue-router($|\/)/, /^apexcharts($|\/)/, /^@jam
 export default defineConfig({
   plugins: [vue(), dts({ include: ['src/**/*.ts', 'src/**/*.vue', 'vue-icon.d.ts'], tsconfigPath: './tsconfig.json', entryRoot: 'src' }), classesPlugin(src)],
   build: {
-    lib: { entry: path.resolve(src, 'index.ts'), formats: ['es'], fileName: () => 'index.js' },
+    lib: { entry: { index: path.resolve(src, 'index.ts'), 'antd-theme': path.resolve(src, 'antd-theme.ts') }, formats: ['es'], fileName: (_format, name) => `${name}.js` },
     rollupOptions: { external },
     sourcemap: true,
   },

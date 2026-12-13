@@ -1,0 +1,51 @@
+{
+  "antdTheme": {
+    "token": {
+      "colorPrimary": "#006f83",
+      "colorLink": "#006f83",
+      "colorLinkHover": "#00596b",
+      "colorInfo": "#4f46e5",
+      "colorSuccess": "#15803d",
+      "colorWarning": "#b45309",
+      "colorError": "#dc2626",
+      "colorSuccessBg": "#dcfce7",
+      "colorSuccessBorder": "#bbf7d0",
+      "colorWarningBg": "#fef3c7",
+      "colorWarningBorder": "#fde68a",
+      "colorErrorBg": "#fee2e2",
+      "colorErrorBorder": "#fecaca",
+      "colorInfoBg": "#e0e7ff",
+      "colorInfoBorder": "#c7d2fe",
+      "colorTextBase": "#0f172a",
+      "colorBorder": "#cbd5e1",
+      "borderRadius": 8,
+      "fontFamily": "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif"
+    }
+  },
+  "antdDarkTokens": {
+    "colorBgBase": "#1e293b",
+    "colorBgLayout": "#0f172a",
+    "colorBgContainer": "#1e293b",
+    "colorBgElevated": "#334155",
+    "colorTextBase": "#f1f5f9",
+    "colorBorder": "#475569",
+    "colorBorderSecondary": "#334155",
+    "colorSuccessBg": "rgba(74, 222, 128, 0.14)",
+    "colorSuccessBorder": "rgba(74, 222, 128, 0.32)",
+    "colorWarningBg": "rgba(251, 191, 36, 0.14)",
+    "colorWarningBorder": "rgba(251, 191, 36, 0.32)",
+    "colorErrorBg": "rgba(248, 113, 113, 0.14)",
+    "colorErrorBorder": "rgba(248, 113, 113, 0.32)",
+    "colorInfoBg": "rgba(165, 180, 252, 0.16)",
+    "colorInfoBorder": "rgba(165, 180, 252, 0.34)",
+    "colorLink": "#72d1e4",
+    "colorLinkHover": "#a3e8f7"
+  },
+  "antdDarkComponents": {
+    "Tabs": {
+      "colorPrimary": "#72d1e4",
+      "colorPrimaryHover": "#a3e8f7",
+      "colorPrimaryActive": "#3ab7cd"
+    }
+  }
+}
