@@ -52,7 +52,8 @@ const hasIconSlot = computed(() => Boolean(slots.icon || props.icon))
 const IconNode = () => (props.icon ? (isVNode(props.icon) ? props.icon : h(props.icon as Component)) : null)
 
 // Class strings below are the admin's, unchanged.
-const baseClass = 'inline-flex items-center justify-center gap-1.5 font-semibold inset-ring transition-all'
+// Normal weight for every variant, primary included, as antd draws its buttons (the old admin is the visual authority).
+const baseClass = 'inline-flex items-center justify-center gap-1.5 font-normal inset-ring transition-all'
 const iconClass = 'i-button__icon'
 
 const sizeClasses: Record<string, string> = {
