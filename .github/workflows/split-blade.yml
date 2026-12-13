@@ -1,0 +1,45 @@
+name: Split Blade package
+
+# Packagist reads a package from the root of a repository, so packages/blade is mirrored to the read-only repository
+# iSPA-tech/element-blade (Composer name ispa-tech/element-blade). Branch pushes update its main branch; a version tag
+# here (v2.0.0-next.N, later vYYYY.M.N) becomes the same tag there, which Packagist publishes as a version.
+#
+# Needs the secret ELEMENT_BLADE_DEPLOY_KEY: the private half of a deploy key with write access on
+# iSPA-tech/element-blade.
+
+on:
+  push:
+    branches: [v2, main]
+    tags: ['v*']
+    paths: ['packages/blade/**', '.github/workflows/split-blade.yml']
+
+concurrency: split-blade
+
+permissions:
+  contents: read
+
+jobs:
+  split:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Split packages/blade into its own history
+        run: git subtree split --prefix packages/blade --branch blade-split
+      - name: Push to iSPA-tech/element-blade
+        env:
+          DEPLOY_KEY: ${{ secrets.ELEMENT_BLADE_DEPLOY_KEY }}
+        run: |
+          test -n "$DEPLOY_KEY" || { echo "::error::ELEMENT_BLADE_DEPLOY_KEY is not set"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/element_blade
+          chmod 600 ~/.ssh/element_blade
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/element_blade -o IdentitiesOnly=yes"
+          remote=git@github.com:iSPA-tech/element-blade.git
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            git push "$remote" "blade-split:refs/tags/$GITHUB_REF_NAME"
+          else
+            git push "$remote" "blade-split:refs/heads/main"
+          fi
