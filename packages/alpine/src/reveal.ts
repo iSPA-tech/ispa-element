@@ -8,7 +8,8 @@ import type { DirectiveCallback } from 'alpinejs'
  * When Alpine starts, an element that is not on screen yet gets `data-reveal="pending"`; when it scrolls into view
  * that attribute is removed and `data-revealed` is set. An element already on screen, and every element under
  * reduced motion, gets `data-revealed` at once and is never hidden. Style the waiting state with
- * `data-[reveal=pending]:` utilities and put the transition on the element.
+ * `not-print:data-[reveal=pending]:` utilities (a printed page must not keep a section hidden) and put the
+ * transition on the element.
  * The expression is optional: the share of the element that must be visible, 0..1 (`x-ispa-reveal="0.25"`).
  */
 export const reveal: DirectiveCallback = (el, { expression }, { evaluate, cleanup }) => {

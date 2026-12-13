@@ -25,7 +25,7 @@ With Alpine as a static script, load the IIFE file first; it registers itself wh
 
 | Name | Kind | Purpose |
 | --- | --- | --- |
-| `x-ispa-reveal` | directive | Sets `data-reveal="pending"` on an element below the fold, then `data-revealed` when it scrolls into view. Style the waiting state with `data-[reveal=pending]:` utilities. |
+| `x-ispa-reveal` | directive | Sets `data-reveal="pending"` on an element below the fold, then `data-revealed` when it scrolls into view. Style the waiting state with `not-print:data-[reveal=pending]:` utilities, so a printed page never has a hidden section. |
 | `x-ispa-count` | directive | Formats a number for `<html lang>`, counts to a new value, and counts up from zero when it first scrolls into view. `.odometer` rolls digit columns. |
 | `ispaSegmented`, `ispaSwitch`, `ispaAlert`, `ispaToast`, `ispaPricingToggle` | data | Behavior of the Blade components with the same names. |
 | `$ispaToast` | magic | `$ispaToast.success('Saved')`. In scripts, import `toast`, or use `window.IspaElement.toast` with the IIFE file. |
