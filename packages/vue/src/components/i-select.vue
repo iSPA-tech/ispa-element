@@ -401,8 +401,8 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
 <template>
   <span
     ref="root"
-    class="i-select group/select relative inline-flex min-w-0 align-middle in-[.ant-form-item]:w-full"
-    :class="[multiple ? MIN_HEIGHT[size] : CONTROL_HEIGHT[size], FIELD_TEXT[size], fieldWidth(rootAttrs.class, 'min-w-[120px] in-[.ant-form-item]:min-w-0'), rootAttrs.class]"
+    class="i-select group/select relative inline-flex min-w-0 align-middle in-[.ant-form-item]:w-full in-[.i-form-item]:w-full"
+    :class="[multiple ? MIN_HEIGHT[size] : CONTROL_HEIGHT[size], FIELD_TEXT[size], fieldWidth(rootAttrs.class, 'min-w-[120px] in-[.ant-form-item]:min-w-0 in-[.i-form-item]:min-w-0'), rootAttrs.class]"
     :style="rootAttrs.style"
     :data-size="size"
     :data-open="isOpen ? '' : undefined"

@@ -216,9 +216,22 @@ describe('ITable', () => {
     mountTable(`<ITable :columns="columns" :data-source="[]" :locale="{ emptyText: 'No stock yet' }" />`, () => ({ columns }))
     expect(document.querySelector('[data-part="empty"]')!.textContent!.trim()).toBe('No stock yet')
     wrappers.splice(0).forEach((x) => x.unmount())
-    // Sideways scroll adds no second padding box: the row is as tall as without scroll.
-    mountTable(`<ITable :columns="columns" :data-source="[]" :scroll="{ x: 900 }" :locale="{ emptyText: 'No stock yet' }" />`, () => ({ columns }))
-    expect(document.querySelector('[data-part="empty"]')!.children.length).toBe(0)
+    // Sideways scroll: ant-design's box takes the cell padding back and pads 16px, so only a smaller table grows.
+    mountTable(`<ITable :columns="columns" :data-source="[]" :scroll="{ x: 900 }" size="small" :locale="{ emptyText: 'No stock yet' }" />`, () => ({ columns }))
+    expect((document.querySelector('[data-part="empty"] > div') as HTMLElement).className).toBe('-m-2 p-4')
+    wrappers.splice(0).forEach((x) => x.unmount())
+    // ant-design's line height is a ratio, so an 11px tag in a cell keeps a 17px line, not 22px.
+    mountTable(`<ITable :columns="columns" :data-source="[]" />`, () => ({ columns }))
+    expect(document.querySelector('[data-part="container"]')!.className).toContain('text-sm/[1.5714285714285714]')
+    wrappers.splice(0).forEach((x) => x.unmount())
+    // A total of 0 counts the records, as ant-design does, so their page shows.
+    mountTable(`<ITable :columns="columns" :data-source="[{ key: 1 }, { key: 2 }]" :pagination="{ total: 0, current: 1, pageSize: 10 }" />`, () => ({ columns }))
+    expect(document.querySelector('nav')).not.toBeNull()
+    wrappers.splice(0).forEach((x) => x.unmount())
+    mountTable(`<ITable :columns="columns" :data-source="[]" :scroll="{ x: 'max-content' }" />`, () => ({ columns }))
+    // A max-content table is never narrower than its box.
+    const table = document.querySelector('table') as HTMLElement
+    expect([table.style.width, table.style.minWidth]).toEqual(['max-content', '100%'])
     wrappers.splice(0).forEach((x) => x.unmount())
     mountTable(`<ITable :columns="columns" :data-source="[]"><template #emptyText><b id="own">Own</b></template></ITable>`, () => ({ columns }))
     expect(document.getElementById('own')).not.toBeNull()

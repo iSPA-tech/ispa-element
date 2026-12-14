@@ -128,12 +128,12 @@ function onSubmit(event: Event) {
   )
 }
 
-// The root takes ant-design's form text (14px on 22px lines) at zero specificity, so a page class wins.
+// The root takes ant-design's form text (14px, line height 1.5714 as a ratio, 22px) at zero specificity, so a page class wins.
 defineExpose({ validate: validateFields, validateFields, resetFields, clearValidate, scrollToField, getFieldsValue })
 </script>
 
 <template>
-  <form class="i-form [:where(&)]:text-sm/[22px] [:where(&)]:text-ink" :class="layout === 'inline' ? 'flex flex-wrap' : ''" @submit="onSubmit">
+  <form class="i-form [:where(&)]:text-sm/[1.5714285714285714] [:where(&)]:text-ink" :class="layout === 'inline' ? 'flex flex-wrap' : ''" @submit="onSubmit">
     <!-- `display: contents` keeps the layout; a disabled fieldset disables every native control inside. -->
     <fieldset class="contents" :disabled="disabled"><slot /></fieldset>
   </form>

@@ -262,6 +262,13 @@ describe('IForm', () => {
     expect(state).toEqual({ name: 'A', list: [1] })
   })
 
+  it('form text takes ant-design line height as a ratio at zero specificity', () => {
+    mountForm(`<IForm :model="{}" class="text-xs" />`, () => ({}))
+    const form = document.querySelector('form')!
+    expect(form.className).toContain('[:where(&)]:text-sm/[1.5714285714285714]')
+    expect(form.className).toContain('text-xs')
+  })
+
   it('item gap stays below page classes and yields to a space-y parent', async () => {
     const model = reactive({ a: '', b: '' })
     const formRef = ref<FormApi>()

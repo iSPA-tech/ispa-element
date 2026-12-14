@@ -187,7 +187,8 @@ const merged = computed(() => {
     ...given,
     current: given.current ?? innerPage.value,
     pageSize: given.pageSize ?? innerPageSize.value,
-    total: given.total ?? sortedData.value.length,
+    // ant-design: a total of 0 (or none) counts the records given.
+    total: given.total && given.total > 0 ? given.total : sortedData.value.length,
   }
 })
 // A page past the end (records removed) shows the last page, as ant-design does.
@@ -329,6 +330,8 @@ const paginationAlign = computed(() => {
 
 // ---------------------------------------------------------------- layout and look
 const PADDING = { large: 'p-4', middle: 'px-2 py-3', small: 'p-2' } as const
+// The scrolled empty box: minus the cell padding, plus 16px, whatever the size (a small table's empty row grows 16px).
+const EMPTY_SCROLL_BOX = { large: '-m-4 p-4', middle: '-mx-2 -my-3 p-4', small: '-m-2 p-4' } as const
 const SELECTION_PADDING = { large: 'px-2', middle: 'ps-0.5 pe-2', small: 'ps-0.5 pe-2' } as const
 const cellPadding = computed(() => PADDING[props.size] ?? PADDING.large)
 const selectionPadding = computed(() => SELECTION_PADDING[props.size] ?? SELECTION_PADDING.large)
@@ -397,8 +400,9 @@ function layout() {
   if (!table) return
   const x = scrollX.value
   const style: Record<string, string> = {}
-  if (x === 'max-content') style.width = 'max-content'
-  else if (x !== undefined && x !== false && x !== true) Object.assign(style, { width: cssLength(x), minWidth: '100%' })
+  // ant-design: a sideways-scrolling table is never narrower than its box (`true` keeps the natural width).
+  if (x === true) Object.assign(style, { width: 'auto', minWidth: '100%' })
+  else if (x !== undefined && x !== false) Object.assign(style, { width: x === 'max-content' ? 'max-content' : cssLength(x), minWidth: '100%' })
   if (tableFixedLayout.value) style.tableLayout = 'fixed'
   tableStyleNames = applyImportant(table, style, tableStyleNames)
   if (scrollEl.value) bodyStyleNames = applyImportant(scrollEl.value, scrollY.value !== undefined ? { maxHeight: cssLength(scrollY.value), overflowY: 'auto' } : {}, bodyStyleNames)
@@ -479,7 +483,7 @@ defineExpose({ selectedRowKeys: selectedKeys })
 <template>
   <div class="i-table clear-both max-w-full" :data-size="size">
     <ISpin :spinning="spinning">
-      <div class="relative rounded-t-[10px] bg-surface text-sm/[22px] text-ink/88" data-part="container">
+      <div class="relative rounded-t-[10px] bg-surface text-sm/[1.5714285714285714] text-ink/88" data-part="container">
         <div ref="scrollEl" :class="scrollX !== undefined && scrollX !== false ? 'overflow-x-auto' : ''" data-part="scroll" @scroll.passive="onScroll">
           <table ref="tableEl" class="w-full border-separate border-spacing-0 text-start">
             <colgroup>
@@ -668,11 +672,13 @@ defineExpose({ selectedRowKeys: selectedKeys })
               </template>
               <tr v-if="!rows.length" data-part="empty-row">
                 <td :colspan="totalColumns" :class="[LINE, cellPadding, 'border-b text-center text-ink-faint']" data-part="empty">
-                  <!-- ant-design's sideways-scroll placeholder box takes the cell padding back with a negative margin, so the row is as tall as without scroll. -->
-                  <slot name="emptyText">
-                    <template v-if="locale?.emptyText">{{ locale.emptyText }}</template>
-                    <IEmpty v-else simple class="my-8" />
-                  </slot>
+                  <!-- ant-design's sideways-scroll placeholder box: the cell padding taken back, 16px of its own. -->
+                  <div :class="scrollX !== undefined && scrollX !== false ? EMPTY_SCROLL_BOX[size] ?? EMPTY_SCROLL_BOX.large : ''">
+                    <slot name="emptyText">
+                      <template v-if="locale?.emptyText">{{ locale.emptyText }}</template>
+                      <IEmpty v-else simple class="my-8" />
+                    </slot>
+                  </div>
                 </td>
               </tr>
             </tbody>
