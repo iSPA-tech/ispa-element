@@ -1,5 +1,19 @@
 # @ispa-tech/element-vue
 
+## 2.0.0-next.11
+
+### Minor Changes
+
+- b00d379: Expressive layer for data display: cards lift on hover and soften under the depth switch, numbers in count, statistic and stat tile count up once when first seen, collapse panels fade in, and empty states pop in. Nothing changes without `data-motion="expressive"` or `data-look="expressive"`.
+- c2d557c: Add the opt-in expressive layer to the controls and floating layers. Under `data-motion="expressive"` buttons press and lift, input focus rings grow in, the checkbox tick draws in, tabs and pagination get a sliding indicator, and floating panels (select, auto-complete, dropdown, popover, tooltip, popconfirm), modal, drawer, confirm, notification and toast animate in from their anchor or edge. Under `data-look="expressive"` filled buttons and floating panels get depth (soft shadow, frosted glass). The layer is inert under `prefers-reduced-motion: reduce`, and nothing changes while the switches are off. Tokens: the `drawer-in` animation.
+
+### Patch Changes
+
+- b53950d: Form items keep ant-design's 24px bottom gap at zero specificity, so a margin class on the item wins and a parent's `space-y-*` replaces the gap (the last child keeps it), as with ant-design's layered styles.
+- b53950d: A form sets ant-design's form text, 14px on 22px lines in the ink colour, at zero specificity, so inline controls in a form sit on the same lines as before.
+- b53950d: A table column with `children` is a header group, as in ant-design: the group spans its columns over a second header row and the body draws the leaves.
+- b53950d: A table that scrolls sideways no longer pads its empty row twice; the row is as tall as without scroll, as in ant-design.
+
 ## 2.0.0-next.10
 
 ### Patch Changes

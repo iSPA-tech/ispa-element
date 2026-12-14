@@ -1,5 +1,11 @@
 # @ispa-tech/element-contracts
 
+## 2.0.0-next.10
+
+### Patch Changes
+
+- b53950d: A table column with `children` is a header group, as in ant-design: the group spans its columns over a second header row and the body draws the leaves.
+
 ## 2.0.0-next.9
 
 ### Patch Changes

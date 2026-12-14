@@ -1,5 +1,15 @@
 # @ispa-tech/element-tokens
 
+## 2.0.0-next.3
+
+### Minor Changes
+
+- 601ea0e: Add the opt-in expressive layer switches: the `expressive:` variant (under `data-motion="expressive"`, inert when the OS asks for reduced motion) and the `depth:` variant (under `data-look="expressive"`), the `--shadow-soft`, `--shadow-lift` and `--radius-card-x` tokens, the `pop-in`, `draw` and `count` animations, and a retuned glass colour. The expressive motion preset now uses 150ms fast and 240ms base durations. Nothing changes while the switches are off.
+
+### Patch Changes
+
+- c2d557c: Add the opt-in expressive layer to the controls and floating layers. Under `data-motion="expressive"` buttons press and lift, input focus rings grow in, the checkbox tick draws in, tabs and pagination get a sliding indicator, and floating panels (select, auto-complete, dropdown, popover, tooltip, popconfirm), modal, drawer, confirm, notification and toast animate in from their anchor or edge. Under `data-look="expressive"` filled buttons and floating panels get depth (soft shadow, frosted glass). The layer is inert under `prefers-reduced-motion: reduce`, and nothing changes while the switches are off. Tokens: the `drawer-in` animation.
+
 ## 2.0.0-next.2
 
 ### Minor Changes
