@@ -1,5 +1,11 @@
 # @ispa-tech/element-tokens
 
+## 2.0.0-next.4
+
+### Patch Changes
+
+- 2cfd8f5: Expressive layer for the table: row and selected-row tints fade, the active sort caret turns in, and a loading table shows skeleton rows (one page, at most ten) in place of the spinner overlay. Nothing changes without `data-motion="expressive"`. Adds the `animate-caret-turn` token.
+
 ## 2.0.0-next.3
 
 ### Minor Changes
