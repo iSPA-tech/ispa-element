@@ -45,8 +45,13 @@ const magicToast = {
 
 /**
  * The Alpine plugin: `Alpine.plugin(IspaAlpine)` before `Alpine.start()`.
- * Registers the directives `x-ispa-reveal` and `x-ispa-count`, the data components `ispaSegmented`, `ispaSwitch`,
- * `ispaAlert`, `ispaToast`, `ispaPricingToggle`, `ispaInputNumber`, `ispaSelect`, `ispaAutoComplete`, `ispaSlider`, `ispaTabs`, `ispaCollapse`, `ispaDropdown`, `ispaMenu`, `ispaPopover`, `ispaPopconfirm`, `ispaDialog`, `ispaTable`, `ispaTree`, `ispaDatePicker`, `ispaTimePicker`, `ispaCascader` and `ispaUpload`, the directive `x-ispa-confirm`, and the magics `$ispaToast`, `$ispaConfirm` and `$ispaNotify` that the Blade components use, and the magic `$ispaToast`.
+ * Registers:
+ * - directives `x-ispa-reveal`, `x-ispa-count` and `x-ispa-confirm`;
+ * - data components `ispaSegmented`, `ispaSwitch`, `ispaAlert`, `ispaToast`, `ispaPricingToggle`, `ispaInputNumber`, `ispaSelect`,
+ *   `ispaAutoComplete`, `ispaSlider`, `ispaTabs`, `ispaCollapse`, `ispaDropdown`, `ispaMenu`, `ispaPopover`, `ispaPopconfirm`,
+ *   `ispaDialog`, `ispaTable`, `ispaTree`, `ispaDatePicker`, `ispaTimePicker`, `ispaCascader` and `ispaUpload`;
+ * - magics `$ispaToast`, `$ispaConfirm` and `$ispaNotify`.
+ * The Blade components use all of them. Put `<x-ispa::strings />` in the layout for the texts that JavaScript builds.
  */
 export default function IspaAlpine(Alpine: Alpine): void {
   Alpine.directive('ispa-reveal', reveal)

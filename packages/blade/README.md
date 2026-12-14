@@ -33,7 +33,14 @@ Alpine.start()
 
 ## Components
 
-`box`, `button`, `badge`, `alert`, `empty`, `skeleton`, `count`, `stat-tile`, `segmented`, `switch`, `toast`, `pricing-toggle`.
+Every element component except `chart` (run `php bin/check-parity.php` to list each contract with its Blade tag and example):
+
+- Layout and display: `box`, `card`, `divider`, `descriptions` (`descriptions-item`), `list` (`list-item`, `list-item-meta`), `timeline` (`timeline-item`), `steps`, `statistic`, `progress`, `result`, `spin`, `skeleton`, `empty`, `count`, `stat-tile`, `stat-strip`, `attention-strip`, `pricing-toggle`.
+- Labels and feedback: `button`, `badge`, `badge-count`, `tag`, `avatar`, `icon`, `alert`, `toast`; imperative `$ispaConfirm`, `x-ispa-confirm` and `$ispaNotify` (no tag).
+- Form: `form`, `form-item`, `input`, `textarea`, `input-number`, `checkbox`, `checkbox-group`, `radio`, `radio-group`, `radio-button`, `select` (`select-option`, `select-opt-group`), `auto-complete`, `cascader`, `slider`, `rate`, `segmented`, `switch`, `date-picker`, `range-picker`, `time-picker`, `time-range-picker`, `upload`.
+- Navigation and disclosure: `tabs` (`tab-panel`), `collapse` (`collapse-panel`), `pagination`, `menu` (`menu-item`, `menu-divider`), `dropdown`.
+- Overlays: `modal`, `drawer`, `popover`, `popconfirm`, `tooltip`.
+- Data: `table`, `tree`.
 
 ```blade
 <x-ispa::alert variant="success" title="Saved" dismissible>Your changes are saved.</x-ispa::alert>
@@ -50,7 +57,8 @@ Alpine.start()
 - Put one `<x-ispa::toast />` in the layout; raise a message with `$ispaToast.success('Saved')`.
 - With `x-model` on a component (they declare `x-modelable`), do not give the page variable the same name as the component's own property on the same element (`open` on dropdown, popover, popconfirm and tooltip; `value` on the form controls): the expression would bind the component to itself. Use `isOpen`, `selected`, and so on.
 - There is no router: `to` (a string) and `href` on `button` and `stat-tile` make a plain link.
-- Not in Blade yet: the small chart of the stat tile (`spark`, `spark-slot`), `icon`, `chart`, `attention-strip`, `stat-strip`.
+- A cascader posts its path in two shapes (a string such as `2/22` without JavaScript, `name[]` parts with Alpine): read either with `\IspaTech\Element\Blade\Support::cascaderPath($request->input('area'))`, which returns the array of values (pass `true` as the second argument for `multiple`).
+- Not in Blade: `chart`, and the small chart of the stat tile (`spark`, `spark-slot`), which needs it. Props that take a function in Vue (`rowClassName`, `filterOption`, `disabledDate`, `loadData`, ...) have a Blade form: `cells` closures on `table`, `load-url` on `tree`, `disabled-dates` on the pickers; each component's header comment says which.
 
 ## Language, numbers and icons
 
