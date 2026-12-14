@@ -1,0 +1,277 @@
+<!--
+  What it does: Chooses files with a button or a drop zone, sends them to a server with progress, and lists them with their state.
+  How to use it: props fileList, action, name, data, headers, withCredentials, accept, multiple, maxCount, listType, showUploadList, beforeUpload, disabled, dragger; slots default; events update:fileList, change, remove.
+  Footprint: fluid, min-width the zone is 100% wide with 24px of padding.
+  Needs: none.
+  Docs: https://element.ispa.io/components/upload
+-->
+<script setup lang="ts">
+import { acceptsFile, sendFile, type UploadFailure } from '@ispa-tech/element-core'
+import { computed, onBeforeUnmount, ref, useAttrs, watch, type PropType } from 'vue'
+import { useIspaConfig } from '../config'
+import { CLOSE_ICON } from '../icons'
+
+// class, style and ordinary attributes go to the root; the aria attributes that name the control go to the drop zone.
+defineOptions({ name: 'IUpload', inheritAttrs: false })
+
+type UploadFile = {
+  uid: string
+  name: string
+  size?: number
+  type?: string
+  status?: 'uploading' | 'done' | 'error' | 'removed'
+  percent?: number
+  response?: unknown
+  error?: unknown
+  originFileObj?: File
+  url?: string
+  thumbUrl?: string
+}
+
+const props = defineProps({
+  fileList: { type: Array as PropType<UploadFile[] | null>, default: null },
+  action: { type: String, default: '' },
+  name: { type: String, default: 'file' },
+  data: { type: [Object, Function] as PropType<Record<string, unknown> | ((file: File) => Record<string, unknown>) | null>, default: null },
+  headers: { type: Object as PropType<Record<string, string> | null>, default: null },
+  withCredentials: { type: Boolean, default: false },
+  accept: { type: String, default: '' },
+  multiple: { type: Boolean, default: false },
+  maxCount: { type: Number as PropType<number | null>, default: null },
+  listType: { type: String, default: 'text' },
+  showUploadList: { type: Boolean, default: true },
+  beforeUpload: { type: Function as PropType<((file: File, fileList: File[]) => boolean | Blob | Promise<boolean | Blob | void> | void) | null>, default: null },
+  disabled: { type: Boolean, default: false },
+  dragger: { type: Boolean, default: false },
+})
+const emit = defineEmits(['update:fileList', 'change', 'remove'])
+
+const attrs = useAttrs()
+const config = useIspaConfig()
+const input = ref<HTMLInputElement | null>(null)
+const dragging = ref(false)
+
+// The files are the page's (`v-model:fileList`), or kept here when it does not bind them.
+const files = ref<UploadFile[]>([...(props.fileList ?? [])])
+watch(() => props.fileList, (next) => {
+  if (next) files.value = next
+})
+const aborts = new Map<string, () => void>()
+const buckets = new Map<string, number>()
+
+const fmt = (key: string, fallback: string, vars: Record<string, string | number>) =>
+  Object.entries(vars).reduce((text, [name, value]) => text.replace(`{${name}}`, String(value)), config.t(key, fallback))
+const liveText = ref('')
+const alertText = ref('')
+const announce = (kind: 'uploading' | 'done', file: UploadFile) => {
+  liveText.value = kind === 'done' ? fmt('ispa.upload.done', '{name}: uploaded', { name: file.name }) : fmt('ispa.upload.uploading', '{name}: uploading', { name: file.name })
+}
+
+function setFiles(next: UploadFile[]) {
+  files.value = next
+  emit('update:fileList', next)
+}
+/** Change one file, tell the page, and return the changed file. */
+function patch(uid: string, changes: Partial<UploadFile>): UploadFile | undefined {
+  const at = files.value.findIndex((f) => f.uid === uid)
+  if (at < 0) return undefined
+  const file = { ...files.value[at]!, ...changes }
+  const next = [...files.value]
+  next[at] = file
+  setFiles(next)
+  emit('change', { file, fileList: next })
+  return file
+}
+
+let counter = 0
+const newUid = () => `upload-${Date.now().toString(36)}-${++counter}`
+
+function start(uid: string, name: string, blob: File) {
+  const data = typeof props.data === 'function' ? props.data(blob) : (props.data ?? undefined)
+  const sent = sendFile({
+    action: props.action,
+    file: blob,
+    name: props.name,
+    data,
+    headers: props.headers ?? undefined,
+    withCredentials: props.withCredentials,
+    onProgress: (percent) => {
+      patch(uid, { percent })
+      // Progress is announced in steps of 25%, so a screen reader is not flooded.
+      const bucket = Math.floor(percent / 25) * 25
+      if (bucket > 0 && bucket > (buckets.get(uid) ?? 0)) {
+        buckets.set(uid, bucket)
+        liveText.value = fmt('ispa.upload.progress', '{name}: {percent}%', { name, percent: bucket })
+      }
+    },
+  })
+  aborts.set(uid, sent.abort)
+  sent.promise
+    .then(({ response }) => {
+      const file = patch(uid, { status: 'done', percent: 100, response })
+      if (file) announce('done', file)
+    })
+    .catch((failure: UploadFailure) => {
+      if (failure.aborted) return
+      const file = patch(uid, { status: 'error', response: failure.response, error: failure })
+      if (file) alertText.value = fmt('ispa.upload.error_detail', '{name}: upload failed, {message}', { name, message: failure.message })
+    })
+    .finally(() => {
+      aborts.delete(uid)
+      buckets.delete(uid)
+    })
+}
+
+async function addFiles(picked: File[]) {
+  if (props.disabled) return
+  let incoming = picked.filter((f) => acceptsFile(f, props.accept))
+  if (props.maxCount === 1) {
+    incoming = incoming.slice(0, 1)
+    if (incoming.length) {
+      for (const f of files.value) aborts.get(f.uid)?.()
+      setFiles([])
+    }
+  } else if (props.maxCount) incoming = incoming.slice(0, Math.max(0, props.maxCount - files.value.length))
+  for (const file of incoming) {
+    let blob = file
+    let send = props.action !== ''
+    if (props.beforeUpload) {
+      try {
+        const result = await props.beforeUpload(file, incoming)
+        if (result === false) send = false
+        else if (result instanceof Blob) blob = result as File
+      } catch {
+        continue // a rejected promise drops the file
+      }
+    }
+    const item: UploadFile = { uid: newUid(), name: file.name, size: file.size, type: file.type, originFileObj: file, ...(send ? { status: 'uploading', percent: 0 } : {}) }
+    const next = [...files.value, item]
+    setFiles(next)
+    emit('change', { file: item, fileList: next })
+    if (send) {
+      announce('uploading', item)
+      start(item.uid, item.name, blob)
+    }
+  }
+}
+
+function onPick(event: Event) {
+  const el = event.target as HTMLInputElement
+  const picked = [...(el.files ?? [])]
+  el.value = '' // the same file can be chosen again
+  void addFiles(picked)
+}
+const open = () => {
+  if (!props.disabled) input.value?.click()
+}
+function onZoneKey(event: KeyboardEvent) {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault()
+    open()
+  }
+}
+function onDrop(event: DragEvent) {
+  dragging.value = false
+  void addFiles([...(event.dataTransfer?.files ?? [])])
+}
+function remove(file: UploadFile) {
+  emit('remove', file)
+  aborts.get(file.uid)?.()
+  const next = files.value.filter((f) => f.uid !== file.uid)
+  setFiles(next)
+  emit('change', { file: { ...file, status: 'removed' }, fileList: next })
+}
+
+// --- how the list looks
+const thumbs = new Map<string, string>()
+function thumbOf(file: UploadFile): string | undefined {
+  if (file.thumbUrl) return file.thumbUrl
+  if (file.originFileObj && file.type?.startsWith('image/')) {
+    if (!thumbs.has(file.uid)) thumbs.set(file.uid, URL.createObjectURL(file.originFileObj))
+    return thumbs.get(file.uid)
+  }
+  return file.url && /\.(png|jpe?g|gif|webp|avif|svg)(\?|$)/i.test(file.url) ? file.url : undefined
+}
+onBeforeUnmount(() => {
+  for (const url of thumbs.values()) URL.revokeObjectURL(url)
+  for (const abort of aborts.values()) abort()
+})
+const reason = (file: UploadFile) => {
+  const message = (file.error as { message?: string } | undefined)?.message ?? (file.response as { message?: string } | undefined)?.message
+  return message ?? config.t('ispa.upload.failed', 'Upload failed')
+}
+const ARIA = ['aria-label', 'aria-labelledby', 'aria-describedby']
+const zoneAttrs = computed(() => Object.fromEntries(Object.entries(attrs).filter(([k]) => ARIA.includes(k))))
+const rootAttrs = computed(() => Object.fromEntries(Object.entries(attrs).filter(([k]) => !ARIA.includes(k) || !props.dragger)))
+defineExpose({ open })
+</script>
+
+<template>
+  <div class="i-upload" v-bind="rootAttrs" :data-list-type="listType">
+    <input ref="input" hidden type="file" tabindex="-1" aria-hidden="true" :accept="accept || undefined" :multiple="multiple || maxCount !== 1 && maxCount !== null && maxCount > 1" :disabled="disabled" @change="onPick" />
+    <div
+      v-if="dragger"
+      role="button"
+      class="flex w-full cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-border-strong bg-surface-sunken px-6 py-8 text-center text-sm text-ink outline-0 transition-colors duration-fast hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none data-[dragging=true]:border-primary data-[dragging=true]:bg-primary-soft"
+      :class="disabled ? 'cursor-not-allowed opacity-60 hover:border-border-strong' : null"
+      :tabindex="disabled ? undefined : 0"
+      :aria-disabled="disabled ? 'true' : undefined"
+      :data-dragging="dragging ? 'true' : undefined"
+      v-bind="zoneAttrs"
+      data-part="zone"
+      @click="open"
+      @keydown="onZoneKey"
+      @dragover.prevent="dragging = !disabled"
+      @dragleave="dragging = false"
+      @drop.prevent="onDrop"
+    ><slot /></div>
+    <span v-else class="inline-block" data-part="trigger" @click="open"><slot /></span>
+
+    <ul v-if="showUploadList && files.length" class="m-0 mt-2 list-none space-y-1 p-0" :aria-label="config.t('ispa.upload.files', 'Files')" data-part="list">
+      <li
+        v-for="file in files"
+        :key="file.uid"
+        class="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-surface-hover"
+        :data-status="file.status"
+        :aria-busy="file.status === 'uploading' ? 'true' : undefined"
+        data-part="file"
+      >
+        <span v-if="listType === 'picture'" class="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-surface-sunken text-ink-faint inset-ring inset-ring-border" data-part="thumbnail">
+          <img v-if="thumbOf(file)" class="size-full object-cover" :src="thumbOf(file)" alt="" />
+          <svg v-else class="size-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5h6.5L15 6v11.5H5z M11.5 2.5V6H15" /></svg>
+        </span>
+        <div class="min-w-0 flex-1">
+          <a v-if="file.url" class="block truncate text-primary-ink hover:underline" :href="file.url" target="_blank" rel="noopener" data-part="name">{{ file.name }}</a>
+          <span v-else class="block truncate" :class="file.status === 'error' ? 'text-danger-ink' : 'text-ink'" data-part="name">{{ file.name }}</span>
+          <div
+            v-if="file.status === 'uploading'"
+            class="mt-1 h-1 overflow-hidden rounded-full bg-border"
+            role="progressbar"
+            :aria-label="file.name"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            :aria-valuenow="file.percent ?? 0"
+            data-part="progress"
+          >
+            <div class="h-full w-(--upload-percent) rounded-full bg-primary transition-[width] duration-base motion-reduce:transition-none" :style="{ '--upload-percent': `${file.percent ?? 0}%` }" />
+          </div>
+          <div v-else-if="file.status === 'error'" class="text-xs text-danger-ink" data-part="status">{{ reason(file) }}</div>
+        </div>
+        <svg v-if="file.status === 'done'" class="size-4 shrink-0 text-success" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9" /></svg>
+        <button
+          type="button"
+          class="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-faint outline-0 hover:text-ink-muted focus-visible:outline-2 focus-visible:outline-focus"
+          :aria-label="fmt('ispa.upload.remove', 'Remove {name}', { name: file.name })"
+          data-part="remove"
+          @click="remove(file)"
+        >
+          <svg class="size-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path :d="CLOSE_ICON" /></svg>
+        </button>
+      </li>
+    </ul>
+
+    <!-- What happens to the files is told here, whether the list is shown or not. -->
+    <div class="sr-only" role="status" aria-live="polite" data-part="live">{{ liveText }}</div>
+    <div class="sr-only" role="alert" data-part="alert">{{ alertText }}</div>
+  </div>
+</template>

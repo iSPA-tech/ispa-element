@@ -1,0 +1,37 @@
+name: Release
+
+on:
+  push:
+    branches: [v2]
+
+concurrency: ${{ github.workflow }}-${{ github.ref }}
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      # Versions packages (2.0.0-next.N, pre mode) in a PR; on merge of that PR, publishes under the `next` tag.
+      # A stable CalVer release is versioned locally with scripts/release-calver.mjs; scripts/publish.mjs then
+      # publishes it under `latest` (spec 11b).
+      # v2 of the action reads the Changesets 3 layout (consumed pre-mode changesets live in .changeset/pre/);
+      # v1 mistook that folder for an old v1 changeset and failed. npm auth comes from setup-node's .npmrc.
+      - uses: changesets/action@v2
+        with:
+          version-script: pnpm changeset version
+          publish-script: node scripts/publish.mjs
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

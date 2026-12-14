@@ -1,0 +1,62 @@
+{{--
+  What it does: Box to tick, on its own for a yes or no, or inside a checkbox group for one of several values.
+  How to use it: props modelValue, value, disabled, indeterminate, name; slots default.
+  A native checkbox: it posts `value` (or "on") under `name` only when ticked, and refills from `old()`. In a
+  `checkbox-group` it reads the group's `name`, `disabled` and `modelValue` (the list of ticked values) and posts as
+  `name[]`. `class` and `style` go to the label; every other attribute goes to the input. `indeterminate` shows a
+  bar and `aria-checked="mixed"`: a page that changes it binds `x-bind:aria-checked` itself.
+  Vue twin: i-checkbox.
+--}}
+@aware(['name' => '', 'disabled' => false, 'modelValue' => null])
+@props([
+    'modelValue' => false,
+    'value' => null,
+    'disabled' => false,
+    'indeterminate' => false,
+    'name' => '',
+])
+@php
+    use IspaTech\Element\Blade\Support;
+
+    // Booleans post as the words the Vue checkbox writes into its value attribute.
+    $str = fn ($v) => is_bool($v) ? ($v ? 'true' : 'false') : (string) $v;
+    // Inside a group `modelValue` is the list of ticked values and the boxes post a list.
+    $inGroup = is_array($modelValue);
+    $inputName = $name === '' ? null : ($inGroup && ! str_ends_with($name, '[]') ? $name.'[]' : $name);
+    $mine = $str($value ?? 'on');
+    $checked = $inGroup ? in_array($mine, array_map($str, $modelValue), true) : (bool) $modelValue;
+    $field = Support::field($inputName);
+    // After a failed request the last input decides, and a box that was not ticked is not in it.
+    if ($inputName !== null && request()->hasSession() && request()->old() !== []) {
+        $old = old(Support::dotName($inputName));
+        $checked = is_array($old) ? in_array($mine, array_map($str, $old), true) : ($old !== null && $str($old) === $mine);
+    }
+    $describedby = collect([$attributes->get('aria-describedby'), $field['describedby']])->filter()->implode(' ') ?: null;
+    $mixed = $indeterminate || $attributes->get('aria-checked') === 'mixed';
+    // A page that binds `aria-checked` itself keeps the bar in step with its own state; otherwise Alpine drops it on the first change.
+    $managed = $attributes->has('x-bind:aria-checked') || $attributes->has(':aria-checked');
+@endphp
+<label {{ $attributes->only(['class', 'style'])->class(['i-checkbox inline-flex items-center gap-2 text-sm text-ink', $disabled ? 'cursor-not-allowed text-ink-faint' : 'cursor-pointer']) }}>
+    <span class="relative inline-flex size-4 shrink-0">
+        <input {{ $attributes->except(['class', 'style'])->class(['peer size-4 cursor-[inherit] appearance-none rounded-sm bg-surface inset-ring inset-ring-border-strong transition-colors duration-fast ease-standard checked:bg-primary checked:inset-ring-primary aria-[checked=mixed]:bg-primary aria-[checked=mixed]:inset-ring-primary enabled:hover:inset-ring-primary disabled:bg-surface-sunken disabled:checked:bg-border-strong disabled:checked:inset-ring-border-strong disabled:aria-[checked=mixed]:bg-border-strong disabled:aria-[checked=mixed]:inset-ring-border-strong motion-reduce:transition-none', Support::NATIVE_CONTROL_RESET])->merge(array_filter([
+            'type' => 'checkbox',
+            'name' => $inputName,
+            'value' => $value === null ? null : $str($value),
+            'checked' => $checked,
+            'disabled' => $disabled,
+            'aria-checked' => $mixed ? 'mixed' : null,
+            'aria-invalid' => $field['invalid'] ? 'true' : null,
+            'aria-describedby' => $describedby,
+        ], fn ($v) => $v !== null && $v !== false)) }} @if ($indeterminate) x-data x-init="$el.indeterminate = true" @if (! $managed) x-on:change="$el.indeterminate = false; $el.removeAttribute('aria-checked')" @endif @endif />
+        {{-- The mark is drawn over the box: a tick when checked, a bar when indeterminate. --}}
+        <svg class="pointer-events-none absolute inset-0 hidden size-4 text-on-primary peer-checked:block peer-aria-[checked=mixed]:hidden" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-part="tick">
+            <path class="expressive:animate-draw expressive:[stroke-dasharray:12] expressive:[stroke-dashoffset:12]" d="M4 8.5l2.5 2.5L12 5.5" />
+        </svg>
+        <svg class="pointer-events-none absolute inset-0 hidden size-4 text-on-primary peer-aria-[checked=mixed]:block" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" data-part="bar">
+            <path d="M4.5 8h7" />
+        </svg>
+    </span>
+    @if (isset($slot) && filled($slot))
+        <span data-part="label">{{ $slot }}</span>
+    @endif
+</label>

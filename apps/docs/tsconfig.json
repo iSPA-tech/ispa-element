@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "types": ["node", "vite/client"], "allowImportingTsExtensions": true, "jsx": "preserve" },
+  "include": ["src", "vite.config.ts", "env.d.ts", "../../packages/vue/vue-icon.d.ts"]
+}

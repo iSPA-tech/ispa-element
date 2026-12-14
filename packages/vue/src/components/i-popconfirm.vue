@@ -1,0 +1,190 @@
+<!--
+  What it does: Small confirmation that opens beside the element that was clicked, with OK and Cancel.
+  How to use it: props title, description, okText, cancelText, okType, okButtonProps, disabled, placement, open; slots default, title, description; events confirm, cancel, openChange, update:open.
+  Footprint: fixed, min-width the content, at most 320px.
+  Needs: button.
+  Docs: https://element.ispa.io/components/popconfirm
+-->
+<script setup lang="ts">
+import { GLASS, PANEL_POP } from '../expressive-classes'
+import { floatTarget } from '../overlays-float'
+import { anchorTo, type Placement } from '@ispa-tech/element-core'
+import { computed, getCurrentInstance, nextTick, onBeforeUnmount, ref, useId, useSlots, watch, type PropType } from 'vue'
+import { useTriggerElement } from '../composables/trigger'
+import { useIspaConfig } from '../config'
+import { STATUS_ICONS } from '../icons'
+import IButton from './i-button.vue'
+
+// The component renders no element around the trigger, so attributes go to the panel.
+defineOptions({ name: 'IPopconfirm', inheritAttrs: false })
+
+const props = defineProps({
+  /** The question. The `title` slot overrides it. */
+  title: { type: String, default: '' },
+  /** One more line under the question. The `description` slot overrides it. */
+  description: { type: String, default: '' },
+  okText: { type: String, default: '' },
+  cancelText: { type: String, default: '' },
+  okType: { type: String, default: 'primary' },
+  okButtonProps: { type: Object as PropType<{ danger?: boolean; disabled?: boolean }>, default: undefined },
+  /** A click on the trigger opens nothing. */
+  disabled: { type: Boolean, default: false },
+  placement: { type: String as PropType<Placement>, default: 'top' },
+  /** Controls the popconfirm from outside (`v-model:open`). */
+  open: { type: Boolean, default: undefined },
+})
+
+const emit = defineEmits(['confirm', 'cancel', 'openChange', 'update:open'])
+
+const config = useIspaConfig()
+const slots = useSlots()
+const instance = getCurrentInstance()
+const id = useId()
+const ids = { title: `${id}-title`, description: `${id}-description` }
+
+const inner = ref(false)
+const shown = computed(() => props.open ?? inner.value)
+const loading = ref(false)
+const danger = computed(() => props.okType === 'danger' || props.okButtonProps?.danger === true)
+const hasDescription = computed(() => Boolean(props.description || slots.description))
+
+function set(next: boolean) {
+  if (next === shown.value) return
+  inner.value = next
+  emit('update:open', next)
+  emit('openChange', next)
+}
+const toggle = () => {
+  if (!props.disabled || shown.value) set(!shown.value)
+}
+
+const { trigger, TriggerSlot } = useTriggerElement((el, previous) => {
+  previous?.removeEventListener('click', toggle)
+  previous?.removeAttribute('aria-haspopup')
+  previous?.removeAttribute('aria-expanded')
+  el?.addEventListener('click', toggle)
+  el?.setAttribute('aria-haspopup', 'dialog')
+  el?.setAttribute('aria-expanded', String(shown.value))
+})
+
+// The panel and the positioning live in plain variables: none of it needs to trigger a render.
+let panel: HTMLElement | null = null
+let stopAnchor: (() => void) | null = null
+const setPanel = (el: unknown) => {
+  panel = el as HTMLElement | null
+}
+const button = (part: 'ok' | 'cancel') => panel?.querySelector<HTMLElement>(`[data-part="${part}"]`) ?? null
+
+// A press outside the panel and the trigger closes it. It is not a cancel: nothing was answered.
+const onOutside = (event: Event) => {
+  const target = event.target as Node | null
+  if (!target || panel?.contains(target) || trigger()?.contains(target)) return
+  set(false)
+}
+
+watch(
+  shown,
+  async (now, before) => {
+    const el = trigger()
+    el?.setAttribute('aria-expanded', String(now))
+    stopAnchor?.()
+    stopAnchor = null
+    if (now) {
+      document.addEventListener('pointerdown', onOutside, true)
+      await nextTick()
+      if (el && panel) stopAnchor = anchorTo(el, panel, { placement: props.placement, offset: 8 })
+      // The focus starts on OK, so Enter confirms.
+      button('ok')?.focus()
+    } else {
+      document.removeEventListener('pointerdown', onOutside, true)
+      loading.value = false
+      // Back to the trigger, unless the person has already moved on to something else.
+      const active = document.activeElement
+      if (before && (!active || active === document.body || !active.isConnected)) el?.focus()
+    }
+  },
+  { flush: 'post' },
+)
+
+onBeforeUnmount(() => {
+  stopAnchor?.()
+  stopAnchor = null
+  document.removeEventListener('pointerdown', onOutside, true)
+  panel = null
+})
+
+function onKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') {
+    event.stopPropagation()
+    set(false)
+    trigger()?.focus()
+    return
+  }
+  if (event.key !== 'Tab') return
+  // Two buttons: Tab from the last goes to the first and back, so the focus stays in the panel while it is open.
+  const stops = [button('cancel'), button('ok')].filter((el): el is HTMLElement => !!el && !el.hasAttribute('disabled'))
+  if (!stops.length) return
+  const at = stops.indexOf(document.activeElement as HTMLElement)
+  event.preventDefault()
+  stops[(at + (event.shiftKey ? -1 : 1) + stops.length) % stops.length]!.focus()
+}
+
+function cancel(event: MouseEvent) {
+  if (loading.value) return
+  emit('cancel', event)
+  set(false)
+  trigger()?.focus()
+}
+
+async function ok(event: MouseEvent) {
+  if (loading.value) return
+  // The listener is called directly, not through emit, because its return value matters: a promise keeps OK
+  // busy until it settles.
+  const listener = instance?.vnode.props?.onConfirm as ((e: MouseEvent) => unknown) | Array<(e: MouseEvent) => unknown> | undefined
+  try {
+    const results = (Array.isArray(listener) ? listener : listener ? [listener] : []).map((fn) => fn(event))
+    const pending = results.filter((r): r is PromiseLike<unknown> => !!r && typeof (r as PromiseLike<unknown>).then === 'function')
+    if (pending.length) {
+      loading.value = true
+      await Promise.all(pending)
+    }
+  } catch {
+    // The page reports its own error. The question was answered, so the popconfirm closes either way.
+  }
+  set(false)
+  trigger()?.focus()
+}
+</script>
+
+<template>
+  <TriggerSlot><slot /></TriggerSlot>
+  <Teleport :to="floatTarget(trigger())">
+    <div
+      v-if="shown"
+      :ref="setPanel"
+      class="i-popconfirm fixed top-0 left-0 z-2100 w-max max-w-xs animate-fade-in rounded-lg bg-surface p-3 text-sm text-ink shadow-lg inset-ring inset-ring-border"
+      :class="[PANEL_POP, GLASS]"
+      role="dialog"
+      :aria-labelledby="ids.title"
+      :aria-describedby="hasDescription ? ids.description : undefined"
+      v-bind="$attrs"
+      @keydown="onKeydown"
+    >
+      <div class="flex items-start gap-2">
+        <svg class="mt-0.5 size-4 shrink-0" :class="danger ? 'text-danger' : 'text-warning'" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-part="icon">
+          <path fill-rule="evenodd" clip-rule="evenodd" :d="STATUS_ICONS.warning" />
+        </svg>
+        <div class="min-w-0 flex-1 wrap-break-word">
+          <div :id="ids.title" class="font-medium" data-part="title"><slot name="title">{{ title }}</slot></div>
+          <div v-if="hasDescription" :id="ids.description" class="mt-1 text-ink-muted" data-part="description"><slot name="description">{{ description }}</slot></div>
+        </div>
+      </div>
+      <div class="mt-3 flex justify-end gap-2" data-part="actions">
+        <IButton size="xs" :disabled="loading" data-part="cancel" @click="cancel">{{ cancelText || config.t('ispa.popconfirm.cancel', 'Cancel') }}</IButton>
+        <IButton size="xs" :variant="danger ? 'danger' : 'primary'" :loading="loading" :disabled="okButtonProps?.disabled === true" data-part="ok" @click="ok">
+          {{ okText || config.t('ispa.popconfirm.ok', 'OK') }}
+        </IButton>
+      </div>
+    </div>
+  </Teleport>
+</template>

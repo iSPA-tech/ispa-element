@@ -1,0 +1,32 @@
+import { inject, type InjectionKey } from 'vue'
+import type { FormFieldContext } from './form-field'
+
+export type IspaElementOptions = {
+  /** BCP 47 locale used for number and date formatting. */
+  locale?: () => string
+  /** Translate a key; `fallback` is the English default string from the component. */
+  t?: (key: string, fallback: string) => string
+  /** Icon name to SVG path map. */
+  icons?: Record<string, string>
+  /** Render links through vue-router when true. */
+  router?: boolean
+  /**
+   * The form item around a control, called in the `setup` of every input. With ant-design-vue forms, pass
+   * `Form.useInjectFormItemContext`: the form item's rules then validate element inputs on change and on blur.
+   */
+  formField?: () => FormFieldContext | undefined
+}
+
+export const defaultConfig: Required<IspaElementOptions> = {
+  locale: () => 'en-US',
+  t: (_key, fallback) => fallback,
+  icons: {},
+  router: false,
+  formField: () => undefined,
+}
+
+export const ISPA_ELEMENT_CONFIG: InjectionKey<Required<IspaElementOptions>> = Symbol('ISPA_ELEMENT_CONFIG')
+
+export function useIspaConfig(): Required<IspaElementOptions> {
+  return inject(ISPA_ELEMENT_CONFIG, defaultConfig)
+}

@@ -1,0 +1,367 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import dayjs from 'dayjs'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { ref } from 'vue'
+import { IDatePicker, IRangePicker, ITimePicker, ITimeRangePicker, IspaElement } from '../src/index.ts'
+import { expectContract } from './contract.ts'
+import { loadDayjs } from '../src/pickers/date-value.ts'
+
+beforeAll(() => loadDayjs())
+const wrappers: Array<{ unmount(): void }> = []
+function mountWith(template: string, state: Record<string, unknown> = {}, plugin: Record<string, unknown> = {}) {
+  const w = mount(
+    { components: { IDatePicker, IRangePicker, ITimePicker, ITimeRangePicker }, setup: () => state, template },
+    { attachTo: document.body, global: { plugins: [[IspaElement, plugin]] } },
+  )
+  wrappers.push(w)
+  return w
+}
+type W = ReturnType<typeof mountWith>
+const input = (w: W, i = 0) => w.findAll<HTMLInputElement>('input[role="combobox"]')[i]!
+const panel = () => document.body.querySelector<HTMLElement>('[role="dialog"]')
+const cell = (iso: string) => document.body.querySelector<HTMLElement>(`[role="gridcell"][data-date="${iso}"]`)
+const open = async (w: W, i = 0) => {
+  await input(w, i).trigger('click')
+  await flushPromises()
+}
+const keyOn = async (el: Element | null, key: string, init: KeyboardEventInit = {}) => {
+  el!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init }))
+  await flushPromises()
+}
+const click = async (el: Element | null) => {
+  el!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  await flushPromises()
+}
+const emitted = (w: W) => w.findComponent({ name: 'IDatePicker' }).emitted('update:modelValue') ?? []
+
+afterEach(() => {
+  for (const w of wrappers.splice(0)) w.unmount()
+  vi.restoreAllMocks()
+  document.body.innerHTML = ''
+})
+
+describe('pickers contract', () => {
+  it.each([
+    ['date-picker', IDatePicker],
+    ['range-picker', IRangePicker],
+    ['time-picker', ITimePicker],
+    ['time-range-picker', ITimeRangePicker],
+  ])('%s matches its contract', (id, component) => expectContract(component, id))
+})
+
+describe('IDatePicker', () => {
+  it('round-trips dayjs and valueFormat', async () => {
+    // A dayjs value comes back as dayjs, a string with valueFormat comes back as a string in that format.
+    const day = ref<unknown>(dayjs('2026-12-14'))
+    const text = ref<unknown>('14/12/2026')
+    const w = mountWith(
+      '<IDatePicker v-model="day" data-testid="a" /><IDatePicker v-model="text" value-format="DD/MM/YYYY" format="DD/MM/YYYY" data-testid="b" />',
+      { day, text },
+    )
+    await flushPromises()
+    expect(input(w, 0).element.value).toBe('2026-12-14')
+    expect(input(w, 1).element.value).toBe('14/12/2026')
+    await open(w, 0)
+    await click(cell('2026-12-20'))
+    expect(dayjs.isDayjs(day.value)).toBe(true)
+    expect((day.value as dayjs.Dayjs).format('YYYY-MM-DD')).toBe('2026-12-20')
+    expect(panel()).toBeNull() // choosing a day closes the panel
+    await open(w, 1)
+    await click(cell('2026-12-21'))
+    expect(text.value).toBe('21/12/2026')
+    expect(input(w, 1).element.value).toBe('21/12/2026')
+  })
+
+  it('emits a dayjs value from an empty model when no valueFormat is set, and a string with one', async () => {
+    const empty = ref<unknown>(null)
+    const w = mountWith('<IDatePicker v-model="empty" />', { empty })
+    await flushPromises()
+    await open(w)
+    const today = document.body.querySelector<HTMLElement>('[role="gridcell"][aria-current="date"]')!
+    await click(today)
+    expect(dayjs.isDayjs(empty.value)).toBe(true)
+    const withFormat = ref<unknown>(null)
+    const w2 = mountWith('<IDatePicker v-model="v" value-format="YYYY-MM-DD" />', { v: withFormat })
+    await open(w2)
+    await click(document.body.querySelector('[role="gridcell"][aria-current="date"]'))
+    expect(typeof withFormat.value).toBe('string')
+  })
+
+  it('arrow keys move by day, PageUp by month', async () => {
+    const w = mountWith('<IDatePicker :model-value="v" />', { v: dayjs('2026-12-14') })
+    await open(w)
+    await keyOn(input(w).element, 'ArrowDown') // from the field, into the grid
+    expect(document.activeElement).toBe(cell('2026-12-14'))
+    await keyOn(document.activeElement, 'ArrowRight')
+    expect(document.activeElement).toBe(cell('2026-12-15'))
+    await keyOn(document.activeElement, 'ArrowDown')
+    expect(document.activeElement).toBe(cell('2026-12-22'))
+    await keyOn(document.activeElement, 'ArrowLeft')
+    expect(document.activeElement).toBe(cell('2026-12-21'))
+    await keyOn(document.activeElement, 'PageUp')
+    expect(document.activeElement).toBe(cell('2026-11-21'))
+    await keyOn(document.activeElement, 'PageDown')
+    expect(document.activeElement).toBe(cell('2026-12-21'))
+    await keyOn(document.activeElement, 'PageUp', { shiftKey: true })
+    expect(document.activeElement).toBe(cell('2025-12-21'))
+    // Roving tabindex: one cell is a tab stop.
+    expect(document.body.querySelectorAll('[role="gridcell"][tabindex="0"]')).toHaveLength(1)
+    await keyOn(document.activeElement, 'Enter')
+    expect(emitted(w)).toHaveLength(1)
+    expect(panel()).toBeNull()
+    expect(document.activeElement).toBe(input(w).element)
+  })
+
+  it('Escape closes the panel, keeps the value and returns focus to the field', async () => {
+    const w = mountWith('<IDatePicker :model-value="v" />', { v: dayjs('2026-12-14') })
+    await open(w)
+    await keyOn(input(w).element, 'ArrowDown')
+    await keyOn(document.activeElement, 'Escape')
+    expect(panel()).toBeNull()
+    expect(emitted(w)).toHaveLength(0)
+    expect(document.activeElement).toBe(input(w).element)
+  })
+
+  it('disabledDate blocks selection', async () => {
+    const disabled = (d: dayjs.Dayjs) => d.day() === 0 || d.isBefore(dayjs('2026-12-10'), 'day')
+    const w = mountWith('<IDatePicker :model-value="v" :disabled-date="disabled" />', { v: dayjs('2026-12-14'), disabled })
+    await open(w)
+    const sunday = cell('2026-12-20')!
+    expect(sunday.getAttribute('aria-disabled')).toBe('true')
+    await click(sunday)
+    await click(cell('2026-12-09'))
+    expect(emitted(w)).toHaveLength(0)
+    expect(panel()).not.toBeNull()
+    await keyOn(input(w).element, 'ArrowDown')
+    await keyOn(document.activeElement, 'ArrowDown') // 21 Dec, a Monday
+    await keyOn(document.activeElement, 'ArrowLeft') // 20 Dec is disabled but still reachable by keyboard
+    await keyOn(document.activeElement, 'Enter')
+    expect(emitted(w)).toHaveLength(0)
+    await click(cell('2026-12-15'))
+    expect(emitted(w)).toHaveLength(1)
+  })
+
+  it('types a date and commits it on Enter; an invalid text goes back on blur', async () => {
+    const v = ref<unknown>(dayjs('2026-12-14'))
+    const w = mountWith('<IDatePicker v-model="v" />', { v })
+    const el = input(w)
+    await el.setValue('2027-01-05')
+    await keyOn(el.element, 'Enter')
+    expect((v.value as dayjs.Dayjs).format('YYYY-MM-DD')).toBe('2027-01-05')
+    await el.setValue('nonsense')
+    await el.trigger('blur')
+    await flushPromises()
+    expect(el.element.value).toBe('2027-01-05')
+  })
+
+  it('clears with allowClear and emits null', async () => {
+    const v = ref<unknown>(dayjs('2026-12-14'))
+    const w = mountWith('<IDatePicker v-model="v" />', { v })
+    await w.get('[data-part="clear"]').trigger('click')
+    expect(v.value).toBeNull()
+  })
+
+  it('showTime commits on OK with the time chosen', async () => {
+    const v = ref<unknown>(dayjs('2026-12-14 08:30:00'))
+    const w = mountWith('<IDatePicker v-model="v" show-time />', { v })
+    await open(w)
+    await click(cell('2026-12-15'))
+    expect(panel()).not.toBeNull() // with time, a day alone does not commit
+    await click(document.body.querySelector('[role="listbox"][data-column="hour"] [role="option"][data-value="9"]'))
+    await click(document.body.querySelector('[data-part="ok"]'))
+    expect((v.value as dayjs.Dayjs).format('YYYY-MM-DD HH:mm')).toBe('2026-12-15 09:30')
+  })
+
+  it('presets set the value', async () => {
+    const v = ref<unknown>(null)
+    const presets = [{ label: 'Christmas', value: dayjs('2026-12-25') }]
+    const w = mountWith('<IDatePicker v-model="v" :presets="presets" />', { v, presets })
+    await open(w)
+    await click(document.body.querySelector('[data-part="preset"]'))
+    expect((v.value as dayjs.Dayjs).format('YYYY-MM-DD')).toBe('2026-12-25')
+  })
+
+  it('month, quarter and year pickers choose a period', async () => {
+    const v = ref<unknown>(null)
+    const w = mountWith('<IDatePicker v-model="v" picker="month" value-format="YYYY-MM" />', { v })
+    await open(w)
+    await click(document.body.querySelector('[role="gridcell"][data-month="2026-03"]') ?? document.body.querySelector('[role="gridcell"][data-month$="-03"]'))
+    expect(String(v.value)).toMatch(/^\d{4}-03$/)
+    const q = ref<unknown>(null)
+    const w2 = mountWith('<IDatePicker v-model="q" picker="quarter" value-format="YYYY-[Q]Q" />', { q })
+    await open(w2)
+    await click(document.body.querySelector('[role="gridcell"][data-quarter$="-Q2"]'))
+    expect(String(q.value)).toMatch(/^\d{4}-Q2$/)
+  })
+
+  it('vi-VN month names from Intl', async () => {
+    const w = mountWith('<IDatePicker :model-value="v" />', { v: dayjs('2026-12-14') }, { locale: () => 'vi-VN' })
+    await open(w)
+    const intl = (opts: Intl.DateTimeFormatOptions, d: Date) => new Intl.DateTimeFormat('vi-VN', opts).format(d)
+    expect(panel()!.querySelector('[data-part="month"]')!.textContent).toBe(intl({ month: 'long' }, new Date(2026, 11, 1)))
+    const heads = [...panel()!.querySelectorAll('[role="columnheader"] [data-part="weekday"]')].map((h) => h.textContent)
+    expect(heads).toEqual([1, 2, 3, 4, 5, 6, 7].map((n) => intl({ weekday: 'short' }, new Date(2026, 11, 13 + n)))) // week starts on Monday
+    await click(panel()!.querySelector('[data-part="month"]'))
+    const months = [...panel()!.querySelectorAll('[role="gridcell"]')].map((c) => c.textContent!.trim())
+    expect(months).toEqual(Array.from({ length: 12 }, (_, i) => intl({ month: 'short' }, new Date(2026, i, 1))))
+  })
+
+  it('the field is a combobox that owns a dialog', async () => {
+    const w = mountWith('<IDatePicker :model-value="v" aria-label="Start" />', { v: dayjs('2026-12-14') })
+    const el = input(w)
+    expect(el.attributes('aria-haspopup')).toBe('dialog')
+    expect(el.attributes('aria-expanded')).toBe('false')
+    await open(w)
+    expect(el.attributes('aria-expanded')).toBe('true')
+    expect(el.attributes('aria-controls')).toBe(panel()!.id)
+    expect(panel()!.querySelector('[role="grid"]')!.getAttribute('aria-labelledby')).toBeTruthy()
+  })
+})
+
+describe('clearing without the pointer', () => {
+  it('emptying the text and pressing Enter or leaving the field clears the value', async () => {
+    const v = ref<unknown>(dayjs('2026-12-14'))
+    const w = mountWith('<IDatePicker v-model="v" />', { v })
+    await input(w).setValue('')
+    await keyOn(input(w).element, 'Enter')
+    expect(v.value).toBeNull()
+    v.value = dayjs('2026-12-14')
+    await flushPromises()
+    await input(w).setValue('')
+    await input(w).trigger('blur')
+    await flushPromises()
+    expect(v.value).toBeNull()
+  })
+
+  it('without allowClear emptied text goes back to the value', async () => {
+    const v = ref<unknown>(dayjs('2026-12-14'))
+    const w = mountWith('<IDatePicker v-model="v" :allow-clear="false" />', { v })
+    await input(w).setValue('')
+    await input(w).trigger('blur')
+    await flushPromises()
+    expect(dayjs.isDayjs(v.value)).toBe(true)
+    expect(input(w).element.value).toBe('2026-12-14')
+  })
+
+  it('time and range pickers clear the same way', async () => {
+    const t = ref<unknown>('08:30')
+    const r = ref<unknown>([dayjs('2026-12-10'), dayjs('2026-12-14')])
+    const w = mountWith('<ITimePicker v-model="t" format="HH:mm" value-format="HH:mm" /><IRangePicker v-model="r" />', { t, r })
+    await input(w, 0).setValue('')
+    await input(w, 0).trigger('blur')
+    await flushPromises()
+    expect(t.value).toBeNull()
+    await input(w, 1).setValue('')
+    await input(w, 1).trigger('blur')
+    await flushPromises()
+    expect(r.value).not.toBeNull() // one end emptied: back to the value
+    await input(w, 1).setValue('')
+    await input(w, 2).setValue('')
+    await keyOn(input(w, 2).element, 'Enter')
+    expect(r.value).toBeNull()
+  })
+})
+
+describe('picker panel', () => {
+  it('uses the floating layer of the select, with the expressive switches', async () => {
+    const w = mountWith('<IDatePicker :model-value="v" />', { v: dayjs('2026-12-14') })
+    await open(w)
+    const classes = [...panel()!.classList]
+    // Same placement classes as the select's list: fixed, the top layer's z-index, the pop-in and the frosted surface.
+    for (const c of ['fixed', 'z-2100', 'expressive:animate-pop-in', 'depth:bg-glass', 'depth:backdrop-blur-md']) expect(classes, c).toContain(c)
+    // Every expressive class sits behind a variant: with the switches off nothing of it applies.
+    expect(classes.filter((c) => /pop-in|glass|backdrop|lift/.test(c)).every((c) => /^(expressive|depth):/.test(c))).toBe(true)
+    expect(panel()!.querySelector('style')).toBeNull()
+  })
+})
+
+describe('IRangePicker', () => {
+  it('range keeps start before end', async () => {
+    const v = ref<unknown>(null)
+    const w = mountWith('<IRangePicker v-model="v" />', { v })
+    await open(w, 0)
+    document.body.querySelector('[data-part="header"]')
+    // The month of the field's first open is the current month: use the first enabled in-month cell and a later one.
+    const cells = [...document.body.querySelectorAll<HTMLElement>('[role="gridcell"]:not([data-outside])')]
+    const early = cells[3]!.dataset.date!
+    const late = cells[20]!.dataset.date!
+    await click(cell(late)) // the later day first
+    await click(cell(early))
+    const [start, end] = v.value as dayjs.Dayjs[]
+    expect(dayjs.isDayjs(start) && dayjs.isDayjs(end)).toBe(true)
+    expect(start!.format('YYYY-MM-DD')).toBe(early)
+    expect(end!.format('YYYY-MM-DD')).toBe(late)
+    expect(start!.isAfter(end!)).toBe(false)
+    expect(panel()).toBeNull()
+  })
+
+  it('shows the range between the start and the day under the pointer or focus', async () => {
+    const w = mountWith('<IRangePicker :model-value="v" />', { v: [dayjs('2026-12-10'), dayjs('2026-12-14')] })
+    await open(w)
+    expect(cell('2026-12-12')!.getAttribute('data-in-range')).toBe('true')
+    expect(cell('2026-12-15')!.getAttribute('data-in-range')).toBeNull()
+  })
+
+  it('formats strings with valueFormat', async () => {
+    const v = ref<unknown>(['2026-12-10', '2026-12-14'])
+    const w = mountWith('<IRangePicker v-model="v" value-format="YYYY-MM-DD" />', { v })
+    expect(input(w, 0).element.value).toBe('2026-12-10')
+    expect(input(w, 1).element.value).toBe('2026-12-14')
+    await open(w)
+    await click(cell('2026-12-20'))
+    await click(cell('2026-12-22'))
+    expect(v.value).toEqual(['2026-12-20', '2026-12-22'])
+  })
+})
+
+describe('ITimePicker', () => {
+  it('chooses hour, minute and second and commits on OK', async () => {
+    const v = ref<unknown>(dayjs('2026-12-14 08:30:15'))
+    const w = mountWith('<ITimePicker v-model="v" />', { v })
+    expect(input(w).element.value).toBe('08:30:15')
+    await open(w)
+    await click(document.body.querySelector('[data-column="hour"] [data-value="13"]'))
+    await click(document.body.querySelector('[data-column="minute"] [data-value="45"]'))
+    await click(document.body.querySelector('[data-part="ok"]'))
+    expect((v.value as dayjs.Dayjs).format('HH:mm:ss')).toBe('13:45:15')
+  })
+
+  it('steps and 12-hour clock', async () => {
+    const w = mountWith('<ITimePicker :model-value="v" use12-hours format="h:mm A" :minute-step="15" />', { v: dayjs('2026-12-14 15:00:00') })
+    expect(input(w).element.value).toBe('3:00 PM')
+    await open(w)
+    const minutes = [...document.body.querySelectorAll('[data-column="minute"] [role="option"]')].map((o) => o.textContent!.trim())
+    expect(minutes).toEqual(['00', '15', '30', '45'])
+    expect(document.body.querySelector('[data-column="period"] [aria-selected="true"]')!.textContent!.trim()).toBe('PM')
+    expect(document.body.querySelector('[data-column="second"]')).toBeNull() // the format has no seconds
+  })
+
+  it('arrow keys move in a column', async () => {
+    const w = mountWith('<ITimePicker :model-value="v" format="HH:mm" />', { v: dayjs('2026-12-14 08:30:00') })
+    await open(w)
+    await keyOn(input(w).element, 'ArrowDown')
+    expect(document.activeElement!.getAttribute('data-value')).toBe('8')
+    await keyOn(document.activeElement, 'ArrowDown')
+    expect(document.activeElement!.getAttribute('data-value')).toBe('9')
+    await keyOn(document.activeElement, 'ArrowRight')
+    expect(document.activeElement!.getAttribute('data-value')).toBe('30')
+    await keyOn(document.activeElement, 'Escape')
+    expect(panel()).toBeNull()
+  })
+})
+
+describe('ITimeRangePicker', () => {
+  it('keeps start before end', async () => {
+    const v = ref<unknown>(null)
+    const w = mountWith('<ITimeRangePicker v-model="v" format="HH:mm" />', { v })
+    await open(w, 0)
+    await click(document.body.querySelector('[data-column="hour"] [data-value="18"]'))
+    await click(document.body.querySelector('[data-part="ok"]'))
+    await flushPromises()
+    await click(document.body.querySelector('[data-column="hour"] [data-value="9"]'))
+    await click(document.body.querySelector('[data-part="ok"]'))
+    const [start, end] = v.value as dayjs.Dayjs[]
+    expect(start!.format('HH:mm')).toBe('09:00')
+    expect(end!.format('HH:mm')).toBe('18:00')
+  })
+})

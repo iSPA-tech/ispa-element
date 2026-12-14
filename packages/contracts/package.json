@@ -1,0 +1,49 @@
+{
+  "name": "@ispa-tech/element-contracts",
+  "version": "2026.12.0",
+  "description": "iSPA Element behavior contracts: schema, loader, header renderer and CLI.",
+  "license": "MIT",
+  "type": "module",
+  "files": [
+    "dist",
+    "schema.json",
+    "components"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema.json": "./schema.json"
+  },
+  "bin": {
+    "contracts": "./src/cli.ts"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./schema.json": "./schema.json"
+    },
+    "bin": {
+      "contracts": "./dist/cli.js"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iSPA-tech/ispa-element.git",
+    "directory": "packages/contracts"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "gray-matter": "^4.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0"
+  }
+}

@@ -1,0 +1,718 @@
+<!--
+  What it does: A data table with ant-design's column API - sorting, row selection, expandable and tree rows, fixed columns, pagination.
+  How to use it: props columns, dataSource, rowKey, pagination, loading, size, scroll, rowSelection, rowClassName, customRow, locale, showHeader, expandable, expandedRowKeys, defaultExpandedRowKeys, defaultExpandAllRows, rowExpandable; slots bodyCell, headerCell, emptyText, expandedRowRender; events change, expand, expandedRowsChange, update:expandedRowKeys.
+  Footprint: fluid, height header and rows 39px small (8px padding), 47px middle (12px 8px), 55px large (16px); 32px selection column, 48px expand column; empty body 151px small (ant-design simple empty, 32px margins).
+  Needs: checkbox, radio, empty, pagination, spin.
+  Docs: https://element.ispa.io/components/table
+-->
+<script setup lang="ts">
+import { cellValue, nextSortOrder, pageRecords, rowKeyOf, sortRecords, type SortOrder } from '@ispa-tech/element-core'
+import { Comment, computed, Fragment, nextTick, onBeforeUnmount, onMounted, onUpdated, provide, ref, Text, useSlots, watch, type PropType, type VNode, type VNodeChild } from 'vue'
+import { applyImportant, cssLength } from '../composables/modal-dialog'
+import { useIspaConfig } from '../config'
+import { useExpressiveMotion } from '../composables/expressive'
+import { useScreens, type Screen } from '../containers-breakpoint'
+import { FORM_ITEM } from '../form-context'
+import ICheckbox from './i-checkbox.vue'
+import IEmpty from './i-empty.vue'
+import IPagination from './i-pagination.vue'
+import IRadio from './i-radio.vue'
+import ISkeleton from './i-skeleton.vue'
+import ISpin from './i-spin.vue'
+
+defineOptions({ name: 'ITable' })
+
+type Row = Record<string, unknown>
+type Key = string | number
+export type TableColumn = {
+  title?: unknown
+  dataIndex?: string | number | Array<string | number>
+  key?: Key
+  width?: number | string
+  fixed?: boolean | 'left' | 'right'
+  align?: 'left' | 'center' | 'right'
+  ellipsis?: boolean
+  sorter?: boolean | ((a: Row, b: Row) => number)
+  sortOrder?: SortOrder
+  defaultSortOrder?: SortOrder
+  sortDirections?: SortOrder[]
+  customRender?: (info: { text: unknown; value: unknown; record: Row; index: number; column: TableColumn }) => VNodeChild
+  responsive?: Screen[]
+  className?: string
+  class?: string
+  /** Columns under this one: it becomes a header group. */
+  children?: TableColumn[]
+  [extra: string]: unknown
+}
+type Pagination = {
+  current?: number
+  pageSize?: number
+  total?: number
+  defaultCurrent?: number
+  defaultPageSize?: number
+  showSizeChanger?: boolean
+  pageSizeOptions?: Array<string | number>
+  showTotal?: (total: number, range: [number, number]) => string
+  showLessItems?: boolean
+  hideOnSinglePage?: boolean
+  simple?: boolean
+  disabled?: boolean
+  size?: string
+  position?: string[]
+  onChange?: (page: number, pageSize: number) => void
+  onShowSizeChange?: (current: number, size: number) => void
+  [extra: string]: unknown
+}
+type RowSelection = {
+  type?: 'checkbox' | 'radio'
+  selectedRowKeys?: Key[]
+  onChange?: (keys: Key[], rows: Row[]) => void
+  onSelect?: (record: Row, selected: boolean, rows: Row[], event: Event) => void
+  onSelectAll?: (selected: boolean, rows: Row[], changeRows: Row[]) => void
+  getCheckboxProps?: (record: Row) => { disabled?: boolean; [extra: string]: unknown }
+  hideSelectAll?: boolean
+  columnWidth?: number | string
+  fixed?: boolean
+}
+type Expandable = {
+  expandedRowKeys?: Key[]
+  defaultExpandedRowKeys?: Key[]
+  defaultExpandAllRows?: boolean
+  rowExpandable?: (record: Row) => boolean
+  expandedRowRender?: (info: { record: Row; index: number; indent: number; expanded: boolean }) => VNodeChild
+  childrenColumnName?: string
+}
+
+const props = defineProps({
+  columns: { type: Array as PropType<TableColumn[]>, default: () => [] },
+  dataSource: { type: Array as PropType<Row[]>, default: () => [] },
+  /** The field that identifies a record, or a function of the record and its index. */
+  rowKey: { type: [String, Function] as PropType<string | ((record: Row, index: number) => Key)>, default: 'key' },
+  /** ant-design's pagination object, or `false` for none. Left out, ten records a page. */
+  pagination: { type: [Object, Boolean] as PropType<Pagination | false>, default: undefined },
+  loading: { type: [Boolean, Object] as PropType<boolean | { spinning?: boolean }>, default: false },
+  size: { type: String as PropType<'large' | 'middle' | 'small'>, default: 'large' },
+  /** `x` scrolls sideways past that width (`'max-content'` fits the content); `y` caps the body height. */
+  scroll: { type: Object as PropType<{ x?: number | string | boolean; y?: number | string }>, default: undefined },
+  rowSelection: { type: Object as PropType<RowSelection>, default: undefined },
+  rowClassName: { type: [String, Function] as PropType<string | ((record: Row, index: number) => string)>, default: undefined },
+  /** Attributes and listeners of a row: `(record, index) => ({ onClick })`. */
+  customRow: { type: Function as PropType<(record: Row, index: number) => Record<string, unknown>>, default: undefined },
+  locale: { type: Object as PropType<{ emptyText?: string }>, default: undefined },
+  showHeader: { type: Boolean, default: true },
+  expandable: { type: Object as PropType<Expandable>, default: undefined },
+  expandedRowKeys: { type: Array as PropType<Key[]>, default: undefined },
+  defaultExpandedRowKeys: { type: Array as PropType<Key[]>, default: undefined },
+  defaultExpandAllRows: { type: Boolean, default: false },
+  rowExpandable: { type: Function as PropType<(record: Row) => boolean>, default: undefined },
+})
+
+const emit = defineEmits(['change', 'expand', 'expandedRowsChange', 'update:expandedRowKeys'])
+const slots = useSlots()
+const config = useIspaConfig()
+const t = (key: string, fallback: string) => config.t(`ispa.table.${key}`, fallback)
+// A checkbox in a row is not the control of a form item around the table.
+provide(FORM_ITEM, null)
+
+// ---------------------------------------------------------------- columns
+const screens = useScreens()
+const columnKey = (column: TableColumn, index: number): Key =>
+  column.key ?? (Array.isArray(column.dataIndex) ? column.dataIndex.join('.') : column.dataIndex) ?? `col-${index}`
+const shown = (column: TableColumn) => {
+  const known = Object.keys(screens.value).length > 0
+  return !column.responsive || !known || column.responsive.some((s) => screens.value[s])
+}
+const isGroup = (column: TableColumn) => Array.isArray(column.children) && column.children.length > 0
+// A header group keeps only its shown columns, and goes when none is left.
+const shownTree = (columns: TableColumn[]): TableColumn[] =>
+  columns.filter(shown).flatMap((column) => {
+    if (!isGroup(column)) return [column]
+    const children = shownTree(column.children!)
+    return children.length ? [{ ...column, children }] : []
+  })
+const columnTree = computed(() => shownTree(props.columns))
+const leavesOf = (columns: TableColumn[]): TableColumn[] => columns.flatMap((c) => (isGroup(c) ? leavesOf(c.children!) : [c]))
+/** The body's columns: the leaves of any header groups. */
+const visibleColumns = computed(() => leavesOf(columnTree.value))
+type HeaderCellInfo = { column: TableColumn; leaf: number; colSpan: number; rowSpan: number }
+/** ant-design's grouped header: a group spans its leaves, a leaf spans the rows below it. */
+const headerRows = computed<HeaderCellInfo[][]>(() => {
+  const depth = (columns: TableColumn[]): number => Math.max(...columns.map((c) => (isGroup(c) ? 1 + depth(c.children!) : 1)), 1)
+  const total = depth(columnTree.value)
+  const rows: HeaderCellInfo[][] = Array.from({ length: total }, () => [])
+  let leaf = 0
+  const walk = (columns: TableColumn[], level: number) => {
+    for (const column of columns) {
+      if (isGroup(column)) {
+        rows[level]!.push({ column, leaf: -1, colSpan: leavesOf(column.children!).length, rowSpan: 1 })
+        walk(column.children!, level + 1)
+      } else rows[level]!.push({ column, leaf: leaf++, colSpan: 1, rowSpan: total - level })
+    }
+  }
+  walk(columnTree.value, 0)
+  return rows
+})
+const fixedSide = (column: TableColumn) => (column.fixed === 'right' ? 'right' : column.fixed === true || column.fixed === 'left' ? 'left' : undefined)
+const anyFixedLeft = computed(() => visibleColumns.value.some((c) => fixedSide(c) === 'left'))
+const anyFixed = computed(() => visibleColumns.value.some((c) => fixedSide(c)))
+
+// ---------------------------------------------------------------- sorting
+type SortState = { key: Key | undefined; order: SortOrder }
+const controlledSort = computed(() => props.columns.some((c) => 'sortOrder' in c && c.sorter))
+const innerSort = ref<SortState>((() => {
+  const index = props.columns.findIndex((c) => c.sorter && c.defaultSortOrder)
+  return index < 0 ? { key: undefined, order: null } : { key: columnKey(props.columns[index]!, index), order: props.columns[index]!.defaultSortOrder ?? null }
+})())
+const sortState = computed<SortState>(() => {
+  if (!controlledSort.value) return innerSort.value
+  const index = props.columns.findIndex((c) => c.sorter && c.sortOrder)
+  return index < 0 ? { key: undefined, order: null } : { key: columnKey(props.columns[index]!, index), order: props.columns[index]!.sortOrder ?? null }
+})
+const orderOf = (column: TableColumn, index: number): SortOrder => (sortState.value.key === columnKey(column, index) ? sortState.value.order : null)
+const sortedColumn = computed(() => props.columns.find((c, i) => columnKey(c, i) === sortState.value.key && sortState.value.order))
+
+// ---------------------------------------------------------------- data, tree rows and pages
+const childrenName = computed(() => props.expandable?.childrenColumnName ?? 'children')
+const sortedData = computed(() => {
+  const column = sortedColumn.value
+  // `sorter: true` sorts on the server: the records stay in the order given.
+  const compare = typeof column?.sorter === 'function' ? column.sorter : undefined
+  return sortRecords(props.dataSource, compare, sortState.value.order)
+})
+
+const innerPage = ref<number>((props.pagination && props.pagination.defaultCurrent) || 1)
+const innerPageSize = ref<number>((props.pagination && props.pagination.defaultPageSize) || 10)
+const merged = computed(() => {
+  if (props.pagination === false) return false
+  const given = props.pagination ?? {}
+  return {
+    ...given,
+    current: given.current ?? innerPage.value,
+    pageSize: given.pageSize ?? innerPageSize.value,
+    // ant-design: a total of 0 (or none) counts the records given.
+    total: given.total && given.total > 0 ? given.total : sortedData.value.length,
+  }
+})
+// A page past the end (records removed) shows the last page, as ant-design does.
+const pageState = computed(() => {
+  const m = merged.value
+  if (!m) return false
+  const last = Math.max(1, Math.ceil(m.total / m.pageSize))
+  return { ...m, current: Math.min(m.current, last) }
+})
+const pageData = computed(() => pageRecords(sortedData.value, pageState.value))
+
+const keyOf = (record: Row, index: number): Key => rowKeyOf(record, index, props.rowKey)
+const childrenOf = (record: Row): Row[] => {
+  const children = record[childrenName.value]
+  return Array.isArray(children) ? (children as Row[]) : []
+}
+const isTree = computed(() => props.dataSource.some((record) => childrenOf(record).length > 0))
+
+// ---------------------------------------------------------------- expansion
+const expandedRender = computed(() => (slots.expandedRowRender ? 'slot' : props.expandable?.expandedRowRender ? 'prop' : undefined))
+const allKeys = (records: Row[], out: Key[] = []): Key[] => {
+  records.forEach((record, index) => {
+    out.push(keyOf(record, index))
+    allKeys(childrenOf(record), out)
+  })
+  return out
+}
+const innerExpanded = ref<Key[]>(
+  props.expandable?.defaultExpandedRowKeys ??
+    props.defaultExpandedRowKeys ??
+    (props.defaultExpandAllRows || props.expandable?.defaultExpandAllRows ? allKeys(props.dataSource) : []),
+)
+const expandedKeys = computed<Key[]>(() => props.expandedRowKeys ?? props.expandable?.expandedRowKeys ?? innerExpanded.value)
+const canExpand = (record: Row) => {
+  const test = props.rowExpandable ?? props.expandable?.rowExpandable
+  return test ? test(record) : true
+}
+function toggleExpand(record: Row, key: Key) {
+  const open = !expandedKeys.value.includes(key)
+  const next = open ? [...expandedKeys.value, key] : expandedKeys.value.filter((k) => k !== key)
+  innerExpanded.value = next
+  emit('expand', open, record)
+  emit('update:expandedRowKeys', next)
+  emit('expandedRowsChange', next)
+}
+
+/** The rows to draw: the page's records and, in a tree, the children of the expanded ones. */
+const rows = computed(() => {
+  const out: Array<{ record: Row; key: Key; index: number; level: number; hasChildren: boolean }> = []
+  const walk = (records: Row[], level: number) =>
+    records.forEach((record, index) => {
+      const key = keyOf(record, index)
+      const children = childrenOf(record)
+      out.push({ record, key, index, level, hasChildren: children.length > 0 })
+      if (children.length && expandedKeys.value.includes(key)) walk(children, level + 1)
+    })
+  walk(pageData.value, 0)
+  return out
+})
+
+// ---------------------------------------------------------------- selection
+const selection = computed(() => props.rowSelection)
+const innerSelected = ref<Key[]>([])
+const selectedKeys = computed<Key[]>(() => selection.value?.selectedRowKeys ?? innerSelected.value)
+const selectedSet = computed(() => new Set(selectedKeys.value))
+// Records seen on any page, so the rows of a selection that spans pages can still be reported.
+const seen = new Map<Key, Row>()
+watch(rows, (list) => list.forEach(({ record, key }) => seen.set(key, record)), { immediate: true })
+const disabledRow = (record: Row) => !!selection.value?.getCheckboxProps?.(record)?.disabled
+const pageKeys = computed(() => rows.value.filter((row) => !disabledRow(row.record)).map((row) => row.key))
+const allChecked = computed(() => pageKeys.value.length > 0 && pageKeys.value.every((key) => selectedSet.value.has(key)))
+const someChecked = computed(() => !allChecked.value && pageKeys.value.some((key) => selectedSet.value.has(key)))
+
+function commitSelection(next: Key[]) {
+  if (!selection.value?.selectedRowKeys) innerSelected.value = next
+  selection.value?.onChange?.(next, next.map((key) => seen.get(key)).filter((row): row is Row => !!row))
+}
+function selectRow(record: Row, key: Key, checked: boolean, event: Event) {
+  const radio = selection.value?.type === 'radio'
+  const next = radio ? [key] : checked ? [...selectedKeys.value.filter((k) => k !== key), key] : selectedKeys.value.filter((k) => k !== key)
+  commitSelection(next)
+  selection.value?.onSelect?.(record, checked, next.map((k) => seen.get(k)).filter((row): row is Row => !!row), event)
+}
+function selectAll(checked: boolean) {
+  const page = new Set(pageKeys.value)
+  const next = checked ? [...selectedKeys.value.filter((k) => !page.has(k)), ...pageKeys.value] : selectedKeys.value.filter((k) => !page.has(k))
+  const changed = pageKeys.value.filter((key) => selectedSet.value.has(key) !== checked)
+  commitSelection(next)
+  selection.value?.onSelectAll?.(checked, next.map((k) => seen.get(k)).filter((row): row is Row => !!row), changed.map((k) => seen.get(k)!).filter(Boolean))
+}
+
+// ---------------------------------------------------------------- events
+function sorterInfo(state: SortState) {
+  const index = props.columns.findIndex((c, i) => columnKey(c, i) === state.key)
+  const column = index < 0 ? undefined : props.columns[index]
+  return { column: state.order ? column : undefined, columnKey: state.key, field: column?.dataIndex, order: state.order ?? undefined }
+}
+type PageView = Exclude<typeof pageState.value, false>
+function emitChange(action: 'paginate' | 'sort', page: PageView | false = pageState.value, sort = sortState.value) {
+  emit('change', page === false ? {} : { ...page }, {}, sorterInfo(sort), { action, currentDataSource: sortedData.value })
+}
+function changePage(page: number, pageSize: number) {
+  const before = pageState.value
+  if (!before) return
+  innerPage.value = page
+  innerPageSize.value = pageSize
+  before.onChange?.(page, pageSize)
+  if (pageSize !== before.pageSize) before.onShowSizeChange?.(page, pageSize)
+  emitChange('paginate', { ...before, current: page, pageSize })
+}
+function toggleSort(column: TableColumn, index: number) {
+  if (!column.sorter) return
+  const key = columnKey(column, index)
+  const next: SortState = { key, order: nextSortOrder(orderOf(column, index), column.sortDirections) }
+  if (!controlledSort.value) innerSort.value = next
+  emitChange('sort', pageState.value, next)
+}
+function onHeaderKey(event: KeyboardEvent, column: TableColumn, index: number) {
+  if (event.key !== 'Enter' && event.key !== ' ') return
+  event.preventDefault()
+  toggleSort(column, index)
+}
+
+// ---------------------------------------------------------------- pagination view
+const paginationShown = computed(() => {
+  const page = pageState.value
+  if (!page || !page.total) return false
+  return !(page.hideOnSinglePage && page.total <= page.pageSize)
+})
+const paginationSize = computed(() => {
+  const page = pageState.value
+  if (page && page.size) return page.size === 'small' ? 'xs' : 'base'
+  return props.size === 'large' ? 'base' : 'xs'
+})
+const paginationAlign = computed(() => {
+  const position = (pageState.value && pageState.value.position?.[0]) || 'bottomRight'
+  return position.endsWith('Left') ? 'justify-start' : position.endsWith('Center') ? 'justify-center' : 'justify-end'
+})
+
+// ---------------------------------------------------------------- layout and look
+const PADDING = { large: 'p-4', middle: 'px-2 py-3', small: 'p-2' } as const
+// The scrolled empty box: minus the cell padding, plus 16px, whatever the size (a small table's empty row grows 16px).
+const EMPTY_SCROLL_BOX = { large: '-m-4 p-4', middle: '-mx-2 -my-3 p-4', small: '-m-2 p-4' } as const
+const SELECTION_PADDING = { large: 'px-2', middle: 'ps-0.5 pe-2', small: 'ps-0.5 pe-2' } as const
+const cellPadding = computed(() => PADDING[props.size] ?? PADDING.large)
+const selectionPadding = computed(() => SELECTION_PADDING[props.size] ?? SELECTION_PADDING.large)
+const scrollX = computed(() => props.scroll?.x)
+const scrollY = computed(() => props.scroll?.y)
+const tableFixedLayout = computed(
+  () => scrollX.value !== 'max-content' && (scrollY.value !== undefined || anyFixed.value || visibleColumns.value.some((c) => c.ellipsis)),
+)
+const ALIGN = { left: 'text-start', center: 'text-center', right: 'text-end' } as const
+const alignClass = (column: TableColumn) => (column.align ? ALIGN[column.align] : 'text-start')
+const columnClass = (column: TableColumn) => [column.className, column.class].filter(Boolean)
+const spinning = computed(() => (typeof props.loading === 'object' ? props.loading.spinning !== false : props.loading))
+// Under the expressive layer, loading shows skeleton rows (one page, at most ten) in place of the spinner overlay.
+const rootEl = ref<HTMLElement | null>(null)
+const expressive = useExpressiveMotion(() => rootEl.value)
+const skeletonOn = computed(() => spinning.value && expressive.value)
+const skeletonRows = computed(() => Math.max(1, Math.min(10, pageState.value ? pageState.value.pageSize : 10)))
+const hasExpandColumn = computed(() => !!expandedRender.value)
+const totalColumns = computed(() => visibleColumns.value.length + (selection.value ? 1 : 0) + (hasExpandColumn.value ? 1 : 0))
+
+// Header and body colours: the admin's ant-design values (2% ink header, #f0f0f0 lines on light, 6% ink for a sorted
+// header), as opaque mixes so sticky cells hide what scrolls under them.
+const HEADER_BG = 'bg-[color-mix(in_srgb,var(--color-ink)_2%,var(--color-surface))]'
+const SORTED_HEADER_BG = 'bg-[color-mix(in_srgb,var(--color-ink)_6%,var(--color-surface))]'
+const LINE = 'border-[#f0f0f0] dark:border-border'
+// Tree rows indent 15px a level (ant-design's indentSize), as literal classes for the Tailwind scanner.
+const INDENT = ['w-0', 'w-[15px]', 'w-[30px]', 'w-[45px]', 'w-[60px]', 'w-[75px]', 'w-[90px]', 'w-[105px]']
+
+// ---------------------------------------------------------------- body cells
+const isEmptyNodes = (nodes: VNode[] | undefined): boolean =>
+  !nodes ||
+  nodes.every((node) =>
+    node.type === Comment ||
+    (node.type === Text && String(node.children ?? '').trim() === '') ||
+    (node.type === Fragment && isEmptyNodes(node.children as VNode[])),
+  )
+const renderTitle = (title: unknown): VNodeChild => (typeof title === 'function' ? (title as () => VNodeChild)() : (title as VNodeChild))
+const BodyCell = (p: { column: TableColumn; record: Row; index: number }) => {
+  const text = cellValue(p.record, p.column.dataIndex as never)
+  const slotted = slots.bodyCell?.({ column: p.column, record: p.record, index: p.index, text, value: text })
+  if (!isEmptyNodes(slotted)) return slotted
+  if (p.column.customRender) return p.column.customRender({ text, value: text, record: p.record, index: p.index, column: p.column })
+  return text === undefined || text === null ? '' : typeof text === 'object' ? JSON.stringify(text) : String(text)
+}
+BodyCell.props = ['column', 'record', 'index']
+const HeaderCell = (p: { column: TableColumn; index: number }) => {
+  const slotted = slots.headerCell?.({ column: p.column, title: p.column.title, index: p.index })
+  return isEmptyNodes(slotted) ? renderTitle(p.column.title) : slotted
+}
+HeaderCell.props = ['column', 'index']
+const ExpandedRow = (p: { record: Row; index: number; level: number }) =>
+  slots.expandedRowRender
+    ? slots.expandedRowRender({ record: p.record, index: p.index, indent: p.level, expanded: true })
+    : props.expandable?.expandedRowRender?.({ record: p.record, index: p.index, indent: p.level, expanded: true })
+ExpandedRow.props = ['record', 'index', 'level']
+
+const rowClass = (record: Row, index: number) => (typeof props.rowClassName === 'function' ? props.rowClassName(record, index) : props.rowClassName)
+const rowAttrs = (record: Row, index: number) => props.customRow?.(record, index) ?? {}
+
+// ---------------------------------------------------------------- widths, scroll and fixed columns
+const tableEl = ref<HTMLTableElement>()
+const scrollEl = ref<HTMLElement>()
+const ping = ref({ left: false, right: false })
+const widthOf = (column: TableColumn) => (column.width === undefined ? undefined : cssLength(column.width))
+let tableStyleNames: string[] = []
+let bodyStyleNames: string[] = []
+const colStyleNames = new WeakMap<HTMLElement, string[]>()
+
+function layout() {
+  const table = tableEl.value
+  if (!table) return
+  const x = scrollX.value
+  const style: Record<string, string> = {}
+  // ant-design: a sideways-scrolling table is never narrower than its box (`true` keeps the natural width).
+  if (x === true) Object.assign(style, { width: 'auto', minWidth: '100%' })
+  else if (x !== undefined && x !== false) Object.assign(style, { width: x === 'max-content' ? 'max-content' : cssLength(x), minWidth: '100%' })
+  if (tableFixedLayout.value) style.tableLayout = 'fixed'
+  tableStyleNames = applyImportant(table, style, tableStyleNames)
+  if (scrollEl.value) bodyStyleNames = applyImportant(scrollEl.value, scrollY.value !== undefined ? { maxHeight: cssLength(scrollY.value), overflowY: 'auto' } : {}, bodyStyleNames)
+
+  const cols = [...table.querySelectorAll<HTMLElement>(':scope > colgroup > col')]
+  for (const col of cols) {
+    const width = col.dataset.width
+    colStyleNames.set(col, applyImportant(col, width ? { width } : {}, colStyleNames.get(col)))
+  }
+  // Sticky offsets: the width of the fixed cells before a fixed cell on its side, read from the header.
+  // A grouped header has no row of every column: measure the first body row then.
+  const header = headerRows.value.length > 1 ? table.tBodies[0]?.querySelector<HTMLTableRowElement>('tr[data-part="row"]') : table.tHead?.rows[0]
+  if (!header) return
+  const cells = [...header.cells] as HTMLElement[]
+  const measure = (cell: HTMLElement, index: number) => cell.offsetWidth || Number.parseFloat(cols[index]?.dataset.width ?? '') || 0
+  const offsets = new Map<number, Record<string, string>>()
+  let left = 0
+  cells.forEach((cell, i) => {
+    if (cell.dataset.fixed !== 'left') return
+    offsets.set(i, { left: `${left}px` })
+    left += measure(cell, i)
+  })
+  let right = 0
+  for (let i = cells.length - 1; i >= 0; i--) {
+    if (cells[i]!.dataset.fixed !== 'right') continue
+    offsets.set(i, { right: `${right}px` })
+    right += measure(cells[i]!, i)
+  }
+  for (const row of [...table.rows] as HTMLTableRowElement[]) {
+    if (row.dataset.part === 'expanded-row' || row.dataset.part === 'empty-row') continue
+    ;([...row.cells] as HTMLElement[]).forEach((cell, i) => {
+      const offset = offsets.get(i)
+      if (offset) colStyleNames.set(cell, applyImportant(cell, offset, colStyleNames.get(cell)))
+    })
+  }
+  onScroll()
+}
+function onScroll() {
+  const el = scrollEl.value
+  if (!el) return
+  ping.value = { left: el.scrollLeft > 0, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 1 }
+}
+let observer: ResizeObserver | undefined
+onMounted(() => {
+  layout()
+  if (typeof ResizeObserver !== 'undefined' && tableEl.value) {
+    observer = new ResizeObserver(() => layout())
+    observer.observe(tableEl.value)
+  }
+})
+onUpdated(() => nextTick(layout))
+onBeforeUnmount(() => observer?.disconnect())
+
+const lastLeft = computed(() => {
+  let last = -1
+  visibleColumns.value.forEach((c, i) => fixedSide(c) === 'left' && (last = i))
+  return last
+})
+const firstRight = computed(() => visibleColumns.value.findIndex((c) => fixedSide(c) === 'right'))
+const fixedClass = (column: TableColumn, index: number) => {
+  const side = fixedSide(column)
+  if (!side) return ''
+  const shadow =
+    side === 'left' && index === lastLeft.value && ping.value.left
+      ? 'after:pointer-events-none after:absolute after:inset-y-0 after:end-0 after:w-[30px] after:translate-x-full after:shadow-[inset_10px_0_8px_-8px_rgb(5_5_5/0.06)]'
+      : side === 'right' && index === firstRight.value && ping.value.right
+        ? 'after:pointer-events-none after:absolute after:inset-y-0 after:start-0 after:w-[30px] after:-translate-x-full after:shadow-[inset_-10px_0_8px_-8px_rgb(5_5_5/0.06)]'
+        : ''
+  return `sticky z-[2] ${shadow}`
+}
+const sortLabel = (order: SortOrder) =>
+  order === 'ascend' ? t('sortDesc', 'Click to sort descending') : order === 'descend' ? t('cancelSort', 'Click to cancel sorting') : t('sortAsc', 'Click to sort ascending')
+const ariaSort = (order: SortOrder) => (order === 'ascend' ? 'ascending' : order === 'descend' ? 'descending' : undefined)
+
+defineExpose({ selectedRowKeys: selectedKeys })
+</script>
+
+<template>
+  <div ref="rootEl" class="i-table clear-both max-w-full" :data-size="size" :aria-busy="skeletonOn ? 'true' : undefined">
+    <ISpin :spinning="spinning && !skeletonOn">
+      <div class="relative rounded-t-[10px] bg-surface text-sm/[1.5714285714285714] text-ink/88" data-part="container">
+        <div ref="scrollEl" :class="scrollX !== undefined && scrollX !== false ? 'overflow-x-auto' : ''" data-part="scroll" @scroll.passive="onScroll">
+          <table ref="tableEl" class="w-full border-separate border-spacing-0 text-start">
+            <colgroup>
+              <col v-if="hasExpandColumn" data-width="48px" />
+              <col v-if="selection" :data-width="cssLength(selection.columnWidth ?? 32)" />
+              <col v-for="(column, i) in visibleColumns" :key="columnKey(column, i)" :data-width="widthOf(column)" />
+            </colgroup>
+            <thead v-if="showHeader" :class="scrollY !== undefined ? 'sticky top-0 z-[3]' : ''" data-part="thead">
+              <tr v-for="(cells, r) in headerRows" :key="r">
+                <th
+                  v-if="hasExpandColumn && r === 0"
+                  :rowspan="headerRows.length > 1 ? headerRows.length : undefined"
+                  :class="[HEADER_BG, LINE, cellPadding, 'border-b first:rounded-ss-[10px]', anyFixedLeft ? 'sticky z-[2]' : '']"
+                  :data-fixed="anyFixedLeft ? 'left' : undefined"
+                  data-part="expand-th"
+                />
+                <th
+                  v-if="selection && r === 0"
+                  :rowspan="headerRows.length > 1 ? headerRows.length : undefined"
+                  scope="col"
+                  :class="[HEADER_BG, LINE, selectionPadding, 'border-b text-center first:rounded-ss-[10px]', size === 'large' ? 'py-4' : size === 'middle' ? 'py-3' : 'py-2', anyFixedLeft || selection.fixed ? 'sticky z-[3]' : '']"
+                  :data-fixed="anyFixedLeft || selection.fixed ? 'left' : undefined"
+                  data-part="selection"
+                >
+                  <ICheckbox
+                    v-if="selection.type !== 'radio' && !selection.hideSelectAll"
+                    :model-value="allChecked"
+                    :indeterminate="someChecked"
+                    :disabled="!pageKeys.length"
+                    :aria-label="t('selectAll', 'Select all')"
+                    @update:model-value="selectAll"
+                  />
+                </th>
+                <template v-for="(cell, c) in cells" :key="c">
+                <th
+                  v-if="cell.leaf < 0"
+                  scope="colgroup"
+                  :colspan="cell.colSpan"
+                  :class="[
+                    HEADER_BG,
+                    LINE,
+                    cellPadding,
+                    cell.column.align ? alignClass(cell.column) : 'text-center',
+                    columnClass(cell.column),
+                    'relative border-b font-semibold break-words text-ink/88',
+                    r === 0 ? 'first:rounded-ss-[10px] last:rounded-se-[10px]' : '',
+                    c < cells.length - 1
+                      ? 'before:absolute before:end-0 before:top-1/2 before:h-[1.6em] before:w-px before:-translate-y-1/2 before:bg-[#f0f0f0] dark:before:bg-border'
+                      : '',
+                  ]"
+                  data-part="th-group"
+                >
+                  <HeaderCell :column="cell.column" :index="-1" />
+                </th>
+                <th
+                  v-else
+                  scope="col"
+                  :rowspan="cell.rowSpan > 1 ? cell.rowSpan : undefined"
+                  :class="[
+                    orderOf(cell.column, cell.leaf) ? SORTED_HEADER_BG : HEADER_BG,
+                    LINE,
+                    cellPadding,
+                    alignClass(cell.column),
+                    columnClass(cell.column),
+                    fixedClass(cell.column, cell.leaf),
+                    'relative border-b font-semibold break-words text-ink/88',
+                    r === 0 ? 'first:rounded-ss-[10px] last:rounded-se-[10px]' : '',
+                    c < cells.length - 1 && !orderOf(cell.column, cell.leaf)
+                      ? 'before:absolute before:end-0 before:top-1/2 before:h-[1.6em] before:w-px before:-translate-y-1/2 before:bg-[#f0f0f0] dark:before:bg-border'
+                      : '',
+                    cell.column.sorter ? 'cursor-pointer hover:bg-[color-mix(in_srgb,var(--color-ink)_6%,var(--color-surface))] hover:before:bg-transparent focus-visible:text-primary-ink' : '',
+                    cell.column.ellipsis ? 'truncate' : '',
+                  ]"
+                  :data-fixed="fixedSide(cell.column)"
+                  :aria-sort="cell.column.sorter ? ariaSort(orderOf(cell.column, cell.leaf)) : undefined"
+                  :tabindex="cell.column.sorter ? 0 : undefined"
+                  :title="cell.column.sorter ? sortLabel(orderOf(cell.column, cell.leaf)) : undefined"
+                  data-part="th"
+                  @click="toggleSort(cell.column, cell.leaf)"
+                  @keydown="onHeaderKey($event, cell.column, cell.leaf)"
+                >
+                  <div v-if="cell.column.sorter" class="flex flex-auto items-center justify-between" data-part="sorters">
+                    <span class="relative z-[1] min-w-0 flex-1"><HeaderCell :column="cell.column" :index="cell.leaf" /></span>
+                    <span class="ms-1 inline-flex flex-col items-center text-ink/30" aria-hidden="true" data-part="sorter">
+                      <svg viewBox="0 0 1024 1024" class="size-3" :class="orderOf(cell.column, cell.leaf) === 'ascend' ? 'text-primary expressive:animate-caret-turn' : ''" fill="currentColor">
+                        <path d="M858.9 689L530.5 308.2c-9.4-10.9-27.5-10.9-37 0L165.1 689c-12.2 14.2-1.2 35 18.5 35h656.8c19.7 0 30.7-20.8 18.5-35z" />
+                      </svg>
+                      <svg viewBox="0 0 1024 1024" class="-mt-[0.3em] size-3" :class="orderOf(cell.column, cell.leaf) === 'descend' ? 'text-primary expressive:animate-caret-turn' : ''" fill="currentColor">
+                        <path d="M840.4 300H183.6c-19.7 0-30.7 20.8-18.5 35l328.4 380.8c9.4 10.9 27.5 10.9 37 0L858.9 335c12.2-14.2 1.2-35-18.5-35z" />
+                      </svg>
+                    </span>
+                  </div>
+                  <HeaderCell v-else :column="cell.column" :index="cell.leaf" />
+                </th>
+                </template>
+              </tr>
+            </thead>
+            <tbody data-part="tbody">
+              <template v-if="skeletonOn">
+                <tr v-for="n in skeletonRows" :key="`skeleton-${n}`" aria-hidden="true" data-part="skeleton-row">
+                  <td v-for="c in totalColumns" :key="c" :class="[LINE, cellPadding, 'border-b']"><ISkeleton :lines="1" /></td>
+                </tr>
+              </template>
+              <template v-else v-for="row in rows" :key="row.key">
+                <tr
+                  v-bind="rowAttrs(row.record, row.index)"
+                  :class="[
+                    rowClass(row.record, row.index),
+                    'group/row expressive:[&>td]:transition-colors expressive:[&>td]:duration-100',
+                    selectedSet.has(row.key)
+                      ? '[&>td]:bg-primary-soft hover:[&>td]:bg-[color-mix(in_srgb,var(--color-primary)_14%,var(--color-surface))] expressive:[&>td]:duration-fast'
+                      : 'hover:[&>td]:bg-[color-mix(in_srgb,var(--color-ink)_2%,var(--color-surface))]',
+                  ]"
+                  :data-row-key="row.key"
+                  :aria-selected="selection ? selectedSet.has(row.key) : undefined"
+                  data-part="row"
+                >
+                  <td v-if="hasExpandColumn" :class="[LINE, cellPadding, 'border-b bg-surface text-center', anyFixedLeft ? 'sticky z-[2]' : '']">
+                    <button
+                      v-if="row.level === 0 && canExpand(row.record)"
+                      type="button"
+                      class="relative inline-flex size-[17px] scale-[0.94] items-center justify-center rounded-sm border border-[#f0f0f0] bg-surface align-[-3px] text-ink/88 hover:border-current focus-visible:border-current dark:border-border"
+                      :aria-expanded="expandedKeys.includes(row.key)"
+                      :aria-label="expandedKeys.includes(row.key) ? t('collapse', 'Collapse row') : t('expand', 'Expand row')"
+                      data-part="expand"
+                      @click.stop="toggleExpand(row.record, row.key)"
+                    >
+                      <span class="absolute inset-x-[3px] top-[7px] h-px bg-current" />
+                      <span v-if="!expandedKeys.includes(row.key)" class="absolute inset-y-[3px] start-[7px] w-px bg-current" />
+                    </button>
+                  </td>
+                  <td
+                    v-if="selection"
+                    :class="[LINE, selectionPadding, size === 'large' ? 'py-4' : size === 'middle' ? 'py-3' : 'py-2', 'border-b bg-surface text-center', anyFixedLeft || selection.fixed ? 'sticky z-[2]' : '']"
+                    data-part="selection-cell"
+                  >
+                    <IRadio
+                      v-if="selection.type === 'radio'"
+                      :checked="selectedSet.has(row.key)"
+                      :disabled="disabledRow(row.record)"
+                      :aria-label="t('selectRow', 'Select row')"
+                      @change="(event: Event) => selectRow(row.record, row.key, true, event)"
+                    />
+                    <ICheckbox
+                      v-else
+                      :model-value="selectedSet.has(row.key)"
+                      :disabled="disabledRow(row.record)"
+                      :aria-label="t('selectRow', 'Select row')"
+                      @change="(event: Event) => selectRow(row.record, row.key, (event.target as HTMLInputElement).checked, event)"
+                    />
+                  </td>
+                  <td
+                    v-for="(column, i) in visibleColumns"
+                    :key="columnKey(column, i)"
+                    :class="[
+                      LINE,
+                      cellPadding,
+                      alignClass(column),
+                      columnClass(column),
+                      fixedClass(column, i),
+                      'border-b break-words transition-colors duration-fast motion-reduce:transition-none',
+                      fixedSide(column) ? 'bg-surface' : orderOf(column, i) ? HEADER_BG : '',
+                      column.ellipsis ? 'truncate' : '',
+                    ]"
+                    data-part="td"
+                  >
+                    <template v-if="i === 0 && isTree">
+                      <!-- ant-design floats the indent and the button, so block content sits beside them. -->
+                      <span class="float-start h-px" :class="INDENT[Math.min(row.level, INDENT.length - 1)]" data-part="indent" />
+                      <button
+                        v-if="row.hasChildren"
+                        type="button"
+                        class="relative float-start me-2 mt-[2.5px] flex size-[17px] scale-[0.94] items-center justify-center rounded-sm border border-[#f0f0f0] bg-surface hover:border-current dark:border-border"
+                        :aria-expanded="expandedKeys.includes(row.key)"
+                        :aria-label="expandedKeys.includes(row.key) ? t('collapse', 'Collapse row') : t('expand', 'Expand row')"
+                        data-part="tree-expand"
+                        @click.stop="toggleExpand(row.record, row.key)"
+                      >
+                        <span class="absolute inset-x-[3px] top-[7px] h-px bg-current" />
+                        <span v-if="!expandedKeys.includes(row.key)" class="absolute inset-y-[3px] start-[7px] w-px bg-current" />
+                      </button>
+                      <span v-else class="float-start me-2 mt-[2.5px] h-[17px] w-[17px]" />
+                    </template>
+                    <BodyCell :column="column" :record="row.record" :index="row.index" />
+                  </td>
+                </tr>
+                <tr v-if="hasExpandColumn && row.level === 0 && expandedKeys.includes(row.key)" data-part="expanded-row">
+                  <td :colspan="totalColumns" :class="[LINE, cellPadding, 'border-b bg-[color-mix(in_srgb,var(--color-ink)_2%,var(--color-surface))]']">
+                    <ExpandedRow :record="row.record" :index="row.index" :level="row.level" />
+                  </td>
+                </tr>
+              </template>
+              <tr v-if="!rows.length && !skeletonOn" data-part="empty-row">
+                <td :colspan="totalColumns" :class="[LINE, cellPadding, 'border-b text-center text-ink-faint']" data-part="empty">
+                  <!-- ant-design's sideways-scroll placeholder box: the cell padding taken back, 16px of its own. -->
+                  <div :class="scrollX !== undefined && scrollX !== false ? EMPTY_SCROLL_BOX[size] ?? EMPTY_SCROLL_BOX.large : ''">
+                    <slot name="emptyText">
+                      <template v-if="locale?.emptyText">{{ locale.emptyText }}</template>
+                      <IEmpty v-else simple class="my-8" />
+                    </slot>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </ISpin>
+    <IPagination
+      v-if="paginationShown && pageState"
+      :class="['mt-4 flex', paginationAlign]"
+      :model-value="pageState.current"
+      :page-size="pageState.pageSize"
+      :total="pageState.total"
+      :size="paginationSize"
+      :show-size-changer="pageState.showSizeChanger"
+      :page-size-options="pageState.pageSizeOptions"
+      :show-total="pageState.showTotal"
+      :show-less-items="pageState.showLessItems"
+      :simple="pageState.simple"
+      :disabled="pageState.disabled"
+      @change="changePage"
+    />
+  </div>
+</template>

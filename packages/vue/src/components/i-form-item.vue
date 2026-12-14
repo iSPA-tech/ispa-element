@@ -1,0 +1,245 @@
+<!--
+  What it does: One field of an i-form - the label, the control, its validation message and an extra line.
+  How to use it: props name, label, rules, required, help, extra, validateStatus, labelCol, wrapperCol, colon, labelSpacing, htmlFor, noStyle, validateFirst, validateTrigger; slots default, label, help, extra; events none.
+  Footprint: fluid, height 62px vertical (22px label, 8px gap, 32px control), 32px horizontal; 24px bottom margin, which the message takes when there is one.
+  Needs: form.
+  Docs: https://element.ispa.io/components/form-item
+-->
+<script setup lang="ts">
+import { cloneValue, getValue, rulesForTrigger, setValue, toNamePath, validateValue, type FormRule, type NamePath, type RuleResult } from '@ispa-tech/element-core'
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, provide, ref, useSlots, watch, watchEffect, type PropType } from 'vue'
+import { applyImportant } from '../composables/modal-dialog'
+import { useIspaConfig } from '../config'
+import { FORM, FORM_ITEM, type FormCol, type FormFieldEntry, type LabelSpacing } from '../form-context'
+import type { FormFieldContext } from '../form-field'
+
+defineOptions({ name: 'IFormItem', inheritAttrs: false })
+
+const props = defineProps({
+  /** Path of the value in the form's model: `'title'` or `['address', 'city']`. Without it nothing is validated. */
+  name: { type: [String, Number, Array] as PropType<NamePath>, default: undefined },
+  label: { type: String, default: undefined },
+  /** Rules of this item. They replace the form's rules for the same name. */
+  rules: { type: [Object, Array] as PropType<FormRule | FormRule[]>, default: undefined },
+  /** Shows the star; with a name and no required rule, adds one. */
+  required: { type: Boolean, default: undefined },
+  /** A message shown instead of the validation errors. */
+  help: { type: String, default: undefined },
+  /** A grey line under the control. */
+  extra: { type: String, default: undefined },
+  /** `error`, `warning`, `success` or `validating`, set by the page instead of the rules. */
+  validateStatus: { type: String, default: undefined },
+  labelCol: { type: Object as PropType<FormCol>, default: undefined },
+  wrapperCol: { type: Object as PropType<FormCol>, default: undefined },
+  colon: { type: Boolean, default: undefined },
+  /** Space under the label in the vertical layout; the form's by default. */
+  labelSpacing: { type: String as PropType<LabelSpacing>, default: undefined },
+  /** The id the label points at. Defaults to the id the item gives its control. */
+  htmlFor: { type: String, default: undefined },
+  /** Only the control: no label, no message, no margin. The rules still run. */
+  noStyle: { type: Boolean, default: false },
+  /** Stop at the first failing rule. */
+  validateFirst: { type: Boolean, default: false },
+  validateTrigger: { type: [String, Array] as PropType<string | string[]>, default: undefined },
+})
+
+// antd's 24px item gap at zero specificity, like antd's layered style: a margin
+// class on the item wins, and a parent's space-y-* replaces it (pages tighten a
+// column of fields that way) except on the last child, as with antd. In an i-box
+// the items keep the gap (the box's own spacing lost to antd's margin) but the last
+// one has none, as the box's last-child rule beat antd's margin.
+const BOTTOM_GAP = '[:where(:not([class*=space-y-])>&:not(:last-child))]:mb-6 [:where(:not(.i-box)>&:last-child)]:mb-6'
+const HELP_GAP = '[:where(&)]:mb-0'
+
+const slots = useSlots()
+const config = useIspaConfig()
+const form = inject(FORM, null)
+
+const namePath = computed(() => toNamePath(props.name))
+const fieldId = computed(() => {
+  if (!namePath.value.length) return undefined
+  const joined = namePath.value.join('_')
+  // ant-design's ids, which pages and tests select by: `<form name>_<path>` or `form_item_<path>`.
+  return form?.name.value ? `${form.name.value}_${joined}` : `form_item_${joined}`
+})
+const labelFor = computed(() => props.htmlFor ?? fieldId.value)
+const value = computed(() => getValue(form?.model.value, namePath.value))
+// The value the item started with: resetFields() puts it back.
+const initial = cloneValue(value.value)
+
+const trigger = computed(() => props.validateTrigger ?? form?.validateTrigger.value ?? 'change')
+const mergedRules = computed<FormRule[]>(() => {
+  const own = props.rules
+  const formRules = form?.rules.value
+  const fromForm = formRules && namePath.value.length ? (formRules[namePath.value.join('.')] ?? getValue(formRules, namePath.value)) : undefined
+  const list = ([] as FormRule[]).concat((own ?? fromForm ?? []) as FormRule | FormRule[])
+  if (list.some((rule) => rule.required) || props.required === undefined) return list
+  return [...list, { required: props.required, trigger: trigger.value }]
+})
+const isRequired = computed(() => props.required ?? mergedRules.value.some((rule) => rule.required))
+
+const errors = ref<string[]>([])
+const warnings = ref<string[]>([])
+const state = ref<string | undefined>(undefined)
+let run = 0
+// A reset writes the model; the change that write reports is not validated (ant-design's validateDisabled).
+let resetting = false
+
+const labelText = computed(() => (typeof props.label === 'string' ? props.label : props.name !== undefined ? String(props.name) : ''))
+
+async function validate(triggerName?: string): Promise<RuleResult & { name: typeof namePath.value }> {
+  const name = namePath.value
+  const rules = rulesForTrigger(mergedRules.value, triggerName, trigger.value)
+  if (!name.length || !rules.length) return { name, errors: [], warnings: [] }
+  const token = ++run
+  state.value = 'validating'
+  errors.value = []
+  const messages = { required: config.t('ispa.form.required', 'Please enter ${label}'), default: config.t('ispa.form.invalid', '${label} is not valid') }
+  const result = await validateValue(value.value, rules, { label: labelText.value, name, validateFirst: props.validateFirst, messages })
+  if (token === run) {
+    errors.value = result.errors
+    warnings.value = result.warnings
+    state.value = result.errors.length ? 'error' : 'success'
+  }
+  return { name, ...result }
+}
+
+function clear() {
+  run++
+  errors.value = []
+  warnings.value = []
+  state.value = undefined
+  resetting = false
+}
+
+function reset() {
+  clear()
+  if (!form?.model.value || !namePath.value.length) return
+  resetting = true
+  setValue(form.model.value, namePath.value, cloneValue(initial))
+  nextTick(() => (resetting = false))
+}
+
+const status = computed(() => props.validateStatus ?? (errors.value.length ? 'error' : warnings.value.length ? 'warning' : state.value) ?? '')
+const statusRef = computed(() => status.value)
+
+const context: FormFieldContext = {
+  onFieldChange: () => {
+    if (resetting) return void (resetting = false)
+    void validate('change')
+  },
+  onFieldBlur: () => void validate('blur'),
+  id: fieldId,
+  status: statusRef,
+}
+provide(FORM_ITEM, context)
+
+const root = ref<HTMLElement>()
+const key = Symbol('form-item')
+const entry: FormFieldEntry = {
+  name: () => namePath.value,
+  id: () => fieldId.value,
+  hasRules: () => mergedRules.value.length > 0,
+  validate,
+  reset,
+  clear,
+  el: () => root.value ?? (fieldId.value ? document.getElementById(fieldId.value) ?? undefined : undefined),
+}
+watch(() => namePath.value.length > 0, (named) => (named ? form?.register(key, entry) : form?.unregister(key)), { immediate: true })
+onBeforeUnmount(() => form?.unregister(key))
+
+const layout = computed(() => form?.layout.value ?? 'horizontal')
+const vertical = computed(() => layout.value === 'vertical')
+const labelCol = computed(() => props.labelCol ?? form?.labelCol.value)
+const wrapperCol = computed(() => props.wrapperCol ?? form?.wrapperCol.value)
+// Literal classes for the Tailwind scanner.
+const LABEL_SPACING: Record<LabelSpacing, string> = { default: 'pb-2', tight: 'pb-1', none: 'pb-0' }
+const labelPad = computed(() => LABEL_SPACING[props.labelSpacing ?? form?.labelSpacing.value ?? 'default'] ?? 'pb-2')
+const showColon = computed(() => !vertical.value && (props.colon ?? form?.colon.value ?? true))
+const hasLabel = computed(() => !!props.label || !!slots.label)
+const helpText = computed(() => (props.help !== undefined ? [props.help] : errors.value.length ? errors.value : warnings.value))
+const withHelp = computed(() => !!slots.help || helpText.value.length > 0)
+const helpTone = computed(() =>
+  status.value === 'error' ? 'text-danger dark:text-danger-ink' : status.value === 'warning' ? 'text-warning dark:text-warning-ink' : status.value === 'success' ? 'text-success dark:text-success-ink' : 'text-ink-faint',
+)
+const hasExtra = computed(() => props.extra !== undefined || !!slots.extra)
+
+// A column of 24: `span` is the width, `offset` the space before it. Inline styles carry `important` (the admin
+// builds Tailwind in important mode).
+const colStyle = (col: FormCol | undefined, rest: boolean): Record<string, string> => {
+  const style: Record<string, string> = {}
+  const span = col?.span === undefined ? undefined : Number(col.span)
+  if (span !== undefined && !Number.isNaN(span)) Object.assign(style, { flex: `0 0 ${(span / 24) * 100}%`, maxWidth: `${(span / 24) * 100}%` })
+  // ant-design's control column without a span: flex 1 1 auto, so its row wraps when the control does not fit.
+  else if (rest) Object.assign(style, { flex: '1 1 auto', minWidth: '0' })
+  if (col?.offset !== undefined) style.marginInlineStart = `${(Number(col.offset) / 24) * 100}%`
+  if (col?.style && typeof col.style === 'object') Object.assign(style, col.style)
+  return style
+}
+const labelColEl = ref<HTMLElement>()
+const controlEl = ref<HTMLElement>()
+let labelNames: string[] = []
+let controlNames: string[] = []
+onMounted(() => {
+  watchEffect(() => {
+    if (labelColEl.value) labelNames = applyImportant(labelColEl.value, vertical.value ? {} : colStyle(labelCol.value, false), labelNames)
+    if (controlEl.value) controlNames = applyImportant(controlEl.value, vertical.value ? {} : colStyle(wrapperCol.value, true), controlNames)
+  })
+})
+
+function focusControl(event: MouseEvent) {
+  // The label's `for` already focuses a native control; a control whose input has another id gets the focus here.
+  const id = labelFor.value
+  if (!id || document.getElementById(id)) return
+  event.preventDefault()
+  root.value?.querySelector<HTMLElement>('input, textarea, select, [tabindex]:not([tabindex="-1"])')?.focus()
+}
+</script>
+
+<template>
+  <slot v-if="noStyle" />
+  <div
+    v-else
+    ref="root"
+    v-bind="$attrs"
+    class="i-form-item align-top"
+    :class="[layout === 'inline' ? 'me-4 mb-0 flex-none flex-wrap' : withHelp ? HELP_GAP : BOTTOM_GAP]"
+    :data-status="status || undefined"
+  >
+    <div class="flex" :class="vertical ? 'flex-col' : 'flex-row flex-wrap'" data-part="row">
+      <div
+        v-if="hasLabel"
+        ref="labelColEl"
+        data-part="label-col"
+        :class="[
+          vertical ? `${labelPad} text-start leading-[22px] whitespace-normal` : 'grow-0 overflow-hidden align-middle whitespace-nowrap',
+          !vertical && (labelCol?.class ?? ''),
+          !vertical && (props.labelCol ? '' : form?.labelAlign.value === 'left' ? 'text-start' : 'text-end'),
+        ]"
+      >
+        <label
+          :for="labelFor"
+          data-part="label"
+          class="relative max-w-full items-center text-sm text-ink/88"
+          :class="vertical ? 'flex h-[22px]' : 'inline-flex h-8'"
+          @click="focusControl"
+        >
+          <span v-if="isRequired" aria-hidden="true" class="me-1 inline-block font-[SimSun,sans-serif] text-sm leading-none text-danger dark:text-danger-ink" data-part="required">*</span>
+          <slot name="label">{{ label }}</slot>
+          <span v-if="!vertical" aria-hidden="true" class="relative -top-px ms-0.5 me-2" :class="showColon ? '' : 'invisible'">:</span>
+        </label>
+      </div>
+      <div ref="controlEl" data-part="control" class="flex min-w-0 flex-[1_1_auto] flex-col" :class="!vertical && (wrapperCol?.class ?? '')">
+        <div class="relative flex min-h-8 items-center" data-part="control-input">
+          <div class="max-w-full flex-auto"><slot /></div>
+        </div>
+        <div v-if="withHelp" class="min-h-6 text-xs/4" :class="helpTone" data-part="help">
+          <slot name="help">
+            <div v-for="(message, i) in helpText" :key="i" :role="status === 'error' ? 'alert' : undefined">{{ message }}</div>
+          </slot>
+        </div>
+        <div v-if="hasExtra" class="min-h-6 text-sm/[22px] text-ink-faint" data-part="extra"><slot name="extra">{{ extra }}</slot></div>
+      </div>
+    </div>
+  </div>
+</template>

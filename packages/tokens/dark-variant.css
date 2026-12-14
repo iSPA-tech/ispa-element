@@ -1,0 +1,6 @@
+/*
+ * Opt-in dark variant for consumers that have none. Matches the explicit dark switch of tokens.css:
+ * `.dark` or `[data-theme="dark"]` on the element or an ancestor. It does not follow the OS preference.
+ * tokens.css never declares this, so a consumer's own variant keeps its meaning.
+ */
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));

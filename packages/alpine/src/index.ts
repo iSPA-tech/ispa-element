@@ -1,0 +1,112 @@
+import type { Alpine } from 'alpinejs'
+import { ispaAlert } from './alert.ts'
+import { confirmDialog, confirmDirective } from './confirm.ts'
+import { ispaCollapse } from './collapse.ts'
+import { ispaDialog } from './dialog.ts'
+import { ispaDropdown } from './dropdown.ts'
+import { ispaMenu } from './menu.ts'
+import { notifyMagic } from './notification.ts'
+import { ispaPopconfirm } from './popconfirm.ts'
+import { ispaPopover } from './popover.ts'
+import { ispaTable } from './table.ts'
+import { ispaTabs } from './tabs.ts'
+import { ispaTimePicker } from './time-picker.ts'
+import { ispaTree } from './tree.ts'
+import { ispaUpload } from './upload.ts'
+import { ispaAutoComplete } from './auto-complete.ts'
+import { ispaCascader } from './cascader.ts'
+import { ispaDatePicker } from './date-picker.ts'
+import { count } from './count.ts'
+import { ispaInputNumber } from './input-number.ts'
+import { ispaPricingToggle } from './pricing-toggle.ts'
+import { reveal } from './reveal.ts'
+import { ispaSegmented } from './segmented.ts'
+import { ispaSelect } from './select.ts'
+import { ispaSlider } from './slider.ts'
+import { ispaSwitch } from './switch.ts'
+import { ispaToast, toast, type ToastApi } from './toast.ts'
+
+// Alpine calls a function that an expression returns. `toast.success()` returns the function that closes its
+// toast, so `@click="$ispaToast.success('Saved')"` would open the toast and close it at once. The magic therefore
+// returns nothing; give the toast a `key` and call `$ispaToast.destroy(key)` to close it from an expression.
+const quiet =
+  (method: ToastApi['success']) =>
+  (...args: Parameters<ToastApi['success']>): void => {
+    method(...args)
+  }
+const magicToast = {
+  success: quiet(toast.success),
+  error: quiet(toast.error),
+  warning: quiet(toast.warning),
+  info: quiet(toast.info),
+  loading: quiet(toast.loading),
+  destroy: toast.destroy,
+}
+
+/**
+ * The Alpine plugin: `Alpine.plugin(IspaAlpine)` before `Alpine.start()`.
+ * Registers:
+ * - directives `x-ispa-reveal`, `x-ispa-count` and `x-ispa-confirm`;
+ * - data components `ispaSegmented`, `ispaSwitch`, `ispaAlert`, `ispaToast`, `ispaPricingToggle`, `ispaInputNumber`, `ispaSelect`,
+ *   `ispaAutoComplete`, `ispaSlider`, `ispaTabs`, `ispaCollapse`, `ispaDropdown`, `ispaMenu`, `ispaPopover`, `ispaPopconfirm`,
+ *   `ispaDialog`, `ispaTable`, `ispaTree`, `ispaDatePicker`, `ispaTimePicker`, `ispaCascader` and `ispaUpload`;
+ * - magics `$ispaToast`, `$ispaConfirm` and `$ispaNotify`.
+ * The Blade components use all of them. Put `<x-ispa::strings />` in the layout for the texts that JavaScript builds.
+ */
+export default function IspaAlpine(Alpine: Alpine): void {
+  Alpine.directive('ispa-reveal', reveal)
+  Alpine.directive('ispa-count', count)
+  Alpine.data('ispaSegmented', ispaSegmented)
+  Alpine.data('ispaSwitch', ispaSwitch)
+  Alpine.data('ispaAlert', ispaAlert)
+  Alpine.data('ispaToast', ispaToast)
+  Alpine.data('ispaPricingToggle', ispaPricingToggle)
+  Alpine.data('ispaInputNumber', ispaInputNumber)
+  Alpine.data('ispaSelect', ispaSelect)
+  Alpine.data('ispaAutoComplete', ispaAutoComplete)
+  Alpine.data('ispaSlider', ispaSlider)
+  Alpine.data('ispaTabs', ispaTabs)
+  Alpine.data('ispaTable', ispaTable)
+  Alpine.data('ispaTree', ispaTree)
+  Alpine.data('ispaDatePicker', ispaDatePicker)
+  Alpine.data('ispaTimePicker', ispaTimePicker)
+  Alpine.data('ispaCascader', ispaCascader)
+  Alpine.data('ispaUpload', ispaUpload)
+  Alpine.data('ispaCollapse', ispaCollapse)
+  Alpine.data('ispaDropdown', ispaDropdown)
+  Alpine.data('ispaMenu', ispaMenu)
+  Alpine.data('ispaPopover', ispaPopover)
+  Alpine.data('ispaPopconfirm', ispaPopconfirm)
+  Alpine.data('ispaDialog', ispaDialog)
+  Alpine.directive('ispa-confirm', confirmDirective)
+  Alpine.magic('ispaConfirm', () => confirmDialog)
+  Alpine.magic('ispaNotify', () => notifyMagic)
+  Alpine.magic('ispaToast', () => magicToast)
+}
+
+export { IspaAlpine }
+export { ispaAlert } from './alert.ts'
+export { ispaAutoComplete } from './auto-complete.ts'
+export { confirmDialog, confirmDirective } from './confirm.ts'
+export { ispaCollapse } from './collapse.ts'
+export { ispaDialog } from './dialog.ts'
+export { ispaDropdown } from './dropdown.ts'
+export { ispaMenu } from './menu.ts'
+export { notify, notifyMagic } from './notification.ts'
+export { ispaPopconfirm } from './popconfirm.ts'
+export { ispaPopover } from './popover.ts'
+export { ispaTable } from './table.ts'
+export { ispaTabs } from './tabs.ts'
+export { ispaCascader } from './cascader.ts'
+export { ispaDatePicker } from './date-picker.ts'
+export { ispaTimePicker } from './time-picker.ts'
+export { ispaTree } from './tree.ts'
+export { ispaUpload } from './upload.ts'
+export { ispaInputNumber } from './input-number.ts'
+export { ispaSelect } from './select.ts'
+export { ispaSlider } from './slider.ts'
+export { renderOdometer } from './odometer.ts'
+export { ispaPricingToggle, type PricingToggleOptions } from './pricing-toggle.ts'
+export { ispaSegmented, type SegmentedOptions } from './segmented.ts'
+export { ispaSwitch, type SwitchOptions } from './switch.ts'
+export { ispaToast, toast, toastQueue, type ToastApi, type ToastConfig, type ToastMethod } from './toast.ts'

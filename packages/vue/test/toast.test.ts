@@ -1,0 +1,353 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { h } from 'vue'
+import { IspaElement, IToast, message, useToast } from '../src/index.ts'
+import { expectContract } from './contract.ts'
+
+// Hosts are unmounted after each test: a host left mounted stays subscribed and keeps the queue's timers running.
+const hosts: Array<{ unmount(): void }> = []
+const mountHost = (options: Record<string, unknown> = {}) => {
+  const w = mount(IToast, { attachTo: document.body, ...options })
+  hosts.push(w)
+  return w
+}
+const toasts = (w: ReturnType<typeof mountHost>) => w.findAll('[data-part="toast"]')
+const texts = (w: ReturnType<typeof mountHost>) => toasts(w).map((t) => t.get('[data-part="content"]').text())
+
+beforeEach(() => vi.useFakeTimers())
+afterEach(() => {
+  for (const host of hosts.splice(0)) host.unmount()
+  message.destroy()
+  vi.useRealTimers()
+  document.body.innerHTML = ''
+})
+
+describe('message and IToast', () => {
+  it('queues before host mounts', async () => {
+    // A router guard reports an error before the application shell exists.
+    message.error('Session expired')
+    vi.advanceTimersByTime(60_000)
+    const w = mountHost()
+    await flushPromises()
+    expect(texts(w)).toEqual(['Session expired'])
+    // Its three seconds start now.
+    vi.advanceTimersByTime(2999)
+    await flushPromises()
+    expect(texts(w)).toEqual(['Session expired'])
+    vi.advanceTimersByTime(1)
+    await flushPromises()
+    expect(toasts(w)).toHaveLength(0)
+  })
+
+  it('message signature matches antd', async () => {
+    const w = mountHost()
+    const close = message.success('Saved', 2)
+    expect(typeof close).toBe('function')
+    await flushPromises()
+    expect(texts(w)).toEqual(['Saved'])
+    close()
+    await flushPromises()
+    expect(toasts(w)).toHaveLength(0)
+
+    // (content, duration) with the duration in seconds; the default is 3.
+    message.info('Two seconds', 2)
+    message.warning('Default')
+    await flushPromises()
+    vi.advanceTimersByTime(2000)
+    await flushPromises()
+    expect(texts(w)).toEqual(['Default'])
+    vi.advanceTimersByTime(1000)
+    await flushPromises()
+    expect(toasts(w)).toHaveLength(0)
+
+    // Every method exists and marks its variant.
+    message.success('s', 0)
+    message.error('e', 0)
+    message.warning('w', 0)
+    message.info('i', 0)
+    message.loading('l', 0)
+    await flushPromises()
+    expect(toasts(w).map((t) => t.attributes('data-variant'))).toEqual(['success', 'danger', 'warning', 'info', 'loading'])
+  })
+
+  it('key replaces in place, and onClose is called when a message leaves', async () => {
+    const w = mountHost()
+    const onClose = vi.fn()
+    // The antd pattern: a loading message with no timer, then its result under the same key.
+    message.loading({ content: 'Saving', key: 'save', duration: 0 })
+    message.info('Something else', 0)
+    await flushPromises()
+    message.success({ content: 'Saved', key: 'save', onClose })
+    await flushPromises()
+    expect(texts(w)).toEqual(['Saved', 'Something else'])
+    expect(toasts(w)[0]!.attributes('data-variant')).toBe('success')
+    vi.advanceTimersByTime(3000)
+    await flushPromises()
+    expect(texts(w)).toEqual(['Something else'])
+    expect(onClose).toHaveBeenCalledOnce()
+
+    // onClose as the third argument, and as the second one.
+    const third = vi.fn()
+    const second = vi.fn()
+    message.warning('Third', 1, third)
+    message.error('Second', second)
+    vi.advanceTimersByTime(3000)
+    await flushPromises()
+    expect(third).toHaveBeenCalledOnce()
+    expect(second).toHaveBeenCalledOnce()
+  })
+
+  it('accepts the antd object form, replaces by key and destroys by key', async () => {
+    const w = mountHost()
+    message.loading({ content: 'Publishing', key: 'publish', duration: 0 })
+    message.info('Other', 0)
+    await flushPromises()
+    message.success({ content: 'Published', key: 'publish', duration: 0 })
+    await flushPromises()
+    expect(texts(w)).toEqual(['Published', 'Other'])
+    expect(toasts(w)[0]!.attributes('data-variant')).toBe('success')
+    message.destroy('publish')
+    await flushPromises()
+    expect(texts(w)).toEqual(['Other'])
+    message.destroy()
+    await flushPromises()
+    expect(toasts(w)).toHaveLength(0)
+  })
+
+  it('renders VNode content, for a link or an Undo button', async () => {
+    const undo = vi.fn()
+    const w = mountHost()
+    message.success({ content: h('span', ['Tag removed ', h('button', { type: 'button', onClick: undo }, 'Undo')]), duration: 0 })
+    await flushPromises()
+    await w.get('[data-part="content"] button').trigger('click')
+    expect(undo).toHaveBeenCalledOnce()
+    expect(texts(w)).toEqual(['Tag removed Undo'])
+  })
+
+  it('danger is assertive', async () => {
+    const w = mountHost()
+    const polite = w.get('[data-part="announcer"][aria-live="polite"]')
+    const assertive = w.get('[data-part="announcer"][aria-live="assertive"]')
+    // Both regions exist before any message, which is what makes announcements reliable.
+    expect(polite.attributes('role')).toBe('status')
+    expect(assertive.attributes('role')).toBe('alert')
+    expect(polite.classes()).toContain('sr-only')
+    expect(polite.text()).toBe('')
+
+    message.success('Saved', 0)
+    await flushPromises()
+    expect(polite.text()).toBe('Saved')
+    expect(assertive.text()).toBe('')
+
+    message.error('Could not save', 0)
+    await flushPromises()
+    expect(assertive.text()).toBe('Could not save')
+    expect(polite.text()).toBe('Saved')
+    // The visible messages are not live regions themselves.
+    expect(toasts(w).every((t) => !t.attributes('aria-live') && !t.attributes('role'))).toBe(true)
+  })
+
+  it('pauses while the pointer is over a message or the focus is inside it', async () => {
+    const w = mountHost()
+    message.info('Read me', 3)
+    await flushPromises()
+    const toast = toasts(w)[0]!
+    vi.advanceTimersByTime(2000)
+    await toast.trigger('mouseenter')
+    vi.advanceTimersByTime(60_000)
+    await flushPromises()
+    expect(texts(w)).toEqual(['Read me'])
+    await toast.trigger('mouseleave')
+    await toast.trigger('focusin')
+    vi.advanceTimersByTime(60_000)
+    await flushPromises()
+    expect(texts(w)).toEqual(['Read me'])
+    await toast.trigger('focusout')
+    vi.advanceTimersByTime(1000)
+    await flushPromises()
+    expect(toasts(w)).toHaveLength(0)
+  })
+
+  it('dismisses with its button and with Escape', async () => {
+    const w = mountHost()
+    message.info('One', 0)
+    message.info('Two', 0)
+    await flushPromises()
+    const button = toasts(w)[0]!.get('button[data-part="dismiss"]')
+    expect(button.attributes('type')).toBe('button')
+    expect(button.attributes('aria-label')).toBe('Dismiss')
+    await button.trigger('click')
+    await flushPromises()
+    expect(texts(w)).toEqual(['Two'])
+    await toasts(w)[0]!.trigger('keydown', { key: 'Escape' })
+    await flushPromises()
+    expect(toasts(w)).toHaveLength(0)
+  })
+
+  it('dismisses on a swipe to the right on touch, and snaps back from a short one', async () => {
+    const w = mountHost()
+    message.info('Swipe me', 0)
+    await flushPromises()
+    const el = toasts(w)[0]!.element as HTMLElement
+    const pointer = (type: string, x: number, pointerType = 'touch') =>
+      el.dispatchEvent(Object.assign(new Event(type, { bubbles: true }), { pointerType, clientX: x, pointerId: 1 }))
+
+    pointer('pointerdown', 100)
+    pointer('pointermove', 140)
+    expect(el.style.getPropertyValue('--dx')).toBe('40px')
+    pointer('pointerup', 140)
+    await flushPromises()
+    expect(el.style.getPropertyValue('--dx')).toBe('0px')
+    expect(texts(w)).toEqual(['Swipe me'])
+
+    // A drag to the left does not move it.
+    pointer('pointerdown', 100)
+    pointer('pointermove', 40)
+    expect(el.style.getPropertyValue('--dx')).toBe('0px')
+    pointer('pointerup', 40)
+
+    // A mouse drag is ignored.
+    pointer('pointerdown', 100, 'mouse')
+    pointer('pointermove', 300, 'mouse')
+    pointer('pointerup', 300, 'mouse')
+    await flushPromises()
+    expect(texts(w)).toEqual(['Swipe me'])
+
+    pointer('pointerdown', 100)
+    pointer('pointermove', 220)
+    pointer('pointerup', 220)
+    await flushPromises()
+    expect(toasts(w)).toHaveLength(0)
+  })
+
+  it('shows a still-capable loading ring and a variant icon', async () => {
+    const w = mountHost()
+    message.loading('Uploading', 0)
+    message.success('Done', 0)
+    await flushPromises()
+    const [loading, success] = toasts(w)
+    expect(loading!.get('[data-part="icon"]').classes()).toEqual(expect.arrayContaining(['animate-spin', 'motion-reduce:animate-none']))
+    expect(success!.get('svg[data-part="icon"]').attributes('aria-hidden')).toBe('true')
+    expect(success!.classes()).toContain('animate-slide-in')
+  })
+
+  it('keeps at most five messages', async () => {
+    const w = mountHost()
+    for (let i = 1; i <= 7; i++) message.info(`m${i}`, 0)
+    await flushPromises()
+    expect(texts(w)).toEqual(['m3', 'm4', 'm5', 'm6', 'm7'])
+  })
+
+  it('useToast returns the same API on the same queue, kept on globalThis for hot reload', async () => {
+    const w = mountHost()
+    const toast = useToast()
+    expect(Object.keys(toast).sort()).toEqual(['destroy', 'error', 'info', 'loading', 'success', 'warning'])
+    toast.info('From useToast', 0)
+    message.info('From message', 0)
+    await flushPromises()
+    expect(texts(w)).toEqual(['From useToast', 'From message'])
+    expect((globalThis as Record<symbol, unknown>)[Symbol.for('ispa-element.toast-queue')]).toBeDefined()
+  })
+
+  it('takes the dismiss label from t and stops listening on unmount', async () => {
+    const w = mountHost({ global: { plugins: [[IspaElement, { t: (key: string, fallback: string) => (key === 'ispa.toast.dismiss' ? 'Đóng' : fallback) }]] } })
+    message.info('Xin chào', 0)
+    await flushPromises()
+    expect(w.get('[data-part="dismiss"]').attributes('aria-label')).toBe('Đóng')
+    w.unmount()
+    // With no host, timers wait again: a second host still gets the next message.
+    message.info('Later', 1)
+    vi.advanceTimersByTime(60_000)
+    const again = mountHost()
+    await flushPromises()
+    expect(texts(again)).toEqual(['Xin chào', 'Later'])
+  })
+
+  describe('focus when a message is dismissed', () => {
+    const outside = () => {
+      const button = document.createElement('button')
+      button.textContent = 'Save'
+      document.body.append(button)
+      return button
+    }
+    const dismissButtons = (w: ReturnType<typeof mountHost>) => w.findAll('[data-part="dismiss"]').map((b) => b.element as HTMLElement)
+    // jsdom moves the focus but leaves relatedTarget empty on the events it fires, so the entry is dispatched
+    // the way a browser reports it (the gate proves the real thing).
+    // The clock moves 1ms first: Vue ignores an event that is not newer than the listener it reaches, and under
+    // fake timers the clock has not moved since the host was mounted.
+    const enterStack = (target: HTMLElement, from: HTMLElement) => {
+      vi.advanceTimersByTime(1)
+      target.focus()
+      target.dispatchEvent(new FocusEvent('focusin', { bubbles: true, relatedTarget: from }))
+    }
+
+    it('moves to the next message, and to the previous one when the last is dismissed', async () => {
+      const w = mountHost()
+      message.info('One', 0)
+      message.info('Two', 0)
+      message.info('Three', 0)
+      await flushPromises()
+      dismissButtons(w)[1]!.focus()
+      await toasts(w)[1]!.trigger('keydown', { key: 'Escape' })
+      await flushPromises()
+      // "Three" took the place of "Two".
+      expect(texts(w)).toEqual(['One', 'Three'])
+      expect(document.activeElement).toBe(dismissButtons(w)[1])
+      // Dismissing the last one goes back to the one before it.
+      await w.findAll('[data-part="dismiss"]')[1]!.trigger('click')
+      await flushPromises()
+      expect(texts(w)).toEqual(['One'])
+      expect(document.activeElement).toBe(dismissButtons(w)[0])
+    })
+
+    it('returns to the element that had the focus before the stack when none is left', async () => {
+      const save = outside()
+      const w = mountHost()
+      message.error('Could not save', 0)
+      await flushPromises()
+      save.focus()
+      enterStack(dismissButtons(w)[0]!, save)
+      await toasts(w)[0]!.trigger('keydown', { key: 'Escape' })
+      await flushPromises()
+      expect(toasts(w)).toHaveLength(0)
+      expect(document.activeElement).toBe(save)
+    })
+
+    it('falls back to the document when that element is gone', async () => {
+      const save = outside()
+      const w = mountHost()
+      message.error('Could not save', 0)
+      await flushPromises()
+      save.focus()
+      enterStack(dismissButtons(w)[0]!, save)
+      save.remove()
+      await w.get('[data-part="dismiss"]').trigger('click')
+      await flushPromises()
+      expect(document.activeElement).toBe(document.body)
+    })
+
+    it('leaves the focus alone when the dismissed message did not hold it', async () => {
+      const save = outside()
+      const w = mountHost()
+      const close = message.info('Background', 0)
+      message.info('Other', 0)
+      await flushPromises()
+      save.focus()
+      close()
+      await flushPromises()
+      expect(texts(w)).toEqual(['Other'])
+      expect(document.activeElement).toBe(save)
+    })
+  })
+
+  it('has one root element, so attributes fall through to the host', () => {
+    const w = mountHost({ attrs: { class: 'print:hidden', 'data-testid': 'toasts' } })
+    expect(w.element.tagName).toBe('DIV')
+    expect(w.classes()).toEqual(expect.arrayContaining(['i-toast', 'print:hidden']))
+    expect(w.attributes('data-testid')).toBe('toasts')
+  })
+
+  it('toast matches its contract', () => {
+    expectContract(IToast, 'toast')
+  })
+})

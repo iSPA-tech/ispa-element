@@ -1,0 +1,261 @@
+import Alpine from 'alpinejs'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ispaUpload } from '../src/upload.ts'
+import { flush, mount } from './alpine.ts'
+
+// The coordinator registers `ispaUpload` in the plugin; the test does it itself, before the first mount starts Alpine.
+Alpine.data('ispaUpload', ispaUpload)
+
+type Handler = ((event?: unknown) => void) | null
+class FakeXhr {
+  static all: FakeXhr[] = []
+  static get last() {
+    return FakeXhr.all[FakeXhr.all.length - 1]!
+  }
+  method = ''
+  url = ''
+  headers: Record<string, string> = {}
+  withCredentials = false
+  body: FormData | null = null
+  status = 0
+  responseText = ''
+  aborted = false
+  onload: Handler = null
+  onerror: Handler = null
+  onabort: Handler = null
+  upload: { onprogress: Handler } = { onprogress: null }
+  constructor() {
+    FakeXhr.all.push(this)
+  }
+  open(method: string, url: string) {
+    this.method = method
+    this.url = url
+  }
+  setRequestHeader(name: string, value: string) {
+    this.headers[name] = value
+  }
+  send(body: FormData) {
+    this.body = body
+  }
+  abort() {
+    this.aborted = true
+    this.onabort?.()
+  }
+  progress(loaded: number) {
+    this.upload.onprogress?.({ lengthComputable: true, loaded, total: 100 })
+  }
+  finish(status: number, text: string) {
+    this.status = status
+    this.responseText = text
+    this.onload?.()
+  }
+}
+
+beforeEach(() => {
+  FakeXhr.all = []
+  vi.stubGlobal('XMLHttpRequest', FakeXhr)
+})
+afterEach(() => {
+  vi.unstubAllGlobals()
+  document.body.innerHTML = ''
+  document.head.innerHTML = ''
+})
+
+const attr = (cfg: Record<string, unknown>) =>
+  JSON.stringify({ action: '/api/upload', name: 'docs', data: { folder: 'docs' }, headers: {}, withCredentials: false, csrf: null, accept: '', multiple: true, maxCount: null, listType: 'text', showUploadList: true, disabled: false, dragger: false, files: [], ...cfg }).replace(/"/g, '&quot;')
+
+/** The markup of `upload.blade.php` in its server state. */
+const markup = (cfg: Record<string, unknown> = {}) => `
+  <div x-data="ispaUpload(${attr(cfg)})">
+    <input type="file" name="docs[]" multiple data-part="input" aria-label="Files" />
+    ${cfg.dragger ? '<div role="button" tabindex="0" data-part="zone" hidden>Drop here</div>' : '<span data-part="trigger" hidden><button type="button">Select</button></span>'}
+    <ul data-part="list" hidden></ul>
+    <span data-part="inputs"></span>
+    <div role="status" aria-live="polite" data-part="live"></div>
+    <div role="alert" data-part="alert"></div>
+    <template data-part="file-template">
+      <li data-part="file">
+        <span data-part="thumbnail" hidden></span>
+        <span data-part="name"></span>
+        <div role="progressbar" aria-valuemin="0" aria-valuemax="100" data-part="progress" hidden><div></div></div>
+        <div data-part="status" hidden></div>
+        <svg data-part="check" hidden></svg>
+        <button type="button" data-part="remove"></button>
+      </li>
+    </template>
+  </div>`
+
+const png = (name: string) => new File(['x'], name, { type: 'image/png' })
+const pick = async (root: HTMLElement, ...files: File[]) => {
+  const input = root.querySelector<HTMLInputElement>('input[type="file"]')!
+  Object.defineProperty(input, 'files', { value: files, configurable: true })
+  input.dispatchEvent(new Event('change', { bubbles: true }))
+  await flush()
+}
+const files = (root: Element) => Array.from(root.querySelectorAll<HTMLElement>('[data-part="list"] > [data-part="file"]'))
+const posted = (root: Element) => Array.from(root.querySelectorAll<HTMLInputElement>('[data-part="inputs"] input')).map((i) => `${i.name}=${i.value}`)
+const live = (root: Element) => root.querySelector('[data-part="live"]')!.textContent
+const alert = (root: Element) => root.querySelector('[data-part="alert"]')!.textContent
+
+describe('ispaUpload', () => {
+  it('Alpine takes over the rows the server drew: no row twice', async () => {
+    const server = '<li data-part="file" data-status="done"><span data-part="name">old.pdf</span></li>'
+    const html = markup({ files: [{ uid: 'a', name: 'old.pdf', status: 'done', value: 'old.pdf' }] }).replace('<ul data-part="list" hidden></ul>', `<ul data-part="list">${server}</ul>`)
+    const host = await mount(html)
+    const root = host.firstElementChild as HTMLElement
+    expect(files(root)).toHaveLength(1)
+    expect(files(root)[0]!.textContent).toContain('old.pdf')
+  })
+
+  it('upload progress announces start, steps and done; failure goes to role=alert', async () => {
+    document.head.innerHTML = '<meta name="csrf-token" content="tok123">'
+    const host = await mount(markup())
+    const root = host.firstElementChild as HTMLElement
+    const input = root.querySelector<HTMLInputElement>('input[type="file"]')!
+    const changes: string[] = []
+    root.addEventListener('change', (e) => changes.push((e as CustomEvent).detail.file.status ?? 'none'))
+
+    // Alpine takes over: the trigger shows, the input hides and stops posting its (emptied) files.
+    expect(root.querySelector<HTMLElement>('[data-part="trigger"]')!.hidden).toBe(false)
+    expect(input.hidden).toBe(true)
+    expect(input.hasAttribute('name')).toBe(false)
+    const open = vi.spyOn(input, 'click')
+    root.querySelector('button')!.click()
+    expect(open).toHaveBeenCalledOnce()
+
+    // A chosen file goes up at once, with the CSRF header and the data.
+    await pick(root, png('a.png'))
+    const xhr = FakeXhr.last
+    expect(xhr.url).toBe('/api/upload')
+    expect(xhr.headers['X-CSRF-TOKEN']).toBe('tok123')
+    expect((xhr.body!.get('docs') as File).name).toBe('a.png')
+    expect(xhr.body!.get('folder')).toBe('docs')
+    const [row] = files(root)
+    expect(row!.dataset.status).toBe('uploading')
+    expect(row!.querySelector('[data-part="name"]')!.textContent).toBe('a.png')
+    const bar = row!.querySelector<HTMLElement>('[role="progressbar"]')!
+    expect(bar.hidden).toBe(false)
+    expect(bar.getAttribute('aria-valuenow')).toBe('0')
+    expect(bar.getAttribute('aria-label')).toBe('a.png')
+    expect(live(root)).toBe('a.png: uploading')
+
+    // Steps of 25%: 10% says nothing new, 30% and 60% do.
+    xhr.progress(10)
+    expect(live(root)).toBe('a.png: uploading')
+    xhr.progress(30)
+    expect(live(root)).toBe('a.png: 25%')
+    expect(bar.getAttribute('aria-valuenow')).toBe('30')
+    expect(bar.querySelector<HTMLElement>('div')!.style.getPropertyValue('--upload-percent')).toBe('30%')
+    xhr.progress(60)
+    expect(live(root)).toBe('a.png: 50%')
+    xhr.finish(200, JSON.stringify({ status: 'success', data: { id: 7 } }))
+    await flush()
+    expect(live(root)).toBe('a.png: uploaded')
+    expect(files(root)[0]!.dataset.status).toBe('done')
+    expect(files(root)[0]!.querySelector<HTMLElement>('[data-part="progress"]')!.hidden).toBe(true)
+    expect(files(root)[0]!.querySelector('[data-part="check"]')!.hasAttribute('hidden')).toBe(false)
+    expect(posted(root)).toEqual(['docs[]=7']) // the answer of the server posts with the form
+    expect(alert(root)).toBe('')
+
+    // A failure: the reason on the row and in the alert region; the file can be removed.
+    await pick(root, png('b.png'))
+    FakeXhr.last.finish(500, JSON.stringify({ message: 'Too big' }))
+    await flush()
+    const failed = files(root)[1]!
+    expect(failed.dataset.status).toBe('error')
+    expect(failed.querySelector<HTMLElement>('[data-part="status"]')!.textContent).toBe('Too big')
+    expect(failed.querySelector<HTMLElement>('[data-part="status"]')!.hidden).toBe(false)
+    expect(alert(root)).toBe('b.png: upload failed, Too big')
+    expect(posted(root)).toEqual(['docs[]=7'])
+    const removeLabel = failed.querySelector('[data-part="remove"]')!.getAttribute('aria-label')
+    expect(removeLabel).toBe('Remove b.png')
+    failed.querySelector<HTMLElement>('[data-part="remove"]')!.click()
+    await flush()
+    expect(files(root)).toHaveLength(1)
+    // Removing a finished file drops what it posts.
+    files(root)[0]!.querySelector<HTMLElement>('[data-part="remove"]')!.click()
+    await flush()
+    expect(files(root)).toHaveLength(0)
+    expect(posted(root)).toEqual([])
+    expect(changes).toEqual(['uploading', 'uploading', 'uploading', 'uploading', 'done', 'uploading', 'error', 'removed', 'removed'])
+  })
+
+  it('a network error reads as a failure and removing a file that goes up aborts it', async () => {
+    const host = await mount(markup({ csrf: 'given' }))
+    const root = host.firstElementChild as HTMLElement
+    await pick(root, png('c.png'))
+    expect(FakeXhr.last.headers['X-CSRF-TOKEN']).toBe('given')
+    files(root)[0]!.querySelector<HTMLElement>('[data-part="remove"]')!.click()
+    await flush()
+    expect(FakeXhr.last.aborted).toBe(true)
+    expect(files(root)).toHaveLength(0)
+    expect(alert(root)).toBe('') // an abort is not an error
+
+    await pick(root, png('d.png'))
+    FakeXhr.last.onerror?.()
+    await flush()
+    expect(alert(root)).toBe('d.png: upload failed, Network error')
+  })
+
+  it('accept and maxCount filter what goes up, and the strings come from the page', async () => {
+    document.head.innerHTML = '<script type="application/json" data-ispa-strings>{"upload.uploading":":name: đang tải lên","upload.done":":name: đã tải lên"}</script>'
+    const host = await mount(markup({ accept: '.png', maxCount: 1, multiple: false }))
+    const root = host.firstElementChild as HTMLElement
+    await pick(root, new File(['x'], 'doc.pdf', { type: 'application/pdf' }))
+    expect(files(root)).toHaveLength(0)
+    expect(FakeXhr.all).toHaveLength(0)
+    await pick(root, png('one.png'))
+    expect(live(root)).toBe('one.png: đang tải lên')
+    FakeXhr.last.finish(200, JSON.stringify({ path: 'uploads/one.png' }))
+    await flush()
+    expect(live(root)).toBe('one.png: đã tải lên')
+    expect(posted(root)).toEqual(['docs[]=uploads/one.png'])
+    // One file replaces the one before, and aborts it when it still goes up.
+    await pick(root, png('two.png'))
+    expect(files(root).map((f) => f.querySelector('[data-part="name"]')!.textContent)).toEqual(['two.png'])
+    expect(posted(root)).toEqual([])
+  })
+
+  it('files that exist already are listed with their posts; the drop zone opens the dialog from the keyboard', async () => {
+    const existing = [
+      { name: 'brochure.pdf', url: '/files/brochure.pdf', value: 'brochure.pdf', status: 'done', message: null },
+      { name: 'huge.png', url: null, value: null, status: 'error', message: 'File is too large' },
+    ]
+    const host = await mount(markup({ dragger: true, files: existing }))
+    const root = host.firstElementChild as HTMLElement
+    expect(files(root)).toHaveLength(2)
+    expect(files(root)[0]!.querySelector('a')!.getAttribute('href')).toBe('/files/brochure.pdf')
+    expect(files(root)[1]!.querySelector('[data-part="status"]')!.textContent).toBe('File is too large')
+    expect(posted(root)).toEqual(['docs[]=brochure.pdf'])
+    expect(root.querySelector<HTMLElement>('[data-part="list"]')!.hidden).toBe(false)
+
+    const zone = root.querySelector<HTMLElement>('[data-part="zone"]')!
+    expect(zone.hidden).toBe(false)
+    const open = vi.spyOn(root.querySelector('input')!, 'click')
+    zone.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))
+    zone.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }))
+    expect(open).toHaveBeenCalledTimes(2)
+
+    // A drop adds the files, and the zone marks itself while files are over it.
+    zone.dispatchEvent(new Event('dragover', { bubbles: true, cancelable: true }))
+    expect(zone.dataset.dragging).toBe('true')
+    const drop = new Event('drop', { bubbles: true, cancelable: true })
+    Object.defineProperty(drop, 'dataTransfer', { value: { files: [png('dropped.png')] } })
+    zone.dispatchEvent(drop)
+    await flush()
+    expect(zone.dataset.dragging).toBeUndefined()
+    expect(FakeXhr.all).toHaveLength(1)
+    expect(files(root)).toHaveLength(3)
+  })
+
+  it('without an action the files stay in the input and are listed', async () => {
+    const host = await mount(markup({ action: '' }))
+    const root = host.firstElementChild as HTMLElement
+    const input = root.querySelector<HTMLInputElement>('input[type="file"]')!
+    await pick(root, png('local.png'))
+    expect(FakeXhr.all).toHaveLength(0)
+    expect(files(root).map((f) => f.querySelector('[data-part="name"]')!.textContent)).toEqual(['local.png'])
+    expect(input.getAttribute('name')).toBe('docs[]') // the form posts the file itself
+    expect(posted(root)).toEqual([])
+  })
+})

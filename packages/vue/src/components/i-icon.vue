@@ -1,0 +1,48 @@
+<!--
+  What it does: Single-path SVG icon, looked up by name in the icon registry or drawn from a raw path.
+  How to use it: props icon, path, size; slots none; events none.
+  Footprint: fixed, min-width 24px, height 24px.
+  Needs: none.
+  Docs: https://element.ispa.io/components/icon
+-->
+<script lang="ts">
+// Module scope so each unknown name is reported once per page, not once per instance.
+const warned = new Set<string>()
+</script>
+
+<script setup lang="ts">
+import SvgIcon from '@jamescoyle/vue-icon'
+import { computed, watchEffect } from 'vue'
+import { useIspaConfig } from '../config'
+
+defineOptions({ name: 'IIcon' })
+
+const props = defineProps({
+  icon: { type: String, default: 'reload-alert' },
+  path: { type: String, default: undefined },
+  size: { type: [String, Number], default: undefined },
+})
+
+const FALLBACK = 'reload-alert'
+const { icons } = useIspaConfig()
+
+const unknown = computed(() => !props.path && !!props.icon && !(props.icon in icons))
+const resolved = computed(() => {
+  if (props.path) return props.path
+  if (!props.icon) return undefined
+  return icons[props.icon] ?? icons[FALLBACK]
+})
+
+// process.env.NODE_ENV survives the library build, so the consumer's bundler drops this branch in production.
+if (process.env.NODE_ENV !== 'production') {
+  watchEffect(() => {
+    if (!unknown.value || warned.has(props.icon)) return
+    warned.add(props.icon)
+    console.warn(`[ispa-element] Unknown icon "${props.icon}". Register it through the plugin's icons option.`)
+  })
+}
+</script>
+
+<template>
+  <SvgIcon v-if="resolved" :path="resolved" :size="size" class="cms-icon" type="mdi" />
+</template>

@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [v2, main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm --filter @ispa-tech/element-contracts exec contracts headers --check "../vue/src/components/*.vue"
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm --filter @ispa-tech/element-gate exec playwright install --with-deps chromium
+      - run: pnpm gate
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl
+      - run: composer install --no-interaction --no-progress
+        working-directory: packages/blade
+      - run: composer test
+        working-directory: packages/blade
+      - run: pnpm gate:blade

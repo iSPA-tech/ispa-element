@@ -1,0 +1,198 @@
+<!--
+  What it does: Host for notifications with a title, a description and an optional action, raised from code and stacked in a corner of the screen.
+  How to use it: props none; slots none; events none.
+  Footprint: fixed, min-width full width up to 640px, 384px from 640px.
+  Needs: none.
+  Docs: https://element.ispa.io/components/notification
+-->
+<script setup lang="ts">
+import type { Toast } from '@ispa-tech/element-core'
+import { computed, isVNode, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, type FunctionalComponent, type VNode } from 'vue'
+import { useIspaConfig } from '../config'
+import { EDGE_SLIDE, GLASS } from '../expressive-classes'
+import { CLOSE_ICON, STATUS_ICONS } from '../icons'
+import { notificationQueue, type NotificationContent, type NotificationPlacement } from '../notification'
+import type { ToastContent } from '../toast'
+
+defineOptions({ name: 'INotification' })
+
+type Item = Toast<NotificationContent>
+
+const config = useIspaConfig()
+const queue = notificationQueue()
+
+const list = shallowRef<Item[]>([])
+// Text of the two hidden live regions. They exist before any notification, which is what makes a screen reader
+// announce reliably; the visible notifications are not live regions themselves.
+const polite = ref('')
+const assertive = ref('')
+
+// Literal class names so the Tailwind scanner finds them. On a phone every stack is full width, at the top or bottom.
+const PLACEMENTS: Record<NotificationPlacement, string> = {
+  top: 'inset-x-0 top-0 sm:left-1/2 sm:right-auto sm:-translate-x-1/2',
+  topLeft: 'inset-x-0 top-0 sm:right-auto',
+  topRight: 'inset-x-0 top-0 sm:left-auto',
+  bottom: 'inset-x-0 bottom-0 sm:left-1/2 sm:right-auto sm:-translate-x-1/2',
+  bottomLeft: 'inset-x-0 bottom-0 sm:right-auto',
+  bottomRight: 'inset-x-0 bottom-0 sm:left-auto',
+}
+const ICON_TONES: Record<string, string> = {
+  info: 'text-info',
+  success: 'text-success',
+  warning: 'text-warning',
+  danger: 'text-danger',
+}
+
+/** The stacks that have something to show, in a fixed order. */
+const stacks = computed(() =>
+  (Object.keys(PLACEMENTS) as NotificationPlacement[])
+    .map((placement) => ({ placement, items: list.value.filter((item) => item.content.placement === placement) }))
+    .filter((stack) => stack.items.length),
+)
+
+// Renders a VNode passed as content, or the VNode a function returns (the action).
+const Content: FunctionalComponent<{ content: ToastContent | (() => VNode) }> = (props) => (typeof props.content === 'function' ? props.content() : props.content)
+Content.props = ['content']
+
+let host: HTMLElement | null = null
+const setHost = (el: unknown) => {
+  host = el as HTMLElement | null
+}
+let unsubscribe: (() => void) | null = null
+// What has been announced, by id, so a notification is announced once and again only when it is replaced.
+const announced = new Map<string, NotificationContent>()
+const elements = () => Array.from(host?.querySelectorAll<HTMLElement>('[data-part="notification"]') ?? [])
+const elementOf = (id: string) => elements().find((el) => el.dataset.id === id)
+
+async function announce(item: Item) {
+  // Read the words that were rendered: the title and the description may be VNodes.
+  await nextTick()
+  const el = elementOf(item.id)
+  const text = ['title', 'description']
+    .map((part) => el?.querySelector(`[data-part="${part}"]`)?.textContent?.trim() ?? '')
+    .filter(Boolean)
+    .join('. ')
+  const region = item.variant === 'danger' ? assertive : polite
+  if (region.value === text) {
+    // The same words again: empty the region first, or nothing is announced.
+    region.value = ''
+    await nextTick()
+  }
+  region.value = text
+}
+
+// Focus must not be lost when the notification that holds it is dismissed. `returnTo` is where the focus was
+// before it entered a stack.
+let returnTo: HTMLElement | null = null
+function onFocusIn(event: FocusEvent) {
+  const from = event.relatedTarget
+  if (from instanceof HTMLElement && host && !host.contains(from)) returnTo = from
+}
+/** After the list changed: the notification that took the place, else the one before, else where the focus came from. */
+async function restoreFocus(index: number, next: Item[]) {
+  await nextTick()
+  const target = next[index] ?? next[index - 1]
+  if (target) {
+    elementOf(target.id)?.querySelector<HTMLElement>('[data-part="dismiss"]')?.focus()
+    return
+  }
+  const back = returnTo
+  returnTo = null
+  if (back?.isConnected) back.focus()
+  else if (document.activeElement instanceof HTMLElement && host?.contains(document.activeElement)) document.activeElement.blur()
+}
+
+onMounted(() => {
+  unsubscribe = queue.subscribe((next) => {
+    // Read before the list changes: the notification that holds the focus and is about to leave.
+    const active = document.activeElement
+    const focused = list.value.findIndex((item) => elementOf(item.id)?.contains(active))
+    const leaving = focused >= 0 && !next.some((item) => item.id === list.value[focused]!.id) ? focused : -1
+    list.value = next
+    if (leaving >= 0) void restoreFocus(leaving, next)
+    const ids = new Set(next.map((item) => item.id))
+    for (const id of announced.keys()) if (!ids.has(id)) announced.delete(id)
+    for (const item of next) {
+      if (announced.get(item.id) === item.content) continue
+      announced.set(item.id, item.content)
+      void announce(item)
+    }
+  })
+})
+onBeforeUnmount(() => {
+  unsubscribe?.()
+  unsubscribe = null
+  host = null
+  returnTo = null
+})
+
+const isText = (content: unknown): content is string => typeof content === 'string'
+const hasContent = (content: unknown) => isText(content) || isVNode(content) || typeof content === 'function'
+</script>
+
+<template>
+  <div :ref="setHost" class="i-notification pointer-events-none fixed inset-0 z-2000" @focusin="onFocusIn">
+    <div class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-part="announcer">{{ polite }}</div>
+    <div class="sr-only" role="alert" aria-live="assertive" aria-atomic="true" data-part="announcer">{{ assertive }}</div>
+    <div
+      v-for="stack in stacks"
+      :key="stack.placement"
+      class="absolute flex flex-col gap-2 p-4 sm:w-104 sm:max-w-full"
+      :class="PLACEMENTS[stack.placement]"
+      :data-placement="stack.placement"
+      data-part="stack"
+    >
+      <div
+        v-for="item in stack.items"
+        :key="item.id"
+        class="pointer-events-auto flex animate-slide-in items-start gap-3 rounded-lg bg-surface p-4 text-sm text-ink shadow-lg inset-ring inset-ring-border"
+        :class="[EDGE_SLIDE, GLASS]"
+        :data-id="item.id"
+        :data-type="item.content.type"
+        data-part="notification"
+        @mouseenter="queue.pause(item.id)"
+        @mouseleave="queue.resume(item.id)"
+        @focusin="queue.pause(item.id)"
+        @focusout="queue.resume(item.id)"
+        @keydown.esc="queue.dismiss(item.id)"
+      >
+        <svg
+          v-if="item.content.type !== 'default'"
+          class="size-5 shrink-0"
+          :class="ICON_TONES[item.content.type]"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+          aria-hidden="true"
+          data-part="icon"
+        >
+          <path fill-rule="evenodd" clip-rule="evenodd" :d="STATUS_ICONS[item.content.type]" />
+        </svg>
+        <div class="min-w-0 flex-1 wrap-break-word">
+          <div class="font-medium" data-part="title">
+            <template v-if="isText(item.content.title)">{{ item.content.title }}</template>
+            <Content v-else :content="item.content.title" />
+          </div>
+          <div v-if="hasContent(item.content.description)" class="mt-1 text-ink-muted" data-part="description">
+            <template v-if="isText(item.content.description)">{{ item.content.description }}</template>
+            <Content v-else :content="item.content.description!" />
+          </div>
+          <div v-if="hasContent(item.content.btn)" class="mt-3" data-part="action">
+            <template v-if="isText(item.content.btn)">{{ item.content.btn }}</template>
+            <Content v-else :content="item.content.btn!" />
+          </div>
+        </div>
+        <button
+          type="button"
+          class="-m-1 inline-flex shrink-0 cursor-pointer rounded-md p-1 text-ink-muted hover:bg-surface-hover hover:text-ink"
+          :aria-label="config.t('ispa.notification.dismiss', 'Dismiss')"
+          data-part="dismiss"
+          @click="queue.dismiss(item.id)"
+        >
+          <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd" :d="CLOSE_ICON" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</template>

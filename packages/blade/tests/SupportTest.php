@@ -1,0 +1,53 @@
+<?php
+
+namespace IspaTech\Element\Blade\Tests;
+
+use IspaTech\Element\Blade\Support;
+
+class SupportTest extends TestCase
+{
+    public function test_formats_numbers_like_intl_number_format(): void
+    {
+        // Expected strings are what `new Intl.NumberFormat(locale, options).format(n)` gives in the browser
+        // (ICU puts a no-break space, U+00A0, before a unit).
+        $this->assertSame('1,234.5', Support::formatNumber(1234.5, [], 'en-US'));
+        $this->assertSame('1.234,5', Support::formatNumber(1234.5, [], 'vi'));
+        $this->assertSame('26%', Support::formatNumber(0.256, ['style' => 'percent'], 'en-US'));
+        $this->assertSame("1.500.000\u{A0}₫", Support::formatNumber(1500000, ['style' => 'currency', 'currency' => 'VND'], 'vi'));
+        $this->assertSame('$1,234.50', Support::formatNumber(1234.5, ['style' => 'currency', 'currency' => 'USD'], 'en-US'));
+        $this->assertSame("192,9\u{A0}Tr", Support::formatNumber(192900000, ['notation' => 'compact', 'maximumFractionDigits' => 1], 'vi'));
+        $this->assertSame("192,9\u{A0}Tr\u{A0}₫", Support::formatNumber(192900000, ['style' => 'currency', 'currency' => 'VND', 'notation' => 'compact', 'maximumFractionDigits' => 1], 'vi'));
+        $this->assertSame('$192.9M', Support::formatNumber(192900000, ['style' => 'currency', 'currency' => 'USD', 'notation' => 'compact', 'maximumFractionDigits' => 1], 'en-US'));
+        $this->assertSame('2.40', Support::formatNumber(2.4, ['minimumFractionDigits' => 2], 'en-US'));
+        $this->assertSame('1234', Support::formatNumber(1234, ['useGrouping' => false], 'en-US'));
+    }
+
+    public function test_splits_a_formatted_number_into_odometer_characters(): void
+    {
+        $this->assertSame(
+            [['char' => '1', 'digit' => 1], ['char' => '.', 'digit' => null], ['char' => '5', 'digit' => 5], ['char' => ' ', 'digit' => null], ['char' => '₫', 'digit' => null]],
+            Support::digits('1.5 ₫'),
+        );
+    }
+
+    public function test_icon_paths_equal_the_core_package(): void
+    {
+        $source = file_get_contents(__DIR__.'/../../core/src/icons.ts');
+        foreach (Support::STATUS_ICONS as $name => $path) {
+            $this->assertStringContainsString("'{$path}'", $source, "status icon {$name} differs from packages/core/src/icons.ts");
+        }
+        $this->assertStringContainsString("'".Support::CLOSE_ICON."'", $source);
+        $this->assertSame(5, preg_match_all('/^  (default|info|success|warning|danger):/m', $source));
+    }
+
+    public function test_unknown_icon_falls_back(): void
+    {
+        $this->assertSame(config('ispa-element.icons.reload-alert'), Support::icon('no-such-icon'));
+        $this->assertSame(config('ispa-element.icons.inbox-outline'), Support::icon('inbox-outline'));
+    }
+
+    public function test_ids_are_unique(): void
+    {
+        $this->assertNotSame(Support::id('switch'), Support::id('switch'));
+    }
+}

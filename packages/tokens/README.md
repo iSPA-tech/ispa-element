@@ -1,0 +1,66 @@
+# @ispa-tech/element-tokens
+
+Design tokens of iSPA Element for Tailwind CSS 4: semantic colours with light and dark values, status colours, chart colours, and motion (curves, durations, a calm and an expressive preset). CSS only.
+
+## Use
+
+```css
+@import "tailwindcss";
+@import "@ispa-tech/element-tokens";
+```
+
+Then the utilities exist: `bg-surface`, `text-ink-muted`, `border-border`, `bg-primary`, `text-success-ink`, `duration-base`, `ease-spring`, `animate-slide-in`.
+
+Optional files:
+
+| File | What it adds |
+|---|---|
+| `@ispa-tech/element-tokens/dark-variant.css` | A `dark:` variant that follows `.dark` and `[data-theme="dark"]`, for projects that have none of their own |
+| `@ispa-tech/element-tokens/system-dark.css` | Dark values under the OS colour scheme, unless the page chooses light |
+| `@ispa-tech/element-tokens/admin.css` | The iSPA admin's primitives: system font stacks, three slate-tinted shadows, and `neutral-*` as the slate ladder |
+
+## Names the package defines
+
+`tokens.css` sets only names of its own. It sets no name of Tailwind's default theme, so a site that imports it keeps its fonts, shadows and colours; a test in this package enforces that.
+
+| Group | Names |
+|---|---|
+| Brand ladder | `--color-brand-50` to `--color-brand-950` |
+| Base ladder (slate values) | `--color-base-50` to `--color-base-950` |
+| Surfaces and text | `--color-bg`, `--color-surface`, `--color-surface-hover`, `--color-surface-sunken`, `--color-border`, `--color-border-strong`, `--color-ink`, `--color-ink-muted`, `--color-ink-faint` |
+| Brand roles | `--color-primary`, `--color-primary-hover`, `--color-primary-ink`, `--color-primary-soft`, `--color-on-primary`, `--color-focus` |
+| Status | `--color-success`, `--color-warning`, `--color-danger`, `--color-info`, each with `-soft` and `-ink` |
+| Charts | `--color-chart-1` to `--color-chart-5`, `--color-chart-other`, `--color-chart-grid`, `--color-chart-axis` |
+| Glass and shade | `--color-glass`, `--color-glass-line`, `--color-shade`, `--color-shade-strong`, `--color-band-ok`, `--color-band-wait` |
+| Curves | `--ease-standard`, `--ease-smooth`, `--ease-spring`, `--ease-selection` |
+| Durations | `--transition-duration-instant`, `-fast`, `-base`, `-slow`, `-slower`, `-slowest`; aliases `--duration-fast`, `--duration-base` |
+| Animations | `--animate-fade-in`, `--animate-slide-in`, `--animate-wiggle`, `--animate-shimmer` |
+| Component knobs | `--tile-*`, `--chip-radius`, `--card-*`, `--button-*`, `--chart-*`, `--focus-ring` |
+
+`admin.css` is the one file that sets Tailwind names: `--font-sans`, `--font-mono`, `--shadow-xs`, `--shadow-md`, `--shadow-lg` and `--color-neutral-50` to `--color-neutral-950`. Import it only where the page should look like the iSPA admin.
+
+## Mapping a site palette
+
+Set the semantic names to the site's colours after the import. The primitives (`brand`, `base`) can stay as they are: components read the semantic names.
+
+```css
+@import "@ispa-tech/element-tokens";
+
+@theme static {
+  --color-primary: #1e3a8a;
+  --color-bg: #f8f3e8;
+  --color-ink: #2b3651;
+}
+```
+
+Dark values go under `.dark, [data-theme="dark"]`.
+
+## Also in the file
+
+- One focus rule: `:focus-visible` gets a 2px outline in `--color-focus`.
+- A reduced-motion clamp: under `prefers-reduced-motion: reduce`, animations and transitions take 0.01ms.
+- The expressive motion preset: `data-motion="expressive"` on `<html>` or any ancestor gives longer durations and a spring for selection.
+
+## License
+
+MIT

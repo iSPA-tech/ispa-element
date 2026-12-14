@@ -1,0 +1,91 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * Renders the Blade examples of the docs app to static pages, so the Playwright gate checks them like the Vue
+ * examples: apps/docs/src/blade/<id>/<name>.blade.php -> apps/docs/public/blade/<id>/<name>.html.
+ *
+ * Each page loads the docs stylesheet through the dev server (src/blade-page.ts), then the element Alpine plugin
+ * as its IIFE file and Alpine as a static script, the way a site without a bundler does. Run `pnpm build` first:
+ * the IIFE file comes from packages/alpine/dist.
+ *
+ * An example sets its language with a comment of its own near the top: {{-- lang: vi --}}. The default is `en`.
+ */
+
+use Illuminate\Support\Facades\Blade;
+use IspaTech\Element\Blade\ElementServiceProvider;
+use Orchestra\Testbench\Foundation\Application;
+
+$package = dirname(__DIR__);
+$repository = dirname($package, 2);
+$source = $repository.'/apps/docs/src/blade';
+$target = $repository.'/apps/docs/public/blade';
+
+require $package.'/vendor/autoload.php';
+
+$scripts = [
+    'element-alpine.iife.js' => $repository.'/packages/alpine/dist/element-alpine.iife.js',
+    'alpine.min.js' => $repository.'/apps/docs/node_modules/alpinejs/dist/cdn.min.js',
+];
+foreach ($scripts as $name => $file) {
+    if (! is_file($file)) {
+        fwrite(STDERR, "Missing {$file}. Run `pnpm install` and `pnpm build` first.\n");
+        exit(1);
+    }
+}
+
+$app = Application::create(options: ['extra' => ['providers' => [ElementServiceProvider::class]]]);
+
+// Start from an empty folder, so a deleted example leaves no page behind.
+if (is_dir($target)) {
+    $entries = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($target, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
+    foreach ($entries as $entry) {
+        $entry->isDir() ? rmdir($entry->getPathname()) : unlink($entry->getPathname());
+    }
+}
+@mkdir($target, 0777, true);
+foreach ($scripts as $name => $file) {
+    copy($file, $target.'/'.$name);
+}
+
+$count = 0;
+foreach (glob($source.'/*/*.blade.php') as $file) {
+    $id = basename(dirname($file));
+    $name = basename($file, '.blade.php');
+    $blade = file_get_contents($file);
+    $lang = preg_match('/^\{\{--\s*lang:\s*([A-Za-z-]+)\s*--\}\}$/m', $blade, $match) ? $match[1] : 'en';
+    $app->setLocale($lang);
+
+    $body = trim(Blade::render($blade));
+    $toast = trim(Blade::render('<x-ispa::toast />'));
+    $strings = trim(Blade::render('<x-ispa::strings />'));
+    $title = htmlspecialchars("{$id}/{$name} (Blade)");
+    $page = <<<HTML
+    <!doctype html>
+    <html lang="{$lang}">
+      <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{$title} · iSPA Element docs</title>
+        <script type="module" src="/src/blade-page.ts"></script>
+        <script defer src="/blade/element-alpine.iife.js"></script>
+        <script defer src="/blade/alpine.min.js"></script>
+      </head>
+      <body>
+        <main data-example-root class="min-h-screen bg-bg text-ink">
+    {$body}
+        </main>
+        <!-- One toast host for the page, outside the example root: it is fixed to the viewport. -->
+    {$toast}
+    {$strings}
+      </body>
+    </html>
+
+    HTML;
+
+    @mkdir("{$target}/{$id}", 0777, true);
+    file_put_contents("{$target}/{$id}/{$name}.html", $page);
+    $count++;
+}
+
+echo "Rendered {$count} Blade examples to apps/docs/public/blade\n";

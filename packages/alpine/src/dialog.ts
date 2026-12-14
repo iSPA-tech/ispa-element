@@ -1,0 +1,160 @@
+import { isTopmost, onEscape, openLayer } from './layers.ts'
+import type { Magics } from './types.ts'
+
+export type DialogOptions = {
+  /** The request Escape, the dark area and the close button raise: `cancel` for a modal, `close` for a drawer. */
+  event?: 'cancel' | 'close'
+  /** False: Escape does not ask to close. The browser's own close is still prevented. */
+  keyboard?: boolean
+  /** False: a click on the dark area does not ask to close. */
+  maskClosable?: boolean
+}
+
+// The page behind a dialog must not scroll. Every open dialog asks for the lock but the page is locked once: the
+// first lock saves the page's own values, the last release puts them back.
+let locks = 0
+let saved: Array<[name: string, value: string, priority: string]> = []
+
+function lockBodyScroll(): () => void {
+  const body = document.body
+  if (locks++ === 0) {
+    saved = ['overflow', 'padding-right'].map((name) => [name, body.style.getPropertyValue(name), body.style.getPropertyPriority(name)])
+    // The scrollbar leaves with the overflow: its width stays as padding so the page does not jump.
+    const bar = document.documentElement.clientWidth > 0 ? window.innerWidth - document.documentElement.clientWidth : 0
+    if (bar > 0) body.style.setProperty('padding-right', `${(parseFloat(getComputedStyle(body).paddingRight) || 0) + bar}px`, 'important')
+    body.style.setProperty('overflow', 'hidden', 'important')
+  }
+  let released = false
+  return () => {
+    if (released) return
+    released = true
+    if (--locks > 0) return
+    for (const [name, value, priority] of saved) {
+      if (value) body.style.setProperty(name, value, priority)
+      else body.style.removeProperty(name)
+    }
+    saved = []
+  }
+}
+
+type State = Magics & { isOpen: boolean; show: () => void; hide: () => void; request: (name: string, source: Event | null) => void }
+
+/**
+ * `x-data="ispaDialog({ event, keyboard, maskClosable })"` on the `<dialog>` of a modal or a drawer. It opens the
+ * dialog with `showModal()` (the page behind is inert), locks the page scroll once, puts the dialog on the layer
+ * stack so Escape closes only the topmost layer, and hands the focus back to what had it.
+ *
+ * It opens when the page dispatches `ispa-dialog-open` with `{ id }` (the id of the dialog) and closes on
+ * `ispa-dialog-close`; a dialog rendered with the `open` attribute is upgraded to a modal one when Alpine starts.
+ * OK, Cancel, the close button, Escape and the dark area raise `ispa-ok`, `ispa-cancel` or `ispa-close` on the dialog
+ * (they bubble and can be cancelled: `.prevent` keeps the dialog open); unless stopped the dialog closes, then
+ * `ispa-after-close` is raised. A submit button used as OK is left to its form: the dialog does not close for it.
+ */
+export function ispaDialog(options: DialogOptions = {}) {
+  const request = options.event ?? 'cancel'
+  const keyboard = options.keyboard !== false
+  const maskClosable = options.maskClosable !== false
+  let dialog: HTMLDialogElement | null = null
+  let returnTo: HTMLElement | null = null
+  let unlock: (() => void) | null = null
+  let leaveLayer: (() => void) | null = null
+  let stopEscape: (() => void) | null = null
+  let pressed: EventTarget | null = null
+
+  // The dark area is the dialog and the elements marked `data-mask`.
+  const isMask = (target: EventTarget | null) => target === dialog || (target instanceof HTMLElement && target.hasAttribute('data-mask'))
+
+  function release() {
+    stopEscape?.()
+    leaveLayer?.()
+    unlock?.()
+    stopEscape = leaveLayer = unlock = null
+  }
+
+  return {
+    isOpen: false,
+
+    init(this: State) {
+      dialog = this.$el as HTMLDialogElement
+      // Rendered open (the page's no-JS state): the dialog is a plain element; make it a modal one.
+      if (dialog.hasAttribute('open')) {
+        dialog.removeAttribute('open')
+        this.show()
+      }
+    },
+
+    destroy() {
+      if (dialog?.hasAttribute('open')) dialog.close()
+      release()
+      dialog = returnTo = null
+    },
+
+    show(this: State) {
+      if (!dialog || this.isOpen) return
+      returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null
+      dialog.showModal()
+      leaveLayer = openLayer(dialog)
+      // Escape arrives as a keydown first: the layer on top handles it, so a dropdown in a modal closes first.
+      if (keyboard) stopEscape = onEscape(dialog, () => this.request(request, null))
+      unlock = lockBodyScroll()
+      this.isOpen = true
+    },
+
+    hide(this: State) {
+      if (!dialog || !this.isOpen) return
+      this.isOpen = false
+      release()
+      if (dialog.hasAttribute('open')) dialog.close()
+      const back = returnTo
+      returnTo = null
+      if (back?.isConnected) back.focus()
+      dialog.dispatchEvent(new CustomEvent('ispa-after-close', { bubbles: true }))
+    },
+
+    /** Raise `ispa-<name>`; unless the page cancelled it, close. */
+    request(this: State, name: string, source: Event | null) {
+      if (!dialog || !this.isOpen) return
+      const raised = new CustomEvent(`ispa-${name}`, { bubbles: true, cancelable: true, detail: { event: source } })
+      if (dialog.dispatchEvent(raised)) this.hide()
+    },
+
+    cancel(this: State, source: Event | null) {
+      this.request('cancel', source)
+    },
+    close(this: State, source: Event | null) {
+      this.request('close', source)
+    },
+    ok(this: State, source: Event | null) {
+      if (!dialog || !this.isOpen) return
+      const raised = new CustomEvent('ispa-ok', { bubbles: true, cancelable: true, detail: { event: source } })
+      const submit = (source?.currentTarget as HTMLButtonElement | null)?.type === 'submit'
+      if (dialog.dispatchEvent(raised) && !submit) this.hide()
+    },
+
+    /** `ispa-dialog-open` and `ispa-dialog-close` on the window: they name the dialog by id. */
+    onRequest(this: State, event: Event, open: boolean) {
+      if (!dialog || (event as CustomEvent<{ id?: string }>).detail?.id !== dialog.id) return
+      if (open) this.show()
+      else this.hide()
+    },
+
+    // The browser's own Escape (`cancel`) would close the dialog behind the page's back: it is always prevented and
+    // handed to the layer stack, so only the topmost dialog asks to close.
+    onCancel(this: State, event: Event) {
+      event.preventDefault()
+      if (keyboard && dialog && isTopmost(dialog)) this.request(request, event)
+    },
+
+    // A press that starts inside the panel and ends on the dark area (a drag over text) reports its click there:
+    // it must not close.
+    onMousedown(event: MouseEvent) {
+      pressed = event.target
+    },
+    onClick(this: State, event: MouseEvent) {
+      const start = pressed
+      pressed = null
+      if (!isMask(event.target) || (start !== null && !isMask(start))) return
+      if (maskClosable) this.request(request, event)
+    },
+  }
+}

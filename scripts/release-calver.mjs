@@ -1,0 +1,60 @@
+#!/usr/bin/env node
+/*
+ * Stable release step (spec 11b): every public package gets one CalVer number `YYYY.M.N`.
+ *
+ * Changesets cannot compute CalVer, so this script lets Changesets consume the pending changesets and write the
+ * changelogs, then sets the CalVer number itself:
+ *   1. leaves pre mode if the repository is in it (`changeset pre exit`),
+ *   2. runs `changeset version`,
+ *   3. sets `version` of every public package to the CalVer number and renames the changelog heading Changesets
+ *      wrote to it; a package without changes gets a short entry, because all packages share one number.
+ *
+ * Usage: node scripts/release-calver.mjs 2026.12.0
+ * Then commit the result as "Version Packages (YYYY.M.N)" and push; the release workflow publishes on dist-tag latest.
+ */
+import { execFileSync } from 'node:child_process'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
+
+const version = process.argv[2]
+if (!/^\d{4}\.(?:[1-9]|1[0-2])\.(?:0|[1-9]\d*)$/.test(version ?? '')) {
+  console.error('Usage: node scripts/release-calver.mjs YYYY.M.N (month and counter without leading zeros)')
+  process.exit(1)
+}
+
+const root = path.resolve(import.meta.dirname, '..')
+const run = (...args) => execFileSync('pnpm', args, { cwd: root, stdio: 'inherit' })
+
+const packages = readdirSync(path.join(root, 'packages'))
+  .map((dir) => path.join(root, 'packages', dir))
+  .filter((dir) => existsSync(path.join(dir, 'package.json')))
+  .map((dir) => ({ dir, json: JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8')) }))
+  .filter(({ json }) => !json.private)
+
+const before = new Map(packages.map(({ json }) => [json.name, json.version]))
+
+if (existsSync(path.join(root, '.changeset/pre.json'))) run('changeset', 'pre', 'exit')
+run('changeset', 'version')
+
+for (const { dir } of packages) {
+  const file = path.join(dir, 'package.json')
+  const json = JSON.parse(readFileSync(file, 'utf8'))
+  const written = json.version
+  json.version = version
+  writeFileSync(file, `${JSON.stringify(json, null, 2)}\n`)
+
+  const changelog = path.join(dir, 'CHANGELOG.md')
+  const text = existsSync(changelog) ? readFileSync(changelog, 'utf8') : `# ${json.name}\n`
+  const heading = `## ${written}\n`
+  let next
+  if (written !== before.get(json.name) && text.includes(heading)) {
+    next = text.replace(heading, `## ${version}\n`)
+  } else {
+    // No changeset touched this package: record the shared number with a line, so its changelog lists the release.
+    const entry = `## ${version}\n\nFirst stable release under the shared CalVer number; no change since ${before.get(json.name)}.\n\n`
+    const at = text.indexOf('\n## ')
+    next = at === -1 ? `${text.trimEnd()}\n\n${entry}` : `${text.slice(0, at + 1)}${entry}${text.slice(at + 1)}`
+  }
+  writeFileSync(changelog, next)
+  console.log(`${json.name}: ${before.get(json.name)} -> ${version}`)
+}
