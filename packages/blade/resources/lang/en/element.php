@@ -6,6 +6,12 @@ return [
     'badge' => ['remove' => 'Remove'],
     'toast' => ['dismiss' => 'Dismiss'],
     'empty' => ['title' => 'Nothing here yet'],
+    'tag' => ['close' => 'Close'],
+    'list' => ['empty' => 'No data'],
+    'spin' => ['loading' => 'Loading'],
+    'progress' => ['label' => 'Progress'],
+    'steps' => ['finish' => 'Completed', 'error' => 'Error'],
+    'attention' => ['title' => 'Needs attention', 'open' => 'Handle'],
     'skeleton' => ['loading' => 'Loading'],
     'pricing' => [
         'cycle' => 'Billing cycle',

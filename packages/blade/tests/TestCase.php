@@ -12,7 +12,11 @@ use Orchestra\Testbench\TestCase as Orchestra;
 abstract class TestCase extends Orchestra
 {
     /** Every component of the package, by contract id. */
-    protected const COMPONENTS = ['box', 'button', 'badge', 'alert', 'empty', 'skeleton', 'count', 'stat-tile', 'segmented', 'switch', 'toast', 'pricing-toggle'];
+    protected const COMPONENTS = ['box', 'button', 'badge', 'alert', 'empty', 'skeleton', 'count', 'stat-tile', 'segmented', 'switch', 'toast', 'pricing-toggle',
+        // Static display components.
+        'card', 'divider', 'tag', 'badge-count', 'avatar', 'icon', 'descriptions', 'descriptions-item', 'list', 'list-item', 'list-item-meta',
+        'timeline', 'timeline-item', 'statistic', 'progress', 'result', 'spin', 'stat-strip', 'attention-strip', 'steps',
+    ];
 
     protected function getPackageProviders($app): array
     {
@@ -58,6 +62,26 @@ abstract class TestCase extends Orchestra
             'segmented' => "<x-ispa::segmented model-value=\"week\" aria-label=\"Period\" :options=\"[['label' => 'Day', 'value' => 'day'], ['label' => 'Week', 'value' => 'week'], ['label' => 'Month', 'value' => 'month', 'disabled' => true]]\" {$attributes} />",
             'switch' => "<x-ispa::switch :model-value=\"true\" text-on=\"On\" text-off=\"Off\" title=\"Email alerts\" {$attributes} />",
             'toast' => "<x-ispa::toast {$attributes} />",
+            'card' => "<x-ispa::card title=\"Delivery\" extra=\"Edit\" {$attributes}>Ships in two days.</x-ispa::card>",
+            'divider' => "<x-ispa::divider {$attributes}>Or</x-ispa::divider>",
+            'tag' => "<x-ispa::tag color=\"success\" closable {$attributes}>Published</x-ispa::tag>",
+            'badge-count' => "<x-ispa::badge-count :count=\"120\" {$attributes}><span>Inbox</span></x-ispa::badge-count>",
+            'avatar' => "<x-ispa::avatar alt=\"Minh Vuong\" {$attributes} />",
+            'icon' => "<x-ispa::icon icon=\"check\" {$attributes} />",
+            'descriptions' => "<x-ispa::descriptions bordered {$attributes}><x-ispa::descriptions-item label=\"Name\">Linh</x-ispa::descriptions-item><x-ispa::descriptions-item label=\"City\" :span=\"2\">Hue</x-ispa::descriptions-item></x-ispa::descriptions>",
+            'descriptions-item' => "<x-ispa::descriptions-item label=\"Name\" {$attributes}>Linh</x-ispa::descriptions-item>",
+            'list' => "<x-ispa::list {$attributes}><x-ispa::list-item>One</x-ispa::list-item><x-ispa::list-item>Two</x-ispa::list-item></x-ispa::list>",
+            'list-item' => "<x-ispa::list-item {$attributes}>One<x-slot:actions>Edit</x-slot:actions></x-ispa::list-item>",
+            'list-item-meta' => "<x-ispa::list-item-meta title=\"Question\" description=\"Type: text\" {$attributes} />",
+            'timeline' => "<x-ispa::timeline {$attributes}><x-ispa::timeline-item>Created</x-ispa::timeline-item><x-ispa::timeline-item color=\"green\">Paid</x-ispa::timeline-item></x-ispa::timeline>",
+            'timeline-item' => "<x-ispa::timeline-item color=\"green\" {$attributes}>Paid</x-ispa::timeline-item>",
+            'statistic' => "<x-ispa::statistic title=\"Revenue\" :value=\"1234.5\" suffix=\"VND\" {$attributes} />",
+            'progress' => "<x-ispa::progress :percent=\"40\" aria-label=\"Upload\" {$attributes} />",
+            'result' => "<x-ispa::result status=\"success\" title=\"Saved\" sub-title=\"Nothing else to do.\" {$attributes} />",
+            'spin' => "<x-ispa::spin tip=\"Loading\" {$attributes}>Content</x-ispa::spin>",
+            'stat-strip' => "<x-ispa::stat-strip :cols=\"2\" {$attributes}><x-ispa::stat-tile label=\"Views\" :value=\"10\" /><x-ispa::stat-tile label=\"Sales\" :value=\"4\" /></x-ispa::stat-strip>",
+            'attention-strip' => "<x-ispa::attention-strip :items=\"[['key' => 'posts_pending', 'route' => '/posts', 'count' => 3], ['key' => 'payment_failed', 'route' => '/billing', 'count' => true, 'tone' => 'danger'], ['key' => 'none', 'route' => '/x', 'count' => 0]]\" {$attributes} />",
+            'steps' => "<x-ispa::steps :current=\"1\" :items=\"[['title' => 'Draft'], ['title' => 'Review', 'description' => 'A second look'], ['title' => 'Publish']]\" {$attributes} />",
             'pricing-toggle' => "<x-ispa::pricing-toggle :plan=\"1\" yearly-note=\"2 months free\" :plans=\"[['name' => 'Basic', 'hint' => 'One workspace', 'monthly' => 199000, 'yearly' => 166000, 'features' => ['3 projects']], ['name' => 'Pro', 'monthly' => 399000, 'yearly' => 333000, 'features' => ['Unlimited projects', 'Priority support'], 'recommended' => true]]\" {$attributes}><x-slot:action><button type=\"button\">Start</button></x-slot:action></x-ispa::pricing-toggle>",
         };
     }
