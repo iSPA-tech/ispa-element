@@ -72,4 +72,4 @@ is controlled when bound. A dropdown adds no element around its trigger.
 
 ## Expressive
 
-Under `data-motion="expressive"` the dropdown fades and scales in from its anchor (`animate-pop-in`, 160ms), with its scale origin following `data-placement`, so a panel that flipped above its anchor grows from the bottom. Under `data-look="expressive"` its menu is a frosted surface (`bg-glass`, `backdrop-blur-sm`, `inset-ring-glass-line`, `shadow-lift`). It has no exit animation: closing removes it at once, so no half-faded panel is left behind.
+Under `data-motion="expressive"` the dropdown fades and scales in from its anchor (`animate-pop-in`, 160ms), with its scale origin following `data-placement`, so a panel that flipped above its anchor grows from the bottom. Under `data-look="expressive"` its menu is a frosted surface (`bg-glass`, `backdrop-blur-md`, `inset-ring-glass-line`, `shadow-lift`). It has no exit animation: closing removes it at once, so no half-faded panel is left behind.

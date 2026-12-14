@@ -105,7 +105,7 @@ describe('expressive floating layers', () => {
     const w = mountSelect(4)
     await open(w)
     const classes = [...listbox()!.classList]
-    for (const name of ['bg-glass', 'backdrop-blur-sm', 'inset-ring-glass-line', 'shadow-lift']) {
+    for (const name of ['bg-glass', 'backdrop-blur-md', 'inset-ring-glass-line', 'shadow-lift']) {
       expect(classes, name).toContain(`depth:${name}`)
       expect(classes, `unprefixed ${name}`).not.toContain(name)
     }

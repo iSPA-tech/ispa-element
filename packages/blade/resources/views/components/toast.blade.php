@@ -12,7 +12,7 @@
     <div class="flex flex-col gap-2">
         <template x-for="item in list" :key="item.id">
             <div
-                class="pointer-events-auto flex translate-x-(--dx) touch-pan-y animate-slide-in items-start gap-3 rounded-lg bg-surface p-3 text-sm text-ink shadow-lg inset-ring inset-ring-border expressive:[animation-duration:280ms] depth:bg-glass depth:backdrop-blur-sm depth:inset-ring-glass-line depth:shadow-lift"
+                class="pointer-events-auto flex translate-x-(--dx) touch-pan-y animate-slide-in items-start gap-3 rounded-lg bg-surface p-3 text-sm text-ink shadow-lg inset-ring inset-ring-border expressive:[animation-duration:280ms] depth:bg-glass depth:backdrop-blur-md depth:inset-ring-glass-line depth:shadow-lift"
                 :data-id="item.id"
                 :data-variant="item.variant"
                 data-part="toast"

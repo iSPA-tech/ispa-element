@@ -11,7 +11,7 @@ export const PANEL_ORIGIN =
 export const PANEL_POP = `expressive:animate-pop-in expressive:[animation-duration:160ms] ${PANEL_ORIGIN}`
 
 /** A frosted surface for a floating panel. */
-export const GLASS = 'depth:bg-glass depth:backdrop-blur-sm depth:inset-ring-glass-line depth:shadow-lift'
+export const GLASS = 'depth:bg-glass depth:backdrop-blur-md depth:inset-ring-glass-line depth:shadow-lift'
 
 /** One of the first eight options: fades in a little after the one before it. */
 export const OPTION_STAGGER = 'expressive:animate-fade-in expressive:[animation-duration:120ms] expressive:[animation-delay:calc(var(--i)*15ms)]'
