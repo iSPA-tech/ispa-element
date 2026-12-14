@@ -84,3 +84,7 @@ no overflow menu.
 ## Naming
 
 Give the bar a name with `aria-label` or `aria-labelledby` on the root when more than one set of tabs is on a page.
+
+## Expressive
+
+Under `data-motion="expressive"` (line type only) a line indicator slides under the chosen tab (`translate-x-(--x)`, `duration-base`) and replaces the tab's own underline. The indicator is rendered only while the switch is on and the OS does not ask for reduced motion.

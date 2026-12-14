@@ -118,11 +118,18 @@
         }
     }
 
+    // Expressive layer (data-motion / data-look), as the Vue button: a press and a 1px lift on enabled buttons, a soft
+    // shadow on filled ones. Link and text buttons stay flat; disabled and loading ones do nothing.
+    $lively = ! $isDisabled && ! in_array($key, ['link', 'text'], true);
+    $filled = ! $isDisabled && ($key === 'primary' || str_starts_with($key, 'solid-'));
+
     $classes = [
         'inline-flex items-center justify-center gap-1.5 font-semibold inset-ring transition-all',
         $look,
         $sizes[$size] ?? $sizes['sm'],
         $shapes[$shape] ?? $shapes['default'],
+        'expressive:active:scale-[.97] expressive:active:duration-120 expressive:hover:-translate-y-px' => $lively,
+        'depth:shadow-soft depth:hover:shadow-lift' => $filled,
         'w-full' => $block,
         'pointer-events-none select-none opacity-40 cursor-not-allowed!' => $isDisabled,
     ];

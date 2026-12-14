@@ -78,3 +78,7 @@ page 20 shows `1 ... 16 17 18 19 20`.
   `update:pageSize`, then `update:modelValue` if the page changed, then `showSizeChange`, then `change`.
 - Clicking the current page emits nothing. The current page has `aria-current="page"`.
 - `simple` shows previous, an input with the page, "/ total" and next. Enter goes to the typed page.
+
+## Expressive
+
+Under `data-motion="expressive"` a ring slides to the current page (`translate`, `duration-base`) and replaces the page's own ring. The indicator is rendered only while the switch is on and the OS does not ask for reduced motion; it is not used in `simple` mode.

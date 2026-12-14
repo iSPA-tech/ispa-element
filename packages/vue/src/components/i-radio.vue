@@ -48,7 +48,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
     <!-- The dot is an inset ring that grows: 1px of border when off, 5px of the primary colour around a white centre when on. -->
     <input
       ref="input"
-      class="size-4 shrink-0 cursor-[inherit] appearance-none rounded-full bg-surface inset-ring inset-ring-border-strong transition-[box-shadow] duration-fast ease-standard checked:inset-ring-[5px] checked:inset-ring-primary enabled:hover:inset-ring-primary disabled:bg-surface-sunken disabled:checked:inset-ring-border-strong motion-reduce:transition-none"
+      class="size-4 shrink-0 cursor-[inherit] appearance-none rounded-full bg-surface inset-ring inset-ring-border-strong transition-[box-shadow] duration-fast ease-standard checked:inset-ring-[5px] checked:inset-ring-primary enabled:hover:inset-ring-primary disabled:bg-surface-sunken disabled:checked:inset-ring-border-strong expressive:ease-spring expressive:duration-base motion-reduce:transition-none"
       :class="NATIVE_CONTROL_RESET"
       v-bind="inputAttrs"
       type="radio"

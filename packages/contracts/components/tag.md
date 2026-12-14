@@ -53,3 +53,7 @@ With `closable`, the close button emits `close` and the tag disappears. Call `pr
 keep it, for example while a request runs.
 
 Use `i-badge` for a status pill with a dot; use `i-tag` where the admin used `a-tag`.
+
+## Expressive
+
+No expressive effect of its own: the close button colour transition follows the shorter preset durations under `data-motion="expressive"`.

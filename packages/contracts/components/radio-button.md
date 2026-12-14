@@ -37,3 +37,7 @@ A radio drawn as a segment. Put several in an `i-radio-group`: they join into on
 and `buttonStyle` set their height and whether the chosen one is filled (`solid`) or outlined (`outline`).
 
 The native radio is kept for the keyboard and for assistive technology; the segment shows its focus ring.
+
+## Expressive
+
+No expressive effect of its own: its colour transition follows the shorter preset durations under `data-motion="expressive"`.

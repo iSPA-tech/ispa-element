@@ -47,3 +47,7 @@ A native checkbox with the element look. `v-model` holds `true` or `false`.
 - The slot is the label. Clicking it toggles the box. Without a label, pass `aria-label`.
 
 `class` and `style` go to the label; every other attribute goes to the native checkbox.
+
+## Expressive
+
+Under `data-motion="expressive"` the check mark draws in (`animate-draw`, 180ms, `stroke-dashoffset`). Nothing changes without the switch.

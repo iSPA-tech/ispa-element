@@ -130,7 +130,8 @@ describe('i-button', () => {
     const w = mount(IButton, { attrs: { class: 'ml-2' } })
     expect(w.get('button').attributes('class')).toBe(
       'inline-flex items-center justify-center gap-1.5 font-normal inset-ring transition-all ' +
-        'bg-surface text-ink inset-ring-border-strong hover:bg-surface-hover px-2.5 py-1.5 text-xs rounded-md ml-2',
+        'bg-surface text-ink inset-ring-border-strong hover:bg-surface-hover px-2.5 py-1.5 text-xs rounded-md ' +
+        'expressive:active:scale-[.97] expressive:active:duration-120 expressive:hover:-translate-y-px ml-2',
     )
   })
 

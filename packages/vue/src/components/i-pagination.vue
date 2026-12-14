@@ -6,7 +6,8 @@
   Docs: https://element.ispa.io/components/pagination
 -->
 <script setup lang="ts">
-import { computed, getCurrentInstance, ref, watch, type PropType } from 'vue'
+import { computed, getCurrentInstance, nextTick, onMounted, onUpdated, ref, watch, type PropType } from 'vue'
+import { useExpressiveMotion } from '../composables/expressive'
 import { useIspaConfig } from '../config'
 import { NATIVE_CONTROL_RESET } from '../control-size'
 import { pageCount, pageRange, pageWindow } from '../overlays-pagination'
@@ -93,16 +94,37 @@ function commit() {
   else go(typed)
 }
 
+// Expressive layer: a ring that slides to the current page. Not rendered without the switch (the page's own ring is
+// drawn instead), so the default render is unchanged.
+const nav = ref<HTMLElement | null>(null)
+const sliding = useExpressiveMotion(() => nav.value)
+const marker = ref({ x: 0, y: 0, width: 0, height: 0 })
+const ready = ref(false)
+function place() {
+  const list = nav.value?.firstElementChild as HTMLElement | null
+  const item = sliding.value ? list?.querySelector<HTMLElement>('[aria-current="page"]') : null
+  if (!item) return
+  const next = { x: item.offsetLeft, y: item.offsetTop, width: item.offsetWidth, height: item.offsetHeight }
+  if (next.x !== marker.value.x || next.y !== marker.value.y || next.width !== marker.value.width || next.height !== marker.value.height) marker.value = next
+  if (!ready.value) requestAnimationFrame(() => (ready.value = true))
+}
+onMounted(place)
+onUpdated(place)
+// The first render with the layer on has no indicator yet; place it once the flag has rendered.
+watch(sliding, () => void nextTick(place))
+
 // Literal class names, so the Tailwind scanner finds them.
 const ITEM = computed(() => (props.size === 'xs' ? 'h-6 min-w-6' : 'h-8 min-w-8'))
 const BOX = 'inline-flex shrink-0 items-center justify-center rounded-md px-1 text-sm leading-none transition-colors duration-fast ease-standard motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
-const itemClass = (active: boolean) => [BOX, ITEM.value, active ? 'bg-surface text-primary-ink inset-ring inset-ring-primary' : 'text-ink hover:bg-surface-hover', props.disabled ? 'cursor-not-allowed' : 'cursor-pointer']
+const itemClass = (active: boolean) => [BOX, ITEM.value, active ? ['bg-surface text-primary-ink inset-ring', sliding.value ? 'inset-ring-transparent' : 'inset-ring-primary'] : 'text-ink hover:bg-surface-hover', props.disabled ? 'cursor-not-allowed' : 'cursor-pointer']
 const stepClass = (enabled: boolean) => [BOX, ITEM.value, enabled ? 'cursor-pointer text-ink hover:bg-surface-hover' : 'cursor-not-allowed text-ink-faint']
 </script>
 
 <template>
-  <nav :aria-label="t('label', 'Pagination')" class="text-sm text-ink">
-    <ul class="m-0 flex list-none flex-wrap items-center gap-2 p-0">
+  <nav ref="nav" :aria-label="t('label', 'Pagination')" class="text-sm text-ink">
+    <!-- `relative` is always on: the indicator is measured against this list, and a frame without it would measure against a far ancestor. -->
+    <ul class="relative m-0 flex list-none flex-wrap items-center gap-2 p-0">
+      <li v-if="sliding && !simple" class="pointer-events-none absolute left-0 top-0 h-(--h) w-(--w) translate-x-(--x) translate-y-(--y) rounded-md inset-ring inset-ring-primary duration-base ease-selection" :class="ready ? 'transition-[translate]' : null" :style="{ '--x': `${marker.x}px`, '--y': `${marker.y}px`, '--w': `${marker.width}px`, '--h': `${marker.height}px` }" aria-hidden="true" data-part="indicator" />
       <li v-if="totalText !== undefined" data-part="total">{{ totalText }}</li>
       <li>
         <button type="button" data-part="prev" :class="stepClass(hasPrev)" :disabled="!hasPrev" :title="t('prev', 'Previous Page')" :aria-label="t('prev', 'Previous Page')" @click="go(current - 1)">

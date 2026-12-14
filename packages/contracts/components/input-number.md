@@ -93,3 +93,7 @@ class on the root sets another (`class="w-full"`).
 ## Replacing ant-design-vue
 
 `a-input-number`. Sizes: `small` becomes `xs`, `middle` becomes `base`. `stringMode` has no twin.
+
+## Expressive
+
+Under `data-motion="expressive"` the focus outline grows in from 0 over `duration-fast` (150ms) instead of appearing at once. Nothing changes without the switch.

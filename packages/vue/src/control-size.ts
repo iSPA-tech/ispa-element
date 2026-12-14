@@ -26,7 +26,9 @@ export const controlSize = (size: string): ControlSize => (size in CONTROL_HEIGH
 // Shared look of a text field's box. The ring is inset, so the box is exactly the height of its size.
 export const FIELD_BOX =
   'bg-surface text-ink inset-ring transition-[box-shadow,background-color] duration-fast ease-standard motion-reduce:transition-none ' +
-  'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus'
+  'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus ' +
+  // Expressive layer: the focus outline grows in from 0 instead of appearing at once.
+  'expressive:transition-[box-shadow,background-color,outline-width,outline-offset] expressive:duration-fast'
 export const FIELD_TONE: Record<string, string> = {
   default: 'inset-ring-border-strong hover:inset-ring-primary has-[:focus-visible]:inset-ring-primary',
   error: 'inset-ring-danger',

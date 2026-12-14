@@ -55,6 +55,9 @@ const IconNode = () => (props.icon ? (isVNode(props.icon) ? props.icon : h(props
 // Normal weight for every variant, primary included, as antd draws its buttons (the old admin is the visual authority).
 const baseClass = 'inline-flex items-center justify-center gap-1.5 font-normal inset-ring transition-all'
 const iconClass = 'i-button__icon'
+// Literal class names so the Tailwind scanner finds them. Both apply only under their switch.
+const EXPRESSIVE_PRESS = 'expressive:active:scale-[.97] expressive:active:duration-120 expressive:hover:-translate-y-px'
+const EXPRESSIVE_DEPTH = 'depth:shadow-soft depth:hover:shadow-lift'
 
 const sizeClasses: Record<string, string> = {
   xs: 'px-2 py-1 text-xs',
@@ -203,6 +206,10 @@ const resolvedClass = computed(() => {
     else if (props.danger && dangerClasses[key]) look = dangerClasses[key]
     else if (props.ghost && ghostFillClasses[key]) look = ghostFillClasses[key]
   }
+  // Expressive layer (data-motion / data-look): a press and a 1px lift on enabled buttons, a soft shadow on filled ones.
+  // Link and text buttons stay flat, and disabled or loading ones do nothing.
+  const lively = !isDisabled.value && key !== 'link' && key !== 'text'
+  const filled = !isDisabled.value && (key === 'primary' || key.startsWith('solid-'))
   return [
     baseClass,
     look,
@@ -210,6 +217,9 @@ const resolvedClass = computed(() => {
     shapeClasses[props.shape] || shapeClasses.default,
     props.block ? 'w-full' : null,
     isDisabled.value ? 'pointer-events-none select-none opacity-40 cursor-not-allowed!' : null,
+    // After the admin's own classes, so their order stays as it was.
+    lively ? EXPRESSIVE_PRESS : null,
+    filled ? EXPRESSIVE_DEPTH : null,
     attrs.class,
   ]
 })

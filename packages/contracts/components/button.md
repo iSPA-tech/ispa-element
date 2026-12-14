@@ -114,3 +114,7 @@ The button adds no focus classes. The focus indicator is the outline from the to
 ## Slots
 
 Order inside the button: `icon` (or the spinner), `left`, `default`, `right`. An icon-only button needs `ariaLabel`.
+
+## Expressive
+
+Under `data-motion="expressive"` an enabled button (not `link` or `text`) presses to `scale-[.97]` over 120ms and lifts 1px on hover. Under `data-look="expressive"` `primary` and `solid-*` buttons get `shadow-soft`, and `shadow-lift` on hover. Disabled and loading buttons do nothing. Nothing changes without the switches.

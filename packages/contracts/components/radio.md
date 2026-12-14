@@ -40,3 +40,7 @@ A native radio with the element look. Use it inside an `i-radio-group`, which ho
 Outside a group, `checked` sets the state and `change` (the native event) tells the page it was chosen.
 
 `class` and `style` go to the label; every other attribute goes to the native radio.
+
+## Expressive
+
+Under `data-motion="expressive"` the dot grows with `ease-spring` over `duration-base` (240ms). Nothing changes without the switch.

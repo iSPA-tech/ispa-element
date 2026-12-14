@@ -55,3 +55,7 @@ A row is 22px and the box adds 10px, so one row is as tall as a `base` control (
 
 In a form it reports change and blur to the form item through the plugin option `formField`, like `i-input`.
 `class` and `style` go to the root; every other attribute goes to the native textarea.
+
+## Expressive
+
+Under `data-motion="expressive"` the focus outline grows in from 0 over `duration-fast` (150ms) instead of appearing at once. Nothing changes without the switch.

@@ -113,3 +113,7 @@ as tall as a `base` button. An unknown size renders as `base`.
 `a-input`, `a-input-password` (becomes `type="password"`) and `a-input-search` (becomes `type="search"`).
 Sizes: `small` becomes `xs`, `middle` becomes `base`, `large` stays `lg`. `enterButton` and `loading` on the
 search input have no twin.
+
+## Expressive
+
+Under `data-motion="expressive"` the focus outline grows in from 0 over `duration-fast` (150ms) instead of appearing at once. Nothing changes without the switch.

@@ -82,3 +82,7 @@ The curve is the token `--ease-selection`: standard in the calm preset, spring i
 ## Naming
 
 Give the group a name with `ariaLabel`, or `aria-labelledby` when a visible heading names it.
+
+## Expressive
+
+No change: the indicator already slides, with `ease-selection` becoming `ease-spring` under `data-motion="expressive"`.

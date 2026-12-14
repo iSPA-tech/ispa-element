@@ -7,7 +7,8 @@
 -->
 <script lang="ts">
 import { rovingKeys } from '@ispa-tech/element-core'
-import { defineComponent, h, nextTick, ref, useId, type PropType } from 'vue'
+import { defineComponent, h, nextTick, onMounted, onUpdated, ref, useId, type PropType } from 'vue'
+import { useExpressiveMotion } from '../composables/expressive'
 import { isOn, readPanels } from '../containers-panels'
 import ITabPanel from './i-tab-panel.vue'
 
@@ -19,6 +20,9 @@ const SIZES: Record<string, string> = { xs: 'py-2 text-sm', base: 'py-3 text-sm'
 const TAB = 'relative inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap transition-colors duration-fast ease-standard motion-reduce:transition-none'
 const LINE_TAB = 'border-0 bg-transparent after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-transparent'
 const LINE_TONE = 'text-ink hover:text-primary-ink aria-selected:text-primary-ink aria-selected:after:bg-primary'
+// With the expressive layer on, the sliding indicator draws the line under the chosen tab instead of the tab itself.
+const LINE_TONE_SLIDING = 'text-ink hover:text-primary-ink aria-selected:text-primary-ink'
+const INDICATOR = 'pointer-events-none absolute bottom-0 left-0 h-0.5 w-px origin-left translate-x-(--x) scale-x-(--sx) bg-primary duration-base ease-selection'
 const CARD_TAB = 'rounded-t-lg border border-border bg-surface-sunken px-4 py-2 text-sm text-ink hover:text-primary-ink aria-selected:border-b-surface aria-selected:bg-surface aria-selected:text-primary-ink'
 const OFF = 'cursor-not-allowed text-ink-faint hover:text-ink-faint'
 
@@ -46,6 +50,22 @@ export default defineComponent({
       list = el as HTMLElement | null
     }
 
+    // Expressive layer: a line indicator that slides to the chosen tab. Not rendered without the switch.
+    const sliding = useExpressiveMotion(() => list)
+    const marker = ref({ x: 0, width: 0 })
+    const ready = ref(false)
+    let activePosition = -1
+    function place() {
+      const tab = sliding.value && activePosition >= 0 ? list?.querySelectorAll<HTMLElement>('[role="tab"]')[activePosition] : null
+      if (!tab) return
+      const next = { x: tab.offsetLeft, width: tab.offsetWidth }
+      if (next.x !== marker.value.x || next.width !== marker.value.width) marker.value = next
+      // The first placement has no transition; later moves do.
+      if (!ready.value) requestAnimationFrame(() => (ready.value = true))
+    }
+    onMounted(place)
+    onUpdated(place)
+
     const text = (key: Key) => String(key)
 
     function choose(key: Key, disabled: boolean, active: string) {
@@ -67,6 +87,8 @@ export default defineComponent({
       const first = panels.findIndex((p) => !p.disabled)
       const activeIndex = wanted !== undefined ? panels.findIndex((p) => text(p.key) === text(wanted)) : first
       const active = activeIndex >= 0 ? text(panels[activeIndex]!.key) : ''
+      activePosition = activeIndex
+      const slide = sliding.value && props.type !== 'card'
       if (active) visited.add(active)
       const focusIndex = focusKey.value === null ? -1 : panels.findIndex((p) => text(p.key) === focusKey.value)
       // One tab stop: the tab that holds the focus, else the chosen tab, else the first enabled one.
@@ -103,7 +125,7 @@ export default defineComponent({
             type: 'button',
             role: 'tab',
             id: `${panel.id}-tab`,
-            class: [TAB, card ? CARD_TAB : [LINE_TAB, LINE_TONE, SIZES[props.size] ?? SIZES.base], panel.disabled ? OFF : null],
+            class: [TAB, card ? CARD_TAB : [LINE_TAB, slide ? LINE_TONE_SLIDING : LINE_TONE, SIZES[props.size] ?? SIZES.base], panel.disabled ? OFF : null],
             'aria-selected': selected ? 'true' : 'false',
             'aria-controls': `${panel.id}-panel`,
             'aria-disabled': panel.disabled ? 'true' : undefined,
@@ -123,13 +145,24 @@ export default defineComponent({
           'aria-orientation': 'horizontal',
           'aria-label': label,
           'aria-labelledby': labelledby,
-          class: ['mb-4 flex overflow-x-auto border-b border-border', card ? 'gap-0.5' : 'gap-8'],
+          // `relative` is always on: the indicator is measured against the bar, and a frame without it would measure against a far ancestor.
+          class: ['relative mb-4 flex overflow-x-auto border-b border-border', card ? 'gap-0.5' : 'gap-8'],
           'data-part': 'tablist',
           onFocusout: (event: FocusEvent) => {
             if (!list?.contains(event.relatedTarget as Node | null)) focusKey.value = null
           },
         },
-        tabs,
+        slide
+          ? [
+              ...tabs,
+              h('span', {
+                class: [INDICATOR, ready.value ? 'transition-[translate,scale]' : null],
+                style: { '--x': `${marker.value.x}px`, '--sx': String(marker.value.width) },
+                'aria-hidden': 'true',
+                'data-part': 'indicator',
+              }),
+            ]
+          : tabs,
       )
       const body = panels.map((panel) => {
         const shown = text(panel.key) === active

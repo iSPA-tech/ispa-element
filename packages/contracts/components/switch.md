@@ -122,3 +122,7 @@ and `valueOff`. Two things differ and are worth a look after a rewrite:
   the track; here it is a label after the switch, so the control is wider.
 - ant-design's `change` gives the new value first. It becomes `update:modelValue`, which does the same. The
   element's own `change` event gives the click event first, then the value.
+
+## Expressive
+
+No change: the knob already springs through `ease-selection`, which `data-motion="expressive"` sets to `ease-spring`.
