@@ -13,6 +13,7 @@
  */
 import { computed, getCurrentInstance, inject, ref, useAttrs, type Component, type ComponentPublicInstance, type PropType } from 'vue'
 import { useCountUp } from '../composables/count-up'
+import { useExpressiveMotion } from '../composables/expressive'
 import { useRouterLink } from '../composables/router-link'
 import { useIspaConfig } from '../config'
 import IIcon from './i-icon.vue'
@@ -166,7 +167,10 @@ const rootEl = computed(() => {
   return r instanceof HTMLElement ? r : ((r?.$el as HTMLElement | undefined) ?? null)
 })
 const valueEl = ref<HTMLElement | null>(null)
+// Under the expressive layer the figure also counts up once when the tile first scrolls into view.
+const expressive = useExpressiveMotion(() => rootEl.value)
 const { shown, animating } = useCountUp({
+  intro: () => expressive.value,
   value: () => (numeric.value !== null && Number.isFinite(numeric.value) ? numeric.value : null),
   el: rootEl,
   duration: () => 'slow',

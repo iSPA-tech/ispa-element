@@ -26,7 +26,7 @@ const config = useIspaConfig()
 </script>
 
 <template>
-  <div class="i-empty mx-2 flex flex-col items-center text-center">
+  <div class="i-empty mx-2 flex flex-col items-center text-center expressive:animate-pop-in expressive:[animation-duration:240ms]">
     <!-- The ring keeps an edge where the sunken surface equals the page background (dark theme). -->
     <div class="mb-2 grid place-items-center" :class="simple ? 'h-10' : 'h-[100px]'" data-part="image">
       <span class="grid place-items-center rounded-full bg-surface-sunken text-ink-faint inset-ring inset-ring-border" :class="simple ? 'size-10' : 'size-12'">

@@ -9,6 +9,7 @@
 import { odometerDigits } from '@ispa-tech/element-core'
 import { computed, ref, watch, type PropType } from 'vue'
 import { useCountUp } from '../composables/count-up'
+import { useExpressiveMotion } from '../composables/expressive'
 import { useIspaConfig } from '../config'
 
 defineOptions({ name: 'ICount' })
@@ -28,7 +29,10 @@ const root = ref<HTMLElement | null>(null)
 const formatter = computed(() => new Intl.NumberFormat(config.locale(), props.format))
 const finalText = computed(() => (props.value == null ? props.placeholder : formatter.value.format(props.value)))
 
+// Under the expressive layer the number counts up once when it first scrolls into view (odometer mode has its own roll).
+const expressive = useExpressiveMotion(() => root.value)
 const { shown, animating, stop } = useCountUp({
+  intro: () => expressive.value && props.mode === 'countup',
   value: () => props.value,
   el: root,
   duration: () => props.duration,

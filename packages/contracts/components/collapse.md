@@ -77,3 +77,7 @@ exist for new pages.
 
 The header is a button: Enter and Space open and close, and Tab visits every header. There are no arrow keys,
 as in ant-design.
+
+## Expressive
+
+Under `data-motion="expressive"` the arrow turns with a spring (240ms) and a panel fades in when it opens (160ms). The content height does not animate: only opacity does.

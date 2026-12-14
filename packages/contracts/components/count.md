@@ -76,3 +76,7 @@ The Blade component renders the final number on the server, and the `x-ispa-coun
 differs from the Vue component: a number that is below the fold when the page starts counts up from zero when it
 scrolls into view. A number already on screen at the start does not count, because that would replace a value
 the visitor is reading with zero. Under reduced motion nothing counts.
+
+## Expressive
+
+Under `data-motion="expressive"` the number waits at zero and counts up once, over 600ms, when it first scrolls into view (IntersectionObserver). It never counts again on later sightings, and never under reduced motion or without the switch. While it counts, the digits on screen are hidden from assistive technology and the final value is read from a visually hidden copy.

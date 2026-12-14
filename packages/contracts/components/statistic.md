@@ -44,3 +44,7 @@ The ant-design `a-statistic`. For a dashboard figure with a trend, a meter or a 
   motion.
 - `prefix` and `suffix` are text beside the value; each has a slot for an icon or markup.
 - `valueStyle` is a style object for the value, as in ant-design.
+
+## Expressive
+
+Under `data-motion="expressive"` the number waits at zero and counts up once, over 600ms, when it first scrolls into view (IntersectionObserver). It never counts again on later sightings, and never under reduced motion or without the switch. While it counts, the digits on screen are hidden from assistive technology and the final value is read from a visually hidden copy.

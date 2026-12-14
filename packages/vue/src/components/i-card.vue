@@ -36,7 +36,7 @@ const hasHead = computed(() => !!(props.title || props.extra || slots.title || s
 </script>
 
 <template>
-  <div class="i-card rounded-lg bg-surface text-ink" :class="bordered ? 'border border-border' : null" :aria-busy="loading ? 'true' : undefined">
+  <div class="i-card rounded-lg bg-surface text-ink expressive:transition-transform expressive:duration-fast expressive:ease-smooth expressive:hover:-translate-y-0.5 depth:rounded-(--radius-card-x) depth:shadow-soft" :class="bordered ? 'border border-border' : null" :aria-busy="loading ? 'true' : undefined">
     <div v-if="hasHead" class="flex items-center border-b border-border" :class="sizeClass.head" data-part="head">
       <div class="min-w-0 flex-1 truncate font-semibold" :class="sizeClass.title" data-part="title"><slot name="title">{{ title }}</slot></div>
       <div v-if="extra || slots.extra" class="ms-auto ps-4 text-sm font-normal" data-part="extra"><slot name="extra">{{ extra }}</slot></div>

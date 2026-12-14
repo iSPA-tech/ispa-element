@@ -53,3 +53,7 @@ in the footprint.
 
 With `loading` the body shows four skeleton lines and the card is marked `aria-busy`. The content is not rendered
 until loading ends. `bodyStyle` is not supported: give the content its own class.
+
+## Expressive
+
+Under `data-motion="expressive"` the card lifts 2px on hover (`translate`, 100ms). Under `data-look="expressive"` it takes a soft shadow and a 12px radius (`--radius-card-x`). Neither applies without its switch.

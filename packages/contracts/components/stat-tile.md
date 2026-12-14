@@ -99,3 +99,7 @@ zero. `reverse` marks an increase as bad; the arrow still shows the real directi
 ## In a strip
 
 Inside `i-stat-strip` the tile drops its own border and radius and draws hairlines on its right and bottom edge.
+
+## Expressive
+
+Under `data-motion="expressive"` the figure counts up once from zero when the tile first scrolls into view (600ms). The final value stays available to screen readers during the count. A later change of value counts as before.

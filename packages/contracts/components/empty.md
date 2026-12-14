@@ -43,3 +43,7 @@ already has one.
 
 For a first-use screen, name the thing ("No posts yet") and offer to create it. For an empty search, say so
 ("No posts match these filters") and offer to clear the filters; "Nothing here yet" would be wrong there.
+
+## Expressive
+
+Under `data-motion="expressive"` the empty state fades and scales in (`animate-pop-in`, 240ms). Blade twin the same.

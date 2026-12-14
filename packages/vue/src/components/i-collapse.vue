@@ -95,7 +95,7 @@ export default defineComponent({
                   h(
                     'svg',
                     {
-                      class: ['me-3 size-3 shrink-0 transition-transform duration-fast ease-standard motion-reduce:transition-none', isOpen ? 'rotate-90' : null],
+                      class: ['me-3 size-3 shrink-0 transition-transform duration-fast ease-standard motion-reduce:transition-none expressive:duration-base expressive:ease-spring', isOpen ? 'rotate-90' : null],
                       viewBox: '0 0 20 20',
                       fill: 'none',
                       stroke: 'currentColor',
@@ -120,7 +120,7 @@ export default defineComponent({
               role: 'region',
               'aria-labelledby': `${id}-header`,
               hidden: !isOpen,
-              class: framed ? 'border-t border-border bg-surface' : 'bg-transparent',
+              class: [framed ? 'border-t border-border bg-surface' : 'bg-transparent', 'expressive:animate-fade-in expressive:[animation-duration:160ms]'],
               'data-part': 'content-wrap',
             },
             visited.has(key) || isOn(panel.props.forceRender ?? panel.props['force-render']) ? [h('div', { class: contentClass, 'data-part': 'content' }, panel.slots.default?.())] : undefined,

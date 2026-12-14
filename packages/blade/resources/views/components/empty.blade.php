@@ -13,7 +13,7 @@
 @php
     $path = \IspaTech\Element\Blade\Support::icon((string) $icon);
 @endphp
-<div {{ $attributes->class('i-empty mx-2 flex flex-col items-center text-center') }}>
+<div {{ $attributes->class('i-empty mx-2 flex flex-col items-center text-center expressive:animate-pop-in expressive:[animation-duration:240ms]') }}>
     {{-- The ring keeps an edge where the sunken surface equals the page background (dark theme). --}}
     <div @class(['mb-2 grid place-items-center', $simple ? 'h-10' : 'h-[100px]']) data-part="image">
         <span @class(['grid place-items-center rounded-full bg-surface-sunken text-ink-faint inset-ring inset-ring-border', $simple ? 'size-10' : 'size-12'])>
