@@ -8,6 +8,7 @@ import ICount from '../src/components/i-count.vue'
 import IEmpty from '../src/components/i-empty.vue'
 import IStatistic from '../src/components/i-statistic.vue'
 import IStatTile from '../src/components/i-stat-tile.vue'
+import ITable from '../src/components/i-table.vue'
 
 const hosts: HTMLElement[] = []
 const wrappers: Array<{ unmount(): void }> = []
@@ -154,5 +155,70 @@ describe('expressive data display', () => {
   it('empty pops in under the switch', () => {
     const w = put(mount(IEmpty))
     expect(w.classes()).toContain('expressive:animate-pop-in')
+  })
+
+  describe('table', () => {
+    const columns: Array<Record<string, unknown>> = [
+      { title: 'Name', dataIndex: 'name', key: 'name' },
+      { title: 'Qty', dataIndex: 'qty', key: 'qty', sorter: (a: { qty: number }, b: { qty: number }) => a.qty - b.qty, defaultSortOrder: 'ascend' },
+    ]
+    const data = Array.from({ length: 25 }, (_, i) => ({ key: i, name: `Item ${i}`, qty: i }))
+    const table = (props: Record<string, unknown>, on = true) => put(mount(ITable, { props: { columns: columns as never, dataSource: data, ...props }, attachTo: host(on) }))
+
+    it('no blur inside table body', () => {
+      const w = table({ rowSelection: { selectedRowKeys: [1] } })
+      expect(w.find('[data-part="tbody"]').html()).not.toMatch(/backdrop-blur/)
+      expect(w.html()).not.toMatch(/backdrop-blur/)
+    })
+
+    it('loading table shows skeleton rows under the switch, spinner without', async () => {
+      const on = table({ loading: true, pagination: { pageSize: 4 } })
+      await nextTick()
+      expect(on.findAll('[data-part="skeleton-row"]')).toHaveLength(4)
+      expect(on.find('[data-part="row"]').exists()).toBe(false)
+      expect(on.find('[data-part="overlay"]').exists()).toBe(false)
+      expect(on.find('[aria-busy="true"]').exists()).toBe(true)
+      const off = table({ loading: true, pagination: { pageSize: 4 } }, false)
+      await nextTick()
+      expect(off.findAll('[data-part="skeleton-row"]')).toHaveLength(0)
+      expect(off.find('[data-part="overlay"]').exists()).toBe(true)
+      expect(off.findAll('[data-part="row"]').length).toBeGreaterThan(0)
+    })
+
+    it('skeleton rows are capped at ten', async () => {
+      const w = table({ loading: true, pagination: { pageSize: 50 } })
+      await nextTick()
+      expect(w.findAll('[data-part="skeleton-row"]')).toHaveLength(10)
+    })
+
+    it('an empty loading table shows no empty state behind the skeleton rows', async () => {
+      const w = table({ loading: true, dataSource: [], pagination: { pageSize: 3 } })
+      await nextTick()
+      expect(w.findAll('[data-part="skeleton-row"]')).toHaveLength(3)
+      expect(w.find('[data-part="empty-row"]').exists()).toBe(false)
+    })
+
+    it('a loaded table shows its rows under the switch', async () => {
+      const w = table({ loading: false, pagination: { pageSize: 4 } })
+      await nextTick()
+      expect(w.findAll('[data-part="skeleton-row"]')).toHaveLength(0)
+      expect(w.findAll('[data-part="row"]')).toHaveLength(4)
+    })
+
+    it('sort caret rotates under the switch', () => {
+      const w = table({})
+      const carets = w.findAll('[data-part="sorter"] svg')
+      expect(carets[0]!.classes()).toContain('expressive:animate-caret-turn')
+      expect(carets[1]!.classes()).not.toContain('expressive:animate-caret-turn')
+      expect(w.find('[data-part="sorter"]').classes().filter((c) => /^(rotate|animate)-/.test(c))).toEqual([])
+    })
+
+    it('row tint fades under the switch only', () => {
+      const w = table({ rowSelection: { selectedRowKeys: [1] } })
+      const row = w.find('[data-part="row"]').classes().join(' ')
+      expect(row).toContain('expressive:[&>td]:transition-colors')
+      expect(row).toContain('expressive:[&>td]:duration-100')
+      expect(row).not.toMatch(/(^| )\[&>td\]:transition/)
+    })
   })
 })

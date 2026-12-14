@@ -104,3 +104,7 @@ body draws the leaves (sorting reads top-level columns only). A cell shows the `
 
 Not supported (no admin page used them): column filters, `bordered`, `summary`, `title` and `footer`.
 `a-table-column` children are rewritten by hand into `columns`.
+
+## Expressive
+
+Under `data-motion="expressive"` a row tint fades in and out (`transition-colors`, 100ms; 150ms for a selected row), and the active sort caret turns in (`animate-caret-turn`, 240ms, `rotate` only). While `loading`, the table shows skeleton rows in place of the spinner overlay: one page of them, at most ten, hidden from assistive technology, with `aria-busy` on the table. Without the switch the spinner overlay stays. No `backdrop-blur` is used anywhere in the table, so scrolling a long page does not repaint every row.

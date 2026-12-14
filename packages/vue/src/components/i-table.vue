@@ -10,12 +10,14 @@ import { cellValue, nextSortOrder, pageRecords, rowKeyOf, sortRecords, type Sort
 import { Comment, computed, Fragment, nextTick, onBeforeUnmount, onMounted, onUpdated, provide, ref, Text, useSlots, watch, type PropType, type VNode, type VNodeChild } from 'vue'
 import { applyImportant, cssLength } from '../composables/modal-dialog'
 import { useIspaConfig } from '../config'
+import { useExpressiveMotion } from '../composables/expressive'
 import { useScreens, type Screen } from '../containers-breakpoint'
 import { FORM_ITEM } from '../form-context'
 import ICheckbox from './i-checkbox.vue'
 import IEmpty from './i-empty.vue'
 import IPagination from './i-pagination.vue'
 import IRadio from './i-radio.vue'
+import ISkeleton from './i-skeleton.vue'
 import ISpin from './i-spin.vue'
 
 defineOptions({ name: 'ITable' })
@@ -344,6 +346,11 @@ const ALIGN = { left: 'text-start', center: 'text-center', right: 'text-end' } a
 const alignClass = (column: TableColumn) => (column.align ? ALIGN[column.align] : 'text-start')
 const columnClass = (column: TableColumn) => [column.className, column.class].filter(Boolean)
 const spinning = computed(() => (typeof props.loading === 'object' ? props.loading.spinning !== false : props.loading))
+// Under the expressive layer, loading shows skeleton rows (one page, at most ten) in place of the spinner overlay.
+const rootEl = ref<HTMLElement | null>(null)
+const expressive = useExpressiveMotion(() => rootEl.value)
+const skeletonOn = computed(() => spinning.value && expressive.value)
+const skeletonRows = computed(() => Math.max(1, Math.min(10, pageState.value ? pageState.value.pageSize : 10)))
 const hasExpandColumn = computed(() => !!expandedRender.value)
 const totalColumns = computed(() => visibleColumns.value.length + (selection.value ? 1 : 0) + (hasExpandColumn.value ? 1 : 0))
 
@@ -481,8 +488,8 @@ defineExpose({ selectedRowKeys: selectedKeys })
 </script>
 
 <template>
-  <div class="i-table clear-both max-w-full" :data-size="size">
-    <ISpin :spinning="spinning">
+  <div ref="rootEl" class="i-table clear-both max-w-full" :data-size="size" :aria-busy="skeletonOn ? 'true' : undefined">
+    <ISpin :spinning="spinning && !skeletonOn">
       <div class="relative rounded-t-[10px] bg-surface text-sm/[1.5714285714285714] text-ink/88" data-part="container">
         <div ref="scrollEl" :class="scrollX !== undefined && scrollX !== false ? 'overflow-x-auto' : ''" data-part="scroll" @scroll.passive="onScroll">
           <table ref="tableEl" class="w-full border-separate border-spacing-0 text-start">
@@ -568,10 +575,10 @@ defineExpose({ selectedRowKeys: selectedKeys })
                   <div v-if="cell.column.sorter" class="flex flex-auto items-center justify-between" data-part="sorters">
                     <span class="relative z-[1] min-w-0 flex-1"><HeaderCell :column="cell.column" :index="cell.leaf" /></span>
                     <span class="ms-1 inline-flex flex-col items-center text-ink/30" aria-hidden="true" data-part="sorter">
-                      <svg viewBox="0 0 1024 1024" class="size-3" :class="orderOf(cell.column, cell.leaf) === 'ascend' ? 'text-primary' : ''" fill="currentColor">
+                      <svg viewBox="0 0 1024 1024" class="size-3" :class="orderOf(cell.column, cell.leaf) === 'ascend' ? 'text-primary expressive:animate-caret-turn' : ''" fill="currentColor">
                         <path d="M858.9 689L530.5 308.2c-9.4-10.9-27.5-10.9-37 0L165.1 689c-12.2 14.2-1.2 35 18.5 35h656.8c19.7 0 30.7-20.8 18.5-35z" />
                       </svg>
-                      <svg viewBox="0 0 1024 1024" class="-mt-[0.3em] size-3" :class="orderOf(cell.column, cell.leaf) === 'descend' ? 'text-primary' : ''" fill="currentColor">
+                      <svg viewBox="0 0 1024 1024" class="-mt-[0.3em] size-3" :class="orderOf(cell.column, cell.leaf) === 'descend' ? 'text-primary expressive:animate-caret-turn' : ''" fill="currentColor">
                         <path d="M840.4 300H183.6c-19.7 0-30.7 20.8-18.5 35l328.4 380.8c9.4 10.9 27.5 10.9 37 0L858.9 335c12.2-14.2 1.2-35-18.5-35z" />
                       </svg>
                     </span>
@@ -582,14 +589,19 @@ defineExpose({ selectedRowKeys: selectedKeys })
               </tr>
             </thead>
             <tbody data-part="tbody">
-              <template v-for="row in rows" :key="row.key">
+              <template v-if="skeletonOn">
+                <tr v-for="n in skeletonRows" :key="`skeleton-${n}`" aria-hidden="true" data-part="skeleton-row">
+                  <td v-for="c in totalColumns" :key="c" :class="[LINE, cellPadding, 'border-b']"><ISkeleton :lines="1" /></td>
+                </tr>
+              </template>
+              <template v-else v-for="row in rows" :key="row.key">
                 <tr
                   v-bind="rowAttrs(row.record, row.index)"
                   :class="[
                     rowClass(row.record, row.index),
-                    'group/row',
+                    'group/row expressive:[&>td]:transition-colors expressive:[&>td]:duration-100',
                     selectedSet.has(row.key)
-                      ? '[&>td]:bg-primary-soft hover:[&>td]:bg-[color-mix(in_srgb,var(--color-primary)_14%,var(--color-surface))]'
+                      ? '[&>td]:bg-primary-soft hover:[&>td]:bg-[color-mix(in_srgb,var(--color-primary)_14%,var(--color-surface))] expressive:[&>td]:duration-fast'
                       : 'hover:[&>td]:bg-[color-mix(in_srgb,var(--color-ink)_2%,var(--color-surface))]',
                   ]"
                   :data-row-key="row.key"
@@ -671,7 +683,7 @@ defineExpose({ selectedRowKeys: selectedKeys })
                   </td>
                 </tr>
               </template>
-              <tr v-if="!rows.length" data-part="empty-row">
+              <tr v-if="!rows.length && !skeletonOn" data-part="empty-row">
                 <td :colspan="totalColumns" :class="[LINE, cellPadding, 'border-b text-center text-ink-faint']" data-part="empty">
                   <!-- ant-design's sideways-scroll placeholder box: the cell padding taken back, 16px of its own. -->
                   <div :class="scrollX !== undefined && scrollX !== false ? EMPTY_SCROLL_BOX[size] ?? EMPTY_SCROLL_BOX.large : ''">
