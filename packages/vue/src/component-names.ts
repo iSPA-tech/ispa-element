@@ -64,6 +64,8 @@ export const COMPONENT_NAMES = [
   'ITextarea',
   'ITimePicker',
   'ITimeRangePicker',
+  'ITimeline',
+  'ITimelineItem',
   'IToast',
   'ITooltip',
 ] as const
