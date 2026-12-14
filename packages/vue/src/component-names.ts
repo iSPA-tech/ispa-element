@@ -53,6 +53,7 @@ export const COMPONENT_NAMES = [
   'ISelectOptGroup',
   'ISelectOption',
   'ISkeleton',
+  'ISlider',
   'ISpin',
   'IStatStrip',
   'IStatTile',

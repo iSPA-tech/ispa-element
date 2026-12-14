@@ -25,3 +25,4 @@ export {
   allExpandableKeys, buildTree, checkInfo, flattenTree, toggleCheck, treeNavigate,
   type TreeFieldNames, type TreeKey, type TreeNode, type TreeRow,
 } from './tree.ts'
+export { ratioOf, sliderKey, snapToStep, valueAtRatio } from './slider.ts'
