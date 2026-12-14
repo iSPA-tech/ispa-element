@@ -171,7 +171,8 @@ const colStyle = (col: FormCol | undefined, rest: boolean): Record<string, strin
   const style: Record<string, string> = {}
   const span = col?.span === undefined ? undefined : Number(col.span)
   if (span !== undefined && !Number.isNaN(span)) Object.assign(style, { flex: `0 0 ${(span / 24) * 100}%`, maxWidth: `${(span / 24) * 100}%` })
-  else if (rest) Object.assign(style, { flex: '1 1 0', minWidth: '0' })
+  // ant-design's control column without a span: flex 1 1 auto, so its row wraps when the control does not fit.
+  else if (rest) Object.assign(style, { flex: '1 1 auto', minWidth: '0' })
   if (col?.offset !== undefined) style.marginInlineStart = `${(Number(col.offset) / 24) * 100}%`
   if (col?.style && typeof col.style === 'object') Object.assign(style, col.style)
   return style

@@ -274,6 +274,13 @@ describe('IForm', () => {
     expect(document.querySelector('[data-part="control"]')!.className).toContain('flex-[1_1_auto]')
   })
 
+  it('a control column without a span flexes 1 1 auto, so its row wraps when the control does not fit', async () => {
+    mountForm(`<IForm :model="{}" layout="horizontal" :label-col="{ span: 6 }" :wrapper-col="{ offset: 0 }"><IFormItem label="Posted at:"><input /></IFormItem></IForm>`, () => ({}))
+    await nextTick()
+    const control = document.querySelector<HTMLElement>('[data-part="control"]')!
+    expect(control.style.getPropertyValue('flex')).toBe('1 1 auto')
+  })
+
   it('form text takes ant-design line height as a ratio at zero specificity', () => {
     mountForm(`<IForm :model="{}" class="text-xs" />`, () => ({}))
     const form = document.querySelector('form')!
