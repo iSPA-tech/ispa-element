@@ -2,6 +2,7 @@
 export { default as IAlert } from './i-alert.vue'
 export { default as IAttentionStrip } from './i-attention-strip.vue'
 export { default as IAutoComplete } from './i-auto-complete.vue'
+export { default as IAvatar } from './i-avatar.vue'
 export { default as IBadge } from './i-badge.vue'
 export { default as IBadgeCount } from './i-badge-count.vue'
 export { default as IBox } from './i-box.vue'
