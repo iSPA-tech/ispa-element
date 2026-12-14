@@ -38,6 +38,21 @@ class ComponentsTest extends TestCase
             'validateFirst' => 'Needs the client-side validator; the server validates.',
             'validateTrigger' => 'Needs the client-side validator; the server validates.',
         ],
+        'modal' => [
+            'modelValue' => 'Replaced by `open` and the ispa-dialog-open / ispa-dialog-close events; Blade has no v-model.',
+            'destroyOnClose' => 'The server renders the markup once; there is nothing to destroy.',
+            'bodyStyle' => 'Use classes on the body content instead of a style object.',
+            'afterClose' => 'Replaced by the ispa-after-close event.',
+        ],
+        'drawer' => [
+            'modelValue' => 'Replaced by `open` and the ispa-dialog-open / ispa-dialog-close events; Blade has no v-model.',
+            'destroyOnClose' => 'The server renders the markup once; there is nothing to destroy.',
+            'bodyStyle' => 'Use classes on the body content instead of a style object.',
+            'headerStyle' => 'Use classes on the header content instead of a style object.',
+            'maskStyle' => 'Use the backdrop classes instead of a style object.',
+            'contentWrapperStyle' => 'Use classes instead of a style object.',
+            'afterOpenChange' => 'Replaced by the ispa-after-close event and the dialog open event.',
+        ],
         'spin' => [
             'indicator' => 'A node prop in Vue; Blade takes the same thing as the `indicator` slot.',
         ],
@@ -156,7 +171,7 @@ class ComponentsTest extends TestCase
     }
 
     /** Components that send `class`, `style` and `x-*` to the root and every other attribute to the control inside, as the Vue twins do. */
-    private const ATTRIBUTES_TO_CONTROL = ['input', 'textarea', 'input-number', 'checkbox', 'slider', 'select', 'select-option', 'select-opt-group', 'auto-complete'];
+    private const ATTRIBUTES_TO_CONTROL = ['input', 'textarea', 'input-number', 'checkbox', 'slider', 'select', 'select-option', 'select-opt-group', 'auto-complete', 'modal', 'drawer'];
 
     #[DataProvider('components')]
     public function test_merges_attributes_onto_root(string $id): void

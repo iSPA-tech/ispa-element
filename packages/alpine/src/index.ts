@@ -1,5 +1,14 @@
 import type { Alpine } from 'alpinejs'
 import { ispaAlert } from './alert.ts'
+import { confirmDialog, confirmDirective } from './confirm.ts'
+import { ispaCollapse } from './collapse.ts'
+import { ispaDialog } from './dialog.ts'
+import { ispaDropdown } from './dropdown.ts'
+import { ispaMenu } from './menu.ts'
+import { notifyMagic } from './notification.ts'
+import { ispaPopconfirm } from './popconfirm.ts'
+import { ispaPopover } from './popover.ts'
+import { ispaTabs } from './tabs.ts'
 import { ispaAutoComplete } from './auto-complete.ts'
 import { count } from './count.ts'
 import { ispaInputNumber } from './input-number.ts'
@@ -31,7 +40,7 @@ const magicToast = {
 /**
  * The Alpine plugin: `Alpine.plugin(IspaAlpine)` before `Alpine.start()`.
  * Registers the directives `x-ispa-reveal` and `x-ispa-count`, the data components `ispaSegmented`, `ispaSwitch`,
- * `ispaAlert`, `ispaToast`, `ispaPricingToggle`, `ispaInputNumber`, `ispaSelect`, `ispaAutoComplete` and `ispaSlider` that the Blade components use, and the magic `$ispaToast`.
+ * `ispaAlert`, `ispaToast`, `ispaPricingToggle`, `ispaInputNumber`, `ispaSelect`, `ispaAutoComplete`, `ispaSlider`, `ispaTabs`, `ispaCollapse`, `ispaDropdown`, `ispaMenu`, `ispaPopover`, `ispaPopconfirm` and `ispaDialog`, the directive `x-ispa-confirm`, and the magics `$ispaToast`, `$ispaConfirm` and `$ispaNotify` that the Blade components use, and the magic `$ispaToast`.
  */
 export default function IspaAlpine(Alpine: Alpine): void {
   Alpine.directive('ispa-reveal', reveal)
@@ -45,12 +54,31 @@ export default function IspaAlpine(Alpine: Alpine): void {
   Alpine.data('ispaSelect', ispaSelect)
   Alpine.data('ispaAutoComplete', ispaAutoComplete)
   Alpine.data('ispaSlider', ispaSlider)
+  Alpine.data('ispaTabs', ispaTabs)
+  Alpine.data('ispaCollapse', ispaCollapse)
+  Alpine.data('ispaDropdown', ispaDropdown)
+  Alpine.data('ispaMenu', ispaMenu)
+  Alpine.data('ispaPopover', ispaPopover)
+  Alpine.data('ispaPopconfirm', ispaPopconfirm)
+  Alpine.data('ispaDialog', ispaDialog)
+  Alpine.directive('ispa-confirm', confirmDirective)
+  Alpine.magic('ispaConfirm', () => confirmDialog)
+  Alpine.magic('ispaNotify', () => notifyMagic)
   Alpine.magic('ispaToast', () => magicToast)
 }
 
 export { IspaAlpine }
 export { ispaAlert } from './alert.ts'
 export { ispaAutoComplete } from './auto-complete.ts'
+export { confirmDialog, confirmDirective } from './confirm.ts'
+export { ispaCollapse } from './collapse.ts'
+export { ispaDialog } from './dialog.ts'
+export { ispaDropdown } from './dropdown.ts'
+export { ispaMenu } from './menu.ts'
+export { notify, notifyMagic } from './notification.ts'
+export { ispaPopconfirm } from './popconfirm.ts'
+export { ispaPopover } from './popover.ts'
+export { ispaTabs } from './tabs.ts'
 export { ispaInputNumber } from './input-number.ts'
 export { ispaSelect } from './select.ts'
 export { ispaSlider } from './slider.ts'

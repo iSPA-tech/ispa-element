@@ -1,3 +1,6 @@
+import { CONFIRM_CLASSES } from './confirm.ts'
+import { NOTIFICATION_CLASSES } from './notification.ts'
+
 // Every class the plugin adds from JavaScript, as literal names. A site's Tailwind build does not read this
 // package's code, so the build writes these names to `classes.txt`; the site adds that file as a source:
 //   @source "../node_modules/@ispa-tech/element-alpine/dist/classes.txt";
@@ -17,9 +20,12 @@ export const DURATIONS: Record<string, string> = {
   slowest: 'duration-slowest',
 }
 
+/** Class names of the parts that confirm and notification build from JavaScript. */
+const BUILT_IN_JS = [...Object.values(CONFIRM_CLASSES), ...Object.values(NOTIFICATION_CLASSES).flatMap((v) => (typeof v === 'string' ? [v] : Object.values(v)))]
+
 /** All of the above, one name each, sorted. */
 export const ALL_CLASSES: string[] = [
   ...new Set(
-    [SR_ONLY, ODOMETER_HOST, ODOMETER_COLUMN, ODOMETER_STRIP, ODOMETER_CELL, ODOMETER_SEPARATOR, ...Object.values(DURATIONS)].flatMap((s) => s.split(' ')),
+    [SR_ONLY, ODOMETER_HOST, ODOMETER_COLUMN, ODOMETER_STRIP, ODOMETER_CELL, ODOMETER_SEPARATOR, ...Object.values(DURATIONS), ...BUILT_IN_JS].flatMap((s) => s.split(' ')),
   ),
 ].sort()

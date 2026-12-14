@@ -19,6 +19,8 @@ abstract class TestCase extends Orchestra
         // Form controls and form.
         'input', 'textarea', 'input-number', 'checkbox', 'checkbox-group', 'radio', 'radio-group', 'radio-button', 'rate', 'slider',
         'select', 'select-option', 'select-opt-group', 'auto-complete', 'form', 'form-item',
+        // Disclosure, navigation and overlays.
+        'collapse', 'collapse-panel', 'tabs', 'tab-panel', 'pagination', 'dropdown', 'menu', 'menu-item', 'menu-divider', 'tooltip', 'popover', 'popconfirm', 'modal', 'drawer',
     ];
 
     protected function getPackageProviders($app): array
@@ -101,6 +103,20 @@ abstract class TestCase extends Orchestra
             'auto-complete' => "<x-ispa::auto-complete name=\"d\" :options=\"['ispa.io', 'ispa.tech']\" {$attributes} />",
             'form' => "<x-ispa::form action=\"/save\" method=\"post\" {$attributes}><x-ispa::form-item label=\"Email\" name=\"email\"><input name=\"email\"></x-ispa::form-item></x-ispa::form>",
             'form-item' => "<x-ispa::form-item label=\"Email\" name=\"email\" extra=\"We never share it.\" {$attributes}><input name=\"email\"></x-ispa::form-item>",
+            'collapse' => "<x-ispa::collapse :model-value=\"['a']\" {$attributes}><x-ispa::collapse-panel key=\"a\" header=\"Shipping\">Ships in two days.</x-ispa::collapse-panel><x-ispa::collapse-panel key=\"b\" header=\"Billing\">Monthly.</x-ispa::collapse-panel></x-ispa::collapse>",
+            'tabs' => "<x-ispa::tabs aria-label=\"Account\" {$attributes}><x-ispa::tab-panel key=\"a\" tab=\"Profile\">A</x-ispa::tab-panel><x-ispa::tab-panel key=\"b\" tab=\"Billing\">B</x-ispa::tab-panel></x-ispa::tabs>",
+            'pagination' => "<x-ispa::pagination :total=\"95\" {$attributes} />",
+            'dropdown' => "<x-ispa::dropdown {$attributes}><x-ispa::button>Actions</x-ispa::button><x-slot:overlay><x-ispa::menu><x-ispa::menu-item key=\"a\">A</x-ispa::menu-item></x-ispa::menu></x-slot:overlay></x-ispa::dropdown>",
+            'menu' => "<x-ispa::menu {$attributes}><x-ispa::menu-item key=\"a\">A</x-ispa::menu-item><x-ispa::menu-divider /><x-ispa::menu-item key=\"b\" danger>B</x-ispa::menu-item></x-ispa::menu>",
+            'tooltip' => "<x-ispa::tooltip title=\"Hint\" {$attributes}><x-ispa::button>Copy</x-ispa::button></x-ispa::tooltip>",
+            'popover' => "<x-ispa::popover title=\"Columns\" {$attributes}><x-slot:content>Body</x-slot:content><x-ispa::button>Open</x-ispa::button></x-ispa::popover>",
+            'popconfirm' => "<x-ispa::popconfirm title=\"Sure?\" {$attributes}><x-ispa::button>Delete</x-ispa::button></x-ispa::popconfirm>",
+            'modal' => "<x-ispa::modal title=\"Rename\" {$attributes}>Body</x-ispa::modal>",
+            'drawer' => "<x-ispa::drawer title=\"Edit\" {$attributes}>Body</x-ispa::drawer>",
+            'collapse-panel' => "<x-ispa::collapse :model-value=\"['a']\" {$attributes}><x-ispa::collapse-panel key=\"a\" header=\"Shipping\">Ships in two days.</x-ispa::collapse-panel><x-ispa::collapse-panel key=\"b\" header=\"Billing\">Monthly.</x-ispa::collapse-panel></x-ispa::collapse>",
+            'tab-panel' => "<x-ispa::tabs aria-label=\"Account\" {$attributes}><x-ispa::tab-panel key=\"a\" tab=\"Profile\">A</x-ispa::tab-panel><x-ispa::tab-panel key=\"b\" tab=\"Billing\">B</x-ispa::tab-panel></x-ispa::tabs>",
+            'menu-item' => "<x-ispa::menu {$attributes}><x-ispa::menu-item key=\"a\">A</x-ispa::menu-item><x-ispa::menu-divider /><x-ispa::menu-item key=\"b\" danger>B</x-ispa::menu-item></x-ispa::menu>",
+            'menu-divider' => "<x-ispa::menu {$attributes}><x-ispa::menu-item key=\"a\">A</x-ispa::menu-item><x-ispa::menu-divider /><x-ispa::menu-item key=\"b\" danger>B</x-ispa::menu-item></x-ispa::menu>",
             'pricing-toggle' => "<x-ispa::pricing-toggle :plan=\"1\" yearly-note=\"2 months free\" :plans=\"[['name' => 'Basic', 'hint' => 'One workspace', 'monthly' => 199000, 'yearly' => 166000, 'features' => ['3 projects']], ['name' => 'Pro', 'monthly' => 399000, 'yearly' => 333000, 'features' => ['Unlimited projects', 'Priority support'], 'recommended' => true]]\" {$attributes}><x-slot:action><button type=\"button\">Start</button></x-slot:action></x-ispa::pricing-toggle>",
         };
     }
