@@ -186,6 +186,21 @@ describe('ITable', () => {
     expect(cellTexts(0)).toEqual(['Item 1!', 'Item 2!'])
   })
 
+  it('header groups span their columns', () => {
+    const grouped = [
+      { key: 'name', title: 'Name', dataIndex: 'name' },
+      { key: 'use', title: 'Use for', children: [{ key: 'web', title: 'Web', dataIndex: 'web' }, { key: 'app', title: 'App', dataIndex: 'app' }] },
+    ]
+    mountTable(`<ITable :columns="grouped" :data-source="[{ key: 1, name: 'English', web: 'yes', app: 'no' }]" :row-selection="{}" />`, () => ({ grouped }))
+    const rows = [...document.querySelectorAll('thead tr')]
+    expect(rows.length).toBe(2)
+    const top = [...rows[0]!.children].map((th) => [th.textContent!.trim(), th.getAttribute('colspan'), th.getAttribute('rowspan')])
+    expect(top).toEqual([['', null, '2'], ['Name', null, '2'], ['Use for', '2', null]])
+    expect([...rows[1]!.children].map((th) => th.textContent!.trim())).toEqual(['Web', 'App'])
+    // The body draws the leaves.
+    expect([...document.querySelectorAll('tbody tr[data-part="row"] td[data-part="td"]')].map((td) => td.textContent!.trim())).toEqual(['English', 'yes', 'no'])
+  })
+
   it('empty state uses i-empty', async () => {
     const w = mountTable(`<ITable :columns="columns" :data-source="[]" row-key="uuid" />`, () => ({ columns }))
     const empty = w.findComponent(IEmpty)
@@ -200,6 +215,10 @@ describe('ITable', () => {
     wrappers.splice(0).forEach((x) => x.unmount())
     mountTable(`<ITable :columns="columns" :data-source="[]" :locale="{ emptyText: 'No stock yet' }" />`, () => ({ columns }))
     expect(document.querySelector('[data-part="empty"]')!.textContent!.trim()).toBe('No stock yet')
+    wrappers.splice(0).forEach((x) => x.unmount())
+    // Sideways scroll adds no second padding box: the row is as tall as without scroll.
+    mountTable(`<ITable :columns="columns" :data-source="[]" :scroll="{ x: 900 }" :locale="{ emptyText: 'No stock yet' }" />`, () => ({ columns }))
+    expect(document.querySelector('[data-part="empty"]')!.children.length).toBe(0)
     wrappers.splice(0).forEach((x) => x.unmount())
     mountTable(`<ITable :columns="columns" :data-source="[]"><template #emptyText><b id="own">Own</b></template></ITable>`, () => ({ columns }))
     expect(document.getElementById('own')).not.toBeNull()

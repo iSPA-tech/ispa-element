@@ -261,4 +261,26 @@ describe('IForm', () => {
     resetFields()
     expect(state).toEqual({ name: 'A', list: [1] })
   })
+
+  it('item gap stays below page classes and yields to a space-y parent', async () => {
+    const model = reactive({ a: '', b: '' })
+    const formRef = ref<FormApi>()
+    mountForm(
+      `<IForm ref="formRef" :model="model"><div class="space-y-0">
+        <IFormItem id="a" label="A" name="a" class="mb-2" :rules="[{ required: true, message: 'A' }]"><IInput v-model="model.a" /></IFormItem>
+        <IFormItem id="b" label="B" name="b"><IInput v-model="model.b" /></IFormItem>
+      </div></IForm>`,
+      () => ({ model, formRef }),
+    )
+    const a = document.getElementById('a')!
+    // The default gap is only zero-specificity classes, so the page's mb-2 wins.
+    expect(a.className.split(' ').filter((c) => /mb-/.test(c))).toEqual(
+      expect.arrayContaining(['mb-2', '[:where(:not([class*=space-y-])>&)]:mb-6', '[:where(&:last-child)]:mb-6']),
+    )
+    expect(a.className).not.toMatch(/(^| )mb-6( |$)/)
+    await formRef.value!.validate().catch(() => {})
+    await settle()
+    expect(a.className).toContain('[:where(&)]:mb-0')
+    expect(a.className).not.toMatch(/(^| )mb-0( |$)/)
+  })
 })

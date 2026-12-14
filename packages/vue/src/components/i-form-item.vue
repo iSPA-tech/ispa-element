@@ -43,6 +43,12 @@ const props = defineProps({
   validateTrigger: { type: [String, Array] as PropType<string | string[]>, default: undefined },
 })
 
+// antd's 24px item gap at zero specificity, like antd's layered style: a margin
+// class on the item wins, and a parent's space-y-* replaces it (pages tighten a
+// column of fields that way) except on the last child, as with antd.
+const BOTTOM_GAP = '[:where(:not([class*=space-y-])>&)]:mb-6 [:where(&:last-child)]:mb-6'
+const HELP_GAP = '[:where(&)]:mb-0'
+
 const slots = useSlots()
 const config = useIspaConfig()
 const form = inject(FORM, null)
@@ -195,7 +201,7 @@ function focusControl(event: MouseEvent) {
     ref="root"
     v-bind="$attrs"
     class="i-form-item align-top"
-    :class="[layout === 'inline' ? 'me-4 mb-0 flex-none flex-wrap' : withHelp ? 'mb-0' : 'mb-6']"
+    :class="[layout === 'inline' ? 'me-4 mb-0 flex-none flex-wrap' : withHelp ? HELP_GAP : BOTTOM_GAP]"
     :data-status="status || undefined"
   >
     <div class="flex" :class="vertical ? 'flex-col' : 'flex-row'" data-part="row">

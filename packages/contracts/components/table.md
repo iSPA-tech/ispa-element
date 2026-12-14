@@ -80,7 +80,8 @@ Columns, data and events have ant-design-vue 4.2.6's shape.
 `title`, `dataIndex` (a key or a path array), `key`, `width`, `fixed` (`left`, `right`, `true`), `align`,
 `ellipsis`, `sorter` (`true` for a server sort, or a compare function), `sortOrder` (controlled), `defaultSortOrder`,
 `sortDirections`, `customRender({ text, record, index, column })`, `responsive` (screens the column shows on) and
-`className`. A cell shows the `bodyCell` slot when the slot renders something for that column, otherwise
+`className`. A column with `children` is a header group: it spans its columns, which can be groups again, and the
+body draws the leaves (sorting reads top-level columns only). A cell shows the `bodyCell` slot when the slot renders something for that column, otherwise
 `customRender`, otherwise the value at `dataIndex`.
 
 ## Behaviour

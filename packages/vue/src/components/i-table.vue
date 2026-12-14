@@ -38,6 +38,8 @@ export type TableColumn = {
   responsive?: Screen[]
   className?: string
   class?: string
+  /** Columns under this one: it becomes a header group. */
+  children?: TableColumn[]
   [extra: string]: unknown
 }
 type Pagination = {
@@ -114,9 +116,39 @@ provide(FORM_ITEM, null)
 const screens = useScreens()
 const columnKey = (column: TableColumn, index: number): Key =>
   column.key ?? (Array.isArray(column.dataIndex) ? column.dataIndex.join('.') : column.dataIndex) ?? `col-${index}`
-const visibleColumns = computed(() => {
+const shown = (column: TableColumn) => {
   const known = Object.keys(screens.value).length > 0
-  return props.columns.filter((column) => !column.responsive || !known || column.responsive.some((s) => screens.value[s]))
+  return !column.responsive || !known || column.responsive.some((s) => screens.value[s])
+}
+const isGroup = (column: TableColumn) => Array.isArray(column.children) && column.children.length > 0
+// A header group keeps only its shown columns, and goes when none is left.
+const shownTree = (columns: TableColumn[]): TableColumn[] =>
+  columns.filter(shown).flatMap((column) => {
+    if (!isGroup(column)) return [column]
+    const children = shownTree(column.children!)
+    return children.length ? [{ ...column, children }] : []
+  })
+const columnTree = computed(() => shownTree(props.columns))
+const leavesOf = (columns: TableColumn[]): TableColumn[] => columns.flatMap((c) => (isGroup(c) ? leavesOf(c.children!) : [c]))
+/** The body's columns: the leaves of any header groups. */
+const visibleColumns = computed(() => leavesOf(columnTree.value))
+type HeaderCellInfo = { column: TableColumn; leaf: number; colSpan: number; rowSpan: number }
+/** ant-design's grouped header: a group spans its leaves, a leaf spans the rows below it. */
+const headerRows = computed<HeaderCellInfo[][]>(() => {
+  const depth = (columns: TableColumn[]): number => Math.max(...columns.map((c) => (isGroup(c) ? 1 + depth(c.children!) : 1)), 1)
+  const total = depth(columnTree.value)
+  const rows: HeaderCellInfo[][] = Array.from({ length: total }, () => [])
+  let leaf = 0
+  const walk = (columns: TableColumn[], level: number) => {
+    for (const column of columns) {
+      if (isGroup(column)) {
+        rows[level]!.push({ column, leaf: -1, colSpan: leavesOf(column.children!).length, rowSpan: 1 })
+        walk(column.children!, level + 1)
+      } else rows[level]!.push({ column, leaf: leaf++, colSpan: 1, rowSpan: total - level })
+    }
+  }
+  walk(columnTree.value, 0)
+  return rows
 })
 const fixedSide = (column: TableColumn) => (column.fixed === 'right' ? 'right' : column.fixed === true || column.fixed === 'left' ? 'left' : undefined)
 const anyFixedLeft = computed(() => visibleColumns.value.some((c) => fixedSide(c) === 'left'))
@@ -377,7 +409,8 @@ function layout() {
     colStyleNames.set(col, applyImportant(col, width ? { width } : {}, colStyleNames.get(col)))
   }
   // Sticky offsets: the width of the fixed cells before a fixed cell on its side, read from the header.
-  const header = table.tHead?.rows[0]
+  // A grouped header has no row of every column: measure the first body row then.
+  const header = headerRows.value.length > 1 ? table.tBodies[0]?.querySelector<HTMLTableRowElement>('tr[data-part="row"]') : table.tHead?.rows[0]
   if (!header) return
   const cells = [...header.cells] as HTMLElement[]
   const measure = (cell: HTMLElement, index: number) => cell.offsetWidth || Number.parseFloat(cols[index]?.dataset.width ?? '') || 0
@@ -455,15 +488,17 @@ defineExpose({ selectedRowKeys: selectedKeys })
               <col v-for="(column, i) in visibleColumns" :key="columnKey(column, i)" :data-width="widthOf(column)" />
             </colgroup>
             <thead v-if="showHeader" :class="scrollY !== undefined ? 'sticky top-0 z-[3]' : ''" data-part="thead">
-              <tr>
+              <tr v-for="(cells, r) in headerRows" :key="r">
                 <th
-                  v-if="hasExpandColumn"
+                  v-if="hasExpandColumn && r === 0"
+                  :rowspan="headerRows.length > 1 ? headerRows.length : undefined"
                   :class="[HEADER_BG, LINE, cellPadding, 'border-b first:rounded-ss-[10px]', anyFixedLeft ? 'sticky z-[2]' : '']"
                   :data-fixed="anyFixedLeft ? 'left' : undefined"
                   data-part="expand-th"
                 />
                 <th
-                  v-if="selection"
+                  v-if="selection && r === 0"
+                  :rowspan="headerRows.length > 1 ? headerRows.length : undefined"
                   scope="col"
                   :class="[HEADER_BG, LINE, selectionPadding, 'border-b text-center first:rounded-ss-[10px]', size === 'large' ? 'py-4' : size === 'middle' ? 'py-3' : 'py-2', anyFixedLeft || selection.fixed ? 'sticky z-[3]' : '']"
                   :data-fixed="anyFixedLeft || selection.fixed ? 'left' : undefined"
@@ -478,45 +513,68 @@ defineExpose({ selectedRowKeys: selectedKeys })
                     @update:model-value="selectAll"
                   />
                 </th>
+                <template v-for="(cell, c) in cells" :key="c">
                 <th
-                  v-for="(column, i) in visibleColumns"
-                  :key="columnKey(column, i)"
-                  scope="col"
+                  v-if="cell.leaf < 0"
+                  scope="colgroup"
+                  :colspan="cell.colSpan"
                   :class="[
-                    orderOf(column, i) ? SORTED_HEADER_BG : HEADER_BG,
+                    HEADER_BG,
                     LINE,
                     cellPadding,
-                    alignClass(column),
-                    columnClass(column),
-                    fixedClass(column, i),
-                    'relative border-b font-semibold break-words text-ink/88 first:rounded-ss-[10px] last:rounded-se-[10px]',
-                    i < visibleColumns.length - 1 && !orderOf(column, i)
+                    cell.column.align ? alignClass(cell.column) : 'text-center',
+                    columnClass(cell.column),
+                    'relative border-b font-semibold break-words text-ink/88',
+                    r === 0 ? 'first:rounded-ss-[10px] last:rounded-se-[10px]' : '',
+                    c < cells.length - 1
                       ? 'before:absolute before:end-0 before:top-1/2 before:h-[1.6em] before:w-px before:-translate-y-1/2 before:bg-[#f0f0f0] dark:before:bg-border'
                       : '',
-                    column.sorter ? 'cursor-pointer hover:bg-[color-mix(in_srgb,var(--color-ink)_6%,var(--color-surface))] hover:before:bg-transparent focus-visible:text-primary-ink' : '',
-                    column.ellipsis ? 'truncate' : '',
                   ]"
-                  :data-fixed="fixedSide(column)"
-                  :aria-sort="column.sorter ? ariaSort(orderOf(column, i)) : undefined"
-                  :tabindex="column.sorter ? 0 : undefined"
-                  :title="column.sorter ? sortLabel(orderOf(column, i)) : undefined"
-                  data-part="th"
-                  @click="toggleSort(column, i)"
-                  @keydown="onHeaderKey($event, column, i)"
+                  data-part="th-group"
                 >
-                  <div v-if="column.sorter" class="flex flex-auto items-center justify-between" data-part="sorters">
-                    <span class="relative z-[1] min-w-0 flex-1"><HeaderCell :column="column" :index="i" /></span>
+                  <HeaderCell :column="cell.column" :index="-1" />
+                </th>
+                <th
+                  v-else
+                  scope="col"
+                  :rowspan="cell.rowSpan > 1 ? cell.rowSpan : undefined"
+                  :class="[
+                    orderOf(cell.column, cell.leaf) ? SORTED_HEADER_BG : HEADER_BG,
+                    LINE,
+                    cellPadding,
+                    alignClass(cell.column),
+                    columnClass(cell.column),
+                    fixedClass(cell.column, cell.leaf),
+                    'relative border-b font-semibold break-words text-ink/88',
+                    r === 0 ? 'first:rounded-ss-[10px] last:rounded-se-[10px]' : '',
+                    c < cells.length - 1 && !orderOf(cell.column, cell.leaf)
+                      ? 'before:absolute before:end-0 before:top-1/2 before:h-[1.6em] before:w-px before:-translate-y-1/2 before:bg-[#f0f0f0] dark:before:bg-border'
+                      : '',
+                    cell.column.sorter ? 'cursor-pointer hover:bg-[color-mix(in_srgb,var(--color-ink)_6%,var(--color-surface))] hover:before:bg-transparent focus-visible:text-primary-ink' : '',
+                    cell.column.ellipsis ? 'truncate' : '',
+                  ]"
+                  :data-fixed="fixedSide(cell.column)"
+                  :aria-sort="cell.column.sorter ? ariaSort(orderOf(cell.column, cell.leaf)) : undefined"
+                  :tabindex="cell.column.sorter ? 0 : undefined"
+                  :title="cell.column.sorter ? sortLabel(orderOf(cell.column, cell.leaf)) : undefined"
+                  data-part="th"
+                  @click="toggleSort(cell.column, cell.leaf)"
+                  @keydown="onHeaderKey($event, cell.column, cell.leaf)"
+                >
+                  <div v-if="cell.column.sorter" class="flex flex-auto items-center justify-between" data-part="sorters">
+                    <span class="relative z-[1] min-w-0 flex-1"><HeaderCell :column="cell.column" :index="cell.leaf" /></span>
                     <span class="ms-1 inline-flex flex-col items-center text-ink/30" aria-hidden="true" data-part="sorter">
-                      <svg viewBox="0 0 1024 1024" class="size-3" :class="orderOf(column, i) === 'ascend' ? 'text-primary' : ''" fill="currentColor">
+                      <svg viewBox="0 0 1024 1024" class="size-3" :class="orderOf(cell.column, cell.leaf) === 'ascend' ? 'text-primary' : ''" fill="currentColor">
                         <path d="M858.9 689L530.5 308.2c-9.4-10.9-27.5-10.9-37 0L165.1 689c-12.2 14.2-1.2 35 18.5 35h656.8c19.7 0 30.7-20.8 18.5-35z" />
                       </svg>
-                      <svg viewBox="0 0 1024 1024" class="-mt-[0.3em] size-3" :class="orderOf(column, i) === 'descend' ? 'text-primary' : ''" fill="currentColor">
+                      <svg viewBox="0 0 1024 1024" class="-mt-[0.3em] size-3" :class="orderOf(cell.column, cell.leaf) === 'descend' ? 'text-primary' : ''" fill="currentColor">
                         <path d="M840.4 300H183.6c-19.7 0-30.7 20.8-18.5 35l328.4 380.8c9.4 10.9 27.5 10.9 37 0L858.9 335c12.2-14.2 1.2-35-18.5-35z" />
                       </svg>
                     </span>
                   </div>
-                  <HeaderCell v-else :column="column" :index="i" />
+                  <HeaderCell v-else :column="cell.column" :index="cell.leaf" />
                 </th>
+                </template>
               </tr>
             </thead>
             <tbody data-part="tbody">
@@ -610,13 +668,11 @@ defineExpose({ selectedRowKeys: selectedKeys })
               </template>
               <tr v-if="!rows.length" data-part="empty-row">
                 <td :colspan="totalColumns" :class="[LINE, cellPadding, 'border-b text-center text-ink-faint']" data-part="empty">
-                  <!-- ant-design's placeholder sits in a box with the cell padding again when the table scrolls sideways. -->
-                  <div :class="scrollX !== undefined && scrollX !== false ? cellPadding : ''">
-                    <slot name="emptyText">
-                      <template v-if="locale?.emptyText">{{ locale.emptyText }}</template>
-                      <IEmpty v-else simple class="my-8" />
-                    </slot>
-                  </div>
+                  <!-- ant-design's sideways-scroll placeholder box takes the cell padding back with a negative margin, so the row is as tall as without scroll. -->
+                  <slot name="emptyText">
+                    <template v-if="locale?.emptyText">{{ locale.emptyText }}</template>
+                    <IEmpty v-else simple class="my-8" />
+                  </slot>
                 </td>
               </tr>
             </tbody>
