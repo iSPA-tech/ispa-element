@@ -72,7 +72,7 @@ const announce = (status: string) => (status === 'finish' ? config.t('ispa.steps
         </div>
         <!-- Stacked: the body is the connector down to the next icon, and holds the description. -->
         <div
-          class="text-xs text-ink-muted empty:hidden @max-[28rem]:ml-[calc(var(--spacing)*4-0.5px)] @max-[28rem]:block @max-[28rem]:min-h-4 @max-[28rem]:border-l @max-[28rem]:pb-3 @max-[28rem]:pl-6 group-last/step:@max-[28rem]:border-transparent"
+          class="text-xs text-ink-muted @min-[28rem]:empty:hidden @max-[28rem]:ml-[calc(var(--spacing)*4-0.5px)] @max-[28rem]:block @max-[28rem]:min-h-4 @max-[28rem]:border-l @max-[28rem]:pb-3 @max-[28rem]:pl-6 group-last/step:@max-[28rem]:border-transparent"
           :class="[small ? 'ml-8' : 'ml-10', statusOf(item, i) === 'finish' ? '@max-[28rem]:border-primary' : '@max-[28rem]:border-border']"
           data-part="description"
         >{{ item.description }}</div>
