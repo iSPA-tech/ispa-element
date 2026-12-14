@@ -10,7 +10,6 @@
   ],
   "exports": {
     ".": "./src/index.ts",
-    "./antd-theme": "./src/antd-theme.ts",
     "./resolver": "./src/resolver.ts"
   },
   "publishConfig": {
@@ -19,10 +18,6 @@
       ".": {
         "types": "./dist/index.d.ts",
         "import": "./dist/index.js"
-      },
-      "./antd-theme": {
-        "types": "./dist/antd-theme.d.ts",
-        "import": "./dist/antd-theme.js"
       },
       "./resolver": {
         "types": "./dist/resolver.d.ts",

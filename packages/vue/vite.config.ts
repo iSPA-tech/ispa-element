@@ -22,7 +22,7 @@ const resolverOnlyCjs: Plugin = {
 export default defineConfig({
   plugins: [resolverOnlyCjs, vue(), dts({ include: ['src/**/*.ts', 'src/**/*.vue', 'vue-icon.d.ts'], tsconfigPath: './tsconfig.json', entryRoot: 'src' }), classesPlugin(src)],
   build: {
-    lib: { entry: { index: path.resolve(src, 'index.ts'), 'antd-theme': path.resolve(src, 'antd-theme.ts'), resolver: path.resolve(src, 'resolver.ts') }, formats: ['es', 'cjs'], fileName: (format, name) => `${name}.${format === 'cjs' ? 'cjs' : 'js'}` },
+    lib: { entry: { index: path.resolve(src, 'index.ts'), resolver: path.resolve(src, 'resolver.ts') }, formats: ['es', 'cjs'], fileName: (format, name) => `${name}.${format === 'cjs' ? 'cjs' : 'js'}` },
     rollupOptions: { external, output: { exports: 'named' } },
     sourcemap: true,
   },
