@@ -262,6 +262,11 @@ describe('IForm', () => {
     expect(state).toEqual({ name: 'A', list: [1] })
   })
 
+  it('child spacing classes on the form reach the items through the fieldset', () => {
+    mountForm(`<IForm :model="{}" class="mt-2 space-y-2 *:text-sm"><IFormItem label="A" /></IForm>`, () => ({}))
+    expect(document.querySelector('fieldset')!.className.split(' ')).toEqual(['contents', 'space-y-2', '*:text-sm'])
+  })
+
   it('a horizontal item row wraps, as ant-design rows do', () => {
     mountForm(`<IForm :model="{}" layout="horizontal"><IFormItem label="Time"><input /></IFormItem></IForm>`, () => ({}))
     expect(document.querySelector('[data-part="row"]')!.className).toContain('flex-wrap')

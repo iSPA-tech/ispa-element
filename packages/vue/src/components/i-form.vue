@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { cloneValue, getValue, nameKey, setValue, toNamePath, type FormRule, type NamePath, type NameSegment } from '@ispa-tech/element-core'
-import { computed, provide, type PropType } from 'vue'
+import { computed, normalizeClass, provide, useAttrs, type PropType } from 'vue'
 import { FORM, type FormCol, type FormFieldEntry, type FormLayout, type LabelSpacing, type ValidateErrorInfo } from '../form-context'
 
 defineOptions({ name: 'IForm' })
@@ -128,6 +128,17 @@ function onSubmit(event: Event) {
   )
 }
 
+// The fieldset (display: contents) sits between the form and its items, so a page class that styles the form's
+// children (space-y-*, divide-*, *: variants, an i-box's last-child rule) goes on the fieldset as well, where the items
+// are its children, as they were the ant-design form's.
+const attrs = useAttrs()
+const childClasses = computed(() =>
+  normalizeClass(attrs.class)
+    .split(/\s+/)
+    .filter((c) => /(^|:)(space-[xy]-|divide-)|^\*{1,2}:/.test(c) || c === 'i-box')
+    .join(' '),
+)
+
 // The root takes ant-design's form text (14px, line height 1.5714 as a ratio, 22px) at zero specificity, so a page class wins.
 defineExpose({ validate: validateFields, validateFields, resetFields, clearValidate, scrollToField, getFieldsValue })
 </script>
@@ -135,6 +146,6 @@ defineExpose({ validate: validateFields, validateFields, resetFields, clearValid
 <template>
   <form class="i-form [:where(&)]:text-sm/[1.5714285714285714] [:where(&)]:text-ink" :class="layout === 'inline' ? 'flex flex-wrap' : ''" @submit="onSubmit">
     <!-- `display: contents` keeps the layout; a disabled fieldset disables every native control inside. -->
-    <fieldset class="contents" :disabled="disabled"><slot /></fieldset>
+    <fieldset class="contents" :class="childClasses" :disabled="disabled"><slot /></fieldset>
   </form>
 </template>
