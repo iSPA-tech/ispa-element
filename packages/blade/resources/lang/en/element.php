@@ -17,6 +17,12 @@ return [
     'select' => ['empty' => 'No data', 'clear' => 'Clear', 'remove' => 'Remove'],
     'rate' => ['value' => ':value of :count stars'],
     'form' => ['required' => 'Please enter :label', 'invalid' => ':label is not valid'],
+    'popconfirm' => ['ok' => 'OK', 'cancel' => 'Cancel'],
+    'modal' => ['ok' => 'OK', 'cancel' => 'Cancel', 'close' => 'Close'],
+    'drawer' => ['close' => 'Close'],
+    'pagination' => ['label' => 'Pagination', 'prev' => 'Previous page', 'next' => 'Next page', 'prev5' => 'Previous 5 pages', 'next5' => 'Next 5 pages', 'prev3' => 'Previous 3 pages', 'next3' => 'Next 3 pages', 'per_page' => '/ page', 'page_size' => 'Page size', 'page' => 'Page :page'],
+    'confirm' => ['ok' => 'OK', 'cancel' => 'Cancel'],
+    'notification' => ['dismiss' => 'Dismiss'],
     'skeleton' => ['loading' => 'Loading'],
     'pricing' => [
         'cycle' => 'Billing cycle',

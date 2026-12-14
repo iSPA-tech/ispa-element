@@ -17,6 +17,12 @@ return [
     'select' => ['empty' => 'Không có dữ liệu', 'clear' => 'Bỏ chọn', 'remove' => 'Gỡ'],
     'rate' => ['value' => ':value trên :count sao'],
     'form' => ['required' => 'Vui lòng nhập :label', 'invalid' => ':label chưa hợp lệ'],
+    'popconfirm' => ['ok' => 'Đồng ý', 'cancel' => 'Hủy'],
+    'modal' => ['ok' => 'Đồng ý', 'cancel' => 'Hủy', 'close' => 'Đóng'],
+    'drawer' => ['close' => 'Đóng'],
+    'pagination' => ['label' => 'Phân trang', 'prev' => 'Trang trước', 'next' => 'Trang sau', 'prev5' => 'Lùi 5 trang', 'next5' => 'Tới 5 trang', 'prev3' => 'Lùi 3 trang', 'next3' => 'Tới 3 trang', 'per_page' => '/ trang', 'page_size' => 'Số dòng mỗi trang', 'page' => 'Trang :page'],
+    'confirm' => ['ok' => 'Đồng ý', 'cancel' => 'Hủy'],
+    'notification' => ['dismiss' => 'Đóng thông báo'],
     'skeleton' => ['loading' => 'Đang tải…'],
     'pricing' => [
         'cycle' => 'Chu kỳ thanh toán',
