@@ -1,6 +1,6 @@
 {
   "name": "@ispa-tech/element-tokens",
-  "version": "2.0.0-next.2",
+  "version": "2.0.0-next.3",
   "description": "iSPA Element design tokens: Tailwind 4 @theme, light and dark semantics, calm and expressive motion.",
   "license": "MIT",
   "type": "module",
