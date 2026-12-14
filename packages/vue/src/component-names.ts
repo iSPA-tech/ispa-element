@@ -12,6 +12,7 @@ export const COMPONENT_NAMES = [
   'IBox',
   'IButton',
   'ICard',
+  'ICascader',
   'IChart',
   'ICheckbox',
   'ICheckboxGroup',

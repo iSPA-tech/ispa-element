@@ -22,6 +22,13 @@ const props = defineProps({
   canClear: { type: Boolean, default: false },
   clearLabel: { type: String, default: 'Clear' },
   panelLabel: { type: String, default: '' },
+  /** `dialog` for a calendar; `tree` or `listbox` for the cascader's menu. */
+  panelRole: { type: String, default: 'dialog' },
+  panelClass: { type: String, default: 'p-3' },
+  /** The field grows with its content (tags) instead of keeping the height of its size. */
+  multiline: { type: Boolean, default: false },
+  /** For `aria-multiselectable` on the panel. */
+  multiselectable: { type: Boolean, default: false },
 })
 const emit = defineEmits<{ 'update:open': [boolean]; clear: []; escape: [] }>()
 
@@ -33,6 +40,7 @@ const size = computed(() => controlSize(props.size))
 const tone = computed(() => (props.disabled ? FIELD_TONE.default! : (FIELD_TONE[props.status] ?? FIELD_TONE.default!)))
 // A width the page sets (w-64) must not push the page sideways on a small screen or with large text.
 const capped = computed(() => (/(?:^|\s)!?(?:[\w-]+:)*max-w-/.test(normalizeClass(props.pageClass)) ? null : 'max-w-full'))
+const MIN_HEIGHT: Record<string, string> = { xs: 'min-h-6', sm: 'min-h-7', base: 'min-h-8', md: 'min-h-9', lg: 'min-h-10' }
 const PADDING: Record<string, string> = { xs: 'pl-2 pr-1.5', sm: 'pl-2 pr-1.5', base: 'pl-[11px] pr-2', md: 'pl-3 pr-2', lg: 'pl-3 pr-2.5' }
 
 let stopAnchor: (() => void) | null = null
@@ -88,13 +96,13 @@ defineExpose({ root, panel, panelId })
   <span
     ref="root"
     class="i-picker group/picker relative inline-flex min-w-0 items-center align-middle"
-    :class="[CONTROL_HEIGHT[size], FIELD_TEXT[size], fieldWidth(pageClass, `${width} in-[.ant-form-item]:w-full`), capped]"
+    :class="[multiline ? MIN_HEIGHT[size] : CONTROL_HEIGHT[size], FIELD_TEXT[size], fieldWidth(pageClass, `${width} in-[.ant-form-item]:w-full`), capped]"
     :data-size="size"
     :data-open="open ? '' : undefined"
   >
     <span
       class="flex min-w-0 flex-1 items-center gap-1"
-      :class="[FIELD_BOX, FIELD_RADIUS[size], PADDING[size], tone, disabled ? FIELD_DISABLED : null, 'h-full']"
+      :class="[FIELD_BOX, FIELD_RADIUS[size], PADDING[size], tone, disabled ? FIELD_DISABLED : null, multiline ? 'flex-wrap py-[3px]' : 'h-full']"
       data-part="field"
       data-focus-ring
       :aria-disabled="disabled ? 'true' : undefined"
@@ -127,9 +135,10 @@ defineExpose({ root, panel, panelId })
         v-if="open && !disabled"
         :id="panelId"
         ref="panel"
-        class="i-picker-panel fixed top-0 left-0 z-2100 max-w-[calc(100vw-1rem)] animate-fade-in overflow-x-auto not-data-placement:invisible rounded-lg bg-surface p-3 text-sm text-ink shadow-lg inset-ring inset-ring-border"
-        :class="[PANEL_POP, GLASS]"
-        role="dialog"
+        class="i-picker-panel fixed top-0 left-0 z-2100 max-w-[calc(100vw-1rem)] animate-fade-in overflow-x-auto not-data-placement:invisible rounded-lg bg-surface text-sm text-ink shadow-lg inset-ring inset-ring-border"
+        :class="[panelClass, PANEL_POP, GLASS]"
+        :role="panelRole"
+        :aria-multiselectable="multiselectable ? 'true' : undefined"
         :aria-label="panelLabel || config.t('ispa.datepicker.calendar', 'Calendar')"
         @mousedown.prevent
       >

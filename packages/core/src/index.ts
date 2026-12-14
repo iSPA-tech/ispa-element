@@ -17,3 +17,7 @@ export {
   addDays, addMonths, addYears, compareDay, dayKey, formatDate, isoWeek, isSameDay, monthGrid, monthNames, moveDay, parseDate, quarterOf, startOfDay, weekdayNames, weekStartOf,
   type Picker,
 } from './calendar.ts'
+export {
+  buildNodes, checkState, findNode, pathKey, pathOf, searchNodes, toggleChecked,
+  type CascaderFieldNames, type CascaderNode,
+} from './cascader.ts'
