@@ -69,8 +69,10 @@ function confirm() {
 
 function readText() {
   const raw = text.value.trim()
-  if (raw === '') commit(null)
-  else {
+  // Emptied text clears the value; without allowClear it goes back.
+  if (raw === '') {
+    if (props.allowClear) commit(null)
+  } else {
     const date = parseDate(raw, props.format)
     if (date && date.getTime() !== committed.value?.getTime()) commit(date)
   }

@@ -135,6 +135,12 @@ function usePreset(preset: Preset) {
 function readText(i: 0 | 1) {
   const raw = texts.value[i].trim()
   const date = raw ? parseDate(raw, displayFormat.value) : null
+  // Emptying both fields clears the value; emptying one goes back.
+  if (!raw && props.allowClear && !texts.value[i === 0 ? 1 : 0].trim()) {
+    commit(null)
+    pending.value = [null, null]
+    return
+  }
   if (!date || blocked(date)) {
     texts.value = [show(shown.value[0]), show(shown.value[1])]
     return

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { anchorTo } from '@ispa-tech/element-core'
-import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
+import { computed, nextTick, normalizeClass, onBeforeUnmount, ref, useId, watch } from 'vue'
 import { useIspaConfig } from '../config'
 import { CONTROL_HEIGHT, controlSize, FIELD_BOX, FIELD_DISABLED, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, fieldWidth } from '../control-size'
 import { GLASS, PANEL_POP } from '../expressive-classes'
@@ -31,6 +31,8 @@ const panel = ref<HTMLElement | null>(null)
 const panelId = useId()
 const size = computed(() => controlSize(props.size))
 const tone = computed(() => (props.disabled ? FIELD_TONE.default! : (FIELD_TONE[props.status] ?? FIELD_TONE.default!)))
+// A width the page sets (w-64) must not push the page sideways on a small screen or with large text.
+const capped = computed(() => (/(?:^|\s)!?(?:[\w-]+:)*max-w-/.test(normalizeClass(props.pageClass)) ? null : 'max-w-full'))
 const PADDING: Record<string, string> = { xs: 'pl-2 pr-1.5', sm: 'pl-2 pr-1.5', base: 'pl-[11px] pr-2', md: 'pl-3 pr-2', lg: 'pl-3 pr-2.5' }
 
 let stopAnchor: (() => void) | null = null
@@ -86,7 +88,7 @@ defineExpose({ root, panel, panelId })
   <span
     ref="root"
     class="i-picker group/picker relative inline-flex min-w-0 items-center align-middle"
-    :class="[CONTROL_HEIGHT[size], FIELD_TEXT[size], fieldWidth(pageClass, `${width} max-w-full in-[.ant-form-item]:w-full`)]"
+    :class="[CONTROL_HEIGHT[size], FIELD_TEXT[size], fieldWidth(pageClass, `${width} in-[.ant-form-item]:w-full`), capped]"
     :data-size="size"
     :data-open="open ? '' : undefined"
   >

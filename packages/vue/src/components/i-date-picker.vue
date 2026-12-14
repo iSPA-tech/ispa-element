@@ -107,8 +107,9 @@ function usePreset(preset: Preset) {
 // Typing: Enter and leaving the field read the text; anything that does not fit goes back to the value.
 function readText() {
   const raw = text.value.trim()
-  if (raw === '') return commit(null)
-  const date = parseDate(raw, displayFormat.value)
+  // Emptied text clears the value (the keyboard and touch way to clear); without allowClear it goes back.
+  if (raw === '' && props.allowClear) return commit(null)
+  const date = raw === '' ? null : parseDate(raw, displayFormat.value)
   if (date && !blocked(date) && (!committed.value || date.getTime() !== committed.value.getTime())) commit(date)
   text.value = committed.value ? formatDate(committed.value, displayFormat.value, locale.value) : ''
   // A controlled value that did not change leaves the text as typed: show the value again on the next tick.

@@ -118,7 +118,7 @@ const OPTION = 'flex min-h-8 cursor-pointer items-center justify-center rounded-
       role="listbox"
       :aria-label="column.label"
       :data-column="column.name"
-      class="max-h-56 min-w-14 overflow-y-auto"
+      class="max-h-56 min-w-10 flex-1 overflow-y-auto"
     >
       <div
         v-for="(option, i) in column.options"

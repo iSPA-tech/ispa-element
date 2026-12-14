@@ -199,7 +199,7 @@ describe('IDatePicker', () => {
     await open(w)
     const intl = (opts: Intl.DateTimeFormatOptions, d: Date) => new Intl.DateTimeFormat('vi-VN', opts).format(d)
     expect(panel()!.querySelector('[data-part="month"]')!.textContent).toBe(intl({ month: 'long' }, new Date(2026, 11, 1)))
-    const heads = [...panel()!.querySelectorAll('[role="columnheader"]')].map((h) => h.textContent)
+    const heads = [...panel()!.querySelectorAll('[role="columnheader"] [data-part="weekday"]')].map((h) => h.textContent)
     expect(heads).toEqual([1, 2, 3, 4, 5, 6, 7].map((n) => intl({ weekday: 'short' }, new Date(2026, 11, 13 + n)))) // week starts on Monday
     await click(panel()!.querySelector('[data-part="month"]'))
     const months = [...panel()!.querySelectorAll('[role="gridcell"]')].map((c) => c.textContent!.trim())
@@ -215,6 +215,50 @@ describe('IDatePicker', () => {
     expect(el.attributes('aria-expanded')).toBe('true')
     expect(el.attributes('aria-controls')).toBe(panel()!.id)
     expect(panel()!.querySelector('[role="grid"]')!.getAttribute('aria-labelledby')).toBeTruthy()
+  })
+})
+
+describe('clearing without the pointer', () => {
+  it('emptying the text and pressing Enter or leaving the field clears the value', async () => {
+    const v = ref<unknown>(dayjs('2026-12-14'))
+    const w = mountWith('<IDatePicker v-model="v" />', { v })
+    await input(w).setValue('')
+    await keyOn(input(w).element, 'Enter')
+    expect(v.value).toBeNull()
+    v.value = dayjs('2026-12-14')
+    await flushPromises()
+    await input(w).setValue('')
+    await input(w).trigger('blur')
+    await flushPromises()
+    expect(v.value).toBeNull()
+  })
+
+  it('without allowClear emptied text goes back to the value', async () => {
+    const v = ref<unknown>(dayjs('2026-12-14'))
+    const w = mountWith('<IDatePicker v-model="v" :allow-clear="false" />', { v })
+    await input(w).setValue('')
+    await input(w).trigger('blur')
+    await flushPromises()
+    expect(dayjs.isDayjs(v.value)).toBe(true)
+    expect(input(w).element.value).toBe('2026-12-14')
+  })
+
+  it('time and range pickers clear the same way', async () => {
+    const t = ref<unknown>('08:30')
+    const r = ref<unknown>([dayjs('2026-12-10'), dayjs('2026-12-14')])
+    const w = mountWith('<ITimePicker v-model="t" format="HH:mm" value-format="HH:mm" /><IRangePicker v-model="r" />', { t, r })
+    await input(w, 0).setValue('')
+    await input(w, 0).trigger('blur')
+    await flushPromises()
+    expect(t.value).toBeNull()
+    await input(w, 1).setValue('')
+    await input(w, 1).trigger('blur')
+    await flushPromises()
+    expect(r.value).not.toBeNull() // one end emptied: back to the value
+    await input(w, 1).setValue('')
+    await input(w, 2).setValue('')
+    await keyOn(input(w, 2).element, 'Enter')
+    expect(r.value).toBeNull()
   })
 })
 

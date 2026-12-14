@@ -101,7 +101,10 @@ function confirm() {
 function readText(i: 0 | 1) {
   const raw = texts.value[i].trim()
   const date = raw ? parseDate(raw, props.format) : null
-  if (date) {
+  if (!raw && props.allowClear && !texts.value[i === 0 ? 1 : 0].trim()) {
+    commit(null)
+    pending.value = [null, null]
+  } else if (date) {
     const next: Pair = [...shown.value]
     next[i] = date
     if (next[0] && next[1]) {
