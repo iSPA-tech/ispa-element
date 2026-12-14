@@ -133,7 +133,6 @@ const context: FormFieldContext = {
   status: statusRef,
 }
 provide(FORM_ITEM, context)
-config.provideFormItem({ ...context, clearValidate: clear })
 
 const root = ref<HTMLElement>()
 const key = Symbol('form-item')

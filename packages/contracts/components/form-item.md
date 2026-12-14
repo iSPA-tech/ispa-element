@@ -56,8 +56,7 @@ the form unless it has its own `rules`, and gives the control inside an id (`for
 ```
 
 Element inputs inside report changes and blur to the item, which runs its `change` and `blur` rules, and show the
-item's status (red edge for `error`, `aria-invalid`). A control of another library can be linked with the plugin
-option `provideFormItem`.
+item's status (red edge for `error`, `aria-invalid`).
 
 - `required` shows the star; with a `name` and no required rule it adds one.
 - `help` replaces the messages; `validateStatus` replaces the status the rules give.
