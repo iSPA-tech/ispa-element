@@ -1,5 +1,11 @@
 # @ispa-tech/element-vue
 
+## 2.0.0-next.12
+
+### Patch Changes
+
+- 48f206e: A vertical form item's label is 22px tall, as in ant-design (it was 24px), so a vertical item is 62px with its control.
+
 ## 2.0.0-next.11
 
 ### Minor Changes
