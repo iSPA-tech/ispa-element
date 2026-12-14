@@ -1,5 +1,11 @@
 # @ispa-tech/element-contracts
 
+## 2.0.0-next.9
+
+### Patch Changes
+
+- bae8302: i-form and i-form-item take `labelSpacing` (`default` 8px, `tight` 4px, `none`) for the space under vertical labels, so the admin's tighter forms need no stylesheet rule.
+
 ## 2.0.0-next.8
 
 ### Patch Changes
