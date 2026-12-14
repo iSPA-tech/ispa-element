@@ -231,4 +231,39 @@ class CascaderUploadTest extends TestCase
         $this->assertSame(['uploads/a.pdf', 'uploads/b.pdf'], array_map(fn (DOMElement $el) => $el->getAttribute('value'), iterator_to_array($dom->query('//input[@type="hidden"][@name="docs[]"]'))));
         $this->assertSame(['a.pdf', 'b.pdf'], array_map(fn (DOMElement $el) => trim($el->textContent), iterator_to_array($dom->query('//ul//*[@data-part="name"]'))));
     }
+
+    public function test_cascader_path_reads_both_shapes_into_the_same_array(): void
+    {
+        $path = fn (mixed $value, bool $multiple = false) => \IspaTech\Element\Blade\Support::cascaderPath($value, $multiple);
+
+        // One path: a string from the no-JS select, or the parts Alpine posts as `name[]`.
+        $this->assertSame(['2', '22'], $path('2/22'));
+        $this->assertSame(['2', '22'], $path(['2', '22']));
+        $this->assertSame(['2'], $path('2'));
+        $this->assertSame(['2'], $path(['2']));
+        $this->assertSame([], $path(null));
+        $this->assertSame([], $path(''));
+        $this->assertSame([], $path([]));
+        // A value that holds "/" is encoded in the string shape, so the separator cannot collide with it.
+        $this->assertSame(['a/b', 'c'], $path('a%2Fb/c'));
+        $this->assertSame(['a/b', 'c'], $path(['a/b', 'c']));
+        // Numbers from a controller test or JSON come back as strings, the same as a form post.
+        $this->assertSame(['2', '22'], $path([2, 22]));
+
+        // Several paths: `name[]` of strings from the no-JS select, or `name[i][]` from Alpine.
+        $this->assertSame([['2', '22'], ['3']], $path(['2/22', '3'], true));
+        $this->assertSame([['2', '22'], ['3']], $path([['2', '22'], ['3']], true));
+        $this->assertSame([['2']], $path(['2'], true));
+        $this->assertSame([], $path(null, true));
+        $this->assertSame([], $path([''], true));
+    }
+
+    public function test_the_no_javascript_option_values_decode_to_the_path(): void
+    {
+        $html = $this->render('<x-ispa::cascader name="area" :options="[[\'value\' => \'a/b\', \'label\' => \'A\', \'children\' => [[\'value\' => \'c d\', \'label\' => \'C\']]]]" />');
+        $option = $this->dom($html)->query('//select/option[@value!=""]')->item(0);
+        $this->assertNotNull($option);
+        $this->assertSame(['a/b', 'c d'], \IspaTech\Element\Blade\Support::cascaderPath($option->getAttribute('value')));
+    }
 }
+

@@ -79,6 +79,31 @@ final class Support
         return isset(self::CONTROL_HEIGHT[$size]) ? $size : 'base';
     }
 
+    /**
+     * The path a `cascader` posted, as an array of its values (strings), whatever shape it came in: the string of the no-JS
+     * select (`2/22`, each value `rawurlencode`d so a value with "/" cannot collide), or the parts Alpine posts as `name[]`.
+     * With `$multiple` it returns the list of paths: from `name[]` of strings (no JS) or `name[i][]` (Alpine).
+     *
+     * @return list<string>|list<list<string>>
+     */
+    public static function cascaderPath(mixed $value, bool $multiple = false): array
+    {
+        $parts = fn (mixed $one): array => match (true) {
+            $one === null || $one === '' || $one === [] => [],
+            is_array($one) => array_values(array_map('strval', array_filter($one, fn ($part) => $part !== null && $part !== ''))),
+            default => array_map('rawurldecode', explode('/', (string) $one)),
+        };
+
+        if (! $multiple) {
+            return $parts($value);
+        }
+        if ($value === null || $value === '') {
+            return [];
+        }
+
+        return array_values(array_filter(array_map($parts, array_values((array) $value)), fn (array $path) => $path !== []));
+    }
+
     /** `tags[]` and `user[name]` as the dot path Laravel's `old()` and error bag use (`tags`, `user.name`). */
     public static function dotName(?string $name): ?string
     {
