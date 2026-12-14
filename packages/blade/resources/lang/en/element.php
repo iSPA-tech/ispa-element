@@ -25,6 +25,11 @@ return [
     'notification' => ['dismiss' => 'Dismiss'],
     'table' => ['select_all' => 'Select all', 'select_row' => 'Select row', 'expand' => 'Expand row', 'collapse' => 'Collapse row', 'sort_asc' => 'Click to sort ascending', 'sort_desc' => 'Click to sort descending', 'cancel_sort' => 'Click to cancel sorting', 'sort' => 'Sort by :column', 'empty' => 'No data'],
     'tree' => ['error' => 'The items could not be loaded. Try again.', 'loading' => 'Loading', 'expand' => 'Expand', 'collapse' => 'Collapse'],
+    'datepicker' => ['placeholder' => 'Select date', 'clear' => 'Clear', 'today' => 'Today', 'ok' => 'OK', 'previous_year' => 'Previous year', 'previous_month' => 'Previous month', 'next_month' => 'Next month', 'next_year' => 'Next year', 'previous_decade' => 'Previous decade', 'next_decade' => 'Next decade', 'choose_month' => 'Choose a month', 'choose_year' => 'Choose a year', 'calendar' => 'Calendar', 'presets' => 'Presets'],
+    'rangepicker' => ['start' => 'Start date', 'end' => 'End date'],
+    'timepicker' => ['placeholder' => 'Select time', 'clear' => 'Clear', 'hour' => 'Hour', 'minute' => 'Minute', 'second' => 'Second', 'period' => 'AM or PM', 'now' => 'Now', 'start' => 'Start time', 'end' => 'End time'],
+    'cascader' => ['empty' => 'No data', 'clear' => 'Clear', 'remove' => 'Remove'],
+    'upload' => ['files' => 'Files', 'remove' => 'Remove :name', 'uploading' => ':name: uploading', 'progress' => ':name: :percent%', 'done' => ':name: uploaded', 'error' => ':name: upload failed', 'error_detail' => ':name: upload failed, :message', 'failed' => 'Upload failed'],
     'skeleton' => ['loading' => 'Loading'],
     'pricing' => [
         'cycle' => 'Billing cycle',

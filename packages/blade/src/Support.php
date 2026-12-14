@@ -38,6 +38,16 @@ final class Support
         'confirm.cancel' => 'ispa-element::element.confirm.cancel',
         'notification.dismiss' => 'ispa-element::element.notification.dismiss',
         'tree.error' => 'ispa-element::element.tree.error',
+        'cascader.empty' => 'ispa-element::element.cascader.empty',
+        'cascader.clear' => 'ispa-element::element.cascader.clear',
+        'cascader.remove' => 'ispa-element::element.cascader.remove',
+        'upload.remove' => 'ispa-element::element.upload.remove',
+        'upload.uploading' => 'ispa-element::element.upload.uploading',
+        'upload.progress' => 'ispa-element::element.upload.progress',
+        'upload.done' => 'ispa-element::element.upload.done',
+        'upload.error' => 'ispa-element::element.upload.error',
+        'upload.error_detail' => 'ispa-element::element.upload.error_detail',
+        'upload.failed' => 'ispa-element::element.upload.failed',
     ];
 
     // The shared look of the form controls, from `packages/vue/src/control-size.ts` (literal class names so the Tailwind scanner finds them).

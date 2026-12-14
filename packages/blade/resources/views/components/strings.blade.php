@@ -10,6 +10,16 @@
         'confirm.cancel' => __('ispa-element::element.confirm.cancel'),
         'notification.dismiss' => __('ispa-element::element.notification.dismiss'),
         'tree.error' => __('ispa-element::element.tree.error'),
+        'cascader.empty' => __('ispa-element::element.cascader.empty'),
+        'cascader.clear' => __('ispa-element::element.cascader.clear'),
+        'cascader.remove' => __('ispa-element::element.cascader.remove'),
+        'upload.remove' => __('ispa-element::element.upload.remove'),
+        'upload.uploading' => __('ispa-element::element.upload.uploading'),
+        'upload.progress' => __('ispa-element::element.upload.progress'),
+        'upload.done' => __('ispa-element::element.upload.done'),
+        'upload.error' => __('ispa-element::element.upload.error'),
+        'upload.error_detail' => __('ispa-element::element.upload.error_detail'),
+        'upload.failed' => __('ispa-element::element.upload.failed'),
     ];
 @endphp
 <script type="application/json" data-ispa-strings>{!! json_encode($strings, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>

@@ -25,6 +25,11 @@ return [
     'notification' => ['dismiss' => 'Đóng thông báo'],
     'table' => ['select_all' => 'Chọn tất cả', 'select_row' => 'Chọn dòng', 'expand' => 'Mở dòng', 'collapse' => 'Thu dòng', 'sort_asc' => 'Bấm để sắp xếp tăng dần', 'sort_desc' => 'Bấm để sắp xếp giảm dần', 'cancel_sort' => 'Bấm để bỏ sắp xếp', 'sort' => 'Sắp xếp theo :column', 'empty' => 'Không có dữ liệu'],
     'tree' => ['error' => 'Không tải được danh sách. Vui lòng thử lại.', 'loading' => 'Đang tải', 'expand' => 'Mở nhánh', 'collapse' => 'Thu nhánh'],
+    'datepicker' => ['placeholder' => 'Chọn ngày', 'clear' => 'Xóa ngày', 'today' => 'Hôm nay', 'ok' => 'Đồng ý', 'previous_year' => 'Năm trước', 'previous_month' => 'Tháng trước', 'next_month' => 'Tháng sau', 'next_year' => 'Năm sau', 'previous_decade' => 'Thập niên trước', 'next_decade' => 'Thập niên sau', 'choose_month' => 'Chọn tháng', 'choose_year' => 'Chọn năm', 'calendar' => 'Lịch', 'presets' => 'Chọn nhanh'],
+    'rangepicker' => ['start' => 'Ngày bắt đầu', 'end' => 'Ngày kết thúc'],
+    'timepicker' => ['placeholder' => 'Chọn giờ', 'clear' => 'Xóa giờ', 'hour' => 'Giờ', 'minute' => 'Phút', 'second' => 'Giây', 'period' => 'Sáng hoặc chiều', 'now' => 'Bây giờ', 'start' => 'Giờ bắt đầu', 'end' => 'Giờ kết thúc'],
+    'cascader' => ['empty' => 'Không có dữ liệu', 'clear' => 'Bỏ chọn', 'remove' => 'Gỡ'],
+    'upload' => ['files' => 'Tệp', 'remove' => 'Gỡ :name', 'uploading' => ':name: đang tải lên', 'progress' => ':name: :percent%', 'done' => ':name: đã tải lên', 'error' => ':name: tải lên không được', 'error_detail' => ':name: tải lên không được, :message', 'failed' => 'Tải lên không được'],
     'skeleton' => ['loading' => 'Đang tải…'],
     'pricing' => [
         'cycle' => 'Chu kỳ thanh toán',
