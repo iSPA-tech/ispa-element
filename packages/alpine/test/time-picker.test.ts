@@ -38,6 +38,32 @@ const hidden = (host: HTMLElement) => [...host.querySelectorAll<HTMLInputElement
 const key = (target: Element, name: string) => target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }))
 
 describe('ispaTimePicker', () => {
+  it('OK is disabled while there is no time to confirm, and enabled once one is chosen', async () => {
+    const host = await mount(single({ hourStep: 6, minuteStep: 15, secondStep: 30 }))
+    host.querySelector<HTMLInputElement>('input')!.click()
+    await flush()
+    const ok = host.querySelector<HTMLButtonElement>('[data-part="ok"]')!
+    expect(ok.disabled).toBe(true)
+    await choose(host, 'hour', '6')
+    await choose(host, 'minute', '15')
+    expect(ok.disabled).toBe(false)
+  })
+
+  it('in a range OK stays disabled until the start is chosen, and again for an empty end', async () => {
+    const host = await mount(pair({}))
+    host.querySelector<HTMLInputElement>('input')!.click()
+    await flush()
+    const ok = host.querySelector<HTMLButtonElement>('[data-part="ok"]')!
+    expect(ok.disabled).toBe(true)
+    await choose(host, 'hour', '8')
+    await choose(host, 'minute', '30')
+    expect(ok.disabled).toBe(false)
+    ok.click()
+    await flush()
+    // The end is now the field being chosen, and it is empty.
+    expect(ok.disabled).toBe(true)
+  })
+
   it('time columns step by minuteStep', async () => {
     const host = await mount(single({ hourStep: 6, minuteStep: 15, secondStep: 30 }))
     host.querySelector<HTMLInputElement>('input')!.click()

@@ -78,6 +78,9 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
     shell.writeValues(written(committed))
     shell.setClearable(allowClear && committed.slice(0, count).some(Boolean))
     if (isOpen()) {
+      // OK confirms the field being chosen: with no time in it (or, for an end, no start before it) there is nothing to confirm.
+      const ok = shell.panel.querySelector<HTMLButtonElement>('[data-part="ok"]')
+      if (ok) ok.disabled = !pending[active] || (range && active === 1 && !pending[0])
       columns?.update(pending[active] ?? null)
       shell.inputs.forEach((input, i) => {
         for (const c of (shell.panel.dataset.clsActiveInput ?? '').split(/\s+/).filter(Boolean)) input.classList.toggle(c, range && i === active)
