@@ -1,0 +1,228 @@
+import { formatDate } from '@ispa-tech/element-core'
+import { createShell, pageLocale, readFormatted, timeColumns, type Shell, type TimeColumns } from './picker-shell.ts'
+import type { Magics } from './types.ts'
+
+export type TimePickerOptions = {
+  /** Two fields (start and end) instead of one. */
+  range?: boolean
+  /** What the field shows (dayjs tokens): `HH:mm:ss`, `hh:mm A`, ... */
+  format?: string
+  /** What is posted: the format of `value`. */
+  valueFormat?: string
+  value?: string | null | Array<string | null>
+  allowClear?: boolean
+  disabled?: boolean | boolean[]
+  use12Hours?: boolean
+  hourStep?: number
+  minuteStep?: number
+  secondStep?: number
+}
+
+type Pair = [Date | null, Date | null]
+type Self = Magics & { model: string | null | Array<string | null> }
+
+const seconds = (d: Date) => d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()
+
+/**
+ * `x-data="ispaTimePicker({ range, format, valueFormat, value, ... })"` on the root of the time picker and the time range
+ * picker (`range: true`). Mirrors `i-time-picker` and `i-time-range-picker`. The markup is in its final state (a text
+ * input per field, holding the value in `format` and posting under `name` without JavaScript). Alpine moves the name to
+ * a hidden input that posts the value in `valueFormat` (`name[0]` and `name[1]` for a range), opens the panel under the
+ * field and builds the hour, minute and second columns in it.
+ *
+ * Parts, by `data-part`: `input` (or `start` and `end`), `clear`, `icon`, `panel` (with `data-label-hour|minute|second|period`
+ * and the `data-cls-*` classes), `time` (the columns go here), `now`, `ok`. A `change` event carries the value (a string, or
+ * the pair); bind it with `x-modelable="model"`. Typing: Enter and leaving the field read the text, and text that does not
+ * fit goes back.
+ */
+export function ispaTimePicker(options: TimePickerOptions = {}) {
+  const range = options.range === true
+  const format = options.format || 'HH:mm:ss'
+  const valueFormat = options.valueFormat || 'HH:mm:ss'
+  const allowClear = options.allowClear !== false
+  const disabled = [0, 1].map((i) => (Array.isArray(options.disabled) ? options.disabled[i] === true : options.disabled === true))
+  const count = range ? 2 : 1
+  const steps = { hourStep: options.hourStep ?? 1, minuteStep: options.minuteStep ?? 1, secondStep: options.secondStep ?? 1 }
+
+  let self: Self
+  let root: HTMLElement
+  let shell: Shell
+  let columns: TimeColumns | null = null
+  let locale = 'en-US'
+  let committed: Pair = [null, null]
+  let pending: Pair = [null, null]
+  let active = 0
+  let stopListening: Array<() => void> = []
+
+  const show = (d: Date | null) => (d ? formatDate(d, format, locale) : '')
+  const read = (text: unknown, fmt: string): Date | null => readFormatted(text, fmt, locale)
+  const readValue = (v: unknown): Date | null => read(v, valueFormat) ?? read(v, format)
+  const toPair = (model: unknown): Pair => {
+    const list = Array.isArray(model) ? model : [model]
+    return [readValue(list[0]), count === 2 ? readValue(list[1]) : null]
+  }
+  const written = (pair: Pair): string[] => pair.slice(0, count).map((d) => (d ? formatDate(d, valueFormat, locale) : ''))
+  const modelOf = (pair: Pair): string | null | string[] => {
+    if (!pair.slice(0, count).some(Boolean)) return null
+    return range ? written(pair) : written(pair)[0]!
+  }
+  const sameModel = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null)
+  const isOpen = () => shell.isOpen()
+  const shown = (): Pair => (isOpen() ? pending : committed)
+
+  function paint() {
+    const pair = shown()
+    shell.inputs.forEach((input, i) => {
+      input.value = show(pair[i] ?? null)
+    })
+    shell.writeValues(written(committed))
+    shell.setClearable(allowClear && committed.slice(0, count).some(Boolean))
+    if (isOpen()) {
+      columns?.update(pending[active] ?? null)
+      shell.inputs.forEach((input, i) => {
+        for (const c of (shell.panel.dataset.clsActiveInput ?? '').split(/\s+/).filter(Boolean)) input.classList.toggle(c, range && i === active)
+      })
+    }
+  }
+
+  function commit(pair: Pair | null) {
+    if (!pair) committed = [null, null]
+    else committed = range && pair[0] && pair[1] && seconds(pair[0]) > seconds(pair[1]) ? [pair[1], pair[0]] : pair
+    const model = modelOf(committed)
+    self.model = model
+    paint()
+    root.dispatchEvent(new CustomEvent('change', { bubbles: true, detail: model }))
+  }
+
+  function readText(i: number) {
+    const raw = shell.inputs[i]!.value.trim()
+    const others = shell.inputs.some((input, j) => j !== i && input.value.trim() !== '')
+    if (raw === '') {
+      // Emptying every field clears the value (the keyboard way to clear); emptying one goes back.
+      if (allowClear && !others) {
+        commit(null)
+        pending = [null, null]
+        return
+      }
+    } else {
+      const date = read(raw, format)
+      if (date) {
+        const next: Pair = [...shown()]
+        next[i] = date
+        if (count === 1 || (next[0] && next[1])) {
+          commit(next)
+          pending = [...committed]
+        } else pending = next
+      }
+    }
+    paint()
+  }
+  const changedText = (i: number) => shell.inputs[i]!.value.trim() !== show(shown()[i] ?? null)
+
+  function confirm() {
+    if (!pending[active]) return
+    if (range && active === 0) {
+      active = 1
+      paint()
+      return
+    }
+    if (range && !pending[0]) return
+    commit(pending)
+    root.dispatchEvent(new CustomEvent('ok', { bubbles: true, detail: modelOf(committed) }))
+    shell.close(true)
+  }
+
+  function listen(target: EventTarget, type: string, handler: (event: any) => void) {
+    target.addEventListener(type, handler)
+    stopListening.push(() => target.removeEventListener(type, handler))
+  }
+
+  return {
+    model: (options.value ?? null) as string | null | Array<string | null>,
+    init(this: Self) {
+      self = this
+      root = this.$el
+      locale = pageLocale()
+      committed = toPair(this.model)
+      const created = createShell(root, {
+        disabled,
+        onToggle(open) {
+          if (open) {
+            pending = [...committed]
+            columns?.update(pending[active] ?? null)
+          }
+          paint()
+          root.dispatchEvent(new CustomEvent('open-change', { bubbles: true, detail: open }))
+        },
+        onClear() {
+          commit(null)
+          pending = [null, null]
+          shell.close(true)
+        },
+      })
+      if (!created) return
+      shell = created
+      const host = shell.panel.querySelector<HTMLElement>('[data-part="time"]')
+      if (host) columns = timeColumns(host, shell.panel, { format, use12Hours: options.use12Hours === true, ...steps }, (date) => {
+        pending = pending.slice() as Pair
+        pending[active] = date
+        paint()
+      })
+
+      shell.inputs.forEach((input, i) => {
+        if (disabled[i]) input.disabled = true
+        listen(input, 'click', () => {
+          if (disabled[i]) return
+          active = i
+          if (isOpen()) paint()
+          else shell.open(i)
+        })
+        listen(input, 'keydown', (event: KeyboardEvent) => {
+          if (disabled[i] || event.isComposing) return
+          if (event.key === 'ArrowDown' && !event.altKey) {
+            event.preventDefault()
+            active = i
+            shell.open(i)
+            paint()
+            columns?.focus()
+          } else if (event.key === 'Enter') {
+            event.preventDefault()
+            if (changedText(i)) readText(i)
+            else if (isOpen()) shell.close(false)
+            else {
+              active = i
+              shell.open(i)
+            }
+          }
+        })
+        listen(input, 'blur', (event: FocusEvent) => {
+          if (shell.panel.contains(event.relatedTarget as Node | null)) return
+          if (!isOpen() && changedText(i)) readText(i)
+        })
+      })
+      const now = shell.panel.querySelector<HTMLElement>('[data-part="now"]')
+      if (now) listen(now, 'click', () => {
+        pending = pending.slice() as Pair
+        pending[active] = new Date()
+        paint()
+      })
+      const ok = shell.panel.querySelector<HTMLElement>('[data-part="ok"]')
+      if (ok) listen(ok, 'click', confirm)
+
+      paint()
+      // A value set from outside (`x-model`) shows the same way as one chosen here.
+      this.$watch('model', (value) => {
+        if (sameModel(value, modelOf(committed))) return
+        committed = toPair(value)
+        pending = [...committed]
+        paint()
+      })
+    },
+    destroy() {
+      for (const stop of stopListening) stop()
+      stopListening = []
+      columns?.destroy()
+      shell?.destroy()
+    },
+  }
+}

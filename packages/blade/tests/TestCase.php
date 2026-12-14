@@ -23,6 +23,8 @@ abstract class TestCase extends Orchestra
         'collapse', 'collapse-panel', 'tabs', 'tab-panel', 'pagination', 'dropdown', 'menu', 'menu-item', 'menu-divider', 'tooltip', 'popover', 'popconfirm', 'modal', 'drawer',
         // Table and tree.
         'table', 'tree',
+        // Pickers, cascader and upload.
+        'date-picker', 'range-picker', 'time-picker', 'time-range-picker', 'cascader', 'upload',
     ];
 
     protected function getPackageProviders($app): array
@@ -121,6 +123,12 @@ abstract class TestCase extends Orchestra
             'menu-divider' => "<x-ispa::menu {$attributes}><x-ispa::menu-item key=\"a\">A</x-ispa::menu-item><x-ispa::menu-divider /><x-ispa::menu-item key=\"b\" danger>B</x-ispa::menu-item></x-ispa::menu>",
             'table' => "<x-ispa::table :columns=\"[['title' => 'Name', 'dataIndex' => 'name', 'key' => 'name']]\" :data-source=\"[['key' => 1, 'name' => 'Ann']]\" {$attributes} />",
             'tree' => "<x-ispa::tree :tree-data=\"[['key' => 'docs', 'title' => 'Documents', 'children' => [['key' => 'a', 'title' => 'Contract.pdf']]], ['key' => 'pics', 'title' => 'Pictures']]\" aria-label=\"Files\" {$attributes} />",
+            'date-picker' => "<x-ispa::date-picker name=\"when\" model-value=\"2026-12-14\" aria-label=\"Date\" {$attributes} />",
+            'range-picker' => "<x-ispa::range-picker name=\"stay\" :model-value=\"['2026-12-01', '2026-12-09']\" {$attributes} />",
+            'time-picker' => "<x-ispa::time-picker name=\"at\" model-value=\"09:05:00\" aria-label=\"Time\" {$attributes} />",
+            'time-range-picker' => "<x-ispa::time-range-picker name=\"open\" :model-value=\"['08:00:00', '17:30:00']\" {$attributes} />",
+            'cascader' => "<x-ispa::cascader name=\"area\" :options=\"[['value' => 1, 'label' => 'A', 'children' => [['value' => 11, 'label' => 'B']]]]\" {$attributes} />",
+            'upload' => "<x-ispa::upload name=\"docs\" {$attributes} />",
             'pricing-toggle' => "<x-ispa::pricing-toggle :plan=\"1\" yearly-note=\"2 months free\" :plans=\"[['name' => 'Basic', 'hint' => 'One workspace', 'monthly' => 199000, 'yearly' => 166000, 'features' => ['3 projects']], ['name' => 'Pro', 'monthly' => 399000, 'yearly' => 333000, 'features' => ['Unlimited projects', 'Priority support'], 'recommended' => true]]\" {$attributes}><x-slot:action><button type=\"button\">Start</button></x-slot:action></x-ispa::pricing-toggle>",
         };
     }

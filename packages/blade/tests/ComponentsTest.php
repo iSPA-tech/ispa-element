@@ -63,6 +63,9 @@ class ComponentsTest extends TestCase
         'tree' => [
             'loadData' => 'A function in Vue; Blade cannot take a function prop. Use `load-url` (GET, JSON children).',
         ],
+        'upload' => [
+            'beforeUpload' => 'A function in Vue; Blade cannot take a function prop.',
+        ],
         'spin' => [
             'indicator' => 'A node prop in Vue; Blade takes the same thing as the `indicator` slot.',
         ],
@@ -181,7 +184,7 @@ class ComponentsTest extends TestCase
     }
 
     /** Components that send `class`, `style` and `x-*` to the root and every other attribute to the control inside, as the Vue twins do. */
-    private const ATTRIBUTES_TO_CONTROL = ['input', 'textarea', 'input-number', 'checkbox', 'slider', 'select', 'select-option', 'select-opt-group', 'auto-complete', 'modal', 'drawer'];
+    private const ATTRIBUTES_TO_CONTROL = ['input', 'textarea', 'input-number', 'checkbox', 'slider', 'select', 'select-option', 'select-opt-group', 'auto-complete', 'modal', 'drawer', 'date-picker', 'range-picker', 'time-picker', 'time-range-picker', 'cascader'];
 
     #[DataProvider('components')]
     public function test_merges_attributes_onto_root(string $id): void
@@ -243,7 +246,7 @@ class ComponentsTest extends TestCase
             $kebab = strtolower(preg_replace('/(?<!^)[A-Z]/', '-$0', $name));
             $html = $this->render("<x-ispa::{$id} :{$kebab}=\"\$value\">Text</x-ispa::{$id}>", ['value' => $value]);
             if (is_string($value) && str_starts_with($value, 'zz-')) {
-                $this->assertStringNotContainsString(" {$kebab}=\"{$value}\"", str_replace(['title="zz-', 'aria-label="zz-', 'href="zz-', 'src="zz-', 'type="zz-', 'placeholder="zz-', 'name="zz-', 'value="zz-'], 'ok="zz-', $html), "{$id}: {$name} leaked as an attribute");
+                $this->assertStringNotContainsString(" {$kebab}=\"{$value}\"", str_replace(['title="zz-', 'aria-label="zz-', 'href="zz-', 'src="zz-', 'type="zz-', 'placeholder="zz-', 'name="zz-', 'value="zz-', 'accept="zz-', 'action="zz-'], 'ok="zz-', $html), "{$id}: {$name} leaked as an attribute");
             }
         }
         $this->addToAssertionCount(1);
