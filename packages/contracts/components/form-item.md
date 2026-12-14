@@ -36,6 +36,8 @@ replaces:
   antd: a-form-item
   props: { name: name, label: label, rules: rules, required: required, help: help, extra: extra, validateStatus: validateStatus, labelCol: labelCol, wrapperCol: wrapperCol, colon: colon, htmlFor: htmlFor, noStyle: noStyle, validateFirst: validateFirst, validateTrigger: validateTrigger }
   slots: { label: label, help: help, extra: extra }
+  # A native change of a control inside bubbles to the item's root, as on ant-design's form item.
+  events: { change: change }
   # A form item has no size in ant-design (the attribute only lands on its root) and no v-model.
   unsupported: [size, v-model, for, hasFeedback, tooltip, labelAlign, autoLink, messageVariables, hidden, prop]
 ---

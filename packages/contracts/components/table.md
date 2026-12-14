@@ -49,7 +49,8 @@ replaces:
   props: { columns: columns, dataSource: dataSource, rowKey: rowKey, pagination: pagination, loading: loading, size: size, scroll: scroll, rowSelection: rowSelection, rowClassName: rowClassName, customRow: customRow, locale: locale, showHeader: showHeader, expandable: expandable, expandedRowKeys: expandedRowKeys, defaultExpandedRowKeys: defaultExpandedRowKeys, defaultExpandAllRows: defaultExpandAllRows, rowExpandable: rowExpandable }
   events: { change: change, expand: expand, expandedRowsChange: expandedRowsChange }
   slots: { bodyCell: bodyCell, headerCell: headerCell, emptyText: emptyText, expandedRowRender: expandedRowRender }
-  unsupported: [bordered, title, footer, summary, sticky, tableLayout, components, transformCellText, rowClick, emptyText, childrenColumnName, indentSize, showSorterTooltip, sortDirections, customHeaderRow, expandIcon, expandRowByClick, getPopupContainer]
+  # `emptyText` as an attribute (2 uses) has no mapping; the emptyText slot is mapped above.
+  unsupported: [bordered, title, footer, summary, sticky, tableLayout, components, transformCellText, rowClick, childrenColumnName, indentSize, showSorterTooltip, sortDirections, customHeaderRow, expandIcon, expandRowByClick, getPopupContainer]
 ---
 
 # Table
