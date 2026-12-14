@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest'
+import { addMonths, formatDate, monthGrid, monthNames, moveDay, parseDate, weekdayNames, weekStartOf } from '../src/index.ts'
+
+const d = (y: number, m: number, day: number) => new Date(y, m - 1, day)
+const key = (k: string, init: KeyboardEventInit = {}) => new KeyboardEvent('keydown', { key: k, ...init })
+
+describe('calendar', () => {
+  it('monthGrid has six weeks and starts on the week start', () => {
+    const grid = monthGrid(2026, 12, 1)
+    expect(grid).toHaveLength(42)
+    expect(grid[0]).toEqual(d(2026, 11, 30)) // Monday before 1 December 2026 (a Tuesday)
+    expect(monthGrid(2026, 12, 0)[0]).toEqual(d(2026, 11, 29)) // Sunday start
+  })
+
+  it('moveDay steps by day and week, month and year', () => {
+    const from = d(2026, 12, 14)
+    expect(moveDay(key('ArrowRight'), from, 1)).toEqual(d(2026, 12, 15))
+    expect(moveDay(key('ArrowLeft'), from, 1)).toEqual(d(2026, 12, 13))
+    expect(moveDay(key('ArrowDown'), from, 1)).toEqual(d(2026, 12, 21))
+    expect(moveDay(key('ArrowUp'), from, 1)).toEqual(d(2026, 12, 7))
+    expect(moveDay(key('PageUp'), from, 1)).toEqual(d(2026, 11, 14))
+    expect(moveDay(key('PageDown'), from, 1)).toEqual(d(2027, 1, 14))
+    expect(moveDay(key('PageUp', { shiftKey: true }), from, 1)).toEqual(d(2025, 12, 14))
+    expect(moveDay(key('Home'), from, 1)).toEqual(d(2026, 12, 14)) // a Monday already
+    expect(moveDay(key('End'), from, 1)).toEqual(d(2026, 12, 20))
+    expect(moveDay(key('x'), from, 1)).toBeNull()
+  })
+
+  it('addMonths clamps to the end of a short month', () => {
+    expect(addMonths(d(2026, 3, 31), -1)).toEqual(d(2026, 2, 28))
+    expect(addMonths(d(2024, 1, 31), 1)).toEqual(d(2024, 2, 29))
+  })
+
+  it('formats and parses with dayjs tokens', () => {
+    const at = new Date(2026, 11, 4, 15, 7, 9)
+    expect(formatDate(at, 'YYYY-MM-DD HH:mm:ss')).toBe('2026-12-04 15:07:09')
+    expect(formatDate(at, 'D/M/YY h:mm A')).toBe('4/12/26 3:07 PM')
+    expect(formatDate(at, 'YYYY-[Q]Q')).toBe('2026-Q4')
+    expect(parseDate('2026-12-04 15:07:09', 'YYYY-MM-DD HH:mm:ss')).toEqual(at)
+    expect(parseDate('04/12/2026', 'DD/MM/YYYY')).toEqual(d(2026, 12, 4))
+    expect(parseDate('2026-02-31', 'YYYY-MM-DD')).toBeNull()
+    expect(parseDate('soon', 'YYYY-MM-DD')).toBeNull()
+  })
+
+  it('names come from Intl', () => {
+    expect(monthNames('vi-VN')[11]).toBe(new Intl.DateTimeFormat('vi-VN', { month: 'long' }).format(d(2026, 12, 1)))
+    expect(weekdayNames('vi-VN', 1)).toHaveLength(7)
+    expect(weekdayNames('vi-VN', 1)[0]).toBe(new Intl.DateTimeFormat('vi-VN', { weekday: 'short' }).format(d(2026, 12, 14)))
+    expect(weekStartOf('vi-VN')).toBe(1)
+    expect(weekStartOf('en-US')).toBe(0)
+  })
+})

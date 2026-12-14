@@ -48,6 +48,7 @@
   "peerDependencies": {
     "@jamescoyle/vue-icon": "*",
     "apexcharts": "*",
+    "dayjs": "^1.11.0",
     "vue": ">=3.5",
     "vue-router": "*"
   },
@@ -56,6 +57,9 @@
       "optional": true
     },
     "apexcharts": {
+      "optional": true
+    },
+    "dayjs": {
       "optional": true
     },
     "vue-router": {
@@ -70,6 +74,7 @@
     "@vitejs/plugin-vue": "^6.1.1",
     "@vue/test-utils": "^2.6.0",
     "apexcharts": "^5.16.0",
+    "dayjs": "^1.11.23",
     "jsdom": "^27.0.0",
     "vite": "^8.4.2",
     "vite-plugin-dts": "^5.1.2",

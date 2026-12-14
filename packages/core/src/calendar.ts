@@ -1,0 +1,170 @@
+/**
+ * Calendar logic for the date and time pickers, on the native `Date` and `Intl`: the month grid, keyboard moves
+ * over a grid of days, month and weekday names, and a formatter and parser for the dayjs format tokens the admin
+ * uses. Nothing here depends on dayjs.
+ */
+
+export type Picker = 'date' | 'week' | 'month' | 'quarter' | 'year'
+
+export const startOfDay = (d: Date): Date => new Date(d.getFullYear(), d.getMonth(), d.getDate())
+export const addDays = (d: Date, n: number): Date => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, d.getHours(), d.getMinutes(), d.getSeconds(), d.getMilliseconds())
+
+/** Move by months, keeping the day of the month when the target month has it and the last day when it does not. */
+export function addMonths(d: Date, n: number): Date {
+  const total = d.getFullYear() * 12 + d.getMonth() + n
+  const year = Math.floor(total / 12)
+  const month = total - year * 12
+  const last = new Date(year, month + 1, 0).getDate()
+  return new Date(year, month, Math.min(d.getDate(), last), d.getHours(), d.getMinutes(), d.getSeconds(), d.getMilliseconds())
+}
+export const addYears = (d: Date, n: number): Date => addMonths(d, n * 12)
+
+export const isSameDay = (a: Date, b: Date): boolean => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
+/** Negative when `a` is the earlier day, zero for the same day. */
+export const compareDay = (a: Date, b: Date): number => startOfDay(a).getTime() - startOfDay(b).getTime()
+export const quarterOf = (d: Date): number => Math.floor(d.getMonth() / 3) + 1
+
+const pad = (n: number, width = 2) => String(n).padStart(width, '0')
+/** `2026-12-14`: the key a grid cell carries in `data-date`, and a stable sort key. */
+export const dayKey = (d: Date): string => `${pad(d.getFullYear(), 4)}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+
+/** ISO 8601 week number (weeks start on Monday, week 1 holds the first Thursday). */
+export function isoWeek(d: Date): number {
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))
+  t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7))
+  const first = Date.UTC(t.getUTCFullYear(), 0, 1)
+  return Math.ceil(((t.getTime() - first) / 86400000 + 1) / 7)
+}
+
+/** The first day of the week for a locale: 0 Sunday to 6 Saturday. Falls back to Monday where `Intl` does not say. */
+export function weekStartOf(locale: string): number {
+  try {
+    const info = (new Intl.Locale(locale) as unknown as { getWeekInfo?: () => { firstDay: number }; weekInfo?: { firstDay: number } })
+    const first = (info.getWeekInfo?.() ?? info.weekInfo)?.firstDay
+    return first === undefined ? 1 : first % 7
+  } catch {
+    return 1
+  }
+}
+
+/** The 42 days (six weeks) that show a month, starting on `weekStart` (0 Sunday to 6 Saturday). `month` is 1 to 12. */
+export function monthGrid(year: number, month: number, weekStart = 1): Date[] {
+  const first = new Date(year, month - 1, 1)
+  const back = (first.getDay() - weekStart + 7) % 7
+  return Array.from({ length: 42 }, (_, i) => new Date(year, month - 1, 1 - back + i))
+}
+
+/**
+ * Where a key moves the focus on a grid of days, or null for any other key. Arrows move a day or a week, PageUp
+ * and PageDown a month (a year with Shift), Home and End go to the start and the end of the week.
+ */
+export function moveDay(e: Pick<KeyboardEvent, 'key' | 'shiftKey'>, from: Date, weekStart = 1): Date | null {
+  switch (e.key) {
+    case 'ArrowRight': return addDays(from, 1)
+    case 'ArrowLeft': return addDays(from, -1)
+    case 'ArrowDown': return addDays(from, 7)
+    case 'ArrowUp': return addDays(from, -7)
+    case 'PageUp': return e.shiftKey ? addYears(from, -1) : addMonths(from, -1)
+    case 'PageDown': return e.shiftKey ? addYears(from, 1) : addMonths(from, 1)
+    case 'Home': return addDays(from, -((from.getDay() - weekStart + 7) % 7))
+    case 'End': return addDays(from, 6 - ((from.getDay() - weekStart + 7) % 7))
+    default: return null
+  }
+}
+
+export function monthNames(locale: string, style: 'long' | 'short' = 'long'): string[] {
+  const f = new Intl.DateTimeFormat(locale, { month: style })
+  return Array.from({ length: 12 }, (_, i) => f.format(new Date(2026, i, 1)))
+}
+
+/** Weekday names from `weekStart`, in the locale. */
+export function weekdayNames(locale: string, weekStart = 1, style: 'short' | 'narrow' | 'long' = 'short'): string[] {
+  const f = new Intl.DateTimeFormat(locale, { weekday: style })
+  // 2026-12-13 is a Sunday.
+  return Array.from({ length: 7 }, (_, i) => f.format(new Date(2026, 11, 13 + ((weekStart + i) % 7))))
+}
+
+const TOKENS = /\[([^\]]*)\]|YYYY|YY|MMMM|MMM|MM|M|DD|D|HH|H|hh|h|mm|m|ss|s|A|a|Q|WW|W/g
+
+/** Format with dayjs tokens: YYYY YY MMMM MMM MM M DD D HH H hh h mm m ss s A a Q WW W, and `[text]` kept as it is. */
+export function formatDate(d: Date, format: string, locale = 'en-US'): string {
+  const h12 = d.getHours() % 12 || 12
+  return format.replace(TOKENS, (token, literal?: string) => {
+    if (literal !== undefined) return literal
+    switch (token) {
+      case 'YYYY': return pad(d.getFullYear(), 4)
+      case 'YY': return pad(d.getFullYear() % 100)
+      case 'MMMM': return monthNames(locale)[d.getMonth()]!
+      case 'MMM': return monthNames(locale, 'short')[d.getMonth()]!
+      case 'MM': return pad(d.getMonth() + 1)
+      case 'M': return String(d.getMonth() + 1)
+      case 'DD': return pad(d.getDate())
+      case 'D': return String(d.getDate())
+      case 'HH': return pad(d.getHours())
+      case 'H': return String(d.getHours())
+      case 'hh': return pad(h12)
+      case 'h': return String(h12)
+      case 'mm': return pad(d.getMinutes())
+      case 'm': return String(d.getMinutes())
+      case 'ss': return pad(d.getSeconds())
+      case 's': return String(d.getSeconds())
+      case 'A': return d.getHours() < 12 ? 'AM' : 'PM'
+      case 'a': return d.getHours() < 12 ? 'am' : 'pm'
+      case 'Q': return String(quarterOf(d))
+      case 'WW': return pad(isoWeek(d))
+      default: return String(isoWeek(d)) // W
+    }
+  })
+}
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const PARSE: Record<string, string> = {
+  YYYY: '(\\d{4})', YY: '(\\d{2})', MM: '(\\d{2})', M: '(\\d{1,2})', DD: '(\\d{2})', D: '(\\d{1,2})', HH: '(\\d{2})', H: '(\\d{1,2})',
+  hh: '(\\d{2})', h: '(\\d{1,2})', mm: '(\\d{2})', m: '(\\d{1,2})', ss: '(\\d{2})', s: '(\\d{1,2})', A: '([AaPp][Mm])', a: '([AaPp][Mm])', Q: '([1-4])',
+}
+
+/**
+ * Read a text written in `format` (the tokens of `formatDate` without the names and the week). Returns null when the
+ * text does not fit or names a day that does not exist (`2026-02-31`). A format with no date part takes the day from
+ * `base`; a missing month or day is 1, a missing time part is 0.
+ */
+export function parseDate(text: string, format: string, base: Date = new Date()): Date | null {
+  const order: string[] = []
+  let source = ''
+  let last = 0
+  for (const m of format.matchAll(TOKENS)) {
+    source += escapeRe(format.slice(last, m.index))
+    last = m.index + m[0].length
+    if (m[1] !== undefined) source += escapeRe(m[1])
+    else if (PARSE[m[0]]) {
+      order.push(m[0])
+      source += PARSE[m[0]]
+    } else return null // names and week numbers cannot be read back
+  }
+  source += escapeRe(format.slice(last))
+  const found = new RegExp(`^${source}$`).exec(text.trim())
+  if (!found) return null
+  const v: Record<string, number | string> = {}
+  order.forEach((token, i) => (v[token] = found[i + 1]!))
+  const num = (...names: string[]) => {
+    for (const n of names) if (v[n] !== undefined) return Number(v[n])
+    return undefined
+  }
+  const hasDate = ['YYYY', 'YY', 'MM', 'M', 'DD', 'D', 'Q'].some((t) => t in v)
+  let year = num('YYYY') ?? (v.YY !== undefined ? 2000 + Number(v.YY) : undefined)
+  let month = num('MM', 'M') ?? (v.Q !== undefined ? (Number(v.Q) - 1) * 3 + 1 : undefined)
+  let day = num('DD', 'D')
+  if (!hasDate) [year, month, day] = [base.getFullYear(), base.getMonth() + 1, base.getDate()]
+  year ??= base.getFullYear()
+  month ??= 1
+  day ??= 1
+  let hour = num('HH', 'H')
+  const h12 = num('hh', 'h')
+  if (hour === undefined && h12 !== undefined) {
+    const pm = String(v.A ?? v.a ?? 'am').toLowerCase() === 'pm'
+    hour = (h12 % 12) + (pm ? 12 : 0)
+  }
+  const out = new Date(year, month - 1, day, hour ?? 0, num('mm', 'm') ?? 0, num('ss', 's') ?? 0)
+  const exact = out.getFullYear() === year && out.getMonth() === month - 1 && out.getDate() === day
+  return exact && !Number.isNaN(out.getTime()) ? out : null
+}

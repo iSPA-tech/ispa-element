@@ -7,7 +7,7 @@ import { classesPlugin } from './scripts/classes-plugin.ts'
 
 const src = path.resolve(import.meta.dirname, 'src')
 // Peers and the core package stay external: consumers resolve them (core is a dependency, never bundled).
-const external = [/^vue($|\/)/, /^vue-router($|\/)/, /^apexcharts($|\/)/, /^@jamescoyle\/vue-icon($|\/)/, /^@ispa-tech\/element-core($|\/)/]
+const external = [/^vue($|\/)/, /^vue-router($|\/)/, /^apexcharts($|\/)/, /^dayjs($|\/)/,/^@jamescoyle\/vue-icon($|\/)/, /^@ispa-tech\/element-core($|\/)/]
 
 // The package is ESM. Only the resolver also ships as CommonJS, because a vite.config.js in a project without
 // "type": "module" is loaded with require. Every other CommonJS file of that build is dropped.

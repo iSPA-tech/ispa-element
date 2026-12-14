@@ -13,3 +13,7 @@ export {
   type FormRule, type NamePath, type NameSegment, type RuleResult, type ValidateMessages,
 } from './validate.ts'
 export { cellValue, nextSortOrder, pageRecords, rowKeyOf, sortRecords, type PageState, type RowKey, type SortOrder } from './table.ts'
+export {
+  addDays, addMonths, addYears, compareDay, dayKey, formatDate, isoWeek, isSameDay, monthGrid, monthNames, moveDay, parseDate, quarterOf, startOfDay, weekdayNames, weekStartOf,
+  type Picker,
+} from './calendar.ts'
