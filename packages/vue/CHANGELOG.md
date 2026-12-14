@@ -1,5 +1,11 @@
 # @ispa-tech/element-vue
 
+## 2.0.0-next.16
+
+### Patch Changes
+
+- 47dfa30: A horizontal form item's control column without a span flexes `1 1 auto` (ant-design's value) instead of `1 1 0`, so its row wraps when the control does not fit beside the label.
+
 ## 2.0.0-next.15
 
 ### Patch Changes
