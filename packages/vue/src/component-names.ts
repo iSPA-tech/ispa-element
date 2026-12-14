@@ -58,6 +58,7 @@ export const COMPONENT_NAMES = [
   'IStatStrip',
   'IStatTile',
   'IStatistic',
+  'ISteps',
   'ISwitch',
   'ITabPanel',
   'ITable',
