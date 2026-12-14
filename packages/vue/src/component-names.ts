@@ -54,6 +54,7 @@ export const COMPONENT_NAMES = [
   'IStatistic',
   'ISwitch',
   'ITabPanel',
+  'ITable',
   'ITabs',
   'ITag',
   'ITextarea',

@@ -1,0 +1,263 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { nextTick, ref } from 'vue'
+import { IEmpty, ITable } from '../src/index.ts'
+import { expectContract } from './contract.ts'
+
+type Rec = { uuid: string; name: string; qty: number; meta?: { city: string } }
+const records = (from: number, count: number): Rec[] =>
+  Array.from({ length: count }, (_, i) => ({ uuid: `u${from + i}`, name: `Item ${from + i}`, qty: (from + i) * 3 % 7, meta: { city: `C${from + i}` } }))
+const columns = [
+  { title: 'Name', dataIndex: 'name', key: 'name', width: 120, fixed: 'left' as const },
+  { title: 'City', dataIndex: ['meta', 'city'], key: 'city', width: 100 },
+  { title: 'Qty', dataIndex: 'qty', key: 'qty', sorter: true, align: 'right' as const },
+]
+
+const wrappers: Array<{ unmount(): void }> = []
+afterEach(() => {
+  for (const w of wrappers.splice(0)) w.unmount()
+  document.body.innerHTML = ''
+})
+function mountTable(template: string, setup: () => Record<string, unknown>) {
+  const w = mount({ components: { ITable }, setup, template }, { attachTo: document.body })
+  wrappers.push(w)
+  return w
+}
+const bodyRows = () => [...document.querySelectorAll('[data-part="row"]')]
+const cellTexts = (col: number) => bodyRows().map((row) => row.querySelectorAll('[data-part="td"]')[col]!.textContent!.trim())
+
+describe('ITable', () => {
+  it('table matches its contract', () => {
+    expectContract(ITable, 'table')
+  })
+
+  it('selection across pages', async () => {
+    // rowKey as a function, server pagination: the page loads the next page on change.
+    const page = ref(1)
+    const data = ref(records(1, 5))
+    const chosen = ref<Array<string | number>>([])
+    const seenRows: unknown[][] = []
+    const onChange = (keys: Array<string | number>, rows: unknown[]) => {
+      chosen.value = keys
+      seenRows.push(rows)
+    }
+    mountTable(
+      `<ITable :columns="columns" :data-source="data" :row-key="(r) => 'k-' + r.uuid"
+        :pagination="{ current: page, pageSize: 5, total: 12 }"
+        :row-selection="{ selectedRowKeys: chosen, onChange, getCheckboxProps: (r) => ({ disabled: r.uuid === 'u3' }) }"
+        @change="(p) => { page = p.current; data = makePage(p.current) }" />`,
+      () => ({ columns, data, page, chosen, onChange, makePage: (n: number) => records((n - 1) * 5 + 1, n === 3 ? 2 : 5) }),
+    )
+    const box = (row: number) => bodyRows()[row]!.querySelector<HTMLInputElement>('input[type="checkbox"]')!
+    box(0).click()
+    await nextTick()
+    expect(chosen.value).toEqual(['k-u1'])
+    // The header box selects the enabled rows of the page; the disabled row stays out.
+    document.querySelector<HTMLInputElement>('[data-part="selection"] input')!.click()
+    await nextTick()
+    expect(chosen.value).toEqual(['k-u1', 'k-u2', 'k-u4', 'k-u5'])
+    expect(bodyRows()[0]!.getAttribute('aria-selected')).toBe('true')
+
+    // Next page: the keys of page 1 survive, and a row chosen there is added to them.
+    document.querySelector<HTMLElement>('[aria-label="Next Page"], [data-part="next"]')!.click()
+    await flushPromises()
+    expect(page.value).toBe(2)
+    expect(cellTexts(0)[0]).toBe('Item 6')
+    box(1).click()
+    await nextTick()
+    expect(chosen.value).toEqual(['k-u1', 'k-u2', 'k-u4', 'k-u5', 'k-u7'])
+    // Rows of both pages are reported.
+    expect((seenRows.at(-1) as Rec[]).map((r) => r.uuid)).toEqual(['u1', 'u2', 'u4', 'u5', 'u7'])
+    // Unchecking the page header removes only this page's keys.
+    document.querySelector<HTMLInputElement>('[data-part="selection"] input')!.click()
+    await nextTick()
+    document.querySelector<HTMLInputElement>('[data-part="selection"] input')!.click()
+    await nextTick()
+    expect(chosen.value).toEqual(['k-u1', 'k-u2', 'k-u4', 'k-u5'])
+  })
+
+  it('change event shape', async () => {
+    const onChange = vi.fn()
+    const onPage = vi.fn()
+    mountTable(
+      `<ITable :columns="columns" :data-source="data" row-key="uuid" :pagination="{ pageSize: 5, onChange: onPage }" @change="onChange" />`,
+      () => ({ columns, data: records(1, 12), onChange, onPage }),
+    )
+    document.querySelector<HTMLElement>('[aria-label="Next Page"], [data-part="next"]')!.click()
+    await nextTick()
+    expect(onPage).toHaveBeenCalledWith(2, 5)
+    const [pagination, filters, sorter, extra] = onChange.mock.calls[0]!
+    expect(pagination).toMatchObject({ current: 2, pageSize: 5, total: 12 })
+    expect(filters).toEqual({})
+    expect(sorter).toEqual({ column: undefined, columnKey: undefined, field: undefined, order: undefined })
+    expect(extra.action).toBe('paginate')
+    // Local pagination: the second page is cut from the records.
+    expect(cellTexts(0)).toEqual(['Item 6', 'Item 7', 'Item 8', 'Item 9', 'Item 10'])
+
+    document.querySelectorAll<HTMLElement>('[data-part="th"]')[2]!.click()
+    await nextTick()
+    const [, , sorted, sortExtra] = onChange.mock.calls[1]!
+    expect(sorted).toEqual({ column: columns[2], columnKey: 'qty', field: 'qty', order: 'ascend' })
+    expect(sortExtra.action).toBe('sort')
+  })
+
+  it('server sort does not sort locally', async () => {
+    const order = ref<string | null>(null)
+    const onChange = vi.fn((_p, _f, sorter: { order?: string }) => (order.value = sorter.order ?? null))
+    const data = records(1, 4)
+    mountTable(
+      `<ITable :columns="cols" :data-source="data" row-key="uuid" :pagination="false" @change="onChange" />`,
+      () => ({ cols: columns.map((c) => (c.key === 'qty' ? { ...c, sortOrder: order.value } : c)), data, onChange, order }),
+    )
+    const before = cellTexts(2)
+    document.querySelectorAll<HTMLElement>('[data-part="th"]')[2]!.click()
+    await nextTick()
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(order.value).toBe('ascend')
+    // sorter: true, so the rows keep the server's order.
+    expect(cellTexts(2)).toEqual(before)
+
+    // A compare function sorts locally.
+    wrappers.splice(0).forEach((w) => w.unmount())
+    mountTable(
+      `<ITable :columns="[{ title: 'Qty', dataIndex: 'qty', key: 'qty', sorter: (a, b) => a.qty - b.qty }]" :data-source="data" row-key="uuid" :pagination="false" />`,
+      () => ({ data }),
+    )
+    document.querySelector<HTMLElement>('[data-part="th"]')!.click()
+    await nextTick()
+    expect(cellTexts(0)).toEqual([...data].map((r) => r.qty).sort((a, b) => a - b).map(String))
+  })
+
+  it('fixed columns stay on scroll', async () => {
+    mountTable(
+      `<ITable :columns="cols" :data-source="data" row-key="uuid" :scroll="{ x: 900 }" :pagination="false" />`,
+      () => ({
+        cols: [
+          { title: 'A', dataIndex: 'name', key: 'a', width: 120, fixed: 'left' },
+          { title: 'B', dataIndex: 'qty', key: 'b', width: 80, fixed: 'left' },
+          { title: 'C', dataIndex: 'uuid', key: 'c', width: 400 },
+          { title: 'D', dataIndex: 'uuid', key: 'd', width: 90, fixed: 'right' },
+        ],
+        data: records(1, 3),
+      }),
+    )
+    await nextTick()
+    const heads = [...document.querySelectorAll<HTMLElement>('[data-part="th"]')]
+    // Sticky cells with their offsets: the second left column starts after the first one's width.
+    expect(heads[0]!.className).toContain('sticky')
+    expect(heads[0]!.style.getPropertyValue('left')).toBe('0px')
+    expect(heads[1]!.style.getPropertyValue('left')).toBe('120px')
+    expect(heads[1]!.style.getPropertyPriority('left')).toBe('important')
+    expect(heads[3]!.style.getPropertyValue('right')).toBe('0px')
+    expect(heads[2]!.className).not.toContain('sticky')
+    const body = bodyRows()[0]!.querySelectorAll<HTMLElement>('[data-part="td"]')
+    expect(body[1]!.style.getPropertyValue('left')).toBe('120px')
+    expect(body[1]!.className).toContain('bg-surface')
+    // The table is as wide as scroll.x and scrolls inside its box.
+    expect(document.querySelector<HTMLElement>('table')!.style.getPropertyValue('width')).toBe('900px')
+    expect(document.querySelector('[data-part="scroll"]')!.className).toContain('overflow-x-auto')
+
+    // Scrolled: the shadow shows on the last left column.
+    const scroller = document.querySelector<HTMLElement>('[data-part="scroll"]')!
+    Object.defineProperty(scroller, 'scrollLeft', { value: 40, configurable: true })
+    scroller.dispatchEvent(new Event('scroll'))
+    await nextTick()
+    expect(heads[1]!.className).toContain('after:shadow-')
+    expect(heads[0]!.className).not.toContain('after:shadow-')
+  })
+
+  it('bodyCell slot receives record', async () => {
+    const seen: unknown[] = []
+    mountTable(
+      `<ITable :columns="columns" :data-source="data" row-key="uuid" :pagination="false">
+        <template #bodyCell="{ column, record, index, text }">
+          <template v-if="column.key === 'name'"><a :href="'/items/' + record.uuid" :data-index="index" :data-text="text">{{ record.name }}!</a>{{ track(record) }}</template>
+        </template>
+      </ITable>`,
+      () => ({ columns, data: records(1, 2), track: (r: unknown) => (seen.push(r), '') }),
+    )
+    const link = document.querySelector('a')!
+    expect(link.getAttribute('href')).toBe('/items/u1')
+    expect(link.dataset.index).toBe('0')
+    expect(link.dataset.text).toBe('Item 1')
+    expect(seen[0]).toMatchObject({ uuid: 'u1' })
+    // Columns the slot leaves empty show the value at dataIndex, a path included.
+    expect(cellTexts(1)).toEqual(['C1', 'C2'])
+    expect(cellTexts(0)).toEqual(['Item 1!', 'Item 2!'])
+  })
+
+  it('empty state uses i-empty', async () => {
+    const w = mountTable(`<ITable :columns="columns" :data-source="[]" row-key="uuid" />`, () => ({ columns }))
+    const empty = w.findComponent(IEmpty)
+    expect(empty.exists()).toBe(true)
+    expect(empty.props('simple')).toBe(true)
+    // ant-design's table empty: 32px above and below the 70px simple empty.
+    expect(empty.classes()).toContain('my-8')
+    expect(document.querySelector('[data-part="empty"]')!.getAttribute('colspan')).toBe('3')
+    // No pagination with nothing to page.
+    expect(document.querySelector('nav')).toBeNull()
+
+    wrappers.splice(0).forEach((x) => x.unmount())
+    mountTable(`<ITable :columns="columns" :data-source="[]" :locale="{ emptyText: 'No stock yet' }" />`, () => ({ columns }))
+    expect(document.querySelector('[data-part="empty"]')!.textContent!.trim()).toBe('No stock yet')
+    wrappers.splice(0).forEach((x) => x.unmount())
+    mountTable(`<ITable :columns="columns" :data-source="[]"><template #emptyText><b id="own">Own</b></template></ITable>`, () => ({ columns }))
+    expect(document.getElementById('own')).not.toBeNull()
+  })
+
+  it('keyboard header sort', async () => {
+    const onChange = vi.fn()
+    mountTable(
+      `<ITable :columns="[{ title: 'Qty', dataIndex: 'qty', key: 'qty', sorter: (a, b) => a.qty - b.qty }, { title: 'Name', dataIndex: 'name', key: 'name' }]" :data-source="data" row-key="uuid" :pagination="false" @change="onChange" />`,
+      () => ({ data: records(1, 5), onChange }),
+    )
+    const [qty, name] = [...document.querySelectorAll<HTMLElement>('[data-part="th"]')]
+    expect(qty!.tabIndex).toBe(0)
+    expect(name!.hasAttribute('tabindex')).toBe(false)
+    const press = async (key: string) => {
+      qty!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+      await nextTick()
+    }
+    await press('Enter')
+    expect(qty!.getAttribute('aria-sort')).toBe('ascending')
+    await press(' ')
+    expect(qty!.getAttribute('aria-sort')).toBe('descending')
+    expect(cellTexts(0).map(Number)).toEqual([...cellTexts(0).map(Number)].sort((a, b) => b - a))
+    await press('Enter')
+    expect(qty!.hasAttribute('aria-sort')).toBe(false)
+    await press('Tab')
+    expect(onChange).toHaveBeenCalledTimes(3)
+    expect(onChange.mock.calls.map((c) => c[2].order)).toEqual(['ascend', 'descend', undefined])
+  })
+
+  it('expanded rows, tree rows, row class, custom row and sizes', async () => {
+    const clicked = vi.fn()
+    mountTable(
+      `<ITable :columns="[{ title: 'Name', dataIndex: 'name', key: 'name' }]" :data-source="data" row-key="uuid" size="small" :pagination="false"
+        :row-class-name="(r) => r.uuid === 'u1' ? 'is-first' : ''" :custom-row="(r) => ({ onClick: () => clicked(r.uuid) })">
+        <template #expandedRowRender="{ record }"><p class="detail">Detail {{ record.name }}</p></template>
+      </ITable>`,
+      () => ({ data: records(1, 2), clicked }),
+    )
+    expect(bodyRows()[0]!.className).toContain('is-first')
+    ;(bodyRows()[1] as HTMLElement).click()
+    expect(clicked).toHaveBeenCalledWith('u2')
+    expect(document.querySelector('[data-part="td"]')!.className).toContain('p-2')
+    const expand = document.querySelector<HTMLButtonElement>('[data-part="expand"]')!
+    expect(expand.getAttribute('aria-expanded')).toBe('false')
+    expand.click()
+    await nextTick()
+    expect(document.querySelector('.detail')!.textContent).toBe('Detail Item 1')
+
+    wrappers.splice(0).forEach((w) => w.unmount())
+    mountTable(
+      `<ITable :columns="[{ title: 'Name', dataIndex: 'name', key: 'name' }]" :data-source="tree" row-key="uuid" :pagination="false" />`,
+      () => ({ tree: [{ uuid: 'p', name: 'Parent', children: [{ uuid: 'c', name: 'Child' }] }] }),
+    )
+    expect(cellTexts(0)).toEqual(['Parent'])
+    document.querySelector<HTMLButtonElement>('[data-part="tree-expand"]')!.click()
+    await nextTick()
+    expect(cellTexts(0)).toEqual(['Parent', 'Child'])
+    expect(bodyRows()[1]!.querySelector('[data-part="indent"]')!.className).toContain('w-[15px]')
+  })
+})

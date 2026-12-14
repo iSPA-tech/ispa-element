@@ -12,3 +12,4 @@ export {
   cloneValue, getValue, nameKey, rulesForTrigger, setValue, toNamePath, validateValue,
   type FormRule, type NamePath, type NameSegment, type RuleResult, type ValidateMessages,
 } from './validate.ts'
+export { cellValue, nextSortOrder, pageRecords, rowKeyOf, sortRecords, type PageState, type RowKey, type SortOrder } from './table.ts'

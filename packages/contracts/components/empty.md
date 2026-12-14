@@ -8,6 +8,7 @@ api:
     icon: { type: string, default: inbox-outline }
     title: { type: string, default: '' }
     description: { type: string, default: '' }
+    simple: { type: boolean, default: false }
   slots: [action]
   events: []
 states: [idle]
@@ -15,7 +16,7 @@ keyboard: []
 aria:
   attributes: []
 motion: []
-footprint: { width: fluid, height: '130px with a title only: 100px image area, 8px gap and a 22px title, no vertical padding (Ant Design Vue 4 empty)' }
+footprint: { width: fluid, height: '130px with a title only: 100px image area, 8px gap and a 22px title, no vertical padding (Ant Design Vue 4 empty); simple 70px with a 40px image area, as the empty of a table' }
 strings:
   ispa.empty.title: Nothing here yet
 depends_on: [icon]
