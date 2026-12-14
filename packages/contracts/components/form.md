@@ -12,6 +12,7 @@ api:
     wrapperCol: { type: object }
     labelAlign: { type: string, default: right, values: [right, left] }
     colon: { type: boolean, default: true }
+    labelSpacing: { type: string, default: default, values: [default, tight, none] }
     disabled: { type: boolean, default: false }
     validateTrigger: { type: string | array }
     name: { type: string }
@@ -78,6 +79,9 @@ Rules are ant-design's (async-validator's): `required`, `message`, `type`, `min`
 and `trigger` (`change` or `blur`). A rule without `trigger` runs on the form's `validateTrigger`, `change` by
 default. `${label}` in a message is the item's label. A required rule without a message says
 `ispa.form.required` ("Please enter ${label}").
+
+`labelSpacing` sets the space under the labels of the vertical layout: `default` 8px (ant-design), `tight`
+4px (the admin's `.cms-form`), `none`. An item's own `labelSpacing` wins.
 
 `disabled` disables every native control inside through a `<fieldset>` with `display: contents`.
 

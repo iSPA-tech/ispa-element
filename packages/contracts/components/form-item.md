@@ -15,6 +15,7 @@ api:
     labelCol: { type: object }
     wrapperCol: { type: object }
     colon: { type: boolean }
+    labelSpacing: { type: string, values: [default, tight, none] }
     htmlFor: { type: string }
     noStyle: { type: boolean, default: false }
     validateFirst: { type: boolean, default: false }

@@ -1,6 +1,6 @@
 <!--
   What it does: One field of an i-form - the label, the control, its validation message and an extra line.
-  How to use it: props name, label, rules, required, help, extra, validateStatus, labelCol, wrapperCol, colon, htmlFor, noStyle, validateFirst, validateTrigger; slots default, label, help, extra; events none.
+  How to use it: props name, label, rules, required, help, extra, validateStatus, labelCol, wrapperCol, colon, labelSpacing, htmlFor, noStyle, validateFirst, validateTrigger; slots default, label, help, extra; events none.
   Footprint: fluid, height 60px vertical (24px label, 8px gap, 32px control), 32px horizontal; 24px bottom margin, which the message takes when there is one.
   Needs: form.
   Docs: https://element.ispa.io/components/form-item
@@ -10,7 +10,7 @@ import { cloneValue, getValue, rulesForTrigger, setValue, toNamePath, validateVa
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, provide, ref, useSlots, watch, watchEffect, type PropType } from 'vue'
 import { applyImportant } from '../composables/modal-dialog'
 import { useIspaConfig } from '../config'
-import { FORM, FORM_ITEM, type FormCol, type FormFieldEntry } from '../form-context'
+import { FORM, FORM_ITEM, type FormCol, type FormFieldEntry, type LabelSpacing } from '../form-context'
 import type { FormFieldContext } from '../form-field'
 
 defineOptions({ name: 'IFormItem', inheritAttrs: false })
@@ -32,6 +32,8 @@ const props = defineProps({
   labelCol: { type: Object as PropType<FormCol>, default: undefined },
   wrapperCol: { type: Object as PropType<FormCol>, default: undefined },
   colon: { type: Boolean, default: undefined },
+  /** Space under the label in the vertical layout; the form's by default. */
+  labelSpacing: { type: String as PropType<LabelSpacing>, default: undefined },
   /** The id the label points at. Defaults to the id the item gives its control. */
   htmlFor: { type: String, default: undefined },
   /** Only the control: no label, no message, no margin. The rules still run. */
@@ -143,6 +145,9 @@ const layout = computed(() => form?.layout.value ?? 'horizontal')
 const vertical = computed(() => layout.value === 'vertical')
 const labelCol = computed(() => props.labelCol ?? form?.labelCol.value)
 const wrapperCol = computed(() => props.wrapperCol ?? form?.wrapperCol.value)
+// Literal classes for the Tailwind scanner.
+const LABEL_SPACING: Record<LabelSpacing, string> = { default: 'pb-2', tight: 'pb-1', none: 'pb-0' }
+const labelPad = computed(() => LABEL_SPACING[props.labelSpacing ?? form?.labelSpacing.value ?? 'default'] ?? 'pb-2')
 const showColon = computed(() => !vertical.value && (props.colon ?? form?.colon.value ?? true))
 const hasLabel = computed(() => !!props.label || !!slots.label)
 const helpText = computed(() => (props.help !== undefined ? [props.help] : errors.value.length ? errors.value : warnings.value))
@@ -199,7 +204,7 @@ function focusControl(event: MouseEvent) {
         ref="labelColEl"
         data-part="label-col"
         :class="[
-          vertical ? 'pb-2 text-start leading-[22px] whitespace-normal' : 'grow-0 overflow-hidden align-middle whitespace-nowrap',
+          vertical ? `${labelPad} text-start leading-[22px] whitespace-normal` : 'grow-0 overflow-hidden align-middle whitespace-nowrap',
           !vertical && (labelCol?.class ?? ''),
           !vertical && (props.labelCol ? '' : form?.labelAlign.value === 'left' ? 'text-start' : 'text-end'),
         ]"

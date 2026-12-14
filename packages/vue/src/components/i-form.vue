@@ -1,6 +1,6 @@
 <!--
   What it does: A form that validates its i-form-item fields against rules, with ant-design's layouts and methods.
-  How to use it: props model, rules, layout, labelCol, wrapperCol, labelAlign, colon, disabled, validateTrigger, name; slots default; events submit, finish, finishFailed.
+  How to use it: props model, rules, layout, labelCol, wrapperCol, labelAlign, colon, labelSpacing, disabled, validateTrigger, name; slots default; events submit, finish, finishFailed.
   Footprint: fluid, height the items; inline puts them in a wrapping row.
   Needs: form-item.
   Docs: https://element.ispa.io/components/form
@@ -8,7 +8,7 @@
 <script setup lang="ts">
 import { cloneValue, getValue, nameKey, setValue, toNamePath, type FormRule, type NamePath, type NameSegment } from '@ispa-tech/element-core'
 import { computed, provide, type PropType } from 'vue'
-import { FORM, type FormCol, type FormFieldEntry, type FormLayout, type ValidateErrorInfo } from '../form-context'
+import { FORM, type FormCol, type FormFieldEntry, type FormLayout, type LabelSpacing, type ValidateErrorInfo } from '../form-context'
 
 defineOptions({ name: 'IForm' })
 
@@ -22,6 +22,8 @@ const props = defineProps({
   wrapperCol: { type: Object as PropType<FormCol>, default: undefined },
   labelAlign: { type: String as PropType<'left' | 'right'>, default: 'right' },
   colon: { type: Boolean, default: true },
+  /** Space under the labels of the vertical layout: `default` 8px (ant-design), `tight` 4px, `none`. */
+  labelSpacing: { type: String as PropType<LabelSpacing>, default: 'default' },
   /** Disables every native control inside. */
   disabled: { type: Boolean, default: false },
   /** When a rule without its own `trigger` runs: `change` (default) or `blur`. */
@@ -47,6 +49,7 @@ provide(FORM, {
   wrapperCol: computed(() => props.wrapperCol),
   labelAlign: computed(() => props.labelAlign),
   colon: computed(() => props.colon),
+  labelSpacing: computed(() => props.labelSpacing),
   validateTrigger: computed(() => props.validateTrigger),
   register: (key, entry) => fields.set(key, entry),
   unregister: (key) => fields.delete(key),

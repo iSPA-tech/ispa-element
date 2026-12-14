@@ -6,6 +6,8 @@ import type { FormFieldContext } from './form-field'
 export type FormCol = { span?: number | string; offset?: number | string; class?: unknown; style?: Record<string, string> | string }
 
 export type FormLayout = 'horizontal' | 'vertical' | 'inline'
+/** Space under a label in the vertical layout: 8px (ant-design), 4px, or none. */
+export type LabelSpacing = 'default' | 'tight' | 'none'
 
 /** What an `i-form-item` gives its form, keyed by the item. */
 export type FormFieldEntry = {
@@ -29,6 +31,7 @@ export type FormContext = {
   labelCol: ComputedRef<FormCol | undefined>
   wrapperCol: ComputedRef<FormCol | undefined>
   labelAlign: ComputedRef<'left' | 'right'>
+  labelSpacing: ComputedRef<LabelSpacing>
   colon: ComputedRef<boolean>
   validateTrigger: ComputedRef<string | string[] | undefined>
   register: (key: symbol, entry: FormFieldEntry) => void

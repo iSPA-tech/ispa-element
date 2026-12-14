@@ -236,6 +236,17 @@ describe('IForm', () => {
     expect(document.getElementById('form_item_b')).not.toBeNull()
   })
 
+  it('labelSpacing sets the space under vertical labels', () => {
+    mountForm(
+      `<IForm :model="{}" layout="vertical" label-spacing="tight"><IFormItem label="A" /><IFormItem label="B" label-spacing="none" /></IForm>`,
+      () => ({}),
+    )
+    const cols = [...document.querySelectorAll('[data-part="label-col"]')]
+    expect(cols[0]!.className).toContain('pb-1')
+    expect(cols[0]!.className).not.toContain('pb-2')
+    expect(cols[1]!.className).toContain('pb-0')
+  })
+
   it('disabled disables native controls', () => {
     mountForm(`<IForm :model="{}" disabled><input id="x" /></IForm>`, () => ({}))
     expect((document.getElementById('x') as HTMLInputElement).matches(':disabled')).toBe(true)
