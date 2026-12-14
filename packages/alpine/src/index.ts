@@ -8,7 +8,9 @@ import { ispaMenu } from './menu.ts'
 import { notifyMagic } from './notification.ts'
 import { ispaPopconfirm } from './popconfirm.ts'
 import { ispaPopover } from './popover.ts'
+import { ispaTable } from './table.ts'
 import { ispaTabs } from './tabs.ts'
+import { ispaTree } from './tree.ts'
 import { ispaAutoComplete } from './auto-complete.ts'
 import { count } from './count.ts'
 import { ispaInputNumber } from './input-number.ts'
@@ -40,7 +42,7 @@ const magicToast = {
 /**
  * The Alpine plugin: `Alpine.plugin(IspaAlpine)` before `Alpine.start()`.
  * Registers the directives `x-ispa-reveal` and `x-ispa-count`, the data components `ispaSegmented`, `ispaSwitch`,
- * `ispaAlert`, `ispaToast`, `ispaPricingToggle`, `ispaInputNumber`, `ispaSelect`, `ispaAutoComplete`, `ispaSlider`, `ispaTabs`, `ispaCollapse`, `ispaDropdown`, `ispaMenu`, `ispaPopover`, `ispaPopconfirm` and `ispaDialog`, the directive `x-ispa-confirm`, and the magics `$ispaToast`, `$ispaConfirm` and `$ispaNotify` that the Blade components use, and the magic `$ispaToast`.
+ * `ispaAlert`, `ispaToast`, `ispaPricingToggle`, `ispaInputNumber`, `ispaSelect`, `ispaAutoComplete`, `ispaSlider`, `ispaTabs`, `ispaCollapse`, `ispaDropdown`, `ispaMenu`, `ispaPopover`, `ispaPopconfirm`, `ispaDialog`, `ispaTable` and `ispaTree`, the directive `x-ispa-confirm`, and the magics `$ispaToast`, `$ispaConfirm` and `$ispaNotify` that the Blade components use, and the magic `$ispaToast`.
  */
 export default function IspaAlpine(Alpine: Alpine): void {
   Alpine.directive('ispa-reveal', reveal)
@@ -55,6 +57,8 @@ export default function IspaAlpine(Alpine: Alpine): void {
   Alpine.data('ispaAutoComplete', ispaAutoComplete)
   Alpine.data('ispaSlider', ispaSlider)
   Alpine.data('ispaTabs', ispaTabs)
+  Alpine.data('ispaTable', ispaTable)
+  Alpine.data('ispaTree', ispaTree)
   Alpine.data('ispaCollapse', ispaCollapse)
   Alpine.data('ispaDropdown', ispaDropdown)
   Alpine.data('ispaMenu', ispaMenu)
@@ -78,7 +82,9 @@ export { ispaMenu } from './menu.ts'
 export { notify, notifyMagic } from './notification.ts'
 export { ispaPopconfirm } from './popconfirm.ts'
 export { ispaPopover } from './popover.ts'
+export { ispaTable } from './table.ts'
 export { ispaTabs } from './tabs.ts'
+export { ispaTree } from './tree.ts'
 export { ispaInputNumber } from './input-number.ts'
 export { ispaSelect } from './select.ts'
 export { ispaSlider } from './slider.ts'

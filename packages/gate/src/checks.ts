@@ -106,7 +106,8 @@ export async function checkKeyboard(page: Page, example: string) {
       if (!el || !root || !root.contains(el)) return { inside: false, visible: false, label: String(el?.tagName) }
       // A text field draws its focus ring on the box around the input (prefix, suffix and buttons sit inside
       // it): the box is marked with data-focus-ring, and the indicator is looked for there.
-      const s = getComputedStyle(el.closest('[data-focus-ring]') ?? el)
+      // A composite item (a tree item that holds its children) draws the ring on its own row: `:scope > [data-focus-ring]`.
+      const s = getComputedStyle(el.closest('[data-focus-ring]') ?? el.querySelector(':scope > [data-focus-ring]') ?? el)
       return {
         inside: true,
         visible: (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0) || s.boxShadow !== 'none',

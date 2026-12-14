@@ -53,6 +53,16 @@ class ComponentsTest extends TestCase
             'contentWrapperStyle' => 'Use classes instead of a style object.',
             'afterOpenChange' => 'Replaced by the ispa-after-close event and the dialog open event.',
         ],
+        'table' => [
+            'rowClassName' => 'A function in Vue; Blade cannot take a function prop.',
+            'customRow' => 'A function in Vue; Blade cannot take a function prop.',
+            'rowExpandable' => 'A function in Vue; Blade cannot take a function prop.',
+            'locale' => 'Replaced by `empty-text` and the lang files.',
+            'expandable' => 'Blade takes flat props (`expanded-row-keys`, `default-expand-all-rows`) and the `cells` prop instead.',
+        ],
+        'tree' => [
+            'loadData' => 'A function in Vue; Blade cannot take a function prop. Use `load-url` (GET, JSON children).',
+        ],
         'spin' => [
             'indicator' => 'A node prop in Vue; Blade takes the same thing as the `indicator` slot.',
         ],

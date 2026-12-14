@@ -21,6 +21,8 @@ abstract class TestCase extends Orchestra
         'select', 'select-option', 'select-opt-group', 'auto-complete', 'form', 'form-item',
         // Disclosure, navigation and overlays.
         'collapse', 'collapse-panel', 'tabs', 'tab-panel', 'pagination', 'dropdown', 'menu', 'menu-item', 'menu-divider', 'tooltip', 'popover', 'popconfirm', 'modal', 'drawer',
+        // Table and tree.
+        'table', 'tree',
     ];
 
     protected function getPackageProviders($app): array
@@ -117,6 +119,8 @@ abstract class TestCase extends Orchestra
             'tab-panel' => "<x-ispa::tabs aria-label=\"Account\" {$attributes}><x-ispa::tab-panel key=\"a\" tab=\"Profile\">A</x-ispa::tab-panel><x-ispa::tab-panel key=\"b\" tab=\"Billing\">B</x-ispa::tab-panel></x-ispa::tabs>",
             'menu-item' => "<x-ispa::menu {$attributes}><x-ispa::menu-item key=\"a\">A</x-ispa::menu-item><x-ispa::menu-divider /><x-ispa::menu-item key=\"b\" danger>B</x-ispa::menu-item></x-ispa::menu>",
             'menu-divider' => "<x-ispa::menu {$attributes}><x-ispa::menu-item key=\"a\">A</x-ispa::menu-item><x-ispa::menu-divider /><x-ispa::menu-item key=\"b\" danger>B</x-ispa::menu-item></x-ispa::menu>",
+            'table' => "<x-ispa::table :columns=\"[['title' => 'Name', 'dataIndex' => 'name', 'key' => 'name']]\" :data-source=\"[['key' => 1, 'name' => 'Ann']]\" {$attributes} />",
+            'tree' => "<x-ispa::tree :tree-data=\"[['key' => 'docs', 'title' => 'Documents', 'children' => [['key' => 'a', 'title' => 'Contract.pdf']]], ['key' => 'pics', 'title' => 'Pictures']]\" aria-label=\"Files\" {$attributes} />",
             'pricing-toggle' => "<x-ispa::pricing-toggle :plan=\"1\" yearly-note=\"2 months free\" :plans=\"[['name' => 'Basic', 'hint' => 'One workspace', 'monthly' => 199000, 'yearly' => 166000, 'features' => ['3 projects']], ['name' => 'Pro', 'monthly' => 399000, 'yearly' => 333000, 'features' => ['Unlimited projects', 'Priority support'], 'recommended' => true]]\" {$attributes}><x-slot:action><button type=\"button\">Start</button></x-slot:action></x-ispa::pricing-toggle>",
         };
     }
