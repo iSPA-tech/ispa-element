@@ -29,7 +29,7 @@ aria:
   role: group
   attributes: [for, role=alert, aria-invalid]
 motion: []
-footprint: { width: fluid, height: '60px vertical (24px label, 8px gap, 32px control), 32px horizontal; 24px bottom margin, which the message takes when there is one' }
+footprint: { width: fluid, height: '62px vertical (22px label, 8px gap, 32px control), 32px horizontal; 24px bottom margin, which the message takes when there is one' }
 strings: {}
 depends_on: [form]
 gate: [light, dark, 375px, axe, no-console-errors]

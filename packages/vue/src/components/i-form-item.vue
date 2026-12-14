@@ -1,7 +1,7 @@
 <!--
   What it does: One field of an i-form - the label, the control, its validation message and an extra line.
   How to use it: props name, label, rules, required, help, extra, validateStatus, labelCol, wrapperCol, colon, labelSpacing, htmlFor, noStyle, validateFirst, validateTrigger; slots default, label, help, extra; events none.
-  Footprint: fluid, height 60px vertical (24px label, 8px gap, 32px control), 32px horizontal; 24px bottom margin, which the message takes when there is one.
+  Footprint: fluid, height 62px vertical (22px label, 8px gap, 32px control), 32px horizontal; 24px bottom margin, which the message takes when there is one.
   Needs: form.
   Docs: https://element.ispa.io/components/form-item
 -->
@@ -219,7 +219,7 @@ function focusControl(event: MouseEvent) {
           :for="labelFor"
           data-part="label"
           class="relative max-w-full items-center text-sm text-ink/88"
-          :class="vertical ? 'flex h-6' : 'inline-flex h-8'"
+          :class="vertical ? 'flex h-[22px]' : 'inline-flex h-8'"
           @click="focusControl"
         >
           <span v-if="isRequired" aria-hidden="true" class="me-1 inline-block font-[SimSun,sans-serif] text-sm leading-none text-danger dark:text-danger-ink" data-part="required">*</span>
