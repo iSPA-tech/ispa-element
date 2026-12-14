@@ -8,3 +8,7 @@ export { observeReveal, type RevealOptions } from './reveal.ts'
 export { CLOSE_ICON, STATUS_ICONS } from './icons.ts'
 export { anchorTo, type Placement } from './anchor.ts'
 export { createListbox, type ListboxController, type ListboxOptions, type ListboxWindow } from './listbox.ts'
+export {
+  cloneValue, getValue, nameKey, rulesForTrigger, setValue, toNamePath, validateValue,
+  type FormRule, type NamePath, type NameSegment, type RuleResult, type ValidateMessages,
+} from './validate.ts'

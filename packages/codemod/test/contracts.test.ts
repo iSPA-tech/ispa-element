@@ -153,7 +153,14 @@ describe('rewrite with the real contracts', () => {
   })
 
   it('moves the imperative APIs', () => {
-    const { code } = rewriteSource(`import { message, notification, Modal, Form } from 'ant-design-vue'\nModal.confirm({})\n`, 'a.js', rules)
-    expect(code).toBe(`import { Form } from 'ant-design-vue'\nimport { message, notification, Modal } from '@ispa-tech/element-vue'\nModal.confirm({})\n`)
+    const { code } = rewriteSource(`import { message, notification, Modal, Table } from 'ant-design-vue'\nModal.confirm({})\n`, 'a.js', rules)
+    expect(code).toBe(`import { Table } from 'ant-design-vue'\nimport { message, notification, Modal } from '@ispa-tech/element-vue'\nModal.confirm({})\n`)
+  })
+
+  it('moves Form when the page only calls Form.useForm', () => {
+    const moved = rewriteSource(`import { Form } from 'ant-design-vue'\nconst useForm = Form.useForm\n`, 'a.js', rules)
+    expect(moved.code).toBe(`import { Form } from '@ispa-tech/element-vue'\nconst useForm = Form.useForm\n`)
+    const kept = rewriteSource(`import { Form } from 'ant-design-vue'\nForm.useInjectFormItemContext()\n`, 'a.js', rules)
+    expect(kept.code).toContain(`from 'ant-design-vue'`)
   })
 })

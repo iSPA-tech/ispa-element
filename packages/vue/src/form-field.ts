@@ -1,4 +1,6 @@
+import { inject } from 'vue'
 import { useIspaConfig } from './config'
+import { FORM_ITEM } from './form-context'
 
 /**
  * What a form item needs from a control inside it, and what it tells the control. The shape is the one
@@ -27,11 +29,13 @@ export type FormField = {
 const read = (value: FormFieldContext['id']): string | undefined => (typeof value === 'object' && value !== null ? value.value : value)
 
 /**
- * The form item around the calling control, from the plugin option `formField`. Call it in `setup`: the option
- * usually injects. Without the option, or outside a form item, every method does nothing.
+ * The form item around the calling control: the nearest `i-form-item`, or else the plugin option `formField` (an
+ * ant-design-vue `<a-form-item>`). Call it in `setup`: both inject. Outside a form item every method does nothing.
  */
 export function useFormField(): FormField {
-  const context = useIspaConfig().formField()
+  const own = inject(FORM_ITEM, undefined)
+  const config = useIspaConfig()
+  const context = own === undefined ? config.formField() : own
   return {
     onFieldChange: () => context?.onFieldChange(),
     onFieldBlur: () => context?.onFieldBlur(),

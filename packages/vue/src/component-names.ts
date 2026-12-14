@@ -24,6 +24,8 @@ export const COMPONENT_NAMES = [
   'IDrawer',
   'IDropdown',
   'IEmpty',
+  'IForm',
+  'IFormItem',
   'IIcon',
   'IInput',
   'IInputNumber',
