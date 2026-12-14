@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type FileChooser, type Page } from '@playwright/test'
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
 const png = (name: string) => ({ name, mimeType: 'image/png', buffer: PNG })
@@ -12,15 +12,35 @@ async function answer(page: Page) {
   })
 }
 
+/**
+ * File choosers opened by the page, in order. The listener stays on for the whole page, so the browser is already
+ * intercepting when a key press asks for a chooser. (`Promise.all([page.waitForEvent('filechooser'), press])` can send
+ * the key before the interception is on: the native dialog then opens, nothing is reported, and the wait ends only
+ * with the test timeout.)
+ */
+async function intercept(page: Page) {
+  const opened: FileChooser[] = []
+  page.on('filechooser', (chooser) => opened.push(chooser))
+  await page.evaluate(() => undefined)
+  return async (press: () => Promise<void>) => {
+    const before = opened.length
+    await press()
+    await expect.poll(() => opened.length, { message: 'the key opened a file chooser' }).toBeGreaterThan(before)
+    return opened[before]!
+  }
+}
+
 /** Scripted actions for the gate: the keyboard opens the file dialog, progress and errors are announced, and the list works. */
 export const gateActions = [
   // The drop zone is a button: Enter opens the file dialog. A chosen picture goes up, with progress, and ends done.
   async (page: Page) => {
     await answer(page)
+    const chooser = await intercept(page)
     const zone = page.getByRole('button', { name: /Drop files here/ })
     await zone.focus()
-    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.keyboard.press('Enter')])
-    await chooser.setFiles(png('one.png'))
+    await expect(zone).toBeFocused()
+    const first = await chooser(() => page.keyboard.press('Enter'))
+    await first.setFiles(png('one.png'))
     const file = page.getByTestId('photos').locator('[data-part="file"]').first()
     await expect(file).toHaveAttribute('data-status', 'uploading')
     await expect(file.getByRole('progressbar', { name: 'one.png' })).toBeVisible()
@@ -29,7 +49,10 @@ export const gateActions = [
     await expect(page.locator('[role="status"]').first()).toContainText('one.png: uploaded')
     await expect(page.getByTestId('photos-value')).toHaveText('Photos: one.png done')
     await expect(file.locator('[data-part="thumbnail"] img')).toBeVisible()
-    const [second] = await Promise.all([page.waitForEvent('filechooser'), page.keyboard.press('Space')])
+    // Focus is set again first: a key press goes to whatever has focus when it arrives, and a chooser that never opens would wait for the whole test timeout.
+    await zone.focus()
+    await expect(zone).toBeFocused()
+    const second = await chooser(() => page.keyboard.press('Space'))
     await second.setFiles(png('two.png'))
     await expect(page.getByTestId('photos-value')).toHaveText('Photos: one.png done, two.png done')
   },
@@ -48,9 +71,12 @@ export const gateActions = [
   // One file, kept for the page: a second file replaces it, and the file can be removed.
   async (page: Page) => {
     const sheet = page.getByTestId('sheet')
-    await sheet.getByRole('button', { name: 'Select a file' }).focus()
-    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.keyboard.press('Enter')])
-    await chooser.setFiles({ name: 'people.csv', mimeType: 'text/csv', buffer: Buffer.from('a,b') })
+    const chooser = await intercept(page)
+    const pick = sheet.getByRole('button', { name: 'Select a file' })
+    await pick.focus()
+    await expect(pick).toBeFocused()
+    const chosen = await chooser(() => page.keyboard.press('Enter'))
+    await chosen.setFiles({ name: 'people.csv', mimeType: 'text/csv', buffer: Buffer.from('a,b') })
     await expect(page.getByTestId('sheet-value')).toHaveText('Sheet: people.csv waiting')
     await sheet.locator('input[type="file"]').setInputFiles({ name: 'places.csv', mimeType: 'text/csv', buffer: Buffer.from('a,b') })
     await expect(page.getByTestId('sheet-value')).toHaveText('Sheet: places.csv waiting')
