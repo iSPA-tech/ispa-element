@@ -1,0 +1,5 @@
+---
+'@ispa-tech/element-vue': patch
+---
+
+ant-design parity: a tree row's indent and expand button float as in ant-design, so block content in the first cell stays on the same line; a form item in an `i-box` takes the box's spacing and keeps no gap as its last child, as an ant-design item did.

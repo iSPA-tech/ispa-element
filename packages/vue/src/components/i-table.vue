@@ -646,11 +646,12 @@ defineExpose({ selectedRowKeys: selectedKeys })
                     data-part="td"
                   >
                     <template v-if="i === 0 && isTree">
-                      <span class="inline-block" :class="INDENT[Math.min(row.level, INDENT.length - 1)]" data-part="indent" />
+                      <!-- ant-design floats the indent and the button, so block content sits beside them. -->
+                      <span class="float-start h-px" :class="INDENT[Math.min(row.level, INDENT.length - 1)]" data-part="indent" />
                       <button
                         v-if="row.hasChildren"
                         type="button"
-                        class="relative me-2 inline-flex size-[17px] scale-[0.94] items-center justify-center rounded-sm border border-[#f0f0f0] bg-surface align-[-3px] hover:border-current dark:border-border"
+                        class="relative float-start me-2 mt-[2.5px] flex size-[17px] scale-[0.94] items-center justify-center rounded-sm border border-[#f0f0f0] bg-surface hover:border-current dark:border-border"
                         :aria-expanded="expandedKeys.includes(row.key)"
                         :aria-label="expandedKeys.includes(row.key) ? t('collapse', 'Collapse row') : t('expand', 'Expand row')"
                         data-part="tree-expand"
@@ -659,7 +660,7 @@ defineExpose({ selectedRowKeys: selectedKeys })
                         <span class="absolute inset-x-[3px] top-[7px] h-px bg-current" />
                         <span v-if="!expandedKeys.includes(row.key)" class="absolute inset-y-[3px] start-[7px] w-px bg-current" />
                       </button>
-                      <span v-else class="me-2 inline-block w-[17px]" />
+                      <span v-else class="float-start me-2 mt-[2.5px] h-[17px] w-[17px]" />
                     </template>
                     <BodyCell :column="column" :record="row.record" :index="row.index" />
                   </td>

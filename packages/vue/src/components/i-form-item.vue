@@ -45,8 +45,9 @@ const props = defineProps({
 
 // antd's 24px item gap at zero specificity, like antd's layered style: a margin
 // class on the item wins, and a parent's space-y-* replaces it (pages tighten a
-// column of fields that way) except on the last child, as with antd.
-const BOTTOM_GAP = '[:where(:not([class*=space-y-])>&)]:mb-6 [:where(&:last-child)]:mb-6'
+// column of fields that way) except on the last child, as with antd. An i-box
+// spaces its children and zeroes the last one's margin, so it counts as such a parent.
+const BOTTOM_GAP = '[:where(:not([class*=space-y-]):not(.i-box)>&)]:mb-6 [:where(:not(.i-box)>&:last-child)]:mb-6'
 const HELP_GAP = '[:where(&)]:mb-0'
 
 const slots = useSlots()

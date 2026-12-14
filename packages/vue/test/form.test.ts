@@ -282,7 +282,7 @@ describe('IForm', () => {
     const a = document.getElementById('a')!
     // The default gap is only zero-specificity classes, so the page's mb-2 wins.
     expect(a.className.split(' ').filter((c) => /mb-/.test(c))).toEqual(
-      expect.arrayContaining(['mb-2', '[:where(:not([class*=space-y-])>&)]:mb-6', '[:where(&:last-child)]:mb-6']),
+      expect.arrayContaining(['mb-2', '[:where(:not([class*=space-y-]):not(.i-box)>&)]:mb-6', '[:where(:not(.i-box)>&:last-child)]:mb-6']),
     )
     expect(a.className).not.toMatch(/(^| )mb-6( |$)/)
     await formRef.value!.validate().catch(() => {})

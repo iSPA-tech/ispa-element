@@ -287,6 +287,9 @@ describe('ITable', () => {
       () => ({ tree: [{ uuid: 'p', name: 'Parent', children: [{ uuid: 'c', name: 'Child' }] }] }),
     )
     expect(cellTexts(0)).toEqual(['Parent'])
+    // ant-design floats the indent and the button, so block content in the cell sits beside them.
+    expect(document.querySelector('[data-part="indent"]')!.className).toContain('float-start')
+    expect(document.querySelector('[data-part="tree-expand"]')!.className).toContain('float-start')
     document.querySelector<HTMLButtonElement>('[data-part="tree-expand"]')!.click()
     await nextTick()
     expect(cellTexts(0)).toEqual(['Parent', 'Child'])
