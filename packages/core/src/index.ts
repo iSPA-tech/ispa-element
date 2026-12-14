@@ -26,3 +26,4 @@ export {
   type TreeFieldNames, type TreeKey, type TreeNode, type TreeRow,
 } from './tree.ts'
 export { ratioOf, sliderKey, snapToStep, valueAtRatio } from './slider.ts'
+export { acceptsFile, sendFile, type SendOptions, type UploadFailure, type UploadResult } from './upload.ts'
