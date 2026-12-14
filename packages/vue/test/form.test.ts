@@ -262,6 +262,11 @@ describe('IForm', () => {
     expect(state).toEqual({ name: 'A', list: [1] })
   })
 
+  it('a horizontal item row wraps, as ant-design rows do', () => {
+    mountForm(`<IForm :model="{}" layout="horizontal"><IFormItem label="Time"><input /></IFormItem></IForm>`, () => ({}))
+    expect(document.querySelector('[data-part="row"]')!.className).toContain('flex-wrap')
+  })
+
   it('form text takes ant-design line height as a ratio at zero specificity', () => {
     mountForm(`<IForm :model="{}" class="text-xs" />`, () => ({}))
     const form = document.querySelector('form')!

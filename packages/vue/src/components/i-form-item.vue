@@ -205,7 +205,7 @@ function focusControl(event: MouseEvent) {
     :class="[layout === 'inline' ? 'me-4 mb-0 flex-none flex-wrap' : withHelp ? HELP_GAP : BOTTOM_GAP]"
     :data-status="status || undefined"
   >
-    <div class="flex" :class="vertical ? 'flex-col' : 'flex-row'" data-part="row">
+    <div class="flex" :class="vertical ? 'flex-col' : 'flex-row flex-wrap'" data-part="row">
       <div
         v-if="hasLabel"
         ref="labelColEl"
