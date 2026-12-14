@@ -48,7 +48,7 @@ class StringsTest extends TestCase
         $this->assertSame('Dismiss', $json()['notification.dismiss']);
 
         $this->app->setLocale('vi');
-        $this->assertSame(['confirm.ok' => 'Đồng ý', 'confirm.cancel' => 'Hủy', 'notification.dismiss' => 'Đóng thông báo'], $json());
+        $this->assertSame(['confirm.ok' => 'Đồng ý', 'confirm.cancel' => 'Hủy', 'notification.dismiss' => 'Đóng thông báo', 'tree.error' => 'Không tải được danh sách. Vui lòng thử lại.'], $json());
         // Readable as written, not as \uXXXX escapes, and safe inside a script element.
         $this->assertStringContainsString('Đồng ý', $this->render('<x-ispa::strings />'));
         $this->assertStringNotContainsString('</script><', $this->render('<x-ispa::strings />'));

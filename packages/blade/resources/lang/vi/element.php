@@ -24,7 +24,7 @@ return [
     'confirm' => ['ok' => 'Đồng ý', 'cancel' => 'Hủy'],
     'notification' => ['dismiss' => 'Đóng thông báo'],
     'table' => ['select_all' => 'Chọn tất cả', 'select_row' => 'Chọn dòng', 'expand' => 'Mở dòng', 'collapse' => 'Thu dòng', 'sort_asc' => 'Bấm để sắp xếp tăng dần', 'sort_desc' => 'Bấm để sắp xếp giảm dần', 'cancel_sort' => 'Bấm để bỏ sắp xếp', 'sort' => 'Sắp xếp theo :column', 'empty' => 'Không có dữ liệu'],
-    'tree' => ['loading' => 'Đang tải', 'expand' => 'Mở nhánh', 'collapse' => 'Thu nhánh'],
+    'tree' => ['error' => 'Không tải được danh sách. Vui lòng thử lại.', 'loading' => 'Đang tải', 'expand' => 'Mở nhánh', 'collapse' => 'Thu nhánh'],
     'skeleton' => ['loading' => 'Đang tải…'],
     'pricing' => [
         'cycle' => 'Chu kỳ thanh toán',

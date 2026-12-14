@@ -1,4 +1,5 @@
 import { buildTree, checkInfo, flattenTree, toggleCheck, treeNavigate, type TreeFieldNames, type TreeKey, type TreeNode } from '@ispa-tech/element-core'
+import { uiString } from './strings.ts'
 import type { Magics } from './types.ts'
 
 export type TreeOptions = {
@@ -187,7 +188,9 @@ export function ispaTree(options: TreeOptions = {}) {
       // A node that could not load closes again, so the next open tries again.
       loading.delete(node.key)
       if (error) {
-        error.textContent = failure instanceof Error ? failure.message : String(failure)
+        // The page shows a plain sentence; the raw error (HTTP 500, a network message) goes to the console only.
+        console.warn('[ispa-element] The tree could not load its nodes:', failure)
+        error.textContent = uiString('tree.error', 'The items could not be loaded. Try again.')
         error.hidden = false
       }
       close(node)

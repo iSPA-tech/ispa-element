@@ -24,7 +24,7 @@ return [
     'confirm' => ['ok' => 'OK', 'cancel' => 'Cancel'],
     'notification' => ['dismiss' => 'Dismiss'],
     'table' => ['select_all' => 'Select all', 'select_row' => 'Select row', 'expand' => 'Expand row', 'collapse' => 'Collapse row', 'sort_asc' => 'Click to sort ascending', 'sort_desc' => 'Click to sort descending', 'cancel_sort' => 'Click to cancel sorting', 'sort' => 'Sort by :column', 'empty' => 'No data'],
-    'tree' => ['loading' => 'Loading', 'expand' => 'Expand', 'collapse' => 'Collapse'],
+    'tree' => ['error' => 'The items could not be loaded. Try again.', 'loading' => 'Loading', 'expand' => 'Expand', 'collapse' => 'Collapse'],
     'skeleton' => ['loading' => 'Loading'],
     'pricing' => [
         'cycle' => 'Billing cycle',

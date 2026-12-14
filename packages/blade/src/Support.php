@@ -37,6 +37,7 @@ final class Support
         'confirm.ok' => 'ispa-element::element.confirm.ok',
         'confirm.cancel' => 'ispa-element::element.confirm.cancel',
         'notification.dismiss' => 'ispa-element::element.notification.dismiss',
+        'tree.error' => 'ispa-element::element.tree.error',
     ];
 
     // The shared look of the form controls, from `packages/vue/src/control-size.ts` (literal class names so the Tailwind scanner finds them).

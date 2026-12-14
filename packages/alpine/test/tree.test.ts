@@ -251,6 +251,35 @@ describe('ispaTree', () => {
       expect(byKey(root, 'p1-1')).toBeTruthy()
     })
 
+    it('load-url failure shows the plain message and retries on the next open', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const fetchStub = vi.fn().mockResolvedValueOnce({ ok: false, status: 500, json: async () => ({}) }).mockResolvedValue({ ok: true, json: async () => [{ uuid: 'p1-1', name: 'Quận 1', isLeaf: true }] })
+      vi.stubGlobal('fetch', fetchStub)
+      const host = await mount(lazy)
+      const root = host.firstElementChild as HTMLElement
+      const p1 = byKey(root, 'p1')
+      const switcher = p1.querySelector<HTMLElement>('[data-part="switcher"]')!
+      switcher.click()
+      await flush()
+      const error = p1.querySelector<HTMLElement>('[data-part="error"]')!
+      // A visitor never reads "HTTP 500": the plain message is on the page, the raw error is in the console.
+      expect(error.textContent).toBe('The items could not be loaded. Try again.')
+      expect(error.getAttribute('role')).toBe('alert')
+      expect(warn).toHaveBeenCalled()
+      expect(String(warn.mock.calls[0]!.join(' '))).toContain('HTTP 500')
+      // The page language comes from the strings tag.
+      document.head.innerHTML = '<script type="application/json" data-ispa-strings>{"tree.error":"Không tải được danh sách. Vui lòng thử lại."}</script>'
+      expect(p1.getAttribute('aria-expanded')).toBe('false')
+      switcher.click()
+      await flush()
+      expect(fetchStub).toHaveBeenCalledTimes(2)
+      expect(error.hidden).toBe(true)
+      expect(error.textContent).toBe('')
+      expect(byKey(root, 'p1-1')).toBeTruthy()
+      document.head.innerHTML = ''
+      warn.mockRestore()
+    })
+
     it('a non-ok response counts as a failure', async () => {
       vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500, json: async () => ({}) }))
       const host = await mount(lazy)
