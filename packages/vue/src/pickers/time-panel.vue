@@ -107,7 +107,7 @@ defineExpose({ focus: async () => {
   })
 } })
 
-const OPTION = 'flex min-h-8 cursor-pointer items-center justify-center rounded-md px-2 text-ink tabular-nums outline-none hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus'
+const OPTION = 'flex min-h-8 cursor-pointer items-center justify-center rounded-md px-2 text-ink tabular-nums outline-0 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus'
 </script>
 
 <template>

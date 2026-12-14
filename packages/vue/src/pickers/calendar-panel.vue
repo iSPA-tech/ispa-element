@@ -144,9 +144,9 @@ function gridKeydown(event: KeyboardEvent) {
 const prevYear = () => go(addYears(props.viewDate, mode.value === 'year' ? -10 : -1))
 const nextYear = () => go(addYears(props.viewDate, mode.value === 'year' ? 10 : 1))
 const decade = computed(() => `${Math.floor(year.value / 10) * 10} - ${Math.floor(year.value / 10) * 10 + 9}`)
-const HEAD = 'flex size-8 cursor-pointer items-center justify-center rounded-md text-ink-muted outline-none hover:bg-surface-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-focus'
-const LABEL = 'cursor-pointer rounded-md px-2 py-1 text-sm font-semibold text-ink outline-none hover:text-primary-ink focus-visible:outline-2 focus-visible:outline-focus'
-const CELL = 'flex min-h-8 min-w-0 cursor-pointer items-center justify-center rounded-md text-ink outline-none hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus'
+const HEAD = 'flex size-8 cursor-pointer items-center justify-center rounded-md text-ink-muted outline-0 hover:bg-surface-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-focus'
+const LABEL = 'cursor-pointer rounded-md px-2 py-1 text-sm font-semibold text-ink outline-0 hover:text-primary-ink focus-visible:outline-2 focus-visible:outline-focus'
+const CELL = 'flex min-h-8 min-w-0 cursor-pointer items-center justify-center rounded-md text-ink outline-0 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus'
 const dayClass = (d: Date) => [
   CELL,
   d.getMonth() !== month.value ? 'text-ink-faint' : null,
