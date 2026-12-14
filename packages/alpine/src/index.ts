@@ -1,9 +1,13 @@
 import type { Alpine } from 'alpinejs'
 import { ispaAlert } from './alert.ts'
+import { ispaAutoComplete } from './auto-complete.ts'
 import { count } from './count.ts'
+import { ispaInputNumber } from './input-number.ts'
 import { ispaPricingToggle } from './pricing-toggle.ts'
 import { reveal } from './reveal.ts'
 import { ispaSegmented } from './segmented.ts'
+import { ispaSelect } from './select.ts'
+import { ispaSlider } from './slider.ts'
 import { ispaSwitch } from './switch.ts'
 import { ispaToast, toast, type ToastApi } from './toast.ts'
 
@@ -27,7 +31,7 @@ const magicToast = {
 /**
  * The Alpine plugin: `Alpine.plugin(IspaAlpine)` before `Alpine.start()`.
  * Registers the directives `x-ispa-reveal` and `x-ispa-count`, the data components `ispaSegmented`, `ispaSwitch`,
- * `ispaAlert`, `ispaToast` and `ispaPricingToggle` that the Blade components use, and the magic `$ispaToast`.
+ * `ispaAlert`, `ispaToast`, `ispaPricingToggle`, `ispaInputNumber`, `ispaSelect`, `ispaAutoComplete` and `ispaSlider` that the Blade components use, and the magic `$ispaToast`.
  */
 export default function IspaAlpine(Alpine: Alpine): void {
   Alpine.directive('ispa-reveal', reveal)
@@ -37,11 +41,19 @@ export default function IspaAlpine(Alpine: Alpine): void {
   Alpine.data('ispaAlert', ispaAlert)
   Alpine.data('ispaToast', ispaToast)
   Alpine.data('ispaPricingToggle', ispaPricingToggle)
+  Alpine.data('ispaInputNumber', ispaInputNumber)
+  Alpine.data('ispaSelect', ispaSelect)
+  Alpine.data('ispaAutoComplete', ispaAutoComplete)
+  Alpine.data('ispaSlider', ispaSlider)
   Alpine.magic('ispaToast', () => magicToast)
 }
 
 export { IspaAlpine }
 export { ispaAlert } from './alert.ts'
+export { ispaAutoComplete } from './auto-complete.ts'
+export { ispaInputNumber } from './input-number.ts'
+export { ispaSelect } from './select.ts'
+export { ispaSlider } from './slider.ts'
 export { renderOdometer } from './odometer.ts'
 export { ispaPricingToggle, type PricingToggleOptions } from './pricing-toggle.ts'
 export { ispaSegmented, type SegmentedOptions } from './segmented.ts'

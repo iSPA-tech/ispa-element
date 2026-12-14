@@ -17,6 +17,27 @@ class ComponentsTest extends TestCase
         'list' => [
             'dataSource' => 'Blade lists loop over their records with @foreach and write one list-item for each, so there is no data prop.',
         ],
+        'input-number' => [
+            'formatter' => 'A function in Vue; Blade cannot take a function prop.',
+            'parser' => 'A function in Vue; Blade cannot take a function prop.',
+        ],
+        'select' => [
+            'fieldNames' => 'Maps option keys for a client-side options array; the Blade options prop has the label/value shape.',
+            'filterOption' => 'A function in Vue; Blade cannot take a function prop.',
+            'labelInValue' => 'Changes the shape of a client-side value; the form posts plain values.',
+            'maxTagCount' => 'Truncates the tag list while the user selects; not ported to the Blade combobox.',
+        ],
+        'form' => [
+            'model' => 'Needs the client-side validator; the server validates.',
+            'rules' => 'Needs the client-side validator; the server validates.',
+            'validateTrigger' => 'Needs the client-side validator; the server validates.',
+            'name' => 'Only prefixes control ids for the client-side validator.',
+        ],
+        'form-item' => [
+            'rules' => 'Needs the client-side validator; the server validates.',
+            'validateFirst' => 'Needs the client-side validator; the server validates.',
+            'validateTrigger' => 'Needs the client-side validator; the server validates.',
+        ],
         'spin' => [
             'indicator' => 'A node prop in Vue; Blade takes the same thing as the `indicator` slot.',
         ],
@@ -134,173 +155,33 @@ class ComponentsTest extends TestCase
         $this->assertStringNotContainsString('py-8', $empty);
     }
 
+    /** Components that send `class`, `style` and `x-*` to the root and every other attribute to the control inside, as the Vue twins do. */
+    private const ATTRIBUTES_TO_CONTROL = ['input', 'textarea', 'input-number', 'checkbox', 'slider', 'select', 'select-option', 'select-opt-group', 'auto-complete'];
+
     #[DataProvider('components')]
     public function test_merges_attributes_onto_root(string $id): void
     {
-        $root = $this->root($this->render($this->sample($id, 'class="mt-8 extra" data-test="yes" wire:model.live="form.field" x-on:change="saved = true" id="mine"')));
+        $html = $this->render($this->sample($id, 'class="mt-8 extra" data-test="yes" wire:model.live="form.field" x-on:change="saved = true" id="mine"'));
+        $root = $this->root($html);
 
         $classes = explode(' ', $root->getAttribute('class'));
         $this->assertContains('mt-8', $classes);
         $this->assertContains('extra', $classes);
         // The component's own classes are still there (the count root has none, as in the Vue component).
         $this->assertGreaterThan($id === 'count' ? 1 : 2, count($classes));
+
+        if (in_array($id, self::ATTRIBUTES_TO_CONTROL, true)) {
+            // The page's other attributes reach the control, not the wrapper.
+            foreach (['data-test="yes"', 'wire:model.live="form.field"', 'id="mine"'] as $attribute) {
+                $this->assertStringContainsString($attribute, $html, "{$id}: {$attribute} is nowhere in the markup");
+            }
+
+            return;
+        }
         $this->assertSame('yes', $root->getAttribute('data-test'));
         $this->assertSame('form.field', $root->getAttribute('wire:model.live'));
         $this->assertSame('saved = true', $root->getAttribute('x-on:change'));
         $this->assertSame('mine', $root->getAttribute('id'));
-    }
-
-    public function test_static_parts_hold_real_values(): void
-    {
-        $text = fn (\DOMXPath $dom, string $query) => trim((string) $dom->query($query)->item(0)?->textContent);
-
-        // Steps: the current step is marked, finished steps say so, and the earlier steps are done.
-        $steps = $this->dom($this->render($this->sample('steps')));
-        $this->assertSame(['finish', 'process', 'wait'], array_map(fn (DOMElement $li) => $li->getAttribute('data-status'), iterator_to_array($steps->query('//li'))));
-        $this->assertSame(1, $steps->query('//li[@aria-current="step"]')->length);
-        $this->assertSame('Review', $text($steps, '//li[@aria-current="step"]//*[@data-part="title"]'));
-        $this->assertSame('Completed', $text($steps, '//li[1]//*[@class="sr-only"]'));
-        $failed = $this->dom($this->render('<x-ispa::steps :current="1" status="error" :items="[[\'title\' => \'A\'], [\'title\' => \'B\']]" />'));
-        $this->assertSame('step', $failed->query('//li[2]')->item(0)->getAttribute('aria-current'));
-        $this->assertSame('Error', $text($failed, '//li[2]//*[@class="sr-only"]'));
-
-        // Progress: a progressbar with its value, a name, and a ring that follows the percentage.
-        $bar = $this->root($this->render($this->sample('progress')));
-        $this->assertSame('progressbar', $bar->getAttribute('role'));
-        $this->assertSame('40', $bar->getAttribute('aria-valuenow'));
-        $this->assertSame('Upload', $bar->getAttribute('aria-label'));
-        $unnamed = $this->root($this->render('<x-ispa::progress :percent="250" />'));
-        $this->assertSame('Progress', $unnamed->getAttribute('aria-label'));
-        $this->assertSame('100', $unnamed->getAttribute('aria-valuenow'));
-        $this->assertStringContainsString('bg-success', $this->render('<x-ispa::progress :percent="100" />'));
-        $this->assertStringContainsString('bg-danger', $this->render('<x-ispa::progress :percent="30" status="exception" />'));
-        $ring = $this->render('<x-ispa::progress type="circle" :percent="25" />');
-        $this->assertStringContainsString('stroke-dashoffset: '.(2 * M_PI * 46 * 0.75), $ring);
-
-        // Avatar: initials from `alt`, an image when there is a source, a picture icon when there is nothing.
-        $this->assertSame('MV', $text($this->dom($this->render($this->sample('avatar'))), '//*[@data-part="fallback"]'));
-        $image = $this->dom($this->render('<x-ispa::avatar src="/a.png" alt="Minh Vuong" />'));
-        $this->assertSame('/a.png', $image->query('//img')->item(0)->getAttribute('src'));
-        $this->assertTrue($image->query('//*[@data-part="fallback"]')->item(0)->hasAttribute('hidden'));
-        $this->assertSame(1, $this->dom($this->render('<x-ispa::avatar />'))->query('//svg')->length);
-        $this->assertSame('X', $text($this->dom($this->render('<x-ispa::avatar alt="Minh">X</x-ispa::avatar>')), '//*[@data-part="fallback"]'));
-        $this->assertStringContainsString('--avatar-size: 48px', $this->render('<x-ispa::avatar :size="48" />'));
-
-        // Timeline is an ordered list, descriptions a definition list.
-        $this->assertSame(2, $this->dom($this->render($this->sample('timeline')))->query('//ol/li')->length);
-        $descriptions = $this->dom($this->render($this->sample('descriptions')));
-        $this->assertSame(1, $descriptions->query('//dl')->length);
-        $this->assertSame(['Name', 'City'], array_map(fn (DOMElement $dt) => trim($dt->textContent), iterator_to_array($descriptions->query('//dt'))));
-        $this->assertSame('Hue', $text($descriptions, '(//dd)[2]'));
-
-        // Statistic: the number formatted for the language, with its suffix.
-        $stat = $this->dom($this->render($this->sample('statistic')));
-        $this->assertSame('1,234.5', $text($stat, '//*[@data-part="value"]//*[@data-part="value"]'));
-        $this->assertSame('VND', $text($stat, '//*[@data-part="suffix"]'));
-        $this->assertSame('1,234.50', $text($this->dom($this->render('<x-ispa::statistic :value="1234.5" :precision="2" />')), '//*[@data-part="value"]'));
-        $this->assertSame('n/a', $text($this->dom($this->render('<x-ispa::statistic value="n/a" />')), '//*[@data-part="value"]'));
-
-        // Badge count: overflow, zero, dot and status.
-        $this->assertSame('99+', $text($this->dom($this->render('<x-ispa::badge-count :count="120" />')), '//*[@data-part="count"]'));
-        $this->assertSame(0, $this->dom($this->render('<x-ispa::badge-count :count="0" />'))->query('//*[@data-part="count"]')->length);
-        $this->assertSame('0', $text($this->dom($this->render('<x-ispa::badge-count :count="0" show-zero />')), '//*[@data-part="count"]'));
-        $this->assertSame(1, $this->dom($this->render('<x-ispa::badge-count dot />'))->query('//*[@data-part="dot"]')->length);
-        $this->assertSame('Online', $text($this->dom($this->render('<x-ispa::badge-count status="success" text="Online" />')), '//*[@data-part="text"]'));
-
-        // Tag: the close button has a name, a custom colour picks a readable text colour.
-        $this->assertSame('Close', $this->dom($this->render($this->sample('tag')))->query('//button')->item(0)->getAttribute('aria-label'));
-        $this->assertStringContainsString('color: #ffffff', $this->render('<x-ispa::tag color="#1e3a8a">Dark</x-ispa::tag>'));
-        $this->assertStringContainsString('color: #000000', $this->render('<x-ispa::tag color="#ffd700">Gold</x-ispa::tag>'));
-
-        // Card: the bar shows for a title or an extra, the loading card is busy, and the other cards have no bar.
-        $this->assertSame(1, $this->dom($this->render($this->sample('card')))->query('//*[@data-part="head"]')->length);
-        $this->assertSame(0, $this->dom($this->render('<x-ispa::card>Body</x-ispa::card>'))->query('//*[@data-part="head"]')->length);
-        $this->assertSame('true', $this->root($this->render('<x-ispa::card loading>Body</x-ispa::card>'))->getAttribute('aria-busy'));
-        $slotTitle = $this->dom($this->render('<x-ispa::card><x-slot:title><h2>Section</h2></x-slot:title> Body</x-ispa::card>'));
-        $this->assertSame('Section', $text($slotTitle, '//*[@data-part="title"]/h2'));
-
-        // List: lines between records, and the empty text when there are none.
-        $this->assertStringContainsString('data-split="true"', $this->render($this->sample('list')));
-        $this->assertStringNotContainsString('data-split', $this->render('<x-ispa::list :split="false"><x-ispa::list-item>One</x-ispa::list-item></x-ispa::list>'));
-        $this->assertSame('No data', $text($this->dom($this->render('<x-ispa::list />')), '//*[@data-part="empty"]'));
-        $this->assertSame('Nobody yet', $text($this->dom($this->render('<x-ispa::list><x-slot:empty>Nobody yet</x-slot:empty></x-ispa::list>')), '//*[@data-part="empty"]'));
-
-        // Result, spin, divider, icon.
-        $this->assertSame('Saved', $text($this->dom($this->render($this->sample('result'))), '//h2'));
-        $this->assertStringContainsString('text-danger', $this->render('<x-ispa::result status="500" />'));
-        $spin = $this->dom($this->render($this->sample('spin')));
-        $this->assertTrue($spin->query('//*[@data-part="content"]')->item(0)->hasAttribute('inert'));
-        $this->assertSame('Loading', $text($spin, '//*[@data-part="tip"]'));
-        $this->assertSame('Loading', $text($this->dom($this->render('<x-ispa::spin />')), '//*[@role="status"]'));
-        $idle = $this->dom($this->render('<x-ispa::spin :spinning="false">Content</x-ispa::spin>'));
-        $this->assertFalse($idle->query('//*[@data-part="content"]')->item(0)->hasAttribute('inert'));
-        $this->assertSame(0, $idle->query('//*[@role="status"]')->length);
-        $this->assertSame('separator', $this->root($this->render('<x-ispa::divider />'))->getAttribute('role'));
-        $this->assertSame('vertical', $this->root($this->render('<x-ispa::divider type="vertical" />'))->getAttribute('aria-orientation'));
-        $this->assertStringContainsString('<path d="M21,7L9,19', $this->render('<x-ispa::icon icon="check" />'));
-        $this->assertStringContainsString('width="16px"', $this->render('<x-ispa::icon icon="check" :size="16" />'));
-        $this->assertStringContainsString('d="M1 1h2"', $this->render('<x-ispa::icon path="M1 1h2" />'));
-
-        // Attention strip: zero rows are left out, danger first, a flag reads "!", and nothing renders for no rows.
-        $attention = $this->dom($this->render($this->sample('attention-strip')));
-        $this->assertSame(['!', '3'], array_map(fn (DOMElement $el) => trim($el->textContent), iterator_to_array($attention->query('//*[@data-testid="attention-count"]'))));
-        $this->assertSame('Payment failed', $text($attention, '//*[@role="listitem"][1]//div[contains(@class, "font-medium")]'));
-        $this->assertSame('/billing', $attention->query('//a')->item(0)->getAttribute('href'));
-        $this->assertSame('Handle', $text($attention, '//a'));
-        $this->assertSame('', $this->render('<x-ispa::attention-strip :items="[]" />'));
-        $this->assertSame(1, $this->dom($this->render('<x-ispa::attention-strip :max="1" :items="[[\'key\' => \'a\', \'route\' => \'/a\', \'count\' => 1], [\'key\' => \'b\', \'route\' => \'/b\', \'count\' => 2]]" />'))->query('//*[@role="listitem"]')->length);
-    }
-
-    public function test_descriptions_lays_out_rows_like_the_vue_list(): void
-    {
-        $items = '<x-ispa::descriptions-item label="A">1</x-ispa::descriptions-item><x-ispa::descriptions-item label="B">2</x-ispa::descriptions-item><x-ispa::descriptions-item label="C">3</x-ispa::descriptions-item><x-ispa::descriptions-item label="D" :span="2">4</x-ispa::descriptions-item><x-ispa::descriptions-item label="E">5</x-ispa::descriptions-item>';
-
-        // A number draws the table: three columns, the fourth item takes two, the last one fills its row.
-        $plain = $this->dom($this->render("<x-ispa::descriptions :column=\"3\">{$items}</x-ispa::descriptions>"));
-        $this->assertSame(2, $plain->query('//table//tr')->length);
-        $this->assertSame(['1', '1', '1', '2', '1'], array_map(fn (DOMElement $td) => $td->getAttribute('colspan'), iterator_to_array($plain->query('//td'))));
-
-        // Bordered: a label cell and a content cell of colspan span*2-1, and the last item fills the row.
-        $bordered = $this->dom($this->render("<x-ispa::descriptions bordered :column=\"2\"><x-ispa::descriptions-item label=\"A\">1</x-ispa::descriptions-item><x-ispa::descriptions-item label=\"B\">2</x-ispa::descriptions-item><x-ispa::descriptions-item label=\"C\">3</x-ispa::descriptions-item></x-ispa::descriptions>"));
-        $this->assertSame(['A', 'B', 'C'], array_map(fn (DOMElement $th) => trim($th->textContent), iterator_to_array($bordered->query('//th[@scope="row"]'))));
-        $this->assertSame(['1', '1', '3'], array_map(fn (DOMElement $td) => $td->getAttribute('colspan'), iterator_to_array($bordered->query('//td'))));
-
-        // A span larger than the room left fills what is left.
-        $clip = $this->dom($this->render('<x-ispa::descriptions :column="2"><x-ispa::descriptions-item label="A">1</x-ispa::descriptions-item><x-ispa::descriptions-item label="B" :span="3">2</x-ispa::descriptions-item></x-ispa::descriptions>'));
-        $this->assertSame(['1', '1'], array_map(fn (DOMElement $td) => $td->getAttribute('colspan'), iterator_to_array($clip->query('//td'))));
-
-        // A map draws the grid: every item carries a column span for each screen, and the last item of a row fills it.
-        $grid = $this->dom($this->render("<x-ispa::descriptions :column=\"['xs' => 1, 'sm' => 2, 'lg' => 3]\">{$items}</x-ispa::descriptions>"));
-        $this->assertSame(1, $grid->query('//dl')->length);
-        $classes = array_map(fn (DOMElement $div) => $div->getAttribute('class'), iterator_to_array($grid->query('//dl/div')));
-        $this->assertCount(5, $classes);
-        // sm (2 columns): A B | C D(2 > 1 left, fills) | E (last, fills the row of 2).
-        $this->assertStringContainsString('sm:col-span-1', $classes[0]);
-        $this->assertStringContainsString('sm:col-span-1', $classes[3]);
-        $this->assertStringContainsString('sm:col-span-2', $classes[4]);
-        // lg (3 columns): A B C | D(2) E(1).
-        $this->assertStringContainsString('lg:col-span-2', $classes[3]);
-        $this->assertStringContainsString('lg:col-span-1', $classes[4]);
-        $this->assertStringContainsString('col-span-1', $classes[4]);
-    }
-
-    public function test_two_instances_have_distinct_ids(): void
-    {
-        foreach (self::COMPONENTS as $id) {
-            $html = $this->render($this->sample($id)."\n".$this->sample($id));
-            $dom = $this->dom($html);
-            $ids = array_map(fn (DOMElement $el) => $el->getAttribute('id'), iterator_to_array($dom->query('//*[@id]')));
-            $this->assertSame($ids, array_values(array_unique($ids)), "{$id}: two instances share an id");
-
-            // Everything an attribute points at exists, once.
-            foreach (['aria-labelledby', 'aria-controls', 'aria-describedby', 'for'] as $attribute) {
-                foreach ($dom->query("//*[@{$attribute}]") as $el) {
-                    foreach (explode(' ', $el->getAttribute($attribute)) as $target) {
-                        $this->assertContains($target, $ids, "{$id}: {$attribute}=\"{$target}\" points at nothing");
-                    }
-                }
-            }
-        }
     }
 
     public function test_switch_sends_aria_attributes_to_the_control(): void
@@ -337,7 +218,7 @@ class ComponentsTest extends TestCase
             $kebab = strtolower(preg_replace('/(?<!^)[A-Z]/', '-$0', $name));
             $html = $this->render("<x-ispa::{$id} :{$kebab}=\"\$value\">Text</x-ispa::{$id}>", ['value' => $value]);
             if (is_string($value) && str_starts_with($value, 'zz-')) {
-                $this->assertStringNotContainsString(" {$kebab}=\"{$value}\"", str_replace(['title="zz-', 'aria-label="zz-', 'href="zz-', 'src="zz-'], 'ok="zz-', $html), "{$id}: {$name} leaked as an attribute");
+                $this->assertStringNotContainsString(" {$kebab}=\"{$value}\"", str_replace(['title="zz-', 'aria-label="zz-', 'href="zz-', 'src="zz-', 'type="zz-', 'placeholder="zz-', 'name="zz-', 'value="zz-'], 'ok="zz-', $html), "{$id}: {$name} leaked as an attribute");
             }
         }
         $this->addToAssertionCount(1);

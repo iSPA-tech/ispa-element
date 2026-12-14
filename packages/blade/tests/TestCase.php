@@ -16,6 +16,9 @@ abstract class TestCase extends Orchestra
         // Static display components.
         'card', 'divider', 'tag', 'badge-count', 'avatar', 'icon', 'descriptions', 'descriptions-item', 'list', 'list-item', 'list-item-meta',
         'timeline', 'timeline-item', 'statistic', 'progress', 'result', 'spin', 'stat-strip', 'attention-strip', 'steps',
+        // Form controls and form.
+        'input', 'textarea', 'input-number', 'checkbox', 'checkbox-group', 'radio', 'radio-group', 'radio-button', 'rate', 'slider',
+        'select', 'select-option', 'select-opt-group', 'auto-complete', 'form', 'form-item',
     ];
 
     protected function getPackageProviders($app): array
@@ -82,6 +85,22 @@ abstract class TestCase extends Orchestra
             'stat-strip' => "<x-ispa::stat-strip :cols=\"2\" {$attributes}><x-ispa::stat-tile label=\"Views\" :value=\"10\" /><x-ispa::stat-tile label=\"Sales\" :value=\"4\" /></x-ispa::stat-strip>",
             'attention-strip' => "<x-ispa::attention-strip :items=\"[['key' => 'posts_pending', 'route' => '/posts', 'count' => 3], ['key' => 'payment_failed', 'route' => '/billing', 'count' => true, 'tone' => 'danger'], ['key' => 'none', 'route' => '/x', 'count' => 0]]\" {$attributes} />",
             'steps' => "<x-ispa::steps :current=\"1\" :items=\"[['title' => 'Draft'], ['title' => 'Review', 'description' => 'A second look'], ['title' => 'Publish']]\" {$attributes} />",
+            'input' => "<x-ispa::input name=\"title\" value=\"Hello\" aria-label=\"Title\" {$attributes} />",
+            'textarea' => "<x-ispa::textarea name=\"bio\" value=\"Hello\" aria-label=\"Bio\" {$attributes} />",
+            'input-number' => "<x-ispa::input-number name=\"qty\" :model-value=\"3\" aria-label=\"Quantity\" {$attributes} />",
+            'checkbox' => "<x-ispa::checkbox name=\"agree\" value=\"yes\" {$attributes}>Agree</x-ispa::checkbox>",
+            'checkbox-group' => "<x-ispa::checkbox-group name=\"days\" :model-value=\"['mon']\" :options=\"['mon', 'tue']\" {$attributes} />",
+            'radio' => "<x-ispa::radio-group name=\"plan\" model-value=\"pro\" {$attributes}><x-ispa::radio value=\"pro\">Pro</x-ispa::radio><x-ispa::radio value=\"team\">Team</x-ispa::radio></x-ispa::radio-group>",
+            'radio-group' => "<x-ispa::radio-group name=\"plan\" model-value=\"pro\" :options=\"['pro', 'team']\" {$attributes} />",
+            'radio-button' => "<x-ispa::radio-group name=\"view\" model-value=\"list\" {$attributes}><x-ispa::radio-button value=\"list\">List</x-ispa::radio-button><x-ispa::radio-button value=\"board\">Board</x-ispa::radio-button></x-ispa::radio-group>",
+            'rate' => "<x-ispa::rate name=\"score\" :model-value=\"3\" {$attributes} />",
+            'slider' => "<x-ispa::slider name=\"volume\" :model-value=\"40\" aria-label=\"Volume\" {$attributes} />",
+            'select' => "<x-ispa::select name=\"status\" show-search aria-label=\"Status\" :options=\"[['label' => 'Draft', 'value' => 'draft'], ['label' => 'Review', 'value' => 'review']]\" {$attributes} />",
+            'select-option' => "<x-ispa::select name=\"s\" show-search {$attributes}><x-ispa::select-option value=\"a\">A</x-ispa::select-option></x-ispa::select>",
+            'select-opt-group' => "<x-ispa::select name=\"s\" show-search {$attributes}><x-ispa::select-opt-group label=\"G\"><x-ispa::select-option value=\"a\">A</x-ispa::select-option></x-ispa::select-opt-group></x-ispa::select>",
+            'auto-complete' => "<x-ispa::auto-complete name=\"d\" :options=\"['ispa.io', 'ispa.tech']\" {$attributes} />",
+            'form' => "<x-ispa::form action=\"/save\" method=\"post\" {$attributes}><x-ispa::form-item label=\"Email\" name=\"email\"><input name=\"email\"></x-ispa::form-item></x-ispa::form>",
+            'form-item' => "<x-ispa::form-item label=\"Email\" name=\"email\" extra=\"We never share it.\" {$attributes}><input name=\"email\"></x-ispa::form-item>",
             'pricing-toggle' => "<x-ispa::pricing-toggle :plan=\"1\" yearly-note=\"2 months free\" :plans=\"[['name' => 'Basic', 'hint' => 'One workspace', 'monthly' => 199000, 'yearly' => 166000, 'features' => ['3 projects']], ['name' => 'Pro', 'monthly' => 399000, 'yearly' => 333000, 'features' => ['Unlimited projects', 'Priority support'], 'recommended' => true]]\" {$attributes}><x-slot:action><button type=\"button\">Start</button></x-slot:action></x-ispa::pricing-toggle>",
         };
     }

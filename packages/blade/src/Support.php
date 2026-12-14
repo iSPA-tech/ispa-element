@@ -29,6 +29,80 @@ final class Support
 
     private static int $serial = 0;
 
+    // The shared look of the form controls, from `packages/vue/src/control-size.ts` (literal class names so the Tailwind scanner finds them).
+    public const CONTROL_HEIGHT = ['xs' => 'h-6', 'sm' => 'h-7', 'base' => 'h-8', 'md' => 'h-9', 'lg' => 'h-10'];
+
+    public const FIELD_TEXT = ['xs' => 'text-xs', 'sm' => 'text-xs', 'base' => 'text-sm', 'md' => 'text-sm', 'lg' => 'text-base'];
+
+    public const FIELD_PADDING = ['xs' => 'px-2', 'sm' => 'px-2', 'base' => 'px-[11px]', 'md' => 'px-3', 'lg' => 'px-3'];
+
+    public const FIELD_RADIUS = ['xs' => 'rounded-md', 'sm' => 'rounded-md', 'base' => 'rounded-lg', 'md' => 'rounded-lg', 'lg' => 'rounded-lg'];
+
+    public const FIELD_BOX = 'bg-surface text-ink inset-ring transition-[box-shadow,background-color] duration-fast ease-standard motion-reduce:transition-none '
+        .'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus '
+        .'expressive:transition-[box-shadow,background-color,outline-width,outline-offset] expressive:duration-fast';
+
+    public const FIELD_TONE = [
+        'default' => 'inset-ring-border-strong hover:inset-ring-primary has-[:focus-visible]:inset-ring-primary',
+        'error' => 'inset-ring-danger',
+        'warning' => 'inset-ring-warning',
+    ];
+
+    public const NATIVE_CONTROL_RESET = 'border-0 bg-none text-[length:inherit] focus:ring-0 focus:ring-offset-0';
+
+    public const FIELD_DISABLED = 'bg-surface-sunken text-ink-faint cursor-not-allowed hover:inset-ring-border-strong';
+
+    /** The size to render: an unknown name falls back to `base`. */
+    public static function controlSize(string $size): string
+    {
+        return isset(self::CONTROL_HEIGHT[$size]) ? $size : 'base';
+    }
+
+    /** `tags[]` and `user[name]` as the dot path Laravel's `old()` and error bag use (`tags`, `user.name`). */
+    public static function dotName(?string $name): ?string
+    {
+        if ($name === null || $name === '') {
+            return null;
+        }
+
+        return trim(str_replace(['[]', '[', ']'], ['', '.', ''], $name), '.');
+    }
+
+    /** The error bag of the request, from the shared `$errors` view variable or the session. */
+    public static function errors(): \Illuminate\Contracts\Support\MessageBag
+    {
+        $errors = app('view')->shared('errors') ?? (app()->bound('session') ? session('errors') : null);
+
+        return $errors instanceof \Illuminate\Support\ViewErrorBag ? $errors->getBag('default') : ($errors instanceof \Illuminate\Contracts\Support\MessageBag ? $errors : new \Illuminate\Support\MessageBag);
+    }
+
+    /** The id of the message a control with a failed `name` is described by: the same id on the control and on the form item. */
+    public static function errorId(string $name): string
+    {
+        return 'ispa-error-'.trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower((string) self::dotName($name))), '-');
+    }
+
+    /**
+     * What a control reads from the last request, by its `name`: the value (`old()` wins over `$value`), whether the
+     * error bag has a message for the name, and the `aria-describedby` that points at the form item's message.
+     *
+     * @return array{value: mixed, invalid: bool, describedby: ?string}
+     */
+    public static function field(?string $name, mixed $value = null): array
+    {
+        $key = self::dotName($name);
+        if ($key === null) {
+            return ['value' => $value, 'invalid' => false, 'describedby' => null];
+        }
+        $invalid = self::errors()->has($key);
+
+        return [
+            'value' => app()->bound('session') ? old($key, $value) : $value,
+            'invalid' => $invalid,
+            'describedby' => $invalid ? self::errorId($key) : null,
+        ];
+    }
+
     /** A `descriptions-item` writes itself as one marker comment; `descriptions` reads the markers back out of its slot. */
     public static function pairMarker(?string $label, ?int $span, string $content): string
     {
