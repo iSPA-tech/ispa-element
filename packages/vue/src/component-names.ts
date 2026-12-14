@@ -69,4 +69,5 @@ export const COMPONENT_NAMES = [
   'ITimelineItem',
   'IToast',
   'ITooltip',
+  'ITree',
 ] as const

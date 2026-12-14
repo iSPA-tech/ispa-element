@@ -1,0 +1,154 @@
+/**
+ * Tree logic without any DOM: nodes read through `fieldNames`, the rows that are visible for a set of expanded keys,
+ * the checked and half checked keys of a checkable tree, and the keys of the WAI-ARIA treeview pattern.
+ */
+
+export type TreeFieldNames = { title?: string; key?: string; children?: string }
+export type TreeKey = string | number
+
+export type TreeNode = {
+  key: TreeKey
+  title: unknown
+  /** The data node as the page wrote it. */
+  raw: unknown
+  children: TreeNode[]
+  parent: TreeNode | null
+  level: number
+  /** The page said `isLeaf: true`: the node has no children and never loads any. */
+  isLeaf: boolean
+  disabled: boolean
+}
+
+export type TreeRow = { node: TreeNode; level: number; posInSet: number; setSize: number }
+
+export function buildTree(data: unknown[], names: TreeFieldNames = {}, parent: TreeNode | null = null): TreeNode[] {
+  const { title = 'title', key = 'key', children = 'children' } = names
+  return (data ?? []).map((raw) => {
+    const item = raw as Record<string, unknown>
+    const node: TreeNode = {
+      key: item[key] as TreeKey,
+      title: item[title],
+      raw,
+      children: [],
+      parent,
+      level: parent ? parent.level + 1 : 0,
+      isLeaf: item.isLeaf === true,
+      disabled: item.disabled === true,
+    }
+    const kids = item[children]
+    if (Array.isArray(kids)) node.children = buildTree(kids, names, node)
+    return node
+  })
+}
+
+/** The rows that show: a node's children follow it when its key is in `expanded`. */
+export function flattenTree(roots: TreeNode[], expanded: ReadonlySet<TreeKey>): TreeRow[] {
+  const rows: TreeRow[] = []
+  const walk = (list: TreeNode[]) => {
+    list.forEach((node, i) => {
+      rows.push({ node, level: node.level, posInSet: i + 1, setSize: list.length })
+      if (node.children.length && expanded.has(node.key)) walk(node.children)
+    })
+  }
+  walk(roots)
+  return rows
+}
+
+/** Keys of every node that has children. */
+export function allExpandableKeys(roots: TreeNode[]): TreeKey[] {
+  const keys: TreeKey[] = []
+  const walk = (list: TreeNode[]) => {
+    for (const n of list) {
+      if (n.children.length) {
+        keys.push(n.key)
+        walk(n.children)
+      }
+    }
+  }
+  walk(roots)
+  return keys
+}
+
+const descendants = (node: TreeNode): TreeNode[] => node.children.flatMap((c) => [c, ...descendants(c)])
+
+/**
+ * Checked and half checked keys for the keys the page holds. A parent key stands for everything under it, and a
+ * parent is checked when all its children are, as in ant-design (`checkStrictly` off).
+ */
+export function checkInfo(roots: TreeNode[], keys: readonly TreeKey[]): { checked: Set<TreeKey>; half: Set<TreeKey> } {
+  const given = new Set(keys)
+  const checked = new Set<TreeKey>()
+  const half = new Set<TreeKey>()
+  const mark = (list: TreeNode[], inherited: boolean) => {
+    for (const n of list) {
+      const on = inherited || given.has(n.key)
+      if (on) checked.add(n.key)
+      mark(n.children, on)
+    }
+  }
+  mark(roots, false)
+  // Bottom up: a parent is checked when all its children are, half when only some are.
+  const settle = (n: TreeNode): void => {
+    if (!n.children.length) return
+    n.children.forEach(settle)
+    if (n.children.every((c) => checked.has(c.key))) checked.add(n.key)
+    else if (n.children.some((c) => checked.has(c.key) || half.has(c.key))) half.add(n.key)
+  }
+  roots.forEach(settle)
+  for (const k of checked) half.delete(k)
+  return { checked, half }
+}
+
+/** The checked keys after `node` is checked or unchecked (with everything under it), in tree order. */
+export function toggleCheck(roots: TreeNode[], keys: readonly TreeKey[], node: TreeNode): TreeKey[] {
+  const { checked } = checkInfo(roots, keys)
+  const turnOn = !checked.has(node.key)
+  for (const n of [node, ...descendants(node)]) {
+    if (turnOn) checked.add(n.key)
+    else checked.delete(n.key)
+  }
+  // Parents follow their children.
+  for (let up = node.parent; up; up = up.parent) {
+    if (up.children.every((c) => checked.has(c.key))) checked.add(up.key)
+    else checked.delete(up.key)
+  }
+  const out: TreeKey[] = []
+  const walk = (list: TreeNode[]) => {
+    for (const n of list) {
+      if (checked.has(n.key)) out.push(n.key)
+      walk(n.children)
+    }
+  }
+  walk(roots)
+  return out
+}
+
+/**
+ * What a key does on the focused row of a treeview: move the focus, open a node or close it. Null when the key does
+ * nothing there. `canExpand` says whether a node is a parent (it has children, or it can load them).
+ */
+export function treeNavigate(
+  rows: TreeRow[],
+  from: TreeKey,
+  key: string,
+  expanded: ReadonlySet<TreeKey>,
+  canExpand: (node: TreeNode) => boolean,
+): { focus?: TreeKey; expand?: TreeKey; collapse?: TreeKey } | null {
+  const at = rows.findIndex((r) => r.node.key === from)
+  if (at < 0) return null
+  const node = rows[at]!.node
+  const open = canExpand(node) && expanded.has(node.key)
+  switch (key) {
+    case 'ArrowDown': return at < rows.length - 1 ? { focus: rows[at + 1]!.node.key } : null
+    case 'ArrowUp': return at > 0 ? { focus: rows[at - 1]!.node.key } : null
+    case 'Home': return at > 0 ? { focus: rows[0]!.node.key } : null
+    case 'End': return at < rows.length - 1 ? { focus: rows[rows.length - 1]!.node.key } : null
+    case 'ArrowRight':
+      if (!canExpand(node)) return null
+      return open ? (node.children.length ? { focus: node.children[0]!.key } : null) : { expand: node.key }
+    case 'ArrowLeft':
+      if (open) return { collapse: node.key }
+      return node.parent ? { focus: node.parent.key } : null
+    default: return null
+  }
+}

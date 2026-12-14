@@ -21,3 +21,7 @@ export {
   buildNodes, checkState, findNode, pathKey, pathOf, searchNodes, toggleChecked,
   type CascaderFieldNames, type CascaderNode,
 } from './cascader.ts'
+export {
+  allExpandableKeys, buildTree, checkInfo, flattenTree, toggleCheck, treeNavigate,
+  type TreeFieldNames, type TreeKey, type TreeNode, type TreeRow,
+} from './tree.ts'
