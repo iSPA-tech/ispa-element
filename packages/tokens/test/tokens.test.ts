@@ -29,11 +29,12 @@ describe('tokens.css', () => {
     const root = out.match(/:root[^{]*\{([\s\S]*?)\n\s*\}/)![1]!
     expect(root).toMatch(/--transition-duration-base:\s*200ms/)
     const expressive = out.match(/\[data-motion="expressive"\]\s*\{([\s\S]*?)\}/)![1]!
-    expect(expressive).toMatch(/--transition-duration-base:\s*320ms/)
+    expect(expressive).toMatch(/--transition-duration-base:\s*240ms/)
   })
 
   it('does not declare a dark custom variant', async () => {
-    expect(tokensSource).not.toContain('@custom-variant')
+    // The expressive:/depth: variants are the only ones declared; `dark` stays the consumer's.
+    expect(tokensSource).not.toMatch(/@custom-variant\s+dark\b/)
     const out = await compileWith('@custom-variant dark (&:where(.dark, .dark *));\n' + TOKENS_IMPORT, ['dark:bg-surface'])
     // The consumer's own variant wins: the utility selector uses only `.dark`, never the attribute or OS forms.
     const rule = out.match(/\.dark\\:bg-surface[^{]*/)![0]

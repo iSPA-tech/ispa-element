@@ -95,8 +95,8 @@
   --color-chart-axis:     var(--color-base-500);
 
   /* Glass and shade surfaces. */
-  --color-glass:          rgb(255 255 255 / .58);
-  --color-glass-line:     rgb(255 255 255 / .85);
+  --color-glass:          rgb(255 255 255 / .78);
+  --color-glass-line:     rgb(15 23 42 / .08);
   --color-shade:          rgb(15 23 42 / .14);
   --color-shade-strong:   rgb(15 23 42 / .3);
 
@@ -137,12 +137,34 @@
   @keyframes slide-in { from { opacity: 0; transform: translateY(0.5rem); } to { opacity: 1; transform: none; } }
   @keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
   @keyframes shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+
+  /* Expressive layer (used only through the expressive: and depth: variants). */
+  --shadow-soft: 0 1px 2px rgb(15 23 42 / .06), 0 4px 12px rgb(15 23 42 / .06);
+  --shadow-lift: 0 4px 8px rgb(15 23 42 / .08), 0 12px 28px rgb(15 23 42 / .10);
+  --radius-card-x: 12px;
+  --animate-pop-in: pop-in 200ms var(--ease-spring) both;
+  --animate-draw: draw 180ms var(--ease-smooth) both;
+  --animate-count: count 240ms var(--ease-smooth) both;
+  @keyframes pop-in { from { opacity: 0; scale: .96; } to { opacity: 1; scale: 1; } }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes count { from { opacity: 0; translate: 0 .25em; } to { opacity: 1; translate: 0 0; } }
 }
+
+/*
+ * Expressive layer variants. `expressive:` applies under data-motion="expressive" and only while the OS does not ask
+ * for reduced motion; `depth:` applies under data-look="expressive". Without the switches no class under them applies.
+ */
+@custom-variant expressive {
+  @media (prefers-reduced-motion: no-preference) {
+    &:where([data-motion="expressive"], [data-motion="expressive"] *) { @slot; }
+  }
+}
+@custom-variant depth (&:where([data-look="expressive"], [data-look="expressive"] *));
 
 /* Expressive motion preset: set data-motion="expressive" on <html> or any ancestor. */
 [data-motion="expressive"] {
-  --transition-duration-fast: 200ms;
-  --transition-duration-base: 320ms;
+  --transition-duration-fast: 150ms;
+  --transition-duration-base: 240ms;
   --transition-duration-slow: 500ms;
   --transition-duration-slower: 700ms;
   --transition-duration-slowest: 900ms;
@@ -180,8 +202,8 @@
   --color-chart-grid: var(--color-base-700);
   --color-chart-axis: var(--color-base-400);
 
-  --color-glass:          rgb(255 255 255 / .07);
-  --color-glass-line:     rgb(255 255 255 / .18);
+  --color-glass:          rgb(30 41 59 / .78);
+  --color-glass-line:     rgb(255 255 255 / .10);
   --color-shade:          rgb(0 0 0 / .45);
   --color-shade-strong:   rgb(0 0 0 / .72);
   color-scheme: dark;

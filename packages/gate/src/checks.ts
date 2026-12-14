@@ -8,7 +8,7 @@ export const adapter: 'vue' | 'blade' = process.env.GATE_ADAPTER === 'blade' ? '
 
 /**
  * GATE_PRESET=expressive runs every check with data-motion="expressive" and data-look="expressive" on <html>
- * (the expressive layer on). Screenshots then go to output/expressive/.
+ * (the expressive layer on, set by the docs pages from the URL). Screenshots then go to output/expressive/.
  */
 export const preset: 'calm' | 'expressive' = process.env.GATE_PRESET === 'expressive' ? 'expressive' : 'calm'
 
@@ -18,18 +18,18 @@ export const preset: 'calm' | 'expressive' = process.env.GATE_PRESET === 'expres
  */
 export const parity = process.env.GATE_PARITY === '1'
 
+const look = preset === 'expressive' ? '&look=expressive' : ''
+
 export const exampleUrl = (example: string, theme: 'light' | 'dark' = 'light') =>
   adapter === 'blade'
-    ? `/blade/${example}.html?theme=${theme}&motion=${preset}&dir=ltr`
-    : `/?example=${example}&theme=${theme}&motion=${preset}&dir=ltr`
+    ? `/blade/${example}.html?theme=${theme}&motion=${preset}${look}&dir=ltr`
+    : `/?example=${example}&theme=${theme}&motion=${preset}${look}&dir=ltr`
 
 /** Open an example and wait for its root to have content. Collects console errors and page errors. */
 export async function openExample(page: Page, example: string, theme: 'light' | 'dark' = 'light') {
   const errors: string[] = []
   page.on('console', (m) => m.type() === 'error' && errors.push(`console.error: ${m.text()}`))
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`))
-  // The docs pages set data-motion from the URL; data-look has no URL switch, so the preset sets it here.
-  if (preset === 'expressive') await page.addInitScript(() => document.documentElement.setAttribute('data-look', 'expressive'))
   await page.goto(exampleUrl(example, theme))
   await expect(page.locator('[data-example-root] > *').first()).toBeAttached()
   // Charts draw after their library loads (a dynamic import), so every check waits for each chart host to have
