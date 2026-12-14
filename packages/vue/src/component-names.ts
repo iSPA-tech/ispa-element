@@ -45,6 +45,7 @@ export const COMPONENT_NAMES = [
   'IRadioButton',
   'IRadioGroup',
   'IRangePicker',
+  'IRate',
   'IResult',
   'ISegmented',
   'ISelect',
