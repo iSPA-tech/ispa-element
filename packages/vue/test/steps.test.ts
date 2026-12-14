@@ -44,7 +44,7 @@ describe('ISteps', () => {
     expect(icons[0]!.find('svg').exists()).toBe(true)
     expect(icons[1]!.text()).toBe('2')
     expect(icons[3]!.text()).toBe('4')
-    expect(make({ current: 0, status: 'error' }).get('[data-part="icon"] svg').exists()).toBe(true)
+    expect(make({ current: 0, status: 'error' }).find('[data-part="icon"] svg').exists()).toBe(true)
   })
 
   it('small has the smaller icon, and the last step has no connector', () => {
