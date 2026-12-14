@@ -270,6 +270,8 @@ describe('IForm', () => {
   it('a horizontal item row wraps, as ant-design rows do', () => {
     mountForm(`<IForm :model="{}" layout="horizontal"><IFormItem label="Time"><input /></IFormItem></IForm>`, () => ({}))
     expect(document.querySelector('[data-part="row"]')!.className).toContain('flex-wrap')
+    // The control's basis is its content (ant-design's flex: 1 1 auto), so a control that does not fit wraps.
+    expect(document.querySelector('[data-part="control"]')!.className).toContain('flex-[1_1_auto]')
   })
 
   it('form text takes ant-design line height as a ratio at zero specificity', () => {
@@ -292,7 +294,7 @@ describe('IForm', () => {
     const a = document.getElementById('a')!
     // The default gap is only zero-specificity classes, so the page's mb-2 wins.
     expect(a.className.split(' ').filter((c) => /mb-/.test(c))).toEqual(
-      expect.arrayContaining(['mb-2', '[:where(:not([class*=space-y-]):not(.i-box)>&)]:mb-6', '[:where(:not(.i-box)>&:last-child)]:mb-6']),
+      expect.arrayContaining(['mb-2', '[:where(:not([class*=space-y-])>&:not(:last-child))]:mb-6', '[:where(:not(.i-box)>&:last-child)]:mb-6']),
     )
     expect(a.className).not.toMatch(/(^| )mb-6( |$)/)
     await formRef.value!.validate().catch(() => {})

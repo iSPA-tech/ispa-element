@@ -45,9 +45,10 @@ const props = defineProps({
 
 // antd's 24px item gap at zero specificity, like antd's layered style: a margin
 // class on the item wins, and a parent's space-y-* replaces it (pages tighten a
-// column of fields that way) except on the last child, as with antd. An i-box
-// spaces its children and zeroes the last one's margin, so it counts as such a parent.
-const BOTTOM_GAP = '[:where(:not([class*=space-y-]):not(.i-box)>&)]:mb-6 [:where(:not(.i-box)>&:last-child)]:mb-6'
+// column of fields that way) except on the last child, as with antd. In an i-box
+// the items keep the gap (the box's own spacing lost to antd's margin) but the last
+// one has none, as the box's last-child rule beat antd's margin.
+const BOTTOM_GAP = '[:where(:not([class*=space-y-])>&:not(:last-child))]:mb-6 [:where(:not(.i-box)>&:last-child)]:mb-6'
 const HELP_GAP = '[:where(&)]:mb-0'
 
 const slots = useSlots()
@@ -228,7 +229,7 @@ function focusControl(event: MouseEvent) {
           <span v-if="!vertical" aria-hidden="true" class="relative -top-px ms-0.5 me-2" :class="showColon ? '' : 'invisible'">:</span>
         </label>
       </div>
-      <div ref="controlEl" data-part="control" class="flex min-w-0 flex-auto flex-col" :class="!vertical && (wrapperCol?.class ?? '')">
+      <div ref="controlEl" data-part="control" class="flex min-w-0 flex-[1_1_auto] flex-col" :class="!vertical && (wrapperCol?.class ?? '')">
         <div class="relative flex min-h-8 items-center" data-part="control-input">
           <div class="max-w-full flex-auto"><slot /></div>
         </div>
