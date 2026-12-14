@@ -29,6 +29,58 @@ final class Support
 
     private static int $serial = 0;
 
+    /** A `descriptions-item` writes itself as one marker comment; `descriptions` reads the markers back out of its slot. */
+    public static function pairMarker(?string $label, ?int $span, string $content): string
+    {
+        return '<!--ispa-pair:'.base64_encode((string) json_encode(['label' => $label, 'span' => $span, 'content' => $content])).'-->';
+    }
+
+    /**
+     * The pairs of a rendered `descriptions` slot, in order.
+     *
+     * @return list<array{label: ?string, span: ?int, content: string}>
+     */
+    public static function readPairs(string $html): array
+    {
+        preg_match_all('/<!--ispa-pair:([A-Za-z0-9+\/=]+)-->/', $html, $matches);
+
+        return array_map(fn (string $encoded) => json_decode(base64_decode($encoded), true), $matches[1]);
+    }
+
+    /**
+     * Lay pairs out in rows of `$columns` columns by the ant-design rule: a pair that does not fit starts a new row,
+     * the last pair of a row fills it. The PHP twin of `toRows` in `i-descriptions.vue`.
+     *
+     * @param  list<array{label: ?string, span: ?int, content: string}>  $pairs
+     * @return list<list<array{pair: array, span: int}>>
+     */
+    public static function descriptionRows(array $pairs, int $columns): array
+    {
+        $rows = [];
+        $row = [];
+        $rest = $columns;
+        $last = count($pairs) - 1;
+        foreach (array_values($pairs) as $index => $pair) {
+            $raw = ($pair['span'] ?? 0) ?: null;
+            $merged = $raw ?: 1;
+            $fill = fn (?int $span) => ['pair' => $pair, 'span' => $span === null || $span > $rest ? $rest : $span];
+            if ($index === $last) {
+                $row[] = $fill($raw);
+                $rows[] = $row;
+            } elseif ($merged < $rest) {
+                $rest -= $merged;
+                $row[] = ['pair' => $pair, 'span' => $merged];
+            } else {
+                $row[] = $fill($merged);
+                $rows[] = $row;
+                $row = [];
+                $rest = $columns;
+            }
+        }
+
+        return $rows;
+    }
+
     /** An id that is unique in this response, for example `ispa-switch-3`. */
     public static function id(string $prefix): string
     {

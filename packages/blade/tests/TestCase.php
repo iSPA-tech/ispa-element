@@ -69,7 +69,7 @@ abstract class TestCase extends Orchestra
             'avatar' => "<x-ispa::avatar alt=\"Minh Vuong\" {$attributes} />",
             'icon' => "<x-ispa::icon icon=\"check\" {$attributes} />",
             'descriptions' => "<x-ispa::descriptions bordered {$attributes}><x-ispa::descriptions-item label=\"Name\">Linh</x-ispa::descriptions-item><x-ispa::descriptions-item label=\"City\" :span=\"2\">Hue</x-ispa::descriptions-item></x-ispa::descriptions>",
-            'descriptions-item' => "<x-ispa::descriptions-item label=\"Name\" {$attributes}>Linh</x-ispa::descriptions-item>",
+            'descriptions-item' => "<x-ispa::descriptions :column=\"1\" {$attributes}><x-ispa::descriptions-item label=\"Name\">Linh</x-ispa::descriptions-item></x-ispa::descriptions>",
             'list' => "<x-ispa::list {$attributes}><x-ispa::list-item>One</x-ispa::list-item><x-ispa::list-item>Two</x-ispa::list-item></x-ispa::list>",
             'list-item' => "<x-ispa::list-item {$attributes}>One<x-slot:actions>Edit</x-slot:actions></x-ispa::list-item>",
             'list-item-meta' => "<x-ispa::list-item-meta title=\"Question\" description=\"Type: text\" {$attributes} />",

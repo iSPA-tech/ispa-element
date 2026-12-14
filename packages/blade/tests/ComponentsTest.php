@@ -251,6 +251,39 @@ class ComponentsTest extends TestCase
         $this->assertSame(1, $this->dom($this->render('<x-ispa::attention-strip :max="1" :items="[[\'key\' => \'a\', \'route\' => \'/a\', \'count\' => 1], [\'key\' => \'b\', \'route\' => \'/b\', \'count\' => 2]]" />'))->query('//*[@role="listitem"]')->length);
     }
 
+    public function test_descriptions_lays_out_rows_like_the_vue_list(): void
+    {
+        $items = '<x-ispa::descriptions-item label="A">1</x-ispa::descriptions-item><x-ispa::descriptions-item label="B">2</x-ispa::descriptions-item><x-ispa::descriptions-item label="C">3</x-ispa::descriptions-item><x-ispa::descriptions-item label="D" :span="2">4</x-ispa::descriptions-item><x-ispa::descriptions-item label="E">5</x-ispa::descriptions-item>';
+
+        // A number draws the table: three columns, the fourth item takes two, the last one fills its row.
+        $plain = $this->dom($this->render("<x-ispa::descriptions :column=\"3\">{$items}</x-ispa::descriptions>"));
+        $this->assertSame(2, $plain->query('//table//tr')->length);
+        $this->assertSame(['1', '1', '1', '2', '1'], array_map(fn (DOMElement $td) => $td->getAttribute('colspan'), iterator_to_array($plain->query('//td'))));
+
+        // Bordered: a label cell and a content cell of colspan span*2-1, and the last item fills the row.
+        $bordered = $this->dom($this->render("<x-ispa::descriptions bordered :column=\"2\"><x-ispa::descriptions-item label=\"A\">1</x-ispa::descriptions-item><x-ispa::descriptions-item label=\"B\">2</x-ispa::descriptions-item><x-ispa::descriptions-item label=\"C\">3</x-ispa::descriptions-item></x-ispa::descriptions>"));
+        $this->assertSame(['A', 'B', 'C'], array_map(fn (DOMElement $th) => trim($th->textContent), iterator_to_array($bordered->query('//th[@scope="row"]'))));
+        $this->assertSame(['1', '1', '3'], array_map(fn (DOMElement $td) => $td->getAttribute('colspan'), iterator_to_array($bordered->query('//td'))));
+
+        // A span larger than the room left fills what is left.
+        $clip = $this->dom($this->render('<x-ispa::descriptions :column="2"><x-ispa::descriptions-item label="A">1</x-ispa::descriptions-item><x-ispa::descriptions-item label="B" :span="3">2</x-ispa::descriptions-item></x-ispa::descriptions>'));
+        $this->assertSame(['1', '1'], array_map(fn (DOMElement $td) => $td->getAttribute('colspan'), iterator_to_array($clip->query('//td'))));
+
+        // A map draws the grid: every item carries a column span for each screen, and the last item of a row fills it.
+        $grid = $this->dom($this->render("<x-ispa::descriptions :column=\"['xs' => 1, 'sm' => 2, 'lg' => 3]\">{$items}</x-ispa::descriptions>"));
+        $this->assertSame(1, $grid->query('//dl')->length);
+        $classes = array_map(fn (DOMElement $div) => $div->getAttribute('class'), iterator_to_array($grid->query('//dl/div')));
+        $this->assertCount(5, $classes);
+        // sm (2 columns): A B | C D(2 > 1 left, fills) | E (last, fills the row of 2).
+        $this->assertStringContainsString('sm:col-span-1', $classes[0]);
+        $this->assertStringContainsString('sm:col-span-1', $classes[3]);
+        $this->assertStringContainsString('sm:col-span-2', $classes[4]);
+        // lg (3 columns): A B C | D(2) E(1).
+        $this->assertStringContainsString('lg:col-span-2', $classes[3]);
+        $this->assertStringContainsString('lg:col-span-1', $classes[4]);
+        $this->assertStringContainsString('col-span-1', $classes[4]);
+    }
+
     public function test_two_instances_have_distinct_ids(): void
     {
         foreach (self::COMPONENTS as $id) {
