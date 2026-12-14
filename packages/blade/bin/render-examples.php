@@ -58,6 +58,7 @@ foreach (glob($source.'/*/*.blade.php') as $file) {
 
     $body = trim(Blade::render($blade));
     $toast = trim(Blade::render('<x-ispa::toast />'));
+    $strings = trim(Blade::render('<x-ispa::strings />'));
     $title = htmlspecialchars("{$id}/{$name} (Blade)");
     $page = <<<HTML
     <!doctype html>
@@ -76,6 +77,7 @@ foreach (glob($source.'/*/*.blade.php') as $file) {
         </main>
         <!-- One toast host for the page, outside the example root: it is fixed to the viewport. -->
     {$toast}
+    {$strings}
       </body>
     </html>
 

@@ -38,4 +38,30 @@ class StringsTest extends TestCase
 
         return $flat;
     }
+
+    public function test_strings_tag_gives_the_javascript_strings_in_the_page_language(): void
+    {
+        $json = fn () => json_decode((string) preg_replace('/^.*?<script[^>]*data-ispa-strings[^>]*>(.*?)<\/script>.*$/s', '$1', $this->render('<x-ispa::strings />')), true);
+
+        $this->assertStringContainsString('type="application/json"', $this->render('<x-ispa::strings />'));
+        $this->assertSame('OK', $json()['confirm.ok']);
+        $this->assertSame('Dismiss', $json()['notification.dismiss']);
+
+        $this->app->setLocale('vi');
+        $this->assertSame(['confirm.ok' => 'Đồng ý', 'confirm.cancel' => 'Hủy', 'notification.dismiss' => 'Đóng thông báo'], $json());
+        // Readable as written, not as \uXXXX escapes, and safe inside a script element.
+        $this->assertStringContainsString('Đồng ý', $this->render('<x-ispa::strings />'));
+        $this->assertStringNotContainsString('</script><', $this->render('<x-ispa::strings />'));
+    }
+
+    public function test_every_string_the_plugin_builds_is_in_the_strings_tag(): void
+    {
+        $listed = array_keys(\IspaTech\Element\Blade\Support::JS_STRINGS);
+        foreach (glob(__DIR__.'/../../alpine/src/*.ts') as $file) {
+            preg_match_all("/uiString\('([a-z.\-_]+)'/", (string) file_get_contents($file), $matches);
+            foreach ($matches[1] as $key) {
+                $this->assertContains($key, $listed, basename($file).": uiString('{$key}') is not in Support::JS_STRINGS");
+            }
+        }
+    }
 }

@@ -19,6 +19,8 @@ The service provider is discovered automatically. In the CSS entry, add the toke
 @source "../vendor/ispa-tech/element-blade/resources/views";
 ```
 
+Put `<x-ispa::strings />` once in the layout (anywhere in the page): it writes the texts that JavaScript-built UI needs (the OK and Cancel of `$ispaConfirm`, the dismiss button of `$ispaNotify`) in the application language. Without it those texts are English.
+
 In the JavaScript entry:
 
 ```js
@@ -46,6 +48,7 @@ Alpine.start()
 - Every component renders its final state on the server. A page is readable and usable before Alpine starts.
 - `segmented`, `switch` and a dismissible `alert` bind their value with `x-model` on the tag and dispatch `change` (or `close`).
 - Put one `<x-ispa::toast />` in the layout; raise a message with `$ispaToast.success('Saved')`.
+- With `x-model` on a component (they declare `x-modelable`), do not give the page variable the same name as the component's own property on the same element (`open` on dropdown, popover, popconfirm and tooltip; `value` on the form controls): the expression would bind the component to itself. Use `isOpen`, `selected`, and so on.
 - There is no router: `to` (a string) and `href` on `button` and `stat-tile` make a plain link.
 - Not in Blade yet: the small chart of the stat tile (`spark`, `spark-slot`), `icon`, `chart`, `attention-strip`, `stat-strip`.
 

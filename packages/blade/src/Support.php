@@ -29,6 +29,16 @@ final class Support
 
     private static int $serial = 0;
 
+    /**
+     * The lang strings that UI built in JavaScript uses (the confirm dialog, the notification host): the key the plugin asks
+     * for, and the lang key it is translated from. `<x-ispa::strings />` writes them for the page language.
+     */
+    public const JS_STRINGS = [
+        'confirm.ok' => 'ispa-element::element.confirm.ok',
+        'confirm.cancel' => 'ispa-element::element.confirm.cancel',
+        'notification.dismiss' => 'ispa-element::element.notification.dismiss',
+    ];
+
     // The shared look of the form controls, from `packages/vue/src/control-size.ts` (literal class names so the Tailwind scanner finds them).
     public const CONTROL_HEIGHT = ['xs' => 'h-6', 'sm' => 'h-7', 'base' => 'h-8', 'md' => 'h-9', 'lg' => 'h-10'];
 
