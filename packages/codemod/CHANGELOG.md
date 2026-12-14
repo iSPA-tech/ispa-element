@@ -1,5 +1,66 @@
 # @ispa-tech/element-codemod
 
+## 2026.12.0
+
+### Minor Changes
+
+- 783b135: First release of `@ispa-tech/element-codemod`: `element-codemod inventory` counts Ant Design Vue elements with their attributes, events and slots, and `element-codemod rewrite` turns the elements and imports that the contracts map into element components, leaving every use it cannot map untouched and reported.
+- 16cd0e5: The codemod rewrites antd layout tags to a `div` with Tailwind utilities: `a-space` (inline-flex, gap from `size`, `direction`, `wrap`, `align`), `a-row` (24-column grid, `gutter` as gap) and `a-col` (`span`, `offset` and the responsive spans at antd's breakpoints). A dynamic value, an unknown attribute and the `a-layout` page shell are reported for a person.
+- 27b0a03: Input family: `i-input` (text, password with a show and hide button, search with a search button; clear button, character count, prefix and suffix slots, addons), `i-textarea` (rows or `autoSize`) and `i-input-number` (limits, step, precision, formatter and parser). Every input reports change and blur to the form item around it through the new plugin option `formField`; with ant-design-vue forms, pass `Form.useInjectFormItemContext`.
+  
+  One height scale for every control: `xs` 26px, `sm` 28px, `base` 32px, `md` 36px, `lg` 40px. `i-button` gains `base`; the inputs default to it.
+  
+  Contracts: a `replaces` block may carry `values` (a value table per prop) and `adds` (attributes the new element gets), and `also_replaces` maps more antd tags to the same component. The codemod applies them: `a-input-password` becomes `<i-input type="password">`, and ant-design's `small`, `middle` and `large` become `xs`, `base` and `lg`.
+
+### Patch Changes
+
+- 381fdcb: `i-button` (Vue and Blade) gains the `text` variant: ant-design's text button, with the full text colour, no edge and a soft fill on hover. The `a-button` mapping keeps `type="text"` as `text`, and a `type` ant-design does not know becomes `default`, as ant-design renders it: a value table may carry `'*'` for every value it does not list.
+- 462f134: `i-checkbox`, `i-checkbox-group`, `i-radio`, `i-radio-group` and `i-radio-button`: native inputs with the element look. A radio group is one tab stop whose arrow keys move and choose; with `optionType="button"` or `i-radio-button` children it renders joined segments on the control scale, `outline` or `solid`.
+  
+  `i-button` (Vue and Blade) takes the ant-design-vue button styles: `link` and `dashed` variants, the `danger` and `ghost` modifiers, and an `icon` prop. Its contract has a `replaces` block for `a-button`: `type` becomes `variant`, `htmlType` becomes `native-type`, sizes go to the control scale, and a button without a size gets `size="base"`.
+- 08cdb23: A bound value goes through a contract's value table only where it is a value of the expression: the whole expression, a branch of a ternary, or a fallback after `||` or `??`. A literal that is compared or passed to a call stays as it is. Before, `:type="status === 'pending' ? 'primary' : 'default'"` came out with `'pending'` replaced by the table's catch-all value.
+- d10dac5: The `a-empty` contract maps `description` to the `title` of `i-empty`, so a migrated empty state shows its one message once. The codemod leaves an element alone, and reports it, when `<script setup>` binds a name Vue would render for the new tag (an `iAlert` helper next to `<i-alert>`).
+- c8c9f8b: `Modal.info`, `Modal.success`, `Modal.warning` and `Modal.error` raise the confirm dialog with one button, for a message to acknowledge, with the ant-design-vue signatures (`confirm` takes `okCancel: false` and `type`). The codemod moves a `Modal` import that uses them.
+- 9f26842: `i-select` and `i-auto-complete`, on a new core `createListbox` (active option, keys, type-ahead and the window of rows for a long list).
+  
+  `i-select`: one value, `multiple` or `tags`; options from `options` (with `fieldNames` and groups) or from `i-select-option` and `i-select-opt-group` children; `showSearch` with `filterOption` and `optionFilterProp`; `allowClear`, `loading`, `notFoundContent`, `maxTagCount`, `labelInValue`, `tokenSeparators`; the `option`, `tagRender` and `notFoundContent` slots. The input is a combobox whose list is a listbox; above 200 options only the rows near the scroll position are in the document.
+  
+  `i-auto-complete`: a text field with suggestions; any text is a value.
+  
+  Both report change and blur to the form item through the `formField` plugin option, use the control height scale, and have `replaces` blocks for `a-select`, `a-select-option`, `a-select-opt-group` and `a-auto-complete`.
+- 564c983: `i-switch` emits `toggle` (value, event) when a person toggles it. The codemod maps an ant-design-vue `@change` listener to `@toggle`, not to `@update:modelValue`: the normalisation on mount also emits `update:modelValue`, so a save handler there ran when the page opened.
+- Updated dependencies [a69d48f]
+- Updated dependencies [46db6b3]
+- Updated dependencies [fb8cbfc]
+- Updated dependencies [a4a3382]
+- Updated dependencies [381fdcb]
+- Updated dependencies [462f134]
+- Updated dependencies [d10dac5]
+- Updated dependencies [da970d4]
+- Updated dependencies [a2aeab2]
+- Updated dependencies [2dad2d4]
+- Updated dependencies [8509840]
+- Updated dependencies [b0fced6]
+- Updated dependencies [48f206e]
+- Updated dependencies [bae8302]
+- Updated dependencies [30d454a]
+- Updated dependencies [27b0a03]
+- Updated dependencies [190a4d6]
+- Updated dependencies [011c208]
+- Updated dependencies [c8c9f8b]
+- Updated dependencies [c749665]
+- Updated dependencies [551bb6f]
+- Updated dependencies [d6fe1b3]
+- Updated dependencies [7868b20]
+- Updated dependencies [f6fe750]
+- Updated dependencies [9f26842]
+- Updated dependencies [564c983]
+- Updated dependencies [b53950d]
+- Updated dependencies [31c144b]
+- Updated dependencies [0d40a7d]
+- Updated dependencies [0521547]
+  - @ispa-tech/element-contracts@2.0.0
+
 ## 2.0.0-next.11
 
 ### Patch Changes
