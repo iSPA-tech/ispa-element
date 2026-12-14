@@ -8,6 +8,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch, type FunctionalComponent, type VNode } from 'vue'
 import { useIspaConfig } from '../config'
+import { CONFIRM_POP, GLASS } from '../expressive-classes'
 import { confirmStore, type ConfirmEntry } from '../confirm'
 import { STATUS_ICONS } from '../icons'
 import IButton from './i-button.vue'
@@ -120,6 +121,7 @@ function cancel() {
   <dialog
     :ref="setDialog"
     class="i-confirm m-auto w-104 max-w-[calc(100vw-2rem)] rounded-xl bg-surface p-0 text-ink shadow-lg inset-ring inset-ring-border backdrop:bg-shade-strong open:animate-fade-in"
+    :class="[CONFIRM_POP, GLASS]"
     role="alertdialog"
     :aria-labelledby="current?.config.title ? ids.title : undefined"
     :aria-describedby="current?.config.content ? ids.content : undefined"

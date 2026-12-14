@@ -80,3 +80,7 @@ The component never closes itself: the close button, a click on the dark area an
 - `bodyStyle` is an object of CSS properties set on the body element. `headerStyle`, `maskStyle` (the dark area) and
   `contentWrapperStyle` (the panel) work the same way on their parts, all with `important`; `headerStyle` of
   `{ display: 'none' }` hides the header. `rootClassName` is added to the root `<dialog>`.
+
+## Expressive
+
+Under `data-motion="expressive"` the panel slides in from its edge (`animate-drawer-in`, 280ms, `ease-smooth`; a spring would overshoot past the screen edge) and the dark area fades in over 200ms. There is no exit animation.

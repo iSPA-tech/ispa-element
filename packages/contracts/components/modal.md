@@ -90,3 +90,7 @@ ant-design's modal works.
 - `fullscreen` makes the panel fill the viewport: no width, top offset, margin or radius, a flex column whose body takes
   the remaining height and scrolls, with the header and the footer in place.
 - `bodyStyle` is an object of CSS properties set on the body element.
+
+## Expressive
+
+Under `data-motion="expressive"` the panel pops in (`animate-pop-in`, 220ms, spring) and the dark area fades in over 200ms. Under `data-look="expressive"` nothing changes. There is no exit animation.

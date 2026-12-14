@@ -6,6 +6,7 @@
   Docs: https://element.ispa.io/components/tooltip
 -->
 <script setup lang="ts">
+import { PANEL_POP } from '../expressive-classes'
 import { floatTarget } from '../overlays-float'
 import { anchorTo, type Placement } from '@ispa-tech/element-core'
 import { computed, onBeforeUnmount, ref, useId, useSlots, watch, type PropType } from 'vue'
@@ -122,6 +123,7 @@ onBeforeUnmount(() => {
       :id="id"
       :ref="setFloating"
       class="i-tooltip fixed top-0 left-0 z-2100 w-max max-w-xs animate-fade-in rounded-md bg-ink px-2 py-1 text-xs font-medium wrap-break-word text-surface shadow-md"
+      :class="PANEL_POP"
       role="tooltip"
       v-bind="$attrs"
       @mouseenter="stay"

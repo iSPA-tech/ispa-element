@@ -9,6 +9,7 @@
 // Antd footprints (4.2.6): header padding 16px 24px with a bottom border, title 16px/600 line height 1.5, the close
 // button before the title with 12px after it, body padding 24px, footer padding 8px 16px with a top border, 378px
 // wide (or high). The dark area is black at 45%, as ant-design's mask, in both themes.
+import { DRAWER_FROM, MODAL_MASK } from '../expressive-classes'
 import { computed, onUpdated, ref, shallowRef, useId, useSlots, watch, watchPostEffect, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { applyImportant, cssLength, useModalDialog } from '../composables/modal-dialog'
@@ -81,7 +82,7 @@ const PLACEMENT: Record<string, string> = {
   top: 'mb-auto w-full',
   bottom: 'mt-auto w-full',
 }
-const placementClass = computed(() => PLACEMENT[props.placement] ?? PLACEMENT.right)
+const placementClass = computed(() => [PLACEMENT[props.placement] ?? PLACEMENT.right, DRAWER_FROM[props.placement] ?? DRAWER_FROM.right])
 
 const root = shallowRef<HTMLElement | null>(null)
 const setRoot = (el: unknown) => {
@@ -144,7 +145,7 @@ const hasFooter = computed(() => Boolean(props.footer) || Boolean(slots.footer))
       v-if="built"
       :ref="setRoot"
       class="i-drawer fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden bg-black/45 p-0 text-ink open:animate-fade-in"
-      :class="rootClassName"
+      :class="[MODAL_MASK, rootClassName]"
       data-part="root"
       :aria-labelledby="hasTitle ? titleId : undefined"
       @cancel="onCancel"

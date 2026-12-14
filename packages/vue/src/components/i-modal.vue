@@ -9,6 +9,7 @@
 // Antd footprints (4.2.6): panel padding 20px 24px, radius 8px, header margin-bottom 8px, title 16px/600 with line
 // height 1.5, body 14px/1.5715, footer margin-top 12px with 8px between buttons, close button 22px at 17px from the
 // top and the end edge, 100px from the top unless centered, 24px below. The dark area is black at 45%, as ant-design's mask, in both themes.
+import { MODAL_MASK, MODAL_POP } from '../expressive-classes'
 import { computed, nextTick, onUpdated, ref, shallowRef, useAttrs, useId, useSlots, watch, watchPostEffect, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { applyImportant, cssLength, useModalDialog } from '../composables/modal-dialog'
@@ -122,7 +123,7 @@ const okVariant = computed(() => (props.okType === 'primary' ? 'primary' : 'defa
       v-if="built"
       :ref="setDialog"
       class="i-modal fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden bg-black/45 p-0 text-ink open:animate-fade-in"
-      :class="wrapClassName"
+      :class="[MODAL_MASK, wrapClassName]"
       data-part="root"
       :aria-labelledby="hasTitle ? titleId : undefined"
       @cancel="onCancel"
@@ -135,7 +136,7 @@ const okVariant = computed(() => (props.okType === 'primary' ? 'primary' : 'defa
             v-bind="attrs"
             :ref="setPanel"
             class="i-modal__panel relative min-w-0 bg-surface px-6 py-5 text-sm leading-[1.5715] text-ink shadow-lg"
-            :class="fullscreen ? 'flex h-full w-screen max-w-none flex-col rounded-none' : 'max-w-[calc(100vw-32px)] rounded-lg'"
+            :class="[MODAL_POP, fullscreen ? 'flex h-full w-screen max-w-none flex-col rounded-none' : 'max-w-[calc(100vw-32px)] rounded-lg']"
             data-part="panel"
           >
             <div v-if="hasTitle" class="mb-2 shrink-0" data-part="header">

@@ -9,6 +9,7 @@
 import type { Placement } from '@ispa-tech/element-core'
 import { computed, shallowRef, useId, useSlots, watchPostEffect, type PropType } from 'vue'
 import { applyImportant } from '../composables/modal-dialog'
+import { GLASS, PANEL_POP } from '../expressive-classes'
 import { triggerNames, useFloatingPanel } from '../overlays-float'
 
 // The component renders no element around the trigger, so attributes go to the panel.
@@ -74,7 +75,7 @@ watchPostEffect(() => {
       v-if="shown"
       :ref="setPanel"
       class="i-popover fixed top-0 left-0 z-2100 w-max max-w-[min(90vw,32rem)] animate-fade-in rounded-lg bg-surface p-3 text-sm text-ink shadow-lg inset-ring inset-ring-border"
-      :class="overlayClassName"
+      :class="[PANEL_POP, GLASS, overlayClassName]"
       role="dialog"
       :aria-labelledby="hasTitle ? titleId : undefined"
       v-bind="$attrs"

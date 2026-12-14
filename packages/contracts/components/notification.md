@@ -77,3 +77,7 @@ so a page changes only its import:
 
 Two hidden live regions announce each notification once: `error` assertively, the others politely. The
 announcement is the title followed by the description.
+
+## Expressive
+
+Under `data-motion="expressive"` a notification slides in over 280ms. Under `data-look="expressive"` its card is a frosted surface.

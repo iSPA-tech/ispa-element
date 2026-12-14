@@ -61,3 +61,7 @@ The padding is 12px, the radius 8px, the title 14px semibold with 8px under it, 
   the panel with `important`; ant-design's outer and inner layers are one panel here, and the inner style wins.
   `zIndex` is not supported: the panel lives in the top layer or in the dialog.
 - Inside an open dialog the panel is placed inside that dialog.
+
+## Expressive
+
+Under `data-motion="expressive"` the panel fades and scales in from its anchor (`animate-pop-in`, 160ms), with its scale origin following `data-placement`, so a panel that flipped above its anchor grows from the bottom. Under `data-look="expressive"` it is a frosted surface (`bg-glass`, `backdrop-blur-sm`, `inset-ring-glass-line`, `shadow-lift`). It has no exit animation: closing removes it at once, so no half-faded panel is left behind.

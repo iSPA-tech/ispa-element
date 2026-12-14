@@ -66,3 +66,7 @@ the trigger opens nothing. Use `confirm()` (the modal dialog) when the question 
 - OK emits `confirm`. When the listener returns a promise, OK shows a spinner until it settles, then the
   popconfirm closes; a rejection is handled and it closes too.
 - When it closes, the focus returns to the trigger.
+
+## Expressive
+
+Under `data-motion="expressive"` the panel fades and scales in from its anchor (`animate-pop-in`, 160ms), with its scale origin following `data-placement`, so a panel that flipped above its anchor grows from the bottom. Under `data-look="expressive"` it is a frosted surface (`bg-glass`, `backdrop-blur-sm`, `inset-ring-glass-line`, `shadow-lift`). It has no exit animation: closing removes it at once, so no half-faded panel is left behind.

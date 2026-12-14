@@ -45,6 +45,8 @@ export const gateActions = [
     const field = (await page.locator('.i-select', { has: city }).boundingBox())!
     // The list is hidden until it has its place, so the first box seen is the placed one.
     await expect(page.getByRole('listbox')).toBeVisible()
+    // With the expressive layer on the list scales in; the box is read once the entry animation has finished.
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState === 'finished' || a.effect?.getComputedTiming().iterations === Infinity), null, { polling: 'raf' })
     const list = (await page.getByRole('listbox').boundingBox())!
     expect(list.y).toBeGreaterThanOrEqual(field.y + field.height)
     expect(list.width).toBeGreaterThanOrEqual(field.width)

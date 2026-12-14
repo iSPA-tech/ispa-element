@@ -8,6 +8,7 @@
 <script setup lang="ts">
 import type { Placement } from '@ispa-tech/element-core'
 import { provide, type PropType } from 'vue'
+import { PANEL_POP } from '../expressive-classes'
 import { triggerNames, useFloatingPanel } from '../overlays-float'
 import { DROPDOWN_KEY } from '../overlays-menu'
 
@@ -52,7 +53,7 @@ provide(DROPDOWN_KEY, { close: () => set(false) })
 <template>
   <TriggerSlot><slot /></TriggerSlot>
   <Teleport :to="target()">
-    <div v-if="shown" :ref="setPanel" class="i-dropdown fixed top-0 left-0 z-2100 w-max animate-fade-in" v-bind="$attrs" @mouseenter="stay" @mouseleave="closeSoon">
+    <div v-if="shown" :ref="setPanel" class="i-dropdown fixed top-0 left-0 z-2100 w-max animate-fade-in" :class="PANEL_POP" v-bind="$attrs" @mouseenter="stay" @mouseleave="closeSoon">
       <slot name="overlay" />
     </div>
   </Teleport>

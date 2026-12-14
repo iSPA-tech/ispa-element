@@ -1,4 +1,5 @@
 import { Fragment, type InjectionKey, type Ref, type VNode } from 'vue'
+import { GLASS } from './expressive-classes'
 import { textOf } from './select-options'
 
 /** What a menu item click carries, as in ant-design (without `item`; `keyPath` has the one key: there are no sub menus). */
@@ -41,7 +42,7 @@ export function readMenuItems(nodes: VNode[], isItem: (type: unknown) => boolean
 
 // Literal class names, so the Tailwind scanner finds them.
 export const MENU_ROOT: Record<MenuContext['look'], string> = {
-  dropdown: 'm-0 list-none rounded-lg bg-surface p-1 text-sm text-ink shadow-lg inset-ring inset-ring-border outline-none',
+  dropdown: 'm-0 list-none rounded-lg bg-surface p-1 text-sm text-ink shadow-lg inset-ring inset-ring-border outline-none ' + GLASS,
   standalone: 'm-0 list-none p-0 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
   inline: 'm-0 list-none p-0 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
 }

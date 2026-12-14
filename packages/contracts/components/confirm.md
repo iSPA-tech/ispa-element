@@ -80,3 +80,7 @@ appears. A second dialog raised while one is open shows on top; the first comes 
   stops, and the rejection is handled: nothing is thrown.
 - While `onOk` is pending, Cancel and Escape do nothing.
 - When the dialog closes, the focus returns to the element that had it before.
+
+## Expressive
+
+Under `data-motion="expressive"` the dialog pops in (`animate-pop-in`, 220ms, spring). Under `data-look="expressive"` it is a frosted surface. There is no exit animation.

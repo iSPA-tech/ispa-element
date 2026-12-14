@@ -6,6 +6,7 @@
   Docs: https://element.ispa.io/components/auto-complete
 -->
 <script setup lang="ts">
+import { GLASS, OPTION_STAGGER, PANEL_POP, STAGGER_LIMIT } from '../expressive-classes'
 import { floatTarget } from '../overlays-float'
 import { anchorTo, createListbox } from '@ispa-tech/element-core'
 import { computed, nextTick, onBeforeUnmount, ref, useAttrs, useId, watch, type PropType } from 'vue'
@@ -219,6 +220,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
         :id="`${id}-list`"
         ref="panel"
         class="i-select-list fixed top-0 left-0 z-2100 max-h-64 animate-fade-in overflow-y-auto not-data-placement:invisible rounded-lg bg-surface p-1 text-sm text-ink shadow-lg inset-ring inset-ring-border"
+        :class="[PANEL_POP, GLASS]"
         role="listbox"
         :aria-label="(attrs['aria-label'] as string | undefined) ?? (placeholder || undefined)"
         @mousedown.prevent
@@ -228,7 +230,8 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
           :id="optionId(index)"
           :key="String(entry.value)"
           class="flex h-8 cursor-pointer items-center rounded-md px-3"
-          :class="[entry.disabled ? 'cursor-not-allowed text-ink-faint' : null, index === active && !entry.disabled ? 'bg-surface-sunken' : null]"
+          :class="[entry.disabled ? 'cursor-not-allowed text-ink-faint' : null, index === active && !entry.disabled ? 'bg-surface-sunken' : null, index < STAGGER_LIMIT ? OPTION_STAGGER : null]"
+          :style="index < STAGGER_LIMIT ? { '--i': index } : undefined"
           role="option"
           :aria-selected="index === active ? 'true' : 'false'"
           :aria-disabled="entry.disabled ? 'true' : undefined"

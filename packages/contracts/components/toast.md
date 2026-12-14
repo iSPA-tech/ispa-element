@@ -96,3 +96,7 @@ Do not put the only way to do something in a toast: it leaves. An Undo is fine w
 ## Reduced motion
 
 Messages appear and disappear without movement, and the loading ring stands still.
+
+## Expressive
+
+Under `data-motion="expressive"` a toast slides in over 280ms and the stack reflows with a `transform` transition (`duration-base`) when one leaves. Under `data-look="expressive"` its card is a frosted surface.

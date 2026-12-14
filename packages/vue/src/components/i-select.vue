@@ -6,6 +6,7 @@
   Docs: https://element.ispa.io/components/select
 -->
 <script setup lang="ts">
+import { GLASS, OPTION_STAGGER, PANEL_POP, STAGGER_LIMIT } from '../expressive-classes'
 import { floatTarget } from '../overlays-float'
 import { anchorTo, createListbox } from '@ispa-tech/element-core'
 import { computed, nextTick, onBeforeUnmount, ref, useAttrs, useId, useSlots, watch, type FunctionalComponent, type PropType, type VNode } from 'vue'
@@ -497,6 +498,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
         :id="`${id}-list`"
         ref="panel"
         class="i-select-list fixed top-0 left-0 z-2100 max-h-64 animate-fade-in overflow-y-auto not-data-placement:invisible rounded-lg bg-surface p-1 text-sm text-ink shadow-lg inset-ring inset-ring-border"
+        :class="[PANEL_POP, GLASS]"
         role="listbox"
         :aria-multiselectable="multiple ? 'true' : undefined"
         :aria-label="(attrs['aria-label'] as string | undefined) ?? (placeholder || undefined)"
@@ -522,7 +524,9 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
                 row.index === active && !row.entry.disabled ? 'bg-surface-sunken' : null,
                 isChosen(row.entry) ? 'bg-primary-soft font-semibold' : null,
                 row.entry.group ? 'pl-6' : null,
+                row.index < STAGGER_LIMIT ? OPTION_STAGGER : null,
               ]"
+              :style="row.index < STAGGER_LIMIT ? { '--i': row.index } : undefined"
               role="option"
               :aria-selected="isChosen(row.entry) ? 'true' : 'false'"
               :aria-disabled="row.entry.disabled ? 'true' : undefined"

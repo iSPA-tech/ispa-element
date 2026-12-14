@@ -9,6 +9,7 @@
 import type { Toast } from '@ispa-tech/element-core'
 import { nextTick, onBeforeUnmount, onMounted, ref, shallowRef, type FunctionalComponent } from 'vue'
 import { useIspaConfig } from '../config'
+import { EDGE_SLIDE, GLASS, STACK_MOVE } from '../expressive-classes'
 import { CLOSE_ICON, STATUS_ICONS } from '../icons'
 import { toastQueue, type ToastContent } from '../toast'
 
@@ -152,6 +153,7 @@ function onPointerEnd(event: PointerEvent, id: string) {
     <TransitionGroup
       tag="div"
       class="flex flex-col gap-2"
+      :move-class="STACK_MOVE"
       leave-active-class="animate-none transition-opacity duration-fast ease-standard"
       leave-to-class="opacity-0"
     >
@@ -159,6 +161,7 @@ function onPointerEnd(event: PointerEvent, id: string) {
         v-for="toast in list"
         :key="toast.id"
         class="pointer-events-auto flex translate-x-(--dx) touch-pan-y animate-slide-in items-start gap-3 rounded-lg bg-surface p-3 text-sm text-ink shadow-lg inset-ring inset-ring-border"
+        :class="[EDGE_SLIDE, GLASS]"
         :data-id="toast.id"
         :data-variant="toast.variant"
         data-part="toast"

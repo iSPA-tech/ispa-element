@@ -49,3 +49,7 @@ There is no `items` array prop and no `openKeys`: no page used them. `mode="inli
 - The focus moves from item to item (roving focus). A disabled item is skipped and gives no click.
 - Look inside a dropdown: container padding 4px, radius 8px, shadow; item padding 5px 12px, line height 22px,
   radius 4px; danger items in the danger color; hover tint.
+
+## Expressive
+
+Under `data-look="expressive"` a menu inside a dropdown is a frosted surface (see dropdown). A standalone or inline menu is unchanged.

@@ -6,6 +6,7 @@
   Docs: https://element.ispa.io/components/popconfirm
 -->
 <script setup lang="ts">
+import { GLASS, PANEL_POP } from '../expressive-classes'
 import { floatTarget } from '../overlays-float'
 import { anchorTo, type Placement } from '@ispa-tech/element-core'
 import { computed, getCurrentInstance, nextTick, onBeforeUnmount, ref, useId, useSlots, watch, type PropType } from 'vue'
@@ -162,6 +163,7 @@ async function ok(event: MouseEvent) {
       v-if="shown"
       :ref="setPanel"
       class="i-popconfirm fixed top-0 left-0 z-2100 w-max max-w-xs animate-fade-in rounded-lg bg-surface p-3 text-sm text-ink shadow-lg inset-ring inset-ring-border"
+      :class="[PANEL_POP, GLASS]"
       role="dialog"
       :aria-labelledby="ids.title"
       :aria-describedby="hasDescription ? ids.description : undefined"

@@ -9,6 +9,7 @@
 import type { Toast } from '@ispa-tech/element-core'
 import { computed, isVNode, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, type FunctionalComponent, type VNode } from 'vue'
 import { useIspaConfig } from '../config'
+import { EDGE_SLIDE, GLASS } from '../expressive-classes'
 import { CLOSE_ICON, STATUS_ICONS } from '../icons'
 import { notificationQueue, type NotificationContent, type NotificationPlacement } from '../notification'
 import type { ToastContent } from '../toast'
@@ -145,6 +146,7 @@ const hasContent = (content: unknown) => isText(content) || isVNode(content) || 
         v-for="item in stack.items"
         :key="item.id"
         class="pointer-events-auto flex animate-slide-in items-start gap-3 rounded-lg bg-surface p-4 text-sm text-ink shadow-lg inset-ring inset-ring-border"
+        :class="[EDGE_SLIDE, GLASS]"
         :data-id="item.id"
         :data-type="item.content.type"
         data-part="notification"

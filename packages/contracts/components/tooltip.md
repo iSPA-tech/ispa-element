@@ -66,3 +66,7 @@ keyboard.
 ## Accessibility
 
 While open, the trigger points to the tooltip with `aria-describedby`.
+
+## Expressive
+
+Under `data-motion="expressive"` the tooltip fades and scales in from its anchor (`animate-pop-in`, 160ms), with its scale origin following `data-placement`. It keeps its inverse surface: no glass. It has no exit animation.
