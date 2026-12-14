@@ -90,7 +90,7 @@
     <span {{ $attributes->only(['class', 'style'])->class([$rootClass]) }} data-size="{{ $size }}">
         <span class="{{ $selectorClass }}" data-part="selector" data-focus-ring>
             <select
-                {{ $attributes->except(['class', 'style'])->class(['h-full w-full min-w-0 flex-1 appearance-none bg-transparent p-0 text-inherit outline-none disabled:cursor-not-allowed', Support::NATIVE_CONTROL_RESET, 'cursor-pointer' => ! $disabled])->merge([
+                {{ $attributes->except(['class', 'style'])->class(['h-full w-full min-w-0 flex-1 appearance-none bg-transparent p-0 outline-none disabled:cursor-not-allowed', Support::NATIVE_CONTROL_RESET, 'cursor-pointer' => ! $disabled, 'text-inherit' => $chosen !== [], 'text-ink-faint [&>option]:text-ink [&>optgroup]:text-ink' => $chosen === []])->merge([
                     'name' => $name,
                     'aria-invalid' => $state === 'error' ? 'true' : null,
                     'aria-describedby' => $field['describedby'],

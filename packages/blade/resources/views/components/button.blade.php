@@ -124,7 +124,7 @@
     $filled = ! $isDisabled && ($key === 'primary' || str_starts_with($key, 'solid-'));
 
     $classes = [
-        'inline-flex items-center justify-center gap-1.5 font-semibold inset-ring transition-all',
+        'inline-flex items-center justify-center gap-1.5 font-normal inset-ring transition-all',
         $look,
         $sizes[$size] ?? $sizes['sm'],
         $shapes[$shape] ?? $shapes['default'],

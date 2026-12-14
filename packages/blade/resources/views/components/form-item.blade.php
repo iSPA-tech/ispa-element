@@ -78,8 +78,8 @@
                     @class([
                         $vertical ? $spacing.' text-start leading-[22px] whitespace-normal' : 'grow-0 overflow-hidden align-middle whitespace-nowrap',
                         $labelClass,
-                        'text-start' => ! $vertical && ! $labelCol && $labelAlign === 'left',
-                        'text-end' => ! $vertical && ! $labelCol && $labelAlign !== 'left',
+                        'text-start' => ! $vertical && $labelAlign === 'left',
+                        'text-end' => ! $vertical && $labelAlign !== 'left',
                     ])
                 >
                     <{{ $controlId ? 'label' : 'span' }}
