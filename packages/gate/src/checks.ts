@@ -6,16 +6,30 @@ export type GateAction = (page: Page) => Promise<void>
 /** Which examples the run checks: the Vue ones in the docs app, or the Blade ones rendered to static pages. */
 export const adapter: 'vue' | 'blade' = process.env.GATE_ADAPTER === 'blade' ? 'blade' : 'vue'
 
+/**
+ * GATE_PRESET=expressive runs every check with data-motion="expressive" and data-look="expressive" on <html>
+ * (the expressive layer on). Screenshots then go to output/expressive/.
+ */
+export const preset: 'calm' | 'expressive' = process.env.GATE_PRESET === 'expressive' ? 'expressive' : 'calm'
+
+/**
+ * GATE_PARITY=1 turns the light and dark checks into a pixel comparison with a baseline taken before the layer
+ * existed (snapshots in .tmp/gate-parity/, written by `--update-snapshots`). Zero differing pixels are allowed.
+ */
+export const parity = process.env.GATE_PARITY === '1'
+
 export const exampleUrl = (example: string, theme: 'light' | 'dark' = 'light') =>
   adapter === 'blade'
-    ? `/blade/${example}.html?theme=${theme}&motion=calm&dir=ltr`
-    : `/?example=${example}&theme=${theme}&motion=calm&dir=ltr`
+    ? `/blade/${example}.html?theme=${theme}&motion=${preset}&dir=ltr`
+    : `/?example=${example}&theme=${theme}&motion=${preset}&dir=ltr`
 
 /** Open an example and wait for its root to have content. Collects console errors and page errors. */
 export async function openExample(page: Page, example: string, theme: 'light' | 'dark' = 'light') {
   const errors: string[] = []
   page.on('console', (m) => m.type() === 'error' && errors.push(`console.error: ${m.text()}`))
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`))
+  // The docs pages set data-motion from the URL; data-look has no URL switch, so the preset sets it here.
+  if (preset === 'expressive') await page.addInitScript(() => document.documentElement.setAttribute('data-look', 'expressive'))
   await page.goto(exampleUrl(example, theme))
   await expect(page.locator('[data-example-root] > *').first()).toBeAttached()
   // Charts draw after their library loads (a dynamic import), so every check waits for each chart host to have
@@ -39,7 +53,7 @@ export async function settle(page: Page) {
 }
 
 /** light / dark: page loads, root has content, screenshot of the settled page saved. */
-export async function checkTheme(page: Page, example: string, theme: 'light' | 'dark', outFile: string) {
+export async function checkTheme(page: Page, example: string, theme: 'light' | 'dark', outFile: string, snapshotName: string) {
   await openExample(page, example, theme)
   await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
   expect(await page.locator('[data-example-root]').innerHTML()).not.toBe('')
@@ -47,6 +61,10 @@ export async function checkTheme(page: Page, example: string, theme: 'light' | '
   // animate with the library's own timers, invisible to getAnimations) given time to draw.
   await settle(page)
   if (await page.locator('.i-chart').count()) await page.waitForTimeout(900)
+  if (parity) {
+    await expect(page).toHaveScreenshot(snapshotName, { fullPage: true, maxDiffPixels: 0 })
+    return
+  }
   await page.screenshot({ path: outFile, fullPage: true })
 }
 

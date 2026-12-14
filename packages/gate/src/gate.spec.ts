@@ -3,7 +3,7 @@ import path from 'node:path'
 import { test } from '@playwright/test'
 import { listContracts } from '@ispa-tech/element-contracts'
 import {
-  adapter, checkAxe, checkKeyboard, checkNarrow, checkNoConsoleErrors, checkReducedMotion, checkTheme, type GateAction,
+  adapter, checkAxe, checkKeyboard, checkNarrow, checkNoConsoleErrors, checkReducedMotion, checkTheme, preset, type GateAction,
 } from './checks.ts'
 
 const here = import.meta.dirname
@@ -11,7 +11,7 @@ const here = import.meta.dirname
 // (`pnpm gate:blade`). Both keep their scripted actions in `<name>.gate.ts` next to the example.
 const examplesDir = path.resolve(here, adapter === 'blade' ? '../../../apps/docs/src/blade' : '../../../apps/docs/src/examples')
 const extension = adapter === 'blade' ? '.blade.php' : '.vue'
-const outDir = path.resolve(here, '../output')
+const outDir = path.resolve(here, preset === 'expressive' ? '../output/expressive' : '../output')
 mkdirSync(outDir, { recursive: true })
 
 async function loadActions(id: string, name: string): Promise<GateAction[]> {
@@ -32,7 +32,7 @@ for (const contract of listContracts().filter((c) => c.status !== 'planned')) {
           switch (check) {
             case 'light':
             case 'dark':
-              return checkTheme(page, example, check, shot(check))
+              return checkTheme(page, example, check, shot(check), `${adapter}-${contract.id}-${name}-${check}.png`)
             case '375px':
               return checkNarrow(page, example)
             case 'keyboard':

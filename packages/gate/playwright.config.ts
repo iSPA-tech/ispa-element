@@ -8,6 +8,8 @@ export default defineConfig({
   testDir: 'src',
   testMatch: 'gate.spec.ts',
   outputDir: 'output/results',
+  // GATE_PARITY=1 baseline snapshots (gitignored): written with --update-snapshots, compared with zero tolerance.
+  snapshotPathTemplate: path.join(root, '.tmp/gate-parity/{arg}{ext}'),
   reporter: [['list']],
   // One worker: the reduced-motion check has a 50ms budget and must not compete for frames.
   workers: 1,
