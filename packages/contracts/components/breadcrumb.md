@@ -43,5 +43,3 @@ text marked `aria-current="page"`.
 
 The trail is a real ordered list of links, so it reads well without JavaScript and to assistive technology. It wraps on
 a narrow screen (320px) and long labels are cut with an ellipsis (the full label stays in `title`).
-
-There is no motion.
