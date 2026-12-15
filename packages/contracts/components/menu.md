@@ -37,7 +37,7 @@ replaces:
 Put `i-menu-item` and `i-menu-divider` elements in the slot. The menu reads them in order, so `v-for` and `v-if`
 work. The item key is the Vue `key` of the element.
 
-`click` gives `{ key, keyPath, domEvent }` as ant-design does (`keyPath` is `[key]`; there are no sub menus, and
+`click` gives `{ key, keyPath, domEvent }` (`keyPath` is `[key]`; there are no sub menus, and
 no `item`). `select` and `update:selectedKeys` fire when `selectable` is on and an item is chosen.
 
 There is no `items` array prop and no `openKeys`: no page used them. `mode="inline"` is the static list with
@@ -45,7 +45,7 @@ There is no `items` array prop and no `openKeys`: no page used them. `mode="inli
 
 ## Behavior
 
-- Inside an `i-dropdown` the menu is not selectable unless `selectable` is set, as in ant-design.
+- Inside an `i-dropdown` the menu is not selectable unless `selectable` is set.
 - The focus moves from item to item (roving focus). A disabled item is skipped and gives no click.
 - Look inside a dropdown: container padding 4px, radius 8px, shadow; item padding 5px 12px, line height 22px,
   radius 4px; danger items in the danger color; hover tint.

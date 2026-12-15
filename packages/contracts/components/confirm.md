@@ -51,8 +51,7 @@ confirm({
 })
 ```
 
-The options are the ones of ant-design-vue's `Modal.confirm`, so a page changes only its import (the package
-also exports `Modal` with `confirm`):
+The package also exports `Modal` with `confirm`. The options:
 
 | Option | Meaning |
 |---|---|

@@ -48,7 +48,7 @@ A text field for several lines. `v-model` holds its text.
   `maxRows` it scrolls. The corner handle is gone, because the height follows the text.
 - `showCount` shows the number of characters under the field, and the limit with `maxlength`. Characters are
   counted as a person counts them.
-- `change` and `input` carry the native event on every keystroke, as ant-design-vue's textarea does. Nothing is
+- `change` and `input` carry the native event on every keystroke. Nothing is
   emitted while an input method composes.
 
 A row is 22px and the box adds 10px, so one row is as tall as a `base` control (32px).

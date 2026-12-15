@@ -40,7 +40,7 @@ replaces:
 
 # Spin
 
-The ant-design `a-spin`.
+A loading spinner.
 
 - Alone: a ring, with `tip` under it when given.
 - Around content (default slot): while `spinning`, the content is dimmed and cannot be used (`inert`), and the

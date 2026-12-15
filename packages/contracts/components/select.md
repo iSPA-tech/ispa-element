@@ -81,7 +81,7 @@ Chooses from a list. `v-model` holds the chosen value; an array in `multiple` an
 ## Search
 
 `showSearch` lets the person type in the field. The list is filtered by `optionFilterProp` (the option's
-`value` by default, as in ant-design-vue; `label` is the usual choice, and `children` is the text of an
+`value` by default; `label` is the usual choice, and `children` is the text of an
 `i-select-option`). `filterOption` takes a function `(input, option)` for another rule, or `false` to do no
 filtering: the page then answers the `search` event with new options, for a search on the server.
 
@@ -97,12 +97,12 @@ person types: Enter adds it, and each of `tokenSeparators` ends a tag while typi
 ## Nothing to choose
 
 With no option the list shows the string `ispa.select.empty` ("No data"), the `notFoundContent` text, or the
-`notFoundContent` slot. `:not-found-content="null"` shows no list at all, as in ant-design-vue.
+`notFoundContent` slot. `:not-found-content="null"` shows no list at all.
 
 ## Value shape
 
 `labelInValue` makes the value `{ value, label }`, so a value that is no longer among the options still shows a
-label. `change` carries the value and the option (or the options), as ant-design-vue does. Clearing a single
+label. `change` carries the value and the option (or the options). Clearing a single
 select emits `undefined`.
 
 ## Long lists
@@ -117,8 +117,8 @@ its active option, and the focus never leaves the field. The clear button and th
 
 ## In a form
 
-It reports change and blur to the form item through the plugin option `formField`, like `i-input`. Inside an
-ant-design-vue form item it is full width, as `a-select` is there; elsewhere it is as wide as it needs, at least
+It reports change and blur to the form item through the plugin option `formField`, like `i-input`. Inside a
+form item it is full width; elsewhere it is as wide as it needs, at least
 120px, unless a class on the root sets a width.
 
 ## Replacing ant-design-vue

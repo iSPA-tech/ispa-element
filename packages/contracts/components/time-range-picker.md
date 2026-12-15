@@ -62,7 +62,7 @@ replaces:
 
 # Time range picker
 
-The ant-design `a-time-range-picker` (`a-time-picker` with `is-range` in ant-design-vue). It is the time picker twice.
+It is the time picker twice.
 
 - The value is `[start, end]` in the same types as the time picker.
 - **OK** commits the start and moves to the end; **OK** on the end commits the pair. If the end is before the start, the two swap.

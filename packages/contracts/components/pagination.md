@@ -59,8 +59,7 @@ replaces:
 `change(page, pageSize)` fires when the page or the page size changes. `showSizeChange(current, size)` fires
 when the size changes. `size="small"` becomes `xs` (24px items); the default is `base` (32px).
 
-The size changer is shown when `showSizeChanger` is true, or when it is left out and `total` is above 50, as in
-ant-design. It is an `i-select` with the `pageSizeOptions` and "N / page" labels; a page size that is not in the
+The size changer is shown when `showSizeChanger` is true, or when it is left out and `total` is above 50. It is an `i-select` with the `pageSizeOptions` and "N / page" labels; a page size that is not in the
 list is added to it. `showTotal(total, [from, to])` returns the text before the pages.
 
 `showQuickJumper` is not supported (no page used it).
@@ -74,7 +73,7 @@ page 20 shows `1 ... 16 17 18 19 20`.
 
 ## Behavior
 
-- A new page size keeps the current page, limited to the last page of the new size (as ant-design 4.2.6). It emits
+- A new page size keeps the current page, limited to the last page of the new size). It emits
   `update:pageSize`, then `update:modelValue` if the page changed, then `showSizeChange`, then `change`.
 - Clicking the current page emits nothing. The current page has `aria-current="page"`.
 - `simple` shows previous, an input with the page, "/ total" and next. Enter goes to the typed page.

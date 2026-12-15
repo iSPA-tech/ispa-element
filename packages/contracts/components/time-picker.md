@@ -62,7 +62,7 @@ replaces:
 
 # Time picker
 
-The ant-design `a-time-picker`. The columns that show come from `format`: `HH:mm` has hours and minutes, `HH:mm:ss`
+The columns that show come from `format`: `HH:mm` has hours and minutes, `HH:mm:ss`
 adds seconds, and `use12Hours` (or an `A` or `a` token) adds an AM and PM column.
 
 ## Value

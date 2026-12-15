@@ -37,12 +37,12 @@ replaces:
 
 # Progress
 
-The ant-design `a-progress`, as a line or a circle.
+A progress bar, as a line or a circle.
 
 - `percent` is clamped to 0..100. At 100 the bar turns to the success colour.
 - `status`: `exception` uses the danger colour; `success` the success colour; `active` and `normal` the primary.
 - `strokeColor` takes a token name only (`primary`, `success`, `warning`, `danger`, `info`): colours come from
-  the tokens. A page that passed a hex colour to ant-design is listed by the codemod, to be fixed by hand.
+  the tokens. A hex colour is not accepted.
 - `showInfo` shows the percentage: after the line, or in the middle of the circle.
 - The line's fill is as wide as the track and slides back by the part not done (`--gap`), so a new value animates
   `translate`, never `width`; the track clips it. Right to left, it slides the other way.

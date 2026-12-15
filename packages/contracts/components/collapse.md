@@ -40,8 +40,7 @@ replaces:
 
 # Collapse
 
-Put one `i-collapse-panel` in the slot for each section. The `key` of a panel is its id, as on
-`a-collapse-panel`.
+Put one `i-collapse-panel` in the slot for each section. The `key` of a panel is its id.
 
 ```vue
 <i-collapse v-model="open" accordion>
@@ -53,7 +52,7 @@ Put one `i-collapse-panel` in the slot for each section. The `key` of a panel is
 ## Value
 
 `v-model` holds the keys of the open panels as an array. A string or a number is read as one open panel. Keys are
-compared as text, and the emitted keys are text, as in ant-design.
+compared as text, and the emitted keys are text.
 
 With `accordion`, one panel is open at most. The value is then one key, or `undefined` when all are closed, and
 opening a panel closes the one that was open. Choosing the open panel closes it.
@@ -69,14 +68,11 @@ line between the panels. `ghost` removes the box, the tint and the lines.
 
 ## Size
 
-ant-design-vue 4.2.6 reads a `size` attribute but draws nothing for it, so a page that wrote `size="small"` looks
-the default today. The codemod therefore writes `base` for every value, and the page does not move. `xs` and `lg`
-exist for new pages.
+`base` is the default size. `xs` and `lg` are the other two.
 
 ## Keyboard
 
-The header is a button: Enter and Space open and close, and Tab visits every header. There are no arrow keys,
-as in ant-design.
+The header is a button: Enter and Space open and close, and Tab visits every header. There are no arrow keys.
 
 ## Expressive
 

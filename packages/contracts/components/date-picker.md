@@ -80,14 +80,13 @@ replaces:
 
 # Date picker
 
-The ant-design `a-date-picker`: a field you can type in, and a calendar panel under it. The panel is placed by the
+A field you can type in, and a calendar panel under it. The panel is placed by the
 same floating layer as a select, so it flips and shifts inside the viewport and follows the expressive switches.
 
 ## Value
 
 - A **dayjs** value comes back as dayjs. A **string** comes back as a string written with `valueFormat`. A `Date`
-  comes back as a `Date`. With no value yet, `valueFormat` set gives a string and otherwise a dayjs value, as in
-  ant-design. `dayjs` is an optional peer: it is loaded only when a dayjs value is needed.
+  comes back as a `Date`. With no value yet, `valueFormat` set gives a string and otherwise a dayjs value. `dayjs` is an optional peer: it is loaded only when a dayjs value is needed.
 - `format` is what the field shows (`YYYY-MM-DD`, with time `YYYY-MM-DD HH:mm:ss`, `YYYY-MM` for `month`,
   `YYYY-[Q]Q` for `quarter`, `YYYY` for `year`, `YYYY-[W]WW` for `week`). Tokens: `YYYY YY MM M DD D HH H hh h mm m ss s A a Q WW W` and `[text]`.
   Names (`MMMM`) show but cannot be typed back.

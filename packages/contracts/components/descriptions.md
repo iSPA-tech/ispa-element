@@ -41,9 +41,9 @@ Put one `i-descriptions-item` in the slot for each pair.
 ## Columns
 
 `column` is a number, or an object that gives a number for each screen width: `{ xs: 1, sm: 2, md: 3 }`. The
-widths are ant-design's: `xs` under 576px, `sm` from 576px, `md` 768px, `lg` 992px, `xl` 1200px and `xxl` 1600px.
+widths are: `xs` under 576px, `sm` from 576px, `md` 768px, `lg` 992px, `xl` 1200px and `xxl` 1600px.
 The largest width that matches and has an entry wins; a width without an entry falls back to 3. Without `column`
-the object in the default above is used, as in ant-design: three columns, two under 768px, one under 576px.
+the object in the default above is used: three columns, two under 768px, one under 576px.
 
 An item takes `span` columns (1 by default). An item that does not fit in the rest of the row starts a new row, and
 the last item of a row is stretched to fill it.
@@ -56,7 +56,7 @@ the label, a colon and the value. When a bordered table is wider than its box it
 
 ## Size
 
-`default`, `middle` and `small` are ant-design's own names.
+`default`, `middle` and `small` are the three sizes.
 
 ## Not supported
 

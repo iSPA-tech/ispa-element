@@ -46,7 +46,7 @@ The title is plain text and not a heading, because only the page knows the right
 
 ## Size
 
-`default` and `small` are ant-design's own names. They set the bar height, the paddings and the title size listed
+`default` and `small` are the two sizes. They set the bar height, the paddings and the title size listed
 in the footprint.
 
 ## Loading

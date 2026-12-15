@@ -63,7 +63,7 @@ Escape arrives as a `cancel` event that the component controls.
 ```
 
 The component never closes itself: the close button, a click on the dark area and Escape emit `close` and
-`update:modelValue` with `false`; the page sets `modelValue`. This is how ant-design's drawer works.
+`update:modelValue` with `false`; the page sets `modelValue`.
 
 ## Behavior
 

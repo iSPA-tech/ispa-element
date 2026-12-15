@@ -27,9 +27,9 @@ replaces:
 
 # Timeline
 
-The ant-design `a-timeline`, with the dot and the line on the left (`mode="left"`, the only layout the admin uses).
+With the dot and the line on the left (`mode="left"`, the only layout the admin uses).
 Put `i-timeline-item` elements inside it. `alternate` and `right` layouts, `pending`, `reverse` and `items` are not
-supported: the codemod reports them.
+supported.
 
 ## Expressive
 

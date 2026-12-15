@@ -40,7 +40,7 @@ replaces:
 
 # Slider
 
-The ant-design `a-slider`, for one value. The handle is the slider: it takes the focus, carries `aria-valuenow` and takes
+A slider for one value. The handle is the slider: it takes the focus, carries `aria-valuenow` and takes
 the page's `aria-label` or `aria-labelledby`.
 
 - A press on the rail moves the handle there and starts a drag; the pointer can leave the rail while it drags.
@@ -49,7 +49,7 @@ the page's `aria-label` or `aria-labelledby`.
 - Values snap to `step`, counted from `min`. A value outside `min` and `max` is shown at the nearest end.
 - A bubble with the value shows above the handle while the pointer is over the slider, it has the focus from the keyboard
   or it is dragged.
-- `range`, `marks`, `dots` and vertical sliders are not supported: the codemod reports them.
+- `range`, `marks`, `dots` and vertical sliders are not supported.
 
 ## Expressive
 

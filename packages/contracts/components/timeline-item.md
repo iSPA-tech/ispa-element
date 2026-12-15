@@ -27,7 +27,7 @@ replaces:
 
 # Timeline item
 
-The ant-design `a-timeline-item`. The line runs down from the dot to the next item and is left out after the last one.
+The line runs down from the dot to the next item and is left out after the last one.
 
 - `color`: `blue` (default), `green`, `red`, `gray`, or a state name (`success`, `error`, `warning`, `processing`).
   Any other hex or rgb colour fills the dot; an unknown name draws the default.

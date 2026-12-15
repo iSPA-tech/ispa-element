@@ -27,7 +27,7 @@ replaces:
 
 # Result
 
-The ant-design `a-result`: what happened, in one glance, and what to do next.
+What happened, in one glance, and what to do next.
 
 - `status` picks the icon and its colour: `success`, `error`, `info`, `warning`. `404` and `403` use the warning
   icon, `500` the error icon; there are no illustrations.

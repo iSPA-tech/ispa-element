@@ -31,13 +31,13 @@ replaces:
 
 # Steps
 
-The ant-design `a-steps`, horizontal, with the data in `items`: `{ title, subTitle, description, status }`.
+Horizontal steps, with the data in `items`: `{ title, subTitle, description, status }`.
 
 - `current` is the zero based step being worked on. Steps before it are finished (a check mark), the current one is
   in `status` (default `process`), the ones after it wait. An item's own `status` overrides this.
 - The current step carries `aria-current="step"`. A finished or failed step says so to a screen reader, so the colour
   never stands alone.
-- `size="small"` is the 24px icon. ant-design's `small` is the only other size.
+- `size="small"` is the 24px icon. `base` is the only other size.
 - When the steps are narrower than 28rem (a phone, or large text) they stack: each step on its own row with its connector
   running down from the icon.
 - Steps are not buttons: `onChange` and clickable steps are not supported.

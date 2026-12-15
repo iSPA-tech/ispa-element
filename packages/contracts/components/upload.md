@@ -69,12 +69,11 @@ also_replaces:
 
 # Upload
 
-The ant-design `a-upload` and `a-upload-dragger` (`dragger`). The default slot is what opens the file dialog: a button for
-`a-upload`, or the content of the drop zone.
+The default slot is what opens the file dialog: a button, or, with `dragger`, the content of the drop zone.
 
 ## Files
 
-- `v-model:fileList` holds the files as ant-design does: `{ uid, name, size, type, status, percent, response, error, originFileObj }`.
+- `v-model:fileList` holds the files: `{ uid, name, size, type, status, percent, response, error, originFileObj }`.
   `status` is `uploading`, `done` or `error`; a file that `beforeUpload` kept back has no status.
 - `change({ file, fileList })` fires when a file is added, when its progress or status changes, and when it is removed.
   A file read as `error` carries `response` (the answer of the server, parsed as JSON when it is) and `error`.

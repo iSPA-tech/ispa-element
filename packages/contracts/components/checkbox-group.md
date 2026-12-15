@@ -36,7 +36,7 @@ replaces:
 
 - `options`: values, or `{ label, value, disabled }`. A bare value is its own label.
 - Or put `i-checkbox` elements with a `value` in the slot, for your own layout.
-- `change` carries the new array, as ant-design-vue's group does.
+- `change` carries the new array.
 - `disabled` disables every box.
 
 Name the group with `aria-label` or `aria-labelledby`.

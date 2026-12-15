@@ -71,7 +71,7 @@ Escape arrives as a `cancel` event that the component controls.
 
 The component never closes itself: OK, Cancel, the close button, a click on the dark area and Escape emit `ok` or
 `cancel` (and `update:modelValue` with `false` for the four ways to cancel); the page sets `modelValue`. This is how
-ant-design's modal works.
+the modal works.
 
 ## Behavior
 
@@ -84,7 +84,7 @@ ant-design's modal works.
 - `afterClose` is emitted once the dialog has closed.
 - `footer`: omitted, the footer is Cancel (default button) and OK (primary, spinning while `confirmLoading`), 8px apart,
   right aligned. `null` or `false` hides it; the `footer` slot replaces it.
-- `okType="danger"` is ant-design's red default button; for a filled red OK use `:ok-button-props="{ danger: true }"`.
+- `okType="danger"` is a red default button; for a filled red OK use `:ok-button-props="{ danger: true }"`.
 - `width` is a number in pixels or any CSS length, `100%` included. It never exceeds the viewport width minus 32px.
 - `wrapClassName` is added to the root `<dialog>`; `class` and `style` on the component go to the panel.
 - `fullscreen` makes the panel fill the viewport: no width, top offset, margin or radius, a flex column whose body takes

@@ -55,7 +55,7 @@ Wrap the element that opens the panel. The `overlay` slot holds an `i-menu`; the
 </i-dropdown>
 ```
 
-`trigger` takes one name or an array of names. `v-model` (`v-model:open` in ant-design) holds the open state; it
+`trigger` takes one name or an array of names. `v-model` holds the open state; it
 is controlled when bound. A dropdown adds no element around its trigger.
 
 ## Behavior

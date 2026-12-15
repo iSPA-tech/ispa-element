@@ -62,7 +62,7 @@ replaces:
 
 # Cascader
 
-The ant-design `a-cascader`. `v-model` holds a path of values (`[2, 22]`); with `multiple`, an array of paths.
+`v-model` holds a path of values (`[2, 22]`); with `multiple`, an array of paths.
 
 ## Options
 
@@ -76,7 +76,7 @@ The ant-design `a-cascader`. `v-model` holds a path of values (`[2, 22]`); with 
 - `changeOnSelect` makes a branch a choice as well: clicking it chooses it and opens its column, and the menu stays open until a leaf is chosen.
 - A disabled option cannot be chosen or opened.
 - `multiple`: each row has a checkbox. Checking a branch checks every enabled leaf under it. A branch whose leaves are all
-  checked is reported as the branch itself (`[2]`), as in ant-design; unchecking one leaf of it reports the others. The
+  checked is reported as the branch itself (`[2]`); unchecking one leaf of it reports the others. The
   chosen paths show as tags.
 - Clearing empties the value (`undefined`, `[]` with `multiple`) and emits `change` with no options.
 

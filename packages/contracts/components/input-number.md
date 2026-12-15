@@ -64,7 +64,7 @@ A field for one number. `v-model` holds a number, or `null` when the field is em
 ## Typing
 
 - The text stays as typed. Every text that is a number inside `min` and `max` is reported at once
-  (`update:modelValue`, then `change`, both with the number), as ant-design-vue does.
+  (`update:modelValue`, then `change`, both with the number).
 - Leaving the field, or Enter, settles it: the number is clamped to `min` and `max` and rounded to `precision`,
   and text that is not a number goes back to the last value.
 - The decimal mark is a dot.

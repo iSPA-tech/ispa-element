@@ -50,8 +50,7 @@ notification.close('update')
 notification.destroy()
 ```
 
-`open`, `success`, `error`, `warning` and `info` take one object, the ant-design-vue `notification` signature,
-so a page changes only its import:
+`open`, `success`, `error`, `warning` and `info` take one object:
 
 | Field | Meaning |
 |---|---|

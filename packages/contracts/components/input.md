@@ -71,7 +71,7 @@ A text field for one line. `v-model` holds its text.
 ## Value and events
 
 - `update:modelValue` carries the text.
-- `change` and `input` carry the native event, on every keystroke, as ant-design-vue's input does: a page that
+- `change` and `input` carry the native event, on every keystroke: a page that
   reads `$event.target.value` keeps working.
 - While an input method composes (Vietnamese Telex, pinyin), nothing is emitted until the composition ends.
 - `pressEnter` carries the keyboard event. With `type="search"`, Enter, the search button and the clear button
@@ -94,8 +94,7 @@ The three buttons are not tab stops: Tab goes from field to field, which is what
 ## In a form
 
 The field tells the form item around it about every change and blur, through the plugin option `formField`.
-With ant-design-vue forms, pass `Form.useInjectFormItemContext`; the item's rules then run as they do for
-ant-design inputs, and its error state colours the field. `status` (`error` or `warning`) sets the state by hand
+With a form from another library, pass its form item context hook (for example `Form.useInjectFormItemContext`); the item's rules then run, and its error state colours the field. `status` (`error` or `warning`) sets the state by hand
 and wins over the form item.
 
 ## Attributes

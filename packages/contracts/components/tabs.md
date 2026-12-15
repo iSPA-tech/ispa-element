@@ -43,8 +43,7 @@ replaces:
 # Tabs
 
 Put one `i-tab-panel` in the slot for each tab. The tabs read their panels, so `v-for` and `v-if` work as on any
-element. The `key` of a panel is its id: `<i-tab-panel key="profile" tab="Profile">`, as on `a-tab-pane`, so the
-codemod does not rename it. A panel without a `key` gets its position as the key.
+element. The `key` of a panel is its id: `<i-tab-panel key="profile" tab="Profile">`, A panel without a `key` gets its position as the key.
 
 ```vue
 <i-tabs v-model="tab" @change="load">
@@ -63,19 +62,17 @@ start on the first enabled tab.
 ## Panels
 
 Only the chosen panel is shown. A panel is built the first time it is chosen and then kept, hidden, so a form or a
-chart inside it keeps its state when the person goes to another tab. This is what ant-design does by default.
+chart inside it keeps its state when the person goes to another tab.
 `destroyInactiveTabPane` had no use in the admin and is not supported.
 
 ## Size and type
 
-`size` follows the control scale: ant-design's `small`, `middle` and `large` are `xs`, `base` and `lg`; the
-codemod writes them. `type="card"` draws the tabs as boxes on a tinted bar. `editable-card` (add and remove
+`size` follows the control scale: the sizes are `xs`, `base` and `lg`. `type="card"` draws the tabs as boxes on a tinted bar. `editable-card` (add and remove
 buttons) is not supported.
 
 ## Keyboard
 
-ant-design 4.2.6 puts every tab in the tab order and activates a tab on Enter or Space; its arrow keys only work in
-the overflow menu. These tabs keep Enter and Space and add the pattern from the WAI-ARIA authoring guide: the bar is
+The tabs activate on Enter or Space and follow the pattern from the WAI-ARIA authoring guide: the bar is
 one tab stop (on the chosen tab), arrow keys move the focus and wrap, and Home and End go to the ends. Arrow keys
 move the focus only; Enter or Space chooses (manual activation), so moving along the bar does not load every panel
 on the way. Disabled tabs are skipped. The tab bar scrolls sideways inside itself when the tabs do not fit; there is

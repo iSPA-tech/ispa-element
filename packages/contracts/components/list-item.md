@@ -24,7 +24,7 @@ replaces:
 
 # List item
 
-The ant-design `a-list-item`: the default slot is the content. The `actions` slot is a row of small actions under the
+The default slot is the content. The `actions` slot is a row of small actions under the
 content, and `extra` is a block at the end (a picture).
 
 ## Expressive

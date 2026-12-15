@@ -27,7 +27,7 @@ replaces:
 
 # List item meta
 
-The ant-design `a-list-item-meta`: a 600 weight title over a muted description, with the avatar slot before them.
+A 600 weight title over a muted description, with the avatar slot before them.
 Slots override the props.
 
 ## Expressive

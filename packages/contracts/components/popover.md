@@ -58,7 +58,7 @@ The padding is 12px, the radius 8px, the title 14px semibold with 8px under it, 
 - `hover` (the default) opens 0.1 s after the pointer enters and closes 0.1 s after it leaves; the pointer may
   rest on the panel. `click` toggles and closes on a click outside or Escape. `focus` opens on focus.
 - `overlayClassName` is added to the panel. `overlayStyle` and `overlayInnerStyle` are objects of CSS properties set on
-  the panel with `important`; ant-design's outer and inner layers are one panel here, and the inner style wins.
+  the panel with `important`; the outer and inner layers are one panel, and the inner style wins.
   `zIndex` is not supported: the panel lives in the top layer or in the dialog.
 - Inside an open dialog the panel is placed inside that dialog.
 

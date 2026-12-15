@@ -55,7 +55,7 @@ Wrap the element that starts a small, reversible-or-not action. A click on it op
 </i-popconfirm>
 ```
 
-The props are the ant-design ones. `okButtonProps` takes `{ danger, disabled }`. With `disabled`, a click on
+`okButtonProps` takes `{ danger, disabled }`. With `disabled`, a click on
 the trigger opens nothing. Use `confirm()` (the modal dialog) when the question needs more than one sentence.
 
 ## Behavior

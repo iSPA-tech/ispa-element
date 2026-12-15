@@ -1,7 +1,7 @@
 ---
 id: form
 status: beta
-summary: A form that validates its i-form-item fields against rules, with ant-design's layouts and methods.
+summary: A form that validates its i-form-item fields against rules, with horizontal, vertical and inline layouts and validation methods.
 anatomy: [root]
 api:
   props:
@@ -54,7 +54,7 @@ also_replaces:
 
 ## Methods
 
-Through a template ref, as in ant-design-vue 4.2.6:
+Through a template ref:
 
 - `validate(names?)` and `validateFields(names?)` run the rules of the named fields, or of every field. They resolve
   with the values of those fields (`{ title, address: { city } }`) and reject with
@@ -74,13 +74,13 @@ or `finishFailed(info)` and moves the focus to the first field in error.
 
 ## Rules
 
-Rules are ant-design's (async-validator's): `required`, `message`, `type`, `min`, `max`, `len`, `pattern`,
+Rules follow async-validator: `required`, `message`, `type`, `min`, `max`, `len`, `pattern`,
 `whitespace`, `enum`, `transform`, `validator(rule, value, callback)` that may return a promise, `warningOnly`
 and `trigger` (`change` or `blur`). A rule without `trigger` runs on the form's `validateTrigger`, `change` by
 default. `${label}` in a message is the item's label. A required rule without a message says
 `ispa.form.required` ("Please enter ${label}").
 
-`labelSpacing` sets the space under the labels of the vertical layout: `default` 8px (ant-design), `tight`
+`labelSpacing` sets the space under the labels of the vertical layout: `default` 8px, `tight`
 4px (the admin's `.cms-form`), `none`. An item's own `labelSpacing` wins.
 
 `disabled` disables every native control inside through a `<fieldset>` with `display: contents`.
