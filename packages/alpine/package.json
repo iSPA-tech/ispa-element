@@ -1,6 +1,6 @@
 {
   "name": "@ispa-tech/element-alpine",
-  "version": "2026.12.1",
+  "version": "2026.12.2",
   "description": "iSPA Element for Alpine.js: a plugin with reveal and count directives and the behavior of the Blade components.",
   "license": "MIT",
   "type": "module",
