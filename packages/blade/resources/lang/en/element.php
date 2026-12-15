@@ -13,6 +13,7 @@ return [
     'carousel' => ['prev' => 'Previous slide', 'next' => 'Next slide', 'pause' => 'Pause autoplay', 'play' => 'Start autoplay', 'slide' => 'Slide {n} of {total}', 'go' => 'Go to slide {n}'],
     'lightbox' => ['close' => 'Close', 'prev' => 'Previous image', 'next' => 'Next image', 'zoom' => 'Zoom', 'counter' => '{n} of {total}'],
     'toc' => ['title' => 'On this page', 'toggle' => 'Show contents'],
+    'command_palette' => ['placeholder' => 'Type a command or search', 'empty' => 'No results', 'label' => 'Command palette'],
     'rating_summary' => ['reviews' => '{count} reviews', 'stars' => '{n} stars', 'clear' => 'Clear filter'],
     'action_bar' => ['unsaved' => 'You have unsaved changes', 'selected' => '{n} selected'],
     'banner' => ['close' => 'Close'],

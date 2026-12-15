@@ -13,6 +13,7 @@ return [
     'carousel' => ['prev' => 'Slide trước', 'next' => 'Slide sau', 'pause' => 'Tạm dừng tự chạy', 'play' => 'Bật tự chạy', 'slide' => 'Slide {n} trên {total}', 'go' => 'Đến slide {n}'],
     'lightbox' => ['close' => 'Đóng', 'prev' => 'Ảnh trước', 'next' => 'Ảnh sau', 'zoom' => 'Phóng to', 'counter' => '{n} trên {total}'],
     'toc' => ['title' => 'Trong trang này', 'toggle' => 'Hiện mục lục'],
+    'command_palette' => ['placeholder' => 'Nhập lệnh hoặc từ khóa', 'empty' => 'Không có kết quả', 'label' => 'Bảng lệnh'],
     'rating_summary' => ['reviews' => '{count} đánh giá', 'stars' => '{n} sao', 'clear' => 'Bỏ lọc'],
     'action_bar' => ['unsaved' => 'Bạn có thay đổi chưa lưu', 'selected' => 'Đã chọn {n}'],
     'banner' => ['close' => 'Đóng'],

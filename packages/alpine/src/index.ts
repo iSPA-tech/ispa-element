@@ -25,6 +25,7 @@ import { ispaLightbox } from './lightbox.ts'
 import { ispaToc } from './toc.ts'
 import { ispaBanner } from './banner.ts'
 import { ispaActionBar } from './action-bar.ts'
+import { ispaCommandPalette } from './command-palette.ts'
 import { ispaRatingSummary } from './rating-summary.ts'
 import { ispaImage } from './image.ts'
 import { ispaInputNumber } from './input-number.ts'
@@ -58,7 +59,7 @@ const magicToast = {
  * Registers:
  * - directives `x-ispa-reveal`, `x-ispa-count` and `x-ispa-confirm`;
  * - data components `ispaSegmented`, `ispaSwitch`, `ispaAlert`, `ispaToast`, `ispaPricingToggle`, `ispaInputNumber`, `ispaSelect`,
- *   `ispaAutoComplete`, `ispaSlider`, `ispaImage`, `ispaTextEffect`, `ispaCopyButton`, `ispaMarquee`, `ispaCarousel`, `ispaLightbox`, `ispaToc`, `ispaBanner`, `ispaActionBar`, `ispaRatingSummary`, `ispaTabs`, `ispaCollapse`, `ispaDropdown`, `ispaMenu`, `ispaPopover`, `ispaPopconfirm`,
+ *   `ispaAutoComplete`, `ispaSlider`, `ispaImage`, `ispaTextEffect`, `ispaCopyButton`, `ispaMarquee`, `ispaCarousel`, `ispaLightbox`, `ispaToc`, `ispaBanner`, `ispaActionBar`, `ispaCommandPalette`, `ispaRatingSummary`, `ispaTabs`, `ispaCollapse`, `ispaDropdown`, `ispaMenu`, `ispaPopover`, `ispaPopconfirm`,
  *   `ispaDialog`, `ispaTable`, `ispaTree`, `ispaDatePicker`, `ispaTimePicker`, `ispaCascader` and `ispaUpload`;
  * - magics `$ispaToast`, `$ispaConfirm` and `$ispaNotify`.
  * The Blade components use all of them. Put `<x-ispa::strings />` in the layout for the texts that JavaScript builds.
@@ -74,6 +75,7 @@ export default function IspaAlpine(Alpine: Alpine): void {
   Alpine.data('ispaToc', ispaToc)
   Alpine.data('ispaBanner', ispaBanner)
   Alpine.data('ispaActionBar', ispaActionBar)
+  Alpine.data('ispaCommandPalette', ispaCommandPalette)
   Alpine.data('ispaRatingSummary', ispaRatingSummary)
   Alpine.data('ispaTextEffect', ispaTextEffect)
   Alpine.data('ispaSegmented', ispaSegmented)
@@ -129,6 +131,7 @@ export { ispaLightbox } from './lightbox.ts'
 export { ispaToc } from './toc.ts'
 export { ispaBanner, type BannerOptions } from './banner.ts'
 export { ispaRatingSummary, type RatingSummaryOptions } from './rating-summary.ts'
+export { ispaCommandPalette, type CommandPaletteOptions } from './command-palette.ts'
 export { ispaActionBar, type ActionBarOptions, type ActionBarDetail } from './action-bar.ts'
 export { ispaCarousel, type CarouselOptions as AlpineCarouselOptions } from './carousel.ts'
 export { ispaImage } from './image.ts'

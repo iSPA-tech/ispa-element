@@ -34,3 +34,4 @@ export { createCarousel, type Carousel, type CarouselOptions } from './carousel.
 export { wrapIndex, nextZoom, swipeDirection } from './lightbox.ts'
 export { observeHeadings } from './toc.ts'
 export { isDismissed, dismiss as dismissBanner, reset as resetBanner } from './banner-storage.ts'
+export { foldText, filterCommands, matchesHotkey } from './command-filter.ts'

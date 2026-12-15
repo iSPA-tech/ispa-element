@@ -399,4 +399,36 @@ class ContentTest extends TestCase
         $this->assertStringContainsString('"reviewCount":100', $html);
         $this->assertStringNotContainsString('Acme</script>', $html);
     }
+
+    public function test_command_palette_renders_groups_in_first_seen_order_with_options(): void
+    {
+        $items = "[['id' => 'home', 'label' => 'Home', 'group' => 'Pages'], ['id' => 'bill', 'label' => 'Billing', 'group' => 'Account', 'keywords' => ['invoice', 'payment']], ['id' => 'train', 'label' => 'Đào tạo', 'group' => 'Pages', 'hint' => 'Training'], ['id' => 'out', 'label' => 'Sign out', 'href' => '/logout']]";
+        $html = $this->render('<x-ispa::command-palette :items="'.$items.'" />');
+        $dom = $this->dom($html);
+        $groups = $dom->query('//*[@data-part="group"]');
+        $this->assertSame(['Pages', 'Account', ''], array_map(fn ($g) => $g->getAttribute('data-group'), iterator_to_array($groups)));
+        $this->assertSame(4, $dom->query('//*[@role="option"]')->length);
+        $this->assertSame('invoice|payment', $dom->query('//*[@data-id="bill"]')->item(0)->getAttribute('data-keywords'));
+        $this->assertSame('/logout', $dom->query('//*[@data-id="out"]')->item(0)->getAttribute('data-href'));
+        $this->assertSame('Training', trim($dom->query('//*[@data-id="train"]//*[@data-part="hint"]')->item(0)->textContent));
+        $this->assertSame('combobox', $dom->query('//input')->item(0)->getAttribute('role'));
+        $this->assertSame($dom->query('//*[@role="listbox"]')->item(0)->getAttribute('id'), $dom->query('//input')->item(0)->getAttribute('aria-controls'));
+    }
+
+    public function test_command_palette_empty_items_shows_the_empty_text_and_reads_hotkey(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::command-palette hotkey="" />'));
+        $this->assertFalse($dom->query('//*[@data-part="empty"]')->item(0)->hasAttribute('hidden'));
+        $this->assertSame('No results', trim($dom->query('//*[@data-part="empty"]')->item(0)->textContent));
+        $this->assertTrue($dom->query('//*[@role="listbox"]')->item(0)->hasAttribute('hidden'));
+        $this->assertStringContainsString('\\u0022hotkey\\u0022:\\u0022\\u0022', $this->root($this->render('<x-ispa::command-palette hotkey="" />'))->getAttribute('x-data'));
+    }
+
+    public function test_command_palette_open_and_junk_items(): void
+    {
+        $root = $this->root($this->render('<x-ispa::command-palette :open="true" :items="[1, null, [\'label\' => \'ok\']]" />'));
+        $this->assertStringContainsString('open()', $root->getAttribute('x-init'));
+        $dom = $this->dom($this->render('<x-ispa::command-palette :items="[1, null, [\'label\' => \'ok\']]" />'));
+        $this->assertSame(1, $dom->query('//*[@role="option"]')->length);
+    }
 }
