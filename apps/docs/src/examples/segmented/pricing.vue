@@ -1,4 +1,4 @@
-<!-- Ported from Lucian UX/UI Prompt #056 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#056 -->
+<!-- Inspired by Lucian UX/UI Prompt #056 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#056 -->
 <!-- Port: the billing switch is i-segmented, the prices are i-count in odometer mode, and the element CSS is Tailwind 4 utilities on the element tokens. -->
 <script setup lang="ts">
 import { computed, provide, ref } from 'vue'

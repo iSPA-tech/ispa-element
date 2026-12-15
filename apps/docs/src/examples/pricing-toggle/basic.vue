@@ -1,4 +1,4 @@
-<!-- Ported from Lucian UX/UI Prompt #056 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#056 -->
+<!-- Inspired by Lucian UX/UI Prompt #056 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#056 -->
 <!-- Port: the lab page as an example of i-pricing-toggle, on the expressive motion preset. -->
 <script setup lang="ts">
 import { provide, ref } from 'vue'
