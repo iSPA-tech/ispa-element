@@ -409,4 +409,39 @@ class ComponentsTest extends TestCase
             default => $spec['values'][1] ?? 'zz-sample',
         };
     }
+
+    public function test_card_spotlight_is_off_by_default_and_adds_only_expressive_classes_when_on(): void
+    {
+        $off = $this->render('<x-ispa::card title="Delivery">Ships in two days.</x-ispa::card>');
+        $on = $this->render('<x-ispa::card title="Delivery" spotlight>Ships in two days.</x-ispa::card>');
+        $this->assertSame(0, $this->dom($off)->query('//*[@data-part="spotlight"]')->length);
+        $this->assertSame('', $this->root($off)->getAttribute('x-data'));
+
+        $offClasses = explode(' ', $this->root($off)->getAttribute('class'));
+        $onClasses = explode(' ', $this->root($on)->getAttribute('class'));
+        $added = array_values(array_diff($onClasses, $offClasses));
+        $this->assertSame([], array_diff($offClasses, $onClasses));
+        foreach ($added as $class) {
+            $this->assertTrue(str_starts_with($class, 'expressive:') || $class === 'group/card', $class);
+        }
+        foreach (['expressive:relative', 'expressive:isolate', 'expressive:overflow-hidden'] as $class) {
+            $this->assertContains($class, $onClasses);
+        }
+        $this->assertSame('ispaSpotlight', $this->root($on)->getAttribute('x-data'));
+    }
+
+    public function test_card_spotlight_overlay_is_decorative_first_in_the_card_and_hidden_until_the_motion_switch(): void
+    {
+        $html = $this->render('<x-ispa::card title="Delivery" spotlight>Ships in two days.</x-ispa::card>');
+        $dom = $this->dom($html);
+        $overlay = $dom->query('//*[@data-part="spotlight"]')->item(0);
+        $this->assertSame('true', $overlay->getAttribute('aria-hidden'));
+        $this->assertSame('spotlight', $this->root($html)->firstElementChild->getAttribute('data-part'));
+        foreach (['pointer-events-none', 'absolute', 'inset-0', '-z-10', 'hidden', 'expressive:pointer-fine:block', 'opacity-0', 'group-hover/card:opacity-100', 'transition-opacity', 'duration-200'] as $class) {
+            $this->assertContains($class, explode(' ', $overlay->getAttribute('class')), $class);
+        }
+        $this->assertStringContainsString('var(--x', $dom->query('//*[@data-part="spotlight-glow"]')->item(0)->getAttribute('class'));
+        $this->assertStringContainsString('var(--x', $dom->query('//*[@data-part="spotlight-ring"]')->item(0)->getAttribute('class'));
+        $this->assertSame('', trim($overlay->textContent));
+    }
 }

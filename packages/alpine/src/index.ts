@@ -28,6 +28,7 @@ import { ispaPasswordStrength } from './password-strength.ts'
 import { ispaCompareSlider } from './compare-slider.ts'
 import { ispaReadingProgress } from './reading-progress.ts'
 import { ispaStickyHeader } from './sticky-header.ts'
+import { ispaSpotlight } from './spotlight.ts'
 import { ispaBanner } from './banner.ts'
 import { ispaActionBar } from './action-bar.ts'
 import { ispaOtp } from './otp.ts'
@@ -66,7 +67,7 @@ const magicToast = {
  * Registers:
  * - directives `x-ispa-reveal`, `x-ispa-count` and `x-ispa-confirm`;
  * - data components `ispaSegmented`, `ispaSwitch`, `ispaAlert`, `ispaToast`, `ispaPricingToggle`, `ispaInputNumber`, `ispaSelect`,
- *   `ispaAutoComplete`, `ispaSlider`, `ispaImage`, `ispaTextEffect`, `ispaCopyButton`, `ispaMarquee`, `ispaCarousel`, `ispaLightbox`, `ispaToc`, `ispaBackToTop`, `ispaReadingProgress`, `ispaStickyHeader`, `ispaPasswordStrength`, `ispaCompareSlider`, `ispaBanner`, `ispaActionBar`, `ispaOtp`, `ispaPlanCompare`, `ispaCommandPalette`, `ispaRatingSummary`, `ispaTabs`, `ispaCollapse`, `ispaDropdown`, `ispaMenu`, `ispaPopover`, `ispaPopconfirm`,
+ *   `ispaAutoComplete`, `ispaSlider`, `ispaImage`, `ispaTextEffect`, `ispaCopyButton`, `ispaMarquee`, `ispaCarousel`, `ispaLightbox`, `ispaToc`, `ispaBackToTop`, `ispaReadingProgress`, `ispaStickyHeader`, `ispaSpotlight`, `ispaPasswordStrength`, `ispaCompareSlider`, `ispaBanner`, `ispaActionBar`, `ispaOtp`, `ispaPlanCompare`, `ispaCommandPalette`, `ispaRatingSummary`, `ispaTabs`, `ispaCollapse`, `ispaDropdown`, `ispaMenu`, `ispaPopover`, `ispaPopconfirm`,
  *   `ispaDialog`, `ispaTable`, `ispaTree`, `ispaDatePicker`, `ispaTimePicker`, `ispaCascader` and `ispaUpload`;
  * - magics `$ispaToast`, `$ispaConfirm` and `$ispaNotify`.
  * The Blade components use all of them. Put `<x-ispa::strings />` in the layout for the texts that JavaScript builds.
@@ -85,6 +86,7 @@ export default function IspaAlpine(Alpine: Alpine): void {
   Alpine.data('ispaCompareSlider', ispaCompareSlider)
   Alpine.data('ispaReadingProgress', ispaReadingProgress)
   Alpine.data('ispaStickyHeader', ispaStickyHeader)
+  Alpine.data('ispaSpotlight', ispaSpotlight)
   Alpine.data('ispaBanner', ispaBanner)
   Alpine.data('ispaActionBar', ispaActionBar)
   Alpine.data('ispaOtp', ispaOtp)

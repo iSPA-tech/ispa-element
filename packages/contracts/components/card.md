@@ -2,7 +2,7 @@
 id: card
 status: beta
 summary: Bordered box that groups related content under an optional title bar.
-anatomy: [root, head, title, extra, body]
+anatomy: [root, head, title, extra, body, spotlight, spotlight-glow, spotlight-ring]
 api:
   props:
     title: { type: string, default: '' }
@@ -10,13 +10,15 @@ api:
     size: { type: string, default: default, values: [default, small] }
     bordered: { type: boolean, default: true }
     loading: { type: boolean, default: false }
+    spotlight: { type: boolean, default: false }
   slots: [default, title, extra]
   events: []
 states: [idle, loading]
 keyboard: []
 aria:
   attributes: [aria-busy]
-motion: []
+motion:
+  - { part: spotlight, property: [opacity], duration: 200ms, curve: ease, reduced: not shown }
 footprint: { width: fluid, height: 'bar at least 56px (38px small), padding 0 24px (0 12px small), title 16px semibold (14px small); body padding 24px (12px small); 8px radius, 1px border' }
 strings: {}
 depends_on: [skeleton]
@@ -53,6 +55,16 @@ in the footprint.
 
 With `loading` the body shows four skeleton lines and the card is marked `aria-busy`. The content is not rendered
 until loading ends. `bodyStyle` is not supported: give the content its own class.
+
+## Spotlight
+
+With `spotlight` a soft light follows the mouse over the card: a blurred circle of the brand colour behind the content,
+and a thin highlight on the inside of the edge that is brightest near the pointer. It fades in while the pointer is over
+the card. A card with a spotlight clips what it draws to its rounded edge.
+
+The spotlight shows only under `data-motion="expressive"`, on a device with a mouse or trackpad (`hover: hover` and
+`pointer: fine`), and never under reduced motion. On a touch screen, and without the motion switch, the card looks
+exactly as it does without the option. The pointer position is kept in `--x` and `--y` on the card.
 
 ## Expressive
 
