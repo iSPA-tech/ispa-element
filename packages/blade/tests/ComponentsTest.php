@@ -482,4 +482,31 @@ class ComponentsTest extends TestCase
         $this->assertSame('a', $this->root($link)->tagName);
         $this->assertSame(1, $this->dom($link)->query('//*[@data-part="glow"]')->length);
     }
+    public function test_timeline_without_progress_has_no_state_no_fill_and_no_script(): void
+    {
+        $html = $this->render('<x-ispa::timeline><x-ispa::timeline-item color="green">A</x-ispa::timeline-item><x-ispa::timeline-item>B</x-ispa::timeline-item></x-ispa::timeline>');
+        $dom = $this->dom($html);
+        $this->assertSame(0, $dom->query('//*[@data-state]')->length);
+        $this->assertSame(0, $dom->query('//*[@data-part="line-fill"]')->length);
+        $this->assertSame('', $this->root($html)->getAttribute('x-data'));
+        $this->assertStringContainsString('bg-green-500', $html);
+    }
+
+    public function test_timeline_progress_renders_every_item_lit_with_a_full_line_so_nothing_is_hidden_without_javascript(): void
+    {
+        $html = $this->render('<x-ispa::timeline progress><x-ispa::timeline-item color="green">A</x-ispa::timeline-item><x-ispa::timeline-item>B</x-ispa::timeline-item></x-ispa::timeline>');
+        $dom = $this->dom($html);
+        $this->assertSame('ispaTimeline', $this->root($html)->getAttribute('x-data'));
+        $items = $dom->query('//li');
+        $this->assertSame(2, $items->length);
+        foreach ($items as $li) {
+            $this->assertSame('lit', $li->getAttribute('data-state'));
+        }
+        $fills = $dom->query('//*[@data-part="line-fill"]');
+        $this->assertSame(2, $fills->length);
+        $this->assertStringContainsString('[--fill:1]', $fills->item(0)->getAttribute('class'));
+        // The dot takes the brand colour once lit; the item colour is not used with progress.
+        $this->assertStringContainsString('group-data-[state=lit]/timeline:bg-primary', $dom->query('//*[@data-part="dot"]')->item(0)->getAttribute('class'));
+        $this->assertStringNotContainsString('bg-green-500', $html);
+    }
 }

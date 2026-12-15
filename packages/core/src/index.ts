@@ -37,6 +37,7 @@ export { isDismissed, dismiss as dismissBanner, reset as resetBanner } from './b
 export { foldText, filterCommands, matchesHotkey } from './command-filter.ts'
 export { sanitizeOtp, activeCell } from './otp.ts'
 export { observeScroll, scrollToTop, type ScrollState } from './scroll.ts'
+export { timelineProgress, watchTimeline } from './timeline.ts'
 export { stickyHeaderState, watchStickyHeader, type HeaderState } from './sticky-header.ts'
 export { checkPassword, defaultPasswordRules, passwordLevel, type PasswordCheck, type PasswordRule } from './password.ts'
 export { clampPercent } from './percent.ts'
