@@ -40,7 +40,7 @@ return [
     'modal' => ['ok' => 'OK', 'cancel' => 'Cancel', 'close' => 'Close'],
     'drawer' => ['close' => 'Close'],
     'pagination' => ['label' => 'Pagination', 'prev' => 'Previous page', 'next' => 'Next page', 'prev5' => 'Previous 5 pages', 'next5' => 'Next 5 pages', 'prev3' => 'Previous 3 pages', 'next3' => 'Next 3 pages', 'per_page' => '/ page', 'page_size' => 'Page size', 'page' => 'Page :page'],
-    'confirm' => ['ok' => 'OK', 'cancel' => 'Cancel'],
+    'confirm' => ['ok' => 'OK', 'cancel' => 'Cancel', 'type_to_confirm' => 'Type {text} to confirm'],
     'notification' => ['dismiss' => 'Dismiss'],
     'table' => ['select_all' => 'Select all', 'select_row' => 'Select row', 'expand' => 'Expand row', 'collapse' => 'Collapse row', 'sort_asc' => 'Click to sort ascending', 'sort_desc' => 'Click to sort descending', 'cancel_sort' => 'Click to cancel sorting', 'sort' => 'Sort by :column', 'empty' => 'No data'],
     'tree' => ['error' => 'The items could not be loaded. Try again.', 'loading' => 'Loading', 'expand' => 'Expand', 'collapse' => 'Collapse'],

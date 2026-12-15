@@ -40,7 +40,7 @@ return [
     'modal' => ['ok' => 'Đồng ý', 'cancel' => 'Hủy', 'close' => 'Đóng'],
     'drawer' => ['close' => 'Đóng'],
     'pagination' => ['label' => 'Phân trang', 'prev' => 'Trang trước', 'next' => 'Trang sau', 'prev5' => 'Lùi 5 trang', 'next5' => 'Tới 5 trang', 'prev3' => 'Lùi 3 trang', 'next3' => 'Tới 3 trang', 'per_page' => '/ trang', 'page_size' => 'Số dòng mỗi trang', 'page' => 'Trang :page'],
-    'confirm' => ['ok' => 'Đồng ý', 'cancel' => 'Hủy'],
+    'confirm' => ['ok' => 'Đồng ý', 'cancel' => 'Hủy', 'type_to_confirm' => 'Gõ {text} để xác nhận'],
     'notification' => ['dismiss' => 'Đóng thông báo'],
     'table' => ['select_all' => 'Chọn tất cả', 'select_row' => 'Chọn dòng', 'expand' => 'Mở dòng', 'collapse' => 'Thu dòng', 'sort_asc' => 'Bấm để sắp xếp tăng dần', 'sort_desc' => 'Bấm để sắp xếp giảm dần', 'cancel_sort' => 'Bấm để bỏ sắp xếp', 'sort' => 'Sắp xếp theo :column', 'empty' => 'Không có dữ liệu'],
     'tree' => ['error' => 'Không tải được danh sách. Vui lòng thử lại.', 'loading' => 'Đang tải', 'expand' => 'Mở nhánh', 'collapse' => 'Thu nhánh'],

@@ -45,10 +45,11 @@ class StringsTest extends TestCase
 
         $this->assertStringContainsString('type="application/json"', $this->render('<x-ispa::strings />'));
         $this->assertSame('OK', $json()['confirm.ok']);
+        $this->assertSame('Type {text} to confirm', $json()['confirm.type-to-confirm']);
         $this->assertSame('Dismiss', $json()['notification.dismiss']);
 
         $this->app->setLocale('vi');
-        $this->assertSame(['confirm.ok' => 'Đồng ý', 'confirm.cancel' => 'Hủy', 'notification.dismiss' => 'Đóng thông báo', 'tree.error' => 'Không tải được danh sách. Vui lòng thử lại.', 'cascader.empty' => 'Không có dữ liệu', 'cascader.clear' => 'Bỏ chọn', 'cascader.remove' => 'Gỡ', 'upload.remove' => 'Gỡ :name', 'upload.uploading' => ':name: đang tải lên', 'upload.progress' => ':name: :percent%', 'upload.done' => ':name: đã tải lên', 'upload.error' => ':name: tải lên không được', 'upload.error_detail' => ':name: tải lên không được, :message', 'upload.failed' => 'Tải lên không được'], $json());
+        $this->assertSame(['confirm.ok' => 'Đồng ý', 'confirm.cancel' => 'Hủy', 'confirm.type-to-confirm' => 'Gõ {text} để xác nhận', 'notification.dismiss' => 'Đóng thông báo', 'tree.error' => 'Không tải được danh sách. Vui lòng thử lại.', 'cascader.empty' => 'Không có dữ liệu', 'cascader.clear' => 'Bỏ chọn', 'cascader.remove' => 'Gỡ', 'upload.remove' => 'Gỡ :name', 'upload.uploading' => ':name: đang tải lên', 'upload.progress' => ':name: :percent%', 'upload.done' => ':name: đã tải lên', 'upload.error' => ':name: tải lên không được', 'upload.error_detail' => ':name: tải lên không được, :message', 'upload.failed' => 'Tải lên không được'], $json());
         // Readable as written, not as \uXXXX escapes, and safe inside a script element.
         $this->assertStringContainsString('Đồng ý', $this->render('<x-ispa::strings />'));
         $this->assertStringNotContainsString('</script><', $this->render('<x-ispa::strings />'));

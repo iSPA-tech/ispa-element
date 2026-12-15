@@ -2,7 +2,7 @@
 id: confirm
 status: beta
 summary: Host for confirmation dialogs raised from code, with a title, a message, and OK and Cancel buttons.
-anatomy: [root, icon, title, content, actions, cancel, ok]
+anatomy: [root, icon, title, content, confirm-text, field, actions, cancel, ok]
 api:
   props: {}
   slots: []
@@ -11,6 +11,7 @@ states: [closed, open, loading]
 keyboard:
   - { keys: [Escape], action: cancel and close the dialog }
   - { keys: [Enter], action: 'confirm, with the focus on OK when the dialog opens' }
+  - { keys: [Enter], action: 'in the field of a dialog with confirmText: confirm only when the text matches, otherwise nothing' }
   - { keys: [Tab], action: 'move between Cancel and OK; the focus stays inside the dialog' }
 aria:
   role: alertdialog
@@ -25,6 +26,7 @@ footprint: { width: fixed, min_width: '416px, the viewport width minus 32px on a
 strings:
   ispa.confirm.ok: OK
   ispa.confirm.cancel: Cancel
+  ispa.confirm.type-to-confirm: Type {text} to confirm
 depends_on: [button]
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 replaces:
@@ -62,6 +64,7 @@ The package also exports `Modal` with `confirm`. The options:
 | `onOk` | Called on OK. When it returns a promise, OK shows a spinner until the promise settles |
 | `onCancel` | Called on Cancel and on Escape |
 | `okCancel` | `false` leaves the Cancel button out |
+| `confirmText` | A text the person must type before OK is enabled; see Type to confirm |
 | `type` | The icon: `confirm` (default), `info`, `success`, `warning` or `error` |
 
 `Modal.info`, `Modal.success`, `Modal.warning` and `Modal.error` raise the same dialog with that icon and one
@@ -71,10 +74,32 @@ button, for a message the person must acknowledge. Escape still closes it and ca
 `update(options)` changes it while it is open. A dialog raised before the host is mounted opens when the host
 appears. A second dialog raised while one is open shows on top; the first comes back when it closes.
 
+## Type to confirm
+
+Inspired by Lucian UX/UI Prompt #269 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#269
+
+```ts
+confirm({
+  title: 'Delete the site "my-site"?',
+  content: 'Its pages and files are removed for good.',
+  okText: 'Delete site',
+  okType: 'danger',
+  confirmText: 'my-site',
+  onOk: () => api.deleteSite(id),
+})
+```
+
+With `confirmText` the dialog shows a text field under the message, labelled "Type my-site to confirm" (the string
+`ispa.confirm.type-to-confirm`, with the text in bold). The focus starts in the field instead of on OK. OK stays
+disabled until the field, trimmed at both ends, equals `confirmText` trimmed at both ends; the match is exact,
+including case. Enter in the field confirms only when the text matches and does nothing before. A `confirmText` that is
+empty after trimming asks for nothing. Each dialog starts with an empty field. In Alpine the option is the same:
+`$ispaConfirm({ ..., confirmText })`. The `danger` variant is the expected pairing.
+
 ## Behavior
 
 - It is a native `<dialog>` opened as a modal: the page behind cannot be used, and the focus stays inside.
-- The focus starts on OK. Enter confirms, Escape cancels. A click outside does nothing.
+- The focus starts on OK (in the field with `confirmText`). Enter confirms, Escape cancels. A click outside does nothing.
 - When the promise from `onOk` resolves, the dialog closes. When it rejects, the dialog stays open, the spinner
   stops, and the rejection is handled: nothing is thrown.
 - While `onOk` is pending, Cancel and Escape do nothing.

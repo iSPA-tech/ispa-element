@@ -11,6 +11,8 @@ export type ConfirmOptions = {
   cancelText?: string
   /** The OK button is red, and the icon is the danger one. */
   danger?: boolean
+  /** A text the person must type before OK is enabled (after trimming both ends), for an action that cannot be undone. */
+  confirmText?: string
 }
 
 // Literal class names, as the Vue `i-confirm` and `i-button` carry them. A site's Tailwind build does not read this
@@ -25,8 +27,11 @@ export const CONFIRM_CLASSES = {
   title: 'm-0 text-base font-semibold',
   content: 'text-sm text-ink-muted',
   contentBelowTitle: 'mt-2',
+  field: 'mt-4',
+  label: 'block text-sm text-ink',
+  input: 'mt-2 block w-full rounded-md border-0 bg-surface px-3 py-2 text-sm text-ink inset-ring inset-ring-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
   actions: 'mt-6 flex flex-wrap justify-end gap-2',
-  button: 'inline-flex items-center justify-center gap-1.5 font-normal inset-ring transition-all px-3 py-2 text-sm rounded-md expressive:active:scale-[.97] expressive:hover:-translate-y-px',
+  button: 'inline-flex items-center justify-center gap-1.5 font-normal inset-ring transition-all px-3 py-2 text-sm rounded-md disabled:cursor-not-allowed disabled:opacity-50 expressive:active:scale-[.97] expressive:hover:-translate-y-px',
   cancel: 'bg-surface text-ink inset-ring-border-strong hover:bg-surface-hover',
   ok: 'bg-primary text-on-primary hover:bg-primary-hover inset-ring-transparent depth:shadow-soft depth:hover:shadow-lift',
   okDanger: 'bg-danger-soft text-danger-ink inset-ring-transparent hover:opacity-90',
@@ -41,7 +46,9 @@ const SVG = 'http://www.w3.org/2000/svg'
  * Ask the person to confirm, in a native modal `<dialog>` (role `alertdialog`): the focus starts on OK, Enter
  * confirms, Escape cancels, Tab stays inside, and the focus goes back to what had it. Resolves `true` on OK and
  * `false` on Cancel or Escape. Also available in Alpine expressions as `$ispaConfirm`.
- * The default texts come from the page strings `confirm.ok` and `confirm.cancel` (see `uiString`).
+ * The default texts come from the page strings `confirm.ok` and `confirm.cancel` (see `uiString`). With `confirmText`
+ * the dialog also asks for that text in a field (page string `confirm.type-to-confirm`), the focus starts in the field, and
+ * OK stays disabled until the trimmed input equals it.
  */
 export function confirmDialog(options: ConfirmOptions = {}): Promise<boolean> {
   return new Promise((resolve) => {
@@ -85,6 +92,28 @@ export function confirmDialog(options: ConfirmOptions = {}): Promise<boolean> {
       text.append(content)
       dialog.setAttribute('aria-describedby', content.id)
     }
+    // With a text to type, OK waits for it; the focus then starts in the field.
+    const expected = (options.confirmText ?? '').trim()
+    let field: HTMLInputElement | null = null
+    if (expected) {
+      const wrap = part('div', CONFIRM_CLASSES.field, 'confirm-text')
+      field = part('input', CONFIRM_CLASSES.input, 'field')
+      field.id = `${id}-field`
+      field.type = 'text'
+      field.setAttribute('autocomplete', 'off')
+      field.setAttribute('spellcheck', 'false')
+      field.setAttribute('autocapitalize', 'off')
+      const label = part('label', CONFIRM_CLASSES.label)
+      label.htmlFor = field.id
+      // The page string has a `{text}` place; the text to type is set in bold where it goes, as text and never as markup.
+      const [before = '', after = ''] = uiString('confirm.type-to-confirm', 'Type {text} to confirm').split('{text}')
+      const strong = document.createElement('strong')
+      strong.className = 'font-semibold'
+      strong.textContent = expected
+      label.append(before, strong, after)
+      wrap.append(label, field)
+      text.append(wrap)
+    }
     const actions = part('div', CONFIRM_CLASSES.actions, 'actions')
     const cancel = part('button', `${CONFIRM_CLASSES.button} ${CONFIRM_CLASSES.cancel}`, 'cancel')
     cancel.type = 'button'
@@ -92,6 +121,7 @@ export function confirmDialog(options: ConfirmOptions = {}): Promise<boolean> {
     const ok = part('button', `${CONFIRM_CLASSES.button} ${options.danger ? CONFIRM_CLASSES.okDanger : CONFIRM_CLASSES.ok}`, 'ok')
     ok.type = 'button'
     ok.textContent = options.okText || uiString('confirm.ok', 'OK')
+    if (field) ok.disabled = true
     actions.append(cancel, ok)
     body.append(row, actions)
     dialog.append(body)
@@ -112,7 +142,19 @@ export function confirmDialog(options: ConfirmOptions = {}): Promise<boolean> {
       resolve(answer)
     }
 
-    ok.addEventListener('click', () => settle(true))
+    const matches = () => !field || field.value.trim() === expected
+    field?.addEventListener('input', () => {
+      ok.disabled = !matches()
+    })
+    // Enter in the field confirms only when the text matches; nothing happens before.
+    field?.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter') return
+      event.preventDefault()
+      if (matches()) settle(true)
+    })
+    ok.addEventListener('click', () => {
+      if (matches()) settle(true)
+    })
     cancel.addEventListener('click', () => settle(false))
     // The browser's own Escape (`cancel`) would close the dialog behind the page's back: it is prevented and handed
     // to the layer stack, which answers false for the topmost layer only.
@@ -123,7 +165,7 @@ export function confirmDialog(options: ConfirmOptions = {}): Promise<boolean> {
     dialog.showModal()
     release = openLayer(dialog)
     stopEscape = onEscape(dialog, () => settle(false))
-    ok.focus()
+    ;(field ?? ok).focus()
   })
 }
 

@@ -8,6 +8,7 @@
     $strings = [
         'confirm.ok' => __('ispa-element::element.confirm.ok'),
         'confirm.cancel' => __('ispa-element::element.confirm.cancel'),
+        'confirm.type-to-confirm' => __('ispa-element::element.confirm.type_to_confirm'),
         'notification.dismiss' => __('ispa-element::element.notification.dismiss'),
         'tree.error' => __('ispa-element::element.tree.error'),
         'cascader.empty' => __('ispa-element::element.cascader.empty'),
