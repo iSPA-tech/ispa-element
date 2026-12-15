@@ -45,7 +45,7 @@ replaces:
 - Or put `i-radio` or `i-radio-button` elements in the slot.
 - `buttonStyle`: `outline` (default) colours the edge and text of the chosen segment, `solid` fills it.
 - `size` is the height of button segments, on the control scale; `base` (32px) by default.
-- `change` carries an event whose `target.value` is the chosen value, as ant-design-vue's group does.
+- `change` carries an event whose `target.value` is the chosen value.
 
 ## Keyboard
 

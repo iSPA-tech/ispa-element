@@ -28,6 +28,6 @@ replaces:
 
 # Divider
 
-The ant-design `a-divider`. A horizontal divider takes the full width with 24px above and below (16px when it
+A horizontal divider takes the full width with 24px above and below (16px when it
 holds text). `orientation` puts the text at the left, the centre or the right. A vertical divider is an inline
 line between items on one row.

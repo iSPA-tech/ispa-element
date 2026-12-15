@@ -513,4 +513,331 @@ class ContentTest extends TestCase
         $this->assertStringContainsString('ispaOtp', $this->root($html)->getAttribute('x-data'));
         $this->assertSame(0, $this->dom($this->render('<x-ispa::otp-input :length="0" />'))->query('//*[@data-part="cell"]')->length);
     }
+
+    public function test_back_to_top_starts_hidden_and_out_of_reach_until_the_script_shows_it(): void
+    {
+        $button = $this->root($this->render('<x-ispa::back-to-top />'));
+        $this->assertSame('button', $button->tagName);
+        $this->assertSame('button', $button->getAttribute('type'));
+        $this->assertSame('Back to top', $button->getAttribute('aria-label'));
+        $this->assertSame('hidden', $button->getAttribute('data-state'));
+        $this->assertSame('-1', $button->getAttribute('tabindex'));
+        $this->assertSame('true', $button->getAttribute('aria-hidden'));
+        $this->assertStringContainsString('end-4', $button->getAttribute('class'));
+        $this->assertStringContainsString('ispaBackToTop(', $button->getAttribute('x-data'));
+        $this->assertStringContainsString('400', $button->getAttribute('x-data'));
+    }
+
+    public function test_back_to_top_options_label_position_threshold_and_ring(): void
+    {
+        $html = $this->render('<x-ispa::back-to-top position="start" label="Lên đầu trang" :threshold="900" progress />');
+        $button = $this->root($html);
+        $this->assertSame('Lên đầu trang', $button->getAttribute('aria-label'));
+        $this->assertStringContainsString('start-4', $button->getAttribute('class'));
+        $this->assertStringContainsString('900', $button->getAttribute('x-data'));
+        $this->assertSame(1, $this->dom($html)->query('//*[@data-part="ring-bar"]')->length);
+        $this->assertSame(0, $this->dom($this->render('<x-ispa::back-to-top />'))->query('//*[@data-part="ring"]')->length);
+    }
+
+    public function test_reading_progress_is_a_decorative_empty_bar_until_the_script_fills_it(): void
+    {
+        $html = $this->render('<x-ispa::reading-progress />');
+        $root = $this->root($html);
+        $this->assertSame('true', $root->getAttribute('aria-hidden'));
+        $this->assertStringContainsString('top-0', $root->getAttribute('class'));
+        $this->assertStringContainsString('ispaReadingProgress(', $root->getAttribute('x-data'));
+        $bar = $this->dom($html)->query('//*[@data-part="bar"]')->item(0);
+        $this->assertStringContainsString('scaleX(0)', $bar->getAttribute('style'));
+        $this->assertStringContainsString('bg-primary', $bar->getAttribute('class'));
+    }
+
+    public function test_reading_progress_options_position_color_and_target(): void
+    {
+        $html = $this->render('<x-ispa::reading-progress position="bottom" color="success" target="#post" />');
+        $this->assertStringContainsString('bottom-0', $this->root($html)->getAttribute('class'));
+        $this->assertStringNotContainsString('top-0', $this->root($html)->getAttribute('class'));
+        $this->assertStringContainsString('#post', $this->root($html)->getAttribute('x-data'));
+        $this->assertStringContainsString('bg-success', $this->dom($html)->query('//*[@data-part="bar"]')->item(0)->getAttribute('class'));
+        $unknown = $this->render('<x-ispa::reading-progress color="pink" />');
+        $this->assertStringContainsString('bg-primary', $this->dom($unknown)->query('//*[@data-part="bar"]')->item(0)->getAttribute('class'));
+    }
+
+    public function test_sticky_header_is_a_plain_sticky_header_until_the_script_runs(): void
+    {
+        $root = $this->root($this->render('<x-ispa::sticky-header>Site</x-ispa::sticky-header>'));
+        $this->assertSame('header', $root->tagName);
+        $this->assertSame('top', $root->getAttribute('data-state'));
+        $this->assertSame('Site', trim($root->textContent));
+        $this->assertStringContainsString('sticky top-0', $root->getAttribute('class'));
+        $this->assertStringContainsString('not-data-[state=top]:shadow-md', $root->getAttribute('class'));
+        $this->assertStringContainsString('ispaStickyHeader(', $root->getAttribute('x-data'));
+    }
+
+    public function test_sticky_header_options_tag_offset_hide_and_elevate(): void
+    {
+        $root = $this->root($this->render('<x-ispa::sticky-header as="nav" :offset="200" :hide="false" :elevate="false">Site</x-ispa::sticky-header>'));
+        $this->assertSame('nav', $root->tagName);
+        $this->assertStringContainsString('200', $root->getAttribute('x-data'));
+        $this->assertStringContainsString('false', $root->getAttribute('x-data'));
+        $this->assertStringNotContainsString('shadow', $root->getAttribute('class'));
+        $this->assertSame('header', $this->root($this->render('<x-ispa::sticky-header as="a b">Site</x-ispa::sticky-header>'))->tagName);
+    }
+
+    public function test_password_strength_starts_empty_with_the_five_rules_and_the_level_words_for_the_script(): void
+    {
+        $html = $this->render('<x-ispa::password-strength for="pw" id="pw-hint" />');
+        $root = $this->root($html);
+        $dom = $this->dom($html);
+        $this->assertSame('pw-hint', $root->getAttribute('id'));
+        $this->assertSame('0', $root->getAttribute('data-level'));
+        $xData = $root->getAttribute('x-data');
+        $this->assertStringContainsString('ispaPasswordStrength(', $xData);
+        $this->assertStringContainsString('for', $xData);
+        $this->assertStringContainsString('pw', $xData);
+        $this->assertStringContainsString('Weak', $xData);
+        $this->assertStringContainsString('Strong', $xData);
+        $level = $dom->query('//*[@data-part="level"]')->item(0);
+        $this->assertSame('polite', $level->getAttribute('aria-live'));
+        $this->assertSame('', trim($level->textContent));
+        $this->assertSame('Password strength', trim($dom->query('//*[@data-part="label"]')->item(0)->textContent));
+        $this->assertSame(4, $dom->query('//*[@data-part="fill"]')->length);
+        $this->assertSame('true', $dom->query('//*[@data-part="meter"]')->item(0)->getAttribute('aria-hidden'));
+        $rules = $dom->query('//*[@data-part="rule"]');
+        $this->assertSame(5, $rules->length);
+        $this->assertSame('length', $rules->item(0)->getAttribute('data-rule'));
+        $this->assertSame('false', $rules->item(0)->getAttribute('data-met'));
+        $this->assertStringContainsString('At least 8 characters', $rules->item(0)->textContent);
+        $this->assertStringContainsString('not met', $rules->item(0)->textContent);
+    }
+
+    public function test_password_strength_min_length_rules_and_vietnamese_strings(): void
+    {
+        $html = $this->render('<x-ispa::password-strength for="pw" :min-length="12" :rules="[\'length\', \'symbol\', \'nope\']" />');
+        $dom = $this->dom($html);
+        $rules = $dom->query('//*[@data-part="rule"]');
+        $this->assertSame(2, $rules->length);
+        $this->assertSame('symbol', $rules->item(1)->getAttribute('data-rule'));
+        $this->assertStringContainsString('At least 12 characters', $rules->item(0)->textContent);
+        $this->assertStringContainsString('12', $this->root($html)->getAttribute('x-data'));
+
+        app()->setLocale('vi');
+        $vi = $this->render('<x-ispa::password-strength for="pw" />');
+        $this->assertStringContainsString('Ít nhất 8 ký tự', $vi);
+        $this->assertStringContainsString('Yếu', $this->root($vi)->getAttribute('x-data'));
+    }
+
+    public function test_compare_slider_is_a_static_half_and_half_split_until_the_script_runs(): void
+    {
+        $html = $this->render('<x-ispa::compare-slider :before="[\'src\' => \'/b.jpg\', \'alt\' => \'Room before\']" :after="[\'src\' => \'/a.jpg\', \'alt\' => \'Room after\']" ratio="16/9" />');
+        $root = $this->root($html);
+        $dom = $this->dom($html);
+        $this->assertSame('ltr', $root->getAttribute('dir'));
+        $this->assertStringContainsString('aspect-ratio: 16/9', $root->getAttribute('style'));
+        $this->assertStringContainsString('--pos: 50%', $root->getAttribute('style'));
+        $this->assertStringContainsString('ispaCompareSlider(', $root->getAttribute('x-data'));
+        $images = $dom->query('//img');
+        $this->assertSame(2, $images->length);
+        foreach ($images as $image) {
+            $this->assertSame('lazy', $image->getAttribute('loading'));
+            $this->assertSame('async', $image->getAttribute('decoding'));
+            $this->assertSame('16', $image->getAttribute('width'));
+            $this->assertSame('9', $image->getAttribute('height'));
+        }
+        $this->assertSame('Room before', $dom->query('//img[@src="/b.jpg"]')->item(0)->getAttribute('alt'));
+        $this->assertSame('Room after', $dom->query('//img[@src="/a.jpg"]')->item(0)->getAttribute('alt'));
+        $this->assertStringContainsString('clip-path: inset(0 calc(100% - var(--pos)) 0 0)', $dom->query('//img[@src="/b.jpg"]')->item(0)->getAttribute('style'));
+        $range = $dom->query('//input[@type="range"]')->item(0);
+        $this->assertSame('0', $range->getAttribute('min'));
+        $this->assertSame('100', $range->getAttribute('max'));
+        $this->assertSame('1', $range->getAttribute('step'));
+        $this->assertSame('50', $range->getAttribute('value'));
+        $this->assertSame('Comparison position', $range->getAttribute('aria-label'));
+        $this->assertSame('50%', $range->getAttribute('aria-valuetext'));
+        $this->assertTrue($range->hasAttribute('hidden'));
+        $this->assertSame(['Before', 'After'], array_map(fn ($chip) => trim($chip->textContent), iterator_to_array($dom->query('//*[@data-part="chip"]'))));
+    }
+
+    public function test_compare_slider_clamps_the_value_and_takes_labels(): void
+    {
+        $over = $this->render('<x-ispa::compare-slider ratio="4/3" :model-value="150" before-label="Trước" after-label="Sau" label="So sánh" />');
+        $this->assertStringContainsString('--pos: 100%', $this->root($over)->getAttribute('style'));
+        $this->assertSame('100', $this->dom($over)->query('//input')->item(0)->getAttribute('value'));
+        $this->assertSame('So sánh', $this->dom($over)->query('//input')->item(0)->getAttribute('aria-label'));
+        $this->assertSame(['Trước', 'Sau'], array_map(fn ($chip) => trim($chip->textContent), iterator_to_array($this->dom($over)->query('//*[@data-part="chip"]'))));
+        $this->assertStringContainsString('--pos: 0%', $this->root($this->render('<x-ispa::compare-slider ratio="4/3" :model-value="-3" />'))->getAttribute('style'));
+        $this->assertStringContainsString('--pos: 50%', $this->root($this->render('<x-ispa::compare-slider ratio="4/3" model-value="abc" />'))->getAttribute('style'));
+        $this->assertStringContainsString('--pos: 30%', $this->root($this->render('<x-ispa::compare-slider ratio="4/3" model-value="30" />'))->getAttribute('style'));
+    }
+
+    public function test_compare_slider_throws_without_a_ratio(): void
+    {
+        // Laravel wraps what a view throws in a ViewException; the original is its previous exception.
+        try {
+            $this->render('<x-ispa::compare-slider />');
+            $this->fail('the view rendered without a ratio');
+        } catch (\Throwable $e) {
+            $original = $e;
+            while ($original->getPrevious() !== null) {
+                $original = $original->getPrevious();
+            }
+            $this->assertInstanceOf(\InvalidArgumentException::class, $original);
+            $this->assertStringContainsString('compare-slider needs a ratio', $original->getMessage());
+        }
+    }
+
+    public function test_compare_slider_has_its_chips_and_label_in_vietnamese(): void
+    {
+        app()->setLocale('vi');
+        $html = $this->render('<x-ispa::compare-slider ratio="16/9" />');
+        $this->assertStringContainsString('Trước', $html);
+        $this->assertStringContainsString('Vị trí so sánh', $html);
+    }
+
+    /** The text of each element with a `data-part`, for the usage meter. */
+    private function usageParts(string $html, string $part): array
+    {
+        return array_map(fn ($node) => trim($node->textContent), iterator_to_array($this->dom($html)->query('//*[@data-part="'.$part.'"]')));
+    }
+
+    private function usageWidths(string $html): array
+    {
+        return array_map(fn ($node) => $node->getAttribute('style'), iterator_to_array($this->dom($html)->query('//*[@data-part="segment"]')));
+    }
+
+    public function test_usage_meter_is_a_meter_named_by_its_title_with_the_used_text(): void
+    {
+        $html = $this->render('<x-ispa::usage-meter :segments="[[\'label\' => \'Photos\', \'value\' => 20], [\'label\' => \'Documents\', \'value\' => 10, \'color\' => \'info\']]" :max="100" label="Storage" unit="GB" locale="en" />');
+        $dom = $this->dom($html);
+        $meter = $dom->query('//*[@role="meter"]')->item(0);
+        $this->assertSame('30', $meter->getAttribute('aria-valuenow'));
+        $this->assertSame('0', $meter->getAttribute('aria-valuemin'));
+        $this->assertSame('100', $meter->getAttribute('aria-valuemax'));
+        $this->assertSame('30 GB of 100 GB used', $meter->getAttribute('aria-valuetext'));
+        $title = $dom->query('//*[@data-part="label"]')->item(0);
+        $this->assertSame('Storage', trim($title->textContent));
+        $this->assertSame($title->getAttribute('id'), $meter->getAttribute('aria-labelledby'));
+        $this->assertSame(['30 GB of 100 GB used'], $this->usageParts($html, 'used'));
+        $this->assertSame(['Photos', 'Documents'], $this->usageParts($html, 'legend-label'));
+        $this->assertSame(['20 GB', '10 GB'], $this->usageParts($html, 'legend-value'));
+        $this->assertSame(['width: 20%', 'width: 10%'], $this->usageWidths($html));
+        $this->assertSame('normal', $this->root($html)->getAttribute('data-state'));
+        $this->assertSame(0, $dom->query('//*[@data-part="status"]')->length);
+        $this->assertStringContainsString('bg-info', $dom->query('//*[@data-part="segment"]')->item(1)->getAttribute('class'));
+        $this->assertStringContainsString('expressive:animate-grow-x', $dom->query('//*[@data-part="segment"]')->item(0)->getAttribute('class'));
+    }
+
+    public function test_usage_meter_without_a_label_is_named_by_the_used_text(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::usage-meter :segments="[[\'label\' => \'A\', \'value\' => 1]]" :max="10" />'));
+        $used = $dom->query('//*[@data-part="used"]')->item(0);
+        $this->assertSame($used->getAttribute('id'), $dom->query('//*[@role="meter"]')->item(0)->getAttribute('aria-labelledby'));
+    }
+
+    public function test_usage_meter_warns_from_warn_at_and_is_danger_at_the_limit_with_words_and_an_icon(): void
+    {
+        $warning = $this->render('<x-ispa::usage-meter :segments="[[\'label\' => \'A\', \'value\' => 80]]" :max="100" locale="en" />');
+        $this->assertSame('warning', $this->root($warning)->getAttribute('data-state'));
+        $this->assertSame(['Almost at the limit'], $this->usageParts($warning, 'status'));
+        $this->assertSame(1, $this->dom($warning)->query('//*[@data-part="status"]//svg')->length);
+        $this->assertSame('80 of 100 used. Almost at the limit', $this->dom($warning)->query('//*[@role="meter"]')->item(0)->getAttribute('aria-valuetext'));
+        $this->assertStringContainsString('bg-warning', $this->dom($warning)->query('//*[@data-part="segment"]')->item(0)->getAttribute('class'));
+
+        $this->assertSame('warning', $this->root($this->render('<x-ispa::usage-meter :segments="[[\'label\' => \'A\', \'value\' => 50]]" :max="100" :warn-at="0.5" />'))->getAttribute('data-state'));
+        $this->assertSame('normal', $this->root($this->render('<x-ispa::usage-meter :segments="[[\'label\' => \'A\', \'value\' => 90]]" :max="100" :warn-at="0.95" />'))->getAttribute('data-state'));
+
+        $danger = $this->render('<x-ispa::usage-meter :segments="[[\'label\' => \'A\', \'value\' => 100]]" :max="100" />');
+        $this->assertSame('danger', $this->root($danger)->getAttribute('data-state'));
+        $this->assertSame(['Limit reached'], $this->usageParts($danger, 'status'));
+        $this->assertStringContainsString('bg-danger', $this->dom($danger)->query('//*[@data-part="segment"]')->item(0)->getAttribute('class'));
+    }
+
+    public function test_usage_meter_clamps_at_100_percent_and_never_divides_by_zero(): void
+    {
+        $over = $this->render('<x-ispa::usage-meter :segments="[[\'label\' => \'A\', \'value\' => 90], [\'label\' => \'B\', \'value\' => 60]]" :max="100" />');
+        $this->assertSame('danger', $this->root($over)->getAttribute('data-state'));
+        $sum = array_sum(array_map(fn ($style) => (float) str_replace(['width: ', '%'], '', $style), $this->usageWidths($over)));
+        $this->assertEqualsWithDelta(100, $sum, 0.1);
+        $this->assertSame('100', $this->dom($over)->query('//*[@role="meter"]')->item(0)->getAttribute('aria-valuenow'));
+
+        $empty = $this->render('<x-ispa::usage-meter :segments="[]" :max="0" />');
+        $this->assertSame('normal', $this->root($empty)->getAttribute('data-state'));
+        $this->assertSame(0, $this->dom($empty)->query('//*[@data-part="segment"]')->length);
+        $this->assertSame(0, $this->dom($empty)->query('//*[@data-part="legend"]')->length);
+
+        $noLimit = $this->render('<x-ispa::usage-meter :segments="[[\'label\' => \'A\', \'value\' => 5]]" :max="0" />');
+        $this->assertSame('danger', $this->root($noLimit)->getAttribute('data-state'));
+        $this->assertSame(['width: 100%'], $this->usageWidths($noLimit));
+        $this->assertSame('0', $this->dom($noLimit)->query('//*[@role="meter"]')->item(0)->getAttribute('aria-valuenow'));
+        $this->assertStringNotContainsString('NaN', $noLimit);
+    }
+
+    public function test_usage_meter_ignores_values_that_are_not_numbers_or_are_negative(): void
+    {
+        $html = $this->render('<x-ispa::usage-meter :segments="$segments" :max="100" />', ['segments' => [['label' => 'A', 'value' => 'x'], ['label' => 'B', 'value' => -5], ['label' => 'C', 'value' => 10], null, 3]]);
+        $this->assertSame('10', $this->dom($html)->query('//*[@role="meter"]')->item(0)->getAttribute('aria-valuenow'));
+        $this->assertSame(3, $this->dom($html)->query('//*[@data-part="segment"]')->length);
+        $this->assertStringNotContainsString('NaN', $html);
+    }
+
+    public function test_usage_meter_formats_numbers_for_the_locale_and_speaks_vietnamese(): void
+    {
+        $html = $this->render('<x-ispa::usage-meter :segments="[[\'label\' => \'A\', \'value\' => 1234.5]]" :max="5000" locale="vi" />');
+        $this->assertStringContainsString('1.234,5', $this->usageParts($html, 'used')[0]);
+        app()->setLocale('vi');
+        $this->assertStringContainsString('Đã dùng', $this->render('<x-ispa::usage-meter :segments="[]" :max="10" />'));
+    }
+
+    public function test_backdrop_is_a_decorative_layer_with_a_grid_and_two_beams_by_default(): void
+    {
+        $html = $this->render('<x-ispa::backdrop />');
+        $root = $this->root($html);
+        $this->assertSame('true', $root->getAttribute('aria-hidden'));
+        $this->assertSame('grid', $root->getAttribute('data-variant'));
+        foreach (['pointer-events-none', 'absolute', 'inset-0', '-z-10', 'overflow-hidden'] as $class) {
+            $this->assertStringContainsString($class, $root->getAttribute('class'));
+        }
+        $dom = $this->dom($html);
+        $this->assertStringContainsString('linear-gradient', $dom->query('//*[@data-part="pattern"]')->item(0)->getAttribute('class'));
+        $this->assertStringContainsString('ellipse_at_center', $dom->query('//*[@data-part="layer"]')->item(0)->getAttribute('class'));
+        $this->assertSame(2, $dom->query('//*[@data-part="beam"]')->length);
+        $this->assertSame(0, $dom->query('//*[@data-part="blob"]')->length);
+        $this->assertSame('', trim($root->textContent));
+        $this->assertSame(0, $dom->query('//canvas')->length);
+        $beam = $dom->query('//*[@data-part="beam"]')->item(0)->getAttribute('class');
+        foreach (['hidden', 'expressive:block', 'expressive:animate-beam'] as $class) {
+            $this->assertContains($class, explode(' ', $beam));
+        }
+    }
+
+    public function test_backdrop_variants_fade_and_color(): void
+    {
+        $dots = $this->dom($this->render('<x-ispa::backdrop variant="dots" />'));
+        $this->assertStringContainsString('radial-gradient', $dots->query('//*[@data-part="pattern"]')->item(0)->getAttribute('class'));
+        $this->assertSame(0, $dots->query('//*[@data-part="beam"]')->length);
+
+        $aurora = $this->dom($this->render('<x-ispa::backdrop variant="aurora" color="primary" />'));
+        $this->assertSame(3, $aurora->query('//*[@data-part="blob"]')->length);
+        $this->assertSame(0, $aurora->query('//*[@data-part="pattern"]')->length);
+        $blob = $aurora->query('//*[@data-part="blob"]')->item(0)->getAttribute('class');
+        $this->assertStringContainsString('blur-3xl', $blob);
+        $this->assertStringContainsString('bg-primary', $blob);
+        $this->assertStringContainsString('expressive:animate-aurora', $blob);
+
+        $layer = fn (string $fade) => $this->dom($this->render("<x-ispa::backdrop fade=\"{$fade}\" />"))->query('//*[@data-part="layer"]')->item(0)->getAttribute('class');
+        $this->assertStringNotContainsString('mask-image', $layer('none'));
+        $this->assertStringContainsString('to_bottom', $layer('bottom'));
+        $this->assertStringContainsString('ellipse_at_center', $layer('radial'));
+
+        $pattern = fn (string $color) => $this->dom($this->render("<x-ispa::backdrop color=\"{$color}\" />"))->query('//*[@data-part="pattern"]')->item(0)->getAttribute('class');
+        $this->assertStringContainsString('--color-primary', $pattern('primary'));
+        $this->assertStringContainsString('--color-border', $pattern('neutral'));
+    }
+
+    public function test_backdrop_falls_back_to_the_defaults_for_unknown_values(): void
+    {
+        $html = $this->render('<x-ispa::backdrop variant="stars" fade="diagonal" color="pink" />');
+        $this->assertSame('grid', $this->root($html)->getAttribute('data-variant'));
+        $this->assertStringContainsString('ellipse_at_center', $this->dom($html)->query('//*[@data-part="layer"]')->item(0)->getAttribute('class'));
+        $this->assertStringContainsString('--color-border', $this->dom($html)->query('//*[@data-part="pattern"]')->item(0)->getAttribute('class'));
+    }
 }

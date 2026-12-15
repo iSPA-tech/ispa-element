@@ -1,5 +1,32 @@
 # @ispa-tech/element-vue
 
+## 2026.12.2
+
+### Minor Changes
+
+- b9adcc5: New `i-back-to-top` (and `<x-ispa::back-to-top>`, `ispaBackToTop` in `ispa-tech/element-blade`): a round button that appears after the visitor has scrolled down, with an optional ring showing the reading progress. A press scrolls to the top and moves keyboard focus into the page. Core gains `observeScroll` (position, progress and direction, throttled to one call per frame) and `scrollToTop`.
+- 1d18615: New `i-backdrop` (and `<x-ispa::backdrop>` in `ispa-tech/element-blade`): a decorative pattern behind a section, either a line grid, a dot grid or soft aurora colour, with an optional fade at the edges. It is drawn with CSS only. Under the expressive motion preset two beams travel along the grid and the aurora blobs drift (new `--animate-beam` and `--animate-aurora` tokens).
+- d468e8d: `i-button` and `<x-ispa::button>` take a `glow` option for calls to action: a thin ring of light around an enabled button. It needs the expressive look preset, turns slowly under the expressive motion preset and stays still under reduced motion; without the presets the button renders exactly as before. New `--animate-spin-slow` token.
+- 89d7745: `i-card` and `<x-ispa::card>` take a `spotlight` option: a soft light and a thin edge highlight that follow the mouse over the card. It shows only under the expressive motion preset, on a device with a mouse or trackpad, and never under reduced motion; without those the card looks exactly as before. New core helper `trackPointer(el)` keeps the pointer position in `--x` and `--y`, and a new Alpine data component `ispaSpotlight` uses it for Blade.
+- d21496c: New `i-compare-slider` (and `<x-ispa::compare-slider>`, `ispaCompareSlider` in `ispa-tech/element-blade`): a before and after picture with a draggable divider. The divider is a native range input laid over the box, so the arrow keys, PageUp, PageDown, Home and End work and a screen reader announces a slider. `ratio` is required, as on `image`. Core gains `clampPercent`.
+- 3a31f20: `confirm` (Vue) and `$ispaConfirm` (Alpine) take a `confirmText` option: the dialog asks the person to type that text in a field before OK works. The focus starts in the field, OK stays disabled until the trimmed input equals the trimmed text, and Enter in the field confirms only when it matches. The label is the new string `ispa.confirm.type-to-confirm` ("Type {text} to confirm"), which `<x-ispa::strings />` now writes for the page language. Without the option the dialog is exactly as before.
+- 9daced7: New `i-password-strength` (and `<x-ispa::password-strength>`, `ispaPasswordStrength` in `ispa-tech/element-blade`): a four-segment meter and a checklist that show how strong the password in a field is. It only informs and never blocks the form. Core gains `checkPassword`, `defaultPasswordRules` and `passwordLevel`; Vietnamese letters with diacritics count as letters.
+- 51a57e8: New `i-reading-progress` (and `<x-ispa::reading-progress>`, `ispaReadingProgress` in `ispa-tech/element-blade`): a thin decorative bar fixed to the top or bottom of the window that fills as the visitor reads down the page, or through one article given by a selector.
+- e0eeb72: New `i-sticky-header` (and `<x-ispa::sticky-header>`, `ispaStickyHeader` in `ispa-tech/element-blade`): the frame for the site's header that slides away while the visitor scrolls down and comes back on the way up. Keyboard focus inside it, an open `<details>` or an expanded control keeps it shown, and without JavaScript it is a plain sticky header. Core gains `watchStickyHeader` and `stickyHeaderState`.
+- e9db0b1: `i-tabs` and `<x-ispa::tabs>` take an `autoplay` option (and `interval`, default 6000 ms): the tabs move on by themselves, with a pause and play button after the tab bar and a thin timer under the chosen tab. A click or key press on the tab bar stops it for good, it waits while the pointer or the focus is in the panel and while the page is in the background, and it never runs under reduced motion. Without the option the tabs render exactly as before. New token `--animate-tab-timer`; the Alpine data component `ispaTabs` reads the same two options.
+- 34e78b3: `i-timeline` and `<x-ispa::timeline>` take a `progress` option: under the expressive motion preset the line fills in the brand colour as the page is read, and each item lights up (`data-state="lit"`, otherwise `idle`) once its dot passes the middle of the screen; over the last half-screen of the page the line moves down so the last item always lights. Without the motion switch, under reduced motion and without JavaScript every item is lit and the line is full. Without the option the timeline renders exactly as before. New core helpers `timelineProgress` and `watchTimeline`, and a new Alpine data component `ispaTimeline` for Blade.
+- 7ce1d0e: New `i-usage-meter` (and `<x-ispa::usage-meter>` in `ispa-tech/element-blade`): one bar split into labelled parts that shows how much of a limit is used, with a legend and a warning in words and an icon when the limit is near or reached. The track is a `meter`. The segments grow from the start edge under the expressive motion preset (new `--animate-grow-x` token).
+
+### Patch Changes
+
+- Updated dependencies [b9adcc5]
+- Updated dependencies [89d7745]
+- Updated dependencies [d21496c]
+- Updated dependencies [9daced7]
+- Updated dependencies [e0eeb72]
+- Updated dependencies [34e78b3]
+  - @ispa-tech/element-core@2026.13.0
+
 ## 2026.12.1
 
 ### Minor Changes

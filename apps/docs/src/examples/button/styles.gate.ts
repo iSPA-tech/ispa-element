@@ -9,7 +9,7 @@ export const gateActions = [
     // A dashed edge adds nothing to the height.
     expect((await page.getByRole('button', { name: 'Dashed' }).boundingBox())?.height).toBe(32)
   },
-  // ant-design's text button: the full text colour (the page heading's), no fill, no edge; a soft fill on hover.
+  // The text button: the full text colour (the page heading's), no fill, no edge; a soft fill on hover.
   async (page: Page) => {
     const text = page.getByTestId('text-button')
     const style = () => text.evaluate((el) => { const s = getComputedStyle(el); return { color: s.color, background: s.backgroundColor } })

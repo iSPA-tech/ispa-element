@@ -18,7 +18,7 @@ defineOptions({ name: 'IConfirm' })
 const config = useIspaConfig()
 const store = confirmStore()
 const id = useId()
-const ids = { title: `${id}-title`, content: `${id}-content` }
+const ids = { title: `${id}-title`, content: `${id}-content`, field: `${id}-field` }
 
 const list = shallowRef<ConfirmEntry[]>([])
 /** The dialog on top: the one raised last. */
@@ -47,6 +47,18 @@ const setDialog = (el: unknown) => {
 let returnTo: HTMLElement | null = null
 let unsubscribe: (() => void) | null = null
 const focusOk = () => dialog?.querySelector<HTMLElement>('[data-part="ok"]')?.focus()
+// With a text to type, the focus starts in the field; otherwise on OK.
+const focusStart = () => (dialog?.querySelector<HTMLElement>('[data-part="field"]') ?? dialog?.querySelector<HTMLElement>('[data-part="ok"]'))?.focus()
+
+// The text the person must type, trimmed; empty means the dialog asks for nothing.
+const expected = computed(() => (current.value?.config.confirmText ?? '').trim())
+const typed = ref('')
+const matches = computed(() => expected.value === '' || typed.value.trim() === expected.value)
+// The label is one string with a `{text}` place; the text to type is set in bold where it goes.
+const label = computed(() => {
+  const [before = '', after = ''] = config.t('ispa.confirm.type-to-confirm', 'Type {text} to confirm').split('{text}')
+  return { before, after }
+})
 
 // Open with the first dialog, close with the last. The browser's modal dialog gives the focus trap, the inert
 // page behind and Escape; the focus goes back to where it was by hand as well, for browsers that lose it.
@@ -60,8 +72,9 @@ watch(
         dialog.showModal()
       }
       await nextTick()
-      // The focus starts on OK, so Enter confirms. A dialog that comes back from under another one gets it again.
-      focusOk()
+      // The focus starts on OK, so Enter confirms (or in the field, when there is a text to type). A dialog that comes back from under another one gets it again.
+      if (now !== before) typed.value = ''
+      focusStart()
     } else if (before !== null) {
       if (dialog.open) dialog.close()
       const back = returnTo
@@ -87,7 +100,7 @@ onBeforeUnmount(() => {
 
 async function ok() {
   const entry = current.value
-  if (!entry || loading.value) return
+  if (!entry || loading.value || !matches.value) return
   try {
     const result = entry.config.onOk?.()
     if (result && typeof (result as PromiseLike<unknown>).then === 'function') {
@@ -141,6 +154,20 @@ function cancel() {
             <template v-if="typeof current.config.content === 'string'">{{ current.config.content }}</template>
             <Content v-else :content="current.config.content" />
           </div>
+          <div v-if="expected" class="mt-4" data-part="confirm-text">
+            <label :for="ids.field" class="block text-sm text-ink">{{ label.before }}<strong class="font-semibold">{{ expected }}</strong>{{ label.after }}</label>
+            <input
+              :id="ids.field"
+              v-model="typed"
+              type="text"
+              class="mt-2 block w-full rounded-md border-0 bg-surface px-3 py-2 text-sm text-ink inset-ring inset-ring-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              data-part="field"
+              @keydown.enter.prevent="ok"
+            />
+          </div>
         </div>
       </div>
       <div class="mt-6 flex flex-wrap justify-end gap-2" data-part="actions">
@@ -149,7 +176,7 @@ function cancel() {
           size="md"
           :variant="danger ? 'danger' : 'primary'"
           :loading="loading"
-          :disabled="current.config.okButtonProps?.disabled === true"
+          :disabled="current.config.okButtonProps?.disabled === true || !matches"
           data-part="ok"
           @click="ok"
         >

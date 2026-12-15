@@ -1,6 +1,6 @@
 <!--
   What it does: Action button that also renders as a link, with colour variants, five sizes and a loading state.
-  How to use it: props variant, shape, size, loading, disabled, block, as, to, href, nativeType, ariaLabel, title, danger, ghost, icon; slots icon, left, default, right; events click.
+  How to use it: props variant, shape, size, loading, disabled, block, as, to, href, nativeType, ariaLabel, title, danger, ghost, icon, glow; slots icon, left, default, right; events click.
   Footprint: fluid, height 24px xs, 28px sm, 32px base, 36px md, 40px lg.
   Needs: none.
   Docs: https://element.ispa.io/components/button
@@ -33,6 +33,8 @@ const props = defineProps({
   ghost: { type: Boolean, default: false },
   /** An icon before the label, as a VNode or a component. The `icon` slot overrides it. */
   icon: { type: [Object, Function] as PropType<VNode | Component | null>, default: null },
+  /** A ring of light that turns around an enabled button (not `link` or `text`). Only with the look and motion switches. */
+  glow: { type: Boolean, default: false },
 })
 
 const attrs = useAttrs()
@@ -58,6 +60,10 @@ const iconClass = 'i-button__icon'
 // Literal class names so the Tailwind scanner finds them. Both apply only under their switch.
 const EXPRESSIVE_PRESS = 'expressive:active:scale-[.97] expressive:active:duration-120 expressive:hover:-translate-y-px'
 const EXPRESSIVE_DEPTH = 'depth:shadow-soft depth:hover:shadow-lift'
+// The glow layer is out of flow and `hidden` until the look switch; its sweep turns under the motion switch. The only
+// class the button itself gains is `depth:relative`, so without the switches it renders as it does without the option.
+const GLOW_RING = 'pointer-events-none absolute -inset-[3px] hidden overflow-hidden rounded-[inherit] p-[2px] opacity-70 depth:block [mask-image:linear-gradient(#000_0_0),linear-gradient(#000_0_0)] [mask-clip:content-box,border-box] [mask-composite:exclude]'
+const GLOW_SWEEP = 'absolute top-1/2 left-1/2 aspect-square w-[200%] -translate-x-1/2 -translate-y-1/2 bg-[image:conic-gradient(from_0deg,transparent,var(--color-primary)_25%,transparent_50%,var(--color-info)_75%,transparent)] expressive:animate-spin-slow'
 
 const sizeClasses: Record<string, string> = {
   xs: 'px-2 py-1 text-xs',
@@ -194,8 +200,12 @@ const variantKeyMap: Record<string, string> = {
   info: 'tone-info',
 }
 
+const variantKey = computed(() => variantKeyMap[props.variant] || props.variant)
+// An enabled button that is not a link or text button; the same set the press and lift apply to.
+const glowing = computed(() => props.glow && !isDisabled.value && variantKey.value !== 'link' && variantKey.value !== 'text')
+
 const resolvedClass = computed(() => {
-  const key = variantKeyMap[props.variant] || props.variant
+  const key = variantKey.value
   const variants = isDisabled.value ? variantDisabledClasses : variantEnabledClasses
   // The modifiers apply to an enabled button of a variant that has that style; a disabled one looks disabled.
   // A disabled button looks like antd's: one grey look for the filled and the colour variants (a loading one keeps its colour).
@@ -220,6 +230,7 @@ const resolvedClass = computed(() => {
     // After the admin's own classes, so their order stays as it was.
     lively ? EXPRESSIVE_PRESS : null,
     filled ? EXPRESSIVE_DEPTH : null,
+    glowing.value ? 'depth:relative' : null,
     attrs.class,
   ]
 })
@@ -279,6 +290,7 @@ function handleClick(event: MouseEvent) {
     v-bind="{ ...elementBindings, ...attrsWithoutClass }"
     @click="handleClick"
   >
+    <span v-if="glowing" data-part="glow" :class="GLOW_RING" aria-hidden="true"><span data-part="glow-sweep" :class="GLOW_SWEEP" /></span>
     <span v-if="loading" :class="[iconClass, spinnerClass]" aria-hidden="true" />
     <slot v-else-if="hasIconSlot" name="icon"><IconNode /></slot>
     <slot name="left" />

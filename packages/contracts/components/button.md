@@ -2,7 +2,7 @@
 id: button
 status: beta
 summary: Action button that also renders as a link, with colour variants, five sizes and a loading state.
-anatomy: [root, spinner, icon, left, label, right]
+anatomy: [root, spinner, icon, left, label, right, glow, glow-sweep]
 api:
   props:
     variant:
@@ -23,6 +23,7 @@ api:
     danger: { type: boolean, default: false }
     ghost: { type: boolean, default: false }
     icon: { type: object | function, default: null }
+    glow: { type: boolean, default: false }
   slots: [icon, left, default, right]
   events: [click]
 states: [idle, hover, focus-visible, disabled, loading]
@@ -43,6 +44,11 @@ motion:
     duration: 1s
     curve: linear
     reduced: the tokens base rule clamps the turn to 0.01ms, so the ring no longer reads as moving
+  - part: glow-sweep
+    property: [rotate]
+    duration: 4s
+    curve: linear
+    reduced: static ring
 footprint: { width: fluid, height: '24px xs, 28px sm, 32px base, 36px md, 40px lg' }
 strings: {}
 depends_on: []
@@ -114,6 +120,16 @@ The button adds no focus classes. The focus indicator is the outline from the to
 ## Slots
 
 Order inside the button: `icon` (or the spinner), `left`, `default`, `right`. An icon-only button needs `ariaLabel`.
+
+## Glow
+
+`glow` is for a call to action. A thin ring of light sits just outside an enabled button, drawn by a layer behind it that
+is larger than the button, so the label and the hit area keep their size. The ring is decorative (`aria-hidden`).
+`link`, `text`, disabled and loading buttons have none.
+
+The ring needs `data-look="expressive"`, and it turns slowly (4 seconds a turn, on the `rotate` property only) under
+`data-motion="expressive"`; under reduced motion it stays still. Without the switches the button renders exactly as it
+does without the option. A parent with `overflow: hidden` clips the 3px the ring takes outside the button.
 
 ## Expressive
 

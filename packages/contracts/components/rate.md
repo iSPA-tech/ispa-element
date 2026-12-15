@@ -40,8 +40,7 @@ replaces:
 
 # Rate
 
-The ant-design `a-rate`. The stars are as large as the text around them (`class="text-base"` sets the size, as with
-ant-design), 8px apart.
+The stars are as large as the text around them (`class="text-base"` sets the size), 8px apart.
 
 - `v-model` holds the score. With `allowHalf` a star can be half chosen (pointer on its left half, or the arrow keys).
 - Choosing the score that is already set clears it to 0 when `allowClear` is true.

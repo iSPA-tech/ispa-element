@@ -1,7 +1,7 @@
 ---
 id: table
 status: beta
-summary: A data table with ant-design's column API - sorting, row selection, expandable and tree rows, fixed columns, pagination.
+summary: A data table with a column API for sorting, row selection, expandable and tree rows, fixed columns, pagination.
 anatomy: [root, container, scroll, thead, th, sorters, sorter, selection, tbody, row, td, selection-cell, expand, expanded-row, tree-expand, indent, empty-row, empty]
 api:
   props:
@@ -33,7 +33,7 @@ aria:
   role: table
   attributes: [aria-sort, aria-selected, aria-expanded, aria-label]
 motion: []
-footprint: { width: fluid, height: 'header and rows 39px small (8px padding), 47px middle (12px 8px), 55px large (16px); 32px selection column, 48px expand column; empty body 151px small (ant-design simple empty, 32px margins)' }
+footprint: { width: fluid, height: 'header and rows 39px small (8px padding), 47px middle (12px 8px), 55px large (16px); 32px selection column, 48px expand column; empty body 151px small (simple empty, 32px margins)' }
 strings:
   ispa.table.selectAll: Select all
   ispa.table.selectRow: Select row
@@ -55,7 +55,7 @@ replaces:
 
 # Table
 
-Columns, data and events have ant-design-vue 4.2.6's shape.
+Columns, data and events are plain objects and arrays.
 
 ```vue
 <i-table
@@ -99,11 +99,11 @@ body draws the leaves (sorting reads top-level columns only). A cell shows the `
 - **Expansion.** The `expandedRowRender` slot adds a 48px expand column. Records with `children` are tree rows,
   indented 15px a level, with the expand button in the first column.
 - **Fixed columns** are sticky; a shadow shows on the edge while the table is scrolled.
-- **Empty.** `i-empty` in its simple look with 32px margins (ant-design's table empty height), the
+- **Empty.** `i-empty` in its simple look with 32px margins, the
   `locale.emptyText` text, or the `emptyText` slot.
 
 Not supported (no admin page used them): column filters, `bordered`, `summary`, `title` and `footer`.
-`a-table-column` children are rewritten by hand into `columns`.
+Column elements in the slot are not supported; write `columns`.
 
 ## Expressive
 

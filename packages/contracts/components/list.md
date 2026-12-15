@@ -30,13 +30,13 @@ replaces:
 
 # List
 
-The ant-design `a-list`. The `renderItem` slot is called once for every record in `dataSource` with `{ item, index }`, and
+The `renderItem` slot is called once for every record in `dataSource` with `{ item, index }`, and
 returns an `i-list-item`.
 
 - `split` (default true) draws a line between items. `itemLayout="vertical"` stacks each item's content and extra.
 - Without records the list shows its `empty` slot, or "No data".
 - Anything put in the default slot is shown after the records, so a page can also write its `i-list-item` elements by hand.
-- Not supported: `header`, `footer`, `grid`, `loading`, `loadMore`, `pagination`: the codemod reports them.
+- Not supported: `header`, `footer`, `grid`, `loading`, `loadMore`, `pagination`.
 
 ## Expressive
 

@@ -32,14 +32,14 @@ replaces:
 
 # Badge count
 
-The ant-design `a-badge`. (`i-badge` is the status pill; this one is the number on a corner.)
+(`i-badge` is the status pill; this one is the number on a corner.)
 
 - Around an element (default slot): the count sits on its top right corner. `offset` is `[x, y]` in pixels.
 - Without a slot: the count alone, inline.
 - `count` above `overflowCount` shows as `99+`. Zero is hidden unless `showZero` is set.
 - `dot` shows a small dot in place of the number.
 - `status` with `text` is a coloured dot and a label, inline; nothing sits on a corner then.
-- `numberStyle` is a style object for the count, as in ant-design.
+- `numberStyle` is a style object for the count.
 
 The count is part of the text of the page, so a screen reader reads it after the element it sits on. Give the
 element a name that makes the number meaningful ("Inbox", then "12").

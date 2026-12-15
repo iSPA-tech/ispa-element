@@ -38,7 +38,7 @@ replaces:
 
 A native checkbox with the element look. `v-model` holds `true` or `false`.
 
-- `change` carries the native event, as ant-design-vue's checkbox does: `$event.target.checked` is the new
+- `change` carries the native event: `$event.target.checked` is the new
   state.
 - `indeterminate` shows a bar instead of a tick and is announced as mixed. It is display only: the page decides
   when some but not all is chosen, typically for a "select all" box.

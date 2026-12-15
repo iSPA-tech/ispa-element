@@ -1,6 +1,6 @@
 {{--
   What it does: Action button that also renders as a link, with colour variants, five sizes and a loading state.
-  How to use it: props variant, shape, size, loading, disabled, block, as, to, href, nativeType, ariaLabel, title, danger, ghost, icon; slots icon, left, default, right.
+  How to use it: props variant, shape, size, loading, disabled, block, as, to, href, nativeType, ariaLabel, title, danger, ghost, icon, glow; slots icon, left, default, right.
   Vue twin: i-button. There is no router here: `to` (a string) and `href` both make a plain link. The `icon` prop is markup (a string or an Htmlable); the `icon` slot overrides it.
 --}}
 @props([
@@ -19,6 +19,7 @@
     'danger' => false,
     'ghost' => false,
     'icon' => null,
+    'glow' => false,
 ])
 @php
     // Disabled when explicitly disabled or while loading.
@@ -123,6 +124,12 @@
     $lively = ! $isDisabled && ! in_array($key, ['link', 'text'], true);
     $filled = ! $isDisabled && ($key === 'primary' || str_starts_with($key, 'solid-'));
 
+    // The glow layer is out of flow and `hidden` until the look switch; its sweep turns under the motion switch. The only
+    // class the button itself gains is `depth:relative`, so without the switches it renders as it does without the option.
+    $glowing = $glow && ! $isDisabled && ! in_array($key, ['link', 'text'], true);
+    $glowRing = 'pointer-events-none absolute -inset-[3px] hidden overflow-hidden rounded-[inherit] p-[2px] opacity-70 depth:block [mask-image:linear-gradient(#000_0_0),linear-gradient(#000_0_0)] [mask-clip:content-box,border-box] [mask-composite:exclude]';
+    $glowSweep = 'absolute top-1/2 left-1/2 aspect-square w-[200%] -translate-x-1/2 -translate-y-1/2 bg-[image:conic-gradient(from_0deg,transparent,var(--color-primary)_25%,transparent_50%,var(--color-info)_75%,transparent)] expressive:animate-spin-slow';
+
     $classes = [
         'inline-flex items-center justify-center gap-1.5 font-semibold inset-ring transition-all',
         $look,
@@ -130,6 +137,7 @@
         $shapes[$shape] ?? $shapes['default'],
         'expressive:active:scale-[.97] expressive:active:duration-120 expressive:hover:-translate-y-px' => $lively,
         'depth:shadow-soft depth:hover:shadow-lift' => $filled,
+        'depth:relative' => $glowing,
         'w-full' => $block,
         'pointer-events-none select-none opacity-40 cursor-not-allowed!' => $isDisabled,
     ];
@@ -148,4 +156,4 @@
     // motion-reduce: an infinite spin never settles under the tokens clamp and would flicker; the ring is static there.
     $spinner = (in_array($size, ['md', 'lg'], true) ? 'h-4 w-4' : 'h-3 w-3').' rounded-full border-2 border-current border-r-transparent animate-spin motion-reduce:animate-none';
 @endphp
-<{{ $tag }} {{ $attributes->class($classes)->merge($bindings) }}>@if ($loading)<span class="i-button__icon {{ $spinner }}" aria-hidden="true"></span>@else{{ is_string($icon) || $icon instanceof \Illuminate\Contracts\Support\Htmlable ? $icon : '' }}@endif{{ $left ?? '' }}{{ $slot }}{{ $right ?? '' }}</{{ $tag }}>
+<{{ $tag }} {{ $attributes->class($classes)->merge($bindings) }}>@if ($glowing)<span data-part="glow" class="{{ $glowRing }}" aria-hidden="true"><span data-part="glow-sweep" class="{{ $glowSweep }}"></span></span>@endif @if ($loading)<span class="i-button__icon {{ $spinner }}" aria-hidden="true"></span>@else{{ is_string($icon) || $icon instanceof \Illuminate\Contracts\Support\Htmlable ? $icon : '' }}@endif{{ $left ?? '' }}{{ $slot }}{{ $right ?? '' }}</{{ $tag }}>

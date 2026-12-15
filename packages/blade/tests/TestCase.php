@@ -24,7 +24,7 @@ abstract class TestCase extends Orchestra
         // Table and tree.
         'table', 'tree',
         // Navigation, media and content.
-        'breadcrumb', 'image', 'text-effect', 'copy-button', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial', 'lightbox', 'toc', 'banner', 'action-bar', 'rating-summary', 'command-palette', 'plan-compare', 'otp-input',
+        'breadcrumb', 'image', 'text-effect', 'copy-button', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial', 'lightbox', 'toc', 'banner', 'action-bar', 'rating-summary', 'command-palette', 'plan-compare', 'otp-input', 'back-to-top', 'reading-progress', 'sticky-header', 'password-strength', 'compare-slider', 'usage-meter', 'backdrop',
         // Pickers, cascader and upload.
         'date-picker', 'range-picker', 'time-picker', 'time-range-picker', 'cascader', 'upload',
     ];
@@ -140,6 +140,13 @@ abstract class TestCase extends Orchestra
             'carousel-item' => "<x-ispa::carousel-item {$attributes}>One</x-ispa::carousel-item>",
             'testimonial' => "<x-ispa::testimonial quote=\"Great tool.\" author=\"Linh Tran\" role=\"Acme\" :rating=\"4.5\" {$attributes} />",
             'lightbox' => "<x-ispa::lightbox :items=\"[['src' => '/a.jpg', 'alt' => 'Sunrise', 'caption' => 'Sunrise'], ['src' => '/b.jpg', 'alt' => 'Street']]\" {$attributes} />",
+            'compare-slider' => "<x-ispa::compare-slider :before=\"['src' => '/b.jpg', 'alt' => 'Before']\" :after=\"['src' => '/a.jpg', 'alt' => 'After']\" ratio=\"16/9\" {$attributes} />",
+            'usage-meter' => "<x-ispa::usage-meter :segments=\"[['label' => 'Photos', 'value' => 20], ['label' => 'Documents', 'value' => 10, 'color' => 'info']]\" :max=\"100\" label=\"Storage\" unit=\"GB\" {$attributes} />",
+            'backdrop' => "<x-ispa::backdrop {$attributes} />",
+            'password-strength' => "<x-ispa::password-strength {$attributes} />",
+            'back-to-top' => "<x-ispa::back-to-top {$attributes} />",
+            'reading-progress' => "<x-ispa::reading-progress {$attributes} />",
+            'sticky-header' => "<x-ispa::sticky-header {$attributes}>Site</x-ispa::sticky-header>",
             'toc' => "<x-ispa::toc :items=\"[['id' => 'intro', 'label' => 'Intro'], ['id' => 'setup', 'label' => 'Setup', 'level' => 3]]\" {$attributes} />",
             'otp-input' => "<x-ispa::otp-input {$attributes} />",
             'plan-compare' => "<x-ispa::plan-compare :plans=\"[['id' => 'free', 'name' => 'Free', 'price' => 0], ['id' => 'pro', 'name' => 'Pro', 'price' => 29, 'highlight' => true]]\" :features=\"[['id' => 'a', 'label' => 'Projects']]\" :values=\"['a' => ['free' => '3', 'pro' => true]]\" {$attributes} />",

@@ -47,7 +47,7 @@ Wrap one element. The tooltip adds no element of its own around it, so the layou
 ```
 
 `title` is the text; the `title` slot takes markup. With neither, nothing opens. `placement` uses the
-ant-design names; the tooltip flips to the other side when it does not fit and stays inside the viewport.
+usual side names; the tooltip flips to the other side when it does not fit and stays inside the viewport.
 `mouseEnterDelay` is in seconds. `open` (`v-model:open`) controls it from outside.
 
 ## Behavior

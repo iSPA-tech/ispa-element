@@ -36,6 +36,7 @@ final class Support
     public const JS_STRINGS = [
         'confirm.ok' => 'ispa-element::element.confirm.ok',
         'confirm.cancel' => 'ispa-element::element.confirm.cancel',
+        'confirm.type-to-confirm' => 'ispa-element::element.confirm.type_to_confirm',
         'notification.dismiss' => 'ispa-element::element.notification.dismiss',
         'tree.error' => 'ispa-element::element.tree.error',
         'cascader.empty' => 'ispa-element::element.cascader.empty',

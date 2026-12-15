@@ -23,6 +23,13 @@ import { ispaMarquee } from './marquee.ts'
 import { ispaCarousel } from './carousel.ts'
 import { ispaLightbox } from './lightbox.ts'
 import { ispaToc } from './toc.ts'
+import { ispaBackToTop } from './back-to-top.ts'
+import { ispaPasswordStrength } from './password-strength.ts'
+import { ispaCompareSlider } from './compare-slider.ts'
+import { ispaReadingProgress } from './reading-progress.ts'
+import { ispaStickyHeader } from './sticky-header.ts'
+import { ispaSpotlight } from './spotlight.ts'
+import { ispaTimeline } from './timeline.ts'
 import { ispaBanner } from './banner.ts'
 import { ispaActionBar } from './action-bar.ts'
 import { ispaOtp } from './otp.ts'
@@ -61,7 +68,7 @@ const magicToast = {
  * Registers:
  * - directives `x-ispa-reveal`, `x-ispa-count` and `x-ispa-confirm`;
  * - data components `ispaSegmented`, `ispaSwitch`, `ispaAlert`, `ispaToast`, `ispaPricingToggle`, `ispaInputNumber`, `ispaSelect`,
- *   `ispaAutoComplete`, `ispaSlider`, `ispaImage`, `ispaTextEffect`, `ispaCopyButton`, `ispaMarquee`, `ispaCarousel`, `ispaLightbox`, `ispaToc`, `ispaBanner`, `ispaActionBar`, `ispaOtp`, `ispaPlanCompare`, `ispaCommandPalette`, `ispaRatingSummary`, `ispaTabs`, `ispaCollapse`, `ispaDropdown`, `ispaMenu`, `ispaPopover`, `ispaPopconfirm`,
+ *   `ispaAutoComplete`, `ispaSlider`, `ispaImage`, `ispaTextEffect`, `ispaCopyButton`, `ispaMarquee`, `ispaCarousel`, `ispaLightbox`, `ispaToc`, `ispaBackToTop`, `ispaReadingProgress`, `ispaStickyHeader`, `ispaSpotlight`, `ispaTimeline`, `ispaPasswordStrength`, `ispaCompareSlider`, `ispaBanner`, `ispaActionBar`, `ispaOtp`, `ispaPlanCompare`, `ispaCommandPalette`, `ispaRatingSummary`, `ispaTabs`, `ispaCollapse`, `ispaDropdown`, `ispaMenu`, `ispaPopover`, `ispaPopconfirm`,
  *   `ispaDialog`, `ispaTable`, `ispaTree`, `ispaDatePicker`, `ispaTimePicker`, `ispaCascader` and `ispaUpload`;
  * - magics `$ispaToast`, `$ispaConfirm` and `$ispaNotify`.
  * The Blade components use all of them. Put `<x-ispa::strings />` in the layout for the texts that JavaScript builds.
@@ -75,6 +82,13 @@ export default function IspaAlpine(Alpine: Alpine): void {
   Alpine.data('ispaCarousel', ispaCarousel)
   Alpine.data('ispaLightbox', ispaLightbox)
   Alpine.data('ispaToc', ispaToc)
+  Alpine.data('ispaBackToTop', ispaBackToTop)
+  Alpine.data('ispaPasswordStrength', ispaPasswordStrength)
+  Alpine.data('ispaCompareSlider', ispaCompareSlider)
+  Alpine.data('ispaReadingProgress', ispaReadingProgress)
+  Alpine.data('ispaStickyHeader', ispaStickyHeader)
+  Alpine.data('ispaSpotlight', ispaSpotlight)
+  Alpine.data('ispaTimeline', ispaTimeline)
   Alpine.data('ispaBanner', ispaBanner)
   Alpine.data('ispaActionBar', ispaActionBar)
   Alpine.data('ispaOtp', ispaOtp)
@@ -133,6 +147,12 @@ export { ispaCopyButton, type CopyButtonOptions } from './copy-button.ts'
 export { ispaMarquee } from './marquee.ts'
 export { ispaLightbox } from './lightbox.ts'
 export { ispaToc } from './toc.ts'
+export { ispaBackToTop, type BackToTopOptions } from './back-to-top.ts'
+export { ispaPasswordStrength, type PasswordStrengthOptions } from './password-strength.ts'
+export { ispaCompareSlider, type CompareSliderOptions } from './compare-slider.ts'
+export { ispaReadingProgress, type ReadingProgressOptions } from './reading-progress.ts'
+export { ispaTimeline } from './timeline.ts'
+export { ispaStickyHeader, type StickyHeaderOptions } from './sticky-header.ts'
 export { ispaBanner, type BannerOptions } from './banner.ts'
 export { ispaRatingSummary, type RatingSummaryOptions } from './rating-summary.ts'
 export { ispaCommandPalette, type CommandPaletteOptions } from './command-palette.ts'

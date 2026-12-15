@@ -76,7 +76,7 @@ class ComponentsTest extends TestCase
     ];
 
     /** Attributes a component needs before any single contract prop can be tried alone (image needs a size). */
-    private const BASE_ATTRIBUTES = ['image' => 'ratio="16/9"'];
+    private const BASE_ATTRIBUTES = ['image' => 'ratio="16/9"', 'compare-slider' => 'ratio="16/9"'];
     // Written hidden on purpose: the script shows them after reading storage, so a cached page stays cacheable.
     private const SERVER_HIDDEN = ['banner', 'action-bar'];
 
@@ -254,7 +254,7 @@ class ComponentsTest extends TestCase
             $base = $kebab === 'ratio' ? '' : (self::BASE_ATTRIBUTES[$id] ?? '');
             $html = $this->render("<x-ispa::{$id} {$base} :{$kebab}=\"\$value\">Text</x-ispa::{$id}>", ['value' => $value]);
             if (is_string($value) && str_starts_with($value, 'zz-')) {
-                $this->assertStringNotContainsString(" {$kebab}=\"{$value}\"", str_replace(['title="zz-', 'aria-label="zz-', 'href="zz-', 'src="zz-', 'alt="zz-', 'srcset="zz-', 'sizes="zz-', 'type="zz-', 'placeholder="zz-', 'name="zz-', 'value="zz-', 'accept="zz-', 'action="zz-'], 'ok="zz-', $html), "{$id}: {$name} leaked as an attribute");
+                $this->assertStringNotContainsString(" {$kebab}=\"{$value}\"", str_replace(['title="zz-', 'aria-label="zz-', 'href="zz-', 'src="zz-', 'alt="zz-', 'srcset="zz-', 'sizes="zz-', 'type="zz-', 'placeholder="zz-', 'name="zz-', 'id="zz-', 'value="zz-', 'accept="zz-', 'action="zz-'], 'ok="zz-', $html), "{$id}: {$name} leaked as an attribute");
             }
         }
         $this->addToAssertionCount(1);
@@ -408,5 +408,105 @@ class ComponentsTest extends TestCase
             'array' => [1, 2, 3],
             default => $spec['values'][1] ?? 'zz-sample',
         };
+    }
+
+    public function test_card_spotlight_is_off_by_default_and_adds_only_expressive_classes_when_on(): void
+    {
+        $off = $this->render('<x-ispa::card title="Delivery">Ships in two days.</x-ispa::card>');
+        $on = $this->render('<x-ispa::card title="Delivery" spotlight>Ships in two days.</x-ispa::card>');
+        $this->assertSame(0, $this->dom($off)->query('//*[@data-part="spotlight"]')->length);
+        $this->assertSame('', $this->root($off)->getAttribute('x-data'));
+
+        $offClasses = explode(' ', $this->root($off)->getAttribute('class'));
+        $onClasses = explode(' ', $this->root($on)->getAttribute('class'));
+        $added = array_values(array_diff($onClasses, $offClasses));
+        $this->assertSame([], array_diff($offClasses, $onClasses));
+        foreach ($added as $class) {
+            $this->assertTrue(str_starts_with($class, 'expressive:') || $class === 'group/card', $class);
+        }
+        foreach (['expressive:relative', 'expressive:isolate', 'expressive:overflow-hidden'] as $class) {
+            $this->assertContains($class, $onClasses);
+        }
+        $this->assertSame('ispaSpotlight', $this->root($on)->getAttribute('x-data'));
+    }
+
+    public function test_card_spotlight_overlay_is_decorative_first_in_the_card_and_hidden_until_the_motion_switch(): void
+    {
+        $html = $this->render('<x-ispa::card title="Delivery" spotlight>Ships in two days.</x-ispa::card>');
+        $dom = $this->dom($html);
+        $overlay = $dom->query('//*[@data-part="spotlight"]')->item(0);
+        $this->assertSame('true', $overlay->getAttribute('aria-hidden'));
+        $this->assertSame('spotlight', $this->root($html)->firstElementChild->getAttribute('data-part'));
+        foreach (['pointer-events-none', 'absolute', 'inset-0', '-z-10', 'hidden', 'expressive:pointer-fine:block', 'opacity-0', 'group-hover/card:opacity-100', 'transition-opacity', 'duration-200'] as $class) {
+            $this->assertContains($class, explode(' ', $overlay->getAttribute('class')), $class);
+        }
+        $this->assertStringContainsString('var(--x', $dom->query('//*[@data-part="spotlight-glow"]')->item(0)->getAttribute('class'));
+        $this->assertStringContainsString('var(--x', $dom->query('//*[@data-part="spotlight-ring"]')->item(0)->getAttribute('class'));
+        $this->assertSame('', trim($overlay->textContent));
+    }
+
+    public function test_button_glow_is_off_by_default_and_adds_only_depth_classes_when_on(): void
+    {
+        $off = $this->render('<x-ispa::button variant="primary">Start free</x-ispa::button>');
+        $on = $this->render('<x-ispa::button variant="primary" glow>Start free</x-ispa::button>');
+        $this->assertSame(0, $this->dom($off)->query('//*[@data-part="glow"]')->length);
+        $offClasses = explode(' ', $this->root($off)->getAttribute('class'));
+        $onClasses = explode(' ', $this->root($on)->getAttribute('class'));
+        $this->assertSame([], array_diff($offClasses, $onClasses));
+        $this->assertSame(['depth:relative'], array_values(array_diff($onClasses, $offClasses)));
+    }
+
+    public function test_button_glow_layer_is_decorative_and_turns_only_under_the_motion_switch(): void
+    {
+        $html = $this->render('<x-ispa::button variant="primary" glow>Start free</x-ispa::button>');
+        $dom = $this->dom($html);
+        $glow = $dom->query('//*[@data-part="glow"]')->item(0);
+        $this->assertSame('true', $glow->getAttribute('aria-hidden'));
+        foreach (['pointer-events-none', 'absolute', 'hidden', 'depth:block'] as $class) {
+            $this->assertContains($class, explode(' ', $glow->getAttribute('class')), $class);
+        }
+        $this->assertStringContainsString('mask-composite', $glow->getAttribute('class'));
+        $sweep = $dom->query('//*[@data-part="glow-sweep"]')->item(0)->getAttribute('class');
+        $this->assertStringContainsString('conic-gradient', $sweep);
+        $this->assertStringContainsString('expressive:animate-spin-slow', $sweep);
+        $this->assertSame('Start free', trim($this->root($html)->textContent));
+    }
+
+    public function test_button_glow_is_skipped_for_disabled_loading_link_and_text_buttons(): void
+    {
+        foreach (['disabled', 'loading', 'variant="link"', 'variant="text"'] as $attribute) {
+            $html = $this->render("<x-ispa::button variant=\"primary\" glow {$attribute}>Go</x-ispa::button>");
+            $this->assertSame(0, $this->dom($html)->query('//*[@data-part="glow"]')->length, $attribute);
+        }
+        $link = $this->render('<x-ispa::button glow href="/signup" variant="primary">Go</x-ispa::button>');
+        $this->assertSame('a', $this->root($link)->tagName);
+        $this->assertSame(1, $this->dom($link)->query('//*[@data-part="glow"]')->length);
+    }
+    public function test_timeline_without_progress_has_no_state_no_fill_and_no_script(): void
+    {
+        $html = $this->render('<x-ispa::timeline><x-ispa::timeline-item color="green">A</x-ispa::timeline-item><x-ispa::timeline-item>B</x-ispa::timeline-item></x-ispa::timeline>');
+        $dom = $this->dom($html);
+        $this->assertSame(0, $dom->query('//*[@data-state]')->length);
+        $this->assertSame(0, $dom->query('//*[@data-part="line-fill"]')->length);
+        $this->assertSame('', $this->root($html)->getAttribute('x-data'));
+        $this->assertStringContainsString('bg-green-500', $html);
+    }
+
+    public function test_timeline_progress_renders_every_item_lit_with_a_full_line_so_nothing_is_hidden_without_javascript(): void
+    {
+        $html = $this->render('<x-ispa::timeline progress><x-ispa::timeline-item color="green">A</x-ispa::timeline-item><x-ispa::timeline-item>B</x-ispa::timeline-item></x-ispa::timeline>');
+        $dom = $this->dom($html);
+        $this->assertSame('ispaTimeline', $this->root($html)->getAttribute('x-data'));
+        $items = $dom->query('//li');
+        $this->assertSame(2, $items->length);
+        foreach ($items as $li) {
+            $this->assertSame('lit', $li->getAttribute('data-state'));
+        }
+        $fills = $dom->query('//*[@data-part="line-fill"]');
+        $this->assertSame(2, $fills->length);
+        $this->assertStringContainsString('[--fill:1]', $fills->item(0)->getAttribute('class'));
+        // The dot takes the brand colour once lit; the item colour is not used with progress.
+        $this->assertStringContainsString('group-data-[state=lit]/timeline:bg-primary', $dom->query('//*[@data-part="dot"]')->item(0)->getAttribute('class'));
+        $this->assertStringNotContainsString('bg-green-500', $html);
     }
 }

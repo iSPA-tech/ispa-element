@@ -80,14 +80,14 @@ replaces:
 
 # Range picker
 
-The ant-design `a-range-picker`. It shares the calendar of the date picker, with these differences.
+It shares the calendar of the date picker, with these differences.
 
 - The value is `[start, end]`, in the same types as the date picker (dayjs, string with `valueFormat`, `Date`).
 - Choosing the first day sets the start and moves to the end; choosing the second commits. If the second day is
   before the first, the two swap, so the start is never after the end.
 - The days between the start and the day under the pointer or the focus show as the range while the end is open.
 - One calendar is shown, not two side by side: it fits a phone, and the month and year buttons reach any month.
-  `ranges` of ant-design becomes `presets`.
+  Quick ranges are set with `presets`.
 - Each field can be typed in; focusing the other field switches which end the next day sets.
 - With `showTime` the range commits with **OK** once both ends have a day and a time.
 

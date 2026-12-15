@@ -36,7 +36,7 @@ replaces:
 
 # Tag
 
-The ant-design `a-tag`, on the element tokens. It keeps the 8px gap after itself that pages rely on.
+It is drawn with the element tokens. It keeps the 8px gap after itself that pages rely on.
 
 ## Colour
 
@@ -52,7 +52,7 @@ The ant-design `a-tag`, on the element tokens. It keeps the 8px gap after itself
 With `closable`, the close button emits `close` and the tag disappears. Call `preventDefault()` on the event to
 keep it, for example while a request runs.
 
-Use `i-badge` for a status pill with a dot; use `i-tag` where the admin used `a-tag`.
+Use `i-badge` for a status pill with a dot; use `i-tag` for a plain label.
 
 ## Expressive
 

@@ -256,6 +256,50 @@ class DisclosureTest extends TestCase
         $this->assertStringContainsString('Team body', $html);
     }
 
+    public function test_tabs_without_autoplay_have_no_button_and_no_timer_and_no_autoplay_config(): void
+    {
+        $html = $this->tabs();
+        $this->assertStringNotContainsString('data-part="autoplay"', $html);
+        $this->assertStringNotContainsString('data-part="timer"', $html);
+        $this->assertStringNotContainsString('autoplay', $this->root($html)->getAttribute('x-data'));
+    }
+
+    public function test_tabs_with_autoplay_render_a_hidden_pause_button_beside_the_bar_and_a_hidden_timer_in_each_tab(): void
+    {
+        $html = $this->tabs('autoplay :interval="3000"');
+        $dom = $this->dom($html);
+        $root = $this->root($html);
+        $this->assertStringContainsString('\\u0022autoplay\\u0022:true', $root->getAttribute('x-data'));
+        $this->assertStringContainsString('\\u0022interval\\u0022:3000', $root->getAttribute('x-data'));
+
+        // The button is a sibling of the tab bar (the bar holds only tabs), and stays hidden until the script runs.
+        $button = $dom->query('//button[@data-part="autoplay"]');
+        $this->assertSame(1, $button->length);
+        $this->assertTrue($button->item(0)->hasAttribute('hidden'));
+        $this->assertSame('button', $button->item(0)->getAttribute('type'));
+        $this->assertSame('false', $button->item(0)->getAttribute('aria-pressed'));
+        $this->assertSame('Pause', $button->item(0)->getAttribute('aria-label'));
+        $this->assertSame('Pause', $button->item(0)->getAttribute('data-pause-label'));
+        $this->assertSame('Play', $button->item(0)->getAttribute('data-play-label'));
+        $this->assertSame(0, $dom->query('//*[@role="tablist"]//*[@data-part="autoplay"]')->length);
+
+        $timers = $dom->query('//*[@role="tab"]/*[@data-part="timer"]');
+        $this->assertSame(3, $timers->length);
+        foreach ($timers as $timer) {
+            $this->assertTrue($timer->hasAttribute('hidden'));
+            $this->assertSame('true', $timer->getAttribute('aria-hidden'));
+        }
+    }
+
+    public function test_tabs_autoplay_texts_follow_the_language(): void
+    {
+        app()->setLocale('vi');
+        $dom = $this->dom($this->tabs('autoplay'));
+        $button = $dom->query('//button[@data-part="autoplay"]')->item(0);
+        $this->assertSame('Tạm dừng', $button->getAttribute('aria-label'));
+        $this->assertSame('Phát', $button->getAttribute('data-play-label'));
+    }
+
     public function test_tabs_work_without_javascript(): void
     {
         $this->visit('/account?tab=team&x=1');

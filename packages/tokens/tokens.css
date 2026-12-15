@@ -154,6 +154,20 @@
   /* Logo marquee: one loop of a track written twice, so the track moves by half its width. Custom CSS is allowed here only because no utility describes a keyframe. */
   --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
   @keyframes marquee { to { translate: -50% 0; } }
+  /* Usage meter: a segment grows from its start edge on first paint. Custom CSS is allowed here only because no utility describes a keyframe. */
+  --animate-grow-x: grow-x var(--transition-duration-slower) var(--ease-smooth) both;
+  @keyframes grow-x { from { scale: 0 1; } to { scale: 1 1; } }
+  /* Backdrop: a beam crosses a grid line (--beam-x or --beam-y is 1 for its axis) and aurora blobs drift. Custom CSS is allowed here only because no utility describes a keyframe. */
+  --animate-beam: beam 6s linear infinite;
+  --animate-aurora: aurora 18s ease-in-out infinite alternate;
+  @keyframes beam { from { translate: calc(var(--beam-x, 0) * -100%) calc(var(--beam-y, 0) * -100%); } to { translate: calc(var(--beam-x, 0) * 500%) calc(var(--beam-y, 0) * 500%); } }
+  @keyframes aurora { from { translate: 0 0; scale: 1; } to { translate: var(--aurora-x, 6%) var(--aurora-y, 4%); scale: 1.15; } }
+  /* Button glow: the conic ring turns with the rotate property alone. Custom CSS is allowed here only because no utility describes a keyframe. */
+  --animate-spin-slow: spin-slow 4s linear infinite;
+  @keyframes spin-slow { to { rotate: 360deg; } }
+  /* Tabs autoplay: the timer bar fills over the interval. Custom CSS is allowed here only because no utility describes a keyframe. */
+  --animate-tab-timer: tab-timer var(--tab-interval, 6000ms) linear both;
+  @keyframes tab-timer { from { scale: 0 1; } to { scale: 1 1; } }
   @keyframes count { from { opacity: 0; translate: 0 .25em; } to { opacity: 1; translate: 0 0; } }
 }
 

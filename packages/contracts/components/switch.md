@@ -72,8 +72,7 @@ Toggling emits `update:modelValue` with the new value, then `change` with the ev
 `toggle` with the new value and the event.
 
 Run a side effect (a save, a request) from `toggle`, not from `update:modelValue`: the normalisation on mount
-emits `update:modelValue` too, and a listener there would run when the page opens. An ant-design-vue
-`@change` listener becomes `@toggle`: same moment, same argument order.
+emits `update:modelValue` too, and a listener there would run when the page opens. Listen to `@toggle` rather than `@change`.
 
 ## Text
 

@@ -19,6 +19,8 @@ export type ConfirmConfig = {
   okCancel?: boolean
   /** The icon: `confirm` (default), `info`, `success`, `warning` or `error`. */
   type?: string
+  /** A text the person must type before OK is enabled (after trimming both ends), for an action that cannot be undone. */
+  confirmText?: string
 }
 export type ConfirmHandle = {
   /** Close the dialog without calling `onOk` or `onCancel`. */

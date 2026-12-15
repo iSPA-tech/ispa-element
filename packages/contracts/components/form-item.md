@@ -66,6 +66,6 @@ item's status (red edge for `error`, `aria-invalid`).
 
 ## Layout
 
-Matches ant-design-vue 4.2.6 in the admin: 14px label with a red `*` before it, a colon after it in the
+The look: 14px label with a red `*` before it, a colon after it in the
 horizontal and inline layouts; the control row is at least 32px; the message is 12px/16px in a 24px line that
 takes the place of the item's 24px bottom margin, so fields below do not move; the extra line is 14px grey.

@@ -1,7 +1,7 @@
 <!--
-  What it does: A data table with ant-design's column API - sorting, row selection, expandable and tree rows, fixed columns, pagination.
+  What it does: A data table with a column API for sorting, row selection, expandable and tree rows, fixed columns, pagination.
   How to use it: props columns, dataSource, rowKey, pagination, loading, size, scroll, rowSelection, rowClassName, customRow, locale, showHeader, expandable, expandedRowKeys, defaultExpandedRowKeys, defaultExpandAllRows, rowExpandable; slots bodyCell, headerCell, emptyText, expandedRowRender; events change, expand, expandedRowsChange, update:expandedRowKeys.
-  Footprint: fluid, height header and rows 39px small (8px padding), 47px middle (12px 8px), 55px large (16px); 32px selection column, 48px expand column; empty body 151px small (ant-design simple empty, 32px margins).
+  Footprint: fluid, height header and rows 39px small (8px padding), 47px middle (12px 8px), 55px large (16px); 32px selection column, 48px expand column; empty body 151px small (simple empty, 32px margins).
   Needs: checkbox, radio, empty, pagination, spin.
   Docs: https://element.ispa.io/components/table
 -->

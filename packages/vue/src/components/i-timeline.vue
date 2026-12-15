@@ -1,19 +1,40 @@
 <!--
   What it does: Vertical list of events in order, each with a coloured dot on a line.
-  How to use it: props mode; slots default; events none.
+  How to use it: props mode, progress; slots default; events none.
   Footprint: fluid.
   Needs: timeline-item.
   Docs: https://element.ispa.io/components/timeline
 -->
 <script setup lang="ts">
+import { watchTimeline } from '@ispa-tech/element-core'
+import { provide, ref, toRef, watchEffect } from 'vue'
+import { useExpressiveMotion } from '../composables/expressive'
+import { TIMELINE_PROGRESS } from '../timeline-context'
+
 defineOptions({ name: 'ITimeline' })
 
 // `mode="left"` is the only layout, so the prop is accepted and nothing reads it.
-defineProps({ mode: { type: String, default: 'left' } })
+const props = defineProps({
+  mode: { type: String, default: 'left' },
+  /** The line fills and the items light up as the page is read. Under the expressive motion switch only; otherwise every item is lit and the line is full. */
+  progress: { type: Boolean, default: false },
+})
+
+const root = ref<HTMLElement | null>(null)
+provide(TIMELINE_PROGRESS, toRef(props, 'progress'))
+
+// The scroll drives the states only while the switch is on (and not under reduced motion); the markup is lit and full without it.
+const live = useExpressiveMotion(() => root.value)
+watchEffect(
+  (onCleanup) => {
+    if (props.progress && live.value && root.value) onCleanup(watchTimeline(root.value))
+  },
+  { flush: 'post' },
+)
 </script>
 
 <template>
-  <ol class="i-timeline m-0 list-none p-0">
+  <ol ref="root" class="i-timeline m-0 list-none p-0">
     <slot />
   </ol>
 </template>

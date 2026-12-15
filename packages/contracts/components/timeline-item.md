@@ -2,13 +2,13 @@
 id: timeline-item
 status: beta
 summary: One event of a timeline, with its dot in a state or palette colour and its content beside the dot.
-anatomy: [root, dot, line, content]
+anatomy: [root, dot, line, line-fill, content]
 api:
   props:
     color: { type: string, default: blue }
   slots: [default]
   events: []
-states: [idle]
+states: [idle, lit]
 keyboard: []
 aria:
   role: listitem
@@ -27,7 +27,7 @@ replaces:
 
 # Timeline item
 
-The ant-design `a-timeline-item`. The line runs down from the dot to the next item and is left out after the last one.
+The line runs down from the dot to the next item and is left out after the last one.
 
 - `color`: `blue` (default), `green`, `red`, `gray`, or a state name (`success`, `error`, `warning`, `processing`).
   Any other hex or rgb colour fills the dot; an unknown name draws the default.
@@ -36,3 +36,5 @@ The ant-design `a-timeline-item`. The line runs down from the dot to the next it
 ## Expressive
 
 No expressive effect of its own.
+
+Inside a timeline with `progress` the item carries `data-state` (`lit` or `idle`) and its line has a fill; see the timeline.

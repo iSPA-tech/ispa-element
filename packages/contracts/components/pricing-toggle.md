@@ -57,7 +57,7 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 # Pricing toggle
 
-The first expressive component, ported from Lucian UX/UI Prompt #056 (MIT). It is made for site pages: use it
+The first expressive component. Inspired by Lucian UX/UI Prompt #056 (MIT). It is made for site pages: use it
 under `data-motion="expressive"`.
 
 ## Plans

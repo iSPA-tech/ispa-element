@@ -51,7 +51,7 @@ replaces:
 
 # Tree
 
-The ant-design `a-tree`, as a WAI-ARIA treeview: one tab stop, the arrow keys move between nodes, and rows carry
+A WAI-ARIA treeview: one tab stop, the arrow keys move between nodes, and rows carry
 `aria-level`, `aria-setsize` and `aria-posinset`.
 
 ## Data
@@ -64,11 +64,11 @@ The ant-design `a-tree`, as a WAI-ARIA treeview: one tab stop, the arrow keys mo
 
 - `expandedKeys`, `selectedKeys` and `checkedKeys` can each be bound with `v-model:expandedKeys` and so on, or left
   alone: the tree then keeps its own state.
-- `select(selectedKeys, { selected, node, selectedNodes, event })`: clicking a selected node selects nothing, as in ant-design.
+- `select(selectedKeys, { selected, node, selectedNodes, event })`: clicking a selected node selects nothing.
 - `check(checkedKeys, { checked, node, checkedNodes })`: checking a parent checks every node under it; a parent is
   checked when all its children are, and half checked when only some are.
 - `expand(expandedKeys, { expanded, node })`.
-- `node` is the data node wrapped as ant-design does: its fields, `key`, `title` and `dataRef` (the data node itself, which
+- `node` is the data node wrapped: its fields, `key`, `title` and `dataRef` (the data node itself, which
   a page can change).
 
 ## Loading

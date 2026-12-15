@@ -36,14 +36,14 @@ replaces:
 
 # Statistic
 
-The ant-design `a-statistic`. For a dashboard figure with a trend, a meter or a link, use `i-stat-tile`.
+For a dashboard figure with a trend, a meter or a link, use `i-stat-tile`.
 
 - A numeric `value` is formatted with the plugin's locale; `precision` fixes the number of decimals. A value that
   is not a number is shown as it is.
 - When the value changes, it counts to the new value (`i-count`), never on first render, and not under reduced
   motion.
 - `prefix` and `suffix` are text beside the value; each has a slot for an icon or markup.
-- `valueStyle` is a style object for the value, as in ant-design.
+- `valueStyle` is a style object for the value.
 
 ## Expressive
 

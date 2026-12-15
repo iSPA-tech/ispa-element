@@ -2,12 +2,14 @@
 id: tabs
 status: beta
 summary: Switch between panels of content that share one place on the page, with a bar of tabs on top.
-anatomy: [root, tablist, tab, tab-label, ink, panels, panel]
+anatomy: [root, tablist, tab, tab-label, ink, autoplay, timer, panels, panel]
 api:
   props:
     modelValue: { type: string | number }
     size: { type: string, default: base, values: [xs, base, lg] }
     type: { type: string, default: line, values: [line, card] }
+    autoplay: { type: boolean, default: false }
+    interval: { type: number, default: 6000 }
   slots: [default]
   events: [update:modelValue, change]
 states: [idle, hover, focus-visible, active, disabled]
@@ -17,19 +19,27 @@ keyboard:
   - { keys: [Home], action: move the focus to the first enabled tab }
   - { keys: [End], action: move the focus to the last enabled tab }
   - { keys: [Enter, Space], action: choose the focused tab }
-  - { keys: [Tab], action: 'enter the tab bar on the chosen tab, then move on to the panel' }
+  - { keys: [Tab], action: 'enter the tab bar on the chosen tab, then move on to the pause button (with autoplay) and the panel' }
+  - { keys: [Enter, Space], action: 'on the pause button: pause or resume autoplay' }
 aria:
   role: tablist
   item_role: tab
-  attributes: [aria-selected, aria-controls, aria-labelledby, aria-disabled, aria-orientation]
+  attributes: [aria-selected, aria-controls, aria-labelledby, aria-disabled, aria-orientation, aria-pressed]
 motion:
   - part: tab
     property: [color]
     duration: fast
     curve: standard
     reduced: changes at once
+  - part: timer
+    property: [scale]
+    duration: interval
+    curve: linear
+    reduced: not shown
 footprint: { width: fluid, height: 'bar 12px above and below the label (16px large, 8px xs), 32px between tabs, 1px bar line, 2px ink under the chosen tab, 16px under the bar' }
-strings: {}
+strings:
+  ispa.tabs.pause: Pause
+  ispa.tabs.play: Play
 depends_on: [tab-panel]
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 replaces:
@@ -43,8 +53,7 @@ replaces:
 # Tabs
 
 Put one `i-tab-panel` in the slot for each tab. The tabs read their panels, so `v-for` and `v-if` work as on any
-element. The `key` of a panel is its id: `<i-tab-panel key="profile" tab="Profile">`, as on `a-tab-pane`, so the
-codemod does not rename it. A panel without a `key` gets its position as the key.
+element. The `key` of a panel is its id: `<i-tab-panel key="profile" tab="Profile">`, A panel without a `key` gets its position as the key.
 
 ```vue
 <i-tabs v-model="tab" @change="load">
@@ -63,19 +72,17 @@ start on the first enabled tab.
 ## Panels
 
 Only the chosen panel is shown. A panel is built the first time it is chosen and then kept, hidden, so a form or a
-chart inside it keeps its state when the person goes to another tab. This is what ant-design does by default.
+chart inside it keeps its state when the person goes to another tab.
 `destroyInactiveTabPane` had no use in the admin and is not supported.
 
 ## Size and type
 
-`size` follows the control scale: ant-design's `small`, `middle` and `large` are `xs`, `base` and `lg`; the
-codemod writes them. `type="card"` draws the tabs as boxes on a tinted bar. `editable-card` (add and remove
+`size` follows the control scale: the sizes are `xs`, `base` and `lg`. `type="card"` draws the tabs as boxes on a tinted bar. `editable-card` (add and remove
 buttons) is not supported.
 
 ## Keyboard
 
-ant-design 4.2.6 puts every tab in the tab order and activates a tab on Enter or Space; its arrow keys only work in
-the overflow menu. These tabs keep Enter and Space and add the pattern from the WAI-ARIA authoring guide: the bar is
+The tabs activate on Enter or Space and follow the pattern from the WAI-ARIA authoring guide: the bar is
 one tab stop (on the chosen tab), arrow keys move the focus and wrap, and Home and End go to the ends. Arrow keys
 move the focus only; Enter or Space chooses (manual activation), so moving along the bar does not load every panel
 on the way. Disabled tabs are skipped. The tab bar scrolls sideways inside itself when the tabs do not fit; there is
@@ -84,6 +91,20 @@ no overflow menu.
 ## Naming
 
 Give the bar a name with `aria-label` or `aria-labelledby` on the root when more than one set of tabs is on a page.
+
+## Autoplay
+
+Inspired by Lucian UX/UI Prompt #213 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#213
+
+With `autoplay` the tabs choose the next enabled tab by themselves every `interval` milliseconds (default `6000`),
+and wrap from the last tab to the first. A pause button sits at the end of the tab bar, and a thin bar under the chosen
+tab fills while the tab waits for its turn. The button reads "Pause" while the tabs run and "Play" while they do not, and
+carries `aria-pressed`. The bar is a timer, so it is the one motion here that lasts longer than 300ms.
+
+Autoplay stops for good on the first click or key press on the tab bar; the person is then in charge, and only the
+button starts it again. It waits while the pointer is over the panel or the focus is inside it, and while the page is in
+the background, and starts counting again from a full `interval` afterwards. It never starts under reduced motion:
+there the button and the bar are not shown. Without `autoplay` the tabs render exactly as before.
 
 ## Expressive
 

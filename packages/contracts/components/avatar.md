@@ -31,7 +31,7 @@ replaces:
 
 # Avatar
 
-The ant-design `a-avatar`. With a `src` it draws the picture; if the picture cannot load, or there is no `src`, it
+With a `src` it draws the picture; if the picture cannot load, or there is no `src`, it
 draws the default slot (initials, a short text) or, with no slot, a person icon.
 
 - `size`: `small` 24px, `default` 32px, `large` 40px, or a number of pixels (`72`). The text in the slot scales with it.
