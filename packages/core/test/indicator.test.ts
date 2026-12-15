@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { measureIndicator, observeIndicator } from '../src/index.ts'
+import { measureIndicator, moveIndicator, observeIndicator } from '../src/index.ts'
 
 const box = (left: number, width: number, borderLeft = 0) => {
   const el = document.createElement('div')
@@ -66,5 +66,36 @@ describe('observeIndicator', () => {
     const stop = observeIndicator(box(0, 300), () => box(30, 60), apply)
     expect(apply).toHaveBeenCalledExactlyOnceWith({ x: 30, width: 60 })
     expect(() => stop()).not.toThrow()
+  })
+})
+
+describe('moveIndicator', () => {
+  const VARS = { offset: '--x', size: '--w', scale: '--sx' }
+  const read = (el: HTMLElement) => ({ x: el.style.getPropertyValue('--x'), w: el.style.getPropertyValue('--w'), sx: el.style.getPropertyValue('--sx'), ready: el.hasAttribute('data-ready'), transition: el.style.transition })
+
+  it('takes the new size at once, starts scaled back to the old size and plays only translate and scale', () => {
+    const el = document.createElement('div')
+    el.setAttribute('data-ready', '')
+    // The layout read in the middle commits the start state: record what it sees.
+    const seen: ReturnType<typeof read>[] = []
+    Object.defineProperty(el, 'offsetWidth', { get: () => (seen.push(read(el)), 0) })
+    moveIndicator(el, { offset: 10, size: 40 }, { offset: 90, size: 80 }, VARS)
+    // The start state is written with every transition off: removing a class would leave `transition-property: all`.
+    expect(seen).toEqual([{ x: '10px', w: '80px', sx: '0.5', ready: true, transition: 'none' }])
+    expect(read(el)).toEqual({ x: '90px', w: '80px', sx: '1', ready: true, transition: '' })
+  })
+
+  it('places at once on the first placement, before the transitions are on, and when only the offset changes', () => {
+    const el = document.createElement('div')
+    moveIndicator(el, null, { offset: 5, size: 30 }, VARS)
+    expect(read(el)).toEqual({ x: '5px', w: '30px', sx: '1', ready: false, transition: '' })
+    moveIndicator(el, { offset: 5, size: 30 }, { offset: 50, size: 60 }, VARS)
+    expect(read(el)).toEqual({ x: '50px', w: '60px', sx: '1', ready: false, transition: '' })
+    el.setAttribute('data-ready', '')
+    const reads = vi.fn(() => 0)
+    Object.defineProperty(el, 'offsetWidth', { get: reads })
+    moveIndicator(el, { offset: 50, size: 60 }, { offset: 120, size: 60 }, VARS)
+    expect(reads).not.toHaveBeenCalled()
+    expect(read(el)).toEqual({ x: '120px', w: '60px', sx: '1', ready: true, transition: '' })
   })
 })

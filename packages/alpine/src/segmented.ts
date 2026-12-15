@@ -1,4 +1,4 @@
-import { measureIndicator, observeIndicator, rovingKeys, type IndicatorMeasure } from '@ispa-tech/element-core'
+import { measureIndicator, moveIndicator, observeIndicator, rovingKeys, type IndicatorBox, type IndicatorMeasure } from '@ispa-tech/element-core'
 import type { Magics } from './types.ts'
 
 type Value = string | number
@@ -25,6 +25,8 @@ export function ispaSegmented(options: SegmentedOptions = {}) {
   let stopObserving: (() => void) | null = null
   let stopListening: (() => void) | null = null
   let frame = 0
+  // Where the indicator was last put: the start of the next move.
+  let last: IndicatorBox | null = null
   let values: Value[] = []
 
   const radios = () => Array.from(track?.querySelectorAll<HTMLElement>('[role="radio"]') ?? [])
@@ -33,9 +35,14 @@ export function ispaSegmented(options: SegmentedOptions = {}) {
   function apply(measure: IndicatorMeasure | null) {
     if (!indicator) return
     indicator.hidden = !measure
-    if (!measure) return
-    indicator.style.setProperty('--x', `${measure.x}px`)
-    indicator.style.setProperty('--w', `${measure.width}px`)
+    if (!measure) {
+      last = null
+      return
+    }
+    // Translate and scale only: the width changes at once and the scale plays the change (expressive layer rule).
+    const next = { offset: measure.x, size: measure.width }
+    moveIndicator(indicator, last, next, { offset: '--x', size: '--w', scale: '--sx' })
+    last = next
   }
 
   return {

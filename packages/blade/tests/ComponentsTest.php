@@ -75,6 +75,11 @@ class ComponentsTest extends TestCase
         ],
     ];
 
+    /** Attributes a component needs before any single contract prop can be tried alone (image needs a size). */
+    private const BASE_ATTRIBUTES = ['image' => 'ratio="16/9"'];
+    // Written hidden on purpose: the script shows them after reading storage, so a cached page stays cacheable.
+    private const SERVER_HIDDEN = ['banner', 'action-bar'];
+
     public static function components(): array
     {
         return array_combine(self::COMPONENTS, array_map(fn (string $id) => [$id], self::COMPONENTS));
@@ -88,7 +93,9 @@ class ComponentsTest extends TestCase
 
         // Nothing waits for JavaScript to become visible.
         $this->assertStringNotContainsString('x-cloak', $html);
-        $this->assertFalse($root->hasAttribute('hidden'), 'the root is hidden');
+        if (! in_array($id, self::SERVER_HIDDEN, true)) {
+            $this->assertFalse($root->hasAttribute('hidden'), 'the root is hidden');
+        }
         $this->assertStringNotContainsString('display:', (string) $root->getAttribute('style'));
         $this->assertDoesNotMatchRegularExpression('/\{\{|\}\}/', $html, 'an Alpine or Blade expression was left in the text');
     }
@@ -244,9 +251,10 @@ class ComponentsTest extends TestCase
             // The component renders with the prop set, and the prop does not leak into the markup as an attribute.
             $value = $this->sampleValue($id, $name, $spec);
             $kebab = strtolower(preg_replace('/(?<!^)[A-Z]/', '-$0', $name));
-            $html = $this->render("<x-ispa::{$id} :{$kebab}=\"\$value\">Text</x-ispa::{$id}>", ['value' => $value]);
+            $base = $kebab === 'ratio' ? '' : (self::BASE_ATTRIBUTES[$id] ?? '');
+            $html = $this->render("<x-ispa::{$id} {$base} :{$kebab}=\"\$value\">Text</x-ispa::{$id}>", ['value' => $value]);
             if (is_string($value) && str_starts_with($value, 'zz-')) {
-                $this->assertStringNotContainsString(" {$kebab}=\"{$value}\"", str_replace(['title="zz-', 'aria-label="zz-', 'href="zz-', 'src="zz-', 'type="zz-', 'placeholder="zz-', 'name="zz-', 'value="zz-', 'accept="zz-', 'action="zz-'], 'ok="zz-', $html), "{$id}: {$name} leaked as an attribute");
+                $this->assertStringNotContainsString(" {$kebab}=\"{$value}\"", str_replace(['title="zz-', 'aria-label="zz-', 'href="zz-', 'src="zz-', 'alt="zz-', 'srcset="zz-', 'sizes="zz-', 'type="zz-', 'placeholder="zz-', 'name="zz-', 'value="zz-', 'accept="zz-', 'action="zz-'], 'ok="zz-', $html), "{$id}: {$name} leaked as an attribute");
             }
         }
         $this->addToAssertionCount(1);
@@ -319,6 +327,23 @@ class ComponentsTest extends TestCase
         $this->assertStringContainsString('Đóng thông báo', $this->render($this->sample('toast')));
         // Numbers follow the language too.
         $this->assertSame('1.234,5', trim($dom('count')->query('//*[@data-part="value"]')->item(0)->textContent));
+    }
+
+    public function test_progress_line_slides_its_fill_instead_of_animating_width(): void
+    {
+        $fill = fn (string $percent) => $this->dom($this->render('<x-ispa::progress :percent="'.$percent.'" />'))->query('//*[@data-part="bar"]')->item(0);
+        $bar = $fill('42.4');
+        $this->assertStringNotContainsString('width', $bar->getAttribute('style'));
+        $this->assertSame('--gap: 57.6%', $bar->getAttribute('style'));
+        foreach (['w-full', '-translate-x-(--gap)', 'rtl:translate-x-(--gap)', 'transition-[translate]', 'motion-reduce:transition-none'] as $class) {
+            $this->assertContains($class, explode(' ', $bar->getAttribute('class')));
+        }
+        $this->assertStringNotContainsString('transition-[width]', $bar->getAttribute('class'));
+        // The edges: nothing shows at 0%, the whole track at 100%.
+        $this->assertSame('--gap: 100%', $fill('0')->getAttribute('style'));
+        $this->assertSame('--gap: 100%', $fill('-5')->getAttribute('style'));
+        $this->assertSame('--gap: 0%', $fill('100')->getAttribute('style'));
+        $this->assertSame('--gap: 0%', $fill('180')->getAttribute('style'));
     }
 
     public function test_button_renders_a_link_or_a_button(): void

@@ -255,6 +255,14 @@ class TableTest extends TestCase
         $this->assertSame(0, $this->dom($this->table(':pagination="false"'))->query('//tr[@data-part="skeleton-row"]')->length);
     }
 
+    public function test_expressive_row_tint_fades_like_the_vue_table(): void
+    {
+        $row = $this->dom($this->table(':row-selection="true" :pagination="false"'))->query('//tr[@data-part="row"]')->item(0)->getAttribute('class');
+        // Hover tint fades in 100ms; the selected tint in 150ms (`duration-fast`), as i-table.
+        $this->assertStringContainsString('expressive:[&>td]:duration-100', $row);
+        $this->assertStringContainsString('expressive:has-[[data-part=row-select]:checked]:[&>td]:duration-fast', $row);
+    }
+
     public function test_scroll_x_and_fixed_columns(): void
     {
         $columns = [['title' => 'Name', 'dataIndex' => 'name', 'key' => 'name', 'width' => 180, 'fixed' => 'left'], ['title' => 'Members', 'dataIndex' => 'members', 'key' => 'members', 'width' => 120]];

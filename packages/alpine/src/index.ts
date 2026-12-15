@@ -8,6 +8,7 @@ import { ispaMenu } from './menu.ts'
 import { notifyMagic } from './notification.ts'
 import { ispaPopconfirm } from './popconfirm.ts'
 import { ispaPopover } from './popover.ts'
+import { ispaTextEffect } from './text-effect.ts'
 import { ispaTable } from './table.ts'
 import { ispaTabs } from './tabs.ts'
 import { ispaTimePicker } from './time-picker.ts'
@@ -17,6 +18,18 @@ import { ispaAutoComplete } from './auto-complete.ts'
 import { ispaCascader } from './cascader.ts'
 import { ispaDatePicker } from './date-picker.ts'
 import { count } from './count.ts'
+import { ispaCopyButton } from './copy-button.ts'
+import { ispaMarquee } from './marquee.ts'
+import { ispaCarousel } from './carousel.ts'
+import { ispaLightbox } from './lightbox.ts'
+import { ispaToc } from './toc.ts'
+import { ispaBanner } from './banner.ts'
+import { ispaActionBar } from './action-bar.ts'
+import { ispaOtp } from './otp.ts'
+import { ispaPlanCompare } from './plan-compare.ts'
+import { ispaCommandPalette } from './command-palette.ts'
+import { ispaRatingSummary } from './rating-summary.ts'
+import { ispaImage } from './image.ts'
 import { ispaInputNumber } from './input-number.ts'
 import { ispaPricingToggle } from './pricing-toggle.ts'
 import { reveal } from './reveal.ts'
@@ -48,7 +61,7 @@ const magicToast = {
  * Registers:
  * - directives `x-ispa-reveal`, `x-ispa-count` and `x-ispa-confirm`;
  * - data components `ispaSegmented`, `ispaSwitch`, `ispaAlert`, `ispaToast`, `ispaPricingToggle`, `ispaInputNumber`, `ispaSelect`,
- *   `ispaAutoComplete`, `ispaSlider`, `ispaTabs`, `ispaCollapse`, `ispaDropdown`, `ispaMenu`, `ispaPopover`, `ispaPopconfirm`,
+ *   `ispaAutoComplete`, `ispaSlider`, `ispaImage`, `ispaTextEffect`, `ispaCopyButton`, `ispaMarquee`, `ispaCarousel`, `ispaLightbox`, `ispaToc`, `ispaBanner`, `ispaActionBar`, `ispaOtp`, `ispaPlanCompare`, `ispaCommandPalette`, `ispaRatingSummary`, `ispaTabs`, `ispaCollapse`, `ispaDropdown`, `ispaMenu`, `ispaPopover`, `ispaPopconfirm`,
  *   `ispaDialog`, `ispaTable`, `ispaTree`, `ispaDatePicker`, `ispaTimePicker`, `ispaCascader` and `ispaUpload`;
  * - magics `$ispaToast`, `$ispaConfirm` and `$ispaNotify`.
  * The Blade components use all of them. Put `<x-ispa::strings />` in the layout for the texts that JavaScript builds.
@@ -56,6 +69,19 @@ const magicToast = {
 export default function IspaAlpine(Alpine: Alpine): void {
   Alpine.directive('ispa-reveal', reveal)
   Alpine.directive('ispa-count', count)
+  Alpine.data('ispaImage', ispaImage)
+  Alpine.data('ispaCopyButton', ispaCopyButton)
+  Alpine.data('ispaMarquee', ispaMarquee)
+  Alpine.data('ispaCarousel', ispaCarousel)
+  Alpine.data('ispaLightbox', ispaLightbox)
+  Alpine.data('ispaToc', ispaToc)
+  Alpine.data('ispaBanner', ispaBanner)
+  Alpine.data('ispaActionBar', ispaActionBar)
+  Alpine.data('ispaOtp', ispaOtp)
+  Alpine.data('ispaPlanCompare', ispaPlanCompare)
+  Alpine.data('ispaCommandPalette', ispaCommandPalette)
+  Alpine.data('ispaRatingSummary', ispaRatingSummary)
+  Alpine.data('ispaTextEffect', ispaTextEffect)
   Alpine.data('ispaSegmented', ispaSegmented)
   Alpine.data('ispaSwitch', ispaSwitch)
   Alpine.data('ispaAlert', ispaAlert)
@@ -96,12 +122,25 @@ export { notify, notifyMagic } from './notification.ts'
 export { ispaPopconfirm } from './popconfirm.ts'
 export { ispaPopover } from './popover.ts'
 export { ispaTable } from './table.ts'
+export { ispaTextEffect, type TextEffectOptions } from './text-effect.ts'
 export { ispaTabs } from './tabs.ts'
 export { ispaCascader } from './cascader.ts'
 export { ispaDatePicker } from './date-picker.ts'
 export { ispaTimePicker } from './time-picker.ts'
 export { ispaTree } from './tree.ts'
 export { ispaUpload } from './upload.ts'
+export { ispaCopyButton, type CopyButtonOptions } from './copy-button.ts'
+export { ispaMarquee } from './marquee.ts'
+export { ispaLightbox } from './lightbox.ts'
+export { ispaToc } from './toc.ts'
+export { ispaBanner, type BannerOptions } from './banner.ts'
+export { ispaRatingSummary, type RatingSummaryOptions } from './rating-summary.ts'
+export { ispaCommandPalette, type CommandPaletteOptions } from './command-palette.ts'
+export { ispaPlanCompare, type PlanCompareOptions } from './plan-compare.ts'
+export { ispaOtp, type OtpOptions } from './otp.ts'
+export { ispaActionBar, type ActionBarOptions, type ActionBarDetail } from './action-bar.ts'
+export { ispaCarousel, type CarouselOptions as AlpineCarouselOptions } from './carousel.ts'
+export { ispaImage } from './image.ts'
 export { ispaInputNumber } from './input-number.ts'
 export { ispaSelect } from './select.ts'
 export { ispaSlider } from './slider.ts'

@@ -22,7 +22,7 @@ aria:
   attributes: [aria-label, aria-checked, aria-live, aria-hidden]
 motion:
   - part: highlight
-    property: [translate, height]
+    property: [translate, scale]
     duration: slow
     curve: spring
     reduced: sits on the chosen plan at once
@@ -82,7 +82,7 @@ generated one.
 
 - The billing switch is a `segmented`. The plans are native radio buttons, so arrow keys and forms work without
   script.
-- A plan card shows its selection with a ring at once. A soft highlight slides to the chosen card.
+- A plan card shows its selection with a ring at once. A soft highlight slides to the chosen card. It takes the new card's height at once and plays the change with `scale` from its top edge, so only `translate` and `scale` animate.
 - Prices are `count` in odometer mode: on a switch, only the digits that change roll.
 - The tag beside the switch wiggles once when yearly billing is chosen.
 - Each plan has its own feature list; only the chosen plan's list is shown. The lines enter one after another when

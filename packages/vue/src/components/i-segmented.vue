@@ -6,7 +6,7 @@
   Docs: https://element.ispa.io/components/segmented
 -->
 <script setup lang="ts">
-import { measureIndicator, observeIndicator, rovingKeys, type IndicatorMeasure } from '@ispa-tech/element-core'
+import { measureIndicator, moveIndicator, observeIndicator, rovingKeys, type IndicatorBox, type IndicatorMeasure } from '@ispa-tech/element-core'
 import { computed, nextTick, onBeforeUnmount, onMounted, watch, watchEffect, type PropType } from 'vue'
 
 defineOptions({ name: 'ISegmented' })
@@ -44,6 +44,8 @@ let track: HTMLElement | null = null
 let indicator: HTMLElement | null = null
 let stopObserving: (() => void) | null = null
 let frame = 0
+// Where the indicator was last put: the start of the next move.
+let last: IndicatorBox | null = null
 // Stable ref functions: an inline one is a new function on every render, so Vue would clear and set the node
 // again on each update, and a post-flush watcher could run in between and find it missing.
 const setTrack = (el: unknown) => {
@@ -59,9 +61,14 @@ const activeOption = () => radios()[selected.value] ?? null
 function apply(measure: IndicatorMeasure | null) {
   if (!indicator) return
   indicator.hidden = !measure
-  if (!measure) return
-  indicator.style.setProperty('--x', `${measure.x}px`)
-  indicator.style.setProperty('--w', `${measure.width}px`)
+  if (!measure) {
+    last = null
+    return
+  }
+  // Translate and scale only: the width changes at once and the scale plays the change (expressive layer rule).
+  const next = { offset: measure.x, size: measure.width }
+  moveIndicator(indicator, last, next, { offset: '--x', size: '--w', scale: '--sx' })
+  last = next
 }
 function place() {
   const active = track && activeOption()
@@ -127,7 +134,7 @@ function onKeydown(event: KeyboardEvent, index: number) {
   >
     <span
       :ref="setIndicator"
-      class="pointer-events-none absolute left-0 w-(--w) translate-x-(--x) rounded-md bg-surface shadow-xs data-ready:transition-[translate,width] duration-base ease-selection motion-reduce:transition-none"
+      class="pointer-events-none absolute left-0 w-(--w) origin-left translate-x-(--x) scale-x-(--sx) rounded-md bg-surface shadow-xs data-ready:transition-[translate,scale] duration-base ease-selection motion-reduce:transition-none"
       :class="sizeClass.indicator"
       aria-hidden="true"
       hidden

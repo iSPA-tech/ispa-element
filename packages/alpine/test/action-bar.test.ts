@@ -1,0 +1,56 @@
+import { afterEach, describe, expect, it } from 'vitest'
+import { flush, mount } from './alpine.ts'
+
+afterEach(() => {
+  document.body.innerHTML = ''
+})
+
+const html = (variant = 'unsaved') =>
+  `<div id="bar" x-data="ispaActionBar({ variant: '${variant}' })" x-on:ispa-action-bar.window="update($event.detail)" hidden inert data-selected-label="{n} selected"><p data-part="message">You have unsaved changes</p></div>`
+
+const send = (detail: Record<string, unknown>) => window.dispatchEvent(new CustomEvent('ispa-action-bar', { detail }))
+
+describe('ispaActionBar', () => {
+  it('opens and closes by event, toggling hidden and inert together', async () => {
+    const host = await mount(html())
+    const root = host.firstElementChild as HTMLElement
+    send({ open: true })
+    await flush()
+    expect(root.hasAttribute('hidden')).toBe(false)
+    expect(root.hasAttribute('inert')).toBe(false)
+    send({ open: false })
+    await flush()
+    expect(root.hasAttribute('hidden')).toBe(true)
+    expect(root.hasAttribute('inert')).toBe(true)
+  })
+
+  it('bulk rewrites the message from the count', async () => {
+    const host = await mount(html('bulk'))
+    send({ open: true, count: 4 })
+    await flush()
+    expect(host.querySelector('[data-part="message"]')!.textContent).toBe('4 selected')
+    send({ open: true, count: 0 })
+    await flush()
+    expect(host.querySelector('[data-part="message"]')!.textContent).toBe('0 selected')
+  })
+
+  it('ignores an event meant for another bar', async () => {
+    const host = await mount(html())
+    send({ open: true, id: 'other' })
+    await flush()
+    expect(host.firstElementChild!.hasAttribute('hidden')).toBe(true)
+    send({ open: true, id: 'bar' })
+    await flush()
+    expect(host.firstElementChild!.hasAttribute('hidden')).toBe(false)
+  })
+
+  it('does not take focus and ignores Escape', async () => {
+    const host = await mount(html())
+    send({ open: true })
+    await flush()
+    expect(document.activeElement).toBe(document.body)
+    host.firstElementChild!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await flush()
+    expect(host.firstElementChild!.hasAttribute('hidden')).toBe(false)
+  })
+})

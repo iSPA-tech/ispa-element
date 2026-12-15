@@ -157,7 +157,8 @@ export function ispaUpload(options: UploadOptions = {}) {
       bar.hidden = item.status !== 'uploading'
       bar.setAttribute('aria-label', item.name)
       bar.setAttribute('aria-valuenow', String(item.percent ?? 0))
-      bar.firstElementChild?.setAttribute('style', `--upload-percent: ${item.percent ?? 0}%`)
+      // The fill slides back by the part not done: translate only, as i-progress.
+      bar.firstElementChild?.setAttribute('style', `--upload-gap: ${100 - Math.min(100, Math.max(0, item.percent ?? 0))}%`)
     }
     const status = part('status', row)
     if (status) {

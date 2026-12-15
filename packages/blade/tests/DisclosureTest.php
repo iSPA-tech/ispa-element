@@ -315,6 +315,24 @@ class DisclosureTest extends TestCase
         $this->assertStringContainsString('py-4', $this->dom($this->tabs('size="lg"'))->query('//*[@role="tab"]')->item(0)->getAttribute('class'));
     }
 
+    public function test_line_tabs_carry_a_hidden_indicator_for_the_expressive_layer(): void
+    {
+        $dom = $this->dom($this->tabs());
+        $indicator = $dom->query('//*[@role="tablist"]/*[@data-part="indicator"]');
+        $this->assertSame(1, $indicator->length);
+        // Hidden in the markup: without the switch (and without JavaScript) the page renders as before.
+        $this->assertTrue($indicator->item(0)->hasAttribute('hidden'));
+        $this->assertSame('true', $indicator->item(0)->getAttribute('aria-hidden'));
+        $this->assertStringContainsString('translate-x-(--x)', $indicator->item(0)->getAttribute('class'));
+        $this->assertStringContainsString('data-ready:transition-[translate,scale]', $indicator->item(0)->getAttribute('class'));
+        // While the indicator slides (Alpine sets data-sliding on the bar), the chosen tab drops its own underline.
+        $this->assertStringContainsString('group/tabbar', $dom->query('//*[@role="tablist"]')->item(0)->getAttribute('class'));
+        $this->assertStringContainsString('group-data-sliding/tabbar:aria-selected:after:bg-transparent', $dom->query('//*[@role="tab"]')->item(0)->getAttribute('class'));
+
+        // Card tabs do not slide, as in i-tabs.
+        $this->assertSame(0, $this->dom($this->tabs('type="card"'))->query('//*[@data-part="indicator"]')->length);
+    }
+
     public function test_two_instances_have_distinct_ids(): void
     {
         $html = $this->render($this->tabs().$this->tabs().'<x-ispa::collapse accordion><x-ispa::collapse-panel key="a" header="A">a</x-ispa::collapse-panel></x-ispa::collapse><x-ispa::collapse accordion><x-ispa::collapse-panel key="a" header="A">a</x-ispa::collapse-panel></x-ispa::collapse>');

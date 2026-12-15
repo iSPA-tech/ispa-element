@@ -173,7 +173,7 @@
             <div class="min-w-0 flex-1">
                 <span class="block truncate text-ink" data-class-link="text-primary-ink hover:underline" data-class-error="text-danger-ink" data-part="name"></span>
                 <div class="mt-1 h-1 overflow-hidden rounded-full bg-border" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-part="progress" hidden>
-                    <div class="h-full w-(--upload-percent) rounded-full bg-primary transition-[width] duration-base motion-reduce:transition-none"></div>
+                    <div class="h-full w-full -translate-x-(--upload-gap) rtl:translate-x-(--upload-gap) rounded-full bg-primary transition-[translate] duration-base motion-reduce:transition-none"></div>
                 </div>
                 <div class="text-xs text-danger-ink" data-part="status" hidden></div>
             </div>

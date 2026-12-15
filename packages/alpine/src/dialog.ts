@@ -15,7 +15,8 @@ export type DialogOptions = {
 let locks = 0
 let saved: Array<[name: string, value: string, priority: string]> = []
 
-function lockBodyScroll(): () => void {
+/** Lock the scroll of the page; the returned function releases this lock, once. */
+export function lockBodyScroll(): () => void {
   const body = document.body
   if (locks++ === 0) {
     saved = ['overflow', 'padding-right'].map((name) => [name, body.style.getPropertyValue(name), body.style.getPropertyPriority(name)])

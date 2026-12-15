@@ -253,7 +253,7 @@ defineExpose({ open })
             :aria-valuenow="file.percent ?? 0"
             data-part="progress"
           >
-            <div class="h-full w-(--upload-percent) rounded-full bg-primary transition-[width] duration-base motion-reduce:transition-none" :style="{ '--upload-percent': `${file.percent ?? 0}%` }" />
+            <div class="h-full w-full -translate-x-(--upload-gap) rtl:translate-x-(--upload-gap) rounded-full bg-primary transition-[translate] duration-base motion-reduce:transition-none" :style="{ '--upload-gap': `${100 - Math.min(100, Math.max(0, file.percent ?? 0))}%` }" />
           </div>
           <div v-else-if="file.status === 'error'" class="text-xs text-danger-ink" data-part="status">{{ reason(file) }}</div>
         </div>

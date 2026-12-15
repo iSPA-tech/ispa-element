@@ -31,13 +31,26 @@ describe('IProgress', () => {
   it('is a named progress bar with a clamped value', () => {
     const w = mount(IProgress, { props: { percent: 42.4 }, attrs: { 'aria-label': 'Upload' }, ...plugin })
     expect(w.attributes()).toMatchObject({ role: 'progressbar', 'aria-valuenow': '42', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': 'Upload' })
-    expect(w.get<HTMLElement>('[data-part="bar"]').element.style.width).toBe('42.4%')
+    // The fill is as wide as the track and slides back by the part not done: only `translate` moves, never `width`.
+    const fill = w.get<HTMLElement>('[data-part="bar"]')
+    expect(fill.element.style.width).toBe('')
+    expect(fill.element.style.getPropertyValue('--gap')).toBe('57.6%')
+    expect(fill.classes()).toEqual(expect.arrayContaining(['w-full', '-translate-x-(--gap)', 'rtl:translate-x-(--gap)', 'transition-[translate]', 'motion-reduce:transition-none']))
+    expect(fill.classes()).not.toContain('transition-[width]')
     expect(w.get('[data-part="info"]').text()).toBe('42%')
     expect(mount(IProgress, { props: { percent: 180 }, ...plugin }).attributes('aria-valuenow')).toBe('100')
     expect(mount(IProgress, { props: { percent: -5 }, ...plugin }).attributes('aria-valuenow')).toBe('0')
     // Without a name from the page, the string names it.
     expect(mount(IProgress, plugin).attributes('aria-label')).toBe('Progress')
     expect(mount(IProgress, { props: { showInfo: false }, ...plugin }).find('[data-part="info"]').exists()).toBe(false)
+  })
+
+  it('slides the whole fill out at 0% and leaves it in place at 100%', () => {
+    const gap = (percent: number) => mount(IProgress, { props: { percent }, ...plugin }).get<HTMLElement>('[data-part="bar"]').element.style.getPropertyValue('--gap')
+    expect(gap(0)).toBe('100%')
+    expect(gap(-5)).toBe('100%')
+    expect(gap(100)).toBe('0%')
+    expect(gap(180)).toBe('0%')
   })
 
   it('takes its colour from the status, or from a token name', () => {

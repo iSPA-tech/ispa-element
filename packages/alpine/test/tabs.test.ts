@@ -1,7 +1,7 @@
 import Alpine from 'alpinejs'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ispaTabs } from '../src/tabs.ts'
-import { flush, mount } from './alpine.ts'
+import { flush, mount, reducedMotion } from './alpine.ts'
 
 // The coordinator registers `ispaTabs` in `src/index.ts`; the test registers it itself.
 Alpine.data('ispaTabs', ispaTabs)
@@ -138,5 +138,67 @@ describe('ispaTabs', () => {
     tabs(root)[2]!.click()
     await flush()
     expect(host.querySelector('#now')!.textContent).toBe('security')
+  })
+})
+
+describe('ispaTabs expressive indicator', () => {
+  // jsdom lays nothing out: each tab reports the offset and width written on it.
+  const offsets = (() => {
+    const left = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetLeft')!
+    const width = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth')!
+    return {
+      stub() {
+        Object.defineProperty(HTMLElement.prototype, 'offsetLeft', { configurable: true, get() { return Number((this as HTMLElement).dataset.x ?? 0) } })
+        Object.defineProperty(HTMLElement.prototype, 'offsetWidth', { configurable: true, get() { return Number((this as HTMLElement).dataset.w ?? 0) } })
+      },
+      restore() {
+        Object.defineProperty(HTMLElement.prototype, 'offsetLeft', left)
+        Object.defineProperty(HTMLElement.prototype, 'offsetWidth', width)
+      },
+    }
+  })()
+
+  // The Blade markup of a line tabs bar: the indicator waits hidden in the bar.
+  const sliding = (wrap: string) => {
+    const x = { profile: [0, 50], billing: [82, 48], security: [162, 64], team: [258, 40] } as Record<string, [number, number]>
+    return markup('profile')
+      .replace(/data-key="(\w+)"/g, (all, key: string) => `${all} data-x="${x[key]![0]}" data-w="${x[key]![1]}"`)
+      .replace('data-part="tablist">', 'data-part="tablist"><span data-part="indicator" aria-hidden="true" hidden></span>')
+      .replace(/^/, `<div ${wrap}>`)
+      .concat('</div>')
+  }
+  const bar = (host: Element) => host.querySelector<HTMLElement>('[role="tablist"]')!
+  const indicator = (host: Element) => host.querySelector<HTMLElement>('[data-part="indicator"]')!
+
+  afterEach(() => {
+    offsets.restore()
+    vi.unstubAllGlobals()
+  })
+
+  it('under data-motion="expressive" the indicator slides to the chosen tab and replaces its underline', async () => {
+    offsets.stub()
+    const host = await mount(sliding('data-motion="expressive"'))
+    expect(bar(host).hasAttribute('data-sliding')).toBe(true)
+    expect(indicator(host).hidden).toBe(false)
+    expect(indicator(host).style.getPropertyValue('--x')).toBe('0px')
+    expect(indicator(host).style.getPropertyValue('--sx')).toBe('50')
+
+    tabs(host)[2]!.click()
+    await flush()
+    expect(indicator(host).style.getPropertyValue('--x')).toBe('162px')
+    expect(indicator(host).style.getPropertyValue('--sx')).toBe('64')
+  })
+
+  it('stays hidden without the switch and under reduced motion, so the tab keeps its own underline', async () => {
+    offsets.stub()
+    const off = await mount(sliding(''))
+    expect(bar(off).hasAttribute('data-sliding')).toBe(false)
+    expect(indicator(off).hidden).toBe(true)
+    off.remove()
+
+    reducedMotion()
+    const reduced = await mount(sliding('data-motion="expressive"'))
+    expect(bar(reduced).hasAttribute('data-sliding')).toBe(false)
+    expect(indicator(reduced).hidden).toBe(true)
   })
 })

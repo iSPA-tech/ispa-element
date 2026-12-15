@@ -23,6 +23,8 @@ abstract class TestCase extends Orchestra
         'collapse', 'collapse-panel', 'tabs', 'tab-panel', 'pagination', 'dropdown', 'menu', 'menu-item', 'menu-divider', 'tooltip', 'popover', 'popconfirm', 'modal', 'drawer',
         // Table and tree.
         'table', 'tree',
+        // Navigation, media and content.
+        'breadcrumb', 'image', 'text-effect', 'copy-button', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial', 'lightbox', 'toc', 'banner', 'action-bar', 'rating-summary', 'command-palette', 'plan-compare', 'otp-input',
         // Pickers, cascader and upload.
         'date-picker', 'range-picker', 'time-picker', 'time-range-picker', 'cascader', 'upload',
     ];
@@ -130,6 +132,22 @@ abstract class TestCase extends Orchestra
             'cascader' => "<x-ispa::cascader name=\"area\" :options=\"[['value' => 1, 'label' => 'A', 'children' => [['value' => 11, 'label' => 'B']]]]\" {$attributes} />",
             'upload' => "<x-ispa::upload name=\"docs\" {$attributes} />",
             'pricing-toggle' => "<x-ispa::pricing-toggle :plan=\"1\" yearly-note=\"2 months free\" :plans=\"[['name' => 'Basic', 'hint' => 'One workspace', 'monthly' => 199000, 'yearly' => 166000, 'features' => ['3 projects']], ['name' => 'Pro', 'monthly' => 399000, 'yearly' => 333000, 'features' => ['Unlimited projects', 'Priority support'], 'recommended' => true]]\" {$attributes}><x-slot:action><button type=\"button\">Start</button></x-slot:action></x-ispa::pricing-toggle>",
+            'breadcrumb' => "<x-ispa::breadcrumb :items=\"[['label' => 'Home', 'href' => '/'], ['label' => 'Courses', 'href' => '/courses'], ['label' => 'Intro']]\" {$attributes} />",
+            'image' => "<x-ispa::image src=\"/a.jpg\" alt=\"A lake\" :width=\"640\" :height=\"360\" {$attributes} />",
+            'text-effect' => "<x-ispa::text-effect text=\"Build sites that feel alive\" {$attributes} />",
+            'copy-button' => "<x-ispa::copy-button value=\"sk_live_123\" {$attributes} />",
+            'carousel' => "<x-ispa::carousel {$attributes}><x-ispa::carousel-item>One</x-ispa::carousel-item><x-ispa::carousel-item>Two</x-ispa::carousel-item></x-ispa::carousel>",
+            'carousel-item' => "<x-ispa::carousel-item {$attributes}>One</x-ispa::carousel-item>",
+            'testimonial' => "<x-ispa::testimonial quote=\"Great tool.\" author=\"Linh Tran\" role=\"Acme\" :rating=\"4.5\" {$attributes} />",
+            'lightbox' => "<x-ispa::lightbox :items=\"[['src' => '/a.jpg', 'alt' => 'Sunrise', 'caption' => 'Sunrise'], ['src' => '/b.jpg', 'alt' => 'Street']]\" {$attributes} />",
+            'toc' => "<x-ispa::toc :items=\"[['id' => 'intro', 'label' => 'Intro'], ['id' => 'setup', 'label' => 'Setup', 'level' => 3]]\" {$attributes} />",
+            'otp-input' => "<x-ispa::otp-input {$attributes} />",
+            'plan-compare' => "<x-ispa::plan-compare :plans=\"[['id' => 'free', 'name' => 'Free', 'price' => 0], ['id' => 'pro', 'name' => 'Pro', 'price' => 29, 'highlight' => true]]\" :features=\"[['id' => 'a', 'label' => 'Projects']]\" :values=\"['a' => ['free' => '3', 'pro' => true]]\" {$attributes} />",
+            'command-palette' => "<x-ispa::command-palette :items=\"[['id' => 'home', 'label' => 'Home', 'group' => 'Pages'], ['id' => 'out', 'label' => 'Sign out']]\" {$attributes} />",
+            'rating-summary' => "<x-ispa::rating-summary :average=\"4.6\" :count=\"100\" :distribution=\"[5 => 70, 4 => 20, 3 => 6, 2 => 3, 1 => 1]\" {$attributes} />",
+            'action-bar' => "<x-ispa::action-bar {$attributes}>Saved</x-ispa::action-bar>",
+            'banner' => "<x-ispa::banner label=\"News\" {$attributes}>We launched.</x-ispa::banner>",
+            'logo-marquee' => "<x-ispa::logo-marquee {$attributes}><img src=\"/a.svg\" alt=\"Acme\" /></x-ispa::logo-marquee>",
         };
     }
 }

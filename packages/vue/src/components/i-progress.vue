@@ -42,6 +42,9 @@ const tone = computed(() => {
   return TONES.primary!
 })
 const label = computed(() => `${Math.round(value.value)}%`)
+// The line's fill is as wide as the track and slides back by the part not done, so a change animates `translate`,
+// never `width` (expressive layer rule). The track clips it; RTL slides the other way.
+const gap = computed(() => `${100 - value.value}%`)
 // A page names the bar with aria-label; without one, the string does.
 const name = computed(() => (attrs['aria-label'] || attrs['aria-labelledby'] ? undefined : config.t('ispa.progress.label', 'Progress')))
 
@@ -89,9 +92,9 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS
   >
     <div class="min-w-0 flex-1 overflow-hidden rounded-full bg-border" :class="size === 'small' ? 'h-1.5' : 'h-2'" data-part="track">
       <div
-        class="h-full rounded-full transition-[width] duration-slow ease-smooth motion-reduce:transition-none"
+        class="h-full w-full rounded-full -translate-x-(--gap) rtl:translate-x-(--gap) transition-[translate] duration-slow ease-smooth motion-reduce:transition-none"
         :class="tone.bar"
-        :style="{ width: `${value}%` }"
+        :style="{ '--gap': gap }"
         data-part="bar"
       />
     </div>

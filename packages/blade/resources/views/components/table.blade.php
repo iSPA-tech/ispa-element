@@ -285,7 +285,7 @@
                                 $panelId = $hasExpandColumn && $row['level'] === 0 ? $id.'-expanded-'.(++$expandCounter) : null;
                             @endphp
                             <tr
-                                class="{{ $cls('group/row expressive:[&>td]:transition-colors expressive:[&>td]:duration-100 hover:[&>td]:bg-[color-mix(in_srgb,var(--color-ink)_2%,var(--color-surface))] has-[[data-part=row-select]:checked]:[&>td]:bg-primary-soft has-[[data-part=row-select]:checked]:hover:[&>td]:bg-[color-mix(in_srgb,var(--color-primary)_14%,var(--color-surface))]', $spinning ? 'expressive:hidden' : '') }}"
+                                class="{{ $cls('group/row expressive:[&>td]:transition-colors expressive:[&>td]:duration-100 hover:[&>td]:bg-[color-mix(in_srgb,var(--color-ink)_2%,var(--color-surface))] has-[[data-part=row-select]:checked]:[&>td]:bg-primary-soft has-[[data-part=row-select]:checked]:hover:[&>td]:bg-[color-mix(in_srgb,var(--color-primary)_14%,var(--color-surface))] expressive:has-[[data-part=row-select]:checked]:[&>td]:duration-fast', $spinning ? 'expressive:hidden' : '') }}"
                                 @if (! $row['visible']) hidden @endif
                                 data-row-key="{{ $key }}" data-level="{{ $row['level'] }}" @if ($row['parent'] !== null) data-parent="{{ $row['parent'] }}" @endif
                                 @if ($hasSelection) aria-selected="{{ $isChecked ? 'true' : 'false' }}" @endif

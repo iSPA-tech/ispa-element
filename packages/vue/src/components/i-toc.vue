@@ -1,0 +1,93 @@
+<!--
+  What it does: A table of contents for a long page, real links to its headings with the one being read marked as you scroll.
+  How to use it: props items, title, modelValue; slots none; events update:modelValue.
+  Footprint: fluid, height one line for each item; the marker never changes it.
+  Needs: none.
+  Docs: https://element.ispa.io/components/toc
+-->
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
+import { observeHeadings, prefersReducedMotion } from '@ispa-tech/element-core'
+import { useIspaConfig } from '../config'
+
+defineOptions({ name: 'IToc' })
+
+type Item = { id: string; label: string; level?: 2 | 3 }
+
+const props = defineProps({
+  /** The headings: `{ id, label, level? }`, `level` 2 (default) or 3. */
+  items: { type: Array as () => Item[], default: () => [] },
+  /** Name of the navigation. Falls back to the string `ispa.toc.title`. */
+  title: { type: String, default: '' },
+  /** The id of the heading being read. Works with `v-model`. */
+  modelValue: { type: String, default: null },
+})
+const emit = defineEmits<{ (e: 'update:modelValue', id: string | null): void }>()
+
+const config = useIspaConfig()
+const listId = `toc-${useId()}`
+const open = ref(false)
+const active = ref<string | null>(props.modelValue)
+const list = computed(() => (Array.isArray(props.items) ? props.items.filter((item) => item && typeof item.id === 'string') : []))
+const name = computed(() => props.title || config.t('ispa.toc.title', 'On this page'))
+let stop: (() => void) | null = null
+
+function set(id: string | null) {
+  if (id === active.value) return
+  active.value = id
+  emit('update:modelValue', id)
+}
+function watchHeadings() {
+  stop?.()
+  stop = list.value.length ? observeHeadings(list.value.map((item) => item.id), set) : null
+}
+onMounted(watchHeadings)
+watch(() => list.value.map((item) => item.id).join('\n'), watchHeadings)
+watch(
+  () => props.modelValue,
+  (value) => {
+    if (value !== active.value) active.value = value
+  },
+)
+onBeforeUnmount(() => stop?.())
+
+function go(event: MouseEvent, id: string) {
+  const target = document.getElementById(id)
+  if (!target) return
+  event.preventDefault()
+  target.scrollIntoView({ behavior: prefersReducedMotion() ? 'instant' : 'smooth', block: 'start' })
+  history.replaceState(null, '', `#${id}`)
+  set(id)
+  open.value = false
+}
+</script>
+
+<template>
+  <nav v-if="list.length" class="i-toc text-sm" :aria-label="name">
+    <button
+      type="button"
+      class="flex w-full items-center justify-between rounded-md px-3 py-2 font-medium text-ink inset-ring inset-ring-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus lg:hidden"
+      :aria-expanded="open ? 'true' : 'false'"
+      :aria-controls="listId"
+      @click="open = !open"
+    >
+      {{ config.t('ispa.toc.toggle', 'Show contents') }}
+      <svg class="size-4 transition-transform" :class="open ? 'rotate-180' : ''" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 011.06 0L10 11.94l3.72-3.72a.75.75 0 111.06 1.06l-4.25 4.25a.75.75 0 01-1.06 0L5.22 9.28a.75.75 0 010-1.06z" clip-rule="evenodd" /></svg>
+    </button>
+    <div :id="listId" data-part="list" class="mt-3 lg:mt-0" :class="open ? 'block' : 'hidden lg:block'">
+      <p class="mb-2 hidden font-semibold text-ink lg:block" data-part="title">{{ name }}</p>
+      <ol class="m-0 list-none border-l border-border p-0">
+        <li v-for="item in list" :key="item.id">
+          <a
+            :href="`#${item.id}`"
+            data-part="link"
+            class="-ml-px block border-l-2 border-transparent py-1 text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-[current=location]:border-primary aria-[current=location]:font-medium aria-[current=location]:text-ink expressive:transition-colors expressive:duration-fast"
+            :class="item.level === 3 ? 'pl-6' : 'pl-3'"
+            :aria-current="active === item.id ? 'location' : undefined"
+            @click="go($event, item.id)"
+          >{{ item.label }}</a>
+        </li>
+      </ol>
+    </div>
+  </nav>
+</template>

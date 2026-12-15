@@ -1,0 +1,516 @@
+<?php
+
+namespace IspaTech\Element\Blade\Tests;
+
+class ContentTest extends TestCase
+{
+    public function test_text_effect_has_the_whole_text_and_no_bare_hiding_class_for_every_effect(): void
+    {
+        foreach (['mask', 'words', 'highlight', 'rotate'] as $effect) {
+            $html = $this->render('<x-ispa::text-effect :effect="$effect" :text="$text" :words="[\'fast\', \'calm\']" />', ['effect' => $effect, 'text' => $effect === 'rotate' ? 'Build {word} sites' : 'Build sites that feel alive']);
+            $plain = trim(preg_replace('/\s+/', ' ', strip_tags($html)));
+            $this->assertStringContainsString($effect === 'rotate' ? 'Build fast sites' : 'Build sites that feel alive', $plain, $effect);
+            preg_match_all('/class="([^"]*)"/', $html, $matches);
+            $bare = array_intersect(explode(' ', implode(' ', $matches[1])), ['opacity-0', 'invisible', 'hidden', 'translate-y-full', 'scale-x-0']);
+            $this->assertSame([], array_values($bare), $effect);
+            $this->assertSame('', $this->root($html)->getAttribute('x-cloak'));
+            $this->assertTrue($this->root($html)->hasAttribute('x-ispa-reveal'), $effect.': reveal directive');
+        }
+    }
+
+    public function test_text_effect_words_wrap_each_word_and_cap_the_stagger(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::text-effect text="Build sites that feel alive" />'));
+        $this->assertSame(['Build', 'sites', 'that', 'feel', 'alive'], array_map(fn ($n) => $n->textContent, iterator_to_array($dom->query('//*[@data-part="word"]'))));
+        $this->assertSame('Build sites that feel alive', trim($dom->query('//body/*')->item(0)->textContent));
+        $this->assertStringContainsString('--d: 120ms', $dom->query('//*[@data-part="word"]')->item(2)->getAttribute('style'));
+
+        $long = $this->dom($this->render('<x-ispa::text-effect :text="$t" />', ['t' => implode(' ', array_map(fn ($i) => "w{$i}", range(0, 19)))]));
+        $this->assertStringContainsString('--d: 660ms', $long->query('//*[@data-part="word"]')->item(19)->getAttribute('style'));
+    }
+
+    public function test_text_effect_mask_highlight_and_tag(): void
+    {
+        $mask = $this->dom($this->render('<x-ispa::text-effect effect="mask" :text="$t" />', ['t' => "First line\nSecond line"]));
+        $this->assertSame(['First line', 'Second line'], array_map(fn ($n) => trim($n->textContent), iterator_to_array($mask->query('//*[@data-part="line"]'))));
+
+        $this->assertSame('Build sites', trim($this->dom($this->render('<x-ispa::text-effect effect="highlight" text="Build sites" />'))->query('//mark')->item(0)->textContent));
+        $this->assertSame('h1', $this->root($this->render('<x-ispa::text-effect as="h1" text="Hi" />'))->tagName);
+        $this->assertSame('span', $this->root($this->render('<x-ispa::text-effect text="Hi" />'))->tagName);
+        $this->assertSame('span', $this->root($this->render('<x-ispa::text-effect as="script><img" text="Hi" />'))->tagName, 'an unsafe tag name falls back to span');
+    }
+
+    public function test_text_effect_escapes_text_and_handles_empty(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::text-effect :text="$t" />', ['t' => '<b>x</b> & y']));
+        $this->assertSame(0, $dom->query('//b')->length);
+        $this->assertSame('<b>x</b> & y', trim($dom->query('//body/*')->item(0)->textContent));
+        $this->assertSame('', trim($this->root($this->render('<x-ispa::text-effect text="" />'))->textContent));
+    }
+
+    public function test_text_effect_rotate(): void
+    {
+        $still = $this->dom($this->render('<x-ispa::text-effect effect="rotate" text="Sites that feel {word}" :words="[\'alive\', \'calm\']" />'));
+        $this->assertSame('alive', trim($still->query('//*[@data-part="rotating-word"]')->item(0)->textContent));
+        $this->assertSame(0, $still->query('//button | //*[@data-part="list"]')->length);
+        $this->assertFalse($still->query('//*[@data-part="rotating-word"]')->item(0)->hasAttribute('aria-hidden'));
+        $this->assertSame('Sites that feel alive', trim($still->query('//body/*')->item(0)->textContent));
+
+        $auto = $this->dom($this->render('<x-ispa::text-effect effect="rotate" autoplay :interval="1000" text="Sites that feel {word}" :words="[\'alive\', \'calm\', \'fast\']" />'));
+        $root = $auto->query('//body/*')->item(0);
+        $this->assertSame('ispaTextEffect({ interval: 1000 })', $root->getAttribute('x-data'));
+        $this->assertSame('["alive","calm","fast"]', $root->getAttribute('data-words'));
+        $this->assertSame('alive, calm, fast', trim($auto->query('//*[@data-part="list"]')->item(0)->textContent));
+        $this->assertSame('true', $auto->query('//*[@data-part="rotating-word"]')->item(0)->getAttribute('aria-hidden'));
+        $button = $auto->query('//button')->item(0);
+        $this->assertSame('false', $button->getAttribute('aria-pressed'));
+        $this->assertSame('Pause the rotating word', $button->getAttribute('aria-label'));
+        $this->assertTrue($button->hasAttribute('hidden'), 'the button waits for Alpine to show it');
+
+        $noToken = $this->dom($this->render('<x-ispa::text-effect effect="rotate" text="We build" :words="[\'fast\']" />'));
+        $this->assertSame('We build fast', trim($noToken->query('//body/*')->item(0)->textContent));
+    }
+
+    public function test_copy_button_renders_the_idle_state_and_its_script_config(): void
+    {
+        $html = $this->render('<x-ispa::copy-button value="sk_live_123" :timeout="1500" />');
+        $dom = $this->dom($html);
+        $root = $dom->query('//body/*')->item(0);
+
+        $this->assertSame('idle', $root->getAttribute('data-state'));
+        $this->assertStringContainsString('ispaCopyButton(', $root->getAttribute('x-data'));
+        $this->assertStringContainsString('1500', $root->getAttribute('x-data'));
+        $this->assertSame(['idle' => 'Copy', 'copied' => 'Copied', 'failed' => 'Copy failed, select the text'], json_decode($root->getAttribute('data-labels'), true));
+        $this->assertSame('Copy', trim($dom->query('//button//*[@data-part="label"]')->item(0)->textContent));
+        $this->assertSame('button', $dom->query('//button')->item(0)->getAttribute('type'));
+        $live = $dom->query('//*[@data-part="live-region"]')->item(0);
+        $this->assertSame('polite', $live->getAttribute('aria-live'));
+        $this->assertStringContainsString('sr-only', $live->getAttribute('class'));
+    }
+
+    public function test_copy_button_labels_follow_the_page_language_and_props(): void
+    {
+        $this->app->setLocale('vi');
+        $labels = json_decode($this->root($this->render('<x-ispa::copy-button value="x" />'))->getAttribute('data-labels'), true);
+        $this->assertSame('Đã sao chép', $labels['copied']);
+
+        $custom = $this->root($this->render('<x-ispa::copy-button value="x" label="Copy key" copied-label="Done" failed-label="Nope" />'));
+        $this->assertSame(['idle' => 'Copy key', 'copied' => 'Done', 'failed' => 'Nope'], json_decode($custom->getAttribute('data-labels'), true));
+    }
+
+    public function test_copy_button_slot_replaces_the_label_and_label_names_the_button(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::copy-button value="x" label="Copy API key"><span class="sr-only">icon only</span></x-ispa::copy-button>'));
+        $this->assertSame('Copy API key', $dom->query('//button')->item(0)->getAttribute('aria-label'));
+        $this->assertSame(0, $dom->query('//*[@data-part="label"]')->length);
+    }
+
+    public function test_copy_button_passes_target_variant_size_and_disabled(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::copy-button target="#cmd" variant="primary" size="md" disabled />'));
+        $this->assertStringContainsString('#cmd', $dom->query('//body/*')->item(0)->getAttribute('x-data'));
+        $button = $dom->query('//button')->item(0);
+        $this->assertStringContainsString('bg-primary', $button->getAttribute('class'));
+        $this->assertTrue($button->hasAttribute('disabled'));
+    }
+
+    public function test_logo_marquee_is_a_static_grid_by_default(): void
+    {
+        $html = $this->render('<x-ispa::logo-marquee><img src="/a.svg" alt="Acme" /></x-ispa::logo-marquee>');
+        $dom = $this->dom($html);
+        $this->assertSame(1, $dom->query('//*[@data-part="track"]')->length);
+        $this->assertSame(0, $dom->query('//button')->length);
+        $this->assertStringNotContainsString('animate-marquee', $html);
+        $this->assertSame(1, $dom->query('//img')->length);
+    }
+
+    public function test_logo_marquee_autoplay_writes_a_hidden_inert_second_copy_and_a_pause_button(): void
+    {
+        $html = $this->render('<x-ispa::logo-marquee autoplay :duration="25" direction="right" label="Our customers"><img src="/a.svg" alt="Acme" /></x-ispa::logo-marquee>');
+        $dom = $this->dom($html);
+        $copies = $dom->query('//*[@data-part="copy"]');
+        $this->assertSame(2, $copies->length);
+        $this->assertSame('', $copies->item(0)->getAttribute('aria-hidden'));
+        $this->assertSame('true', $copies->item(1)->getAttribute('aria-hidden'));
+        $this->assertTrue($copies->item(1)->hasAttribute('inert'));
+        $track = $dom->query('//*[@data-part="track"]')->item(0);
+        $this->assertStringContainsString('motion-safe:animate-marquee', $track->getAttribute('class'));
+        $this->assertStringContainsString('[animation-direction:reverse]', $track->getAttribute('class'));
+        $this->assertStringContainsString('--marquee-duration: 25s', $track->getAttribute('style'));
+        $button = $dom->query('//button')->item(0);
+        $this->assertSame('Pause', $button->getAttribute('aria-label'));
+        $this->assertSame('false', $button->getAttribute('aria-pressed'));
+        $root = $this->root($html);
+        $this->assertSame('region', $root->getAttribute('role'));
+        $this->assertSame('Our customers', $root->getAttribute('aria-label'));
+        $this->assertSame('false', $root->getAttribute('data-paused'));
+        $this->assertSame('Play', $root->getAttribute('data-play'));
+        $this->assertStringContainsString('ispaMarquee', $root->getAttribute('x-data'));
+    }
+
+    public function test_logo_marquee_hover_pause_can_be_turned_off(): void
+    {
+        $on = $this->render('<x-ispa::logo-marquee autoplay>x</x-ispa::logo-marquee>');
+        $off = $this->render('<x-ispa::logo-marquee autoplay :pause-on-hover="false">x</x-ispa::logo-marquee>');
+        $this->assertStringContainsString('hover:[animation-play-state:paused]', $on);
+        $this->assertStringNotContainsString('hover:[animation-play-state:paused]', $off);
+    }
+
+    public function test_carousel_is_a_region_with_a_focusable_snap_strip_and_hidden_controls_until_the_script_runs(): void
+    {
+        $html = $this->render('<x-ispa::carousel label="Gallery" per-view="3" aspect="16/9"><x-ispa::carousel-item>One</x-ispa::carousel-item><x-ispa::carousel-item>Two</x-ispa::carousel-item></x-ispa::carousel>');
+        $dom = $this->dom($html);
+        $root = $this->root($html);
+        $this->assertSame('region', $root->getAttribute('role'));
+        $this->assertSame('carousel', $root->getAttribute('aria-roledescription'));
+        $this->assertSame('Gallery', $root->getAttribute('aria-label'));
+        $viewport = $dom->query('//*[@data-part="viewport"]')->item(0);
+        $this->assertSame('0', $viewport->getAttribute('tabindex'));
+        $this->assertStringContainsString('lg:[&>*]:basis-1/3', $viewport->getAttribute('class'));
+        $this->assertStringContainsString('--carousel-aspect: 16/9', $viewport->getAttribute('style'));
+        $this->assertSame(2, $dom->query('//*[@aria-roledescription="slide"]')->length);
+        $this->assertSame('group', $dom->query('//*[@aria-roledescription="slide"]')->item(0)->getAttribute('role'));
+        foreach (['previous', 'next'] as $part) {
+            $this->assertTrue($dom->query('//*[@data-part="'.$part.'"]')->item(0)->hasAttribute('hidden'), $part.' starts hidden');
+        }
+        $this->assertSame(0, $dom->query('//*[@data-part="pause"]')->length, 'no pause button without autoplay');
+        $this->assertSame('Slide {n} of {total}', $root->getAttribute('data-slide-label'));
+    }
+
+    public function test_carousel_autoplay_adds_a_pause_button_and_silences_the_strip(): void
+    {
+        $html = $this->render('<x-ispa::carousel autoplay :interval="3000" loop><x-ispa::carousel-item>One</x-ispa::carousel-item></x-ispa::carousel>');
+        $dom = $this->dom($html);
+        $this->assertSame(1, $dom->query('//*[@data-part="pause"]')->length);
+        $this->assertSame('Pause autoplay', $dom->query('//*[@data-part="pause"]')->item(0)->getAttribute('aria-label'));
+        $this->assertSame('off', $dom->query('//*[@data-part="viewport"]')->item(0)->getAttribute('aria-live'));
+        $config = $this->root($html)->getAttribute('x-data');
+        $this->assertStringContainsString('\\u0022autoplay\\u0022:true', $config);
+        $this->assertStringContainsString('\\u0022interval\\u0022:3000', $config);
+    }
+
+    public function test_carousel_arrows_and_dots_can_be_switched_off_and_a_bad_aspect_is_dropped(): void
+    {
+        $html = $this->render('<x-ispa::carousel :arrows="false" :dots="false" aspect="x;y"><x-ispa::carousel-item>One</x-ispa::carousel-item></x-ispa::carousel>');
+        $dom = $this->dom($html);
+        $this->assertSame(0, $dom->query('//button | //template')->length);
+        $this->assertFalse($dom->query('//*[@data-part="viewport"]')->item(0)->hasAttribute('style'));
+    }
+
+    public function test_testimonial_is_a_figure_with_real_text_a_decorative_avatar_and_read_only_stars(): void
+    {
+        $html = $this->render('<x-ispa::testimonial quote="It cut our reporting time in half." author="Linh Trần" role="Head of operations, Acme" avatar="/linh.jpg" :rating="4.5" />');
+        $dom = $this->dom($html);
+        $this->assertSame('figure', $this->root($html)->tagName);
+        $this->assertSame('It cut our reporting time in half.', trim($dom->query('//blockquote/p')->item(0)->textContent));
+        $this->assertStringContainsString('Linh Trần', $dom->query('//figcaption')->item(0)->textContent);
+        $this->assertStringContainsString('Head of operations, Acme', $dom->query('//figcaption')->item(0)->textContent);
+        $this->assertSame('', $dom->query('//figcaption//img')->item(0)->getAttribute('alt'));
+        $this->assertSame(1, $dom->query('//*[@data-part="rating"]')->length);
+        $this->assertStringContainsString('4.5', $dom->query('//*[@data-part="rating"]//*[@role="img"]')->item(0)->getAttribute('aria-label'));
+        $bare = $this->dom($this->render('<x-ispa::testimonial quote="Q" author="A" />'));
+        $this->assertSame(0, $bare->query('//img')->length);
+        $this->assertSame(0, $bare->query('//*[@data-part="rating"]')->length);
+    }
+
+    public function test_testimonial_writes_review_json_ld_only_with_all_three_conditions(): void
+    {
+        $item = ['name' => 'Acme Cloud', 'type' => 'SoftwareApplication'];
+        $count = fn (string $html) => $this->dom($html)->query('//script[@type="application/ld+json"]')->length;
+        $this->assertSame(0, $count($this->render('<x-ispa::testimonial quote="Q" author="A" json-ld :rating="5" />')), 'no itemReviewed');
+        $this->assertSame(0, $count($this->render('<x-ispa::testimonial quote="Q" author="A" json-ld :item-reviewed="$i" />', ['i' => $item])), 'no rating');
+        $this->assertSame(0, $count($this->render('<x-ispa::testimonial quote="Q" author="A" :item-reviewed="$i" :rating="5" />', ['i' => $item])), 'jsonLd off');
+        $html = $this->render('<x-ispa::testimonial quote="</script><b>x" author="A" json-ld :rating="4" :item-reviewed="$i" />', ['i' => $item]);
+        $this->assertSame(1, $count($html));
+        $this->assertStringNotContainsString('</script><b>', $html);
+        $script = $this->dom($html)->query('//script[@type="application/ld+json"]')->item(0)->textContent;
+        $data = json_decode($script, true);
+        $this->assertSame('Review', $data['@type']);
+        $this->assertSame('</script><b>x', $data['reviewBody']);
+        $this->assertSame(['@type' => 'Rating', 'ratingValue' => 4, 'bestRating' => 5], $data['reviewRating']);
+        $this->assertSame(['@type' => 'SoftwareApplication', 'name' => 'Acme Cloud'], $data['itemReviewed']);
+    }
+
+    public function test_lightbox_thumbnails_are_links_to_the_full_file_and_the_dialog_has_no_image_src(): void
+    {
+        $items = [['src' => '/a-full.jpg', 'thumb' => '/a.jpg', 'alt' => 'Sunrise over the bay', 'caption' => 'Sunrise', 'width' => 400, 'height' => 300], ['src' => '/b-full.jpg', 'alt' => 'A quiet street']];
+        $html = $this->render('<x-ispa::lightbox :items="$items" :columns="4" ratio="16/9" />', ['items' => $items]);
+        $dom = $this->dom($html);
+        $links = $dom->query('//a[@data-part="thumbnail"]');
+        $this->assertSame(2, $links->length);
+        $this->assertSame('/a-full.jpg', $links->item(0)->getAttribute('href'));
+        $this->assertSame('Sunrise', $links->item(0)->getAttribute('data-caption'));
+        $this->assertStringContainsString('aspect-ratio: 16/9', $links->item(0)->getAttribute('style'));
+        $first = $dom->query('//a[@data-part="thumbnail"]//img')->item(0);
+        $this->assertSame('/a.jpg', $first->getAttribute('src'));
+        $this->assertSame('Sunrise over the bay', $first->getAttribute('alt'));
+        $this->assertSame('lazy', $first->getAttribute('loading'));
+        $this->assertSame('/b-full.jpg', $dom->query('//a[@data-part="thumbnail"]//img')->item(1)->getAttribute('src'));
+        $this->assertStringContainsString('lg:grid-cols-4', $dom->query('//*[@data-part="grid"]')->item(0)->getAttribute('class'));
+        $this->assertSame(1, $dom->query('//dialog')->length);
+        $this->assertFalse($dom->query('//dialog//img')->item(0)->hasAttribute('src'), 'the full file is requested only after opening');
+        $this->assertFalse($dom->query('//dialog')->item(0)->hasAttribute('open'));
+        foreach (['close', 'zoom', 'previous', 'next', 'counter'] as $part) {
+            $this->assertSame(1, $dom->query('//dialog//*[@data-part="'.$part.'"]')->length, $part);
+        }
+        $this->assertSame('{n} of {total}', $this->root($html)->getAttribute('data-counter-label'));
+    }
+
+    public function test_lightbox_with_no_items_has_no_dialog_and_one_item_has_no_arrows(): void
+    {
+        $empty = $this->dom($this->render('<x-ispa::lightbox :items="[]" />'));
+        $this->assertSame(0, $empty->query('//dialog')->length);
+        $this->assertSame(0, $empty->query('//a')->length);
+        $one = $this->dom($this->render('<x-ispa::lightbox :items="$i" />', ['i' => [['src' => '/a.jpg', 'alt' => 'A']]]));
+        $this->assertSame(0, $one->query('//*[@data-part="previous"] | //*[@data-part="next"]')->length);
+        $junk = $this->dom($this->render('<x-ispa::lightbox :items="[1, 2, 3, [\'alt\' => \'no src\']]" />'));
+        $this->assertSame(0, $junk->query('//a')->length);
+    }
+
+    public function test_toc_is_a_navigation_of_real_anchors_with_a_toggle_that_the_script_reveals(): void
+    {
+        $items = [['id' => 'intro', 'label' => 'Intro'], ['id' => 'setup', 'label' => 'Setup', 'level' => 2], ['id' => 'keys', 'label' => 'Keys', 'level' => 3]];
+        $html = $this->render('<x-ispa::toc :items="$items" />', ['items' => $items]);
+        $dom = $this->dom($html);
+        $this->assertSame('nav', $this->root($html)->tagName);
+        $this->assertSame('On this page', $this->root($html)->getAttribute('aria-label'));
+        $links = $dom->query('//a[@data-part="link"]');
+        $this->assertSame(['#intro', '#setup', '#keys'], array_map(fn ($a) => $a->getAttribute('href'), iterator_to_array($links)));
+        $this->assertStringContainsString('pl-6', $links->item(2)->getAttribute('class'));
+        $this->assertStringNotContainsString('pl-6', $links->item(0)->getAttribute('class'));
+        $list = $dom->query('//*[@data-part="list"]')->item(0);
+        $button = $dom->query('//button')->item(0);
+        $this->assertSame($list->getAttribute('id'), $button->getAttribute('aria-controls'));
+        $this->assertTrue($button->hasAttribute('hidden'), 'the toggle is shown by the script, so without it the list stays open');
+        $this->assertStringNotContainsString('hidden', $list->getAttribute('class'), 'the list is not hidden in the server markup');
+        $this->assertSame('Contents', $this->root($this->render('<x-ispa::toc :items="$items" title="Contents" />', ['items' => $items]))->getAttribute('aria-label'));
+    }
+
+    public function test_toc_with_no_items_renders_nothing_and_skips_bad_entries(): void
+    {
+        $this->assertSame('', trim($this->render('<x-ispa::toc :items="[]" />')));
+        $this->assertSame('', trim($this->render('<x-ispa::toc :items="[1, 2, [\'id\' => \'x\']]" />')));
+    }
+
+    public function test_banner_is_written_hidden_and_fixed_with_roles_by_variant(): void
+    {
+        $announcement = $this->root($this->render('<x-ispa::banner label="News">We launched.</x-ispa::banner>'));
+        $this->assertTrue($announcement->hasAttribute('hidden'), 'hidden in the server markup so a cached page stays cacheable');
+        $this->assertSame('region', $announcement->getAttribute('role'));
+        $this->assertSame('News', $announcement->getAttribute('aria-label'));
+        $this->assertStringContainsString('fixed', $announcement->getAttribute('class'));
+        $this->assertStringContainsString('top-0', $announcement->getAttribute('class'));
+
+        $consent = $this->root($this->render('<x-ispa::banner variant="consent" storage-key="cookies">Cookies.</x-ispa::banner>'));
+        $this->assertSame('dialog', $consent->getAttribute('role'));
+        $this->assertSame('false', $consent->getAttribute('aria-modal'));
+        $this->assertStringContainsString('bottom-0', $consent->getAttribute('class'));
+        $this->assertStringContainsString('\\u0022variant\\u0022:\\u0022consent\\u0022', $consent->getAttribute('x-data'));
+        $this->assertStringContainsString('\\u0022key\\u0022:\\u0022cookies\\u0022', $consent->getAttribute('x-data'));
+
+        $popup = $this->root($this->render('<x-ispa::banner variant="popup" placement="bottom-start" :dismiss-for="1">Hi</x-ispa::banner>'));
+        $this->assertStringContainsString('left-4', $popup->getAttribute('class'));
+        $this->assertStringContainsString('\\u0022days\\u0022:1', $popup->getAttribute('x-data'));
+    }
+
+    public function test_banner_actions_slot_and_close_button(): void
+    {
+        $html = $this->render('<x-ispa::banner variant="consent">Cookies.<x-slot:actions><button type="button" x-on:click="close()">OK</button></x-slot:actions></x-ispa::banner>');
+        $dom = $this->dom($html);
+        $this->assertSame('OK', trim($dom->query('//*[@data-part="actions"]/button')->item(0)->textContent));
+        $this->assertSame(1, $dom->query('//*[@data-part="close"]')->length);
+        $none = $this->dom($this->render('<x-ispa::banner :dismissible="false">Hi</x-ispa::banner>'));
+        $this->assertSame(0, $none->query('//*[@data-part="close"]')->length);
+        $this->assertSame(0, $none->query('//*[@data-part="actions"]')->length);
+    }
+
+    public function test_action_bar_is_hidden_and_inert_until_open(): void
+    {
+        $closed = $this->root($this->render('<x-ispa::action-bar />'));
+        $this->assertTrue($closed->hasAttribute('hidden'));
+        $this->assertTrue($closed->hasAttribute('inert'));
+        $this->assertStringContainsString('bottom-4', $closed->getAttribute('class'));
+
+        $open = $this->root($this->render('<x-ispa::action-bar :open="true" />'));
+        $this->assertFalse($open->hasAttribute('hidden'));
+        $this->assertFalse($open->hasAttribute('inert'));
+    }
+
+    public function test_action_bar_message_by_variant_with_a_status_role(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::action-bar :open="true" />'));
+        $this->assertSame('You have unsaved changes', trim($dom->query('//*[@data-part="message"]')->item(0)->textContent));
+        $this->assertSame('status', $dom->query('//*[@data-part="message"]')->item(0)->getAttribute('role'));
+        $bulk = $this->dom($this->render('<x-ispa::action-bar :open="true" variant="bulk" :count="3" />'));
+        $this->assertSame('3 selected', trim($bulk->query('//*[@data-part="message"]')->item(0)->textContent));
+        $zero = $this->dom($this->render('<x-ispa::action-bar :open="true" variant="bulk" count="nope" />'));
+        $this->assertSame('0 selected', trim($zero->query('//*[@data-part="message"]')->item(0)->textContent));
+        $custom = $this->dom($this->render('<x-ispa::action-bar :open="true" message="Draft not saved" />'));
+        $this->assertSame('Draft not saved', trim($custom->query('//*[@data-part="message"]')->item(0)->textContent));
+    }
+
+    public function test_action_bar_actions_slot_and_event_wiring(): void
+    {
+        $html = $this->render('<x-ispa::action-bar :open="true">Body<x-slot:actions><button type="button">Save</button></x-slot:actions></x-ispa::action-bar>');
+        $dom = $this->dom($html);
+        $this->assertSame('Save', trim($dom->query('//*[@data-part="actions"]/button')->item(0)->textContent));
+        $root = $this->root($html);
+        $this->assertStringContainsString('ispaActionBar', $root->getAttribute('x-data'));
+        $this->assertSame('update($event.detail)', $root->getAttribute('x-on:ispa-action-bar.window'));
+    }
+
+    public function test_rating_summary_numbers_rows_and_pct(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::rating-summary :average="4.6" :count="1234" :distribution="[5 => 617, 4 => 0]" />'));
+        $this->assertSame('4.6', trim($dom->query('//*[@data-part="average"]')->item(0)->textContent));
+        $this->assertSame('1,234 reviews', trim($dom->query('//*[@data-part="count"]')->item(0)->textContent));
+        $this->assertSame(5, $dom->query('//*[@data-part="row"]')->length);
+        $this->assertSame('5 stars', trim($dom->query('//*[@data-part="label"]')->item(0)->textContent));
+        $this->assertStringContainsString('--pct: 0.5', $dom->query('//*[@data-part="fill"]')->item(0)->getAttribute('style'));
+        $this->assertSame(0, $dom->query('//button')->length);
+    }
+
+    public function test_rating_summary_zero_reviews_and_over_count_never_break(): void
+    {
+        $zero = $this->render('<x-ispa::rating-summary :average="0" :count="0" />');
+        $this->assertStringNotContainsString('NaN', $zero);
+        $this->assertStringContainsString('--pct: 0"', $zero);
+        $over = $this->render('<x-ispa::rating-summary :average="4" :count="10" :distribution="[5 => 50]" />');
+        $this->assertStringContainsString('--pct: 1"', $over);
+    }
+
+    public function test_rating_summary_filterable_rows_are_pressed_buttons(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::rating-summary :average="4" :count="10" :filterable="true" :model-value="4" />'));
+        $buttons = $dom->query('//button[@data-part="row"]');
+        $this->assertSame(5, $buttons->length);
+        $this->assertSame('false', $buttons->item(0)->getAttribute('aria-pressed'));
+        $this->assertSame('true', $buttons->item(1)->getAttribute('aria-pressed'));
+        $this->assertSame('pick(4)', $buttons->item(1)->getAttribute('x-on:click'));
+        $this->assertStringContainsString('ispaRatingSummary', $this->root($this->render('<x-ispa::rating-summary :average="4" :count="10" :filterable="true" />'))->getAttribute('x-data'));
+    }
+
+    public function test_rating_summary_json_ld_rules(): void
+    {
+        $this->assertStringNotContainsString('ld+json', $this->render('<x-ispa::rating-summary :average="4" :count="10" :json-ld="true" />'));
+        $this->assertStringNotContainsString('ld+json', $this->render('<x-ispa::rating-summary :average="4" :count="0" :json-ld="true" :item-reviewed="[\'name\' => \'Acme\']" />'));
+        $html = $this->render('<x-ispa::rating-summary :average="4.6" :count="100" :json-ld="true" :item-reviewed="[\'name\' => \'Acme</script>\']" />');
+        $this->assertStringContainsString('"@type":"AggregateRating"', $html);
+        $this->assertStringContainsString('"reviewCount":100', $html);
+        $this->assertStringNotContainsString('Acme</script>', $html);
+    }
+
+    public function test_command_palette_renders_groups_in_first_seen_order_with_options(): void
+    {
+        $items = "[['id' => 'home', 'label' => 'Home', 'group' => 'Pages'], ['id' => 'bill', 'label' => 'Billing', 'group' => 'Account', 'keywords' => ['invoice', 'payment']], ['id' => 'train', 'label' => 'Đào tạo', 'group' => 'Pages', 'hint' => 'Training'], ['id' => 'out', 'label' => 'Sign out', 'href' => '/logout']]";
+        $html = $this->render('<x-ispa::command-palette :items="'.$items.'" />');
+        $dom = $this->dom($html);
+        $groups = $dom->query('//*[@data-part="group"]');
+        $this->assertSame(['Pages', 'Account', ''], array_map(fn ($g) => $g->getAttribute('data-group'), iterator_to_array($groups)));
+        $this->assertSame(4, $dom->query('//*[@role="option"]')->length);
+        $this->assertSame('invoice|payment', $dom->query('//*[@data-id="bill"]')->item(0)->getAttribute('data-keywords'));
+        $this->assertSame('/logout', $dom->query('//*[@data-id="out"]')->item(0)->getAttribute('data-href'));
+        $this->assertSame('Training', trim($dom->query('//*[@data-id="train"]//*[@data-part="hint"]')->item(0)->textContent));
+        $this->assertSame('combobox', $dom->query('//input')->item(0)->getAttribute('role'));
+        $this->assertSame($dom->query('//*[@role="listbox"]')->item(0)->getAttribute('id'), $dom->query('//input')->item(0)->getAttribute('aria-controls'));
+    }
+
+    public function test_command_palette_empty_items_shows_the_empty_text_and_reads_hotkey(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::command-palette hotkey="" />'));
+        $this->assertFalse($dom->query('//*[@data-part="empty"]')->item(0)->hasAttribute('hidden'));
+        $this->assertSame('No results', trim($dom->query('//*[@data-part="empty"]')->item(0)->textContent));
+        $this->assertTrue($dom->query('//*[@role="listbox"]')->item(0)->hasAttribute('hidden'));
+        $this->assertStringContainsString('\\u0022hotkey\\u0022:\\u0022\\u0022', $this->root($this->render('<x-ispa::command-palette hotkey="" />'))->getAttribute('x-data'));
+    }
+
+    public function test_command_palette_open_and_junk_items(): void
+    {
+        $root = $this->root($this->render('<x-ispa::command-palette :open="true" :items="[1, null, [\'label\' => \'ok\']]" />'));
+        $this->assertStringContainsString('open()', $root->getAttribute('x-init'));
+        $dom = $this->dom($this->render('<x-ispa::command-palette :items="[1, null, [\'label\' => \'ok\']]" />'));
+        $this->assertSame(1, $dom->query('//*[@role="option"]')->length);
+    }
+
+    private const COMPARE = ':plans="[[\'id\' => \'free\', \'name\' => \'Free\', \'price\' => 0], [\'id\' => \'pro\', \'name\' => \'Pro\', \'price\' => 29, \'highlight\' => true, \'seatPrice\' => 5, \'ctaLabel\' => \'Buy\', \'ctaHref\' => \'/buy\'], [\'id\' => \'ent\', \'name\' => \'Enterprise\', \'price\' => null, \'priceLabel\' => \'Contact us\']]" '
+        .':features="[[\'id\' => \'p\', \'label\' => \'Projects\', \'group\' => \'Basics\'], [\'id\' => \'s\', \'label\' => \'Support\', \'group\' => \'Basics\'], [\'id\' => \'sso\', \'label\' => \'SSO\', \'group\' => \'Security\']]" '
+        .':values="[\'p\' => [\'free\' => \'3\', \'pro\' => \'30\', \'ent\' => \'Unlimited\'], \'s\' => [\'free\' => true, \'pro\' => true, \'ent\' => true], \'sso\' => [\'ent\' => true]]"';
+
+    public function test_plan_compare_table_structure_and_sr_only_values(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::plan-compare '.self::COMPARE.' />'));
+        $this->assertSame(3, $dom->query('//thead/tr/th[@scope="col"]')->length);
+        $this->assertSame(3, $dom->query('//tbody//th[@scope="row"]')->length);
+        $this->assertSame(['Basics', 'Security'], array_map(fn ($n) => trim($n->textContent), iterator_to_array($dom->query('//th[@scope="rowgroup"]'))));
+        $this->assertSame('Included', trim($dom->query('//tbody/tr[@data-part="row"][2]//*[contains(@class,"sr-only")]')->item(0)->textContent));
+        $this->assertSame('Not included', trim($dom->query('//tbody/tr[@data-part="row"][3]//*[contains(@class,"sr-only")]')->item(0)->textContent));
+        $this->assertSame('region', $dom->query('//*[@aria-label="Compare plans"]')->item(0)->getAttribute('role'));
+        $this->assertSame('0', $dom->query('//*[@aria-label="Compare plans"]')->item(0)->getAttribute('tabindex'));
+        $this->assertSame(1, $dom->query('//*[@data-highlight="true"]')->length);
+        $this->assertStringContainsString('$29', $this->render('<x-ispa::plan-compare '.self::COMPARE.' />'));
+        $this->assertStringContainsString('Contact us', $this->render('<x-ispa::plan-compare '.self::COMPARE.' />'));
+    }
+
+    public function test_plan_compare_marks_equal_rows_and_writes_every_row(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::plan-compare '.self::COMPARE.' :differences-only="true" />'));
+        $same = array_map(fn ($tr) => $tr->getAttribute('data-same'), iterator_to_array($dom->query('//tr[@data-part="row"]')));
+        $this->assertSame(['false', 'true', 'false'], $same);
+        // The hide is the script's job: no row is hidden in the server markup.
+        $this->assertSame(0, $dom->query('//tr[@hidden]')->length);
+        $this->assertTrue($dom->query('//input[@type="checkbox"]')->item(0)->hasAttribute('checked'));
+    }
+
+    public function test_plan_compare_seat_totals(): void
+    {
+        $none = $this->dom($this->render('<x-ispa::plan-compare '.self::COMPARE.' />'));
+        $this->assertSame(0, $none->query('//input[@type="number"]')->length);
+        $this->assertSame(0, $none->query('//tfoot')->length);
+        $dom = $this->dom($this->render('<x-ispa::plan-compare '.self::COMPARE.' :seats="4" />'));
+        $this->assertSame('4', $dom->query('//input[@type="number"]')->item(0)->getAttribute('value'));
+        $totals = array_map(fn ($td) => trim($td->textContent), iterator_to_array($dom->query('//td[@data-part="total"]')));
+        $this->assertSame(['$0', '$49', 'Contact us'], $totals);
+        $this->assertSame('29', $dom->query('//td[@data-part="total"]')->item(1)->getAttribute('data-price'));
+        $this->assertSame('5', $dom->query('//td[@data-part="total"]')->item(1)->getAttribute('data-seat-price'));
+        $this->assertStringNotContainsString('NaN', $this->render('<x-ispa::plan-compare '.self::COMPARE.' seats="junk" />'));
+    }
+
+    public function test_otp_input_is_one_real_input_over_decorative_cells(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::otp-input name="code" model-value="12" />'));
+        $this->assertSame(1, $dom->query('//input')->length);
+        $input = $dom->query('//input')->item(0);
+        $this->assertSame('one-time-code', $input->getAttribute('autocomplete'));
+        $this->assertSame('numeric', $input->getAttribute('inputmode'));
+        $this->assertSame('6', $input->getAttribute('maxlength'));
+        $this->assertSame('code', $input->getAttribute('name'));
+        $this->assertSame('12', $input->getAttribute('value'));
+        $this->assertSame('Verification code', $input->getAttribute('aria-label'));
+        $cells = $dom->query('//*[@data-part="cell"]');
+        $this->assertSame(6, $cells->length);
+        $this->assertSame('true', $cells->item(0)->getAttribute('aria-hidden'));
+        $this->assertSame('12', implode('', array_map(fn ($c) => trim($c->textContent), iterator_to_array($cells))));
+    }
+
+    public function test_otp_input_cleans_the_start_value_and_masks_cells_only(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::otp-input model-value="ab-12 cd34" kind="alphanumeric" :length="4" :masked="true" />'));
+        $this->assertSame('AB12', $dom->query('//input')->item(0)->getAttribute('value'));
+        $this->assertSame('text', $dom->query('//input')->item(0)->getAttribute('inputmode'));
+        $this->assertSame('••••', implode('', array_map(fn ($c) => trim($c->textContent), iterator_to_array($dom->query('//*[@data-part="cell"]')))));
+        $numeric = $this->dom($this->render('<x-ispa::otp-input model-value="1a2b" />'));
+        $this->assertSame('12', $numeric->query('//input')->item(0)->getAttribute('value'));
+    }
+
+    public function test_otp_input_flags_and_wiring(): void
+    {
+        $html = $this->render('<x-ispa::otp-input :invalid="true" :disabled="true" />');
+        $dom = $this->dom($html);
+        $input = $dom->query('//input')->item(0);
+        $this->assertSame('true', $input->getAttribute('aria-invalid'));
+        $this->assertTrue($input->hasAttribute('disabled'));
+        $this->assertSame('onPaste($event)', $input->getAttribute('x-on:paste'));
+        $this->assertStringContainsString('ispaOtp', $this->root($html)->getAttribute('x-data'));
+        $this->assertSame(0, $this->dom($this->render('<x-ispa::otp-input :length="0" />'))->query('//*[@data-part="cell"]')->length);
+    }
+}

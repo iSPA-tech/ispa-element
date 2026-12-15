@@ -85,6 +85,9 @@ describe('IPricingToggle', () => {
     plan.value = 0
     await nextTick()
     expect(highlight.element.style.getPropertyValue('--y')).toBe('0px')
+    // The height is not animated: the highlight moves and resizes with translate and scale, and rests at scale 1.
+    expect(highlight.element.style.getPropertyValue('--sy')).toBe('1')
+    expect(highlight.classes()).toEqual(expect.arrayContaining(['origin-top', 'scale-y-(--sy)', 'data-ready:transition-[translate,scale]']))
   })
 
   it('wiggles the note when yearly billing is chosen, and takes a form name', async () => {

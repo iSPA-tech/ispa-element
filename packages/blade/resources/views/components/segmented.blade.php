@@ -36,7 +36,7 @@
     'x-modelable' => 'value',
 ]) }}>
     <span
-        class="pointer-events-none absolute {{ $sizeClass['indicator'] }} left-0 w-(--w) translate-x-(--x) rounded-md bg-surface shadow-xs data-ready:transition-[translate,width] duration-base ease-selection motion-reduce:transition-none"
+        class="pointer-events-none absolute {{ $sizeClass['indicator'] }} left-0 w-(--w) origin-left translate-x-(--x) scale-x-(--sx) rounded-md bg-surface shadow-xs data-ready:transition-[translate,scale] duration-base ease-selection motion-reduce:transition-none"
         aria-hidden="true"
         hidden
         data-part="indicator"
