@@ -538,4 +538,27 @@ class ContentTest extends TestCase
         $this->assertSame(1, $this->dom($html)->query('//*[@data-part="ring-bar"]')->length);
         $this->assertSame(0, $this->dom($this->render('<x-ispa::back-to-top />'))->query('//*[@data-part="ring"]')->length);
     }
+
+    public function test_reading_progress_is_a_decorative_empty_bar_until_the_script_fills_it(): void
+    {
+        $html = $this->render('<x-ispa::reading-progress />');
+        $root = $this->root($html);
+        $this->assertSame('true', $root->getAttribute('aria-hidden'));
+        $this->assertStringContainsString('top-0', $root->getAttribute('class'));
+        $this->assertStringContainsString('ispaReadingProgress(', $root->getAttribute('x-data'));
+        $bar = $this->dom($html)->query('//*[@data-part="bar"]')->item(0);
+        $this->assertStringContainsString('scaleX(0)', $bar->getAttribute('style'));
+        $this->assertStringContainsString('bg-primary', $bar->getAttribute('class'));
+    }
+
+    public function test_reading_progress_options_position_color_and_target(): void
+    {
+        $html = $this->render('<x-ispa::reading-progress position="bottom" color="success" target="#post" />');
+        $this->assertStringContainsString('bottom-0', $this->root($html)->getAttribute('class'));
+        $this->assertStringNotContainsString('top-0', $this->root($html)->getAttribute('class'));
+        $this->assertStringContainsString('#post', $this->root($html)->getAttribute('x-data'));
+        $this->assertStringContainsString('bg-success', $this->dom($html)->query('//*[@data-part="bar"]')->item(0)->getAttribute('class'));
+        $unknown = $this->render('<x-ispa::reading-progress color="pink" />');
+        $this->assertStringContainsString('bg-primary', $this->dom($unknown)->query('//*[@data-part="bar"]')->item(0)->getAttribute('class'));
+    }
 }
