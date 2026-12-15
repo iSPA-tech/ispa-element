@@ -151,6 +151,9 @@
   @keyframes draw { to { stroke-dashoffset: 0; } }
   @keyframes drawer-in { from { opacity: 0; translate: var(--drawer-x, 100%) var(--drawer-y, 0px); } to { opacity: 1; translate: 0 0; } }
   @keyframes caret-turn { from { rotate: -180deg; } to { rotate: 0deg; } }
+  /* Logo marquee: one loop of a track written twice, so the track moves by half its width. Custom CSS is allowed here only because no utility describes a keyframe. */
+  --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
+  @keyframes marquee { to { translate: -50% 0; } }
   @keyframes count { from { opacity: 0; translate: 0 .25em; } to { opacity: 1; translate: 0 0; } }
 }
 

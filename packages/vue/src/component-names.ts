@@ -38,6 +38,7 @@ export const COMPONENT_NAMES = [
   'IList',
   'IListItem',
   'IListItemMeta',
+  'ILogoMarquee',
   'IMenu',
   'IMenuDivider',
   'IMenuItem',

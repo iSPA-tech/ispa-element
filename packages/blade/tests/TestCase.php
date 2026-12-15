@@ -24,7 +24,7 @@ abstract class TestCase extends Orchestra
         // Table and tree.
         'table', 'tree',
         // Navigation, media and content.
-        'breadcrumb', 'image', 'text-effect', 'copy-button',
+        'breadcrumb', 'image', 'text-effect', 'copy-button', 'logo-marquee',
         // Pickers, cascader and upload.
         'date-picker', 'range-picker', 'time-picker', 'time-range-picker', 'cascader', 'upload',
     ];
@@ -136,6 +136,7 @@ abstract class TestCase extends Orchestra
             'image' => "<x-ispa::image src=\"/a.jpg\" alt=\"A lake\" :width=\"640\" :height=\"360\" {$attributes} />",
             'text-effect' => "<x-ispa::text-effect text=\"Build sites that feel alive\" {$attributes} />",
             'copy-button' => "<x-ispa::copy-button value=\"sk_live_123\" {$attributes} />",
+            'logo-marquee' => "<x-ispa::logo-marquee {$attributes}><img src=\"/a.svg\" alt=\"Acme\" /></x-ispa::logo-marquee>",
         };
     }
 }

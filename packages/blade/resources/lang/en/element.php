@@ -9,6 +9,7 @@ return [
     'image' => ['error' => 'Image unavailable'],
     'text_effect' => ['pause' => 'Pause the rotating word'],
     'copy' => ['copy' => 'Copy', 'copied' => 'Copied', 'failed' => 'Copy failed, select the text'],
+    'logo_marquee' => ['pause' => 'Pause', 'play' => 'Play'],
     'empty' => ['title' => 'Nothing here yet'],
     'tag' => ['close' => 'Close'],
     'list' => ['empty' => 'No data'],

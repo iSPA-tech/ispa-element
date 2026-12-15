@@ -113,4 +113,46 @@ class ContentTest extends TestCase
         $this->assertStringContainsString('bg-primary', $button->getAttribute('class'));
         $this->assertTrue($button->hasAttribute('disabled'));
     }
+
+    public function test_logo_marquee_is_a_static_grid_by_default(): void
+    {
+        $html = $this->render('<x-ispa::logo-marquee><img src="/a.svg" alt="Acme" /></x-ispa::logo-marquee>');
+        $dom = $this->dom($html);
+        $this->assertSame(1, $dom->query('//*[@data-part="track"]')->length);
+        $this->assertSame(0, $dom->query('//button')->length);
+        $this->assertStringNotContainsString('animate-marquee', $html);
+        $this->assertSame(1, $dom->query('//img')->length);
+    }
+
+    public function test_logo_marquee_autoplay_writes_a_hidden_inert_second_copy_and_a_pause_button(): void
+    {
+        $html = $this->render('<x-ispa::logo-marquee autoplay :duration="25" direction="right" label="Our customers"><img src="/a.svg" alt="Acme" /></x-ispa::logo-marquee>');
+        $dom = $this->dom($html);
+        $copies = $dom->query('//*[@data-part="copy"]');
+        $this->assertSame(2, $copies->length);
+        $this->assertSame('', $copies->item(0)->getAttribute('aria-hidden'));
+        $this->assertSame('true', $copies->item(1)->getAttribute('aria-hidden'));
+        $this->assertTrue($copies->item(1)->hasAttribute('inert'));
+        $track = $dom->query('//*[@data-part="track"]')->item(0);
+        $this->assertStringContainsString('motion-safe:animate-marquee', $track->getAttribute('class'));
+        $this->assertStringContainsString('[animation-direction:reverse]', $track->getAttribute('class'));
+        $this->assertStringContainsString('--marquee-duration: 25s', $track->getAttribute('style'));
+        $button = $dom->query('//button')->item(0);
+        $this->assertSame('Pause', $button->getAttribute('aria-label'));
+        $this->assertSame('false', $button->getAttribute('aria-pressed'));
+        $root = $this->root($html);
+        $this->assertSame('region', $root->getAttribute('role'));
+        $this->assertSame('Our customers', $root->getAttribute('aria-label'));
+        $this->assertSame('false', $root->getAttribute('data-paused'));
+        $this->assertSame('Play', $root->getAttribute('data-play'));
+        $this->assertStringContainsString('ispaMarquee', $root->getAttribute('x-data'));
+    }
+
+    public function test_logo_marquee_hover_pause_can_be_turned_off(): void
+    {
+        $on = $this->render('<x-ispa::logo-marquee autoplay>x</x-ispa::logo-marquee>');
+        $off = $this->render('<x-ispa::logo-marquee autoplay :pause-on-hover="false">x</x-ispa::logo-marquee>');
+        $this->assertStringContainsString('hover:[animation-play-state:paused]', $on);
+        $this->assertStringNotContainsString('hover:[animation-play-state:paused]', $off);
+    }
 }
