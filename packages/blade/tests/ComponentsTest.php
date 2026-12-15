@@ -444,4 +444,42 @@ class ComponentsTest extends TestCase
         $this->assertStringContainsString('var(--x', $dom->query('//*[@data-part="spotlight-ring"]')->item(0)->getAttribute('class'));
         $this->assertSame('', trim($overlay->textContent));
     }
+
+    public function test_button_glow_is_off_by_default_and_adds_only_depth_classes_when_on(): void
+    {
+        $off = $this->render('<x-ispa::button variant="primary">Start free</x-ispa::button>');
+        $on = $this->render('<x-ispa::button variant="primary" glow>Start free</x-ispa::button>');
+        $this->assertSame(0, $this->dom($off)->query('//*[@data-part="glow"]')->length);
+        $offClasses = explode(' ', $this->root($off)->getAttribute('class'));
+        $onClasses = explode(' ', $this->root($on)->getAttribute('class'));
+        $this->assertSame([], array_diff($offClasses, $onClasses));
+        $this->assertSame(['depth:relative'], array_values(array_diff($onClasses, $offClasses)));
+    }
+
+    public function test_button_glow_layer_is_decorative_and_turns_only_under_the_motion_switch(): void
+    {
+        $html = $this->render('<x-ispa::button variant="primary" glow>Start free</x-ispa::button>');
+        $dom = $this->dom($html);
+        $glow = $dom->query('//*[@data-part="glow"]')->item(0);
+        $this->assertSame('true', $glow->getAttribute('aria-hidden'));
+        foreach (['pointer-events-none', 'absolute', 'hidden', 'depth:block'] as $class) {
+            $this->assertContains($class, explode(' ', $glow->getAttribute('class')), $class);
+        }
+        $this->assertStringContainsString('mask-composite', $glow->getAttribute('class'));
+        $sweep = $dom->query('//*[@data-part="glow-sweep"]')->item(0)->getAttribute('class');
+        $this->assertStringContainsString('conic-gradient', $sweep);
+        $this->assertStringContainsString('expressive:animate-spin-slow', $sweep);
+        $this->assertSame('Start free', trim($this->root($html)->textContent));
+    }
+
+    public function test_button_glow_is_skipped_for_disabled_loading_link_and_text_buttons(): void
+    {
+        foreach (['disabled', 'loading', 'variant="link"', 'variant="text"'] as $attribute) {
+            $html = $this->render("<x-ispa::button variant=\"primary\" glow {$attribute}>Go</x-ispa::button>");
+            $this->assertSame(0, $this->dom($html)->query('//*[@data-part="glow"]')->length, $attribute);
+        }
+        $link = $this->render('<x-ispa::button glow href="/signup" variant="primary">Go</x-ispa::button>');
+        $this->assertSame('a', $this->root($link)->tagName);
+        $this->assertSame(1, $this->dom($link)->query('//*[@data-part="glow"]')->length);
+    }
 }
