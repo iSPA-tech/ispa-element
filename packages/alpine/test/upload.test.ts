@@ -145,7 +145,8 @@ describe('ispaUpload', () => {
     xhr.progress(30)
     expect(live(root)).toBe('a.png: 25%')
     expect(bar.getAttribute('aria-valuenow')).toBe('30')
-    expect(bar.querySelector<HTMLElement>('div')!.style.getPropertyValue('--upload-percent')).toBe('30%')
+    // The fill slides back by the part not done (translate only, as i-progress).
+    expect(bar.querySelector<HTMLElement>('div')!.style.getPropertyValue('--upload-gap')).toBe('70%')
     xhr.progress(60)
     expect(live(root)).toBe('a.png: 50%')
     xhr.finish(200, JSON.stringify({ status: 'success', data: { id: 7 } }))

@@ -31,7 +31,7 @@ aria:
   attributes: [aria-disabled, aria-describedby, aria-label, aria-live, aria-busy, aria-valuenow, aria-valuemin, aria-valuemax]
 motion:
   - part: progress
-    property: [width]
+    property: [translate]
     duration: base
     curve: standard
     reduced: changes at once

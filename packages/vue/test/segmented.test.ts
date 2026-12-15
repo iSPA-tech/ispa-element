@@ -145,6 +145,8 @@ describe('ISegmented', () => {
     await w.vm.$nextTick()
     expect(indicator.style.getPropertyValue('--x')).toBe('164px')
     expect(indicator.style.getPropertyValue('--w')).toBe('80px')
+    // At rest the indicator is not scaled: it renders exactly as one sized by its width.
+    expect(indicator.style.getPropertyValue('--sx')).toBe('1')
   })
 
   it('moves the indicator with the selection curve, and not on first placement or under reduced motion', () => {
@@ -153,7 +155,9 @@ describe('ISegmented', () => {
       expect.arrayContaining([
         'translate-x-(--x)',
         'w-(--w)',
-        'data-ready:transition-[translate,width]',
+        'origin-left',
+        'scale-x-(--sx)',
+        'data-ready:transition-[translate,scale]',
         'duration-base',
         'ease-selection',
         'motion-reduce:transition-none',

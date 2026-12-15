@@ -60,7 +60,7 @@
         <legend class="sr-only">{{ __('ispa-element::element.pricing.plans') }}</legend>
         {{-- A soft glow that slides to the chosen card. The card itself shows the selection at once, with its ring. --}}
         <span
-            class="pointer-events-none absolute inset-x-0 top-0 z-1 h-(--h) translate-y-(--y) rounded-xl shadow-[0_18px_34px_-22px_var(--color-primary)] data-ready:transition-[translate,height] duration-slow ease-spring motion-reduce:transition-none"
+            class="pointer-events-none absolute inset-x-0 top-0 z-1 h-(--h) origin-top translate-y-(--y) scale-y-(--sy) rounded-xl shadow-[0_18px_34px_-22px_var(--color-primary)] data-ready:transition-[translate,scale] duration-slow ease-spring motion-reduce:transition-none"
             aria-hidden="true"
             hidden
             data-part="highlight"

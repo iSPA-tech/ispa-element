@@ -160,6 +160,10 @@ describe('IUpload', () => {
     expect(bar.attributes('aria-valuemin')).toBe('0')
     expect(bar.attributes('aria-valuemax')).toBe('100')
     expect(bar.attributes('aria-label')).toBe('a.txt')
+    // The fill is as wide as the bar and slides back by the part not done: translate only, as i-progress.
+    const fill = bar.get<HTMLElement>('div')
+    expect(fill.element.style.getPropertyValue('--upload-gap')).toBe('40%')
+    expect(fill.classes()).toEqual(expect.arrayContaining(['w-full', '-translate-x-(--upload-gap)', 'rtl:translate-x-(--upload-gap)', 'transition-[translate]', 'motion-reduce:transition-none']))
     expect(w.get('[data-part="file"]').attributes('aria-busy')).toBe('true')
     xhr().finish(200, '{}')
     await flushPromises()

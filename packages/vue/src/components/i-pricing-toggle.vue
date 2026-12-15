@@ -8,7 +8,7 @@
 <!-- Ported from Lucian UX/UI Prompt #056 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#056 -->
 <!-- Port: the billing switch is i-segmented, the prices are i-count in odometer mode, and the element CSS is Tailwind 4 utilities on the element tokens. -->
 <script setup lang="ts">
-import { observeIndicator } from '@ispa-tech/element-core'
+import { moveIndicator, observeIndicator, type IndicatorBox } from '@ispa-tech/element-core'
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import ICount from './i-count.vue'
@@ -88,6 +88,8 @@ function setPlan(index: number) {
 let root: HTMLElement | null = null
 let highlight: HTMLElement | null = null
 let stopObserving: (() => void) | null = null
+// Where the highlight was last put: the start of the next move.
+let last: IndicatorBox | null = null
 let readyFrame = 0
 const setRoot = (el: unknown) => {
   root = el as HTMLElement | null
@@ -102,9 +104,14 @@ function place() {
   const card = activeCard()
   if (!highlight) return
   highlight.hidden = !card
-  if (!card) return
-  highlight.style.setProperty('--y', `${card.offsetTop}px`)
-  highlight.style.setProperty('--h', `${card.offsetHeight}px`)
+  if (!card) {
+    last = null
+    return
+  }
+  // Translate and scale only: the height changes at once and the scale plays the change (expressive layer rule).
+  const next = { offset: card.offsetTop, size: card.offsetHeight }
+  moveIndicator(highlight, last, next, { offset: '--y', size: '--h', scale: '--sy' })
+  last = next
 }
 
 onMounted(() => {
@@ -154,7 +161,7 @@ watch(() => props.plans, place, { flush: 'post' })
       <!-- A soft glow that slides to the chosen card. The card itself shows the selection at once, with its ring. -->
       <span
         :ref="setHighlight"
-        class="pointer-events-none absolute inset-x-0 top-0 z-1 h-(--h) translate-y-(--y) rounded-xl shadow-[0_18px_34px_-22px_var(--color-primary)] data-ready:transition-[translate,height] duration-slow ease-spring motion-reduce:transition-none"
+        class="pointer-events-none absolute inset-x-0 top-0 z-1 h-(--h) origin-top translate-y-(--y) scale-y-(--sy) rounded-xl shadow-[0_18px_34px_-22px_var(--color-primary)] data-ready:transition-[translate,scale] duration-slow ease-spring motion-reduce:transition-none"
         aria-hidden="true"
         hidden
         data-part="highlight"

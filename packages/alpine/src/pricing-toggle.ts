@@ -1,7 +1,7 @@
 // Ported from Lucian UX/UI Prompt #056 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#056
 // Port: the element script as an Alpine data component on the element core; the billing switch is ispaSegmented and
 // the prices are x-ispa-count in odometer mode.
-import { observeIndicator } from '@ispa-tech/element-core'
+import { moveIndicator, observeIndicator, type IndicatorBox } from '@ispa-tech/element-core'
 import type { Magics } from './types.ts'
 
 type Cycle = 'monthly' | 'yearly'
@@ -33,6 +33,8 @@ export function ispaPricingToggle(options: PricingToggleOptions = {}) {
   let highlight: HTMLElement | null = null
   let stopObserving: (() => void) | null = null
   let readyFrame = 0
+  // Where the highlight was last put: the start of the next move.
+  let last: IndicatorBox | null = null
   let wiggleFrame = 0
 
   return {
@@ -86,9 +88,14 @@ export function ispaPricingToggle(options: PricingToggleOptions = {}) {
       const card = root?.querySelectorAll<HTMLElement>('[data-part="plan"]')[this.plan]
       if (!highlight) return
       highlight.hidden = !card
-      if (!card) return
-      highlight.style.setProperty('--y', `${card.offsetTop}px`)
-      highlight.style.setProperty('--h', `${card.offsetHeight}px`)
+      if (!card) {
+        last = null
+        return
+      }
+      // Translate and scale only: the height changes at once and the scale plays the change (expressive layer rule).
+      const next = { offset: card.offsetTop, size: card.offsetHeight }
+      moveIndicator(highlight, last, next, { offset: '--y', size: '--h', scale: '--sy' })
+      last = next
     },
 
     destroy() {

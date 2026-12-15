@@ -25,7 +25,7 @@ aria:
   attributes: [aria-checked, aria-label, aria-disabled]
 motion:
   - part: indicator
-    property: [translate, width]
+    property: [translate, scale]
     duration: base
     curve: selection
     reduced: sits on the chosen option at once
@@ -76,6 +76,9 @@ and wrap around; Home and End go to the ends. Disabled options are skipped; they
 The indicator is measured, not computed: it takes the offset and width of the chosen option, so labels of any
 length work. It is measured again when the group changes size (a longer translation, a font that loads late, a
 narrower container). The first placement has no transition.
+
+A move animates only `translate` and `scale`: the indicator takes the new width at once, scaled back to the old one
+from its left edge, and the scale plays to 1 (`moveIndicator` in core). At rest the scale is 1.
 
 The curve is the token `--ease-selection`: standard in the calm preset, spring in the expressive one.
 

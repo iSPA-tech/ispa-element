@@ -1,7 +1,7 @@
 export { prefersReducedMotion, readDuration } from './motion.ts'
 export { createCleanup } from './cleanup.ts'
 export { countUp, odometerDigits, type CountUpHandle, type CountUpOptions } from './count.ts'
-export { measureIndicator, observeIndicator, type IndicatorMeasure } from './indicator.ts'
+export { measureIndicator, moveIndicator, observeIndicator, type IndicatorBox, type IndicatorMeasure } from './indicator.ts'
 export { rovingKeys } from './roving.ts'
 export { createToastQueue, type Toast, type ToastInput, type ToastQueue, type ToastVariant } from './toast-queue.ts'
 export { observeReveal, type RevealOptions } from './reveal.ts'
