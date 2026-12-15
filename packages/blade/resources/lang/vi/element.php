@@ -9,6 +9,7 @@ return [
     'image' => ['error' => 'Không tải được ảnh'],
     'text_effect' => ['pause' => 'Tạm dừng từ đang đổi'],
     'copy' => ['copy' => 'Sao chép', 'copied' => 'Đã sao chép', 'failed' => 'Không sao chép được, hãy chọn văn bản'],
+    'tabs' => ['pause' => 'Tạm dừng', 'play' => 'Phát'],
     'logo_marquee' => ['pause' => 'Tạm dừng', 'play' => 'Phát'],
     'carousel' => ['prev' => 'Slide trước', 'next' => 'Slide sau', 'pause' => 'Tạm dừng tự chạy', 'play' => 'Bật tự chạy', 'slide' => 'Slide {n} trên {total}', 'go' => 'Đến slide {n}'],
     'lightbox' => ['close' => 'Đóng', 'prev' => 'Ảnh trước', 'next' => 'Ảnh sau', 'zoom' => 'Phóng to', 'counter' => '{n} trên {total}'],

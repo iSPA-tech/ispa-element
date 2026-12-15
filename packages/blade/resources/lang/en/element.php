@@ -9,6 +9,7 @@ return [
     'image' => ['error' => 'Image unavailable'],
     'text_effect' => ['pause' => 'Pause the rotating word'],
     'copy' => ['copy' => 'Copy', 'copied' => 'Copied', 'failed' => 'Copy failed, select the text'],
+    'tabs' => ['pause' => 'Pause', 'play' => 'Play'],
     'logo_marquee' => ['pause' => 'Pause', 'play' => 'Play'],
     'carousel' => ['prev' => 'Previous slide', 'next' => 'Next slide', 'pause' => 'Pause autoplay', 'play' => 'Start autoplay', 'slide' => 'Slide {n} of {total}', 'go' => 'Go to slide {n}'],
     'lightbox' => ['close' => 'Close', 'prev' => 'Previous image', 'next' => 'Next image', 'zoom' => 'Zoom', 'counter' => '{n} of {total}'],
