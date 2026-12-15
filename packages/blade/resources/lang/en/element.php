@@ -12,6 +12,7 @@ return [
     'logo_marquee' => ['pause' => 'Pause', 'play' => 'Play'],
     'carousel' => ['prev' => 'Previous slide', 'next' => 'Next slide', 'pause' => 'Pause autoplay', 'play' => 'Start autoplay', 'slide' => 'Slide {n} of {total}', 'go' => 'Go to slide {n}'],
     'lightbox' => ['close' => 'Close', 'prev' => 'Previous image', 'next' => 'Next image', 'zoom' => 'Zoom', 'counter' => '{n} of {total}'],
+    'usage_meter' => ['used' => '{used} of {max} used', 'warning' => 'Almost at the limit', 'full' => 'Limit reached'],
     'compare_slider' => ['before' => 'Before', 'after' => 'After', 'label' => 'Comparison position'],
     'password_strength' => ['label' => 'Password strength', 'weak' => 'Weak', 'fair' => 'Fair', 'good' => 'Good', 'strong' => 'Strong', 'length' => 'At least {n} characters', 'lower' => 'A lowercase letter', 'upper' => 'An uppercase letter', 'number' => 'A number', 'symbol' => 'A symbol', 'met' => 'met', 'unmet' => 'not met'],
     'back_to_top' => ['label' => 'Back to top'],

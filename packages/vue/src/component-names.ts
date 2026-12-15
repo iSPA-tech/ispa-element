@@ -97,4 +97,5 @@ export const COMPONENT_NAMES = [
   'ITooltip',
   'ITree',
   'IUpload',
+  'IUsageMeter',
 ] as const

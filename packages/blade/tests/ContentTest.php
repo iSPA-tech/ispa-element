@@ -692,4 +692,98 @@ class ContentTest extends TestCase
         $this->assertStringContainsString('Trước', $html);
         $this->assertStringContainsString('Vị trí so sánh', $html);
     }
+
+    /** The text of each element with a `data-part`, for the usage meter. */
+    private function usageParts(string $html, string $part): array
+    {
+        return array_map(fn ($node) => trim($node->textContent), iterator_to_array($this->dom($html)->query('//*[@data-part="'.$part.'"]')));
+    }
+
+    private function usageWidths(string $html): array
+    {
+        return array_map(fn ($node) => $node->getAttribute('style'), iterator_to_array($this->dom($html)->query('//*[@data-part="segment"]')));
+    }
+
+    public function test_usage_meter_is_a_meter_named_by_its_title_with_the_used_text(): void
+    {
+        $html = $this->render('<x-ispa::usage-meter :segments="[[\'label\' => \'Photos\', \'value\' => 20], [\'label\' => \'Documents\', \'value\' => 10, \'color\' => \'info\']]" :max="100" label="Storage" unit="GB" locale="en" />');
+        $dom = $this->dom($html);
+        $meter = $dom->query('//*[@role="meter"]')->item(0);
+        $this->assertSame('30', $meter->getAttribute('aria-valuenow'));
+        $this->assertSame('0', $meter->getAttribute('aria-valuemin'));
+        $this->assertSame('100', $meter->getAttribute('aria-valuemax'));
+        $this->assertSame('30 GB of 100 GB used', $meter->getAttribute('aria-valuetext'));
+        $title = $dom->query('//*[@data-part="label"]')->item(0);
+        $this->assertSame('Storage', trim($title->textContent));
+        $this->assertSame($title->getAttribute('id'), $meter->getAttribute('aria-labelledby'));
+        $this->assertSame(['30 GB of 100 GB used'], $this->usageParts($html, 'used'));
+        $this->assertSame(['Photos', 'Documents'], $this->usageParts($html, 'legend-label'));
+        $this->assertSame(['20 GB', '10 GB'], $this->usageParts($html, 'legend-value'));
+        $this->assertSame(['width: 20%', 'width: 10%'], $this->usageWidths($html));
+        $this->assertSame('normal', $this->root($html)->getAttribute('data-state'));
+        $this->assertSame(0, $dom->query('//*[@data-part="status"]')->length);
+        $this->assertStringContainsString('bg-info', $dom->query('//*[@data-part="segment"]')->item(1)->getAttribute('class'));
+        $this->assertStringContainsString('expressive:animate-grow-x', $dom->query('//*[@data-part="segment"]')->item(0)->getAttribute('class'));
+    }
+
+    public function test_usage_meter_without_a_label_is_named_by_the_used_text(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::usage-meter :segments="[[\'label\' => \'A\', \'value\' => 1]]" :max="10" />'));
+        $used = $dom->query('//*[@data-part="used"]')->item(0);
+        $this->assertSame($used->getAttribute('id'), $dom->query('//*[@role="meter"]')->item(0)->getAttribute('aria-labelledby'));
+    }
+
+    public function test_usage_meter_warns_from_warn_at_and_is_danger_at_the_limit_with_words_and_an_icon(): void
+    {
+        $warning = $this->render('<x-ispa::usage-meter :segments="[[\'label\' => \'A\', \'value\' => 80]]" :max="100" locale="en" />');
+        $this->assertSame('warning', $this->root($warning)->getAttribute('data-state'));
+        $this->assertSame(['Almost at the limit'], $this->usageParts($warning, 'status'));
+        $this->assertSame(1, $this->dom($warning)->query('//*[@data-part="status"]//svg')->length);
+        $this->assertSame('80 of 100 used. Almost at the limit', $this->dom($warning)->query('//*[@role="meter"]')->item(0)->getAttribute('aria-valuetext'));
+        $this->assertStringContainsString('bg-warning', $this->dom($warning)->query('//*[@data-part="segment"]')->item(0)->getAttribute('class'));
+
+        $this->assertSame('warning', $this->root($this->render('<x-ispa::usage-meter :segments="[[\'label\' => \'A\', \'value\' => 50]]" :max="100" :warn-at="0.5" />'))->getAttribute('data-state'));
+        $this->assertSame('normal', $this->root($this->render('<x-ispa::usage-meter :segments="[[\'label\' => \'A\', \'value\' => 90]]" :max="100" :warn-at="0.95" />'))->getAttribute('data-state'));
+
+        $danger = $this->render('<x-ispa::usage-meter :segments="[[\'label\' => \'A\', \'value\' => 100]]" :max="100" />');
+        $this->assertSame('danger', $this->root($danger)->getAttribute('data-state'));
+        $this->assertSame(['Limit reached'], $this->usageParts($danger, 'status'));
+        $this->assertStringContainsString('bg-danger', $this->dom($danger)->query('//*[@data-part="segment"]')->item(0)->getAttribute('class'));
+    }
+
+    public function test_usage_meter_clamps_at_100_percent_and_never_divides_by_zero(): void
+    {
+        $over = $this->render('<x-ispa::usage-meter :segments="[[\'label\' => \'A\', \'value\' => 90], [\'label\' => \'B\', \'value\' => 60]]" :max="100" />');
+        $this->assertSame('danger', $this->root($over)->getAttribute('data-state'));
+        $sum = array_sum(array_map(fn ($style) => (float) str_replace(['width: ', '%'], '', $style), $this->usageWidths($over)));
+        $this->assertEqualsWithDelta(100, $sum, 0.1);
+        $this->assertSame('100', $this->dom($over)->query('//*[@role="meter"]')->item(0)->getAttribute('aria-valuenow'));
+
+        $empty = $this->render('<x-ispa::usage-meter :segments="[]" :max="0" />');
+        $this->assertSame('normal', $this->root($empty)->getAttribute('data-state'));
+        $this->assertSame(0, $this->dom($empty)->query('//*[@data-part="segment"]')->length);
+        $this->assertSame(0, $this->dom($empty)->query('//*[@data-part="legend"]')->length);
+
+        $noLimit = $this->render('<x-ispa::usage-meter :segments="[[\'label\' => \'A\', \'value\' => 5]]" :max="0" />');
+        $this->assertSame('danger', $this->root($noLimit)->getAttribute('data-state'));
+        $this->assertSame(['width: 100%'], $this->usageWidths($noLimit));
+        $this->assertSame('0', $this->dom($noLimit)->query('//*[@role="meter"]')->item(0)->getAttribute('aria-valuenow'));
+        $this->assertStringNotContainsString('NaN', $noLimit);
+    }
+
+    public function test_usage_meter_ignores_values_that_are_not_numbers_or_are_negative(): void
+    {
+        $html = $this->render('<x-ispa::usage-meter :segments="$segments" :max="100" />', ['segments' => [['label' => 'A', 'value' => 'x'], ['label' => 'B', 'value' => -5], ['label' => 'C', 'value' => 10], null, 3]]);
+        $this->assertSame('10', $this->dom($html)->query('//*[@role="meter"]')->item(0)->getAttribute('aria-valuenow'));
+        $this->assertSame(3, $this->dom($html)->query('//*[@data-part="segment"]')->length);
+        $this->assertStringNotContainsString('NaN', $html);
+    }
+
+    public function test_usage_meter_formats_numbers_for_the_locale_and_speaks_vietnamese(): void
+    {
+        $html = $this->render('<x-ispa::usage-meter :segments="[[\'label\' => \'A\', \'value\' => 1234.5]]" :max="5000" locale="vi" />');
+        $this->assertStringContainsString('1.234,5', $this->usageParts($html, 'used')[0]);
+        app()->setLocale('vi');
+        $this->assertStringContainsString('Đã dùng', $this->render('<x-ispa::usage-meter :segments="[]" :max="10" />'));
+    }
 }
