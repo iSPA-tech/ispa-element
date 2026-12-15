@@ -431,4 +431,47 @@ class ContentTest extends TestCase
         $dom = $this->dom($this->render('<x-ispa::command-palette :items="[1, null, [\'label\' => \'ok\']]" />'));
         $this->assertSame(1, $dom->query('//*[@role="option"]')->length);
     }
+
+    private const COMPARE = ':plans="[[\'id\' => \'free\', \'name\' => \'Free\', \'price\' => 0], [\'id\' => \'pro\', \'name\' => \'Pro\', \'price\' => 29, \'highlight\' => true, \'seatPrice\' => 5, \'ctaLabel\' => \'Buy\', \'ctaHref\' => \'/buy\'], [\'id\' => \'ent\', \'name\' => \'Enterprise\', \'price\' => null, \'priceLabel\' => \'Contact us\']]" '
+        .':features="[[\'id\' => \'p\', \'label\' => \'Projects\', \'group\' => \'Basics\'], [\'id\' => \'s\', \'label\' => \'Support\', \'group\' => \'Basics\'], [\'id\' => \'sso\', \'label\' => \'SSO\', \'group\' => \'Security\']]" '
+        .':values="[\'p\' => [\'free\' => \'3\', \'pro\' => \'30\', \'ent\' => \'Unlimited\'], \'s\' => [\'free\' => true, \'pro\' => true, \'ent\' => true], \'sso\' => [\'ent\' => true]]"';
+
+    public function test_plan_compare_table_structure_and_sr_only_values(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::plan-compare '.self::COMPARE.' />'));
+        $this->assertSame(3, $dom->query('//thead/tr/th[@scope="col"]')->length);
+        $this->assertSame(3, $dom->query('//tbody//th[@scope="row"]')->length);
+        $this->assertSame(['Basics', 'Security'], array_map(fn ($n) => trim($n->textContent), iterator_to_array($dom->query('//th[@scope="rowgroup"]'))));
+        $this->assertSame('Included', trim($dom->query('//tbody/tr[@data-part="row"][2]//*[contains(@class,"sr-only")]')->item(0)->textContent));
+        $this->assertSame('Not included', trim($dom->query('//tbody/tr[@data-part="row"][3]//*[contains(@class,"sr-only")]')->item(0)->textContent));
+        $this->assertSame('region', $dom->query('//*[@aria-label="Compare plans"]')->item(0)->getAttribute('role'));
+        $this->assertSame('0', $dom->query('//*[@aria-label="Compare plans"]')->item(0)->getAttribute('tabindex'));
+        $this->assertSame(1, $dom->query('//*[@data-highlight="true"]')->length);
+        $this->assertStringContainsString('$29', $this->render('<x-ispa::plan-compare '.self::COMPARE.' />'));
+        $this->assertStringContainsString('Contact us', $this->render('<x-ispa::plan-compare '.self::COMPARE.' />'));
+    }
+
+    public function test_plan_compare_marks_equal_rows_and_writes_every_row(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::plan-compare '.self::COMPARE.' :differences-only="true" />'));
+        $same = array_map(fn ($tr) => $tr->getAttribute('data-same'), iterator_to_array($dom->query('//tr[@data-part="row"]')));
+        $this->assertSame(['false', 'true', 'false'], $same);
+        // The hide is the script's job: no row is hidden in the server markup.
+        $this->assertSame(0, $dom->query('//tr[@hidden]')->length);
+        $this->assertTrue($dom->query('//input[@type="checkbox"]')->item(0)->hasAttribute('checked'));
+    }
+
+    public function test_plan_compare_seat_totals(): void
+    {
+        $none = $this->dom($this->render('<x-ispa::plan-compare '.self::COMPARE.' />'));
+        $this->assertSame(0, $none->query('//input[@type="number"]')->length);
+        $this->assertSame(0, $none->query('//tfoot')->length);
+        $dom = $this->dom($this->render('<x-ispa::plan-compare '.self::COMPARE.' :seats="4" />'));
+        $this->assertSame('4', $dom->query('//input[@type="number"]')->item(0)->getAttribute('value'));
+        $totals = array_map(fn ($td) => trim($td->textContent), iterator_to_array($dom->query('//td[@data-part="total"]')));
+        $this->assertSame(['$0', '$49', 'Contact us'], $totals);
+        $this->assertSame('29', $dom->query('//td[@data-part="total"]')->item(1)->getAttribute('data-price'));
+        $this->assertSame('5', $dom->query('//td[@data-part="total"]')->item(1)->getAttribute('data-seat-price'));
+        $this->assertStringNotContainsString('NaN', $this->render('<x-ispa::plan-compare '.self::COMPARE.' seats="junk" />'));
+    }
 }

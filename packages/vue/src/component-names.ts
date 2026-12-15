@@ -51,6 +51,7 @@ export const COMPONENT_NAMES = [
   'IModal',
   'INotification',
   'IPagination',
+  'IPlanCompare',
   'IPopconfirm',
   'IPopover',
   'IPricingToggle',

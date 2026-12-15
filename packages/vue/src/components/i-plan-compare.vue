@@ -1,0 +1,152 @@
+<!--
+  What it does: A table that compares plans feature by feature, with a "differences only" switch and an optional seat calculator.
+  How to use it: props plans, features, values, differencesOnly, seats, currency, locale, label; slots none; events update:differencesOnly, update:seats.
+  Footprint: fluid, min-width 320px, height its rows; the table scrolls sideways inside its own region, the page never does.
+  Needs: none.
+  Docs: https://element.ispa.io/components/plan-compare
+-->
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { useIspaConfig } from '../config'
+
+defineOptions({ name: 'IPlanCompare' })
+
+type Plan = { id: string; name: string; price: number | null; priceLabel?: string; period?: string; description?: string; highlight?: boolean; seatPrice?: number; ctaLabel?: string; ctaHref?: string }
+type Feature = { id: string; label: string; group?: string }
+type Cell = boolean | string | undefined
+
+const props = defineProps({
+  /** The plans, one column each. */
+  plans: { type: Array as () => Plan[], default: () => [] },
+  /** The features, one row each, in the order to show them. */
+  features: { type: Array as () => Feature[], default: () => [] },
+  /** `values[featureId][planId]`: `true`, `false` or a text. */
+  values: { type: Object as () => Record<string, Record<string, Cell>>, default: () => ({}) },
+  /** Hide the rows where every plan has the same value. Works with `v-model:differences-only`. */
+  differencesOnly: { type: Boolean, default: false },
+  /** Number of seats; `null` hides the calculator. Works with `v-model:seats`. */
+  seats: { type: Number, default: null },
+  /** ISO 4217 code of the prices. */
+  currency: { type: String, default: 'USD' },
+  /** BCP 47 locale for the numbers; empty takes the app locale. */
+  locale: { type: String, default: '' },
+  /** Accessible name of the scroll region. */
+  label: { type: String, default: '' },
+})
+const emit = defineEmits<{ (e: 'update:differencesOnly', value: boolean): void; (e: 'update:seats', value: number): void }>()
+
+const config = useIspaConfig()
+const text = (key: string, fallback: string) => config.t(`ispa.plan-compare.${key}`, fallback)
+
+const differences = ref(props.differencesOnly)
+watch(() => props.differencesOnly, (value) => (differences.value = value))
+const count = ref<number | null>(props.seats)
+watch(() => props.seats, (value) => (count.value = value))
+
+const planList = computed(() => (Array.isArray(props.plans) ? props.plans.filter((plan) => plan && typeof plan.id === 'string') : []))
+const featureList = computed(() => (Array.isArray(props.features) ? props.features.filter((feature) => feature && typeof feature.id === 'string') : []))
+const cell = (feature: Feature, plan: Plan): Cell => props.values?.[feature.id]?.[plan.id]
+const norm = (value: Cell) => (value === undefined || value === null ? false : value)
+const same = (feature: Feature) => {
+  const [first, ...rest] = planList.value.map((plan) => norm(cell(feature, plan)))
+  return rest.every((value) => value === first)
+}
+
+// Rows on screen: a heading row where the group changes, then the feature rows that pass the filter.
+const rows = computed(() => {
+  const out: Array<{ kind: 'group'; label: string } | { kind: 'feature'; feature: Feature }> = []
+  let last = ''
+  for (const feature of featureList.value) {
+    if (differences.value && planList.value.length > 1 && same(feature)) continue
+    const group = feature.group ?? ''
+    if (group && group !== last) out.push({ kind: 'group', label: group })
+    last = group
+    out.push({ kind: 'feature', feature })
+  }
+  return out
+})
+
+const tag = computed(() => props.locale || config.locale())
+const money = (value: number) => {
+  try {
+    return new Intl.NumberFormat(tag.value, { style: 'currency', currency: props.currency, minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value)
+  } catch {
+    return new Intl.NumberFormat(tag.value).format(value)
+  }
+}
+const finite = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) ? n : 0)
+const priceText = (plan: Plan) => (plan.price === null || plan.price === undefined ? (plan.priceLabel ?? '') : money(finite(plan.price)))
+const total = (plan: Plan) => (plan.price === null || plan.price === undefined ? (plan.priceLabel ?? '') : money(finite(plan.price) + finite(plan.seatPrice) * Math.max(1, finite(count.value))))
+
+function toggle(event: Event) {
+  differences.value = (event.target as HTMLInputElement).checked
+  emit('update:differencesOnly', differences.value)
+}
+function setSeats(event: Event) {
+  const n = Number.parseInt((event.target as HTMLInputElement).value, 10)
+  if (!Number.isFinite(n)) return
+  count.value = Math.max(1, n)
+  emit('update:seats', count.value)
+}
+
+const name = computed(() => props.label || text('label', 'Compare plans'))
+const sticky = 'sticky left-0 z-1 bg-surface'
+</script>
+
+<template>
+  <div class="i-plan-compare grid grid-cols-[minmax(0,1fr)] gap-4 text-ink">
+    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-sm">
+      <label class="inline-flex cursor-pointer items-center gap-2">
+        <input type="checkbox" class="size-4 rounded accent-primary" :checked="differences" @change="toggle" />
+        {{ text('differences', 'Show differences only') }}
+      </label>
+      <label v-if="count !== null" class="inline-flex items-center gap-2">
+        {{ text('seats', 'Seats') }}
+        <input type="number" min="1" step="1" inputmode="numeric" class="h-9 w-24 rounded-md bg-surface px-2 text-sm text-ink inset-ring inset-ring-border-strong focus-visible:outline-2 focus-visible:outline-focus" :value="count" @input="setSeats" />
+      </label>
+    </div>
+    <div role="region" tabindex="0" :aria-label="name" class="relative overflow-x-auto rounded-xl inset-ring inset-ring-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+      <table class="w-full min-w-[40rem] border-separate border-spacing-0 text-start text-sm">
+        <thead>
+          <tr>
+            <td :class="[sticky, 'w-48 min-w-40 border-b border-border p-4']"></td>
+            <th v-for="plan in planList" :key="plan.id" scope="col" class="min-w-36 border-b border-border p-4 text-start align-top font-normal" :class="plan.highlight ? 'bg-surface-sunken' : 'bg-surface'" :data-highlight="plan.highlight ? 'true' : undefined">
+              <p v-if="plan.highlight" class="m-0 mb-1 inline-block rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-on-primary" data-part="badge">{{ text('recommended', 'Recommended') }}</p>
+              <p class="m-0 text-base font-semibold">{{ plan.name }}</p>
+              <p class="m-0 mt-1" data-part="price"><span class="text-xl font-semibold tabular-nums">{{ priceText(plan) }}</span><span v-if="plan.period && plan.price !== null && plan.price !== undefined" class="text-ink-muted">{{ plan.period }}</span></p>
+              <p v-if="plan.description" class="m-0 mt-1 text-ink-muted">{{ plan.description }}</p>
+              <a v-if="plan.ctaLabel && plan.ctaHref" :href="plan.ctaHref" class="mt-3 inline-block rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-on-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">{{ plan.ctaLabel }}</a>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <template v-for="(row, index) in rows" :key="index">
+            <tr v-if="row.kind === 'group'">
+              <th scope="rowgroup" :colspan="planList.length + 1" class="border-b border-border bg-surface-sunken px-4 py-2 text-start text-xs font-semibold text-ink-muted">{{ row.label }}</th>
+            </tr>
+            <tr v-else data-part="row">
+              <th scope="row" :class="[sticky, 'border-b border-border px-4 py-3 text-start font-normal text-ink']">{{ row.feature.label }}</th>
+              <td v-for="plan in planList" :key="plan.id" class="border-b border-border px-4 py-3" :class="plan.highlight ? 'bg-surface-sunken' : ''">
+                <template v-if="typeof cell(row.feature, plan) === 'string'">{{ cell(row.feature, plan) }}</template>
+                <template v-else-if="cell(row.feature, plan) === true">
+                  <svg class="size-5 text-success" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" /></svg>
+                  <span class="sr-only">{{ text('included', 'Included') }}</span>
+                </template>
+                <template v-else>
+                  <span class="text-ink-faint" aria-hidden="true">—</span>
+                  <span class="sr-only">{{ text('not-included', 'Not included') }}</span>
+                </template>
+              </td>
+            </tr>
+          </template>
+        </tbody>
+        <tfoot v-if="count !== null">
+          <tr>
+            <th scope="row" :class="[sticky, 'px-4 py-3 text-start font-semibold']">{{ text('total', 'Total') }}</th>
+            <td v-for="plan in planList" :key="plan.id" class="px-4 py-3 font-semibold tabular-nums" :class="plan.highlight ? 'bg-surface-sunken' : ''" data-part="total">{{ total(plan) }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</template>

@@ -13,6 +13,7 @@ return [
     'carousel' => ['prev' => 'Slide trước', 'next' => 'Slide sau', 'pause' => 'Tạm dừng tự chạy', 'play' => 'Bật tự chạy', 'slide' => 'Slide {n} trên {total}', 'go' => 'Đến slide {n}'],
     'lightbox' => ['close' => 'Đóng', 'prev' => 'Ảnh trước', 'next' => 'Ảnh sau', 'zoom' => 'Phóng to', 'counter' => '{n} trên {total}'],
     'toc' => ['title' => 'Trong trang này', 'toggle' => 'Hiện mục lục'],
+    'plan_compare' => ['differences' => 'Chỉ hiện điểm khác nhau', 'included' => 'Có', 'not_included' => 'Không có', 'seats' => 'Số tài khoản', 'total' => 'Tổng cộng', 'recommended' => 'Nên chọn', 'label' => 'So sánh các gói'],
     'command_palette' => ['placeholder' => 'Nhập lệnh hoặc từ khóa', 'empty' => 'Không có kết quả', 'label' => 'Bảng lệnh'],
     'rating_summary' => ['reviews' => '{count} đánh giá', 'stars' => '{n} sao', 'clear' => 'Bỏ lọc'],
     'action_bar' => ['unsaved' => 'Bạn có thay đổi chưa lưu', 'selected' => 'Đã chọn {n}'],
