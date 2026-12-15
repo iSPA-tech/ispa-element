@@ -1,6 +1,6 @@
 {
   "name": "@ispa-tech/element-codemod",
-  "version": "2026.12.0",
+  "version": "2026.12.1",
   "description": "iSPA Element codemod: inventory of Ant Design Vue usage and rewrite to element components, driven by the contracts.",
   "license": "MIT",
   "type": "module",
