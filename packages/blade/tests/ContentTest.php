@@ -474,4 +474,43 @@ class ContentTest extends TestCase
         $this->assertSame('5', $dom->query('//td[@data-part="total"]')->item(1)->getAttribute('data-seat-price'));
         $this->assertStringNotContainsString('NaN', $this->render('<x-ispa::plan-compare '.self::COMPARE.' seats="junk" />'));
     }
+
+    public function test_otp_input_is_one_real_input_over_decorative_cells(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::otp-input name="code" model-value="12" />'));
+        $this->assertSame(1, $dom->query('//input')->length);
+        $input = $dom->query('//input')->item(0);
+        $this->assertSame('one-time-code', $input->getAttribute('autocomplete'));
+        $this->assertSame('numeric', $input->getAttribute('inputmode'));
+        $this->assertSame('6', $input->getAttribute('maxlength'));
+        $this->assertSame('code', $input->getAttribute('name'));
+        $this->assertSame('12', $input->getAttribute('value'));
+        $this->assertSame('Verification code', $input->getAttribute('aria-label'));
+        $cells = $dom->query('//*[@data-part="cell"]');
+        $this->assertSame(6, $cells->length);
+        $this->assertSame('true', $cells->item(0)->getAttribute('aria-hidden'));
+        $this->assertSame('12', implode('', array_map(fn ($c) => trim($c->textContent), iterator_to_array($cells))));
+    }
+
+    public function test_otp_input_cleans_the_start_value_and_masks_cells_only(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::otp-input model-value="ab-12 cd34" kind="alphanumeric" :length="4" :masked="true" />'));
+        $this->assertSame('AB12', $dom->query('//input')->item(0)->getAttribute('value'));
+        $this->assertSame('text', $dom->query('//input')->item(0)->getAttribute('inputmode'));
+        $this->assertSame('••••', implode('', array_map(fn ($c) => trim($c->textContent), iterator_to_array($dom->query('//*[@data-part="cell"]')))));
+        $numeric = $this->dom($this->render('<x-ispa::otp-input model-value="1a2b" />'));
+        $this->assertSame('12', $numeric->query('//input')->item(0)->getAttribute('value'));
+    }
+
+    public function test_otp_input_flags_and_wiring(): void
+    {
+        $html = $this->render('<x-ispa::otp-input :invalid="true" :disabled="true" />');
+        $dom = $this->dom($html);
+        $input = $dom->query('//input')->item(0);
+        $this->assertSame('true', $input->getAttribute('aria-invalid'));
+        $this->assertTrue($input->hasAttribute('disabled'));
+        $this->assertSame('onPaste($event)', $input->getAttribute('x-on:paste'));
+        $this->assertStringContainsString('ispaOtp', $this->root($html)->getAttribute('x-data'));
+        $this->assertSame(0, $this->dom($this->render('<x-ispa::otp-input :length="0" />'))->query('//*[@data-part="cell"]')->length);
+    }
 }

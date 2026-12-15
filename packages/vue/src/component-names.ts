@@ -50,6 +50,7 @@ export const COMPONENT_NAMES = [
   'IMenuItem',
   'IModal',
   'INotification',
+  'IOtpInput',
   'IPagination',
   'IPlanCompare',
   'IPopconfirm',
