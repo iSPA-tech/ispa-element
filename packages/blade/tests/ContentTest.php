@@ -358,4 +358,45 @@ class ContentTest extends TestCase
         $this->assertStringContainsString('ispaActionBar', $root->getAttribute('x-data'));
         $this->assertSame('update($event.detail)', $root->getAttribute('x-on:ispa-action-bar.window'));
     }
+
+    public function test_rating_summary_numbers_rows_and_pct(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::rating-summary :average="4.6" :count="1234" :distribution="[5 => 617, 4 => 0]" />'));
+        $this->assertSame('4.6', trim($dom->query('//*[@data-part="average"]')->item(0)->textContent));
+        $this->assertSame('1,234 reviews', trim($dom->query('//*[@data-part="count"]')->item(0)->textContent));
+        $this->assertSame(5, $dom->query('//*[@data-part="row"]')->length);
+        $this->assertSame('5 stars', trim($dom->query('//*[@data-part="label"]')->item(0)->textContent));
+        $this->assertStringContainsString('--pct: 0.5', $dom->query('//*[@data-part="fill"]')->item(0)->getAttribute('style'));
+        $this->assertSame(0, $dom->query('//button')->length);
+    }
+
+    public function test_rating_summary_zero_reviews_and_over_count_never_break(): void
+    {
+        $zero = $this->render('<x-ispa::rating-summary :average="0" :count="0" />');
+        $this->assertStringNotContainsString('NaN', $zero);
+        $this->assertStringContainsString('--pct: 0"', $zero);
+        $over = $this->render('<x-ispa::rating-summary :average="4" :count="10" :distribution="[5 => 50]" />');
+        $this->assertStringContainsString('--pct: 1"', $over);
+    }
+
+    public function test_rating_summary_filterable_rows_are_pressed_buttons(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::rating-summary :average="4" :count="10" :filterable="true" :model-value="4" />'));
+        $buttons = $dom->query('//button[@data-part="row"]');
+        $this->assertSame(5, $buttons->length);
+        $this->assertSame('false', $buttons->item(0)->getAttribute('aria-pressed'));
+        $this->assertSame('true', $buttons->item(1)->getAttribute('aria-pressed'));
+        $this->assertSame('pick(4)', $buttons->item(1)->getAttribute('x-on:click'));
+        $this->assertStringContainsString('ispaRatingSummary', $this->root($this->render('<x-ispa::rating-summary :average="4" :count="10" :filterable="true" />'))->getAttribute('x-data'));
+    }
+
+    public function test_rating_summary_json_ld_rules(): void
+    {
+        $this->assertStringNotContainsString('ld+json', $this->render('<x-ispa::rating-summary :average="4" :count="10" :json-ld="true" />'));
+        $this->assertStringNotContainsString('ld+json', $this->render('<x-ispa::rating-summary :average="4" :count="0" :json-ld="true" :item-reviewed="[\'name\' => \'Acme\']" />'));
+        $html = $this->render('<x-ispa::rating-summary :average="4.6" :count="100" :json-ld="true" :item-reviewed="[\'name\' => \'Acme</script>\']" />');
+        $this->assertStringContainsString('"@type":"AggregateRating"', $html);
+        $this->assertStringContainsString('"reviewCount":100', $html);
+        $this->assertStringNotContainsString('Acme</script>', $html);
+    }
 }

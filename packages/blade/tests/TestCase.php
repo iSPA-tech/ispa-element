@@ -24,7 +24,7 @@ abstract class TestCase extends Orchestra
         // Table and tree.
         'table', 'tree',
         // Navigation, media and content.
-        'breadcrumb', 'image', 'text-effect', 'copy-button', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial', 'lightbox', 'toc', 'banner', 'action-bar',
+        'breadcrumb', 'image', 'text-effect', 'copy-button', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial', 'lightbox', 'toc', 'banner', 'action-bar', 'rating-summary',
         // Pickers, cascader and upload.
         'date-picker', 'range-picker', 'time-picker', 'time-range-picker', 'cascader', 'upload',
     ];
@@ -141,6 +141,7 @@ abstract class TestCase extends Orchestra
             'testimonial' => "<x-ispa::testimonial quote=\"Great tool.\" author=\"Linh Tran\" role=\"Acme\" :rating=\"4.5\" {$attributes} />",
             'lightbox' => "<x-ispa::lightbox :items=\"[['src' => '/a.jpg', 'alt' => 'Sunrise', 'caption' => 'Sunrise'], ['src' => '/b.jpg', 'alt' => 'Street']]\" {$attributes} />",
             'toc' => "<x-ispa::toc :items=\"[['id' => 'intro', 'label' => 'Intro'], ['id' => 'setup', 'label' => 'Setup', 'level' => 3]]\" {$attributes} />",
+            'rating-summary' => "<x-ispa::rating-summary :average=\"4.6\" :count=\"100\" :distribution=\"[5 => 70, 4 => 20, 3 => 6, 2 => 3, 1 => 1]\" {$attributes} />",
             'action-bar' => "<x-ispa::action-bar {$attributes}>Saved</x-ispa::action-bar>",
             'banner' => "<x-ispa::banner label=\"News\" {$attributes}>We launched.</x-ispa::banner>",
             'logo-marquee' => "<x-ispa::logo-marquee {$attributes}><img src=\"/a.svg\" alt=\"Acme\" /></x-ispa::logo-marquee>",
