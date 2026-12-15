@@ -73,6 +73,7 @@ export const COMPONENT_NAMES = [
   'ITable',
   'ITabs',
   'ITag',
+  'ITestimonial',
   'ITextEffect',
   'ITextarea',
   'ITimePicker',

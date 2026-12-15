@@ -24,7 +24,7 @@ abstract class TestCase extends Orchestra
         // Table and tree.
         'table', 'tree',
         // Navigation, media and content.
-        'breadcrumb', 'image', 'text-effect', 'copy-button', 'logo-marquee', 'carousel', 'carousel-item',
+        'breadcrumb', 'image', 'text-effect', 'copy-button', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial',
         // Pickers, cascader and upload.
         'date-picker', 'range-picker', 'time-picker', 'time-range-picker', 'cascader', 'upload',
     ];
@@ -138,6 +138,7 @@ abstract class TestCase extends Orchestra
             'copy-button' => "<x-ispa::copy-button value=\"sk_live_123\" {$attributes} />",
             'carousel' => "<x-ispa::carousel {$attributes}><x-ispa::carousel-item>One</x-ispa::carousel-item><x-ispa::carousel-item>Two</x-ispa::carousel-item></x-ispa::carousel>",
             'carousel-item' => "<x-ispa::carousel-item {$attributes}>One</x-ispa::carousel-item>",
+            'testimonial' => "<x-ispa::testimonial quote=\"Great tool.\" author=\"Linh Tran\" role=\"Acme\" :rating=\"4.5\" {$attributes} />",
             'logo-marquee' => "<x-ispa::logo-marquee {$attributes}><img src=\"/a.svg\" alt=\"Acme\" /></x-ispa::logo-marquee>",
         };
     }

@@ -196,4 +196,38 @@ class ContentTest extends TestCase
         $this->assertSame(0, $dom->query('//button | //template')->length);
         $this->assertFalse($dom->query('//*[@data-part="viewport"]')->item(0)->hasAttribute('style'));
     }
+
+    public function test_testimonial_is_a_figure_with_real_text_a_decorative_avatar_and_read_only_stars(): void
+    {
+        $html = $this->render('<x-ispa::testimonial quote="It cut our reporting time in half." author="Linh Trần" role="Head of operations, Acme" avatar="/linh.jpg" :rating="4.5" />');
+        $dom = $this->dom($html);
+        $this->assertSame('figure', $this->root($html)->tagName);
+        $this->assertSame('It cut our reporting time in half.', trim($dom->query('//blockquote/p')->item(0)->textContent));
+        $this->assertStringContainsString('Linh Trần', $dom->query('//figcaption')->item(0)->textContent);
+        $this->assertStringContainsString('Head of operations, Acme', $dom->query('//figcaption')->item(0)->textContent);
+        $this->assertSame('', $dom->query('//figcaption//img')->item(0)->getAttribute('alt'));
+        $this->assertSame(1, $dom->query('//*[@data-part="rating"]')->length);
+        $this->assertStringContainsString('4.5', $dom->query('//*[@data-part="rating"]//*[@role="img"]')->item(0)->getAttribute('aria-label'));
+        $bare = $this->dom($this->render('<x-ispa::testimonial quote="Q" author="A" />'));
+        $this->assertSame(0, $bare->query('//img')->length);
+        $this->assertSame(0, $bare->query('//*[@data-part="rating"]')->length);
+    }
+
+    public function test_testimonial_writes_review_json_ld_only_with_all_three_conditions(): void
+    {
+        $item = ['name' => 'Acme Cloud', 'type' => 'SoftwareApplication'];
+        $count = fn (string $html) => $this->dom($html)->query('//script[@type="application/ld+json"]')->length;
+        $this->assertSame(0, $count($this->render('<x-ispa::testimonial quote="Q" author="A" json-ld :rating="5" />')), 'no itemReviewed');
+        $this->assertSame(0, $count($this->render('<x-ispa::testimonial quote="Q" author="A" json-ld :item-reviewed="$i" />', ['i' => $item])), 'no rating');
+        $this->assertSame(0, $count($this->render('<x-ispa::testimonial quote="Q" author="A" :item-reviewed="$i" :rating="5" />', ['i' => $item])), 'jsonLd off');
+        $html = $this->render('<x-ispa::testimonial quote="</script><b>x" author="A" json-ld :rating="4" :item-reviewed="$i" />', ['i' => $item]);
+        $this->assertSame(1, $count($html));
+        $this->assertStringNotContainsString('</script><b>', $html);
+        $script = $this->dom($html)->query('//script[@type="application/ld+json"]')->item(0)->textContent;
+        $data = json_decode($script, true);
+        $this->assertSame('Review', $data['@type']);
+        $this->assertSame('</script><b>x', $data['reviewBody']);
+        $this->assertSame(['@type' => 'Rating', 'ratingValue' => 4, 'bestRating' => 5], $data['reviewRating']);
+        $this->assertSame(['@type' => 'SoftwareApplication', 'name' => 'Acme Cloud'], $data['itemReviewed']);
+    }
 }
