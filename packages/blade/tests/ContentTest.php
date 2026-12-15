@@ -155,4 +155,45 @@ class ContentTest extends TestCase
         $this->assertStringContainsString('hover:[animation-play-state:paused]', $on);
         $this->assertStringNotContainsString('hover:[animation-play-state:paused]', $off);
     }
+
+    public function test_carousel_is_a_region_with_a_focusable_snap_strip_and_hidden_controls_until_the_script_runs(): void
+    {
+        $html = $this->render('<x-ispa::carousel label="Gallery" per-view="3" aspect="16/9"><x-ispa::carousel-item>One</x-ispa::carousel-item><x-ispa::carousel-item>Two</x-ispa::carousel-item></x-ispa::carousel>');
+        $dom = $this->dom($html);
+        $root = $this->root($html);
+        $this->assertSame('region', $root->getAttribute('role'));
+        $this->assertSame('carousel', $root->getAttribute('aria-roledescription'));
+        $this->assertSame('Gallery', $root->getAttribute('aria-label'));
+        $viewport = $dom->query('//*[@data-part="viewport"]')->item(0);
+        $this->assertSame('0', $viewport->getAttribute('tabindex'));
+        $this->assertStringContainsString('lg:[&>*]:basis-1/3', $viewport->getAttribute('class'));
+        $this->assertStringContainsString('--carousel-aspect: 16/9', $viewport->getAttribute('style'));
+        $this->assertSame(2, $dom->query('//*[@aria-roledescription="slide"]')->length);
+        $this->assertSame('group', $dom->query('//*[@aria-roledescription="slide"]')->item(0)->getAttribute('role'));
+        foreach (['previous', 'next'] as $part) {
+            $this->assertTrue($dom->query('//*[@data-part="'.$part.'"]')->item(0)->hasAttribute('hidden'), $part.' starts hidden');
+        }
+        $this->assertSame(0, $dom->query('//*[@data-part="pause"]')->length, 'no pause button without autoplay');
+        $this->assertSame('Slide {n} of {total}', $root->getAttribute('data-slide-label'));
+    }
+
+    public function test_carousel_autoplay_adds_a_pause_button_and_silences_the_strip(): void
+    {
+        $html = $this->render('<x-ispa::carousel autoplay :interval="3000" loop><x-ispa::carousel-item>One</x-ispa::carousel-item></x-ispa::carousel>');
+        $dom = $this->dom($html);
+        $this->assertSame(1, $dom->query('//*[@data-part="pause"]')->length);
+        $this->assertSame('Pause autoplay', $dom->query('//*[@data-part="pause"]')->item(0)->getAttribute('aria-label'));
+        $this->assertSame('off', $dom->query('//*[@data-part="viewport"]')->item(0)->getAttribute('aria-live'));
+        $config = $this->root($html)->getAttribute('x-data');
+        $this->assertStringContainsString('\\u0022autoplay\\u0022:true', $config);
+        $this->assertStringContainsString('\\u0022interval\\u0022:3000', $config);
+    }
+
+    public function test_carousel_arrows_and_dots_can_be_switched_off_and_a_bad_aspect_is_dropped(): void
+    {
+        $html = $this->render('<x-ispa::carousel :arrows="false" :dots="false" aspect="x;y"><x-ispa::carousel-item>One</x-ispa::carousel-item></x-ispa::carousel>');
+        $dom = $this->dom($html);
+        $this->assertSame(0, $dom->query('//button | //template')->length);
+        $this->assertFalse($dom->query('//*[@data-part="viewport"]')->item(0)->hasAttribute('style'));
+    }
 }

@@ -30,3 +30,4 @@ export { acceptsFile, sendFile, type SendOptions, type UploadFailure, type Uploa
 export { watchImage } from './image.ts'
 export { createRotator, type Rotator } from './rotate.ts'
 export { copyText } from './copy.ts'
+export { createCarousel, type Carousel, type CarouselOptions } from './carousel.ts'

@@ -14,7 +14,7 @@ sort($contracts);
 const OUT_OF_SCOPE = ['chart' => 'its Vue twin needs a chart engine that has no Blade or Alpine path yet'];
 // Child components, drawn inside the example of the component they belong to.
 const CHILD_OF = [
-    'checkbox-group' => 'checkbox', 'collapse-panel' => 'collapse', 'descriptions-item' => 'descriptions', 'list-item' => 'list',
+    'carousel-item' => 'carousel', 'checkbox-group' => 'checkbox', 'collapse-panel' => 'collapse', 'descriptions-item' => 'descriptions', 'list-item' => 'list',
     'list-item-meta' => 'list', 'menu-divider' => 'menu', 'menu-item' => 'menu', 'radio' => 'radio-group', 'radio-button' => 'radio-group',
     'select-opt-group' => 'select', 'select-option' => 'select', 'tab-panel' => 'tabs', 'timeline-item' => 'timeline',
 ];
