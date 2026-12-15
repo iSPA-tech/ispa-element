@@ -1,5 +1,11 @@
 # @ispa-tech/element-tokens
 
+## 2026.13.0
+
+### Minor Changes
+
+- 460f1c1: New `i-logo-marquee` (and `<x-ispa::logo-marquee>`, `ispaMarquee` in `ispa-tech/element-blade`): customer logos as a wrapped static grid by default, or an endless slow loop with `autoplay`, always with a pause button, paused on hover and focus, off under reduced motion. The track is written twice (the copy is `aria-hidden` and `inert`) so it needs no measuring. Tokens gain `--animate-marquee`.
+
 ## 2026.12.0
 
 ### Minor Changes
