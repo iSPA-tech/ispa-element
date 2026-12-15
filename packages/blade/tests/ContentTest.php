@@ -561,4 +561,25 @@ class ContentTest extends TestCase
         $unknown = $this->render('<x-ispa::reading-progress color="pink" />');
         $this->assertStringContainsString('bg-primary', $this->dom($unknown)->query('//*[@data-part="bar"]')->item(0)->getAttribute('class'));
     }
+
+    public function test_sticky_header_is_a_plain_sticky_header_until_the_script_runs(): void
+    {
+        $root = $this->root($this->render('<x-ispa::sticky-header>Site</x-ispa::sticky-header>'));
+        $this->assertSame('header', $root->tagName);
+        $this->assertSame('top', $root->getAttribute('data-state'));
+        $this->assertSame('Site', trim($root->textContent));
+        $this->assertStringContainsString('sticky top-0', $root->getAttribute('class'));
+        $this->assertStringContainsString('not-data-[state=top]:shadow-md', $root->getAttribute('class'));
+        $this->assertStringContainsString('ispaStickyHeader(', $root->getAttribute('x-data'));
+    }
+
+    public function test_sticky_header_options_tag_offset_hide_and_elevate(): void
+    {
+        $root = $this->root($this->render('<x-ispa::sticky-header as="nav" :offset="200" :hide="false" :elevate="false">Site</x-ispa::sticky-header>'));
+        $this->assertSame('nav', $root->tagName);
+        $this->assertStringContainsString('200', $root->getAttribute('x-data'));
+        $this->assertStringContainsString('false', $root->getAttribute('x-data'));
+        $this->assertStringNotContainsString('shadow', $root->getAttribute('class'));
+        $this->assertSame('header', $this->root($this->render('<x-ispa::sticky-header as="a b">Site</x-ispa::sticky-header>'))->tagName);
+    }
 }

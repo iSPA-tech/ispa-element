@@ -37,3 +37,4 @@ export { isDismissed, dismiss as dismissBanner, reset as resetBanner } from './b
 export { foldText, filterCommands, matchesHotkey } from './command-filter.ts'
 export { sanitizeOtp, activeCell } from './otp.ts'
 export { observeScroll, scrollToTop, type ScrollState } from './scroll.ts'
+export { stickyHeaderState, watchStickyHeader, type HeaderState } from './sticky-header.ts'

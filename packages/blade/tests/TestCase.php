@@ -24,7 +24,7 @@ abstract class TestCase extends Orchestra
         // Table and tree.
         'table', 'tree',
         // Navigation, media and content.
-        'breadcrumb', 'image', 'text-effect', 'copy-button', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial', 'lightbox', 'toc', 'banner', 'action-bar', 'rating-summary', 'command-palette', 'plan-compare', 'otp-input', 'back-to-top', 'reading-progress',
+        'breadcrumb', 'image', 'text-effect', 'copy-button', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial', 'lightbox', 'toc', 'banner', 'action-bar', 'rating-summary', 'command-palette', 'plan-compare', 'otp-input', 'back-to-top', 'reading-progress', 'sticky-header',
         // Pickers, cascader and upload.
         'date-picker', 'range-picker', 'time-picker', 'time-range-picker', 'cascader', 'upload',
     ];
@@ -142,6 +142,7 @@ abstract class TestCase extends Orchestra
             'lightbox' => "<x-ispa::lightbox :items=\"[['src' => '/a.jpg', 'alt' => 'Sunrise', 'caption' => 'Sunrise'], ['src' => '/b.jpg', 'alt' => 'Street']]\" {$attributes} />",
             'back-to-top' => "<x-ispa::back-to-top {$attributes} />",
             'reading-progress' => "<x-ispa::reading-progress {$attributes} />",
+            'sticky-header' => "<x-ispa::sticky-header {$attributes}>Site</x-ispa::sticky-header>",
             'toc' => "<x-ispa::toc :items=\"[['id' => 'intro', 'label' => 'Intro'], ['id' => 'setup', 'label' => 'Setup', 'level' => 3]]\" {$attributes} />",
             'otp-input' => "<x-ispa::otp-input {$attributes} />",
             'plan-compare' => "<x-ispa::plan-compare :plans=\"[['id' => 'free', 'name' => 'Free', 'price' => 0], ['id' => 'pro', 'name' => 'Pro', 'price' => 29, 'highlight' => true]]\" :features=\"[['id' => 'a', 'label' => 'Projects']]\" :values=\"['a' => ['free' => '3', 'pro' => true]]\" {$attributes} />",

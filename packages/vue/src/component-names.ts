@@ -77,6 +77,7 @@ export const COMPONENT_NAMES = [
   'IStatTile',
   'IStatistic',
   'ISteps',
+  'IStickyHeader',
   'ISwitch',
   'ITabPanel',
   'ITable',
