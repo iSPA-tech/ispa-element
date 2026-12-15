@@ -24,7 +24,7 @@ abstract class TestCase extends Orchestra
         // Table and tree.
         'table', 'tree',
         // Navigation, media and content.
-        'breadcrumb', 'image', 'text-effect', 'copy-button', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial', 'lightbox', 'toc', 'banner', 'action-bar', 'rating-summary', 'command-palette', 'plan-compare', 'otp-input', 'back-to-top', 'reading-progress', 'sticky-header', 'password-strength', 'compare-slider', 'usage-meter',
+        'breadcrumb', 'image', 'text-effect', 'copy-button', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial', 'lightbox', 'toc', 'banner', 'action-bar', 'rating-summary', 'command-palette', 'plan-compare', 'otp-input', 'back-to-top', 'reading-progress', 'sticky-header', 'password-strength', 'compare-slider', 'usage-meter', 'backdrop',
         // Pickers, cascader and upload.
         'date-picker', 'range-picker', 'time-picker', 'time-range-picker', 'cascader', 'upload',
     ];
@@ -142,6 +142,7 @@ abstract class TestCase extends Orchestra
             'lightbox' => "<x-ispa::lightbox :items=\"[['src' => '/a.jpg', 'alt' => 'Sunrise', 'caption' => 'Sunrise'], ['src' => '/b.jpg', 'alt' => 'Street']]\" {$attributes} />",
             'compare-slider' => "<x-ispa::compare-slider :before=\"['src' => '/b.jpg', 'alt' => 'Before']\" :after=\"['src' => '/a.jpg', 'alt' => 'After']\" ratio=\"16/9\" {$attributes} />",
             'usage-meter' => "<x-ispa::usage-meter :segments=\"[['label' => 'Photos', 'value' => 20], ['label' => 'Documents', 'value' => 10, 'color' => 'info']]\" :max=\"100\" label=\"Storage\" unit=\"GB\" {$attributes} />",
+            'backdrop' => "<x-ispa::backdrop {$attributes} />",
             'password-strength' => "<x-ispa::password-strength {$attributes} />",
             'back-to-top' => "<x-ispa::back-to-top {$attributes} />",
             'reading-progress' => "<x-ispa::reading-progress {$attributes} />",

@@ -786,4 +786,58 @@ class ContentTest extends TestCase
         app()->setLocale('vi');
         $this->assertStringContainsString('Đã dùng', $this->render('<x-ispa::usage-meter :segments="[]" :max="10" />'));
     }
+
+    public function test_backdrop_is_a_decorative_layer_with_a_grid_and_two_beams_by_default(): void
+    {
+        $html = $this->render('<x-ispa::backdrop />');
+        $root = $this->root($html);
+        $this->assertSame('true', $root->getAttribute('aria-hidden'));
+        $this->assertSame('grid', $root->getAttribute('data-variant'));
+        foreach (['pointer-events-none', 'absolute', 'inset-0', '-z-10', 'overflow-hidden'] as $class) {
+            $this->assertStringContainsString($class, $root->getAttribute('class'));
+        }
+        $dom = $this->dom($html);
+        $this->assertStringContainsString('linear-gradient', $dom->query('//*[@data-part="pattern"]')->item(0)->getAttribute('class'));
+        $this->assertStringContainsString('ellipse_at_center', $dom->query('//*[@data-part="layer"]')->item(0)->getAttribute('class'));
+        $this->assertSame(2, $dom->query('//*[@data-part="beam"]')->length);
+        $this->assertSame(0, $dom->query('//*[@data-part="blob"]')->length);
+        $this->assertSame('', trim($root->textContent));
+        $this->assertSame(0, $dom->query('//canvas')->length);
+        $beam = $dom->query('//*[@data-part="beam"]')->item(0)->getAttribute('class');
+        foreach (['hidden', 'expressive:block', 'expressive:animate-beam'] as $class) {
+            $this->assertContains($class, explode(' ', $beam));
+        }
+    }
+
+    public function test_backdrop_variants_fade_and_color(): void
+    {
+        $dots = $this->dom($this->render('<x-ispa::backdrop variant="dots" />'));
+        $this->assertStringContainsString('radial-gradient', $dots->query('//*[@data-part="pattern"]')->item(0)->getAttribute('class'));
+        $this->assertSame(0, $dots->query('//*[@data-part="beam"]')->length);
+
+        $aurora = $this->dom($this->render('<x-ispa::backdrop variant="aurora" color="primary" />'));
+        $this->assertSame(3, $aurora->query('//*[@data-part="blob"]')->length);
+        $this->assertSame(0, $aurora->query('//*[@data-part="pattern"]')->length);
+        $blob = $aurora->query('//*[@data-part="blob"]')->item(0)->getAttribute('class');
+        $this->assertStringContainsString('blur-3xl', $blob);
+        $this->assertStringContainsString('bg-primary', $blob);
+        $this->assertStringContainsString('expressive:animate-aurora', $blob);
+
+        $layer = fn (string $fade) => $this->dom($this->render("<x-ispa::backdrop fade=\"{$fade}\" />"))->query('//*[@data-part="layer"]')->item(0)->getAttribute('class');
+        $this->assertStringNotContainsString('mask-image', $layer('none'));
+        $this->assertStringContainsString('to_bottom', $layer('bottom'));
+        $this->assertStringContainsString('ellipse_at_center', $layer('radial'));
+
+        $pattern = fn (string $color) => $this->dom($this->render("<x-ispa::backdrop color=\"{$color}\" />"))->query('//*[@data-part="pattern"]')->item(0)->getAttribute('class');
+        $this->assertStringContainsString('--color-primary', $pattern('primary'));
+        $this->assertStringContainsString('--color-border', $pattern('neutral'));
+    }
+
+    public function test_backdrop_falls_back_to_the_defaults_for_unknown_values(): void
+    {
+        $html = $this->render('<x-ispa::backdrop variant="stars" fade="diagonal" color="pink" />');
+        $this->assertSame('grid', $this->root($html)->getAttribute('data-variant'));
+        $this->assertStringContainsString('ellipse_at_center', $this->dom($html)->query('//*[@data-part="layer"]')->item(0)->getAttribute('class'));
+        $this->assertStringContainsString('--color-border', $this->dom($html)->query('//*[@data-part="pattern"]')->item(0)->getAttribute('class'));
+    }
 }
