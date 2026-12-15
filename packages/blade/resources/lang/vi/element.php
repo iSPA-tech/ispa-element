@@ -12,6 +12,7 @@ return [
     'logo_marquee' => ['pause' => 'Tạm dừng', 'play' => 'Phát'],
     'carousel' => ['prev' => 'Slide trước', 'next' => 'Slide sau', 'pause' => 'Tạm dừng tự chạy', 'play' => 'Bật tự chạy', 'slide' => 'Slide {n} trên {total}', 'go' => 'Đến slide {n}'],
     'lightbox' => ['close' => 'Đóng', 'prev' => 'Ảnh trước', 'next' => 'Ảnh sau', 'zoom' => 'Phóng to', 'counter' => '{n} trên {total}'],
+    'compare_slider' => ['before' => 'Trước', 'after' => 'Sau', 'label' => 'Vị trí so sánh'],
     'password_strength' => ['label' => 'Độ mạnh mật khẩu', 'weak' => 'Yếu', 'fair' => 'Trung bình', 'good' => 'Khá', 'strong' => 'Mạnh', 'length' => 'Ít nhất {n} ký tự', 'lower' => 'Một chữ thường', 'upper' => 'Một chữ hoa', 'number' => 'Một chữ số', 'symbol' => 'Một ký tự đặc biệt', 'met' => 'đạt', 'unmet' => 'chưa đạt'],
     'back_to_top' => ['label' => 'Lên đầu trang'],
     'toc' => ['title' => 'Trong trang này', 'toggle' => 'Hiện mục lục'],

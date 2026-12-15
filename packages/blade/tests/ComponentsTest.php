@@ -76,7 +76,7 @@ class ComponentsTest extends TestCase
     ];
 
     /** Attributes a component needs before any single contract prop can be tried alone (image needs a size). */
-    private const BASE_ATTRIBUTES = ['image' => 'ratio="16/9"'];
+    private const BASE_ATTRIBUTES = ['image' => 'ratio="16/9"', 'compare-slider' => 'ratio="16/9"'];
     // Written hidden on purpose: the script shows them after reading storage, so a cached page stays cacheable.
     private const SERVER_HIDDEN = ['banner', 'action-bar'];
 

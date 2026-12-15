@@ -25,6 +25,7 @@ export const COMPONENT_NAMES = [
   'ICollapse',
   'ICollapsePanel',
   'ICommandPalette',
+  'ICompareSlider',
   'IConfirm',
   'ICopyButton',
   'ICount',

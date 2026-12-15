@@ -625,4 +625,71 @@ class ContentTest extends TestCase
         $this->assertStringContainsString('Ít nhất 8 ký tự', $vi);
         $this->assertStringContainsString('Yếu', $this->root($vi)->getAttribute('x-data'));
     }
+
+    public function test_compare_slider_is_a_static_half_and_half_split_until_the_script_runs(): void
+    {
+        $html = $this->render('<x-ispa::compare-slider :before="[\'src\' => \'/b.jpg\', \'alt\' => \'Room before\']" :after="[\'src\' => \'/a.jpg\', \'alt\' => \'Room after\']" ratio="16/9" />');
+        $root = $this->root($html);
+        $dom = $this->dom($html);
+        $this->assertSame('ltr', $root->getAttribute('dir'));
+        $this->assertStringContainsString('aspect-ratio: 16/9', $root->getAttribute('style'));
+        $this->assertStringContainsString('--pos: 50%', $root->getAttribute('style'));
+        $this->assertStringContainsString('ispaCompareSlider(', $root->getAttribute('x-data'));
+        $images = $dom->query('//img');
+        $this->assertSame(2, $images->length);
+        foreach ($images as $image) {
+            $this->assertSame('lazy', $image->getAttribute('loading'));
+            $this->assertSame('async', $image->getAttribute('decoding'));
+            $this->assertSame('16', $image->getAttribute('width'));
+            $this->assertSame('9', $image->getAttribute('height'));
+        }
+        $this->assertSame('Room before', $dom->query('//img[@src="/b.jpg"]')->item(0)->getAttribute('alt'));
+        $this->assertSame('Room after', $dom->query('//img[@src="/a.jpg"]')->item(0)->getAttribute('alt'));
+        $this->assertStringContainsString('clip-path: inset(0 calc(100% - var(--pos)) 0 0)', $dom->query('//img[@src="/b.jpg"]')->item(0)->getAttribute('style'));
+        $range = $dom->query('//input[@type="range"]')->item(0);
+        $this->assertSame('0', $range->getAttribute('min'));
+        $this->assertSame('100', $range->getAttribute('max'));
+        $this->assertSame('1', $range->getAttribute('step'));
+        $this->assertSame('50', $range->getAttribute('value'));
+        $this->assertSame('Comparison position', $range->getAttribute('aria-label'));
+        $this->assertSame('50%', $range->getAttribute('aria-valuetext'));
+        $this->assertTrue($range->hasAttribute('hidden'));
+        $this->assertSame(['Before', 'After'], array_map(fn ($chip) => trim($chip->textContent), iterator_to_array($dom->query('//*[@data-part="chip"]'))));
+    }
+
+    public function test_compare_slider_clamps_the_value_and_takes_labels(): void
+    {
+        $over = $this->render('<x-ispa::compare-slider ratio="4/3" :model-value="150" before-label="Trước" after-label="Sau" label="So sánh" />');
+        $this->assertStringContainsString('--pos: 100%', $this->root($over)->getAttribute('style'));
+        $this->assertSame('100', $this->dom($over)->query('//input')->item(0)->getAttribute('value'));
+        $this->assertSame('So sánh', $this->dom($over)->query('//input')->item(0)->getAttribute('aria-label'));
+        $this->assertSame(['Trước', 'Sau'], array_map(fn ($chip) => trim($chip->textContent), iterator_to_array($this->dom($over)->query('//*[@data-part="chip"]'))));
+        $this->assertStringContainsString('--pos: 0%', $this->root($this->render('<x-ispa::compare-slider ratio="4/3" :model-value="-3" />'))->getAttribute('style'));
+        $this->assertStringContainsString('--pos: 50%', $this->root($this->render('<x-ispa::compare-slider ratio="4/3" model-value="abc" />'))->getAttribute('style'));
+        $this->assertStringContainsString('--pos: 30%', $this->root($this->render('<x-ispa::compare-slider ratio="4/3" model-value="30" />'))->getAttribute('style'));
+    }
+
+    public function test_compare_slider_throws_without_a_ratio(): void
+    {
+        // Laravel wraps what a view throws in a ViewException; the original is its previous exception.
+        try {
+            $this->render('<x-ispa::compare-slider />');
+            $this->fail('the view rendered without a ratio');
+        } catch (\Throwable $e) {
+            $original = $e;
+            while ($original->getPrevious() !== null) {
+                $original = $original->getPrevious();
+            }
+            $this->assertInstanceOf(\InvalidArgumentException::class, $original);
+            $this->assertStringContainsString('compare-slider needs a ratio', $original->getMessage());
+        }
+    }
+
+    public function test_compare_slider_has_its_chips_and_label_in_vietnamese(): void
+    {
+        app()->setLocale('vi');
+        $html = $this->render('<x-ispa::compare-slider ratio="16/9" />');
+        $this->assertStringContainsString('Trước', $html);
+        $this->assertStringContainsString('Vị trí so sánh', $html);
+    }
 }
