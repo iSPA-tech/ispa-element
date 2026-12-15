@@ -37,6 +37,7 @@ export const COMPONENT_NAMES = [
   'IImage',
   'IInput',
   'IInputNumber',
+  'ILightbox',
   'IList',
   'IListItem',
   'IListItemMeta',

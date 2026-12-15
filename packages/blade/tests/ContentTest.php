@@ -230,4 +230,40 @@ class ContentTest extends TestCase
         $this->assertSame(['@type' => 'Rating', 'ratingValue' => 4, 'bestRating' => 5], $data['reviewRating']);
         $this->assertSame(['@type' => 'SoftwareApplication', 'name' => 'Acme Cloud'], $data['itemReviewed']);
     }
+
+    public function test_lightbox_thumbnails_are_links_to_the_full_file_and_the_dialog_has_no_image_src(): void
+    {
+        $items = [['src' => '/a-full.jpg', 'thumb' => '/a.jpg', 'alt' => 'Sunrise over the bay', 'caption' => 'Sunrise', 'width' => 400, 'height' => 300], ['src' => '/b-full.jpg', 'alt' => 'A quiet street']];
+        $html = $this->render('<x-ispa::lightbox :items="$items" :columns="4" ratio="16/9" />', ['items' => $items]);
+        $dom = $this->dom($html);
+        $links = $dom->query('//a[@data-part="thumbnail"]');
+        $this->assertSame(2, $links->length);
+        $this->assertSame('/a-full.jpg', $links->item(0)->getAttribute('href'));
+        $this->assertSame('Sunrise', $links->item(0)->getAttribute('data-caption'));
+        $this->assertStringContainsString('aspect-ratio: 16/9', $links->item(0)->getAttribute('style'));
+        $first = $dom->query('//a[@data-part="thumbnail"]//img')->item(0);
+        $this->assertSame('/a.jpg', $first->getAttribute('src'));
+        $this->assertSame('Sunrise over the bay', $first->getAttribute('alt'));
+        $this->assertSame('lazy', $first->getAttribute('loading'));
+        $this->assertSame('/b-full.jpg', $dom->query('//a[@data-part="thumbnail"]//img')->item(1)->getAttribute('src'));
+        $this->assertStringContainsString('lg:grid-cols-4', $dom->query('//*[@data-part="grid"]')->item(0)->getAttribute('class'));
+        $this->assertSame(1, $dom->query('//dialog')->length);
+        $this->assertFalse($dom->query('//dialog//img')->item(0)->hasAttribute('src'), 'the full file is requested only after opening');
+        $this->assertFalse($dom->query('//dialog')->item(0)->hasAttribute('open'));
+        foreach (['close', 'zoom', 'previous', 'next', 'counter'] as $part) {
+            $this->assertSame(1, $dom->query('//dialog//*[@data-part="'.$part.'"]')->length, $part);
+        }
+        $this->assertSame('{n} of {total}', $this->root($html)->getAttribute('data-counter-label'));
+    }
+
+    public function test_lightbox_with_no_items_has_no_dialog_and_one_item_has_no_arrows(): void
+    {
+        $empty = $this->dom($this->render('<x-ispa::lightbox :items="[]" />'));
+        $this->assertSame(0, $empty->query('//dialog')->length);
+        $this->assertSame(0, $empty->query('//a')->length);
+        $one = $this->dom($this->render('<x-ispa::lightbox :items="$i" />', ['i' => [['src' => '/a.jpg', 'alt' => 'A']]]));
+        $this->assertSame(0, $one->query('//*[@data-part="previous"] | //*[@data-part="next"]')->length);
+        $junk = $this->dom($this->render('<x-ispa::lightbox :items="[1, 2, 3, [\'alt\' => \'no src\']]" />'));
+        $this->assertSame(0, $junk->query('//a')->length);
+    }
 }

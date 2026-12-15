@@ -11,6 +11,7 @@ return [
     'copy' => ['copy' => 'Copy', 'copied' => 'Copied', 'failed' => 'Copy failed, select the text'],
     'logo_marquee' => ['pause' => 'Pause', 'play' => 'Play'],
     'carousel' => ['prev' => 'Previous slide', 'next' => 'Next slide', 'pause' => 'Pause autoplay', 'play' => 'Start autoplay', 'slide' => 'Slide {n} of {total}', 'go' => 'Go to slide {n}'],
+    'lightbox' => ['close' => 'Close', 'prev' => 'Previous image', 'next' => 'Next image', 'zoom' => 'Zoom', 'counter' => '{n} of {total}'],
     'empty' => ['title' => 'Nothing here yet'],
     'tag' => ['close' => 'Close'],
     'list' => ['empty' => 'No data'],

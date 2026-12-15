@@ -11,6 +11,7 @@ return [
     'copy' => ['copy' => 'Sao chép', 'copied' => 'Đã sao chép', 'failed' => 'Không sao chép được, hãy chọn văn bản'],
     'logo_marquee' => ['pause' => 'Tạm dừng', 'play' => 'Phát'],
     'carousel' => ['prev' => 'Slide trước', 'next' => 'Slide sau', 'pause' => 'Tạm dừng tự chạy', 'play' => 'Bật tự chạy', 'slide' => 'Slide {n} trên {total}', 'go' => 'Đến slide {n}'],
+    'lightbox' => ['close' => 'Đóng', 'prev' => 'Ảnh trước', 'next' => 'Ảnh sau', 'zoom' => 'Phóng to', 'counter' => '{n} trên {total}'],
     'empty' => ['title' => 'Chưa có dữ liệu'],
     'tag' => ['close' => 'Gỡ thẻ'],
     'list' => ['empty' => 'Không có dữ liệu'],
