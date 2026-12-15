@@ -1,7 +1,7 @@
 name: Examples site
 
 # Publishes the example harness (apps/docs: every Vue example and the rendered Blade examples) to GitHub Pages at
-# examples.element.ispa.tech. The documentation site (element.ispa.tech) embeds these pages in its component pages.
+# examples-element.ispa.tech. The documentation site (element.ispa.tech) embeds these pages in its component pages.
 
 on:
   push:
@@ -39,7 +39,7 @@ jobs:
       - run: php packages/blade/bin/render-examples.php
       # Again, now with the rendered Blade pages in public/, which the build copies and points at the built assets.
       - run: pnpm --filter @ispa-tech/element-docs build
-      - run: echo 'examples.element.ispa.tech' > apps/docs/dist/CNAME
+      - run: echo 'examples-element.ispa.tech' > apps/docs/dist/CNAME
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
