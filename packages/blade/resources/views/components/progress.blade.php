@@ -27,6 +27,9 @@
         default => $tones['primary'],
     };
     $label = round($value).'%';
+    // The line's fill is as wide as the track and slides back by the part not done, so a change animates `translate`,
+    // never `width` (expressive layer rule). The track clips it; RTL slides the other way.
+    $gap = (100 - $value).'%';
     $name = $attributes->has('aria-label') || $attributes->has('aria-labelledby') ? null : __('ispa-element::element.progress.label');
     $radius = 46;
     $circumference = 2 * M_PI * $radius;
@@ -45,7 +48,7 @@
 @else
     <div {{ $attributes->class('i-progress flex items-center gap-2')->merge(array_filter($aria)) }}>
         <div class="min-w-0 flex-1 overflow-hidden rounded-full bg-border {{ $size === 'small' ? 'h-1.5' : 'h-2' }}" data-part="track">
-            <div class="h-full rounded-full transition-[width] duration-slow ease-smooth motion-reduce:transition-none {{ $tone['bar'] }}" style="width: {{ $value }}%" data-part="bar"></div>
+            <div class="h-full w-full rounded-full -translate-x-(--gap) rtl:translate-x-(--gap) transition-[translate] duration-slow ease-smooth motion-reduce:transition-none {{ $tone['bar'] }}" style="--gap: {{ $gap }}" data-part="bar"></div>
         </div>
         @if ($showInfo)
             <span class="w-10 shrink-0 text-right text-sm text-ink-muted tabular-nums" data-part="info">{{ $label }}</span>

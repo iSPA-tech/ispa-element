@@ -20,7 +20,7 @@ aria:
   attributes: [aria-valuenow, aria-valuemin, aria-valuemax, aria-label]
 motion:
   - part: bar
-    property: [width, stroke-dashoffset]
+    property: [translate, stroke-dashoffset]
     duration: slow
     curve: smooth
     reduced: jumps to the new value
@@ -44,6 +44,8 @@ The ant-design `a-progress`, as a line or a circle.
 - `strokeColor` takes a token name only (`primary`, `success`, `warning`, `danger`, `info`): colours come from
   the tokens. A page that passed a hex colour to ant-design is listed by the codemod, to be fixed by hand.
 - `showInfo` shows the percentage: after the line, or in the middle of the circle.
+- The line's fill is as wide as the track and slides back by the part not done (`--gap`), so a new value animates
+  `translate`, never `width`; the track clips it. Right to left, it slides the other way.
 
 Give it a name with `aria-label` ("Upload", "Storage used"). Without one it is named by the string
 `ispa.progress.label`.

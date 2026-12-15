@@ -18,7 +18,21 @@ export const gateActions: Array<(page: Page) => Promise<void>> = [
       .poll(async () => {
         const track = (await bar.locator('[data-part="track"]').boundingBox())!
         const fill = (await bar.locator('[data-part="bar"]').boundingBox())!
-        return Math.abs(track.width - fill.width)
+        // The fill moves with `translate`: complete means it has slid back to the start of the track.
+        return Math.abs(track.width - fill.width) + Math.abs(track.x - fill.x)
+      })
+      .toBeLessThan(1)
+  },
+  // Start again: at 0 the fill has slid out of the track, so nothing of it shows.
+  async (page) => {
+    await page.getByRole('button', { name: 'Start again' }).click()
+    const bar = page.getByRole('progressbar', { name: 'Upload', exact: true })
+    await expect(bar).toHaveAttribute('aria-valuenow', '0')
+    await expect
+      .poll(async () => {
+        const track = (await bar.locator('[data-part="track"]').boundingBox())!
+        const fill = (await bar.locator('[data-part="bar"]').boundingBox())!
+        return fill.x + fill.width - track.x
       })
       .toBeLessThan(1)
   },

@@ -321,6 +321,23 @@ class ComponentsTest extends TestCase
         $this->assertSame('1.234,5', trim($dom('count')->query('//*[@data-part="value"]')->item(0)->textContent));
     }
 
+    public function test_progress_line_slides_its_fill_instead_of_animating_width(): void
+    {
+        $fill = fn (string $percent) => $this->dom($this->render('<x-ispa::progress :percent="'.$percent.'" />'))->query('//*[@data-part="bar"]')->item(0);
+        $bar = $fill('42.4');
+        $this->assertStringNotContainsString('width', $bar->getAttribute('style'));
+        $this->assertSame('--gap: 57.6%', $bar->getAttribute('style'));
+        foreach (['w-full', '-translate-x-(--gap)', 'rtl:translate-x-(--gap)', 'transition-[translate]', 'motion-reduce:transition-none'] as $class) {
+            $this->assertContains($class, explode(' ', $bar->getAttribute('class')));
+        }
+        $this->assertStringNotContainsString('transition-[width]', $bar->getAttribute('class'));
+        // The edges: nothing shows at 0%, the whole track at 100%.
+        $this->assertSame('--gap: 100%', $fill('0')->getAttribute('style'));
+        $this->assertSame('--gap: 100%', $fill('-5')->getAttribute('style'));
+        $this->assertSame('--gap: 0%', $fill('100')->getAttribute('style'));
+        $this->assertSame('--gap: 0%', $fill('180')->getAttribute('style'));
+    }
+
     public function test_button_renders_a_link_or_a_button(): void
     {
         $button = $this->root($this->render('<x-ispa::button native-type="submit" disabled>Save</x-ispa::button>'));
