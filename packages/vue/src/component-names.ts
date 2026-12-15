@@ -53,6 +53,7 @@ export const COMPONENT_NAMES = [
   'INotification',
   'IOtpInput',
   'IPagination',
+  'IPasswordStrength',
   'IPlanCompare',
   'IPopconfirm',
   'IPopover',

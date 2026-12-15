@@ -35,7 +35,7 @@ Alpine.start()
 
 Every element component except `chart` (run `php bin/check-parity.php` to list each contract with its Blade tag and example):
 
-- Navigation and content: `breadcrumb`, `image`, `text-effect`, `copy-button`, `logo-marquee`, `carousel` with `carousel-item`, `testimonial`, `lightbox`, `toc`, `banner`, `action-bar`, `rating-summary`, `command-palette`, `plan-compare`, `otp-input`, `back-to-top`, `reading-progress`, `sticky-header`.
+- Navigation and content: `breadcrumb`, `image`, `text-effect`, `copy-button`, `logo-marquee`, `carousel` with `carousel-item`, `testimonial`, `lightbox`, `toc`, `banner`, `action-bar`, `rating-summary`, `command-palette`, `plan-compare`, `otp-input`, `back-to-top`, `reading-progress`, `sticky-header`, `password-strength`.
 - Layout and display: `box`, `card`, `divider`, `descriptions` (`descriptions-item`), `list` (`list-item`, `list-item-meta`), `timeline` (`timeline-item`), `steps`, `statistic`, `progress`, `result`, `spin`, `skeleton`, `empty`, `count`, `stat-tile`, `stat-strip`, `attention-strip`, `pricing-toggle`.
 - Labels and feedback: `button`, `badge`, `badge-count`, `tag`, `avatar`, `icon`, `alert`, `toast`; imperative `$ispaConfirm`, `x-ispa-confirm` and `$ispaNotify` (no tag).
 - Form: `form`, `form-item`, `input`, `textarea`, `input-number`, `checkbox`, `checkbox-group`, `radio`, `radio-group`, `radio-button`, `select` (`select-option`, `select-opt-group`), `auto-complete`, `cascader`, `slider`, `rate`, `segmented`, `switch`, `date-picker`, `range-picker`, `time-picker`, `time-range-picker`, `upload`.

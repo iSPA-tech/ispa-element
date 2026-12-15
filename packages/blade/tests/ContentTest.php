@@ -582,4 +582,47 @@ class ContentTest extends TestCase
         $this->assertStringNotContainsString('shadow', $root->getAttribute('class'));
         $this->assertSame('header', $this->root($this->render('<x-ispa::sticky-header as="a b">Site</x-ispa::sticky-header>'))->tagName);
     }
+
+    public function test_password_strength_starts_empty_with_the_five_rules_and_the_level_words_for_the_script(): void
+    {
+        $html = $this->render('<x-ispa::password-strength for="pw" id="pw-hint" />');
+        $root = $this->root($html);
+        $dom = $this->dom($html);
+        $this->assertSame('pw-hint', $root->getAttribute('id'));
+        $this->assertSame('0', $root->getAttribute('data-level'));
+        $xData = $root->getAttribute('x-data');
+        $this->assertStringContainsString('ispaPasswordStrength(', $xData);
+        $this->assertStringContainsString('for', $xData);
+        $this->assertStringContainsString('pw', $xData);
+        $this->assertStringContainsString('Weak', $xData);
+        $this->assertStringContainsString('Strong', $xData);
+        $level = $dom->query('//*[@data-part="level"]')->item(0);
+        $this->assertSame('polite', $level->getAttribute('aria-live'));
+        $this->assertSame('', trim($level->textContent));
+        $this->assertSame('Password strength', trim($dom->query('//*[@data-part="label"]')->item(0)->textContent));
+        $this->assertSame(4, $dom->query('//*[@data-part="fill"]')->length);
+        $this->assertSame('true', $dom->query('//*[@data-part="meter"]')->item(0)->getAttribute('aria-hidden'));
+        $rules = $dom->query('//*[@data-part="rule"]');
+        $this->assertSame(5, $rules->length);
+        $this->assertSame('length', $rules->item(0)->getAttribute('data-rule'));
+        $this->assertSame('false', $rules->item(0)->getAttribute('data-met'));
+        $this->assertStringContainsString('At least 8 characters', $rules->item(0)->textContent);
+        $this->assertStringContainsString('not met', $rules->item(0)->textContent);
+    }
+
+    public function test_password_strength_min_length_rules_and_vietnamese_strings(): void
+    {
+        $html = $this->render('<x-ispa::password-strength for="pw" :min-length="12" :rules="[\'length\', \'symbol\', \'nope\']" />');
+        $dom = $this->dom($html);
+        $rules = $dom->query('//*[@data-part="rule"]');
+        $this->assertSame(2, $rules->length);
+        $this->assertSame('symbol', $rules->item(1)->getAttribute('data-rule'));
+        $this->assertStringContainsString('At least 12 characters', $rules->item(0)->textContent);
+        $this->assertStringContainsString('12', $this->root($html)->getAttribute('x-data'));
+
+        app()->setLocale('vi');
+        $vi = $this->render('<x-ispa::password-strength for="pw" />');
+        $this->assertStringContainsString('Ít nhất 8 ký tự', $vi);
+        $this->assertStringContainsString('Yếu', $this->root($vi)->getAttribute('x-data'));
+    }
 }

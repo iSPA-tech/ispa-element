@@ -24,7 +24,7 @@ abstract class TestCase extends Orchestra
         // Table and tree.
         'table', 'tree',
         // Navigation, media and content.
-        'breadcrumb', 'image', 'text-effect', 'copy-button', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial', 'lightbox', 'toc', 'banner', 'action-bar', 'rating-summary', 'command-palette', 'plan-compare', 'otp-input', 'back-to-top', 'reading-progress', 'sticky-header',
+        'breadcrumb', 'image', 'text-effect', 'copy-button', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial', 'lightbox', 'toc', 'banner', 'action-bar', 'rating-summary', 'command-palette', 'plan-compare', 'otp-input', 'back-to-top', 'reading-progress', 'sticky-header', 'password-strength',
         // Pickers, cascader and upload.
         'date-picker', 'range-picker', 'time-picker', 'time-range-picker', 'cascader', 'upload',
     ];
@@ -140,6 +140,7 @@ abstract class TestCase extends Orchestra
             'carousel-item' => "<x-ispa::carousel-item {$attributes}>One</x-ispa::carousel-item>",
             'testimonial' => "<x-ispa::testimonial quote=\"Great tool.\" author=\"Linh Tran\" role=\"Acme\" :rating=\"4.5\" {$attributes} />",
             'lightbox' => "<x-ispa::lightbox :items=\"[['src' => '/a.jpg', 'alt' => 'Sunrise', 'caption' => 'Sunrise'], ['src' => '/b.jpg', 'alt' => 'Street']]\" {$attributes} />",
+            'password-strength' => "<x-ispa::password-strength {$attributes} />",
             'back-to-top' => "<x-ispa::back-to-top {$attributes} />",
             'reading-progress' => "<x-ispa::reading-progress {$attributes} />",
             'sticky-header' => "<x-ispa::sticky-header {$attributes}>Site</x-ispa::sticky-header>",
