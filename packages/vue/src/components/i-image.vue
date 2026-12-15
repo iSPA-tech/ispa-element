@@ -58,7 +58,8 @@ onMounted(() => {
   if (!img.value) return
   stop = watchImage(img.value, (next) => {
     state.value = next
-    emit(next === 'loaded' ? 'load' : 'error')
+    if (next === 'loaded') emit('load')
+    else emit('error')
   })
 })
 onBeforeUnmount(() => stop?.())
