@@ -94,7 +94,7 @@ The three buttons are not tab stops: Tab goes from field to field, which is what
 ## In a form
 
 The field tells the form item around it about every change and blur, through the plugin option `formField`.
-With a form from another library, pass its form item context hook (for example `Form.useInjectFormItemContext`); the item's rules then run, and its error state colours the field. `status` (`error` or `warning`) sets the state by hand
+Inside another form, pass that form's item context hook as `formField`; the item's rules then run, and its error state colours the field. `status` (`error` or `warning`) sets the state by hand
 and wins over the form item.
 
 ## Attributes
