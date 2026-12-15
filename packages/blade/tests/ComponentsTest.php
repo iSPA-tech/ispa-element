@@ -75,6 +75,9 @@ class ComponentsTest extends TestCase
         ],
     ];
 
+    /** Attributes a component needs before any single contract prop can be tried alone (image needs a size). */
+    private const BASE_ATTRIBUTES = ['image' => 'ratio="16/9"'];
+
     public static function components(): array
     {
         return array_combine(self::COMPONENTS, array_map(fn (string $id) => [$id], self::COMPONENTS));
@@ -244,9 +247,10 @@ class ComponentsTest extends TestCase
             // The component renders with the prop set, and the prop does not leak into the markup as an attribute.
             $value = $this->sampleValue($id, $name, $spec);
             $kebab = strtolower(preg_replace('/(?<!^)[A-Z]/', '-$0', $name));
-            $html = $this->render("<x-ispa::{$id} :{$kebab}=\"\$value\">Text</x-ispa::{$id}>", ['value' => $value]);
+            $base = $kebab === 'ratio' ? '' : (self::BASE_ATTRIBUTES[$id] ?? '');
+            $html = $this->render("<x-ispa::{$id} {$base} :{$kebab}=\"\$value\">Text</x-ispa::{$id}>", ['value' => $value]);
             if (is_string($value) && str_starts_with($value, 'zz-')) {
-                $this->assertStringNotContainsString(" {$kebab}=\"{$value}\"", str_replace(['title="zz-', 'aria-label="zz-', 'href="zz-', 'src="zz-', 'type="zz-', 'placeholder="zz-', 'name="zz-', 'value="zz-', 'accept="zz-', 'action="zz-'], 'ok="zz-', $html), "{$id}: {$name} leaked as an attribute");
+                $this->assertStringNotContainsString(" {$kebab}=\"{$value}\"", str_replace(['title="zz-', 'aria-label="zz-', 'href="zz-', 'src="zz-', 'alt="zz-', 'srcset="zz-', 'sizes="zz-', 'type="zz-', 'placeholder="zz-', 'name="zz-', 'value="zz-', 'accept="zz-', 'action="zz-'], 'ok="zz-', $html), "{$id}: {$name} leaked as an attribute");
             }
         }
         $this->addToAssertionCount(1);

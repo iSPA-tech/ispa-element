@@ -27,3 +27,4 @@ export {
 } from './tree.ts'
 export { ratioOf, sliderKey, snapToStep, valueAtRatio } from './slider.ts'
 export { acceptsFile, sendFile, type SendOptions, type UploadFailure, type UploadResult } from './upload.ts'
+export { watchImage } from './image.ts'

@@ -31,6 +31,7 @@ export const COMPONENT_NAMES = [
   'IForm',
   'IFormItem',
   'IIcon',
+  'IImage',
   'IInput',
   'IInputNumber',
   'IList',

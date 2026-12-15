@@ -6,6 +6,7 @@ return [
     'badge' => ['remove' => 'Gỡ thẻ'],
     'toast' => ['dismiss' => 'Đóng thông báo'],
     'breadcrumb' => ['label' => 'Đường dẫn'],
+    'image' => ['error' => 'Không tải được ảnh'],
     'empty' => ['title' => 'Chưa có dữ liệu'],
     'tag' => ['close' => 'Gỡ thẻ'],
     'list' => ['empty' => 'Không có dữ liệu'],

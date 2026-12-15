@@ -6,6 +6,7 @@ return [
     'badge' => ['remove' => 'Remove'],
     'toast' => ['dismiss' => 'Dismiss'],
     'breadcrumb' => ['label' => 'Breadcrumb'],
+    'image' => ['error' => 'Image unavailable'],
     'empty' => ['title' => 'Nothing here yet'],
     'tag' => ['close' => 'Close'],
     'list' => ['empty' => 'No data'],

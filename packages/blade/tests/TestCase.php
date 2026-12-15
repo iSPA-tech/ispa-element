@@ -24,7 +24,7 @@ abstract class TestCase extends Orchestra
         // Table and tree.
         'table', 'tree',
         // Navigation, media and content.
-        'breadcrumb',
+        'breadcrumb', 'image',
         // Pickers, cascader and upload.
         'date-picker', 'range-picker', 'time-picker', 'time-range-picker', 'cascader', 'upload',
     ];
@@ -133,6 +133,7 @@ abstract class TestCase extends Orchestra
             'upload' => "<x-ispa::upload name=\"docs\" {$attributes} />",
             'pricing-toggle' => "<x-ispa::pricing-toggle :plan=\"1\" yearly-note=\"2 months free\" :plans=\"[['name' => 'Basic', 'hint' => 'One workspace', 'monthly' => 199000, 'yearly' => 166000, 'features' => ['3 projects']], ['name' => 'Pro', 'monthly' => 399000, 'yearly' => 333000, 'features' => ['Unlimited projects', 'Priority support'], 'recommended' => true]]\" {$attributes}><x-slot:action><button type=\"button\">Start</button></x-slot:action></x-ispa::pricing-toggle>",
             'breadcrumb' => "<x-ispa::breadcrumb :items=\"[['label' => 'Home', 'href' => '/'], ['label' => 'Courses', 'href' => '/courses'], ['label' => 'Intro']]\" {$attributes} />",
+            'image' => "<x-ispa::image src=\"/a.jpg\" alt=\"A lake\" :width=\"640\" :height=\"360\" {$attributes} />",
         };
     }
 }

@@ -17,6 +17,7 @@ import { ispaAutoComplete } from './auto-complete.ts'
 import { ispaCascader } from './cascader.ts'
 import { ispaDatePicker } from './date-picker.ts'
 import { count } from './count.ts'
+import { ispaImage } from './image.ts'
 import { ispaInputNumber } from './input-number.ts'
 import { ispaPricingToggle } from './pricing-toggle.ts'
 import { reveal } from './reveal.ts'
@@ -48,7 +49,7 @@ const magicToast = {
  * Registers:
  * - directives `x-ispa-reveal`, `x-ispa-count` and `x-ispa-confirm`;
  * - data components `ispaSegmented`, `ispaSwitch`, `ispaAlert`, `ispaToast`, `ispaPricingToggle`, `ispaInputNumber`, `ispaSelect`,
- *   `ispaAutoComplete`, `ispaSlider`, `ispaTabs`, `ispaCollapse`, `ispaDropdown`, `ispaMenu`, `ispaPopover`, `ispaPopconfirm`,
+ *   `ispaAutoComplete`, `ispaSlider`, `ispaImage`, `ispaTabs`, `ispaCollapse`, `ispaDropdown`, `ispaMenu`, `ispaPopover`, `ispaPopconfirm`,
  *   `ispaDialog`, `ispaTable`, `ispaTree`, `ispaDatePicker`, `ispaTimePicker`, `ispaCascader` and `ispaUpload`;
  * - magics `$ispaToast`, `$ispaConfirm` and `$ispaNotify`.
  * The Blade components use all of them. Put `<x-ispa::strings />` in the layout for the texts that JavaScript builds.
@@ -56,6 +57,7 @@ const magicToast = {
 export default function IspaAlpine(Alpine: Alpine): void {
   Alpine.directive('ispa-reveal', reveal)
   Alpine.directive('ispa-count', count)
+  Alpine.data('ispaImage', ispaImage)
   Alpine.data('ispaSegmented', ispaSegmented)
   Alpine.data('ispaSwitch', ispaSwitch)
   Alpine.data('ispaAlert', ispaAlert)
@@ -102,6 +104,7 @@ export { ispaDatePicker } from './date-picker.ts'
 export { ispaTimePicker } from './time-picker.ts'
 export { ispaTree } from './tree.ts'
 export { ispaUpload } from './upload.ts'
+export { ispaImage } from './image.ts'
 export { ispaInputNumber } from './input-number.ts'
 export { ispaSelect } from './select.ts'
 export { ispaSlider } from './slider.ts'
