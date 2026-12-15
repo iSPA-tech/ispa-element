@@ -13,6 +13,7 @@ return [
     'carousel' => ['prev' => 'Previous slide', 'next' => 'Next slide', 'pause' => 'Pause autoplay', 'play' => 'Start autoplay', 'slide' => 'Slide {n} of {total}', 'go' => 'Go to slide {n}'],
     'lightbox' => ['close' => 'Close', 'prev' => 'Previous image', 'next' => 'Next image', 'zoom' => 'Zoom', 'counter' => '{n} of {total}'],
     'toc' => ['title' => 'On this page', 'toggle' => 'Show contents'],
+    'banner' => ['close' => 'Close'],
     'empty' => ['title' => 'Nothing here yet'],
     'tag' => ['close' => 'Close'],
     'list' => ['empty' => 'No data'],

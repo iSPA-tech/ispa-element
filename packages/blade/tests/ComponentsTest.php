@@ -77,6 +77,8 @@ class ComponentsTest extends TestCase
 
     /** Attributes a component needs before any single contract prop can be tried alone (image needs a size). */
     private const BASE_ATTRIBUTES = ['image' => 'ratio="16/9"'];
+    // Written hidden on purpose: the script shows them after reading storage, so a cached page stays cacheable.
+    private const SERVER_HIDDEN = ['banner', 'action-bar'];
 
     public static function components(): array
     {
@@ -91,7 +93,9 @@ class ComponentsTest extends TestCase
 
         // Nothing waits for JavaScript to become visible.
         $this->assertStringNotContainsString('x-cloak', $html);
-        $this->assertFalse($root->hasAttribute('hidden'), 'the root is hidden');
+        if (! in_array($id, self::SERVER_HIDDEN, true)) {
+            $this->assertFalse($root->hasAttribute('hidden'), 'the root is hidden');
+        }
         $this->assertStringNotContainsString('display:', (string) $root->getAttribute('style'));
         $this->assertDoesNotMatchRegularExpression('/\{\{|\}\}/', $html, 'an Alpine or Blade expression was left in the text');
     }

@@ -291,4 +291,36 @@ class ContentTest extends TestCase
         $this->assertSame('', trim($this->render('<x-ispa::toc :items="[]" />')));
         $this->assertSame('', trim($this->render('<x-ispa::toc :items="[1, 2, [\'id\' => \'x\']]" />')));
     }
+
+    public function test_banner_is_written_hidden_and_fixed_with_roles_by_variant(): void
+    {
+        $announcement = $this->root($this->render('<x-ispa::banner label="News">We launched.</x-ispa::banner>'));
+        $this->assertTrue($announcement->hasAttribute('hidden'), 'hidden in the server markup so a cached page stays cacheable');
+        $this->assertSame('region', $announcement->getAttribute('role'));
+        $this->assertSame('News', $announcement->getAttribute('aria-label'));
+        $this->assertStringContainsString('fixed', $announcement->getAttribute('class'));
+        $this->assertStringContainsString('top-0', $announcement->getAttribute('class'));
+
+        $consent = $this->root($this->render('<x-ispa::banner variant="consent" storage-key="cookies">Cookies.</x-ispa::banner>'));
+        $this->assertSame('dialog', $consent->getAttribute('role'));
+        $this->assertSame('false', $consent->getAttribute('aria-modal'));
+        $this->assertStringContainsString('bottom-0', $consent->getAttribute('class'));
+        $this->assertStringContainsString('\\u0022variant\\u0022:\\u0022consent\\u0022', $consent->getAttribute('x-data'));
+        $this->assertStringContainsString('\\u0022key\\u0022:\\u0022cookies\\u0022', $consent->getAttribute('x-data'));
+
+        $popup = $this->root($this->render('<x-ispa::banner variant="popup" placement="bottom-start" :dismiss-for="1">Hi</x-ispa::banner>'));
+        $this->assertStringContainsString('left-4', $popup->getAttribute('class'));
+        $this->assertStringContainsString('\\u0022days\\u0022:1', $popup->getAttribute('x-data'));
+    }
+
+    public function test_banner_actions_slot_and_close_button(): void
+    {
+        $html = $this->render('<x-ispa::banner variant="consent">Cookies.<x-slot:actions><button type="button" x-on:click="close()">OK</button></x-slot:actions></x-ispa::banner>');
+        $dom = $this->dom($html);
+        $this->assertSame('OK', trim($dom->query('//*[@data-part="actions"]/button')->item(0)->textContent));
+        $this->assertSame(1, $dom->query('//*[@data-part="close"]')->length);
+        $none = $this->dom($this->render('<x-ispa::banner :dismissible="false">Hi</x-ispa::banner>'));
+        $this->assertSame(0, $none->query('//*[@data-part="close"]')->length);
+        $this->assertSame(0, $none->query('//*[@data-part="actions"]')->length);
+    }
 }

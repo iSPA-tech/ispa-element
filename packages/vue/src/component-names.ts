@@ -9,6 +9,7 @@ export const COMPONENT_NAMES = [
   'IAvatar',
   'IBadge',
   'IBadgeCount',
+  'IBanner',
   'IBox',
   'IBreadcrumb',
   'IButton',
