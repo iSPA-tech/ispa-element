@@ -5,6 +5,7 @@ return [
     'alert' => ['dismiss' => 'Dismiss'],
     'badge' => ['remove' => 'Remove'],
     'toast' => ['dismiss' => 'Dismiss'],
+    'breadcrumb' => ['label' => 'Breadcrumb'],
     'empty' => ['title' => 'Nothing here yet'],
     'tag' => ['close' => 'Close'],
     'list' => ['empty' => 'No data'],

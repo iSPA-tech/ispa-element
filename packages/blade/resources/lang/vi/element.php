@@ -5,6 +5,7 @@ return [
     'alert' => ['dismiss' => 'Đóng'],
     'badge' => ['remove' => 'Gỡ thẻ'],
     'toast' => ['dismiss' => 'Đóng thông báo'],
+    'breadcrumb' => ['label' => 'Đường dẫn'],
     'empty' => ['title' => 'Chưa có dữ liệu'],
     'tag' => ['close' => 'Gỡ thẻ'],
     'list' => ['empty' => 'Không có dữ liệu'],

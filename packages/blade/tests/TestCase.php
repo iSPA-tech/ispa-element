@@ -23,6 +23,8 @@ abstract class TestCase extends Orchestra
         'collapse', 'collapse-panel', 'tabs', 'tab-panel', 'pagination', 'dropdown', 'menu', 'menu-item', 'menu-divider', 'tooltip', 'popover', 'popconfirm', 'modal', 'drawer',
         // Table and tree.
         'table', 'tree',
+        // Navigation, media and content.
+        'breadcrumb',
         // Pickers, cascader and upload.
         'date-picker', 'range-picker', 'time-picker', 'time-range-picker', 'cascader', 'upload',
     ];
@@ -130,6 +132,7 @@ abstract class TestCase extends Orchestra
             'cascader' => "<x-ispa::cascader name=\"area\" :options=\"[['value' => 1, 'label' => 'A', 'children' => [['value' => 11, 'label' => 'B']]]]\" {$attributes} />",
             'upload' => "<x-ispa::upload name=\"docs\" {$attributes} />",
             'pricing-toggle' => "<x-ispa::pricing-toggle :plan=\"1\" yearly-note=\"2 months free\" :plans=\"[['name' => 'Basic', 'hint' => 'One workspace', 'monthly' => 199000, 'yearly' => 166000, 'features' => ['3 projects']], ['name' => 'Pro', 'monthly' => 399000, 'yearly' => 333000, 'features' => ['Unlimited projects', 'Priority support'], 'recommended' => true]]\" {$attributes}><x-slot:action><button type=\"button\">Start</button></x-slot:action></x-ispa::pricing-toggle>",
+            'breadcrumb' => "<x-ispa::breadcrumb :items=\"[['label' => 'Home', 'href' => '/'], ['label' => 'Courses', 'href' => '/courses'], ['label' => 'Intro']]\" {$attributes} />",
         };
     }
 }
