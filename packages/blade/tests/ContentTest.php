@@ -1,0 +1,116 @@
+<?php
+
+namespace IspaTech\Element\Blade\Tests;
+
+class ContentTest extends TestCase
+{
+    public function test_text_effect_has_the_whole_text_and_no_bare_hiding_class_for_every_effect(): void
+    {
+        foreach (['mask', 'words', 'highlight', 'rotate'] as $effect) {
+            $html = $this->render('<x-ispa::text-effect :effect="$effect" :text="$text" :words="[\'fast\', \'calm\']" />', ['effect' => $effect, 'text' => $effect === 'rotate' ? 'Build {word} sites' : 'Build sites that feel alive']);
+            $plain = trim(preg_replace('/\s+/', ' ', strip_tags($html)));
+            $this->assertStringContainsString($effect === 'rotate' ? 'Build fast sites' : 'Build sites that feel alive', $plain, $effect);
+            preg_match_all('/class="([^"]*)"/', $html, $matches);
+            $bare = array_intersect(explode(' ', implode(' ', $matches[1])), ['opacity-0', 'invisible', 'hidden', 'translate-y-full', 'scale-x-0']);
+            $this->assertSame([], array_values($bare), $effect);
+            $this->assertSame('', $this->root($html)->getAttribute('x-cloak'));
+            $this->assertTrue($this->root($html)->hasAttribute('x-ispa-reveal'), $effect.': reveal directive');
+        }
+    }
+
+    public function test_text_effect_words_wrap_each_word_and_cap_the_stagger(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::text-effect text="Build sites that feel alive" />'));
+        $this->assertSame(['Build', 'sites', 'that', 'feel', 'alive'], array_map(fn ($n) => $n->textContent, iterator_to_array($dom->query('//*[@data-part="word"]'))));
+        $this->assertSame('Build sites that feel alive', trim($dom->query('//body/*')->item(0)->textContent));
+        $this->assertStringContainsString('--d: 120ms', $dom->query('//*[@data-part="word"]')->item(2)->getAttribute('style'));
+
+        $long = $this->dom($this->render('<x-ispa::text-effect :text="$t" />', ['t' => implode(' ', array_map(fn ($i) => "w{$i}", range(0, 19)))]));
+        $this->assertStringContainsString('--d: 660ms', $long->query('//*[@data-part="word"]')->item(19)->getAttribute('style'));
+    }
+
+    public function test_text_effect_mask_highlight_and_tag(): void
+    {
+        $mask = $this->dom($this->render('<x-ispa::text-effect effect="mask" :text="$t" />', ['t' => "First line\nSecond line"]));
+        $this->assertSame(['First line', 'Second line'], array_map(fn ($n) => trim($n->textContent), iterator_to_array($mask->query('//*[@data-part="line"]'))));
+
+        $this->assertSame('Build sites', trim($this->dom($this->render('<x-ispa::text-effect effect="highlight" text="Build sites" />'))->query('//mark')->item(0)->textContent));
+        $this->assertSame('h1', $this->root($this->render('<x-ispa::text-effect as="h1" text="Hi" />'))->tagName);
+        $this->assertSame('span', $this->root($this->render('<x-ispa::text-effect text="Hi" />'))->tagName);
+        $this->assertSame('span', $this->root($this->render('<x-ispa::text-effect as="script><img" text="Hi" />'))->tagName, 'an unsafe tag name falls back to span');
+    }
+
+    public function test_text_effect_escapes_text_and_handles_empty(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::text-effect :text="$t" />', ['t' => '<b>x</b> & y']));
+        $this->assertSame(0, $dom->query('//b')->length);
+        $this->assertSame('<b>x</b> & y', trim($dom->query('//body/*')->item(0)->textContent));
+        $this->assertSame('', trim($this->root($this->render('<x-ispa::text-effect text="" />'))->textContent));
+    }
+
+    public function test_text_effect_rotate(): void
+    {
+        $still = $this->dom($this->render('<x-ispa::text-effect effect="rotate" text="Sites that feel {word}" :words="[\'alive\', \'calm\']" />'));
+        $this->assertSame('alive', trim($still->query('//*[@data-part="rotating-word"]')->item(0)->textContent));
+        $this->assertSame(0, $still->query('//button | //*[@data-part="list"]')->length);
+        $this->assertFalse($still->query('//*[@data-part="rotating-word"]')->item(0)->hasAttribute('aria-hidden'));
+        $this->assertSame('Sites that feel alive', trim($still->query('//body/*')->item(0)->textContent));
+
+        $auto = $this->dom($this->render('<x-ispa::text-effect effect="rotate" autoplay :interval="1000" text="Sites that feel {word}" :words="[\'alive\', \'calm\', \'fast\']" />'));
+        $root = $auto->query('//body/*')->item(0);
+        $this->assertSame('ispaTextEffect({ interval: 1000 })', $root->getAttribute('x-data'));
+        $this->assertSame('["alive","calm","fast"]', $root->getAttribute('data-words'));
+        $this->assertSame('alive, calm, fast', trim($auto->query('//*[@data-part="list"]')->item(0)->textContent));
+        $this->assertSame('true', $auto->query('//*[@data-part="rotating-word"]')->item(0)->getAttribute('aria-hidden'));
+        $button = $auto->query('//button')->item(0);
+        $this->assertSame('false', $button->getAttribute('aria-pressed'));
+        $this->assertSame('Pause the rotating word', $button->getAttribute('aria-label'));
+        $this->assertTrue($button->hasAttribute('hidden'), 'the button waits for Alpine to show it');
+
+        $noToken = $this->dom($this->render('<x-ispa::text-effect effect="rotate" text="We build" :words="[\'fast\']" />'));
+        $this->assertSame('We build fast', trim($noToken->query('//body/*')->item(0)->textContent));
+    }
+
+    public function test_copy_button_renders_the_idle_state_and_its_script_config(): void
+    {
+        $html = $this->render('<x-ispa::copy-button value="sk_live_123" :timeout="1500" />');
+        $dom = $this->dom($html);
+        $root = $dom->query('//body/*')->item(0);
+
+        $this->assertSame('idle', $root->getAttribute('data-state'));
+        $this->assertStringContainsString('ispaCopyButton(', $root->getAttribute('x-data'));
+        $this->assertStringContainsString('1500', $root->getAttribute('x-data'));
+        $this->assertSame(['idle' => 'Copy', 'copied' => 'Copied', 'failed' => 'Copy failed, select the text'], json_decode($root->getAttribute('data-labels'), true));
+        $this->assertSame('Copy', trim($dom->query('//button//*[@data-part="label"]')->item(0)->textContent));
+        $this->assertSame('button', $dom->query('//button')->item(0)->getAttribute('type'));
+        $live = $dom->query('//*[@data-part="live-region"]')->item(0);
+        $this->assertSame('polite', $live->getAttribute('aria-live'));
+        $this->assertStringContainsString('sr-only', $live->getAttribute('class'));
+    }
+
+    public function test_copy_button_labels_follow_the_page_language_and_props(): void
+    {
+        $this->app->setLocale('vi');
+        $labels = json_decode($this->root($this->render('<x-ispa::copy-button value="x" />'))->getAttribute('data-labels'), true);
+        $this->assertSame('Đã sao chép', $labels['copied']);
+
+        $custom = $this->root($this->render('<x-ispa::copy-button value="x" label="Copy key" copied-label="Done" failed-label="Nope" />'));
+        $this->assertSame(['idle' => 'Copy key', 'copied' => 'Done', 'failed' => 'Nope'], json_decode($custom->getAttribute('data-labels'), true));
+    }
+
+    public function test_copy_button_slot_replaces_the_label_and_label_names_the_button(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::copy-button value="x" label="Copy API key"><span class="sr-only">icon only</span></x-ispa::copy-button>'));
+        $this->assertSame('Copy API key', $dom->query('//button')->item(0)->getAttribute('aria-label'));
+        $this->assertSame(0, $dom->query('//*[@data-part="label"]')->length);
+    }
+
+    public function test_copy_button_passes_target_variant_size_and_disabled(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::copy-button target="#cmd" variant="primary" size="md" disabled />'));
+        $this->assertStringContainsString('#cmd', $dom->query('//body/*')->item(0)->getAttribute('x-data'));
+        $button = $dom->query('//button')->item(0);
+        $this->assertStringContainsString('bg-primary', $button->getAttribute('class'));
+        $this->assertTrue($button->hasAttribute('disabled'));
+    }
+}

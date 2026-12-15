@@ -7,6 +7,8 @@ return [
     'toast' => ['dismiss' => 'Dismiss'],
     'breadcrumb' => ['label' => 'Breadcrumb'],
     'image' => ['error' => 'Image unavailable'],
+    'text_effect' => ['pause' => 'Pause the rotating word'],
+    'copy' => ['copy' => 'Copy', 'copied' => 'Copied', 'failed' => 'Copy failed, select the text'],
     'empty' => ['title' => 'Nothing here yet'],
     'tag' => ['close' => 'Close'],
     'list' => ['empty' => 'No data'],
