@@ -513,4 +513,29 @@ class ContentTest extends TestCase
         $this->assertStringContainsString('ispaOtp', $this->root($html)->getAttribute('x-data'));
         $this->assertSame(0, $this->dom($this->render('<x-ispa::otp-input :length="0" />'))->query('//*[@data-part="cell"]')->length);
     }
+
+    public function test_back_to_top_starts_hidden_and_out_of_reach_until_the_script_shows_it(): void
+    {
+        $button = $this->root($this->render('<x-ispa::back-to-top />'));
+        $this->assertSame('button', $button->tagName);
+        $this->assertSame('button', $button->getAttribute('type'));
+        $this->assertSame('Back to top', $button->getAttribute('aria-label'));
+        $this->assertSame('hidden', $button->getAttribute('data-state'));
+        $this->assertSame('-1', $button->getAttribute('tabindex'));
+        $this->assertSame('true', $button->getAttribute('aria-hidden'));
+        $this->assertStringContainsString('end-4', $button->getAttribute('class'));
+        $this->assertStringContainsString('ispaBackToTop(', $button->getAttribute('x-data'));
+        $this->assertStringContainsString('400', $button->getAttribute('x-data'));
+    }
+
+    public function test_back_to_top_options_label_position_threshold_and_ring(): void
+    {
+        $html = $this->render('<x-ispa::back-to-top position="start" label="Lên đầu trang" :threshold="900" progress />');
+        $button = $this->root($html);
+        $this->assertSame('Lên đầu trang', $button->getAttribute('aria-label'));
+        $this->assertStringContainsString('start-4', $button->getAttribute('class'));
+        $this->assertStringContainsString('900', $button->getAttribute('x-data'));
+        $this->assertSame(1, $this->dom($html)->query('//*[@data-part="ring-bar"]')->length);
+        $this->assertSame(0, $this->dom($this->render('<x-ispa::back-to-top />'))->query('//*[@data-part="ring"]')->length);
+    }
 }

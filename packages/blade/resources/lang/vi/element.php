@@ -12,6 +12,7 @@ return [
     'logo_marquee' => ['pause' => 'Tạm dừng', 'play' => 'Phát'],
     'carousel' => ['prev' => 'Slide trước', 'next' => 'Slide sau', 'pause' => 'Tạm dừng tự chạy', 'play' => 'Bật tự chạy', 'slide' => 'Slide {n} trên {total}', 'go' => 'Đến slide {n}'],
     'lightbox' => ['close' => 'Đóng', 'prev' => 'Ảnh trước', 'next' => 'Ảnh sau', 'zoom' => 'Phóng to', 'counter' => '{n} trên {total}'],
+    'back_to_top' => ['label' => 'Lên đầu trang'],
     'toc' => ['title' => 'Trong trang này', 'toggle' => 'Hiện mục lục'],
     'otp_input' => ['label' => 'Mã xác minh'],
     'plan_compare' => ['differences' => 'Chỉ hiện điểm khác nhau', 'included' => 'Có', 'not_included' => 'Không có', 'seats' => 'Số tài khoản', 'total' => 'Tổng cộng', 'recommended' => 'Nên chọn', 'label' => 'So sánh các gói'],

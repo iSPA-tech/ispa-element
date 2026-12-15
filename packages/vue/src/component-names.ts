@@ -8,6 +8,7 @@ export const COMPONENT_NAMES = [
   'IAttentionStrip',
   'IAutoComplete',
   'IAvatar',
+  'IBackToTop',
   'IBadge',
   'IBadgeCount',
   'IBanner',

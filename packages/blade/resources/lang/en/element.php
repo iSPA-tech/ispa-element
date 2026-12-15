@@ -12,6 +12,7 @@ return [
     'logo_marquee' => ['pause' => 'Pause', 'play' => 'Play'],
     'carousel' => ['prev' => 'Previous slide', 'next' => 'Next slide', 'pause' => 'Pause autoplay', 'play' => 'Start autoplay', 'slide' => 'Slide {n} of {total}', 'go' => 'Go to slide {n}'],
     'lightbox' => ['close' => 'Close', 'prev' => 'Previous image', 'next' => 'Next image', 'zoom' => 'Zoom', 'counter' => '{n} of {total}'],
+    'back_to_top' => ['label' => 'Back to top'],
     'toc' => ['title' => 'On this page', 'toggle' => 'Show contents'],
     'otp_input' => ['label' => 'Verification code'],
     'plan_compare' => ['differences' => 'Show differences only', 'included' => 'Included', 'not_included' => 'Not included', 'seats' => 'Seats', 'total' => 'Total', 'recommended' => 'Recommended', 'label' => 'Compare plans'],
