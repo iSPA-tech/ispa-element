@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { h } from 'vue'
 
-// What the ant-design-vue button styles become: link and dashed variants, and the danger and ghost modifiers.
+// The button styles: link and dashed variants, and the danger and ghost modifiers.
 const plus = () => h('svg', { class: 'size-3.5', viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'aria-hidden': 'true' }, [h('path', { d: 'M8 3v10M3 8h10' })])
 const sizes = ['xs', 'sm', 'base', 'md', 'lg'] as const
 </script>
