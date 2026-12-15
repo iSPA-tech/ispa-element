@@ -82,6 +82,7 @@ export const COMPONENT_NAMES = [
   'ITimeline',
   'ITimelineItem',
   'IToast',
+  'IToc',
   'ITooltip',
   'ITree',
   'IUpload',

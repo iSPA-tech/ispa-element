@@ -22,6 +22,7 @@ import { ispaCopyButton } from './copy-button.ts'
 import { ispaMarquee } from './marquee.ts'
 import { ispaCarousel } from './carousel.ts'
 import { ispaLightbox } from './lightbox.ts'
+import { ispaToc } from './toc.ts'
 import { ispaImage } from './image.ts'
 import { ispaInputNumber } from './input-number.ts'
 import { ispaPricingToggle } from './pricing-toggle.ts'
@@ -54,7 +55,7 @@ const magicToast = {
  * Registers:
  * - directives `x-ispa-reveal`, `x-ispa-count` and `x-ispa-confirm`;
  * - data components `ispaSegmented`, `ispaSwitch`, `ispaAlert`, `ispaToast`, `ispaPricingToggle`, `ispaInputNumber`, `ispaSelect`,
- *   `ispaAutoComplete`, `ispaSlider`, `ispaImage`, `ispaTextEffect`, `ispaCopyButton`, `ispaMarquee`, `ispaCarousel`, `ispaLightbox`, `ispaTabs`, `ispaCollapse`, `ispaDropdown`, `ispaMenu`, `ispaPopover`, `ispaPopconfirm`,
+ *   `ispaAutoComplete`, `ispaSlider`, `ispaImage`, `ispaTextEffect`, `ispaCopyButton`, `ispaMarquee`, `ispaCarousel`, `ispaLightbox`, `ispaToc`, `ispaTabs`, `ispaCollapse`, `ispaDropdown`, `ispaMenu`, `ispaPopover`, `ispaPopconfirm`,
  *   `ispaDialog`, `ispaTable`, `ispaTree`, `ispaDatePicker`, `ispaTimePicker`, `ispaCascader` and `ispaUpload`;
  * - magics `$ispaToast`, `$ispaConfirm` and `$ispaNotify`.
  * The Blade components use all of them. Put `<x-ispa::strings />` in the layout for the texts that JavaScript builds.
@@ -67,6 +68,7 @@ export default function IspaAlpine(Alpine: Alpine): void {
   Alpine.data('ispaMarquee', ispaMarquee)
   Alpine.data('ispaCarousel', ispaCarousel)
   Alpine.data('ispaLightbox', ispaLightbox)
+  Alpine.data('ispaToc', ispaToc)
   Alpine.data('ispaTextEffect', ispaTextEffect)
   Alpine.data('ispaSegmented', ispaSegmented)
   Alpine.data('ispaSwitch', ispaSwitch)
@@ -118,6 +120,7 @@ export { ispaUpload } from './upload.ts'
 export { ispaCopyButton, type CopyButtonOptions } from './copy-button.ts'
 export { ispaMarquee } from './marquee.ts'
 export { ispaLightbox } from './lightbox.ts'
+export { ispaToc } from './toc.ts'
 export { ispaCarousel, type CarouselOptions as AlpineCarouselOptions } from './carousel.ts'
 export { ispaImage } from './image.ts'
 export { ispaInputNumber } from './input-number.ts'

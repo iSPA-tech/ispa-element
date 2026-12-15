@@ -24,7 +24,7 @@ abstract class TestCase extends Orchestra
         // Table and tree.
         'table', 'tree',
         // Navigation, media and content.
-        'breadcrumb', 'image', 'text-effect', 'copy-button', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial', 'lightbox',
+        'breadcrumb', 'image', 'text-effect', 'copy-button', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial', 'lightbox', 'toc',
         // Pickers, cascader and upload.
         'date-picker', 'range-picker', 'time-picker', 'time-range-picker', 'cascader', 'upload',
     ];
@@ -140,6 +140,7 @@ abstract class TestCase extends Orchestra
             'carousel-item' => "<x-ispa::carousel-item {$attributes}>One</x-ispa::carousel-item>",
             'testimonial' => "<x-ispa::testimonial quote=\"Great tool.\" author=\"Linh Tran\" role=\"Acme\" :rating=\"4.5\" {$attributes} />",
             'lightbox' => "<x-ispa::lightbox :items=\"[['src' => '/a.jpg', 'alt' => 'Sunrise', 'caption' => 'Sunrise'], ['src' => '/b.jpg', 'alt' => 'Street']]\" {$attributes} />",
+            'toc' => "<x-ispa::toc :items=\"[['id' => 'intro', 'label' => 'Intro'], ['id' => 'setup', 'label' => 'Setup', 'level' => 3]]\" {$attributes} />",
             'logo-marquee' => "<x-ispa::logo-marquee {$attributes}><img src=\"/a.svg\" alt=\"Acme\" /></x-ispa::logo-marquee>",
         };
     }

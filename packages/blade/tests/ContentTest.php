@@ -266,4 +266,29 @@ class ContentTest extends TestCase
         $junk = $this->dom($this->render('<x-ispa::lightbox :items="[1, 2, 3, [\'alt\' => \'no src\']]" />'));
         $this->assertSame(0, $junk->query('//a')->length);
     }
+
+    public function test_toc_is_a_navigation_of_real_anchors_with_a_toggle_that_the_script_reveals(): void
+    {
+        $items = [['id' => 'intro', 'label' => 'Intro'], ['id' => 'setup', 'label' => 'Setup', 'level' => 2], ['id' => 'keys', 'label' => 'Keys', 'level' => 3]];
+        $html = $this->render('<x-ispa::toc :items="$items" />', ['items' => $items]);
+        $dom = $this->dom($html);
+        $this->assertSame('nav', $this->root($html)->tagName);
+        $this->assertSame('On this page', $this->root($html)->getAttribute('aria-label'));
+        $links = $dom->query('//a[@data-part="link"]');
+        $this->assertSame(['#intro', '#setup', '#keys'], array_map(fn ($a) => $a->getAttribute('href'), iterator_to_array($links)));
+        $this->assertStringContainsString('pl-6', $links->item(2)->getAttribute('class'));
+        $this->assertStringNotContainsString('pl-6', $links->item(0)->getAttribute('class'));
+        $list = $dom->query('//*[@data-part="list"]')->item(0);
+        $button = $dom->query('//button')->item(0);
+        $this->assertSame($list->getAttribute('id'), $button->getAttribute('aria-controls'));
+        $this->assertTrue($button->hasAttribute('hidden'), 'the toggle is shown by the script, so without it the list stays open');
+        $this->assertStringNotContainsString('hidden', $list->getAttribute('class'), 'the list is not hidden in the server markup');
+        $this->assertSame('Contents', $this->root($this->render('<x-ispa::toc :items="$items" title="Contents" />', ['items' => $items]))->getAttribute('aria-label'));
+    }
+
+    public function test_toc_with_no_items_renders_nothing_and_skips_bad_entries(): void
+    {
+        $this->assertSame('', trim($this->render('<x-ispa::toc :items="[]" />')));
+        $this->assertSame('', trim($this->render('<x-ispa::toc :items="[1, 2, [\'id\' => \'x\']]" />')));
+    }
 }
