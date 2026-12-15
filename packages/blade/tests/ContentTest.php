@@ -323,4 +323,39 @@ class ContentTest extends TestCase
         $this->assertSame(0, $none->query('//*[@data-part="close"]')->length);
         $this->assertSame(0, $none->query('//*[@data-part="actions"]')->length);
     }
+
+    public function test_action_bar_is_hidden_and_inert_until_open(): void
+    {
+        $closed = $this->root($this->render('<x-ispa::action-bar />'));
+        $this->assertTrue($closed->hasAttribute('hidden'));
+        $this->assertTrue($closed->hasAttribute('inert'));
+        $this->assertStringContainsString('bottom-4', $closed->getAttribute('class'));
+
+        $open = $this->root($this->render('<x-ispa::action-bar :open="true" />'));
+        $this->assertFalse($open->hasAttribute('hidden'));
+        $this->assertFalse($open->hasAttribute('inert'));
+    }
+
+    public function test_action_bar_message_by_variant_with_a_status_role(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::action-bar :open="true" />'));
+        $this->assertSame('You have unsaved changes', trim($dom->query('//*[@data-part="message"]')->item(0)->textContent));
+        $this->assertSame('status', $dom->query('//*[@data-part="message"]')->item(0)->getAttribute('role'));
+        $bulk = $this->dom($this->render('<x-ispa::action-bar :open="true" variant="bulk" :count="3" />'));
+        $this->assertSame('3 selected', trim($bulk->query('//*[@data-part="message"]')->item(0)->textContent));
+        $zero = $this->dom($this->render('<x-ispa::action-bar :open="true" variant="bulk" count="nope" />'));
+        $this->assertSame('0 selected', trim($zero->query('//*[@data-part="message"]')->item(0)->textContent));
+        $custom = $this->dom($this->render('<x-ispa::action-bar :open="true" message="Draft not saved" />'));
+        $this->assertSame('Draft not saved', trim($custom->query('//*[@data-part="message"]')->item(0)->textContent));
+    }
+
+    public function test_action_bar_actions_slot_and_event_wiring(): void
+    {
+        $html = $this->render('<x-ispa::action-bar :open="true">Body<x-slot:actions><button type="button">Save</button></x-slot:actions></x-ispa::action-bar>');
+        $dom = $this->dom($html);
+        $this->assertSame('Save', trim($dom->query('//*[@data-part="actions"]/button')->item(0)->textContent));
+        $root = $this->root($html);
+        $this->assertStringContainsString('ispaActionBar', $root->getAttribute('x-data'));
+        $this->assertSame('update($event.detail)', $root->getAttribute('x-on:ispa-action-bar.window'));
+    }
 }

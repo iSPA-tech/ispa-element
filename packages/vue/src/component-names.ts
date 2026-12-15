@@ -3,6 +3,7 @@
  * in Node and cannot load a .vue file) never reaches a component. A test keeps it equal to components/index.ts.
  */
 export const COMPONENT_NAMES = [
+  'IActionBar',
   'IAlert',
   'IAttentionStrip',
   'IAutoComplete',
