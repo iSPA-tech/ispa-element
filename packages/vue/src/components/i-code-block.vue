@@ -40,6 +40,9 @@ const shown = computed(() => panels.value[Math.min(chosen.value, panels.value.le
 const header = computed(() => tabbed.value || props.language !== '' || props.copy)
 const barName = computed(() => props.language || config.t('ispa.code-block.label', 'Code'))
 
+// A panel that is not shown is also `inert`, so its code area is not a tab stop.
+const lock = (index: number): Record<string, string> => (tabbed.value && index !== chosen.value ? { inert: '' } : {})
+
 function follow(label: string) {
   const at = props.items.findIndex((item) => item.label === label)
   if (at >= 0) chosen.value = at
@@ -104,7 +107,7 @@ onBeforeUnmount(() => stop?.())
         :role="tabbed ? 'tabpanel' : undefined"
         :aria-labelledby="tabbed ? `${uid}-${index}-tab` : undefined"
         :aria-hidden="tabbed && index !== chosen ? 'true' : undefined"
-        :inert="tabbed && index !== chosen ? '' : undefined"
+        v-bind="lock(index)"
         data-part="panel"
       >
         <pre
