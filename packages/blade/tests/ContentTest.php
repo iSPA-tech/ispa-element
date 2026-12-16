@@ -1248,4 +1248,42 @@ class ContentTest extends TestCase
         $this->assertStringContainsString('Bạn đang ngoại tuyến. Thay đổi có thể chưa được lưu.', $vi);
         $this->assertStringContainsString('Đã có mạng trở lại', $vi);
     }
+
+    public function test_read_more_cuts_the_text_with_the_button_hidden_and_its_row_reserved(): void
+    {
+        $html = $this->render('<x-ispa::read-more :lines="4">A long text.</x-ispa::read-more>');
+        $dom = $this->dom($html);
+        $root = $this->root($html);
+        $this->assertSame('collapsed', $root->getAttribute('data-state'));
+        $this->assertStringContainsString('ispaReadMore(', $root->getAttribute('x-data'));
+        $body = $dom->query('//*[@data-part="body"]')->item(0);
+        $this->assertSame('A long text.', trim($body->textContent));
+        $this->assertContains('line-clamp-[var(--lines)]', explode(' ', $body->getAttribute('class')));
+        $this->assertContains('overflow-hidden', explode(' ', $body->getAttribute('class')));
+        $this->assertSame('--lines: 4', $body->getAttribute('style'));
+        $row = $dom->query('//*[@data-part="row"]')->item(0);
+        $this->assertSame('false', $row->getAttribute('data-measured'));
+        $this->assertContains('data-[measured=false]:min-h-9', explode(' ', $row->getAttribute('class')));
+        $button = $dom->query('//button')->item(0);
+        $this->assertTrue($button->hasAttribute('hidden'));
+        $this->assertSame('false', $button->getAttribute('aria-expanded'));
+        $this->assertSame($body->getAttribute('id'), $button->getAttribute('aria-controls'));
+        $this->assertSame(['Read more', 'Show less'], array_map(fn ($n) => trim($n->textContent), iterator_to_array($dom->query('//button/span'))));
+    }
+
+    public function test_read_more_shows_the_whole_text_without_javascript_and_follows_the_language(): void
+    {
+        $html = $this->render('<x-ispa::read-more>Text</x-ispa::read-more>');
+        $id = $this->dom($html)->query('//*[@data-part="body"]')->item(0)->getAttribute('id');
+        $this->assertStringContainsString("<noscript><style>#{$id}{display:block;-webkit-line-clamp:unset;overflow:visible}</style></noscript>", $html);
+        $this->assertStringContainsString('--lines: 3', $html);
+
+        app()->setLocale('vi');
+        $vi = $this->render('<x-ispa::read-more>Nội dung</x-ispa::read-more>');
+        $this->assertStringContainsString('Xem thêm', $vi);
+        $this->assertStringContainsString('Thu gọn', $vi);
+        $own = $this->render('<x-ispa::read-more more-label="Đọc tiếp" less-label="Ẩn bớt">Nội dung</x-ispa::read-more>');
+        $this->assertStringContainsString('Đọc tiếp', $own);
+        $this->assertStringContainsString('Ẩn bớt', $own);
+    }
 }

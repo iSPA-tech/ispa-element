@@ -22,6 +22,7 @@ return [
     'save_status' => ['saving' => 'Đang lưu…', 'saved' => 'Đã lưu', 'saved_at' => 'Đã lưu {time}', 'error' => 'Không lưu được', 'retry' => 'Thử lại'],
     'qr_code' => ['label' => 'Mã QR', 'download' => 'Tải xuống', 'error' => 'Nội dung này quá dài để tạo mã QR'],
     'network_status' => ['offline' => 'Bạn đang ngoại tuyến. Thay đổi có thể chưa được lưu.', 'online' => 'Đã có mạng trở lại'],
+    'read_more' => ['more' => 'Xem thêm', 'less' => 'Thu gọn'],
     'back_to_top' => ['label' => 'Lên đầu trang'],
     'toc' => ['title' => 'Trong trang này', 'toggle' => 'Hiện mục lục'],
     'otp_input' => ['label' => 'Mã xác minh'],

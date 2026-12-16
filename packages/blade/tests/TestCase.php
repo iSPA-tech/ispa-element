@@ -24,7 +24,7 @@ abstract class TestCase extends Orchestra
         // Table and tree.
         'table', 'tree',
         // Navigation, media and content.
-        'breadcrumb', 'image', 'text-effect', 'copy-button', 'code-block', 'theme-switch', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial', 'lightbox', 'toc', 'banner', 'action-bar', 'rating-summary', 'command-palette', 'plan-compare', 'otp-input', 'back-to-top', 'countdown', 'network-status', 'save-status', 'announcement-pill', 'qr-code', 'reading-progress', 'sticky-header', 'password-strength', 'compare-slider', 'usage-meter', 'backdrop',
+        'breadcrumb', 'image', 'text-effect', 'copy-button', 'code-block', 'theme-switch', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial', 'lightbox', 'toc', 'banner', 'action-bar', 'rating-summary', 'command-palette', 'plan-compare', 'otp-input', 'back-to-top', 'countdown', 'network-status', 'read-more', 'save-status', 'announcement-pill', 'qr-code', 'reading-progress', 'sticky-header', 'password-strength', 'compare-slider', 'usage-meter', 'backdrop',
         // Pickers, cascader and upload.
         'date-picker', 'range-picker', 'time-picker', 'time-range-picker', 'cascader', 'upload',
     ];
@@ -148,6 +148,7 @@ abstract class TestCase extends Orchestra
             'back-to-top' => "<x-ispa::back-to-top {$attributes} />",
             'countdown' => "<x-ispa::countdown to=\"2099-01-01T00:00:00+07:00\" {$attributes} />",
             'network-status' => "<x-ispa::network-status {$attributes} />",
+            'read-more' => "<x-ispa::read-more {$attributes}>A long text.</x-ispa::read-more>",
             'theme-switch' => "<x-ispa::theme-switch {$attributes} />",
             'announcement-pill' => "<x-ispa::announcement-pill href=\"/releases\" badge=\"New\" {$attributes}>Element 2026.12 is out</x-ispa::announcement-pill>",
             'save-status' => "<x-ispa::save-status id=\"draft\" state=\"saved\" {$attributes} />",

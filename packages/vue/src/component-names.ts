@@ -72,6 +72,7 @@ export const COMPONENT_NAMES = [
   'IRangePicker',
   'IRate',
   'IRatingSummary',
+  'IReadMore',
   'IReadingProgress',
   'IResult',
   'ISaveStatus',
