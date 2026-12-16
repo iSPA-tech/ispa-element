@@ -322,6 +322,36 @@ class ContentTest extends TestCase
         $this->assertSame('Contents', $this->root($this->render('<x-ispa::toc :items="$items" title="Contents" />', ['items' => $items]))->getAttribute('aria-label'));
     }
 
+    public function test_toc_chips_is_a_scrollable_row_of_links_without_the_narrow_screen_button(): void
+    {
+        $items = [['id' => 'intro', 'label' => 'Intro'], ['id' => 'setup', 'label' => 'Setup'], ['id' => 'keys', 'label' => 'Keys', 'level' => 3]];
+        $html = $this->render('<x-ispa::toc layout="chips" :items="$items" />', ['items' => $items]);
+        $dom = $this->dom($html);
+        $this->assertSame('chips', $this->root($html)->getAttribute('data-layout'));
+        $this->assertSame('ispaToc()', $this->root($html)->getAttribute('x-data'));
+        $this->assertSame(0, $dom->query('//button')->length);
+        $this->assertSame(0, $dom->query('//*[@data-part="title"]')->length);
+        $strip = $dom->query('//*[@data-part="list"]')->item(0);
+        $this->assertStringContainsString('overflow-x-auto', $strip->getAttribute('class'));
+        $this->assertStringContainsString('[&::-webkit-scrollbar]:hidden', $strip->getAttribute('class'));
+        $links = $dom->query('//a[@data-part="link"]');
+        $this->assertSame(['#intro', '#setup', '#keys'], array_map(fn ($a) => $a->getAttribute('href'), iterator_to_array($links)));
+        $this->assertSame(['intro', 'setup', 'keys'], array_map(fn ($a) => $a->getAttribute('data-id'), iterator_to_array($links)));
+        $this->assertStringContainsString('focus-visible:-outline-offset-2', $links->item(0)->getAttribute('class'));
+        $this->assertStringContainsString('aria-[current=location]:bg-primary-soft', $links->item(0)->getAttribute('class'));
+        $this->assertStringNotContainsString('sticky', $this->root($html)->getAttribute('class'));
+    }
+
+    public function test_toc_chips_sticky_and_the_list_layout_stay_apart(): void
+    {
+        $items = [['id' => 'intro', 'label' => 'Intro']];
+        $sticky = $this->root($this->render('<x-ispa::toc layout="chips" sticky :items="$items" />', ['items' => $items]));
+        $this->assertStringContainsString('sticky top-0', $sticky->getAttribute('class'));
+        $list = $this->root($this->render('<x-ispa::toc sticky :items="$items" />', ['items' => $items]));
+        $this->assertStringNotContainsString('sticky top-0', $list->getAttribute('class'));
+        $this->assertFalse($list->hasAttribute('data-layout'));
+    }
+
     public function test_toc_with_no_items_renders_nothing_and_skips_bad_entries(): void
     {
         $this->assertSame('', trim($this->render('<x-ispa::toc :items="[]" />')));

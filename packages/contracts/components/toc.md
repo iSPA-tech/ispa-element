@@ -8,6 +8,8 @@ api:
     items: { type: array, default: [] }
     title: { type: string, default: '' }
     modelValue: { type: string, default: null }
+    layout: { type: string, default: list, values: [list, chips] }
+    sticky: { type: boolean, default: false }
   slots: []
   events: [update:modelValue]
 states: [idle, hover, focus-visible, active, collapsed, expanded]
@@ -42,6 +44,21 @@ be shared.
   1024px it is always shown. Making it stick to the side is the page's job: pass `class="sticky top-4"`.
 - With no items nothing is drawn.
 
+## Chips
+
+Inspired by Lucian UX/UI Prompt #242 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#242
+
+`layout="chips"` draws the same links as one horizontal row of chips, for a short page or a strip above an article.
+
+- The row scrolls sideways (`overflow-x-auto`) with its scrollbar hidden. The links are still reached with Tab, and a
+  focus ring that is drawn inside the chip is never cut off by the row.
+- The chip being read has `aria-current="location"` and the brand colours. It is scrolled into view inside the row only,
+  never the page (smoothly, or at once under reduced motion), so a row that is off screen does not pull the page.
+- The narrow-screen button and the title line of the list do not apply: the row is always shown, and the name is the
+  `aria-label` of the navigation.
+- `sticky` keeps the row at the top of the window. Give the headings `scroll-mt-*` so a link does not stop under it.
+- `items`, `level` and `v-model` work as in the list; a `level` of 3 is drawn like any other chip.
+
 ## Expressive
 
-Under `data-motion="expressive"` the colour of the active link eases in over 150ms.
+Under `data-motion="expressive"` the colour of the active link eases in over 150ms, in both layouts.

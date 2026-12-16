@@ -1,10 +1,11 @@
-import { observeHeadings, prefersReducedMotion } from '@ispa-tech/element-core'
+import { observeHeadings, prefersReducedMotion, scrollChipIntoStrip } from '@ispa-tech/element-core'
 
 /**
  * `x-data="ispaToc()"` on the `<nav>` of a `<x-ispa::toc>`. The links are the `a[data-part="link"]` elements, each with
  * the heading id in `data-id`. Keeps `active` (the heading being read, shown with `aria-current="location"`) and `open`
  * (the list on a narrow screen), scrolls on a click and puts the heading in the address bar. Raises `ispa-toc-change`
- * (detail `{ id }`) on the nav.
+ * (detail `{ id }`) on the nav. With `data-layout="chips"` on the nav the active chip is also scrolled into view inside its
+ * row (`[data-part="list"]`), never the page.
  */
 export function ispaToc() {
   let stop: (() => void) | null = null
@@ -13,9 +14,18 @@ export function ispaToc() {
   return {
     active: null as string | null,
     open: false,
-    init(this: { $el: HTMLElement; active: string | null }) {
+    init(this: { $el: HTMLElement; active: string | null; $watch: (key: string, fn: () => void) => void; $nextTick: (fn: () => void) => void }) {
       const self = this
       root = this.$el
+      const strip = root.dataset.layout === 'chips' ? root.querySelector<HTMLElement>('[data-part="list"]') : null
+      if (strip) {
+        this.$watch('active', () =>
+          this.$nextTick(() => {
+            const chip = strip.querySelector<HTMLElement>('[aria-current="location"]')
+            if (chip) scrollChipIntoStrip(strip, chip, prefersReducedMotion() ? 'auto' : 'smooth')
+          }),
+        )
+      }
       const ids = [...root.querySelectorAll<HTMLElement>('[data-part="link"]')].map((a) => a.dataset.id ?? '').filter(Boolean)
       stop = observeHeadings(ids, (id) => {
         self.active = id

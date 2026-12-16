@@ -67,3 +67,39 @@ describe('ispaToc', () => {
     expect(list.classList.contains('max-lg:hidden')).toBe(false)
   })
 })
+
+describe('ispaToc chips', () => {
+  const chips = `
+<h2 id="intro">Intro</h2><h2 id="setup">Setup</h2><h2 id="keys">Keys</h2>
+<nav x-data="ispaToc()" data-layout="chips">
+  <div data-part="list">
+    <a href="#intro" data-part="link" data-id="intro" @click="go($event, 'intro')" x-bind:aria-current="active === 'intro' ? 'location' : null">Intro</a>
+    <a href="#setup" data-part="link" data-id="setup" @click="go($event, 'setup')" x-bind:aria-current="active === 'setup' ? 'location' : null">Setup</a>
+    <a href="#keys" data-part="link" data-id="keys" @click="go($event, 'keys')" x-bind:aria-current="active === 'keys' ? 'location' : null">Keys</a>
+  </div>
+</nav>`
+
+  it('scrolls the row, not the page, to show the chip being read', async () => {
+    const host = await mount(chips)
+    const strip = host.querySelector<HTMLElement>('[data-part="list"]')!
+    Object.defineProperties(strip, { clientWidth: { value: 200 }, scrollWidth: { value: 900 } })
+    host.querySelectorAll<HTMLElement>('[data-part="link"]').forEach((a, i) => Object.defineProperties(a, { offsetLeft: { value: 100 + i * 150 }, offsetWidth: { value: 120 } }))
+    const scrollTo = vi.fn()
+    strip.scrollTo = scrollTo as never
+    fire([
+      { target: document.getElementById('intro')!, isIntersecting: false, boundingClientRect: { top: -400 }, rootBounds: { top: 0 } },
+      { target: document.getElementById('setup')!, isIntersecting: false, boundingClientRect: { top: -300 }, rootBounds: { top: 0 } },
+      { target: document.getElementById('keys')!, isIntersecting: true, boundingClientRect: { top: 60 }, rootBounds: { top: 0 } },
+    ])
+    await flush()
+    expect(scrollTo).toHaveBeenCalledWith({ left: 328, behavior: 'smooth' })
+    expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled()
+  })
+
+  it('the list layout has no row to scroll', async () => {
+    const host = await mount(html)
+    fire([{ target: document.getElementById('setup')!, isIntersecting: true, boundingClientRect: { top: 80 }, rootBounds: { top: 0 } }])
+    await flush()
+    expect(host.querySelector('[data-layout]')).toBeNull()
+  })
+})
