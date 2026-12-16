@@ -1,9 +1,11 @@
-import { loadContract } from '@ispa-tech/element-contracts'
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { createRules, rewriteSource } from '../src/index.ts'
+import { DEFAULT_MAPPINGS } from '../src/rules.ts'
 
-// Real contracts of the package, read one by one: a contract of another component in progress cannot break this file.
-const rules = createRules(['modal', 'drawer', 'button'].map((id) => loadContract(id)))
+// Real mappings of the package, read one by one: a mapping of another component in progress cannot break this file.
+const mappings = JSON.parse(readFileSync(DEFAULT_MAPPINGS, 'utf8'))
+const rules = createRules(['modal', 'drawer', 'button'].map((id) => ({ id, ...mappings[id] })))
 const vue = (template: string) => `<template>\n${template}\n</template>\n`
 const run = (template: string) => rewriteSource(vue(template), 'page.vue', rules)
 

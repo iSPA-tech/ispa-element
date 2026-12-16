@@ -1,11 +1,12 @@
 {
   "name": "@ispa-tech/element-codemod",
   "version": "2026.12.2",
-  "description": "iSPA Element codemod: inventory of Ant Design Vue usage and rewrite to element components, driven by the contracts.",
+  "description": "iSPA Element codemod: inventory of Ant Design Vue usage and rewrite to element components, driven by its mappings.",
   "license": "MIT",
   "type": "module",
   "files": [
-    "dist"
+    "dist",
+    "mappings.json"
   ],
   "exports": {
     ".": "./src/index.ts"
@@ -36,7 +37,6 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
-    "@ispa-tech/element-contracts": "workspace:*",
     "@vue/compiler-sfc": "^3.5.47",
     "magic-string": "^0.30.21"
   },

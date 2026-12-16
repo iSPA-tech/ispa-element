@@ -88,9 +88,6 @@ importers:
 
   packages/codemod:
     dependencies:
-      '@ispa-tech/element-contracts':
-        specifier: workspace:*
-        version: link:../contracts
       '@vue/compiler-sfc':
         specifier: ^3.5.47
         version: 3.5.47

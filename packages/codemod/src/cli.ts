@@ -8,9 +8,9 @@ const USAGE = `Usage:
   element-codemod inventory <paths or globs...> [--tag a-x,a-y] [--out file.json]
       Count every Ant Design Vue element: how often, and which attributes, events and slots it uses.
   element-codemod rewrite <paths or globs...> [--only a-x,message] [--dry-run] [--report file.json]
-      Rewrite the elements and imports that the contracts map. A use that has no mapping is left as it is and
+      Rewrite the elements and imports that the mappings cover. A use that has no mapping is left as it is and
       listed in the report as { file, line, tag, reason }.
-  Options for both: --contracts <dir>   read contracts from another folder
+  Options for both: --mappings <file>   read the mappings from another file
   A folder is read recursively (.vue, .js, .ts); node_modules, dist and test folders are skipped.`
 
 const SKIP_DIRS = new Set(['node_modules', 'dist', '__tests__', 'tests', 'mocks'])
@@ -75,7 +75,7 @@ if ((command !== 'inventory' && command !== 'rewrite') || !targets.length) {
       console.log(`${files.length} file(s) read, ${Object.keys(inventory).length} tag(s) written to ${flags['--out']}`)
     } else process.stdout.write(json)
   } else {
-    const rules = loadRules(typeof flags['--contracts'] === 'string' ? flags['--contracts'] : undefined)
+    const rules = loadRules(typeof flags['--mappings'] === 'string' ? flags['--mappings'] : undefined)
     const dryRun = flags['--dry-run'] === true
     const report: ReportRow[] = []
     let changed = 0
