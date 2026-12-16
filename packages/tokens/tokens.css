@@ -145,6 +145,7 @@
   --animate-pop-in: pop-in 200ms var(--ease-spring) both;
   --animate-draw: draw 180ms var(--ease-smooth) both;
   --animate-count: count 240ms var(--ease-smooth) both;
+  --animate-flip: flip 300ms var(--ease-smooth) both;
   --animate-caret-turn: caret-turn 240ms var(--ease-spring) both;
   --animate-drawer-in: drawer-in 280ms var(--ease-smooth) both;
   @keyframes pop-in { from { opacity: 0; scale: .96; } to { opacity: 1; scale: 1; } }
@@ -174,6 +175,7 @@
   /* Announcement pill: a light sheen crosses the pill twice, then stops. Custom CSS is allowed here only because no utility describes a keyframe. */
   --animate-pill-sheen: pill-sheen 1.2s var(--ease-smooth) 2 both;
   @keyframes pill-sheen { from { translate: -100% 0; } to { translate: 300% 0; } }
+  @keyframes flip { from { opacity: 0; transform: perspective(240px) rotateX(-90deg); } to { opacity: 1; transform: perspective(240px) rotateX(0deg); } }
   @keyframes count { from { opacity: 0; translate: 0 .25em; } to { opacity: 1; translate: 0 0; } }
 }
 

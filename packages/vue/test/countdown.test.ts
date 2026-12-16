@@ -111,4 +111,41 @@ describe('ICountdown', () => {
   it('matches its contract', async () => {
     expectContract(ICountdown, 'countdown')
   })
+
+  it('flip look draws two digits per unit and keeps the accessible text', async () => {
+    const w = await mountIt({ look: 'flip' })
+    expect(w.attributes('data-look')).toBe('flip')
+    const cards = w.findAll('[data-part="value"]')
+    expect(cards.map((c) => c.findAll('[data-part="digit"]').map((d) => d.text()).join(''))).toEqual(['03', '04', '05', '06'])
+    expect(cards[0]!.classes()).toContain('tabular-nums')
+    expect(w.get('[aria-hidden="true"]').findAll('[data-part="value"]')).toHaveLength(4)
+    expect(w.get('[data-part="summary"]').text()).toBe('3 days, 4 hours, 5 minutes left')
+    expect(w.findAll('[data-part="unit-label"]').map((v) => v.text())).toEqual(['Days', 'Hours', 'Minutes', 'Seconds'])
+  })
+
+  it('flip look turns only the digit that changed, and only under the expressive preset', async () => {
+    const w = await mountIt({ look: 'flip' })
+    const second = () => w.findAll('[data-part="value"]')[3]!.findAll('[data-part="digit"]')
+    expect(second()[0]!.classes()).toContain('expressive:animate-flip')
+    const tens = second()[0]!.element
+    vi.advanceTimersByTime(1000)
+    await nextTick()
+    expect(second().map((d) => d.text())).toEqual(['0', '5'])
+    // The tens digit kept its element, the ones digit is a new one.
+    expect(second()[0]!.element).toBe(tens)
+  })
+
+  it('flip look starts with `--` and the same box in the ended state', async () => {
+    const w = mountSync({ look: 'flip', to: NOW + DAY })
+    expect(w.findAll('[data-part="value"]').map((v) => v.text())).toEqual(['--', '--', '--', '--'])
+    const ended = await mountIt({ look: 'flip', to: NOW - 1000 })
+    expect(ended.attributes('data-state')).toBe('ended')
+    expect(ended.get('[data-part="ended"]').text()).toBe('Ended')
+  })
+
+  it('the default look has no digits', async () => {
+    const w = await mountIt()
+    expect(w.findAll('[data-part="digit"]')).toHaveLength(0)
+    expect(w.attributes('data-look')).toBe('default')
+  })
 })

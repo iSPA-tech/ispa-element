@@ -2,7 +2,7 @@
 id: countdown
 status: beta
 summary: The time left until a date, in days, hours, minutes and seconds, ticking every second, with the date written below for visitors without JavaScript.
-anatomy: [root, unit, value, unit-label, date, ended, summary]
+anatomy: [root, unit, value, digit, unit-label, date, ended, summary]
 api:
   props:
     to: { type: string | number }
@@ -10,6 +10,7 @@ api:
     label: { type: string, default: '' }
     showDate: { type: boolean, default: true }
     locale: { type: string, default: '' }
+    look: { type: string, default: default, values: [default, flip] }
   slots: []
   events: [finish]
 states: [running, ended]
@@ -19,6 +20,7 @@ aria:
   attributes: [aria-label, aria-hidden]
 motion:
   - { part: value, property: [opacity, translate], duration: base, curve: --ease-smooth, reduced: changes at once }
+  - { part: digit, property: [opacity, transform], duration: 300ms, curve: --ease-smooth, reduced: changes at once }
 footprint: { width: fluid, height: 'the number boxes plus their unit words, and one line for the date; the same in the ended state' }
 strings:
   ispa.countdown.label: Countdown
@@ -60,7 +62,14 @@ word below it.
   words ("2 days, 3 hours left") and is updated once a minute; there is no live region, because an announcement every
   second is noise. The root is a `timer` and does not announce on its own.
 
+## Flip look
+
+`look="flip"` draws each unit as a taller card with two digits in `tabular-nums` and a hairline across the middle, with
+the unit word below. The card has the same width and height before and after the script runs, and in the ended
+state. The accessible text does not change: the cards are `aria-hidden` and the summary for screen readers is the same.
+
 ## Expressive
 
-Under `data-motion="expressive"` a number that changes slides in from below with a fade. Under the calm preset and
-under reduced motion it changes at once.
+Under `data-motion="expressive"` a number that changes slides in from below with a fade. In the flip look only the
+digit that changed turns in, with `rotateX` and a perspective over 300ms (transform and opacity only). Under the calm
+preset and under reduced motion every number changes at once.

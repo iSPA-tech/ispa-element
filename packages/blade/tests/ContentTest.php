@@ -1015,6 +1015,20 @@ class ContentTest extends TestCase
         $this->assertStringContainsString('{time} left', $root->getAttribute('data-labels'));
     }
 
+    public function test_countdown_flip_look_draws_a_card_with_digits_and_keeps_the_accessible_text(): void
+    {
+        $html = $this->render('<x-ispa::countdown to="2099-03-01T00:00:00+07:00" look="flip" />');
+        $dom = $this->dom($html);
+        $this->assertSame('flip', $this->root($html)->getAttribute('data-look'));
+        $this->assertSame(4, $dom->query('//*[@data-part="unit"]/*[@data-part="value"]')->length);
+        $this->assertStringContainsString('expressive:animate-flip', $html);
+        // The cards stay hidden from assistive technology, beside the same summary as the default look.
+        $this->assertSame('true', $dom->query('//*[@data-part="unit"]/..')->item(0)->getAttribute('aria-hidden'));
+        $this->assertSame(1, $dom->query('//*[@data-part="summary"]')->length);
+        $this->assertSame(4, $dom->query('//*[@data-part="value"]//span[normalize-space()="--"]')->length);
+        $this->assertStringNotContainsString('animate-flip', $this->render('<x-ispa::countdown to="2099-03-01T00:00:00+07:00" />'));
+    }
+
     public function test_countdown_writes_the_target_as_a_time_element_and_passes_epoch_ms_to_the_script(): void
     {
         $html = $this->render('<x-ispa::countdown to="2099-03-01T00:00:00+07:00" />');
