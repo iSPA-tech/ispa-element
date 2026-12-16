@@ -24,7 +24,7 @@ abstract class TestCase extends Orchestra
         // Table and tree.
         'table', 'tree',
         // Navigation, media and content.
-        'breadcrumb', 'image', 'text-effect', 'copy-button', 'code-block', 'theme-switch', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial', 'lightbox', 'toc', 'banner', 'action-bar', 'rating-summary', 'command-palette', 'plan-compare', 'otp-input', 'back-to-top', 'countdown', 'network-status', 'read-more', 'editable-text', 'share-button', 'float-button', 'ticker', 'embed', 'language-switch', 'toggle-button', 'save-status', 'announcement-pill', 'qr-code', 'reading-progress', 'sticky-header', 'password-strength', 'compare-slider', 'usage-meter', 'backdrop',
+        'breadcrumb', 'image', 'text-effect', 'copy-button', 'code-block', 'theme-switch', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial', 'lightbox', 'toc', 'banner', 'action-bar', 'rating-summary', 'command-palette', 'plan-compare', 'otp-input', 'back-to-top', 'countdown', 'network-status', 'read-more', 'editable-text', 'share-button', 'float-button', 'ticker', 'embed', 'language-switch', 'toggle-button', 'avatar-group', 'save-status', 'announcement-pill', 'qr-code', 'reading-progress', 'sticky-header', 'password-strength', 'compare-slider', 'usage-meter', 'backdrop',
         // Pickers, cascader and upload.
         'date-picker', 'range-picker', 'time-picker', 'time-range-picker', 'cascader', 'upload',
     ];
@@ -170,6 +170,7 @@ abstract class TestCase extends Orchestra
             'embed' => "<x-ispa::embed src=\"https://www.youtube.com/watch?v=dQw4w9WgXcQ\" title=\"Welcome film\" {$attributes} />",
             'language-switch' => "<x-ispa::language-switch :items=\"[['code' => 'vi', 'label' => 'Tiếng Việt', 'href' => '/vi', 'current' => true], ['code' => 'en', 'label' => 'English', 'href' => '/en']]\" {$attributes} />",
             'toggle-button' => "<x-ispa::toggle-button label=\"Like\" :count=\"12\" {$attributes} />",
+            'avatar-group' => "<x-ispa::avatar-group :items=\"[['name' => 'Linh Tran'], ['name' => 'Minh Vuong']]\" {$attributes} />",
         };
     }
 }
