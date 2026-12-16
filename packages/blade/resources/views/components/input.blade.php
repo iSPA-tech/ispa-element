@@ -95,7 +95,7 @@
             'aria-invalid' => $state === 'error' ? 'true' : null,
             'aria-describedby' => $describedby,
         ], fn ($v) => $v !== null && $v !== false) + $alpine) }} />
-        {{-- Not a tab stop, as in ant-design: Tab goes from field to field. The keyboard clears with select-all and delete. --}}
+        {{-- Not a tab stop: Tab goes from field to field. The keyboard clears with select-all and delete. --}}
         @if ($canClear)
             <button type="button" tabindex="-1" class="flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-faint hover:text-ink-muted" aria-label="{{ __('ispa-element::element.input.clear') }}" data-part="clear" @if ($text === '') hidden @endif x-bind:hidden="text === ''" x-on:mousedown.prevent x-on:click="clear($refs.input)">
                 <svg class="size-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="{{ Support::CLOSE_ICON }}" /></svg>

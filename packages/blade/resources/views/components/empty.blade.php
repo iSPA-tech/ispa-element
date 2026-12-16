@@ -1,7 +1,7 @@
 {{--
   What it does: Placeholder for a list or panel with nothing in it, with an icon, a title, a short explanation and one action.
   How to use it: props icon, title, description, simple; slots action. `icon` is a name from `config('ispa-element.icons')`.
-  Footprint: 100px image area (40px simple), 8px gap and a 22px title: 130px high with a title only (70px simple), no vertical padding (Ant Design Vue 4 empty).
+  Footprint: 100px image area (40px simple), 8px gap and a 22px title: 130px high with a title only (70px simple), no vertical padding (the old admin empty state).
   Vue twin: i-empty.
 --}}
 @props([

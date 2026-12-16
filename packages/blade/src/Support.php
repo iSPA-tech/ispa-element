@@ -169,7 +169,7 @@ final class Support
     }
 
     /**
-     * Lay pairs out in rows of `$columns` columns by the ant-design rule: a pair that does not fit starts a new row,
+     * Lay pairs out in rows of `$columns` columns by this rule: a pair that does not fit starts a new row,
      * the last pair of a row fills it. The PHP twin of `toRows` in `i-descriptions.vue`.
      *
      * @param  list<array{label: ?string, span: ?int, content: string}>  $pairs

@@ -1,8 +1,8 @@
 {{--
-  What it does: A data table with ant-design's column API - sorting, row selection, expandable and tree rows, fixed columns, pagination.
+  What it does: A data table with a column API - sorting, row selection, expandable and tree rows, fixed columns, pagination.
   How to use it: props columns, dataSource, rowKey, pagination, loading, size, scroll, rowSelection, rowSelectionName, emptyText, showHeader,
   expandedRowKeys, defaultExpandedRowKeys, defaultExpandAllRows, expandedRowRender, cells, sortParam, orderParam; slots empty (replaces the empty state).
-  Footprint: fluid, height header and rows 39px small (8px padding), 47px middle (12px 8px), 55px large (16px); 32px selection column, 48px expand column; empty body 151px small (ant-design simple empty, 32px margins).
+  Footprint: fluid, height header and rows 39px small (8px padding), 47px middle (12px 8px), 55px large (16px); 32px selection column, 48px expand column; empty body 151px small (simple empty state, 32px margins).
   Vue twin: i-table. The server draws every state, so it works with no JavaScript; Alpine (`ispaTable`) adds select-all with its mixed state
   and the toggles of tree and expandable rows.
 
@@ -313,7 +313,7 @@
                                     @php($order = $orderOf($column, $i))
                                     <td class="{{ $cls($line, $padding, $align[$column['align'] ?? ''] ?? 'text-start', $columnClass($column), $fixedClass($column), 'border-b break-words transition-colors duration-fast motion-reduce:transition-none', Tables::fixedSide($column) ? 'bg-surface' : ($order ? $headerBg : ''), ! empty($column['ellipsis']) ? 'truncate' : '') }}" @if (isset($offsets[$i])) style="{{ $offsets[$i] }}" @endif data-part="td">
                                         @if ($i === 0 && $isTree)
-                                            {{-- ant-design floats the indent and the button, so block content sits beside them. --}}
+                                            {{-- The indent and the button float and the button, so block content sits beside them. --}}
                                             <span class="float-start h-px {{ $indentClasses[min($row['level'], count($indentClasses) - 1)] }}" data-part="indent"></span>
                                             @if ($row['hasChildren'])
                                                 <button type="button" class="{{ $expandButton }} float-start me-2 mt-[2.5px] flex" aria-expanded="{{ $isOpen ? 'true' : 'false' }}" aria-label="{{ $isOpen ? $t('table.collapse') : $t('table.expand') }}" data-part="tree-expand">
@@ -337,7 +337,7 @@
                         @if ($rows === [])
                             <tr data-part="empty-row" @if ($spinning) class="expressive:hidden" @endif>
                                 <td colspan="{{ $totalColumns }}" class="{{ $cls($line, $padding, 'border-b text-center text-ink-faint') }}" data-part="empty">
-                                    {{-- ant-design's sideways-scroll placeholder box: the cell padding taken back, 16px of its own. --}}
+                                    {{-- The sideways-scroll placeholder box: the cell padding taken back, 16px of its own. --}}
                                     <div class="{{ $sideways ? $emptyScrollBox : '' }}">
                                         @isset($empty)
                                             {{ $empty }}

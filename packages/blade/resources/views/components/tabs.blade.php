@@ -34,7 +34,7 @@
     }
     $active = $active === false ? -1 : $active;
 
-    // Literal class names so the Tailwind scanner finds them. ant-design's tab is 12px above and below the label
+    // Literal class names so the Tailwind scanner finds them. A tab is 12px above and below the label
     // (16px large, 8px small) with 32px between tabs.
     $sizes = ['xs' => 'py-2 text-sm', 'base' => 'py-3 text-sm', 'lg' => 'py-4 text-base'];
     $card = $type === 'card';

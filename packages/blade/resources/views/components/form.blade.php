@@ -1,5 +1,5 @@
 {{--
-  What it does: A form that posts to the Laravel server, which validates it; its form items show the error bag. Layouts as ant-design's form.
+  What it does: A form that posts to the Laravel server, which validates it; its form items show the error bag. Layouts: horizontal, vertical and inline.
   How to use it: props action, method (get, post, put, patch, delete), enctype, novalidate, layout, label-col, wrapper-col, label-align, colon, label-spacing, disabled; slots default.
   A non-GET form carries the CSRF token; put, patch and delete are sent as POST with a `_method` field.
   The layout, columns, label alignment, colon and label spacing reach the form items inside through `@aware`.

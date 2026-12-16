@@ -38,7 +38,7 @@ final class Tables
     }
 
     /**
-     * ant-design's grouped header: a group spans its leaves, a leaf spans the rows below it.
+     * A grouped header: a group spans its leaves, a leaf spans the rows below it.
      *
      * @return list<list<array{column: array, leaf: int, colSpan: int, rowSpan: int}>>
      */

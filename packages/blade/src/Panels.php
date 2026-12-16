@@ -84,7 +84,7 @@ final class Panels
         return $out;
     }
 
-    /** The page numbers and jump marks of a pagination, as ant-design lists them. The PHP twin of `pageWindow`. */
+    /** The page numbers and jump marks of a pagination of the 0.x list. The PHP twin of `pageWindow`. */
     public static function pageWindow(int $current, int $pages, bool $less): array
     {
         $buffer = $less ? 1 : 2;
