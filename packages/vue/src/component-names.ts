@@ -23,6 +23,7 @@ export const COMPONENT_NAMES = [
   'IChart',
   'ICheckbox',
   'ICheckboxGroup',
+  'ICodeBlock',
   'ICollapse',
   'ICollapsePanel',
   'ICommandPalette',

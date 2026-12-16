@@ -989,4 +989,72 @@ class ContentTest extends TestCase
         $this->assertStringNotContainsString('<b>"x"</b>', $html);
         $this->assertSame('Mã QR', $this->dom($html)->query('//svg')->item(0)->getAttribute('aria-label'));
     }
+
+    public function test_code_block_single_block_is_text_with_a_language_label_and_copy_button(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::code-block code=\'echo "hi" <b>\' language="bash" />'));
+        $this->assertSame('bash', trim($dom->query('//*[@data-part="language"]')->item(0)->textContent));
+        $this->assertSame(0, $dom->query('//*[@role="tablist" or @role="tab" or @role="tabpanel"]')->length);
+        $this->assertSame('echo "hi" <b>', $dom->query('//pre/code')->item(0)->textContent);
+        $this->assertSame(0, $dom->query('//pre//b')->length);
+        $this->assertSame('0', $dom->query('//pre')->item(0)->getAttribute('tabindex'));
+        $this->assertSame(1, $dom->query('//*[@data-part="header"]//button')->length);
+        $this->assertSame(1, $dom->query('//*[@data-part="header"]')->length);
+    }
+
+    public function test_code_block_without_language_copy_or_tabs_has_no_header(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::code-block code="x" :copy="false" />'));
+        $this->assertSame(0, $dom->query('//*[@data-part="header"]')->length);
+        $this->assertSame('x', $dom->query('//pre')->item(0)->textContent);
+    }
+
+    public function test_code_block_tabs_put_every_panel_in_one_cell_and_expose_only_the_first(): void
+    {
+        $html = $this->render('<x-ispa::code-block :items="[[\'label\' => \'npm\', \'code\' => \'npm i\'], [\'label\' => \'pnpm\', \'code\' => \'pnpm add\'], [\'label\' => \'yarn\', \'code\' => \'yarn add\']]" group="pm" language="bash" />');
+        $dom = $this->dom($html);
+        $root = $this->root($html);
+        $this->assertStringContainsString('ispaCodeBlock(', $root->getAttribute('x-data'));
+        $this->assertStringContainsString('pm', $root->getAttribute('x-data'));
+        $tabs = iterator_to_array($dom->query('//*[@role="tab"]'));
+        $this->assertSame(['true:0', 'false:-1', 'false:-1'], array_map(fn ($t) => $t->getAttribute('aria-selected').':'.$t->getAttribute('tabindex'), $tabs));
+        $this->assertSame('bash', $dom->query('//*[@role="tablist"]')->item(0)->getAttribute('aria-label'));
+        $panels = iterator_to_array($dom->query('//*[@role="tabpanel"]'));
+        $this->assertCount(3, $panels);
+        foreach ($panels as $i => $panel) {
+            $this->assertContains('[grid-area:1/1]', explode(' ', $panel->getAttribute('class')));
+            $this->assertSame($i !== 0, in_array('invisible', explode(' ', $panel->getAttribute('class')), true));
+            $this->assertSame($i === 0 ? '' : 'true', $panel->getAttribute('aria-hidden'));
+            $this->assertSame($tabs[$i]->getAttribute('id'), $panel->getAttribute('aria-labelledby'));
+            $this->assertSame($panel->getAttribute('id'), $tabs[$i]->getAttribute('aria-controls'));
+        }
+        $this->assertSame('npm i', $panels[0]->textContent);
+    }
+
+    public function test_code_block_copy_button_points_at_the_panel_that_is_shown(): void
+    {
+        $html = $this->render('<x-ispa::code-block :items="[[\'label\' => \'a\', \'code\' => \'one\']]" />');
+        $id = $this->root($html)->getAttribute('id');
+        $this->assertNotSame('', $id);
+        $this->assertStringContainsString('ispaCopyButton(', $html);
+        // The selector travels as JSON in x-data, so its quotes are escaped; the parts are still there.
+        $this->assertStringContainsString('#'.$id.' [data-part=', $html);
+        $this->assertStringContainsString(':not([aria-hidden=', $html);
+    }
+
+    public function test_code_block_wrap_a_panel_slot_and_the_language_of_the_page(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::code-block code="a long line" wrap />'));
+        $classes = explode(' ', $dom->query('//pre')->item(0)->getAttribute('class'));
+        $this->assertContains('whitespace-pre-wrap', $classes);
+        $this->assertNotContains('overflow-x-auto', $classes);
+
+        $slot = $this->dom($this->render('<x-ispa::code-block :items="[[\'label\' => \'a\', \'code\' => \'one\'], [\'label\' => \'b\', \'code\' => \'two\']]" :copy="false"><x-slot:panel-1><i data-hl>marked</i></x-slot:panel-1></x-ispa::code-block>'));
+        $this->assertSame('one', $slot->query('//*[@role="tabpanel"]')->item(0)->textContent);
+        $this->assertSame('marked', $slot->query('//*[@role="tabpanel"][2]//i[@data-hl]')->item(0)->textContent);
+
+        app()->setLocale('vi');
+        $this->assertStringContainsString('aria-label="Đoạn mã"', $this->render('<x-ispa::code-block :items="[[\'label\' => \'a\', \'code\' => \'one\']]" />'));
+    }
 }
+
