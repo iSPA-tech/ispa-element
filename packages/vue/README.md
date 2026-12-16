@@ -9,6 +9,16 @@ import { IspaElement } from '@ispa-tech/element-vue'
 createApp(App).use(IspaElement, { locale: () => 'en-US' })
 ```
 
+## Theme
+
+`i-theme-switch` stores the visitor's choice (`light`, `dark` or `system`) and sets `data-theme` on `<html>` when it is pressed. To apply the stored theme before the first paint, call this in the app entry, before `mount`:
+
+```ts
+import { applyTheme, readTheme } from '@ispa-tech/element-core'
+
+applyTheme(readTheme())
+```
+
 ## Tailwind setup
 
 Components carry their classes as Tailwind utilities, so your Tailwind must scan the package. In your main CSS:

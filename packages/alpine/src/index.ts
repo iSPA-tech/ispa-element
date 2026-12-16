@@ -11,6 +11,7 @@ import { ispaPopover } from './popover.ts'
 import { ispaTextEffect } from './text-effect.ts'
 import { ispaTable } from './table.ts'
 import { ispaTabs } from './tabs.ts'
+import { ispaThemeSwitch } from './theme-switch.ts'
 import { ispaTimePicker } from './time-picker.ts'
 import { ispaTree } from './tree.ts'
 import { ispaUpload } from './upload.ts'
@@ -72,7 +73,7 @@ const magicToast = {
  * Registers:
  * - directives `x-ispa-reveal`, `x-ispa-count` and `x-ispa-confirm`;
  * - data components `ispaSegmented`, `ispaSwitch`, `ispaAlert`, `ispaToast`, `ispaPricingToggle`, `ispaInputNumber`, `ispaSelect`,
- *   `ispaAutoComplete`, `ispaSlider`, `ispaImage`, `ispaTextEffect`, `ispaCopyButton`, `ispaCodeBlock`, `ispaMarquee`, `ispaCarousel`, `ispaLightbox`, `ispaToc`, `ispaBackToTop`, `ispaCountdown`, `ispaSaveStatus`, `ispaQrCode`, `ispaReadingProgress`, `ispaStickyHeader`, `ispaSpotlight`, `ispaTimeline`, `ispaPasswordStrength`, `ispaCompareSlider`, `ispaBanner`, `ispaActionBar`, `ispaOtp`, `ispaPlanCompare`, `ispaCommandPalette`, `ispaRatingSummary`, `ispaTabs`, `ispaCollapse`, `ispaDropdown`, `ispaMenu`, `ispaPopover`, `ispaPopconfirm`,
+ *   `ispaAutoComplete`, `ispaSlider`, `ispaImage`, `ispaTextEffect`, `ispaCopyButton`, `ispaCodeBlock`, `ispaThemeSwitch`, `ispaMarquee`, `ispaCarousel`, `ispaLightbox`, `ispaToc`, `ispaBackToTop`, `ispaCountdown`, `ispaSaveStatus`, `ispaQrCode`, `ispaReadingProgress`, `ispaStickyHeader`, `ispaSpotlight`, `ispaTimeline`, `ispaPasswordStrength`, `ispaCompareSlider`, `ispaBanner`, `ispaActionBar`, `ispaOtp`, `ispaPlanCompare`, `ispaCommandPalette`, `ispaRatingSummary`, `ispaTabs`, `ispaCollapse`, `ispaDropdown`, `ispaMenu`, `ispaPopover`, `ispaPopconfirm`,
  *   `ispaDialog`, `ispaTable`, `ispaTree`, `ispaDatePicker`, `ispaTimePicker`, `ispaCascader` and `ispaUpload`;
  * - magics `$ispaToast`, `$ispaConfirm` and `$ispaNotify`.
  * The Blade components use all of them. Put `<x-ispa::strings />` in the layout for the texts that JavaScript builds.
@@ -83,6 +84,7 @@ export default function IspaAlpine(Alpine: Alpine): void {
   Alpine.data('ispaImage', ispaImage)
   Alpine.data('ispaCopyButton', ispaCopyButton)
   Alpine.data('ispaCodeBlock', ispaCodeBlock)
+  Alpine.data('ispaThemeSwitch', ispaThemeSwitch)
   Alpine.data('ispaMarquee', ispaMarquee)
   Alpine.data('ispaCarousel', ispaCarousel)
   Alpine.data('ispaLightbox', ispaLightbox)
@@ -153,6 +155,7 @@ export { ispaTree } from './tree.ts'
 export { ispaUpload } from './upload.ts'
 export { ispaCopyButton, type CopyButtonOptions } from './copy-button.ts'
 export { ispaCodeBlock, type CodeBlockOptions } from './code-block.ts'
+export { ispaThemeSwitch } from './theme-switch.ts'
 export { ispaMarquee } from './marquee.ts'
 export { ispaLightbox } from './lightbox.ts'
 export { ispaToc } from './toc.ts'

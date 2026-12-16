@@ -94,6 +94,7 @@ export const COMPONENT_NAMES = [
   'ITestimonial',
   'ITextEffect',
   'ITextarea',
+  'IThemeSwitch',
   'ITimePicker',
   'ITimeRangePicker',
   'ITimeline',

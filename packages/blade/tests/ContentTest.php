@@ -1107,4 +1107,52 @@ class ContentTest extends TestCase
             $this->assertSame('announcement-pill needs href', $e->getMessage());
         }
     }
+
+    public function test_theme_switch_segmented_is_a_radiogroup_with_three_named_options_on_system(): void
+    {
+        $html = $this->render('<x-ispa::theme-switch />');
+        $dom = $this->dom($html);
+        $root = $this->root($html);
+        $this->assertSame('radiogroup', $root->getAttribute('role'));
+        $this->assertSame('Theme', $root->getAttribute('aria-label'));
+        $this->assertStringContainsString('ispaThemeSwitch(', $root->getAttribute('x-data'));
+        $radios = iterator_to_array($dom->query('//*[@role="radio"]'));
+        $this->assertSame(['Light', 'Dark', 'System'], array_map(fn ($r) => $r->getAttribute('aria-label'), $radios));
+        $this->assertSame(['Light', 'Dark', 'System'], array_map(fn ($r) => $r->getAttribute('title'), $radios));
+        $this->assertSame(['false:-1', 'false:-1', 'true:0'], array_map(fn ($r) => $r->getAttribute('aria-checked').':'.$r->getAttribute('tabindex'), $radios));
+        foreach ($radios as $radio) {
+            $this->assertSame('true', $dom->query('.//svg', $radio)->item(0)->getAttribute('aria-hidden'));
+        }
+    }
+
+    public function test_theme_switch_toggle_is_one_pressable_button_and_words_follow_the_language(): void
+    {
+        $html = $this->render('<x-ispa::theme-switch variant="toggle" label="Giao diện" />');
+        $root = $this->root($html);
+        $this->assertSame('button', $root->tagName);
+        $this->assertSame('false', $root->getAttribute('aria-pressed'));
+        $this->assertSame('Giao diện: Dark', $root->getAttribute('aria-label'));
+        $this->assertStringContainsString('toggle($el)', $root->getAttribute('x-on:click'));
+        $this->assertSame(0, $this->dom($html)->query('//*[@role="radiogroup"]')->length);
+
+        app()->setLocale('vi');
+        $vi = $this->render('<x-ispa::theme-switch />');
+        $this->assertStringContainsString('aria-label="Sáng"', $vi);
+        $this->assertStringContainsString('aria-label="Tối"', $vi);
+        $this->assertStringContainsString('aria-label="Theo thiết bị"', $vi);
+        $this->assertStringContainsString('aria-label="Giao diện"', $vi);
+    }
+
+    public function test_theme_head_is_a_small_inline_script_that_only_sets_data_theme(): void
+    {
+        $html = $this->render('<x-ispa::theme-head />');
+        $this->assertSame(1, preg_match('#^<script>(.*)</script>$#s', $html, $match));
+        $this->assertLessThan(400, strlen($match[1]));
+        $this->assertStringContainsString("localStorage.getItem('ispa.theme')", $match[1]);
+        $this->assertStringContainsString('prefers-color-scheme: dark', $match[1]);
+        $this->assertStringContainsString("setAttribute('data-theme'", $match[1]);
+        $this->assertStringNotContainsString('nonce', $html);
+        $this->assertStringContainsString('<script nonce="abc123">', $this->render('<x-ispa::theme-head nonce="abc123" />'));
+    }
 }
+

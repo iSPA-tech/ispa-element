@@ -46,3 +46,4 @@ export { countdownParts, countdownTarget, countdownWords, startCountdown, type C
 export { relativeTime } from './relative-time.ts'
 export { qrMatrix, qrPath, qrSvgFile, saveTextFile, type QrLevel } from './qr.ts'
 export { CODE_GROUP_EVENT, chooseCodeTab, readCodeTab, watchCodeTab } from './code-group.ts'
+export { THEME_EVENT, applyTheme, changeTheme, readTheme, resolveTheme, watchSystemTheme, watchTheme, type ThemeChoice } from './theme.ts'

@@ -18,6 +18,7 @@ return [
     'password_strength' => ['label' => 'Password strength', 'weak' => 'Weak', 'fair' => 'Fair', 'good' => 'Good', 'strong' => 'Strong', 'length' => 'At least {n} characters', 'lower' => 'A lowercase letter', 'upper' => 'An uppercase letter', 'number' => 'A number', 'symbol' => 'A symbol', 'met' => 'met', 'unmet' => 'not met'],
     'countdown' => ['label' => 'Countdown', 'days' => 'Days', 'hours' => 'Hours', 'minutes' => 'Minutes', 'seconds' => 'Seconds', 'ended' => 'Ended', 'left' => '{time} left'],
     'code_block' => ['label' => 'Code'],
+    'theme_switch' => ['label' => 'Theme', 'light' => 'Light', 'dark' => 'Dark', 'system' => 'System'],
     'save_status' => ['saving' => 'Saving…', 'saved' => 'Saved', 'saved_at' => 'Saved {time}', 'error' => 'Could not save', 'retry' => 'Retry'],
     'qr_code' => ['label' => 'QR code', 'download' => 'Download', 'error' => 'This text is too long for a QR code'],
     'back_to_top' => ['label' => 'Back to top'],
