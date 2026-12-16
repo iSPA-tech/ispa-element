@@ -41,6 +41,7 @@ export const COMPONENT_NAMES = [
   'IDropdown',
   'IEditableText',
   'IEmpty',
+  'IFloatButton',
   'IForm',
   'IFormItem',
   'IIcon',

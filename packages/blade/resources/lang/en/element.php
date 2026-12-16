@@ -25,6 +25,7 @@ return [
     'read_more' => ['more' => 'Read more', 'less' => 'Show less'],
     'editable_text' => ['edit' => 'Edit {label}', 'save' => 'Save', 'cancel' => 'Cancel', 'required' => 'This field cannot be empty', 'saving' => 'Saving…'],
     'share_button' => ['label' => 'Share', 'copy' => 'Copy link', 'copied' => 'Link copied', 'email' => 'Email'],
+    'float_button' => ['label' => 'Contact', 'close' => 'Close'],
     'back_to_top' => ['label' => 'Back to top'],
     'toc' => ['title' => 'On this page', 'toggle' => 'Show contents'],
     'otp_input' => ['label' => 'Verification code'],

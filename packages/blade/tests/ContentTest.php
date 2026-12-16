@@ -600,6 +600,8 @@ class ContentTest extends TestCase
         $button = $this->root($html);
         $this->assertSame('Lên đầu trang', $button->getAttribute('aria-label'));
         $this->assertStringContainsString('start-4', $button->getAttribute('class'));
+        $this->assertStringContainsString('bottom-[calc(1rem+var(--ispa-float-offset-start,0px))]', $button->getAttribute('class'));
+        $this->assertStringContainsString('bottom-[calc(1rem+var(--ispa-float-offset-end,0px))]', $this->root($this->render('<x-ispa::back-to-top />'))->getAttribute('class'));
         $this->assertStringContainsString('900', $button->getAttribute('x-data'));
         $this->assertSame(1, $this->dom($html)->query('//*[@data-part="ring-bar"]')->length);
         $this->assertSame(0, $this->dom($this->render('<x-ispa::back-to-top />'))->query('//*[@data-part="ring"]')->length);
@@ -1387,6 +1389,66 @@ class ContentTest extends TestCase
 
         $attack = '<script>alert(1)</script>"\'><img src=x onerror=alert(2)>';
         $html = $this->render('<x-ispa::share-button :url="$t" :title="$t" :label="$t" />', ['t' => $attack]);
+        $this->assertSame(0, $this->dom($html)->query('//script | //img | //*[@onerror]')->length);
+    }
+
+    public function test_float_button_is_a_fixed_stack_of_named_round_buttons_in_the_markup(): void
+    {
+        $html = $this->render('<x-ispa::float-button :items="$items" />', ['items' => [
+            ['label' => 'Call us', 'href' => 'tel:+84900000000', 'icon' => 'check', 'tone' => 'primary'],
+            ['label' => 'Chat', 'icon' => 'arrow-up'],
+            ['label' => 'Email', 'href' => 'mailto:hi@example.com', 'path' => 'M4 4h16v16H4z', 'tone' => 'success'],
+        ]]);
+        $dom = $this->dom($html);
+        $root = $this->root($html);
+        $classes = explode(' ', $root->getAttribute('class'));
+        foreach (['fixed', 'bottom-[calc(1rem+env(safe-area-inset-bottom))]', 'end-4', 'z-40'] as $class) {
+            $this->assertContains($class, $classes, $class);
+        }
+        $this->assertStringContainsString('ispaFloatButton(', $root->getAttribute('x-data'));
+        $items = iterator_to_array($dom->query('//*[@data-part="item"]'));
+        $this->assertSame(['a', 'button', 'a'], array_map(fn ($i) => $i->tagName, $items));
+        $this->assertSame(['Call us', 'Chat', 'Email'], array_map(fn ($i) => $i->getAttribute('aria-label'), $items));
+        $this->assertSame(['Call us', 'Chat', 'Email'], array_map(fn ($i) => $i->getAttribute('title'), $items));
+        $this->assertSame('tel:+84900000000', $items[0]->getAttribute('href'));
+        $this->assertSame('button', $items[1]->getAttribute('type'));
+        foreach ($items as $item) {
+            $this->assertContains('size-12', explode(' ', $item->getAttribute('class')));
+        }
+        $this->assertSame('M4 4h16v16H4z', $dom->query('.//path', $items[2])->item(0)->getAttribute('d'));
+        $this->assertSame(0, $dom->query('//*[@data-part="trigger"]')->length);
+        $this->assertSame(['--i: 0', '--i: 1', '--i: 2'], array_map(fn ($li) => $li->getAttribute('style'), iterator_to_array($dom->query('//li'))));
+        $this->assertFalse($dom->query('//*[@data-part="list"]')->item(0)->hasAttribute('inert'), 'without JavaScript the buttons stay reachable');
+    }
+
+    public function test_float_button_group_has_the_main_button_and_position_start_and_drops_script_links(): void
+    {
+        $html = $this->render('<x-ispa::float-button group position="start" label="Liên hệ" :items="$items" />', ['items' => [
+            ['label' => 'Bad', 'href' => 'javascript:alert(1)', 'icon' => 'check'],
+            'not an item',
+            ['label' => 'Chat', 'href' => '/chat'],
+        ]]);
+        $dom = $this->dom($html);
+        $this->assertContains('start-4', explode(' ', $this->root($html)->getAttribute('class')));
+        $main = $dom->query('//*[@data-part="trigger"]')->item(0);
+        $this->assertSame('Liên hệ', $main->getAttribute('aria-label'));
+        $this->assertSame('false', $main->getAttribute('aria-expanded'));
+        $this->assertSame($dom->query('//*[@data-part="list"]')->item(0)->getAttribute('id'), $main->getAttribute('aria-controls'));
+        $this->assertTrue($main->hasAttribute('hidden'), 'without JavaScript the main button does nothing');
+        $items = iterator_to_array($dom->query('//*[@data-part="item"]'));
+        $this->assertSame(['button', 'a'], array_map(fn ($i) => $i->tagName, $items));
+        $this->assertStringNotContainsString('javascript:', $html);
+    }
+
+    public function test_float_button_words_follow_the_language_and_the_labels_are_escaped(): void
+    {
+        app()->setLocale('vi');
+        $vi = $this->render('<x-ispa::float-button group :items="[[\'label\' => \'Gọi\', \'icon\' => \'check\']]" />');
+        $this->assertStringContainsString('aria-label="Liên hệ"', $vi);
+        $this->assertStringContainsString("'Đóng'", $vi);
+
+        $attack = '<script>alert(1)</script>"\'><img src=x onerror=alert(2)>';
+        $html = $this->render('<x-ispa::float-button :items="[[\'label\' => $t, \'href\' => $t, \'icon\' => $t, \'path\' => $t]]" :label="$t" group />', ['t' => $attack]);
         $this->assertSame(0, $this->dom($html)->query('//script | //img | //*[@onerror]')->length);
     }
 }

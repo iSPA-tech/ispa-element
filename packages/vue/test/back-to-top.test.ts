@@ -90,6 +90,11 @@ describe('IBackToTop', () => {
     expect(bar.attributes('style')).toContain('stroke-dashoffset: 50')
   })
 
+  it('sits above a float button on its own side through the offset variable', () => {
+    expect(mountIt().get('button').classes()).toContain('bottom-[calc(1rem+var(--ispa-float-offset-end,0px))]')
+    expect(mountIt({ position: 'start' }).get('button').classes()).toContain('bottom-[calc(1rem+var(--ispa-float-offset-start,0px))]')
+  })
+
   it('matches its contract', () => {
     expectContract(IBackToTop, 'back-to-top')
   })
