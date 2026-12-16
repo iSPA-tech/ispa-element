@@ -5,6 +5,7 @@
 export const COMPONENT_NAMES = [
   'IActionBar',
   'IAlert',
+  'IAnnouncementPill',
   'IAttentionStrip',
   'IAutoComplete',
   'IAvatar',

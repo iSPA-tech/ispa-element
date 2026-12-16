@@ -1056,5 +1056,55 @@ class ContentTest extends TestCase
         app()->setLocale('vi');
         $this->assertStringContainsString('aria-label="Đoạn mã"', $this->render('<x-ispa::code-block :items="[[\'label\' => \'a\', \'code\' => \'one\']]" />'));
     }
-}
 
+    public function test_announcement_pill_is_one_link_with_a_chip_the_text_and_an_arrow(): void
+    {
+        $html = $this->render('<x-ispa::announcement-pill href="/releases" badge="New">Element 2026.12 is out</x-ispa::announcement-pill>');
+        $dom = $this->dom($html);
+        $root = $this->root($html);
+        $this->assertSame('a', $root->tagName);
+        $this->assertSame('/releases', $root->getAttribute('href'));
+        $this->assertSame(1, $dom->query('//a')->length);
+        $this->assertSame('New', trim($dom->query('//*[@data-part="badge"]')->item(0)->textContent));
+        $this->assertSame('Element 2026.12 is out', trim($dom->query('//*[@data-part="text"]')->item(0)->textContent));
+        $this->assertSame('true', $dom->query('//*[@data-part="arrow"]')->item(0)->getAttribute('aria-hidden'));
+        $this->assertSame('true', $dom->query('//*[@data-part="sheen"]')->item(0)->getAttribute('aria-hidden'));
+        $classes = explode(' ', $dom->query('//*[@data-part="text"]')->item(0)->getAttribute('class'));
+        $this->assertContains('truncate', $classes);
+        $this->assertContains('min-w-0', $classes);
+        $this->assertSame('', $root->getAttribute('title'));
+        $this->assertContains('rtl:-scale-x-100', explode(' ', $dom->query('//*[@data-part="arrow"]')->item(0)->getAttribute('class')));
+    }
+
+    public function test_announcement_pill_without_a_badge_has_no_chip_and_neutral_changes_the_colours(): void
+    {
+        $this->assertSame(0, $this->dom($this->render('<x-ispa::announcement-pill href="/x">Text</x-ispa::announcement-pill>'))->query('//*[@data-part="badge"]')->length);
+        $primary = explode(' ', $this->root($this->render('<x-ispa::announcement-pill href="/x">Text</x-ispa::announcement-pill>'))->getAttribute('class'));
+        $neutral = explode(' ', $this->root($this->render('<x-ispa::announcement-pill href="/x" tone="neutral">Text</x-ispa::announcement-pill>'))->getAttribute('class'));
+        $this->assertContains('bg-primary-soft', $primary);
+        $this->assertContains('bg-surface', $neutral);
+        $this->assertNotContains('bg-primary-soft', $neutral);
+    }
+
+    public function test_announcement_pill_measures_its_text_in_the_browser_for_the_title(): void
+    {
+        $root = $this->root($this->render('<x-ispa::announcement-pill href="/x">Text</x-ispa::announcement-pill>'));
+        $this->assertStringContainsString('scrollWidth > el.clientWidth', $root->getAttribute('x-init'));
+        $this->assertSame('full || null', $root->getAttribute('x-bind:title'));
+        $this->assertStringContainsString('Bản mới', $this->render('<x-ispa::announcement-pill href="/x">Bản mới</x-ispa::announcement-pill>'));
+    }
+
+    public function test_announcement_pill_needs_an_href(): void
+    {
+        try {
+            $this->render('<x-ispa::announcement-pill>Text</x-ispa::announcement-pill>');
+            $this->fail('the pill rendered without an href');
+        } catch (\Throwable $e) {
+            while ($e->getPrevious() !== null) {
+                $e = $e->getPrevious();
+            }
+            $this->assertInstanceOf(\InvalidArgumentException::class, $e);
+            $this->assertSame('announcement-pill needs href', $e->getMessage());
+        }
+    }
+}
