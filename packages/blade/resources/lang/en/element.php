@@ -16,6 +16,7 @@ return [
     'usage_meter' => ['used' => '{used} of {max} used', 'warning' => 'Almost at the limit', 'full' => 'Limit reached'],
     'compare_slider' => ['before' => 'Before', 'after' => 'After', 'label' => 'Comparison position'],
     'password_strength' => ['label' => 'Password strength', 'weak' => 'Weak', 'fair' => 'Fair', 'good' => 'Good', 'strong' => 'Strong', 'length' => 'At least {n} characters', 'lower' => 'A lowercase letter', 'upper' => 'An uppercase letter', 'number' => 'A number', 'symbol' => 'A symbol', 'met' => 'met', 'unmet' => 'not met'],
+    'countdown' => ['label' => 'Countdown', 'days' => 'Days', 'hours' => 'Hours', 'minutes' => 'Minutes', 'seconds' => 'Seconds', 'ended' => 'Ended', 'left' => '{time} left'],
     'back_to_top' => ['label' => 'Back to top'],
     'toc' => ['title' => 'On this page', 'toggle' => 'Show contents'],
     'otp_input' => ['label' => 'Verification code'],

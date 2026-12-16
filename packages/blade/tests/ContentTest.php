@@ -840,4 +840,66 @@ class ContentTest extends TestCase
         $this->assertStringContainsString('ellipse_at_center', $this->dom($html)->query('//*[@data-part="layer"]')->item(0)->getAttribute('class'));
         $this->assertStringContainsString('--color-border', $this->dom($html)->query('//*[@data-part="pattern"]')->item(0)->getAttribute('class'));
     }
+
+    public function test_countdown_is_a_named_timer_with_dashes_in_every_box_and_never_the_time_left(): void
+    {
+        $html = $this->render('<x-ispa::countdown to="2099-03-01T00:00:00+07:00" />');
+        $root = $this->root($html);
+        $this->assertSame('timer', $root->getAttribute('role'));
+        $this->assertSame('Countdown', $root->getAttribute('aria-label'));
+        $this->assertSame('running', $root->getAttribute('data-state'));
+        $this->assertStringContainsString('ispaCountdown(', $root->getAttribute('x-data'));
+        $dom = $this->dom($html);
+        $this->assertSame(4, $dom->query('//*[@data-part="unit"]')->length);
+        $this->assertSame(['Days', 'Hours', 'Minutes', 'Seconds'], array_map(fn ($n) => $n->textContent, iterator_to_array($dom->query('//*[@data-part="unit-label"]'))));
+        $this->assertSame(4, $dom->query('//*[@data-part="value"]//span[normalize-space()="--"]')->length);
+        $this->assertSame('true', $dom->query('//*[@data-part="unit"]/..')->item(0)->getAttribute('aria-hidden'));
+        $this->assertSame('', trim($dom->query('//*[@data-part="summary"]')->item(0)->textContent));
+        $this->assertSame('Ended', trim($dom->query('//*[@data-part="ended"]')->item(0)->textContent));
+        $this->assertStringContainsString('display: none', $dom->query('//*[@data-part="ended"]')->item(0)->getAttribute('style'));
+        $this->assertStringContainsString('{time} left', $root->getAttribute('data-labels'));
+    }
+
+    public function test_countdown_writes_the_target_as_a_time_element_and_passes_epoch_ms_to_the_script(): void
+    {
+        $html = $this->render('<x-ispa::countdown to="2099-03-01T00:00:00+07:00" />');
+        $time = $this->dom($html)->query('//time')->item(0);
+        $this->assertSame('2099-02-28T17:00:00.000Z', $time->getAttribute('datetime'));
+        $this->assertStringContainsString('2099', $time->textContent);
+        $this->assertStringContainsString('4075981200000', $this->root($html)->getAttribute('x-data'));
+        $this->assertSame(0, $this->dom($this->render('<x-ispa::countdown to="2099-03-01T00:00:00+07:00" :show-date="false" />'))->query('//time')->length);
+    }
+
+    public function test_countdown_takes_epoch_ms_a_date_object_units_and_a_label(): void
+    {
+        $this->assertStringContainsString('4075981200000', $this->root($this->render('<x-ispa::countdown :to="4075981200000" />'))->getAttribute('x-data'));
+        $this->assertStringContainsString('4075981200000', $this->root($this->render('<x-ispa::countdown :to="$date" />', ['date' => new \DateTimeImmutable('2099-03-01T00:00:00+07:00')]))->getAttribute('x-data'));
+        $html = $this->render('<x-ispa::countdown to="2099-03-01T00:00:00+07:00" :units="[\'minutes\', \'hours\']" label="Sale ends" />');
+        $this->assertSame('Sale ends', $this->root($html)->getAttribute('aria-label'));
+        $this->assertSame(['Hours', 'Minutes'], array_map(fn ($n) => $n->textContent, iterator_to_array($this->dom($html)->query('//*[@data-part="unit-label"]'))));
+    }
+
+    public function test_countdown_throws_for_a_target_that_is_not_a_time(): void
+    {
+        foreach (['', 'soon', 'not a date at all'] as $bad) {
+            try {
+                $this->render('<x-ispa::countdown :to="$to" />', ['to' => $bad]);
+                $this->fail("no exception for '{$bad}'");
+            } catch (\Throwable $e) {
+                while ($e->getPrevious() !== null) {
+                    $e = $e->getPrevious();
+                }
+                $this->assertInstanceOf(\InvalidArgumentException::class, $e, $bad);
+            }
+        }
+    }
+
+    public function test_countdown_words_follow_the_app_language(): void
+    {
+        app()->setLocale('vi');
+        $html = $this->render('<x-ispa::countdown to="2099-03-01T00:00:00+07:00" />');
+        $this->assertSame('Đếm ngược', $this->root($html)->getAttribute('aria-label'));
+        $this->assertSame('Còn {time}', json_decode($this->root($html)->getAttribute('data-labels'), true)['left']);
+        $this->assertStringContainsString('Ngày', $html);
+    }
 }

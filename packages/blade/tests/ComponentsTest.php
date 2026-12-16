@@ -76,7 +76,7 @@ class ComponentsTest extends TestCase
     ];
 
     /** Attributes a component needs before any single contract prop can be tried alone (image needs a size). */
-    private const BASE_ATTRIBUTES = ['image' => 'ratio="16/9"', 'compare-slider' => 'ratio="16/9"'];
+    private const BASE_ATTRIBUTES = ['image' => 'ratio="16/9"', 'compare-slider' => 'ratio="16/9"', 'countdown' => 'to="2099-03-01T00:00:00+07:00"'];
     // Written hidden on purpose: the script shows them after reading storage, so a cached page stays cacheable.
     private const SERVER_HIDDEN = ['banner', 'action-bar'];
 
@@ -251,7 +251,7 @@ class ComponentsTest extends TestCase
             // The component renders with the prop set, and the prop does not leak into the markup as an attribute.
             $value = $this->sampleValue($id, $name, $spec);
             $kebab = strtolower(preg_replace('/(?<!^)[A-Z]/', '-$0', $name));
-            $base = $kebab === 'ratio' ? '' : (self::BASE_ATTRIBUTES[$id] ?? '');
+            $base = in_array($kebab, ['ratio', 'to'], true) ? '' : (self::BASE_ATTRIBUTES[$id] ?? '');
             $html = $this->render("<x-ispa::{$id} {$base} :{$kebab}=\"\$value\">Text</x-ispa::{$id}>", ['value' => $value]);
             if (is_string($value) && str_starts_with($value, 'zz-')) {
                 $this->assertStringNotContainsString(" {$kebab}=\"{$value}\"", str_replace(['title="zz-', 'aria-label="zz-', 'href="zz-', 'src="zz-', 'alt="zz-', 'srcset="zz-', 'sizes="zz-', 'type="zz-', 'placeholder="zz-', 'name="zz-', 'id="zz-', 'value="zz-', 'accept="zz-', 'action="zz-'], 'ok="zz-', $html), "{$id}: {$name} leaked as an attribute");
@@ -398,6 +398,9 @@ class ComponentsTest extends TestCase
         }
         if ($id === 'segmented' && $name === 'options') {
             return [['label' => 'A', 'value' => 'a'], ['label' => 'B', 'value' => 'b']];
+        }
+        if ($id === 'countdown' && $name === 'to') {
+            return '2099-03-01T00:00:00+07:00';
         }
         $type = trim(explode('|', (string) $spec['type'])[0]);
 

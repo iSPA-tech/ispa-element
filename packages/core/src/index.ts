@@ -42,3 +42,4 @@ export { stickyHeaderState, watchStickyHeader, type HeaderState } from './sticky
 export { checkPassword, defaultPasswordRules, passwordLevel, type PasswordCheck, type PasswordRule } from './password.ts'
 export { clampPercent } from './percent.ts'
 export { trackPointer } from './pointer.ts'
+export { countdownParts, countdownTarget, countdownWords, startCountdown, type CountdownResult, type CountdownUnit } from './countdown.ts'

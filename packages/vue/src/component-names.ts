@@ -30,6 +30,7 @@ export const COMPONENT_NAMES = [
   'IConfirm',
   'ICopyButton',
   'ICount',
+  'ICountdown',
   'IDatePicker',
   'IDescriptions',
   'IDescriptionsItem',
