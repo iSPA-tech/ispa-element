@@ -1,11 +1,13 @@
 {{--
   What it does: Number field with limits, a step and fixed decimals, with up and down buttons and arrow keys.
-  How to use it: props modelValue, name, value, min, max, step, precision, size, placeholder, disabled, readonly, controls, keyboard, addonBefore, addonAfter, status; slots addonBefore, addonAfter.
+  How to use it: props modelValue, name, value, min, max, step, precision, size, placeholder, disabled, readonly, controls, keyboard, look, addonBefore, addonAfter, status; slots addonBefore, addonAfter.
   A text field with `inputmode="decimal"` (not `type="number"`, so a typed format survives), as the Vue twin is.
   It posts its text under `name` with no JavaScript, refills from `old()` and shows the error state of its name.
   Alpine (`ispaInputNumber`) adds the steppers, the arrow keys and the clamping on leaving the field; the steppers
   wait for Alpine. `class`, `style`, `x-model` and `x-on:` listeners go to the root, where the events (`change`, `step`) are
   dispatched; every other attribute goes to the input.
+  `look="stepper"` shows a minus button, the field and a plus button in one row; the buttons stay invisible (they keep
+  their room) until Alpine removes `data-pending`.
   Not supported: `formatter` and `parser`, which are functions; see the report.
   Vue twin: i-input-number.
 --}}
@@ -23,6 +25,7 @@
     'readonly' => false,
     'controls' => true,
     'keyboard' => true,
+    'look' => 'default',
     'addonBefore' => '',
     'addonAfter' => '',
     'status' => '',
@@ -56,7 +59,8 @@
     $editable = ! $disabled && ! $readonly;
     $pageClass = (string) $attributes->get('class');
     // Width: 90px by default; a width the page sets replaces it, a minimum or maximum bounds it.
-    $width = preg_match('/(?:^|\s)!?(?:[\w-]+:)*(?:w-|size-|flex-|grow|basis-)/', $pageClass) || preg_match('/(?:^|\s)!?(?:[\w-]+:)*(?:min-w-|max-w-)/', $pageClass) ? '' : 'w-[90px]';
+    $stepper = $look === 'stepper';
+    $width = preg_match('/(?:^|\s)!?(?:[\w-]+:)*(?:w-|size-|flex-|grow|basis-)/', $pageClass) || preg_match('/(?:^|\s)!?(?:[\w-]+:)*(?:min-w-|max-w-)/', $pageClass) ? '' : ($stepper ? 'w-[144px]' : 'w-[90px]');
     $addon = 'flex shrink-0 items-center bg-surface-sunken text-ink-muted inset-ring inset-ring-border-strong';
     $id = Support::id('number');
     $describedby = collect([$attributes->get('aria-describedby'), $field['describedby']])->filter()->implode(' ') ?: null;
@@ -68,18 +72,24 @@
         'precision' => $precision === null ? null : (int) $precision,
         'keyboard' => (bool) $keyboard,
     ]);
+    $stepperButton = 'flex aspect-square h-full shrink-0 cursor-pointer items-center justify-center text-ink-muted transition-colors duration-fast hover:bg-surface-sunken hover:text-primary-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent motion-reduce:transition-none data-pending:invisible';
     $atMax = $number !== null && $number >= $max;
     $atMin = $number !== null && $number <= $min;
 @endphp
-<span {{ $attributes->only(['class', 'style'])->merge($attributes->whereStartsWith(['x-model', 'x-on:'])->getAttributes())->class(['i-input-number group/number inline-flex min-w-0 items-stretch align-middle', Support::CONTROL_HEIGHT[$s], Support::FIELD_TEXT[$s], $width])->merge(['x-data' => "ispaInputNumber({$config})", 'x-modelable' => 'value']) }} data-size="{{ $s }}">
+<span {{ $attributes->only(['class', 'style'])->merge($attributes->whereStartsWith(['x-model', 'x-on:'])->getAttributes())->class(['i-input-number group/number inline-flex min-w-0 items-stretch align-middle', Support::CONTROL_HEIGHT[$s], Support::FIELD_TEXT[$s], $width])->merge(['x-data' => "ispaInputNumber({$config})", 'x-modelable' => 'value']) }} data-size="{{ $s }}" data-look="{{ $look }}">
     @if ($hasBefore)
         <span class="-mr-px rounded-l-lg {{ $addon }} {{ Support::FIELD_PADDING[$s] }}" data-part="addon-before">{{ $before }}</span>
     @endif
     <span class="relative flex min-w-0 flex-1 items-center overflow-hidden {{ Support::FIELD_BOX }} {{ $radius }} {{ $tone }} {{ $disabled ? Support::FIELD_DISABLED : '' }}" data-part="field" data-focus-ring>
-        <input {{ $attributes->except(['class', 'style'])->whereDoesntStartWith(['x-model', 'x-on:'])->class(['h-full min-w-0 flex-1 bg-transparent py-0 text-inherit outline-none placeholder:text-ink-faint disabled:cursor-not-allowed', Support::NATIVE_CONTROL_RESET, Support::FIELD_PADDING[$s]])->merge(array_filter([
+        @if ($stepper && $controls)
+            <button type="button" tabindex="-1" class="border-r border-border {{ $stepperButton }}" @disabled(! $editable || $atMin) aria-label="{{ __('ispa-element::element.input_number.decrease') }}" data-part="down" data-pending>
+                <svg class="size-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 10h12" /></svg>
+            </button>
+        @endif
+        <input {{ $attributes->except(['class', 'style'])->whereDoesntStartWith(['x-model', 'x-on:'])->class(['h-full min-w-0 flex-1 bg-transparent py-0 text-inherit outline-none placeholder:text-ink-faint disabled:cursor-not-allowed', Support::NATIVE_CONTROL_RESET, Support::FIELD_PADDING[$s], $stepper ? 'text-center' : ''])->merge(array_filter([
             'id' => $id,
             'type' => 'text',
-            'inputmode' => 'decimal',
+            'inputmode' => $stepper && $precision !== null && (int) $precision === 0 ? 'numeric' : 'decimal',
             'autocomplete' => 'off',
             'role' => 'spinbutton',
             'name' => $name ?: null,
@@ -93,8 +103,13 @@
             'disabled' => $disabled,
             'readonly' => $readonly,
         ], fn ($v) => $v !== null && $v !== false)) }} />
+        @if ($stepper && $controls)
+            <button type="button" tabindex="-1" class="border-l border-border {{ $stepperButton }}" @disabled(! $editable || $atMax) aria-label="{{ __('ispa-element::element.input_number.increase') }}" data-part="up" data-pending>
+                <svg class="size-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 10h12M10 4v12" /></svg>
+            </button>
+        @endif
         {{-- The buttons are for the pointer: the keyboard steps with the arrow keys, so they are not tab stops. They wait for Alpine. --}}
-        @if ($controls && $editable)
+        @if (! $stepper && $controls && $editable)
             <span class="absolute inset-y-px right-px flex w-[22px] flex-col border-l border-border bg-surface opacity-0 transition-opacity duration-fast group-focus-within/number:opacity-100 group-hover/number:opacity-100 motion-reduce:transition-none" hidden data-part="controls">
                 @foreach ([1, -1] as $direction)
                     <button

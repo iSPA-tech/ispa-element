@@ -94,4 +94,24 @@ describe('ispaInputNumber', () => {
     expect(key(input, 'ArrowUp').defaultPrevented).toBe(false)
     expect(input.value).toBe('3')
   })
+
+  it('the stepper look shows its buttons and disables them at the limits', async () => {
+    const host = await mount(`
+      <span x-data="ispaInputNumber({ value: 5, min: 1, max: 5 })">
+        <button type="button" data-part="down" data-pending></button>
+        <input type="text" role="spinbutton" value="5" />
+        <button type="button" data-part="up" data-pending></button>
+      </span>`)
+    const root = host.firstElementChild as HTMLElement
+    const up = root.querySelector<HTMLButtonElement>('[data-part="up"]')!
+    const down = root.querySelector<HTMLButtonElement>('[data-part="down"]')!
+    expect(up.hasAttribute('data-pending')).toBe(false)
+    expect(down.hasAttribute('data-pending')).toBe(false)
+    expect(up.disabled).toBe(true)
+    expect(down.disabled).toBe(false)
+    down.click()
+    await flush()
+    expect(root.querySelector('input')!.value).toBe('4')
+    expect(up.disabled).toBe(false)
+  })
 })
