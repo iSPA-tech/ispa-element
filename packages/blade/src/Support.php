@@ -54,6 +54,15 @@ final class Support
     // The shared look of the form controls, from `packages/vue/src/control-size.ts` (literal class names so the Tailwind scanner finds them).
     public const CONTROL_HEIGHT = ['xs' => 'h-6', 'sm' => 'h-7', 'base' => 'h-8', 'md' => 'h-9', 'lg' => 'h-10'];
 
+    /** With an email suggestion the root wraps, and every part of the row but the suggestion keeps the height of the size. */
+    public const SUGGEST_ROW = [
+        'xs' => 'flex-wrap [&>:not([data-part=suggestion])]:h-6',
+        'sm' => 'flex-wrap [&>:not([data-part=suggestion])]:h-7',
+        'base' => 'flex-wrap [&>:not([data-part=suggestion])]:h-8',
+        'md' => 'flex-wrap [&>:not([data-part=suggestion])]:h-9',
+        'lg' => 'flex-wrap [&>:not([data-part=suggestion])]:h-10',
+    ];
+
     public const FIELD_TEXT = ['xs' => 'text-xs', 'sm' => 'text-xs', 'base' => 'text-sm', 'md' => 'text-sm', 'lg' => 'text-base'];
 
     public const FIELD_PADDING = ['xs' => 'px-2', 'sm' => 'px-2', 'base' => 'px-[11px]', 'md' => 'px-3', 'lg' => 'px-3'];

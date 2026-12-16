@@ -36,7 +36,7 @@ return [
     'progress' => ['label' => 'Progress'],
     'steps' => ['finish' => 'Completed', 'error' => 'Error'],
     'attention' => ['title' => 'Needs attention', 'open' => 'Handle'],
-    'input' => ['clear' => 'Clear', 'show_password' => 'Show password', 'hide_password' => 'Hide password', 'search' => 'Search'],
+    'input' => ['clear' => 'Clear', 'show_password' => 'Show password', 'hide_password' => 'Hide password', 'search' => 'Search', 'email_suggest' => 'Did you mean {email}?'],
     'input_number' => ['increase' => 'Increase', 'decrease' => 'Decrease'],
     'select' => ['empty' => 'No data', 'clear' => 'Clear', 'remove' => 'Remove'],
     'rate' => ['value' => ':value of :count stars'],

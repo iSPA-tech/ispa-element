@@ -1,10 +1,12 @@
 {{--
   What it does: Single-line text field with an optional clear button, character count, password toggle, search button, and text attached before or after it.
-  How to use it: props modelValue, defaultValue, name, value, type, size, placeholder, disabled, readonly, maxlength, allowClear, showCount, visibilityToggle, addonBefore, addonAfter, status; slots prefix, suffix, addonBefore, addonAfter.
+  How to use it: props modelValue, defaultValue, name, value, type, size, placeholder, disabled, readonly, maxlength, allowClear, showCount, visibilityToggle, addonBefore, addonAfter, status, suggest, suggestDomains; slots prefix, suffix, addonBefore, addonAfter.
   `class` and `style` go to the root; every other attribute goes to the input. The field posts under `name` with no
   JavaScript, refills from `old()` and shows the error state of its name. Alpine (inline `x-data`, only when a live
   part is on) keeps the count, the clear button and the password toggle; the search button is a submit button and
   fires a `search` event with the text. The clear and password buttons wait for Alpine, because they do nothing without it.
+  With `type="email"` and `suggest`, a line under the field offers the nearest known mail domain after the field loses the focus
+  (`ispaEmailSuggest`; `suggest-domains` replaces the list). It is empty and hidden until Alpine writes it, never an error.
   Vue twin: i-input.
 --}}
 @props([
@@ -24,6 +26,8 @@
     'addonBefore' => '',
     'addonAfter' => '',
     'status' => '',
+    'suggest' => false,
+    'suggestDomains' => null,
 ])
 @php
     use IspaTech\Element\Blade\Support;
@@ -48,6 +52,7 @@
     $limit = ($maxlength === null || $maxlength === '') ? null : $maxlength;
     $count = (function_exists('grapheme_strlen') ? grapheme_strlen($text) : mb_strlen($text)).($limit === null ? '' : " / {$limit}");
     $live = $canClear || $showCount || $hasToggle || $isSearch;
+    $suggesting = $suggest && $type === 'email';
     $radius = Support::FIELD_RADIUS[$s];
     $radius = match (true) {
         $hasBefore && $hasAfter => 'rounded-none',
@@ -75,7 +80,7 @@
         'x-on:keydown.enter' => $isSearch ? 'send($el, text)' : null,
     ]);
 @endphp
-<span {{ $attributes->only(['class', 'style'])->class(['i-input inline-flex min-w-0 items-stretch align-middle', Support::CONTROL_HEIGHT[$s], Support::FIELD_TEXT[$s], $width])->merge($live ? ['x-data' => $data] : []) }} data-size="{{ $s }}">
+<span {{ $attributes->only(['class', 'style'])->class(['i-input inline-flex min-w-0 items-stretch align-middle', $suggesting ? Support::SUGGEST_ROW[$s] : Support::CONTROL_HEIGHT[$s], Support::FIELD_TEXT[$s], $width])->merge($live ? ['x-data' => $data] : []) }} data-size="{{ $s }}">
     @if ($hasBefore)
         <span class="-mr-px rounded-l-lg {{ $addon }} {{ Support::FIELD_PADDING[$s] }}" data-part="addon-before">{{ $before }}</span>
     @endif
@@ -127,5 +132,11 @@
                 <path d="M13 13l4 4" />
             </svg>
         </button>
+    @endif
+    @if ($suggesting)
+        {{-- The live region exists before the first suggestion, so a screen reader announces it when it arrives. --}}
+        <span class="basis-full" aria-live="polite" aria-atomic="true" data-part="suggestion" data-template="{{ __('ispa-element::element.input.email_suggest') }}" x-data="ispaEmailSuggest({{ \Illuminate\Support\Js::from(['domains' => $suggestDomains === null ? null : array_values(array_map('strval', (array) $suggestDomains))]) }})">
+            <span class="block pt-1 text-xs text-ink-muted" data-part="suggestion-text" hidden><span data-part="before"></span><button type="button" class="cursor-pointer rounded-sm font-medium text-primary-ink underline underline-offset-2 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" data-part="apply"></button><span data-part="after"></span></span>
+        </span>
     @endif
 </span>

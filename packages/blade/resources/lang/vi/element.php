@@ -36,7 +36,7 @@ return [
     'progress' => ['label' => 'Tiến độ'],
     'steps' => ['finish' => 'Đã xong', 'error' => 'Có lỗi'],
     'attention' => ['title' => 'Cần xử lý', 'open' => 'Xử lý'],
-    'input' => ['clear' => 'Xóa nội dung', 'show_password' => 'Hiện mật khẩu', 'hide_password' => 'Ẩn mật khẩu', 'search' => 'Tìm kiếm'],
+    'input' => ['clear' => 'Xóa nội dung', 'show_password' => 'Hiện mật khẩu', 'hide_password' => 'Ẩn mật khẩu', 'search' => 'Tìm kiếm', 'email_suggest' => 'Ý bạn là {email}?'],
     'input_number' => ['increase' => 'Tăng', 'decrease' => 'Giảm'],
     'select' => ['empty' => 'Không có dữ liệu', 'clear' => 'Bỏ chọn', 'remove' => 'Gỡ'],
     'rate' => ['value' => ':value trên :count sao'],

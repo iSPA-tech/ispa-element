@@ -1,11 +1,12 @@
 <!--
   What it does: Single-line text field with an optional clear button, character count, password toggle, search button, and text attached before or after it.
-  How to use it: props modelValue, defaultValue, type, size, placeholder, disabled, readonly, maxlength, allowClear, showCount, visibilityToggle, addonBefore, addonAfter, status; slots prefix, suffix, addonBefore, addonAfter; events update:modelValue, change, input, pressEnter, search, focus, blur.
+  How to use it: props modelValue, defaultValue, type, size, placeholder, disabled, readonly, maxlength, allowClear, showCount, visibilityToggle, addonBefore, addonAfter, status, suggest, suggestDomains; slots prefix, suffix, addonBefore, addonAfter; events update:modelValue, change, input, pressEnter, search, focus, blur.
   Footprint: fluid, height 24px xs, 28px sm, 32px base, 36px md, 40px lg.
   Needs: none.
   Docs: https://element.ispa.io/components/input
 -->
 <script setup lang="ts">
+import { suggestEmailDomain } from '@ispa-tech/element-core'
 import { computed, nextTick, ref, useAttrs, useSlots, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { CONTROL_HEIGHT, controlSize, FIELD_BOX, FIELD_DISABLED, FIELD_PADDING, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, fieldWidth, NATIVE_CONTROL_RESET } from '../control-size'
@@ -39,6 +40,10 @@ const props = defineProps({
   addonAfter: { type: String, default: '' },
   /** `error` or `warning`. Inside a form item, the item's state applies when this is empty. */
   status: { type: String, default: '' },
+  /** With `type="email"`: on blur, offer the nearest known mail domain when the typed one looks like a typo. Never an error, never blocks. */
+  suggest: { type: Boolean, default: false },
+  /** The domains `suggest` compares with, instead of the built-in list. */
+  suggestDomains: { type: Array as PropType<string[]>, default: undefined },
 })
 
 const emit = defineEmits(['update:modelValue', 'change', 'input', 'pressEnter', 'search', 'focus', 'blur'])
@@ -74,6 +79,32 @@ const count = computed(() => {
   return props.maxlength === null || props.maxlength === '' ? String(n) : `${n} / ${props.maxlength}`
 })
 
+// Email suggestion. The root wraps so the line sits under the field; every part of the row keeps the height of the size.
+const SUGGEST_ROW: Record<string, string> = {
+  xs: 'flex-wrap [&>:not([data-part=suggestion])]:h-6',
+  sm: 'flex-wrap [&>:not([data-part=suggestion])]:h-7',
+  base: 'flex-wrap [&>:not([data-part=suggestion])]:h-8',
+  md: 'flex-wrap [&>:not([data-part=suggestion])]:h-9',
+  lg: 'flex-wrap [&>:not([data-part=suggestion])]:h-10',
+}
+const suggesting = computed(() => props.suggest && props.type === 'email')
+const suggestion = ref('')
+const suggestionParts = computed(() => {
+  const template = config.t('ispa.input.email-suggest', 'Did you mean {email}?')
+  const at = template.indexOf('{email}')
+  return at < 0 ? [template, ''] : [template.slice(0, at), template.slice(at + 7)]
+})
+/** The typed value is not touched: the person decides. */
+function applySuggestion() {
+  const el = input.value
+  if (!el || !suggestion.value) return
+  el.value = suggestion.value
+  // The field's own input event carries the change, so listeners see what a keystroke would give them.
+  el.dispatchEvent(new Event('input', { bubbles: true }))
+  suggestion.value = ''
+  el.focus()
+}
+
 const rootAttrs = computed(() => ({ class: attrs.class, style: attrs.style as never }))
 const inputAttrs = computed(() => {
   const { class: _class, style: _style, ...rest } = attrs
@@ -95,6 +126,8 @@ let composing = false
 function commit(event: Event) {
   const value = (event.target as HTMLInputElement).value
   text.value = value
+  // A suggestion belongs to the text it was made for.
+  suggestion.value = ''
   emit('update:modelValue', value)
   emit('input', event)
   emit('change', event)
@@ -114,6 +147,7 @@ function onKeydown(event: KeyboardEvent) {
   if (isSearch.value) emit('search', text.value, event)
 }
 function onBlur(event: FocusEvent) {
+  suggestion.value = suggesting.value ? (suggestEmailDomain(text.value, props.suggestDomains) ?? '') : ''
   emit('blur', event)
   field.onFieldBlur()
 }
@@ -149,7 +183,7 @@ defineExpose({
 </script>
 
 <template>
-  <span class="i-input inline-flex min-w-0 items-stretch align-middle" :class="[CONTROL_HEIGHT[size], FIELD_TEXT[size], fieldWidth(rootAttrs.class, 'w-full'), rootAttrs.class]" :style="rootAttrs.style" :data-size="size">
+  <span class="i-input inline-flex min-w-0 items-stretch align-middle" :class="[suggesting ? SUGGEST_ROW[size] : CONTROL_HEIGHT[size], FIELD_TEXT[size], fieldWidth(rootAttrs.class, 'w-full'), rootAttrs.class]" :style="rootAttrs.style" :data-size="size">
     <span v-if="hasBefore" class="-mr-px rounded-l-lg" :class="[ADDON, FIELD_PADDING[size]]" data-part="addon-before">
       <slot name="addonBefore">{{ addonBefore }}</slot>
     </span>
@@ -233,5 +267,16 @@ defineExpose({
         <path d="M13 13l4 4" />
       </svg>
     </button>
+    <!-- The live region exists before the first suggestion, so a screen reader announces it when it arrives. -->
+    <span v-if="suggesting" class="basis-full" aria-live="polite" aria-atomic="true" data-part="suggestion">
+      <span v-if="suggestion" class="block pt-1 text-xs text-ink-muted" data-part="suggestion-text">
+        {{ suggestionParts[0] }}<button
+          type="button"
+          class="cursor-pointer rounded-sm font-medium text-primary-ink underline underline-offset-2 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          data-part="apply"
+          @click="applySuggestion"
+        >{{ suggestion }}</button>{{ suggestionParts[1] }}
+      </span>
+    </span>
   </span>
 </template>
