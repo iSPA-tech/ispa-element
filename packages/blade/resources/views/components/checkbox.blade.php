@@ -3,17 +3,18 @@
   How to use it: props modelValue, value, disabled, indeterminate, name; slots default.
   A native checkbox: it posts `value` (or "on") under `name` only when ticked, and refills from `old()`. In a
   `checkbox-group` it reads the group's `name`, `disabled` and `modelValue` (the list of ticked values) and posts as
-  `name[]`. `class` and `style` go to the label; every other attribute goes to the input. `indeterminate` shows a
+  `name[]`, and its `look` (`chip` draws a pill). `class` and `style` go to the label; every other attribute goes to the input. `indeterminate` shows a
   bar and `aria-checked="mixed"`: a page that changes it binds `x-bind:aria-checked` itself.
   Vue twin: i-checkbox.
 --}}
-@aware(['name' => '', 'disabled' => false, 'modelValue' => null])
+@aware(['name' => '', 'disabled' => false, 'modelValue' => null, 'look' => 'default'])
 @props([
     'modelValue' => false,
     'value' => null,
     'disabled' => false,
     'indeterminate' => false,
     'name' => '',
+    'look' => 'default',
 ])
 @php
     use IspaTech\Element\Blade\Support;
@@ -36,6 +37,24 @@
     // A page that binds `aria-checked` itself keeps the bar in step with its own state; otherwise Alpine drops it on the first change.
     $managed = $attributes->has('x-bind:aria-checked') || $attributes->has(':aria-checked');
 @endphp
+@if ($look === 'chip' && $inGroup)
+{{-- Chip look (from the group): a pill around a native checkbox that is hidden from the eye, not from the keyboard or a form. --}}
+<label {{ $attributes->only(['class', 'style'])->class(['i-checkbox i-checkbox-chip relative inline-flex min-h-10 items-center gap-1.5 rounded-full bg-surface px-4 py-1.5 text-sm text-ink inset-ring inset-ring-border-strong transition-colors duration-fast ease-standard has-checked:bg-primary has-checked:text-on-primary has-checked:inset-ring-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus has-disabled:cursor-not-allowed has-disabled:opacity-60 not-has-disabled:cursor-pointer not-has-disabled:hover:inset-ring-primary motion-reduce:transition-none']) }} data-part="chip">
+    <input {{ $attributes->except(['class', 'style'])->class(['peer sr-only'])->merge(array_filter([
+        'type' => 'checkbox',
+        'name' => $inputName,
+        'value' => $value === null ? null : $str($value),
+        'checked' => $checked,
+        'disabled' => $disabled,
+        'aria-invalid' => $field['invalid'] ? 'true' : null,
+        'aria-describedby' => $describedby,
+    ], fn ($v) => $v !== null && $v !== false)) }} />
+    <svg class="hidden size-4 shrink-0 peer-checked:block" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-part="tick"><path d="M3.5 8.5l3 3 6-6.5" /></svg>
+    @if (isset($slot) && filled($slot))
+        <span data-part="label">{{ $slot }}</span>
+    @endif
+</label>
+@else
 <label {{ $attributes->only(['class', 'style'])->class(['i-checkbox inline-flex items-center gap-2 text-sm text-ink', $disabled ? 'cursor-not-allowed text-ink-faint' : 'cursor-pointer']) }}>
     <span class="relative inline-flex size-4 shrink-0">
         <input {{ $attributes->except(['class', 'style'])->class(['peer size-4 cursor-[inherit] appearance-none rounded-sm bg-surface inset-ring inset-ring-border-strong transition-colors duration-fast ease-standard checked:bg-primary checked:inset-ring-primary aria-[checked=mixed]:bg-primary aria-[checked=mixed]:inset-ring-primary enabled:hover:inset-ring-primary disabled:bg-surface-sunken disabled:checked:bg-border-strong disabled:checked:inset-ring-border-strong disabled:aria-[checked=mixed]:bg-border-strong disabled:aria-[checked=mixed]:inset-ring-border-strong motion-reduce:transition-none', Support::NATIVE_CONTROL_RESET])->merge(array_filter([
@@ -60,3 +79,4 @@
         <span data-part="label">{{ $slot }}</span>
     @endif
 </label>
+@endif

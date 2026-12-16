@@ -15,6 +15,10 @@ export type CheckboxGroupContext = {
   toggle(value: ChoiceValue, checked: boolean): void
   disabled(): boolean
   name(): string | undefined
+  /** `default` or `chip`. */
+  look(): string
+  /** True for an unchecked box once the group's `max` is reached. */
+  locked(value: ChoiceValue): boolean
 }
 export const CHECKBOX_GROUP: InjectionKey<CheckboxGroupContext> = Symbol('ISPA_CHECKBOX_GROUP')
 

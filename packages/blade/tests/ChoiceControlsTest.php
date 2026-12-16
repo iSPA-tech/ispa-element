@@ -274,6 +274,45 @@ class ChoiceControlsTest extends TestCase
         $this->assertSame([true, false], array_map(fn (DOMElement $b) => $b->hasAttribute('checked'), iterator_to_array($slot->query('//input'))));
     }
 
+    public function test_checkbox_group_chips_keep_native_boxes_and_max_reserves_a_live_row(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::checkbox-group look="chip" :max="2" name="topics" :model-value="[\'tips\']" :options="[\'news\', \'tips\', \'offers\']" />'));
+        $root = $dom->query('//body/*')->item(0);
+        $this->assertSame('chip', $root->getAttribute('data-look'));
+        $this->assertSame(['max' => 2, 'text' => 'You can choose up to 2'], $this->groupConfig($root->getAttribute('x-data')));
+        $chips = iterator_to_array($dom->query('//label[@data-part="chip"]'));
+        $this->assertCount(3, $chips);
+        $boxes = iterator_to_array($dom->query('//label[@data-part="chip"]/input[@type="checkbox"]'));
+        $this->assertSame(['topics[]', 'topics[]', 'topics[]'], array_map(fn (DOMElement $b) => $b->getAttribute('name'), $boxes));
+        $this->assertSame([false, true, false], array_map(fn (DOMElement $b) => $b->hasAttribute('checked'), $boxes));
+        $this->assertStringContainsString('sr-only', $boxes[0]->getAttribute('class'));
+        $this->assertSame(3, $dom->query('//label[@data-part="chip"]/svg[@data-part="tick"]')->length);
+        $live = $dom->query('//p[@data-part="max"]')->item(0);
+        $this->assertSame('polite', $live->getAttribute('aria-live'));
+        $this->assertSame('', trim($live->textContent));
+
+        // Without chips or a limit nothing of this is drawn.
+        $plain = $this->dom($this->render('<x-ispa::checkbox-group name="t" :options="[\'a\']" />'));
+        $this->assertSame(0, $plain->query('//label[@data-part="chip"]')->length);
+        $this->assertSame(0, $plain->query('//p[@data-part="max"]')->length);
+        $this->assertFalse($plain->query('//body/*')->item(0)->hasAttribute('x-data'));
+    }
+
+    /** The options object of `ispaCheckboxGroup(JSON.parse('...'))`, as the page script reads it. */
+    private function groupConfig(string $attribute): array
+    {
+        $this->assertSame(1, preg_match("/^ispaCheckboxGroup\\(JSON\\.parse\\('(.*)'\\)\\)$/", $attribute, $m));
+
+        return json_decode(json_decode('"'.$m[1].'"'), true);
+    }
+
+    public function test_checkbox_group_max_text_is_translated(): void
+    {
+        app()->setLocale('vi');
+        $dom = $this->dom($this->render('<x-ispa::checkbox-group :max="3" name="t" :options="[\'a\']" />'));
+        $this->assertSame(['max' => 3, 'text' => 'Chọn tối đa 3'], $this->groupConfig($dom->query('//body/*')->item(0)->getAttribute('x-data')));
+    }
+
     public function test_radio_group_shares_one_name_and_one_choice(): void
     {
         $options = "[['label' => 'Draft', 'value' => 'draft'], ['label' => 'Review', 'value' => 'review', 'disabled' => true], ['label' => 'Published', 'value' => 'published']]";

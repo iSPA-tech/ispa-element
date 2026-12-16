@@ -33,6 +33,7 @@ return [
     'command_palette' => ['placeholder' => 'Nhập lệnh hoặc từ khóa', 'empty' => 'Không có kết quả', 'label' => 'Bảng lệnh'],
     'rating_summary' => ['reviews' => '{count} đánh giá', 'stars' => '{n} sao', 'clear' => 'Bỏ lọc'],
     'action_bar' => ['unsaved' => 'Bạn có thay đổi chưa lưu', 'selected' => 'Đã chọn {n}'],
+    'checkbox_group' => ['max' => 'Chọn tối đa {max}'],
     'banner' => ['close' => 'Đóng'],
     'empty' => ['title' => 'Chưa có dữ liệu'],
     'tag' => ['close' => 'Gỡ thẻ'],

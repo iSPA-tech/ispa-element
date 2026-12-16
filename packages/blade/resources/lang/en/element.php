@@ -33,6 +33,7 @@ return [
     'command_palette' => ['placeholder' => 'Type a command or search', 'empty' => 'No results', 'label' => 'Command palette'],
     'rating_summary' => ['reviews' => '{count} reviews', 'stars' => '{n} stars', 'clear' => 'Clear filter'],
     'action_bar' => ['unsaved' => 'You have unsaved changes', 'selected' => '{n} selected'],
+    'checkbox_group' => ['max' => 'You can choose up to {max}'],
     'banner' => ['close' => 'Close'],
     'empty' => ['title' => 'Nothing here yet'],
     'tag' => ['close' => 'Close'],
