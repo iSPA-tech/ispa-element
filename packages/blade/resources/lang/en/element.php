@@ -40,7 +40,7 @@ return [
     'input_number' => ['increase' => 'Increase', 'decrease' => 'Decrease'],
     'select' => ['empty' => 'No data', 'clear' => 'Clear', 'remove' => 'Remove'],
     'rate' => ['value' => ':value of :count stars'],
-    'form' => ['required' => 'Please enter :label', 'invalid' => ':label is not valid'],
+    'form' => ['required' => 'Please enter :label', 'invalid' => ':label is not valid', 'error_summary' => 'Please fix these fields'],
     'popconfirm' => ['ok' => 'OK', 'cancel' => 'Cancel'],
     'modal' => ['ok' => 'OK', 'cancel' => 'Cancel', 'close' => 'Close'],
     'drawer' => ['close' => 'Close'],

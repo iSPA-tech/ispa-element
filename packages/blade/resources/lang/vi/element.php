@@ -40,7 +40,7 @@ return [
     'input_number' => ['increase' => 'Tăng', 'decrease' => 'Giảm'],
     'select' => ['empty' => 'Không có dữ liệu', 'clear' => 'Bỏ chọn', 'remove' => 'Gỡ'],
     'rate' => ['value' => ':value trên :count sao'],
-    'form' => ['required' => 'Vui lòng nhập :label', 'invalid' => ':label chưa hợp lệ'],
+    'form' => ['required' => 'Vui lòng nhập :label', 'invalid' => ':label chưa hợp lệ', 'error_summary' => 'Vui lòng sửa các mục sau'],
     'popconfirm' => ['ok' => 'Đồng ý', 'cancel' => 'Hủy'],
     'modal' => ['ok' => 'Đồng ý', 'cancel' => 'Hủy', 'close' => 'Đóng'],
     'drawer' => ['close' => 'Đóng'],

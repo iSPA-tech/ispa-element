@@ -115,6 +115,32 @@ final class Support
         return trim(str_replace(['[]', '[', ']'], ['', '.', ''], $name), '.');
     }
 
+    /** @var array<string, string> Labels of the form items rendered since the last form, by dot name. */
+    private static array $fieldLabels = [];
+
+    /** A form item tells the form around it its name and label; the form reads them for its error summary. */
+    public static function noteField(string $name, string $label): void
+    {
+        $key = self::dotName($name);
+        if ($key !== null) {
+            self::$fieldLabels[$key] = $label;
+        }
+    }
+
+    /**
+     * The items noted since the last form, in order, then forgotten. Slots render before the view of the component
+     * that holds them, so a form finds its own items here.
+     *
+     * @return array<string, string>
+     */
+    public static function takeFields(): array
+    {
+        $fields = self::$fieldLabels;
+        self::$fieldLabels = [];
+
+        return $fields;
+    }
+
     /** The error bag of the request, from the shared `$errors` view variable or the session. */
     public static function errors(): \Illuminate\Contracts\Support\MessageBag
     {

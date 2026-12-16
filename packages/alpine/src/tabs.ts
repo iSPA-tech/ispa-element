@@ -1,4 +1,4 @@
-import { createRotator, prefersReducedMotion, rovingKeys, type Rotator } from '@ispa-tech/element-core'
+import { REVEAL_EVENT, createRotator, panelIndexOf, prefersReducedMotion, rovingKeys, type Rotator } from '@ispa-tech/element-core'
 import type { Magics } from './types.ts'
 
 export type TabsOptions = {
@@ -100,13 +100,21 @@ export function ispaTabs(options: TabsOptions = {}) {
       const onFocusout = (event: FocusEvent) => {
         if (!bar.contains(event.relatedTarget as Node | null)) this.sync()
       }
+      // A field inside an inactive tab raises `ispa:reveal` (the form's error summary does): choose the tab that holds it.
+      const root = this.$el
+      const onReveal = (event: Event) => {
+        const index = panelIndexOf(root, event.target, '[role="tabpanel"]')
+        if (index >= 0) this.select(index)
+      }
       bar.addEventListener('click', onClick)
       bar.addEventListener('keydown', onKeydown)
       bar.addEventListener('focusout', onFocusout)
+      root.addEventListener(REVEAL_EVENT, onReveal)
       stopListening = () => {
         bar.removeEventListener('click', onClick)
         bar.removeEventListener('keydown', onKeydown)
         bar.removeEventListener('focusout', onFocusout)
+        root.removeEventListener(REVEAL_EVENT, onReveal)
       }
 
       this.sync()
@@ -262,6 +270,8 @@ function autoplay(host: Host, bar: HTMLElement, getKeys: () => string[], getTabs
   label()
   bar.addEventListener('click', stopForGood)
   bar.addEventListener('keydown', stopForGood)
+  // A tab chosen because a field in it must be shown stays chosen.
+  root.addEventListener(REVEAL_EVENT, stopForGood)
   button.addEventListener('click', onToggle)
   document.addEventListener('visibilitychange', onVisibility)
   for (const panel of panels) {
@@ -275,6 +285,7 @@ function autoplay(host: Host, bar: HTMLElement, getKeys: () => string[], getTabs
     halt()
     bar.removeEventListener('click', stopForGood)
     bar.removeEventListener('keydown', stopForGood)
+    root.removeEventListener(REVEAL_EVENT, stopForGood)
     button.removeEventListener('click', onToggle)
     document.removeEventListener('visibilitychange', onVisibility)
     for (const panel of panels) {

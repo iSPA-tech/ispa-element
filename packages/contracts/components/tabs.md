@@ -100,6 +100,10 @@ button starts it again. It waits while the pointer is over the panel or the focu
 the background, and starts counting again from a full `interval` afterwards. It never starts under reduced motion:
 there the button and the bar are not shown. Without `autoplay` the tabs render exactly as before.
 
+## Showing a field
+
+A bubbling `ispa:reveal` event from inside an inactive panel chooses that tab (a disabled tab is not chosen) and, under autoplay, stops it for good. The form's error summary raises it, so a link reaches a field in a tab that is not shown.
+
 ## Expressive
 
 Under `data-motion="expressive"` (line type only) a line indicator slides under the chosen tab (`translate-x-(--x)`, `duration-base`) and replaces the tab's own underline. The indicator is rendered only while the switch is on and the OS does not ask for reduced motion. Blade renders the indicator hidden in the bar (so the page is unchanged without the switch or without JavaScript); `ispaTabs` shows it under the same conditions and sets `data-sliding` on the bar, which drops the tabs' own underline.

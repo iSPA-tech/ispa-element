@@ -2,6 +2,7 @@ import type { Alpine } from 'alpinejs'
 import { ispaAlert } from './alert.ts'
 import { confirmDialog, confirmDirective } from './confirm.ts'
 import { ispaCollapse } from './collapse.ts'
+import { ispaFormSummary } from './form-summary.ts'
 import { ispaDialog } from './dialog.ts'
 import { ispaDropdown } from './dropdown.ts'
 import { ispaMenu } from './menu.ts'
@@ -73,7 +74,7 @@ const magicToast = {
  * Registers:
  * - directives `x-ispa-reveal`, `x-ispa-count` and `x-ispa-confirm`;
  * - data components `ispaSegmented`, `ispaSwitch`, `ispaAlert`, `ispaToast`, `ispaPricingToggle`, `ispaInputNumber`, `ispaSelect`,
- *   `ispaAutoComplete`, `ispaSlider`, `ispaImage`, `ispaTextEffect`, `ispaCopyButton`, `ispaCodeBlock`, `ispaThemeSwitch`, `ispaMarquee`, `ispaCarousel`, `ispaLightbox`, `ispaToc`, `ispaBackToTop`, `ispaCountdown`, `ispaSaveStatus`, `ispaQrCode`, `ispaReadingProgress`, `ispaStickyHeader`, `ispaSpotlight`, `ispaTimeline`, `ispaPasswordStrength`, `ispaCompareSlider`, `ispaBanner`, `ispaActionBar`, `ispaOtp`, `ispaPlanCompare`, `ispaCommandPalette`, `ispaRatingSummary`, `ispaTabs`, `ispaCollapse`, `ispaDropdown`, `ispaMenu`, `ispaPopover`, `ispaPopconfirm`,
+ *   `ispaAutoComplete`, `ispaSlider`, `ispaImage`, `ispaTextEffect`, `ispaCopyButton`, `ispaCodeBlock`, `ispaThemeSwitch`, `ispaMarquee`, `ispaCarousel`, `ispaLightbox`, `ispaToc`, `ispaBackToTop`, `ispaCountdown`, `ispaSaveStatus`, `ispaQrCode`, `ispaReadingProgress`, `ispaStickyHeader`, `ispaSpotlight`, `ispaTimeline`, `ispaPasswordStrength`, `ispaCompareSlider`, `ispaBanner`, `ispaActionBar`, `ispaOtp`, `ispaPlanCompare`, `ispaCommandPalette`, `ispaRatingSummary`, `ispaTabs`, `ispaCollapse`, `ispaFormSummary`, `ispaDropdown`, `ispaMenu`, `ispaPopover`, `ispaPopconfirm`,
  *   `ispaDialog`, `ispaTable`, `ispaTree`, `ispaDatePicker`, `ispaTimePicker`, `ispaCascader` and `ispaUpload`;
  * - magics `$ispaToast`, `$ispaConfirm` and `$ispaNotify`.
  * The Blade components use all of them. Put `<x-ispa::strings />` in the layout for the texts that JavaScript builds.
@@ -123,6 +124,7 @@ export default function IspaAlpine(Alpine: Alpine): void {
   Alpine.data('ispaCascader', ispaCascader)
   Alpine.data('ispaUpload', ispaUpload)
   Alpine.data('ispaCollapse', ispaCollapse)
+  Alpine.data('ispaFormSummary', ispaFormSummary)
   Alpine.data('ispaDropdown', ispaDropdown)
   Alpine.data('ispaMenu', ispaMenu)
   Alpine.data('ispaPopover', ispaPopover)
@@ -139,6 +141,7 @@ export { ispaAlert } from './alert.ts'
 export { ispaAutoComplete } from './auto-complete.ts'
 export { confirmDialog, confirmDirective } from './confirm.ts'
 export { ispaCollapse } from './collapse.ts'
+export { ispaFormSummary } from './form-summary.ts'
 export { ispaDialog } from './dialog.ts'
 export { ispaDropdown } from './dropdown.ts'
 export { ispaMenu } from './menu.ts'

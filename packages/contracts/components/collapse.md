@@ -68,6 +68,10 @@ line between the panels. `ghost` removes the box, the tint and the lines.
 
 The header is a button: Enter and Space open and close, and Tab visits every header. There are no arrow keys.
 
+## Showing a field
+
+A bubbling `ispa:reveal` event from inside a panel opens that panel (with `accordion`, the others close). The form's error summary raises it, so a link reaches a field in a closed panel.
+
 ## Expressive
 
 Under `data-motion="expressive"` the arrow turns with a spring (240ms) and a panel fades in when it opens (160ms). The content height does not animate: only opacity does.

@@ -62,6 +62,7 @@ const fieldId = computed(() => {
   // The 0.x ids, which pages and tests select by: `<form name>_<path>` or `form_item_<path>`.
   return form?.name.value ? `${form.name.value}_${joined}` : `form_item_${joined}`
 })
+const pathText = computed(() => namePath.value.join('-'))
 const labelFor = computed(() => props.htmlFor ?? fieldId.value)
 const value = computed(() => getValue(form?.model.value, namePath.value))
 // The value the item started with: resetFields() puts it back.
@@ -143,6 +144,9 @@ const entry: FormFieldEntry = {
   validate,
   reset,
   clear,
+  path: () => pathText.value,
+  errors: () => errors.value,
+  label: () => labelText.value,
   el: () => root.value ?? (fieldId.value ? document.getElementById(fieldId.value) ?? undefined : undefined),
 }
 watch(() => namePath.value.length > 0, (named) => (named ? form?.register(key, entry) : form?.unregister(key)), { immediate: true })

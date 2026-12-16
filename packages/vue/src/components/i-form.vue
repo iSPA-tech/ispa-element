@@ -1,13 +1,15 @@
 <!--
   What it does: A form that validates its i-form-item fields against rules, with horizontal, vertical and inline layouts and validation methods.
-  How to use it: props model, rules, layout, labelCol, wrapperCol, labelAlign, colon, labelSpacing, disabled, validateTrigger, name; slots default; events submit, finish, finishFailed.
+  How to use it: props model, rules, layout, labelCol, wrapperCol, labelAlign, colon, labelSpacing, disabled, validateTrigger, name, errorSummary; slots default; events submit, finish, finishFailed.
   Footprint: fluid, height the items; inline puts them in a wrapping row.
   Needs: form-item.
   Docs: https://element.ispa.io/components/form
 -->
 <script setup lang="ts">
 import { cloneValue, getValue, nameKey, setValue, toNamePath, type FormRule, type NamePath, type NameSegment } from '@ispa-tech/element-core'
-import { computed, normalizeClass, provide, useAttrs, type PropType } from 'vue'
+import { requestReveal } from '@ispa-tech/element-core'
+import { computed, nextTick, normalizeClass, provide, ref, shallowReactive, useAttrs, useId, type PropType } from 'vue'
+import { useIspaConfig } from '../config'
 import { FORM, type FormCol, type FormFieldEntry, type FormLayout, type LabelSpacing, type ValidateErrorInfo } from '../form-context'
 
 defineOptions({ name: 'IForm' })
@@ -30,6 +32,8 @@ const props = defineProps({
   validateTrigger: { type: [String, Array] as PropType<string | string[]>, default: undefined },
   /** Prefix of the ids the items give their controls. */
   name: { type: String, default: undefined },
+  /** After a failed submit, a box at the top lists every field in error as a link to its control. */
+  errorSummary: { type: Boolean, default: false },
 })
 
 const emit = defineEmits<{
@@ -38,7 +42,8 @@ const emit = defineEmits<{
   finishFailed: [info: ValidateErrorInfo]
 }>()
 
-const fields = new Map<symbol, FormFieldEntry>()
+// Reactive, so the error summary follows the items as they come and go.
+const fields = shallowReactive(new Map<symbol, FormFieldEntry>())
 
 provide(FORM, {
   model: computed(() => props.model),
@@ -113,15 +118,68 @@ function focusField(name: NamePath) {
   target?.focus()
 }
 
+// Error summary. It shows after a failed submit, follows the items as they are fixed, and is gone when none is left.
+const config = useIspaConfig()
+const summaryId = useId()
+const failed = ref(false)
+const heading = ref<HTMLElement>()
+
+/** The control of a field: the element with the item's id, else the first focusable thing in the item. */
+function controlOf(entry: FormFieldEntry): HTMLElement | undefined {
+  const byId = entry.id() ? document.getElementById(entry.id()!) : null
+  if (byId) return byId
+  const el = entry.el()
+  return el?.matches('input, textarea, select, button, [tabindex]') ? el : (el?.querySelector<HTMLElement>('input:not([type="hidden"]), textarea, select, [tabindex]:not([tabindex="-1"])') ?? el)
+}
+/** The id a summary link points at: the item's own id when a control has it, else one made from the form name and the path. */
+function targetId(entry: FormFieldEntry): string {
+  const own = entry.id()
+  return own && document.getElementById(own) ? own : `${props.name || 'ispa-form'}-${entry.path()}`
+}
+const summary = computed(() => {
+  if (!props.errorSummary || !failed.value) return []
+  return [...fields.values()]
+    .map((entry) => ({ entry, message: entry.errors()[0] }))
+    .filter((row): row is { entry: FormFieldEntry; message: string } => !!row.message)
+    // Document order, as the person reads the form.
+    .sort((a, b) => {
+      const [x, y] = [a.entry.el(), b.entry.el()]
+      return x && y && x !== y ? (x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1) : 0
+    })
+    .map(({ entry, message }) => ({ key: entry.path(), label: entry.label(), message, href: `#${targetId(entry)}`, entry }))
+})
+
+/** A summary link: give the control an id if it has none, show it (open its panel or tab), then focus it. */
+function goTo(row: { entry: FormFieldEntry; href: string }, event: Event) {
+  event.preventDefault()
+  const control = controlOf(row.entry)
+  if (!control) return
+  if (!control.id) control.id = row.href.slice(1)
+  requestReveal(control)
+  void nextTick(() => {
+    const target = control.matches('input, textarea, select, button, [tabindex]') ? control : control.querySelector<HTMLElement>('input:not([type="hidden"]), textarea, select, [tabindex]:not([tabindex="-1"])')
+    ;(target ?? control).focus()
+  })
+}
+
 function onSubmit(event: Event) {
   event.preventDefault()
   event.stopPropagation()
   emit('submit', event)
   if (!props.model) return
   validateFields().then(
-    (values) => emit('finish', values),
+    (values) => {
+      failed.value = false
+      emit('finish', values)
+    },
     (info: ValidateErrorInfo) => {
       emit('finishFailed', info)
+      if (!info.outOfDate) failed.value = true
+      if (props.errorSummary && !info.outOfDate && info.errorFields?.length) {
+        // The box lists the fields; the focus goes to its heading, which a screen reader reads first.
+        void nextTick(() => heading.value?.focus())
+        return
+      }
       // The operator lands on the first field to fix.
       if (info.errorFields?.length) focusField(info.errorFields[0]!.name)
     },
@@ -145,6 +203,19 @@ defineExpose({ validate: validateFields, validateFields, resetFields, clearValid
 
 <template>
   <form class="i-form [:where(&)]:text-sm/[1.5714285714285714] [:where(&)]:text-ink" :class="layout === 'inline' ? 'flex flex-wrap' : ''" @submit="onSubmit">
+    <section
+      v-if="summary.length"
+      class="mb-6 w-full rounded-lg bg-danger-soft p-4 text-sm text-danger-ink inset-ring inset-ring-danger/30"
+      :aria-labelledby="`${summaryId}-title`"
+      data-part="summary"
+    >
+      <h2 :id="`${summaryId}-title`" ref="heading" tabindex="-1" class="text-sm font-semibold outline-offset-4" data-part="summary-title">{{ config.t('ispa.form.error-summary', 'Please fix these fields') }}</h2>
+      <ul class="mt-2 list-disc space-y-1 ps-5">
+        <li v-for="row in summary" :key="row.key">
+          <a :href="row.href" class="font-medium underline underline-offset-2" data-part="summary-link" @click="goTo(row, $event)">{{ row.label }}</a>: {{ row.message }}
+        </li>
+      </ul>
+    </section>
     <!-- `display: contents` keeps the layout; a disabled fieldset disables every native control inside. -->
     <fieldset class="contents" :class="childClasses" :disabled="disabled"><slot /></fieldset>
   </form>

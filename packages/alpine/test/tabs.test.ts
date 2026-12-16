@@ -202,3 +202,28 @@ describe('ispaTabs expressive indicator', () => {
     expect(indicator(reduced).hidden).toBe(true)
   })
 })
+
+describe('ispaTabs reveal', () => {
+  const reveal = (el: Element) => el.dispatchEvent(new CustomEvent('ispa:reveal', { bubbles: true }))
+
+  it('chooses the tab that holds the field that raised ispa:reveal', async () => {
+    const host = await mount(markup('profile').replace('security body', '<input id="field">'))
+    const root = host.firstElementChild as HTMLElement
+    const changes: unknown[] = []
+    root.addEventListener('change', (e) => changes.push((e as CustomEvent).detail))
+    reveal(root.querySelector('#field')!)
+    await flush()
+    expect(selected(root)).toEqual(['false', 'false', 'true', 'false'])
+    expect(shown(root)).toEqual([false, false, true, false])
+    expect(changes).toEqual(['security'])
+  })
+
+  it('leaves the tab alone when its panel is already chosen, and ignores a disabled tab', async () => {
+    const host = await mount(markup('profile').replace('profile body', '<input id="here">').replace('billing body', '<input id="off">'))
+    const root = host.firstElementChild as HTMLElement
+    reveal(root.querySelector('#here')!)
+    reveal(root.querySelector('#off')!)
+    await flush()
+    expect(selected(root)).toEqual(['true', 'false', 'false', 'false'])
+  })
+})
