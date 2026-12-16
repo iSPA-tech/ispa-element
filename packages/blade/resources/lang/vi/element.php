@@ -27,6 +27,7 @@ return [
     'share_button' => ['label' => 'Chia sẻ', 'copy' => 'Sao chép liên kết', 'copied' => 'Đã sao chép liên kết', 'email' => 'Email'],
     'float_button' => ['label' => 'Liên hệ', 'close' => 'Đóng'],
     'ticker' => ['label' => 'Tin mới nhất', 'pause' => 'Tạm dừng', 'play' => 'Phát'],
+    'embed' => ['video' => 'Video', 'map' => 'Bản đồ', 'content' => 'Nội dung nhúng', 'play' => 'Phát video: {title}', 'show_map' => 'Xem bản đồ: {title}', 'show' => 'Xem nội dung: {title}', 'open_map' => 'Mở trong Google Maps'],
     'back_to_top' => ['label' => 'Lên đầu trang'],
     'toc' => ['title' => 'Trong trang này', 'toggle' => 'Hiện mục lục'],
     'otp_input' => ['label' => 'Mã xác minh'],
