@@ -21,10 +21,6 @@ footprint: { width: fluid, height: 'bordered cell padding 16px 24px (12px 24px m
 strings: {}
 depends_on: [descriptions-item]
 gate: [light, dark, 375px, axe, no-console-errors]
-replaces:
-  antd: a-descriptions
-  props: { column: column, bordered: bordered, size: size }
-  unsupported: [title, extra, layout, colon, labelStyle, contentStyle]
 ---
 
 # Descriptions

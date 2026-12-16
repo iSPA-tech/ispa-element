@@ -114,7 +114,7 @@ describe('IAlert', () => {
     expectContract(IAlert, 'alert')
   })
 
-  it('keeps the Ant Design footprint: 40px for a message, 88px with a description, no outer margin', () => {
+  it('keeps the old admin footprint: 40px for a message, 88px with a description, no outer margin', () => {
     // Message only: 1px border + 8px padding + 22px line + 8px + 1px = 40px.
     const plain = mountAlert()
     expect(plain.classes()).toEqual(expect.arrayContaining(['py-[9px]', 'px-[13px]']))

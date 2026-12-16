@@ -110,7 +110,7 @@ describe('rewrite: template', () => {
     expect(code).toBe(source)
     expect(rewritten).toBe(0)
     expect(report).toEqual([
-      { file: 'page.vue', line: 3, tag: 'a-tag', reason: 'unsupported prop "bordered" (listed in the contract)' },
+      { file: 'page.vue', line: 3, tag: 'a-tag', reason: 'unsupported prop "bordered" (listed in the mappings)' },
       { file: 'page.vue', line: 4, tag: 'a-tag', reason: 'prop "size" has no mapping' },
       { file: 'page.vue', line: 4, tag: 'a-tag', reason: 'event "focusChange" has no mapping' },
       { file: 'page.vue', line: 5, tag: 'a-tag', reason: 'slot "extra" has no mapping' },

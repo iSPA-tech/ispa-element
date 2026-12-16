@@ -32,11 +32,6 @@ footprint: { width: fluid, height: '22px a row plus 10px; one row is 32px' }
 strings: {}
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-textarea
-  props: { value: modelValue, defaultValue: defaultValue, rows: rows, placeholder: placeholder, maxlength: maxlength, autoSize: autoSize, disabled: disabled, readonly: readonly, showCount: showCount, status: status, spellcheck: spellcheck, name: name }
-  events: { change: change, pressEnter: pressEnter, input: input }
-  unsupported: [allowClear, autofocus, size, bordered, addonAfter, prefix]
 ---
 
 # Textarea

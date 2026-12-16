@@ -54,6 +54,15 @@ final class Support
     // The shared look of the form controls, from `packages/vue/src/control-size.ts` (literal class names so the Tailwind scanner finds them).
     public const CONTROL_HEIGHT = ['xs' => 'h-6', 'sm' => 'h-7', 'base' => 'h-8', 'md' => 'h-9', 'lg' => 'h-10'];
 
+    /** With an email suggestion the root wraps, and every part of the row but the suggestion keeps the height of the size. */
+    public const SUGGEST_ROW = [
+        'xs' => 'flex-wrap [&>:not([data-part=suggestion])]:h-6',
+        'sm' => 'flex-wrap [&>:not([data-part=suggestion])]:h-7',
+        'base' => 'flex-wrap [&>:not([data-part=suggestion])]:h-8',
+        'md' => 'flex-wrap [&>:not([data-part=suggestion])]:h-9',
+        'lg' => 'flex-wrap [&>:not([data-part=suggestion])]:h-10',
+    ];
+
     public const FIELD_TEXT = ['xs' => 'text-xs', 'sm' => 'text-xs', 'base' => 'text-sm', 'md' => 'text-sm', 'lg' => 'text-base'];
 
     public const FIELD_PADDING = ['xs' => 'px-2', 'sm' => 'px-2', 'base' => 'px-[11px]', 'md' => 'px-3', 'lg' => 'px-3'];
@@ -115,6 +124,32 @@ final class Support
         return trim(str_replace(['[]', '[', ']'], ['', '.', ''], $name), '.');
     }
 
+    /** @var array<string, string> Labels of the form items rendered since the last form, by dot name. */
+    private static array $fieldLabels = [];
+
+    /** A form item tells the form around it its name and label; the form reads them for its error summary. */
+    public static function noteField(string $name, string $label): void
+    {
+        $key = self::dotName($name);
+        if ($key !== null) {
+            self::$fieldLabels[$key] = $label;
+        }
+    }
+
+    /**
+     * The items noted since the last form, in order, then forgotten. Slots render before the view of the component
+     * that holds them, so a form finds its own items here.
+     *
+     * @return array<string, string>
+     */
+    public static function takeFields(): array
+    {
+        $fields = self::$fieldLabels;
+        self::$fieldLabels = [];
+
+        return $fields;
+    }
+
     /** The error bag of the request, from the shared `$errors` view variable or the session. */
     public static function errors(): \Illuminate\Contracts\Support\MessageBag
     {
@@ -169,7 +204,7 @@ final class Support
     }
 
     /**
-     * Lay pairs out in rows of `$columns` columns by the ant-design rule: a pair that does not fit starts a new row,
+     * Lay pairs out in rows of `$columns` columns by this rule: a pair that does not fit starts a new row,
      * the last pair of a row fills it. The PHP twin of `toRows` in `i-descriptions.vue`.
      *
      * @param  list<array{label: ?string, span: ?int, content: string}>  $pairs

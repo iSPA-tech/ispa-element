@@ -19,10 +19,6 @@ footprint: { width: fluid }
 strings: {}
 depends_on: []
 gate: []
-replaces:
-  antd: a-select-option
-  props: { value: value, label: label, disabled: disabled }
-  unsupported: [selected, title, key]
 ---
 
 # Select option

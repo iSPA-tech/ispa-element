@@ -29,10 +29,6 @@ strings:
   ispa.progress.label: Progress
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-progress
-  props: { percent: percent, type: type, status: status, showInfo: showInfo, size: size }
-  unsupported: [strokeColor, trailColor, strokeWidth, strokeLinecap, steps, format, width, success]
 ---
 
 # Progress

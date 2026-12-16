@@ -6,7 +6,7 @@
   Docs: https://element.ispa.io/components/toast
 -->
 <script setup lang="ts">
-import type { Toast } from '@ispa-tech/element-core'
+import { runToastAction, type Toast } from '@ispa-tech/element-core'
 import { nextTick, onBeforeUnmount, onMounted, ref, shallowRef, type FunctionalComponent } from 'vue'
 import { useIspaConfig } from '../config'
 import { EDGE_SLIDE, GLASS, STACK_MOVE } from '../expressive-classes'
@@ -117,6 +117,12 @@ onBeforeUnmount(() => {
   returnTo = null
 })
 
+// The action button: run the action, then dismiss.
+function act(toast: Toast<ToastContent>) {
+  if (toast.action) runToastAction(toast.action)
+  queue.dismiss(toast.id)
+}
+
 // Swipe right to dismiss, touch only. The drag is written straight to the element; nothing here is reactive.
 const SWIPE_DISMISS = 80
 const drags = new WeakMap<EventTarget, { start: number; dx: number }>()
@@ -189,6 +195,15 @@ function onPointerEnd(event: PointerEvent, id: string) {
           <template v-if="typeof toast.content === 'string'">{{ toast.content }}</template>
           <Content v-else :content="toast.content" />
         </div>
+        <button
+          v-if="toast.action"
+          type="button"
+          class="-my-1 inline-flex max-w-1/2 shrink-0 cursor-pointer rounded-md px-2 py-1 text-left font-medium text-primary hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          data-part="action"
+          @click="act(toast)"
+        >
+          {{ toast.action.label }}
+        </button>
         <button
           type="button"
           class="-m-1 inline-flex shrink-0 cursor-pointer rounded-md p-1 text-ink-muted hover:bg-surface-hover hover:text-ink"

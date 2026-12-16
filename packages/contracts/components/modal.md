@@ -45,16 +45,6 @@ strings:
   ispa.modal.close: Close
 depends_on: [button]
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-modal
-  props: { open: modelValue, title: title, width: width, footer: footer, okText: okText, cancelText: cancelText, okType: okType, okButtonProps: okButtonProps, confirmLoading: confirmLoading, maskClosable: maskClosable, destroyOnClose: destroyOnClose, centered: centered, closable: closable, keyboard: keyboard, wrapClassName: wrapClassName, bodyStyle: bodyStyle, fullscreen: fullscreen }
-  events: { ok: ok, cancel: cancel, afterClose: afterClose }
-  slots: { default: default, title: title, footer: footer }
-  # ant-design 4.2.6 never fires close on a-modal: the page's @close is dead code there, so it is reported, not moved.
-  unsupported: [close, onCancel, cancelButtonProps, zIndex, getContainer, closeIcon, mask, maskStyle, forceRender, focusTriggerAfterClose]
-  values:
-    # An okType ant-design does not know renders as its default button there, so it does here ('*').
-    okType: { primary: primary, danger: danger, default: default, '*': default }
 ---
 
 # Modal

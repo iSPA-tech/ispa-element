@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils'
 import { renderToString } from 'vue/server-renderer'
 import { createSSRApp, h } from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { ANNOTATE_PATHS } from '@ispa-tech/element-core'
 import { ITextEffect, IspaElement } from '../src/index.ts'
 import { expectContract } from './contract.ts'
 
@@ -18,6 +19,67 @@ const serverHtml = (props: Record<string, unknown>) => {
   app.use(IspaElement)
   return renderToString(app)
 }
+
+describe('ITextEffect annotate', () => {
+  const annotate = (props: Record<string, unknown> = {}) => mountEffect({ effect: 'annotate', text: 'Read this', ...props })
+
+  it('keeps the text as one plain text node and adds a decorative svg after it', () => {
+    const w = annotate()
+    const span = w.get('[data-mark]')
+    expect(span.classes()).toEqual(expect.arrayContaining(['relative', 'inline']))
+    expect(span.element.firstChild?.nodeType).toBe(Node.TEXT_NODE)
+    expect(span.element.firstChild?.textContent).toBe('Read this')
+    const svg = w.get('svg')
+    expect(svg.attributes('aria-hidden')).toBe('true')
+    expect(svg.attributes('preserveAspectRatio')).toBe('none')
+    expect(w.text()).toBe('Read this')
+  })
+
+  it('draws the underline in the primary colour by default, with a non-scaling stroke', () => {
+    const w = annotate()
+    expect(w.get('[data-mark]').attributes('data-mark')).toBe('underline')
+    expect(w.get('svg').classes()).toContain('text-primary')
+    const path = w.get('path')
+    expect(path.attributes('d')).toBe(ANNOTATE_PATHS.underline)
+    expect(path.attributes('vector-effect')).toBe('non-scaling-stroke')
+  })
+
+  it('draws each mark and each colour', () => {
+    for (const mark of ['underline', 'circle', 'box', 'highlight']) expect(annotate({ mark }).get('path').attributes('d')).toBe((ANNOTATE_PATHS as Record<string, string>)[mark])
+    expect(annotate({ color: 'warning' }).get('svg').classes()).toContain('text-warning')
+    expect(annotate({ color: 'danger' }).get('svg').classes()).toContain('text-danger')
+    expect(annotate({ color: 'nope' }).get('svg').classes()).toContain('text-primary')
+    expect(annotate({ mark: 'nope' }).get('[data-mark]').attributes('data-mark')).toBe('underline')
+  })
+
+  it('highlight is a filled band behind the text; the others are strokes', () => {
+    const band = annotate({ mark: 'highlight' })
+    expect(band.get('svg').classes()).toContain('-z-10')
+    expect(band.get('path').classes()).toEqual(expect.arrayContaining(['stroke-none', 'fill-primary-soft']))
+    const stroke = annotate({ mark: 'circle' })
+    expect(stroke.get('svg').classes()).not.toContain('-z-10')
+    expect(stroke.get('path').classes()).toContain('fill-none')
+  })
+
+  it('opens a clip to draw the mark: the waiting clip exists only behind expressive and the pending state', () => {
+    for (const mark of ['underline', 'highlight']) {
+      const classes = annotate({ mark }).get('svg').classes()
+      expect(classes).toContain('expressive:group-data-[reveal=pending]:[clip-path:inset(-1em_100%_-1em_-1em)]')
+      expect(classes.filter((c) => c.includes('clip-path') && !c.startsWith('expressive:'))).toEqual([])
+    }
+  })
+
+  it('has the whole text in the server HTML', async () => {
+    for (const mark of ['underline', 'circle', 'box', 'highlight']) {
+      const html = await serverHtml({ effect: 'annotate', text: 'Read this', mark })
+      expect(html.replace(/<svg.*<\/svg>/, '').replace(/<[^>]+>/g, '')).toContain('Read this')
+    }
+  })
+
+  it('escapes markup in the text', () => {
+    expect(annotate({ text: '<b>x</b> & y' }).get('[data-mark]').element.firstChild?.textContent).toBe('<b>x</b> & y')
+  })
+})
 
 describe('ITextEffect', () => {
   it('has the whole text in the server HTML for every effect, never hidden by a bare class', async () => {

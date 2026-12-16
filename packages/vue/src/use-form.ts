@@ -5,7 +5,7 @@ import type { ValidateErrorInfo } from './form-context'
 type Model = Record<string, unknown>
 
 /**
- * ant-design's `Form.useForm(model, rules)` for a model kept outside an `i-form`: `resetFields` puts back the values
+ * The 0.x `Form.useForm(model, rules)` for a model kept outside an `i-form`: `resetFields` puts back the values
  * the model had when this was called, and `validate` runs the rules on the model. Admin pages use it to reset a
  * form state object. Exported as `Form.useForm` so `import { Form } from` moves without other edits.
  */
@@ -40,5 +40,5 @@ export function useForm(model: MaybeRefOrGetter<Model>, rules?: MaybeRefOrGetter
   return { resetFields, clearValidate, validate, validateFields: validate }
 }
 
-/** `Form.useForm`, the shape ant-design-vue exports. */
+/** `Form.useForm`, the 0.x shape. */
 export const Form = { useForm }

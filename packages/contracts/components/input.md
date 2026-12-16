@@ -2,7 +2,7 @@
 id: input
 status: beta
 summary: Single-line text field with an optional clear button, character count, password toggle, search button, and text attached before or after it.
-anatomy: [root, addon-before, field, prefix, input, clear, count, suffix, visibility, addon-after, search]
+anatomy: [root, addon-before, field, prefix, input, clear, count, suffix, visibility, addon-after, search, suggestion, apply]
 api:
   props:
     modelValue: { type: string | number, default: null }
@@ -19,14 +19,17 @@ api:
     addonBefore: { type: string, default: '' }
     addonAfter: { type: string, default: '' }
     status: { type: string, default: '', values: ['', error, warning] }
+    suggest: { type: boolean, default: false }
+    suggestDomains: { type: array }
   slots: [prefix, suffix, addonBefore, addonAfter]
   events: [update:modelValue, change, input, pressEnter, search, focus, blur]
 states: [idle, hover, focus, disabled, readonly, error, warning]
 keyboard:
   - { keys: [Enter], action: 'emit pressEnter; a search field also emits search with its text' }
   - { keys: [Tab], action: 'move to the next field: the clear, show-password and search buttons are not tab stops' }
+  - { keys: [Enter, Space], action: 'with a suggestion shown, the focused address button puts it in the field' }
 aria:
-  attributes: [aria-invalid, aria-label, aria-pressed]
+  attributes: [aria-invalid, aria-label, aria-pressed, aria-live, aria-atomic]
 motion:
   - part: field
     property: [box-shadow, background-color]
@@ -38,30 +41,9 @@ strings:
   ispa.input.clear: Clear
   ispa.input.show_password: Show password
   ispa.input.search: Search
+  ispa.input.email-suggest: Did you mean {email}?
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-input
-  props: { value: modelValue, defaultValue: defaultValue, placeholder: placeholder, maxlength: maxlength, disabled: disabled, readonly: readonly, allowClear: allowClear, type: type, size: size, showCount: showCount, addonBefore: addonBefore, addonAfter: addonAfter, status: status, showPassword: visibilityToggle, autocomplete: autocomplete, inputmode: inputmode, spellcheck: spellcheck, min: min, max: max, name: name }
-  events: { change: change, pressEnter: pressEnter, input: input }
-  slots: { prefix: prefix, suffix: suffix, addonBefore: addonBefore, addonAfter: addonAfter }
-  values: { size: { small: xs, middle: base, large: lg } }
-  unsupported: [required, autofocus, loading, step, bordered, prepend, append, focusout, active, keyup]
-also_replaces:
-  - antd: a-input-password
-    props: { value: modelValue, placeholder: placeholder, maxlength: maxlength, disabled: disabled, readonly: readonly, size: size, status: status, visibilityToggle: visibilityToggle, autocomplete: autocomplete, spellcheck: spellcheck, name: name, allowClear: allowClear }
-    events: { change: change, pressEnter: pressEnter }
-    slots: { prefix: prefix }
-    values: { size: { small: xs, middle: base, large: lg } }
-    adds: { type: password }
-    unsupported: [type, iconRender, bordered]
-  - antd: a-input-search
-    props: { value: modelValue, placeholder: placeholder, maxlength: maxlength, disabled: disabled, allowClear: allowClear, size: size, status: status }
-    events: { search: search, change: change, pressEnter: pressEnter }
-    slots: { prefix: prefix, suffix: suffix }
-    values: { size: { small: xs, middle: base, large: lg } }
-    adds: { type: search }
-    unsupported: [enterButton, loading, bordered]
 ---
 
 # Input
@@ -91,6 +73,24 @@ A text field for one line. `v-model` holds its text.
 
 The three buttons are not tab stops: Tab goes from field to field, which is what people filling a form expect.
 
+## Email suggestion
+
+Inspired by Lucian UX/UI Prompt #264 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#264
+
+With `type="email"` and `suggest`, the field checks what was typed when it loses the focus. If the part after the last
+`@` is one or two edits away from a known mail domain (letters swapped, missing, doubled or wrong; `gmial.com` for
+`gmail.com`), a line under the field says `ispa.input.email-suggest`, with `{email}` as a button holding the whole
+corrected address. The button puts it in the field and gives the focus back to the field.
+
+- The known domains are `gmail.com`, `yahoo.com`, `yahoo.com.vn`, `outlook.com`, `hotmail.com`, `icloud.com` and
+  `live.com`. `suggestDomains` replaces the list.
+- An address whose domain is on the list, a domain that is not near any listed one (`company.vn`), an empty value and a
+  value without an `@` get no line.
+- The line is in a polite live region that is in the page before the first suggestion. Typing takes the line away.
+- It is a hint, never a rule: the field gets no error state, nothing is validated, and the form still submits whatever
+  was typed. The `suggestEmailDomain` helper of the core package does the matching.
+- With `suggest` on, the row of the field keeps its height and the line wraps under it. Without it nothing changes.
+
 ## In a form
 
 The field tells the form item around it about every change and blur, through the plugin option `formField`.
@@ -106,12 +106,6 @@ and wins over the form item.
 
 One scale for every control: `xs` 24px, `sm` 28px, `base` 32px (default), `md` 36px, `lg` 40px. A `base` input is
 as tall as a `base` button. An unknown size renders as `base`.
-
-## Replacing ant-design-vue
-
-`a-input`, `a-input-password` (becomes `type="password"`) and `a-input-search` (becomes `type="search"`).
-Sizes: `small` becomes `xs`, `middle` becomes `base`, `large` stays `lg`. `enterButton` and `loading` on the
-search input have no twin.
 
 ## Expressive
 

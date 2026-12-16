@@ -24,10 +24,6 @@ footprint: { width: fixed, height: '20px count, 6px dot' }
 strings: {}
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-badge
-  props: { count: count, dot: dot, overflowCount: overflowCount, showZero: showZero, status: status, text: text, numberStyle: numberStyle, offset: offset }
-  unsupported: [color, size, title]
 ---
 
 # Badge count

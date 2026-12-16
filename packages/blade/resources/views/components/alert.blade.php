@@ -2,7 +2,7 @@
   What it does: Inline message in a status colour, with an icon, an optional title and an optional dismiss button.
   How to use it: props modelValue, variant, title, dismissible, accent, message, description, showIcon; slots default, title, action. With `dismissible`,
   Alpine hides the alert (`ispaAlert`), dispatches `close`, and the state binds with `x-model` on the tag.
-  Footprint: 40px high with a message only, 88px with a title and a description, no outer margin (Ant Design Vue 4 alert).
+  Footprint: 40px high with a message only, 88px with a title and a description, no outer margin (the old admin alert).
   Vue twin: i-alert. With `modelValue` false the alert is not rendered.
 --}}
 @props([
@@ -11,7 +11,7 @@
     'title' => '',
     'dismissible' => false,
     'accent' => false,
-    // The ant-design texts and switch: see the alert contract, "Coming from ant-design".
+    // The 0.x texts and switch: see the alert contract.
     'message' => '',
     'description' => '',
     'showIcon' => true,
@@ -31,7 +31,7 @@
     ];
     // The new prop wins; the 0.x alias applies while `variant` is at its default. Unknown values render as default.
     $asked = $variant !== 'default' ? $variant : ($type ?? 'default');
-    // `error` is the ant-design name of `danger`.
+    // `error` is the 0.x name of `danger`.
     $asked = $asked === 'error' ? 'danger' : $asked;
     $tone = isset($tones[$asked]) ? $asked : 'default';
     $canDismiss = $dismissible || $dismiss;

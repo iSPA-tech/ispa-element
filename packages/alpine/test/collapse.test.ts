@@ -75,3 +75,30 @@ describe('ispaCollapse', () => {
     expect(state(outer)).toEqual([true, false])
   })
 })
+
+describe('ispaCollapse reveal', () => {
+  const field = (body: string) => body.replace('Body b', '<input id="field">')
+  const reveal = (el: Element) => el.dispatchEvent(new CustomEvent('ispa:reveal', { bubbles: true }))
+
+  it('opens the closed panel that holds the field that raised ispa:reveal', async () => {
+    const host = await mount(field(markup(false, ['a'])))
+    const root = host.firstElementChild as HTMLElement
+    const changes: unknown[] = []
+    root.addEventListener('change', (e) => changes.push((e as CustomEvent).detail))
+    reveal(root.querySelector('#field')!)
+    await flush()
+    expect(state(root)).toEqual([true, true, false])
+    expect(changes.at(-1)).toEqual(['a', 'b'])
+  })
+
+  it('in accordion mode it closes the others, and an open panel stays open', async () => {
+    const host = await mount(field(markup(true, ['a'])))
+    const root = host.firstElementChild as HTMLElement
+    reveal(root.querySelector('#field')!)
+    await flush()
+    expect(state(root)).toEqual([false, true, false])
+    reveal(root.querySelector('#field')!)
+    await flush()
+    expect(state(root)).toEqual([false, true, false])
+  })
+})

@@ -93,7 +93,7 @@ describe('IStatistic', () => {
   })
 })
 
-describe('ant-design props on the phase 1 components', () => {
+describe('0.x props on the phase 1 components', () => {
   it('alert: error is danger, message alone is the message, with a description it is the heading', () => {
     const alone = mount(IAlert, { props: { variant: 'error', message: 'Could not save' } })
     expect(alone.classes()).toContain('bg-danger-soft')
@@ -119,7 +119,7 @@ describe('ant-design props on the phase 1 components', () => {
     expect(w.find('[data-part="action"]').exists()).toBe(true)
   })
 
-  it('skeleton: paragraph rows add the title line, as ant-design draws it', () => {
+  it('skeleton: paragraph rows add the title line', () => {
     const lines = (props: Record<string, unknown>) => mount(ISkeleton, { props, global: { plugins: [IspaElement] } }).findAll('[data-part="line"]').length
     expect(lines({ active: true, paragraph: { rows: 4 } })).toBe(5)
     expect(lines({ paragraph: { rows: 4 }, title: false })).toBe(4)

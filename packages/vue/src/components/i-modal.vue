@@ -6,9 +6,9 @@
   Docs: https://element.ispa.io/components/modal
 -->
 <script setup lang="ts">
-// Antd footprints (4.2.6): panel padding 20px 24px, radius 8px, header margin-bottom 8px, title 16px/600 with line
+// Footprints: panel padding 20px 24px, radius 8px, header margin-bottom 8px, title 16px/600 with line
 // height 1.5, body 14px/1.5715, footer margin-top 12px with 8px between buttons, close button 22px at 17px from the
-// top and the end edge, 100px from the top unless centered, 24px below. The dark area is black at 45%, as ant-design's mask, in both themes.
+// top and the end edge, 100px from the top unless centered, 24px below. The dark area is black at 45%, in both themes.
 import { MODAL_MASK, MODAL_POP } from '../expressive-classes'
 import { computed, nextTick, onUpdated, ref, shallowRef, useAttrs, useId, useSlots, watch, watchPostEffect, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
@@ -17,7 +17,7 @@ import { CLOSE_ICON } from '../icons'
 import { fieldWidth } from '../control-size'
 import IButton from './i-button.vue'
 
-// `class` and `style` go to the panel, as they do in ant-design; `wrapClassName` goes to the dialog.
+// `class` and `style` go to the panel; `wrapClassName` goes to the dialog.
 defineOptions({ name: 'IModal', inheritAttrs: false })
 
 const props = defineProps({
@@ -29,7 +29,7 @@ const props = defineProps({
   footer: { type: null as unknown as PropType<string | boolean | null | undefined>, default: undefined },
   okText: { type: String, default: '' },
   cancelText: { type: String, default: '' },
-  /** `danger` is ant-design's red default button (not filled); `default` is a plain OK. */
+  /** `danger` is the red default button (not filled); `default` is a plain OK. */
   okType: { type: String, default: 'primary' },
   okButtonProps: { type: Object as PropType<{ danger?: boolean; disabled?: boolean }>, default: undefined },
   confirmLoading: { type: Boolean, default: false },
@@ -95,7 +95,7 @@ const setBody = (el: unknown) => {
 function applyWidth() {
   const el = panel.value
   if (!el) return
-  // A percentage is of the viewport, as on ant-design's modal (its wrap has no side padding); ours sits in a padded layout.
+  // A percentage is of the viewport (the wrap has no side padding); ours sits in a padded layout.
   const length = cssLength(props.width).replace(/^(\d+(?:\.\d+)?)%$/, '$1vw')
   const width = props.fullscreen ? '' : fieldWidth(attrs.class, length)
   if (width) el.style.setProperty('width', width, 'important')
@@ -112,7 +112,7 @@ watchPostEffect(() => {
 const layoutClass = computed(() => (props.fullscreen ? 'h-full items-stretch' : props.centered ? 'items-center px-4 py-6' : 'items-start px-4 pt-[100px] pb-6'))
 const showFooter = computed(() => props.footer !== null && props.footer !== false)
 const danger = computed(() => props.okType === 'danger' || props.okButtonProps?.danger === true)
-// ant-design: okType danger is the default button in red; a primary one is red only through okButtonProps.
+// okType danger is the default button in red; a primary one is red only through okButtonProps.
 const okVariant = computed(() => (props.okType === 'primary' ? 'primary' : 'default'))
 </script>
 

@@ -18,7 +18,7 @@
     // The panels are already rendered into the slot as markers; read them back in order.
     $panels = \IspaTech\Element\Blade\Panels::read('collapse', (string) $slot);
 
-    // Literal class names so the Tailwind scanner finds them. ant-design: the header is 12px by 16px, the content 16px.
+    // Literal class names so the Tailwind scanner finds them. The header is 12px by 16px, the content 16px.
     // The content padding is one class for the framed look, and a side class with its own top and bottom otherwise:
     // two padding utilities for one side do not resolve by the order they are written.
     $sizes = [
@@ -28,7 +28,7 @@
     ];
     $look = $sizes[$size] ?? $sizes['base'];
     $framed = $bordered && ! $ghost;
-    // antd: a ghost panel has 12px above and below its content, a borderless one 4px above and the usual below.
+    // A ghost panel has 12px above and below its content, a borderless one 4px above and the usual below.
     $contentClass = $framed ? $look['content'] : ($ghost ? $look['sides'].' py-3' : $look['sides'].' pt-1 '.$look['bottom']);
 
     $open = \IspaTech\Element\Blade\Panels::keys($modelValue);

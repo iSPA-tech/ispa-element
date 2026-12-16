@@ -48,13 +48,6 @@ strings:
   ispa.input-number.decrease: Decrease
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-input-number
-  props: { value: modelValue, min: min, max: max, precision: precision, placeholder: placeholder, step: step, disabled: disabled, readonly: readonly, formatter: formatter, parser: parser, addonAfter: addonAfter, addonBefore: addonBefore, status: status, size: size, controls: controls, keyboard: keyboard, name: name }
-  events: { change: change, pressEnter: pressEnter, step: step }
-  slots: { addonBefore: addonBefore, addonAfter: addonAfter }
-  values: { size: { small: xs, middle: base, large: lg } }
-  unsupported: [stringMode, decimalSeparator, bordered, autofocus, prefix]
 ---
 
 # Input number
@@ -89,10 +82,6 @@ It reports change and blur to the form item through the plugin option `formField
 
 The control scale: `xs` 24px, `sm` 28px, `base` 32px (default), `md` 36px, `lg` 40px. The width is 90px unless a
 class on the root sets another (`class="w-full"`).
-
-## Replacing ant-design-vue
-
-`a-input-number`. Sizes: `small` becomes `xs`, `middle` becomes `base`. `stringMode` has no twin.
 
 ## Expressive
 

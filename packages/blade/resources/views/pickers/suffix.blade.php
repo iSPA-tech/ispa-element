@@ -2,7 +2,7 @@
 @php use IspaTech\Element\Blade\Support; @endphp
 <span class="ml-auto flex size-4 shrink-0 items-center justify-center text-ink-faint" data-part="suffix">
     @if ($canClear)
-        {{-- Not a tab stop, as in ant-design. It waits for Alpine: without it the button does nothing, so it stays hidden. --}}
+        {{-- Not a tab stop. It waits for Alpine: without it the button does nothing, so it stays hidden. --}}
         <button type="button" tabindex="-1" hidden class="hidden size-4 cursor-pointer items-center justify-center rounded-full group-hover/picker:flex hover:text-ink-muted" aria-label="{{ $clearLabel }}" data-part="clear">
             <svg class="size-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="{{ Support::CLOSE_ICON }}" /></svg>
         </button>

@@ -41,12 +41,6 @@ strings:
   ispa.drawer.close: Close
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-drawer
-  props: { open: modelValue, title: title, placement: placement, width: width, height: height, footer: footer, closable: closable, maskClosable: maskClosable, destroyOnClose: destroyOnClose, keyboard: keyboard, bodyStyle: bodyStyle, headerStyle: headerStyle, maskStyle: maskStyle, contentWrapperStyle: contentWrapperStyle, rootClassName: rootClassName }
-  events: { close: close, afterOpenChange: afterOpenChange }
-  slots: { default: default, title: title, extra: extra, footer: footer }
-  unsupported: [zIndex, getContainer, mask, closeIcon, size, forceRender, push, drawerStyle, footerStyle]
 ---
 
 # Drawer

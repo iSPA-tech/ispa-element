@@ -42,12 +42,6 @@ strings:
   ispa.tabs.play: Play
 depends_on: [tab-panel]
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-tabs
-  props: { activeKey: modelValue, size: size, type: type }
-  events: { change: change }
-  values: { size: { small: xs, middle: base, large: lg } }
-  unsupported: [defaultActiveKey, tabBarGutter, tabBarExtraContent, tabBarStyle, tabPosition, destroyInactiveTabPane, animated, centered, hideAdd, onEdit, tabChange]
 ---
 
 # Tabs
@@ -105,6 +99,10 @@ Autoplay stops for good on the first click or key press on the tab bar; the pers
 button starts it again. It waits while the pointer is over the panel or the focus is inside it, and while the page is in
 the background, and starts counting again from a full `interval` afterwards. It never starts under reduced motion:
 there the button and the bar are not shown. Without `autoplay` the tabs render exactly as before.
+
+## Showing a field
+
+A bubbling `ispa:reveal` event from inside an inactive panel chooses that tab (a disabled tab is not chosen) and, under autoplay, stops it for good. The form's error summary raises it, so a link reaches a field in a tab that is not shown.
 
 ## Expressive
 

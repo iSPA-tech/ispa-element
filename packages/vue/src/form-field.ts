@@ -4,9 +4,8 @@ import { FORM_ITEM } from './form-context'
 
 /**
  * What a form item needs from a control inside it, and what it tells the control. The shape is the one
- * ant-design-vue's `Form.useInjectFormItemContext()` returns, so an application passes that function as the
- * plugin option `formField` and its `<a-form-item>` rules keep validating element inputs on change and on blur.
- * This package does not import ant-design-vue.
+ * the 0.x `Form.useInjectFormItemContext()` returns, so an application passes that function as the
+ * plugin option `formField` and its own form item rules keep validating element inputs on change and on blur.
  */
 export type FormFieldContext = {
   /** The value changed: the form item runs its `change` rules. */
@@ -29,8 +28,8 @@ export type FormField = {
 const read = (value: FormFieldContext['id']): string | undefined => (typeof value === 'object' && value !== null ? value.value : value)
 
 /**
- * The form item around the calling control: the nearest `i-form-item`, or else the plugin option `formField` (an
- * ant-design-vue `<a-form-item>`). Call it in `setup`: both inject. Outside a form item every method does nothing.
+ * The form item around the calling control: the nearest `i-form-item`, or else the plugin option `formField` (a
+ * form item of the page). Call it in `setup`: both inject. Outside a form item every method does nothing.
  */
 export function useFormField(): FormField {
   const own = inject(FORM_ITEM, undefined)

@@ -43,6 +43,59 @@ class FormTest extends TestCase
         $this->assertTrue($dom->query('//form/fieldset')->item(0)->hasAttribute('disabled'));
     }
 
+    private const SUMMARY_FORM = '<x-ispa::form method="post" error-summary>
+        <x-ispa::form-item name="title" label="Title"><input name="title"></x-ispa::form-item>
+        <x-ispa::form-item name="user[email]" label="Email"><input name="user[email]"></x-ispa::form-item>
+        <x-ispa::form-item name="note" label="Note"><input name="note"></x-ispa::form-item>
+    </x-ispa::form>';
+
+    public function test_error_summary_is_off_without_the_option_and_without_errors(): void
+    {
+        $this->withErrors(['title' => ['Title is required']]);
+        $this->assertSame(0, $this->dom($this->render(str_replace(' error-summary', '', self::SUMMARY_FORM)))->query('//*[@data-part="summary"]')->length);
+        $this->withErrors([]);
+        $this->assertSame(0, $this->dom($this->render(self::SUMMARY_FORM))->query('//*[@data-part="summary"]')->length);
+    }
+
+    public function test_error_summary_lists_each_field_in_the_bag_with_its_label_first_message_and_a_link(): void
+    {
+        $this->withErrors(['title' => ['Title is required', 'Second'], 'user.email' => ['Email is not valid']]);
+        $dom = $this->dom($this->render(self::SUMMARY_FORM));
+        $box = $dom->query('//form/*[@data-part="summary"]');
+        $this->assertSame(1, $box->length);
+        $this->assertSame('ispaFormSummary', $box->item(0)->getAttribute('x-data'));
+        $heading = $dom->query('//*[@data-part="summary-title"]')->item(0);
+        $this->assertSame('Please fix these fields', trim($heading->textContent));
+        $this->assertSame('-1', $heading->getAttribute('tabindex'));
+        $this->assertSame($heading->getAttribute('id'), $box->item(0)->getAttribute('aria-labelledby'));
+        $items = $dom->query('//*[@data-part="summary"]//li');
+        $this->assertSame(['Title: Title is required', 'Email: Email is not valid'], array_map(fn ($li) => trim(preg_replace('/\s+/', ' ', $li->textContent)), iterator_to_array($items)));
+        $links = $dom->query('//a[@data-part="summary-link"]');
+        $this->assertSame(['#title', '#user.email'], array_map(fn ($a) => $a->getAttribute('href'), iterator_to_array($links)));
+        $this->assertSame(['title', 'user.email'], array_map(fn ($a) => $a->getAttribute('data-field'), iterator_to_array($links)));
+        // The box comes before the fields.
+        $this->assertSame('section', $dom->query('//form/*[not(self::input)]')->item(0)->tagName);
+    }
+
+    public function test_error_summary_escapes_labels_and_messages_and_forgets_items_of_the_previous_form(): void
+    {
+        $this->withErrors(['title' => ['<b>bad</b> & worse']]);
+        $html = $this->render('<x-ispa::form error-summary><x-ispa::form-item name="title" label="A &amp; <i>B</i>"><input name="title"></x-ispa::form-item></x-ispa::form>');
+        $this->assertStringContainsString('&lt;b&gt;bad&lt;/b&gt; &amp; worse', $html);
+        $this->assertStringNotContainsString('<b>bad</b>', $html);
+        // A second form on the page does not list the first form's items.
+        $second = $this->dom($this->render('<x-ispa::form error-summary><x-ispa::form-item name="other" label="Other"><input name="other"></x-ispa::form-item></x-ispa::form>'));
+        $this->assertSame(0, $second->query('//*[@data-part="summary"]')->length);
+    }
+
+    public function test_error_summary_heading_follows_the_application_language(): void
+    {
+        $this->app->setLocale('vi');
+        $this->withErrors(['title' => ['Vui lòng nhập Tiêu đề']]);
+        $dom = $this->dom($this->render(self::SUMMARY_FORM));
+        $this->assertSame('Vui lòng sửa các mục sau', trim($dom->query('//*[@data-part="summary-title"]')->item(0)->textContent));
+    }
+
     public function test_item_shows_the_error_bag_for_its_name(): void
     {
         $this->withErrors(['email' => ['Not an email', 'Second'], 'other' => ['Other']]);

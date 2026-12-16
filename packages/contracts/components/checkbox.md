@@ -27,11 +27,6 @@ footprint: { width: fixed, min_width: '16px box, plus the label', height: '16px 
 strings: {}
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-checkbox
-  props: { checked: modelValue, value: value, disabled: disabled, indeterminate: indeterminate, name: name }
-  events: { change: change }
-  unsupported: [size, title, autofocus]
 ---
 
 # Checkbox

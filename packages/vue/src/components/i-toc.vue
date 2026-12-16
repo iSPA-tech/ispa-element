@@ -1,13 +1,13 @@
 <!--
   What it does: A table of contents for a long page, real links to its headings with the one being read marked as you scroll.
-  How to use it: props items, title, modelValue; slots none; events update:modelValue.
+  How to use it: props items, title, modelValue, layout, sticky; slots none; events update:modelValue.
   Footprint: fluid, height one line for each item; the marker never changes it.
   Needs: none.
   Docs: https://element.ispa.io/components/toc
 -->
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
-import { observeHeadings, prefersReducedMotion } from '@ispa-tech/element-core'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
+import { observeHeadings, prefersReducedMotion, scrollChipIntoStrip } from '@ispa-tech/element-core'
 import { useIspaConfig } from '../config'
 
 defineOptions({ name: 'IToc' })
@@ -21,6 +21,10 @@ const props = defineProps({
   title: { type: String, default: '' },
   /** The id of the heading being read. Works with `v-model`. */
   modelValue: { type: String, default: null },
+  /** `list` (a column with a marker) or `chips` (one scrollable row of links). */
+  layout: { type: String, default: 'list' },
+  /** With `chips`: the row sticks to the top of the window. Give the headings `scroll-mt-*` so they stop below it. */
+  sticky: { type: Boolean, default: false },
 })
 const emit = defineEmits<{ (e: 'update:modelValue', id: string | null): void }>()
 
@@ -29,6 +33,8 @@ const listId = `toc-${useId()}`
 const open = ref(false)
 const active = ref<string | null>(props.modelValue)
 const list = computed(() => (Array.isArray(props.items) ? props.items.filter((item) => item && typeof item.id === 'string') : []))
+const chips = computed(() => props.layout === 'chips')
+const strip = ref<HTMLElement | null>(null)
 const name = computed(() => props.title || config.t('ispa.toc.title', 'On this page'))
 let stop: (() => void) | null = null
 
@@ -51,6 +57,14 @@ watch(
 )
 onBeforeUnmount(() => stop?.())
 
+// The chip being read is brought into view inside the row; the page itself is not scrolled.
+function showActiveChip() {
+  const row = strip.value
+  const chip = row?.querySelector<HTMLElement>('[aria-current="location"]')
+  if (row && chip) scrollChipIntoStrip(row, chip, prefersReducedMotion() ? 'auto' : 'smooth')
+}
+watch(active, () => chips.value && nextTick(showActiveChip))
+
 function go(event: MouseEvent, id: string) {
   const target = document.getElementById(id)
   if (!target) return
@@ -63,7 +77,21 @@ function go(event: MouseEvent, id: string) {
 </script>
 
 <template>
-  <nav v-if="list.length" class="i-toc text-sm" :aria-label="name">
+  <nav v-if="list.length" class="i-toc text-sm" :class="chips && sticky ? 'sticky top-0 z-10 border-b border-border bg-surface py-2' : undefined" :aria-label="name" :data-layout="layout === 'chips' ? 'chips' : undefined">
+    <div v-if="chips" ref="strip" data-part="list" class="relative overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <ol class="m-0 flex list-none gap-2 p-0">
+        <li v-for="item in list" :key="item.id" class="shrink-0">
+          <a
+            :href="`#${item.id}`"
+            data-part="link"
+            class="inline-flex items-center rounded-full px-3 py-1.5 whitespace-nowrap text-ink-muted inset-ring inset-ring-border hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus aria-[current=location]:bg-primary-soft aria-[current=location]:font-medium aria-[current=location]:text-primary-ink aria-[current=location]:inset-ring-primary expressive:transition-colors expressive:duration-fast"
+            :aria-current="active === item.id ? 'location' : undefined"
+            @click="go($event, item.id)"
+          >{{ item.label }}</a>
+        </li>
+      </ol>
+    </div>
+    <template v-else>
     <button
       type="button"
       class="flex w-full items-center justify-between rounded-md px-3 py-2 font-medium text-ink inset-ring inset-ring-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus lg:hidden"
@@ -89,5 +117,6 @@ function go(event: MouseEvent, id: string) {
         </li>
       </ol>
     </div>
+    </template>
   </nav>
 </template>

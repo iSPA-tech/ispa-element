@@ -5,11 +5,11 @@ import Schema, { type RuleItem } from 'async-validator'
 
 /** One part of a field name: an object key or an array index. */
 export type NameSegment = string | number
-/** A field name as ant-design takes it: `'title'`, `0`, or a path `['address', 'city']`. */
+/** A field name: `'title'`, `0`, or a path `['address', 'city']`. */
 export type NamePath = NameSegment | NameSegment[]
 
 /**
- * A validation rule in ant-design's shape, which is async-validator's rule with `trigger` and `warningOnly` added.
+ * A validation rule in the form item's shape, which is async-validator's rule with `trigger` and `warningOnly` added.
  * `validator(rule, value, callback)` may call the callback or return a promise; a rejected promise's reason (a
  * string or an Error) is the message.
  */
@@ -27,7 +27,7 @@ export type RuleResult = { errors: string[]; warnings: string[] }
 export const toNamePath = (name: NamePath | undefined | null): NameSegment[] =>
   name === undefined || name === null || name === '' ? [] : Array.isArray(name) ? [...name] : [name]
 
-/** The key a name path is stored under: segments joined with a dot, as ant-design keys its fields. */
+/** The key a name path is stored under: segments joined with a dot. */
 export const nameKey = (name: NamePath): string => toNamePath(name).join('.')
 
 export function getValue(model: unknown, path: NameSegment[]): unknown {
@@ -62,7 +62,7 @@ export function cloneValue<T>(value: T): T {
 }
 
 /**
- * The rules that run for a trigger. A rule without its own `trigger` runs on the item's trigger (ant-design: the
+ * The rules that run for a trigger. A rule without its own `trigger` runs on the item's trigger (the
  * form's `validateTrigger`, `change` by default). No trigger (a submit or `validate()`) runs every rule.
  */
 export function rulesForTrigger(rules: FormRule[], trigger: string | undefined, fallback: string | string[] = 'change'): FormRule[] {
@@ -74,7 +74,7 @@ const toArray = <T>(value: T | T[]): T[] => (Array.isArray(value) ? value : [val
 
 const fill = (template: string, values: Record<string, string>) => template.replace(/\$\{(\w+)\}/g, (_, key: string) => values[key] ?? '')
 
-/** ant-design's wrapper: a validator may answer through the callback or with a promise, not both. */
+/** The validator wrapper: a validator may answer through the callback or with a promise, not both. */
 function wrapValidator(rule: FormRule): RuleItem {
   const { trigger: _trigger, warningOnly: _warningOnly, validator, ...rest } = rule
   if (!validator) return rest as RuleItem
@@ -115,7 +115,7 @@ export async function validateValue(
   const name = nameKey(options.name ?? '')
   const variables = { label: options.label || name, name }
   const messages = { required: 'Please enter ${label}', default: 'Field validation error for ${label}', ...options.messages }
-  // Warnings run last, as in ant-design.
+  // Warnings run last.
   const ordered = [...rules].sort((a, b) => Number(!!a.warningOnly) - Number(!!b.warningOnly))
   const outcome: RuleResult = { errors: [], warnings: [] }
   const add = (rule: FormRule, found: string[]) => (rule.warningOnly ? outcome.warnings : outcome.errors).push(...found)

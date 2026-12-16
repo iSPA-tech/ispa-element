@@ -21,11 +21,6 @@ strings:
   ispa.list.empty: No data
 depends_on: [list-item, list-item-meta]
 gate: [light, dark, 375px, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-list
-  props: { dataSource: dataSource, itemLayout: itemLayout, split: split }
-  slots: { renderItem: renderItem }
-  unsupported: [bordered, grid, header, footer, loading, loadMore, pagination, rowKey, size, locale]
 ---
 
 # List

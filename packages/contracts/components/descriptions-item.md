@@ -18,11 +18,6 @@ footprint: { width: fluid }
 strings: {}
 depends_on: []
 gate: []
-replaces:
-  antd: a-descriptions-item
-  props: { label: label, span: span }
-  slots: { label: label }
-  unsupported: [labelStyle, contentStyle]
 ---
 
 # Descriptions item

@@ -3,7 +3,7 @@
   How to use it: props column, bordered, size; slots default (`<x-ispa::descriptions-item>`s).
   `column` is a number, which draws the same `<table>` as i-descriptions, or a map of screen name (xs, sm, md, lg, xl, xxl)
   to a number, `['xs' => 1, 'sm' => 2, 'md' => 3]`, which draws a `<dl>` in a CSS grid. Both lay the pairs out on the server
-  by the ant-design rule: a pair that does not fit starts a new row, the last pair of a row fills it.
+  by this rule: a pair that does not fit starts a new row, the last pair of a row fills it.
   Footprint: fluid, bordered cell padding 16px 24px (12px 24px middle, 8px 16px small); plain item gap 16px (12px, 8px); 14px text; 8px radius.
   Vue twin: i-descriptions.
 --}}

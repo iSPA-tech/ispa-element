@@ -36,12 +36,6 @@ strings:
   ispa.select.clear: Clear
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-auto-complete
-  props: { value: modelValue, options: options, placeholder: placeholder, allowClear: allowClear, disabled: disabled, filterOption: filterOption, size: size, status: status }
-  events: { change: change, search: search, select: select, clear: clear, dropdownVisibleChange: dropdownVisibleChange }
-  values: { size: { small: xs, middle: base, large: lg } }
-  unsupported: [backfill, defaultActiveFirstOption, dropdownMatchSelectWidth, open, autofocus, bordered]
 ---
 
 # Auto-complete

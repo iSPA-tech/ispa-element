@@ -33,6 +33,9 @@
 @php
     $field = is_array($name) ? implode('.', $name) : ($name === null || $name === '' ? null : (string) $name);
     $message = $field !== null ? (string) \IspaTech\Element\Blade\Support::errors()->first(\IspaTech\Element\Blade\Support::dotName($field)) : '';
+    if ($field !== null) {
+        \IspaTech\Element\Blade\Support::noteField($field, trim((string) ($label ?? '')));
+    }
     $status = $validateStatus ?: ($message !== '' ? 'error' : '');
     $helpText = $help !== null && (string) $help !== '' ? (string) $help : $message;
     $withHelp = $helpText !== '';

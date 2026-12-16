@@ -20,10 +20,6 @@ footprint: { width: fluid }
 strings: {}
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-divider
-  props: { type: type, orientation: orientation, dashed: dashed }
-  unsupported: [orientationMargin, plain]
 ---
 
 # Divider

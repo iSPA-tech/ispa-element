@@ -6,7 +6,7 @@
   Docs: https://element.ispa.io/components/tabs
 -->
 <script lang="ts">
-import { createRotator, prefersReducedMotion, rovingKeys, type Rotator } from '@ispa-tech/element-core'
+import { createRotator, panelIndexOf, prefersReducedMotion, rovingKeys, type Rotator } from '@ispa-tech/element-core'
 import { defineComponent, h, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, useId, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { useExpressiveMotion } from '../composables/expressive'
@@ -15,7 +15,7 @@ import ITabPanel from './i-tab-panel.vue'
 
 type Key = string | number
 
-// Literal class names so the Tailwind scanner finds them. ant-design's tab is 12px above and below the label
+// Literal class names so the Tailwind scanner finds them. A tab is 12px above and below the label
 // (16px large, 8px small) with 32px between tabs.
 const SIZES: Record<string, string> = { xs: 'py-2 text-sm', base: 'py-3 text-sm', lg: 'py-4 text-base' }
 const TAB = 'relative inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap transition-colors duration-fast ease-standard motion-reduce:transition-none'
@@ -39,7 +39,7 @@ export default defineComponent({
   props: {
     /** Key of the chosen panel. Without it the tabs keep their own choice. */
     modelValue: { type: [String, Number] as PropType<Key | undefined>, default: undefined },
-    /** ant-design's small, middle and large. */
+    /** The small, middle and large sizes of 0.x. */
     size: { type: String, default: 'base' },
     type: { type: String, default: 'line' },
     /** Choose the next tab by itself. Off by default; a pause button is then always shown, and it never starts under reduced motion. */
@@ -162,6 +162,19 @@ export default defineComponent({
       focusKey.value = null
     }
 
+    // A field inside an inactive tab raises `ispa:reveal` (the form's error summary does); that tab is chosen.
+    let rootEl: HTMLElement | null = null
+    const setRoot = (el: unknown) => {
+      rootEl = el as HTMLElement | null
+    }
+    let current: Array<{ key: Key; disabled: boolean }> = []
+    function onReveal(event: Event) {
+      const panel = rootEl ? current[panelIndexOf(rootEl, event.target, '[data-part="panel"]')] : undefined
+      if (!panel) return
+      stopForGood()
+      choose(panel.key, panel.disabled, snapshot.active)
+    }
+
     return () => {
       const panels = readPanels(slots.default?.(), (type) => type === ITabPanel).map((panel) => ({
         ...panel,
@@ -169,6 +182,7 @@ export default defineComponent({
         disabled: isOn(panel.props.disabled),
       }))
       panels.forEach((panel, index) => (panel.id = `${uid}-${index}`))
+      current = panels
       const wanted = props.modelValue !== undefined ? props.modelValue : own.value
       const first = panels.findIndex((p) => !p.disabled)
       const activeIndex = wanted !== undefined ? panels.findIndex((p) => text(p.key) === text(wanted)) : first
@@ -307,7 +321,7 @@ export default defineComponent({
           visited.has(text(panel.key)) ? panel.slots.default?.() : undefined,
         )
       })
-      return h('div', { ...rest, class: ['i-tabs', rest.class] }, [bar, body])
+      return h('div', { ...rest, class: ['i-tabs', rest.class], ref: setRoot, 'onIspa:reveal': onReveal }, [bar, body])
     }
   },
 })

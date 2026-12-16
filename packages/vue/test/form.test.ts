@@ -43,7 +43,7 @@ describe('IForm', () => {
       </IForm>`,
       () => ({ model, formRef }),
     )
-    // The item gives its control ant-design's id from the path, and the label points at it.
+    // The item gives its control the 0.x id from the path, and the label points at it.
     const city = document.getElementById('form_item_address_city') as HTMLInputElement
     expect(city).not.toBeNull()
     expect(document.querySelector('label[for="form_item_address_city"]')!.textContent).toContain('City')
@@ -267,10 +267,10 @@ describe('IForm', () => {
     expect(document.querySelector('fieldset')!.className.split(' ')).toEqual(['contents', 'space-y-2', '*:text-sm'])
   })
 
-  it('a horizontal item row wraps, as ant-design rows do', () => {
+  it('a horizontal item row wraps', () => {
     mountForm(`<IForm :model="{}" layout="horizontal"><IFormItem label="Time"><input /></IFormItem></IForm>`, () => ({}))
     expect(document.querySelector('[data-part="row"]')!.className).toContain('flex-wrap')
-    // The control's basis is its content (ant-design's flex: 1 1 auto), so a control that does not fit wraps.
+    // The control's basis is its content (`flex: 1 1 auto`), so a control that does not fit wraps.
     expect(document.querySelector('[data-part="control"]')!.className).toContain('flex-[1_1_auto]')
   })
 
@@ -281,7 +281,7 @@ describe('IForm', () => {
     expect(control.style.getPropertyValue('flex')).toBe('1 1 auto')
   })
 
-  it('form text takes ant-design line height as a ratio at zero specificity', () => {
+  it('form text takes the 0.x line height as a ratio at zero specificity', () => {
     mountForm(`<IForm :model="{}" class="text-xs" />`, () => ({}))
     const form = document.querySelector('form')!
     expect(form.className).toContain('[:where(&)]:text-sm/[1.5714285714285714]')

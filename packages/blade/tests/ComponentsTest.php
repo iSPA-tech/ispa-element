@@ -76,7 +76,7 @@ class ComponentsTest extends TestCase
     ];
 
     /** Attributes a component needs before any single contract prop can be tried alone (image needs a size). */
-    private const BASE_ATTRIBUTES = ['image' => 'ratio="16/9"', 'compare-slider' => 'ratio="16/9"'];
+    private const BASE_ATTRIBUTES = ['image' => 'ratio="16/9"', 'compare-slider' => 'ratio="16/9"', 'countdown' => 'to="2099-03-01T00:00:00+07:00"', 'announcement-pill' => 'href="/releases"'];
     // Written hidden on purpose: the script shows them after reading storage, so a cached page stays cacheable.
     private const SERVER_HIDDEN = ['banner', 'action-bar'];
 
@@ -178,7 +178,7 @@ class ComponentsTest extends TestCase
         // A hidden alert is not rendered at all.
         $this->assertSame('', $this->render('<x-ispa::alert :model-value="false">Gone</x-ispa::alert>'));
 
-        // Alert and empty keep the Ant Design footprint: 40px (message) or 88px (title) alert, 100px image area, no outer margin.
+        // Alert and empty keep the old admin footprint: 40px (message) or 88px (title) alert, 100px image area, no outer margin.
         $plain = $this->root($this->render('<x-ispa::alert>Saved.</x-ispa::alert>'))->getAttribute('class');
         $this->assertStringContainsString('py-[9px] px-[13px]', $plain);
         $this->assertStringNotContainsString('mb-2', $plain);
@@ -251,7 +251,7 @@ class ComponentsTest extends TestCase
             // The component renders with the prop set, and the prop does not leak into the markup as an attribute.
             $value = $this->sampleValue($id, $name, $spec);
             $kebab = strtolower(preg_replace('/(?<!^)[A-Z]/', '-$0', $name));
-            $base = $kebab === 'ratio' ? '' : (self::BASE_ATTRIBUTES[$id] ?? '');
+            $base = in_array($kebab, ['ratio', 'to'], true) ? '' : (self::BASE_ATTRIBUTES[$id] ?? '');
             $html = $this->render("<x-ispa::{$id} {$base} :{$kebab}=\"\$value\">Text</x-ispa::{$id}>", ['value' => $value]);
             if (is_string($value) && str_starts_with($value, 'zz-')) {
                 $this->assertStringNotContainsString(" {$kebab}=\"{$value}\"", str_replace(['title="zz-', 'aria-label="zz-', 'href="zz-', 'src="zz-', 'alt="zz-', 'srcset="zz-', 'sizes="zz-', 'type="zz-', 'placeholder="zz-', 'name="zz-', 'id="zz-', 'value="zz-', 'accept="zz-', 'action="zz-'], 'ok="zz-', $html), "{$id}: {$name} leaked as an attribute");
@@ -329,6 +329,17 @@ class ComponentsTest extends TestCase
         $this->assertSame('1.234,5', trim($dom('count')->query('//*[@data-part="value"]')->item(0)->textContent));
     }
 
+    public function test_toast_host_has_an_action_button_before_dismiss_that_only_shows_for_a_toast_with_an_action(): void
+    {
+        $dom = $this->dom($this->render($this->sample('toast')));
+        $action = $dom->query('//template[@x-if="item.action"]');
+        $this->assertSame(1, $action->length);
+        // The template holds the button; the dismiss button follows it.
+        $this->assertSame('act(item)', $dom->query('//template[@x-if="item.action"]//button')->item(0)->getAttribute('x-on:click'));
+        $this->assertSame('item.action.label', $dom->query('//template[@x-if="item.action"]//button')->item(0)->getAttribute('x-text'));
+        $this->assertSame('dismiss', $dom->query('//template[@x-if="item.action"]/following-sibling::button')->item(0)->getAttribute('data-part'));
+    }
+
     public function test_progress_line_slides_its_fill_instead_of_animating_width(): void
     {
         $fill = fn (string $percent) => $this->dom($this->render('<x-ispa::progress :percent="'.$percent.'" />'))->query('//*[@data-part="bar"]')->item(0);
@@ -398,6 +409,9 @@ class ComponentsTest extends TestCase
         }
         if ($id === 'segmented' && $name === 'options') {
             return [['label' => 'A', 'value' => 'a'], ['label' => 'B', 'value' => 'b']];
+        }
+        if ($id === 'countdown' && $name === 'to') {
+            return '2099-03-01T00:00:00+07:00';
         }
         $type = trim(explode('|', (string) $spec['type'])[0]);
 

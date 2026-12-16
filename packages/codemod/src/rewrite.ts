@@ -31,7 +31,7 @@ const styled = (name: string, original: string, isStatic: boolean) => (original.
 function planElement(source: string, element: ElementNode, rule: TagRule): { edits: Edit[]; reasons: string[] } {
   const edits: Edit[] = []
   const reasons: string[] = []
-  const unsupported = (kind: string, name: string) => reasons.push(rule.unsupported.has(name) ? `unsupported ${kind} "${name}" (listed in the contract)` : `${kind} "${name}" has no mapping`)
+  const unsupported = (kind: string, name: string) => reasons.push(rule.unsupported.has(name) ? `unsupported ${kind} "${name}" (listed in the mappings)` : `${kind} "${name}" has no mapping`)
 
   const mapProp = (name: string): string | null => {
     if (rule.unsupported.has(name) || !(name in rule.props)) {

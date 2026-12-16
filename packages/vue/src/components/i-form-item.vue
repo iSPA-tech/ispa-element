@@ -43,11 +43,11 @@ const props = defineProps({
   validateTrigger: { type: [String, Array] as PropType<string | string[]>, default: undefined },
 })
 
-// antd's 24px item gap at zero specificity, like antd's layered style: a margin
+// The 24px item gap at zero specificity, in a layered style: a margin
 // class on the item wins, and a parent's space-y-* replaces it (pages tighten a
-// column of fields that way) except on the last child, as with antd. In an i-box
-// the items keep the gap (the box's own spacing lost to antd's margin) but the last
-// one has none, as the box's last-child rule beat antd's margin.
+// column of fields that way) except on the last child. In an i-box
+// the items keep the gap (the box's own spacing lost to the item margin) but the last
+// one has none, as the box's last-child rule beat the item margin.
 const BOTTOM_GAP = '[:where(:not([class*=space-y-])>&:not(:last-child))]:mb-6 [:where(:not(.i-box)>&:last-child)]:mb-6'
 const HELP_GAP = '[:where(&)]:mb-0'
 
@@ -59,9 +59,10 @@ const namePath = computed(() => toNamePath(props.name))
 const fieldId = computed(() => {
   if (!namePath.value.length) return undefined
   const joined = namePath.value.join('_')
-  // ant-design's ids, which pages and tests select by: `<form name>_<path>` or `form_item_<path>`.
+  // The 0.x ids, which pages and tests select by: `<form name>_<path>` or `form_item_<path>`.
   return form?.name.value ? `${form.name.value}_${joined}` : `form_item_${joined}`
 })
+const pathText = computed(() => namePath.value.join('-'))
 const labelFor = computed(() => props.htmlFor ?? fieldId.value)
 const value = computed(() => getValue(form?.model.value, namePath.value))
 // The value the item started with: resetFields() puts it back.
@@ -82,7 +83,7 @@ const errors = ref<string[]>([])
 const warnings = ref<string[]>([])
 const state = ref<string | undefined>(undefined)
 let run = 0
-// A reset writes the model; the change that write reports is not validated (ant-design's validateDisabled).
+// A reset writes the model; the change that write reports is not validated (the 0.x `validateDisabled`).
 let resetting = false
 
 const labelText = computed(() => (typeof props.label === 'string' ? props.label : props.name !== undefined ? String(props.name) : ''))
@@ -143,6 +144,9 @@ const entry: FormFieldEntry = {
   validate,
   reset,
   clear,
+  path: () => pathText.value,
+  errors: () => errors.value,
+  label: () => labelText.value,
   el: () => root.value ?? (fieldId.value ? document.getElementById(fieldId.value) ?? undefined : undefined),
 }
 watch(() => namePath.value.length > 0, (named) => (named ? form?.register(key, entry) : form?.unregister(key)), { immediate: true })
@@ -170,7 +174,7 @@ const colStyle = (col: FormCol | undefined, rest: boolean): Record<string, strin
   const style: Record<string, string> = {}
   const span = col?.span === undefined ? undefined : Number(col.span)
   if (span !== undefined && !Number.isNaN(span)) Object.assign(style, { flex: `0 0 ${(span / 24) * 100}%`, maxWidth: `${(span / 24) * 100}%` })
-  // ant-design's control column without a span: flex 1 1 auto, so its row wraps when the control does not fit.
+  // The control column without a span: flex 1 1 auto, so its row wraps when the control does not fit.
   else if (rest) Object.assign(style, { flex: '1 1 auto', minWidth: '0' })
   if (col?.offset !== undefined) style.marginInlineStart = `${(Number(col.offset) / 24) * 100}%`
   if (col?.style && typeof col.style === 'object') Object.assign(style, col.style)

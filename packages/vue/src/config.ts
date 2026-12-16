@@ -11,7 +11,7 @@ export type IspaElementOptions = {
   /** Render links through vue-router when true. */
   router?: boolean
   /**
-   * The form item around a control, called in the `setup` of every input. With ant-design-vue forms, pass
+   * The form item around a control, called in the `setup` of every input. When the page uses its own form items, pass
    * `Form.useInjectFormItemContext`: the form item's rules then validate element inputs on change and on blur.
    */
   formField?: () => FormFieldContext | undefined

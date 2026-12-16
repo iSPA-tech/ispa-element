@@ -206,7 +206,7 @@ describe('ITable', () => {
     const empty = w.findComponent(IEmpty)
     expect(empty.exists()).toBe(true)
     expect(empty.props('simple')).toBe(true)
-    // ant-design's table empty: 32px above and below the 70px simple empty.
+    // The empty table: 32px above and below the 70px simple empty.
     expect(empty.classes()).toContain('my-8')
     expect(document.querySelector('[data-part="empty"]')!.getAttribute('colspan')).toBe('3')
     // No pagination with nothing to page.
@@ -216,15 +216,15 @@ describe('ITable', () => {
     mountTable(`<ITable :columns="columns" :data-source="[]" :locale="{ emptyText: 'No stock yet' }" />`, () => ({ columns }))
     expect(document.querySelector('[data-part="empty"]')!.textContent!.trim()).toBe('No stock yet')
     wrappers.splice(0).forEach((x) => x.unmount())
-    // Sideways scroll: ant-design's box takes the cell padding back and pads 16px, so only a smaller table grows.
+    // Sideways scroll: the box takes the cell padding back and pads 16px, so only a smaller table grows.
     mountTable(`<ITable :columns="columns" :data-source="[]" :scroll="{ x: 900 }" size="small" :locale="{ emptyText: 'No stock yet' }" />`, () => ({ columns }))
     expect((document.querySelector('[data-part="empty"] > div') as HTMLElement).className).toBe('-m-2 p-4')
     wrappers.splice(0).forEach((x) => x.unmount())
-    // ant-design's line height is a ratio, so an 11px tag in a cell keeps a 17px line, not 22px.
+    // The line height is a ratio, so an 11px tag in a cell keeps a 17px line, not 22px.
     mountTable(`<ITable :columns="columns" :data-source="[]" />`, () => ({ columns }))
     expect(document.querySelector('[data-part="container"]')!.className).toContain('text-sm/[1.5714285714285714]')
     wrappers.splice(0).forEach((x) => x.unmount())
-    // A total of 0 counts the records, as ant-design does, so their page shows.
+    // A total of 0 counts the records, so their page shows.
     mountTable(`<ITable :columns="columns" :data-source="[{ key: 1 }, { key: 2 }]" :pagination="{ total: 0, current: 1, pageSize: 10 }" />`, () => ({ columns }))
     expect(document.querySelector('nav')).not.toBeNull()
     wrappers.splice(0).forEach((x) => x.unmount())
@@ -287,7 +287,7 @@ describe('ITable', () => {
       () => ({ tree: [{ uuid: 'p', name: 'Parent', children: [{ uuid: 'c', name: 'Child' }] }] }),
     )
     expect(cellTexts(0)).toEqual(['Parent'])
-    // ant-design floats the indent and the button, so block content in the cell sits beside them.
+    // The indent and the button float, so block content in the cell sits beside them.
     expect(document.querySelector('[data-part="indent"]')!.className).toContain('float-start')
     expect(document.querySelector('[data-part="tree-expand"]')!.className).toContain('float-start')
     document.querySelector<HTMLButtonElement>('[data-part="tree-expand"]')!.click()

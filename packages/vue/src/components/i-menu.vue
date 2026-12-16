@@ -15,7 +15,7 @@ defineOptions({ name: 'IMenu' })
 
 const props = defineProps({
   selectedKeys: { type: Array as PropType<string[]>, default: () => [] },
-  /** A click chooses the item. Inside a dropdown it is off unless the page sets it, as in ant-design. */
+  /** A click chooses the item. Inside a dropdown it is off unless the page sets it. */
   selectable: { type: Boolean, default: true },
   mode: { type: String as PropType<'vertical' | 'inline'>, default: 'vertical' },
 })

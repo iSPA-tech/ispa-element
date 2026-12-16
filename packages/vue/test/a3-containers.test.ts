@@ -178,7 +178,7 @@ describe('ITabs', () => {
     expect(w.get('#rich').element.closest('[role="tab"]')!.getAttribute('aria-selected')).toBe('true')
   })
 
-  it('has antd footprints on the bar and the tabs', () => {
+  it('has the old admin footprints on the bar and the tabs', () => {
     const base = mountTabs('a')
     const bar = base.w.get('[role="tablist"]')
     // 32px between tabs, 16px under the bar, a 1px line.
@@ -209,7 +209,7 @@ describe('ICard', () => {
     expect(onlySlotExtra.find('[data-part="head"]').exists()).toBe(true)
   })
 
-  it('card size classes follow antd', () => {
+  it('card size classes follow the old admin', () => {
     const base = mountTemplate(`<ICard title="T">Body</ICard>`)
     expect(base.get('[data-part="head"]').classes()).toEqual(expect.arrayContaining(['min-h-14', 'px-6', 'border-b']))
     expect(base.get('[data-part="title"]').classes()).toEqual(expect.arrayContaining(['text-base', 'font-semibold']))
@@ -318,7 +318,7 @@ describe('ICollapse', () => {
     const region = w.get(`[id="${button.attributes('aria-controls')}"]`)
     expect(region.attributes('role')).toBe('region')
     expect(region.attributes('aria-labelledby')).toBe(button.attributes('id'))
-    // A click on the extra toggles the panel, as in antd.
+    // A click on the extra toggles the panel.
     await headers()[1]!.get('#xb').trigger('click')
     expect(button.attributes('aria-expanded')).toBe('false')
   })
@@ -333,7 +333,7 @@ describe('ICollapse', () => {
     expect(w.get('#ca').element.closest('[role="region"]')!.hasAttribute('hidden')).toBe(true)
   })
 
-  it('has antd footprints, with bordered, ghost and size', () => {
+  it('has the old admin footprints, with bordered, ghost and size', () => {
     const base = mountCollapse([])
     expect(base.w.classes()).toEqual(expect.arrayContaining(['rounded-lg', 'border', 'bg-surface-sunken']))
     expect(base.headers()[0]!.classes()).toEqual(expect.arrayContaining(['px-4', 'py-3']))
@@ -408,14 +408,14 @@ describe('IDescriptions', () => {
     expect(screens.listeners.size).toBe(0)
   })
 
-  it('uses a number as it is, and the antd default object when column is not given', async () => {
+  it('uses a number as it is, and the default object when column is not given', async () => {
     const screens = stubScreens(1300)
     const fixed = mountTemplate(`<IDescriptions :column="2">${ITEMS(4)}</IDescriptions>`)
     expect(rowsOf(fixed)).toBe(2)
     await screens.resize(300)
     expect(rowsOf(fixed)).toBe(2)
     const dflt = mountTemplate(`<IDescriptions>${ITEMS(6)}</IDescriptions>`)
-    // 300px: one column. antd's default is { md: 3, sm: 2, xs: 1 }.
+    // 300px: one column. The default is { md: 3, sm: 2, xs: 1 }.
     expect(rowsOf(dflt)).toBe(6)
     await screens.resize(700)
     expect(rowsOf(dflt)).toBe(3)
@@ -426,7 +426,7 @@ describe('IDescriptions', () => {
   it('works without matchMedia', () => {
     vi.stubGlobal('matchMedia', undefined)
     const w = mountTemplate(`<IDescriptions :column="{ xs: 1 }">${ITEMS(3)}</IDescriptions>`)
-    // No screen is known: three columns, the antd fallback.
+    // No screen is known: three columns, the fallback.
     expect(rowsOf(w)).toBe(1)
   })
 
@@ -487,7 +487,7 @@ describe('IDescriptions', () => {
     expect(first.get('[data-part="label"]').text()).toBe('L1')
     expect(first.get('[data-part="label"]').classes()).toContain("after:content-[':']")
     expect(first.get('[data-part="content"]').text()).toBe('V1')
-    // antd: 16px under each item, 12px middle, 8px small.
+    // 16px under each item, 12px middle, 8px small.
     expect(first.classes()).toContain('pb-4')
     // An item without a label has no colon.
     const bare = w.findAll('td')[2]!

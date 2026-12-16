@@ -22,23 +22,6 @@ export type Contract = {
   strings: Record<string, string>
   depends_on: string[]
   gate: ('light' | 'dark' | '375px' | 'keyboard' | 'reduced-motion' | 'axe' | 'no-console-errors')[]
-  /** Feeds the phase A antd codemod (spec 11a). */
-  replaces?: Replaces
-  /** More antd tags that become this component, each with its own mapping (`a-input-password` on `input`). */
-  also_replaces?: Replaces[]
-}
-
-/** How one antd tag or imperative API maps to the component. Names are camelCase. */
-export type Replaces = {
-  antd: string
-  props: Record<string, string>
-  events: Record<string, string>
-  slots: Record<string, string>
-  unsupported: string[]
-  /** Values that change, by antd prop: `{ size: { small: xs, middle: base, large: lg } }`. A value not listed stays, unless the table has `'*'`: then it becomes that. */
-  values: Record<string, Record<string, string>>
-  /** Attributes the rewritten element gets when the page did not set them: `{ type: password }`. Element names. */
-  adds: Record<string, string>
 }
 
 export class ContractError extends Error {
@@ -71,16 +54,6 @@ export function parseContract(source: string, name: string): Contract {
         return `${e.instancePath || '/'} ${e.message}${extra}${missing}`
       }),
     )
-  }
-  // Optional replaces fields are filled so the Contract type holds for every consumer (phase A codemod).
-  for (const r of [data.replaces, ...(data.also_replaces ?? [])]) {
-    if (!r) continue
-    r.props ??= {}
-    r.events ??= {}
-    r.slots ??= {}
-    r.unsupported ??= []
-    r.values ??= {}
-    r.adds ??= {}
   }
   return data
 }

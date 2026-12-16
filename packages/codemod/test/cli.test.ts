@@ -30,7 +30,7 @@ describe('element-codemod CLI', () => {
     // The second one uses a prop the empty contract lists as unsupported, so it is untouched and reported.
     expect(after).toContain('<a-empty :image="simpleImage" />')
     expect(JSON.parse(readFileSync(report, 'utf8'))).toEqual([
-      { file: path.join(dir, 'empty.vue'), line: 5, tag: 'a-empty', reason: 'unsupported prop "image" (listed in the contract)' },
+      { file: path.join(dir, 'empty.vue'), line: 5, tag: 'a-empty', reason: 'unsupported prop "image" (listed in the mappings)' },
     ])
   })
 })

@@ -65,7 +65,7 @@ describe('anchorTo', () => {
     stop()
   })
 
-  it('takes the ant-design names of the twelve placements', async () => {
+  it('takes the 0.x names of the twelve placements', async () => {
     const { t, f } = layout({ top: 300, left: 400 }, { width: 120, height: 40 })
     const stop = anchorTo(t, f, { placement: 'bottomLeft' })
     await settled()

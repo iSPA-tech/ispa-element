@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { observeHeadings } from '../src/toc.ts'
+import { chipStripTarget, observeHeadings, scrollChipIntoStrip } from '../src/toc.ts'
 
 type Entry = { target: Element; isIntersecting: boolean; boundingClientRect: { top: number }; rootBounds: { top: number } | null }
 let fire: (entries: Entry[]) => void = () => {}
@@ -75,5 +75,56 @@ describe('observeHeadings', () => {
     const stop = observeHeadings(['a'], () => {})
     stop()
     expect(disconnect).toHaveBeenCalled()
+  })
+})
+
+describe('chipStripTarget', () => {
+  // A strip 300px wide that is scrolled to `scrollLeft`, and a chip at `left` with `width`.
+  const target = (scrollLeft: number, left: number, width: number) => chipStripTarget({ scrollLeft, clientWidth: 300, scrollWidth: 1200 }, { offsetLeft: left, offsetWidth: width })
+
+  it('stays where it is while the chip is fully inside the strip', () => {
+    expect(target(100, 150, 80)).toBeNull()
+    expect(target(0, 0, 100)).toBeNull()
+    expect(target(100, 100, 200)).toBeNull()
+  })
+
+  it('moves left just enough to show a chip that starts before the strip', () => {
+    expect(target(200, 150, 80)).toBe(150 - 8)
+    expect(target(200, 4, 80)).toBe(0)
+  })
+
+  it('moves right just enough to show a chip that ends after the strip', () => {
+    expect(target(0, 280, 80)).toBe(280 + 80 - 300 + 8)
+    expect(target(0, 1150, 50)).toBe(1200 - 300)
+  })
+
+  it('shows the start of a chip wider than the strip', () => {
+    expect(target(0, 400, 500)).toBe(400 - 8)
+  })
+
+  it('never goes below zero or beyond the end of the strip', () => {
+    expect(target(50, 6, 40)).toBe(0)
+    expect(target(0, 1190, 10)).toBe(900)
+  })
+})
+
+describe('scrollChipIntoStrip', () => {
+  it('scrolls the strip itself, never the page', () => {
+    document.body.innerHTML = '<div id="strip"><a id="chip">One</a></div>'
+    const strip = document.getElementById('strip')!
+    const chip = document.getElementById('chip')!
+    Object.defineProperties(strip, { clientWidth: { value: 300 }, scrollWidth: { value: 1200 } })
+    Object.defineProperties(chip, { offsetLeft: { value: 500 }, offsetWidth: { value: 80 } })
+    const stripScroll = vi.fn()
+    const chipScroll = vi.fn()
+    strip.scrollTo = stripScroll as never
+    chip.scrollIntoView = chipScroll
+    scrollChipIntoStrip(strip, chip, 'smooth')
+    expect(stripScroll).toHaveBeenCalledWith({ left: 500 + 80 - 300 + 8, behavior: 'smooth' })
+    expect(chipScroll).not.toHaveBeenCalled()
+    strip.scrollLeft = 300
+    stripScroll.mockClear()
+    scrollChipIntoStrip(strip, chip, 'auto')
+    expect(stripScroll).not.toHaveBeenCalled()
   })
 })

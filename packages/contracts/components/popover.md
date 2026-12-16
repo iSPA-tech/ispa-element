@@ -31,12 +31,6 @@ footprint: { width: fixed, min_width: '177px when it has a title; padding 12px, 
 strings: {}
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-popover
-  props: { open: modelValue, title: title, placement: placement, trigger: trigger, overlayClassName: overlayClassName, overlayStyle: overlayStyle, overlayInnerStyle: overlayInnerStyle }
-  events: { openChange: openChange }
-  slots: { title: title, content: content }
-  unsupported: [zIndex, arrow, color, getPopupContainer, mouseEnterDelay, mouseLeaveDelay]
 ---
 
 # Popover

@@ -31,11 +31,6 @@ strings:
   ispa.rate.value: '{value} of {count} stars'
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-rate
-  props: { value: modelValue, count: count, allowHalf: allowHalf, allowClear: allowClear, disabled: disabled }
-  events: { change: change, hoverChange: hoverChange }
-  unsupported: [character, tooltips, defaultValue, autofocus, direction]
 ---
 
 # Rate

@@ -2,7 +2,7 @@ import type { VNode } from 'vue'
 
 type Content = string | VNode
 
-/** The options of ant-design-vue's `Modal.confirm` that the element dialog supports. */
+/** The options of the 0.x `Modal.confirm` that the element dialog supports. */
 export type ConfirmConfig = {
   title?: Content
   content?: Content
@@ -74,7 +74,7 @@ function store(): Internal {
 export const confirmStore = (): ConfirmStore => store()
 
 /**
- * Ask for a confirmation from anywhere. Same options as ant-design-vue's `Modal.confirm`:
+ * Ask for a confirmation from anywhere. Same options as the 0.x `Modal.confirm`:
  * `{ title, content, okText, cancelText, okType, okButtonProps, onOk, onCancel }`. Returns `{ destroy, update }`.
  * Needs one `<i-confirm />` in the application; a dialog raised before it is mounted opens when it appears.
  */
@@ -96,7 +96,7 @@ export function confirm(config: ConfirmConfig): ConfirmHandle {
 const acknowledge = (type: string) => (config: ConfirmConfig) => confirm({ ...config, type, okCancel: false })
 
 /**
- * `Modal.confirm(...)` and the one-button `Modal.info|success|warning|error(...)` call sites of ant-design-vue
+ * `Modal.confirm(...)` and the one-button `Modal.info|success|warning|error(...)` call sites of 0.x
  * keep working with only the import changed.
  */
 export const Modal = { confirm, info: acknowledge('info'), success: acknowledge('success'), warning: acknowledge('warning'), error: acknowledge('error') }

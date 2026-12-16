@@ -17,7 +17,7 @@ afterEach(() => {
 })
 
 describe('ICheckbox', () => {
-  it('holds a boolean with v-model and emits change with the native event, as ant-design does', async () => {
+  it('holds a boolean with v-model and emits change with the native event', async () => {
     const checked = ref(false)
     const onChange = vi.fn()
     const w = mountWith('<ICheckbox v-model="checked" @change="onChange">Remember me</ICheckbox>', { checked, onChange })
@@ -73,7 +73,7 @@ describe('ICheckbox', () => {
 
     await boxes[1]!.setValue(true)
     expect(chosen.value).toEqual(['a', 'b'])
-    // change carries the values, as ant-design's group does.
+    // change carries the values.
     expect(onChange).toHaveBeenLastCalledWith(['a', 'b'])
     await boxes[0]!.setValue(false)
     expect(chosen.value).toEqual(['b'])

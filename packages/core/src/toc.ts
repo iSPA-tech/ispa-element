@@ -36,3 +36,34 @@ export function observeHeadings(ids: readonly string[], onActive: (id: string | 
   for (const id of present) observer.observe(document.getElementById(id)!)
   return () => observer.disconnect()
 }
+
+/** Space kept between a chip scrolled into view and the edge of its strip. */
+const CHIP_GAP = 8
+
+/**
+ * Where a horizontal strip must scroll (`scrollLeft`) to show a chip fully, or `null` when it is shown already. A chip
+ * that is cut off at one edge is brought in with a small gap; a chip wider than the strip shows its start. The chip's
+ * `offsetLeft` is measured from the strip, so the strip must be its offset parent (`position: relative`).
+ */
+export function chipStripTarget(
+  strip: { scrollLeft: number; clientWidth: number; scrollWidth: number },
+  chip: { offsetLeft: number; offsetWidth: number },
+): number | null {
+  const left = chip.offsetLeft
+  const right = left + chip.offsetWidth
+  const end = strip.scrollLeft + strip.clientWidth
+  if (left >= strip.scrollLeft && right <= end) return null
+  const max = Math.max(0, strip.scrollWidth - strip.clientWidth)
+  const wanted = left < strip.scrollLeft || chip.offsetWidth > strip.clientWidth - CHIP_GAP * 2 ? left - CHIP_GAP : right - strip.clientWidth + CHIP_GAP
+  const target = Math.min(max, Math.max(0, wanted))
+  return target === strip.scrollLeft ? null : target
+}
+
+/**
+ * Bring a chip into view inside its strip only. Unlike `scrollIntoView`, this never scrolls the page, so a strip that is
+ * not on screen is left alone.
+ */
+export function scrollChipIntoStrip(strip: HTMLElement, chip: HTMLElement, behavior: ScrollBehavior): void {
+  const left = chipStripTarget(strip, chip)
+  if (left !== null) strip.scrollTo({ left, behavior })
+}

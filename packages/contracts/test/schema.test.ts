@@ -12,21 +12,10 @@ describe('contract schema', () => {
     expect(loadContract('valid', fixtures).id).toBe('fixture')
   })
 
-  it('accepts a contract with a replaces block', () => {
-    expect(loadContract('with-replaces', fixtures).replaces?.antd).toBe('a-switch')
-  })
-
-  it('replaces defaults are filled', () => {
-    const { data, content } = matter(source('with-replaces'))
-    data.replaces = { antd: 'a-switch' }
-    const c = parseContract(matter.stringify(content, data), 'defaults')
-    expect(c.replaces).toEqual({ antd: 'a-switch', props: {}, events: {}, slots: {}, unsupported: [], values: {}, adds: {} })
-  })
-
-  it('rejects replaces without antd', () => {
-    const { data, content } = matter(source('with-replaces'))
-    delete data.replaces.antd
-    expect(() => parseContract(matter.stringify(content, data), 'no-antd')).toThrow(ContractError)
+  it('rejects a replaces block: the migration mappings live in the codemod', () => {
+    const { data, content } = matter(source('valid'))
+    data.replaces = { tag: 'a-switch' }
+    expect(() => parseContract(matter.stringify(content, data), 'replaces')).toThrow(/replaces/)
   })
 
   it('rejects unknown top-level fields', () => {

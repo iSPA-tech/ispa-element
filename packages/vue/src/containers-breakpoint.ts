@@ -1,6 +1,6 @@
 import { onBeforeUnmount, ref, type Ref } from 'vue'
 
-/** ant-design's screen widths: `xs` is under 576px, the others are minimums. */
+/** The screen widths: `xs` is under 576px, the others are minimums. */
 export const SCREEN_QUERIES = {
   xs: '(max-width: 575.98px)',
   sm: '(min-width: 576px)',

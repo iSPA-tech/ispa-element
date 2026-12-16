@@ -21,12 +21,6 @@ footprint: { width: fixed, height: '32px default, 24px small, 40px large, or the
 strings: {}
 depends_on: []
 gate: [light, dark, 375px, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-avatar
-  props: { src: src, alt: alt, size: size, shape: shape }
-  events: { error: error }
-  slots: { default: default }
-  unsupported: [icon, gap, crossOrigin, srcset, draggable, loadError]
 ---
 
 # Avatar

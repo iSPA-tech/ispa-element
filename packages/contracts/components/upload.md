@@ -52,19 +52,6 @@ strings:
   ispa.upload.failed: Upload failed
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-upload
-  props: { fileList: fileList, action: action, name: name, data: data, headers: headers, withCredentials: withCredentials, accept: accept, multiple: multiple, maxCount: maxCount, listType: listType, showUploadList: showUploadList, beforeUpload: beforeUpload, disabled: disabled }
-  events: { change: change, remove: remove }
-  slots: { default: default }
-  unsupported: [customRequest, directory, openFileDialogOnClick, onPreview, onDownload, previewFile, isImageUrl, itemRender, method, progress, defaultFileList, onDrop, locale, iconRender]
-also_replaces:
-  - antd: a-upload-dragger
-    props: { fileList: fileList, action: action, name: name, data: data, headers: headers, withCredentials: withCredentials, accept: accept, multiple: multiple, maxCount: maxCount, listType: listType, showUploadList: showUploadList, beforeUpload: beforeUpload, disabled: disabled }
-    events: { change: change, remove: remove }
-    slots: { default: default }
-    adds: { dragger: '' }
-    unsupported: [customRequest, directory, openFileDialogOnClick, onPreview, onDownload, previewFile, isImageUrl, itemRender, method, progress, defaultFileList, onDrop, locale, iconRender]
 ---
 
 # Upload

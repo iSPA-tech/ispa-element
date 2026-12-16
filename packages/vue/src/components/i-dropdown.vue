@@ -26,7 +26,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'openChange'])
 
-// Footprint (ant-design): the panel is as wide as the trigger at least and sits 4px away from it.
+// Footprint: the panel is as wide as the trigger at least and sits 4px away from it.
 const { shown, set, TriggerSlot, setPanel, stay, closeSoon, floatTarget: target } = useFloatingPanel({
   props,
   triggers: () => triggerNames(props.trigger),

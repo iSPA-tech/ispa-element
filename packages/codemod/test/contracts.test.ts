@@ -27,7 +27,7 @@ describe('rewrite with the real contracts', () => {
     // A banner alert has no twin: left as it is and reported.
     const banner = run(`  <a-alert banner message="Maintenance tonight" />`)
     expect(banner.code).toContain('<a-alert banner')
-    expect(banner.report.map((row) => row.reason)).toEqual(['unsupported prop "banner" (listed in the contract)'])
+    expect(banner.report.map((row) => row.reason)).toEqual(['unsupported prop "banner" (listed in the mappings)'])
   })
 
   it('rewrites the other wave A1 elements the admin uses most', () => {
@@ -72,7 +72,7 @@ describe('rewrite with the real contracts', () => {
     }
     // A size the codemod cannot read is left for a person, and so is a search input with its own button.
     expect(run(`  <a-input :value="x" :size="size" />`).report.map((row) => row.reason)).toEqual([`bound "size": its value cannot be checked against the contract's value table`])
-    expect(run(`  <a-input-search v-model:value="q" enter-button />`).report.map((row) => row.reason)).toEqual(['unsupported prop "enterButton" (listed in the contract)'])
+    expect(run(`  <a-input-search v-model:value="q" enter-button />`).report.map((row) => row.reason)).toEqual(['unsupported prop "enterButton" (listed in the mappings)'])
     // A type the page already sets is not added again.
     expect(run(`  <a-input-password v-model:value="p" visibility-toggle />`).code).toContain('<i-input type="password" v-model="p" visibility-toggle />')
   })
@@ -141,7 +141,7 @@ describe('rewrite with the real contracts', () => {
       expect(code, before).toContain(after)
     }
     // A select that draws its own dropdown has no twin: it is left for a person.
-    expect(run(`  <a-select :value="x"><template #dropdownRender><b /></template></a-select>`).report.map((row) => row.reason)).toEqual(['unsupported slot "dropdownRender" (listed in the contract)'])
+    expect(run(`  <a-select :value="x"><template #dropdownRender><b /></template></a-select>`).report.map((row) => row.reason)).toEqual(['unsupported slot "dropdownRender" (listed in the mappings)'])
   })
 
   it('moves Modal with its one-button dialogs, and keeps it for anything else', () => {

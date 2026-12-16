@@ -1,3 +1,4 @@
+import { REVEAL_EVENT, panelIndexOf } from '@ispa-tech/element-core'
 import type { Magics } from './types.ts'
 
 export type CollapseOptions = {
@@ -10,7 +11,7 @@ export type CollapseOptions = {
  * `<details data-key>` panels. The `<details>` open and close by themselves with no JavaScript; this adds what the
  * browser may not do (close the others in accordion mode, also where the `name` attribute of `<details>` is not
  * supported) and dispatches `change` like `i-collapse`: the open key (null when all are closed) in accordion
- * mode, the list of open keys otherwise.
+ * mode, the list of open keys otherwise. An `ispa:reveal` event from inside a panel opens that panel.
  */
 export function ispaCollapse(options: CollapseOptions = {}) {
   let stop: (() => void) | null = null
@@ -39,7 +40,16 @@ export function ispaCollapse(options: CollapseOptions = {}) {
         this.$dispatch('change', options.accordion ? (open[0] ?? null) : open)
       }
       root.addEventListener('toggle', onToggle, true)
-      stop = () => root.removeEventListener('toggle', onToggle, true)
+      // A field inside a closed panel raises `ispa:reveal` (the form's error summary does): open the panel that holds it.
+      const onReveal = (event: Event) => {
+        const panel = panels()[panelIndexOf(root, event.target, '[data-part="panel"]')]
+        if (panel && !panel.open) panel.open = true
+      }
+      root.addEventListener(REVEAL_EVENT, onReveal)
+      stop = () => {
+        root.removeEventListener('toggle', onToggle, true)
+        root.removeEventListener(REVEAL_EVENT, onReveal)
+      }
     },
 
     destroy() {

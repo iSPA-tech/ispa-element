@@ -19,10 +19,6 @@ footprint: { width: fluid }
 strings: {}
 depends_on: []
 gate: [light, dark, 375px, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-list-item-meta
-  props: { title: title, description: description }
-  slots: { avatar: avatar, title: title, description: description }
 ---
 
 # List item meta

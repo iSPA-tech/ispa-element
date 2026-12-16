@@ -19,18 +19,18 @@ const props = defineProps({
   avatar: { type: Boolean, default: false },
   /** False renders the default slot instead of the skeleton. */
   loading: { type: Boolean, default: true },
-  /** The ant-design object: `{ rows }` lines under a title line. */
+  /** The object form: `{ rows }` lines under a title line. */
   paragraph: { type: Object as PropType<{ rows?: number }>, default: undefined },
   /** With `paragraph`: false leaves the title line out. */
   title: { type: Boolean, default: true },
   /** A number of lines, without a title line. */
   rows: { type: Number, default: undefined },
-  /** Accepted for ant-design pages; the sweep always runs, except under reduced motion. */
+  /** Accepted for pages from 0.x; the sweep always runs, except under reduced motion. */
   active: { type: Boolean, default: true },
 })
 
 const config = useIspaConfig()
-// ant-design draws a title line over the paragraph rows, so `{ rows: 4 }` is five lines.
+// A title line is drawn over the paragraph rows, so `{ rows: 4 }` is five lines.
 const asked = computed(() => {
   if (typeof props.paragraph?.rows === 'number') return props.paragraph.rows + (props.title ? 1 : 0)
   return props.rows ?? props.lines

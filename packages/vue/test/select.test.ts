@@ -66,7 +66,7 @@ describe('ISelect', () => {
 
     await pick(3)
     expect(value.value).toBe('date')
-    // change carries the value and the option, as ant-design does.
+    // change carries the value and the option.
     expect(onChange).toHaveBeenCalledWith('date', expect.objectContaining({ value: 'date', label: 'Date' }))
     expect(listbox()).toBeNull()
     expect(w.get('[data-part="value"]').text()).toBe('Date')
@@ -136,7 +136,7 @@ describe('ISelect', () => {
     expect(options()).toHaveLength(0)
     expect(document.body.querySelector('[data-part="empty"]')!.textContent!.trim()).toBe('No data')
 
-    // A filter function gets the text and the option, as ant-design's does.
+    // A filter function gets the text and the option.
     const custom = mountWith('<ISelect :options="options" show-search :filter-option="(input, option) => option.value.startsWith(input)" />', { options: FRUIT })
     await type(custom, 'da')
     expect(labels()).toEqual(['Date'])
@@ -221,9 +221,9 @@ describe('ISelect', () => {
     const root = (cls: string) => mountWith(`<ISelect :options="options" class="${cls}" />`, { options: FRUIT }).get('.i-select').classes()
     expect(root('mt-2')).toContain('min-w-[120px]')
     // The search input adds no width of its own (a native input is about 20 characters wide), so a select sized by
-    // its content is as wide as its label or its minimum, as ant-design's is.
+    // its content is as wide as its label or its minimum.
     expect(mountWith('<ISelect :options="options" show-search />', { options: FRUIT }).get('input[role="combobox"]').classes()).toEqual(expect.arrayContaining(['w-0', 'flex-1']))
-    // Inside a form item it takes the item's width, however narrow, as ant-design's select does.
+    // Inside a form item it takes the item's width, however narrow.
     expect(root('mt-2')).toContain('in-[.ant-form-item]:min-w-0')
     expect(root('mt-2')).toEqual(expect.arrayContaining(['in-[.i-form-item]:min-w-0', 'in-[.i-form-item]:w-full']))
     for (const cls of ['w-24', 'min-w-[200px]', 'max-w-28', 'flex-1']) {
@@ -332,7 +332,7 @@ describe('ISelect', () => {
     const clear = w.get('[data-part="clear"]')
     expect(clear.attributes('tabindex')).toBe('-1')
     await clear.trigger('click')
-    // ant-design clears to undefined.
+    // A clear gives undefined.
     expect(value.value).toBeUndefined()
     expect(onClear).toHaveBeenCalledOnce()
     expect(w.find('[data-part="clear"]').exists()).toBe(false)
@@ -352,7 +352,7 @@ describe('ISelect', () => {
     await open(empty)
     expect(document.body.querySelector('[data-part="empty"] em')!.textContent).toBe('Nothing yet')
     empty.unmount()
-    // notFoundContent null: no list at all while there is nothing to choose, as in ant-design.
+    // notFoundContent null: no list at all while there is nothing to choose.
     const silent = mountWith('<ISelect :options="[]" :not-found-content="null" show-search />')
     await open(silent)
     expect(combo(silent).attributes('aria-expanded')).toBe('true')

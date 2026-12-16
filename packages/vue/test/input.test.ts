@@ -19,7 +19,7 @@ afterEach(() => {
 })
 
 describe('IInput', () => {
-  it('holds the value with v-model and emits change with the native event, as ant-design does', async () => {
+  it('holds the value with v-model and emits change with the native event', async () => {
     const value = ref('one')
     const onChange = vi.fn()
     const w = mount({ components: { IInput }, setup: () => ({ value, onChange }), template: '<IInput v-model="value" placeholder="Name" @change="onChange" />' })
@@ -43,10 +43,10 @@ describe('IInput', () => {
     expect(field(mountInput({ defaultValue: 'draft', modelValue: 'kept' })).element.value).toBe('kept')
   })
 
-  it('notifies antd form item on change and blur', async () => {
+  it('notifies the form item on change and blur', async () => {
     const onFieldChange = vi.fn()
     const onFieldBlur = vi.fn()
-    // The shape of ant-design-vue's Form.useInjectFormItemContext(): called once, in setup.
+    // The shape of the 0.x Form.useInjectFormItemContext(): called once, in setup.
     const formField = vi.fn(() => ({ onFieldChange, onFieldBlur, id: { value: 'form_item_name' } }))
     const w = mountInput({ modelValue: '' }, { plugin: { formField } })
     expect(formField).toHaveBeenCalledOnce()
@@ -102,7 +102,7 @@ describe('IInput', () => {
     expect(w.emitted('search')![0]![0]).toBe('tea')
     expect(w.emitted('pressEnter')).toHaveLength(1)
 
-    // The button searches as well, and clearing searches for nothing, as ant-design's input-search does.
+    // The button searches as well, and clearing searches for nothing.
     await w.get('[data-part="search"]').trigger('click')
     expect(w.emitted('search')![1]![0]).toBe('tea')
     await w.get('[data-part="clear"]').trigger('click')
@@ -185,7 +185,7 @@ describe('IInput', () => {
       expect(w.classes(), size).toContain(CONTROL_HEIGHT[size])
       expect(w.attributes('data-size')).toBe(size)
     }
-    // The default, and an unknown size such as ant-design's "middle", are base: 32px.
+    // The default, and an unknown size such as the 0.x "middle", are base: 32px.
     expect(mountInput().classes()).toContain('h-8')
     expect(mountInput({ size: 'middle' }).classes()).toContain('h-8')
     const button = mount(IButton, { props: { size: 'base' } })
@@ -201,7 +201,7 @@ describe('IInput', () => {
     }
     // A class that is not about width leaves the default.
     expect(mountInput({}, { attrs: { class: 'mt-2' } }).classes()).toContain('w-full')
-    // A min or max width bounds the full width, as it bounds ant-design's 100% wide input: `max-w-xs` is full width
+    // A min or max width bounds the full width, as it bounds a 100% wide input: `max-w-xs` is full width
     // up to 20rem, not as wide as the text.
     for (const bound of ['max-w-xs', 'sm:max-w-lg', 'min-w-[200px]']) expect(mountInput({}, { attrs: { class: bound } }).classes(), bound).toEqual(expect.arrayContaining(['w-full', bound]))
   })

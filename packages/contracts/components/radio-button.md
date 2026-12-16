@@ -24,11 +24,6 @@ footprint: { width: fixed, min_width: 'the label plus 30px at base', height: '24
 strings: {}
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-radio-button
-  props: { value: value, disabled: disabled }
-  events: { change: change }
-  unsupported: [autofocus]
 ---
 
 # Radio button

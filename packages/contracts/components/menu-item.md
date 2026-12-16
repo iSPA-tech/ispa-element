@@ -20,12 +20,6 @@ footprint: { width: fluid, height: '32px: 5px 12px padding and a line height of 
 strings: {}
 depends_on: []
 gate: []
-replaces:
-  antd: a-menu-item
-  props: { danger: danger, disabled: disabled }
-  events: { click: click }
-  slots: { icon: icon }
-  unsupported: [title, itemIcon]
 ---
 
 # Menu item

@@ -31,11 +31,6 @@ footprint: { width: fluid, height: 16px }
 strings: {}
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-slider
-  props: { value: modelValue, min: min, max: max, step: step, disabled: disabled }
-  events: { change: change, afterChange: afterChange }
-  unsupported: [range, marks, dots, included, reverse, vertical, tooltipOpen, tooltipPlacement, tipFormatter, handleStyle, trackStyle, railStyle, defaultValue, keyboard]
 ---
 
 # Slider

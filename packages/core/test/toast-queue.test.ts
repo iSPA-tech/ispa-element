@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createToastQueue, type Toast } from '../src/index.ts'
+import { createToastQueue, runToastAction, type Toast } from '../src/index.ts'
 
 const input = (content: string, extra: Record<string, unknown> = {}) => ({ content, variant: 'info' as const, duration: 3, ...extra })
 
@@ -153,5 +153,78 @@ describe('createToastQueue', () => {
     expect(closed).toEqual(['dismissed', 'timed out', 'replacement', 'pushes out the oldest', 'last'])
     stop()
     vi.useRealTimers()
+  })
+})
+
+describe('toast action', () => {
+  const action = { label: 'Undo', onClick: () => {} }
+
+  it('keeps a toast with an action for at least ten seconds, and leaves other durations alone', () => {
+    const queue = createToastQueue()
+    const seen = listen(queue)
+    queue.push(input('With action', { action }))
+    queue.push(input('Longer', { action, duration: 15 }))
+    queue.push(input('Plain'))
+    expect(seen.list.map((t) => t.duration)).toEqual([10, 15, 3])
+    vi.advanceTimersByTime(3000)
+    expect(seen.contents).toEqual(['With action', 'Longer'])
+    vi.advanceTimersByTime(7000)
+    expect(seen.contents).toEqual(['Longer'])
+    vi.advanceTimersByTime(5000)
+    expect(seen.contents).toEqual([])
+  })
+
+  it('keeps a sticky toast with an action sticky', () => {
+    const queue = createToastQueue()
+    const seen = listen(queue)
+    queue.push(input('Sticky', { action, duration: 0 }))
+    vi.advanceTimersByTime(600_000)
+    expect(seen.contents).toEqual(['Sticky'])
+    expect(seen.list[0]!.duration).toBe(0)
+  })
+
+  it('keeps the action on the toast, and a paused toast with an action is not removed', () => {
+    const queue = createToastQueue()
+    const seen = listen(queue)
+    const id = queue.push(input('Hold', { action }))
+    expect(seen.list[0]!.action).toBe(action)
+    vi.advanceTimersByTime(4000)
+    queue.pause(id)
+    vi.advanceTimersByTime(600_000)
+    expect(seen.contents).toEqual(['Hold'])
+    queue.resume(id)
+    vi.advanceTimersByTime(5999)
+    expect(seen.contents).toEqual(['Hold'])
+    vi.advanceTimersByTime(1)
+    expect(seen.contents).toEqual([])
+  })
+})
+
+describe('runToastAction', () => {
+  it('calls onClick', () => {
+    const onClick = vi.fn()
+    runToastAction({ label: 'Undo', onClick })
+    expect(onClick).toHaveBeenCalledOnce()
+  })
+
+  it('dispatches the named event on the target, with window as the default', () => {
+    const seen = vi.fn()
+    window.addEventListener('post-undo', seen)
+    runToastAction({ label: 'Undo', event: 'post-undo' })
+    window.removeEventListener('post-undo', seen)
+    expect(seen).toHaveBeenCalledOnce()
+    const target = new EventTarget()
+    const own = vi.fn()
+    target.addEventListener('x', own)
+    runToastAction({ label: 'Undo', event: 'x' }, target)
+    expect(own).toHaveBeenCalledOnce()
+  })
+
+  it('does both in order, and does nothing for an action with neither', () => {
+    const order: string[] = []
+    window.addEventListener('both', () => order.push('event'), { once: true })
+    runToastAction({ label: 'Undo', onClick: () => order.push('click'), event: 'both' })
+    expect(order).toEqual(['click', 'event'])
+    expect(() => runToastAction({ label: 'Undo' })).not.toThrow()
   })
 })

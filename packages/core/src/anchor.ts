@@ -1,11 +1,11 @@
 import { autoUpdate, computePosition, flip, offset as offsetBy, shift, type Placement as FloatingPlacement } from '@floating-ui/dom'
 
-/** Where the floating element sits, in floating-ui names (`top-start`) or ant-design names (`topLeft`). */
+/** Where the floating element sits, in floating-ui names (`top-start`) or 0.x names (`topLeft`). */
 export type Placement =
   | FloatingPlacement
   | 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight' | 'leftTop' | 'leftBottom' | 'rightTop' | 'rightBottom'
 
-const ANTD: Record<string, FloatingPlacement> = {
+const OLD_PLACEMENTS: Record<string, FloatingPlacement> = {
   topLeft: 'top-start',
   topRight: 'top-end',
   bottomLeft: 'bottom-start',
@@ -26,7 +26,7 @@ const EDGE = 8
  * Returns a function that stops the updates; call it when the floating element is hidden or removed.
  */
 export function anchorTo(trigger: Element, floating: HTMLElement, opts: { placement: Placement; offset?: number }): () => void {
-  const placement = ANTD[opts.placement] ?? (opts.placement as FloatingPlacement)
+  const placement = OLD_PLACEMENTS[opts.placement] ?? (opts.placement as FloatingPlacement)
   let stopped = false
   const update = () => {
     void computePosition(trigger, floating, {

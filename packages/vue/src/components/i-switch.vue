@@ -84,7 +84,7 @@ function toggle(event: MouseEvent) {
   const next = checked.value ? props.valueOff : props.valueOn
   emit('update:modelValue', next)
   emit('change', event, next)
-  // Only a person's toggle, with the value first: what a migrated ant-design `change` listener expects. It never
+  // Only a person's toggle, with the value first: what a migrated 0.x `change` listener expects. It never
   // fires for the normalisation on mount.
   emit('toggle', next, event)
 }

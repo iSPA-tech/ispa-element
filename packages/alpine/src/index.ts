@@ -2,6 +2,8 @@ import type { Alpine } from 'alpinejs'
 import { ispaAlert } from './alert.ts'
 import { confirmDialog, confirmDirective } from './confirm.ts'
 import { ispaCollapse } from './collapse.ts'
+import { ispaFormSummary } from './form-summary.ts'
+import { ispaEmailSuggest } from './email-suggest.ts'
 import { ispaDialog } from './dialog.ts'
 import { ispaDropdown } from './dropdown.ts'
 import { ispaMenu } from './menu.ts'
@@ -11,6 +13,7 @@ import { ispaPopover } from './popover.ts'
 import { ispaTextEffect } from './text-effect.ts'
 import { ispaTable } from './table.ts'
 import { ispaTabs } from './tabs.ts'
+import { ispaThemeSwitch } from './theme-switch.ts'
 import { ispaTimePicker } from './time-picker.ts'
 import { ispaTree } from './tree.ts'
 import { ispaUpload } from './upload.ts'
@@ -18,12 +21,16 @@ import { ispaAutoComplete } from './auto-complete.ts'
 import { ispaCascader } from './cascader.ts'
 import { ispaDatePicker } from './date-picker.ts'
 import { count } from './count.ts'
+import { ispaCodeBlock } from './code-block.ts'
 import { ispaCopyButton } from './copy-button.ts'
 import { ispaMarquee } from './marquee.ts'
 import { ispaCarousel } from './carousel.ts'
 import { ispaLightbox } from './lightbox.ts'
 import { ispaToc } from './toc.ts'
 import { ispaBackToTop } from './back-to-top.ts'
+import { ispaCountdown } from './countdown.ts'
+import { ispaSaveStatus } from './save-status.ts'
+import { ispaQrCode } from './qr-code.ts'
 import { ispaPasswordStrength } from './password-strength.ts'
 import { ispaCompareSlider } from './compare-slider.ts'
 import { ispaReadingProgress } from './reading-progress.ts'
@@ -68,7 +75,7 @@ const magicToast = {
  * Registers:
  * - directives `x-ispa-reveal`, `x-ispa-count` and `x-ispa-confirm`;
  * - data components `ispaSegmented`, `ispaSwitch`, `ispaAlert`, `ispaToast`, `ispaPricingToggle`, `ispaInputNumber`, `ispaSelect`,
- *   `ispaAutoComplete`, `ispaSlider`, `ispaImage`, `ispaTextEffect`, `ispaCopyButton`, `ispaMarquee`, `ispaCarousel`, `ispaLightbox`, `ispaToc`, `ispaBackToTop`, `ispaReadingProgress`, `ispaStickyHeader`, `ispaSpotlight`, `ispaTimeline`, `ispaPasswordStrength`, `ispaCompareSlider`, `ispaBanner`, `ispaActionBar`, `ispaOtp`, `ispaPlanCompare`, `ispaCommandPalette`, `ispaRatingSummary`, `ispaTabs`, `ispaCollapse`, `ispaDropdown`, `ispaMenu`, `ispaPopover`, `ispaPopconfirm`,
+ *   `ispaAutoComplete`, `ispaSlider`, `ispaImage`, `ispaTextEffect`, `ispaCopyButton`, `ispaCodeBlock`, `ispaThemeSwitch`, `ispaMarquee`, `ispaCarousel`, `ispaLightbox`, `ispaToc`, `ispaBackToTop`, `ispaCountdown`, `ispaSaveStatus`, `ispaQrCode`, `ispaReadingProgress`, `ispaStickyHeader`, `ispaSpotlight`, `ispaTimeline`, `ispaPasswordStrength`, `ispaCompareSlider`, `ispaBanner`, `ispaActionBar`, `ispaOtp`, `ispaPlanCompare`, `ispaCommandPalette`, `ispaRatingSummary`, `ispaTabs`, `ispaCollapse`, `ispaFormSummary`, `ispaEmailSuggest`, `ispaDropdown`, `ispaMenu`, `ispaPopover`, `ispaPopconfirm`,
  *   `ispaDialog`, `ispaTable`, `ispaTree`, `ispaDatePicker`, `ispaTimePicker`, `ispaCascader` and `ispaUpload`;
  * - magics `$ispaToast`, `$ispaConfirm` and `$ispaNotify`.
  * The Blade components use all of them. Put `<x-ispa::strings />` in the layout for the texts that JavaScript builds.
@@ -78,11 +85,16 @@ export default function IspaAlpine(Alpine: Alpine): void {
   Alpine.directive('ispa-count', count)
   Alpine.data('ispaImage', ispaImage)
   Alpine.data('ispaCopyButton', ispaCopyButton)
+  Alpine.data('ispaCodeBlock', ispaCodeBlock)
+  Alpine.data('ispaThemeSwitch', ispaThemeSwitch)
   Alpine.data('ispaMarquee', ispaMarquee)
   Alpine.data('ispaCarousel', ispaCarousel)
   Alpine.data('ispaLightbox', ispaLightbox)
   Alpine.data('ispaToc', ispaToc)
   Alpine.data('ispaBackToTop', ispaBackToTop)
+  Alpine.data('ispaCountdown', ispaCountdown)
+  Alpine.data('ispaSaveStatus', ispaSaveStatus)
+  Alpine.data('ispaQrCode', ispaQrCode)
   Alpine.data('ispaPasswordStrength', ispaPasswordStrength)
   Alpine.data('ispaCompareSlider', ispaCompareSlider)
   Alpine.data('ispaReadingProgress', ispaReadingProgress)
@@ -113,6 +125,8 @@ export default function IspaAlpine(Alpine: Alpine): void {
   Alpine.data('ispaCascader', ispaCascader)
   Alpine.data('ispaUpload', ispaUpload)
   Alpine.data('ispaCollapse', ispaCollapse)
+  Alpine.data('ispaFormSummary', ispaFormSummary)
+  Alpine.data('ispaEmailSuggest', ispaEmailSuggest)
   Alpine.data('ispaDropdown', ispaDropdown)
   Alpine.data('ispaMenu', ispaMenu)
   Alpine.data('ispaPopover', ispaPopover)
@@ -129,6 +143,8 @@ export { ispaAlert } from './alert.ts'
 export { ispaAutoComplete } from './auto-complete.ts'
 export { confirmDialog, confirmDirective } from './confirm.ts'
 export { ispaCollapse } from './collapse.ts'
+export { ispaFormSummary } from './form-summary.ts'
+export { ispaEmailSuggest, type EmailSuggestOptions } from './email-suggest.ts'
 export { ispaDialog } from './dialog.ts'
 export { ispaDropdown } from './dropdown.ts'
 export { ispaMenu } from './menu.ts'
@@ -144,10 +160,15 @@ export { ispaTimePicker } from './time-picker.ts'
 export { ispaTree } from './tree.ts'
 export { ispaUpload } from './upload.ts'
 export { ispaCopyButton, type CopyButtonOptions } from './copy-button.ts'
+export { ispaCodeBlock, type CodeBlockOptions } from './code-block.ts'
+export { ispaThemeSwitch } from './theme-switch.ts'
 export { ispaMarquee } from './marquee.ts'
 export { ispaLightbox } from './lightbox.ts'
 export { ispaToc } from './toc.ts'
 export { ispaBackToTop, type BackToTopOptions } from './back-to-top.ts'
+export { ispaCountdown, type CountdownOptions } from './countdown.ts'
+export { ispaSaveStatus, type SaveStatusOptions } from './save-status.ts'
+export { ispaQrCode, type QrCodeOptions } from './qr-code.ts'
 export { ispaPasswordStrength, type PasswordStrengthOptions } from './password-strength.ts'
 export { ispaCompareSlider, type CompareSliderOptions } from './compare-slider.ts'
 export { ispaReadingProgress, type ReadingProgressOptions } from './reading-progress.ts'

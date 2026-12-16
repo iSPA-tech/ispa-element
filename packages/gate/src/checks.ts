@@ -89,6 +89,8 @@ export async function checkKeyboard(page: Page, example: string) {
     for (const el of focusable) {
       // Content inside an inert block (behind a loading overlay) is out of the tab order.
       if (el.closest('[inert]')) continue
+      // The content of a closed <details> is not focusable (its summary is, and is the only stop it adds).
+      if (el.tagName !== 'SUMMARY' && el.closest('details:not([open])')) continue
       // A hidden input (a CSRF token, one value of a custom control) and anything not rendered (`hidden`) is not a tab stop.
       if ((el instanceof HTMLInputElement && el.type === 'hidden') || el.getClientRects().length === 0) continue
       const name = el instanceof HTMLInputElement && el.type === 'radio' ? el.name : ''

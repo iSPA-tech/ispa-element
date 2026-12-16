@@ -19,6 +19,12 @@ async function loadActions(id: string, name: string): Promise<GateAction[]> {
   return existsSync(file) ? ((await import(file)) as { gateActions?: GateAction[] }).gateActions ?? [] : []
 }
 
+/** An example that shows the time exports `gateClock` (anything `page.clock.setFixedTime` takes); the clock is frozen before the page loads. */
+async function loadClock(id: string, name: string): Promise<string | number | undefined> {
+  const file = path.join(examplesDir, id, `${name}.gate.ts`)
+  return existsSync(file) ? ((await import(file)) as { gateClock?: string | number }).gateClock : undefined
+}
+
 // One test per contract x example x check named in the contract's `gate` list (beta and stable contracts only).
 for (const contract of listContracts().filter((c) => c.status !== 'planned')) {
   const dir = path.join(examplesDir, contract.id)
@@ -26,6 +32,10 @@ for (const contract of listContracts().filter((c) => c.status !== 'planned')) {
   for (const name of names) {
     const example = `${contract.id}/${name}`
     test.describe(example, () => {
+      test.beforeEach(async ({ page }) => {
+        const clock = await loadClock(contract.id, name)
+        if (clock !== undefined) await page.clock.setFixedTime(clock)
+      })
       for (const check of contract.gate) {
         test(`${example} ${check}`, async ({ page }) => {
           const shot = (theme: string) => path.join(outDir, `${adapter === 'blade' ? 'blade-' : ''}${contract.id}-${name}-${theme}.png`)

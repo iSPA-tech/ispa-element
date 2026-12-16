@@ -6,6 +6,7 @@
   Docs: https://element.ispa.io/components/collapse
 -->
 <script lang="ts">
+import { panelIndexOf } from '@ispa-tech/element-core'
 import { computed, defineComponent, h, ref, useId, watch, type PropType } from 'vue'
 import { isOn, readPanels } from '../containers-panels'
 import ICollapsePanel from './i-collapse-panel.vue'
@@ -13,10 +14,10 @@ import ICollapsePanel from './i-collapse-panel.vue'
 type Key = string | number
 type Model = Key | Key[] | undefined
 
-// Keys are compared as text and emitted as text, as in ant-design.
+// Keys are compared as text and emitted as text.
 const asList = (value: unknown): string[] => (Array.isArray(value) ? value : typeof value === 'string' || typeof value === 'number' ? [value] : []).map(String)
 
-// Literal class names so the Tailwind scanner finds them. ant-design: the header is 12px by 16px, the content 16px.
+// Literal class names so the Tailwind scanner finds them. The header is 12px by 16px, the content 16px.
 // The content padding is one class for the framed look, and a side class with its own top and bottom otherwise:
 // two padding utilities for one side do not resolve by the order they are written.
 const SIZES: Record<string, { header: string; content: string; sides: string; bottom: string }> = {
@@ -60,11 +61,23 @@ export default defineComponent({
       emit('change', value)
     }
 
+    // A field inside a closed panel raises `ispa:reveal` (the form's error summary does); the panel that holds it opens.
+    let rootEl: HTMLElement | null = null
+    let keys: string[] = []
+    const setRoot = (el: unknown) => {
+      rootEl = el as HTMLElement | null
+    }
+    function onReveal(event: Event) {
+      const key = rootEl ? keys[panelIndexOf(rootEl, event.target, '[data-part="panel"]')] : undefined
+      if (key !== undefined && !opened.value.includes(key)) toggle(key)
+    }
+
     return () => {
       const panels = readPanels(slots.default?.(), (type) => type === ICollapsePanel)
+      keys = panels.map((panel) => String(panel.key))
       const size = SIZES[props.size] ?? SIZES.base!
       const framed = props.bordered && !props.ghost
-      // antd: a ghost panel has 12px above and below its content, a borderless one 4px above and the usual below.
+      // A ghost panel has 12px above and below its content, a borderless one 4px above and the usual below.
       const contentClass = framed ? size.content : props.ghost ? [size.sides, 'py-3'] : [size.sides, 'pt-1', size.bottom]
       const items = panels.map((panel, index) => {
         const key = String(panel.key)
@@ -136,6 +149,8 @@ export default defineComponent({
             framed ? 'border border-border' : null,
           ],
           'data-part': 'root',
+          ref: setRoot,
+          'onIspa:reveal': onReveal,
         },
         items,
       )

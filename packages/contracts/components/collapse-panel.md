@@ -18,11 +18,6 @@ footprint: { width: fluid }
 strings: {}
 depends_on: []
 gate: []
-replaces:
-  antd: a-collapse-panel
-  props: { header: header, forceRender: forceRender }
-  slots: { header: header, extra: extra }
-  unsupported: [showArrow, disabled, collapsible, destroyInactivePanel]
 ---
 
 # Collapse panel

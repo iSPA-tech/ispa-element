@@ -54,7 +54,7 @@ describe('IEmpty', () => {
     expectContract(IEmpty, 'empty')
   })
 
-  it('keeps the Ant Design footprint: 100px image area, 8px gap, 22px title, no vertical padding', () => {
+  it('keeps the old admin footprint: 100px image area, 8px gap, 22px title, no vertical padding', () => {
     const w = mountEmpty({ title: 'No posts yet' })
     expect(w.classes()).toEqual(expect.arrayContaining(['mx-2']))
     expect(w.classes()).not.toContain('py-8')

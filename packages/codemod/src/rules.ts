@@ -1,6 +1,8 @@
-import { listContracts } from '@ispa-tech/element-contracts'
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-/** What the codemod reads from a contract: its id and its `replaces` block. */
+/** What the codemod reads for one component: its contract id and its `replaces` block. */
 export type ReplaceSource = {
   id: string
   replaces?: ReplaceBlock
@@ -46,7 +48,7 @@ export type ApiRule = {
 export type Rules = { tags: Map<string, TagRule>; apis: ApiRule[] }
 
 /**
- * Build the rewrite rules from contracts. A `replaces.antd` that starts with `a-` is an element; anything else
+ * Build the rewrite rules from mappings. A `replaces.antd` that starts with `a-` is an element; anything else
  * is an imperative API imported from `ant-design-vue` (`message`, `notification`, `Modal.confirm`).
  */
 export function createRules(sources: ReplaceSource[]): Rules {
@@ -72,7 +74,11 @@ export function createRules(sources: ReplaceSource[]): Rules {
   return rules
 }
 
-/** Rules from the contracts of `@ispa-tech/element-contracts`, or from another folder of contracts. */
-export function loadRules(dir?: string): Rules {
-  return createRules(listContracts(dir))
+/** The mappings file next to the package root. Read at runtime so the same path works from src/ and from dist/. */
+export const DEFAULT_MAPPINGS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../mappings.json')
+
+/** Rules from `mappings.json` of this package, or from another mappings file: `{ "<contract id>": { replaces, also_replaces } }`. */
+export function loadRules(file: string = DEFAULT_MAPPINGS): Rules {
+  const mappings = JSON.parse(readFileSync(file, 'utf8')) as Record<string, Omit<ReplaceSource, 'id'>>
+  return createRules(Object.entries(mappings).map(([id, mapping]) => ({ id, ...mapping })))
 }

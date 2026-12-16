@@ -76,9 +76,9 @@ const custom = computed(() => {
 const tone = computed(() => (custom.value ? '' : (TONES[props.color] ?? TONES.default)))
 
 // Layout note (not in the template: a comment at its root would make the root a fragment): `me-2` is the 8px
-// that ant-design tags keep after themselves, and pages rely on it.
+// that 0.x tags keep after themselves, and pages rely on it.
 
-// The tag hides itself on close, as in ant-design, unless the listener prevents it.
+// The tag hides itself on close unless the listener prevents it.
 const visible = ref(true)
 function close(event: MouseEvent) {
   emit('close', event)

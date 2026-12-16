@@ -24,7 +24,7 @@ abstract class TestCase extends Orchestra
         // Table and tree.
         'table', 'tree',
         // Navigation, media and content.
-        'breadcrumb', 'image', 'text-effect', 'copy-button', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial', 'lightbox', 'toc', 'banner', 'action-bar', 'rating-summary', 'command-palette', 'plan-compare', 'otp-input', 'back-to-top', 'reading-progress', 'sticky-header', 'password-strength', 'compare-slider', 'usage-meter', 'backdrop',
+        'breadcrumb', 'image', 'text-effect', 'copy-button', 'code-block', 'theme-switch', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial', 'lightbox', 'toc', 'banner', 'action-bar', 'rating-summary', 'command-palette', 'plan-compare', 'otp-input', 'back-to-top', 'countdown', 'save-status', 'announcement-pill', 'qr-code', 'reading-progress', 'sticky-header', 'password-strength', 'compare-slider', 'usage-meter', 'backdrop',
         // Pickers, cascader and upload.
         'date-picker', 'range-picker', 'time-picker', 'time-range-picker', 'cascader', 'upload',
     ];
@@ -136,6 +136,7 @@ abstract class TestCase extends Orchestra
             'image' => "<x-ispa::image src=\"/a.jpg\" alt=\"A lake\" :width=\"640\" :height=\"360\" {$attributes} />",
             'text-effect' => "<x-ispa::text-effect text=\"Build sites that feel alive\" {$attributes} />",
             'copy-button' => "<x-ispa::copy-button value=\"sk_live_123\" {$attributes} />",
+            'code-block' => "<x-ispa::code-block :items=\"[['label' => 'npm', 'code' => 'npm install x'], ['label' => 'pnpm', 'code' => 'pnpm add x']]\" language=\"bash\" {$attributes} />",
             'carousel' => "<x-ispa::carousel {$attributes}><x-ispa::carousel-item>One</x-ispa::carousel-item><x-ispa::carousel-item>Two</x-ispa::carousel-item></x-ispa::carousel>",
             'carousel-item' => "<x-ispa::carousel-item {$attributes}>One</x-ispa::carousel-item>",
             'testimonial' => "<x-ispa::testimonial quote=\"Great tool.\" author=\"Linh Tran\" role=\"Acme\" :rating=\"4.5\" {$attributes} />",
@@ -145,6 +146,11 @@ abstract class TestCase extends Orchestra
             'backdrop' => "<x-ispa::backdrop {$attributes} />",
             'password-strength' => "<x-ispa::password-strength {$attributes} />",
             'back-to-top' => "<x-ispa::back-to-top {$attributes} />",
+            'countdown' => "<x-ispa::countdown to=\"2099-01-01T00:00:00+07:00\" {$attributes} />",
+            'theme-switch' => "<x-ispa::theme-switch {$attributes} />",
+            'announcement-pill' => "<x-ispa::announcement-pill href=\"/releases\" badge=\"New\" {$attributes}>Element 2026.12 is out</x-ispa::announcement-pill>",
+            'save-status' => "<x-ispa::save-status id=\"draft\" state=\"saved\" {$attributes} />",
+            'qr-code' => "<x-ispa::qr-code value=\"https://example.com\" {$attributes} />",
             'reading-progress' => "<x-ispa::reading-progress {$attributes} />",
             'sticky-header' => "<x-ispa::sticky-header {$attributes}>Site</x-ispa::sticky-header>",
             'toc' => "<x-ispa::toc :items=\"[['id' => 'intro', 'label' => 'Intro'], ['id' => 'setup', 'label' => 'Setup', 'level' => 3]]\" {$attributes} />",

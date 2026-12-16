@@ -73,7 +73,7 @@ const descendants = (node: TreeNode): TreeNode[] => node.children.flatMap((c) =>
 
 /**
  * Checked and half checked keys for the keys the page holds. A parent key stands for everything under it, and a
- * parent is checked when all its children are, as in ant-design (`checkStrictly` off).
+ * parent is checked when all its children are (`checkStrictly` off).
  */
 export function checkInfo(roots: TreeNode[], keys: readonly TreeKey[]): { checked: Set<TreeKey>; half: Set<TreeKey> } {
   const given = new Set(keys)

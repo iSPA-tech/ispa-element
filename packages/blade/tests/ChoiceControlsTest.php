@@ -129,6 +129,40 @@ class ChoiceControlsTest extends TestCase
         }
     }
 
+    public function test_input_suggest_renders_a_live_region_for_an_email_field_only(): void
+    {
+        $off = $this->render('<x-ispa::input type="email" name="e" />');
+        $this->assertStringNotContainsString('data-part="suggestion"', $off);
+        $this->assertStringContainsString('h-8', $this->root($off)->getAttribute('class'));
+        $this->assertStringNotContainsString('ispaEmailSuggest', $off);
+        $this->assertStringNotContainsString('data-part="suggestion"', $this->render('<x-ispa::input type="text" name="e" suggest />'));
+
+        $html = $this->render('<x-ispa::input type="email" name="e" suggest />');
+        $dom = $this->dom($html);
+        $region = $dom->query('//*[@data-part="suggestion"]')->item(0);
+        $this->assertSame('polite', $region->getAttribute('aria-live'));
+        $this->assertStringContainsString('basis-full', $region->getAttribute('class'));
+        $this->assertSame('Did you mean {email}?', $region->getAttribute('data-template'));
+        $this->assertStringContainsString('ispaEmailSuggest', $region->getAttribute('x-data'));
+        $text = $dom->query('//*[@data-part="suggestion-text"]')->item(0);
+        $this->assertTrue($text->hasAttribute('hidden'));
+        $this->assertSame('button', $dom->query('//*[@data-part="apply"]')->item(0)->getAttribute('type'));
+        $this->assertSame('', trim($region->textContent));
+        $root = $this->root($html)->getAttribute('class');
+        $this->assertStringContainsString('flex-wrap', $root);
+        $this->assertStringContainsString('[&>:not([data-part=suggestion])]:h-8', $root);
+        $this->assertDoesNotMatchRegularExpression('/(^|\s)h-8(\s|$)/', $root);
+    }
+
+    public function test_input_suggest_domains_and_language(): void
+    {
+        $html = $this->render('<x-ispa::input type="email" suggest :suggest-domains="[\'company.vn\']" size="lg" />');
+        $this->assertStringContainsString('company.vn', $this->dom($html)->query('//*[@data-part="suggestion"]')->item(0)->getAttribute('x-data'));
+        $this->assertStringContainsString('[&>:not([data-part=suggestion])]:h-10', $this->root($html)->getAttribute('class'));
+        $this->app->setLocale('vi');
+        $this->assertSame('Ý bạn là {email}?', $this->dom($this->render('<x-ispa::input type="email" suggest />'))->query('//*[@data-part="suggestion"]')->item(0)->getAttribute('data-template'));
+    }
+
     public function test_input_types_and_parts(): void
     {
         // Password: a show and hide button that waits for Alpine; the field is a password field.

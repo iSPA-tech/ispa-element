@@ -7,7 +7,7 @@
     'lines' => 3,
     'avatar' => false,
     'loading' => true,
-    // The ant-design props: `paragraph` rows sit under a title line; `rows` has no title line; `active` changes nothing.
+    // The 0.x props: `paragraph` rows sit under a title line; `rows` has no title line; `active` changes nothing.
     'paragraph' => null,
     'title' => true,
     'rows' => null,

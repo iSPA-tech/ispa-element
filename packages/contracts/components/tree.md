@@ -41,12 +41,6 @@ strings:
   ispa.tree.loading: Loading
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-tree
-  props: { treeData: treeData, fieldNames: fieldNames, blockNode: blockNode, showLine: showLine, defaultExpandAll: defaultExpandAll, expandedKeys: expandedKeys, selectedKeys: selectedKeys, checkedKeys: checkedKeys, checkable: checkable, loadData: loadData }
-  events: { select: select, check: check, expand: expand }
-  slots: { title: title }
-  unsupported: [showIcon, icon, draggable, checkStrictly, multiple, defaultExpandedKeys, defaultSelectedKeys, defaultCheckedKeys, autoExpandParent, filterTreeNode, switcherIcon, titleRender, height, virtual, selectable, loadedKeys, replaceFields, disabled]
 ---
 
 # Tree

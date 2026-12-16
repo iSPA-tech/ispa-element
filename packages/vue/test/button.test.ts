@@ -126,7 +126,7 @@ describe('i-button', () => {
     }
   })
 
-  it('keeps the admin class string for the default button, at antd\'s normal weight', () => {
+  it('keeps the admin class string for the default button, at the old admin normal weight', () => {
     const w = mount(IButton, { attrs: { class: 'ml-2' } })
     expect(w.get('button').attributes('class')).toBe(
       'inline-flex items-center justify-center gap-1.5 font-normal inset-ring transition-all ' +
@@ -135,11 +135,11 @@ describe('i-button', () => {
     )
   })
 
-  it('has the ant-design styles: link, dashed, and danger and ghost on the variants that take them', () => {
+  it('has the 0.x styles: link, dashed, and danger and ghost on the variants that take them', () => {
     const look = (props: Record<string, unknown>) => mount(IButton, { props }).classes()
     expect(look({ variant: 'link' })).toEqual(expect.arrayContaining(['bg-transparent', 'text-primary-ink']))
     expect(look({ variant: 'dashed' })).toEqual(expect.arrayContaining(['outline-dashed', 'outline-border-strong']))
-    // ant-design's text button: full text colour, no edge; ghost is the muted one.
+    // The text button: full text colour, no edge; ghost is the muted one.
     expect(look({ variant: 'text' })).toEqual(expect.arrayContaining(['bg-transparent', 'text-ink', 'hover:bg-surface-sunken', 'inset-ring-transparent']))
     expect(look({ variant: 'ghost' })).toContain('text-ink-muted')
     expect(look({ variant: 'text', danger: true })).toContain('text-danger-ink')
@@ -153,7 +153,7 @@ describe('i-button', () => {
     expect(look({ variant: 'primary', ghost: true, danger: true })).toEqual(expect.arrayContaining(['bg-transparent', 'inset-ring-danger']))
     // A variant without that style ignores the modifier, and a disabled button looks disabled.
     expect(look({ variant: 'success', danger: true })).toContain('bg-success-soft')
-    // A disabled primary is antd's grey disabled button, whatever its modifiers.
+    // A disabled primary is the grey disabled button, whatever its modifiers.
     expect(look({ variant: 'primary', danger: true, disabled: true })).toContain('bg-surface')
   })
 
@@ -184,8 +184,8 @@ describe('i-button', () => {
   })
 })
 
-describe('IButton antd parity for the admin colour buttons', () => {
-  it('a disabled primary button looks like a disabled default one, as antd draws it; a loading one keeps its colour', () => {
+describe('IButton old admin parity for the admin colour buttons', () => {
+  it('a disabled primary button looks like a disabled default one, as the old admin draws it; a loading one keeps its colour', () => {
     const disabled = mount(IButton, { props: { variant: 'primary', disabled: true } }).classes()
     expect(disabled).toContain('bg-surface')
     expect(disabled).not.toContain('bg-primary')

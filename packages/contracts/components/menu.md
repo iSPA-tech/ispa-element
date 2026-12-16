@@ -25,11 +25,6 @@ footprint: { width: fluid, min_width: 'the trigger of the dropdown it is in' }
 strings: {}
 depends_on: [menu-item, menu-divider]
 gate: [light, dark, 375px, keyboard, axe, no-console-errors]
-replaces:
-  antd: a-menu
-  props: { selectedKeys: selectedKeys, selectable: selectable, mode: mode }
-  events: { click: click }
-  unsupported: [openKeys, theme, inlineCollapsed, items, multiple, forceSubMenuRender, style, defaultSelectedKeys, defaultOpenKeys]
 ---
 
 # Menu

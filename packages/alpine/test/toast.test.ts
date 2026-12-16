@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { toast, toastQueue } from '../src/index.ts'
 import { mount, flush } from './alpine.ts'
 
@@ -15,10 +15,43 @@ const hostMarkup = `
       <div data-part="toast" :data-id="item.id" :data-variant="item.variant" x-on:keydown.escape="dismiss(item.id)">
         <svg viewBox="0 0 20 20"><path :d="icon(item.variant)"></path></svg>
         <div data-part="content" x-text="item.content"></div>
+        <template x-if="item.action"><button type="button" data-part="action" x-text="item.action.label" x-on:click="act(item)"></button></template>
         <button type="button" data-part="dismiss" x-on:click="dismiss(item.id)">Dismiss</button>
       </div>
     </template>
   </div>`
+
+describe('ispaToast action', () => {
+  it('shows the action before the dismiss button, dispatches its event on window and dismisses', async () => {
+    const host = await mount(hostMarkup)
+    const seen: Event[] = []
+    const listener = (e: Event) => seen.push(e)
+    window.addEventListener('post-undo', listener)
+    toast.success({ content: 'Post deleted', duration: 0, action: { label: 'Undo', event: 'post-undo' } })
+    await flush()
+    const buttons = Array.from(host.querySelectorAll<HTMLElement>('[data-part="toast"] button'))
+    expect(buttons.map((b) => b.dataset.part)).toEqual(['action', 'dismiss'])
+    expect(buttons[0]!.textContent).toBe('Undo')
+    buttons[0]!.click()
+    await flush()
+    window.removeEventListener('post-undo', listener)
+    expect(seen).toHaveLength(1)
+    expect(host.querySelectorAll('[data-part="toast"]')).toHaveLength(0)
+  })
+
+  it('runs a function when one is given from script, and a toast without an action has no button', async () => {
+    const host = await mount(hostMarkup)
+    const onClick = vi.fn()
+    toast.info({ content: 'With', duration: 0, action: { label: 'Go', onClick } })
+    toast.info('Without', 0)
+    await flush()
+    expect(host.querySelectorAll('[data-part="action"]')).toHaveLength(1)
+    host.querySelector<HTMLElement>('[data-part="action"]')!.click()
+    await flush()
+    expect(onClick).toHaveBeenCalledOnce()
+    expect(Array.from(host.querySelectorAll('[data-part="content"]')).map((c) => c.textContent)).toEqual(['Without'])
+  })
+})
 
 describe('ispaToast', () => {
   it('shows what the toast API raises and announces it', async () => {

@@ -69,13 +69,6 @@ strings:
   ispa.timepicker.period: AM or PM
 depends_on: [date-picker]
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-range-picker
-  props: { value: modelValue, valueFormat: valueFormat, format: format, picker: picker, disabledDate: disabledDate, showTime: showTime, allowClear: allowClear, placeholder: placeholder, separator: separator, presets: presets, disabled: disabled, size: size, status: status }
-  events: { change: change, openChange: openChange, ok: ok, focus: focus, blur: blur }
-  slots: { suffixIcon: suffixIcon }
-  values: { size: { small: xs, middle: base, large: lg } }
-  unsupported: [open, defaultValue, defaultPickerValue, ranges, disabledTime, getPopupContainer, popupClassName, dropdownClassName, popupStyle, dropdownStyle, inputReadOnly, locale, bordered, mode, allowEmpty, showToday, renderExtraFooter, onCalendarChange, id, autofocus, placement, showNow, needConfirm]
 ---
 
 # Range picker

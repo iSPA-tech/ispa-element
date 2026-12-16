@@ -17,10 +17,6 @@ footprint: { width: fluid }
 strings: {}
 depends_on: []
 gate: []
-replaces:
-  antd: a-select-opt-group
-  props: { label: label }
-  unsupported: [key]
 ---
 
 # Select option group

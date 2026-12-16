@@ -28,12 +28,6 @@ footprint: { width: fixed, min_width: 'the text, at most 320px' }
 strings: {}
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-tooltip
-  props: { title: title, placement: placement, open: open, mouseEnterDelay: mouseEnterDelay }
-  events: { openChange: openChange }
-  slots: { title: title }
-  unsupported: [content, effect, trigger, overlayClassName, overlayStyle, color, arrow]
 ---
 
 # Tooltip

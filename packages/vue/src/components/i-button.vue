@@ -54,7 +54,7 @@ const hasIconSlot = computed(() => Boolean(slots.icon || props.icon))
 const IconNode = () => (props.icon ? (isVNode(props.icon) ? props.icon : h(props.icon as Component)) : null)
 
 // Class strings below are the admin's, unchanged.
-// Normal weight for every variant, primary included, as antd draws its buttons (the old admin is the visual authority).
+// Normal weight for every variant, primary included, as the old admin draws its buttons (the old admin is the visual authority).
 const baseClass = 'inline-flex items-center justify-center gap-1.5 font-normal inset-ring transition-all'
 const iconClass = 'i-button__icon'
 // Literal class names so the Tailwind scanner finds them. Both apply only under their switch.
@@ -68,7 +68,7 @@ const GLOW_SWEEP = 'absolute top-1/2 left-1/2 aspect-square w-[200%] -translate-
 const sizeClasses: Record<string, string> = {
   xs: 'px-2 py-1 text-xs',
   sm: 'px-2.5 py-1.5 text-xs',
-  // 32px, the height of a `base` input (ant-design's middle). The others get their height from the padding.
+  // 32px, the height of a `base` input (the middle size of 0.x). The others get their height from the padding.
   base: 'h-8 px-3 text-sm',
   md: 'px-3 py-2 text-sm',
   lg: 'px-3.5 py-2.5 text-sm',
@@ -115,7 +115,7 @@ const variantEnabledClasses: Record<string, string> = {
   purple:
     'bg-purple-50 text-purple-700 inset-ring-purple-700/10 hover:bg-purple-100 ' +
     'dark:bg-purple-400/10 dark:text-purple-400 dark:inset-ring-purple-400/30 dark:hover:bg-purple-400/20',
-  // The admin's old colour buttons (antd plus app.css btn-success, btn-info, btn-warning, btn-help): filled with white
+  // The admin's old colour buttons (the base styles plus app.css btn-success, btn-info, btn-warning, btn-help): filled with white
   // text, or white with a coloured edge that fills on hover.
   'solid-green': 'bg-green-500 text-white hover:bg-green-600 inset-ring-transparent',
   'solid-cyan': 'bg-cyan-500 text-white hover:bg-cyan-600 inset-ring-transparent',
@@ -128,12 +128,12 @@ const variantEnabledClasses: Record<string, string> = {
     'dark:bg-pink-400/10 dark:text-pink-400 dark:inset-ring-pink-400/20 dark:hover:bg-pink-400/20',
 }
 
-// The ant-design styles: `link` is text in the brand colour, `dashed` a neutral button with a dashed edge (drawn
+// The 0.x styles: `link` is text in the brand colour, `dashed` a neutral button with a dashed edge (drawn
 // as an outline, so it adds nothing to the height; the focus outline takes its place while focused).
 const linkClasses = 'bg-transparent text-primary-ink hover:text-primary inset-ring-transparent'
 const dashedClasses = 'bg-surface text-ink inset-ring-transparent outline-1 -outline-offset-1 outline-dashed outline-border-strong hover:text-primary-ink hover:outline-primary'
 variantEnabledClasses.link = linkClasses
-// `text`: ant-design's text button. The full text colour, no edge, a soft fill on hover. (`ghost` is the muted one.)
+// `text`: the text button. The full text colour, no edge, a soft fill on hover. (`ghost` is the muted one.)
 variantEnabledClasses.text = 'bg-transparent text-ink hover:bg-surface-sunken inset-ring-transparent'
 variantEnabledClasses.dashed = dashedClasses
 
@@ -208,7 +208,7 @@ const resolvedClass = computed(() => {
   const key = variantKey.value
   const variants = isDisabled.value ? variantDisabledClasses : variantEnabledClasses
   // The modifiers apply to an enabled button of a variant that has that style; a disabled one looks disabled.
-  // A disabled button looks like antd's: one grey look for the filled and the colour variants (a loading one keeps its colour).
+  // A disabled button looks like the old admin one: one grey look for the filled and the colour variants (a loading one keeps its colour).
   const greyed = props.disabled && !props.loading && (key === 'primary' || key.startsWith('solid-') || key.startsWith('outline-'))
   let look = greyed ? variantDisabledClasses.neutral : variants[key] || variants.gray
   if (!isDisabled.value) {

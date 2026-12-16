@@ -2,7 +2,7 @@
 id: form
 status: beta
 summary: A form that validates its i-form-item fields against rules, with horizontal, vertical and inline layouts and validation methods.
-anatomy: [root]
+anatomy: [root, summary]
 api:
   props:
     model: { type: object }
@@ -16,30 +16,25 @@ api:
     disabled: { type: boolean, default: false }
     validateTrigger: { type: string | array }
     name: { type: string }
+    errorSummary: { type: boolean, default: false }
   slots: [default]
   events: [submit, finish, finishFailed]
 states: [disabled]
 keyboard:
   - { keys: [Enter], action: 'in a text field, submits the form (native form submit)' }
-  - { keys: [Enter], action: 'a failed submit moves the focus to the first field in error' }
+  - { keys: [Enter], action: 'a failed submit moves the focus to the first field in error, or to the error summary heading when errorSummary is on' }
+  - { keys: [Enter], action: 'a link of the error summary moves the focus to its field, after opening the section or tab that holds it' }
 aria:
   role: form
-  attributes: [aria-invalid]
+  attributes: [aria-invalid, aria-labelledby]
 motion: []
 footprint: { width: fluid, height: 'the items; inline puts them in a wrapping row' }
 strings:
   ispa.form.required: Please enter ${label}
   ispa.form.invalid: ${label} is not valid
+  ispa.form.error-summary: Please fix these fields
 depends_on: [form-item]
 gate: [light, dark, 375px, keyboard, axe, no-console-errors]
-replaces:
-  antd: a-form
-  props: { model: model, rules: rules, layout: layout, labelCol: labelCol, wrapperCol: wrapperCol, labelAlign: labelAlign, colon: colon, disabled: disabled, validateTrigger: validateTrigger, name: name }
-  # Native events of the <form> pass through to the root, as on ant-design's form.
-  events: { finish: finish, finishFailed: finishFailed, submit: submit, change: change, input: input, pointerdown: pointerdown }
-  unsupported: [noStyle, labelPosition, scrollToFirstError, validateMessages, requiredMark, hideRequiredMark, size, labelWrap, validateOnRuleChange, validate]
-also_replaces:
-  - antd: Form.useForm
 ---
 
 # Form
@@ -71,6 +66,25 @@ A name is a string or a path (`['address', 'city']`); a list of names is an arra
 
 The form handles its native `submit`: it emits `submit(event)`, validates every field, then emits `finish(values)`
 or `finishFailed(info)` and moves the focus to the first field in error.
+
+## Error summary
+
+Inspired by Lucian UX/UI Prompt #244 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#244
+
+With `errorSummary`, a failed submit puts a box at the top of the form. Its heading (`ispa.form.error-summary`,
+`tabindex="-1"`) takes the focus, so a screen reader reads it first. Under it each field in error is a link: the label
+of its item, then the first message. A link focuses the control of its field. It also shows the field first: the control
+raises a bubbling `ispa:reveal` event, a closed `collapse` panel and an inactive tab (`tabs`, in Vue and Alpine) that hold
+it open or choose themselves when they hear it, and any other container can listen for it. A field must be in the page
+to be listed, so a panel that holds a form item needs `forceRender`, and a tab needs to have been shown once.
+A control without an id gets `<form name, or ispa-form>-<path of the field>` when its link is used.
+
+The box follows the fields while they are fixed and is gone when none is left or the form is submitted well.
+Without the option the focus goes to the first field in error, as before.
+
+In Blade, `errorSummary` builds the box on the server from the Laravel `$errors` bag: a link to `#<field name>` for each
+field of a form item inside the form that has a message, in the order of the items. `ispaFormSummary` points each link
+at the id of its control, focuses the heading on load, and does the same showing and focusing on a click.
 
 ## Rules
 

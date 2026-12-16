@@ -1,7 +1,7 @@
 export type PageSlot = number | 'prev' | 'next'
 
 /**
- * The page numbers and jump buttons a pagination shows, as ant-design lists them: with up to seven pages (five
+ * The page numbers and jump buttons a pagination shows: with up to seven pages (five
  * with `less`) all of them; otherwise the first and last page, the current page with two pages on each side (one
  * with `less`), and a `prev` or `next` jump where pages are left out.
  */
