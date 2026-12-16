@@ -1,7 +1,8 @@
 {{--
   What it does: Host for short messages that stack in a corner and leave by themselves. Put one on the page (in the layout).
   How to use it: props none; slots none. Raise a message with `$ispaToast.success('Saved')` in an Alpine
-  expression, or `toast.success('Saved')` from `@ispa-tech/element-alpine` in a script.
+  expression, or `toast.success('Saved')` from `@ispa-tech/element-alpine` in a script. An option
+  `action: { label, event }` adds a text button that dispatches `event` on `window` (Blade cannot pass functions).
   Vue twin: i-toast. Layout: bottom right from 640px, full width along the bottom on a phone; only the messages
   take pointer events. Without Alpine the host is empty and takes no space.
 --}}
@@ -41,6 +42,15 @@
                     ><path fill-rule="evenodd" clip-rule="evenodd" :d="icon(item.variant)"></path></svg>
                 </template>
                 <div class="min-w-0 flex-1 wrap-break-word" data-part="content" x-text="item.content"></div>
+                <template x-if="item.action">
+                    <button
+                        type="button"
+                        class="-my-1 inline-flex max-w-1/2 shrink-0 cursor-pointer rounded-md px-2 py-1 text-left font-medium text-primary hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                        data-part="action"
+                        x-text="item.action.label"
+                        x-on:click="act(item)"
+                    ></button>
+                </template>
                 <button
                     type="button"
                     class="-m-1 inline-flex shrink-0 cursor-pointer rounded-md p-1 text-ink-muted hover:bg-surface-hover hover:text-ink"

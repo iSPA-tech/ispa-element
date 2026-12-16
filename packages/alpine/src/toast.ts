@@ -1,8 +1,14 @@
-import { CLOSE_ICON, STATUS_ICONS, createToastQueue, type Toast, type ToastQueue, type ToastVariant } from '@ispa-tech/element-core'
+import { CLOSE_ICON, STATUS_ICONS, createToastQueue, runToastAction, type Toast, type ToastAction, type ToastQueue, type ToastVariant } from '@ispa-tech/element-core'
 import type { Magics } from './types.ts'
 
 /** The object form of a toast call. */
-export type ToastConfig = { content: string; duration?: number; key?: string }
+export type ToastConfig = {
+  content: string
+  duration?: number
+  key?: string
+  /** A text button. From Blade only `label` and `event` can be set: `event` is dispatched on `window`. */
+  action?: ToastAction
+}
 export type ToastMethod = (content: string | ToastConfig, duration?: number) => () => void
 export type ToastApi = {
   success: ToastMethod
@@ -28,13 +34,13 @@ const open =
   (variant: ToastVariant): ToastMethod =>
   (content, duration = 3) => {
     const config = typeof content === 'object' ? content : { content, duration }
-    const id = toastQueue().push({ content: String(config.content), variant, duration: config.duration ?? duration, key: config.key })
+    const id = toastQueue().push({ content: String(config.content), variant, duration: config.duration ?? duration, key: config.key, action: config.action })
     return () => toastQueue().dismiss(id)
   }
 
 /**
  * Raise a toast from anywhere: `toast.success('Saved')`, `(content, duration = 3)` with the duration in seconds
- * (0 keeps the toast), or `({ content, duration, key })`. Each call returns a function that closes its toast.
+ * (0 keeps the toast), or `({ content, duration, key, action })`. Each call returns a function that closes its toast.
  * Also available in Alpine expressions as `$ispaToast`. Needs one `ispaToast` host on the page.
  */
 export const toast: ToastApi = {
@@ -121,6 +127,11 @@ export function ispaToast() {
     icon: (variant: string) => STATUS_ICONS[variant] ?? STATUS_ICONS.default!,
     closeIcon: CLOSE_ICON,
     dismiss: (id: string) => queue.dismiss(id),
+    /** The action button: run the action (its `onClick`, then its `event` on `window`), then dismiss. */
+    act(item: Toast<string>) {
+      if (item.action) runToastAction(item.action)
+      queue.dismiss(item.id)
+    },
     pause: (id: string) => queue.pause(id),
     resume: (id: string) => queue.resume(id),
 

@@ -347,6 +347,71 @@ describe('message and IToast', () => {
     expect(w.attributes('data-testid')).toBe('toasts')
   })
 
+  describe('action', () => {
+    it('shows a text button before the dismiss button, and runs onClick then dismisses', async () => {
+      const w = mountHost()
+      const onClick = vi.fn()
+      const onClose = vi.fn()
+      message.success({ content: 'Post deleted', duration: 0, onClose, action: { label: 'Undo', onClick } })
+      await flushPromises()
+      const buttons = toasts(w)[0]!.findAll('button')
+      expect(buttons.map((b) => b.attributes('data-part'))).toEqual(['action', 'dismiss'])
+      expect(buttons[0]!.text()).toBe('Undo')
+      expect(buttons[0]!.attributes('type')).toBe('button')
+      await buttons[0]!.trigger('click')
+      await flushPromises()
+      expect(onClick).toHaveBeenCalledOnce()
+      expect(toasts(w)).toHaveLength(0)
+      expect(onClose).toHaveBeenCalledOnce()
+    })
+
+    it('dispatches the named event on window', async () => {
+      const w = mountHost()
+      const seen = vi.fn()
+      window.addEventListener('post-undo', seen)
+      message.info({ content: 'Post deleted', duration: 0, action: { label: 'Undo', event: 'post-undo' } })
+      await flushPromises()
+      await w.get('[data-part="action"]').trigger('click')
+      window.removeEventListener('post-undo', seen)
+      expect(seen).toHaveBeenCalledOnce()
+      expect(toasts(w)).toHaveLength(0)
+    })
+
+    it('has no action button without an action', async () => {
+      const w = mountHost()
+      message.info('Plain', 0)
+      await flushPromises()
+      expect(w.find('[data-part="action"]').exists()).toBe(false)
+    })
+
+    it('stays at least ten seconds and is not removed while the focus is inside it', async () => {
+      const w = mountHost()
+      message.info({ content: 'Xóa bài viết', duration: 3, action: { label: 'Hoàn tác', onClick: () => {} } })
+      await flushPromises()
+      vi.advanceTimersByTime(9999)
+      await flushPromises()
+      expect(texts(w)).toEqual(['Xóa bài viết'])
+      expect(w.get('[data-part="action"]').text()).toBe('Hoàn tác')
+      await toasts(w)[0]!.trigger('focusin')
+      vi.advanceTimersByTime(600_000)
+      await flushPromises()
+      expect(toasts(w)).toHaveLength(1)
+      await toasts(w)[0]!.trigger('focusout')
+      vi.advanceTimersByTime(1)
+      await flushPromises()
+      expect(toasts(w)).toHaveLength(0)
+    })
+
+    it('a sticky message with an action stays sticky', async () => {
+      const w = mountHost()
+      message.info({ content: 'Keep', duration: 0, action: { label: 'Undo', onClick: () => {} } })
+      await flushPromises()
+      vi.advanceTimersByTime(600_000)
+      await flushPromises()
+      expect(toasts(w)).toHaveLength(1)
+    })
+  })
+
   it('toast matches its contract', () => {
     expectContract(IToast, 'toast')
   })

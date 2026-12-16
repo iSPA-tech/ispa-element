@@ -1,10 +1,18 @@
 export type ToastVariant = 'info' | 'success' | 'warning' | 'danger' | 'loading'
 
+/** A text button on a toast. `onClick` runs in code; `event` is the name of a `CustomEvent` dispatched on `window`, for callers that cannot pass a function. */
+export type ToastAction = { label: string; onClick?: () => void; event?: string }
+
+/** Seconds a toast with an action stays at least, so there is time to reach the button. A sticky toast (0) stays sticky. */
+export const TOAST_ACTION_MIN_SECONDS = 10
+
 export type ToastInput<C = string> = {
   content: C
   variant: ToastVariant
   /** Seconds on screen; 0 keeps the toast until it is dismissed. */
   duration: number
+  /** A text button shown before the dismiss button. Activating it runs the action (see `runToastAction`) and dismisses the toast. */
+  action?: ToastAction
   /** Pushing a key that is already in the queue replaces that toast in place. */
   key?: string
   /** Called once when the toast leaves: dismissed, timed out, cleared or pushed out. Not called when it is replaced by key. */
@@ -85,9 +93,10 @@ export function createToastQueue<C = string>(opts: { max?: number } = {}): Toast
   return {
     push(input) {
       const id = input.key ?? `toast-${++serial}`
-      const toast: Toast<C> = { ...input, id, paused: false }
+      const duration = input.action && input.duration > 0 ? Math.max(input.duration, TOAST_ACTION_MIN_SECONDS) : input.duration
+      const toast: Toast<C> = { ...input, duration, id, paused: false }
       forget(id)
-      clocks.set(id, { timer: null, startedAt: 0, left: input.duration * 1000 })
+      clocks.set(id, { timer: null, startedAt: 0, left: duration * 1000 })
       const at = list.findIndex((t) => t.id === id)
       if (at >= 0) list = list.map((t, i) => (i === at ? toast : t))
       else list = [...list, toast]
@@ -123,4 +132,10 @@ export function createToastQueue<C = string>(opts: { max?: number } = {}): Toast
       }
     },
   }
+}
+
+/** Run a toast action: its `onClick`, then its `event` on `target` (default `window`). */
+export function runToastAction(action: ToastAction, target: EventTarget = globalThis): void {
+  action.onClick?.()
+  if (action.event) target.dispatchEvent(new CustomEvent(action.event))
 }

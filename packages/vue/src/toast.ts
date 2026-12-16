@@ -1,10 +1,12 @@
-import { createToastQueue, type ToastQueue, type ToastVariant } from '@ispa-tech/element-core'
+import { createToastQueue, type ToastAction, type ToastQueue, type ToastVariant } from '@ispa-tech/element-core'
 import { isVNode, type VNode } from 'vue'
 
 /** Text, or a VNode when the message needs a link or a button. */
 export type ToastContent = string | VNode
 /** The 0.x object form of a message call. */
-export type MessageConfig = { content: ToastContent; duration?: number; key?: string; onClose?: () => void }
+/** A text button on a message: `onClick` runs in code, `event` is dispatched on `window`. See the toast contract. */
+export type MessageAction = ToastAction
+export type MessageConfig = { content: ToastContent; duration?: number; key?: string; onClose?: () => void; action?: MessageAction }
 /** `(content, duration = 3, onClose?)`; `onClose` may also be the second argument, as in 0.x. */
 export type MessageMethod = (content: ToastContent | MessageConfig, duration?: number | (() => void), onClose?: () => void) => () => void
 export type MessageApi = {
@@ -38,7 +40,7 @@ const open =
     const callback = typeof duration === 'function' ? duration : onClose
     const seconds = typeof duration === 'number' ? duration : 3
     const config: MessageConfig = isConfig(content) ? content : { content }
-    const id = toastQueue().push({ content: config.content, variant, duration: config.duration ?? seconds, key: config.key, onClose: config.onClose ?? callback })
+    const id = toastQueue().push({ content: config.content, variant, duration: config.duration ?? seconds, key: config.key, onClose: config.onClose ?? callback, action: config.action })
     return () => toastQueue().dismiss(id)
   }
 

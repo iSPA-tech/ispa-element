@@ -2,16 +2,16 @@
 id: toast
 status: beta
 summary: Host for short messages that stack in a corner and leave by themselves, raised from code with message or useToast.
-anatomy: [root, toast, icon, content, dismiss, announcer]
+anatomy: [root, toast, icon, content, action, dismiss, announcer]
 api:
   props: {}
   slots: []
   events: []
 states: [idle, hover, focus-visible, paused, leaving]
 keyboard:
-  - { keys: [Tab], action: move to a toast's dismiss button }
+  - { keys: [Tab], action: "move to a toast's action button, when it has one, and then to its dismiss button" }
   - { keys: [Escape], action: dismiss the toast that holds the focus }
-  - { keys: [Enter, Space], action: dismiss with the focused dismiss button }
+  - { keys: [Enter, Space], action: "run the action with the focused action button, or dismiss with the focused dismiss button" }
 aria:
   role: status
   attributes: [aria-live, aria-atomic, aria-label]
@@ -67,6 +67,24 @@ message.destroy('publish')   // or message.destroy() for all
 
 `content` is a string, or a VNode when the message needs a link or an Undo button.
 
+A message can carry a text button, `action`:
+
+```ts
+message.success({ content: 'Post deleted', action: { label: 'Undo', onClick: restore } })
+```
+
+`action` is `{ label, onClick?, event? }`. The button sits before the dismiss button. Activating it calls `onClick`,
+then dispatches a `CustomEvent` named `event` on `window`, then dismisses the message. Blade and Alpine cannot pass a
+function, so there the action is `{ label, event }` and the page listens for the event:
+
+```html
+<div x-data x-on:post-undo.window="restore()">
+  <button x-on:click="$ispaToast.success({ content: 'Post deleted', action: { label: 'Undo', event: 'post-undo' } })">Delete</button>
+</div>
+```
+
+Inspired by Lucian UX/UI Prompt #470 and #071 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#470
+
 Messages raised before the host is mounted (a router guard that fails early) wait for it: their timers start
 when the host appears.
 
@@ -75,6 +93,8 @@ when the host appears.
 - At most five show; a sixth removes the oldest.
 - The timer of a message stops while the pointer is over it or the focus is inside it, and continues with the
   time that was left.
+- A message with an action stays at least 10 seconds (a longer duration is kept, `0` stays until dismissed), and it is
+  never removed while the focus is inside it, so the button cannot leave while it is being reached.
 - Each message has a dismiss button. Escape dismisses the message that holds the focus. On a touch screen a
   swipe to the right dismisses.
 - Position: bottom right from 640px; full width along the bottom on a phone.
@@ -88,7 +108,8 @@ The host keeps two hidden live regions. A new message is copied into the polite 
 when it is an error, so a screen reader announces errors at once and everything else when it is free.
 The visible messages are not live regions themselves; they stay reachable for reading and for their buttons.
 
-Do not put the only way to do something in a toast: it leaves. An Undo is fine when the page also offers one.
+Do not put the only way to do something in a toast: it leaves. An Undo is fine when the page also offers one. The
+action label is plain text; it is not announced twice, because the live regions read only the message.
 
 ## Reduced motion
 

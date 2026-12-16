@@ -329,6 +329,17 @@ class ComponentsTest extends TestCase
         $this->assertSame('1.234,5', trim($dom('count')->query('//*[@data-part="value"]')->item(0)->textContent));
     }
 
+    public function test_toast_host_has_an_action_button_before_dismiss_that_only_shows_for_a_toast_with_an_action(): void
+    {
+        $dom = $this->dom($this->render($this->sample('toast')));
+        $action = $dom->query('//template[@x-if="item.action"]');
+        $this->assertSame(1, $action->length);
+        // The template holds the button; the dismiss button follows it.
+        $this->assertSame('act(item)', $dom->query('//template[@x-if="item.action"]//button')->item(0)->getAttribute('x-on:click'));
+        $this->assertSame('item.action.label', $dom->query('//template[@x-if="item.action"]//button')->item(0)->getAttribute('x-text'));
+        $this->assertSame('dismiss', $dom->query('//template[@x-if="item.action"]/following-sibling::button')->item(0)->getAttribute('data-part'));
+    }
+
     public function test_progress_line_slides_its_fill_instead_of_animating_width(): void
     {
         $fill = fn (string $percent) => $this->dom($this->render('<x-ispa::progress :percent="'.$percent.'" />'))->query('//*[@data-part="bar"]')->item(0);
