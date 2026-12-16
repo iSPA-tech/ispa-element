@@ -45,9 +45,9 @@ describe('a-modal and a-drawer rewrite', () => {
 
   it('reports what a-modal has that the element does not', () => {
     // ant-design 4.2.6 never fires close on a-modal, so the page's handler is dead code: reported, not moved.
-    expect(run(`  <a-modal v-model:open="s" @close="x" />`).report.map((row) => row.reason)).toEqual(['unsupported event "close" (listed in the contract)'])
-    expect(run(`  <a-modal v-model:open="s" :cancel-button-props="{ danger: true }" />`).report.map((row) => row.reason)).toEqual(['unsupported prop "cancelButtonProps" (listed in the contract)'])
-    expect(run(`  <a-modal v-model:open="s" :z-index="5" />`).report.map((row) => row.reason)).toEqual(['unsupported prop "zIndex" (listed in the contract)'])
+    expect(run(`  <a-modal v-model:open="s" @close="x" />`).report.map((row) => row.reason)).toEqual(['unsupported event "close" (listed in the mappings)'])
+    expect(run(`  <a-modal v-model:open="s" :cancel-button-props="{ danger: true }" />`).report.map((row) => row.reason)).toEqual(['unsupported prop "cancelButtonProps" (listed in the mappings)'])
+    expect(run(`  <a-modal v-model:open="s" :z-index="5" />`).report.map((row) => row.reason)).toEqual(['unsupported prop "zIndex" (listed in the mappings)'])
   })
 
   it('maps a-modal fullscreen', () => {
@@ -70,7 +70,7 @@ describe('a-modal and a-drawer rewrite', () => {
   })
 
   it('reports what a-drawer has that the element does not', () => {
-    expect(run(`  <a-drawer v-model:open="s" :z-index="1" />`).report.map((row) => row.reason)).toEqual(['unsupported prop "zIndex" (listed in the contract)'])
+    expect(run(`  <a-drawer v-model:open="s" :z-index="1" />`).report.map((row) => row.reason)).toEqual(['unsupported prop "zIndex" (listed in the mappings)'])
   })
 
   it('maps the a-drawer header, mask, wrapper styles and root class', () => {

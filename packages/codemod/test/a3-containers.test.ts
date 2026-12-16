@@ -27,7 +27,7 @@ describe('rewrite the wave A3 containers', () => {
   it('reports the tabs attributes that have no twin', () => {
     const { code, report } = run(`  <a-tabs v-model:activeKey="tab" tab-bar-gutter="8"><a-tab-pane key="a" tab="A" /></a-tabs>`)
     expect(code).toContain('<a-tabs')
-    expect(report.map((row) => row.reason)).toEqual(['unsupported prop "tabBarGutter" (listed in the contract)'])
+    expect(report.map((row) => row.reason)).toEqual(['unsupported prop "tabBarGutter" (listed in the mappings)'])
   })
 
   it('rewrites a-card with its title, extra, size and slots', () => {
@@ -39,7 +39,7 @@ describe('rewrite the wave A3 containers', () => {
     // bodyStyle has no twin.
     const style = run(`  <a-card :body-style="{ padding: 0 }">x</a-card>`)
     expect(style.code).toContain('<a-card')
-    expect(style.report.map((row) => row.reason)).toEqual(['unsupported prop "bodyStyle" (listed in the contract)'])
+    expect(style.report.map((row) => row.reason)).toEqual(['unsupported prop "bodyStyle" (listed in the mappings)'])
   })
 
   it('rewrites a-collapse: v-model, and every size becomes base because antd draws none', () => {
@@ -69,6 +69,6 @@ describe('rewrite the wave A3 containers', () => {
     expect(code).toContain(`</i-descriptions>`)
     // The vertical layout has no twin.
     const vertical = run(`  <a-descriptions layout="vertical"><a-descriptions-item label="A">a</a-descriptions-item></a-descriptions>`)
-    expect(vertical.report.map((row) => row.reason)).toEqual(['unsupported prop "layout" (listed in the contract)'])
+    expect(vertical.report.map((row) => row.reason)).toEqual(['unsupported prop "layout" (listed in the mappings)'])
   })
 })
