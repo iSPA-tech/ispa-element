@@ -36,6 +36,50 @@ class ContentTest extends TestCase
         $this->assertStringNotContainsString('stroke-dash', $html);
     }
 
+    public function test_text_effect_circle_has_the_text_once_in_sr_only_and_a_hidden_ring(): void
+    {
+        $html = $this->render('<x-ispa::text-effect effect="circle" text="New" :size="160" />');
+        $dom = $this->dom($html);
+        $this->assertSame('New', trim($dom->query('//span[@data-part="text"]')->item(0)->textContent));
+        $this->assertStringContainsString('sr-only', $dom->query('//span[@data-part="text"]')->item(0)->getAttribute('class'));
+        $svg = $dom->query('//svg[@data-part="ring"]')->item(0);
+        $this->assertSame('true', $svg->getAttribute('aria-hidden'));
+        $this->assertStringContainsString('width: 160px', $svg->getAttribute('style'));
+        $this->assertStringContainsString('max-w-full', $svg->getAttribute('class'));
+        $id = $dom->query('//path[@id]')->item(0)->getAttribute('id');
+        $textPath = $dom->query('//textPath')->item(0) ?? $dom->query('//*[local-name()="textPath" or local-name()="textpath"]')->item(0);
+        $this->assertSame('#'.$id, $textPath->getAttribute('href'));
+        $this->assertSame('238.76', $textPath->getAttribute('textLength') ?: $textPath->getAttribute('textlength'));
+        // The twin of core `circleLayout`: five copies of a short text at the largest size.
+        $this->assertSame('New • New • New • New • New • ', $textPath->textContent);
+        $this->assertSame('11', $dom->query('//text')->item(0)->getAttribute('font-size'));
+        // A long text is written once, smaller.
+        $long = $this->dom($this->render('<x-ispa::text-effect effect="circle" text="Free delivery on every order placed this week" />'));
+        $this->assertSame('7.1', $long->query('//text')->item(0)->getAttribute('font-size'));
+        $this->assertSame('Free delivery on every order placed this week • ', $long->query('//*[local-name()="textPath" or local-name()="textpath"]')->item(0)->textContent);
+    }
+
+    public function test_text_effect_circle_turns_only_through_expressive_utilities(): void
+    {
+        $class = fn (string $attributes) => $this->dom($this->render('<x-ispa::text-effect effect="circle" text="Hi" '.$attributes.' />'))->query('//svg/g')->item(0)->getAttribute('class');
+        $this->assertStringContainsString('origin-[50px_50px]', $class(''));
+        $this->assertStringNotContainsString('animate', $this->dom($this->render('<x-ispa::text-effect effect="circle" text="Hi" />'))->query('//svg')->item(0)->getAttribute('class'), 'the svg box itself never turns');
+        $this->assertStringContainsString('expressive:animate-spin-slow', $class(''));
+        $this->assertStringContainsString('expressive:[animation-duration:2s]', $class('speed="normal"'));
+        $this->assertStringNotContainsString('animate', $class('speed="none"'));
+        $this->assertStringContainsString('expressive:animate-spin-slow', $class('speed="bogus"'));
+        foreach (explode(' ', $class('')) as $name) {
+            $this->assertFalse(str_contains($name, 'animate') && ! str_starts_with($name, 'expressive:'), $name);
+        }
+        // Empty text: no ring, escaped text, and two rings do not share a path id.
+        $this->assertSame(0, $this->dom($this->render('<x-ispa::text-effect effect="circle" text="  " />'))->query('//svg')->length);
+        $this->assertStringNotContainsString('<b>', $this->render('<x-ispa::text-effect effect="circle" :text="$t" />', ['t' => '<b>x</b>']));
+        $two = $this->dom($this->render('<x-ispa::text-effect effect="circle" text="One" /><x-ispa::text-effect effect="circle" text="Two" />'));
+        $ids = array_map(fn (\DOMElement $p) => $p->getAttribute('id'), iterator_to_array($two->query('//path[@id]')));
+        $this->assertCount(2, $ids);
+        $this->assertNotSame($ids[0], $ids[1]);
+    }
+
     public function test_text_effect_annotate_marks_colours_and_unknown_values(): void
     {
         $paths = [];
