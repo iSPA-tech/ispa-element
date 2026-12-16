@@ -48,7 +48,11 @@ const safeHref = (item: FloatButtonItem) => (item.href && !/^\s*javascript:/i.te
 const list = computed(() => props.items.filter((item) => item && typeof item === 'object').map((item) => ({ item, href: safeHref(item) })))
 const hidden = computed(() => props.group && !open.value)
 // A closed stack is also `inert`, so its buttons are not tab stops and are not read out.
-const lock = computed<Record<string, string>>(() => (hidden.value ? { inert: '' } : {}))
+const lock = computed<Record<string, string>>(() => {
+  const attrs: Record<string, string> = {}
+  if (hidden.value) attrs.inert = ''
+  return attrs
+})
 
 function close(returnFocus = false) {
   if (!open.value) return
