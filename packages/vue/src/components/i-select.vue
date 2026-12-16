@@ -383,7 +383,7 @@ const restCount = computed(() => selected.value.length - shownTags.value.length)
 const hasValue = computed(() => chosen.value.length > 0)
 const canClear = computed(() => props.allowClear && hasValue.value && !props.disabled)
 const emptyText = computed(() => props.notFoundContent || config.t('ispa.select.empty', 'No data'))
-// `:not-found-content="null"` is ant-design's way to show no list at all when there is nothing to choose.
+// `:not-found-content="null"` is the way to show no list at all when there is nothing to choose.
 const showPanel = computed(() => isOpen.value && (rows.value.length > 0 || props.notFoundContent !== null || Boolean(slots.notFoundContent)))
 
 const rootAttrs = computed(() => ({ class: attrs.class, style: attrs.style as never }))
@@ -471,7 +471,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
       <span class="flex size-4 shrink-0 items-center justify-center text-ink-faint" data-part="suffix">
         <span v-if="loading" class="size-3 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none" aria-hidden="true" data-part="loading" />
         <!--
-          Not a tab stop, as in ant-design, and shown in place of the arrow while the pointer is over the field.
+          Not a tab stop, and shown in place of the arrow while the pointer is over the field.
           The keyboard clears with Backspace (multiple) or by choosing again.
         -->
         <button

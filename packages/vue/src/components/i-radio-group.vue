@@ -42,7 +42,7 @@ const asButtons = computed(() => props.optionType === 'button')
 function select(value: ChoiceValue, event: Event) {
   if (value === props.modelValue) return
   emit('update:modelValue', value)
-  // ant-design hands the listener an event whose target.value is the chosen value, with its type kept.
+  // The listener gets an event whose target.value is the chosen value, with its type kept.
   emit('change', { target: { value, checked: true }, nativeEvent: event })
   field.onFieldChange()
 }

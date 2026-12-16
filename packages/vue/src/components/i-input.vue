@@ -180,7 +180,7 @@ defineExpose({
         @focus="emit('focus', $event)"
         @blur="onBlur"
       />
-      <!-- Not a tab stop, as in ant-design: Tab goes from field to field. The keyboard clears with select-all and delete. -->
+      <!-- Not a tab stop: Tab goes from field to field. The keyboard clears with select-all and delete. -->
       <button
         v-if="canClear"
         type="button"

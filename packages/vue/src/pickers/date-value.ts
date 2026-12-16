@@ -48,7 +48,7 @@ export function readDate(value: unknown, valueFormat: string, fallback: string):
 /**
  * The value to emit for `date`, in the type of the `current` value: a dayjs stays a dayjs (cloned, so its plugins and
  * locale stay), a string is written with `valueFormat` (else `fallback`), a `Date` stays a `Date`. With no current
- * value, `valueFormat` gives a string and otherwise a dayjs when dayjs is loaded, as ant-design does.
+ * value, `valueFormat` gives a string and otherwise a dayjs when dayjs is loaded.
  */
 export function writeDate(date: Date | null, current: unknown, valueFormat: string, fallback: string, locale: string): unknown {
   if (date === null) return null

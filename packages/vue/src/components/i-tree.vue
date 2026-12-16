@@ -62,7 +62,7 @@ watch(tree, (roots) => {
 const canExpand = (node: TreeNode) => node.children.length > 0 || (!node.isLeaf && (props.loadData !== null || (node.raw as DataNode).isLeaf === false))
 const rows = computed(() => flattenTree(tree.value, expandedSet.value))
 
-/** The node as ant-design wraps it for events and slots: the data fields, `key`, `title` and `dataRef`. */
+/** The node as it is wrapped for events and slots: the data fields, `key`, `title` and `dataRef`. */
 const nodeInfo = (node: TreeNode): DataNode => ({
   ...(node.raw as DataNode),
   key: node.key,

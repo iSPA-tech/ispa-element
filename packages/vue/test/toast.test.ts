@@ -39,7 +39,7 @@ describe('message and IToast', () => {
     expect(toasts(w)).toHaveLength(0)
   })
 
-  it('message signature matches antd', async () => {
+  it('message signature matches the 0.x one', async () => {
     const w = mountHost()
     const close = message.success('Saved', 2)
     expect(typeof close).toBe('function')
@@ -73,7 +73,7 @@ describe('message and IToast', () => {
   it('key replaces in place, and onClose is called when a message leaves', async () => {
     const w = mountHost()
     const onClose = vi.fn()
-    // The antd pattern: a loading message with no timer, then its result under the same key.
+    // The 0.x pattern: a loading message with no timer, then its result under the same key.
     message.loading({ content: 'Saving', key: 'save', duration: 0 })
     message.info('Something else', 0)
     await flushPromises()
@@ -97,7 +97,7 @@ describe('message and IToast', () => {
     expect(second).toHaveBeenCalledOnce()
   })
 
-  it('accepts the antd object form, replaces by key and destroys by key', async () => {
+  it('accepts the 0.x object form, replaces by key and destroys by key', async () => {
     const w = mountHost()
     message.loading({ content: 'Publishing', key: 'publish', duration: 0 })
     message.info('Other', 0)

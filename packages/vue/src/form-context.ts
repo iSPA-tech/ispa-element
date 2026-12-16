@@ -2,11 +2,11 @@ import type { FormRule, NamePath, NameSegment, RuleResult } from '@ispa-tech/ele
 import { inject, type ComputedRef, type InjectionKey } from 'vue'
 import type { FormFieldContext } from './form-field'
 
-/** ant-design's grid column for a label or a control: `span` and `offset` out of 24, plus a class and a style. */
+/** The grid column for a label or a control: `span` and `offset` out of 24, plus a class and a style. */
 export type FormCol = { span?: number | string; offset?: number | string; class?: unknown; style?: Record<string, string> | string }
 
 export type FormLayout = 'horizontal' | 'vertical' | 'inline'
-/** Space under a label in the vertical layout: 8px (ant-design), 4px, or none. */
+/** Space under a label in the vertical layout: 8px, 4px, or none. */
 export type LabelSpacing = 'default' | 'tight' | 'none'
 
 /** What an `i-form-item` gives its form, keyed by the item. */
@@ -39,7 +39,7 @@ export type FormContext = {
 }
 
 export type ErrorField = { name: NameSegment[]; errors: string[]; warnings: string[] }
-/** What a failed validation rejects with, as ant-design: the values, the fields in error, and whether it is stale. */
+/** What a failed validation rejects with: the values, the fields in error, and whether it is stale. */
 export type ValidateErrorInfo = { values: Record<string, unknown>; errorFields: ErrorField[]; outOfDate: boolean }
 
 export const FORM: InjectionKey<FormContext> = Symbol('ispa-form')

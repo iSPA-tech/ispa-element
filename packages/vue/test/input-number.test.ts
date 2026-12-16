@@ -122,7 +122,7 @@ describe('IInputNumber', () => {
     expect(field(percent).element.value).toBe('55%')
   })
 
-  it('notifies antd form item on change and blur', async () => {
+  it('notifies the form item on change and blur', async () => {
     const onFieldChange = vi.fn()
     const onFieldBlur = vi.fn()
     const w = mountNumber({ modelValue: 1 }, { formField: () => ({ onFieldChange, onFieldBlur }) })
@@ -152,7 +152,7 @@ describe('IInputNumber', () => {
     for (const size of ['xs', 'sm', 'base', 'md', 'lg'] as const) expect(mountNumber({ size }).classes(), size).toContain(CONTROL_HEIGHT[size])
     expect(mountNumber().classes()).toContain('h-8')
     expect(mountNumber({ addonAfter: 'kg' }).get('[data-part="addon-after"]').text()).toBe('kg')
-    // 90px wide, as ant-design's, unless the page sets a width.
+    // 90px wide, unless the page sets a width.
     expect(mountNumber().classes()).toContain('w-[90px]')
     const wide = mount(IInputNumber, { attrs: { class: 'w-full' } })
     expect(wide.classes()).toContain('w-full')

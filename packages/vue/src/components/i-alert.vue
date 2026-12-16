@@ -1,7 +1,7 @@
 <!--
   What it does: Inline message in a status colour, with an icon, an optional title and an optional dismiss button.
   How to use it: props modelValue, variant, title, dismissible, accent, message, description, showIcon; slots default, title, action; events update:modelValue, close.
-  Footprint: fluid, height 40px with a message only, 88px with a title and a description, no outer margin (Ant Design Vue 4 alert).
+  Footprint: fluid, height 40px with a message only, 88px with a title and a description, no outer margin (the old admin alert).
   Needs: none.
   Docs: https://element.ispa.io/components/alert
 -->
@@ -22,9 +22,9 @@ const props = defineProps({
   dismissible: { type: Boolean, default: false },
   /** Left border in the variant colour. */
   accent: { type: Boolean, default: false },
-  /** The ant-design text: the message itself, or the heading when there is a description or slot content. */
+  /** The 0.x text: the message itself, or the heading when there is a description or slot content. */
   message: { type: String, default: '' },
-  /** The ant-design text under the heading. The default slot overrides it. */
+  /** The 0.x text under the heading. The default slot overrides it. */
   description: { type: String, default: '' },
   /** False leaves the icon out. */
   showIcon: { type: Boolean, default: true },
@@ -52,18 +52,18 @@ const TONES: Record<string, { box: string; accent: string }> = {
 // The new prop wins; the 0.x alias applies while `variant` is at its default. Unknown values render as default.
 const variant = computed(() => {
   const asked = props.variant !== 'default' ? props.variant : (props.type ?? 'default')
-  // `error` is the ant-design name of `danger`.
+  // `error` is the 0.x name of `danger`.
   const name = asked === 'error' ? 'danger' : asked
   return name in TONES ? name : 'default'
 })
 const tone = computed(() => TONES[variant.value]!)
 const canDismiss = computed(() => props.dismissible || props.dismiss)
 // With a description or slot content, `message` is the heading; alone it is the message, in normal weight, as
-// ant-design shows it.
+// the 0.x alert shows it.
 const hasBody = computed(() => Boolean(props.description || slots.default))
 const heading = computed(() => props.title || (hasBody.value ? props.message : ''))
 const hasTitle = computed(() => Boolean(heading.value || slots.title))
-// A title makes the large box (ant-design `with-description`): 24px icon, 16px heading.
+// A title makes the large box (`with-description`): 24px icon, 16px heading.
 const rich = computed(() => hasTitle.value)
 // Announced at once only when the person must act.
 const role = computed(() => (variant.value === 'danger' || variant.value === 'warning' ? 'alert' : 'status'))

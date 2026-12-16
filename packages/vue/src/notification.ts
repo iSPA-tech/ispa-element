@@ -5,7 +5,7 @@ import type { ToastContent } from './toast'
 export type NotificationPlacement = 'top' | 'topLeft' | 'topRight' | 'bottom' | 'bottomLeft' | 'bottomRight'
 export type NotificationType = 'default' | 'info' | 'success' | 'warning' | 'danger'
 
-/** The ant-design-vue object of a notification call. */
+/** The 0.x object of a notification call. */
 export type NotificationConfig = {
   /** The title. */
   message: ToastContent
@@ -66,7 +66,7 @@ const open =
   }
 
 /**
- * Raise a notification from anywhere. Same call signatures as ant-design-vue's `notification`:
+ * Raise a notification from anywhere. Same call signatures as the 0.x `notification`:
  * `open|success|error|warning|info({ message, description, duration, key, placement, btn, onClose })`,
  * `close(key)` and `destroy()`. Needs one `<i-notification />` in the application.
  */

@@ -31,7 +31,7 @@ export function lockBodyScroll(): () => void {
 }
 
 const hyphenate = (key: string) => key.replace(/\B([A-Z])/g, '-$1').toLowerCase()
-// A number, or a string of digits (ant-design reads width="480" as 480px), is pixels; any other string is a CSS length.
+// A number, or a string of digits (width="480" is 480px), is pixels; any other string is a CSS length.
 const px = (value: number | string) => (typeof value === 'number' || /^\d+(\.\d+)?$/.test(value.trim()) ? `${String(value).trim()}px` : value)
 
 /** A size prop as a CSS length: a number is pixels, a string is used as it is. */

@@ -22,7 +22,7 @@ const props = defineProps({
   wrapperCol: { type: Object as PropType<FormCol>, default: undefined },
   labelAlign: { type: String as PropType<'left' | 'right'>, default: 'right' },
   colon: { type: Boolean, default: true },
-  /** Space under the labels of the vertical layout: `default` 8px (ant-design), `tight` 4px, `none`. */
+  /** Space under the labels of the vertical layout: `default` 8px, `tight` 4px, `none`. */
   labelSpacing: { type: String as PropType<LabelSpacing>, default: 'default' },
   /** Disables every native control inside. */
   disabled: { type: Boolean, default: false },
@@ -76,7 +76,7 @@ let latest: Promise<unknown> | undefined
 
 /**
  * Run the rules of these fields (all by default). Resolves with their values; rejects with
- * `{ values, errorFields, outOfDate }` as ant-design does. `outOfDate` is true when a newer validation started.
+ * `{ values, errorFields, outOfDate }`. `outOfDate` is true when a newer validation started.
  */
 function validateFields(names?: NamePath[]): Promise<Record<string, unknown>> {
   if (!props.model) return Promise.reject(new Error('i-form: `model` is required to validate'))
@@ -130,7 +130,7 @@ function onSubmit(event: Event) {
 
 // The fieldset (display: contents) sits between the form and its items, so a page class that styles the form's
 // children (space-y-*, divide-*, *: variants, an i-box's last-child rule) goes on the fieldset as well, where the items
-// are its children, as they were the ant-design form's.
+// are its children, as they were the 0.x form's.
 const attrs = useAttrs()
 const childClasses = computed(() =>
   normalizeClass(attrs.class)
@@ -139,7 +139,7 @@ const childClasses = computed(() =>
     .join(' '),
 )
 
-// The root takes ant-design's form text (14px, line height 1.5714 as a ratio, 22px) at zero specificity, so a page class wins.
+// The root takes the form text (14px, line height 1.5714 as a ratio, 22px) at zero specificity, so a page class wins.
 defineExpose({ validate: validateFields, validateFields, resetFields, clearValidate, scrollToField, getFieldsValue })
 </script>
 

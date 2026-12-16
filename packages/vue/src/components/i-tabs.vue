@@ -15,7 +15,7 @@ import ITabPanel from './i-tab-panel.vue'
 
 type Key = string | number
 
-// Literal class names so the Tailwind scanner finds them. ant-design's tab is 12px above and below the label
+// Literal class names so the Tailwind scanner finds them. A tab is 12px above and below the label
 // (16px large, 8px small) with 32px between tabs.
 const SIZES: Record<string, string> = { xs: 'py-2 text-sm', base: 'py-3 text-sm', lg: 'py-4 text-base' }
 const TAB = 'relative inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap transition-colors duration-fast ease-standard motion-reduce:transition-none'
@@ -39,7 +39,7 @@ export default defineComponent({
   props: {
     /** Key of the chosen panel. Without it the tabs keep their own choice. */
     modelValue: { type: [String, Number] as PropType<Key | undefined>, default: undefined },
-    /** ant-design's small, middle and large. */
+    /** The small, middle and large sizes of 0.x. */
     size: { type: String, default: 'base' },
     type: { type: String, default: 'line' },
     /** Choose the next tab by itself. Off by default; a pause button is then always shown, and it never starts under reduced motion. */

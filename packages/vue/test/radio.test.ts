@@ -31,7 +31,7 @@ describe('IRadioGroup', () => {
 
     await radios[2]!.setValue(true)
     expect(status.value).toBe('published')
-    // change carries an event whose target.value is the real value, as ant-design's group does.
+    // change carries an event whose target.value is the real value.
     expect(onChange.mock.calls[0]![0].target.value).toBe('published')
 
     const level = ref(2)
@@ -125,7 +125,7 @@ describe('choice groups and the page display', () => {
     }
   })
 
-  it('a radio group the page stacks in a column keeps its radios at the start edge, as Ant Design did', () => {
+  it('a radio group the page stacks in a column keeps its radios at the start edge, as in 0.x', () => {
     // A row group centres its radios on the cross axis; in a `flex-col` group that axis is horizontal, so
     // centring put every radio in the middle and the last one (no trailing margin) off the others' line.
     const column = mount(IRadioGroup, { props: { options: OPTIONS }, attrs: { class: 'flex flex-col gap-2' } })

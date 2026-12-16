@@ -13,17 +13,17 @@ import IDescriptionsItem from './i-descriptions-item.vue'
 
 type Column = number | Partial<Record<Screen, number>>
 
-// ant-design's default: three columns, two under 768px, one under 576px.
+// The default: three columns, two under 768px, one under 576px.
 const DEFAULT_COLUMN: Record<Screen, number> = { xxl: 3, xl: 3, lg: 3, md: 3, sm: 2, xs: 1 }
 
-// Literal class names so the Tailwind scanner finds them. ant-design: a bordered cell is 16px by 24px (middle 12px
+// Literal class names so the Tailwind scanner finds them. A bordered cell is 16px by 24px (middle 12px
 // by 24px, small 8px by 16px); a plain item has 16px (12px, 8px) under it.
 const CELL: Record<string, string> = { default: 'px-6 py-4', middle: 'px-6 py-3', small: 'px-4 py-2' }
 const GAP: Record<string, string> = { default: 'pb-4', middle: 'pb-3', small: 'pb-2' }
 
 type Item = { node: PanelNode; span: number }
 
-/** The rows of the table: ant-design's rule. An item that does not fit starts a new row, the last item of a row fills it. */
+/** The rows of the table: an item that does not fit starts a new row, the last item of a row fills it. */
 function toRows(nodes: PanelNode[], column: number): Item[][] {
   const rows: Item[][] = []
   let row: Item[] = []
@@ -54,7 +54,7 @@ export default defineComponent({
     /** A number, or a number for each screen width: `{ xs: 1, sm: 2, md: 3 }`. */
     column: { type: [Number, Object] as PropType<Column>, default: () => ({ ...DEFAULT_COLUMN }) },
     bordered: { type: Boolean, default: false },
-    /** ant-design's own names. */
+    /** The 0.x names. */
     size: { type: String, default: 'default' },
   },
   setup(props, { slots }) {

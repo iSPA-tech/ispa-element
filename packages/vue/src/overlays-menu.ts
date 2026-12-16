@@ -2,7 +2,7 @@ import { Fragment, type InjectionKey, type Ref, type VNode } from 'vue'
 import { GLASS } from './expressive-classes'
 import { textOf } from './select-options'
 
-/** What a menu item click carries, as in ant-design (without `item`; `keyPath` has the one key: there are no sub menus). */
+/** What a menu item click carries (without `item`; `keyPath` has the one key: there are no sub menus). */
 export type MenuClick = { key: string; keyPath: string[]; domEvent: Event }
 
 /** What a menu gives its items. */

@@ -3,9 +3,9 @@ import { isVNode, type VNode } from 'vue'
 
 /** Text, or a VNode when the message needs a link or a button. */
 export type ToastContent = string | VNode
-/** The ant-design-vue object form of a message call. */
+/** The 0.x object form of a message call. */
 export type MessageConfig = { content: ToastContent; duration?: number; key?: string; onClose?: () => void }
-/** `(content, duration = 3, onClose?)`; `onClose` may also be the second argument, as in ant-design-vue. */
+/** `(content, duration = 3, onClose?)`; `onClose` may also be the second argument, as in 0.x. */
 export type MessageMethod = (content: ToastContent | MessageConfig, duration?: number | (() => void), onClose?: () => void) => () => void
 export type MessageApi = {
   success: MessageMethod
@@ -43,7 +43,7 @@ const open =
   }
 
 /**
- * Raise a toast from anywhere. Same call signatures as ant-design-vue's `message`: `(content, duration = 3, onClose?)`
+ * Raise a toast from anywhere. Same call signatures as the 0.x `message`: `(content, duration = 3, onClose?)`
  * with the duration in seconds (0 keeps the message), or `({ content, duration, key, onClose })`. Each call returns a
  * function that closes its message. Needs one `<i-toast />` in the application.
  */

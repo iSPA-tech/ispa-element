@@ -88,7 +88,7 @@ const props = defineProps({
   dataSource: { type: Array as PropType<Row[]>, default: () => [] },
   /** The field that identifies a record, or a function of the record and its index. */
   rowKey: { type: [String, Function] as PropType<string | ((record: Row, index: number) => Key)>, default: 'key' },
-  /** ant-design's pagination object, or `false` for none. Left out, ten records a page. */
+  /** The pagination object, or `false` for none. Left out, ten records a page. */
   pagination: { type: [Object, Boolean] as PropType<Pagination | false>, default: undefined },
   loading: { type: [Boolean, Object] as PropType<boolean | { spinning?: boolean }>, default: false },
   size: { type: String as PropType<'large' | 'middle' | 'small'>, default: 'large' },
@@ -135,7 +135,7 @@ const leavesOf = (columns: TableColumn[]): TableColumn[] => columns.flatMap((c) 
 /** The body's columns: the leaves of any header groups. */
 const visibleColumns = computed(() => leavesOf(columnTree.value))
 type HeaderCellInfo = { column: TableColumn; leaf: number; colSpan: number; rowSpan: number }
-/** ant-design's grouped header: a group spans its leaves, a leaf spans the rows below it. */
+/** A grouped header: a group spans its leaves, a leaf spans the rows below it. */
 const headerRows = computed<HeaderCellInfo[][]>(() => {
   const depth = (columns: TableColumn[]): number => Math.max(...columns.map((c) => (isGroup(c) ? 1 + depth(c.children!) : 1)), 1)
   const total = depth(columnTree.value)
@@ -189,11 +189,11 @@ const merged = computed(() => {
     ...given,
     current: given.current ?? innerPage.value,
     pageSize: given.pageSize ?? innerPageSize.value,
-    // ant-design: a total of 0 (or none) counts the records given.
+    // A total of 0 (or none) counts the records given.
     total: given.total && given.total > 0 ? given.total : sortedData.value.length,
   }
 })
-// A page past the end (records removed) shows the last page, as ant-design does.
+// A page past the end (records removed) shows the last page.
 const pageState = computed(() => {
   const m = merged.value
   if (!m) return false
@@ -354,12 +354,12 @@ const skeletonRows = computed(() => Math.max(1, Math.min(10, pageState.value ? p
 const hasExpandColumn = computed(() => !!expandedRender.value)
 const totalColumns = computed(() => visibleColumns.value.length + (selection.value ? 1 : 0) + (hasExpandColumn.value ? 1 : 0))
 
-// Header and body colours: the admin's ant-design values (2% ink header, #f0f0f0 lines on light, 6% ink for a sorted
+// Header and body colours: the old admin values (2% ink header, #f0f0f0 lines on light, 6% ink for a sorted
 // header), as opaque mixes so sticky cells hide what scrolls under them.
 const HEADER_BG = 'bg-[color-mix(in_srgb,var(--color-ink)_2%,var(--color-surface))]'
 const SORTED_HEADER_BG = 'bg-[color-mix(in_srgb,var(--color-ink)_6%,var(--color-surface))]'
 const LINE = 'border-[#f0f0f0] dark:border-border'
-// Tree rows indent 15px a level (ant-design's indentSize), as literal classes for the Tailwind scanner.
+// Tree rows indent 15px a level (`indentSize`), as literal classes for the Tailwind scanner.
 const INDENT = ['w-0', 'w-[15px]', 'w-[30px]', 'w-[45px]', 'w-[60px]', 'w-[75px]', 'w-[90px]', 'w-[105px]']
 
 // ---------------------------------------------------------------- body cells
@@ -407,7 +407,7 @@ function layout() {
   if (!table) return
   const x = scrollX.value
   const style: Record<string, string> = {}
-  // ant-design: a sideways-scrolling table is never narrower than its box (`true` keeps the natural width).
+  // A sideways-scrolling table is never narrower than its box (`true` keeps the natural width).
   if (x === true) Object.assign(style, { width: 'auto', minWidth: '100%' })
   else if (x !== undefined && x !== false) Object.assign(style, { width: x === 'max-content' ? 'max-content' : cssLength(x), minWidth: '100%' })
   if (tableFixedLayout.value) style.tableLayout = 'fixed'
@@ -658,7 +658,7 @@ defineExpose({ selectedRowKeys: selectedKeys })
                     data-part="td"
                   >
                     <template v-if="i === 0 && isTree">
-                      <!-- ant-design floats the indent and the button, so block content sits beside them. -->
+                      <!-- The indent and the button float, so block content sits beside them. -->
                       <span class="float-start h-px" :class="INDENT[Math.min(row.level, INDENT.length - 1)]" data-part="indent" />
                       <button
                         v-if="row.hasChildren"
@@ -685,7 +685,7 @@ defineExpose({ selectedRowKeys: selectedKeys })
               </template>
               <tr v-if="!rows.length && !skeletonOn" data-part="empty-row">
                 <td :colspan="totalColumns" :class="[LINE, cellPadding, 'border-b text-center text-ink-faint']" data-part="empty">
-                  <!-- ant-design's sideways-scroll placeholder box: the cell padding taken back, 16px of its own. -->
+                  <!-- The sideways-scroll placeholder box: the cell padding taken back, 16px of its own. -->
                   <div :class="scrollX !== undefined && scrollX !== false ? EMPTY_SCROLL_BOX[size] ?? EMPTY_SCROLL_BOX.large : ''">
                     <slot name="emptyText">
                       <template v-if="locale?.emptyText">{{ locale.emptyText }}</template>

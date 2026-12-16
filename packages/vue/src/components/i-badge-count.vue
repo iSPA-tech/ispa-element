@@ -20,7 +20,7 @@ const props = defineProps({
   /** A coloured dot before `text`, inline. */
   status: { type: String, default: '' },
   text: { type: String, default: '' },
-  /** Style of the count, as in ant-design. */
+  /** Style of the count. */
   numberStyle: { type: Object as PropType<CSSProperties>, default: undefined },
   /** `[x, y]` in pixels, from the top right corner. */
   offset: { type: Array as unknown as PropType<[number, number]>, default: undefined },

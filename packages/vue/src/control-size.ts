@@ -4,7 +4,7 @@
  *
  *   xs 24px, sm 28px, base 32px, md 36px, lg 40px
  *
- * Ant Design's small, middle and large are 24, 32 and 40px: the codemod writes xs, base and lg for them, so the
+ * The small, middle and large sizes of 0.x are 24, 32 and 40px: the codemod writes xs, base and lg for them, so the
  * heights match.
  */
 import { normalizeClass } from 'vue'
@@ -55,7 +55,7 @@ const BOUNDS_WIDTH = /(?:^|\s)!?(?:[\w-]+:)*(?:min-w-|max-w-)/
 export const fieldWidth = (pageClass: unknown, fallback: string): string | null => {
   const page = normalizeClass(pageClass)
   if (SETS_WIDTH.test(page)) return null
-  // A minimum or maximum bounds a width default (ant-design's inputs are 100% wide inside any max-width), but it
+  // A minimum or maximum bounds a width default (an input is 100% wide inside any max-width), but it
   // replaces a minimum default: two min-width utilities, or a max below the min, do not resolve by order either.
   return fallback.startsWith('min-w-') && BOUNDS_WIDTH.test(page) ? null : fallback
 }

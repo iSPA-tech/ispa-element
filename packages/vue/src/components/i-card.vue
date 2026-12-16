@@ -17,7 +17,7 @@ const props = defineProps({
   title: { type: String, default: '' },
   /** Text at the end of the title bar; the `extra` slot takes markup. */
   extra: { type: String, default: '' },
-  /** ant-design's own names. */
+  /** The 0.x names. */
   size: { type: String, default: 'default' },
   bordered: { type: Boolean, default: true },
   /** Shows skeleton lines in place of the content. */
@@ -28,7 +28,7 @@ const props = defineProps({
 
 const slots = useSlots()
 
-// Literal class names so the Tailwind scanner finds them. ant-design: the bar is at least 56px (38px small) with
+// Literal class names so the Tailwind scanner finds them. The bar is at least 56px (38px small) with
 // 24px (12px) at the sides, the title is 16px semibold (14px), the body has 24px (12px) of padding.
 const SIZES: Record<string, { head: string; title: string; body: string }> = {
   default: { head: 'min-h-14 px-6', title: 'text-base', body: 'p-6' },

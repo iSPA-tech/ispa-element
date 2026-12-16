@@ -129,7 +129,7 @@ function set(next: number | null) {
   field.onFieldChange()
 }
 
-// Typing: the text stays as typed; every text that is a number in range is reported at once, as ant-design does.
+// Typing: the text stays as typed; every text that is a number in range is reported at once.
 function onInput(event: Event) {
   const value = (event.target as HTMLInputElement).value
   text.value = value

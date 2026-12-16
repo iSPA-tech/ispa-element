@@ -25,7 +25,7 @@ const props = defineProps({
   trigger: { type: [String, Array] as PropType<string | string[]>, default: 'hover' },
   /** Class for the floating panel. */
   overlayClassName: { type: String, default: '' },
-  /** Styles for the panel, set with `important`. ant-design's outer and inner styles are one panel here. */
+  /** Styles for the panel, set with `important`. The outer and inner styles are one panel here. */
   overlayStyle: { type: Object as PropType<Record<string, string | number>>, default: undefined },
   overlayInnerStyle: { type: Object as PropType<Record<string, string | number>>, default: undefined },
 })
@@ -35,7 +35,7 @@ const slots = useSlots()
 const titleId = useId()
 const hasTitle = computed(() => Boolean(props.title || slots.title))
 
-// Footprint (ant-design): padding 12px, radius 8px, a 600 title 8px above the content, 177px wide at least.
+// Footprint: padding 12px, radius 8px, a 600 title 8px above the content, 177px wide at least.
 const { shown, TriggerSlot, setPanel: floatPanel, stay, closeSoon, floatTarget: target } = useFloatingPanel({
   props: {
     get modelValue() {
@@ -56,7 +56,7 @@ const { shown, TriggerSlot, setPanel: floatPanel, stay, closeSoon, floatTarget: 
   },
 })
 
-// The page's styles go on the panel with `important`; the outer and the inner style of ant-design are one panel here.
+// The page's styles go on the panel with `important`; the outer and the inner style are one panel here.
 const panelEl = shallowRef<HTMLElement | null>(null)
 const setPanel = (el: unknown) => {
   panelEl.value = el as HTMLElement | null

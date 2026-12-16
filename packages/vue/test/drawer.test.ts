@@ -117,7 +117,7 @@ describe('IDrawer', () => {
     width.value = 480
     await flushPromises()
     expect(size('width')).toBe('480px')
-    // A string of digits is pixels, as ant-design reads width="720".
+    // A string of digits is pixels.
     width.value = '720'
     await flushPromises()
     expect(size('width')).toBe('720px')
@@ -143,7 +143,7 @@ describe('IDrawer', () => {
     expect(panel().className).toContain('w-full')
   })
 
-  it('has the antd header, body and footer paddings, with the close button before the title', async () => {
+  it('has the old admin header, body and footer paddings, with the close button before the title', async () => {
     mountDrawer(`<IDrawer :model-value="true" title="Edit"><template #extra><b id="extra">More</b></template><template #footer><b id="foot">F</b></template>body</IDrawer>`)
     await flushPromises()
     expect(part('header')!.className).toEqual(expect.stringContaining('px-6'))

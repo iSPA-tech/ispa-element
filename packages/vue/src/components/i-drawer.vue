@@ -6,9 +6,9 @@
   Docs: https://element.ispa.io/components/drawer
 -->
 <script setup lang="ts">
-// Antd footprints (4.2.6): header padding 16px 24px with a bottom border, title 16px/600 line height 1.5, the close
+// Footprints: header padding 16px 24px with a bottom border, title 16px/600 line height 1.5, the close
 // button before the title with 12px after it, body padding 24px, footer padding 8px 16px with a top border, 378px
-// wide (or high). The dark area is black at 45%, as ant-design's mask, in both themes.
+// wide (or high). The dark area is black at 45%, in both themes.
 import { DRAWER_FROM, MODAL_MASK } from '../expressive-classes'
 import { computed, onUpdated, ref, shallowRef, useId, useSlots, watch, watchPostEffect, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
@@ -75,7 +75,7 @@ const { setDialog, onCancel, onMousedown, onClick } = useModalDialog({
 })
 
 const sideways = computed(() => props.placement === 'left' || props.placement === 'right')
-// Literal class names so the Tailwind scanner finds them. An unknown placement is the right edge, as in ant-design.
+// Literal class names so the Tailwind scanner finds them. An unknown placement is the right edge.
 const PLACEMENT: Record<string, string> = {
   right: 'ml-auto h-full',
   left: 'mr-auto h-full',

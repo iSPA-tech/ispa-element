@@ -231,11 +231,11 @@ describe('IModal', () => {
     width.value = 720
     await flushPromises()
     expect(panel().style.getPropertyValue('width')).toBe('720px')
-    // A string of digits is pixels, as ant-design reads width="640".
+    // A string of digits is pixels.
     width.value = '640'
     await flushPromises()
     expect(panel().style.getPropertyValue('width')).toBe('640px')
-    // A percentage is of the viewport, as on ant-design's modal.
+    // A percentage is of the viewport.
     width.value = '75%'
     await flushPromises()
     expect(panel().style.getPropertyValue('width')).toBe('75vw')
@@ -331,7 +331,7 @@ describe('IModal', () => {
     await flushPromises()
     expect((part('ok')!) as HTMLButtonElement).toHaveProperty('disabled', true)
 
-    // ant-design 4.2.6: okType danger is the red default button, {danger: true} on the primary one is filled red.
+    // okType danger is the red default button, {danger: true} on the primary one is filled red.
     reset()
     mountModal(`<IModal :model-value="true" title="T">x</IModal>`)
     await flushPromises()
@@ -368,7 +368,7 @@ describe('IModal', () => {
     await flushPromises()
     const close = part('close')!
     expect(close.getAttribute('aria-label')).toBe('Close')
-    // antd: 22px at 17px from the top and the end edge.
+    // 22px at 17px from the top and the end edge.
     expect(close.className).toContain('size-[22px]')
     expect(close.className).toContain('top-[17px]')
     expect(close.className).toContain('end-[17px]')
@@ -381,7 +381,7 @@ describe('IModal', () => {
     expect(part('close')).toBeNull()
   })
 
-  it('has the antd footprint: padding, radius, header, top offset, centered', async () => {
+  it('has the old admin footprint: padding, radius, header, top offset, centered', async () => {
     const centered = ref(false)
     mountModal(`<IModal :model-value="true" title="Rename" :centered="centered" wrap-class-name="page-wrap">x</IModal>`, () => ({ centered }))
     await flushPromises()

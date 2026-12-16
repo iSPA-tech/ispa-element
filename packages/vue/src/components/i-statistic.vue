@@ -20,7 +20,7 @@ const props = defineProps({
   precision: { type: Number, default: undefined },
   prefix: { type: String, default: '' },
   suffix: { type: String, default: '' },
-  /** Style of the value, as in ant-design. */
+  /** Style of the value. */
   valueStyle: { type: Object as PropType<CSSProperties>, default: undefined },
 })
 

@@ -21,7 +21,7 @@ const props = defineProps({
   /** Items on a page (`v-model:page-size`). */
   pageSize: { type: Number, default: 10 },
   total: { type: Number, default: 0 },
-  /** `xs` is ant-design's small. */
+  /** `xs` is the 0.x small. */
   size: { type: String as PropType<'base' | 'xs'>, default: 'base' },
   /** The page size select. Left out, it shows when there are more than 50 items. */
   showSizeChanger: { type: Boolean, default: undefined },
@@ -75,7 +75,7 @@ function changeSize(next: number) {
   if (props.disabled || !Number.isFinite(next)) return
   const before = current.value
   const last = pageCount(props.total, next)
-  // The page stays when it still exists; with fewer pages it moves to the last one (ant-design 4.2.6).
+  // The page stays when it still exists; with fewer pages it moves to the last one.
   const page = last > 0 && before > last ? last : before
   if (!sizeIsGiven()) innerSize.value = next
   if (props.modelValue === undefined) innerPage.value = page

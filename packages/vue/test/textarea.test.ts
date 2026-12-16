@@ -30,7 +30,7 @@ describe('ITextarea', () => {
     expect(value.value).toBe('second')
   })
 
-  it('notifies antd form item on change and blur', async () => {
+  it('notifies the form item on change and blur', async () => {
     const onFieldChange = vi.fn()
     const onFieldBlur = vi.fn()
     const w = mountArea({ modelValue: '' }, { formField: () => ({ onFieldChange, onFieldBlur, status: { value: 'error' } }) })
