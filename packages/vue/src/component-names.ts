@@ -62,6 +62,7 @@ export const COMPONENT_NAMES = [
   'IPopover',
   'IPricingToggle',
   'IProgress',
+  'IQrCode',
   'IRadio',
   'IRadioButton',
   'IRadioGroup',

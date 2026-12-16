@@ -945,4 +945,48 @@ class ContentTest extends TestCase
         $this->assertStringContainsString('Không lưu được', $html);
         $this->assertStringContainsString('Thử lại', $html);
     }
+
+    public function test_qr_code_writes_an_empty_square_of_the_final_size_and_the_value_for_no_script(): void
+    {
+        $html = $this->render('<x-ispa::qr-code value="https://example.com/ve/1" :size="200" />');
+        $root = $this->root($html);
+        $dom = $this->dom($html);
+        $this->assertStringContainsString('ispaQrCode(', $root->getAttribute('x-data'));
+        $this->assertStringContainsString('example.com', $root->getAttribute('x-data'));
+        $this->assertStringContainsString('width: 200px', $dom->query('//*[@data-part="frame"]')->item(0)->getAttribute('style'));
+        $this->assertStringContainsString('height: 200px', $dom->query('//*[@data-part="frame"]')->item(0)->getAttribute('style'));
+        $svg = $dom->query('//svg')->item(0);
+        $this->assertSame('img', $svg->getAttribute('role'));
+        $this->assertSame('QR code', $svg->getAttribute('aria-label'));
+        $this->assertSame('crispEdges', $svg->getAttribute('shape-rendering'));
+        $this->assertSame(1, $dom->query('//svg/path')->length);
+        $this->assertSame('', $dom->query('//svg/path')->item(0)->getAttribute('d'));
+        $this->assertStringContainsString('text-base-900', $svg->getAttribute('class'));
+        $this->assertStringContainsString('https://example.com/ve/1', $html);
+        $this->assertSame(0, $dom->query('//button')->length);
+        $this->assertSame(0, $dom->query('//img')->length);
+    }
+
+    public function test_qr_code_options_label_color_icon_and_download(): void
+    {
+        $html = $this->render('<x-ispa::qr-code value="https://example.com" label="Ticket link" color="primary" icon="/logo.png" ecc="L" download />');
+        $dom = $this->dom($html);
+        $this->assertSame('Ticket link', $dom->query('//svg')->item(0)->getAttribute('aria-label'));
+        $this->assertStringContainsString('text-brand-700', $dom->query('//svg')->item(0)->getAttribute('class'));
+        $this->assertSame('/logo.png', $dom->query('//img')->item(0)->getAttribute('src'));
+        $this->assertSame('', $dom->query('//img')->item(0)->getAttribute('alt'));
+        // An icon hides the middle of the code, so the error correction is forced to the highest level.
+        $this->assertStringContainsString('"ecc":"H"', str_replace('\\u0022', '"', $this->root($html)->getAttribute('x-data')));
+        $this->assertSame('Download', trim($dom->query('//button[@data-part="download"]')->item(0)->textContent));
+        $this->assertSame('Ticket link', $dom->query('//svg')->item(0)->getAttribute('aria-label'));
+    }
+
+    public function test_qr_code_error_text_follows_the_language_and_the_value_is_escaped_for_no_script(): void
+    {
+        app()->setLocale('vi');
+        $html = $this->render('<x-ispa::qr-code :value="$value" />', ['value' => '<b>"x"</b>']);
+        $this->assertStringContainsString('Nội dung này quá dài để tạo mã QR', $html);
+        $this->assertStringNotContainsString('<b>"x"</b>', $html);
+        $this->assertSame('Mã QR', $this->dom($html)->query('//svg')->item(0)->getAttribute('aria-label'));
+    }
 }

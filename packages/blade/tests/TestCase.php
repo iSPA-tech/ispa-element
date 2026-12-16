@@ -24,7 +24,7 @@ abstract class TestCase extends Orchestra
         // Table and tree.
         'table', 'tree',
         // Navigation, media and content.
-        'breadcrumb', 'image', 'text-effect', 'copy-button', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial', 'lightbox', 'toc', 'banner', 'action-bar', 'rating-summary', 'command-palette', 'plan-compare', 'otp-input', 'back-to-top', 'countdown', 'save-status', 'reading-progress', 'sticky-header', 'password-strength', 'compare-slider', 'usage-meter', 'backdrop',
+        'breadcrumb', 'image', 'text-effect', 'copy-button', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial', 'lightbox', 'toc', 'banner', 'action-bar', 'rating-summary', 'command-palette', 'plan-compare', 'otp-input', 'back-to-top', 'countdown', 'save-status', 'qr-code', 'reading-progress', 'sticky-header', 'password-strength', 'compare-slider', 'usage-meter', 'backdrop',
         // Pickers, cascader and upload.
         'date-picker', 'range-picker', 'time-picker', 'time-range-picker', 'cascader', 'upload',
     ];
@@ -147,6 +147,7 @@ abstract class TestCase extends Orchestra
             'back-to-top' => "<x-ispa::back-to-top {$attributes} />",
             'countdown' => "<x-ispa::countdown to=\"2099-01-01T00:00:00+07:00\" {$attributes} />",
             'save-status' => "<x-ispa::save-status id=\"draft\" state=\"saved\" {$attributes} />",
+            'qr-code' => "<x-ispa::qr-code value=\"https://example.com\" {$attributes} />",
             'reading-progress' => "<x-ispa::reading-progress {$attributes} />",
             'sticky-header' => "<x-ispa::sticky-header {$attributes}>Site</x-ispa::sticky-header>",
             'toc' => "<x-ispa::toc :items=\"[['id' => 'intro', 'label' => 'Intro'], ['id' => 'setup', 'label' => 'Setup', 'level' => 3]]\" {$attributes} />",
