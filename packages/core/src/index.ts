@@ -43,3 +43,4 @@ export { checkPassword, defaultPasswordRules, passwordLevel, type PasswordCheck,
 export { clampPercent } from './percent.ts'
 export { trackPointer } from './pointer.ts'
 export { countdownParts, countdownTarget, countdownWords, startCountdown, type CountdownResult, type CountdownUnit } from './countdown.ts'
+export { relativeTime } from './relative-time.ts'

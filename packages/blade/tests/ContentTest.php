@@ -902,4 +902,47 @@ class ContentTest extends TestCase
         $this->assertSame('Còn {time}', json_decode($this->root($html)->getAttribute('data-labels'), true)['left']);
         $this->assertStringContainsString('Ngày', $html);
     }
+
+    public function test_save_status_idle_is_empty_but_keeps_its_live_region(): void
+    {
+        $html = $this->render('<x-ispa::save-status id="draft" />');
+        $root = $this->root($html);
+        $this->assertSame('idle', $root->getAttribute('data-state'));
+        $this->assertSame('draft', $root->getAttribute('id'));
+        $this->assertStringContainsString('ispaSaveStatus(', $root->getAttribute('x-data'));
+        $dom = $this->dom($html);
+        $this->assertSame(1, $dom->query('//*[@role="status"]')->length);
+        $this->assertSame('', trim($dom->query('//*[@role="status"]')->item(0)->textContent));
+        foreach ($dom->query('//*[@data-part="icon"] | //*[@data-part="saving"] | //*[@data-part="retry"]') as $part) {
+            $this->assertStringContainsString('display: none', $part->getAttribute('style'));
+        }
+    }
+
+    public function test_save_status_states_write_their_text_and_show_only_their_parts(): void
+    {
+        $saving = $this->dom($this->render('<x-ispa::save-status state="saving" />'));
+        $this->assertSame('Saving…', trim($saving->query('//*[@data-part="saving"]')->item(0)->textContent));
+        $this->assertSame('true', $saving->query('//*[@data-part="saving"]')->item(0)->getAttribute('aria-hidden'));
+        $this->assertSame('', $saving->query('//*[@data-part="saving"]')->item(0)->getAttribute('style'));
+        $this->assertSame('', trim($saving->query('//*[@role="status"]')->item(0)->textContent));
+
+        $saved = $this->dom($this->render('<x-ispa::save-status state="saved" saved-at="2027-01-01T12:00:00Z" />'));
+        $this->assertSame('Saved', trim($saved->query('//*[@role="status"]')->item(0)->textContent));
+
+        $error = $this->dom($this->render('<x-ispa::save-status state="error" />'));
+        $this->assertSame('Could not save', trim($error->query('//*[@role="status"]')->item(0)->textContent));
+        $this->assertSame('Retry', trim($error->query('//button[@data-part="retry"]')->item(0)->textContent));
+        $this->assertSame('button', $error->query('//*[@data-part="retry"]')->item(0)->getAttribute('type'));
+        $this->assertSame('', $error->query('//*[@data-part="retry"]')->item(0)->getAttribute('style'));
+        $this->assertSame(1, $error->query('//*[@role="status" or @aria-live]')->length);
+    }
+
+    public function test_save_status_unknown_state_falls_back_to_idle_and_words_follow_the_language(): void
+    {
+        $this->assertSame('idle', $this->root($this->render('<x-ispa::save-status state="boom" />'))->getAttribute('data-state'));
+        app()->setLocale('vi');
+        $html = $this->render('<x-ispa::save-status state="error" />');
+        $this->assertStringContainsString('Không lưu được', $html);
+        $this->assertStringContainsString('Thử lại', $html);
+    }
 }

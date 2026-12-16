@@ -17,6 +17,7 @@ return [
     'compare_slider' => ['before' => 'Before', 'after' => 'After', 'label' => 'Comparison position'],
     'password_strength' => ['label' => 'Password strength', 'weak' => 'Weak', 'fair' => 'Fair', 'good' => 'Good', 'strong' => 'Strong', 'length' => 'At least {n} characters', 'lower' => 'A lowercase letter', 'upper' => 'An uppercase letter', 'number' => 'A number', 'symbol' => 'A symbol', 'met' => 'met', 'unmet' => 'not met'],
     'countdown' => ['label' => 'Countdown', 'days' => 'Days', 'hours' => 'Hours', 'minutes' => 'Minutes', 'seconds' => 'Seconds', 'ended' => 'Ended', 'left' => '{time} left'],
+    'save_status' => ['saving' => 'Saving…', 'saved' => 'Saved', 'saved_at' => 'Saved {time}', 'error' => 'Could not save', 'retry' => 'Retry'],
     'back_to_top' => ['label' => 'Back to top'],
     'toc' => ['title' => 'On this page', 'toggle' => 'Show contents'],
     'otp_input' => ['label' => 'Verification code'],

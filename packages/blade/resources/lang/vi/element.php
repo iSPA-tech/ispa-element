@@ -17,6 +17,7 @@ return [
     'compare_slider' => ['before' => 'Trước', 'after' => 'Sau', 'label' => 'Vị trí so sánh'],
     'password_strength' => ['label' => 'Độ mạnh mật khẩu', 'weak' => 'Yếu', 'fair' => 'Trung bình', 'good' => 'Khá', 'strong' => 'Mạnh', 'length' => 'Ít nhất {n} ký tự', 'lower' => 'Một chữ thường', 'upper' => 'Một chữ hoa', 'number' => 'Một chữ số', 'symbol' => 'Một ký tự đặc biệt', 'met' => 'đạt', 'unmet' => 'chưa đạt'],
     'countdown' => ['label' => 'Đếm ngược', 'days' => 'Ngày', 'hours' => 'Giờ', 'minutes' => 'Phút', 'seconds' => 'Giây', 'ended' => 'Đã kết thúc', 'left' => 'Còn {time}'],
+    'save_status' => ['saving' => 'Đang lưu…', 'saved' => 'Đã lưu', 'saved_at' => 'Đã lưu {time}', 'error' => 'Không lưu được', 'retry' => 'Thử lại'],
     'back_to_top' => ['label' => 'Lên đầu trang'],
     'toc' => ['title' => 'Trong trang này', 'toggle' => 'Hiện mục lục'],
     'otp_input' => ['label' => 'Mã xác minh'],

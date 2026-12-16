@@ -70,6 +70,7 @@ export const COMPONENT_NAMES = [
   'IRatingSummary',
   'IReadingProgress',
   'IResult',
+  'ISaveStatus',
   'ISegmented',
   'ISelect',
   'ISelectOptGroup',
