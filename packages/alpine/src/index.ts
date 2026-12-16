@@ -32,6 +32,7 @@ import { ispaCountdown } from './countdown.ts'
 import { ispaNetworkStatus } from './network-status.ts'
 import { ispaReadMore } from './read-more.ts'
 import { ispaEditableText } from './editable-text.ts'
+import { ispaShareButton } from './share-button.ts'
 import { ispaSaveStatus } from './save-status.ts'
 import { ispaQrCode } from './qr-code.ts'
 import { ispaPasswordStrength } from './password-strength.ts'
@@ -78,7 +79,7 @@ const magicToast = {
  * Registers:
  * - directives `x-ispa-reveal`, `x-ispa-count` and `x-ispa-confirm`;
  * - data components `ispaSegmented`, `ispaSwitch`, `ispaAlert`, `ispaToast`, `ispaPricingToggle`, `ispaInputNumber`, `ispaSelect`,
- *   `ispaAutoComplete`, `ispaSlider`, `ispaImage`, `ispaTextEffect`, `ispaCopyButton`, `ispaCodeBlock`, `ispaThemeSwitch`, `ispaMarquee`, `ispaCarousel`, `ispaLightbox`, `ispaToc`, `ispaBackToTop`, `ispaCountdown`, `ispaNetworkStatus`, `ispaReadMore`, `ispaEditableText`, `ispaSaveStatus`, `ispaQrCode`, `ispaReadingProgress`, `ispaStickyHeader`, `ispaSpotlight`, `ispaTimeline`, `ispaPasswordStrength`, `ispaCompareSlider`, `ispaBanner`, `ispaActionBar`, `ispaOtp`, `ispaPlanCompare`, `ispaCommandPalette`, `ispaRatingSummary`, `ispaTabs`, `ispaCollapse`, `ispaFormSummary`, `ispaEmailSuggest`, `ispaDropdown`, `ispaMenu`, `ispaPopover`, `ispaPopconfirm`,
+ *   `ispaAutoComplete`, `ispaSlider`, `ispaImage`, `ispaTextEffect`, `ispaCopyButton`, `ispaCodeBlock`, `ispaThemeSwitch`, `ispaMarquee`, `ispaCarousel`, `ispaLightbox`, `ispaToc`, `ispaBackToTop`, `ispaCountdown`, `ispaNetworkStatus`, `ispaReadMore`, `ispaEditableText`, `ispaShareButton`, `ispaSaveStatus`, `ispaQrCode`, `ispaReadingProgress`, `ispaStickyHeader`, `ispaSpotlight`, `ispaTimeline`, `ispaPasswordStrength`, `ispaCompareSlider`, `ispaBanner`, `ispaActionBar`, `ispaOtp`, `ispaPlanCompare`, `ispaCommandPalette`, `ispaRatingSummary`, `ispaTabs`, `ispaCollapse`, `ispaFormSummary`, `ispaEmailSuggest`, `ispaDropdown`, `ispaMenu`, `ispaPopover`, `ispaPopconfirm`,
  *   `ispaDialog`, `ispaTable`, `ispaTree`, `ispaDatePicker`, `ispaTimePicker`, `ispaCascader` and `ispaUpload`;
  * - magics `$ispaToast`, `$ispaConfirm` and `$ispaNotify`.
  * The Blade components use all of them. Put `<x-ispa::strings />` in the layout for the texts that JavaScript builds.
@@ -99,6 +100,7 @@ export default function IspaAlpine(Alpine: Alpine): void {
   Alpine.data('ispaNetworkStatus', ispaNetworkStatus)
   Alpine.data('ispaReadMore', ispaReadMore)
   Alpine.data('ispaEditableText', ispaEditableText)
+  Alpine.data('ispaShareButton', ispaShareButton)
   Alpine.data('ispaSaveStatus', ispaSaveStatus)
   Alpine.data('ispaQrCode', ispaQrCode)
   Alpine.data('ispaPasswordStrength', ispaPasswordStrength)
@@ -176,6 +178,7 @@ export { ispaCountdown, type CountdownOptions } from './countdown.ts'
 export { ispaNetworkStatus } from './network-status.ts'
 export { ispaReadMore, type ReadMoreOptions } from './read-more.ts'
 export { ispaEditableText, type EditableTextOptions } from './editable-text.ts'
+export { ispaShareButton, type ShareButtonOptions } from './share-button.ts'
 export { ispaSaveStatus, type SaveStatusOptions } from './save-status.ts'
 export { ispaQrCode, type QrCodeOptions } from './qr-code.ts'
 export { ispaPasswordStrength, type PasswordStrengthOptions } from './password-strength.ts'

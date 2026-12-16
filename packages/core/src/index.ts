@@ -53,3 +53,4 @@ export { THEME_EVENT, applyTheme, changeTheme, readTheme, resolveTheme, watchSys
 export { networkNotice, watchNetwork, type NetworkNotice } from './network.ts'
 export { isClamped, watchClamp } from './clamp.ts'
 export { editOutcome, type EditOutcome } from './editable.ts'
+export { canNativeShare, nativeShare, shareTargets, type ShareTarget } from './share.ts'

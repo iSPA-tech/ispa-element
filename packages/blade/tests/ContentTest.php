@@ -1342,4 +1342,51 @@ class ContentTest extends TestCase
         $html = $this->render('<x-ispa::editable-text :label="$t" :model-value="$t" :placeholder="$t" />', ['t' => $attack]);
         $this->assertSame(0, $this->dom($html)->query('//script | //img | //*[@onerror]')->length);
     }
+
+    public function test_share_button_is_a_details_with_the_share_links_in_the_markup(): void
+    {
+        $html = $this->render('<x-ispa::share-button url="https://example.com/a b" :title="$title" />', ['title' => 'Spring & sale']);
+        $dom = $this->dom($html);
+        $root = $this->root($html);
+        $this->assertSame('details', $root->tagName);
+        $this->assertFalse($root->hasAttribute('open'));
+        $this->assertStringContainsString('ispaShareButton(', $root->getAttribute('x-data'));
+        $this->assertSame('Share', trim($dom->query('//summary')->item(0)->textContent));
+        $links = iterator_to_array($dom->query('//*[@data-part="menu"]//a'));
+        $this->assertSame(['facebook', 'x', 'linkedin', 'email'], array_map(fn ($a) => $a->getAttribute('data-target'), $links));
+        $this->assertSame(['Facebook', 'X', 'LinkedIn', 'Email'], array_map(fn ($a) => trim($a->textContent), $links));
+        $this->assertSame('https://www.facebook.com/sharer/sharer.php?u='.rawurlencode('https://example.com/a b'), $links[0]->getAttribute('href'));
+        $this->assertStringContainsString('text='.rawurlencode('Spring & sale'), $links[1]->getAttribute('href'));
+        $this->assertStringStartsWith('mailto:?subject=', $links[3]->getAttribute('href'));
+        foreach (array_slice($links, 0, 3) as $link) {
+            $this->assertSame('_blank', $link->getAttribute('target'));
+            $this->assertSame('noopener noreferrer', $link->getAttribute('rel'));
+        }
+        $this->assertFalse($links[3]->hasAttribute('target'));
+        $this->assertSame(1, $dom->query('//*[@data-part="menu"]//*[contains(@class, "i-copy-button")]')->length);
+        $this->assertSame('Copy link', trim($dom->query('//*[contains(@class, "i-copy-button")]//button')->item(0)->textContent));
+    }
+
+    public function test_share_button_takes_the_current_page_chosen_targets_and_no_copy_item(): void
+    {
+        $this->get('/');
+        $html = $this->render('<x-ispa::share-button :targets="[\'email\', \'x\', \'zalo\', \'x\', 3]" :copy="false" />');
+        $dom = $this->dom($html);
+        $this->assertSame(['email', 'x'], array_map(fn ($a) => $a->getAttribute('data-target'), iterator_to_array($dom->query('//*[@data-part="menu"]//a'))));
+        $this->assertSame(0, $dom->query('//*[contains(@class, "i-copy-button")]')->length);
+        $this->assertStringContainsString(rawurlencode(url()->current()), $html);
+    }
+
+    public function test_share_button_words_follow_the_language_and_the_page_text_is_escaped(): void
+    {
+        app()->setLocale('vi');
+        $vi = $this->render('<x-ispa::share-button url="https://example.com" />');
+        $this->assertStringContainsString('Chia sẻ', $vi);
+        $this->assertStringContainsString('Sao chép liên kết', $vi);
+        $this->assertStringContainsString('Đã sao chép liên kết', $vi);
+
+        $attack = '<script>alert(1)</script>"\'><img src=x onerror=alert(2)>';
+        $html = $this->render('<x-ispa::share-button :url="$t" :title="$t" :label="$t" />', ['t' => $attack]);
+        $this->assertSame(0, $this->dom($html)->query('//script | //img | //*[@onerror]')->length);
+    }
 }

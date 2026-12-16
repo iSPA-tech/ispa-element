@@ -24,6 +24,7 @@ return [
     'network_status' => ['offline' => 'Bạn đang ngoại tuyến. Thay đổi có thể chưa được lưu.', 'online' => 'Đã có mạng trở lại'],
     'read_more' => ['more' => 'Xem thêm', 'less' => 'Thu gọn'],
     'editable_text' => ['edit' => 'Sửa {label}', 'save' => 'Lưu', 'cancel' => 'Hủy', 'required' => 'Bạn chưa nhập nội dung', 'saving' => 'Đang lưu…'],
+    'share_button' => ['label' => 'Chia sẻ', 'copy' => 'Sao chép liên kết', 'copied' => 'Đã sao chép liên kết', 'email' => 'Email'],
     'back_to_top' => ['label' => 'Lên đầu trang'],
     'toc' => ['title' => 'Trong trang này', 'toggle' => 'Hiện mục lục'],
     'otp_input' => ['label' => 'Mã xác minh'],
