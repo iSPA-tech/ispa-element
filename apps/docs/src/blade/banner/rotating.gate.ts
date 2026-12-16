@@ -42,7 +42,7 @@ export const gateActions: Array<(page: Page) => Promise<void>> = [
       expect(await demo(page).locator('[data-current="true"]').textContent()).toBe(before)
     }
     await demo(page).getByRole('button', { name: 'Next message' }).click()
-    const now = await demo(page).locator('[data-current="true"]').textContent()
+    const now = (await demo(page).locator('[data-current="true"]').textContent()) ?? ''
     await expect(demo(page).locator('[data-part="live"]')).toHaveText(now)
     await demo(page).getByRole('button', { name: 'Previous message' }).click()
     await expect(demo(page).locator('[data-part="live"]')).not.toHaveText(now)
