@@ -3,7 +3,7 @@ import { uiString } from './strings.ts'
 
 export type NotificationType = 'default' | 'info' | 'success' | 'warning' | 'danger'
 
-/** The object form of a notification call (ant-design-vue's, without a placement or an action). */
+/** The object form of a notification call (the 0.x object form, without a placement or an action). */
 export type NotificationConfig = {
   /** The title. */
   message: string
@@ -234,7 +234,7 @@ const open =
 
 /**
  * Raise a notification from anywhere: `notify.success({ message, description, key, duration })`. Same call shape as
- * ant-design-vue's `notification` (`open`, `success`, `error`, `warning`, `info`), `dismiss(key?)` instead of `close`
+ * the 0.x `notification` (`open`, `success`, `error`, `warning`, `info`), `dismiss(key?)` instead of `close`
  * and `destroy`. Each call returns a function that closes its notification. A notification leaves after 4.5 seconds
  * unless `duration` says otherwise. The host builds itself on the first call: nothing to put on the page.
  */

@@ -144,7 +144,7 @@ export function ispaInputNumber(options: InputNumberOptions = {}) {
       this.$dispatch('change', next)
     },
 
-    // Typing: the text stays as typed; every text that is a number in range is reported at once, as ant-design does.
+    // Typing: the text stays as typed; every text that is a number in range is reported at once.
     typed(this: Ctx, text: string) {
       if (text.trim() === '') return this.set(null)
       const n = parse(text)
