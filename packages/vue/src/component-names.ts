@@ -39,6 +39,7 @@ export const COMPONENT_NAMES = [
   'IDivider',
   'IDrawer',
   'IDropdown',
+  'IEditableText',
   'IEmpty',
   'IForm',
   'IFormItem',

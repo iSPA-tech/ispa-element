@@ -23,6 +23,7 @@ return [
     'qr_code' => ['label' => 'QR code', 'download' => 'Download', 'error' => 'This text is too long for a QR code'],
     'network_status' => ['offline' => 'You are offline. Changes may not be saved.', 'online' => 'Back online'],
     'read_more' => ['more' => 'Read more', 'less' => 'Show less'],
+    'editable_text' => ['edit' => 'Edit {label}', 'save' => 'Save', 'cancel' => 'Cancel', 'required' => 'This field cannot be empty', 'saving' => 'Saving…'],
     'back_to_top' => ['label' => 'Back to top'],
     'toc' => ['title' => 'On this page', 'toggle' => 'Show contents'],
     'otp_input' => ['label' => 'Verification code'],

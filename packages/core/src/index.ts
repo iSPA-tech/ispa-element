@@ -52,3 +52,4 @@ export { CODE_GROUP_EVENT, chooseCodeTab, readCodeTab, watchCodeTab } from './co
 export { THEME_EVENT, applyTheme, changeTheme, readTheme, resolveTheme, watchSystemTheme, watchTheme, type ThemeChoice } from './theme.ts'
 export { networkNotice, watchNetwork, type NetworkNotice } from './network.ts'
 export { isClamped, watchClamp } from './clamp.ts'
+export { editOutcome, type EditOutcome } from './editable.ts'

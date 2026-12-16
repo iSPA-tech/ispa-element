@@ -1286,4 +1286,60 @@ class ContentTest extends TestCase
         $this->assertStringContainsString('Đọc tiếp', $own);
         $this->assertStringContainsString('Ẩn bớt', $own);
     }
+
+    public function test_editable_text_shows_the_text_with_the_pencil_and_a_hidden_editor(): void
+    {
+        $html = $this->render('<x-ispa::editable-text label="Project name" model-value="Spring campaign" :maxlength="40" placeholder="Name" />');
+        $dom = $this->dom($html);
+        $root = $this->root($html);
+        $this->assertSame('display', $root->getAttribute('data-state'));
+        $this->assertStringContainsString('ispaEditableText(', $root->getAttribute('x-data'));
+        $this->assertSame('Spring campaign', trim($dom->query('//*[@data-part="text"]')->item(0)->textContent));
+        $this->assertSame('span', $dom->query('//*[@data-part="text"]')->item(0)->tagName);
+        $pencil = $dom->query('//*[@data-part="edit"]')->item(0);
+        $this->assertSame('Edit Project name', $pencil->getAttribute('aria-label'));
+        $this->assertTrue($pencil->hasAttribute('hidden'), 'without JavaScript the pencil would do nothing');
+        $this->assertTrue($dom->query('//*[@data-part="editor"]')->item(0)->hasAttribute('hidden'));
+        $input = $dom->query('//input')->item(0);
+        $this->assertSame('Project name', $input->getAttribute('aria-label'));
+        $this->assertSame('40', $input->getAttribute('maxlength'));
+        $this->assertSame('Name', $input->getAttribute('placeholder'));
+        $this->assertSame(['Save', 'Cancel'], array_map(fn ($b) => $b->getAttribute('aria-label'), iterator_to_array($dom->query('//*[@data-part="editor"]//button'))));
+        $error = $dom->query('//*[@data-part="error"]')->item(0);
+        $this->assertSame('alert', $error->getAttribute('role'));
+        $this->assertTrue($error->hasAttribute('hidden'));
+        $labels = json_decode($root->getAttribute('data-labels'), true);
+        $this->assertSame('This field cannot be empty', $labels['required']);
+    }
+
+    public function test_editable_text_uses_the_chosen_element_the_placeholder_and_the_language(): void
+    {
+        $empty = $this->dom($this->render('<x-ispa::editable-text label="Title" model-value="" placeholder="Untitled" as="h2" />'));
+        $text = $empty->query('//*[@data-part="text"]')->item(0);
+        $this->assertSame('h2', $text->tagName);
+        $this->assertSame('Untitled', trim($text->textContent));
+        $this->assertSame('true', $text->getAttribute('data-empty'));
+        $this->assertSame('span', $this->dom($this->render('<x-ispa::editable-text label="T" as="script" />'))->query('//*[@data-part="text"]')->item(0)->tagName);
+
+        app()->setLocale('vi');
+        $vi = $this->render('<x-ispa::editable-text label="Tên dự án" model-value="Chiến dịch" />');
+        $this->assertStringContainsString('aria-label="Sửa Tên dự án"', $vi);
+        $this->assertStringContainsString('aria-label="Lưu"', $vi);
+        $this->assertStringContainsString('aria-label="Hủy"', $vi);
+        $this->assertStringContainsString('Bạn chưa nhập nội dung', $vi);
+    }
+
+    public function test_editable_text_needs_a_label(): void
+    {
+        $this->expectException(\Throwable::class);
+        $this->expectExceptionMessage('editable-text needs a `label`');
+        $this->render('<x-ispa::editable-text model-value="A" />');
+    }
+
+    public function test_editable_text_escapes_the_label_and_the_text(): void
+    {
+        $attack = '<script>alert(1)</script>"\'><img src=x onerror=alert(2)>';
+        $html = $this->render('<x-ispa::editable-text :label="$t" :model-value="$t" :placeholder="$t" />', ['t' => $attack]);
+        $this->assertSame(0, $this->dom($html)->query('//script | //img | //*[@onerror]')->length);
+    }
 }
