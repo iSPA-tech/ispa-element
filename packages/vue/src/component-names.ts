@@ -43,6 +43,7 @@ export const COMPONENT_NAMES = [
   'IEmbed',
   'IEmpty',
   'IFloatButton',
+  'IToggleButton',
   'IForm',
   'IFormItem',
   'IIcon',
