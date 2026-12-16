@@ -34,6 +34,7 @@ return [
     'rating_summary' => ['reviews' => '{count} đánh giá', 'stars' => '{n} sao', 'clear' => 'Bỏ lọc'],
     'action_bar' => ['unsaved' => 'Bạn có thay đổi chưa lưu', 'selected' => 'Đã chọn {n}'],
     'checkbox_group' => ['max' => 'Chọn tối đa {max}'],
+    'button' => ['done' => 'Đã xong'],
     'banner' => ['close' => 'Đóng', 'pause' => 'Tạm dừng', 'play' => 'Chạy lại', 'previous' => 'Thông báo trước', 'next' => 'Thông báo sau'],
     'empty' => ['title' => 'Chưa có dữ liệu'],
     'tag' => ['close' => 'Gỡ thẻ'],

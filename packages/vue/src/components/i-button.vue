@@ -1,18 +1,19 @@
 <!--
   What it does: Action button that also renders as a link, with colour variants, five sizes and a loading state.
-  How to use it: props variant, shape, size, loading, disabled, block, as, to, href, nativeType, ariaLabel, title, danger, ghost, icon, glow; slots icon, left, default, right; events click.
+  How to use it: props variant, shape, size, loading, disabled, block, as, to, href, nativeType, ariaLabel, title, danger, ghost, icon, glow, done, doneFor; slots icon, left, default, right; events click, update:done.
   Footprint: fluid, height 24px xs, 28px sm, 32px base, 36px md, 40px lg.
   Needs: none.
   Docs: https://element.ispa.io/components/button
 -->
 <script setup lang="ts">
-import { computed, h, isVNode, useAttrs, useSlots, type Component, type PropType, type VNode } from 'vue'
+import { computed, h, isVNode, onBeforeUnmount, useAttrs, useSlots, watch, type Component, type PropType, type VNode } from 'vue'
+import { useIspaConfig } from '../config'
 import { useRouterLink } from '../composables/router-link'
 
 // Attributes are bound by hand below so the class list is built once, in a fixed order.
 defineOptions({ name: 'IButton', inheritAttrs: false })
 
-const emit = defineEmits(['click'])
+const emit = defineEmits(['click', 'update:done'])
 
 const props = defineProps({
   variant: { type: String, default: 'default' },
@@ -35,9 +36,14 @@ const props = defineProps({
   icon: { type: [Object, Function] as PropType<VNode | Component | null>, default: null },
   /** A ring of light that turns around an enabled button (not `link` or `text`). Only with the look and motion switches. */
   glow: { type: Boolean, default: false },
+  /** The action is finished: a check icon takes the icon's place and the button turns the success tone of its variant. Works with `v-model:done`. Passing it, even as `false`, reserves the icon slot so the width never changes. */
+  done: { type: Boolean, default: undefined },
+  /** Milliseconds `done` stays on before the button asks to clear it with `update:done`; 0 leaves it to the page. */
+  doneFor: { type: Number, default: 0 },
 })
 
 const attrs = useAttrs()
+const config = useIspaConfig()
 const slots = useSlots()
 // The application's RouterLink when the plugin option `router` is on; otherwise links are plain anchors.
 const routerLink = useRouterLink()
@@ -200,12 +206,42 @@ const variantKeyMap: Record<string, string> = {
   info: 'tone-info',
 }
 
+// `done`: the check and the success tone. The look of a disabled button wins; a loading one shows the check.
+const isDone = computed(() => props.done === true)
+// The icon slot is a fixed box whenever the page uses `done`, so idle, loading and done are the same width.
+const reservesSlot = computed(() => props.done !== undefined || props.doneFor > 0)
+const doneClasses: Record<string, string> = {
+  primary: 'bg-success text-white hover:opacity-90 inset-ring-transparent',
+  neutral: 'bg-surface text-success-ink inset-ring-success hover:bg-success-soft',
+  dashed: 'bg-surface text-success-ink inset-ring-transparent outline-1 -outline-offset-1 outline-dashed outline-success hover:bg-success-soft',
+  ghost: 'bg-transparent text-success-ink hover:bg-success-soft inset-ring-transparent',
+  text: 'bg-transparent text-success-ink hover:bg-success-soft inset-ring-transparent',
+  link: 'bg-transparent text-success-ink hover:opacity-80 inset-ring-transparent',
+}
+const doneFallback = 'bg-success-soft text-success-ink inset-ring-transparent hover:opacity-90'
+const DONE_ICON = 'size-4 expressive:animate-icon-pop'
+let doneTimer: ReturnType<typeof setTimeout> | null = null
+const stopDoneTimer = () => {
+  if (doneTimer !== null) clearTimeout(doneTimer)
+  doneTimer = null
+}
+watch(
+  () => [props.done, props.doneFor],
+  () => {
+    stopDoneTimer()
+    if (props.done === true && props.doneFor > 0) doneTimer = setTimeout(() => emit('update:done', false), props.doneFor)
+  },
+  { immediate: true },
+)
+onBeforeUnmount(stopDoneTimer)
+
 const variantKey = computed(() => variantKeyMap[props.variant] || props.variant)
 // An enabled button that is not a link or text button; the same set the press and lift apply to.
 const glowing = computed(() => props.glow && !isDisabled.value && variantKey.value !== 'link' && variantKey.value !== 'text')
 
 const resolvedClass = computed(() => {
   const key = variantKey.value
+  const doneLook = isDone.value && !props.disabled ? (key.startsWith('solid-') ? doneClasses.primary : doneClasses[key] || doneFallback) : null
   const variants = isDisabled.value ? variantDisabledClasses : variantEnabledClasses
   // The modifiers apply to an enabled button of a variant that has that style; a disabled one looks disabled.
   // A disabled button looks like the old admin one: one grey look for the filled and the colour variants (a loading one keeps its colour).
@@ -222,7 +258,7 @@ const resolvedClass = computed(() => {
   const filled = !isDisabled.value && (key === 'primary' || key.startsWith('solid-'))
   return [
     baseClass,
-    look,
+    doneLook ?? look,
     sizeClasses[props.size] || sizeClasses.sm,
     shapeClasses[props.shape] || shapeClasses.default,
     props.block ? 'w-full' : null,
@@ -285,16 +321,25 @@ function handleClick(event: MouseEvent) {
     :aria-disabled="isDisabled ? 'true' : undefined"
     :aria-label="ariaLabel || undefined"
     :class="resolvedClass"
+    :data-state="isDone ? 'done' : undefined"
     :tabindex="isDisabled && !isButton ? -1 : undefined"
     :title="title || undefined"
     v-bind="{ ...elementBindings, ...attrsWithoutClass }"
     @click="handleClick"
   >
     <span v-if="glowing" data-part="glow" :class="GLOW_RING" aria-hidden="true"><span data-part="glow-sweep" :class="GLOW_SWEEP" /></span>
-    <span v-if="loading" :class="[iconClass, spinnerClass]" aria-hidden="true" />
-    <slot v-else-if="hasIconSlot" name="icon"><IconNode /></slot>
+    <span v-if="reservesSlot" class="inline-grid size-4 shrink-0 place-items-center" data-part="icon-slot">
+      <svg v-if="isDone" :class="DONE_ICON" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-part="done-icon"><path d="M3.5 8.5l3 3 6-6.5" /></svg>
+      <span v-else-if="loading" :class="[iconClass, spinnerClass]" aria-hidden="true" />
+      <slot v-else-if="hasIconSlot" name="icon"><IconNode /></slot>
+    </span>
+    <template v-else>
+      <span v-if="loading" :class="[iconClass, spinnerClass]" aria-hidden="true" />
+      <slot v-else-if="hasIconSlot" name="icon"><IconNode /></slot>
+    </template>
     <slot name="left" />
     <slot />
     <slot name="right" />
+    <span v-if="isDone" class="sr-only" data-part="done-text">{{ config.t('ispa.button.done', 'Done') }}</span>
   </component>
 </template>

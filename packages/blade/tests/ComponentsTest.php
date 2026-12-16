@@ -463,6 +463,72 @@ class ComponentsTest extends TestCase
         $this->assertSame('', trim($overlay->textContent));
     }
 
+    public function test_button_without_done_renders_as_before(): void
+    {
+        $html = $this->render('<x-ispa::button variant="primary" loading>Save</x-ispa::button>');
+        $this->assertStringNotContainsString('icon-slot', $html);
+        $this->assertStringNotContainsString('x-data', $html);
+        $this->assertStringNotContainsString('data-state', $html);
+        $this->assertStringNotContainsString('done-text', $html);
+    }
+
+    public function test_button_done_shows_the_check_the_success_tone_and_a_hidden_done_text(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::button variant="primary" :done="true">Save</x-ispa::button>'));
+        $root = $dom->query('//body/*')->item(0);
+        $this->assertSame('done', $root->getAttribute('data-state'));
+        $this->assertStringContainsString('bg-success text-white', $root->getAttribute('class'));
+        $this->assertStringNotContainsString('bg-primary', $root->getAttribute('class'));
+        $this->assertFalse($dom->query('//*[@data-part="done-icon"]')->item(0)->hasAttribute('hidden'));
+        $this->assertSame('true', $dom->query('//*[@data-part="done-icon"]')->item(0)->getAttribute('aria-hidden'));
+        $this->assertStringContainsString('expressive:animate-icon-pop', $dom->query('//*[@data-part="done-icon"]')->item(0)->getAttribute('class'));
+        $text = $dom->query('//*[@data-part="done-text"]')->item(0);
+        $this->assertSame('Done', trim($text->textContent));
+        $this->assertStringContainsString('sr-only', $text->getAttribute('class'));
+        $this->assertFalse($text->hasAttribute('hidden'));
+        $this->assertTrue($dom->query('//*[@data-part="icon"]')->item(0)->hasAttribute('hidden'), 'the page icon makes way for the check');
+
+        // Each variant takes the tone of its own style; a disabled button keeps its look.
+        $tone = fn (string $attributes) => $this->root($this->render('<x-ispa::button done '.$attributes.'>Save</x-ispa::button>'))->getAttribute('class');
+        $this->assertStringContainsString('inset-ring-success', $tone('variant="default"'));
+        $this->assertStringContainsString('text-success-ink', $tone('variant="ghost"'));
+        $this->assertStringContainsString('bg-success-soft text-success-ink', $tone('variant="blue"'));
+        $this->assertStringContainsString('bg-success text-white', $tone('variant="solid-cyan"'));
+        $this->assertStringNotContainsString('bg-success', $tone('variant="primary" disabled'));
+    }
+
+    public function test_button_with_done_or_done_for_reserves_one_icon_slot_in_every_state(): void
+    {
+        foreach (['done' => '<x-ispa::button :done="false">Save</x-ispa::button>', 'done-for' => '<x-ispa::button :done-for="2000">Save</x-ispa::button>', 'loading' => '<x-ispa::button :done="false" loading>Save</x-ispa::button>', 'done on' => '<x-ispa::button done>Save</x-ispa::button>'] as $name => $markup) {
+            $dom = $this->dom($this->render($markup));
+            $slot = $dom->query('//*[@data-part="icon-slot"]')->item(0);
+            $this->assertNotNull($slot, $name);
+            $this->assertStringContainsString('size-4', $slot->getAttribute('class'), $name);
+            $this->assertStringContainsString('shrink-0', $slot->getAttribute('class'), $name);
+            $this->assertSame(1, $dom->query('//*[@data-part="done-icon"]')->length, $name);
+        }
+        $idle = $this->dom($this->render('<x-ispa::button :done="false">Save</x-ispa::button>'));
+        $this->assertTrue($idle->query('//*[@data-part="done-icon"]')->item(0)->hasAttribute('hidden'));
+        $this->assertNull($idle->query('//body/*')->item(0)->attributes->getNamedItem('data-state'));
+        $this->assertTrue($idle->query('//*[@data-part="done-text"]')->item(0)->hasAttribute('hidden'));
+        $loading = $this->dom($this->render('<x-ispa::button :done="false" loading>Save</x-ispa::button>'));
+        $this->assertStringContainsString('animate-spin', $loading->query('//*[@data-part="icon-slot"]//span[contains(@class,"i-button__icon")]')->item(0)->getAttribute('class'));
+        $own = $this->dom($this->render('<x-ispa::button :done="false" :icon="new \Illuminate\Support\HtmlString(\'<i data-own></i>\')">Save</x-ispa::button>'));
+        $this->assertSame(1, $own->query('//*[@data-part="icon-slot"]//i[@data-own]')->length);
+    }
+
+    public function test_button_done_script_gets_both_looks_and_the_translated_string(): void
+    {
+        app()->setLocale('vi');
+        $html = $this->render('<x-ispa::button variant="primary" :done-for="1500">Lưu</x-ispa::button>');
+        $this->assertStringContainsString('ispaButtonDone(', $html);
+        $this->assertStringContainsString('Đã xong', $html);
+        $data = html_entity_decode($this->root($html)->getAttribute('x-data'));
+        $this->assertStringContainsString('\u0022doneFor\u0022:1500', $data);
+        $this->assertStringContainsString('bg-success', $data);
+        $this->assertStringContainsString('bg-primary', $data);
+    }
+
     public function test_button_glow_is_off_by_default_and_adds_only_depth_classes_when_on(): void
     {
         $off = $this->render('<x-ispa::button variant="primary">Start free</x-ispa::button>');

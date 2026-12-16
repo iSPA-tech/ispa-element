@@ -2,7 +2,7 @@
 id: button
 status: beta
 summary: Action button that also renders as a link, with colour variants, five sizes and a loading state.
-anatomy: [root, spinner, icon, left, label, right, glow, glow-sweep]
+anatomy: [root, spinner, icon, icon-slot, done-icon, done-text, left, label, right, glow, glow-sweep]
 api:
   props:
     variant:
@@ -24,9 +24,11 @@ api:
     ghost: { type: boolean, default: false }
     icon: { type: object | function, default: null }
     glow: { type: boolean, default: false }
+    done: { type: boolean }
+    doneFor: { type: number, default: 0 }
   slots: [icon, left, default, right]
-  events: [click]
-states: [idle, hover, focus-visible, disabled, loading]
+  events: [click, update:done]
+states: [idle, hover, focus-visible, disabled, loading, done]
 keyboard:
   - { keys: [Enter, Space], action: activate the button }
   - { keys: [Enter], action: follow the link when rendered as a link }
@@ -49,8 +51,14 @@ motion:
     duration: 4s
     curve: linear
     reduced: static ring
+  - part: done-icon
+    property: [scale, opacity]
+    duration: 150ms
+    curve: spring
+    reduced: swaps at once
 footprint: { width: fluid, height: '24px xs, 28px sm, 32px base, 36px md, 40px lg' }
-strings: {}
+strings:
+  ispa.button.done: Done
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 ---
@@ -76,6 +84,21 @@ coloured background. Other variants ignore both.
 
 The `icon` slot, or the `icon` prop with a VNode or a component (`:icon="h(SaveOutlined)"`), sits before the
 label. While `loading`, the spinner takes its place.
+
+## Done
+
+`done` marks the action as finished. A check icon takes the place of the icon (or of the spinner), the button gets
+`data-state="done"` and turns the success tone of its variant: filled green for `primary` and `solid-*`, a green edge
+and text for `default`, `dashed`, green text for `ghost`, `text` and `link`, and the soft green fill for every other
+variant. The label stays, and a visually hidden "Done" is added after it so the new state is in the button's name. A
+disabled button keeps its disabled look.
+
+- The page sets `done`, then clears it. `doneFor` (milliseconds, `0` by default) makes the button ask for that with
+  `update:done` with `false` after that time, so `v-model:done` with `done-for="2000"` is a flash of confirmation.
+- The width does not change between idle, loading and done. Passing `done` (even as `false`) or `doneFor` puts the
+  icon in a fixed 16px slot that is always there, empty when there is no icon, and the spinner, the page's icon and the
+  check all draw inside it. Without either prop the button renders exactly as before and the slot is not reserved.
+- The check grows in from 60% over 150ms under the expressive motion preset; otherwise it appears at once.
 
 ## Rendered element
 
