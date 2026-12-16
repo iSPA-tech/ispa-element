@@ -24,7 +24,7 @@ abstract class TestCase extends Orchestra
         // Table and tree.
         'table', 'tree',
         // Navigation, media and content.
-        'breadcrumb', 'image', 'text-effect', 'copy-button', 'code-block', 'theme-switch', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial', 'lightbox', 'toc', 'banner', 'action-bar', 'rating-summary', 'command-palette', 'plan-compare', 'otp-input', 'back-to-top', 'countdown', 'network-status', 'read-more', 'editable-text', 'share-button', 'float-button', 'ticker', 'embed', 'save-status', 'announcement-pill', 'qr-code', 'reading-progress', 'sticky-header', 'password-strength', 'compare-slider', 'usage-meter', 'backdrop',
+        'breadcrumb', 'image', 'text-effect', 'copy-button', 'code-block', 'theme-switch', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial', 'lightbox', 'toc', 'banner', 'action-bar', 'rating-summary', 'command-palette', 'plan-compare', 'otp-input', 'back-to-top', 'countdown', 'network-status', 'read-more', 'editable-text', 'share-button', 'float-button', 'ticker', 'embed', 'language-switch', 'save-status', 'announcement-pill', 'qr-code', 'reading-progress', 'sticky-header', 'password-strength', 'compare-slider', 'usage-meter', 'backdrop',
         // Pickers, cascader and upload.
         'date-picker', 'range-picker', 'time-picker', 'time-range-picker', 'cascader', 'upload',
     ];
@@ -168,6 +168,7 @@ abstract class TestCase extends Orchestra
             'logo-marquee' => "<x-ispa::logo-marquee {$attributes}><img src=\"/a.svg\" alt=\"Acme\" /></x-ispa::logo-marquee>",
             'ticker' => "<x-ispa::ticker :items=\"[['label' => 'Admissions open', 'href' => '/admissions', 'meta' => '12/12'], ['label' => 'Holiday schedule']]\" {$attributes} />",
             'embed' => "<x-ispa::embed src=\"https://www.youtube.com/watch?v=dQw4w9WgXcQ\" title=\"Welcome film\" {$attributes} />",
+            'language-switch' => "<x-ispa::language-switch :items=\"[['code' => 'vi', 'label' => 'Tiếng Việt', 'href' => '/vi', 'current' => true], ['code' => 'en', 'label' => 'English', 'href' => '/en']]\" {$attributes} />",
         };
     }
 }

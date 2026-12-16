@@ -28,6 +28,7 @@ return [
     'float_button' => ['label' => 'Contact', 'close' => 'Close'],
     'ticker' => ['label' => 'Latest news', 'pause' => 'Pause', 'play' => 'Play'],
     'embed' => ['video' => 'Video', 'map' => 'Map', 'content' => 'Embedded content', 'play' => 'Play video: {title}', 'show_map' => 'Show map: {title}', 'show' => 'Show content: {title}', 'open_map' => 'Open in Google Maps'],
+    'language_switch' => ['label' => 'Language'],
     'back_to_top' => ['label' => 'Back to top'],
     'toc' => ['title' => 'On this page', 'toggle' => 'Show contents'],
     'otp_input' => ['label' => 'Verification code'],
