@@ -2,7 +2,7 @@
 id: banner
 status: beta
 summary: The shared frame for an announcement strip, a cookie or consent notice and a corner pop-up, fixed to the window and remembered once dismissed; it carries no legal text.
-anatomy: [root, content, actions, close-button]
+anatomy: [root, content, messages, rotate, actions, close-button]
 api:
   props:
     variant: { type: string, default: announcement, values: [announcement, consent, popup] }
@@ -12,20 +12,27 @@ api:
     dismissFor: { type: number, default: 0 }
     modelValue: { type: boolean, default: true }
     label: { type: string, default: '' }
+    messages: { type: array, default: [] }
+    interval: { type: number, default: 5000 }
   slots: [default, actions]
   events: [update:modelValue, dismiss]
-states: [hidden, visible, hover, focus-visible, dismissed]
+states: [hidden, visible, hover, focus-visible, dismissed, rotating, paused]
 keyboard:
   - { keys: [Escape], action: 'close an announcement or a popup (not a consent notice)' }
-  - { keys: [Enter, Space], action: press the focused button }
+  - { keys: [Enter, Space], action: 'press the focused button: previous, pause or play, next, close or one of your own' }
 aria:
   role: 'region (announcement), dialog (consent, popup)'
-  attributes: [aria-label, aria-modal]
+  attributes: [aria-label, aria-modal, aria-live]
 motion:
   - { part: root, property: [translate, opacity], duration: base, curve: --ease-smooth, reduced: appears at once }
+  - { part: messages, property: [opacity], duration: base, curve: standard, reduced: changes at once }
 footprint: { width: fluid, height: 'its content; always fixed to the window, never in the page flow' }
 strings:
   ispa.banner.close: Close
+  ispa.banner.pause: Pause
+  ispa.banner.play: Play
+  ispa.banner.previous: Previous message
+  ispa.banner.next: Next message
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 ---
@@ -52,6 +59,24 @@ notice is only as compliant as the copy and the buttons you put in it.
   the buttons.
 - `modelValue` is whether it is open (`v-model`).
 
+## Rotating messages
+
+`messages` is a list of plain-text strings (Blade takes it as an array prop; text is escaped, so markup is not
+allowed) that replaces the default slot. One message is rendered as it is. Two or more rotate one at a time every
+`interval` milliseconds (default `5000`, at least `1000`), and the banner shows previous and next buttons and a pause
+button.
+
+- All messages sit in one grid cell, so the banner is as tall as the longest and nothing moves when it changes.
+  Only the current message is visible and read: the others are `visibility: hidden`.
+- Rotation waits while the pointer is over the banner, while the focus is inside it and while the page is in the
+  background, then counts a full `interval` again. The pause button stops it until it is pressed again; the label
+  changes between Pause and Play (WCAG 2.2.2).
+- Under reduced motion nothing rotates and the pause button is not shown. Previous and next still work, so the
+  messages are a manual list.
+- There is no live region while it rotates by itself. When the person presses previous or next, a polite live text
+  says the new message once.
+- A dismissed or closed banner does not rotate.
+
 ## Expressive
 
-Under `data-motion="expressive"` the banner slides in from its edge and fades in over 200ms.
+Under `data-motion="expressive"` the banner slides in from its edge and fades in over 200ms, and a rotating message crossfades with `opacity` over 200ms; without it the message changes at once.

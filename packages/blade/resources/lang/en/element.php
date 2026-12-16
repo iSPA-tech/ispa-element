@@ -34,7 +34,7 @@ return [
     'rating_summary' => ['reviews' => '{count} reviews', 'stars' => '{n} stars', 'clear' => 'Clear filter'],
     'action_bar' => ['unsaved' => 'You have unsaved changes', 'selected' => '{n} selected'],
     'checkbox_group' => ['max' => 'You can choose up to {max}'],
-    'banner' => ['close' => 'Close'],
+    'banner' => ['close' => 'Close', 'pause' => 'Pause', 'play' => 'Play', 'previous' => 'Previous message', 'next' => 'Next message'],
     'empty' => ['title' => 'Nothing here yet'],
     'tag' => ['close' => 'Close'],
     'list' => ['empty' => 'No data'],

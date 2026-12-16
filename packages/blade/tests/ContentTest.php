@@ -379,6 +379,49 @@ class ContentTest extends TestCase
         $this->assertStringContainsString('\\u0022days\\u0022:1', $popup->getAttribute('x-data'));
     }
 
+    public function test_banner_rotating_messages_are_all_in_the_markup_with_controls(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::banner :messages="[\'Free shipping\', \'New range <b>\', \'Book a visit\']" :interval="2500" />'));
+        $items = iterator_to_array($dom->query('//*[@data-part="messages"]/p'));
+        $this->assertSame(['Free shipping', 'New range <b>', 'Book a visit'], array_map(fn (\DOMElement $p) => trim($p->textContent), $items));
+        $this->assertSame(['true', 'false', 'false'], array_map(fn (\DOMElement $p) => $p->getAttribute('data-current'), $items));
+        $this->assertStringContainsString('data-[current=false]:invisible', $items[1]->getAttribute('class'));
+        $this->assertSame(0, $dom->query('//*[@data-part="messages"]//b')->length, 'messages are escaped text');
+        $this->assertSame('polite', $dom->query('//*[@data-part="live"]')->item(0)->getAttribute('aria-live'));
+        $this->assertSame('', trim($dom->query('//*[@data-part="live"]')->item(0)->textContent));
+        $this->assertSame('Previous message', $dom->query('//button[@data-part="previous"]')->item(0)->getAttribute('aria-label'));
+        $this->assertSame('Next message', $dom->query('//button[@data-part="next"]')->item(0)->getAttribute('aria-label'));
+        $this->assertSame('Pause', $dom->query('//button[@data-part="toggle"]')->item(0)->getAttribute('aria-label'));
+        $this->assertTrue($dom->query('//button[@data-part="toggle"]')->item(0)->hasAttribute('hidden'), 'the script shows it, never under reduced motion');
+        $data = html_entity_decode($dom->query('//body/*')->item(0)->getAttribute('x-data'));
+        $this->assertStringContainsString('\u0022interval\u0022:2500', $data);
+        $this->assertStringContainsString('\u0022messages\u0022', $data);
+    }
+
+    public function test_banner_with_one_message_has_no_controls_and_the_interval_has_a_floor(): void
+    {
+        $one = $this->dom($this->render('<x-ispa::banner :messages="[\'Only one\']" />'));
+        $this->assertSame('Only one', trim($one->query('//*[@data-part="messages"]/p')->item(0)->textContent));
+        $this->assertSame(0, $one->query('//*[@data-part="rotate"]')->length);
+        $this->assertSame(0, $one->query('//*[@data-part="live"]')->length);
+
+        $fast = $this->dom($this->render('<x-ispa::banner :messages="[\'a\', \'b\']" :interval="10" />'));
+        $this->assertStringContainsString('\u0022interval\u0022:1000', html_entity_decode($fast->query('//body/*')->item(0)->getAttribute('x-data')));
+
+        // Messages replace the slot; without them the slot stays.
+        $slot = $this->dom($this->render('<x-ispa::banner>Plain text</x-ispa::banner>'));
+        $this->assertSame(0, $slot->query('//*[@data-part="messages"]')->length);
+        $this->assertStringContainsString('Plain text', $slot->query('//*[@data-part="content"]')->item(0)->textContent);
+    }
+
+    public function test_banner_rotation_strings_are_in_vietnamese(): void
+    {
+        app()->setLocale('vi');
+        $dom = $this->dom($this->render('<x-ispa::banner :messages="[\'a\', \'b\']" />'));
+        $this->assertSame('Thông báo sau', $dom->query('//button[@data-part="next"]')->item(0)->getAttribute('aria-label'));
+        $this->assertSame('Tạm dừng', $dom->query('//button[@data-part="toggle"]')->item(0)->getAttribute('aria-label'));
+    }
+
     public function test_banner_actions_slot_and_close_button(): void
     {
         $html = $this->render('<x-ispa::banner variant="consent">Cookies.<x-slot:actions><button type="button" x-on:click="close()">OK</button></x-slot:actions></x-ispa::banner>');
