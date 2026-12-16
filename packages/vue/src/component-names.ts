@@ -100,6 +100,7 @@ export const COMPONENT_NAMES = [
   'ITextEffect',
   'ITextarea',
   'IThemeSwitch',
+  'ITicker',
   'ITimePicker',
   'ITimeRangePicker',
   'ITimeline',

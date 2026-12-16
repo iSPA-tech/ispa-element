@@ -26,6 +26,7 @@ return [
     'editable_text' => ['edit' => 'Sửa {label}', 'save' => 'Lưu', 'cancel' => 'Hủy', 'required' => 'Bạn chưa nhập nội dung', 'saving' => 'Đang lưu…'],
     'share_button' => ['label' => 'Chia sẻ', 'copy' => 'Sao chép liên kết', 'copied' => 'Đã sao chép liên kết', 'email' => 'Email'],
     'float_button' => ['label' => 'Liên hệ', 'close' => 'Đóng'],
+    'ticker' => ['label' => 'Tin mới nhất', 'pause' => 'Tạm dừng', 'play' => 'Phát'],
     'back_to_top' => ['label' => 'Lên đầu trang'],
     'toc' => ['title' => 'Trong trang này', 'toggle' => 'Hiện mục lục'],
     'otp_input' => ['label' => 'Mã xác minh'],
