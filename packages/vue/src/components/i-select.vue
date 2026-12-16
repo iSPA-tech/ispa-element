@@ -14,7 +14,7 @@ import { useIspaConfig } from '../config'
 import { CONTROL_HEIGHT, controlSize, FIELD_BOX, FIELD_DISABLED, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, fieldWidth, NATIVE_CONTROL_RESET } from '../control-size'
 import { useFormField } from '../form-field'
 import { CLOSE_ICON } from '../icons'
-import { entriesFromData, entriesFromSlot, type FieldNames, type SelectEntry, type SelectValue } from '../select-options'
+import { entriesFromData, entriesFromSlot, entryAvatar, entryDescription, initialsOf, isRichEntry, type FieldNames, type SelectEntry, type SelectValue } from '../select-options'
 import ISelectOptGroup from './i-select-opt-group.vue'
 import ISelectOption from './i-select-option.vue'
 
@@ -64,7 +64,6 @@ const config = useIspaConfig()
 const field = useFormField()
 const id = useId()
 
-const ROW = 32
 const VIEWPORT = 256
 /** Above this many options only the rows near the scroll position are in the document. */
 const VIRTUAL_FROM = 200
@@ -91,6 +90,9 @@ const isOption = (type: unknown) => type === ISelectOption
 const isGroup = (type: unknown) => type === ISelectOptGroup
 /** Every option, from the prop or from the children. Reading the slot here tracks what it depends on. */
 const entries = computed<SelectEntry[]>(() => (props.options ? entriesFromData(props.options, props.fieldNames) : entriesFromSlot(slots.default?.() ?? [], isOption, isGroup)))
+/** Every row has the same height, which the long-list window counts on: 48px when any option has a second line or an avatar. */
+const rich = computed(() => entries.value.some(isRichEntry))
+const ROW = computed(() => (rich.value ? 48 : 32))
 const byValue = computed(() => new Map(entries.value.map((entry) => [entry.value, entry])))
 
 const unwrap = (item: SelectValue | Labeled): SelectValue => (item !== null && typeof item === 'object' ? item.value : item)
@@ -115,7 +117,10 @@ const matches = (entry: SelectEntry, text: string) => {
   if (typeof props.filterOption === 'function') return props.filterOption(text, entry.raw)
   const prop = props.optionFilterProp === 'children' ? 'label' : props.optionFilterProp
   const source = prop === 'label' ? entry.label : prop === 'value' ? entry.value : entry.raw[prop]
-  return String(source ?? '').toLowerCase().includes(text.toLowerCase())
+  const needle = text.toLowerCase()
+  if (String(source ?? '').toLowerCase().includes(needle)) return true
+  // An option with a second line or an avatar is also found by its label and by its description (a username).
+  return isRichEntry(entry) && `${entry.label}\n${entryDescription(entry)}`.toLowerCase().includes(needle)
 }
 /** The options in the list: filtered by the typed text, and in tags mode with that text offered first. */
 const visible = computed<SelectEntry[]>(() => {
@@ -163,7 +168,7 @@ const stopListbox = listbox.subscribe((index) => {
 // The window is counted in rows (headings included), by a second controller that only does that arithmetic.
 const rowBox = createListbox({ count: () => rows.value.length, onSelect: () => {} })
 const virtual = computed(() => visible.value.length > VIRTUAL_FROM)
-const slice = computed(() => (virtual.value ? rowBox.window(scrollTop.value, VIEWPORT, ROW) : { start: 0, end: rows.value.length, before: 0, after: 0 }))
+const slice = computed(() => (virtual.value ? rowBox.window(scrollTop.value, VIEWPORT, ROW.value) : { start: 0, end: rows.value.length, before: 0, after: 0 }))
 const shown = computed(() => rows.value.slice(slice.value.start, slice.value.end))
 
 /** Bring the active option into view. */
@@ -172,10 +177,10 @@ function reveal() {
   if (!el || active.value < 0) return
   const row = rowOfOption.value.get(active.value)
   if (row === undefined) return
-  const top = row * ROW
+  const top = row * ROW.value
   const view = el.clientHeight || VIEWPORT
   if (top < el.scrollTop) el.scrollTop = top
-  else if (top + ROW > el.scrollTop + view) el.scrollTop = top + ROW - view
+  else if (top + ROW.value > el.scrollTop + view) el.scrollTop = top + ROW.value - view
   scrollTop.value = el.scrollTop
 }
 
@@ -210,7 +215,7 @@ watch(isOpen, async (now) => {
     const at = search.value.trim() ? visible.value.findIndex((entry) => !entry.disabled) : multiple.value ? -1 : visible.value.findIndex((entry) => isChosen(entry) && !entry.disabled)
     listbox.setActive(at)
     active.value = listbox.active
-    scrollTop.value = virtual.value && at >= 0 ? Math.max(0, (rowOfOption.value.get(at) ?? 0) * ROW - VIEWPORT / 2) : 0
+    scrollTop.value = virtual.value && at >= 0 ? Math.max(0, (rowOfOption.value.get(at) ?? 0) * ROW.value - VIEWPORT / 2) : 0
     await nextTick()
     const el = panel.value
     if (!el || !root.value) return
@@ -418,6 +423,10 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
       <template v-if="multiple">
         <span v-for="entry in shownTags" :key="String(entry.value)" class="inline-flex h-6 max-w-full items-center gap-1 rounded-sm bg-surface-sunken pl-2 pr-1 text-xs text-ink" data-part="tag">
           <slot name="tagRender" v-bind="{ label: entry.label, value: entry.value, closable: !disabled, option: entry.raw, onClose: () => remove(entry) }">
+            <template v-if="entryAvatar(entry) !== null">
+              <img v-if="entryAvatar(entry)" :src="entryAvatar(entry)!" alt="" class="-ml-1 size-4 shrink-0 rounded-full object-cover" loading="lazy" data-part="tag-avatar" />
+              <span v-else class="-ml-1 grid size-4 shrink-0 place-items-center rounded-full bg-primary-soft text-[8px] font-semibold text-primary-ink" aria-hidden="true" data-part="tag-avatar">{{ initialsOf(entry.label) }}</span>
+            </template>
             <span class="truncate"><OptionContent :entry="entry" /></span>
             <button
               v-if="!disabled"
@@ -514,12 +523,13 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
         -->
         <div v-else :style="virtual ? { boxSizing: 'border-box', height: `${rows.length * ROW}px`, paddingTop: `${slice.before}px` } : undefined" role="presentation" data-part="rows">
           <template v-for="row in shown" :key="row.key">
-            <div v-if="row.kind === 'group'" class="flex h-8 items-center px-3 text-xs text-ink-faint" role="presentation" data-part="group">{{ row.label }}</div>
+            <div v-if="row.kind === 'group'" class="flex items-center px-3 text-xs text-ink-faint" :class="rich ? 'h-12' : 'h-8'" role="presentation" data-part="group">{{ row.label }}</div>
             <div
               v-else
               :id="optionId(row.index)"
-              class="flex h-8 cursor-pointer items-center gap-2 rounded-md px-3"
+              class="flex cursor-pointer items-center gap-2 rounded-md px-3"
               :class="[
+                rich ? 'h-12' : 'h-8',
                 row.entry.disabled ? 'cursor-not-allowed text-ink-faint' : null,
                 row.index === active && !row.entry.disabled ? 'bg-surface-sunken' : null,
                 isChosen(row.entry) ? 'bg-primary-soft font-semibold' : null,
@@ -528,6 +538,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
               ]"
               :style="row.index < STAGGER_LIMIT ? { '--i': row.index } : undefined"
               role="option"
+              :aria-label="isRichEntry(row.entry) && !slots.option && entryDescription(row.entry) ? `${row.entry.label}, ${entryDescription(row.entry)}` : undefined"
               :aria-selected="isChosen(row.entry) ? 'true' : 'false'"
               :aria-disabled="row.entry.disabled ? 'true' : undefined"
               :aria-setsize="virtual ? visible.length : undefined"
@@ -535,7 +546,15 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
               @mousemove="listbox.setActive(row.index)"
               @click="choose(row.entry)"
             >
-              <span class="min-w-0 flex-1 truncate"><OptionContent :entry="row.entry" row /></span>
+              <template v-if="isRichEntry(row.entry) && !slots.option">
+                <img v-if="entryAvatar(row.entry)" :src="entryAvatar(row.entry)!" alt="" class="size-6 shrink-0 rounded-full object-cover" loading="lazy" data-part="option-avatar" />
+                <span v-else-if="entryAvatar(row.entry) !== null" class="grid size-6 shrink-0 place-items-center rounded-full bg-primary-soft text-[10px] font-semibold text-primary-ink" aria-hidden="true" data-part="option-avatar">{{ initialsOf(row.entry.label) }}</span>
+                <span class="min-w-0 flex-1">
+                  <span class="block truncate" data-part="option-label"><OptionContent :entry="row.entry" row /></span>
+                  <span v-if="entryDescription(row.entry)" class="block truncate text-xs font-normal text-ink-muted" data-part="option-description">{{ entryDescription(row.entry) }}</span>
+                </span>
+              </template>
+              <span v-else class="min-w-0 flex-1 truncate"><OptionContent :entry="row.entry" row /></span>
               <svg v-if="multiple && isChosen(row.entry)" class="size-3.5 shrink-0 text-primary-ink" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M3.5 8.5l3 3 6-6.5" />
               </svg>
