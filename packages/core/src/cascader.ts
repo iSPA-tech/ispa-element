@@ -1,7 +1,7 @@
 /**
  * Tree logic for the cascader, without any DOM: options read through `fieldNames`, a path of values found in the tree,
  * a search over the labels along a path, and the checked set of a multiple cascader (a full branch is reported as
- * its parent, as ant-design does).
+ * its parent).
  */
 
 export type CascaderFieldNames = { label?: string; value?: string; children?: string }

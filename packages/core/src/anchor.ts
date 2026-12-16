@@ -1,6 +1,6 @@
 import { autoUpdate, computePosition, flip, offset as offsetBy, shift, type Placement as FloatingPlacement } from '@floating-ui/dom'
 
-/** Where the floating element sits, in floating-ui names (`top-start`) or ant-design names (`topLeft`). */
+/** Where the floating element sits, in floating-ui names (`top-start`) or 0.x names (`topLeft`). */
 export type Placement =
   | FloatingPlacement
   | 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight' | 'leftTop' | 'leftBottom' | 'rightTop' | 'rightBottom'

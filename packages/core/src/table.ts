@@ -1,7 +1,7 @@
 import { createTable, getCoreRowModel, getSortedRowModel, type Row, type TableOptionsResolved } from '@tanstack/table-core'
 import { getValue, toNamePath, type NamePath } from './validate.ts'
 
-/** ant-design's sort orders. */
+/** The sort orders. */
 export type SortOrder = 'ascend' | 'descend' | null
 
 /** A row key: a field of the record, or a function of the record and its index. */
@@ -33,14 +33,14 @@ export function sortRecords<T>(records: T[], compare: ((a: T, b: T) => number) |
     renderFallbackValue: null,
   }
   const table = createTable(options)
-  // tanstack sorts descending by inverting the compare and keeps equal rows in their order, as ant-design does.
+  // tanstack sorts descending by inverting the compare and keeps equal rows in their order.
   return table.getSortedRowModel().rows.map((row) => row.original)
 }
 
 export type PageState = { current: number; pageSize: number; total?: number }
 
 /**
- * The records of the current page, as ant-design-vue 4.2.6 cuts them: with a `total` above the number of records
+ * The records of the current page, as the 0.x table cuts them: with a `total` above the number of records
  * (a server page), the records are the page as they are unless there are more than a page of them; otherwise the
  * page is cut from the records.
  */
@@ -53,7 +53,7 @@ export function pageRecords<T>(records: T[], page: PageState | false): T[] {
   return records.slice(start, start + pageSize)
 }
 
-/** The next sort order of a column header click: ascend, descend, then none (ant-design's default directions). */
+/** The next sort order of a column header click: ascend, descend, then none (the default directions). */
 export function nextSortOrder(current: SortOrder, directions: SortOrder[] = ['ascend', 'descend']): SortOrder {
   const cycle = [...directions, null]
   return cycle[(cycle.indexOf(current) + 1) % cycle.length] ?? null
