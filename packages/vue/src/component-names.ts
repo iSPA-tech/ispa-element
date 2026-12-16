@@ -55,6 +55,7 @@ export const COMPONENT_NAMES = [
   'IMenuDivider',
   'IMenuItem',
   'IModal',
+  'INetworkStatus',
   'INotification',
   'IOtpInput',
   'IPagination',

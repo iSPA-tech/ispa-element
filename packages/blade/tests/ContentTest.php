@@ -1220,5 +1220,32 @@ class ContentTest extends TestCase
         $this->assertStringNotContainsString('nonce', $html);
         $this->assertStringContainsString('<script nonce="abc123">', $this->render('<x-ispa::theme-head nonce="abc123" />'));
     }
-}
 
+    public function test_network_status_is_a_status_element_with_the_bar_hidden_until_the_script_shows_it(): void
+    {
+        $html = $this->render('<x-ispa::network-status />');
+        $dom = $this->dom($html);
+        $root = $this->root($html);
+        $this->assertSame('status', $root->getAttribute('role'));
+        $this->assertSame('online', $root->getAttribute('data-state'));
+        $this->assertStringContainsString('ispaNetworkStatus(', $root->getAttribute('x-data'));
+        $bar = $dom->query('//*[@data-part="bar"]')->item(0);
+        $this->assertTrue($bar->hasAttribute('hidden'));
+        $this->assertContains('bottom-[calc(1rem+env(safe-area-inset-bottom))]', explode(' ', $bar->getAttribute('class')));
+        $this->assertSame(['You are offline. Changes may not be saved.', 'Back online'], array_map(fn ($n) => trim($n->textContent), iterator_to_array($dom->query('//*[@data-part="message"]'))));
+        $this->assertSame('true', $dom->query('//*[@data-part="dot"]')->item(0)->getAttribute('aria-hidden'));
+        $this->assertSame(0, $dom->query('//a | //button | //*[@tabindex]')->length);
+    }
+
+    public function test_network_status_placement_top_and_the_texts_follow_the_language(): void
+    {
+        $top = $this->dom($this->render('<x-ispa::network-status placement="top" />'))->query('//*[@data-part="bar"]')->item(0);
+        $this->assertContains('top-4', explode(' ', $top->getAttribute('class')));
+        $this->assertStringNotContainsString('safe-area', $top->getAttribute('class'));
+
+        app()->setLocale('vi');
+        $vi = $this->render('<x-ispa::network-status />');
+        $this->assertStringContainsString('Bạn đang ngoại tuyến. Thay đổi có thể chưa được lưu.', $vi);
+        $this->assertStringContainsString('Đã có mạng trở lại', $vi);
+    }
+}

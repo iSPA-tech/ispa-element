@@ -21,6 +21,7 @@ return [
     'theme_switch' => ['label' => 'Theme', 'light' => 'Light', 'dark' => 'Dark', 'system' => 'System'],
     'save_status' => ['saving' => 'Saving…', 'saved' => 'Saved', 'saved_at' => 'Saved {time}', 'error' => 'Could not save', 'retry' => 'Retry'],
     'qr_code' => ['label' => 'QR code', 'download' => 'Download', 'error' => 'This text is too long for a QR code'],
+    'network_status' => ['offline' => 'You are offline. Changes may not be saved.', 'online' => 'Back online'],
     'back_to_top' => ['label' => 'Back to top'],
     'toc' => ['title' => 'On this page', 'toggle' => 'Show contents'],
     'otp_input' => ['label' => 'Verification code'],
