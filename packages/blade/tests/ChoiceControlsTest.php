@@ -295,6 +295,30 @@ class ChoiceControlsTest extends TestCase
         $this->assertSame(2, $off->query('//input[@disabled]')->length);
     }
 
+    public function test_radio_group_cards_wrap_a_native_radio_with_description_and_extra(): void
+    {
+        $options = "[['label' => 'Starter', 'value' => 'starter', 'description' => 'For one site', 'extra' => '99.000đ'], ['label' => 'Pro', 'value' => 'pro'], ['label' => 'Agency', 'value' => 'agency', 'disabled' => true]]";
+        $dom = $this->dom($this->render("<x-ispa::radio-group option-type=\"card\" :cols=\"3\" name=\"plan\" model-value=\"pro\" :options=\"{$options}\" />"));
+        $root = $dom->query('//body/*')->item(0);
+        $this->assertSame('radiogroup', $root->getAttribute('role'));
+        $this->assertStringContainsString('--cols: 3', $root->getAttribute('style'));
+        $this->assertStringContainsString('grid-cols-1', $root->getAttribute('class'));
+        $cards = iterator_to_array($dom->query('//label[@data-part="card"]'));
+        $this->assertCount(3, $cards);
+        $radios = iterator_to_array($dom->query('//label[@data-part="card"]/input[@type="radio"]'));
+        $this->assertSame([false, true, false], array_map(fn (DOMElement $r) => $r->hasAttribute('checked'), $radios));
+        $this->assertSame([false, false, true], array_map(fn (DOMElement $r) => $r->hasAttribute('disabled'), $radios));
+        $this->assertSame(['plan'], array_values(array_unique(array_map(fn (DOMElement $r) => $r->getAttribute('name'), $radios))));
+        $this->assertSame('For one site', trim($dom->query('//span[@data-part="description"]')->item(0)->textContent));
+        $this->assertSame('99.000đ', trim($dom->query('//span[@data-part="extra"]')->item(0)->textContent));
+        $this->assertSame(1, $dom->query('//span[@data-part="extra"]')->length);
+
+        // Fewer than one column is one column; plain options draw no cards.
+        $one = $this->dom($this->render('<x-ispa::radio-group option-type="card" :cols="0" :options="[\'a\']" />'));
+        $this->assertStringContainsString('--cols: 1', $one->query('//body/*')->item(0)->getAttribute('style'));
+        $this->assertSame(0, $this->dom($this->render('<x-ispa::radio-group :options="[\'a\']" />'))->query('//label[@data-part="card"]')->length);
+    }
+
     public function test_radio_buttons_are_segments_in_the_height_of_the_group_size(): void
     {
         $options = "[['label' => '7d', 'value' => 7], ['label' => '30d', 'value' => 30]]";

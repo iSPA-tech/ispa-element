@@ -1,12 +1,12 @@
 <!--
   What it does: Set of radios or joined button segments that holds the one chosen value.
-  How to use it: props modelValue, options, disabled, name, optionType, buttonStyle, size; slots default; events update:modelValue, change.
+  How to use it: props modelValue, options, disabled, name, optionType, buttonStyle, size, cols; slots default; events update:modelValue, change.
   Footprint: fluid, height button segments: 24px xs, 28px sm, 32px base, 36px md, 40px lg.
   Needs: radio, radio-button.
   Docs: https://element.ispa.io/components/radio-group
 -->
 <script setup lang="ts">
-import { ownDisplay } from '../control-size'
+import { NATIVE_CONTROL_RESET, ownDisplay } from '../control-size'
 import { rovingKeys } from '@ispa-tech/element-core'
 import { computed, provide, ref, useId, type PropType } from 'vue'
 import { normalizeOption, RADIO_GROUP, type ChoiceOption, type ChoiceValue } from '../choice-group'
@@ -23,12 +23,14 @@ const props = defineProps({
   disabled: { type: Boolean, default: false },
   /** The name the radios share. One is made up when empty. */
   name: { type: String, default: '' },
-  /** How `options` render: `default` (radios) or `button` (joined segments). */
+  /** How `options` render: `default` (radios), `button` (joined segments) or `card` (a bordered card for each option). */
   optionType: { type: String, default: 'default' },
   /** Button segments: `outline` colours the edge of the chosen one, `solid` fills it. */
   buttonStyle: { type: String, default: 'outline' },
   /** Height of button segments, on the control scale. */
   size: { type: String, default: 'base' },
+  /** Cards: columns from 640px up; one column below. */
+  cols: { type: Number, default: 1 },
 })
 
 const emit = defineEmits(['update:modelValue', 'change'])
@@ -38,6 +40,9 @@ const root = ref<HTMLElement | null>(null)
 const generated = useId()
 const items = computed(() => props.options.map(normalizeOption))
 const asButtons = computed(() => props.optionType === 'button')
+const asCards = computed(() => props.optionType === 'card')
+const columns = computed(() => Math.max(1, Math.floor(props.cols) || 1))
+const radioName = computed(() => props.name || `i-radio-${generated}`)
 
 function select(value: ChoiceValue, event: Event) {
   if (value === props.modelValue) return
@@ -51,7 +56,7 @@ provide(RADIO_GROUP, {
   value: () => props.modelValue,
   select,
   disabled: () => props.disabled,
-  name: () => props.name || `i-radio-${generated}`,
+  name: () => radioName.value,
   size: () => props.size,
   solid: () => props.buttonStyle === 'solid',
 })
@@ -81,14 +86,41 @@ function onKeydown(event: KeyboardEvent) {
 <template>
   <div
     ref="root"
-    class="i-radio-group flex-wrap items-center gap-y-2 [&.flex-col]:items-start"
-    :class="ownDisplay($attrs.class, 'inline-flex')"
+    class="i-radio-group"
+    :class="asCards ? 'grid grid-cols-1 gap-3 sm:[grid-template-columns:repeat(var(--cols),minmax(0,1fr))]' : ['flex-wrap items-center gap-y-2 [&.flex-col]:items-start', ownDisplay($attrs.class, 'inline-flex')]"
+    :style="asCards ? { '--cols': columns } : undefined"
     role="radiogroup"
     :data-option-type="optionType"
     @keydown="onKeydown"
   >
     <slot>
-      <template v-if="asButtons">
+      <template v-if="asCards">
+        <!-- The whole card is the label, so a click anywhere chooses; the radio stays native for the keyboard and forms. -->
+        <label
+          v-for="item in items"
+          :key="String(item.value)"
+          class="i-radio-card flex items-start gap-3 rounded-lg border border-border-strong bg-surface p-4 text-sm text-ink transition-[box-shadow,border-color] duration-fast ease-standard has-checked:border-primary has-checked:ring-2 has-checked:ring-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus has-disabled:bg-surface-sunken has-disabled:text-ink-faint motion-reduce:transition-none"
+          :class="disabled || item.disabled ? 'cursor-not-allowed' : 'cursor-pointer hover:border-primary'"
+          data-part="card"
+        >
+          <input
+            class="mt-0.5 size-4 shrink-0 cursor-[inherit] appearance-none rounded-full bg-surface inset-ring inset-ring-border-strong transition-[box-shadow] duration-fast ease-standard checked:inset-ring-[5px] checked:inset-ring-primary disabled:bg-surface-sunken disabled:checked:inset-ring-border-strong motion-reduce:transition-none"
+            :class="NATIVE_CONTROL_RESET"
+            type="radio"
+            :name="radioName"
+            :value="item.value"
+            :checked="modelValue === item.value"
+            :disabled="disabled || item.disabled"
+            @change="select(item.value, $event)"
+          />
+          <span class="flex min-w-0 flex-1 flex-col gap-1">
+            <span class="font-semibold break-words" data-part="label">{{ item.label }}</span>
+            <span v-if="item.description" class="break-words text-ink-muted" data-part="description">{{ item.description }}</span>
+          </span>
+          <span v-if="item.extra" class="shrink-0 ps-2 font-semibold" data-part="extra">{{ item.extra }}</span>
+        </label>
+      </template>
+      <template v-else-if="asButtons">
         <IRadioButton v-for="item in items" :key="String(item.value)" :value="item.value" :disabled="item.disabled">{{ item.label }}</IRadioButton>
       </template>
       <template v-else>
