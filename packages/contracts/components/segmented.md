@@ -38,11 +38,6 @@ footprint: { width: fixed, height: '28px sm, 36px md' }
 strings: {}
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-segmented
-  props: { value: modelValue, options: options, size: size }
-  events: { change: change }
-  unsupported: [block, vertical, shape, 'option icon', 'option className']
 ---
 
 # Segmented

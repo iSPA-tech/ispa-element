@@ -17,8 +17,6 @@ footprint: { width: fluid }
 strings: {}
 depends_on: []
 gate: []
-replaces:
-  antd: a-menu-divider
 ---
 
 # Menu divider

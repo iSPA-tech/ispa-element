@@ -52,12 +52,6 @@ strings:
   ispa.cascader.remove: Remove
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-cascader
-  props: { value: modelValue, options: options, fieldNames: fieldNames, changeOnSelect: changeOnSelect, multiple: multiple, showSearch: showSearch, allowClear: allowClear, placeholder: placeholder, disabled: disabled, notFoundContent: notFoundContent, size: size, status: status }
-  events: { change: change, search: search, dropdownVisibleChange: dropdownVisibleChange }
-  values: { size: { small: xs, middle: base, large: lg } }
-  unsupported: [filterOption, loadData, displayRender, expandTrigger, maxTagCount, showCheckedStrategy, open, getPopupContainer, popupClassName, dropdownClassName, defaultValue, suffixIcon, bordered, autofocus, expandIcon, dropdownMatchSelectWidth, placement]
 ---
 
 # Cascader

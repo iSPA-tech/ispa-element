@@ -1,7 +1,7 @@
 <!--
   What it does: Placeholder for a list or panel with nothing in it, with an icon, a title, a short explanation and one action.
   How to use it: props icon, title, description, simple; slots action; events none.
-  Footprint: fluid, height 130px with a title only: 100px image area, 8px gap and a 22px title, no vertical padding (the old admin empty state); simple 70px with a 40px image area, as the empty of a table.
+  Footprint: fluid, height 130px with a title only: 100px image area, 8px gap and a 22px title, no vertical padding; simple 70px with a 40px image area, as the empty of a table.
   Needs: icon.
   Docs: https://element.ispa.io/components/empty
 -->

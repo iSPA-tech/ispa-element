@@ -23,17 +23,11 @@ aria:
   role: alert
   attributes: [aria-label]
 motion: []
-footprint: { width: fluid, height: '40px with a message only, 88px with a title and a description, no outer margin (Ant Design Vue 4 alert)' }
+footprint: { width: fluid, height: '40px with a message only, 88px with a title and a description, no outer margin' }
 strings:
   ispa.alert.dismiss: Dismiss
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-alert
-  props: { type: variant, message: message, description: description, showIcon: showIcon, closable: dismissible }
-  events: { close: close }
-  slots: { message: title, description: default, action: action }
-  unsupported: [banner, closeText, closeIcon, icon, afterClose]
 ---
 
 # Alert
@@ -59,12 +53,6 @@ with `false` and `close` with the click event. The alert also hides itself when 
 - The default slot is the message.
 - The icon follows the variant and is decorative. `showIcon` set to false leaves it out.
 - The `action` slot sits at the end of the alert, before the dismiss button: a link or a small button.
-
-## Coming from ant-design
-
-`a-alert` pages keep their props. `type="error"` is the `danger` variant. `message` and `description` are the
-ant-design texts: with a description (or content in the default slot), `message` is the heading; alone, it is
-the message itself, in normal weight, as ant-design shows it. `closable` is `dismissible`.
 
 ## Spacing
 

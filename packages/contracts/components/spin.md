@@ -32,10 +32,6 @@ strings:
   ispa.spin.loading: Loading
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-spin
-  props: { spinning: spinning, tip: tip, size: size, indicator: indicator }
-  unsupported: [loadingSpinner, delay, wrapperClassName]
 ---
 
 # Spin

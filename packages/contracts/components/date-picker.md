@@ -69,13 +69,6 @@ strings:
   ispa.timepicker.now: Now
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-date-picker
-  props: { value: modelValue, valueFormat: valueFormat, format: format, picker: picker, disabledDate: disabledDate, showTime: showTime, allowClear: allowClear, placeholder: placeholder, presets: presets, disabled: disabled, size: size, status: status }
-  events: { change: change, openChange: openChange, ok: ok, focus: focus, blur: blur }
-  slots: { suffixIcon: suffixIcon }
-  values: { size: { small: xs, middle: base, large: lg } }
-  unsupported: [open, defaultValue, defaultPickerValue, defaultOpen, ranges, showToday, renderExtraFooter, disabledTime, getPopupContainer, popupClassName, dropdownClassName, popupStyle, dropdownStyle, inputReadOnly, locale, bordered, mode, nextIcon, prevIcon, superNextIcon, superPrevIcon, needConfirm, cellRender, dateRender, monthCellRender, autofocus, placement, hideDisabledOptions, showNow]
 ---
 
 # Date picker

@@ -39,13 +39,6 @@ strings:
   ispa.pagination.pageSize: Page size
 depends_on: [select, select-option]
 gate: [light, dark, 375px, keyboard, axe, no-console-errors]
-replaces:
-  antd: a-pagination
-  props: { current: modelValue, pageSize: pageSize, total: total, size: size, showSizeChanger: showSizeChanger, pageSizeOptions: pageSizeOptions, showLessItems: showLessItems, simple: simple, showTotal: showTotal, disabled: disabled }
-  events: { change: change, showSizeChange: showSizeChange }
-  values:
-    size: { small: xs, default: base, middle: base }
-  unsupported: [responsive, showQuickJumper, hideOnSinglePage, itemRender, defaultCurrent, defaultPageSize, totalBoundaryShowSizeChanger, showTitle, locale]
 ---
 
 # Pagination

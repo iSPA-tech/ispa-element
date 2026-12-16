@@ -25,11 +25,6 @@ footprint: { width: fixed, min_width: '16px dot, plus the label', height: '16px 
 strings: {}
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-radio
-  props: { value: value, disabled: disabled, checked: checked }
-  events: { change: change }
-  unsupported: [autofocus, name]
 ---
 
 # Radio

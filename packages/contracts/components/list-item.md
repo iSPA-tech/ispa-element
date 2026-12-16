@@ -17,9 +17,6 @@ footprint: { width: fluid, min_width: 'rows have 12px of space above and below' 
 strings: {}
 depends_on: []
 gate: [light, dark, 375px, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-list-item
-  slots: { default: default, actions: actions, extra: extra }
 ---
 
 # List item

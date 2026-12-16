@@ -56,13 +56,6 @@ strings:
   ispa.select.remove: Remove
 depends_on: [select-option, select-opt-group]
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-select
-  props: { value: modelValue, options: options, fieldNames: fieldNames, mode: mode, placeholder: placeholder, allowClear: allowClear, showSearch: showSearch, disabled: disabled, filterOption: filterOption, optionFilterProp: optionFilterProp, loading: loading, notFoundContent: notFoundContent, maxTagCount: maxTagCount, labelInValue: labelInValue, tokenSeparators: tokenSeparators, size: size, status: status, name: name }
-  events: { change: change, search: search, select: select, deselect: deselect, clear: clear, dropdownVisibleChange: dropdownVisibleChange }
-  slots: { option: option, tagRender: tagRender, notFoundContent: notFoundContent }
-  values: { size: { small: xs, middle: base, large: lg } }
-  unsupported: [multiple, optionLabelProp, virtual, changeOnSelect, defaultActiveFirstOption, defaultFirstOption, open, showAction, dropdownRender, dropdownMatchSelectWidth, dropdownStyle, dropdownClassName, popupClassName, getPopupContainer, autofocus, bordered, showArrow, suffixIcon, listHeight, defaultValue]
 ---
 
 # Select
@@ -120,11 +113,6 @@ its active option, and the focus never leaves the field. The clear button and th
 It reports change and blur to the form item through the plugin option `formField`, like `i-input`. Inside a
 form item it is full width; elsewhere it is as wide as it needs, at least
 120px, unless a class on the root sets a width.
-
-## Replacing ant-design-vue
-
-`a-select` with `a-select-option` and `a-select-opt-group`. Sizes: `small` becomes `xs`, `middle` becomes
-`base`. `dropdownRender`, `optionLabelProp` and `open` have no twin.
 
 ## Expressive
 

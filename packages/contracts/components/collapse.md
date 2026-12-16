@@ -30,12 +30,6 @@ footprint: { width: fluid, height: 'header padding 12px 16px (8px 12px xs, 16px 
 strings: {}
 depends_on: [collapse-panel]
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-collapse
-  props: { activeKey: modelValue, accordion: accordion, bordered: bordered, ghost: ghost, size: size }
-  events: { change: change }
-  values: { size: { '*': base } }
-  unsupported: [defaultActiveKey, items, expandIcon, expandIconPosition, destroyInactivePanel, collapsible]
 ---
 
 # Collapse

@@ -18,11 +18,6 @@ footprint: { width: fluid, min_width: 'the dot and 24px of space for the line' }
 strings: {}
 depends_on: []
 gate: [light, dark, 375px, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-timeline-item
-  props: { color: color }
-  slots: { default: default }
-  unsupported: [dot, label, position, pending]
 ---
 
 # Timeline item

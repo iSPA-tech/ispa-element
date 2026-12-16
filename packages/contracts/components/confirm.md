@@ -29,8 +29,6 @@ strings:
   ispa.confirm.type-to-confirm: Type {text} to confirm
 depends_on: [button]
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: Modal.confirm
 ---
 
 # Confirm

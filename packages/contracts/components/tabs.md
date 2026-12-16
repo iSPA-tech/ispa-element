@@ -42,12 +42,6 @@ strings:
   ispa.tabs.play: Play
 depends_on: [tab-panel]
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-tabs
-  props: { activeKey: modelValue, size: size, type: type }
-  events: { change: change }
-  values: { size: { small: xs, middle: base, large: lg } }
-  unsupported: [defaultActiveKey, tabBarGutter, tabBarExtraContent, tabBarStyle, tabPosition, destroyInactiveTabPane, animated, centered, hideAdd, onEdit, tabChange]
 ---
 
 # Tabs

@@ -29,12 +29,6 @@ footprint: { width: fixed, min_width: 'the trigger, at most as wide as its conte
 strings: {}
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-dropdown
-  props: { open: modelValue, trigger: trigger, placement: placement, disabled: disabled }
-  events: { openChange: openChange }
-  slots: { overlay: overlay }
-  unsupported: [overlayClassName, overlayStyle, getPopupContainer, arrow, destroyPopupOnHide, mouseEnterDelay, mouseLeaveDelay, align]
 ---
 
 # Dropdown

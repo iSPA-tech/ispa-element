@@ -40,28 +40,6 @@ strings:
   ispa.input.search: Search
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-input
-  props: { value: modelValue, defaultValue: defaultValue, placeholder: placeholder, maxlength: maxlength, disabled: disabled, readonly: readonly, allowClear: allowClear, type: type, size: size, showCount: showCount, addonBefore: addonBefore, addonAfter: addonAfter, status: status, showPassword: visibilityToggle, autocomplete: autocomplete, inputmode: inputmode, spellcheck: spellcheck, min: min, max: max, name: name }
-  events: { change: change, pressEnter: pressEnter, input: input }
-  slots: { prefix: prefix, suffix: suffix, addonBefore: addonBefore, addonAfter: addonAfter }
-  values: { size: { small: xs, middle: base, large: lg } }
-  unsupported: [required, autofocus, loading, step, bordered, prepend, append, focusout, active, keyup]
-also_replaces:
-  - antd: a-input-password
-    props: { value: modelValue, placeholder: placeholder, maxlength: maxlength, disabled: disabled, readonly: readonly, size: size, status: status, visibilityToggle: visibilityToggle, autocomplete: autocomplete, spellcheck: spellcheck, name: name, allowClear: allowClear }
-    events: { change: change, pressEnter: pressEnter }
-    slots: { prefix: prefix }
-    values: { size: { small: xs, middle: base, large: lg } }
-    adds: { type: password }
-    unsupported: [type, iconRender, bordered]
-  - antd: a-input-search
-    props: { value: modelValue, placeholder: placeholder, maxlength: maxlength, disabled: disabled, allowClear: allowClear, size: size, status: status }
-    events: { search: search, change: change, pressEnter: pressEnter }
-    slots: { prefix: prefix, suffix: suffix }
-    values: { size: { small: xs, middle: base, large: lg } }
-    adds: { type: search }
-    unsupported: [enterButton, loading, bordered]
 ---
 
 # Input
@@ -106,12 +84,6 @@ and wins over the form item.
 
 One scale for every control: `xs` 24px, `sm` 28px, `base` 32px (default), `md` 36px, `lg` 40px. A `base` input is
 as tall as a `base` button. An unknown size renders as `base`.
-
-## Replacing ant-design-vue
-
-`a-input`, `a-input-password` (becomes `type="password"`) and `a-input-search` (becomes `type="search"`).
-Sizes: `small` becomes `xs`, `middle` becomes `base`, `large` stays `lg`. `enterButton` and `loading` on the
-search input have no twin.
 
 ## Expressive
 

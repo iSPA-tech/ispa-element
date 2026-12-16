@@ -23,11 +23,6 @@ footprint: { width: fluid }
 strings: {}
 depends_on: [checkbox]
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-checkbox-group
-  props: { value: modelValue, options: options, disabled: disabled, name: name }
-  events: { change: change }
-  unsupported: [multiple, size]
 ---
 
 # Checkbox group

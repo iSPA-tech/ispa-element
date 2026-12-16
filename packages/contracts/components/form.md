@@ -32,14 +32,6 @@ strings:
   ispa.form.invalid: ${label} is not valid
 depends_on: [form-item]
 gate: [light, dark, 375px, keyboard, axe, no-console-errors]
-replaces:
-  antd: a-form
-  props: { model: model, rules: rules, layout: layout, labelCol: labelCol, wrapperCol: wrapperCol, labelAlign: labelAlign, colon: colon, disabled: disabled, validateTrigger: validateTrigger, name: name }
-  # Native events of the <form> pass through to the root, as on ant-design's form.
-  events: { finish: finish, finishFailed: finishFailed, submit: submit, change: change, input: input, pointerdown: pointerdown }
-  unsupported: [noStyle, labelPosition, scrollToFirstError, validateMessages, requiredMark, hideRequiredMark, size, labelWrap, validateOnRuleChange, validate]
-also_replaces:
-  - antd: Form.useForm
 ---
 
 # Form

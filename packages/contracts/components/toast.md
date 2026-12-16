@@ -36,8 +36,6 @@ strings:
   ispa.toast.dismiss: Dismiss
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: message
 ---
 
 # Toast

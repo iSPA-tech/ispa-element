@@ -23,10 +23,6 @@ strings:
   ispa.steps.error: Error
 depends_on: []
 gate: [light, dark, 375px, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-steps
-  props: { current: current, items: items, size: size, status: status }
-  unsupported: [direction, labelPlacement, type, percent, progressDot, initial, responsive, onChange, v-model:current, iconPrefix]
 ---
 
 # Steps

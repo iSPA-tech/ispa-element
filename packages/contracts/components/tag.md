@@ -26,12 +26,6 @@ strings:
   ispa.tag.close: Close
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-tag
-  props: { color: color, closable: closable, bordered: bordered, title: title }
-  events: { close: close }
-  slots: { icon: icon }
-  unsupported: [size, icon, closeIcon]
 ---
 
 # Tag

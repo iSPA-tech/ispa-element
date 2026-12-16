@@ -23,11 +23,6 @@ footprint: { width: fluid, height: 'bar at least 56px (38px small), padding 0 24
 strings: {}
 depends_on: [skeleton]
 gate: [light, dark, 375px, axe, no-console-errors]
-replaces:
-  antd: a-card
-  props: { title: title, extra: extra, size: size, bordered: bordered, loading: loading }
-  slots: { title: title, extra: extra }
-  unsupported: [bodyStyle, headStyle, hoverable, cover, actions, tabList, activeTabKey, type]
 ---
 
 # Card

@@ -16,16 +16,11 @@ keyboard: []
 aria:
   attributes: []
 motion: []
-footprint: { width: fluid, height: '130px with a title only: 100px image area, 8px gap and a 22px title, no vertical padding (Ant Design Vue 4 empty); simple 70px with a 40px image area, as the empty of a table' }
+footprint: { width: fluid, height: '130px with a title only: 100px image area, 8px gap and a 22px title, no vertical padding; simple 70px with a 40px image area, as the empty of a table' }
 strings:
   ispa.empty.title: Nothing here yet
 depends_on: [icon]
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-empty
-  props: { description: title }
-  slots: { default: action }
-  unsupported: [image, imageStyle]
 ---
 
 # Empty

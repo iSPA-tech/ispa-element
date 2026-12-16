@@ -27,11 +27,6 @@ footprint: { width: fluid }
 strings: {}
 depends_on: [count]
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-statistic
-  props: { title: title, value: value, precision: precision, prefix: prefix, suffix: suffix, valueStyle: valueStyle }
-  slots: { title: title, prefix: prefix, suffix: suffix }
-  unsupported: [formatter, decimalSeparator, groupSeparator, loading]
 ---
 
 # Statistic

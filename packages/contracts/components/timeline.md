@@ -29,11 +29,6 @@ footprint: { width: fluid }
 strings: {}
 depends_on: [timeline-item]
 gate: [light, dark, 375px, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-timeline
-  props: { mode: mode }
-  slots: { default: default }
-  unsupported: [pending, pendingDot, reverse, items]
 ---
 
 # Timeline

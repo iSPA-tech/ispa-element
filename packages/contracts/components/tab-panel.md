@@ -18,11 +18,6 @@ footprint: { width: fluid }
 strings: {}
 depends_on: []
 gate: []
-replaces:
-  antd: a-tab-pane
-  props: { tab: tab, disabled: disabled }
-  slots: { tab: tab }
-  unsupported: [forceRender, closable, name]
 ---
 
 # Tab panel

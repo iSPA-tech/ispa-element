@@ -29,12 +29,6 @@ footprint: { width: fluid, height: 'button segments: 24px xs, 28px sm, 32px base
 strings: {}
 depends_on: [radio, radio-button]
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-radio-group
-  props: { value: modelValue, options: options, disabled: disabled, name: name, optionType: optionType, buttonStyle: buttonStyle, size: size }
-  events: { change: change }
-  values: { size: { small: xs, middle: base, large: lg } }
-  unsupported: [autofocus]
 ---
 
 # Radio group
@@ -54,8 +48,3 @@ ends. This is what browsers do for native radios; the group does it itself so th
 same.
 
 Name the group with `aria-label` or `aria-labelledby`.
-
-## Replacing ant-design-vue
-
-`a-radio-group`, with `a-radio` and `a-radio-button` inside. Sizes: `small` becomes `xs`, `middle` becomes
-`base`.

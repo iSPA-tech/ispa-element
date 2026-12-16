@@ -37,12 +37,6 @@ strings:
   ispa.popconfirm.cancel: Cancel
 depends_on: [button]
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-popconfirm
-  props: { title: title, description: description, okText: okText, cancelText: cancelText, okType: okType, okButtonProps: okButtonProps, disabled: disabled, placement: placement, open: open }
-  events: { confirm: confirm, cancel: cancel, openChange: openChange }
-  slots: { title: title, description: description }
-  unsupported: [icon, overlayClassName, overlayStyle, cancelButtonProps, showCancel]
 ---
 
 # Popconfirm

@@ -51,13 +51,6 @@ strings:
   ispa.datepicker.ok: OK
 depends_on: [time-picker]
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-time-range-picker
-  props: { value: modelValue, valueFormat: valueFormat, format: format, use12Hours: use12Hours, hourStep: hourStep, minuteStep: minuteStep, secondStep: secondStep, allowClear: allowClear, placeholder: placeholder, separator: separator, disabled: disabled, size: size, status: status }
-  events: { change: change, openChange: openChange, ok: ok, focus: focus, blur: blur }
-  slots: { suffixIcon: suffixIcon }
-  values: { size: { small: xs, middle: base, large: lg } }
-  unsupported: [open, defaultValue, disabledTime, getPopupContainer, popupClassName, dropdownClassName, popupStyle, inputReadOnly, locale, bordered, allowEmpty, autofocus, placement, needConfirm]
 ---
 
 # Time range picker

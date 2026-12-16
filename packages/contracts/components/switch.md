@@ -49,11 +49,6 @@ footprint: { width: fixed, min_width: '40px small, 44px default, 48px big', heig
 strings: {}
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
-replaces:
-  antd: a-switch
-  props: { checked: modelValue, checkedValue: valueOn, unCheckedValue: valueOff, checkedChildren: textOn, unCheckedChildren: textOff, disabled: disabled, loading: loading, size: size, showIcon: showIcon }
-  events: { change: toggle }
-  unsupported: [placeholder, name, autofocus, checkedIcon, unCheckedIcon]
 ---
 
 # Switch
@@ -111,16 +106,6 @@ drawing; they are kept for 0.x pages and are deprecated.
 ## Loading
 
 `loading` shows a small ring on the knob, sets `aria-busy`, and the switch cannot be toggled until it ends.
-
-## Coming from ant-design
-
-`a-switch` pages keep their props: `checked` is `modelValue`, `checkedValue` and `unCheckedValue` are `valueOn`
-and `valueOff`. Two things differ and are worth a look after a rewrite:
-
-- `checkedChildren` and `unCheckedChildren` become `textOn` and `textOff`. Ant-design draws that text inside
-  the track; here it is a label after the switch, so the control is wider.
-- ant-design's `change` gives the new value first. It becomes `update:modelValue`, which does the same. The
-  element's own `change` event gives the click event first, then the value.
 
 ## Expressive
 
