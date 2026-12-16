@@ -48,7 +48,7 @@ middle), because the default of `i-button` is `sm`.
 
 ### form
 
-- Native events of the <form> pass through to the root, as on ant-design's form.
+- Native events of the `<form>` pass through to the root, as on ant-design's form.
 
 ### input-number
 
