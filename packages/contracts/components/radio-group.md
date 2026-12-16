@@ -2,16 +2,17 @@
 id: radio-group
 status: beta
 summary: Set of radios or joined button segments that holds the one chosen value.
-anatomy: [root, radio, button]
+anatomy: [root, radio, button, card]
 api:
   props:
     modelValue: { type: string | number | boolean, default: null }
     options: { type: array, default: [] }
     disabled: { type: boolean, default: false }
     name: { type: string, default: '' }
-    optionType: { type: string, default: default, values: [default, button] }
+    optionType: { type: string, default: default, values: [default, button, card] }
     buttonStyle: { type: string, default: outline, values: [outline, solid] }
     size: { type: string, default: base, values: [xs, sm, base, md, lg] }
+    cols: { type: number, default: 1 }
   slots: [default]
   events: [update:modelValue, change]
 states: [idle, disabled]
@@ -39,6 +40,12 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 - Or put `i-radio` or `i-radio-button` elements in the slot.
 - `buttonStyle`: `outline` (default) colours the edge and text of the chosen segment, `solid` fills it.
 - `size` is the height of button segments, on the control scale; `base` (32px) by default.
+- `optionType="card"` renders each option as a bordered card with a radio dot, the label in bold and the
+  `description` under it. An option may carry `description` and `extra`, a short right-aligned text such as a price.
+  The chosen card has a primary ring. The whole card is the label, so a click anywhere chooses; the radio inside is
+  native, so the keyboard and forms behave as for plain radios.
+- `cols` is the number of card columns from 640px up. Below 640px the cards are one column. It is read only for
+  cards.
 - `change` carries an event whose `target.value` is the chosen value.
 
 ## Keyboard

@@ -2,13 +2,15 @@
 id: checkbox-group
 status: beta
 summary: Set of checkboxes that holds the list of chosen values.
-anatomy: [root, checkbox]
+anatomy: [root, checkbox, chip, max-text]
 api:
   props:
     modelValue: { type: array, default: [] }
     options: { type: array, default: [] }
     disabled: { type: boolean, default: false }
     name: { type: string, default: '' }
+    look: { type: string, default: default, values: [default, chip] }
+    max: { type: number, default: 0 }
   slots: [default]
   events: [update:modelValue, change]
 states: [idle, disabled]
@@ -20,7 +22,8 @@ aria:
   attributes: [aria-label, aria-labelledby]
 motion: []
 footprint: { width: fluid }
-strings: {}
+strings:
+  ispa.checkbox-group.max: You can choose up to {max}
 depends_on: [checkbox]
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 ---
@@ -31,6 +34,12 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 - `options`: values, or `{ label, value, disabled }`. A bare value is its own label.
 - Or put `i-checkbox` elements with a `value` in the slot, for your own layout.
+- `look="chip"` draws each option as a pill: a chosen pill fills with the primary colour and shows a tick. The native
+  checkbox stays in the page, hidden from the eye only, so labels, forms and the keyboard work as for plain boxes.
+  Boxes put in the slot take the look too.
+- `max` is the most boxes that can be chosen. Once that many are chosen the unchecked ones are disabled, and a
+  polite live text under the group says why. The text row is reserved from the start, so nothing moves when it
+  fills. `0` (default) means no limit. It works with both looks.
 - `change` carries the new array.
 - `disabled` disables every box.
 

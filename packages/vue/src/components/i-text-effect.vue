@@ -1,13 +1,13 @@
 <!--
   What it does: A headline or sentence whose words enter with a mask, a stagger, a sweeping highlight or a rotating keyword, while the full text stays in the page for readers, search engines and visitors without JavaScript.
-  How to use it: props text, effect, as, words, autoplay, interval, mark, color; slots none; events none.
+  How to use it: props text, effect, as, words, autoplay, interval, mark, color, size, speed; slots none; events none.
   Footprint: fluid, height the height of the text; the effect never changes it.
   Needs: none.
   Docs: https://element.ispa.io/components/text-effect
 -->
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { ANNOTATE_PATHS, annotateMark, createRotator, type Rotator } from '@ispa-tech/element-core'
+import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
+import { ANNOTATE_PATHS, CIRCLE_PATH, annotateMark, circleLayout, circleSpeed, createRotator, type Rotator } from '@ispa-tech/element-core'
 import { useIspaConfig } from '../config'
 import { useReveal } from '../composables/reveal'
 
@@ -16,7 +16,7 @@ defineOptions({ name: 'ITextEffect' })
 const props = defineProps({
   /** The text. For `rotate`, the sentence with `{word}` where the keyword goes. */
   text: { type: String, default: '' },
-  /** `mask`, `words`, `highlight`, `rotate` or `annotate`. */
+  /** `mask`, `words`, `highlight`, `rotate`, `annotate` or `circle`. */
   effect: { type: String, default: 'words' },
   /** Tag of the root. */
   as: { type: String, default: 'span' },
@@ -30,6 +30,10 @@ const props = defineProps({
   mark: { type: String, default: 'underline' },
   /** The colour of `annotate`: `primary`, `warning` or `danger`. */
   color: { type: String, default: 'primary' },
+  /** `circle`: the width of the ring in px. */
+  size: { type: Number, default: 120 },
+  /** `circle`: how fast the ring turns under the expressive motion preset: `none`, `slow` or `normal`. */
+  speed: { type: String, default: 'slow' },
 })
 
 const config = useIspaConfig()
@@ -54,6 +58,12 @@ const SOFT = { primary: 'fill-primary-soft', warning: 'fill-warning-soft', dange
 const DRAW = 'expressive:[clip-path:inset(-1em)] expressive:transition-[clip-path] expressive:duration-600 expressive:ease-smooth expressive:group-data-[reveal=pending]:[clip-path:inset(-1em_100%_-1em_-1em)]'
 const markName = computed(() => annotateMark(props.mark))
 const tone = computed(() => (props.color === 'warning' || props.color === 'danger' ? props.color : 'primary'))
+
+// `circle`: the text on a ring (decorative, aria-hidden) and once in sr-only. The ring turns only under the expressive layer.
+const pathId = `ispa-circle-${useId()}`
+const circle = computed(() => circleLayout(props.text))
+const SPIN = { none: '', slow: 'expressive:animate-spin-slow', normal: 'expressive:animate-spin-slow expressive:[animation-duration:2s]' } as const
+const spin = computed(() => SPIN[circleSpeed(props.speed)])
 
 const index = ref(0)
 const paused = ref(false)
@@ -100,6 +110,24 @@ onBeforeUnmount(() => rotator?.stop())
           <path v-else d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zm7 0a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z" />
         </svg>
       </button>
+    </template>
+    <template v-else-if="effect === 'circle'">
+      <span class="sr-only" data-part="text">{{ text }}</span>
+      <svg
+        v-if="circle.ring"
+        class="inline-block aspect-square h-auto max-w-full align-middle"
+        :style="{ width: `${size}px` }"
+        viewBox="0 0 100 100"
+        aria-hidden="true"
+        focusable="false"
+        data-part="ring"
+      >
+        <!-- The group turns around the middle of the box, not the svg itself: the box never grows and the page never gains a scroll bar. -->
+        <g class="origin-[50px_50px]" :class="spin">
+          <path :id="pathId" :d="CIRCLE_PATH" fill="none" />
+          <text :font-size="circle.fontSize" fill="currentColor"><textPath :href="`#${pathId}`" :textLength="circle.circumference" lengthAdjust="spacing">{{ circle.ring }}</textPath></text>
+        </g>
+      </svg>
     </template>
     <span v-else-if="effect === 'annotate'" class="relative isolate inline" :data-mark="markName">{{ text }}<svg
         class="pointer-events-none absolute overflow-visible"

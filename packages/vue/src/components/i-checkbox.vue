@@ -34,7 +34,8 @@ const field = group ? null : useFormField()
 const input = ref<HTMLInputElement | null>(null)
 const inGroup = computed(() => group !== null && props.value !== null)
 const checked = computed(() => (inGroup.value ? group!.has(props.value!) : props.modelValue))
-const isDisabled = computed(() => props.disabled || (group?.disabled() ?? false))
+const isDisabled = computed(() => props.disabled || (group?.disabled() ?? false) || (inGroup.value && group!.locked(props.value!)))
+const chip = computed(() => group?.look() === 'chip')
 
 // `indeterminate` is a property of the element, not an attribute.
 const syncIndeterminate = () => {
@@ -60,7 +61,31 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
 </script>
 
 <template>
-  <label class="i-checkbox inline-flex items-center gap-2 text-sm text-ink" :class="[isDisabled ? 'cursor-not-allowed text-ink-faint' : 'cursor-pointer', attrs.class]" :style="attrs.style as never">
+  <!-- Chip look (from the group): a pill around a native checkbox that is hidden from the eye, not from the keyboard or a form. -->
+  <label
+    v-if="chip"
+    class="i-checkbox i-checkbox-chip relative inline-flex min-h-10 items-center gap-1.5 rounded-full bg-surface px-4 py-1.5 text-sm text-ink inset-ring inset-ring-border-strong transition-colors duration-fast ease-standard has-checked:bg-primary has-checked:text-on-primary has-checked:inset-ring-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus has-disabled:cursor-not-allowed has-disabled:opacity-60 not-has-disabled:cursor-pointer not-has-disabled:hover:inset-ring-primary motion-reduce:transition-none"
+    :class="attrs.class"
+    :style="attrs.style as never"
+    data-part="chip"
+  >
+    <input
+      ref="input"
+      class="peer sr-only"
+      v-bind="inputAttrs"
+      type="checkbox"
+      :name="name || group?.name() || undefined"
+      :value="value ?? undefined"
+      :checked="checked"
+      :disabled="isDisabled"
+      @change="onChange"
+    />
+    <svg class="hidden size-4 shrink-0 peer-checked:block" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-part="tick">
+      <path d="M3.5 8.5l3 3 6-6.5" />
+    </svg>
+    <span v-if="$slots.default" data-part="label"><slot /></span>
+  </label>
+  <label v-else class="i-checkbox inline-flex items-center gap-2 text-sm text-ink" :class="[isDisabled ? 'cursor-not-allowed text-ink-faint' : 'cursor-pointer', attrs.class]" :style="attrs.style as never">
     <span class="relative inline-flex size-4 shrink-0">
       <input
         ref="input"

@@ -42,3 +42,6 @@ the same without it.
 - A press scrolls to the top (instantly under reduced motion, smoothly otherwise) and moves keyboard focus to the first
   focusable element of `main` (of the body when the page has no `main`), so the next Tab starts at the top of the page.
 - On a page that cannot scroll the button never appears. Without JavaScript it never appears either.
+- Next to a `float-button` on the same side it sits above that stack: its distance from the bottom is 16px plus the
+  variable `--ispa-float-offset-end` (or `-start`), which the float button sets on the page's root element. Without a
+  float button the variable is not set and nothing changes.

@@ -165,6 +165,9 @@
   /* Button glow: the conic ring turns with the rotate property alone. Custom CSS is allowed here only because no utility describes a keyframe. */
   --animate-spin-slow: spin-slow 4s linear infinite;
   @keyframes spin-slow { to { rotate: 360deg; } }
+  /* Button done: the check icon grows in from a smaller size. Custom CSS is allowed here only because no utility describes a keyframe. */
+  --animate-icon-pop: icon-pop 150ms var(--ease-spring) both;
+  @keyframes icon-pop { from { opacity: 0; scale: .6; } to { opacity: 1; scale: 1; } }
   /* Tabs autoplay: the timer bar fills over the interval. Custom CSS is allowed here only because no utility describes a keyframe. */
   --animate-tab-timer: tab-timer var(--tab-interval, 6000ms) linear both;
   @keyframes tab-timer { from { scale: 0 1; } to { scale: 1 1; } }

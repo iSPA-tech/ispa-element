@@ -36,6 +36,50 @@ class ContentTest extends TestCase
         $this->assertStringNotContainsString('stroke-dash', $html);
     }
 
+    public function test_text_effect_circle_has_the_text_once_in_sr_only_and_a_hidden_ring(): void
+    {
+        $html = $this->render('<x-ispa::text-effect effect="circle" text="New" :size="160" />');
+        $dom = $this->dom($html);
+        $this->assertSame('New', trim($dom->query('//span[@data-part="text"]')->item(0)->textContent));
+        $this->assertStringContainsString('sr-only', $dom->query('//span[@data-part="text"]')->item(0)->getAttribute('class'));
+        $svg = $dom->query('//svg[@data-part="ring"]')->item(0);
+        $this->assertSame('true', $svg->getAttribute('aria-hidden'));
+        $this->assertStringContainsString('width: 160px', $svg->getAttribute('style'));
+        $this->assertStringContainsString('max-w-full', $svg->getAttribute('class'));
+        $id = $dom->query('//path[@id]')->item(0)->getAttribute('id');
+        $textPath = $dom->query('//textPath')->item(0) ?? $dom->query('//*[local-name()="textPath" or local-name()="textpath"]')->item(0);
+        $this->assertSame('#'.$id, $textPath->getAttribute('href'));
+        $this->assertSame('238.76', $textPath->getAttribute('textLength') ?: $textPath->getAttribute('textlength'));
+        // The twin of core `circleLayout`: five copies of a short text at the largest size.
+        $this->assertSame('New • New • New • New • New • ', $textPath->textContent);
+        $this->assertSame('11', $dom->query('//text')->item(0)->getAttribute('font-size'));
+        // A long text is written once, smaller.
+        $long = $this->dom($this->render('<x-ispa::text-effect effect="circle" text="Free delivery on every order placed this week" />'));
+        $this->assertSame('7.1', $long->query('//text')->item(0)->getAttribute('font-size'));
+        $this->assertSame('Free delivery on every order placed this week • ', $long->query('//*[local-name()="textPath" or local-name()="textpath"]')->item(0)->textContent);
+    }
+
+    public function test_text_effect_circle_turns_only_through_expressive_utilities(): void
+    {
+        $class = fn (string $attributes) => $this->dom($this->render('<x-ispa::text-effect effect="circle" text="Hi" '.$attributes.' />'))->query('//svg/g')->item(0)->getAttribute('class');
+        $this->assertStringContainsString('origin-[50px_50px]', $class(''));
+        $this->assertStringNotContainsString('animate', $this->dom($this->render('<x-ispa::text-effect effect="circle" text="Hi" />'))->query('//svg')->item(0)->getAttribute('class'), 'the svg box itself never turns');
+        $this->assertStringContainsString('expressive:animate-spin-slow', $class(''));
+        $this->assertStringContainsString('expressive:[animation-duration:2s]', $class('speed="normal"'));
+        $this->assertStringNotContainsString('animate', $class('speed="none"'));
+        $this->assertStringContainsString('expressive:animate-spin-slow', $class('speed="bogus"'));
+        foreach (explode(' ', $class('')) as $name) {
+            $this->assertFalse(str_contains($name, 'animate') && ! str_starts_with($name, 'expressive:'), $name);
+        }
+        // Empty text: no ring, escaped text, and two rings do not share a path id.
+        $this->assertSame(0, $this->dom($this->render('<x-ispa::text-effect effect="circle" text="  " />'))->query('//svg')->length);
+        $this->assertStringNotContainsString('<b>', $this->render('<x-ispa::text-effect effect="circle" :text="$t" />', ['t' => '<b>x</b>']));
+        $two = $this->dom($this->render('<x-ispa::text-effect effect="circle" text="One" /><x-ispa::text-effect effect="circle" text="Two" />'));
+        $ids = array_map(fn (\DOMElement $p) => $p->getAttribute('id'), iterator_to_array($two->query('//path[@id]')));
+        $this->assertCount(2, $ids);
+        $this->assertNotSame($ids[0], $ids[1]);
+    }
+
     public function test_text_effect_annotate_marks_colours_and_unknown_values(): void
     {
         $paths = [];
@@ -379,6 +423,49 @@ class ContentTest extends TestCase
         $this->assertStringContainsString('\\u0022days\\u0022:1', $popup->getAttribute('x-data'));
     }
 
+    public function test_banner_rotating_messages_are_all_in_the_markup_with_controls(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::banner :messages="[\'Free shipping\', \'New range <b>\', \'Book a visit\']" :interval="2500" />'));
+        $items = iterator_to_array($dom->query('//*[@data-part="messages"]/p'));
+        $this->assertSame(['Free shipping', 'New range <b>', 'Book a visit'], array_map(fn (\DOMElement $p) => trim($p->textContent), $items));
+        $this->assertSame(['true', 'false', 'false'], array_map(fn (\DOMElement $p) => $p->getAttribute('data-current'), $items));
+        $this->assertStringContainsString('data-[current=false]:invisible', $items[1]->getAttribute('class'));
+        $this->assertSame(0, $dom->query('//*[@data-part="messages"]//b')->length, 'messages are escaped text');
+        $this->assertSame('polite', $dom->query('//*[@data-part="live"]')->item(0)->getAttribute('aria-live'));
+        $this->assertSame('', trim($dom->query('//*[@data-part="live"]')->item(0)->textContent));
+        $this->assertSame('Previous message', $dom->query('//button[@data-part="previous"]')->item(0)->getAttribute('aria-label'));
+        $this->assertSame('Next message', $dom->query('//button[@data-part="next"]')->item(0)->getAttribute('aria-label'));
+        $this->assertSame('Pause', $dom->query('//button[@data-part="toggle"]')->item(0)->getAttribute('aria-label'));
+        $this->assertTrue($dom->query('//button[@data-part="toggle"]')->item(0)->hasAttribute('hidden'), 'the script shows it, never under reduced motion');
+        $data = html_entity_decode($dom->query('//body/*')->item(0)->getAttribute('x-data'));
+        $this->assertStringContainsString('\u0022interval\u0022:2500', $data);
+        $this->assertStringContainsString('\u0022messages\u0022', $data);
+    }
+
+    public function test_banner_with_one_message_has_no_controls_and_the_interval_has_a_floor(): void
+    {
+        $one = $this->dom($this->render('<x-ispa::banner :messages="[\'Only one\']" />'));
+        $this->assertSame('Only one', trim($one->query('//*[@data-part="messages"]/p')->item(0)->textContent));
+        $this->assertSame(0, $one->query('//*[@data-part="rotate"]')->length);
+        $this->assertSame(0, $one->query('//*[@data-part="live"]')->length);
+
+        $fast = $this->dom($this->render('<x-ispa::banner :messages="[\'a\', \'b\']" :interval="10" />'));
+        $this->assertStringContainsString('\u0022interval\u0022:1000', html_entity_decode($fast->query('//body/*')->item(0)->getAttribute('x-data')));
+
+        // Messages replace the slot; without them the slot stays.
+        $slot = $this->dom($this->render('<x-ispa::banner>Plain text</x-ispa::banner>'));
+        $this->assertSame(0, $slot->query('//*[@data-part="messages"]')->length);
+        $this->assertStringContainsString('Plain text', $slot->query('//*[@data-part="content"]')->item(0)->textContent);
+    }
+
+    public function test_banner_rotation_strings_are_in_vietnamese(): void
+    {
+        app()->setLocale('vi');
+        $dom = $this->dom($this->render('<x-ispa::banner :messages="[\'a\', \'b\']" />'));
+        $this->assertSame('Thông báo sau', $dom->query('//button[@data-part="next"]')->item(0)->getAttribute('aria-label'));
+        $this->assertSame('Tạm dừng', $dom->query('//button[@data-part="toggle"]')->item(0)->getAttribute('aria-label'));
+    }
+
     public function test_banner_actions_slot_and_close_button(): void
     {
         $html = $this->render('<x-ispa::banner variant="consent">Cookies.<x-slot:actions><button type="button" x-on:click="close()">OK</button></x-slot:actions></x-ispa::banner>');
@@ -600,6 +687,8 @@ class ContentTest extends TestCase
         $button = $this->root($html);
         $this->assertSame('Lên đầu trang', $button->getAttribute('aria-label'));
         $this->assertStringContainsString('start-4', $button->getAttribute('class'));
+        $this->assertStringContainsString('bottom-[calc(1rem+var(--ispa-float-offset-start,0px))]', $button->getAttribute('class'));
+        $this->assertStringContainsString('bottom-[calc(1rem+var(--ispa-float-offset-end,0px))]', $this->root($this->render('<x-ispa::back-to-top />'))->getAttribute('class'));
         $this->assertStringContainsString('900', $button->getAttribute('x-data'));
         $this->assertSame(1, $this->dom($html)->query('//*[@data-part="ring-bar"]')->length);
         $this->assertSame(0, $this->dom($this->render('<x-ispa::back-to-top />'))->query('//*[@data-part="ring"]')->length);
@@ -1220,5 +1309,233 @@ class ContentTest extends TestCase
         $this->assertStringNotContainsString('nonce', $html);
         $this->assertStringContainsString('<script nonce="abc123">', $this->render('<x-ispa::theme-head nonce="abc123" />'));
     }
-}
 
+    public function test_network_status_is_a_status_element_with_the_bar_hidden_until_the_script_shows_it(): void
+    {
+        $html = $this->render('<x-ispa::network-status />');
+        $dom = $this->dom($html);
+        $root = $this->root($html);
+        $this->assertSame('status', $root->getAttribute('role'));
+        $this->assertSame('online', $root->getAttribute('data-state'));
+        $this->assertStringContainsString('ispaNetworkStatus(', $root->getAttribute('x-data'));
+        $bar = $dom->query('//*[@data-part="bar"]')->item(0);
+        $this->assertTrue($bar->hasAttribute('hidden'));
+        $this->assertContains('bottom-[calc(1rem+env(safe-area-inset-bottom))]', explode(' ', $bar->getAttribute('class')));
+        $this->assertSame(['You are offline. Changes may not be saved.', 'Back online'], array_map(fn ($n) => trim($n->textContent), iterator_to_array($dom->query('//*[@data-part="message"]'))));
+        $this->assertSame('true', $dom->query('//*[@data-part="dot"]')->item(0)->getAttribute('aria-hidden'));
+        $this->assertSame(0, $dom->query('//a | //button | //*[@tabindex]')->length);
+    }
+
+    public function test_network_status_placement_top_and_the_texts_follow_the_language(): void
+    {
+        $top = $this->dom($this->render('<x-ispa::network-status placement="top" />'))->query('//*[@data-part="bar"]')->item(0);
+        $this->assertContains('top-4', explode(' ', $top->getAttribute('class')));
+        $this->assertStringNotContainsString('safe-area', $top->getAttribute('class'));
+
+        app()->setLocale('vi');
+        $vi = $this->render('<x-ispa::network-status />');
+        $this->assertStringContainsString('Bạn đang ngoại tuyến. Thay đổi có thể chưa được lưu.', $vi);
+        $this->assertStringContainsString('Đã có mạng trở lại', $vi);
+    }
+
+    public function test_read_more_cuts_the_text_with_the_button_hidden_and_its_row_reserved(): void
+    {
+        $html = $this->render('<x-ispa::read-more :lines="4">A long text.</x-ispa::read-more>');
+        $dom = $this->dom($html);
+        $root = $this->root($html);
+        $this->assertSame('collapsed', $root->getAttribute('data-state'));
+        $this->assertStringContainsString('ispaReadMore(', $root->getAttribute('x-data'));
+        $body = $dom->query('//*[@data-part="body"]')->item(0);
+        $this->assertSame('A long text.', trim($body->textContent));
+        $this->assertContains('line-clamp-[var(--lines)]', explode(' ', $body->getAttribute('class')));
+        $this->assertContains('overflow-hidden', explode(' ', $body->getAttribute('class')));
+        $this->assertSame('--lines: 4', $body->getAttribute('style'));
+        $row = $dom->query('//*[@data-part="row"]')->item(0);
+        $this->assertSame('false', $row->getAttribute('data-measured'));
+        $this->assertContains('data-[measured=false]:min-h-9', explode(' ', $row->getAttribute('class')));
+        $button = $dom->query('//button')->item(0);
+        $this->assertTrue($button->hasAttribute('hidden'));
+        $this->assertSame('false', $button->getAttribute('aria-expanded'));
+        $this->assertSame($body->getAttribute('id'), $button->getAttribute('aria-controls'));
+        $this->assertSame(['Read more', 'Show less'], array_map(fn ($n) => trim($n->textContent), iterator_to_array($dom->query('//button/span'))));
+    }
+
+    public function test_read_more_shows_the_whole_text_without_javascript_and_follows_the_language(): void
+    {
+        $html = $this->render('<x-ispa::read-more>Text</x-ispa::read-more>');
+        $id = $this->dom($html)->query('//*[@data-part="body"]')->item(0)->getAttribute('id');
+        $this->assertStringContainsString("<noscript><style>#{$id}{display:block;-webkit-line-clamp:unset;overflow:visible}</style></noscript>", $html);
+        $this->assertStringContainsString('--lines: 3', $html);
+
+        app()->setLocale('vi');
+        $vi = $this->render('<x-ispa::read-more>Nội dung</x-ispa::read-more>');
+        $this->assertStringContainsString('Xem thêm', $vi);
+        $this->assertStringContainsString('Thu gọn', $vi);
+        $own = $this->render('<x-ispa::read-more more-label="Đọc tiếp" less-label="Ẩn bớt">Nội dung</x-ispa::read-more>');
+        $this->assertStringContainsString('Đọc tiếp', $own);
+        $this->assertStringContainsString('Ẩn bớt', $own);
+    }
+
+    public function test_editable_text_shows_the_text_with_the_pencil_and_a_hidden_editor(): void
+    {
+        $html = $this->render('<x-ispa::editable-text label="Project name" model-value="Spring campaign" :maxlength="40" placeholder="Name" />');
+        $dom = $this->dom($html);
+        $root = $this->root($html);
+        $this->assertSame('display', $root->getAttribute('data-state'));
+        $this->assertStringContainsString('ispaEditableText(', $root->getAttribute('x-data'));
+        $this->assertSame('Spring campaign', trim($dom->query('//*[@data-part="text"]')->item(0)->textContent));
+        $this->assertSame('span', $dom->query('//*[@data-part="text"]')->item(0)->tagName);
+        $pencil = $dom->query('//*[@data-part="edit"]')->item(0);
+        $this->assertSame('Edit Project name', $pencil->getAttribute('aria-label'));
+        $this->assertTrue($pencil->hasAttribute('hidden'), 'without JavaScript the pencil would do nothing');
+        $this->assertTrue($dom->query('//*[@data-part="editor"]')->item(0)->hasAttribute('hidden'));
+        $input = $dom->query('//input')->item(0);
+        $this->assertSame('Project name', $input->getAttribute('aria-label'));
+        $this->assertSame('40', $input->getAttribute('maxlength'));
+        $this->assertSame('Name', $input->getAttribute('placeholder'));
+        $this->assertSame(['Save', 'Cancel'], array_map(fn ($b) => $b->getAttribute('aria-label'), iterator_to_array($dom->query('//*[@data-part="editor"]//button'))));
+        $error = $dom->query('//*[@data-part="error"]')->item(0);
+        $this->assertSame('alert', $error->getAttribute('role'));
+        $this->assertTrue($error->hasAttribute('hidden'));
+        $labels = json_decode($root->getAttribute('data-labels'), true);
+        $this->assertSame('This field cannot be empty', $labels['required']);
+    }
+
+    public function test_editable_text_uses_the_chosen_element_the_placeholder_and_the_language(): void
+    {
+        $empty = $this->dom($this->render('<x-ispa::editable-text label="Title" model-value="" placeholder="Untitled" as="h2" />'));
+        $text = $empty->query('//*[@data-part="text"]')->item(0);
+        $this->assertSame('h2', $text->tagName);
+        $this->assertSame('Untitled', trim($text->textContent));
+        $this->assertSame('true', $text->getAttribute('data-empty'));
+        $this->assertSame('span', $this->dom($this->render('<x-ispa::editable-text label="T" as="script" />'))->query('//*[@data-part="text"]')->item(0)->tagName);
+
+        app()->setLocale('vi');
+        $vi = $this->render('<x-ispa::editable-text label="Tên dự án" model-value="Chiến dịch" />');
+        $this->assertStringContainsString('aria-label="Sửa Tên dự án"', $vi);
+        $this->assertStringContainsString('aria-label="Lưu"', $vi);
+        $this->assertStringContainsString('aria-label="Hủy"', $vi);
+        $this->assertStringContainsString('Bạn chưa nhập nội dung', $vi);
+    }
+
+    public function test_editable_text_needs_a_label(): void
+    {
+        $this->expectException(\Throwable::class);
+        $this->expectExceptionMessage('editable-text needs a `label`');
+        $this->render('<x-ispa::editable-text model-value="A" />');
+    }
+
+    public function test_editable_text_escapes_the_label_and_the_text(): void
+    {
+        $attack = '<script>alert(1)</script>"\'><img src=x onerror=alert(2)>';
+        $html = $this->render('<x-ispa::editable-text :label="$t" :model-value="$t" :placeholder="$t" />', ['t' => $attack]);
+        $this->assertSame(0, $this->dom($html)->query('//script | //img | //*[@onerror]')->length);
+    }
+
+    public function test_share_button_is_a_details_with_the_share_links_in_the_markup(): void
+    {
+        $html = $this->render('<x-ispa::share-button url="https://example.com/a b" :title="$title" />', ['title' => 'Spring & sale']);
+        $dom = $this->dom($html);
+        $root = $this->root($html);
+        $this->assertSame('details', $root->tagName);
+        $this->assertFalse($root->hasAttribute('open'));
+        $this->assertStringContainsString('ispaShareButton(', $root->getAttribute('x-data'));
+        $this->assertSame('Share', trim($dom->query('//summary')->item(0)->textContent));
+        $links = iterator_to_array($dom->query('//*[@data-part="menu"]//a'));
+        $this->assertSame(['facebook', 'x', 'linkedin', 'email'], array_map(fn ($a) => $a->getAttribute('data-target'), $links));
+        $this->assertSame(['Facebook', 'X', 'LinkedIn', 'Email'], array_map(fn ($a) => trim($a->textContent), $links));
+        $this->assertSame('https://www.facebook.com/sharer/sharer.php?u='.rawurlencode('https://example.com/a b'), $links[0]->getAttribute('href'));
+        $this->assertStringContainsString('text='.rawurlencode('Spring & sale'), $links[1]->getAttribute('href'));
+        $this->assertStringStartsWith('mailto:?subject=', $links[3]->getAttribute('href'));
+        foreach (array_slice($links, 0, 3) as $link) {
+            $this->assertSame('_blank', $link->getAttribute('target'));
+            $this->assertSame('noopener noreferrer', $link->getAttribute('rel'));
+        }
+        $this->assertFalse($links[3]->hasAttribute('target'));
+        $this->assertSame(1, $dom->query('//*[@data-part="menu"]//*[contains(@class, "i-copy-button")]')->length);
+        $this->assertSame('Copy link', trim($dom->query('//*[contains(@class, "i-copy-button")]//button')->item(0)->textContent));
+    }
+
+    public function test_share_button_takes_the_current_page_chosen_targets_and_no_copy_item(): void
+    {
+        $this->get('/');
+        $html = $this->render('<x-ispa::share-button :targets="[\'email\', \'x\', \'zalo\', \'x\', 3]" :copy="false" />');
+        $dom = $this->dom($html);
+        $this->assertSame(['email', 'x'], array_map(fn ($a) => $a->getAttribute('data-target'), iterator_to_array($dom->query('//*[@data-part="menu"]//a'))));
+        $this->assertSame(0, $dom->query('//*[contains(@class, "i-copy-button")]')->length);
+        $this->assertStringContainsString(rawurlencode(url()->current()), $html);
+    }
+
+    public function test_share_button_words_follow_the_language_and_the_page_text_is_escaped(): void
+    {
+        app()->setLocale('vi');
+        $vi = $this->render('<x-ispa::share-button url="https://example.com" />');
+        $this->assertStringContainsString('Chia sẻ', $vi);
+        $this->assertStringContainsString('Sao chép liên kết', $vi);
+        $this->assertStringContainsString('Đã sao chép liên kết', $vi);
+
+        $attack = '<script>alert(1)</script>"\'><img src=x onerror=alert(2)>';
+        $html = $this->render('<x-ispa::share-button :url="$t" :title="$t" :label="$t" />', ['t' => $attack]);
+        $this->assertSame(0, $this->dom($html)->query('//script | //img | //*[@onerror]')->length);
+    }
+
+    public function test_float_button_is_a_fixed_stack_of_named_round_buttons_in_the_markup(): void
+    {
+        $html = $this->render('<x-ispa::float-button :items="$items" />', ['items' => [
+            ['label' => 'Call us', 'href' => 'tel:+84900000000', 'icon' => 'check', 'tone' => 'primary'],
+            ['label' => 'Chat', 'icon' => 'arrow-up'],
+            ['label' => 'Email', 'href' => 'mailto:hi@example.com', 'path' => 'M4 4h16v16H4z', 'tone' => 'success'],
+        ]]);
+        $dom = $this->dom($html);
+        $root = $this->root($html);
+        $classes = explode(' ', $root->getAttribute('class'));
+        foreach (['fixed', 'bottom-[calc(1rem+env(safe-area-inset-bottom))]', 'end-4', 'z-40'] as $class) {
+            $this->assertContains($class, $classes, $class);
+        }
+        $this->assertStringContainsString('ispaFloatButton(', $root->getAttribute('x-data'));
+        $items = iterator_to_array($dom->query('//*[@data-part="item"]'));
+        $this->assertSame(['a', 'button', 'a'], array_map(fn ($i) => $i->tagName, $items));
+        $this->assertSame(['Call us', 'Chat', 'Email'], array_map(fn ($i) => $i->getAttribute('aria-label'), $items));
+        $this->assertSame(['Call us', 'Chat', 'Email'], array_map(fn ($i) => $i->getAttribute('title'), $items));
+        $this->assertSame('tel:+84900000000', $items[0]->getAttribute('href'));
+        $this->assertSame('button', $items[1]->getAttribute('type'));
+        foreach ($items as $item) {
+            $this->assertContains('size-12', explode(' ', $item->getAttribute('class')));
+        }
+        $this->assertSame('M4 4h16v16H4z', $dom->query('.//path', $items[2])->item(0)->getAttribute('d'));
+        $this->assertSame(0, $dom->query('//*[@data-part="trigger"]')->length);
+        $this->assertSame(['--i: 0', '--i: 1', '--i: 2'], array_map(fn ($li) => $li->getAttribute('style'), iterator_to_array($dom->query('//li'))));
+        $this->assertFalse($dom->query('//*[@data-part="list"]')->item(0)->hasAttribute('inert'), 'without JavaScript the buttons stay reachable');
+    }
+
+    public function test_float_button_group_has_the_main_button_and_position_start_and_drops_script_links(): void
+    {
+        $html = $this->render('<x-ispa::float-button group position="start" label="Liên hệ" :items="$items" />', ['items' => [
+            ['label' => 'Bad', 'href' => 'javascript:alert(1)', 'icon' => 'check'],
+            'not an item',
+            ['label' => 'Chat', 'href' => '/chat'],
+        ]]);
+        $dom = $this->dom($html);
+        $this->assertContains('start-4', explode(' ', $this->root($html)->getAttribute('class')));
+        $main = $dom->query('//*[@data-part="trigger"]')->item(0);
+        $this->assertSame('Liên hệ', $main->getAttribute('aria-label'));
+        $this->assertSame('false', $main->getAttribute('aria-expanded'));
+        $this->assertSame($dom->query('//*[@data-part="list"]')->item(0)->getAttribute('id'), $main->getAttribute('aria-controls'));
+        $this->assertTrue($main->hasAttribute('hidden'), 'without JavaScript the main button does nothing');
+        $items = iterator_to_array($dom->query('//*[@data-part="item"]'));
+        $this->assertSame(['button', 'a'], array_map(fn ($i) => $i->tagName, $items));
+        $this->assertStringNotContainsString('javascript:', $html);
+    }
+
+    public function test_float_button_words_follow_the_language_and_the_labels_are_escaped(): void
+    {
+        app()->setLocale('vi');
+        $vi = $this->render('<x-ispa::float-button group :items="[[\'label\' => \'Gọi\', \'icon\' => \'check\']]" />');
+        $this->assertStringContainsString('aria-label="Liên hệ"', $vi);
+        $this->assertStringContainsString("'Đóng'", $vi);
+
+        $attack = '<script>alert(1)</script>"\'><img src=x onerror=alert(2)>';
+        $html = $this->render('<x-ispa::float-button :items="[[\'label\' => $t, \'href\' => $t, \'icon\' => $t, \'path\' => $t]]" :label="$t" group />', ['t' => $attack]);
+        $this->assertSame(0, $this->dom($html)->query('//script | //img | //*[@onerror]')->length);
+    }
+}

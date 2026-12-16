@@ -1,6 +1,6 @@
 {{--
   What it does: A headline or sentence whose words enter with a mask, a stagger, a sweeping highlight or a rotating keyword, while the full text stays in the page for readers, search engines and visitors without JavaScript.
-  How to use it: props text, effect, as, words, autoplay, interval, mark, color; slots none; events none. Put it inside the heading: <h1><x-ispa::text-effect text="..." /></h1>. The root carries x-ispa-reveal; the effects are expressive: utilities.
+  How to use it: props text, effect, as, words, autoplay, interval, mark, color, size, speed; slots none; events none. Put it inside the heading: <h1><x-ispa::text-effect text="..." /></h1>. The root carries x-ispa-reveal; the effects are expressive: utilities.
   Footprint: fluid, height the height of the text; the effect never changes it.
   Vue twin: i-text-effect.
 --}}
@@ -13,6 +13,8 @@
     'interval' => 2400,
     'mark' => 'underline',
     'color' => 'primary',
+    'size' => 120,
+    'speed' => 'slow',
 ])
 @php
     $tag = preg_match('/^[a-z][a-z0-9]*$/i', (string) $as) ? strtolower((string) $as) : 'span';
@@ -53,6 +55,29 @@
         $pathClass = $band ? 'stroke-none '.$soft[$color] : 'fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]';
         $inner = '<span class="relative isolate inline" data-mark="'.$mark.'">'.e($text)
             .'<svg class="'.$svgClass.'" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true" focusable="false" data-part="annotation"><path d="'.$paths[$mark].'" vector-effect="non-scaling-stroke" class="'.$pathClass.'" /></svg></span>';
+    } elseif ($effect === 'circle') {
+        // The text once in sr-only, and a decorative ring of it (the twin of core `circleLayout`: radius 38, letters at most 0.7 of their size wide).
+        $round = (float) round(2 * M_PI * 38, 2);
+        $clean = trim((string) preg_replace('/\s+/u', ' ', $text));
+        $ring = '';
+        $fontSize = 11;
+        if ($clean !== '') {
+            $unit = $clean.' • ';
+            $unitLength = mb_strlen($unit);
+            $copies = max(1, (int) floor($round / ($unitLength * 11 * 0.7)));
+            $fontSize = floor(min(11, $round / ($copies * $unitLength * 0.7)) * 10) / 10;
+            $ring = str_repeat($unit, $copies);
+        }
+        $spin = ['none' => '', 'slow' => 'expressive:animate-spin-slow', 'normal' => 'expressive:animate-spin-slow expressive:[animation-duration:2s]'][in_array($speed, ['none', 'normal'], true) ? $speed : 'slow'];
+        $pathId = IspaTech\Element\Blade\Support::id('circle');
+        $inner = '<span class="sr-only" data-part="text">'.e($text).'</span>';
+        if ($ring !== '') {
+            $inner .= '<svg class="inline-block aspect-square h-auto max-w-full align-middle" style="width: '.max(1, (int) $size).'px" viewBox="0 0 100 100" aria-hidden="true" focusable="false" data-part="ring">'
+                // The group turns around the middle of the box, not the svg itself: the box never grows and the page never gains a scroll bar.
+                .'<g class="origin-[50px_50px]'.($spin !== '' ? ' '.$spin : '').'">'
+                .'<path id="'.$pathId.'" d="M12 50 a38 38 0 1 1 76 0 a38 38 0 1 1 -76 0" fill="none" />'
+                .'<text font-size="'.$fontSize.'" fill="currentColor"><textPath href="#'.$pathId.'" textLength="'.$round.'" lengthAdjust="spacing">'.e($ring).'</textPath></text></g></svg>';
+        }
     } elseif ($effect === 'mask') {
         foreach (explode("\n", $text) as $line) {
             $inner .= '<span class="block expressive:overflow-hidden" data-part="line"><span class="block expressive:transition-[translate] expressive:duration-slower expressive:ease-smooth expressive:group-data-[reveal=pending]:translate-y-full">'.e($line).'</span></span>';

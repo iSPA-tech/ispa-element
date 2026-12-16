@@ -1,6 +1,7 @@
 {{--
   What it does: Action button that also renders as a link, with colour variants, five sizes and a loading state.
-  How to use it: props variant, shape, size, loading, disabled, block, as, to, href, nativeType, ariaLabel, title, danger, ghost, icon, glow; slots icon, left, default, right.
+  How to use it: props variant, shape, size, loading, disabled, block, as, to, href, nativeType, ariaLabel, title, danger, ghost, icon, glow, done, doneFor; slots icon, left, default, right.
+  `done` marks the action as finished: a check icon takes the icon's place, `data-state="done"` and the success tone of the variant. Passing `done` (even `:done="false"`) or `done-for` reserves a fixed icon slot, so idle, loading and done are the same width, and gives the button the script `ispaButtonDone`: `x-on:click="show()"` on the button turns it done (and, with `done-for` milliseconds, back), `clear()` turns it off; each change raises `ispa-button-done` with `{ done }`.
   Vue twin: i-button. There is no router here: `to` (a string) and `href` both make a plain link. The `icon` prop is markup (a string or an Htmlable); the `icon` slot overrides it.
 --}}
 @props([
@@ -20,6 +21,8 @@
     'ghost' => false,
     'icon' => null,
     'glow' => false,
+    'done' => null,
+    'doneFor' => 0,
 ])
 @php
     // Disabled when explicitly disabled or while loading.
@@ -109,6 +112,18 @@
         'dashed' => 'bg-transparent text-ink inset-ring-transparent outline-1 -outline-offset-1 outline-dashed outline-border-strong hover:text-primary-ink',
     ];
     $look = $variants[$key] ?? $variants['gray'];
+    // `done`: the success tone of the variant. The look of a disabled button wins.
+    $doneKnown = $done !== null || (int) $doneFor > 0;
+    $isDone = $done !== null && (bool) $done;
+    $doneLooks = [
+        'primary' => 'bg-success text-white hover:opacity-90 inset-ring-transparent',
+        'neutral' => 'bg-surface text-success-ink inset-ring-success hover:bg-success-soft',
+        'dashed' => 'bg-surface text-success-ink inset-ring-transparent outline-1 -outline-offset-1 outline-dashed outline-success hover:bg-success-soft',
+        'ghost' => 'bg-transparent text-success-ink hover:bg-success-soft inset-ring-transparent',
+        'text' => 'bg-transparent text-success-ink hover:bg-success-soft inset-ring-transparent',
+        'link' => 'bg-transparent text-success-ink hover:opacity-80 inset-ring-transparent',
+    ];
+    $doneLook = str_starts_with($key, 'solid-') ? $doneLooks['primary'] : ($doneLooks[$key] ?? 'bg-success-soft text-success-ink inset-ring-transparent hover:opacity-90');
     if (! $isDisabled) {
         if ($danger && $ghost && in_array($key, ['primary', 'neutral'], true)) {
             $look = 'bg-transparent text-danger-ink inset-ring-danger hover:bg-danger-soft';
@@ -117,6 +132,10 @@
         } elseif ($ghost && isset($ghostLooks[$key])) {
             $look = $ghostLooks[$key];
         }
+    }
+    $enabledLook = $look;
+    if ($isDone && ! $disabled) {
+        $look = $doneLook;
     }
 
     // Expressive layer (data-motion / data-look), as the Vue button: a press and a 1px lift on enabled buttons, a soft
@@ -142,6 +161,7 @@
         'pointer-events-none select-none opacity-40 cursor-not-allowed!' => $isDisabled,
     ];
     $bindings = [
+        'data-state' => $isDone ? 'done' : null,
         'aria-busy' => $loading ? 'true' : null,
         'aria-disabled' => $isDisabled ? 'true' : null,
         'aria-label' => $ariaLabel ?: null,
@@ -154,6 +174,8 @@
         $bindings += ['href' => $url ?: null, 'tabindex' => $isDisabled ? '-1' : null];
     }
     // motion-reduce: an infinite spin never settles under the tokens clamp and would flicker; the ring is static there.
+    $doneConfig = \Illuminate\Support\Js::from(['look' => $enabledLook, 'doneLook' => $doneLook, 'doneFor' => max(0, (int) $doneFor)]);
+    $doneCheck = '<svg class="size-4 expressive:animate-icon-pop"'.($isDone ? '' : ' hidden').' x-bind:hidden="!done" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-part="done-icon"><path d="M3.5 8.5l3 3 6-6.5" /></svg>';
     $spinner = (in_array($size, ['md', 'lg'], true) ? 'h-4 w-4' : 'h-3 w-3').' rounded-full border-2 border-current border-r-transparent animate-spin motion-reduce:animate-none';
 @endphp
-<{{ $tag }} {{ $attributes->class($classes)->merge($bindings) }}>@if ($glowing)<span data-part="glow" class="{{ $glowRing }}" aria-hidden="true"><span data-part="glow-sweep" class="{{ $glowSweep }}"></span></span>@endif @if ($loading)<span class="i-button__icon {{ $spinner }}" aria-hidden="true"></span>@else{{ is_string($icon) || $icon instanceof \Illuminate\Contracts\Support\Htmlable ? $icon : '' }}@endif{{ $left ?? '' }}{{ $slot }}{{ $right ?? '' }}</{{ $tag }}>
+<{{ $tag }} {{ $attributes->class($classes)->merge($bindings) }}@if ($doneKnown) x-data="ispaButtonDone({{ $doneConfig }})" @endif>@if ($glowing)<span data-part="glow" class="{{ $glowRing }}" aria-hidden="true"><span data-part="glow-sweep" class="{{ $glowSweep }}"></span></span>@endif @if ($doneKnown)<span class="inline-grid size-4 shrink-0 place-items-center" data-part="icon-slot"><span @if ($isDone) hidden @endif x-bind:hidden="done" data-part="icon">@if ($loading)<span class="i-button__icon {{ $spinner }}" aria-hidden="true"></span>@else{{ is_string($icon) || $icon instanceof \Illuminate\Contracts\Support\Htmlable ? $icon : '' }}@endif</span>{!! $doneCheck !!}</span>@elseif ($loading)<span class="i-button__icon {{ $spinner }}" aria-hidden="true"></span>@else{{ is_string($icon) || $icon instanceof \Illuminate\Contracts\Support\Htmlable ? $icon : '' }}@endif{{ $left ?? '' }}{{ $slot }}{{ $right ?? '' }}@if ($doneKnown)<span class="sr-only" data-part="done-text"@if (! $isDone) hidden @endif x-bind:hidden="!done">{{ __('ispa-element::element.button.done') }}</span>@endif</{{ $tag }}>

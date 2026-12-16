@@ -2,10 +2,12 @@ import type { InjectionKey } from 'vue'
 
 export type ChoiceValue = string | number | boolean
 /** An option of a checkbox or radio group: a bare value is its own label. */
-export type ChoiceOption = ChoiceValue | { label?: string; value: ChoiceValue; disabled?: boolean }
+export type ChoiceOption = ChoiceValue | { label?: string; value: ChoiceValue; disabled?: boolean; description?: string; extra?: string }
 
 export const normalizeOption = (option: ChoiceOption) =>
-  typeof option === 'object' && option !== null ? { label: option.label ?? String(option.value), value: option.value, disabled: option.disabled === true } : { label: String(option), value: option, disabled: false }
+  typeof option === 'object' && option !== null
+    ? { label: option.label ?? String(option.value), value: option.value, disabled: option.disabled === true, description: option.description ?? '', extra: option.extra ?? '' }
+    : { label: String(option), value: option, disabled: false, description: '', extra: '' }
 
 /** What a checkbox group gives the checkboxes inside it. */
 export type CheckboxGroupContext = {
@@ -13,6 +15,10 @@ export type CheckboxGroupContext = {
   toggle(value: ChoiceValue, checked: boolean): void
   disabled(): boolean
   name(): string | undefined
+  /** `default` or `chip`. */
+  look(): string
+  /** True for an unchecked box once the group's `max` is reached. */
+  locked(value: ChoiceValue): boolean
 }
 export const CHECKBOX_GROUP: InjectionKey<CheckboxGroupContext> = Symbol('ISPA_CHECKBOX_GROUP')
 

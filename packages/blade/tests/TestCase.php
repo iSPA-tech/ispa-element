@@ -24,7 +24,7 @@ abstract class TestCase extends Orchestra
         // Table and tree.
         'table', 'tree',
         // Navigation, media and content.
-        'breadcrumb', 'image', 'text-effect', 'copy-button', 'code-block', 'theme-switch', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial', 'lightbox', 'toc', 'banner', 'action-bar', 'rating-summary', 'command-palette', 'plan-compare', 'otp-input', 'back-to-top', 'countdown', 'save-status', 'announcement-pill', 'qr-code', 'reading-progress', 'sticky-header', 'password-strength', 'compare-slider', 'usage-meter', 'backdrop',
+        'breadcrumb', 'image', 'text-effect', 'copy-button', 'code-block', 'theme-switch', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial', 'lightbox', 'toc', 'banner', 'action-bar', 'rating-summary', 'command-palette', 'plan-compare', 'otp-input', 'back-to-top', 'countdown', 'network-status', 'read-more', 'editable-text', 'share-button', 'float-button', 'save-status', 'announcement-pill', 'qr-code', 'reading-progress', 'sticky-header', 'password-strength', 'compare-slider', 'usage-meter', 'backdrop',
         // Pickers, cascader and upload.
         'date-picker', 'range-picker', 'time-picker', 'time-range-picker', 'cascader', 'upload',
     ];
@@ -147,6 +147,11 @@ abstract class TestCase extends Orchestra
             'password-strength' => "<x-ispa::password-strength {$attributes} />",
             'back-to-top' => "<x-ispa::back-to-top {$attributes} />",
             'countdown' => "<x-ispa::countdown to=\"2099-01-01T00:00:00+07:00\" {$attributes} />",
+            'network-status' => "<x-ispa::network-status {$attributes} />",
+            'read-more' => "<x-ispa::read-more {$attributes}>A long text.</x-ispa::read-more>",
+            'editable-text' => "<x-ispa::editable-text label=\"Project name\" model-value=\"Spring campaign\" {$attributes} />",
+            'share-button' => "<x-ispa::share-button url=\"https://example.com/post\" title=\"A post\" {$attributes} />",
+            'float-button' => "<x-ispa::float-button :items=\"[['label' => 'Call us', 'href' => 'tel:+84900000000', 'icon' => 'check'], ['label' => 'Chat', 'icon' => 'arrow-up']]\" {$attributes} />",
             'theme-switch' => "<x-ispa::theme-switch {$attributes} />",
             'announcement-pill' => "<x-ispa::announcement-pill href=\"/releases\" badge=\"New\" {$attributes}>Element 2026.12 is out</x-ispa::announcement-pill>",
             'save-status' => "<x-ispa::save-status id=\"draft\" state=\"saved\" {$attributes} />",

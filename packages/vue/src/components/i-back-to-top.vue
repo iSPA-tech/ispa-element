@@ -42,8 +42,8 @@ onBeforeUnmount(() => stop?.())
 <template>
   <button
     type="button"
-    class="i-back-to-top fixed bottom-4 z-40 grid size-11 place-items-center rounded-full bg-surface text-ink shadow-lg inset-ring inset-ring-border-strong transition-[opacity,translate] duration-base ease-standard hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-[state=hidden]:pointer-events-none data-[state=hidden]:translate-y-2 data-[state=hidden]:opacity-0"
-    :class="position === 'start' ? 'start-4' : 'end-4'"
+    class="i-back-to-top fixed z-40 grid size-11 place-items-center rounded-full bg-surface text-ink shadow-lg inset-ring inset-ring-border-strong transition-[opacity,translate] duration-base ease-standard hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-[state=hidden]:pointer-events-none data-[state=hidden]:translate-y-2 data-[state=hidden]:opacity-0"
+    :class="position === 'start' ? 'start-4 bottom-[calc(1rem+var(--ispa-float-offset-start,0px))]' : 'end-4 bottom-[calc(1rem+var(--ispa-float-offset-end,0px))]'"
     :data-state="shown ? 'shown' : 'hidden'"
     :tabindex="shown ? undefined : -1"
     :aria-hidden="shown ? undefined : 'true'"

@@ -2,17 +2,19 @@
 id: text-effect
 status: beta
 summary: A headline or sentence whose words enter with a mask, a stagger, a sweeping highlight or a rotating keyword, while the full text stays in the page for readers, search engines and visitors without JavaScript.
-anatomy: [root, line, word, mark, rotating-word, list, control, annotation]
+anatomy: [root, line, word, mark, rotating-word, list, control, annotation, text, ring]
 api:
   props:
     text: { type: string, default: '' }
-    effect: { type: string, default: words, values: [mask, words, highlight, rotate, annotate] }
+    effect: { type: string, default: words, values: [mask, words, highlight, rotate, annotate, circle] }
     as: { type: string, default: span }
     words: { type: array, default: [] }
     autoplay: { type: boolean, default: false }
     interval: { type: number, default: 2400 }
     mark: { type: string, default: underline, values: [underline, circle, box, highlight] }
     color: { type: string, default: primary, values: [primary, warning, danger] }
+    size: { type: number, default: 120 }
+    speed: { type: string, default: slow, values: [none, slow, normal] }
   slots: []
   events: []
 states: [idle, pending, revealed, paused]
@@ -25,6 +27,7 @@ motion:
   - { part: word, property: [translate, opacity], duration: slow, curve: --ease-smooth, stagger: '60ms per word, up to 12 words', reduced: final position }
   - { part: mark, property: [scale], duration: slower, curve: --ease-smooth, reduced: final position }
   - { part: annotation, property: [clip-path], duration: 600ms, curve: --ease-smooth, reduced: drawn at once }
+  - { part: ring, property: [rotate], duration: 4s, curve: linear, reduced: static }
   - { part: rotating-word, property: [translate, opacity], duration: 240ms, curve: --ease-smooth, reduced: swaps at once }
 footprint: { width: fluid, height: 'the height of the text; the effect never changes it' }
 strings:
@@ -65,6 +68,17 @@ Effects:
   after it with a stroke that keeps its width when stretched. `highlight` is a filled band behind the text. Use it on a
   short phrase: on a phrase that wraps the mark follows the box around all its lines.
 
+- `circle`: `text` is laid around a circle with SVG `textPath`, as a badge or a seal. It is **decorative only**. The
+  real text is in the page once, in a visually hidden element, and the ring `svg` is `aria-hidden`, so a reader,
+  a search engine and a visitor without styles all get the text in order. The ring shows the text with a dot after
+  it, repeated to fill the circle when the text is short, and at a smaller letter size when it is long. `size` is the
+  width in px (120 by default; the ring never grows wider than its container). `speed` is how fast the ring turns:
+  `slow` (4 seconds a turn, default), `normal` (2 seconds) or `none`. The ring turns inside its box (the box
+  never grows, so the page gains no scroll bar), **only under the expressive motion preset** and never under reduced motion;
+  the calm render is a still ring. It turns without end, so keep it
+  to a badge beside the content and do not put information in it that the page does not also carry. An empty text
+  draws nothing.
+
 Inspired by Lucian UX/UI Prompt #392 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#392
 
 Scrambled or glitching text is not offered: it is unreadable to screen readers and to search engines.
@@ -72,6 +86,6 @@ Scrambled or glitching text is not offered: it is unreadable to screen readers a
 ## Expressive
 
 All motion on this component belongs to the expressive layer: with `data-motion` off the markup is plain text (and, for
-`highlight`, a static band). Only `translate`, `opacity` and `scale` move, with one exception: the `annotate` marks are drawn left to right by opening a
+`highlight`, a static band). Only `translate`, `opacity`, `scale` and (the `circle` ring) `rotate` move, with one exception: the `annotate` marks are drawn left to right by opening a
 `clip-path` over 600ms when the element is revealed (a paint property, so nothing in the layout moves). Without the
 layer, and under reduced motion, the mark is drawn at once.
