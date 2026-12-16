@@ -1,6 +1,6 @@
 {{--
   What it does: A headline or sentence whose words enter with a mask, a stagger, a sweeping highlight or a rotating keyword, while the full text stays in the page for readers, search engines and visitors without JavaScript.
-  How to use it: props text, effect, as, words, autoplay, interval; slots none; events none. Put it inside the heading: <h1><x-ispa::text-effect text="..." /></h1>. The root carries x-ispa-reveal; the effects are expressive: utilities.
+  How to use it: props text, effect, as, words, autoplay, interval, mark, color; slots none; events none. Put it inside the heading: <h1><x-ispa::text-effect text="..." /></h1>. The root carries x-ispa-reveal; the effects are expressive: utilities.
   Footprint: fluid, height the height of the text; the effect never changes it.
   Vue twin: i-text-effect.
 --}}
@@ -11,6 +11,8 @@
     'words' => [],
     'autoplay' => false,
     'interval' => 2400,
+    'mark' => 'underline',
+    'color' => 'primary',
 ])
 @php
     $tag = preg_match('/^[a-z][a-z0-9]*$/i', (string) $as) ? strtolower((string) $as) : 'span';
@@ -27,6 +29,30 @@
             .'<span class="relative expressive:inline-block expressive:animate-count" data-part="rotating-word"'.($autoplay ? ' aria-hidden="true"' : '').'>'.e($words[0] ?? '').'</span>'
             .($autoplay ? '<span class="sr-only" data-part="list">'.e(implode(', ', $words)).'</span>' : '')
             .e($after);
+    } elseif ($effect === 'annotate') {
+        $mark = in_array($mark, ['underline', 'circle', 'box', 'highlight'], true) ? $mark : 'underline';
+        $color = in_array($color, ['warning', 'danger'], true) ? $color : 'primary';
+        $paths = [
+            'underline' => 'M2 17 C 20 13, 38 20, 58 16 S 88 18, 98 14',
+            'circle' => 'M52 3 C 80 1, 98 7, 96 13 C 94 20, 62 23, 40 22 C 14 21, 2 15, 5 9 C 9 3, 36 2, 68 4',
+            'box' => 'M4 5 L96 3 L97 20 L3 21 L5 4',
+            'highlight' => 'M0 7 L100 3 L99 20 L1 22 Z',
+        ];
+        $place = [
+            'underline' => 'left-0 top-full -mt-[0.15em] h-[0.5em] w-full',
+            'circle' => 'left-[-0.4em] top-[-0.25em] h-[calc(100%+0.5em)] w-[calc(100%+0.8em)]',
+            'box' => 'left-[-0.2em] top-[-0.1em] h-[calc(100%+0.2em)] w-[calc(100%+0.4em)]',
+            'highlight' => '-z-10 left-0 bottom-0 h-[0.75em] w-full',
+        ];
+        $ink = ['primary' => 'text-primary', 'warning' => 'text-warning', 'danger' => 'text-danger'];
+        $soft = ['primary' => 'fill-primary-soft', 'warning' => 'fill-warning-soft', 'danger' => 'fill-danger-soft'];
+        $band = $mark === 'highlight';
+        // The mark is drawn left to right by opening a clip; a clip changes no layout.
+        $draw = 'expressive:[clip-path:inset(-1em)] expressive:transition-[clip-path] expressive:duration-600 expressive:ease-smooth expressive:group-data-[reveal=pending]:[clip-path:inset(-1em_100%_-1em_-1em)]';
+        $svgClass = 'pointer-events-none absolute overflow-visible '.$place[$mark].' '.$ink[$color].' '.$draw;
+        $pathClass = $band ? 'stroke-none '.$soft[$color] : 'fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]';
+        $inner = '<span class="relative isolate inline" data-mark="'.$mark.'">'.e($text)
+            .'<svg class="'.$svgClass.'" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true" focusable="false" data-part="annotation"><path d="'.$paths[$mark].'" vector-effect="non-scaling-stroke" class="'.$pathClass.'" /></svg></span>';
     } elseif ($effect === 'mask') {
         foreach (explode("\n", $text) as $line) {
             $inner .= '<span class="block expressive:overflow-hidden" data-part="line"><span class="block expressive:transition-[translate] expressive:duration-slower expressive:ease-smooth expressive:group-data-[reveal=pending]:translate-y-full">'.e($line).'</span></span>';

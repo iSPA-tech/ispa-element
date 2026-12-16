@@ -18,6 +18,42 @@ class ContentTest extends TestCase
         }
     }
 
+    public function test_text_effect_annotate_keeps_the_text_and_adds_a_decorative_mark(): void
+    {
+        $html = $this->render('<x-ispa::text-effect effect="annotate" text="Read this" />');
+        $dom = $this->dom($html);
+        $span = $dom->query('//*[@data-mark]')->item(0);
+        $this->assertSame('underline', $span->getAttribute('data-mark'));
+        $this->assertSame('Read this', $span->firstChild->textContent);
+        $this->assertSame('Read this', trim(strip_tags($html)));
+        $svg = $dom->query('//svg')->item(0);
+        $this->assertSame('true', $svg->getAttribute('aria-hidden'));
+        $this->assertSame('none', $svg->getAttribute('preserveaspectratio'));
+        $this->assertStringContainsString('text-primary', $svg->getAttribute('class'));
+        $path = $dom->query('//path')->item(0);
+        $this->assertSame('non-scaling-stroke', $path->getAttribute('vector-effect'));
+        $this->assertStringContainsString('expressive:group-data-[reveal=pending]:[clip-path:inset(-1em_100%_-1em_-1em)]', $svg->getAttribute('class'));
+        $this->assertStringNotContainsString('stroke-dash', $html);
+    }
+
+    public function test_text_effect_annotate_marks_colours_and_unknown_values(): void
+    {
+        $paths = [];
+        foreach (['underline', 'circle', 'box', 'highlight'] as $mark) {
+            $dom = $this->dom($this->render('<x-ispa::text-effect effect="annotate" text="Hi" mark="'.$mark.'" />'));
+            $paths[] = $dom->query('//path')->item(0)->getAttribute('d');
+            $this->assertSame($mark, $dom->query('//*[@data-mark]')->item(0)->getAttribute('data-mark'));
+        }
+        $this->assertCount(4, array_unique($paths));
+        $band = $this->dom($this->render('<x-ispa::text-effect effect="annotate" text="Hi" mark="highlight" color="warning" />'));
+        $this->assertStringContainsString('-z-10', $band->query('//svg')->item(0)->getAttribute('class'));
+        $this->assertStringContainsString('text-warning', $band->query('//svg')->item(0)->getAttribute('class'));
+        $this->assertStringContainsString('fill-warning-soft', $band->query('//path')->item(0)->getAttribute('class'));
+        $odd = $this->dom($this->render('<x-ispa::text-effect effect="annotate" text="Hi" mark="nope" color="nope" />'));
+        $this->assertSame('underline', $odd->query('//*[@data-mark]')->item(0)->getAttribute('data-mark'));
+        $this->assertStringContainsString('text-primary', $odd->query('//svg')->item(0)->getAttribute('class'));
+    }
+
     public function test_text_effect_words_wrap_each_word_and_cap_the_stagger(): void
     {
         $dom = $this->dom($this->render('<x-ispa::text-effect text="Build sites that feel alive" />'));

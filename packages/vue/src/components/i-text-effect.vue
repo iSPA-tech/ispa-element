@@ -1,13 +1,13 @@
 <!--
   What it does: A headline or sentence whose words enter with a mask, a stagger, a sweeping highlight or a rotating keyword, while the full text stays in the page for readers, search engines and visitors without JavaScript.
-  How to use it: props text, effect, as, words, autoplay, interval; slots none; events none.
+  How to use it: props text, effect, as, words, autoplay, interval, mark, color; slots none; events none.
   Footprint: fluid, height the height of the text; the effect never changes it.
   Needs: none.
   Docs: https://element.ispa.io/components/text-effect
 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { createRotator, type Rotator } from '@ispa-tech/element-core'
+import { ANNOTATE_PATHS, annotateMark, createRotator, type Rotator } from '@ispa-tech/element-core'
 import { useIspaConfig } from '../config'
 import { useReveal } from '../composables/reveal'
 
@@ -16,7 +16,7 @@ defineOptions({ name: 'ITextEffect' })
 const props = defineProps({
   /** The text. For `rotate`, the sentence with `{word}` where the keyword goes. */
   text: { type: String, default: '' },
-  /** `mask`, `words`, `highlight` or `rotate`. */
+  /** `mask`, `words`, `highlight`, `rotate` or `annotate`. */
   effect: { type: String, default: 'words' },
   /** Tag of the root. */
   as: { type: String, default: 'span' },
@@ -26,6 +26,10 @@ const props = defineProps({
   autoplay: { type: Boolean, default: false },
   /** Milliseconds a keyword stays. */
   interval: { type: Number, default: 2400 },
+  /** The shape of `annotate`: `underline`, `circle`, `box` or `highlight`. */
+  mark: { type: String, default: 'underline' },
+  /** The colour of `annotate`: `primary`, `warning` or `danger`. */
+  color: { type: String, default: 'primary' },
 })
 
 const config = useIspaConfig()
@@ -36,6 +40,20 @@ useReveal(root)
 const delay = (i: number) => ({ '--d': `${Math.min(i, 11) * 60}ms` })
 const tokens = computed(() => props.text.split(/\s+/).filter(Boolean))
 const lines = computed(() => props.text.split('\n'))
+
+// `annotate`: a drawn mark behind or around the text. The text itself is never changed.
+const MARK_PLACE = {
+  underline: 'left-0 top-full -mt-[0.15em] h-[0.5em] w-full',
+  circle: 'left-[-0.4em] top-[-0.25em] h-[calc(100%+0.5em)] w-[calc(100%+0.8em)]',
+  box: 'left-[-0.2em] top-[-0.1em] h-[calc(100%+0.2em)] w-[calc(100%+0.4em)]',
+  highlight: '-z-10 left-0 bottom-0 h-[0.75em] w-full',
+} as const
+const INK = { primary: 'text-primary', warning: 'text-warning', danger: 'text-danger' } as const
+const SOFT = { primary: 'fill-primary-soft', warning: 'fill-warning-soft', danger: 'fill-danger-soft' } as const
+// The mark is drawn left to right by opening a clip; a clip changes no layout.
+const DRAW = 'expressive:[clip-path:inset(-1em)] expressive:transition-[clip-path] expressive:duration-600 expressive:ease-smooth expressive:group-data-[reveal=pending]:[clip-path:inset(-1em_100%_-1em_-1em)]'
+const markName = computed(() => annotateMark(props.mark))
+const tone = computed(() => (props.color === 'warning' || props.color === 'danger' ? props.color : 'primary'))
 
 const index = ref(0)
 const paused = ref(false)
@@ -83,6 +101,21 @@ onBeforeUnmount(() => rotator?.stop())
         </svg>
       </button>
     </template>
+    <span v-else-if="effect === 'annotate'" class="relative isolate inline" :data-mark="markName">{{ text }}<svg
+        class="pointer-events-none absolute overflow-visible"
+        :class="[MARK_PLACE[markName], INK[tone], DRAW]"
+        viewBox="0 0 100 24"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        focusable="false"
+        data-part="annotation"
+      >
+        <path
+          :d="ANNOTATE_PATHS[markName]"
+          vector-effect="non-scaling-stroke"
+          :class="markName === 'highlight' ? ['stroke-none', SOFT[tone]] : 'fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]'"
+        />
+      </svg></span>
     <template v-else-if="effect === 'mask'">
       <span v-for="(line, i) in lines" :key="i" class="block expressive:overflow-hidden" data-part="line"><span class="block expressive:transition-[translate] expressive:duration-slower expressive:ease-smooth expressive:group-data-[reveal=pending]:translate-y-full">{{ line }}</span></span>
     </template>

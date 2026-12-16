@@ -2,15 +2,17 @@
 id: text-effect
 status: beta
 summary: A headline or sentence whose words enter with a mask, a stagger, a sweeping highlight or a rotating keyword, while the full text stays in the page for readers, search engines and visitors without JavaScript.
-anatomy: [root, line, word, mark, rotating-word, list, control]
+anatomy: [root, line, word, mark, rotating-word, list, control, annotation]
 api:
   props:
     text: { type: string, default: '' }
-    effect: { type: string, default: words, values: [mask, words, highlight, rotate] }
+    effect: { type: string, default: words, values: [mask, words, highlight, rotate, annotate] }
     as: { type: string, default: span }
     words: { type: array, default: [] }
     autoplay: { type: boolean, default: false }
     interval: { type: number, default: 2400 }
+    mark: { type: string, default: underline, values: [underline, circle, box, highlight] }
+    color: { type: string, default: primary, values: [primary, warning, danger] }
   slots: []
   events: []
 states: [idle, pending, revealed, paused]
@@ -22,6 +24,7 @@ motion:
   - { part: line, property: [translate], duration: slower, curve: --ease-smooth, reduced: final position }
   - { part: word, property: [translate, opacity], duration: slow, curve: --ease-smooth, stagger: '60ms per word, up to 12 words', reduced: final position }
   - { part: mark, property: [scale], duration: slower, curve: --ease-smooth, reduced: final position }
+  - { part: annotation, property: [clip-path], duration: 600ms, curve: --ease-smooth, reduced: drawn at once }
   - { part: rotating-word, property: [translate, opacity], duration: 240ms, curve: --ease-smooth, reduced: swaps at once }
 footprint: { width: fluid, height: 'the height of the text; the effect never changes it' }
 strings:
@@ -57,9 +60,18 @@ Effects:
   While it rotates, the changing word is hidden from assistive technology and a visually hidden list of all keywords is
   read instead. Rotation never runs under reduced motion and stops while the page is in the background.
 
+- `annotate`: `text` is drawn over with a hand-made mark (`mark`: `underline`, `circle`, `box` or `highlight`, in the
+  colour `color`: `primary`, `warning` or `danger`). The text stays a plain text node; the mark is a decorative `svg`
+  after it with a stroke that keeps its width when stretched. `highlight` is a filled band behind the text. Use it on a
+  short phrase: on a phrase that wraps the mark follows the box around all its lines.
+
+Inspired by Lucian UX/UI Prompt #392 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#392
+
 Scrambled or glitching text is not offered: it is unreadable to screen readers and to search engines.
 
 ## Expressive
 
 All motion on this component belongs to the expressive layer: with `data-motion` off the markup is plain text (and, for
-`highlight`, a static band). Only `translate`, `opacity` and `scale` move.
+`highlight`, a static band). Only `translate`, `opacity` and `scale` move, with one exception: the `annotate` marks are drawn left to right by opening a
+`clip-path` over 600ms when the element is revealed (a paint property, so nothing in the layout moves). Without the
+layer, and under reduced motion, the mark is drawn at once.
