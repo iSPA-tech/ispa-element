@@ -16,6 +16,8 @@ const posted = (page: Page) => page.evaluate(() => {
 async function axeViolations(page: Page) {
   const require = createRequire(path.resolve(import.meta.dirname, '../../../../../packages/gate/package.json'))
   const AxeBuilder = require('@axe-core/playwright').default as new (options: { page: Page }) => { analyze: () => Promise<{ violations: Array<{ id: string; impact?: string | null }> }> }
+  // Items slide into place; colour contrast is only meaningful once they have settled.
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'))
   const { violations } = await new AxeBuilder({ page }).analyze()
   return violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)
 }

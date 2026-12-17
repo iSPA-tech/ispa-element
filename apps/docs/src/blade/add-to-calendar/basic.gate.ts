@@ -11,6 +11,8 @@ const links = (page: Page) => menu(page).getByRole('menuitem')
 async function axeViolations(page: Page) {
   const require = createRequire(path.resolve(import.meta.dirname, '../../../../../packages/gate/package.json'))
   const AxeBuilder = require('@axe-core/playwright').default as new (options: { page: Page }) => { analyze: () => Promise<{ violations: Array<{ id: string; impact?: string | null }> }> }
+  // The menu fades in; colour contrast is only meaningful once it has settled.
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'))
   const { violations } = await new AxeBuilder({ page }).analyze()
   return violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)
 }
