@@ -1,5 +1,18 @@
 # @ispa-tech/element-vue
 
+## 2026.13.0
+
+### Minor Changes
+
+- c880d63: New `i-calendar` (and `<x-ispa::calendar>` with `ispaCalendar` in `ispa-tech/element-blade`): a month view of events. The grid always has six rows, so moving to another month never changes its height. A cell shows at most `maxEvents` titles, then "+N more"; below `md` the cells show dots and a list of the days with events sits under the grid, so a phone reads the month with no tap. An event with an `end` shows on every day it covers; on a day, all-day events come first, then by time, then by title. With `selectable` the dates are buttons with one tab stop: arrows move by a day or a week, Home and End go to the start or end of the week, PageUp and PageDown change the month, Enter and Space select. In Blade, previous, next and today are plain links that keep the other query parameters and set `?month=YYYY-MM`, so the month works with no script; `calendar-select` and `calendar-month` are raised as DOM events. Core gains `calendarMonthGrid`, `shiftCalendarMonth`, `eventsByDay`, `eventTime` and `todayKey`; the PHP class `IspaTech\Element\Blade\CalendarMonth` reads the same shared fixture.
+- c1df2f5: Add `color-input`: a colour field with a native swatch, a hex box that reads `#abc`, `abc` and `#AbCdEf`, optional preset swatches (a radio group) and an optional WCAG contrast line. Core exports `parseHex`, `contrastRatio` and `passesAA`; the Blade view has a PHP twin (`Color`) that reads the same fixture.
+
+### Patch Changes
+
+- Updated dependencies [c880d63]
+- Updated dependencies [c1df2f5]
+  - @ispa-tech/element-core@2026.13.0
+
 ## 2026.12.6
 
 ### Patch Changes
