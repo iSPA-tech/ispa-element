@@ -17,14 +17,14 @@ abstract class TestCase extends Orchestra
         'card', 'divider', 'tag', 'badge-count', 'avatar', 'icon', 'descriptions', 'descriptions-item', 'list', 'list-item', 'list-item-meta',
         'timeline', 'timeline-item', 'statistic', 'progress', 'result', 'spin', 'stat-strip', 'attention-strip', 'steps',
         // Form controls and form.
-        'input', 'textarea', 'input-number', 'checkbox', 'checkbox-group', 'radio', 'radio-group', 'radio-button', 'rate', 'slider',
+        'input', 'textarea', 'input-number', 'checkbox', 'checkbox-group', 'chip-group', 'radio', 'radio-group', 'radio-button', 'rate', 'slider',
         'select', 'select-option', 'select-opt-group', 'auto-complete', 'form', 'form-item',
         // Disclosure, navigation and overlays.
         'collapse', 'collapse-panel', 'tabs', 'tab-panel', 'pagination', 'dropdown', 'menu', 'menu-item', 'menu-divider', 'tooltip', 'popover', 'popconfirm', 'modal', 'drawer',
         // Table and tree.
         'table', 'tree',
         // Navigation, media and content.
-        'breadcrumb', 'image', 'text-effect', 'copy-button', 'code-block', 'theme-switch', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial', 'lightbox', 'toc', 'banner', 'action-bar', 'rating-summary', 'command-palette', 'plan-compare', 'otp-input', 'back-to-top', 'countdown', 'network-status', 'read-more', 'editable-text', 'share-button', 'float-button', 'ticker', 'embed', 'language-switch', 'toggle-button', 'avatar-group', 'save-status', 'announcement-pill', 'qr-code', 'reading-progress', 'sticky-header', 'password-strength', 'compare-slider', 'usage-meter', 'backdrop',
+        'breadcrumb', 'image', 'text-effect', 'copy-button', 'code-block', 'theme-switch', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial', 'lightbox', 'toc', 'banner', 'action-bar', 'rating-summary', 'command-palette', 'plan-compare', 'otp-input', 'back-to-top', 'countdown', 'network-status', 'read-more', 'editable-text', 'share-button', 'float-button', 'ticker', 'embed', 'language-switch', 'toggle-button', 'sortable-list', 'avatar-group', 'save-status', 'announcement-pill', 'qr-code', 'reading-progress', 'sticky-header', 'password-strength', 'compare-slider', 'usage-meter', 'backdrop',
         // Pickers, cascader and upload.
         'date-picker', 'range-picker', 'time-picker', 'time-range-picker', 'cascader', 'upload',
     ];
@@ -170,7 +170,9 @@ abstract class TestCase extends Orchestra
             'embed' => "<x-ispa::embed src=\"https://www.youtube.com/watch?v=dQw4w9WgXcQ\" title=\"Welcome film\" {$attributes} />",
             'language-switch' => "<x-ispa::language-switch :items=\"[['code' => 'vi', 'label' => 'Tiếng Việt', 'href' => '/vi', 'current' => true], ['code' => 'en', 'label' => 'English', 'href' => '/en']]\" {$attributes} />",
             'toggle-button' => "<x-ispa::toggle-button label=\"Like\" :count=\"12\" {$attributes} />",
+            'sortable-list' => "<x-ispa::sortable-list name=\"order\" {$attributes}><x-ispa::sortable-list.item value=\"a\" label=\"Mass times\">Mass times</x-ispa::sortable-list.item><x-ispa::sortable-list.item value=\"b\" label=\"Contact\">Contact</x-ispa::sortable-list.item></x-ispa::sortable-list>",
             'avatar-group' => "<x-ispa::avatar-group :items=\"[['name' => 'Linh Tran'], ['name' => 'Minh Vuong']]\" {$attributes} />",
+            'chip-group' => "<x-ispa::chip-group label=\"Type\" name=\"type\" :options=\"[['value' => 'a', 'label' => 'Churches', 'count' => 12], ['value' => 'b', 'label' => 'Shrines']]\" {$attributes} />",
         };
     }
 }
