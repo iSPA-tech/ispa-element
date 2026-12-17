@@ -1,0 +1,117 @@
+[
+  {
+    "name": "a fixed moment with an offset",
+    "input": {
+      "title": "Christmas Mass",
+      "start": "2026-12-24T23:30:00+07:00",
+      "location": "Notre-Dame Cathedral, Ho Chi Minh City"
+    },
+    "google": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Christmas%20Mass&dates=20261224T163000Z/20261224T173000Z&location=Notre-Dame%20Cathedral%2C%20Ho%20Chi%20Minh%20City",
+    "outlook": "https://outlook.live.com/calendar/0/action/compose?subject=Christmas%20Mass&startdt=2026-12-24T16%3A30%3A00Z&enddt=2026-12-24T17%3A30%3A00Z&location=Notre-Dame%20Cathedral%2C%20Ho%20Chi%20Minh%20City",
+    "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//iSPA//Element//EN\r\nCALSCALE:GREGORIAN\r\nBEGIN:VEVENT\r\nUID:0b33c51c59c35247@ispa-element\r\nDTSTAMP:20261224T163000Z\r\nDTSTART:20261224T163000Z\r\nDTEND:20261224T173000Z\r\nSUMMARY:Christmas Mass\r\nLOCATION:Notre-Dame Cathedral\\, Ho Chi Minh City\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+  },
+  {
+    "name": "a moment in UTC with an end in another offset",
+    "input": {
+      "title": "Call",
+      "start": "2026-03-01T09:00:00Z",
+      "end": "2026-03-01T17:30:00+07:00",
+      "url": "https://example.com/call"
+    },
+    "google": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Call&dates=20260301T090000Z/20260301T103000Z&details=https%3A%2F%2Fexample.com%2Fcall",
+    "outlook": "https://outlook.live.com/calendar/0/action/compose?subject=Call&startdt=2026-03-01T09%3A00%3A00Z&enddt=2026-03-01T10%3A30%3A00Z&body=https%3A%2F%2Fexample.com%2Fcall",
+    "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//iSPA//Element//EN\r\nCALSCALE:GREGORIAN\r\nBEGIN:VEVENT\r\nUID:31ab7be6842153b9@ispa-element\r\nDTSTAMP:20260301T090000Z\r\nDTSTART:20260301T090000Z\r\nDTEND:20260301T103000Z\r\nSUMMARY:Call\r\nDESCRIPTION:https://example.com/call\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+  },
+  {
+    "name": "floating local time",
+    "input": {
+      "title": "Choir practice",
+      "start": "2026-12-24T23:30:00",
+      "end": "2026-12-25T00:15:00"
+    },
+    "google": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Choir%20practice&dates=20261224T233000/20261225T001500",
+    "outlook": "https://outlook.live.com/calendar/0/action/compose?subject=Choir%20practice&startdt=2026-12-24T23%3A30%3A00&enddt=2026-12-25T00%3A15%3A00",
+    "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//iSPA//Element//EN\r\nCALSCALE:GREGORIAN\r\nBEGIN:VEVENT\r\nUID:0764bcba88c45693@ispa-element\r\nDTSTAMP:20261224T233000Z\r\nDTSTART:20261224T233000\r\nDTEND:20261225T001500\r\nSUMMARY:Choir practice\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+  },
+  {
+    "name": "an all-day event",
+    "input": {
+      "title": "Feast of the Holy Family",
+      "start": "2026-12-27"
+    },
+    "google": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Feast%20of%20the%20Holy%20Family&dates=20261227/20261228",
+    "outlook": "https://outlook.live.com/calendar/0/action/compose?subject=Feast%20of%20the%20Holy%20Family&startdt=2026-12-27&enddt=2026-12-28&allday=true",
+    "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//iSPA//Element//EN\r\nCALSCALE:GREGORIAN\r\nBEGIN:VEVENT\r\nUID:a02c7fecdbe417ff@ispa-element\r\nDTSTAMP:20261227T000000Z\r\nDTSTART;VALUE=DATE:20261227\r\nDTEND;VALUE=DATE:20261228\r\nSUMMARY:Feast of the Holy Family\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+  },
+  {
+    "name": "an all-day event over several days",
+    "input": {
+      "title": "Retreat",
+      "start": "2026-12-28",
+      "end": "2026-12-30",
+      "location": "Đà Lạt"
+    },
+    "google": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Retreat&dates=20261228/20261231&location=%C4%90%C3%A0%20L%E1%BA%A1t",
+    "outlook": "https://outlook.live.com/calendar/0/action/compose?subject=Retreat&startdt=2026-12-28&enddt=2026-12-31&location=%C4%90%C3%A0%20L%E1%BA%A1t&allday=true",
+    "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//iSPA//Element//EN\r\nCALSCALE:GREGORIAN\r\nBEGIN:VEVENT\r\nUID:3d85df553879ece4@ispa-element\r\nDTSTAMP:20261228T000000Z\r\nDTSTART;VALUE=DATE:20261228\r\nDTEND;VALUE=DATE:20261231\r\nSUMMARY:Retreat\r\nLOCATION:Đà Lạt\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+  },
+  {
+    "name": "weekly until a date",
+    "input": {
+      "title": "Sunday Mass",
+      "start": "2026-12-06T07:00:00+07:00",
+      "repeat": "weekly",
+      "until": "2026-12-27"
+    },
+    "google": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Sunday%20Mass&dates=20261206T000000Z/20261206T010000Z&recur=RRULE%3AFREQ%3DWEEKLY%3BUNTIL%3D20261227T165959Z",
+    "outlook": null,
+    "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//iSPA//Element//EN\r\nCALSCALE:GREGORIAN\r\nBEGIN:VEVENT\r\nUID:275db7e6a3394ddf@ispa-element\r\nDTSTAMP:20261206T000000Z\r\nDTSTART:20261206T000000Z\r\nDTEND:20261206T010000Z\r\nRRULE:FREQ=WEEKLY;UNTIL=20261227T165959Z\r\nSUMMARY:Sunday Mass\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+  },
+  {
+    "name": "all-day yearly with no end",
+    "input": {
+      "title": "Parish anniversary",
+      "start": "2026-05-01",
+      "repeat": "yearly"
+    },
+    "google": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Parish%20anniversary&dates=20260501/20260502&recur=RRULE%3AFREQ%3DYEARLY",
+    "outlook": null,
+    "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//iSPA//Element//EN\r\nCALSCALE:GREGORIAN\r\nBEGIN:VEVENT\r\nUID:eb9229dee53acd51@ispa-element\r\nDTSTAMP:20260501T000000Z\r\nDTSTART;VALUE=DATE:20260501\r\nDTEND;VALUE=DATE:20260502\r\nRRULE:FREQ=YEARLY\r\nSUMMARY:Parish anniversary\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+  },
+  {
+    "name": "text with a comma, a semicolon, a backslash and a newline",
+    "input": {
+      "title": "Bring: bread, wine; candles",
+      "start": "2026-04-05T18:00:00+07:00",
+      "description": "Line one\nLine two, with a comma; and a semicolon\\ and a backslash",
+      "location": "Hall A, Floor 2"
+    },
+    "google": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Bring%3A%20bread%2C%20wine%3B%20candles&dates=20260405T110000Z/20260405T120000Z&details=Line%20one%0ALine%20two%2C%20with%20a%20comma%3B%20and%20a%20semicolon%5C%20and%20a%20backslash&location=Hall%20A%2C%20Floor%202",
+    "outlook": "https://outlook.live.com/calendar/0/action/compose?subject=Bring%3A%20bread%2C%20wine%3B%20candles&startdt=2026-04-05T11%3A00%3A00Z&enddt=2026-04-05T12%3A00%3A00Z&body=Line%20one%0ALine%20two%2C%20with%20a%20comma%3B%20and%20a%20semicolon%5C%20and%20a%20backslash&location=Hall%20A%2C%20Floor%202",
+    "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//iSPA//Element//EN\r\nCALSCALE:GREGORIAN\r\nBEGIN:VEVENT\r\nUID:f9027ace95cdc93f@ispa-element\r\nDTSTAMP:20260405T110000Z\r\nDTSTART:20260405T110000Z\r\nDTEND:20260405T120000Z\r\nSUMMARY:Bring: bread\\, wine\\; candles\r\nDESCRIPTION:Line one\\nLine two\\, with a comma\\; and a semicolon\\\\ and a bac\r\n kslash\r\nLOCATION:Hall A\\, Floor 2\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+  },
+  {
+    "name": "a long Vietnamese description that needs folding",
+    "input": {
+      "title": "Thánh lễ Giáng Sinh",
+      "start": "2026-12-24T20:00:00+07:00",
+      "description": "Mời quý ông bà anh chị em đến tham dự thánh lễ đêm Giáng Sinh tại nhà thờ chính tòa, sau thánh lễ có chương trình văn nghệ và liên hoan chung cho toàn thể giáo xứ.",
+      "location": "Nhà thờ Đức Bà Sài Gòn"
+    },
+    "google": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Th%C3%A1nh%20l%E1%BB%85%20Gi%C3%A1ng%20Sinh&dates=20261224T130000Z/20261224T140000Z&details=M%E1%BB%9Di%20qu%C3%BD%20%C3%B4ng%20b%C3%A0%20anh%20ch%E1%BB%8B%20em%20%C4%91%E1%BA%BFn%20tham%20d%E1%BB%B1%20th%C3%A1nh%20l%E1%BB%85%20%C4%91%C3%AAm%20Gi%C3%A1ng%20Sinh%20t%E1%BA%A1i%20nh%C3%A0%20th%E1%BB%9D%20ch%C3%ADnh%20t%C3%B2a%2C%20sau%20th%C3%A1nh%20l%E1%BB%85%20c%C3%B3%20ch%C6%B0%C6%A1ng%20tr%C3%ACnh%20v%C4%83n%20ngh%E1%BB%87%20v%C3%A0%20li%C3%AAn%20hoan%20chung%20cho%20to%C3%A0n%20th%E1%BB%83%20gi%C3%A1o%20x%E1%BB%A9.&location=Nh%C3%A0%20th%E1%BB%9D%20%C4%90%E1%BB%A9c%20B%C3%A0%20S%C3%A0i%20G%C3%B2n",
+    "outlook": "https://outlook.live.com/calendar/0/action/compose?subject=Th%C3%A1nh%20l%E1%BB%85%20Gi%C3%A1ng%20Sinh&startdt=2026-12-24T13%3A00%3A00Z&enddt=2026-12-24T14%3A00%3A00Z&body=M%E1%BB%9Di%20qu%C3%BD%20%C3%B4ng%20b%C3%A0%20anh%20ch%E1%BB%8B%20em%20%C4%91%E1%BA%BFn%20tham%20d%E1%BB%B1%20th%C3%A1nh%20l%E1%BB%85%20%C4%91%C3%AAm%20Gi%C3%A1ng%20Sinh%20t%E1%BA%A1i%20nh%C3%A0%20th%E1%BB%9D%20ch%C3%ADnh%20t%C3%B2a%2C%20sau%20th%C3%A1nh%20l%E1%BB%85%20c%C3%B3%20ch%C6%B0%C6%A1ng%20tr%C3%ACnh%20v%C4%83n%20ngh%E1%BB%87%20v%C3%A0%20li%C3%AAn%20hoan%20chung%20cho%20to%C3%A0n%20th%E1%BB%83%20gi%C3%A1o%20x%E1%BB%A9.&location=Nh%C3%A0%20th%E1%BB%9D%20%C4%90%E1%BB%A9c%20B%C3%A0%20S%C3%A0i%20G%C3%B2n",
+    "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//iSPA//Element//EN\r\nCALSCALE:GREGORIAN\r\nBEGIN:VEVENT\r\nUID:0ecd092c3c532691@ispa-element\r\nDTSTAMP:20261224T130000Z\r\nDTSTART:20261224T130000Z\r\nDTEND:20261224T140000Z\r\nSUMMARY:Thánh lễ Giáng Sinh\r\nDESCRIPTION:Mời quý ông bà anh chị em đến tham dự thánh lễ \r\n đêm Giáng Sinh tại nhà thờ chính tòa\\, sau thánh lễ có chư\r\n ơng trình văn nghệ và liên hoan chung cho toàn thể giáo xứ.\r\nLOCATION:Nhà thờ Đức Bà Sài Gòn\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+  },
+  {
+    "name": "a repeating moment until a date",
+    "input": {
+      "title": "Daily rosary",
+      "start": "2026-10-01T19:30:00",
+      "repeat": "daily",
+      "until": "2026-10-31"
+    },
+    "google": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Daily%20rosary&dates=20261001T193000/20261001T203000&recur=RRULE%3AFREQ%3DDAILY%3BUNTIL%3D20261031T235959",
+    "outlook": null,
+    "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//iSPA//Element//EN\r\nCALSCALE:GREGORIAN\r\nBEGIN:VEVENT\r\nUID:d99866dbb7fd90be@ispa-element\r\nDTSTAMP:20261001T193000Z\r\nDTSTART:20261001T193000\r\nDTEND:20261001T203000\r\nRRULE:FREQ=DAILY;UNTIL=20261031T235959\r\nSUMMARY:Daily rosary\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+  }
+]

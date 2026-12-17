@@ -26,6 +26,7 @@ return [
     'editable_text' => ['edit' => 'Sửa {label}', 'save' => 'Lưu', 'cancel' => 'Hủy', 'required' => 'Bạn chưa nhập nội dung', 'saving' => 'Đang lưu…'],
     'share_button' => ['label' => 'Chia sẻ', 'copy' => 'Sao chép liên kết', 'copied' => 'Đã sao chép liên kết', 'email' => 'Email'],
     'float_button' => ['label' => 'Liên hệ', 'close' => 'Đóng'],
+    'add_to_calendar' => ['label' => 'Thêm vào lịch', 'google' => 'Google Calendar', 'outlook' => 'Outlook.com', 'ics' => 'Apple Calendar hoặc ứng dụng khác (.ics)'],
     'sortable_list' => ['move' => 'Di chuyển {label}', 'instructions' => 'Nhấn phím cách để nhấc lên. Dùng phím mũi tên để di chuyển, nhấn phím cách để thả, nhấn Esc để hủy.', 'picked' => 'Đã nhấc {label}, vị trí {position} trên {total}.', 'moved' => '{label}, vị trí {position} trên {total}.', 'dropped' => 'Đã thả {label} ở vị trí {position} trên {total}.', 'cancelled' => 'Đã hủy di chuyển. {label} trở về vị trí {position}.'],
     'ticker' => ['label' => 'Tin mới nhất', 'pause' => 'Tạm dừng', 'play' => 'Phát'],
     'embed' => ['video' => 'Video', 'map' => 'Bản đồ', 'content' => 'Nội dung nhúng', 'play' => 'Phát video: {title}', 'show_map' => 'Xem bản đồ: {title}', 'show' => 'Xem nội dung: {title}', 'open_map' => 'Mở trong Google Maps'],

@@ -170,6 +170,7 @@ abstract class TestCase extends Orchestra
             'embed' => "<x-ispa::embed src=\"https://www.youtube.com/watch?v=dQw4w9WgXcQ\" title=\"Welcome film\" {$attributes} />",
             'language-switch' => "<x-ispa::language-switch :items=\"[['code' => 'vi', 'label' => 'Tiếng Việt', 'href' => '/vi', 'current' => true], ['code' => 'en', 'label' => 'English', 'href' => '/en']]\" {$attributes} />",
             'toggle-button' => "<x-ispa::toggle-button label=\"Like\" :count=\"12\" {$attributes} />",
+            'add-to-calendar' => "<x-ispa::add-to-calendar title=\"Christmas Mass\" start=\"2026-12-24T23:30:00+07:00\" location=\"Notre-Dame, Ho Chi Minh City\" {$attributes} />",
             'sortable-list' => "<x-ispa::sortable-list name=\"order\" {$attributes}><x-ispa::sortable-list.item value=\"a\" label=\"Mass times\">Mass times</x-ispa::sortable-list.item><x-ispa::sortable-list.item value=\"b\" label=\"Contact\">Contact</x-ispa::sortable-list.item></x-ispa::sortable-list>",
             'avatar-group' => "<x-ispa::avatar-group :items=\"[['name' => 'Linh Tran'], ['name' => 'Minh Vuong']]\" {$attributes} />",
             'app-download' => "<x-ispa::app-download ios=\"https://apps.apple.com/app/id1\" android=\"https://play.google.com/store/apps/details?id=vn.app\" {$attributes} />",
