@@ -1,5 +1,26 @@
 # @ispa-tech/element-alpine
 
+## 2026.12.5
+
+### Minor Changes
+
+- 4eeb957: New `i-app-download` (and `<x-ispa::app-download>`, `ispaAppDownload` in `ispa-tech/element-blade`): the App Store and Google Play links of a mobile app as plain text buttons, with no store artwork (a site may put its own badge in the `ios` and `android` slots). Both links start with the same neutral look; once script has read the visitor's platform, only the colours of the matching store link change, so nothing moves. `qr` adds a QR code with a caption from the `md` breakpoint up, by CSS alone. Core gains `detectPlatform()`.
+- 7655864: New `i-embed` (and `<x-ispa::embed>`, `ispaEmbed` in `ispa-tech/element-blade`): a video, a map or any `https:` page in a frame that keeps its box. A video or a map shows a poster (a neutral panel for a map) and one button first, and loads nothing from the third party until the visitor presses it; the frame then takes the same box and the focus. Without JavaScript the button is a link to the original address. Every frame has a `title`, falling back to the provider string. Core gains `parseEmbed` (YouTube watch, short, live, shorts and embed addresses, Vimeo page addresses, Google Maps embed addresses), `embedFrameSrc`, `youtubePoster` and `mapSearchLink`; Blade has the same reading in `IspaTech\Element\Blade\Embed`.
+- 1af3e8d: `i-input-number` and `<x-ispa::input-number>` take `look="stepper"`: a minus button, the field and a plus button in one bordered row. The buttons are square, always visible and disabled at `min` and `max`; the text is centred and whole numbers (`precision` 0) open the numeric keypad. The row is 144px wide by default and fills a 320px column with `class="w-full"` at every size. Keyboard, clamping on leaving the field and `controls="false"` are unchanged, and the default look renders exactly as before. In Blade the buttons keep their room until Alpine starts them.
+- d1b1201: Options of `i-select` and `<x-ispa::select>` take `description` (a second line) and `avatar` (an image URL, or an empty string for initials). In the list an option is a 48px row with a 24px round picture, the label and the description muted under it; the highlighted option is read as "label, description". The chosen value shows the label only, a tag in `multiple` and `tags` mode also shows a 16px avatar, and the default search also matches the label and the description, so typing a username finds the person. The Blade combobox (search, several values, tags) takes the same keys; its native single `<select>` shows the label only. Options without these keys render exactly as before.
+- 8240a35: New `i-sortable-list` (and `<x-ispa::sortable-list>` with `<x-ispa::sortable-list.item>`, `ispaSortableList` in `ispa-tech/element-blade`): a list the visitor reorders with a handle. From the keyboard, Space or Enter on a handle picks the item up, the arrows, Home and End move it, Space or Enter drops it, Escape puts it back and Tab drops it and moves on; the focus stays on the handle and a live region announces every step. A pointer drag uses pointer capture and `touch-action: none`, with no auto-scroll. `update:modelValue` and `change` fire once, on the drop. In Blade the hidden `name[]` inputs move with the rows, so a plain form post sends the new order. Core gains `moveItem`, the `sortableKeys` reducer, `pointerTarget`, `slideOffset` and `startPointerSort`.
+- 7df555d: New `i-ticker` (and `<x-ispa::ticker>`, `ispaTicker` in `ispa-tech/element-blade`): one line of short news items, with an optional leading chip, that scrolls slowly and replaces the obsolete `<marquee>` of a top bar. A pause button is always shown while the loop runs; the pointer over the line, focus on a link and a hidden tab pause it as well. The server HTML holds the first copy only; the script adds the second (`aria-hidden`, `inert`) and starts the loop. Under reduced motion, or with `autoplay` off, there is no loop and the line scrolls sideways by hand. Core gains `watchDocumentHidden`.
+- 9a66761: New `i-toggle-button` (and `<x-ispa::toggle-button>`, `ispaToggleButton` in `ispa-tech/element-blade`): a like, save or favourite button that stays pressed or not. It is a real button with `aria-pressed` and a name that never changes; the icon (`heart`, `bookmark` or `star`) fills when pressed, and an optional `count` keeps its width. While `loading` is on, presses are ignored, the button is `aria-busy` and keeps the focus, so the page can run its save and revert on a failure. Under the expressive preset the icon pops and six dots fly outward when the button is switched on. Tokens gain the `toggle-pop` and `toggle-burst` animations.
+
+### Patch Changes
+
+- Updated dependencies [9e51d84]
+- Updated dependencies [4eeb957]
+- Updated dependencies [7655864]
+- Updated dependencies [8240a35]
+- Updated dependencies [7df555d]
+  - @ispa-tech/element-core@2026.13.0
+
 ## 2026.12.4
 
 ### Minor Changes
