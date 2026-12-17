@@ -1,5 +1,9 @@
 # @ispa-tech/element-alpine
 
+## 2026.12.6
+
+First stable release under the shared CalVer number; no change since 2026.12.5.
+
 ## 2026.12.5
 
 ### Minor Changes

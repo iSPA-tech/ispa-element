@@ -21,7 +21,9 @@
     $name = $title !== '' ? $title : __('ispa-element::element.ticker.label');
     $pause = __('ispa-element::element.ticker.pause');
     $play = __('ispa-element::element.ticker.play');
-    $trackClass = 'flex w-max items-center motion-safe:group-data-[loop=true]:animate-marquee motion-reduce:animate-none group-data-[paused=true]:[animation-play-state:paused]! group-data-[hidden=true]:[animation-play-state:paused]! has-[:focus]:[animation-play-state:paused]!'
+    // The loop's animation rule sits in :where() so it stays one class specific: the pause rules (button, hidden tab,
+    // hover, focus) then win on specificity, also in sites that build Tailwind with `important`, where `!` decides nothing.
+    $trackClass = 'flex w-max items-center motion-safe:[:where(.group[data-loop=true])_&]:animate-marquee motion-reduce:animate-none group-data-[paused=true]:[animation-play-state:paused]! group-data-[hidden=true]:[animation-play-state:paused]! has-[:focus]:[animation-play-state:paused]!'
         .(filter_var($pauseOnHover, FILTER_VALIDATE_BOOLEAN) ? ' hover:[animation-play-state:paused]!' : '');
     $itemClass = 'flex shrink-0 items-center gap-2 whitespace-nowrap after:mx-5 after:size-1 after:shrink-0 after:rounded-full after:bg-ink-faint';
     $linkClass = 'rounded-sm text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';

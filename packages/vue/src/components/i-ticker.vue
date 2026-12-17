@@ -48,8 +48,10 @@ const buttonLabel = computed(() => (paused.value ? config.t('ispa.ticker.play', 
 // A strip with no loop scrolls by hand, so the keyboard needs to reach it.
 const byHand = computed(() => !props.autoplay || reduced.value)
 
+// The loop's animation rule sits in :where() so it stays one class specific: the pause rules (button, hidden tab,
+// hover, focus) then win on specificity, also in sites that build Tailwind with `important`, where `!` decides nothing.
 const trackClass = computed(() => [
-  'flex w-max items-center motion-safe:group-data-[loop=true]:animate-marquee motion-reduce:animate-none',
+  'flex w-max items-center motion-safe:[:where(.group[data-loop=true])_&]:animate-marquee motion-reduce:animate-none',
   'group-data-[paused=true]:[animation-play-state:paused]! group-data-[hidden=true]:[animation-play-state:paused]! has-[:focus]:[animation-play-state:paused]!',
   props.pauseOnHover ? 'hover:[animation-play-state:paused]!' : '',
 ])

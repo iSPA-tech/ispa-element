@@ -47,7 +47,7 @@ class TickerTest extends TestCase
     {
         $track = fn (string $attributes) => $this->dom($this->render("<x-ispa::ticker :items=\"[['label' => 'A']]\" {$attributes} />"))->query('//*[@data-part="track"]')->item(0)->getAttribute('class');
         $on = $track('');
-        $this->assertStringContainsString('motion-safe:group-data-[loop=true]:animate-marquee', $on);
+        $this->assertStringContainsString('motion-safe:[:where(.group[data-loop=true])_&]:animate-marquee', $on);
         $this->assertStringContainsString('has-[:focus]:[animation-play-state:paused]!', $on);
         $this->assertStringContainsString('group-data-[hidden=true]:[animation-play-state:paused]!', $on);
         $this->assertStringContainsString('hover:[animation-play-state:paused]!', $on);
