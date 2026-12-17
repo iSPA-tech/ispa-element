@@ -26,6 +26,7 @@ return [
     'editable_text' => ['edit' => 'Edit {label}', 'save' => 'Save', 'cancel' => 'Cancel', 'required' => 'This field cannot be empty', 'saving' => 'Saving…'],
     'share_button' => ['label' => 'Share', 'copy' => 'Copy link', 'copied' => 'Link copied', 'email' => 'Email'],
     'float_button' => ['label' => 'Contact', 'close' => 'Close'],
+    'calendar' => ['previous' => 'Previous month', 'next' => 'Next month', 'today' => 'Today', 'more' => '+{count} more', 'empty' => 'No events this month', 'agenda' => 'Events this month'],
     'add_to_calendar' => ['label' => 'Add to calendar', 'google' => 'Google Calendar', 'outlook' => 'Outlook.com', 'ics' => 'Apple Calendar or other app (.ics)'],
     'sortable_list' => ['move' => 'Move {label}', 'instructions' => 'Press Space to pick up. Use the arrow keys to move, Space to drop, Escape to cancel.', 'picked' => '{label} picked up, position {position} of {total}.', 'moved' => '{label}, position {position} of {total}.', 'dropped' => '{label} dropped at position {position} of {total}.', 'cancelled' => 'Move cancelled. {label} is back at position {position}.'],
     'ticker' => ['label' => 'Latest news', 'pause' => 'Pause', 'play' => 'Play'],

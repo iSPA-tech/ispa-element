@@ -1,0 +1,75 @@
+{
+  "grids": [
+    { "name": "Feb 2026, Monday start", "month": "2026-02", "weekStart": 1, "first": "2026-01-26", "last": "2026-03-08" },
+    { "name": "Feb 2026, Sunday start", "month": "2026-02", "weekStart": 0, "first": "2026-02-01", "last": "2026-03-14" },
+    { "name": "Dec 2026, Monday start", "month": "2026-12", "weekStart": 1, "first": "2026-11-30", "last": "2027-01-10" },
+    { "name": "Dec 2026, Saturday start", "month": "2026-12", "weekStart": 6, "first": "2026-11-28", "last": "2027-01-08" },
+    { "name": "Feb 2021 fits four weeks and still has six rows", "month": "2021-02", "weekStart": 1, "first": "2021-02-01", "last": "2021-03-14" },
+    { "name": "A month that does not exist falls back to today", "month": "2026-13", "weekStart": 1, "today": "2026-12-18", "first": "2026-11-30", "last": "2027-01-10" },
+    { "name": "Text that is not a month falls back to today", "month": "soon", "weekStart": 1, "today": "2026-12-18", "first": "2026-11-30", "last": "2027-01-10" }
+  ],
+  "shifts": [
+    { "month": "2026-12", "delta": 1, "expected": "2027-01" },
+    { "month": "2026-01", "delta": -1, "expected": "2025-12" },
+    { "month": "2026-03", "delta": -13, "expected": "2025-02" },
+    { "month": "2026-03", "delta": 0, "expected": "2026-03" },
+    { "month": "bad", "delta": 1, "today": "2026-12-18", "expected": "2027-01" }
+  ],
+  "times": [
+    { "start": "2026-02-12T08:05", "time": "08:05" },
+    { "start": "2026-02-12 08:05", "time": "08:05" },
+    { "start": "2026-02-12T09:30:00+07:00", "time": "09:30" },
+    { "start": "2026-02-12", "time": "" },
+    { "start": "2026-02-12T24:00", "time": "" },
+    { "start": "2026-02-12T08:60", "time": "" },
+    { "start": "soon", "time": "" }
+  ],
+  "events": [
+    {
+      "name": "Feb 2026, Monday start: ordering, a multi-day event across the edge, bad input",
+      "month": "2026-02",
+      "weekStart": 1,
+      "events": [
+        { "title": "Vigil", "start": "2026-02-27T19:30" },
+        { "title": "Mass", "start": "2026-02-27T07:00" },
+        { "title": "Retreat", "start": "2026-02-27", "end": "2026-03-02" },
+        { "title": "Anointing", "start": "2026-02-27T07:00" },
+        { "title": "Council", "start": "2026-02-27" },
+        { "title": "Jan edge", "start": "2026-01-26T09:00" },
+        { "title": "Long", "start": "2026-01-20", "end": "2026-01-27" },
+        { "title": "Spacey", "start": "2026-02-12 08:05" },
+        { "title": "Backwards", "start": "2026-02-10", "end": "2026-02-05" },
+        { "title": "Before the grid", "start": "2026-01-25" },
+        { "title": "After the grid", "start": "2026-03-09" },
+        { "title": "", "start": "2026-02-10" },
+        { "title": "No date", "start": "soon" },
+        { "title": "Bad day", "start": "2026-02-30" }
+      ],
+      "expected": {
+        "2026-01-26": ["Long", "Jan edge"],
+        "2026-01-27": ["Long"],
+        "2026-02-10": ["Backwards"],
+        "2026-02-12": ["Spacey"],
+        "2026-02-27": ["Council", "Retreat", "Anointing", "Mass", "Vigil"],
+        "2026-02-28": ["Retreat"],
+        "2026-03-01": ["Retreat"],
+        "2026-03-02": ["Retreat"]
+      }
+    },
+    {
+      "name": "Feb 2026, Sunday start: the first and last cell of the grid",
+      "month": "2026-02",
+      "weekStart": 0,
+      "events": [
+        { "title": "Day before", "start": "2026-01-31" },
+        { "title": "First cell", "start": "2026-02-01T10:00" },
+        { "title": "Last cell", "start": "2026-03-14" },
+        { "title": "Day after", "start": "2026-03-15" }
+      ],
+      "expected": {
+        "2026-02-01": ["First cell"],
+        "2026-03-14": ["Last cell"]
+      }
+    }
+  ]
+}

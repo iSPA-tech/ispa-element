@@ -20,6 +20,7 @@ export const COMPONENT_NAMES = [
   'IBox',
   'IBreadcrumb',
   'IButton',
+  'ICalendar',
   'ICard',
   'ICarousel',
   'ICarouselItem',

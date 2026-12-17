@@ -40,6 +40,7 @@ import { ispaTicker } from './ticker.ts'
 import { ispaToggleButton } from './toggle-button.ts'
 import { ispaAppDownload } from './app-download.ts'
 import { ispaSortableList } from './sortable-list.ts'
+import { ispaCalendar } from './calendar.ts'
 import { ispaEmbed } from './embed.ts'
 import { ispaSaveStatus } from './save-status.ts'
 import { ispaQrCode } from './qr-code.ts'
@@ -90,6 +91,7 @@ const magicToast = {
  * - data components `ispaSegmented`, `ispaSwitch`, `ispaAlert`, `ispaToast`, `ispaPricingToggle`, `ispaInputNumber`, `ispaSelect`,
  *   `ispaAutoComplete`, `ispaSlider`, `ispaImage`, `ispaTextEffect`, `ispaCopyButton`, `ispaCodeBlock`, `ispaThemeSwitch`, `ispaMarquee`, `ispaCarousel`, `ispaLightbox`, `ispaToc`, `ispaBackToTop`, `ispaCountdown`, `ispaNetworkStatus`, `ispaReadMore`, `ispaCheckboxGroup`, `ispaButtonDone`, `ispaEditableText`, `ispaShareButton`, `ispaFloatButton`, `ispaTicker`, `ispaToggleButton`, `ispaEmbed`, `ispaSaveStatus`, `ispaQrCode`, `ispaReadingProgress`, `ispaStickyHeader`, `ispaSpotlight`, `ispaTimeline`, `ispaPasswordStrength`, `ispaCompareSlider`, `ispaBanner`, `ispaActionBar`, `ispaOtp`, `ispaColorInput`, `ispaPlanCompare`, `ispaCommandPalette`, `ispaRatingSummary`, `ispaTabs`, `ispaCollapse`, `ispaFormSummary`, `ispaEmailSuggest`, `ispaDropdown`, `ispaMenu`, `ispaPopover`, `ispaPopconfirm`,
  *   `ispaSortableList`,
+ *   `ispaCalendar`,
  *   `ispaAppDownload`,
  *   `ispaDialog`, `ispaTable`, `ispaTree`, `ispaDatePicker`, `ispaTimePicker`, `ispaCascader` and `ispaUpload`;
  * - magics `$ispaToast`, `$ispaConfirm` and `$ispaNotify`.
@@ -119,6 +121,7 @@ export default function IspaAlpine(Alpine: Alpine): void {
   Alpine.data('ispaToggleButton', ispaToggleButton)
   Alpine.data('ispaAppDownload', ispaAppDownload)
   Alpine.data('ispaSortableList', ispaSortableList)
+  Alpine.data('ispaCalendar', ispaCalendar)
   Alpine.data('ispaEmbed', ispaEmbed)
   Alpine.data('ispaSaveStatus', ispaSaveStatus)
   Alpine.data('ispaQrCode', ispaQrCode)
@@ -205,6 +208,7 @@ export { ispaFloatButton, type FloatButtonOptions } from './float-button.ts'
 export { ispaTicker, type TickerOptions } from './ticker.ts'
 export { ispaToggleButton, type ToggleButtonOptions, type ToggleButtonState } from './toggle-button.ts'
 export { ispaSortableList, type SortableListOptions } from './sortable-list.ts'
+export { ispaCalendar } from './calendar.ts'
 export { ispaAppDownload } from './app-download.ts'
 export { ispaEmbed } from './embed.ts'
 export { ispaSaveStatus, type SaveStatusOptions } from './save-status.ts'

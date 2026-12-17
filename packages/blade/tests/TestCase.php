@@ -24,7 +24,7 @@ abstract class TestCase extends Orchestra
         // Table and tree.
         'table', 'tree',
         // Navigation, media and content.
-        'breadcrumb', 'image', 'text-effect', 'copy-button', 'code-block', 'theme-switch', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial', 'lightbox', 'toc', 'banner', 'action-bar', 'rating-summary', 'command-palette', 'plan-compare', 'otp-input', 'color-input', 'back-to-top', 'countdown', 'network-status', 'read-more', 'editable-text', 'share-button', 'float-button', 'ticker', 'embed', 'language-switch', 'app-download', 'toggle-button', 'sortable-list', 'avatar-group', 'save-status', 'announcement-pill', 'qr-code', 'reading-progress', 'sticky-header', 'password-strength', 'compare-slider', 'usage-meter', 'backdrop',
+        'breadcrumb', 'image', 'text-effect', 'copy-button', 'code-block', 'theme-switch', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial', 'lightbox', 'toc', 'banner', 'action-bar', 'rating-summary', 'command-palette', 'plan-compare', 'otp-input', 'color-input', 'back-to-top', 'countdown', 'network-status', 'read-more', 'editable-text', 'share-button', 'float-button', 'ticker', 'embed', 'language-switch', 'app-download', 'toggle-button', 'sortable-list', 'calendar', 'avatar-group', 'save-status', 'announcement-pill', 'qr-code', 'reading-progress', 'sticky-header', 'password-strength', 'compare-slider', 'usage-meter', 'backdrop',
         // Pickers, cascader and upload.
         'date-picker', 'range-picker', 'time-picker', 'time-range-picker', 'cascader', 'upload',
     ];
@@ -173,6 +173,7 @@ abstract class TestCase extends Orchestra
             'toggle-button' => "<x-ispa::toggle-button label=\"Like\" :count=\"12\" {$attributes} />",
             'add-to-calendar' => "<x-ispa::add-to-calendar title=\"Christmas Mass\" start=\"2026-12-24T23:30:00+07:00\" location=\"Notre-Dame, Ho Chi Minh City\" {$attributes} />",
             'sortable-list' => "<x-ispa::sortable-list name=\"order\" {$attributes}><x-ispa::sortable-list.item value=\"a\" label=\"Mass times\">Mass times</x-ispa::sortable-list.item><x-ispa::sortable-list.item value=\"b\" label=\"Contact\">Contact</x-ispa::sortable-list.item></x-ispa::sortable-list>",
+            'calendar' => "<x-ispa::calendar month=\"2026-12\" today=\"2026-12-18\" :events=\"[['title' => 'Christmas Mass', 'start' => '2026-12-24T23:30']]\" {$attributes} />",
             'avatar-group' => "<x-ispa::avatar-group :items=\"[['name' => 'Linh Tran'], ['name' => 'Minh Vuong']]\" {$attributes} />",
             'app-download' => "<x-ispa::app-download ios=\"https://apps.apple.com/app/id1\" android=\"https://play.google.com/store/apps/details?id=vn.app\" {$attributes} />",
             'chip-group' =>"<x-ispa::chip-group label=\"Type\" name=\"type\" :options=\"[['value' => 'a', 'label' => 'Churches', 'count' => 12], ['value' => 'b', 'label' => 'Shrines']]\" {$attributes} />",

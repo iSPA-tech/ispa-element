@@ -60,5 +60,7 @@ export { floatOffsetName, watchFloatOffset } from './float.ts'
 export { watchDocumentHidden } from './visibility.ts'
 export { detectPlatform, type Platform } from './platform.ts'
 export { calendarEvent, calendarRule, googleCalendarUrl, icsDataUrl, icsEscape, icsFold, icsText, outlookCalendarUrl, type CalendarEvent, type CalendarInput, type CalendarRepeat } from './calendar-event.ts'
+// `monthGrid` is the date picker's (calendar.ts); the month view of `calendar` is exported under a longer name.
+export { eventsByDay, eventTime, monthGrid as calendarMonthGrid, shiftMonth as shiftCalendarMonth, todayKey, type MonthEvent } from './calendar-month.ts'
 export { embedFrameSrc, mapSearchLink, parseEmbed, youtubePoster, type EmbedProvider, type ParsedEmbed } from './embed.ts'
 export { moveItem, pointerTarget, slideOffset, sortableIdle, sortableKeys, startPointerSort, type PointerSortOptions, type SortableNote, type SortableState, type SortableStep } from './sortable-list.ts'
