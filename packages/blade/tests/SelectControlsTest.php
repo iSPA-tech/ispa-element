@@ -196,4 +196,49 @@ class SelectControlsTest extends TestCase
         $this->assertSame('a&b', $option->getAttribute('data-value'));
         $this->assertSame('<b>Bold</b> & co', $option->getAttribute('data-label'));
     }
+
+    private const PEOPLE = "[['label' => 'Nguyễn Văn An', 'value' => 1, 'description' => 'an.nguyen', 'avatar' => 'https://example.test/an.png'], ['label' => 'Trần Thị Bình', 'value' => 2, 'description' => 'binh.tran', 'avatar' => '']]";
+
+    public function test_combobox_options_take_an_avatar_and_a_second_line(): void
+    {
+        $html = $this->render('<x-ispa::select name="owner" show-search :value="2" :options="'.self::PEOPLE.'" />');
+        $dom = $this->dom($html);
+        $first = $dom->query('//*[@role="option"]')->item(0);
+        $second = $dom->query('//*[@role="option"]')->item(1);
+        $this->assertStringContainsString('h-12', $first->getAttribute('class'));
+        $this->assertSame('Nguyễn Văn An, an.nguyen', $first->getAttribute('aria-label'));
+        $this->assertSame('an.nguyen', $first->getAttribute('data-description'));
+        $this->assertSame('', $dom->query('.//img[@data-part="option-avatar"]', $first)->item(0)->getAttribute('alt'));
+        $this->assertSame('an.nguyen', trim($dom->query('.//*[@data-part="option-description"]', $first)->item(0)->textContent));
+        // An empty avatar draws initials, decorative.
+        $this->assertSame('TT', trim($dom->query('.//*[@data-part="option-avatar"]', $second)->item(0)->textContent));
+        $this->assertSame('true', $dom->query('.//*[@data-part="option-avatar"]', $second)->item(0)->getAttribute('aria-hidden'));
+        // The chosen value, and the content Alpine copies into the field, are the label only.
+        $this->assertSame('Trần Thị Bình', trim($dom->query('//*[@data-part="value"]')->item(0)->textContent));
+        $this->assertSame('Nguyễn Văn An', trim($dom->query('.//*[@data-part="option-content"]', $first)->item(0)->textContent));
+        $this->assertStringContainsString('u0022rich\u0022:true', $this->root($html)->getAttribute('x-data'));
+    }
+
+    public function test_combobox_tags_show_the_small_avatar(): void
+    {
+        $html = $this->render('<x-ispa::select name="owners" multiple :value="[1, 2]" :options="'.self::PEOPLE.'" />');
+        $dom = $this->dom($html);
+        $this->assertSame(1, $dom->query('//*[@data-part="tag"][@data-value="1"]/img[@data-part="tag-avatar"]')->length);
+        $this->assertSame('TT', trim($dom->query('//*[@data-part="tag"][@data-value="2"]/*[@data-part="tag-avatar"]')->item(0)->textContent));
+        $this->assertSame('Trần Thị Bình', trim($dom->query('//*[@data-part="tag"][@data-value="2"]/*[@data-part="tag-label"]')->item(0)->textContent));
+        // Alpine takes the avatar of a tag from the option.
+        $this->assertSame(2, $dom->query('//*[@role="option"]//template[@data-part="tag-avatar-template"]')->length);
+    }
+
+    public function test_plain_options_keep_their_single_line_rows(): void
+    {
+        $html = $this->render('<x-ispa::select name="s" show-search :options="'.self::STATUSES.'" />');
+        $dom = $this->dom($html);
+        $this->assertStringContainsString('h-8', $dom->query('//*[@role="option"]')->item(0)->getAttribute('class'));
+        $this->assertSame(0, $dom->query('//*[@data-part="option-avatar" or @data-part="option-description"]')->length);
+        $this->assertStringContainsString('u0022rich\u0022:false', $this->root($html)->getAttribute('x-data'));
+        // The native select shows the label only.
+        $native = $this->render('<x-ispa::select name="owner" :options="'.self::PEOPLE.'" />');
+        $this->assertSame(0, $this->dom($native)->query('//img')->length);
+    }
 }

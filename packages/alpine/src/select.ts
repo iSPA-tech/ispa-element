@@ -16,9 +16,11 @@ export type SelectOptions = {
   separators?: string[]
   /** What the filter reads: the option's `value` or its `label`. Default `value`. */
   filterProp?: string
+  /** Some option has a second line or an avatar (`data-description`, a `tag-avatar-template`): the search also reads label and description. */
+  rich?: boolean
 }
 
-type Entry = { el: HTMLElement; value: string; label: string; disabled: boolean; group: string; created?: boolean }
+type Entry = { el: HTMLElement; value: string; label: string; disabled: boolean; group: string; description?: string; created?: boolean }
 
 const tokens = (classes: string | undefined) => (classes ?? '').split(/\s+/).filter(Boolean)
 
@@ -31,7 +33,8 @@ const place = (trigger: Element, panel: HTMLElement) => anchorTo(trigger, panel,
  * list closed). Alpine opens the list, moves through it with the arrows, filters it while typing, and writes the
  * hidden inputs, the tags and the chosen text on every change. The parts are found by `data-part`: `selector`,
  * `input`, `value`, `placeholder`, `tag-list`, `tag-template`, `listbox` (the `[role="listbox"]`), `rows`, `group`,
- * `empty`, `option-template`; each option is a `[role="option"]` with `data-value`, `data-label` and `data-group`.
+ * `empty`, `option-template`; each option is a `[role="option"]` with `data-value`, `data-label` and `data-group`
+ * (and `data-description` for a second line; a `tag-avatar-template` inside an option is the avatar of its tag).
  * Bind the value with `x-modelable="model"` on the same element; a `change` event carries the new value in `detail`,
  * a `search` event the typed text.
  */
@@ -72,12 +75,18 @@ export function ispaSelect(options: SelectOptions = {}) {
       label: el.dataset.label ?? '',
       disabled: el.getAttribute('aria-disabled') === 'true',
       group: el.dataset.group ?? '',
+      description: el.dataset.description ?? '',
     }))
   }
 
   // ---- the list: filter, active option ---------------------------------------------------------------------------
 
-  const matches = (entry: Entry, text: string) => (filterProp === 'label' ? entry.label : entry.value).toLowerCase().includes(text.toLowerCase())
+  const matches = (entry: Entry, text: string) => {
+    const needle = text.toLowerCase()
+    if ((filterProp === 'label' ? entry.label : entry.value).toLowerCase().includes(needle)) return true
+    // With a second line or an avatar, an option is also found by its label and its description (a username).
+    return options.rich === true && `${entry.label}\n${entry.description ?? ''}`.toLowerCase().includes(needle)
+  }
 
   function updateCreated(text: string) {
     const need = tags && text !== '' && !entries.some((entry) => entry.value === text || entry.label === text)
@@ -170,6 +179,9 @@ export function ispaSelect(options: SelectOptions = {}) {
             tag.dataset.value = value
             const label = tag.querySelector('[data-part="tag-label"]')
             if (label) label.textContent = labelOf(value)
+            // An option with an avatar brings the small one for its tag.
+            const avatar = entryOf(value)?.el.querySelector<HTMLTemplateElement>('template[data-part="tag-avatar-template"]')?.content.firstElementChild
+            if (avatar) tag.prepend(avatar.cloneNode(true))
             return tag
           }),
         )

@@ -5,6 +5,7 @@
   Without `show-search`, `multiple` and `mode="tags"` it draws a native `<select>` (it posts under `name`, no JavaScript, the phone's own picker);
   with any of them it draws the combobox, which Alpine (`ispaSelect`) drives, and one hidden input per value (`name="tags[]"` for several).
   Both are in their final state without Alpine. `class` and `style` go to the root, `x-*` and `@*` attributes to the root of the combobox, every other attribute to the control.
+  An option of the `options` array may carry `description` (a second line) and `avatar` (an image URL, or '' for initials): the combobox draws it as a two-line row with a 24px picture, shows the small picture in a tag, and its search also matches the label and the description. The native `<select>` shows the label only.
   A value that is not in the list shows as itself. Not supported: fieldNames, filterOption as a function, labelInValue, maxTagCount, slots option, tagRender and notFoundContent, events (Alpine dispatches `change` and `search` on the root).
   Footprint: fluid, min-width 120px; full width inside a form item (no minimum there), height 24px xs, 28px sm, 32px base, 36px md, 40px lg; multiple grows with its tags.
   Vue twin: i-select.
@@ -129,12 +130,26 @@
         $postName = $name === null || $name === '' ? null : ($several && ! str_ends_with((string) $name, '[]') ? $name.'[]' : (string) $name);
         $labelOf = fn (string $item) => $known[$item]['label'] ?? $item;
         $hasValue = $chosen !== [];
-        $rowBase = 'flex h-8 cursor-pointer items-center gap-2 rounded-md px-3';
         $stagger = 'expressive:animate-fade-in expressive:[animation-duration:120ms] expressive:[animation-delay:calc(var(--i)*15ms)]';
         $tagClass = 'inline-flex h-6 max-w-full items-center gap-1 rounded-sm bg-surface-sunken pl-2 pr-1 text-xs text-ink';
         $removeLabel = __('ispa-element::element.select.remove');
+        $rich = collect($entries)->contains(fn ($e) => ($e['description'] ?? '') !== '' || ($e['avatar'] ?? null) !== null);
+        $rowBase = 'flex '.($rich ? 'h-12' : 'h-8').' cursor-pointer items-center gap-2 rounded-md px-3';
+        $initials = fn (string $label) => collect(preg_split('/\s+/u', trim($label), -1, PREG_SPLIT_NO_EMPTY))->take(2)->map(fn ($word) => mb_strtoupper(mb_substr($word, 0, 1)))->implode('');
+        // The picture of an option: the image, or the initials when the avatar is ''. `$small` is the 16px tag size.
+        $avatarHtml = function (array $e, bool $small) use ($initials): string {
+            $avatar = $e['avatar'] ?? null;
+            if ($avatar === null) {
+                return '';
+            }
+            if ($avatar !== '') {
+                return '<img src="'.e($avatar).'" alt="" class="'.($small ? '-ml-1 size-4' : 'size-6').' shrink-0 rounded-full object-cover" loading="lazy" data-part="'.($small ? 'tag-avatar' : 'option-avatar').'">';
+            }
+
+            return '<span class="'.($small ? '-ml-1 size-4 text-[8px]' : 'size-6 text-[10px]').' grid shrink-0 place-items-center rounded-full bg-primary-soft font-semibold text-primary-ink" aria-hidden="true" data-part="'.($small ? 'tag-avatar' : 'option-avatar').'">'.e($initials($e['label'])).'</span>';
+        };
         $closeIcon = '<svg class="size-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="'.Support::CLOSE_ICON.'" /></svg>';
-        $tagHtml = fn (string $label, string $item) => '<span class="'.$tagClass.'" data-part="tag" data-value="'.e($item).'"><span class="truncate" data-part="tag-label">'.e($label).'</span>'
+        $tagHtml = fn (string $label, string $item) => '<span class="'.$tagClass.'" data-part="tag" data-value="'.e($item).'">'.(isset($known[$item]) ? $avatarHtml($known[$item], true) : '').'<span class="truncate" data-part="tag-label">'.e($label).'</span>'
             .($disabled ? '' : '<button type="button" tabindex="-1" class="flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-ink-faint hover:text-ink" aria-label="'.e($removeLabel).'" data-part="tag-remove">'.$closeIcon.'</button>').'</span>';
         // What Alpine reads back: the values, and how the control behaves.
         $config = \Illuminate\Support\Js::from([
@@ -147,6 +162,7 @@
             'allowClear' => $allowClear,
             'separators' => array_values((array) $tokenSeparators),
             'filterProp' => $optionFilterProp === 'children' ? 'label' : (string) $optionFilterProp,
+            'rich' => $rich,
         ]);
         $first = $chosen[0] ?? null;
         $firstEntry = $first !== null ? ($known[$first] ?? ['label' => $first, 'html' => null]) : null;
@@ -229,7 +245,7 @@
                     @if ($entry['group'] !== $heading)
                         @php $heading = $entry['group']; @endphp
                         @if ($heading !== '')
-                            <div class="flex h-8 items-center px-3 text-xs text-ink-faint" role="presentation" data-part="group" data-group-label="{{ $heading }}">{{ $heading }}</div>
+                            <div class="flex {{ $rich ? 'h-12' : 'h-8' }} items-center px-3 text-xs text-ink-faint" role="presentation" data-part="group" data-group-label="{{ $heading }}">{{ $heading }}</div>
                         @endif
                     @endif
                     @php $isChosen = in_array($entry['value'], $chosen, true); @endphp
@@ -240,11 +256,25 @@
                         role="option"
                         aria-selected="{{ $isChosen ? 'true' : 'false' }}"
                         @if ($entry['disabled']) aria-disabled="true" @endif
+                        @if (($entry['description'] ?? '') !== '') aria-label="{{ $entry['label'] }}, {{ $entry['description'] }}" data-description="{{ $entry['description'] }}" @endif
                         data-value="{{ $entry['value'] }}"
                         data-label="{{ $entry['label'] }}"
                         data-group="{{ $entry['group'] }}"
                     >
-                        <span class="min-w-0 flex-1 truncate" data-part="option-content">{!! $entry['html'] ?? e($entry['label']) !!}</span>
+                        @if (($entry['avatar'] ?? null) !== null || ($entry['description'] ?? '') !== '')
+                            {!! $avatarHtml($entry, false) !!}
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate" data-part="option-content">{!! $entry['html'] ?? e($entry['label']) !!}</span>
+                                @if (($entry['description'] ?? '') !== '')
+                                    <span class="block truncate text-xs font-normal text-ink-muted" data-part="option-description">{{ $entry['description'] }}</span>
+                                @endif
+                            </span>
+                            @if (($entry['avatar'] ?? null) !== null)
+                                <template data-part="tag-avatar-template">{!! $avatarHtml($entry, true) !!}</template>
+                            @endif
+                        @else
+                            <span class="min-w-0 flex-1 truncate" data-part="option-content">{!! $entry['html'] ?? e($entry['label']) !!}</span>
+                        @endif
                         @if ($several)
                             <svg @class(['size-3.5 shrink-0 text-primary-ink', 'hidden' => ! $isChosen]) viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-part="check"><path d="M3.5 8.5l3 3 6-6.5" /></svg>
                         @endif

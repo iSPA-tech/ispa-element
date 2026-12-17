@@ -18,6 +18,7 @@ api:
     readonly: { type: boolean, default: false }
     controls: { type: boolean, default: true }
     keyboard: { type: boolean, default: true }
+    look: { type: string, default: default, values: [default, stepper] }
     addonBefore: { type: string, default: '' }
     addonAfter: { type: string, default: '' }
     status: { type: string, default: '', values: ['', error, warning] }
@@ -42,7 +43,7 @@ motion:
     duration: fast
     curve: standard
     reduced: appears at once
-footprint: { width: fixed, min_width: '90px by default; a width class on the root changes it', height: '24px xs, 28px sm, 32px base, 36px md, 40px lg' }
+footprint: { width: fixed, min_width: '90px by default, 144px with look stepper; a width class on the root changes it', height: '24px xs, 28px sm, 32px base, 36px md, 40px lg' }
 strings:
   ispa.input-number.increase: Increase
   ispa.input-number.decrease: Decrease
@@ -73,6 +74,15 @@ same for the pointer; they are not tab stops. A step keeps the decimals of `step
 `precision` fixes the number of decimals shown. `formatter` turns the value into the text shown while the field
 does not have the focus (a unit, digit grouping); `parser` turns typed text back into a number. With a formatter
 and no parser, the plain number is edited and the formatted one comes back on leaving.
+
+## Stepper look
+
+`look="stepper"` shows a minus button, the field and a plus button in one bordered row. The buttons are always
+visible and square, as tall as the field. The text is centred, and the keyboard shows the numeric pad
+(`inputmode="numeric"` when `precision` is 0, `decimal` otherwise). The minus button is disabled at `min` and the
+plus button at `max`; a typed value out of range is still clamped when the field is left. The default width is 144px,
+and `class="w-full"` fills a 320px column at every size. `controls="false"` hides both buttons. The buttons are not
+tab stops: the keyboard is unchanged (arrow up and down on the field).
 
 ## In a form
 

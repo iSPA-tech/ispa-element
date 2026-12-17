@@ -242,6 +242,26 @@ class ChoiceControlsTest extends TestCase
         $this->assertStringContainsString('ispaInputNumber(', $this->root($this->render('<x-ispa::input-number :min="1" :max="10" />'))->getAttribute('x-data'));
     }
 
+    public function test_input_number_stepper_look(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::input-number look="stepper" name="qty" :model-value="5" :min="1" :max="5" :precision="0" />'));
+        $down = $dom->query('//button[@data-part="down"]')->item(0);
+        $up = $dom->query('//button[@data-part="up"]')->item(0);
+        $this->assertSame('Decrease', $down->getAttribute('aria-label'));
+        $this->assertSame('Increase', $up->getAttribute('aria-label'));
+        // The buttons keep their room and wait for Alpine; the plus button is disabled at max.
+        $this->assertTrue($down->hasAttribute('data-pending'));
+        $this->assertFalse($down->hasAttribute('disabled'));
+        $this->assertTrue($up->hasAttribute('disabled'));
+        $this->assertSame(0, $dom->query('//*[@data-part="controls"]')->length);
+        $input = $dom->query('//input[@name="qty"]')->item(0);
+        $this->assertSame('numeric', $input->getAttribute('inputmode'));
+        $this->assertStringContainsString('text-center', $input->getAttribute('class'));
+        $this->assertSame('stepper', $this->root($this->render('<x-ispa::input-number look="stepper" />'))->getAttribute('data-look'));
+        $this->assertSame(0, $this->dom($this->render('<x-ispa::input-number look="stepper" :controls="false" />'))->query('//button')->length);
+        $this->assertSame(0, $this->dom($this->render('<x-ispa::input-number />'))->query('//button[@data-pending]')->length);
+    }
+
     public function test_checkbox_states(): void
     {
         $dom = $this->dom($this->render('<x-ispa::checkbox indeterminate>All</x-ispa::checkbox>'));

@@ -68,8 +68,24 @@ Chooses from a list. `v-model` holds the chosen value; an array in `multiple` an
   those fields (`{ label: 'name', value: 'id', options: 'children', groupLabel: 'title' }`).
 - Or put `i-select-option` elements in the slot, inside `i-select-opt-group` or not. The select reads them and
   draws the rows itself, so `v-for` and `v-if` work as on any element.
+- An option object may also carry `description` (a second line) and `avatar` (an image URL, or `''` for the
+  initials of the label). See "Avatar and second line" below.
 - The `option` slot draws a row from the option's fields. The chosen value shows the option's own content or
   label.
+
+## Avatar and second line
+
+An option with `description` or `avatar` is drawn as a two-line row, 48px tall: a 24px round picture (initials from the
+first two words of the label when `avatar` is `''`), the label, and the description muted under it. All rows of the
+list share that height, so a long list still draws only the rows near the scroll position. In the field, the chosen
+value shows the label only; in `multiple` and `tags` mode a tag also shows a 16px avatar. The `option` slot, when
+given, draws the whole row as before.
+
+The highlighted option is named `label, description` (`aria-label` of the option, so `aria-activedescendant` reads
+both); the picture is decorative. The default filter also matches the label and the description of such an option,
+so typing a username finds the person. For the admin people picker: label is the person's name, description the
+username. The Blade `select` takes the same keys in its searchable and multiple form; the native `<select>` it draws
+without `show-search`, `multiple` or `mode="tags"` shows the label only.
 
 ## Search
 

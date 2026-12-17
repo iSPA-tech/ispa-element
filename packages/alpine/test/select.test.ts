@@ -145,4 +145,34 @@ describe('ispaSelect', () => {
     expect(hidden(root)).toEqual(['status=review'])
     expect(root.querySelector('[data-part="value"]')!.textContent).toBe('Review')
   })
+
+  it('with a second line the search also reads the label and the description, and a tag brings the small avatar', async () => {
+    const people = `
+      <span x-data="ispaSelect(${config({ multiple: true, value: ['u1'], rich: true, filterProp: 'value' })})" x-modelable="model">
+        <span data-part="selector">
+          <span data-part="tag-list"></span>
+          <template data-part="tag-template"><span data-part="tag"><span data-part="tag-label"></span></span></template>
+          <input data-part="input" role="combobox" aria-expanded="false" aria-controls="p" />
+        </span>
+        <div id="p" role="listbox" data-class-active="is-active" data-class-chosen="is-chosen" hidden>
+          <div data-part="empty" hidden>No data</div>
+          <div data-part="rows">
+            <div id="p-option-0" role="option" data-value="u1" data-label="Nguyen Van An" data-description="an.nguyen" data-group=""><span data-part="option-content">Nguyen Van An</span><template data-part="tag-avatar-template"><img data-part="tag-avatar" alt="" src="data:," /></template></div>
+            <div id="p-option-1" role="option" data-value="u2" data-label="Tran Thi Binh" data-description="binh.tran" data-group=""><span data-part="option-content">Tran Thi Binh</span></div>
+          </div>
+        </div>
+      </span>`
+    const host = await mount(people)
+    const root = host.firstElementChild as HTMLElement
+    const input = root.querySelector<HTMLInputElement>('[data-part="input"]')!
+    const shown = () => Array.from(root.querySelectorAll<HTMLElement>('[role="option"]')).filter((o) => !o.hidden).map((o) => o.dataset.value)
+    // The chosen tag starts with the avatar of its option.
+    expect(root.querySelector('[data-part="tag"]')!.firstElementChild!.getAttribute('data-part')).toBe('tag-avatar')
+    await type(input, 'binh.tr')
+    expect(shown()).toEqual(['u2'])
+    await type(input, 'nguyen van')
+    expect(shown()).toEqual(['u1'])
+    await type(input, 'zzz')
+    expect(shown()).toEqual([])
+  })
 })

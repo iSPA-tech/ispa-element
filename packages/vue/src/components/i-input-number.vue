@@ -1,7 +1,7 @@
 <!--
   What it does: Number field with limits, a step, fixed decimals, and a formatter for units or grouping.
-  How to use it: props modelValue, min, max, step, precision, formatter, parser, size, placeholder, disabled, readonly, controls, keyboard, addonBefore, addonAfter, status; slots addonBefore, addonAfter; events update:modelValue, change, pressEnter, step, focus, blur.
-  Footprint: fixed, min-width 90px by default; a width class on the root changes it, height 24px xs, 28px sm, 32px base, 36px md, 40px lg.
+  How to use it: props modelValue, min, max, step, precision, formatter, parser, size, placeholder, disabled, readonly, controls, keyboard, look, addonBefore, addonAfter, status; slots addonBefore, addonAfter; events update:modelValue, change, pressEnter, step, focus, blur.
+  Footprint: fixed, min-width 90px by default, 144px with look stepper; a width class on the root changes it, height 24px xs, 28px sm, 32px base, 36px md, 40px lg.
   Needs: none.
   Docs: https://element.ispa.io/components/input-number
 -->
@@ -35,6 +35,8 @@ const props = defineProps({
   controls: { type: Boolean, default: true },
   /** Arrow keys step the value. */
   keyboard: { type: Boolean, default: true },
+  /** `default` shows the up and down buttons on hover and focus; `stepper` is a row of a minus button, the field and a plus button. */
+  look: { type: String as PropType<'default' | 'stepper'>, default: 'default' },
   addonBefore: { type: String, default: '' },
   addonAfter: { type: String, default: '' },
   /** `error` or `warning`. Inside a form item, the item's state applies when this is empty. */
@@ -110,9 +112,11 @@ const radius = computed(() => {
   if (hasAfter.value) return `${r} rounded-r-none`
   return r
 })
+const stepper = computed(() => props.look === 'stepper')
 const atMin = computed(() => current.value !== null && current.value <= props.min)
 const atMax = computed(() => current.value !== null && current.value >= props.max)
 const editable = computed(() => !props.disabled && !props.readonly)
+const STEPPER_BUTTON = 'flex aspect-square h-full shrink-0 cursor-pointer items-center justify-center text-ink-muted transition-colors duration-fast hover:bg-surface-sunken hover:text-primary-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent motion-reduce:transition-none'
 const ADDON = 'flex shrink-0 items-center bg-surface-sunken text-ink-muted inset-ring inset-ring-border-strong'
 
 const rootAttrs = computed(() => ({ class: attrs.class, style: attrs.style as never }))
@@ -190,22 +194,37 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
 <template>
   <span
     class="i-input-number group/number inline-flex min-w-0 items-stretch align-middle"
-    :class="[CONTROL_HEIGHT[size], FIELD_TEXT[size], fieldWidth(rootAttrs.class, 'w-[90px]'), rootAttrs.class]"
+    :class="[CONTROL_HEIGHT[size], FIELD_TEXT[size], fieldWidth(rootAttrs.class, stepper ? 'w-[144px]' : 'w-[90px]'), rootAttrs.class]"
     :style="rootAttrs.style"
     :data-size="size"
+    :data-look="look"
   >
     <span v-if="hasBefore" class="-mr-px rounded-l-lg" :class="[ADDON, FIELD_PADDING[size]]" data-part="addon-before">
       <slot name="addonBefore">{{ addonBefore }}</slot>
     </span>
     <span class="relative flex min-w-0 flex-1 items-center overflow-hidden" :class="[FIELD_BOX, radius, tone, disabled ? FIELD_DISABLED : null]" data-part="field" data-focus-ring>
+      <button
+        v-if="stepper && controls"
+        type="button"
+        tabindex="-1"
+        class="border-r border-border"
+        :class="STEPPER_BUTTON"
+        :disabled="!editable || atMin"
+        :aria-label="config.t('ispa.input-number.decrease', 'Decrease')"
+        data-part="down"
+        @mousedown.prevent
+        @click="stepBy(-1)"
+      >
+        <svg class="size-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 10h12" /></svg>
+      </button>
       <input
         :id="field.id()"
         ref="input"
         class="h-full min-w-0 flex-1 bg-transparent py-0 text-inherit outline-none placeholder:text-ink-faint disabled:cursor-not-allowed"
-        :class="[NATIVE_CONTROL_RESET, FIELD_PADDING[size]]"
+        :class="[NATIVE_CONTROL_RESET, FIELD_PADDING[size], stepper ? 'text-center' : null]"
         v-bind="inputAttrs"
         type="text"
-        inputmode="decimal"
+        :inputmode="stepper && precision === 0 ? 'numeric' : 'decimal'"
         autocomplete="off"
         role="spinbutton"
         :aria-valuenow="current ?? undefined"
@@ -221,9 +240,23 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
         @focus="onFocus"
         @blur="onBlur"
       />
+      <button
+        v-if="stepper && controls"
+        type="button"
+        tabindex="-1"
+        class="border-l border-border"
+        :class="STEPPER_BUTTON"
+        :disabled="!editable || atMax"
+        :aria-label="config.t('ispa.input-number.increase', 'Increase')"
+        data-part="up"
+        @mousedown.prevent
+        @click="stepBy(1)"
+      >
+        <svg class="size-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 10h12M10 4v12" /></svg>
+      </button>
       <!-- The buttons are for the pointer: the keyboard steps with the arrow keys, so they are not tab stops. -->
       <span
-        v-if="controls && editable"
+        v-if="!stepper && controls && editable"
         class="absolute inset-y-px right-px flex w-[22px] flex-col border-l border-border bg-surface opacity-0 transition-opacity duration-fast group-focus-within/number:opacity-100 group-hover/number:opacity-100 motion-reduce:transition-none"
         data-part="controls"
       >

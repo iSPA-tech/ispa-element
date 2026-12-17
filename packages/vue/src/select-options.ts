@@ -17,6 +17,22 @@ export type SelectEntry = {
   created?: boolean
 }
 
+/** The second line of an option, or ''. */
+export const entryDescription = (entry: SelectEntry): string => (typeof entry.raw.description === 'string' ? entry.raw.description : '')
+/** The picture of an option: its URL, '' for initials, or null when the option has no avatar. */
+export const entryAvatar = (entry: SelectEntry): string | null => (typeof entry.raw.avatar === 'string' ? entry.raw.avatar : null)
+/** An option with a second line or an avatar is drawn as a two-line row. */
+export const isRichEntry = (entry: SelectEntry): boolean => entryDescription(entry) !== '' || entryAvatar(entry) !== null
+/** Up to two capital letters from the first letters of the first two words. */
+export const initialsOf = (label: string): string =>
+  label
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => Array.from(word)[0]!.toUpperCase())
+    .join('')
+
 export type FieldNames = { label?: string; value?: string; options?: string; disabled?: string; groupLabel?: string }
 
 /** Options from the `options` prop. An entry with a nested list is a group. */

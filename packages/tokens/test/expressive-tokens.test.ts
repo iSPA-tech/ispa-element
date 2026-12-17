@@ -56,8 +56,8 @@ describe('expressive layer variants', () => {
   })
 
   it('defines the depth tokens and keyframes', () => {
-    for (const name of ['--shadow-soft', '--shadow-lift', '--color-glass', '--color-glass-line', '--radius-card-x', '--animate-pop-in', '--animate-draw', '--animate-count'])
+    for (const name of ['--shadow-soft', '--shadow-lift', '--color-glass', '--color-glass-line', '--radius-card-x', '--animate-pop-in', '--animate-draw', '--animate-count', '--animate-flip'])
       expect(css, name).toContain(`${name}:`)
-    for (const frames of ['pop-in', 'draw', 'count']) expect(css).toContain(`@keyframes ${frames}`)
+    for (const frames of ['pop-in', 'draw', 'count', 'flip']) expect(css).toContain(`@keyframes ${frames}`)
   })
 })

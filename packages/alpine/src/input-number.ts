@@ -75,6 +75,9 @@ export function ispaInputNumber(options: InputNumberOptions = {}) {
       const controls = root.querySelector<HTMLElement>('[data-part="controls"]')
       // The steppers do nothing without Alpine, so the server markup hides them.
       if (controls) controls.hidden = false
+      // The stepper look keeps the room of its buttons and shows them now.
+      up?.removeAttribute('data-pending')
+      down?.removeAttribute('data-pending')
       if (!input) return
 
       const field = input

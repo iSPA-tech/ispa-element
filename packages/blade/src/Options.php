@@ -9,6 +9,8 @@ namespace IspaTech\Element\Blade;
  *
  * An entry is `['value' => string, 'label' => string, 'disabled' => bool, 'group' => string, 'html' => ?string]`:
  * `label` is plain text (for the filter and the chosen value), `html` the content of an option that has any.
+ * An entry from an `options` array may also carry `description` (a second line) and `avatar` (an image URL, or ''
+ * for initials); `select-option` children never do.
  */
 final class Options
 {
@@ -58,7 +60,7 @@ final class Options
      * The entries of an `options` prop: scalars, `['label', 'value', 'disabled']`, or groups `['label', 'options' => [...]]`.
      *
      * @param  iterable<mixed>  $options
-     * @return list<array{value: string, label: string, disabled: bool, group: string, html: ?string}>
+     * @return list<array{value: string, label: string, disabled: bool, group: string, html: ?string, description?: string, avatar?: ?string}>
      */
     public static function fromArray(iterable $options, string $group = ''): array
     {
@@ -76,12 +78,16 @@ final class Options
                 continue;
             }
             $value = data_get($item, 'value');
+            $description = data_get($item, 'description');
+            $avatar = data_get($item, 'avatar');
             $out[] = [
                 'value' => (string) $value,
                 'label' => (string) data_get($item, 'label', $value),
                 'disabled' => (bool) data_get($item, 'disabled', false),
                 'group' => $group,
                 'html' => null,
+                'description' => is_string($description) ? $description : '',
+                'avatar' => is_string($avatar) ? $avatar : null,
             ];
         }
 

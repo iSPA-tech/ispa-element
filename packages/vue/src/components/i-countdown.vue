@@ -1,6 +1,6 @@
 <!--
   What it does: The time left until a date, in days, hours, minutes and seconds, ticking every second, with the date written below for visitors without JavaScript.
-  How to use it: props to, units, label, showDate, locale; slots none; events finish.
+  How to use it: props to, units, label, showDate, locale, look; slots none; events finish.
   Footprint: fluid, height the number boxes plus their unit words, and one line for the date; the same in the ended state.
   Needs: none.
   Docs: https://element.ispa.io/components/countdown
@@ -24,6 +24,8 @@ const props = defineProps({
   showDate: { type: Boolean, default: true },
   /** BCP 47 locale for the date and the words; empty takes the app locale. */
   locale: { type: String, default: '' },
+  /** `default` shows plain number boxes; `flip` shows each unit as a card with two digits, and a changed digit turns under the expressive preset. */
+  look: { type: String as PropType<'default' | 'flip'>, default: 'default' },
 })
 const emit = defineEmits(['finish'])
 
@@ -44,6 +46,8 @@ let stop: (() => void) | null = null
 
 const pad = (n: number) => String(n).padStart(2, '0')
 const shown = (u: CountdownUnit) => (result.value ? pad(result.value.parts[u] ?? 0) : '--')
+/** The two digits of a box, so that only a changed digit turns in the flip look. A value over 99 keeps all its digits. */
+const digits = (u: CountdownUnit) => shown(u).split('')
 
 const iso = computed(() => (Number.isFinite(new Date(target.value).getTime()) ? new Date(target.value).toISOString() : ''))
 const dateText = computed(() =>
@@ -94,11 +98,18 @@ onBeforeUnmount(() => stop?.())
 </script>
 
 <template>
-  <div class="i-countdown" role="timer" :aria-label="name" :data-state="ended ? 'ended' : 'running'">
+  <div class="i-countdown" role="timer" :aria-label="name" :data-state="ended ? 'ended' : 'running'" :data-look="look">
     <div class="relative">
       <div class="flex flex-wrap gap-2 data-[ended=true]:invisible" :data-ended="ended" aria-hidden="true">
         <div v-for="u in listed" :key="u" class="flex flex-col items-center gap-1" data-part="unit">
-          <span class="grid h-14 min-w-14 place-items-center overflow-hidden rounded-lg bg-surface-sunken px-2 text-2xl font-semibold tabular-nums text-ink inset-ring inset-ring-border" data-part="value">
+          <span
+            v-if="look === 'flip'"
+            class="relative flex h-16 min-w-14 items-center justify-center overflow-hidden rounded-lg bg-surface-sunken px-2 text-3xl font-semibold tabular-nums text-ink inset-ring inset-ring-border before:absolute before:inset-x-0 before:top-1/2 before:h-px before:bg-border"
+            data-part="value"
+          >
+            <span v-for="(digit, i) in digits(u)" :key="`${i}${digit}`" class="relative inline-block expressive:animate-flip" data-part="digit">{{ digit }}</span>
+          </span>
+          <span v-else class="grid h-14 min-w-14 place-items-center overflow-hidden rounded-lg bg-surface-sunken px-2 text-2xl font-semibold tabular-nums text-ink inset-ring inset-ring-border" data-part="value">
             <span :key="shown(u)" class="expressive:animate-count">{{ shown(u) }}</span>
           </span>
           <span class="text-xs text-ink-muted" data-part="unit-label">{{ text(u, WORD[u]) }}</span>
