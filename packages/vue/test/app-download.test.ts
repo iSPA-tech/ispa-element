@@ -18,12 +18,12 @@ describe('IAppDownload', () => {
     const w = mountIt()
     const links = w.findAll('a')
     expect(links.map((a) => a.attributes('href'))).toEqual([IOS, ANDROID])
-    expect(links[0].text()).toBe('Download on the App Store')
-    expect(links[1].text()).toBe('Get it on Google Play')
+    expect(links[0]!.text()).toBe('Download on the App Store')
+    expect(links[1]!.text()).toBe('Get it on Google Play')
     expect(w.find('img').exists()).toBe(false)
     // Same size classes for both: nothing moves when a look swaps.
     const size = (c: string[]) => c.filter((x) => x.startsWith('min-h-') || x.startsWith('px-'))
-    expect(size(links[0].classes())).toEqual(size(links[1].classes()))
+    expect(size(links[0]!.classes())).toEqual(size(links[1]!.classes()))
   })
 
   it('has no platform before script and takes the neutral look', () => {

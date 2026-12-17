@@ -25,8 +25,8 @@ describe('IChipGroup', () => {
     const inputs = w.findAll('input')
     expect(inputs).toHaveLength(4)
     expect(inputs.every((i) => i.attributes('type') === 'radio' && i.attributes('name') === 'type')).toBe(true)
-    expect((inputs[1].element as HTMLInputElement).checked).toBe(true)
-    expect((inputs[0].element as HTMLInputElement).checked).toBe(false)
+    expect((inputs[1]!.element as HTMLInputElement).checked).toBe(true)
+    expect((inputs[0]!.element as HTMLInputElement).checked).toBe(false)
   })
 
   it('hideLabel keeps the legend for screen readers only', () => {
@@ -36,14 +36,14 @@ describe('IChipGroup', () => {
 
   it('single mode emits the value, not a list, then change', async () => {
     const w = mountIt()
-    await w.findAll('input')[3].setValue(true)
+    await w.findAll('input')[3]!.setValue(true)
     expect(w.emitted('update:modelValue')![0]).toEqual(['d'])
     expect(w.emitted('change')![0]).toEqual(['d'])
   })
 
   it('keeps the type of a numeric value', async () => {
     const w = mountIt({ options: [{ value: 1, label: 'One' }, { value: 2, label: 'Two' }] })
-    await w.findAll('input')[1].setValue(true)
+    await w.findAll('input')[1]!.setValue(true)
     expect(w.emitted('update:modelValue')![0]).toEqual([2])
   })
 
@@ -51,17 +51,17 @@ describe('IChipGroup', () => {
     const w = mountIt({ multiple: true, name: 'type', modelValue: ['d'] })
     const inputs = w.findAll('input')
     expect(inputs.every((i) => i.attributes('type') === 'checkbox' && i.attributes('name') === 'type[]')).toBe(true)
-    expect((inputs[3].element as HTMLInputElement).checked).toBe(true)
-    await inputs[0].setValue(true)
+    expect((inputs[3]!.element as HTMLInputElement).checked).toBe(true)
+    await inputs[0]!.setValue(true)
     expect(w.emitted('update:modelValue')![0]).toEqual([['a', 'd']])
     await w.setProps({ modelValue: ['a', 'd'] })
-    await inputs[3].setValue(false)
+    await inputs[3]!.setValue(false)
     expect(w.emitted('update:modelValue')![1]).toEqual([['a']])
   })
 
   it('a disabled option cannot be chosen', async () => {
     const w = mountIt()
-    const disabled = w.findAll('input')[2]
+    const disabled = w.findAll('input')[2]!
     expect(disabled.attributes('disabled')).toBeDefined()
     await disabled.trigger('change')
     expect(w.emitted('update:modelValue')).toBeUndefined()
@@ -72,8 +72,8 @@ describe('IChipGroup', () => {
     expect(w.findAll('[data-part="tick"]')).toHaveLength(4)
     const counts = w.findAll('[data-part="count"]')
     expect(counts).toHaveLength(1)
-    expect(counts[0].text()).toBe('(12)')
-    expect(counts[0].classes()).toContain('tabular-nums')
+    expect(counts[0]!.text()).toBe('(12)')
+    expect(counts[0]!.classes()).toContain('tabular-nums')
   })
 
   it('wrap off is one row that scrolls sideways with scroll snap', () => {
@@ -97,10 +97,10 @@ describe('IChipGroup', () => {
     const submit = vi.fn()
     form.requestSubmit = submit
     const w = mount(IChipGroup, { props: { label: 'Type', options, autoSubmit: true }, attachTo: form, global: { plugins: [IspaElement] } })
-    await w.findAll('input')[0].setValue(true)
+    await w.findAll('input')[0]!.setValue(true)
     expect(submit).toHaveBeenCalledTimes(1)
     const quiet = mount(IChipGroup, { props: { label: 'Type', options }, attachTo: form, global: { plugins: [IspaElement] } })
-    await quiet.findAll('input')[0].setValue(true)
+    await quiet.findAll('input')[0]!.setValue(true)
     expect(submit).toHaveBeenCalledTimes(1)
   })
 
