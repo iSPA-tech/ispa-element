@@ -30,6 +30,7 @@ return [
     'ticker' => ['label' => 'Tin mới nhất', 'pause' => 'Tạm dừng', 'play' => 'Phát'],
     'embed' => ['video' => 'Video', 'map' => 'Bản đồ', 'content' => 'Nội dung nhúng', 'play' => 'Phát video: {title}', 'show_map' => 'Xem bản đồ: {title}', 'show' => 'Xem nội dung: {title}', 'open_map' => 'Mở trong Google Maps'],
     'language_switch' => ['label' => 'Ngôn ngữ'],
+    'app_download' => ['app_store' => 'Tải trên App Store', 'google_play' => 'Tải trên Google Play', 'scan' => 'Quét mã bằng điện thoại để tải ứng dụng', 'label' => 'Tải {app}', 'label_default' => 'Tải ứng dụng'],
     'avatar_group' => ['label' => 'Thành viên', 'more' => 'Thêm {count} người: {names}'],
     'back_to_top' => ['label' => 'Lên đầu trang'],
     'toc' => ['title' => 'Trong trang này', 'toggle' => 'Hiện mục lục'],

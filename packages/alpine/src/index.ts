@@ -38,6 +38,7 @@ import { ispaShareButton } from './share-button.ts'
 import { ispaFloatButton } from './float-button.ts'
 import { ispaTicker } from './ticker.ts'
 import { ispaToggleButton } from './toggle-button.ts'
+import { ispaAppDownload } from './app-download.ts'
 import { ispaSortableList } from './sortable-list.ts'
 import { ispaEmbed } from './embed.ts'
 import { ispaSaveStatus } from './save-status.ts'
@@ -88,6 +89,7 @@ const magicToast = {
  * - data components `ispaSegmented`, `ispaSwitch`, `ispaAlert`, `ispaToast`, `ispaPricingToggle`, `ispaInputNumber`, `ispaSelect`,
  *   `ispaAutoComplete`, `ispaSlider`, `ispaImage`, `ispaTextEffect`, `ispaCopyButton`, `ispaCodeBlock`, `ispaThemeSwitch`, `ispaMarquee`, `ispaCarousel`, `ispaLightbox`, `ispaToc`, `ispaBackToTop`, `ispaCountdown`, `ispaNetworkStatus`, `ispaReadMore`, `ispaCheckboxGroup`, `ispaButtonDone`, `ispaEditableText`, `ispaShareButton`, `ispaFloatButton`, `ispaTicker`, `ispaToggleButton`, `ispaEmbed`, `ispaSaveStatus`, `ispaQrCode`, `ispaReadingProgress`, `ispaStickyHeader`, `ispaSpotlight`, `ispaTimeline`, `ispaPasswordStrength`, `ispaCompareSlider`, `ispaBanner`, `ispaActionBar`, `ispaOtp`, `ispaPlanCompare`, `ispaCommandPalette`, `ispaRatingSummary`, `ispaTabs`, `ispaCollapse`, `ispaFormSummary`, `ispaEmailSuggest`, `ispaDropdown`, `ispaMenu`, `ispaPopover`, `ispaPopconfirm`,
  *   `ispaSortableList`,
+ *   `ispaAppDownload`,
  *   `ispaDialog`, `ispaTable`, `ispaTree`, `ispaDatePicker`, `ispaTimePicker`, `ispaCascader` and `ispaUpload`;
  * - magics `$ispaToast`, `$ispaConfirm` and `$ispaNotify`.
  * The Blade components use all of them. Put `<x-ispa::strings />` in the layout for the texts that JavaScript builds.
@@ -114,6 +116,7 @@ export default function IspaAlpine(Alpine: Alpine): void {
   Alpine.data('ispaFloatButton', ispaFloatButton)
   Alpine.data('ispaTicker', ispaTicker)
   Alpine.data('ispaToggleButton', ispaToggleButton)
+  Alpine.data('ispaAppDownload', ispaAppDownload)
   Alpine.data('ispaSortableList', ispaSortableList)
   Alpine.data('ispaEmbed', ispaEmbed)
   Alpine.data('ispaSaveStatus', ispaSaveStatus)
@@ -200,6 +203,7 @@ export { ispaFloatButton, type FloatButtonOptions } from './float-button.ts'
 export { ispaTicker, type TickerOptions } from './ticker.ts'
 export { ispaToggleButton, type ToggleButtonOptions, type ToggleButtonState } from './toggle-button.ts'
 export { ispaSortableList, type SortableListOptions } from './sortable-list.ts'
+export { ispaAppDownload } from './app-download.ts'
 export { ispaEmbed } from './embed.ts'
 export { ispaSaveStatus, type SaveStatusOptions } from './save-status.ts'
 export { ispaQrCode, type QrCodeOptions } from './qr-code.ts'
