@@ -66,6 +66,11 @@ class ComponentsTest extends TestCase
         'upload' => [
             'beforeUpload' => 'A function in Vue; Blade cannot take a function prop.',
         ],
+        'sortable-list' => [
+            'modelValue' => 'Blade has no v-model: the rows are `sortable-list.item` children and the page reads the `ispa-sortable-list-change` event or the posted `name[]`.',
+            'itemKey' => 'The items are child tags; their `value` is the key.',
+            'itemLabel' => 'The items are child tags; their `label` is the text, and it cannot be a function in Blade.',
+        ],
         'spin' => [
             'indicator' => 'A node prop in Vue; Blade takes the same thing as the `indicator` slot.',
         ],

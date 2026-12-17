@@ -26,6 +26,7 @@ return [
     'editable_text' => ['edit' => 'Edit {label}', 'save' => 'Save', 'cancel' => 'Cancel', 'required' => 'This field cannot be empty', 'saving' => 'Saving…'],
     'share_button' => ['label' => 'Share', 'copy' => 'Copy link', 'copied' => 'Link copied', 'email' => 'Email'],
     'float_button' => ['label' => 'Contact', 'close' => 'Close'],
+    'sortable_list' => ['move' => 'Move {label}', 'instructions' => 'Press Space to pick up. Use the arrow keys to move, Space to drop, Escape to cancel.', 'picked' => '{label} picked up, position {position} of {total}.', 'moved' => '{label}, position {position} of {total}.', 'dropped' => '{label} dropped at position {position} of {total}.', 'cancelled' => 'Move cancelled. {label} is back at position {position}.'],
     'ticker' => ['label' => 'Latest news', 'pause' => 'Pause', 'play' => 'Play'],
     'embed' => ['video' => 'Video', 'map' => 'Map', 'content' => 'Embedded content', 'play' => 'Play video: {title}', 'show_map' => 'Show map: {title}', 'show' => 'Show content: {title}', 'open_map' => 'Open in Google Maps'],
     'language_switch' => ['label' => 'Language'],

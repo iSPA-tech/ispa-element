@@ -1,6 +1,7 @@
 // Every export here is registered by the plugin, and the resolver maps tags to these names.
 export { default as IAlert } from './i-alert.vue'
 export { default as IAnnouncementPill } from './i-announcement-pill.vue'
+export { default as IAppDownload } from './i-app-download.vue'
 export { default as IAttentionStrip } from './i-attention-strip.vue'
 export { default as IAutoComplete } from './i-auto-complete.vue'
 export { default as IAvatar } from './i-avatar.vue'
