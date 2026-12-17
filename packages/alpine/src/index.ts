@@ -52,6 +52,7 @@ import { ispaTimeline } from './timeline.ts'
 import { ispaBanner } from './banner.ts'
 import { ispaActionBar } from './action-bar.ts'
 import { ispaOtp } from './otp.ts'
+import { ispaColorInput } from './color-input.ts'
 import { ispaPlanCompare } from './plan-compare.ts'
 import { ispaCommandPalette } from './command-palette.ts'
 import { ispaRatingSummary } from './rating-summary.ts'
@@ -87,7 +88,7 @@ const magicToast = {
  * Registers:
  * - directives `x-ispa-reveal`, `x-ispa-count` and `x-ispa-confirm`;
  * - data components `ispaSegmented`, `ispaSwitch`, `ispaAlert`, `ispaToast`, `ispaPricingToggle`, `ispaInputNumber`, `ispaSelect`,
- *   `ispaAutoComplete`, `ispaSlider`, `ispaImage`, `ispaTextEffect`, `ispaCopyButton`, `ispaCodeBlock`, `ispaThemeSwitch`, `ispaMarquee`, `ispaCarousel`, `ispaLightbox`, `ispaToc`, `ispaBackToTop`, `ispaCountdown`, `ispaNetworkStatus`, `ispaReadMore`, `ispaCheckboxGroup`, `ispaButtonDone`, `ispaEditableText`, `ispaShareButton`, `ispaFloatButton`, `ispaTicker`, `ispaToggleButton`, `ispaEmbed`, `ispaSaveStatus`, `ispaQrCode`, `ispaReadingProgress`, `ispaStickyHeader`, `ispaSpotlight`, `ispaTimeline`, `ispaPasswordStrength`, `ispaCompareSlider`, `ispaBanner`, `ispaActionBar`, `ispaOtp`, `ispaPlanCompare`, `ispaCommandPalette`, `ispaRatingSummary`, `ispaTabs`, `ispaCollapse`, `ispaFormSummary`, `ispaEmailSuggest`, `ispaDropdown`, `ispaMenu`, `ispaPopover`, `ispaPopconfirm`,
+ *   `ispaAutoComplete`, `ispaSlider`, `ispaImage`, `ispaTextEffect`, `ispaCopyButton`, `ispaCodeBlock`, `ispaThemeSwitch`, `ispaMarquee`, `ispaCarousel`, `ispaLightbox`, `ispaToc`, `ispaBackToTop`, `ispaCountdown`, `ispaNetworkStatus`, `ispaReadMore`, `ispaCheckboxGroup`, `ispaButtonDone`, `ispaEditableText`, `ispaShareButton`, `ispaFloatButton`, `ispaTicker`, `ispaToggleButton`, `ispaEmbed`, `ispaSaveStatus`, `ispaQrCode`, `ispaReadingProgress`, `ispaStickyHeader`, `ispaSpotlight`, `ispaTimeline`, `ispaPasswordStrength`, `ispaCompareSlider`, `ispaBanner`, `ispaActionBar`, `ispaOtp`, `ispaColorInput`, `ispaPlanCompare`, `ispaCommandPalette`, `ispaRatingSummary`, `ispaTabs`, `ispaCollapse`, `ispaFormSummary`, `ispaEmailSuggest`, `ispaDropdown`, `ispaMenu`, `ispaPopover`, `ispaPopconfirm`,
  *   `ispaSortableList`,
  *   `ispaAppDownload`,
  *   `ispaDialog`, `ispaTable`, `ispaTree`, `ispaDatePicker`, `ispaTimePicker`, `ispaCascader` and `ispaUpload`;
@@ -130,6 +131,7 @@ export default function IspaAlpine(Alpine: Alpine): void {
   Alpine.data('ispaBanner', ispaBanner)
   Alpine.data('ispaActionBar', ispaActionBar)
   Alpine.data('ispaOtp', ispaOtp)
+  Alpine.data('ispaColorInput', ispaColorInput)
   Alpine.data('ispaPlanCompare', ispaPlanCompare)
   Alpine.data('ispaCommandPalette', ispaCommandPalette)
   Alpine.data('ispaRatingSummary', ispaRatingSummary)
@@ -217,6 +219,7 @@ export { ispaRatingSummary, type RatingSummaryOptions } from './rating-summary.t
 export { ispaCommandPalette, type CommandPaletteOptions } from './command-palette.ts'
 export { ispaPlanCompare, type PlanCompareOptions } from './plan-compare.ts'
 export { ispaOtp, type OtpOptions } from './otp.ts'
+export { ispaColorInput, type ColorInputOptions } from './color-input.ts'
 export { ispaActionBar, type ActionBarOptions, type ActionBarDetail } from './action-bar.ts'
 export { ispaCarousel, type CarouselOptions as AlpineCarouselOptions } from './carousel.ts'
 export { ispaImage } from './image.ts'

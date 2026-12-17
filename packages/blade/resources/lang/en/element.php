@@ -36,6 +36,7 @@ return [
     'back_to_top' => ['label' => 'Back to top'],
     'toc' => ['title' => 'On this page', 'toggle' => 'Show contents'],
     'otp_input' => ['label' => 'Verification code'],
+    'color_input' => ['choose' => 'Choose a color', 'hex' => 'Hex color code', 'presets' => 'Preset colors', 'invalid' => 'Enter a color like #1a2b3c', 'contrast' => 'Contrast {ratio}:1', 'pass' => 'Passes AA', 'fail' => 'Fails AA'],
     'plan_compare' => ['differences' => 'Show differences only', 'included' => 'Included', 'not_included' => 'Not included', 'seats' => 'Seats', 'total' => 'Total', 'recommended' => 'Recommended', 'label' => 'Compare plans'],
     'command_palette' => ['placeholder' => 'Type a command or search', 'empty' => 'No results', 'label' => 'Command palette'],
     'rating_summary' => ['reviews' => '{count} reviews', 'stars' => '{n} stars', 'clear' => 'Clear filter'],

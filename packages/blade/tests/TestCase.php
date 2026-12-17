@@ -24,7 +24,7 @@ abstract class TestCase extends Orchestra
         // Table and tree.
         'table', 'tree',
         // Navigation, media and content.
-        'breadcrumb', 'image', 'text-effect', 'copy-button', 'code-block', 'theme-switch', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial', 'lightbox', 'toc', 'banner', 'action-bar', 'rating-summary', 'command-palette', 'plan-compare', 'otp-input', 'back-to-top', 'countdown', 'network-status', 'read-more', 'editable-text', 'share-button', 'float-button', 'ticker', 'embed', 'language-switch', 'app-download', 'toggle-button', 'sortable-list', 'avatar-group', 'save-status', 'announcement-pill', 'qr-code', 'reading-progress', 'sticky-header', 'password-strength', 'compare-slider', 'usage-meter', 'backdrop',
+        'breadcrumb', 'image', 'text-effect', 'copy-button', 'code-block', 'theme-switch', 'logo-marquee', 'carousel', 'carousel-item', 'testimonial', 'lightbox', 'toc', 'banner', 'action-bar', 'rating-summary', 'command-palette', 'plan-compare', 'otp-input', 'color-input', 'back-to-top', 'countdown', 'network-status', 'read-more', 'editable-text', 'share-button', 'float-button', 'ticker', 'embed', 'language-switch', 'app-download', 'toggle-button', 'sortable-list', 'avatar-group', 'save-status', 'announcement-pill', 'qr-code', 'reading-progress', 'sticky-header', 'password-strength', 'compare-slider', 'usage-meter', 'backdrop',
         // Pickers, cascader and upload.
         'date-picker', 'range-picker', 'time-picker', 'time-range-picker', 'cascader', 'upload',
     ];
@@ -160,6 +160,7 @@ abstract class TestCase extends Orchestra
             'sticky-header' => "<x-ispa::sticky-header {$attributes}>Site</x-ispa::sticky-header>",
             'toc' => "<x-ispa::toc :items=\"[['id' => 'intro', 'label' => 'Intro'], ['id' => 'setup', 'label' => 'Setup', 'level' => 3]]\" {$attributes} />",
             'otp-input' => "<x-ispa::otp-input {$attributes} />",
+            'color-input' => "<x-ispa::color-input value=\"#81300e\" :presets=\"['#81300e', '#1d4ed8']\" contrast-with=\"#ffffff\" name=\"brand\" {$attributes} />",
             'plan-compare' => "<x-ispa::plan-compare :plans=\"[['id' => 'free', 'name' => 'Free', 'price' => 0], ['id' => 'pro', 'name' => 'Pro', 'price' => 29, 'highlight' => true]]\" :features=\"[['id' => 'a', 'label' => 'Projects']]\" :values=\"['a' => ['free' => '3', 'pro' => true]]\" {$attributes} />",
             'command-palette' => "<x-ispa::command-palette :items=\"[['id' => 'home', 'label' => 'Home', 'group' => 'Pages'], ['id' => 'out', 'label' => 'Sign out']]\" {$attributes} />",
             'rating-summary' => "<x-ispa::rating-summary :average=\"4.6\" :count=\"100\" :distribution=\"[5 => 70, 4 => 20, 3 => 6, 2 => 3, 1 => 1]\" {$attributes} />",

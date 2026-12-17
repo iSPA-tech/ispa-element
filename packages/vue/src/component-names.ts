@@ -31,6 +31,7 @@ export const COMPONENT_NAMES = [
   'ICodeBlock',
   'ICollapse',
   'ICollapsePanel',
+  'IColorInput',
   'ICommandPalette',
   'ICompareSlider',
   'IConfirm',
