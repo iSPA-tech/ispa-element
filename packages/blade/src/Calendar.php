@@ -140,7 +140,7 @@ final class Calendar
         if ($e['repeat'] !== 'none') {
             return null;
         }
-        $query = ['subject='.rawurlencode($e['title']), 'startdt='.rawurlencode(self::iso($e['start'])), 'enddt='.rawurlencode(self::iso($e['end']))];
+        $query = ['path=%2Fcalendar%2Faction%2Fcompose', 'rru=addevent', 'subject='.rawurlencode($e['title']), 'startdt='.rawurlencode(self::iso($e['start'])), 'enddt='.rawurlencode(self::iso($e['end']))];
         if ($e['description'] !== '') {
             $query[] = 'body='.rawurlencode($e['description']);
         }

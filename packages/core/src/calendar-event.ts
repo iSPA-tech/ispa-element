@@ -139,7 +139,7 @@ const iso = (compact: string) => compact.replace(/^(\d{4})(\d{2})(\d{2})(?:T(\d{
 /** The Outlook.com "new event" link. Null for a repeating event: that link cannot repeat. */
 export function outlookCalendarUrl(e: CalendarEvent): string | null {
   if (e.repeat !== 'none') return null
-  const query = [`subject=${enc(e.title)}`, `startdt=${enc(iso(e.start))}`, `enddt=${enc(iso(e.end))}`]
+  const query = ['path=%2Fcalendar%2Faction%2Fcompose', 'rru=addevent', `subject=${enc(e.title)}`, `startdt=${enc(iso(e.start))}`, `enddt=${enc(iso(e.end))}`]
   if (e.description) query.push(`body=${enc(e.description)}`)
   if (e.location) query.push(`location=${enc(e.location)}`)
   if (e.allDay) query.push('allday=true')
