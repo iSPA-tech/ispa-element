@@ -70,11 +70,11 @@ describe('ispaColorInput', () => {
     expect(hex().value).toBe('#9ca3af')
     expect(presets().map((p) => p.getAttribute('aria-checked'))).toEqual(['false', 'false', 'true'])
     expect(presets().map((p) => p.tabIndex)).toEqual([-1, -1, 0])
-    expect(text('[data-part="contrast-text"]')).toBe('Contrast 2.54:1 · Fails AA')
+    expect(text('[data-part="contrast-text"]')).toBe('Contrast 2.53:1 · Fails AA')
     expect((document.querySelector('[data-part="contrast"]') as HTMLElement).dataset.pass).toBe('false')
     presets()[0]!.click()
     await flush()
-    expect(text('[data-part="contrast-text"]')).toBe('Contrast 8.89:1 · Passes AA')
+    expect(text('[data-part="contrast-text"]')).toBe('Contrast 8.88:1 · Passes AA')
     expect((document.querySelector('[data-part="contrast"]') as HTMLElement).dataset.pass).toBe('true')
   })
 

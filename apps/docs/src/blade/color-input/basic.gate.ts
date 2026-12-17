@@ -26,7 +26,7 @@ export const gateActions: Array<(page: Page) => Promise<void>> = [
     await page.setViewportSize({ width: 1280, height: 800 })
     await expect(hex(page)).toHaveValue('#81300e')
     await expect(preset(page, '#81300e')).toHaveAttribute('aria-checked', 'true')
-    await expect(contrastText(page)).toHaveText('Contrast 8.89:1 · Passes AA')
+    await expect(contrastText(page)).toHaveText('Contrast 8.88:1 · Passes AA')
     await expect(contrast(page)).toHaveAttribute('data-pass', 'true')
     // A preset click takes the colour and moves the contrast line.
     await preset(page, '#b45309').click()

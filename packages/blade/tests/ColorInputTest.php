@@ -81,12 +81,12 @@ class ColorInputTest extends TestCase
         $line = $pass->query('//*[@data-part="contrast"]')->item(0);
         $this->assertSame('polite', $line->getAttribute('aria-live'));
         $this->assertSame('true', $line->getAttribute('data-pass'));
-        $this->assertSame('Contrast 8.89:1 · Passes AA', $this->text($pass, '//*[@data-part="contrast"]'));
+        $this->assertSame('Contrast 8.88:1 · Passes AA', $this->text($pass, '//*[@data-part="contrast"]'));
         $this->assertStringContainsString($line->getAttribute('id'), $pass->query('//*[@data-part="field"]//input')->item(0)->getAttribute('aria-describedby'));
 
         $fail = $this->dom($this->render('<x-ispa::color-input value="#9ca3af" contrast-with="fff" />'));
         $this->assertSame('false', $fail->query('//*[@data-part="contrast"]')->item(0)->getAttribute('data-pass'));
-        $this->assertSame('Contrast 2.54:1 · Fails AA', $this->text($fail, '//*[@data-part="contrast"]'));
+        $this->assertSame('Contrast 2.53:1 · Fails AA', $this->text($fail, '//*[@data-part="contrast"]'));
     }
 
     public function test_the_contrast_line_is_empty_without_a_value_and_absent_without_a_valid_background(): void
@@ -140,7 +140,7 @@ class ColorInputTest extends TestCase
         $this->assertStringContainsString('ispaColorInput(', $this->root($html)->getAttribute('x-data'));
         $this->assertStringContainsString('#ffffff', $this->root($html)->getAttribute('x-data'));
         $this->assertStringContainsString('Chưa đạt AA', html_entity_decode($this->root($html)->getAttribute('x-data')));
-        $this->assertSame('Độ tương phản 8.89:1 · Đạt AA', $this->text($dom, '//*[@data-part="contrast"]'));
+        $this->assertSame('Độ tương phản 8.88:1 · Đạt AA', $this->text($dom, '//*[@data-part="contrast"]'));
         $this->assertSame('Chọn màu', $dom->query('//*[@data-part="swatch"]')->item(0)->getAttribute('aria-label'));
     }
 }

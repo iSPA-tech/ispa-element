@@ -70,8 +70,9 @@ For a setting that is a colour: a brand colour, a menu colour, a category colour
   whichever reads better on that colour. A preset that is not a hex colour is left out.
 - `contrastWith` is a background colour. When it is valid and the value is valid, a line under the field gives the WCAG 2.x
   contrast ratio of the value on that background and whether it passes AA for normal text (4.5:1), for example
-  "Contrast 8.89:1 · Passes AA". The line has an icon and words, so it never relies on colour alone, and it is a polite live
-  region, so a screen reader hears it change.
+  "Contrast 8.88:1 · Passes AA". The line has an icon and words, so it never relies on colour alone, and it is a polite live
+  region, so a screen reader hears it change. The ratio is rounded down to 2 decimals and the pass or fail is read from
+  that number, so a colour just under a threshold (4.499:1) shows 4.49:1 and fails.
 - Sizes follow the control heights: `sm` 28px, `base` 32px, `md` 36px.
 
 ## Without script (Blade)

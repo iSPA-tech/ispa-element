@@ -19,7 +19,7 @@ final class Color
         return '#'.strtolower((string) $digits);
     }
 
-    /** The contrast ratio of two colours (1 to 21), rounded to 2 decimals. A colour that is not a hex colour gives 0. */
+    /** The contrast ratio of two colours (1 to 21), rounded down to 2 decimals, so a ratio just under a WCAG threshold never reads as passing. A colour that is not a hex colour gives 0. */
     public static function contrastRatio(?string $a, ?string $b): float
     {
         $x = self::parseHex($a);
@@ -30,7 +30,7 @@ final class Color
         [$la, $lb] = [self::luminance($x), self::luminance($y)];
         $ratio = (max($la, $lb) + 0.05) / (min($la, $lb) + 0.05);
 
-        return round($ratio * 100) / 100;
+        return floor($ratio * 100) / 100;
     }
 
     /** WCAG AA: 4.5 for normal text, 3 for large text. */

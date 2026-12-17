@@ -21,13 +21,13 @@ function luminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 
-/** The contrast ratio of two colours (1 to 21), rounded to 2 decimals. A colour that is not a hex colour gives 0. */
+/** The contrast ratio of two colours (1 to 21), rounded down to 2 decimals, so a ratio just under a WCAG threshold never reads as passing. A colour that is not a hex colour gives 0. */
 export function contrastRatio(a: string, b: string): number {
   const [x, y] = [parseHex(a), parseHex(b)]
   if (x === null || y === null) return 0
   const [la, lb] = [luminance(x), luminance(y)]
   const ratio = (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)
-  return Math.round(ratio * 100) / 100
+  return Math.floor(ratio * 100) / 100
 }
 
 /** WCAG AA: 4.5 for normal text, 3 for large text. */
