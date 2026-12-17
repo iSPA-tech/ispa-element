@@ -1,5 +1,9 @@
 # @ispa-tech/element-codemod
 
+## 2026.12.7
+
+First stable release under the shared CalVer number; no change since 2026.12.6.
+
 ## 2026.12.6
 
 First stable release under the shared CalVer number; no change since 2026.12.5.
@@ -34,7 +38,7 @@ First stable release under the shared CalVer number; no change since 2026.12.3.
 - Updated dependencies [e9db0b1]
 - Updated dependencies [34e78b3]
 - Updated dependencies [7ce1d0e]
-  - @ispa-tech/element-contracts@2026.13.0
+  - @ispa-tech/element-contracts@2026.12.2
 
 ## 2026.12.1
 
@@ -55,7 +59,7 @@ First stable release under the shared CalVer number; no change since 2026.12.3.
 - Updated dependencies [87e372b]
 - Updated dependencies [f972add]
 - Updated dependencies [7cb51a5]
-  - @ispa-tech/element-contracts@2026.13.0
+  - @ispa-tech/element-contracts@2026.12.1
 
 ## 2026.12.0
 

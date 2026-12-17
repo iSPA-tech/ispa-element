@@ -36,6 +36,14 @@ const before = new Map(packages.map(({ json }) => [json.name, json.version]))
 if (existsSync(path.join(root, '.changeset/pre.json'))) run('changeset', 'pre', 'exit')
 run('changeset', 'version')
 
+// changeset writes its own semver bump (a minor turns 2026.12 into 2026.13) into the
+// "Updated dependencies" lines too; map each of those numbers to the shared one.
+const bumped = new Map(
+  packages.map(({ dir, json }) => [json.name, JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8')).version]),
+)
+const fixDependencyLines = (section) =>
+  [...bumped].reduce((acc, [name, v]) => acc.split(`${name}@${v}\n`).join(`${name}@${version}\n`), section)
+
 for (const { dir } of packages) {
   const file = path.join(dir, 'package.json')
   const json = JSON.parse(readFileSync(file, 'utf8'))
@@ -48,7 +56,10 @@ for (const { dir } of packages) {
   const heading = `## ${written}\n`
   let next
   if (written !== before.get(json.name) && text.includes(heading)) {
-    next = text.replace(heading, `## ${version}\n`)
+    const start = text.indexOf(heading)
+    const end = text.indexOf('\n## ', start + heading.length)
+    const section = text.slice(start, end === -1 ? undefined : end)
+    next = text.replace(section, fixDependencyLines(section.replace(heading, `## ${version}\n`)))
   } else {
     // No changeset touched this package: record the shared number with a line, so its changelog lists the release.
     const entry = `## ${version}\n\nFirst stable release under the shared CalVer number; no change since ${before.get(json.name)}.\n\n`
