@@ -1,13 +1,13 @@
 <!--
   What it does: One line of short news items that scrolls slowly and always has a pause button, or a strip that scrolls by hand when the visitor asks for less motion.
-  How to use it: props items, title, autoplay, duration, pauseOnHover; slots none; events none.
+  How to use it: props items, title, autoplay, speed, duration, pauseOnHover; slots none; events none.
   Footprint: fluid, height one text line; the loop never changes it.
   Needs: none.
   Docs: https://element.ispa.io/components/ticker
 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, type PropType } from 'vue'
-import { prefersReducedMotion, watchDocumentHidden } from '@ispa-tech/element-core'
+import { marqueeSeconds, prefersReducedMotion, watchDocumentHidden } from '@ispa-tech/element-core'
 import { useIspaConfig } from '../config'
 
 defineOptions({ name: 'ITicker' })
@@ -21,8 +21,10 @@ const props = defineProps({
   title: { type: String, default: '' },
   /** Run the loop. On by default: the loop is the point of a ticker. */
   autoplay: { type: Boolean, default: true },
-  /** Seconds one loop takes. */
-  duration: { type: Number, default: 30 },
+  /** Pixels a second the line moves when no `duration` is set, so a long line moves no faster than a short one. */
+  speed: { type: Number, default: 60 },
+  /** Seconds one loop takes. 0 (the default) follows `speed`. */
+  duration: { type: Number, default: 0 },
   /** Pause while the pointer is over the line. */
   pauseOnHover: { type: Boolean, default: true },
 })
@@ -32,7 +34,10 @@ const looping = ref(false)
 const reduced = ref(false)
 const paused = ref(false)
 const hidden = ref(false)
+const firstCopy = ref<HTMLElement | null>(null)
+const measured = ref(0)
 let stopWatching: (() => void) | null = null
+let resize: ResizeObserver | null = null
 
 // The server HTML holds the first copy only. The second copy and the loop start once the page is running, and never
 // under reduced motion.
@@ -40,8 +45,23 @@ onMounted(() => {
   reduced.value = prefersReducedMotion()
   looping.value = props.autoplay && !reduced.value && props.items.length > 0
   stopWatching = watchDocumentHidden((value) => (hidden.value = value))
+  // Without a set duration the loop lasts as long as one copy takes to pass at `speed`, measured again when the copy
+  // changes size (web fonts, a narrower window).
+  const copy = firstCopy.value
+  if (looping.value && !(props.duration > 0) && copy) {
+    const pace = () => (measured.value = marqueeSeconds(copy.getBoundingClientRect().width, props.speed > 0 ? props.speed : 60))
+    pace()
+    if (typeof ResizeObserver !== 'undefined') {
+      resize = new ResizeObserver(pace)
+      resize.observe(copy)
+    }
+  }
 })
-onBeforeUnmount(() => stopWatching?.())
+onBeforeUnmount(() => {
+  stopWatching?.()
+  resize?.disconnect()
+})
+const seconds = computed(() => (props.duration > 0 ? props.duration : measured.value))
 
 const name = computed(() => props.title || config.t('ispa.ticker.label', 'Latest news'))
 const buttonLabel = computed(() => (paused.value ? config.t('ispa.ticker.play', 'Play') : config.t('ispa.ticker.pause', 'Pause')))
@@ -75,8 +95,8 @@ const linkClass = 'rounded-sm text-ink hover:underline focus-visible:outline-2 f
       data-part="viewport"
       :tabindex="byHand ? 0 : undefined"
     >
-      <div data-part="track" :class="trackClass" :style="{ '--marquee-duration': `${duration}s` }">
-        <ul data-part="copy" class="flex shrink-0 items-center">
+      <div data-part="track" :class="trackClass" :style="seconds > 0 ? { '--marquee-duration': `${seconds}s` } : undefined">
+        <ul ref="firstCopy" data-part="copy" class="flex shrink-0 items-center">
           <li v-for="(item, index) in items" :key="index" :class="itemClass">
             <span v-if="item.meta" class="tabular-nums text-ink-muted" data-part="meta">{{ item.meta }}</span>
             <a v-if="item.href" :href="item.href" :class="linkClass">{{ item.label }}</a>

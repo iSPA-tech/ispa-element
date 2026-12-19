@@ -1,14 +1,20 @@
-import { prefersReducedMotion, watchDocumentHidden } from '@ispa-tech/element-core'
+import { marqueeSeconds, prefersReducedMotion, watchDocumentHidden } from '@ispa-tech/element-core'
 
 export type TickerOptions = {
   /** Run the loop. Default true. */
   autoplay?: boolean
+  /** Pixels a second the line moves when no `duration` is set. Default 60. */
+  speed?: number
+  /** Seconds one loop takes. 0 (the default) follows `speed`; the server writes a set duration on the track. */
+  duration?: number
 }
 
 /**
  * `x-data="ispaTicker({ autoplay })"` on the root of a `<x-ispa::ticker>`. The server writes the first copy
  * (`[data-part="copy"]`) only. Once the page runs this adds the second copy (`aria-hidden`, `inert`) after it and sets
  * `data-loop="true"` on the root, which starts the loop (never under reduced motion, with no items, or with autoplay off).
+ * Without a set `duration` the loop lasts as long as one copy takes to pass at `speed`, measured again when the copy
+ * changes size (web fonts, a narrower window), so a long line moves no faster than a short one.
  * `toggle()` flips `paused` and writes `data-paused`; a hidden document writes `data-hidden`. Both stop the loop
  * through CSS. The strip that scrolls by hand (no loop) takes `tabindex="0"`. The button names come from `data-pause`
  * and `data-play` on the root, written by the server in the page language.
@@ -17,6 +23,7 @@ export function ispaTicker(options: TickerOptions = {}) {
   // `$el` inside an event handler is the element that handled the event, so the root is kept from `init`.
   let root: HTMLElement | null = null
   let stop: (() => void) | null = null
+  let resize: ResizeObserver | null = null
   return {
     looping: false,
     paused: false,
@@ -32,6 +39,18 @@ export function ispaTicker(options: TickerOptions = {}) {
         second.setAttribute('inert', '')
         second.classList.add('motion-reduce:hidden')
         track.append(second)
+        if (!(Number(options.duration) > 0)) {
+          const speed = Number(options.speed) > 0 ? Number(options.speed) : 60
+          const pace = () => {
+            const seconds = marqueeSeconds(copy.getBoundingClientRect().width, speed)
+            if (seconds > 0) track.style.setProperty('--marquee-duration', `${seconds}s`)
+          }
+          pace()
+          if (typeof ResizeObserver !== 'undefined') {
+            resize = new ResizeObserver(pace)
+            resize.observe(copy)
+          }
+        }
         root.dataset.loop = 'true'
       } else {
         // A strip that scrolls by hand needs the keyboard to reach it.
@@ -47,6 +66,7 @@ export function ispaTicker(options: TickerOptions = {}) {
     },
     destroy() {
       stop?.()
+      resize?.disconnect()
     },
   }
 }

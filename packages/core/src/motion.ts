@@ -17,3 +17,13 @@ export function readDuration(el: Element, token: string): number {
   if (!m) return 0
   return m[2] === 's' ? Math.round(parseFloat(m[1]!) * 1000) : parseFloat(m[1]!)
 }
+
+/**
+ * Seconds one loop of a marquee track takes so its text moves at `speed` pixels a second. A loop moves the track by
+ * one copy's width, so a long line takes longer instead of running faster. Returns 0 when the width or the speed is
+ * not usable, so the caller keeps its fallback.
+ */
+export function marqueeSeconds(copyWidth: number, speed: number): number {
+  if (!(copyWidth > 0) || !(speed > 0)) return 0
+  return Math.round((copyWidth / speed) * 10) / 10
+}

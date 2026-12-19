@@ -152,8 +152,7 @@
   @keyframes draw { to { stroke-dashoffset: 0; } }
   @keyframes drawer-in { from { opacity: 0; translate: var(--drawer-x, 100%) var(--drawer-y, 0px); } to { opacity: 1; translate: 0 0; } }
   @keyframes caret-turn { from { rotate: -180deg; } to { rotate: 0deg; } }
-  /* Logo marquee: one loop of a track written twice, so the track moves by half its width. Custom CSS is allowed here only because no utility describes a keyframe. */
-  --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
+  /* Logo marquee: one loop of a track written twice, so the track moves by half its width. Custom CSS is allowed here only because no utility describes a keyframe. The animation itself is in the `@theme inline` block below. */
   @keyframes marquee { to { translate: -50% 0; } }
   /* Usage meter: a segment grows from its start edge on first paint. Custom CSS is allowed here only because no utility describes a keyframe. */
   --animate-grow-x: grow-x var(--transition-duration-slower) var(--ease-smooth) both;
@@ -182,6 +181,15 @@
   @keyframes pill-sheen { from { translate: -100% 0; } to { translate: 300% 0; } }
   @keyframes flip { from { opacity: 0; transform: perspective(240px) rotateX(-90deg); } to { opacity: 1; transform: perspective(240px) rotateX(0deg); } }
   @keyframes count { from { opacity: 0; translate: 0 .25em; } to { opacity: 1; translate: 0 0; } }
+}
+
+/*
+ * `inline` writes the value into the utility, so `var(--marquee-duration)` is read on the element that runs the
+ * animation. In the static block above it was read once on :root, where nothing sets it, and every loop took 40s
+ * whatever `duration` the logo marquee or ticker asked for.
+ */
+@theme inline {
+  --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
 }
 
 /*

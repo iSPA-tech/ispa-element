@@ -1,6 +1,6 @@
 {{--
   What it does: One line of short news items that scrolls slowly and always has a pause button, or a strip that scrolls by hand when the visitor asks for less motion.
-  How to use it: props items, title, autoplay, duration, pauseOnHover; slots default (the items as one element each, a link or a `<span>`; used when `items` is empty); events none. The script `ispaTicker` adds the second copy, starts the loop and runs the pause button.
+  How to use it: props items, title, autoplay, speed, duration, pauseOnHover; slots default (the items as one element each, a link or a `<span>`; used when `items` is empty); events none. The script `ispaTicker` adds the second copy, starts the loop and runs the pause button.
   Footprint: fluid, height one text line; the loop never changes it.
   Deviation from the Vue twin: the default slot takes the items when `items` is empty.
   Vue twin: i-ticker.
@@ -9,7 +9,8 @@
     'items' => [],
     'title' => '',
     'autoplay' => true,
-    'duration' => 30,
+    'speed' => 60,
+    'duration' => 0,
     'pauseOnHover' => true,
 ])
 @php
@@ -17,7 +18,9 @@
         ->filter(fn ($item) => is_array($item) && filled($item['label'] ?? null))
         ->values();
     $loop = filter_var($autoplay, FILTER_VALIDATE_BOOLEAN);
-    $seconds = is_numeric($duration) && (float) $duration > 0 ? (float) $duration : 30;
+    // A set duration is written here; without one the script measures the line and keeps it at `speed` pixels a second.
+    $seconds = is_numeric($duration) && (float) $duration > 0 ? (float) $duration : 0;
+    $pace = is_numeric($speed) && (float) $speed > 0 ? (float) $speed : 60;
     $name = $title !== '' ? $title : __('ispa-element::element.ticker.label');
     $pause = __('ispa-element::element.ticker.pause');
     $play = __('ispa-element::element.ticker.play');
@@ -29,12 +32,12 @@
     $linkClass = 'rounded-sm text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
     $slotItemClass = '[&>*]:flex [&>*]:shrink-0 [&>*]:items-center [&>*]:gap-2 [&>*]:whitespace-nowrap [&>*]:after:mx-5 [&>*]:after:size-1 [&>*]:after:shrink-0 [&>*]:after:rounded-full [&>*]:after:bg-ink-faint';
 @endphp
-<div {{ $attributes->class('i-ticker group flex min-h-10 items-center gap-3 text-sm') }} role="region" aria-label="{{ $name }}" data-loop="false" data-paused="false" data-hidden="false" data-pause="{{ $pause }}" data-play="{{ $play }}" x-data="ispaTicker({ autoplay: {{ $loop ? 'true' : 'false' }} })">
+<div {{ $attributes->class('i-ticker group flex min-h-10 items-center gap-3 text-sm') }} role="region" aria-label="{{ $name }}" data-loop="false" data-paused="false" data-hidden="false" data-pause="{{ $pause }}" data-play="{{ $play }}" x-data="ispaTicker({ autoplay: {{ $loop ? 'true' : 'false' }}, speed: {{ $pace }}, duration: {{ $seconds }} })">
 @if ($title !== '')
     <span class="shrink-0 rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary-ink" data-part="title">{{ $title }}</span>
 @endif
     <div class="min-w-0 flex-1 overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus [scrollbar-width:thin] @if ($loop) motion-safe:overflow-hidden @endif" data-part="viewport" @if (! $loop) tabindex="0" @endif>
-        <div data-part="track" class="{{ $trackClass }}" style="--marquee-duration: {{ $seconds }}s">
+        <div data-part="track" class="{{ $trackClass }}"@if ($seconds > 0) style="--marquee-duration: {{ $seconds }}s"@endif>
 @if ($entries->isNotEmpty())
             <ul data-part="copy" class="flex shrink-0 items-center">
 @foreach ($entries as $item)
