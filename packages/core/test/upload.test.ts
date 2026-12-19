@@ -101,5 +101,7 @@ describe('upload', () => {
     expect(acceptsFile(f('a.pdf', 'application/pdf'), 'application/pdf')).toBe(true)
     expect(acceptsFile(f('a.pdf', 'application/pdf'), '')).toBe(true)
     expect(acceptsFile(f('a.doc', ''), '.csv,.txt')).toBe(false)
+    expect(acceptsFile(f('a.zip', 'application/zip'), '*')).toBe(true)
+    expect(acceptsFile(f('a.zip', ''), '*/*')).toBe(true)
   })
 })

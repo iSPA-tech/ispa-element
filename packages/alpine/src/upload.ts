@@ -260,6 +260,9 @@ export function ispaUpload(options: UploadOptions = {}) {
   function addFiles(picked: File[]) {
     if (disabled) return
     let incoming = picked.filter((file) => acceptsFile(file, options.accept ?? ''))
+    // Files that `accept` turned away are never listed: the page hears of them to tell the person why.
+    const rejected = picked.filter((file) => !incoming.includes(file))
+    if (rejected.length) dispatch('reject', { files: rejected })
     if (action === '') {
       // The input keeps the files: the list shows what it holds now.
       for (const item of items.filter((i) => i.file)) drop(item)

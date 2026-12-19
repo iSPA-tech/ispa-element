@@ -56,11 +56,11 @@ export function sendFile(options: SendOptions): { promise: Promise<UploadResult>
   return { promise, abort: () => xhr.abort() }
 }
 
-/** Whether `file` matches an `accept` list: `.csv`, `image/*`, `application/pdf`, separated by commas. */
+/** Whether `file` matches an `accept` list: `.csv`, `image/*`, `application/pdf`, `*`, separated by commas. */
 export function acceptsFile(file: { name: string; type: string }, accept: string): boolean {
   const rules = accept.split(',').map((r) => r.trim().toLowerCase()).filter(Boolean)
   if (!rules.length) return true
   const name = file.name.toLowerCase()
   const type = file.type.toLowerCase()
-  return rules.some((rule) => (rule.startsWith('.') ? name.endsWith(rule) : rule.endsWith('/*') ? type.startsWith(rule.slice(0, -1)) : type === rule))
+  return rules.some((rule) => (rule === '*' || rule === '*/*' ? true : rule.startsWith('.') ? name.endsWith(rule) : rule.endsWith('/*') ? type.startsWith(rule.slice(0, -1)) : type === rule))
 }

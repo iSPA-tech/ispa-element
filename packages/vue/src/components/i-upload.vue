@@ -44,7 +44,7 @@ const props = defineProps({
   disabled: { type: Boolean, default: false },
   dragger: { type: Boolean, default: false },
 })
-const emit = defineEmits(['update:fileList', 'change', 'remove'])
+const emit = defineEmits(['update:fileList', 'change', 'remove', 'reject'])
 
 const attrs = useAttrs()
 const config = useIspaConfig()
@@ -125,6 +125,9 @@ function start(uid: string, name: string, blob: File) {
 async function addFiles(picked: File[]) {
   if (props.disabled) return
   let incoming = picked.filter((f) => acceptsFile(f, props.accept))
+  // Files that `accept` turned away are never listed: the page hears of them to tell the person why.
+  const rejected = picked.filter((f) => !incoming.includes(f))
+  if (rejected.length) emit('reject', rejected)
   if (props.maxCount === 1) {
     incoming = incoming.slice(0, 1)
     if (incoming.length) {

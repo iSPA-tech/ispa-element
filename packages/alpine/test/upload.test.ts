@@ -202,9 +202,12 @@ describe('ispaUpload', () => {
     document.head.innerHTML = '<script type="application/json" data-ispa-strings>{"upload.uploading":":name: đang tải lên","upload.done":":name: đã tải lên"}</script>'
     const host = await mount(markup({ accept: '.png', maxCount: 1, multiple: false }))
     const root = host.firstElementChild as HTMLElement
+    const rejected: string[][] = []
+    root.addEventListener('reject', (event) => rejected.push((event as CustomEvent<{ files: File[] }>).detail.files.map((f) => f.name)))
     await pick(root, new File(['x'], 'doc.pdf', { type: 'application/pdf' }))
     expect(files(root)).toHaveLength(0)
     expect(FakeXhr.all).toHaveLength(0)
+    expect(rejected).toEqual([['doc.pdf']])
     await pick(root, png('one.png'))
     expect(live(root)).toBe('one.png: đang tải lên')
     FakeXhr.last.finish(200, JSON.stringify({ path: 'uploads/one.png' }))

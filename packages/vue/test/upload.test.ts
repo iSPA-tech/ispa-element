@@ -234,6 +234,16 @@ describe('IUpload', () => {
     expect(list.value.map((f) => f.name)).toEqual(['a.csv'])
   })
 
+  it('reject hands the page the files accept turned away, from a drop and from the dialog', async () => {
+    const rejected: string[][] = []
+    const onReject = (files: File[]) => rejected.push(files.map((f) => f.name))
+    const w = mountWith('<IUpload accept="image/png, image/jpeg" dragger :before-upload="() => false" multiple @reject="onReject"><p>Drop</p></IUpload>', { onReject })
+    await drop(w.get('[data-part="zone"]').element, [file('a.png', 'image/png'), file('b.heic', 'image/heic')])
+    await choose(w, file('c.pdf', 'application/pdf'))
+    await choose(w, file('d.jpg', 'image/jpeg'))
+    expect(rejected).toEqual([['b.heic'], ['c.pdf']])
+  })
+
   it('the drop zone is a button: Enter and Space open the dialog, and it marks drags', async () => {
     const click = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => {})
     const w = mountWith('<IUpload dragger action="/u" aria-label="Upload files"><p>Drop files here</p></IUpload>')

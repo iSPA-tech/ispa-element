@@ -20,7 +20,7 @@ api:
     disabled: { type: boolean, default: false }
     dragger: { type: boolean, default: false }
   slots: [default]
-  events: [update:fileList, change, remove]
+  events: [update:fileList, change, remove, reject]
 states: [idle, dragging, uploading, done, error, disabled, focus-visible]
 keyboard:
   - { keys: [Enter, Space], action: 'on the drop zone: open the file dialog' }
@@ -67,7 +67,8 @@ The default slot is what opens the file dialog: a button, or, with `dragger`, th
 - `beforeUpload(file, fileList)` returns `false` to keep the file in the list without sending it (the page sends it
   itself), or a promise of that. A promise that rejects drops the file.
 - `maxCount` of 1 replaces the file in the list; a larger number takes files until it is full.
-- `accept` filters dropped files as well as the ones the dialog chooses.
+- `accept` filters dropped files as well as the ones the dialog chooses. `*` takes every file. The files it turns away are
+  never listed: `reject(files)` hands them to the page, which tells the person why.
 - `data` is an object, or a function of the file that returns one. The file is sent as multipart form data under `name`,
   with `headers`, and `withCredentials` for cookies.
 - `remove` fires before a file leaves the list. A file that is still uploading is aborted.
