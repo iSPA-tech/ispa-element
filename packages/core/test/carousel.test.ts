@@ -124,6 +124,20 @@ describe('createCarousel', () => {
     expect(c.playing).toBe(false)
   })
 
+  it('autoplay holds still once reduced motion is turned on after the start', () => {
+    let reduce = false
+    vi.stubGlobal('matchMedia', () => ({ matches: reduce }))
+    const { scrollTo } = setup(3, { autoplay: true })
+    vi.advanceTimersByTime(1000)
+    expect(scrollTo).toHaveBeenCalledTimes(1)
+    reduce = true
+    vi.advanceTimersByTime(5000)
+    expect(scrollTo).toHaveBeenCalledTimes(1)
+    reduce = false
+    vi.advanceTimersByTime(1000)
+    expect(scrollTo).toHaveBeenCalledTimes(2)
+  })
+
   it('hover and focus-within pause autoplay', () => {
     const { root, scrollTo } = setup(3, { autoplay: true })
     root.dispatchEvent(new Event('mouseenter'))

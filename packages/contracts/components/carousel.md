@@ -49,7 +49,8 @@ the page for search engines. Put a `carousel-item` around each slide.
 - `modelValue` (the active slide, 0-based) works with `v-model`; `change` fires with the new index.
 - `loop` wraps the arrows and Home/End at the ends. `arrows` and `dots` hide those controls.
 - `autoplay` is off by default. When on, a pause button is always shown. The carousel stops while the pointer or
-  focus is inside it and while the tab is hidden, and it never starts under reduced motion. `interval` is in
+  focus is inside it and while the tab is hidden. It never starts under reduced motion, and when reduced motion is
+  turned on after the start it holds the slide still until the setting is turned off. `interval` is in
   milliseconds. The strip is announced politely while autoplay is off and not at all while it runs.
 - `aspect` (for example `16/9`) gives every slide that ratio, so the carousel does not jump while images load.
 - With no slide, or one slide, no arrows, dots or pause button are drawn.

@@ -72,7 +72,8 @@ button.
   background, then counts a full `interval` again. The pause button stops it until it is pressed again; the label
   changes between Pause and Play (WCAG 2.2.2).
 - Under reduced motion nothing rotates and the pause button is not shown. Previous and next still work, so the
-  messages are a manual list.
+  messages are a manual list. When reduced motion is turned on after the page loaded, the current message stays until
+  the setting is turned off.
 - There is no live region while it rotates by itself. When the person presses previous or next, a polite live text
   says the new message once.
 - A dismissed or closed banner does not rotate.

@@ -37,6 +37,22 @@ describe('createRotator', () => {
     expect(r.running).toBe(false)
   })
 
+  it('holds still while reduced motion is on, also when it is turned on after the start', () => {
+    let reduce = false
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: reduce && q.includes('reduce'), media: q }))
+    const seen: number[] = []
+    const r = createRotator(['a', 'b', 'c'], { interval: 1000, onChange: (i) => seen.push(i) })
+    r.start()
+    vi.advanceTimersByTime(1000)
+    reduce = true
+    vi.advanceTimersByTime(5000)
+    expect(seen).toEqual([1])
+    reduce = false
+    vi.advanceTimersByTime(1000)
+    expect(seen).toEqual([1, 2])
+    r.stop()
+  })
+
   it('does not rotate fewer than two words', () => {
     const onChange = vi.fn()
     const r = createRotator(['only'], { interval: 1000, onChange })

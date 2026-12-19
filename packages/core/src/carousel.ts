@@ -3,7 +3,7 @@ import { prefersReducedMotion } from './motion.ts'
 export type CarouselOptions = {
   /** Wrap `next` and `prev` at the ends. */
   loop: boolean
-  /** Advance by itself. Never starts under reduced motion. */
+  /** Advance by itself. Never starts under reduced motion, and holds still while it is on. */
   autoplay: boolean
   /** Milliseconds between automatic moves. */
   interval: number
@@ -28,7 +28,8 @@ export type Carousel = {
  * Control a scroll-snap strip: the slides are the direct children of `viewport`. The active slide is the one at least
  * 60% visible (an IntersectionObserver), so a swipe, a wheel, the keyboard and the buttons all agree. Moves use
  * `scrollTo` and are instant under reduced motion. Autoplay waits while the pointer or focus is inside the carousel
- * (the viewport's parent) and while the document is hidden; it wraps at the end and never starts under reduced motion.
+ * (the viewport's parent), while the document is hidden and while reduced motion is on (read again at every step, so
+ * turning it on after the start holds the slide still); it wraps at the end and never starts under reduced motion.
  */
 export function createCarousel(viewport: HTMLElement, opts: CarouselOptions): Carousel {
   const slides = () => [...viewport.children] as HTMLElement[]
@@ -86,7 +87,7 @@ export function createCarousel(viewport: HTMLElement, opts: CarouselOptions): Ca
 
   const tick = () => {
     const count = slides().length
-    if (!playing || hovered || focused || document.hidden || count < 2) return
+    if (!playing || hovered || focused || document.hidden || count < 2 || prefersReducedMotion()) return
     // With several slides in view the end comes before the last index: wrap once the last slide is in view.
     goTo(visible.has(count - 1) ? 0 : (index + 1) % count)
   }

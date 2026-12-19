@@ -1,5 +1,12 @@
 # @ispa-tech/element-vue
 
+## 2026.12.9
+
+### Patch Changes
+
+- Updated dependencies [7b349a9]
+  - @ispa-tech/element-core@2026.12.9
+
 ## 2026.12.8
 
 ### Minor Changes
