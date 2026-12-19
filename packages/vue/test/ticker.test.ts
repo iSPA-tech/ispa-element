@@ -51,8 +51,20 @@ describe('ITicker', () => {
     expect(copies[1]!.attributes('inert')).toBeDefined()
     expect(w.attributes('data-loop')).toBe('true')
     expect(w.get('[data-part="track"]').classes().join(' ')).toContain('animate-marquee')
-    expect(w.get('[data-part="track"]').attributes('style')).toContain('--marquee-duration: 30s')
+    // jsdom measures every box as 0 wide, so no pace is written until a width is known.
+    expect(w.get('[data-part="track"]').attributes('style') ?? '').not.toContain('--marquee-duration')
     expect(w.find('[data-part="pause-button"]').exists()).toBe(true)
+  })
+
+  it('without a duration the loop lasts as long as one copy takes to pass at speed', async () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ width: 600 } as DOMRect)
+    const w = mountTicker()
+    await nextTick()
+    expect(w.get('[data-part="track"]').attributes('style')).toContain('--marquee-duration: 10s')
+    const slow = mountTicker({ speed: 30 })
+    await nextTick()
+    expect(slow.get('[data-part="track"]').attributes('style')).toContain('--marquee-duration: 20s')
+    vi.restoreAllMocks()
   })
 
   it('duration sets the length of one loop', async () => {

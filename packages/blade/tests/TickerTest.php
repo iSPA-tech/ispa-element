@@ -23,7 +23,17 @@ class TickerTest extends TestCase
         $this->assertSame(3, $dom->query('//*[@data-part="copy"]/li')->length);
         $this->assertSame(['/admissions', '/courses'], array_map(fn ($a) => $a->getAttribute('href'), iterator_to_array($dom->query('//*[@data-part="copy"]//a'))));
         $this->assertSame(['12/12', '10/12'], array_map(fn ($m) => trim($m->textContent), iterator_to_array($dom->query('//*[@data-part="meta"]'))));
-        $this->assertStringContainsString('--marquee-duration: 30s', $html);
+        // No duration: the script paces the loop at 60 pixels a second from the measured line.
+        $this->assertStringNotContainsString('--marquee-duration', $html);
+        $this->assertStringContainsString('speed: 60, duration: 0', $root->getAttribute('x-data'));
+    }
+
+    public function test_ticker_writes_a_set_duration_and_passes_the_speed_to_the_script(): void
+    {
+        $html = $this->render('<x-ispa::ticker :items="$items" :duration="12" :speed="40" />', ['items' => [['label' => 'A']]]);
+
+        $this->assertStringContainsString('--marquee-duration: 12s', $html);
+        $this->assertStringContainsString('speed: 40, duration: 12', $this->root($html)->getAttribute('x-data'));
     }
 
     public function test_ticker_pause_button_is_hidden_until_the_script_runs_and_names_come_from_the_language(): void

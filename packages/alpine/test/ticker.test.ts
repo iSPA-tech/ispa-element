@@ -28,6 +28,15 @@ describe('ispaTicker', () => {
     expect(host.querySelector('button')!.hidden).toBe(false)
   })
 
+  it('paces the loop by speed from the width of one copy, unless a duration is set', async () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ width: 600 } as DOMRect)
+    const host = await mount(html().replace('ispaTicker({ autoplay: true })', 'ispaTicker({ autoplay: true, speed: 60, duration: 0 })'))
+    expect((host.querySelector('[data-part="track"]') as HTMLElement).style.getPropertyValue('--marquee-duration')).toBe('10s')
+    const fixed = await mount(html().replace('ispaTicker({ autoplay: true })', 'ispaTicker({ autoplay: true, speed: 60, duration: 12 })'))
+    expect((fixed.querySelector('[data-part="track"]') as HTMLElement).style.getPropertyValue('--marquee-duration')).toBe('')
+    vi.restoreAllMocks()
+  })
+
   it('the button pauses and plays, and its name follows', async () => {
     const host = await mount(html())
     const root = host.firstElementChild as HTMLElement

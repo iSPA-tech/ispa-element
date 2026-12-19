@@ -16,7 +16,7 @@
   `class`, `style`, `x-*`, `@*` and ordinary attributes go to the root; `aria-label`, `aria-labelledby`, `aria-describedby` name the input (and the drop zone).
   Footprint: fluid, the drop zone is 100% wide with 24px of padding.
   Vue twin: i-upload (and the a-upload-dragger as `dragger`). Not supported from Blade: `beforeUpload` (a function cannot
-  cross), `data` as a function, `fileList` as a two-way binding (Alpine dispatches `change` with `{ file, fileList }` and `remove` on the root).
+  cross), `data` as a function, `fileList` as a two-way binding (Alpine dispatches `change` with `{ file, fileList }`, `remove`, and `reject` with `{ files }` for what `accept` turned away, on the root).
 --}}
 @props([
     'name' => 'file',
