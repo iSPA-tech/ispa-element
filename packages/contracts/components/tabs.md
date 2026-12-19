@@ -98,7 +98,8 @@ carries `aria-pressed`. The bar is a timer, so it is the one motion here that la
 Autoplay stops for good on the first click or key press on the tab bar; the person is then in charge, and only the
 button starts it again. It waits while the pointer is over the panel or the focus is inside it, and while the page is in
 the background, and starts counting again from a full `interval` afterwards. It never starts under reduced motion:
-there the button and the bar are not shown. Without `autoplay` the tabs render exactly as before.
+there the button and the bar are not shown. When reduced motion is turned on after the page loaded, the chosen tab
+stays until the setting is turned off. Without `autoplay` the tabs render exactly as before.
 
 ## Showing a field
 

@@ -61,7 +61,8 @@ Effects:
   follows the text) and `words` holds the keywords. The first keyword is in the server HTML. Rotation is **off by
   default**; with `autoplay` the keyword changes every `interval` ms and a pause button is always shown (WCAG 2.2.2).
   While it rotates, the changing word is hidden from assistive technology and a visually hidden list of all keywords is
-  read instead. Rotation never runs under reduced motion and stops while the page is in the background.
+  read instead. Rotation never runs under reduced motion (also when it is turned on after the page loaded: the word
+  stays until the setting is turned off) and stops while the page is in the background.
 
 - `annotate`: `text` is drawn over with a hand-made mark (`mark`: `underline`, `circle`, `box` or `highlight`, in the
   colour `color`: `primary`, `warning` or `danger`). The text stays a plain text node; the mark is a decorative `svg`
