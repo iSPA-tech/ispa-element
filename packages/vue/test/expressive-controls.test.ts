@@ -75,7 +75,10 @@ describe('expressive controls', () => {
     await w.findAll('[role="tab"]')[2]!.trigger('click')
     await flushPromises()
     expect(indicator().attributes('style')).toContain('--x: 200px')
-    expect(indicator().attributes('style')).toContain('--sx: 80')
+    // The line has the real width of the tab and is not scaled at rest: a 1px line stretched by a scale is drawn too short or too long at 125% or 150% display scale.
+    expect(indicator().attributes('style')).toContain('--w: 80px')
+    expect(indicator().attributes('style')).toContain('--sx: 1;')
+    expect(indicator().classes()).toContain('w-(--w)')
   })
 
   it('tabs have no indicator without the switch', async () => {

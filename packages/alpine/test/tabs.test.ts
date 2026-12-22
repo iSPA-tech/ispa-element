@@ -181,12 +181,15 @@ describe('ispaTabs expressive indicator', () => {
     expect(bar(host).hasAttribute('data-sliding')).toBe(true)
     expect(indicator(host).hidden).toBe(false)
     expect(indicator(host).style.getPropertyValue('--x')).toBe('0px')
-    expect(indicator(host).style.getPropertyValue('--sx')).toBe('50')
+    // The real width of the tab, not a stretched 1px line, which is drawn wrong at 125% or 150% display scale.
+    expect(indicator(host).style.getPropertyValue('--w')).toBe('50px')
+    expect(indicator(host).style.getPropertyValue('--sx')).toBe('1')
 
     tabs(host)[2]!.click()
     await flush()
     expect(indicator(host).style.getPropertyValue('--x')).toBe('162px')
-    expect(indicator(host).style.getPropertyValue('--sx')).toBe('64')
+    expect(indicator(host).style.getPropertyValue('--w')).toBe('64px')
+    expect(indicator(host).style.getPropertyValue('--sx')).toBe('1')
   })
 
   it('stays hidden without the switch and under reduced motion, so the tab keeps its own underline', async () => {

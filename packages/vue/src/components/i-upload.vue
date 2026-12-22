@@ -1,6 +1,6 @@
 <!--
   What it does: Chooses files with a button or a drop zone, sends them to a server with progress, and lists them with their state.
-  How to use it: props fileList, action, name, data, headers, withCredentials, accept, multiple, maxCount, listType, showUploadList, beforeUpload, disabled, dragger; slots default; events update:fileList, change, remove.
+  How to use it: props fileList, action, name, data, headers, withCredentials, accept, multiple, maxCount, listType, showUploadList, beforeUpload, disabled, dragger; slots default; events update:fileList, change, remove, reject.
   Footprint: fluid, min-width the zone is 100% wide with 24px of padding.
   Needs: none.
   Docs: https://element.ispa.io/components/upload

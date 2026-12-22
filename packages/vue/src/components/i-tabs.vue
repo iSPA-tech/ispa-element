@@ -6,7 +6,7 @@
   Docs: https://element.ispa.io/components/tabs
 -->
 <script lang="ts">
-import { createRotator, panelIndexOf, prefersReducedMotion, rovingKeys, type Rotator } from '@ispa-tech/element-core'
+import { createRotator, moveIndicator, panelIndexOf, prefersReducedMotion, rovingKeys, type IndicatorBox, type Rotator } from '@ispa-tech/element-core'
 import { defineComponent, h, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, useId, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { useExpressiveMotion } from '../composables/expressive'
@@ -23,7 +23,7 @@ const LINE_TAB = 'border-0 bg-transparent after:absolute after:inset-x-0 after:b
 const LINE_TONE = 'text-ink hover:text-primary-ink aria-selected:text-primary-ink aria-selected:after:bg-primary'
 // With the expressive layer on, the sliding indicator draws the line under the chosen tab instead of the tab itself.
 const LINE_TONE_SLIDING = 'text-ink hover:text-primary-ink aria-selected:text-primary-ink'
-const INDICATOR = 'pointer-events-none absolute bottom-0 left-0 h-0.5 w-px origin-left translate-x-(--x) scale-x-(--sx) bg-primary duration-base ease-selection'
+const INDICATOR = 'pointer-events-none absolute bottom-0 left-0 h-0.5 w-(--w) origin-left translate-x-(--x) scale-x-(--sx) bg-primary data-ready:transition-[translate,scale] duration-base ease-selection'
 const CARD_TAB = 'rounded-t-lg border border-border bg-surface-sunken px-4 py-2 text-sm text-ink hover:text-primary-ink aria-selected:border-b-surface aria-selected:bg-surface aria-selected:text-primary-ink'
 // Autoplay: the timer bar sits on the 2px line under the chosen tab; the button is outside the tab bar, which holds only tabs.
 const TIMER = 'pointer-events-none absolute bottom-0 left-0 h-0.5 w-full origin-left animate-tab-timer bg-primary-ink'
@@ -63,19 +63,33 @@ export default defineComponent({
 
     // Expressive layer: a line indicator that slides to the chosen tab. Not rendered without the switch.
     const sliding = useExpressiveMotion(() => list)
-    const marker = ref({ x: 0, width: 0 })
-    const ready = ref(false)
+    let indicator: HTMLElement | null = null
+    // Where the indicator was last put: the start of the next move.
+    let last: IndicatorBox | null = null
+    let frame = 0
+    const setIndicator = (el: unknown) => {
+      // A new element (the bar was drawn again) starts over, without a transition.
+      if (el !== indicator) last = null
+      indicator = el as HTMLElement | null
+    }
     let activePosition = -1
     function place() {
       const tab = sliding.value && activePosition >= 0 ? list?.querySelectorAll<HTMLElement>('[role="tab"]')[activePosition] : null
-      if (!tab) return
-      const next = { x: tab.offsetLeft, width: tab.offsetWidth }
-      if (next.x !== marker.value.x || next.width !== marker.value.width) marker.value = next
+      if (!tab || !indicator) return
+      const next = { offset: tab.offsetLeft, size: tab.offsetWidth }
+      if (last && next.offset === last.offset && next.size === last.size) return
+      // The line has the tab's real width; the scale only plays the change.
+      moveIndicator(indicator, last, next, { offset: '--x', size: '--w', scale: '--sx' })
       // The first placement has no transition; later moves do.
-      if (!ready.value) requestAnimationFrame(() => (ready.value = true))
+      if (!last) {
+        cancelAnimationFrame(frame)
+        frame = requestAnimationFrame(() => indicator?.setAttribute('data-ready', ''))
+      }
+      last = next
     }
     onMounted(place)
     onUpdated(place)
+    onBeforeUnmount(() => cancelAnimationFrame(frame))
 
     const text = (key: Key) => String(key)
 
@@ -264,8 +278,8 @@ export default defineComponent({
           ? [
               ...tabs,
               h('span', {
-                class: [INDICATOR, ready.value ? 'transition-[translate,scale]' : null],
-                style: { '--x': `${marker.value.x}px`, '--sx': String(marker.value.width) },
+                ref: setIndicator,
+                class: INDICATOR,
                 'aria-hidden': 'true',
                 'data-part': 'indicator',
               }),
