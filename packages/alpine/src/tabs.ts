@@ -1,4 +1,4 @@
-import { REVEAL_EVENT, createRotator, panelIndexOf, prefersReducedMotion, rovingKeys, type Rotator } from '@ispa-tech/element-core'
+import { REVEAL_EVENT, createRotator, moveIndicator, panelIndexOf, prefersReducedMotion, rovingKeys, type IndicatorBox, type Rotator } from '@ispa-tech/element-core'
 import type { Magics } from './types.ts'
 
 export type TabsOptions = {
@@ -22,7 +22,7 @@ export type TabsOptions = {
  *
  * Expressive layer: a line bar may hold a hidden `[data-part="indicator"]`. Under `data-motion="expressive"` on an
  * ancestor, and when the OS does not ask for reduced motion, the indicator is shown under the chosen tab and slides to
- * the next one (`--x` and `--sx`, as in `i-tabs`), and the bar gets `data-sliding` so the tabs drop their own
+ * the next one (`--x`, `--w` and `--sx`, as in `i-tabs`), and the bar gets `data-sliding` so the tabs drop their own
  * underline. Without the switch nothing changes.
  *
  * Autoplay (`autoplay: true`): the script shows the pause button and the timer of the chosen tab (never under reduced
@@ -34,6 +34,8 @@ export function ispaTabs(options: TabsOptions = {}) {
   // DOM nodes live in plain variables: Alpine makes component state reactive, and a proxied node breaks native calls.
   let list: HTMLElement | null = null
   let indicator: HTMLElement | null = null
+  // Where the indicator was last put: the start of the next move.
+  let last: IndicatorBox | null = null
   let keys: string[] = []
   let stopListening: (() => void) | null = null
   let stopObserving: (() => void) | null = null
@@ -51,10 +53,15 @@ export function ispaTabs(options: TabsOptions = {}) {
     list.toggleAttribute('data-sliding', on)
     const tab = on ? tabs()[chosen] : undefined
     indicator.hidden = !tab
-    if (!tab) return
+    if (!tab) {
+      last = null
+      return
+    }
     // The bar is `relative`, so a tab's offset is measured from the bar, as in i-tabs.
-    indicator.style.setProperty('--x', `${tab.offsetLeft}px`)
-    indicator.style.setProperty('--sx', String(tab.offsetWidth))
+    const next = { offset: tab.offsetLeft, size: tab.offsetWidth }
+    // The line has the tab's real width; the scale only plays the change.
+    moveIndicator(indicator, last, next, { offset: '--x', size: '--w', scale: '--sx' })
+    last = next
   }
 
   return {

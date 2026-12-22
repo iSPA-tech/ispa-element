@@ -42,7 +42,7 @@
     // While the expressive indicator slides (Alpine sets data-sliding on the bar), it draws the line instead of the tab.
     $line = 'border-0 bg-transparent after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-transparent text-ink hover:text-primary-ink aria-selected:text-primary-ink aria-selected:after:bg-primary group-data-sliding/tabbar:aria-selected:after:bg-transparent '.($sizes[$size] ?? $sizes['base']);
     // Expressive layer: the line under the chosen tab, hidden until Alpine finds data-motion="expressive" (i-tabs' indicator).
-    $indicator = 'pointer-events-none absolute bottom-0 left-0 h-0.5 w-px origin-left translate-x-(--x) scale-x-(--sx) bg-primary duration-base ease-selection data-ready:transition-[translate,scale] motion-reduce:transition-none';
+    $indicator = 'pointer-events-none absolute bottom-0 left-0 h-0.5 w-(--w) origin-left translate-x-(--x) scale-x-(--sx) bg-primary duration-base ease-selection data-ready:transition-[translate,scale] motion-reduce:transition-none';
     $boxed = 'rounded-t-lg border border-border bg-surface-sunken px-4 py-2 text-sm text-ink hover:text-primary-ink aria-selected:border-b-surface aria-selected:bg-surface aria-selected:text-primary-ink';
     $off = 'cursor-not-allowed text-ink-faint hover:text-ink-faint';
 
