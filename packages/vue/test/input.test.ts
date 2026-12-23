@@ -209,4 +209,26 @@ describe('IInput', () => {
   it('input matches its contract', () => {
     expectContract(IInput, 'input')
   })
+
+  it('a render in the middle of a composition keeps the text being composed', async () => {
+    const w = mountInput({ modelValue: 'ab' })
+    await field(w).trigger('compositionstart')
+    await field(w).setValue('abxi')
+    await w.setProps({ placeholder: 'Name' })
+    expect(field(w).element.value).toBe('abxi')
+    expect(w.emitted('update:modelValue')).toBeUndefined()
+    await field(w).trigger('compositionend')
+    expect(w.emitted('update:modelValue')).toEqual([['abxi']])
+  })
+
+  it('the password button is a tab stop with a fixed name, and keeps the focus when the keyboard presses it', async () => {
+    const w = mountInput({ modelValue: 'secret', type: 'password' })
+    const toggle = w.get<HTMLButtonElement>('[data-part="visibility"]')
+    expect(toggle.element.tabIndex).toBe(0)
+    toggle.element.focus()
+    await toggle.trigger('click')
+    expect(field(w).attributes('type')).toBe('text')
+    expect(document.activeElement).toBe(toggle.element)
+    expect(toggle.attributes()).toMatchObject({ 'aria-label': 'Show password', 'aria-pressed': 'true' })
+  })
 })

@@ -171,6 +171,15 @@ class ChoiceControlsTest extends TestCase
         $this->assertSame(1, $password->query('//*[@data-part="visibility"]')->length);
         $this->assertSame('Show password', $password->query('//*[@data-part="visibility"]')->item(0)->getAttribute('aria-label'));
         $this->assertSame(0, $this->dom($this->render('<x-ispa::input type="password" :visibility-toggle="false" />'))->query('//*[@data-part="visibility"]')->length);
+        // A tab stop with one name: the pressed state says whether the password shows.
+        $this->assertFalse($password->query('//*[@data-part="visibility"]')->item(0)->hasAttribute('tabindex'));
+        $this->assertFalse($password->query('//*[@data-part="visibility"]')->item(0)->hasAttribute('x-bind:aria-label'));
+
+        // HTML drops the first line break of a textarea: a text that starts with one gets one more.
+        $this->assertStringContainsString(">\n\nsecond line</textarea>", $this->render('<x-ispa::textarea :value="$t" />', ['t' => "\nsecond line"]));
+        $this->assertStringContainsString('>first</textarea>', $this->render('<x-ispa::textarea value="first" />'));
+        // Enter that confirms an input method's candidate is not a search.
+        $this->assertStringContainsString('isComposing', $this->dom($this->render('<x-ispa::input type="search" name="q" />'))->query('//input[@name="q"]')->item(0)->getAttribute('x-on:keydown.enter'));
 
         // Search: a native text field with a submit button, so the form searches without JavaScript.
         $search = $this->dom($this->render('<x-ispa::input type="search" name="q" />'));

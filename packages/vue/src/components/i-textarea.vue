@@ -38,7 +38,9 @@ const field = useFormField()
 
 const textarea = ref<HTMLTextAreaElement | null>(null)
 const text = ref(String(props.modelValue ?? props.defaultValue ?? ''))
-const height = ref<string | undefined>(undefined)
+// The height is written to the element, not bound: a measure clears it, and a binding with an unchanged value would not
+// write it back.
+let sized = false
 const overflow = ref<string | undefined>(undefined)
 
 const state = computed(() => props.status || field.status())
@@ -57,7 +59,10 @@ const areaAttrs = computed(() => {
 function resize() {
   const el = textarea.value
   if (!el || !props.autoSize) {
-    height.value = overflow.value = undefined
+    // A height the person dragged is not ours to take away.
+    if (el && sized) el.style.height = ''
+    sized = false
+    overflow.value = undefined
     return
   }
   const bounds = typeof props.autoSize === 'object' ? props.autoSize : {}
@@ -72,8 +77,8 @@ function resize() {
     next = bounds.maxRows * line + box
     capped = true
   }
-  el.style.height = ''
-  height.value = `${next}px`
+  el.style.height = `${next}px`
+  sized = true
   // No scrollbar flashes while the field can still grow.
   overflow.value = capped ? 'auto' : 'hidden'
 }
@@ -98,7 +103,9 @@ function commit(event: Event) {
   field.onFieldChange()
 }
 function onInput(event: Event) {
-  if (!composing) commit(event)
+  // The text is held back, but kept: a render in the middle of a composition must not put the old text back.
+  if (composing) text.value = (event.target as HTMLTextAreaElement).value
+  else commit(event)
 }
 function onCompositionEnd(event: Event) {
   composing = false
@@ -123,7 +130,7 @@ defineExpose({ focus: () => textarea.value?.focus(), blur: () => textarea.value?
         ref="textarea"
         class="block w-full min-w-0 bg-transparent px-[11px] py-[5px] leading-[22px] text-inherit outline-none placeholder:text-ink-faint disabled:cursor-not-allowed"
         :class="[NATIVE_CONTROL_RESET, autoSize ? 'resize-none' : 'resize-y']"
-        :style="{ height, overflowY: overflow as never }"
+        :style="{ overflowY: overflow as never }"
         v-bind="areaAttrs"
         :rows="autoSize ? (typeof autoSize === 'object' && autoSize.minRows) || 1 : rows"
         :value="text"

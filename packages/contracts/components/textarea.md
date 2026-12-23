@@ -44,7 +44,7 @@ A text field for several lines. `v-model` holds its text.
 - `showCount` shows the number of characters under the field, and the limit with `maxlength`. Characters are
   counted as a person counts them.
 - `change` and `input` carry the native event on every keystroke. Nothing is
-  emitted while an input method composes.
+  emitted while an input method composes, and a render in that time keeps the text being composed.
 
 A row is 22px and the box adds 10px, so one row is as tall as a `base` control (32px).
 

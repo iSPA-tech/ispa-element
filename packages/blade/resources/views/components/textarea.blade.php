@@ -38,6 +38,7 @@
     $width = preg_match('/(?:^|\s)!?(?:[\w-]+:)*(?:w-|size-|flex-|grow|basis-)/', (string) $attributes->get('class')) ? '' : 'w-full';
     $id = Support::id('textarea');
     $describedby = collect([$attributes->get('aria-describedby'), $field['describedby']])->filter()->implode(' ') ?: null;
+    // HTML drops a line break right after the opening tag, so a text that starts with one gets one more (in the markup below).
     $alpine = $showCount ? array_filter(['x-on:input' => 'text = $event.target.value']) : [];
     $data = '{ text: '.\Illuminate\Support\Js::from($text).', limit: '.\Illuminate\Support\Js::from($limit).','
         .' count() { const n = typeof Intl.Segmenter === \'function\' ? [...new Intl.Segmenter(undefined, { granularity: \'grapheme\' }).segment(this.text)].length : [...this.text].length; return this.limit === null ? String(n) : n + \' / \' + this.limit } }';
@@ -55,7 +56,7 @@
             'maxlength' => $limit,
             'aria-invalid' => $state === 'error' ? 'true' : null,
             'aria-describedby' => $describedby,
-        ], fn ($v) => $v !== null && $v !== false) + $alpine) }}>{{ $text }}</textarea>
+        ], fn ($v) => $v !== null && $v !== false) + $alpine) }}>{{ preg_match('/^[\r\n]/', $text) ? "\n" : '' }}{{ $text }}</textarea>
     </span>
     @if ($showCount)
         <span class="mt-0.5 block text-right text-xs text-ink-faint tabular-nums" data-part="count" x-text="count()">{{ $count }}</span>

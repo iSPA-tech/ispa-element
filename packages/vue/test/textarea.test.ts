@@ -96,4 +96,30 @@ describe('ITextarea', () => {
   it('textarea matches its contract', () => {
     expectContract(ITextarea, 'textarea')
   })
+
+  it('autoSize keeps the height when a key press does not change it, and leaves a dragged height alone without it', async () => {
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(76)
+    const w = mountArea({ modelValue: 'text', autoSize: true })
+    await nextTick()
+    expect(area(w).element.style.height).toBe('76px')
+    await area(w).setValue('texts')
+    await nextTick()
+    expect(area(w).element.style.height).toBe('76px')
+    await w.setProps({ autoSize: false })
+    await nextTick()
+    expect(area(w).element.style.height).toBe('')
+    area(w).element.style.height = '200px'
+    await area(w).setValue('more')
+    await nextTick()
+    expect(area(w).element.style.height).toBe('200px')
+  })
+
+  it('a render in the middle of a composition keeps the text being composed', async () => {
+    const w = mountArea({ modelValue: 'ab' })
+    await area(w).trigger('compositionstart')
+    await area(w).setValue('abxi')
+    await w.setProps({ placeholder: 'Note' })
+    expect(area(w).element.value).toBe('abxi')
+    expect(w.emitted('update:modelValue')).toBeUndefined()
+  })
 })
