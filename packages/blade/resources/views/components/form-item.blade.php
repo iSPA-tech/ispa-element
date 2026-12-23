@@ -4,9 +4,10 @@
   The message is the first error the server put in the error bag for `name`. It sits in an element with
   `id="{{ Support::errorId($name) }}"` and `role="alert"`; the controls inside carry the same name and point at that id with
   `aria-describedby` and `aria-invalid` themselves (an item cannot change a child that is already rendered).
-  Label: with `html-for`, or when the slot holds an input, select or textarea with an id, the label is a `<label for>` for that id. Without either the label is a
+  Label: with `html-for`, or when the slot holds an input, select, textarea or unnamed switch with an id, the label is a `<label for>` for that id. Without either the label is a
   `<span>` with a generated id and the control group is `role="group"` with `aria-labelledby` pointing at it: it works with no
   JavaScript and with no id agreement between the item and its control. Clicking such a label does not focus the control.
+  `data-field` on the root holds the dot name: the error summary of the form finds the control through it.
   `help` replaces the message; `validate-status` replaces the status the error bag gives. `label-col` and `wrapper-col`
   ({span, offset} out of 24, optional class) apply in the horizontal layout, as do the form's (`@aware`).
   Footprint: fluid, height 62px vertical (22px label, 8px gap, 32px control), 32px horizontal; 24px bottom margin, which the message takes when there is one.
@@ -43,8 +44,8 @@
     $inline = $layout === 'inline';
     $labelId = \IspaTech\Element\Blade\Support::id('label');
     // The label points at `html-for`, or else at the id of the first input, select or textarea in the slot (the controls
-    // always write one), so a label and its control agree without the page repeating an id.
-    $controlId = filled($htmlFor) ? (string) $htmlFor : (preg_match('/<(?:input|select|textarea)\b(?:[^>]*?\s)?id="([^"]+)"/i', (string) $slot, $found) ? $found[1] : null);
+    // always write one) or of a switch that has no name of its own, so a label and its control agree without the page repeating an id.
+    $controlId = filled($htmlFor) ? (string) $htmlFor : (preg_match('/<(?:(?:input|select|textarea)\b|button\b(?=[^>]*\srole="switch")(?![^>]*\saria-labelledby=))(?:[^>]*?\s)?id="([^"]+)"/i', (string) $slot, $found) ? $found[1] : null);
     $messageId = $field !== null && $message !== '' ? \IspaTech\Element\Blade\Support::errorId($field) : null;
     $hasLabel = (string) ($label ?? '') !== '';
     $hasExtra = (string) ($extra ?? '') !== '';
@@ -72,7 +73,7 @@
 @if ($noStyle)
     {{ $slot }}
 @else
-    <div {{ $attributes->class(['i-form-item align-top', 'me-4 mb-0 flex-none flex-wrap' => $inline, '[:where(&)]:mb-0' => ! $inline && $withHelp, '[:where(:not([class*=space-y-])>&:not(:last-child))]:mb-6 [:where(:not(.i-box)>&:last-child)]:mb-6' => ! $inline && ! $withHelp])->merge(['data-status' => $status ?: null]) }}>
+    <div {{ $attributes->class(['i-form-item align-top', 'me-4 mb-0 flex-none flex-wrap' => $inline, '[:where(&)]:mb-0' => ! $inline && $withHelp, '[:where(:not([class*=space-y-])>&:not(:last-child))]:mb-6 [:where(:not(.i-box)>&:last-child)]:mb-6' => ! $inline && ! $withHelp])->merge(['data-status' => $status ?: null, 'data-field' => \IspaTech\Element\Blade\Support::dotName($field)]) }}>
         <div class="flex {{ $vertical ? 'flex-col' : 'flex-row flex-wrap' }}" data-part="row">
             @if ($hasLabel)
                 <div

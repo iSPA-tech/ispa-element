@@ -232,6 +232,18 @@ class CascaderUploadTest extends TestCase
         $this->assertSame(['a.pdf', 'b.pdf'], array_map(fn (DOMElement $el) => trim($el->textContent), iterator_to_array($dom->query('//ul//*[@data-part="name"]'))));
     }
 
+    public function test_upload_drops_an_unsafe_address_and_follows_the_error_bag_and_the_form(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::upload name="docs" :file-list="[[\'name\' => \'x.pdf\', \'url\' => \'javascript:alert(1)\', \'value\' => \'x\']]" />'));
+        $this->assertSame(0, $dom->query('//ul//a')->length);
+        $this->assertStringNotContainsString('javascript:', $dom->query('//body/*')->item(0)->getAttribute('x-data'));
+
+        view()->share('errors', (new \Illuminate\Support\ViewErrorBag)->put('default', new \Illuminate\Support\MessageBag(['docs' => ['Add a file.']])));
+        $dom = $this->dom($this->render('<x-ispa::form disabled><x-ispa::upload name="docs" dragger aria-describedby="hint">Drop</x-ispa::upload></x-ispa::form>'));
+        $this->assertSame('hint '.\IspaTech\Element\Blade\Support::errorId('docs'), $dom->query('//input[@type="file"]')->item(0)->getAttribute('aria-describedby'));
+        $this->assertSame('true', $dom->query('//*[@data-part="zone"]')->item(0)->getAttribute('aria-disabled'));
+    }
+
     public function test_cascader_path_reads_both_shapes_into_the_same_array(): void
     {
         $path = fn (mixed $value, bool $multiple = false) => \IspaTech\Element\Blade\Support::cascaderPath($value, $multiple);

@@ -48,6 +48,18 @@ describe('ispaSwitch', () => {
     expect((Alpine.$data(root) as { value: string }).value).toBe('yes')
   })
 
+  it('keeps the posted value in step, for a click and for a change from the page', async () => {
+    const host = await mount(markup('{ value: false }').replace('<button', '<input type="hidden" name="notify" value="0" data-part="input" data-on="1" data-off="0"><button'))
+    const root = host.firstElementChild as HTMLElement
+    const input = root.querySelector('input')!
+    root.querySelector('button')!.click()
+    await flush()
+    expect(input.value).toBe('1')
+    ;(Alpine.$data(root) as { value: boolean }).value = false
+    await flush()
+    expect(input.value).toBe('0')
+  })
+
   it('does nothing while disabled', async () => {
     const host = await mount(markup('{ value: false }', 'disabled'))
     const root = host.firstElementChild as HTMLElement

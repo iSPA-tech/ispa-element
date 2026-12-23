@@ -1,12 +1,16 @@
 {{--
   What it does: On/off control with a sliding knob, optional state text, and an optional title and description beside it.
-  How to use it: props modelValue, valueOn, valueOff, textOn, textOff, title, desc, size, disabled, loading, colorOn, colorOff, showIcon, iconOn, iconOff, float; slots none.
+  How to use it: props modelValue, name, valueOn, valueOff, textOn, textOff, title, desc, size, disabled, loading, colorOn, colorOff, showIcon, iconOn, iconOff, float; slots none.
   Alpine (`ispaSwitch`) toggles it, dispatches `change` with the value, and the value binds with `x-model` on the
   tag. `aria-*` attributes go to the button; every other attribute goes to the root.
+  With a `name` it is a form field: a hidden input posts `valueOn` or `valueOff` (`true` and `false` post as 1 and 0), Alpine keeps
+  it in step, it refills from `old()` and carries the error state of the name. The value is then compared as text, so the 1 of a
+  database column is on. Without a `name` nothing is posted and the value must equal `valueOn` with its type.
   Vue twin: i-switch. `data-class-on` and `data-class-off` hold the classes Alpine swaps on a change.
 --}}
 @props([
     'modelValue' => null,
+    'name' => '',
     'valueOn' => true,
     'valueOff' => false,
     'textOn' => '',
@@ -42,7 +46,9 @@
         'default' => ['control' => 'h-6 w-11', 'track' => 'inset-0', 'knob' => 'start-0.5 top-0.5 size-5'],
         'big' => ['control' => 'h-7 w-12', 'track' => 'inset-0', 'knob' => 'start-0.5 top-0.5 size-6 border border-border'],
     ];
-    $checked = $modelValue === $valueOn;
+    $field = \IspaTech\Element\Blade\Support::field($name === '' ? null : $name, $modelValue);
+    $text = fn ($v) => is_bool($v) ? ($v ? '1' : '0') : (is_scalar($v) ? (string) $v : '');
+    $checked = $name === '' ? $modelValue === $valueOn : $field['value'] !== null && $text($field['value']) === $text($valueOn);
     $dimensions = $sizes[$size] ?? $sizes['default'];
     $on = $tones[$colorOn] ?? $tones['success'];
     $off = $tones[$colorOff] ?? $tones['default'];
@@ -57,9 +63,14 @@
     $labelledBy = trim((filled($title) ? "{$id}-title " : '').($hasLabel ? "{$id}-label" : ''));
     // A value that is neither on nor off becomes a clean "off".
     $config = \Illuminate\Support\Js::from(['value' => $checked ? $valueOn : $valueOff, 'on' => $valueOn, 'off' => $valueOff]);
+    $describedby = $attributes->get('aria-describedby') ?? (filled($desc) ? "{$id}-desc" : null);
+    $describedby = collect([$describedby, $field['describedby']])->filter()->implode(' ') ?: null;
     $knobOn = 'translate-x-5 rtl:-translate-x-5';
 @endphp
 <div {{ $attributes->whereDoesntStartWith('aria-')->class(['i-switch items-center justify-between', $hasText ? 'flex' : 'inline-flex'])->merge(['x-data' => "ispaSwitch({$config})", 'x-modelable' => 'value']) }}>
+    @if ($name !== '')
+        <input type="hidden" name="{{ $name }}" value="{{ $text($checked ? $valueOn : $valueOff) }}" data-on="{{ $text($valueOn) }}" data-off="{{ $text($valueOff) }}" @disabled($disabled) data-part="input" />
+    @endif
     @if ($hasText)
         <span @class(['mr-3 flex flex-col', 'grow' => $float === 'right']) data-part="text">
             @if (filled($title))
@@ -71,13 +82,14 @@
         </span>
     @endif
     {{-- A native button: Space and Enter toggle it, and `disabled` takes it out of the tab order. --}}
-    <button {{ $attributes->whereStartsWith('aria-')->class(['relative inline-flex shrink-0 cursor-pointer rounded-full disabled:cursor-not-allowed disabled:opacity-50', $dimensions['control'], 'mr-auto' => ! $hasLabel])->merge([
+    <button {{ $attributes->whereStartsWith('aria-')->except('aria-describedby')->class(['relative inline-flex shrink-0 cursor-pointer rounded-full disabled:cursor-not-allowed disabled:opacity-50', $dimensions['control'], 'mr-auto' => ! $hasLabel])->merge([
         'id' => "{$id}-control",
         'type' => 'button',
         'role' => 'switch',
         'aria-checked' => $checked ? 'true' : 'false',
         'aria-labelledby' => $labelledBy ?: null,
-        'aria-describedby' => filled($desc) ? "{$id}-desc" : null,
+        'aria-describedby' => $describedby,
+        'aria-invalid' => $field['invalid'] ? 'true' : null,
         'aria-busy' => $loading ? 'true' : null,
         'disabled' => $disabled || $loading,
     ]) }}>

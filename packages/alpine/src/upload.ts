@@ -1,4 +1,4 @@
-import { acceptsFile, sendFile, type UploadFailure } from '@ispa-tech/element-core'
+import { acceptsFile, safeHref, sendFile, type UploadFailure } from '@ispa-tech/element-core'
 import { uiString } from './strings.ts'
 import type { Magics } from './types.ts'
 
@@ -135,13 +135,14 @@ export function ispaUpload(options: UploadOptions = {}) {
     if (item.status === 'uploading') row.setAttribute('aria-busy', 'true')
 
     let name = part('name', row)!
-    if (item.url && name.tagName !== 'A') {
+    const href = safeHref(item.url)
+    if (href && name.tagName !== 'A') {
       const link = document.createElement('a')
       link.className = name.className
       link.dataset.part = 'name'
       link.dataset.classLink = name.dataset.classLink ?? ''
       link.dataset.classError = name.dataset.classError ?? ''
-      link.href = item.url
+      link.href = href
       link.target = '_blank'
       link.rel = 'noopener'
       name.replaceWith(link)
@@ -182,6 +183,18 @@ export function ispaUpload(options: UploadOptions = {}) {
     }
     const remove = part('remove', row)
     if (remove) remove.hidden = false
+  }
+
+  /** Without an `action` the input posts the files: it holds what the list shows, whatever way a file came or left. */
+  function syncInput() {
+    if (action !== '' || !input || typeof DataTransfer !== 'function') return
+    try {
+      const keep = new DataTransfer()
+      for (const item of items) if (item.file) keep.items.add(item.file)
+      input.files = keep.files
+    } catch {
+      // The browser cannot rebuild the files: the input keeps them.
+    }
   }
 
   /** The list, its visibility and the posted inputs follow `items`. */
@@ -257,14 +270,16 @@ export function ispaUpload(options: UploadOptions = {}) {
     items.splice(items.indexOf(item), 1)
   }
 
-  function addFiles(picked: File[]) {
+  function addFiles(picked: File[], dropped = false) {
     if (disabled) return
+    // A drop follows the dialog: one file at a time unless several are allowed.
+    if (dropped && !options.multiple) picked = picked.slice(0, 1)
     let incoming = picked.filter((file) => acceptsFile(file, options.accept ?? ''))
     // Files that `accept` turned away are never listed: the page hears of them to tell the person why.
     const rejected = picked.filter((file) => !incoming.includes(file))
     if (rejected.length) dispatch('reject', { files: rejected })
-    if (action === '') {
-      // The input keeps the files: the list shows what it holds now.
+    if (action === '' && !(dropped && options.multiple)) {
+      // The dialog replaces the files of the input, so the list starts again; a drop joins the files already there.
       for (const item of items.filter((i) => i.file)) drop(item)
     }
     if (maxCount === 1) {
@@ -275,6 +290,7 @@ export function ispaUpload(options: UploadOptions = {}) {
       const item: Item = { uid: `upload-${Date.now().toString(36)}-${++counter}`, name: file.name, size: file.size, type: file.type, file }
       if (action !== '') Object.assign(item, { status: 'uploading', percent: 0 })
       items.push(item)
+      syncInput()
       paintRow(item)
       sync()
       dispatch('change', { file: snapshot(item), fileList: items.map(snapshot) })
@@ -283,23 +299,14 @@ export function ispaUpload(options: UploadOptions = {}) {
         start(item)
       }
     }
+    syncInput()
     sync()
   }
 
   function removeItem(item: Item) {
     dispatch('remove', snapshot(item))
-    const wasLocal = Boolean(item.file) && action === ''
     drop(item)
-    // A file kept in the input leaves it too: the input's files are rebuilt without it.
-    if (wasLocal && input && typeof DataTransfer === 'function') {
-      try {
-        const keep = new DataTransfer()
-        for (const other of items) if (other.file) keep.items.add(other.file)
-        input.files = keep.files
-      } catch {
-        // The browser cannot rebuild the files: the input keeps them.
-      }
-    }
+    syncInput()
     sync()
     dispatch('change', { file: { ...snapshot(item), status: 'removed' }, fileList: items.map(snapshot) })
   }
@@ -365,7 +372,7 @@ export function ispaUpload(options: UploadOptions = {}) {
       const onDrop = (event: Event) => {
         event.preventDefault()
         onLeave()
-        addFiles([...((event as DragEvent).dataTransfer?.files ?? [])])
+        addFiles([...((event as DragEvent).dataTransfer?.files ?? [])], true)
       }
 
       root.addEventListener('click', onClick)

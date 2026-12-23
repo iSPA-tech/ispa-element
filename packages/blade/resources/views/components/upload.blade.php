@@ -11,6 +11,8 @@
   region. The native input stops posting its (emptied) files and the answers of the server post instead as hidden
   `name[]` inputs: the first of `path`, `url` or `id` in the JSON answer (or in its `data`). Without `action` the files stay in the input
   and post with the form; the list shows them and removes one by rebuilding the input's files.
+  A dropped file joins the files of the input (one at a time without `multiple`); a file that `accept` or `maxCount` leaves out is not posted.
+  `disabled` also comes from the form around it.
   `fileList` is a list of files that exist already: ['name' => ..., 'url' => ..., 'value' => what posts (default url, else name), 'status' => done|error, 'message' => the reason of an error].
   `old('name')` (a list of what was posted) refills the same way, one done file for each value.
   `class`, `style`, `x-*`, `@*` and ordinary attributes go to the root; `aria-label`, `aria-labelledby`, `aria-describedby` name the input (and the drop zone).
@@ -18,6 +20,7 @@
   Vue twin: i-upload (and the a-upload-dragger as `dragger`). Not supported from Blade: `beforeUpload` (a function cannot
   cross), `data` as a function, `fileList` as a two-way binding (Alpine dispatches `change` with `{ file, fileList }`, `remove`, and `reject` with `{ files }` for what `accept` turned away, on the root).
 --}}
+@aware(['disabled' => false])
 @props([
     'name' => 'file',
     'fileList' => null,
@@ -50,7 +53,8 @@
     $uploadId = Support::id('upload');
 
     // The files that exist already: old input (what the answers of the server became on the last post), else the `fileList` prop.
-    $old = Support::field($base)['value'];
+    $field = Support::field($base);
+    $old = $field['value'];
     $files = [];
     if (is_array($old) && $old !== []) {
         foreach (array_values($old) as $item) {
@@ -62,9 +66,10 @@
         foreach (is_iterable($fileList) ? $fileList : [] as $item) {
             $status = in_array(data_get($item, 'status'), ['uploading', 'error'], true) ? data_get($item, 'status') : 'done';
             $url = data_get($item, 'url');
+            $href = Support::safeHref($url);
             $files[] = [
                 'name' => (string) data_get($item, 'name', ''),
-                'url' => $url !== null ? (string) $url : null,
+                'url' => $href,
                 'value' => $status === 'done' ? (string) (data_get($item, 'value') ?? $url ?? data_get($item, 'name', '')) : null,
                 'status' => $status === 'uploading' ? 'done' : $status,
                 'message' => data_get($item, 'message') !== null ? (string) data_get($item, 'message') : null,
@@ -72,7 +77,7 @@
         }
     }
     $label = $attributes->get('aria-label') ?? ($attributes->has('aria-labelledby') ? null : __('ispa-element::element.upload.files'));
-    $aria = $attributes->only(['aria-labelledby', 'aria-describedby']);
+    $aria = $attributes->only('aria-labelledby')->merge(['aria-describedby' => collect([$attributes->get('aria-describedby'), $field['describedby']])->filter()->implode(' ') ?: null]);
     $hasSlot = trim((string) $slot) !== '';
     $removeLabel = fn (string $fileName) => __('ispa-element::element.upload.remove', ['name' => $fileName]);
 

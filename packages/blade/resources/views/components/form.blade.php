@@ -37,6 +37,8 @@
             }
         }
     }
+    // The markers of the choice controls (see `Choices`) are for old input; a GET form would put them in the address.
+    $body = $verb === 'get' ? \IspaTech\Element\Blade\Choices::withoutMarkers((string) $slot) : (string) $slot;
     $summaryId = \IspaTech\Element\Blade\Support::id('form-summary');
 @endphp
 <form
@@ -63,5 +65,5 @@
         </section>
     @endif
     {{-- `display: contents` keeps the layout; a disabled fieldset disables every native control inside. --}}
-    <fieldset class="contents" @disabled($disabled)>{{ $slot }}</fieldset>
+    <fieldset class="contents" @disabled($disabled)>{!! $body !!}</fieldset>
 </form>

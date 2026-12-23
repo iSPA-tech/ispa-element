@@ -7,6 +7,8 @@
   with `x-on:change` on the group (a native change event bubbles up from the boxes).
   `look="chip"` draws each option as a pill. `max` is the most boxes that can be chosen: the script `ispaCheckboxGroup`
   disables the unchecked ones once reached and fills a polite live text that says why (the row is reserved).
+  With a `name`, one hidden `_ispa_fields[]` input goes with the group: after a failed request it tells an emptied group from a
+  group of another form, which keeps its given value. A GET `x-ispa::form` leaves it out.
   Vue twin: i-checkbox-group.
 --}}
 @props([
@@ -18,6 +20,7 @@
     'max' => 0,
 ])
 @php
+    use IspaTech\Element\Blade\Choices;
     use IspaTech\Element\Blade\Support;
 
     $items = array_values(array_map(fn ($option) => is_array($option) || is_object($option)
@@ -36,9 +39,10 @@
         {{ $slot }}
     @else
         @foreach ($items as $item)
-            <x-ispa::checkbox :value="$item['value']" :name="$name" :model-value="$selected" :disabled="$disabled || $item['disabled']">{{ $item['label'] }}</x-ispa::checkbox>
+            <x-ispa::checkbox :value="$item['value']" :name="$name" :model-value="$selected" :disabled="$disabled || $item['disabled']" :marker="false">{{ $item['label'] }}</x-ispa::checkbox>
         @endforeach
     @endif
+    {{ Choices::marker($name, (bool) $disabled) }}
     @if ($limit > 0)
         {{-- The row is reserved from the start, so the text appearing moves nothing; the live region exists before it speaks. --}}
         <p class="min-h-5 basis-full text-xs text-ink-muted" aria-live="polite" data-part="max" x-text="message"></p>

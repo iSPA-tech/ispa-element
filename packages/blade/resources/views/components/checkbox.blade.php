@@ -5,6 +5,8 @@
   `checkbox-group` it reads the group's `name`, `disabled` and `modelValue` (the list of ticked values) and posts as
   `name[]`, and its `look` (`chip` draws a pill). `class` and `style` go to the label; every other attribute goes to the input. `indeterminate` shows a
   bar and `aria-checked="mixed"`: a page that changes it binds `x-bind:aria-checked` itself.
+  With a `name`, a hidden `_ispa_fields[]` input goes with it (one for a whole group): after a failed request it tells an
+  unticked box from a box of another form, which keeps its given value. A GET `x-ispa::form` leaves it out.
   Vue twin: i-checkbox.
 --}}
 @aware(['name' => '', 'disabled' => false, 'modelValue' => null, 'look' => 'default'])
@@ -15,23 +17,28 @@
     'indeterminate' => false,
     'name' => '',
     'look' => 'default',
+    // Set by the group for the boxes it draws: the group renders the marker for all of them.
+    'marker' => true,
 ])
 @php
+    use IspaTech\Element\Blade\Choices;
     use IspaTech\Element\Blade\Support;
 
     // Booleans post as the words the Vue checkbox writes into its value attribute.
     $str = fn ($v) => is_bool($v) ? ($v ? 'true' : 'false') : (string) $v;
     // Inside a group `modelValue` is the list of ticked values and the boxes post a list.
-    $inGroup = is_array($modelValue);
+    $inSlot = $value !== null && Choices::inCheckboxGroup($__env);
+    $inGroup = is_array($modelValue) || $inSlot;
     $inputName = $name === '' ? null : ($inGroup && ! str_ends_with($name, '[]') ? $name.'[]' : $name);
     $mine = $str($value ?? 'on');
-    $checked = $inGroup ? in_array($mine, array_map($str, $modelValue), true) : (bool) $modelValue;
+    $checked = is_array($modelValue) ? in_array($mine, array_map($str, $modelValue), true) : (bool) $modelValue;
     $field = Support::field($inputName);
-    // After a failed request the last input decides, and a box that was not ticked is not in it.
-    if ($inputName !== null && request()->hasSession() && request()->old() !== []) {
-        $old = old(Support::dotName($inputName));
-        $checked = is_array($old) ? in_array($mine, array_map($str, $old), true) : ($old !== null && $str($old) === $mine);
+    // After a failed request the last input decides, when this box was in it.
+    $posted = Choices::posted($inputName);
+    if ($posted !== null) {
+        $checked = in_array($mine, $posted, true);
     }
+    $fieldMarker = $marker && ! $inSlot ? Choices::marker($inputName, (bool) $disabled) : '';
     $describedby = collect([$attributes->get('aria-describedby'), $field['describedby']])->filter()->implode(' ') ?: null;
     $mixed = $indeterminate || $attributes->get('aria-checked') === 'mixed';
     // A page that binds `aria-checked` itself keeps the bar in step with its own state; otherwise Alpine drops it on the first change.
@@ -53,6 +60,7 @@
     @if (isset($slot) && filled($slot))
         <span data-part="label">{{ $slot }}</span>
     @endif
+    {{ $fieldMarker }}
 </label>
 @else
 <label {{ $attributes->only(['class', 'style'])->class(['i-checkbox inline-flex items-center gap-2 text-sm text-ink', $disabled ? 'cursor-not-allowed text-ink-faint' : 'cursor-pointer']) }}>
@@ -78,5 +86,6 @@
     @if (isset($slot) && filled($slot))
         <span data-part="label">{{ $slot }}</span>
     @endif
+    {{ $fieldMarker }}
 </label>
 @endif

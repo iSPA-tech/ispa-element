@@ -13,7 +13,7 @@ class ChipGroupTest extends TestCase
 
         $this->assertSame('fieldset', $this->root($html)->nodeName);
         $this->assertSame('Type', trim($dom->query('//legend')->item(0)->textContent));
-        $inputs = $dom->query('//input');
+        $inputs = $dom->query('//label/input');
         $this->assertSame(3, $inputs->length);
         foreach ($inputs as $input) {
             $this->assertSame('radio', $input->getAttribute('type'));
@@ -29,7 +29,7 @@ class ChipGroupTest extends TestCase
     public function test_multiple_mode_posts_a_list_and_checks_every_chosen_value(): void
     {
         $html = $this->render('<x-ispa::chip-group label="Type" name="type" :multiple="true" :value="[\'a\', \'b\']" '.self::OPTIONS.' />');
-        $inputs = $this->dom($html)->query('//input');
+        $inputs = $this->dom($html)->query('//label/input');
 
         foreach ($inputs as $input) {
             $this->assertSame('checkbox', $input->getAttribute('type'));
@@ -42,7 +42,7 @@ class ChipGroupTest extends TestCase
 
     public function test_model_value_is_the_long_form_of_value(): void
     {
-        $inputs = $this->dom($this->render('<x-ispa::chip-group label="Type" name="type" model-value="b" '.self::OPTIONS.' />'))->query('//input');
+        $inputs = $this->dom($this->render('<x-ispa::chip-group label="Type" name="type" model-value="b" '.self::OPTIONS.' />'))->query('//label/input');
         $this->assertTrue($inputs->item(1)->hasAttribute('checked'));
         $this->assertFalse($inputs->item(0)->hasAttribute('checked'));
     }
@@ -62,5 +62,12 @@ class ChipGroupTest extends TestCase
         $this->assertStringContainsString('min-h-9', $dom->query('//*[@data-part="face"]')->item(0)->getAttribute('class'));
         $this->assertStringContainsString('py-1', $dom->query('//*[@data-part="chip"]')->item(0)->getAttribute('class'));
         $this->assertStringContainsString('requestSubmit', $this->root($html)->getAttribute('x-on:change'));
+    }
+
+    public function test_the_error_of_the_name_describes_the_group(): void
+    {
+        view()->share('errors', (new \Illuminate\Support\ViewErrorBag)->put('default', new \Illuminate\Support\MessageBag(['type' => ['Choose one.']])));
+        $root = $this->root($this->render('<x-ispa::chip-group label="Type" name="type" aria-describedby="hint" '.self::OPTIONS.' />'));
+        $this->assertSame('hint '.\IspaTech\Element\Blade\Support::errorId('type'), $root->getAttribute('aria-describedby'));
     }
 }

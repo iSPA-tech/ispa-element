@@ -76,4 +76,21 @@ describe('ispaFormSummary', () => {
     link.dispatchEvent(event)
     expect(event.defaultPrevented).toBe(false)
   })
+
+  it('finds a control that has no named field: a switch, an upload, a select with a search box', async () => {
+    const host = await mount(`
+      <form>
+        ${summary}
+        <div data-field="title"><div data-part="label"><button type="button" id="help">?</button></div><div data-part="control"><input type="hidden" name="title"><button type="button" role="switch" id="s"></button></div></div>
+        <div data-field="user.email"><div data-part="control"><input type="file" name="user[email]" hidden tabindex="-1"><button type="button" id="choose">Choose</button></div></div>
+        <input role="combobox" id="combo" data-field="slug">
+      </form>`)
+    const links = [...host.querySelectorAll<HTMLElement>('a[data-field]')]
+    expect(links.slice(0, 3).map((a) => a.getAttribute('href'))).toEqual(['#s', '#choose', '#combo'])
+    for (const [i, id] of ['s', 'choose', 'combo'].entries()) {
+      links[i]!.click()
+      await flush()
+      expect(document.activeElement?.id).toBe(id)
+    }
+  })
 })

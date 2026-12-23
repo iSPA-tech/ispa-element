@@ -262,4 +262,66 @@ describe('ispaUpload', () => {
     expect(input.getAttribute('name')).toBe('docs[]') // the form posts the file itself
     expect(posted(root)).toEqual([])
   })
+
+  describe('without an action the input posts what the list shows', () => {
+    class FakeTransfer {
+      files: File[] = []
+      items = { add: (file: File) => this.files.push(file) }
+    }
+    const setup = async (cfg: Record<string, unknown> = {}) => {
+      vi.stubGlobal('DataTransfer', FakeTransfer)
+      const host = await mount(markup({ action: '', dragger: true, ...cfg }))
+      const root = host.firstElementChild as HTMLElement
+      const input = root.querySelector<HTMLInputElement>('input[type="file"]')!
+      Object.defineProperty(input, 'files', { value: [], writable: true, configurable: true })
+      const dropFiles = async (...list: File[]) => {
+        const event = new Event('drop', { bubbles: true, cancelable: true })
+        Object.defineProperty(event, 'dataTransfer', { value: { files: list } })
+        root.querySelector('[data-part="zone"]')!.dispatchEvent(event)
+        await flush()
+      }
+      const names = () => [...input.files!].map((f) => f.name)
+      const listed = () => files(root).map((f) => f.querySelector('[data-part="name"]')!.textContent)
+      const choose = async (...list: File[]) => {
+        input.files = list as unknown as FileList
+        input.dispatchEvent(new Event('change', { bubbles: true }))
+        await flush()
+      }
+      return { root, dropFiles, names, listed, choose }
+    }
+
+    it('dropped files join the files of the input, and a removed file leaves it', async () => {
+      const { root, dropFiles, names, listed, choose } = await setup()
+      await choose(png('one.png'))
+      await dropFiles(png('two.png'), png('three.png'))
+      expect(names()).toEqual(['one.png', 'two.png', 'three.png'])
+      expect(listed()).toEqual(names())
+      files(root)[1]!.querySelector<HTMLElement>('[data-part="remove"]')!.click()
+      await flush()
+      expect(names()).toEqual(['one.png', 'three.png'])
+      // The dialog replaces the files, as the native input does.
+      await choose(png('four.png'))
+      expect(names()).toEqual(['four.png'])
+      expect(listed()).toEqual(['four.png'])
+    })
+
+    it('a file refused by accept or left out by maxCount is not posted', async () => {
+      const { names, choose } = await setup({ accept: 'image/*', maxCount: 2 })
+      await choose(new File(['x'], 'doc.pdf', { type: 'application/pdf' }), png('a.png'), png('b.png'), png('c.png'))
+      expect(names()).toEqual(['a.png', 'b.png'])
+    })
+
+    it('a drop takes one file, in place of the one before, when several are not allowed', async () => {
+      const { dropFiles, names } = await setup({ multiple: false })
+      await dropFiles(png('a.png'), png('b.png'))
+      expect(names()).toEqual(['a.png'])
+      await dropFiles(png('c.png'))
+      expect(names()).toEqual(['c.png'])
+    })
+  })
+
+  it('a file whose address would run code is listed without a link', async () => {
+    const host = await mount(markup({ files: [{ name: 'x.pdf', url: 'javascript:alert(1)', value: 'x', status: 'done', message: null }] }))
+    expect(host.querySelector('[data-part="file"] a')).toBeNull()
+  })
 })
