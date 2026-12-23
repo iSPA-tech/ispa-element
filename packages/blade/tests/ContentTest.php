@@ -1580,10 +1580,11 @@ class ContentTest extends TestCase
     {
         $palette = $this->dom($this->render('<x-ispa::command-palette :items="$i" />', ['i' => [['id' => 'bad', 'label' => 'Bad', 'href' => 'javascript:alert(1)'], ['id' => 'ok', 'label' => 'Ok', 'href' => '/posts']]]));
         $this->assertSame(['/posts'], array_map(fn ($el) => $el->getAttribute('data-href'), iterator_to_array($palette->query('//*[@data-href]'))));
-        $box = $this->dom($this->render('<x-ispa::lightbox :items="$i" />', ['i' => [['src' => 'data:image/png;base64,AA', 'alt' => 'A']]]));
-        $link = $box->query('//a')->item(0);
-        $this->assertFalse($link->hasAttribute('href'));
-        $this->assertSame('data:image/png;base64,AA', $link->getAttribute('data-src'));
+        $box = $this->dom($this->render('<x-ispa::lightbox :items="$i" />', ['i' => [['src' => 'data:image/png;base64,AA', 'alt' => 'A'], ['src' => 'data:text/html,x', 'alt' => 'B']]]));
+        // A picture keeps its link, so the keyboard reaches it; another `data:` address does not.
+        $this->assertSame('data:image/png;base64,AA', $box->query('//a')->item(0)->getAttribute('href'));
+        $this->assertFalse($box->query('//a')->item(1)->hasAttribute('href'));
+        $this->assertSame('data:text/html,x', $box->query('//a')->item(1)->getAttribute('data-src'));
     }
 
     public function test_banner_with_model_value_false_stays_closed(): void

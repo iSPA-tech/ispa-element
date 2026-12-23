@@ -154,7 +154,7 @@ describe('ILightbox', () => {
   })
 
   it('leaves a click with a modifier key to the link, and drops an address that runs code', async () => {
-    const w = mountBox({ items: [items[0], { src: 'javascript:alert(1)', alt: 'Bad' }] })
+    const w = mountBox({ items: [items[0], { src: 'javascript:alert(1)', alt: 'Bad' }, { src: 'data:image/png;base64,AA', alt: 'Inline' }] })
     const click = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })
     // jsdom would try to follow the link.
     w.element.addEventListener('click', (event: Event) => {
@@ -165,5 +165,7 @@ describe('ILightbox', () => {
     await flushPromises()
     expect(w.find('dialog').exists()).toBe(false)
     expect(thumbs(w)[1]!.attributes('href')).toBeUndefined()
+    // A picture in the address keeps its link, so the keyboard reaches it.
+    expect(thumbs(w)[2]!.attributes('href')).toBe('data:image/png;base64,AA')
   })
 })

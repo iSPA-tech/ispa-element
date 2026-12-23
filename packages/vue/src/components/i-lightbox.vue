@@ -139,6 +139,10 @@ function onMove(event: PointerEvent) {
 
 const round =
   'absolute z-10 grid size-10 place-items-center rounded-full bg-black/50 text-white hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+
+// The link to the full file. A `data:` picture keeps its link, without which the keyboard cannot reach the thumbnail; browsers never
+// open such an address as a page.
+const fileHref = (src: string) => safeHref(src) ?? (/^\s*data:image\//i.test(src) ? src : undefined)
 </script>
 
 <template>
@@ -147,7 +151,7 @@ const round =
       <a
         v-for="(entry, index) in list"
         :key="index"
-        :href="safeHref(entry.src)"
+        :href="fileHref(entry.src)"
         data-part="thumbnail"
         class="block overflow-hidden rounded-lg bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         :style="{ aspectRatio: ratio }"

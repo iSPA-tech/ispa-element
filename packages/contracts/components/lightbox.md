@@ -39,7 +39,8 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 A photo gallery. Each thumbnail is a real link to the full image, so search engines see the images, and a visitor
 without JavaScript still gets the picture. A click with Ctrl, Cmd, Shift or Alt is left to the link. A `src` that may not be a
-link (`javascript:`, `vbscript:`, `data:`) gives a thumbnail without `href`; a `data:` picture still opens in the dialog.
+link (`javascript:`, `vbscript:`, `data:`) gives a thumbnail without `href`, except a `data:image/` picture, which keeps it: without
+it the keyboard could not reach the thumbnail, and browsers never open such an address as a page.
 
 - `items`: `{ src, thumb?, alt, caption?, width?, height? }`. `thumb` is a smaller file for the grid; `width` and
   `height` reserve the thumbnail space. `alt` is required text.

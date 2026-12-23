@@ -12,6 +12,8 @@
 ])
 @php
     $list = array_values(array_filter((array) $items, fn ($item) => is_array($item) && isset($item['src']) && is_string($item['src'])));
+    // A `data:` picture keeps its link, without which the keyboard cannot reach the thumbnail; browsers never open such an address as a page.
+    $fileHref = fn (string $src): ?string => \IspaTech\Element\Blade\Support::safeHref($src) ?? (preg_match('/^\s*data:image\//i', $src) ? $src : null);
     $columns = (int) $columns;
     $grid = $columns === 4 ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4' : ($columns === 2 ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3');
     $shape = preg_match('/^[0-9.]+\s*\/\s*[0-9.]+$/', (string) $ratio) ? trim((string) $ratio) : '4/3';
@@ -20,7 +22,7 @@
 <div {{ $attributes->class('i-lightbox') }} x-data="ispaLightbox()" data-counter-label="{{ __('ispa-element::element.lightbox.counter') }}">
     <div data-part="grid" class="grid gap-3 {{ $grid }}">
 @foreach ($list as $i => $item)
-        <a @if ($href = \IspaTech\Element\Blade\Support::safeHref($item['src'])) href="{{ $href }}" @else data-src="{{ $item['src'] }}" @endif data-part="thumbnail" @if (! empty($item['caption'])) data-caption="{{ $item['caption'] }}" @endif class="block overflow-hidden rounded-lg bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" style="aspect-ratio: {{ $shape }}" x-on:click="openFrom($event, {{ $i }})"><img src="{{ $item['thumb'] ?? $item['src'] }}" alt="{{ $item['alt'] ?? '' }}" @if (! empty($item['width'])) width="{{ (int) $item['width'] }}" @endif @if (! empty($item['height'])) height="{{ (int) $item['height'] }}" @endif loading="lazy" decoding="async" class="size-full object-cover"></a>
+        <a @if ($href = $fileHref($item['src'])) href="{{ $href }}" @else data-src="{{ $item['src'] }}" @endif data-part="thumbnail" @if (! empty($item['caption'])) data-caption="{{ $item['caption'] }}" @endif class="block overflow-hidden rounded-lg bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" style="aspect-ratio: {{ $shape }}" x-on:click="openFrom($event, {{ $i }})"><img src="{{ $item['thumb'] ?? $item['src'] }}" alt="{{ $item['alt'] ?? '' }}" @if (! empty($item['width'])) width="{{ (int) $item['width'] }}" @endif @if (! empty($item['height'])) height="{{ (int) $item['height'] }}" @endif loading="lazy" decoding="async" class="size-full object-cover"></a>
 @endforeach
     </div>
 @if ($list !== [])

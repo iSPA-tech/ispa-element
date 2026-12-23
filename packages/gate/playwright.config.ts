@@ -1,7 +1,7 @@
 import path from 'node:path'
 import { defineConfig, devices } from '@playwright/test'
 
-// GATE_PORT lets two runs (Vue and Blade, or two shards) work side by side; give each its own --output too.
+// GATE_PORT names a docs server that already runs, so shards can work side by side against it; give each its own --output.
 const PORT = Number(process.env.GATE_PORT) || 4318
 const root = path.resolve(import.meta.dirname, '../..')
 
@@ -20,7 +20,7 @@ export default defineConfig({
     command: `pnpm --filter @ispa-tech/element-docs exec vite --port ${PORT} --strictPort`,
     cwd: root,
     url: `http://localhost:${PORT}`,
-    reuseExistingServer: false,
+    reuseExistingServer: Boolean(process.env.GATE_PORT),
     timeout: 60_000,
   },
 })
