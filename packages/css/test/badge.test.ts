@@ -54,7 +54,7 @@ describe('buildRecipeCss', () => {
     expect(await buildRecipeCss(badgeRecipe)).toBe(css)
   })
 
-  it.each(['group-last/x:hidden', 'group-hover:flex', 'peer-checked:flex', 'sm:peer-focus:flex', 'w-[13px]', '[&>svg]:flex'])('refuses %s and names it', async (utility) => {
+  it.each(['group-last/x:hidden', 'group-hover:flex', 'peer-checked:flex', 'sm:peer-focus:flex', 'in-[.x]:flex', '[&>svg]:flex'])('refuses %s and names it', async (utility) => {
     await expect(buildRecipeCss(withRoot(`flex ${utility}`))).rejects.toThrow(utility)
   })
 
@@ -62,12 +62,27 @@ describe('buildRecipeCss', () => {
     await expect(buildRecipeCss(withRoot('no-such-utility'))).rejects.toThrow('no-such-utility')
   })
 
-  it('refuses an animation, whose keyframes would be lost', async () => {
-    await expect(buildRecipeCss(withRoot('animate-spin'))).rejects.toThrow('animations')
+  it('brings the keyframes of an animation along under its own name', async () => {
+    const out = await buildRecipeCss(withRoot('animate-fade-in'))
+    expect(out).toMatch(/@keyframes ispa-fade-in/)
+    expect(out).toMatch(/animation: .*ispa-fade-in/)
+    expect(out).not.toMatch(/[\s,]fade-in/)
+    // Only what the component uses.
+    expect(out.match(/@keyframes/g)).toHaveLength(1)
   })
 
-  it('refuses a transition without a rule for reduced motion', async () => {
-    await expect(buildRecipeCss(withRoot('transition-colors'))).rejects.toThrow('motion-reduce:transition-none')
+  it.each(['transition-colors', 'animate-spin'])('stops %s for people who asked for less motion', async (utility) => {
+    expect(await buildRecipeCss(withRoot(utility))).toMatch(/prefers-reduced-motion: reduce\) \{\s+\.ispa-x \{[^}]*(?:animation|transition)-duration: [^;]*!important/)
+  })
+
+  it('writes container queries in px', async () => {
+    expect(await buildRecipeCss(withRoot('@max-[28rem]:hidden'))).toMatch(/@container [^{]*448px/)
+  })
+
+  it('takes the look of a heading off before the utilities of the part', async () => {
+    const out = declarations(await buildRecipeCss({ ...withRoot(''), parts: { title: { base: 'mt-2 font-medium', reset: 'text' } } }), '.ispa-x__title')
+    expect(out['letter-spacing']).toBe('inherit')
+    expect(out.margin).toBe('8px 0 0')
   })
 
   it('keeps each layer of a ring and shadow as one value', async () => {
@@ -79,6 +94,8 @@ describe('buildRecipeCss', () => {
   it('refuses a value that is split over two classes', async () => {
     const split: Recipe = { ...withRoot('ring-2'), variants: { tone: { hot: 'ring-danger' } }, defaults: { tone: 'hot' } }
     await expect(buildRecipeCss(split)).rejects.toThrow('--tw-ring-color')
+    // Two parts are two elements, so nothing is split.
+    await buildRecipeCss({ ...withRoot('ring-2'), parts: { a: { base: 'ring-danger' } } })
   })
 })
 

@@ -5,8 +5,8 @@
  */
 export interface RecipePart {
   base: string
-  /** The part is a native `<button>`: the compiled CSS takes the browser's and the host theme's button look off first. */
-  reset?: 'button'
+  /** The native element the part is drawn on: the compiled CSS takes the browser's and the host theme's look of it off first. `text` is a heading or a paragraph. */
+  reset?: 'button' | 'input' | 'text' | 'table' | 'cell'
 }
 
 /** Utilities on the block (a plain string), or on the block and its parts. */
@@ -23,6 +23,8 @@ export interface RecipeNested {
   utility: string
   /** Only when this flag is on. */
   flag?: string
+  /** The part is further down than a child of the block. Only for a component that holds none of its own kind. */
+  deep?: boolean
 }
 
 export interface Recipe {

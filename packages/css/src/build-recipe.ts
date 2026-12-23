@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { compile } from '@tailwindcss/node'
 import { transform } from 'lightningcss'
-import postcss, { type ChildNode, type Declaration, type Root, type Rule } from 'postcss'
-import { recipeStyle, type Recipe, type RecipeStyle } from '@ispa-tech/element-core'
+import postcss, { type AtRule, type ChildNode, type Declaration, type Root, type Rule } from 'postcss'
+import { recipeStyle, type Recipe, type RecipePart, type RecipeStyle } from '@ispa-tech/element-core'
 
 const base = path.resolve(import.meta.dirname, '..')
 const IMPORTS = '@import "tailwindcss/theme" layer(theme);\n@import "@ispa-tech/element-tokens";\n'
@@ -11,11 +11,19 @@ const IMPORTS = '@import "tailwindcss/theme" layer(theme);\n@import "@ispa-tech/
 // The browsers Tailwind 4 supports. Nested rules are written out flat for them.
 const targets = { chrome: 111 << 16, firefox: 128 << 16, safari: (16 << 16) | (4 << 8) }
 
-// What a host theme or the browser puts on a <button>, taken off again. The focus outline is the one of the tokens, which a page that
-// loads only the compiled files does not have.
-const BUTTON_RESET =
-  'appearance: none; margin: 0; border: 0; padding: 0; background: transparent; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; box-shadow: none; min-width: 0; min-height: 0;'
-const BUTTON_FOCUS = '&:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }'
+// What the browser or a host theme puts on bare elements, taken off again before the utilities of the part. A page that loads only the
+// compiled files has no reset, and no focus rule of the tokens either.
+const TEXT = 'margin: 0; border: 0; padding: 0; background: transparent; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit;'
+const CONTROL = `appearance: none; ${TEXT} border-radius: 0; box-shadow: none; min-width: 0; min-height: 0;`
+const RESET: Record<NonNullable<RecipePart['reset']>, string> = {
+  button: CONTROL,
+  input: `${CONTROL} height: auto; max-width: none;`,
+  text: TEXT,
+  table: `${TEXT} border-collapse: collapse; border-spacing: 0; max-width: none; table-layout: auto;`,
+  cell: `${TEXT} vertical-align: inherit; text-align: start;`,
+}
+const FOCUS = '&:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }'
+const FOCUSABLE = new Set(['button'])
 
 /** Colours, curves and durations that the tokens define stay variables, because dark mode and the motion preset change them. */
 const LIVE = /^--(?:color|ease|transition-duration)-/
@@ -56,16 +64,11 @@ function replaceVars(value: string, pick: (name: string, fallback: string | unde
 const toPx = (value: string) =>
   value.replaceAll('calc(infinity * 1px)', '9999px').replace(/(-?[\d.]+)rem\b/g, (_, n: string) => `${Math.round(Number(n) * 16 * 1000) / 1000}px`)
 
-/** The utilities of a recipe that cannot become a rule on a BEM class of its own. */
+/** The utilities of a recipe that cannot become a rule on a BEM class of its own: they look at another element. */
 function refuse(recipe: Recipe, utilities: string): void {
-  const list = utilities.split(/\s+/)
-  // The rule of the tokens for people who asked for less motion is global and missing here, so the part has to say it itself.
-  if (list.some((utility) => utility.startsWith('transition')) && !list.includes('motion-reduce:transition-none'))
-    throw new Error(`${recipe.block}: "${utilities}" has a transition and no motion-reduce:transition-none`)
-  for (const utility of list) {
-    // `[--name:value]` sets a variable of the element itself, which is plain CSS.
-    if ((/\[/.test(utility) && !/^\[--[\w-]+:[\w.%-]+\]$/.test(utility)) || /(?:^|:)(?:group|peer)(?:-|\/|$)/.test(utility))
-      throw new Error(`${recipe.block}: "${utility}" depends on another element or is an arbitrary value, so it cannot be compiled to a BEM class`)
+  for (const utility of utilities.split(/\s+/)) {
+    if (/(?:^|:)\[[^\]]*&/.test(utility) || /(?:^|:)(?:group|peer|in)(?:-|\/|$)/.test(utility))
+      throw new Error(`${recipe.block}: "${utility}" depends on another element, so it cannot be compiled to a BEM class`)
   }
 }
 
@@ -79,8 +82,8 @@ function source(recipe: Recipe): string {
   const block = `.${recipe.block}`
   rule(block, recipe.root, 'box-sizing: border-box;')
   for (const [name, part] of Object.entries(recipe.parts)) {
-    const button = part.reset === 'button'
-    rule(`${block}__${name}`, part.base, `box-sizing: border-box; ${button ? BUTTON_RESET : ''}`, button ? BUTTON_FOCUS : '')
+    const { reset } = part
+    rule(`${block}__${name}`, part.base, `box-sizing: border-box; ${reset ? RESET[reset] : ''}`, reset && FOCUSABLE.has(reset) ? FOCUS : '')
   }
   // `>`: a component of the same kind inside this one keeps its own look.
   const modifier = (name: string, style: RecipeStyle) => {
@@ -90,7 +93,7 @@ function source(recipe: Recipe): string {
   }
   for (const values of Object.values(recipe.variants)) for (const [value, style] of Object.entries(values)) modifier(value, style)
   for (const [name, flag] of Object.entries(recipe.flags ?? {})) modifier(name, flag)
-  for (const { parent, part, apply, flag } of recipe.nested ?? []) rule(`${block}${flag ? `--${flag}` : ''}${parent} > ${block}__${part}`, apply)
+  for (const { parent, part, apply, flag, deep } of recipe.nested ?? []) rule(`${block}${flag ? `--${flag}` : ''}${parent} ${deep ? '' : '> '}${block}__${part}`, apply)
   return rules.join('\n')
 }
 
@@ -104,6 +107,13 @@ function localValue(decl: Declaration, name: string): string | undefined {
   return undefined
 }
 
+/** The part a rule draws (empty for the block), from its last class: rules of different parts never meet on one element. */
+function partOf(node: Declaration): string {
+  let top: ChildNode | Declaration = node
+  while (top.parent && top.parent.type !== 'root') top = top.parent as ChildNode
+  return top.type === 'rule' ? (top.selector.match(/\.[\w-]+?__([\w-]+)[^\s.]*$/)?.[1] ?? '') : ''
+}
+
 /** One component as plain CSS: BEM selectors only, sizes in px, colours as the variables of the tokens. */
 export async function buildRecipeCss(recipe: Recipe): Promise<string> {
   const root = await tailwind(source(recipe))
@@ -114,15 +124,16 @@ export async function buildRecipeCss(recipe: Recipe): Promise<string> {
   })
   root.walkAtRules('property', (property) => property.walkDecls('initial-value', (d) => void initial.set(property.params, d.value)))
   // Only the component's own rules are kept: no reset, no :root, no @layer, no @property.
+  const keyframes = root.nodes.filter((node): node is AtRule => node.type === 'atrule' && node.name === 'keyframes')
   const own = (node: ChildNode) => node.type === 'rule' && node.selector.startsWith(`.${recipe.block}`)
   for (const node of [...root.nodes]) if (!own(node)) node.remove()
 
   const setBy = new Set<string>()
-  root.walkDecls(/^--tw-/, (d) => void setBy.add(d.prop))
+  const moving = new Set<string>()
+  const used = new Set<AtRule>()
+  root.walkDecls(/^--tw-/, (d) => void setBy.add(`${partOf(d)} ${d.prop}`))
   root.walkDecls((decl) => {
     if (decl.prop.startsWith('--tw-')) return
-    // The keyframes are global in the tokens and would be missing here.
-    if (decl.prop.startsWith('animation')) throw new Error(`${recipe.block}: animations are not compiled yet (${decl.value})`)
     // Tailwind also names its own variables as things to animate; they do not exist here.
     if (decl.prop === 'transition-property') decl.value = decl.value.split(/,\s*/).filter((name) => !name.startsWith('--tw-')).join(', ')
     const resolve = (name: string, fallback: string | undefined): string | null => {
@@ -130,16 +141,43 @@ export async function buildRecipeCss(recipe: Recipe): Promise<string> {
         const local = localValue(decl, name)
         if (local !== undefined) return local
         // A value that another rule of the component sets would be lost here, so it is an error and not a silent difference.
-        if (setBy.has(name)) throw new Error(`${recipe.block}: ${decl.prop} needs ${name}, which another class sets`)
+        if (setBy.has(`${partOf(decl)} ${name}`)) throw new Error(`${recipe.block}: ${decl.prop} needs ${name}, which another class sets`)
         return initial.get(name) ?? fallback ?? ''
       }
       if (isLive(name)) return null
       return theme.get(name) ?? null
     }
     decl.value = toPx(replaceVars(decl.value, resolve))
+    if (/^(?:animation|transition)/.test(decl.prop)) {
+      let rule = decl.parent as ChildNode
+      while (rule.parent!.type !== 'root') rule = rule.parent as ChildNode
+      moving.add((rule as Rule).selector)
+    }
+    if (decl.prop === 'animation' || decl.prop === 'animation-name')
+      for (const frames of keyframes) {
+        const renamed = decl.value.replace(new RegExp(`(^|[\\s,])${frames.params}(?=[\\s,]|$)`, 'g'), `$1ispa-${frames.params}`)
+        if (renamed !== decl.value) used.add(frames)
+        decl.value = renamed
+      }
   })
+  // A size in a query is compared with the page's root font size, which is not ours.
+  root.walkAtRules(/^(?:media|container)$/, (query) => void (query.params = toPx(query.params)))
   root.walkDecls(/^--tw-/, (d) => void d.remove())
   root.walkRules((rule) => void (rule.nodes.length === 0 && rule.remove()))
+
+  // The keyframes the component uses come along, under a name of our own: `fade-in` of a host page is another one.
+  for (const frames of used) {
+    const copy = frames.clone({ params: `ispa-${frames.params}` })
+    copy.walkDecls((d) => void (d.value = toPx(replaceVars(d.value, (name) => (isLive(name) ? null : (theme.get(name) ?? null))))))
+    root.append(copy)
+  }
+  // The rule of the tokens for people who asked for less motion is global, so it is not on this page: the same for what moves here.
+  if (moving.size)
+    root.append(
+      postcss.parse(
+        `@media (prefers-reduced-motion: reduce) { ${[...moving].join(', ')} { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }`,
+      ).nodes,
+    )
 
   return print(root.toString(), recipe.block)
 }
