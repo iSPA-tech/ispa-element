@@ -1,0 +1,39 @@
+{
+  "name": "@ispa-tech/element-css",
+  "version": "2026.12.11",
+  "private": true,
+  "description": "iSPA Element styles as plain compiled CSS with BEM class names: no Tailwind and no reset needed on the page.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    "./*.css": "./dist/*.css"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iSPA-tech/ispa-element.git",
+    "directory": "packages/css"
+  },
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "test": "vitest run",
+    "lint": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@ispa-tech/element-core": "workspace:*",
+    "@ispa-tech/element-tokens": "workspace:*",
+    "@tailwindcss/node": "^4.2.0",
+    "@types/node": "^24.0.0",
+    "lightningcss": "^1.33.0",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^4.2.0"
+  }
+}
