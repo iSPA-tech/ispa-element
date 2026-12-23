@@ -16,7 +16,7 @@ The styles of iSPA Element as plain compiled CSS. The page needs no Tailwind and
 | File | What it holds |
 |---|---|
 | `tokens.css` | The variables of `@ispa-tech/element-tokens`: colours (light, and dark under `.dark` or `[data-theme="dark"]`), curves and durations. Load it once per page. A page that already loads the tokens through Tailwind does not need it. |
-| `badge.css` | The rules of the badge, and nothing outside `.ispa-badge` |
+| `badge.css`, `timeline.css`, `timeline-item.css` | The rules of one component, and nothing outside its class |
 
 ## Class names
 
@@ -36,5 +36,6 @@ Sizes are in `px`, so they do not change with the font size a host theme sets on
 The build stops with an error that names the cause when a recipe uses something that cannot become a rule on a class of its own:
 
 - `group-*`, `peer-*` and arbitrary values or variants (`w-[13px]`, `[&>svg]:…`)
-- animations and transitions, because their keyframes and the reduced-motion rule are global
+- an animation, because its keyframes are global
+- a transition without `motion-reduce:transition-none`, because the reduced-motion rule of the tokens is global
 - one value split over two classes, for example a ring width on the component and its colour on a variant

@@ -62,8 +62,12 @@ describe('buildRecipeCss', () => {
     await expect(buildRecipeCss(withRoot('no-such-utility'))).rejects.toThrow('no-such-utility')
   })
 
-  it.each(['animate-spin', 'transition-colors'])('refuses %s, whose keyframes and reduced-motion rule would be lost', async (utility) => {
-    await expect(buildRecipeCss(withRoot(utility))).rejects.toThrow('animations and transitions')
+  it('refuses an animation, whose keyframes would be lost', async () => {
+    await expect(buildRecipeCss(withRoot('animate-spin'))).rejects.toThrow('animations')
+  })
+
+  it('refuses a transition without a rule for reduced motion', async () => {
+    await expect(buildRecipeCss(withRoot('transition-colors'))).rejects.toThrow('motion-reduce:transition-none')
   })
 
   it('keeps each layer of a ring and shadow as one value', async () => {

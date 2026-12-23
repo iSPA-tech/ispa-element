@@ -3,7 +3,7 @@ import path from 'node:path'
 import { compile } from '@tailwindcss/node'
 import { transform } from 'lightningcss'
 import postcss, { type ChildNode, type Declaration, type Root, type Rule } from 'postcss'
-import type { Recipe } from '@ispa-tech/element-core'
+import { recipeStyle, type Recipe, type RecipeStyle } from '@ispa-tech/element-core'
 
 const base = path.resolve(import.meta.dirname, '..')
 const IMPORTS = '@import "tailwindcss/theme" layer(theme);\n@import "@ispa-tech/element-tokens";\n'
@@ -58,8 +58,13 @@ const toPx = (value: string) =>
 
 /** The utilities of a recipe that cannot become a rule on a BEM class of its own. */
 function refuse(recipe: Recipe, utilities: string): void {
-  for (const utility of utilities.split(/\s+/)) {
-    if (/\[/.test(utility) || /(?:^|:)(?:group|peer)(?:-|\/|$)/.test(utility))
+  const list = utilities.split(/\s+/)
+  // The rule of the tokens for people who asked for less motion is global and missing here, so the part has to say it itself.
+  if (list.some((utility) => utility.startsWith('transition')) && !list.includes('motion-reduce:transition-none'))
+    throw new Error(`${recipe.block}: "${utilities}" has a transition and no motion-reduce:transition-none`)
+  for (const utility of list) {
+    // `[--name:value]` sets a variable of the element itself, which is plain CSS.
+    if ((/\[/.test(utility) && !/^\[--[\w-]+:[\w.%-]+\]$/.test(utility)) || /(?:^|:)(?:group|peer)(?:-|\/|$)/.test(utility))
       throw new Error(`${recipe.block}: "${utility}" depends on another element or is an arbitrary value, so it cannot be compiled to a BEM class`)
   }
 }
@@ -77,11 +82,15 @@ function source(recipe: Recipe): string {
     const button = part.reset === 'button'
     rule(`${block}__${name}`, part.base, `box-sizing: border-box; ${button ? BUTTON_RESET : ''}`, button ? BUTTON_FOCUS : '')
   }
-  for (const values of Object.values(recipe.variants)) for (const [value, utilities] of Object.entries(values)) rule(`${block}--${value}`, utilities)
-  for (const [name, flag] of Object.entries(recipe.flags ?? {})) {
-    if (flag.root) rule(`${block}--${name}`, flag.root)
-    for (const [part, utilities] of Object.entries(flag.parts ?? {})) rule(`${block}--${name} ${block}__${part}`, utilities)
+  // `>`: a component of the same kind inside this one keeps its own look.
+  const modifier = (name: string, style: RecipeStyle) => {
+    const { root, parts } = recipeStyle(style)
+    if (root) rule(`${block}--${name}`, root)
+    for (const [part, utilities] of Object.entries(parts ?? {})) rule(`${block}--${name} > ${block}__${part}`, utilities)
   }
+  for (const values of Object.values(recipe.variants)) for (const [value, style] of Object.entries(values)) modifier(value, style)
+  for (const [name, flag] of Object.entries(recipe.flags ?? {})) modifier(name, flag)
+  for (const { parent, part, apply, flag } of recipe.nested ?? []) rule(`${block}${flag ? `--${flag}` : ''}${parent} > ${block}__${part}`, apply)
   return rules.join('\n')
 }
 
@@ -112,8 +121,10 @@ export async function buildRecipeCss(recipe: Recipe): Promise<string> {
   root.walkDecls(/^--tw-/, (d) => void setBy.add(d.prop))
   root.walkDecls((decl) => {
     if (decl.prop.startsWith('--tw-')) return
-    // The keyframes, and the rule for people who asked for less motion, are global in the tokens and would be missing here.
-    if (/^(?:animation|transition)/.test(decl.prop)) throw new Error(`${recipe.block}: animations and transitions are not compiled yet (${decl.prop}: ${decl.value})`)
+    // The keyframes are global in the tokens and would be missing here.
+    if (decl.prop.startsWith('animation')) throw new Error(`${recipe.block}: animations are not compiled yet (${decl.value})`)
+    // Tailwind also names its own variables as things to animate; they do not exist here.
+    if (decl.prop === 'transition-property') decl.value = decl.value.split(/,\s*/).filter((name) => !name.startsWith('--tw-')).join(', ')
     const resolve = (name: string, fallback: string | undefined): string | null => {
       if (name.startsWith('--tw-')) {
         const local = localValue(decl, name)

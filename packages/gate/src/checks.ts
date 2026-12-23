@@ -203,7 +203,8 @@ export async function checkNoConsoleErrors(page: Page, example: string, actions:
 /**
  * hostile: a component with compiled CSS looks the same on a page that has no Tailwind and no reset, under a host theme that
  * styles bare elements. Every `[data-gate-target]` is laid out on a fixed grid on both pages, so only its own look can
- * differ and not its place, and the two pictures must be equal pixel for pixel.
+ * differ and not its place, and the two pictures must be equal pixel for pixel. What the example puts inside a container is
+ * the page's own markup, styled with utilities the host page does not have, so it is replaced by plain text.
  */
 export async function checkHostile(page: Page, example: string, theme: 'light' | 'dark') {
   const picture = async (hostile: boolean) => {
@@ -212,12 +213,20 @@ export async function checkHostile(page: Page, example: string, theme: 'light' |
       // The family is inherited by design, so it is the one thing both pages are given alike.
       document.body.style.fontFamily = 'sans-serif'
       const targets = [...document.querySelectorAll<HTMLElement>('[data-gate-target]')]
-      const sizes = targets.map((el) => [el.offsetWidth, el.offsetHeight])
+      for (const target of targets) for (const content of target.querySelectorAll('[data-part="content"]')) content.textContent = 'Content of the page'
       document.body.style.visibility = 'hidden'
       document.documentElement.style.background = 'none'
+      for (const el of targets) el.style.cssText += ';visibility:visible;position:fixed;margin:0;left:0;top:0'
+      const sizes = targets.map((el) => [el.offsetWidth, el.offsetHeight])
+      let [x, y, row] = [16, 16, 0]
       targets.forEach((el, i) => {
-        el.style.cssText += `;visibility:visible;position:fixed;margin:0;left:${16 + (i % 4) * 300}px;top:${16 + Math.floor(i / 4) * 64}px`
+        const [width, height] = sizes[i] as [number, number]
+        if (x > 16 && x + width > innerWidth - 16) [x, y, row] = [16, y + row + 16, 0]
+        Object.assign(el.style, { left: `${x}px`, top: `${y}px` })
+        x += width + 16
+        row = Math.max(row, height)
       })
+      if (y + row > innerHeight) throw new Error('the [data-gate-target] elements do not fit in one picture')
       return sizes
     })
     await settle(page)
