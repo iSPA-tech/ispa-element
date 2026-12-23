@@ -1,7 +1,7 @@
 {{--
   What it does: A month view of events with a fixed six-row grid, previous, next and today, and optional date selection from the keyboard.
   How to use it: props month, events, weekStart, selectable, selected, maxEvents, today, monthParam; slot header-extra; events (DOM) calendar-select and calendar-month.
-  `month` is `YYYY-MM` (empty: the month of `today`). `events` is a list of arrays `title`, `start` (`YYYY-MM-DD`, optionally `T` or a space and `HH:MM`), and optionally `end` (the last
+  `month` is `YYYY-MM` (empty: the month of `today`). `events` is a list (or a Collection) of arrays, objects or models with `title`, `start` (`YYYY-MM-DD`, optionally `T` or a space and `HH:MM`), and optionally `end` (the last
   day, inclusive), `href` and `color` (a hex colour for the dot). The whole month is rendered on the server and previous, next and today are plain links that keep the other query
   parameters and set `?month=YYYY-MM` (the name is `monthParam`), so it works with no script. Below `md` the cells show dots and a list of the days with events sits under the grid.
   The Alpine data `ispaCalendar` adds the keyboard when `selectable` and raises `calendar-select` (`detail.date`) and `calendar-month` (`detail.month`, cancellable).
@@ -22,6 +22,7 @@
 ])
 @php
     use IspaTech\Element\Blade\CalendarMonth;
+    use IspaTech\Element\Blade\Support;
     use Illuminate\Support\Carbon;
 
     $selectable = filter_var($selectable, FILTER_VALIDATE_BOOLEAN);
@@ -30,21 +31,20 @@
     $todayDate = preg_match('/^\d{4}-\d{2}-\d{2}$/D', (string) $today) ? (string) $today : CalendarMonth::today();
     $monthKey = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/D', (string) $month) ? (string) $month : substr($todayDate, 0, 7);
     $dates = CalendarMonth::grid($monthKey, $weekStart, $todayDate);
-    $byDay = CalendarMonth::eventsByDay(is_array($events) ? $events : (array) $events, $dates);
+    $byDay = CalendarMonth::eventsByDay(CalendarMonth::events($events), $dates);
     $locale = app()->getLocale();
     $on = fn (string $date) => Carbon::createFromFormat('!Y-m-d', $date, 'UTC')->locale($locale);
     $title = $on($monthKey.'-01')->translatedFormat('F Y');
     $inMonth = fn (string $date) => str_starts_with($date, $monthKey);
     $link = fn (string $m) => request()->fullUrlWithQuery([$monthParam => $m]);
-    $uid = \IspaTech\Element\Blade\Support::id('calendar');
+    $uid = Support::id('calendar');
     $agenda = array_values(array_filter($dates, fn ($d) => $inMonth($d) && isset($byDay[$d])));
     $stop = collect([$selected, $todayDate])->first(fn ($d) => $d && $inMonth((string) $d) && in_array($d, $dates, true)) ?? $monthKey.'-01';
     $hex = fn ($c) => preg_match('/^#([0-9a-f]{3}|[0-9a-f]{6})$/iD', trim((string) $c)) ? trim((string) $c) : null;
-    $safeHref = fn ($h) => is_string($h) && trim($h) !== '' && ! preg_match('/^\s*javascript:/i', $h) ? $h : null;
     $nav = 'inline-flex size-11 items-center justify-center rounded-md text-ink-muted hover:bg-surface-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
     // One event: a link with `href`, plain text otherwise. The colour only paints the dot.
-    $event = function (array $e, string $size) use ($hex, $safeHref): string {
-        $href = $safeHref($e['href'] ?? null);
+    $event = function (array $e, string $size) use ($hex): string {
+        $href = Support::safeHref($e['href'] ?? null);
         $color = $hex($e['color'] ?? null);
         $time = CalendarMonth::time($e);
         $tag = $href ? 'a' : 'span';
@@ -109,7 +109,16 @@
                             <li class="min-w-0">{!! $event($e, 'gap-1 rounded px-1 text-xs') !!}</li>
 @endforeach
 @if ($more > 0)
-                            <li class="px-1 text-xs text-ink-muted" data-part="more">{{ str_replace('{count}', (string) $more, __('ispa-element::element.calendar.more')) }}</li>
+                            <li class="min-w-0">
+                                <details class="group/more">
+                                    <summary data-part="more" class="relative block w-fit cursor-pointer rounded px-1 text-start text-xs text-ink-muted after:absolute after:inset-x-0 after:top-0 after:-bottom-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus group-open/more:after:bottom-0">{{ str_replace('{count}', (string) $more, __('ispa-element::element.calendar.more')) }}</summary>
+                                    <ul class="m-0 mt-0.5 grid list-none gap-0.5 p-0">
+@foreach (array_slice($list, $maxEvents) as $e)
+                                        <li class="min-w-0">{!! $event($e, 'gap-1 rounded px-1 text-xs') !!}</li>
+@endforeach
+                                    </ul>
+                                </details>
+                            </li>
 @endif
                         </ul>
 @endif

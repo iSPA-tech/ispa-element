@@ -90,10 +90,13 @@ class CalendarViewTest extends TestCase
         $events = "[['title' => 'Vigil', 'start' => '2026-12-28T21:00'], ['title' => 'Council', 'start' => '2026-12-28'], ['title' => 'Rosary', 'start' => '2026-12-28T06:00'], ['title' => 'Choir', 'start' => '2026-12-28T19:00'], ['title' => 'Retreat', 'start' => '2026-12-28', 'end' => '2026-12-29']]";
         $dom = $this->page('', $events);
         $cell = '//td[@data-date="2026-12-28"]';
-        $titles = fn (string $date) => array_map(fn ($n) => $n->textContent, iterator_to_array($dom->query('//td[@data-date="'.$date.'"]//*[@data-part="events"]//*[@data-part="event-title"]')));
+        $titles = fn (string $date) => array_map(fn ($n) => $n->textContent, iterator_to_array($dom->query('//td[@data-date="'.$date.'"]//*[@data-part="events"]/li/*[@data-part="event"]')));
 
-        $this->assertSame(['Council', 'Retreat', 'Rosary'], $titles('2026-12-28'));
-        $this->assertSame('+2 more', $this->text($dom, $cell.'//*[@data-part="more"]'));
+        $this->assertSame(['Council', 'Retreat', '06:00Rosary'], $titles('2026-12-28'));
+        // "+N more" opens the rest of the day, with no script.
+        $this->assertSame('+2 more', $this->text($dom, $cell.'//details[not(@open)]/summary[@data-part="more"]'));
+        $this->assertSame(['Choir', 'Vigil'], array_map(fn ($n) => $n->textContent, iterator_to_array($dom->query($cell.'//details//*[@data-part="event-title"]'))));
+        $this->assertSame(0, $dom->query('//td[@data-date="2026-12-29"]//details')->length);
         $this->assertSame(['Retreat'], $titles('2026-12-29'));
         $this->assertSame('06:00', $this->text($dom, $cell.'//*[@data-part="events"]//time'));
     }
@@ -112,6 +115,29 @@ class CalendarViewTest extends TestCase
         $this->assertStringContainsString('bg-primary', $dots->item(1)->getAttribute('class'));
         $this->assertStringContainsString('#81300e', $dots->item(2)->getAttribute('style'));
         $this->assertStringNotContainsString('bg-primary', $dots->item(2)->getAttribute('class'));
+    }
+
+    public function test_an_address_that_runs_code_is_not_a_link(): void
+    {
+        $html = $this->render('<x-ispa::calendar month="2026-12" :events="$events" />', ['events' => [
+            ['title' => 'A', 'start' => '2026-12-24', 'href' => "java\tscript:alert(1)"],
+            ['title' => 'B', 'start' => '2026-12-24', 'href' => "\x01javascript:alert(1)"],
+        ]]);
+
+        $this->assertSame(0, $this->dom($html)->query('//a[@data-part="event"]')->length);
+    }
+
+    public function test_events_can_be_a_collection_of_objects_with_dates(): void
+    {
+        $html = $this->render('<x-ispa::calendar month="2026-12" :events="$events" />', ['events' => collect([
+            (object) ['title' => 'Mass', 'start' => new \DateTimeImmutable('2026-12-24 23:30')],
+            (object) ['title' => 'Retreat', 'start' => new \DateTimeImmutable('2026-12-28'), 'end' => new \DateTimeImmutable('2026-12-29')],
+        ])]);
+        $dom = $this->dom($html);
+
+        $this->assertSame('23:30', $this->text($dom, '//td[@data-date="2026-12-24"]//time[not(@datetime)]'));
+        $this->assertSame(1, $dom->query('//td[@data-date="2026-12-29"]//*[@data-part="event"]')->length);
+        $this->assertSame(0, $dom->query('//td[@data-date="2026-12-28"]//*[@data-part="events"]//time')->length);
     }
 
     public function test_escapes_titles(): void

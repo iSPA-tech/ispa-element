@@ -72,6 +72,27 @@ final class CalendarMonth
         return sprintf('%04d-%02d', $y, $total - $y * 12 + 1);
     }
 
+    /**
+     * The page's events as the arrays the view reads: any iterable (a Collection too) of arrays, objects or models. A date object
+     * becomes its text; at midnight it is an all-day date.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function events(mixed $events): array
+    {
+        $out = [];
+        foreach (is_iterable($events) ? $events : [] as $event) {
+            $row = [];
+            foreach (['title', 'start', 'end', 'href', 'color'] as $key) {
+                $value = data_get($event, $key);
+                $row[$key] = $value instanceof \DateTimeInterface ? $value->format($value->format('H:i') === '00:00' ? 'Y-m-d' : 'Y-m-d\TH:i') : $value;
+            }
+            $out[] = $row;
+        }
+
+        return $out;
+    }
+
     /** `HH:MM` when the start has a valid time, else an empty string. */
     public static function time(array $event): string
     {
