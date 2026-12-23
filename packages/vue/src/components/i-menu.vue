@@ -7,8 +7,9 @@
 -->
 <script setup lang="ts">
 import { createListbox } from '@ispa-tech/element-core'
-import { computed, getCurrentInstance, inject, onBeforeUnmount, provide, ref, useSlots, type PropType } from 'vue'
+import { computed, getCurrentInstance, inject, onBeforeUnmount, onMounted, provide, ref, shallowRef, useSlots, watch, type PropType } from 'vue'
 import { DROPDOWN_KEY, MENU_KEY, MENU_ROOT, readMenuItems, type MenuClick, type MenuContext } from '../overlays-menu'
+import IMenuDivider from './i-menu-divider.vue'
 import IMenuItem from './i-menu-item.vue'
 
 defineOptions({ name: 'IMenu' })
@@ -33,10 +34,17 @@ const written = () => {
 const canSelect = computed(() => (dropdown && !written() ? false : props.selectable))
 const look = computed<MenuContext['look']>(() => (dropdown ? 'dropdown' : props.mode === 'inline' ? 'inline' : 'standalone'))
 
-const entries = computed(() => readMenuItems(slots.default?.() ?? [], (type) => type === IMenuItem))
+const entries = computed(() => readMenuItems(slots.default?.() ?? [], (type) => type === IMenuItem, (type) => type === IMenuDivider))
 const activeKey = ref<string | null>(null)
 const root = ref<HTMLElement | null>(null)
 const itemEl = (key: string) => [...(root.value?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])].find((el) => el.dataset.key === key) ?? null
+
+// The items on the page, in order: an item without a Vue `key` finds the key of its place through them.
+const rendered = shallowRef<HTMLElement[]>([])
+const measure = () => (rendered.value = [...(root.value?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])])
+onMounted(measure)
+watch(entries, measure, { flush: 'post' })
+const keyOf = (el: HTMLElement) => (rendered.value.length === entries.value.length ? (entries.value[rendered.value.indexOf(el)]?.key ?? '') : '')
 
 const listbox = createListbox({
   count: () => entries.value.length,
@@ -101,6 +109,7 @@ provide(MENU_KEY, {
     return look.value
   },
   activeKey,
+  keyOf,
   isSelected: (key) => canSelect.value && props.selectedKeys.includes(key),
   press,
 })

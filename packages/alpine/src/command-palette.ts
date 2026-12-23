@@ -1,5 +1,6 @@
-import { createListbox, filterCommands, matchesHotkey } from '@ispa-tech/element-core'
+import { createListbox, filterCommands, matchesHotkey, safeHref } from '@ispa-tech/element-core'
 import { lockBodyScroll } from './dialog.ts'
+import { onEscape, openLayer } from './layers.ts'
 
 export type CommandPaletteOptions = {
   /** Key that opens and closes it, such as `mod+k`; empty turns it off. */
@@ -23,6 +24,8 @@ export function ispaCommandPalette(options: CommandPaletteOptions = {}) {
   let dialog: HTMLDialogElement | null = null
   let input: HTMLInputElement | null = null
   let unlock: (() => void) | null = null
+  let leaveLayer: (() => void) | null = null
+  let pressed: EventTarget | null = null
   let returnTo: HTMLElement | null = null
   let onHotkey: ((event: KeyboardEvent) => void) | null = null
   let entries: Entry[] = []
@@ -66,7 +69,7 @@ export function ispaCommandPalette(options: CommandPaletteOptions = {}) {
   }
 
   function choose(el: HTMLElement) {
-    const href = el.dataset.href ?? ''
+    const href = safeHref(el.dataset.href) ?? ''
     root?.dispatchEvent(new CustomEvent('ispa-select', { detail: { id: el.dataset.id ?? '', label: el.dataset.label ?? '', href }, bubbles: true }))
     close()
     if (href) window.location.assign(href)
@@ -77,6 +80,13 @@ export function ispaCommandPalette(options: CommandPaletteOptions = {}) {
     returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null
     dialog.showModal()
     unlock = lockBodyScroll()
+    // On the layer stack, so Escape closes the palette and not the modal under it.
+    const leave = openLayer(dialog)
+    const stop = onEscape(dialog, close)
+    leaveLayer = () => {
+      stop()
+      leave()
+    }
     if (input) input.value = ''
     filter('')
     input?.focus()
@@ -85,8 +95,9 @@ export function ispaCommandPalette(options: CommandPaletteOptions = {}) {
   function close() {
     if (!dialog?.hasAttribute('open')) return
     dialog.close()
+    leaveLayer?.()
     unlock?.()
-    unlock = null
+    leaveLayer = unlock = null
     const back = returnTo
     returnTo = null
     if (back?.isConnected) back.focus()
@@ -125,8 +136,9 @@ export function ispaCommandPalette(options: CommandPaletteOptions = {}) {
     destroy() {
       if (onHotkey) document.removeEventListener('keydown', onHotkey)
       onHotkey = null
+      leaveLayer?.()
       unlock?.()
-      unlock = null
+      leaveLayer = unlock = null
     },
     open,
     close,
@@ -148,6 +160,15 @@ export function ispaCommandPalette(options: CommandPaletteOptions = {}) {
     onCancel(event: Event) {
       event.preventDefault()
       close()
+    },
+    // A press and a click that are both on the dark area (the dialog itself) close it; a drag out of the box does not.
+    onMousedown(event: MouseEvent) {
+      pressed = event.target
+    },
+    onMaskClick(event: MouseEvent) {
+      const began = pressed
+      pressed = null
+      if (event.target === dialog && (began === null || began === dialog)) close()
     },
   }
 }

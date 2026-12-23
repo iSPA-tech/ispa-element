@@ -19,7 +19,7 @@
     $text = $message !== '' ? $message : ($kind === 'bulk' ? str_replace('{n}', (string) $n, $selected) : __('ispa-element::element.action_bar.unsaved'));
     $config = \Illuminate\Support\Js::from(['variant' => $kind]);
 @endphp
-<div {{ $attributes->class('i-action-bar fixed inset-x-4 bottom-4 z-1000 mx-auto max-w-2xl pb-[env(safe-area-inset-bottom)] expressive:animate-pop-in') }} @unless ($shown) hidden inert @endunless data-variant="{{ $kind }}" data-selected-label="{{ $selected }}" x-data="ispaActionBar({{ $config }})" x-on:ispa-action-bar.window="update($event.detail)">
+<div {{ $attributes->class('i-action-bar fixed inset-x-4 bottom-4 z-1000 mx-auto max-w-2xl pb-[env(safe-area-inset-bottom)] expressive:animate-pop-in') }} @unless ($shown) hidden inert @endunless data-variant="{{ $kind }}" @if ($message !== '' || $slot->isNotEmpty()) data-own-message @endif data-selected-label="{{ $selected }}" x-data="ispaActionBar({{ $config }})" x-on:ispa-action-bar.window="update($event.detail)">
     <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface p-3 text-sm text-ink shadow-lg inset-ring inset-ring-border-strong">
         <p class="m-0 min-w-0 flex-1 font-medium" role="status" aria-live="polite" data-part="message">{{ $slot->isEmpty() ? $text : $slot }}</p>
 @isset($actions)

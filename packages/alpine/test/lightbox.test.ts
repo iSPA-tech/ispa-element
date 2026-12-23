@@ -1,4 +1,5 @@
-import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { onEscape, openLayer } from '../src/layers.ts'
 import { flush, mount } from './alpine.ts'
 
 beforeAll(() => {
@@ -83,5 +84,35 @@ describe('ispaLightbox', () => {
     dialog(host).dispatchEvent(new KeyboardEvent('keydown', { key: '-', bubbles: true }))
     await flush()
     expect(zoom.getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it('Escape closes it and not the layer under it', async () => {
+    const host = await mount(html)
+    const under = document.createElement('div')
+    const closeUnder = vi.fn()
+    const leave = openLayer(under)
+    const stop = onEscape(under, closeUnder)
+    thumb(host, 0).click()
+    await flush()
+    const escape = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    escape()
+    await flush()
+    expect(dialog(host).hasAttribute('open')).toBe(false)
+    expect(closeUnder).not.toHaveBeenCalled()
+    escape()
+    expect(closeUnder).toHaveBeenCalledOnce()
+    stop()
+    leave()
+  })
+
+  it('leaves a click with a modifier key to the link', async () => {
+    const host = await mount(html)
+    host.addEventListener('click', (event) => {
+      expect(event.defaultPrevented).toBe(false)
+      event.preventDefault()
+    })
+    thumb(host, 0).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, metaKey: true }))
+    await flush()
+    expect(dialog(host).hasAttribute('open')).toBe(false)
   })
 })

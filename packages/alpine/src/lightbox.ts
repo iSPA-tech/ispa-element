@@ -1,5 +1,6 @@
 import { nextZoom, swipeDirection, wrapIndex } from '@ispa-tech/element-core'
 import { lockBodyScroll } from './dialog.ts'
+import { onEscape, openLayer } from './layers.ts'
 
 type Entry = { src: string; alt: string; caption: string }
 
@@ -15,12 +16,14 @@ export function ispaLightbox() {
   let dialog: HTMLDialogElement | null = null
   let returnTo: HTMLElement | null = null
   let unlock: (() => void) | null = null
+  let leaveLayer: (() => void) | null = null
   let start: { x: number; y: number } | null = null
   let swiped = false
   let pressed: EventTarget | null = null
   const entries = (): Entry[] =>
     [...(root?.querySelectorAll<HTMLAnchorElement>('a[data-part="thumbnail"]') ?? [])].map((a) => ({
-      src: a.getAttribute('href') ?? '',
+      // `data-src` when the address may not be a link (a `data:` picture).
+      src: a.getAttribute('href') ?? a.dataset.src ?? '',
       alt: a.querySelector('img')?.getAttribute('alt') ?? '',
       caption: a.dataset.caption ?? '',
     }))
@@ -54,13 +57,15 @@ export function ispaLightbox() {
       return (root?.dataset.counterLabel ?? '{n} of {total}').replace('{n}', String(this.current + 1)).replace('{total}', String(entries().length))
     },
     /** Click handler of a thumbnail: keep the browser from following the link, then open picture `index`. */
-    openFrom(this: { open: (i: number) => void }, event: Event, index: number) {
+    openFrom(this: { open: (i: number) => void }, event: MouseEvent, index: number) {
+      // The thumbnail is a real link: a click with a modifier key opens it in a new tab or window, or saves it.
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
       event.preventDefault()
       returnTo = event.currentTarget instanceof HTMLElement ? event.currentTarget : null
       returnTo?.focus()
       this.open(index)
     },
-    open(this: { current: number | null; zoom: number; origin: string }, index: number) {
+    open(this: { current: number | null; zoom: number; origin: string; close: () => void }, index: number) {
       if (!dialog || !entries()[index]) return
       this.current = index
       this.zoom = 1
@@ -69,6 +74,13 @@ export function ispaLightbox() {
         returnTo ??= document.activeElement instanceof HTMLElement ? document.activeElement : null
         dialog.showModal()
         unlock = lockBodyScroll()
+        // On the layer stack, so Escape closes the lightbox and not the modal it was opened from.
+        const leave = openLayer(dialog)
+        const stop = onEscape(dialog, () => this.close())
+        leaveLayer = () => {
+          stop()
+          leave()
+        }
         root?.dispatchEvent(new CustomEvent('ispa-open', { detail: { index }, bubbles: true }))
       }
     },
@@ -77,8 +89,9 @@ export function ispaLightbox() {
       this.current = null
       this.zoom = 1
       dialog.close()
+      leaveLayer?.()
       unlock?.()
-      unlock = null
+      leaveLayer = unlock = null
       const back = returnTo
       returnTo = null
       if (back?.isConnected) back.focus()
@@ -144,8 +157,9 @@ export function ispaLightbox() {
     },
     destroy() {
       if (dialog?.hasAttribute('open')) dialog.close()
+      leaveLayer?.()
       unlock?.()
-      unlock = null
+      leaveLayer = unlock = null
     },
   }
 }

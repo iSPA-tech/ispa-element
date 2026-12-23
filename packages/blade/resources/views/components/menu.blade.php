@@ -45,7 +45,8 @@
                 : ($entry['danger']
                     ? 'cursor-pointer text-danger-ink not-aria-[current=true]:hover:bg-danger-soft not-aria-[current=true]:focus:bg-danger-soft'
                     : 'cursor-pointer text-ink not-aria-[current=true]:hover:bg-surface-hover not-aria-[current=true]:focus:bg-surface-hover');
-            $link = $entry['href'] !== '' && ! $disabled;
+            $href = \IspaTech\Element\Blade\Support::safeHref($entry['href']);
+            $link = $href !== null && ! $disabled;
             $current = in_array($entry['key'], $selected, true) && ! $disabled;
         @endphp
         @if ($link)
@@ -53,7 +54,7 @@
         @endif
         <{{ $link ? 'a' : 'li' }}
             role="menuitem"
-            @if ($link) href="{{ $entry['href'] }}" @endif
+            @if ($link) href="{{ $href }}" @endif
             data-key="{{ $entry['key'] }}"
             tabindex="-1"
             @if ($disabled) aria-disabled="true" @endif

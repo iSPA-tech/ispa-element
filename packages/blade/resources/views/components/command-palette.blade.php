@@ -28,7 +28,7 @@
     $startOpen = $open || $modelValue === true;
 @endphp
 <div {{ $attributes->class('i-command-palette') }} x-data="ispaCommandPalette({{ $config }})" x-on:ispa-command-palette.window="toggle($event.detail)" @if ($startOpen) x-init="$nextTick(() => open())" @endif>
-    <dialog data-part="dialog" class="fixed inset-x-4 top-[12vh] m-0 mx-auto w-auto max-w-xl overflow-hidden rounded-xl bg-surface p-0 text-ink shadow-lg inset-ring inset-ring-border-strong backdrop:bg-black/40 expressive:animate-pop-in" aria-label="{{ $name }}" x-on:cancel="onCancel($event)">
+    <dialog data-part="dialog" class="fixed inset-x-4 top-[12vh] m-0 mx-auto w-auto max-w-xl overflow-hidden rounded-xl bg-surface p-0 text-ink shadow-lg inset-ring inset-ring-border-strong backdrop:bg-black/40 expressive:animate-pop-in" aria-label="{{ $name }}" x-on:cancel="onCancel($event)" x-on:mousedown="onMousedown($event)" x-on:click="onMaskClick($event)">
         <div class="flex items-center gap-3 border-b border-border px-4">
             <svg class="size-5 shrink-0 text-ink-faint" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd" /></svg>
             <input data-part="input" type="text" role="combobox" autocomplete="off" autocapitalize="off" spellcheck="false" class="h-12 w-full bg-transparent text-sm text-ink outline-0 placeholder:text-ink-faint" placeholder="{{ $hint }}" aria-label="{{ $name }}" aria-autocomplete="list" aria-expanded="true" aria-controls="{{ $uid }}-list" x-on:input="filter($event.target.value)" x-on:keydown="onKey($event)">
@@ -42,7 +42,7 @@
                     <p class="m-0 px-3 pt-2 pb-1 text-xs font-semibold text-ink-muted" data-part="group-label" aria-hidden="true">{{ $group }}</p>
 @endif
 @foreach ($rows as $row)
-                    <div id="{{ $uid }}-opt-{{ $row['_i'] }}" role="option" aria-selected="false" data-part="option" data-id="{{ $row['id'] ?? $row['_i'] }}" data-label="{{ $row['label'] }}" @if (! empty($row['keywords'])) data-keywords="{{ implode('|', array_map('strval', (array) $row['keywords'])) }}" @endif @if (! empty($row['href'])) data-href="{{ $row['href'] }}" @endif class="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm aria-selected:bg-surface-sunken" x-on:click="choose($el)" x-on:mousemove="hover($el)">
+                    <div id="{{ $uid }}-opt-{{ $row['_i'] }}" role="option" aria-selected="false" data-part="option" data-id="{{ $row['id'] ?? $row['_i'] }}" data-label="{{ $row['label'] }}" @if (! empty($row['keywords'])) data-keywords="{{ implode('|', array_map('strval', (array) $row['keywords'])) }}" @endif @if ($href = Support::safeHref($row['href'] ?? null)) data-href="{{ $href }}" @endif class="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm aria-selected:bg-surface-sunken" x-on:click="choose($el)" x-on:mousemove="hover($el)">
                         <span class="min-w-0 truncate">{{ $row['label'] }}</span>
 @if (! empty($row['hint']))
                         <span class="shrink-0 text-xs text-ink-muted" data-part="hint">{{ $row['hint'] }}</span>

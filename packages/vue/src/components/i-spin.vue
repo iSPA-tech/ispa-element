@@ -6,7 +6,7 @@
   Docs: https://element.ispa.io/components/spin
 -->
 <script setup lang="ts">
-import { computed, type FunctionalComponent, type PropType, type VNode } from 'vue'
+import { computed, nextTick, ref, watch, type FunctionalComponent, type PropType, type VNode } from 'vue'
 import { useIspaConfig } from '../config'
 
 defineOptions({ name: 'ISpin' })
@@ -29,6 +29,24 @@ const ringSize = computed(() => SIZES[props.size] ?? SIZES.default)
 // Around content, the content stays in place, dimmed and out of reach (inert), with the ring over its centre.
 // `inert` is bound as true-or-absent: Vue would write inert="false" for false, and the attribute's presence alone
 // makes the content inert.
+const content = ref<HTMLElement | null>(null)
+// Inert content loses the focus: remember what had it and give it back, unless the person has moved on.
+let hadFocus: HTMLElement | null = null
+watch(
+  () => props.spinning,
+  async (on) => {
+    const active = document.activeElement
+    if (on) {
+      hadFocus = active instanceof HTMLElement && content.value?.contains(active) ? active : null
+      return
+    }
+    const back = hadFocus
+    hadFocus = null
+    await nextTick()
+    if (back?.isConnected && (!document.activeElement || document.activeElement === document.body)) back.focus({ preventScroll: true })
+  },
+)
+
 const Custom: FunctionalComponent<{ node: VNode }> = (p) => p.node
 Custom.props = ['node']
 </script>
@@ -36,6 +54,7 @@ Custom.props = ['node']
 <template>
   <div v-if="$slots.default" class="i-spin relative">
     <div
+      ref="content"
       :class="spinning ? 'opacity-50 transition-opacity duration-base select-none motion-reduce:transition-none' : null"
       :inert="spinning ? true : undefined"
       :aria-busy="spinning ? 'true' : undefined"

@@ -1575,4 +1575,26 @@ class ContentTest extends TestCase
         $this->assertSame('npm i', $source->textContent);
         $this->assertTrue($source->hasAttribute('hidden'));
     }
+
+    public function test_palette_and_lightbox_drop_an_address_that_runs_code(): void
+    {
+        $palette = $this->dom($this->render('<x-ispa::command-palette :items="$i" />', ['i' => [['id' => 'bad', 'label' => 'Bad', 'href' => 'javascript:alert(1)'], ['id' => 'ok', 'label' => 'Ok', 'href' => '/posts']]]));
+        $this->assertSame(['/posts'], array_map(fn ($el) => $el->getAttribute('data-href'), iterator_to_array($palette->query('//*[@data-href]'))));
+        $box = $this->dom($this->render('<x-ispa::lightbox :items="$i" />', ['i' => [['src' => 'data:image/png;base64,AA', 'alt' => 'A']]]));
+        $link = $box->query('//a')->item(0);
+        $this->assertFalse($link->hasAttribute('href'));
+        $this->assertSame('data:image/png;base64,AA', $link->getAttribute('data-src'));
+    }
+
+    public function test_banner_with_model_value_false_stays_closed(): void
+    {
+        $this->assertStringContainsString('open', $this->root($this->render('<x-ispa::banner :model-value="false">Hi</x-ispa::banner>'))->getAttribute('x-data'));
+        $this->assertStringNotContainsString('open', $this->root($this->render('<x-ispa::banner>Hi</x-ispa::banner>'))->getAttribute('x-data'));
+    }
+
+    public function test_action_bar_marks_a_message_of_the_page(): void
+    {
+        $this->assertTrue($this->root($this->render('<x-ispa::action-bar variant="bulk"><b>3 posts</b></x-ispa::action-bar>'))->hasAttribute('data-own-message'));
+        $this->assertFalse($this->root($this->render('<x-ispa::action-bar variant="bulk" :count="3" />'))->hasAttribute('data-own-message'));
+    }
 }

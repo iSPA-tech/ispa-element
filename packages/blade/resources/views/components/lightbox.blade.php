@@ -20,7 +20,7 @@
 <div {{ $attributes->class('i-lightbox') }} x-data="ispaLightbox()" data-counter-label="{{ __('ispa-element::element.lightbox.counter') }}">
     <div data-part="grid" class="grid gap-3 {{ $grid }}">
 @foreach ($list as $i => $item)
-        <a href="{{ $item['src'] }}" data-part="thumbnail" @if (! empty($item['caption'])) data-caption="{{ $item['caption'] }}" @endif class="block overflow-hidden rounded-lg bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" style="aspect-ratio: {{ $shape }}" x-on:click="openFrom($event, {{ $i }})"><img src="{{ $item['thumb'] ?? $item['src'] }}" alt="{{ $item['alt'] ?? '' }}" @if (! empty($item['width'])) width="{{ (int) $item['width'] }}" @endif @if (! empty($item['height'])) height="{{ (int) $item['height'] }}" @endif loading="lazy" decoding="async" class="size-full object-cover"></a>
+        <a @if ($href = \IspaTech\Element\Blade\Support::safeHref($item['src'])) href="{{ $href }}" @else data-src="{{ $item['src'] }}" @endif data-part="thumbnail" @if (! empty($item['caption'])) data-caption="{{ $item['caption'] }}" @endif class="block overflow-hidden rounded-lg bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" style="aspect-ratio: {{ $shape }}" x-on:click="openFrom($event, {{ $i }})"><img src="{{ $item['thumb'] ?? $item['src'] }}" alt="{{ $item['alt'] ?? '' }}" @if (! empty($item['width'])) width="{{ (int) $item['width'] }}" @endif @if (! empty($item['height'])) height="{{ (int) $item['height'] }}" @endif loading="lazy" decoding="async" class="size-full object-cover"></a>
 @endforeach
     </div>
 @if ($list !== [])
