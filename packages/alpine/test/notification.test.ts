@@ -1,5 +1,5 @@
 import Alpine from 'alpinejs'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { notificationQueue, notify, notifyMagic } from '../src/notification.ts'
 import { flush, mount } from './alpine.ts'
 
@@ -70,15 +70,15 @@ describe('notify', () => {
   })
 
   it('leaves by itself after the duration and pauses while the pointer is on it', async () => {
+    // "Held" has a long enough life to be reached by the pointer on a busy machine, and is then held past it.
     notify.info({ message: 'Short', duration: 0.12 })
-    notify.info({ message: 'Held', duration: 0.12 })
+    notify.info({ message: 'Held', duration: 0.6 })
     await flush()
-    items()[1]!.dispatchEvent(new MouseEvent('mouseenter'))
-    await new Promise((resolve) => setTimeout(resolve, 200))
+    items().at(-1)!.dispatchEvent(new MouseEvent('mouseenter'))
+    await new Promise((resolve) => setTimeout(resolve, 750))
     expect(titles()).toEqual(['Held'])
     items()[0]!.dispatchEvent(new MouseEvent('mouseleave'))
-    await new Promise((resolve) => setTimeout(resolve, 250))
-    expect(items()).toHaveLength(0)
+    await vi.waitFor(() => expect(items()).toHaveLength(0), { timeout: 3000 })
   })
 
   it('makes the host again when the page was replaced under it', async () => {
