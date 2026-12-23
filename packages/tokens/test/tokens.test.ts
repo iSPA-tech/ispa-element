@@ -87,3 +87,9 @@ describe('tokens.css', () => {
     expect(plain).toContain('.bg-base-900{')
   })
 })
+
+describe('reduced motion', () => {
+  it('runs an endless animation of the page once, not thousands of times a frame', () => {
+    expect(tokensSource).toMatch(/prefers-reduced-motion: reduce[^}]*animation-iteration-count: 1 !important/)
+  })
+})
