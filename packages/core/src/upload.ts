@@ -6,6 +6,8 @@ export type UploadFailure = { status: number; response?: unknown; message: strin
 export type SendOptions = {
   action: string
   file: Blob & { name?: string }
+  /** The file name to send. Default: the name of `file`; a plain Blob has none, and the browser sends "blob". */
+  fileName?: string
   /** The form field of the file. */
   name?: string
   /** More form fields. */
@@ -34,7 +36,7 @@ export function sendFile(options: SendOptions): { promise: Promise<UploadResult>
   const promise = new Promise<UploadResult>((resolve, reject) => {
     const form = new FormData()
     for (const [key, value] of Object.entries(options.data ?? {})) form.append(key, String(value))
-    form.append(options.name ?? 'file', options.file, options.file.name)
+    form.append(options.name ?? 'file', options.file, options.fileName ?? options.file.name)
     xhr.open('POST', options.action)
     for (const [key, value] of Object.entries(options.headers ?? {})) xhr.setRequestHeader(key, value)
     xhr.withCredentials = options.withCredentials === true

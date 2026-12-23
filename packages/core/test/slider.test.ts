@@ -19,6 +19,18 @@ describe('slider', () => {
     expect(snapToStep(0.7, 0, 1, 0.1)).toBe(0.7)
   })
 
+  it('a step the engine writes with an exponent keeps its decimals', () => {
+    expect(snapToStep(0.00000035, 0, 1, 1e-7)).toBe(4e-7)
+  })
+
+  it('an arrow from a value between two steps goes to the nearest step on its side', () => {
+    expect(sliderKey('ArrowLeft', 100, 0, 100, 30)).toBe(90)
+    expect(sliderKey('ArrowRight', 90, 0, 100, 30)).toBe(100)
+    expect(sliderKey('ArrowRight', 45, 0, 100, 30)).toBe(60)
+    expect(sliderKey('ArrowLeft', 0.3, 0, 1, 0.1)).toBe(0.2)
+    expect(sliderKey('ArrowRight', 0.7, 0, 1, 0.1)).toBe(0.8)
+  })
+
   it('ratioOf and valueAtRatio go both ways', () => {
     expect(ratioOf(25, 0, 100)).toBe(0.25)
     expect(ratioOf(3, 1, 5)).toBe(0.5)

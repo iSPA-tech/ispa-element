@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { REVEAL_EVENT, panelIndexOf, requestReveal } from '../src/field-reveal.ts'
+import { focusTarget, REVEAL_EVENT, panelIndexOf, requestReveal } from '../src/field-reveal.ts'
 
 afterEach(() => {
   document.body.innerHTML = ''
@@ -47,5 +47,22 @@ describe('panelIndexOf', () => {
     expect(panelIndexOf(root, root.querySelector('button'), '[data-part="panel"]')).toBe(-1)
     expect(panelIndexOf(root, null, '[data-part="panel"]')).toBe(-1)
     expect(panelIndexOf(root, window, '[data-part="panel"]')).toBe(-1)
+  })
+})
+
+const fieldRoot = (html: string) => {
+  document.body.innerHTML = `<div>${html}</div>`
+  return document.body.firstElementChild!
+}
+
+describe('focusTarget', () => {
+  it('finds the control of a field, a button when there is no field', () => {
+    expect(focusTarget(fieldRoot('<button id="a"></button><input id="b">'))?.id).toBe('b')
+    expect(focusTarget(fieldRoot('<input type="hidden"><input type="file" hidden><button tabindex="-1"></button><button id="s" role="switch"></button>'))?.id).toBe('s')
+    expect(focusTarget(fieldRoot('<button disabled></button><span id="t" role="slider" tabindex="0"></span>'))?.id).toBe('t')
+    const own = fieldRoot('<button id="x"></button>').firstElementChild
+    expect(focusTarget(own)).toBe(own)
+    expect(focusTarget(fieldRoot('<p>Text</p>'))).toBeNull()
+    expect(focusTarget(null)).toBeNull()
   })
 })

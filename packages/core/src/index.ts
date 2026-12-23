@@ -9,7 +9,7 @@ export { CLOSE_ICON, STATUS_ICONS } from './icons.ts'
 export { anchorTo, type Placement } from './anchor.ts'
 export { createListbox, type ListboxController, type ListboxOptions, type ListboxWindow } from './listbox.ts'
 export {
-  cloneValue, getValue, nameKey, rulesForTrigger, setValue, toNamePath, validateValue,
+  RULE_MESSAGES, cloneValue, getValue, nameKey, rulesForTrigger, setValue, toNamePath, validateValue,
   type FormRule, type NamePath, type NameSegment, type RuleResult, type ValidateMessages,
 } from './validate.ts'
 export { cellValue, nextSortOrder, pageRecords, rowKeyOf, sortRecords, type PageState, type RowKey, type SortOrder } from './table.ts'
@@ -31,7 +31,7 @@ export { watchImage } from './image.ts'
 export { createRotator, type Rotator } from './rotate.ts'
 export { CIRCLE_PATH, CIRCLE_SPEEDS, circleLayout, circleSpeed, type CircleSpeed } from './circle-text.ts'
 export { DEFAULT_EMAIL_DOMAINS, suggestEmailDomain } from './email.ts'
-export { REVEAL_EVENT, panelIndexOf, requestReveal } from './field-reveal.ts'
+export { REVEAL_EVENT, focusTarget, panelIndexOf, requestReveal } from './field-reveal.ts'
 export { ANNOTATE_MARKS, ANNOTATE_PATHS, annotateMark, type AnnotateMark } from './annotate.ts'
 export { copyText } from './copy.ts'
 export { createCarousel, type Carousel, type CarouselOptions } from './carousel.ts'

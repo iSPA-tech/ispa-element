@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest'
+import { validateValue, type FormRule } from '../src/index.ts'
+
+const errors = async (value: unknown, rule: FormRule, options: Parameters<typeof validateValue>[2] = {}) =>
+  (await Promise.race([validateValue(value, [rule], options), new Promise<never>((_, reject) => setTimeout(() => reject(new Error('never settled')), 200))])).errors
+
+describe('validateValue', () => {
+  it('a validator may answer with its return value', async () => {
+    const label = { label: 'Code' }
+    expect(await errors('x', { validator: () => true }, label)).toEqual([])
+    expect(await errors('x', { validator: () => false }, label)).toEqual(['Field validation error for Code'])
+    expect(await errors('x', { validator: () => false, message: '${label} is taken' }, label)).toEqual(['Code is taken'])
+    expect(await errors('x', { validator: () => new Error('Bad') }, label)).toEqual(['Bad'])
+    expect(await errors('x', { validator: () => ['One', new Error('Two')] }, label)).toEqual(['One', 'Two'])
+  })
+
+  it('a validator that returns what its callback returns still fails', async () => {
+    expect(await errors('x', { validator: (_rule, _value, callback) => callback('Bad') })).toEqual(['Bad'])
+    expect(await errors('x', { validator: (_rule, _value, callback) => callback() })).toEqual([])
+    expect(await errors('x', { validator: (_rule, _value, callback) => void setTimeout(() => callback('Later'), 5) })).toEqual(['Later'])
+  })
+
+  it('built-in messages name the field by its label, and say "field" without one', async () => {
+    const label = { label: 'Phone' }
+    expect(await errors('ab', { min: 3 }, label)).toEqual(['Phone must be at least 3 characters'])
+    expect(await errors('ab', { type: 'email' }, label)).toEqual(['Phone is not a valid email'])
+    expect(await errors(9, { type: 'number', min: 1, max: 5 }, label)).toEqual(['Phone must be between 1 and 5'])
+    expect(await errors(['a'], { type: 'array', len: 2 }, label)).toEqual(['Phone must be exactly 2 in length'])
+    expect(await errors('c', { type: 'enum', enum: ['a', 'b'] }, label)).toEqual(['Phone must be one of a, b'])
+    expect(await errors('ab', { pattern: /^\d+$/ }, label)).toEqual(['Phone value ab does not match pattern /^\\d+$/'])
+    expect(await errors('ab', { min: 3 })).toEqual(['field must be at least 3 characters'])
+  })
+
+  it('built-in messages can be translated', async () => {
+    const options = { label: 'Điện thoại', messages: { 'string-min': '${label} cần ít nhất ${min} ký tự', email: '${label} không hợp lệ' } }
+    expect(await errors('ab', { min: 3 }, options)).toEqual(['Điện thoại cần ít nhất 3 ký tự'])
+    expect(await errors('ab', { type: 'email' }, options)).toEqual(['Điện thoại không hợp lệ'])
+  })
+})
