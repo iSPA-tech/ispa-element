@@ -24,7 +24,7 @@ const tokens = (classes: string | undefined) => (classes ?? '').split(/\s+/).fil
  * `tag-template`, `clear`, `inputs`, the panel (`[role="tree"]`) with `empty`, `columns` and `results`, and the
  * `row-template`; the classes of what the script builds come from `data-class-*` on the panel. Keys: ArrowDown/Up move in the column,
  * ArrowRight opens a branch, ArrowLeft goes back, Home/End, Enter (Space when the field cannot be typed in) chooses,
- * Escape closes, Backspace removes the last path of a multiple one. The path posts as hidden inputs; `change` (detail
+ * Escape closes, Backspace removes the last path of a multiple one, Backspace and Delete clear a single one. The path posts as hidden inputs; `change` (detail
  * `{ value, labels }`), `search` (detail the text) and `dropdownvisiblechange` (detail the state) fire on the root.
  */
 export function ispaCascader(options: CascaderOptions = {}) {
@@ -312,7 +312,11 @@ export function ispaCascader(options: CascaderOptions = {}) {
     } else choose(node)
   }
 
-  const remove = (index: number) => commit(paths.filter((_, i) => i !== index))
+  /** `index` counts the tags. A path whose options are not loaded has no tag, so the path is found by its node. */
+  const remove = (index: number) => {
+    const node = chosen()[index]
+    if (node) commit(paths.filter((p) => findNode(tree, p) !== node))
+  }
   function clear() {
     commit([])
     setQuery('', false)
@@ -334,7 +338,8 @@ export function ispaCascader(options: CascaderOptions = {}) {
   function onKeydown(event: KeyboardEvent) {
     if (disabled || event.isComposing) return
     const key = event.key
-    if (key === 'Backspace' && multiple && query === '' && paths.length) return remove(paths.length - 1)
+    if (key === 'Backspace' && multiple && query === '' && paths.length) return remove(chosen().length - 1)
+    if ((key === 'Backspace' || key === 'Delete') && !multiple && options.allowClear !== false && query === '' && chosen().length) return clear()
     if (!isOpen) {
       if (key === 'ArrowDown' || key === 'ArrowUp' || key === 'Enter' || (key === ' ' && !searchable)) {
         event.preventDefault()
@@ -375,7 +380,8 @@ export function ispaCascader(options: CascaderOptions = {}) {
     } else if (key === 'Enter' || (key === ' ' && !searchable)) {
       event.preventDefault()
       const node = highlight()
-      if (node) activate(node)
+      // With `multiple` Enter checks a branch too; ArrowRight opens it.
+      if (node) (multiple ? choose : activate)(node)
     }
   }
 

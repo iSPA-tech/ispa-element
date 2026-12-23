@@ -25,11 +25,12 @@ keyboard:
   - { keys: [ArrowRight], action: open the branch and move into its column }
   - { keys: [ArrowLeft], action: go back to the parent column }
   - { keys: [Home, End], action: 'first and last enabled option of the column' }
-  - { keys: [Enter], action: 'open the menu; choose the highlighted option (a branch opens, a leaf chooses and closes; with changeOnSelect a branch is chosen too; with multiple it is checked)' }
+  - { keys: [Enter], action: 'open the menu; choose the highlighted option (a branch opens, a leaf chooses and closes; with changeOnSelect a branch is chosen too; with multiple it is checked, a branch too)' }
   - { keys: [Space], action: 'same as Enter when the field cannot be typed in' }
   - { keys: [Escape], action: close the menu and keep the value }
   - { keys: [Tab], action: close the menu and move on }
   - { keys: [Backspace], action: 'multiple: remove the last chosen path when no text is typed' }
+  - { keys: [Backspace, Delete], action: 'single: clear the value when no text is typed, with allowClear' }
 aria:
   role: combobox
   item_role: treeitem
@@ -68,10 +69,10 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 - One column per open level. A click on a branch opens it; a click on a leaf chooses the path and closes the menu.
 - `changeOnSelect` makes a branch a choice as well: clicking it chooses it and opens its column, and the menu stays open until a leaf is chosen.
-- A disabled option cannot be chosen or opened.
+- A disabled option cannot be chosen or opened, and neither can anything under it: not in a search, and not by checking an option above it.
 - `multiple`: each row has a checkbox. Checking a branch checks every enabled leaf under it. A branch whose leaves are all
   checked is reported as the branch itself (`[2]`); unchecking one leaf of it reports the others. The
-  chosen paths show as tags.
+  chosen paths show as tags. A path that is not in `options` (not loaded yet) has no tag and stays in the value.
 - Clearing empties the value (`undefined`, `[]` with `multiple`) and emits `change` with no options.
 
 ## Search
