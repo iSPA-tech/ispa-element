@@ -123,4 +123,22 @@ describe('IPopover', () => {
     expect(el.style.getPropertyValue('padding')).toBe('0px')
     expect(calls).toContainEqual(['padding', '0px', 'important'])
   })
+
+  it('Escape does not take the focus from another field, and with trigger focus Tab out of the panel closes it', async () => {
+    mountView(`<div><IPopover trigger="focus"><button type="button" id="t">Open</button><template #content><a href="#" id="in">Link</a></template></IPopover><input id="other"></div>`)
+    const other = document.getElementById('other')!
+    document.getElementById('t')!.focus()
+    await flushPromises()
+    document.getElementById('in')!.focus()
+    other.focus()
+    await new Promise((resolve) => setTimeout(resolve, 150))
+    expect(panel()).toBeNull()
+    document.getElementById('t')!.focus()
+    await flushPromises()
+    other.focus()
+    other.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    await flushPromises()
+    expect(panel()).toBeNull()
+    expect(document.activeElement).toBe(other)
+  })
 })

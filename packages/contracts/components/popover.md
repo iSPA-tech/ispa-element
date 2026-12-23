@@ -16,7 +16,7 @@ api:
   events: ['update:modelValue', openChange]
 states: [closed, open]
 keyboard:
-  - { keys: [Escape], action: close the panel and return the focus to the trigger }
+  - { keys: [Escape], action: 'close the panel and return the focus to the trigger, unless the focus is in another field' }
   - { keys: [Tab], action: 'with trigger focus, focusing the trigger opens the panel and moving away closes it' }
 aria:
   role: dialog
@@ -54,6 +54,9 @@ The padding is 12px, the radius 8px, the title 14px semibold with 8px under it, 
 - `overlayClassName` is added to the panel. `overlayStyle` and `overlayInnerStyle` are objects of CSS properties set on
   the panel with `important`; the outer and inner layers are one panel, and the inner style wins.
   `zIndex` is not supported: the panel lives in the top layer or in the dialog.
+- With `focus`, moving the focus from the panel to something else closes it, as leaving the trigger does.
+- Escape returns the focus to the trigger only when the focus was on the trigger, in the panel or nowhere: a panel opened by
+  the pointer does not take the focus from the field the person is typing in. The same holds for a dropdown.
 - Inside an open dialog the panel is placed inside that dialog.
 
 ## Expressive

@@ -218,4 +218,38 @@ describe('confirm and IConfirm', () => {
   it('confirm matches its contract', () => {
     expectContract(IConfirm, 'confirm')
   })
+
+  const escape = (w: Host) => {
+    const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+    dialog(w).element.dispatchEvent(event)
+    return event
+  }
+
+  it('stays on screen while onOk is pending, whatever the browser does with Escape', async () => {
+    const w = mountHost()
+    const onCancel = vi.fn()
+    ask({ title: 'Delete?', onOk: () => new Promise(() => {}), onCancel })
+    await flushPromises()
+    await w.get('[data-part="ok"]').trigger('click')
+    expect(escape(w).defaultPrevented).toBe(true)
+    dialog(w).element.close()
+    await flushPromises()
+    expect(isOpen(w)).toBe(true)
+    expect(onCancel).not.toHaveBeenCalled()
+  })
+
+  it('a dialog that waits stays busy when another one with its own promise comes and goes', async () => {
+    const w = mountHost()
+    const first = vi.fn(() => new Promise<void>(() => {}))
+    ask({ title: 'First', onOk: first })
+    await flushPromises()
+    await w.get('[data-part="ok"]').trigger('click')
+    ask({ title: 'Second', onOk: () => Promise.resolve() })
+    await flushPromises()
+    await w.get('[data-part="ok"]').trigger('click')
+    await flushPromises()
+    expect(w.get('[data-part="title"]').text()).toBe('First')
+    await w.get('[data-part="ok"]').trigger('click')
+    expect(first).toHaveBeenCalledOnce()
+  })
 })

@@ -143,7 +143,11 @@ export function floatingPanel(root: HTMLElement, config: PanelConfig, hooks: Pan
     if (now) {
       panel.hidden = false
       releaseLayer = openLayer(panel)
-      stopEscape = onEscape(panel, () => request(false, 'pointer', true))
+      stopEscape = onEscape(panel, () => {
+        // The focus goes back only when it was here: a panel opened by the pointer must not take it from another field.
+        const active = document.activeElement
+        request(false, 'pointer', !active || active === document.body || wrap.contains(active))
+      })
       document.addEventListener('pointerdown', onOutside, true)
       document.addEventListener('keydown', onTab, true)
       if (config.matchWidth) panel.style.setProperty('min-width', `${trigger.getBoundingClientRect().width}px`, 'important')
@@ -181,6 +185,11 @@ export function floatingPanel(root: HTMLElement, config: PanelConfig, hooks: Pan
     leaveTimer = setTimeout(() => request(false), (config.leaveDelay ?? 0.1) * 1000)
   }
   const stay = () => clearTimeout(leaveTimer)
+  // Tab moved the focus from the panel to something else (a press on plain text has no `relatedTarget`).
+  const onPanelFocusout = (event: Event) => {
+    const to = (event as FocusEvent).relatedTarget as Node | null
+    if (has('focus') && to && !panel.contains(to)) closeSoon()
+  }
   const onClick = () => {
     if (has('click') && !config.disabled) request(!want)
   }
@@ -235,6 +244,7 @@ export function floatingPanel(root: HTMLElement, config: PanelConfig, hooks: Pan
     ['mouseenter', stay],
     ['mouseleave', closeSoon],
     ['focusin', stay],
+    ['focusout', onPanelFocusout],
     ['keydown', onPanelKeydown],
   ]
   for (const [name, handler] of triggerEvents) trigger.addEventListener(name, handler)

@@ -117,7 +117,7 @@ describe('ispaBanner rotating messages', () => {
 
   it('closing stops the rotation', async () => {
     const host = await mount(html())
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    part(host, 'next').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     await tick(3000)
     expect(current(host)).toBe(0)
     expect(root(host).hidden).toBe(true)

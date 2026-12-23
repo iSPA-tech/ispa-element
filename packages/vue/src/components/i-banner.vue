@@ -130,16 +130,17 @@ function close() {
   emit('update:modelValue', false)
   emit('dismiss')
 }
-function onKey(event: KeyboardEvent) {
-  if (event.key === 'Escape' && kind.value !== 'consent') close()
+// Only a key pressed inside the banner: Escape elsewhere is for a dialog, a list or the page, and must not store a dismissal.
+function onEscape(event: KeyboardEvent) {
+  if (event.defaultPrevented || kind.value === 'consent') return
+  event.preventDefault()
+  close()
 }
 onMounted(() => {
   canPlay.value = !prefersReducedMotion()
   refresh()
-  document.addEventListener('keydown', onKey)
 })
 onBeforeUnmount(() => {
-  document.removeEventListener('keydown', onKey)
   halt()
 })
 watch(() => props.modelValue, refresh)
@@ -158,6 +159,7 @@ watch(() => props.modelValue, refresh)
     @mouseleave="onLeave"
     @focusin="onFocusIn"
     @focusout="onFocusOut"
+    @keydown.esc="onEscape"
   >
     <div class="flex items-start gap-3 p-4 text-sm" :class="frame">
       <div class="min-w-0 flex-1" data-part="content">

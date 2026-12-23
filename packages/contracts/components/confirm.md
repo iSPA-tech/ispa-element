@@ -100,7 +100,8 @@ empty after trimming asks for nothing. Each dialog starts with an empty field. I
 - The focus starts on OK (in the field with `confirmText`). Enter confirms, Escape cancels. A click outside does nothing.
 - When the promise from `onOk` resolves, the dialog closes. When it rejects, the dialog stays open, the spinner
   stops, and the rejection is handled: nothing is thrown.
-- While `onOk` is pending, Cancel and Escape do nothing.
+- While `onOk` is pending, Cancel and Escape do nothing, however often Escape is pressed. Each dialog has its own pending
+  state: one that waits under a second dialog is still busy when it comes back.
 - When the dialog closes, the focus returns to the element that had it before.
 
 ## Expressive

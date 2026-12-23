@@ -131,4 +131,35 @@ describe('ITooltip', () => {
     expectContract(ITooltip, 'tooltip')
     expect(h(ITooltip)).toBeTruthy()
   })
+
+  it('uses Escape up while it is open, and leaves the key alone when it is closed', async () => {
+    const w = mountTip(`<ITooltip title="Hint"><button type="button" id="b">Help</button></ITooltip>`)
+    await w.get('#b').trigger('focusin')
+    await flushPromises()
+    const escape = () => {
+      const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+      w.get('#b').element.dispatchEvent(event)
+      return event.defaultPrevented
+    }
+    expect(escape()).toBe(true)
+    await flushPromises()
+    expect(escape()).toBe(false)
+  })
+
+  it('keeps the focus when the trigger becomes loading and when it is ready again', async () => {
+    const saving = ref(false)
+    const w = mountTip(`<ITooltip title="Save"><IButton :loading="saving">Save</IButton></ITooltip>`, () => ({ saving }))
+    w.get('button').element.focus()
+    saving.value = true
+    await flushPromises()
+    expect(document.activeElement).toBe(w.get('[data-part="trigger"]').element)
+    saving.value = false
+    await flushPromises()
+    expect(document.activeElement).toBe(w.get('button').element)
+    // Focus elsewhere is left alone.
+    ;(document.activeElement as HTMLElement).blur()
+    saving.value = true
+    await flushPromises()
+    expect(document.activeElement).toBe(document.body)
+  })
 })

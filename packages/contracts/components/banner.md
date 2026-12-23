@@ -18,7 +18,7 @@ api:
   events: [update:modelValue, dismiss]
 states: [hidden, visible, hover, focus-visible, dismissed, rotating, paused]
 keyboard:
-  - { keys: [Escape], action: 'close an announcement or a popup (not a consent notice)' }
+  - { keys: [Escape], action: 'with the focus inside it, close an announcement or a popup (not a consent notice)' }
   - { keys: [Enter, Space], action: 'press the focused button: previous, pause or play, next, close or one of your own' }
 aria:
   role: 'region (announcement), dialog (consent, popup)'
@@ -55,9 +55,10 @@ notice is only as compliant as the copy and the buttons you put in it.
 - `dismissible` adds a close button. The `actions` slot is for the site's own buttons; in Vue it receives
   `close()`, in Blade the markup can call `close()`.
 - `announcement` is a labelled region. `consent` and `popup` are non-modal dialogs: they never trap or steal focus.
-  Escape closes an announcement or a popup. It does not close a consent notice, because the visitor must choose with
+  Escape closes an announcement or a popup when the focus is inside it. Elsewhere on the page the key is for something
+  else (a dialog, a list) and must not store a dismissal. It does not close a consent notice, because the visitor must choose with
   the buttons.
-- `modelValue` is whether it is open (`v-model`).
+- `modelValue` is whether it is open (`v-model`). In Blade `:model-value="false"` keeps it closed.
 
 ## Rotating messages
 

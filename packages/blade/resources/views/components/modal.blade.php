@@ -6,7 +6,7 @@
   page's no-JS state: put a form in the body and give `ok-form` its id so OK submits it). Open it from any element with
   `$dispatch('ispa-dialog-open', { id: 'the-id' })`, close it with `ispa-dialog-close`. OK, Cancel, the close button, Escape
   and the dark area raise `ispa-ok` or `ispa-cancel` on the dialog (cancelable: `.prevent` keeps it open); without that
-  they close it. `footer` is true (Cancel and OK), a string, or false (none); the footer slot replaces the buttons.
+  they close it. `footer` is true (Cancel and OK), a string, or false (none; `null` counts as left out in Blade); the footer slot replaces the buttons.
   `style` and `class` go to the dialog, not the panel. Not supported: destroyOnClose, bodyStyle (the body is server
   rendered; use classes).
 --}}

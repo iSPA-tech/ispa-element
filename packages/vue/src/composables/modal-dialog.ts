@@ -1,4 +1,4 @@
-import { onBeforeUnmount, watch } from 'vue'
+import { nextTick, onBeforeUnmount, watch } from 'vue'
 
 type Saved = Array<[name: string, value: string, priority: string]>
 
@@ -52,6 +52,33 @@ export function applyImportant(el: HTMLElement, style: Record<string, string | n
   return names
 }
 
+// The open modal dialogs, in the order they opened: Escape belongs to the last one.
+const escapeStack: HTMLDialogElement[] = []
+
+/**
+ * Take the Escape key for an open modal dialog. The browser lets a page prevent the dialog's `cancel` event only once
+ * per user action and then closes the dialog by itself, so the key is prevented here, before the browser acts on it.
+ * It listens on `window`: a panel inside the dialog that uses the key has prevented it by then, and closes alone.
+ * Returns the function that stops listening.
+ */
+export function onDialogEscape(dialog: HTMLDialogElement, close: () => void): () => void {
+  escapeStack.push(dialog)
+  const onKey = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || escapeStack[escapeStack.length - 1] !== dialog) return
+    // The focus is in a dialog that is not ours (opened over this one): the key is for that one.
+    const inside = event.target instanceof Element ? event.target.closest('dialog') : null
+    if (inside && inside !== dialog) return
+    event.preventDefault()
+    close()
+  }
+  window.addEventListener('keydown', onKey)
+  return () => {
+    window.removeEventListener('keydown', onKey)
+    const at = escapeStack.lastIndexOf(dialog)
+    if (at !== -1) escapeStack.splice(at, 1)
+  }
+}
+
 export type ModalDialogOptions = {
   open: () => boolean
   keyboard: () => boolean
@@ -64,27 +91,46 @@ export type ModalDialogOptions = {
 
 /**
  * What a modal and a drawer share, around a native `<dialog>`: open it with `showModal()` and close it with `close()`
- * as `open` changes, lock the page once, hand the focus back, and turn Escape (the dialog's `cancel` event) and a click
- * on the dark area into one request to close. Nothing here closes the dialog by itself: the page owns `open`.
+ * as `open` changes, lock the page once, hand the focus back, and turn Escape (the key, or the dialog's `cancel` event
+ * from a back gesture) and a click on the dark area into one request to close. Nothing here closes the dialog by
+ * itself: the page owns `open`. When the browser closes it all the same, the page is asked, and the dialog is shown
+ * again if the page keeps it open.
  */
 export function useModalDialog(options: ModalDialogOptions) {
   let dialog: HTMLDialogElement | null = null
   let returnTo: HTMLElement | null = null
   let unlock: (() => void) | null = null
+  let stopEscape: (() => void) | null = null
   let pressed: EventTarget | null = null
+  // What this composable did last, which the browser may have undone.
+  let shown = false
+  // The browser is about to close the dialog and the page has already been asked.
+  let asked = false
+
+  function release() {
+    stopEscape?.()
+    unlock?.()
+    stopEscape = unlock = null
+  }
 
   function sync() {
     if (!dialog) return
     if (options.open()) {
       if (dialog.hasAttribute('open')) return
+      if (shown) {
+        dialog.showModal()
+        return
+      }
+      shown = true
       returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null
       dialog.showModal()
       unlock = lockBodyScroll()
+      stopEscape = onDialogEscape(dialog, ask)
       options.changed(true)
-    } else if (dialog.hasAttribute('open')) {
-      dialog.close()
-      unlock?.()
-      unlock = null
+    } else if (shown) {
+      shown = false
+      if (dialog.hasAttribute('open')) dialog.close()
+      release()
       const back = returnTo
       returnTo = null
       if (back?.isConnected) back.focus()
@@ -94,22 +140,40 @@ export function useModalDialog(options: ModalDialogOptions) {
 
   // The element appears after the first open (it is rendered lazily): its ref runs `sync` for that first open.
   const setDialog = (el: unknown) => {
+    if (el !== dialog) {
+      dialog?.removeEventListener('close', onNativeClose)
+      ;(el as HTMLDialogElement | null)?.addEventListener('close', onNativeClose)
+    }
     dialog = el as HTMLDialogElement | null
     if (dialog) sync()
   }
   watch(options.open, sync, { flush: 'post' })
   onBeforeUnmount(() => {
+    shown = false
     if (dialog?.hasAttribute('open')) dialog.close()
-    unlock?.()
-    unlock = null
+    release()
+    dialog?.removeEventListener('close', onNativeClose)
     dialog = null
     returnTo = null
   })
 
-  // Escape. The browser would close the dialog itself, behind the page's back: it is always prevented.
+  function ask() {
+    if (options.keyboard()) options.requestClose()
+  }
+  // The browser would close the dialog itself, behind the page's back: it is always prevented, and when the browser
+  // does not allow that (`cancelable` is false) `onNativeClose` follows.
   const onCancel = (event: Event) => {
     event.preventDefault()
-    if (options.keyboard()) options.requestClose()
+    asked = !event.cancelable
+    ask()
+  }
+  // The dialog has closed. Not by us: ask the page (a form with method="dialog" gives no `cancel` first), then follow it.
+  function onNativeClose() {
+    const again = asked
+    asked = false
+    if (!shown || dialog?.hasAttribute('open')) return
+    if (!again) options.requestClose()
+    void nextTick(sync)
   }
 
   // The dark area is the dialog and the elements marked `data-mask`. A press that starts inside the panel and ends

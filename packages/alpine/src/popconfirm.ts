@@ -36,7 +36,11 @@ export function ispaPopconfirm(config: PanelConfig = {}) {
       const self = this
       ctl = startPanel(this, options, {
         // The focus starts on OK, so Enter confirms.
-        afterOpen: () => part('ok')?.focus(),
+        afterOpen: (_how, panel) => {
+          part('ok')?.focus()
+          // OK is disabled: the panel takes the focus, so Tab still reaches it.
+          if (!panel.contains(document.activeElement)) panel.focus()
+        },
         onPanelKeydown: (event) => {
           if (event.key !== 'Tab') return
           // Two buttons: Tab from the last goes to the first and back, so the focus stays in the panel while it is open.
@@ -84,6 +88,7 @@ export function ispaPopconfirm(config: PanelConfig = {}) {
           await Promise.allSettled(pending)
           busy(false)
         }
+        // Does nothing when it was closed while it waited: the person has moved on, and so has the focus.
         current.request(false, 'pointer', true)
         if (target?.form && !event.defaultPrevented) target.form.requestSubmit(target)
       }

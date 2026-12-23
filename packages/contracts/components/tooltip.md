@@ -48,14 +48,15 @@ usual side names; the tooltip flips to the other side when it does not fit and s
 
 - Opens after the delay when the pointer enters the trigger, and at once on keyboard focus.
 - Stays open while the pointer is on the tooltip itself, so its text can be selected.
-- Closes when the pointer leaves, on blur, and on Escape.
+- Closes when the pointer leaves, on blur, and on Escape. The key is then used up: a dialog around the trigger stays open.
 - A tooltip is a hint, not a name: an icon-only button still needs `aria-label`.
 
 ## Disabled trigger
 
 A disabled button gets no pointer or focus events. When the wrapped element is disabled (or a loading button),
 the tooltip puts it in a focusable `span`, so the reason it is disabled can be read on hover and with the
-keyboard.
+keyboard. Going into the span and out of it renders the element again; when it had the focus, the span gets it, and the
+element gets it back when it is enabled.
 
 ## Accessibility
 
