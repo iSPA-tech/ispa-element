@@ -40,16 +40,19 @@ const size = computed(() => (Number.isFinite(props.length) ? Math.max(0, Math.fl
 const clean = (raw: string) => sanitizeOtp(raw, size.value, mode.value)
 
 const value = ref(clean(props.modelValue))
+// `complete` fires once per finished code: again only after the value was changed (here or by the page) and finished again.
+let completed: string | null = value.value.length === size.value && size.value > 0 ? value.value : null
 watch(() => props.modelValue, (next) => {
-  value.value = clean(next)
+  const code = clean(next)
+  // The page set another code, or cleared it after a failed check: typing the old one again completes it again.
+  if (code !== value.value) completed = size.value > 0 && code.length === size.value ? code : null
+  value.value = code
 })
 
 const cells = computed(() => Array.from({ length: size.value }, (_, i) => value.value[i] ?? ''))
 const active = computed(() => (focused.value && !props.disabled ? activeCell(value.value, size.value) : -1))
 const name = computed(() => props.label || config.t('ispa.otp-input.label', 'Verification code'))
 
-// `complete` fires once per finished code: again only after the value was edited and finished again.
-let completed: string | null = value.value.length === size.value && size.value > 0 ? value.value : null
 function commit(raw: string) {
   const next = clean(raw)
   if (input.value && input.value.value !== next) input.value.value = next

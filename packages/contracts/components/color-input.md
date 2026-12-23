@@ -57,6 +57,7 @@ For a setting that is a colour: a brand colour, a menu colour, a category colour
   #1a2b3c" under it. The typed text stays in the box so it can be fixed. An empty box is not an error: it clears the colour.
 - `update:modelValue` and `change` fire when the swatch is picked, when a preset is picked and when the typed hex is valid.
   The native swatch also reports `update:modelValue` while the picker is dragged; `change` waits for the picker to close.
+  An empty value shows a black swatch; confirming black in the picker sets `#000000`.
 - `name` is the name of the hex box, so a plain form posts the value. The swatch and the presets are not posted.
 - `status="error"` (or a form item in the error state) draws the box in the danger colour. The invalid message is shown
   with the status, not instead of it.
@@ -64,7 +65,7 @@ For a setting that is a colour: a brand colour, a menu colour, a category colour
 ## Parts
 
 - The swatch is a native colour input styled as a square, labelled "Choose a color". It opens the system picker.
-- The hex box has `autocomplete="off"`, `spellcheck="false"` and `maxlength="7"`.
+- The hex box has `autocomplete="off"` and `spellcheck="false"`. It has no `maxlength`, which would cut a pasted ` #AbCdEf ` before it is read.
 - `presets` is a list of hex colours. Each is a radio in a radio group named "Preset colors". The preset that equals the
   value shows a ring and a check mark, so the state never relies on colour alone. The check mark is black or white,
   whichever reads better on that colour. A preset that is not a hex colour is left out.
@@ -79,7 +80,7 @@ For a setting that is a colour: a brand colour, a menu colour, a category colour
 
 The hex box alone posts its value. The swatch, the presets, the live contrast line and the error message are wired by Alpine
 (`ispaColorInput`); the first render already shows the contrast line and the checked preset. The root raises the DOM event
-`ispa-color-change` with `detail.value`.
+`ispa-color-change` with `detail.value`, for each step while the picker is dragged; the hex box gets one native `change` when it closes.
 
 ## Expressive
 

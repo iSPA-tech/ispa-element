@@ -44,7 +44,8 @@ screen reader all work on that single field; the boxes are decoration behind it.
   cut to `length`. So "12 34-56" pasted into a 6-digit field gives `123456`.
 - The field has `autocomplete="one-time-code"`, so a phone offers the code it just received.
 - `complete` fires once when the code reaches `length`, and again only after the value has changed and been
-  completed again.
+  completed again, by the person or by the page: a page that clears the code after a failed check gets `complete` for the same code again.
+  In Blade, a page that sets the field's value from its own script dispatches an `input` event on it.
 - `masked` shows a dot in each box; the field's value is still the real code.
 - `name` posts the whole code with a form; `invalid` marks the field and its boxes; `disabled` locks it; `label` names
   the field for a screen reader (default "Verification code").

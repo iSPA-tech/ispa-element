@@ -15,6 +15,7 @@ export type OtpOptions = {
  * letters upper-cased in alphanumeric mode, cut to `length`), written back to the input and drawn in the boxes; the
  * box that takes the next character gets `data-active="true"` while the input has focus. Raises `ispa-otp-complete`
  * (`detail: { value }`) once per finished code: again only after the value was edited and finished again.
+ * A page that clears the field itself dispatches `input` on it, so the boxes and the next completion follow.
  */
 export function ispaOtp(options: OtpOptions = {}) {
   const length = Number.isFinite(options.length) ? Math.max(0, Math.floor(options.length as number)) : 6

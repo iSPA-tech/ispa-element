@@ -28,7 +28,6 @@ describe('IColorInput', () => {
     const box = hex(w)
     expect(box.attributes('aria-label')).toBe('Hex color code')
     expect(box.attributes('name')).toBe('brand')
-    expect(box.attributes('maxlength')).toBe('7')
     expect(box.attributes('autocomplete')).toBe('off')
     expect(box.attributes('spellcheck')).toBe('false')
     expect(box.attributes('placeholder')).toBe('#000000')
@@ -90,6 +89,15 @@ describe('IColorInput', () => {
     expect(w.emitted('change')).toBeUndefined()
     await swatch(w).trigger('change')
     expect(w.emitted('change')).toHaveLength(1)
+  })
+
+  it('takes black from the swatch when there was no colour, and a pasted colour with spaces', async () => {
+    const w = mountIt({ modelValue: '' })
+    await swatch(w).trigger('change')
+    expect(w.emitted('update:modelValue')).toEqual([['#000000']])
+    expect(w.emitted('change')).toEqual([['#000000']])
+    // No `maxlength`: the browser would cut a pasted ' #AbCdEf ' before it is read.
+    expect(hex(w).attributes('maxlength')).toBeUndefined()
   })
 
   it('follows v-model from outside', async () => {

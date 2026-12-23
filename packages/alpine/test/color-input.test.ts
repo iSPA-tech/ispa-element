@@ -8,7 +8,7 @@ afterEach(() => {
 const PRESETS = ['#81300e', '#1d4ed8', '#9ca3af']
 const html = (value = '#81300e') => `
 <div id="root" x-data="ispaColorInput({ background: '#ffffff', strings: { contrast: 'Contrast {ratio}:1', pass: 'Passes AA', fail: 'Fails AA', invalid: 'Enter a color like #1a2b3c' } })">
-  <input type="color" data-part="swatch" value="${value}" x-on:input="onSwatchInput()">
+  <input type="color" data-part="swatch" value="${value}" x-on:input="onSwatchInput()" x-on:change="onSwatchChange()">
   <span data-part="field"><input type="text" id="hex" value="${value}" x-on:input="onHexInput()" x-on:blur="onHexCommit()" x-on:keydown="onHexKey($event)"></span>
   <p data-part="error" hidden></p>
   <div role="radiogroup">${PRESETS.map((hex, i) => `<button type="button" role="radio" data-part="preset" data-hex="${hex}" aria-checked="${hex === value}" tabindex="${i === 0 ? 0 : -1}" x-on:click="pick('${hex}')" x-on:keydown="onPresetKey($event, ${i})"></button>`).join('')}</div>
@@ -103,5 +103,22 @@ describe('ispaColorInput', () => {
     swatch.dispatchEvent(new Event('input', { bubbles: true }))
     await flush()
     expect(hex().value).toBe('#102030')
+  })
+
+  it('the hex box hears one change when the picker closes, not one for each step, and black counts from empty', async () => {
+    await mount(html(''))
+    const swatch = document.querySelector('[data-part="swatch"]') as HTMLInputElement
+    let changes = 0
+    hex().addEventListener('change', () => changes++)
+    for (const color of ['#102030', '#112233']) {
+      swatch.value = color
+      swatch.dispatchEvent(new Event('input', { bubbles: true }))
+    }
+    expect(changes).toBe(0)
+    swatch.dispatchEvent(new Event('change', { bubbles: true }))
+    expect(changes).toBe(1)
+    await type('', 'blur')
+    swatch.dispatchEvent(new Event('change', { bubbles: true }))
+    expect(hex().value).toBe('#000000')
   })
 })

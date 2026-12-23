@@ -32,7 +32,7 @@ class ColorInputTest extends TestCase
         $this->assertSame('brand', $box->getAttribute('name'));
         $this->assertSame('#81300e', $box->getAttribute('value'));
         $this->assertSame('Hex color code', $box->getAttribute('aria-label'));
-        $this->assertSame('7', $box->getAttribute('maxlength'));
+        $this->assertSame('', $box->getAttribute('maxlength'));
         $this->assertSame('off', $box->getAttribute('autocomplete'));
         $this->assertSame('false', $box->getAttribute('spellcheck'));
         $this->assertSame('#000000', $box->getAttribute('placeholder'));
