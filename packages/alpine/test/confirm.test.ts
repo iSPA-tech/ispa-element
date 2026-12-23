@@ -132,4 +132,18 @@ describe('x-ispa-confirm', () => {
     await flush()
     expect(reached).toEqual([false])
   })
+
+  it('takes a one-word message as text when the page has no such name, and as data when it has', async () => {
+    const host = await mount('<div x-data="{ question: \'Archive it?\' }"><button type="button" id="word" x-ispa-confirm="Delete">x</button><button type="button" id="name" x-ispa-confirm="question">x</button></div>')
+    host.querySelector<HTMLElement>('#word')!.click()
+    await flush()
+    expect(button('content').textContent).toBe('Delete')
+    button('cancel').click()
+    await flush()
+    host.querySelector<HTMLElement>('#name')!.click()
+    await flush()
+    expect(button('content').textContent).toBe('Archive it?')
+    button('cancel').click()
+    await flush()
+  })
 })

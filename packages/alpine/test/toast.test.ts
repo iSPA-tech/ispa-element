@@ -1,6 +1,8 @@
+import './dialog-polyfill.ts'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { toast, toastQueue } from '../src/index.ts'
 import { mount, flush } from './alpine.ts'
+import { confirmDialog } from '../src/confirm.ts'
 
 afterEach(() => {
   toastQueue().clear()
@@ -99,5 +101,43 @@ describe('ispaToast', () => {
     host.querySelector<HTMLElement>('#raise')!.click()
     await flush()
     expect(host.querySelector('[data-part="toast"]')!.getAttribute('data-variant')).toBe('warning')
+  })
+
+  it('moves into the modal dialog on top and back, also when the dialog leaves the page', async () => {
+    await mount(hostMarkup)
+    const el = document.querySelector<HTMLElement>('[x-data="ispaToast()"]')!
+    const home = el.parentNode
+    const dialog = document.createElement('dialog')
+    document.body.append(dialog)
+    dialog.setAttribute('open', '')
+    await flush()
+    expect(el.parentNode).toBe(dialog)
+    toast.error('Could not save', 0)
+    await flush()
+    expect(dialog.querySelectorAll('[data-part="toast"]').length).toBeGreaterThan(0)
+    dialog.removeAttribute('open')
+    await flush()
+    expect(el.parentNode).toBe(home)
+    // `$ispaConfirm` removes its dialog in the same moment it closes.
+    const answer = confirmDialog({ content: 'Sure?' })
+    await flush()
+    expect(el.closest('dialog')).not.toBeNull()
+    document.querySelector<HTMLElement>('.i-confirm [data-part="cancel"]')!.click()
+    await answer
+    await flush()
+    expect(el.parentNode).toBe(home)
+    toast.info('Still here', 0)
+    await flush()
+    expect(el.textContent).toContain('Still here')
+  })
+
+  it('announces every message of one tick', async () => {
+    const host = await mount(hostMarkup)
+    toast.success('First saved', 0)
+    toast.info('Second thing', 0)
+    await flush()
+    const region = host.querySelector('[aria-live="polite"]')!
+    expect(region.textContent).toBe('First saved')
+    await vi.waitFor(() => expect(region.textContent).toBe('Second thing'))
   })
 })

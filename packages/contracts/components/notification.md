@@ -65,7 +65,10 @@ notification.destroy()
 ## Behavior
 
 - At most eight show; a ninth removes the oldest.
-- The timer stops while the pointer is over a notification or the focus is inside it.
+- The timer stops while the pointer is over a notification or the focus is inside it, each on its own.
+- While a modal dialog is open the host lives inside the dialog on top (as a manual popover, so the dialog's box neither moves
+  nor cuts it) and goes back when it closes. Everything outside an open modal dialog is covered and inert, so this is what
+  keeps a message raised by a failed save readable and its buttons usable. Escape on a message does not close the dialog.
 - Escape dismisses the notification that holds the focus, and the focus moves to the next one, or back to where
   it was before.
 - On a phone every placement is full width, at the top or the bottom.
@@ -73,7 +76,7 @@ notification.destroy()
 ## Accessibility
 
 Two hidden live regions announce each notification once: `error` assertively, the others politely. The
-announcement is the title followed by the description.
+announcement is the title followed by the description. Several raised together are announced one after the other.
 
 ## Expressive
 

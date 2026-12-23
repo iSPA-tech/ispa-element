@@ -1,4 +1,5 @@
-import { CLOSE_ICON, STATUS_ICONS, createToastQueue, type Toast, type ToastQueue, type ToastVariant } from '@ispa-tech/element-core'
+import { CLOSE_ICON, STATUS_ICONS, createAnnouncer, createToastQueue, type Toast, type ToastQueue, type ToastVariant } from '@ispa-tech/element-core'
+import { followDialogs } from './message-host.ts'
 import { uiString } from './strings.ts'
 
 export type NotificationType = 'default' | 'info' | 'success' | 'warning' | 'danger'
@@ -40,7 +41,7 @@ export function notificationQueue(): ToastQueue<Content> {
 // Literal class names, as the Vue `i-notification` carries them. A site's Tailwind build does not read this package's
 // code: `classes.txt` (see classes.ts) lists them.
 export const NOTIFICATION_CLASSES = {
-  host: 'i-notification pointer-events-none fixed inset-0 z-2000',
+  host: 'i-notification pointer-events-none fixed inset-0 z-2000 m-0 h-auto w-auto border-0 bg-transparent overflow-visible p-0',
   announcer: 'sr-only',
   stack: 'absolute flex flex-col gap-2 p-4 sm:w-104 sm:max-w-full inset-x-0 top-0 sm:left-auto',
   item: 'pointer-events-auto flex animate-slide-in items-start gap-3 rounded-lg bg-surface p-4 text-sm text-ink shadow-lg inset-ring inset-ring-border expressive:[animation-duration:280ms] depth:bg-glass depth:backdrop-blur-md depth:inset-ring-glass-line depth:shadow-lift',
@@ -106,10 +107,13 @@ function build(item: Item, queue: ToastQueue<Content>): HTMLElement {
   // The timer of a notification stops while the pointer or the focus is on it; Escape dismisses the one in focus.
   el.addEventListener('mouseenter', () => queue.pause(item.id))
   el.addEventListener('mouseleave', () => queue.resume(item.id))
-  el.addEventListener('focusin', () => queue.pause(item.id))
-  el.addEventListener('focusout', () => queue.resume(item.id))
+  el.addEventListener('focusin', () => queue.pause(item.id, 'focus'))
+  el.addEventListener('focusout', () => queue.resume(item.id, 'focus'))
   el.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') queue.dismiss(item.id)
+    if (event.key !== 'Escape') return
+    // Used up here: a dialog the notification is shown in stays open.
+    event.preventDefault()
+    queue.dismiss(item.id)
   })
   return el
 }
@@ -150,21 +154,20 @@ function makeHost(queue: ToastQueue<Content>) {
     if (from instanceof HTMLElement && !host.contains(from)) returnTo = from
   })
 
+  const sayPolite = createAnnouncer((words) => (polite.textContent = words))
+  const sayAssertive = createAnnouncer((words) => (assertive.textContent = words))
   const announce = (item: Item) => {
-    const region = item.variant === 'danger' ? assertive : polite
-    const words = [item.content.title, item.content.description].filter(Boolean).join('. ')
-    if (region.textContent === words) {
-      // The same words again: empty the region first, or nothing is announced.
-      region.textContent = ''
-      setTimeout(() => (region.textContent = words), 20)
-    } else region.textContent = words
+    ;(item.variant === 'danger' ? sayAssertive : sayPolite).say([item.content.title, item.content.description].filter(Boolean).join('. '))
   }
+  const stopFollowing = followDialogs(host, () => {
+    for (const [id, entry] of elements) if (!entry.el.contains(document.activeElement)) queue.resume(id, 'focus')
+  })
 
   const unsubscribe = queue.subscribe((list) => {
     const active = document.activeElement
     const order = Array.from(elements.keys())
     const focused = order.findIndex((id) => elements.get(id)!.el.contains(active))
-    const leaving = focused >= 0 && !list.some((item) => item.id === order[focused]) ? focused : -1
+    const replaced = new Set<string>()
 
     for (const [id, entry] of elements) {
       if (list.some((item) => item.id === id)) continue
@@ -177,6 +180,7 @@ function makeHost(queue: ToastQueue<Content>) {
       if (entry && entry.content !== item.content) {
         const next = build(item, queue)
         entry.el.replaceWith(next)
+        replaced.add(item.id)
         entry = { el: next, content: item.content }
         elements.set(item.id, entry)
       } else if (!entry) {
@@ -186,8 +190,10 @@ function makeHost(queue: ToastQueue<Content>) {
       if (stack.children[index] !== entry.el) stack.insertBefore(entry.el, stack.children[index] ?? null)
     })
 
-    if (leaving >= 0) {
-      const target = list[leaving] ?? list[leaving - 1]
+    // The notification that had the focus was replaced or is gone: the new one, else the one that took the place, else the one before.
+    const same = focused >= 0 ? list.find((item) => item.id === order[focused]) : undefined
+    if (focused >= 0 && (!same || replaced.has(same.id))) {
+      const target = same ?? list[focused] ?? list[focused - 1]
       if (target) elements.get(target.id)?.el.querySelector<HTMLElement>('[data-part="dismiss"]')?.focus()
       else {
         const back = returnTo
@@ -202,9 +208,19 @@ function makeHost(queue: ToastQueue<Content>) {
       announced.set(item.id, item.content)
       announce(item)
     }
+    // A new element has not seen the pointer yet: it reports it when the pointer is over it.
+    for (const id of replaced) queue.resume(id, 'pointer')
   })
 
-  return { host, stop: unsubscribe }
+  return {
+    host,
+    stop: () => {
+      unsubscribe()
+      stopFollowing()
+      sayPolite.stop()
+      sayAssertive.stop()
+    },
+  }
 }
 
 let current: ReturnType<typeof makeHost> | null = null

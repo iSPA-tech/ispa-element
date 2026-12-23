@@ -227,4 +227,37 @@ describe('ispaDialog', () => {
     await flush()
     expect(document.body.style.overflow).toBe('auto')
   })
+
+  it('a dialog the browser closed in spite of the page is shown again, and can be closed and opened later', async () => {
+    await mount(`${opener('a')}${dialogMarkup('a', "{ event: 'cancel', keyboard: false }")}`)
+    click(document.getElementById('open-a'))
+    await flush()
+    const key = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+    dialog('a').dispatchEvent(key)
+    expect(key.defaultPrevented).toBe(true)
+    // The second Escape in the browser: a `cancel` that cannot be prevented, then `close`.
+    dialog('a').dispatchEvent(new Event('cancel'))
+    dialog('a').close()
+    await flush()
+    expect(isOpen('a')).toBe(true)
+    click(part('a', 'cancel'))
+    await flush()
+    expect(isOpen('a')).toBe(false)
+    expect(document.body.style.overflow).toBe('')
+    click(document.getElementById('open-a'))
+    await flush()
+    expect(isOpen('a')).toBe(true)
+  })
+
+  it('a native close without a cancel raises the request and releases the page', async () => {
+    const host = await mount(`${opener('a')}${dialogMarkup('a')}`)
+    const seen: string[] = []
+    for (const name of ['ispa-cancel', 'ispa-after-close']) host.addEventListener(name, () => seen.push(name))
+    click(document.getElementById('open-a'))
+    await flush()
+    dialog('a').close()
+    await flush()
+    expect(seen).toEqual(['ispa-cancel', 'ispa-after-close'])
+    expect(document.body.style.overflow).toBe('')
+  })
 })

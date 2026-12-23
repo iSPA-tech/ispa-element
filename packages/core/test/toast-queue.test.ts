@@ -29,6 +29,30 @@ describe('createToastQueue', () => {
     expect(seenSmall.contents).toEqual(['s2', 's3'])
   })
 
+  it('the pointer and the focus hold a toast independently, and a replace by key keeps the hold', () => {
+    const queue = createToastQueue()
+    const seen = listen(queue)
+    const id = queue.push(input('Deleted', { duration: 1, key: 'k' }))
+    queue.pause(id, 'focus')
+    queue.pause(id)
+    queue.resume(id)
+    vi.advanceTimersByTime(5000)
+    expect(seen.contents).toEqual(['Deleted'])
+    queue.push(input('Replaced', { duration: 1, key: 'k' }))
+    vi.advanceTimersByTime(5000)
+    expect(seen.contents).toEqual(['Replaced'])
+    queue.resume(id, 'focus')
+    vi.advanceTimersByTime(1000)
+    expect(seen.contents).toEqual([])
+    // The hold ends with the toast: a new one under the same key leaves by itself.
+    queue.push(input('Kept', { duration: 1, key: 'k' }))
+    queue.pause(id)
+    queue.dismiss(id)
+    queue.push(input('New', { duration: 1, key: 'k' }))
+    vi.advanceTimersByTime(1000)
+    expect(seen.contents).toEqual([])
+  })
+
   it('same key replaces', () => {
     const queue = createToastQueue()
     const seen = listen(queue)

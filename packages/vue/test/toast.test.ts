@@ -340,11 +340,10 @@ describe('message and IToast', () => {
     })
   })
 
-  it('has one root element, so attributes fall through to the host', () => {
+  it('passes attributes to the host', () => {
     const w = mountHost({ attrs: { class: 'print:hidden', 'data-testid': 'toasts' } })
-    expect(w.element.tagName).toBe('DIV')
-    expect(w.classes()).toEqual(expect.arrayContaining(['i-toast', 'print:hidden']))
-    expect(w.attributes('data-testid')).toBe('toasts')
+    expect(w.get('.i-toast').classes()).toEqual(expect.arrayContaining(['i-toast', 'print:hidden']))
+    expect(w.get('.i-toast').attributes('data-testid')).toBe('toasts')
   })
 
   describe('action', () => {
@@ -414,5 +413,49 @@ describe('message and IToast', () => {
 
   it('toast matches its contract', () => {
     expectContract(IToast, 'toast')
+  })
+
+  it('moves into the modal dialog on top, where it can be used, and back', async () => {
+    const w = mountHost()
+    const el = document.querySelector<HTMLElement>('.i-toast')!
+    const home = el.parentNode
+    const dialog = document.createElement('dialog')
+    document.body.append(dialog)
+    dialog.setAttribute('open', '')
+    await vi.waitFor(() => expect(el.parentNode).toBe(dialog))
+    message.error('Could not save', 0)
+    await flushPromises()
+    expect(dialog.querySelectorAll('[data-part="toast"]')).toHaveLength(1)
+    // Escape on it is for the message, not for the dialog.
+    const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+    dialog.querySelector('[data-part="toast"]')!.dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(true)
+    // The dialog leaves the page with the host in it: the host comes back all the same.
+    dialog.removeAttribute('open')
+    dialog.remove()
+    await vi.waitFor(() => expect(el.parentNode).toBe(home))
+    expect(w.exists()).toBe(true)
+  })
+
+  it('announces every message of one tick, and keeps a replaced message that holds the focus', async () => {
+    const w = mountHost()
+    message.success('First saved')
+    message.info('Second thing')
+    const region = () => w.get('[aria-live="polite"]').text()
+    await flushPromises()
+    expect(region()).toBe('First saved')
+    vi.advanceTimersByTime(150)
+    await flushPromises()
+    expect(region()).toBe('Second thing')
+    message.destroy()
+    message.info({ content: 'Deleted', key: 'k', action: { label: 'Undo' } })
+    await flushPromises()
+    w.get<HTMLElement>('[data-part="action"]').element.focus()
+    message.success({ content: 'Restored', key: 'k', duration: 1 })
+    await flushPromises()
+    expect(document.activeElement).toBe(w.get('[data-part="dismiss"]').element)
+    vi.advanceTimersByTime(5000)
+    await flushPromises()
+    expect(texts(w)).toEqual(['Restored'])
   })
 })

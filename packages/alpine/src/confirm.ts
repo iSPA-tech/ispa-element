@@ -1,6 +1,7 @@
 import { STATUS_ICONS } from '@ispa-tech/element-core'
 import type { DirectiveCallback } from 'alpinejs'
 import { onEscape, openLayer, isTopmost } from './layers.ts'
+import { bringHostsHome } from './message-host.ts'
 import { uiString } from './strings.ts'
 
 /** The options of `$ispaConfirm`. A string only: the text goes in as text, never as markup. */
@@ -137,6 +138,7 @@ export function confirmDialog(options: ConfirmOptions = {}): Promise<boolean> {
       stopEscape()
       release()
       if (dialog.hasAttribute('open')) dialog.close()
+      bringHostsHome(dialog)
       dialog.remove()
       if (returnTo?.isConnected) returnTo.focus()
       resolve(answer)
@@ -162,6 +164,8 @@ export function confirmDialog(options: ConfirmOptions = {}): Promise<boolean> {
       event.preventDefault()
       if (isTopmost(dialog)) settle(false)
     })
+    // The browser closed it in spite of that: the answer is no.
+    dialog.addEventListener('close', () => settle(false))
     dialog.showModal()
     release = openLayer(dialog)
     stopEscape = onEscape(dialog, () => settle(false))
@@ -185,7 +189,9 @@ export const confirmDirective: DirectiveCallback = (el, { expression, modifiers 
   const message = (): string => {
     const source = expression.trim()
     if (QUOTED.test(source) || PATH.test(source)) {
-      const value = evaluate(source)
+      // One word may be a name of the page's data or the message itself ("Delete"): `typeof` is safe for a name that does not exist.
+      const known = QUOTED.test(source) || evaluate(`typeof ${source.split('.')[0]!}`) !== 'undefined'
+      const value = known ? evaluate(source) : null
       if (typeof value === 'string') return value
     }
     return source
