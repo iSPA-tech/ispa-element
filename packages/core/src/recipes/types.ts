@@ -9,35 +9,56 @@ export interface RecipePart {
   reset?: 'button'
 }
 
+/** Utilities on the block (a plain string), or on the block and its parts. */
+export type RecipeStyle = string | { root?: string; parts?: Record<string, string> }
+
+/** A style that a part has only while its parent, the block, is in a state: the last child, or with a `data-state`. */
+export interface RecipeNested {
+  /** The state as a selector on the block, for example `:last-child`. */
+  parent: string
+  part: string
+  /** The utility the part gets in that state. */
+  apply: string
+  /** The same as one class for the markup, `[<parent>>&]:<apply>`. Written out, because Tailwind finds classes as literal text. */
+  utility: string
+  /** Only when this flag is on. */
+  flag?: string
+}
+
 export interface Recipe {
   /** The BEM block, for example `ispa-badge`. */
   block: string
   /** Utilities on the block element. */
   root: string
   parts: Record<string, RecipePart>
-  /** Variant name, then value, then the utilities on the block. */
-  variants: Record<string, Record<string, string>>
+  /** Variant name, then value, then its utilities. */
+  variants: Record<string, Record<string, RecipeStyle>>
   /** The value of each variant when none or an unknown one is asked for. */
   defaults: Record<string, string>
   /** Modifiers that are on or off. */
-  flags?: Record<string, { root?: string; parts?: Record<string, string> }>
+  flags?: Record<string, RecipeStyle>
+  nested?: RecipeNested[]
 }
+
+export const recipeStyle = (style: RecipeStyle) => (typeof style === 'string' ? { root: style } : style) as { root?: string; parts?: Record<string, string> }
 
 /** The name when the variant has it, else the default one. The value can come from data, so `constructor` is not a name. */
 export function recipeValue(recipe: Recipe, variant: string, asked: unknown): string {
   return typeof asked === 'string' && Object.hasOwn(recipe.variants[variant] ?? {}, asked) ? asked : recipe.defaults[variant]!
 }
 
-/** The utilities for one use of a component: a value for each variant, and `true` for each flag that is on. */
+/** The utilities for one use of a component: a value for each variant (`false` for none at all), and `true` for each flag that is on. */
 export function recipeClasses(recipe: Recipe, picked: Record<string, string | boolean | null | undefined> = {}): { root: string; parts: Record<string, string> } {
   const root = [recipe.root]
   const parts = Object.fromEntries(Object.entries(recipe.parts).map(([name, part]) => [name, [part.base]]))
-  for (const variant of Object.keys(recipe.variants)) root.push(recipe.variants[variant]![recipeValue(recipe, variant, picked[variant])]!)
-  for (const [name, flag] of Object.entries(recipe.flags ?? {})) {
-    if (picked[name] !== true) continue
-    if (flag.root) root.push(flag.root)
-    for (const [part, classes] of Object.entries(flag.parts ?? {})) parts[part]?.push(classes)
+  const add = (style: RecipeStyle) => {
+    const { root: onBlock, parts: onParts } = recipeStyle(style)
+    root.push(onBlock ?? '')
+    for (const [part, classes] of Object.entries(onParts ?? {})) parts[part]?.push(classes)
   }
+  for (const variant of Object.keys(recipe.variants)) if (picked[variant] !== false) add(recipe.variants[variant]![recipeValue(recipe, variant, picked[variant])]!)
+  for (const [name, flag] of Object.entries(recipe.flags ?? {})) if (picked[name] === true) add(flag)
+  for (const { part, utility, flag } of recipe.nested ?? []) if (!flag || picked[flag] === true) parts[part]?.push(utility)
   const join = (list: string[]) => list.filter(Boolean).join(' ')
   return { root: join(root), parts: Object.fromEntries(Object.entries(parts).map(([name, list]) => [name, join(list)])) }
 }

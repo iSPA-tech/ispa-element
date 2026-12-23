@@ -67,5 +67,6 @@ export { moveItem, pointerTarget, slideOffset, sortableIdle, sortableKeys, start
 export { cssColor, safeHref } from './safe.ts'
 export { followTopDialog, raiseHost } from './top-dialog.ts'
 export { createAnnouncer } from './announcer.ts'
-export { recipeClasses, recipeValue, type Recipe, type RecipePart } from './recipes/types.ts'
+export { recipeClasses, recipeStyle, recipeValue, type Recipe, type RecipeNested, type RecipePart, type RecipeStyle } from './recipes/types.ts'
 export { badgeRecipe } from './recipes/badge.ts'
+export { timelineItemRecipe, timelineRecipe } from './recipes/timeline.ts'

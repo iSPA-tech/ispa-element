@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { badgeRecipe, recipeClasses, recipeValue } from '../src/index.ts'
+import { badgeRecipe, recipeClasses, recipeValue, timelineItemRecipe } from '../src/index.ts'
 
 describe('recipeClasses', () => {
   it('falls back to the default of each variant for an unknown value', () => {
@@ -15,5 +15,25 @@ describe('recipeClasses', () => {
     expect(root.split(' ')).toEqual(expect.arrayContaining(['bg-primary-soft', 'px-3', 'pr-1']))
     expect(root.split(' ')).not.toContain('pl-2')
     expect(recipeClasses(badgeRecipe, { size: 'lg', 'dot-lg': true }).parts.dot).toBe('-ml-0.5 mr-1.5 size-2.5')
+  })
+})
+
+describe('timelineItemRecipe', () => {
+  const dot = (picked: Record<string, string | boolean>) => recipeClasses(timelineItemRecipe, picked).parts.dot!.split(' ')
+
+  it('puts the colour on the dot, and blue for an unknown name', () => {
+    expect(dot({ color: 'green' })).toContain('bg-green-500')
+    expect(dot({ color: 'nope' })).toContain('bg-blue-500')
+    expect(recipeClasses(timelineItemRecipe, { color: 'green' }).root).not.toContain('bg-')
+  })
+
+  it('has no colour with `false`, and the progress colours only with the flag', () => {
+    expect(dot({ color: false }).filter((c) => c.includes('bg-'))).toEqual([])
+    expect(dot({ color: false, progress: true })).toEqual(expect.arrayContaining(['bg-base-300', '[[data-state=lit]>&]:bg-primary']))
+    expect(dot({ color: 'blue' }).join(' ')).not.toContain('data-state')
+  })
+
+  it('writes the nested class the way Tailwind reads it', () => {
+    for (const { parent, apply, utility } of timelineItemRecipe.nested!) expect(utility).toBe(`[${parent}>&]:${apply}`)
   })
 })
