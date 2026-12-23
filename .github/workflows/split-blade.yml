@@ -5,8 +5,7 @@ name: Split Blade package
 # here (v2.0.0-alpha.N, later vYYYY.M.N) becomes the same tag there, which Packagist publishes as a version.
 #
 # Uses the secret ELEMENT_BLADE_DEPLOY_KEY: the private half of a deploy key with write access on
-# iSPA-tech/element-blade. Without it the job only prints a notice, and the mirror is pushed by hand, the way
-# iSPA CMS releases are pushed from a maintainer's machine:
+# iSPA-tech/element-blade (set 2026-12-23). Without it the job only prints a notice, and the mirror is pushed by hand:
 #   s=$(git subtree split --prefix packages/blade <ref>)
 #   git push git@github.com:iSPA-tech/element-blade.git "${s}:refs/heads/main"      # or "${s}:refs/tags/<tag>"
 
