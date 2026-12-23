@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { badgeRecipe, recipeClasses, recipeValue, timelineItemRecipe } from '../src/index.ts'
+import { badgeRecipe, bemClasses, recipeClasses, recipeValue, timelineItemRecipe } from '../src/index.ts'
 
 describe('recipeClasses', () => {
   it('falls back to the default of each variant for an unknown value', () => {
@@ -35,5 +35,18 @@ describe('timelineItemRecipe', () => {
 
   it('writes the nested class the way Tailwind reads it', () => {
     for (const { parent, apply, utility } of timelineItemRecipe.nested!) expect(utility).toBe(`[${parent}>&]:${apply}`)
+  })
+})
+
+describe('bemClasses', () => {
+  it('names the block, its modifiers and only the parts a modifier changes', () => {
+    const { root, parts } = bemClasses(badgeRecipe, { variant: 'danger', size: 'nope', dot: true })
+    expect(root).toBe('ispa-badge ispa-badge--danger ispa-badge--md ispa-badge--dot')
+    expect(parts.dot).toBe('ispa-badge__dot ispa-badge__dot--dot')
+    expect(parts.remove).toBe('ispa-badge__remove')
+  })
+
+  it('leaves a variant out that is switched off', () => {
+    expect(bemClasses(timelineItemRecipe, { color: false, progress: true }).root).toBe('ispa-timeline-item ispa-timeline-item--progress')
   })
 })

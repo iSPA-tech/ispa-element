@@ -6,7 +6,7 @@
   Docs: https://element.ispa.io/components/date-picker
 -->
 <script setup lang="ts">
-import { addDays, compareDay, formatDate, parseDate, startOfDay, type Picker } from '@ispa-tech/element-core'
+import { addDays, datePickerRecipe, formatDate, parseDate, pickerRecipe, recipeClasses, startOfDay, type Picker } from '@ispa-tech/element-core'
 import { computed, nextTick, ref, watch, type PropType } from 'vue'
 import { NATIVE_CONTROL_RESET } from '../control-size'
 import CalendarPanel from '../pickers/calendar-panel.vue'
@@ -149,7 +149,9 @@ const state = computed(() => props.status || field.status())
 const placeholder = computed(() => props.placeholder || t('ispa.datepicker.placeholder', 'Select date'))
 const shownTime = computed(() => draft.value ?? committed.value)
 const selected = computed(() => (timeConfig.value ? draft.value : committed.value))
-const BUTTON = 'min-h-7 cursor-pointer rounded-md px-2 text-sm outline-none focus-visible:outline-2 focus-visible:outline-focus'
+const look = recipeClasses(datePickerRecipe).parts
+const inputClass = recipeClasses(pickerRecipe).parts.input
+const width = recipeClasses(datePickerRecipe, { sized: true }).root
 defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(), open: () => setOpen(true), close: () => setOpen(false), input })
 </script>
 
@@ -162,7 +164,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
     :page-class="rootAttrs.class"
     :class="rootAttrs.class"
     :style="rootAttrs.style"
-    width="w-48"
+    :width="width"
     :can-clear="allowClear && committed !== null && !disabled"
     :clear-label="t('ispa.datepicker.clear', 'Clear')"
     @update:open="setOpen"
@@ -174,8 +176,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
       <input
         :id="field.id()"
         ref="input"
-        class="h-full min-w-0 flex-1 bg-transparent p-0 text-inherit outline-none placeholder:text-ink-faint disabled:cursor-not-allowed"
-        :class="NATIVE_CONTROL_RESET"
+        :class="[inputClass, NATIVE_CONTROL_RESET]"
         v-bind="inputAttrs"
         v-model="text"
         type="text"
@@ -196,12 +197,12 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
     </template>
     <template v-if="$slots.suffixIcon" #suffix><slot name="suffixIcon" /></template>
     <template #panel>
-      <div v-if="ready" class="flex flex-wrap gap-3">
-        <div v-if="presets.length" class="flex min-w-24 flex-col gap-1" role="group" :aria-label="t('ispa.datepicker.presets', 'Presets')" data-part="presets">
-          <button v-for="preset in presets" :key="preset.label" type="button" :class="[BUTTON, 'text-left text-primary-ink hover:bg-primary-soft']" data-part="preset" @click="usePreset(preset)">{{ preset.label }}</button>
+      <div v-if="ready" :class="look.body">
+        <div v-if="presets.length" :class="look.presets" role="group" :aria-label="t('ispa.datepicker.presets', 'Presets')" data-part="presets">
+          <button v-for="preset in presets" :key="preset.label" type="button" :class="look.preset" data-part="preset" @click="usePreset(preset)">{{ preset.label }}</button>
         </div>
-        <div class="flex flex-col">
-          <div class="flex flex-wrap gap-3">
+        <div :class="look.main">
+          <div :class="look.panels">
             <CalendarPanel
               ref="calendar"
               v-model:view-date="viewDate"
@@ -223,10 +224,10 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
               @change="draft = $event"
             />
           </div>
-          <div class="mt-2 flex items-center justify-between border-t border-border pt-2" data-part="footer">
-            <button v-if="picker === 'date'" type="button" :class="[BUTTON, 'text-primary-ink hover:bg-primary-soft']" data-part="today" @click="now">{{ timeConfig ? t('ispa.timepicker.now', 'Now') : t('ispa.datepicker.today', 'Today') }}</button>
+          <div :class="look.footer" data-part="footer">
+            <button v-if="picker === 'date'" type="button" :class="look.today" data-part="today" @click="now">{{ timeConfig ? t('ispa.timepicker.now', 'Now') : t('ispa.datepicker.today', 'Today') }}</button>
             <span v-else />
-            <button v-if="timeConfig" type="button" :class="[BUTTON, 'bg-primary text-on-primary hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50']" :disabled="!(draft ?? committed)" data-part="ok" @click="confirm">{{ t('ispa.datepicker.ok', 'OK') }}</button>
+            <button v-if="timeConfig" type="button" :class="look.ok" :disabled="!(draft ?? committed)" data-part="ok" @click="confirm">{{ t('ispa.datepicker.ok', 'OK') }}</button>
           </div>
         </div>
       </div>

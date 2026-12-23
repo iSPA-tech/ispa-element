@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { addDays, addMonths, addYears, compareDay, dayKey, isSameDay, monthGrid, monthNames, moveDay, quarterOf, weekdayNames, type Picker } from '@ispa-tech/element-core'
+import { addDays, addMonths, addYears, compareDay, dayKey, isSameDay, monthGrid, monthNames, moveDay, pickerCalendarRecipe, pickerCellRecipe, quarterOf, recipeClasses, weekdayNames, type Picker } from '@ispa-tech/element-core'
 import { computed, nextTick, ref, useId, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { focusSoon } from './focus'
@@ -149,64 +149,60 @@ function show(next: Mode) {
 const prevYear = () => go(addYears(props.viewDate, mode.value === 'year' ? -10 : -1))
 const nextYear = () => go(addYears(props.viewDate, mode.value === 'year' ? 10 : 1))
 const decade = computed(() => `${Math.floor(year.value / 10) * 10} - ${Math.floor(year.value / 10) * 10 + 9}`)
-const HEAD = 'flex size-8 cursor-pointer items-center justify-center rounded-md text-ink-muted outline-0 hover:bg-surface-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-focus'
-const LABEL = 'cursor-pointer rounded-md px-2 py-1 text-sm font-semibold text-ink outline-0 hover:text-primary-ink focus-visible:outline-2 focus-visible:outline-focus'
-const CELL = 'flex min-h-8 min-w-0 cursor-pointer items-center justify-center rounded-md text-ink outline-0 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus'
-const dayClass = (d: Date) => [
-  CELL,
-  d.getMonth() !== month.value ? 'text-ink-faint' : null,
-  inRange(d) ? 'bg-primary-soft' : null,
-  props.selected && isSameDay(d, props.selected) || isEdge(d) ? 'bg-primary text-on-primary hover:bg-primary-hover' : null,
-  isSameDay(d, today) ? 'inset-ring inset-ring-primary' : null,
-  blocked(d) ? 'cursor-not-allowed text-ink-faint opacity-50 hover:bg-transparent' : null,
-]
-const cellClass = (c: { date: Date; outside: boolean }) => [
-  CELL,
-  'px-2',
-  c.outside ? 'text-ink-faint' : null,
-  cellSelected(c) ? 'bg-primary text-on-primary hover:bg-primary-hover' : null,
-  cellBlocked(c) ? 'cursor-not-allowed text-ink-faint opacity-50 hover:bg-transparent' : null,
-]
+const columns = computed(() => (quarter.value && mode.value === 'month' ? 'four' : 'three'))
+const look = computed(() => recipeClasses(pickerCalendarRecipe, { columns: columns.value }))
+const dayClass = (d: Date) => {
+  const selected = (!!props.selected && isSameDay(d, props.selected)) || isEdge(d)
+  return recipeClasses(pickerCellRecipe, {
+    idle: !selected,
+    outside: d.getMonth() !== month.value,
+    'in-range': inRange(d),
+    selected,
+    today: isSameDay(d, today),
+    disabled: blocked(d),
+  }).root
+}
+const cellClass = (c: { date: Date; outside: boolean }) => recipeClasses(pickerCellRecipe, { idle: !cellSelected(c), wide: true, outside: c.outside, selected: cellSelected(c), disabled: cellBlocked(c) }).root
 </script>
 
 <template>
-  <div ref="root" class="@container w-[min(17rem,calc(100vw-3.5rem))]" data-part="calendar" :data-mode="mode">
-    <div class="mb-2 flex flex-wrap items-center justify-between gap-1">
-      <span class="flex">
-        <button type="button" :class="[HEAD, '@max-[16rem]:hidden']" :aria-label="mode === 'year' ? t('previous_decade', 'Previous decade') : t('previous_year', 'Previous year')" data-part="prev-year" @click="prevYear">
-          <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5l-5 5 5 5M15 5l-5 5 5 5" /></svg>
+  <div ref="root" :class="look.root" data-part="calendar" :data-mode="mode">
+    <div :class="look.parts.header">
+      <span :class="look.parts.side">
+        <button type="button" :class="look.parts.jump" :aria-label="mode === 'year' ? t('previous_decade', 'Previous decade') : t('previous_year', 'Previous year')" data-part="prev-year" @click="prevYear">
+          <svg :class="look.parts.chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5l-5 5 5 5M15 5l-5 5 5 5" /></svg>
         </button>
-        <button v-if="mode === 'date'" type="button" :class="HEAD" :aria-label="t('previous_month', 'Previous month')" data-part="prev-month" @click="go(addMonths(viewDate, -1))">
-          <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l-5 5 5 5" /></svg>
+        <button v-if="mode === 'date'" type="button" :class="look.parts.step" :aria-label="t('previous_month', 'Previous month')" data-part="prev-month" @click="go(addMonths(viewDate, -1))">
+          <svg :class="look.parts.chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l-5 5 5 5" /></svg>
         </button>
       </span>
-      <span :id="headId" class="flex min-w-0 flex-1 basis-32 items-center justify-center @max-[16rem]:order-last @max-[16rem]:basis-full" aria-live="polite">
+      <span :id="headId" :class="look.parts.title" aria-live="polite">
         <template v-if="mode === 'date'">
-          <button type="button" :class="LABEL" :aria-label="t('choose_month', 'Choose a month')" data-part="month" @click="show('month')">{{ months[month] }}</button>
-          <button type="button" :class="LABEL" :aria-label="t('choose_year', 'Choose a year')" data-part="year" @click="show('year')">{{ year }}</button>
+          <button type="button" :class="look.parts.label" :aria-label="t('choose_month', 'Choose a month')" data-part="month" @click="show('month')">{{ months[month] }}</button>
+          <button type="button" :class="look.parts.label" :aria-label="t('choose_year', 'Choose a year')" data-part="year" @click="show('year')">{{ year }}</button>
         </template>
-        <button v-else-if="mode === 'month'" type="button" :class="LABEL" :aria-label="t('choose_year', 'Choose a year')" data-part="year" @click="show('year')">{{ year }}</button>
-        <span v-else class="px-2 py-1 text-sm font-semibold text-ink" data-part="decade">{{ decade }}</span>
+        <button v-else-if="mode === 'month'" type="button" :class="look.parts.label" :aria-label="t('choose_year', 'Choose a year')" data-part="year" @click="show('year')">{{ year }}</button>
+        <span v-else :class="look.parts.decade" data-part="decade">{{ decade }}</span>
       </span>
-      <span class="flex">
-        <button v-if="mode === 'date'" type="button" :class="HEAD" :aria-label="t('next_month', 'Next month')" data-part="next-month" @click="go(addMonths(viewDate, 1))">
-          <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5l5 5-5 5" /></svg>
+      <span :class="look.parts.side">
+        <button v-if="mode === 'date'" type="button" :class="look.parts.step" :aria-label="t('next_month', 'Next month')" data-part="next-month" @click="go(addMonths(viewDate, 1))">
+          <svg :class="look.parts.chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5l5 5-5 5" /></svg>
         </button>
-        <button type="button" :class="[HEAD, '@max-[16rem]:hidden']" :aria-label="mode === 'year' ? t('next_decade', 'Next decade') : t('next_year', 'Next year')" data-part="next-year" @click="nextYear">
-          <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l5 5-5 5M10 5l5 5-5 5" /></svg>
+        <button type="button" :class="look.parts.jump" :aria-label="mode === 'year' ? t('next_decade', 'Next decade') : t('next_year', 'Next year')" data-part="next-year" @click="nextYear">
+          <svg :class="look.parts.chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l5 5-5 5M10 5l5 5-5 5" /></svg>
         </button>
       </span>
     </div>
 
-    <div v-if="mode === 'date'" role="grid" :aria-labelledby="headId" class="grid gap-y-0.5" data-part="grid" @keydown="dayKeydown" @mouseleave="emit('hover', null)">
-      <div role="row" class="grid grid-cols-7">
+    <div v-if="mode === 'date'" role="grid" :aria-labelledby="headId" :class="look.parts.days" data-part="grid" @keydown="dayKeydown" @mouseleave="emit('hover', null)">
+      <div role="row" :class="look.parts.weekdays">
         <!-- Large text in a narrow panel shows the one-letter name: the short names would run into each other. -->
-        <span v-for="(name, i) in weekdays" :key="i" role="columnheader" :aria-label="weekdaysLong[i]" class="flex min-h-8 min-w-0 items-center justify-center text-xs font-medium text-ink-faint">
-          <span class="@max-[16rem]:hidden" data-part="weekday">{{ name }}</span>
-          <span class="hidden @max-[16rem]:inline" aria-hidden="true">{{ weekdaysNarrow[i] }}</span>
+        <span v-for="(name, i) in weekdays" :key="i" role="columnheader" :aria-label="weekdaysLong[i]" :class="look.parts.weekday">
+          <span :class="look.parts['weekday-short']" data-part="weekday">{{ name }}</span>
+          <span :class="look.parts['weekday-narrow']" aria-hidden="true">{{ weekdaysNarrow[i] }}</span>
         </span>
       </div>
-      <div v-for="(row, r) in rows" :key="r" role="row" class="grid grid-cols-7 gap-y-0.5">
+      <div v-for="(row, r) in rows" :key="r" role="row" :class="look.parts.week">
         <div
           v-for="d in row"
           :key="dayKey(d)"
@@ -228,7 +224,7 @@ const cellClass = (c: { date: Date; outside: boolean }) => [
       </div>
     </div>
 
-    <div v-else role="grid" :aria-labelledby="headId" class="grid gap-y-1" :class="quarter && mode === 'month' ? 'grid-cols-4' : 'grid-cols-3'" data-part="grid" @keydown="gridKeydown">
+    <div v-else role="grid" :aria-labelledby="headId" :class="look.parts.cells" data-part="grid" @keydown="gridKeydown">
       <div
         v-for="c in cells"
         :key="c.key"

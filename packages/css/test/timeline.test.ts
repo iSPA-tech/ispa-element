@@ -13,9 +13,9 @@ const rule = (selector: string) => {
 }
 
 it('puts a colour on the dot of the item itself, not on a timeline inside it', () => {
-  expect(rule('.ispa-timeline-item--success > .ispa-timeline-item__dot')['background-color']).toBe('var(--color-success)')
+  expect(rule('.ispa-timeline-item__dot--success')['background-color']).toBe('var(--color-success)')
   // A colour of Tailwind that the tokens do not have is written out.
-  expect(rule('.ispa-timeline-item--blue > .ispa-timeline-item__dot')['background-color']).not.toContain('var(')
+  expect(rule('.ispa-timeline-item__dot--blue')['background-color']).not.toContain('var(')
   for (const selector of css.match(/^\.[^{]*/gm)!) expect(selector).not.toMatch(/item\S* \.ispa/)
 })
 
@@ -31,7 +31,7 @@ it('scales the fill with --fill, full by default', () => {
 })
 
 it('has a transition only for people who did not ask for less motion', () => {
-  const dot = rule('.ispa-timeline-item--progress > .ispa-timeline-item__dot')
+  const dot = rule('.ispa-timeline-item__dot--progress')
   expect(css).toMatch(/prefers-reduced-motion: reduce[^}]*transition-property: none/)
   expect(css).toContain('transition-duration: var(--transition-duration-base)')
   expect(Object.keys(dot).length).toBeGreaterThan(0)

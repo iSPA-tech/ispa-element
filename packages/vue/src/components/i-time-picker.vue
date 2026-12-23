@@ -109,7 +109,7 @@ function clear() {
 
 const state = computed(() => props.status || field.status())
 const placeholder = computed(() => props.placeholder || t('ispa.timepicker.placeholder', 'Select time'))
-const BUTTON = 'min-h-7 cursor-pointer rounded-md px-2 text-sm outline-none focus-visible:outline-2 focus-visible:outline-focus'
+const BUTTON = 'min-h-7 cursor-pointer rounded-md px-2 text-sm outline-0 focus-visible:outline-2 focus-visible:outline-focus'
 defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(), open: () => setOpen(true), close: () => setOpen(false), input })
 </script>
 

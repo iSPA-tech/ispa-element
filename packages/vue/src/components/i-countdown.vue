@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch, type PropType } from 'vue'
-import { countdownTarget, countdownWords, startCountdown, type CountdownResult, type CountdownUnit } from '@ispa-tech/element-core'
+import { countdownRecipe, countdownTarget, countdownWords, recipeClasses, startCountdown, type CountdownResult, type CountdownUnit } from '@ispa-tech/element-core'
 import { useIspaConfig } from '../config'
 
 defineOptions({ name: 'ICountdown' })
@@ -30,6 +30,7 @@ const props = defineProps({
 const emit = defineEmits(['finish'])
 
 const config = useIspaConfig()
+const parts = computed(() => recipeClasses(countdownRecipe, { look: props.look }).parts)
 const tag = computed(() => props.locale || config.locale())
 const text = (key: string, fallback: string) => config.t(`ispa.countdown.${key}`, fallback)
 const name = computed(() => props.label || text('label', 'Countdown'))
@@ -99,25 +100,25 @@ onBeforeUnmount(() => stop?.())
 
 <template>
   <div class="i-countdown" role="timer" :aria-label="name" :data-state="ended ? 'ended' : 'running'" :data-look="look">
-    <div class="relative">
-      <div class="flex flex-wrap gap-2 data-[ended=true]:invisible" :data-ended="ended" aria-hidden="true">
-        <div v-for="u in listed" :key="u" class="flex flex-col items-center gap-1" data-part="unit">
+    <div :class="parts.frame">
+      <div :class="parts.boxes" :data-ended="ended" aria-hidden="true">
+        <div v-for="u in listed" :key="u" :class="parts.unit" data-part="unit">
           <span
             v-if="look === 'flip'"
-            class="relative flex h-16 min-w-14 items-center justify-center overflow-hidden rounded-lg bg-surface-sunken px-2 text-3xl font-semibold tabular-nums text-ink inset-ring inset-ring-border before:absolute before:inset-x-0 before:top-1/2 before:h-px before:bg-border"
+            :class="parts.value"
             data-part="value"
           >
-            <span v-for="(digit, i) in digits(u)" :key="`${i}${digit}`" class="relative inline-block expressive:animate-flip" data-part="digit">{{ digit }}</span>
+            <span v-for="(digit, i) in digits(u)" :key="`${i}${digit}`" :class="parts.digit" data-part="digit">{{ digit }}</span>
           </span>
-          <span v-else class="grid h-14 min-w-14 place-items-center overflow-hidden rounded-lg bg-surface-sunken px-2 text-2xl font-semibold tabular-nums text-ink inset-ring inset-ring-border" data-part="value">
-            <span :key="shown(u)" class="expressive:animate-count">{{ shown(u) }}</span>
+          <span v-else :class="parts.value" data-part="value">
+            <span :key="shown(u)" :class="parts.number">{{ shown(u) }}</span>
           </span>
-          <span class="text-xs text-ink-muted" data-part="unit-label">{{ text(u, WORD[u]) }}</span>
+          <span :class="parts['unit-label']" data-part="unit-label">{{ text(u, WORD[u]) }}</span>
         </div>
       </div>
-      <p v-if="ended" class="absolute inset-0 flex items-center text-lg font-semibold text-ink" data-part="ended">{{ text('ended', 'Ended') }}</p>
+      <p v-if="ended" :class="parts.ended" data-part="ended">{{ text('ended', 'Ended') }}</p>
     </div>
-    <span v-if="!ended" class="sr-only" data-part="summary">{{ spoken }}</span>
-    <p v-if="showDate && iso" class="mt-2 text-sm text-ink-muted" data-part="date"><time :datetime="iso">{{ dateText }}</time></p>
+    <span v-if="!ended" :class="parts.summary" data-part="summary">{{ spoken }}</span>
+    <p v-if="showDate && iso" :class="parts.date" data-part="date"><time :datetime="iso">{{ dateText }}</time></p>
   </div>
 </template>

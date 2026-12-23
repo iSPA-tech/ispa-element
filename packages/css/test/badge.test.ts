@@ -75,6 +75,12 @@ describe('buildRecipeCss', () => {
     expect(await buildRecipeCss(withRoot(utility))).toMatch(/prefers-reduced-motion: reduce\) \{\s+\.ispa-x \{[^}]*(?:animation|transition)-duration: [^;]*!important/)
   })
 
+  it('keeps a part that has a style only under a condition', async () => {
+    const css = await buildRecipeCss({ block: 'ispa-x', root: 'block', parts: { a: { base: 'flex' } }, variants: { look: { on: { parts: { a: 'hover:bg-surface' } }, small: { parts: { a: '@max-[28rem]:hidden' } } } }, defaults: {} })
+    expect(css).toMatch(/hover: hover\) \{\s+\.ispa-x__a--on:hover/)
+    expect(css).toMatch(/@container[^{]+\{\s+\.ispa-x__a--small/)
+  })
+
   it('writes container queries in px', async () => {
     expect(await buildRecipeCss(withRoot('@max-[28rem]:hidden'))).toMatch(/@container [^{]*448px/)
   })
@@ -89,6 +95,15 @@ describe('buildRecipeCss', () => {
     const out = declarations(await buildRecipeCss(withRoot('ring-2 ring-primary')), '.ispa-x')
     expect(out['box-shadow']).toContain('var(--color-primary)')
     expect(out['box-shadow']).not.toContain('--tw')
+  })
+
+  it('writes the ring again where only its colour changes', async () => {
+    const out = await buildRecipeCss(withRoot('inset-ring inset-ring-border hover:inset-ring-primary shadow-lg'))
+    const hover = out.match(/\.ispa-x:hover \{([^}]*)\}/)?.[1]
+    expect(hover).toContain('var(--color-primary)')
+    // The other layers of the shadow stay.
+    expect(hover).toMatch(/0 10px 15px/)
+    expect(declarations(out, '.ispa-x')['box-shadow']).toContain('var(--color-border)')
   })
 
   it('refuses a value that is split over two classes', async () => {

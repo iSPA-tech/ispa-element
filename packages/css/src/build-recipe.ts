@@ -61,8 +61,9 @@ function replaceVars(value: string, pick: (name: string, fallback: string | unde
   return out
 }
 
+// 33554400px is what browsers make of an infinite radius; another large number draws slightly different edges.
 const toPx = (value: string) =>
-  value.replaceAll('calc(infinity * 1px)', '9999px').replace(/(-?[\d.]+)rem\b/g, (_, n: string) => `${Math.round(Number(n) * 16 * 1000) / 1000}px`)
+  value.replaceAll('calc(infinity * 1px)', '33554400px').replace(/(-?[\d.]+)rem\b/g, (_, n: string) => `${Math.round(Number(n) * 16 * 1000) / 1000}px`)
 
 /** The utilities of a recipe that cannot become a rule on a BEM class of its own: they look at another element. */
 function refuse(recipe: Recipe, utilities: string): void {
@@ -77,19 +78,23 @@ function source(recipe: Recipe): string {
   const rules: string[] = []
   const rule = (selector: string, utilities: string, before = '', after = '') => {
     refuse(recipe, utilities)
-    rules.push(`${selector} { ${before} ${utilities.trim() ? `@apply ${utilities};` : ''} ${after} }`)
+    // Tailwind turns a rule with only a query in it inside out, and it would no longer start with our class: a declaration prevents that.
+    rules.push(`${selector} { --tw-keep: 1; ${before} ${utilities.trim() ? `@apply ${utilities};` : ''} ${after} }`)
   }
   const block = `.${recipe.block}`
   rule(block, recipe.root, 'box-sizing: border-box;')
   for (const [name, part] of Object.entries(recipe.parts)) {
     const { reset } = part
-    rule(`${block}__${name}`, part.base, `box-sizing: border-box; ${reset ? RESET[reset] : ''}`, reset && FOCUSABLE.has(reset) ? FOCUS : '')
+    rule(`${block}__${name}`, part.base, `box-sizing: border-box; ${reset ? RESET[reset] : 'line-height: inherit;'}`, reset && FOCUSABLE.has(reset) ? FOCUS : '')
   }
-  // `>`: a component of the same kind inside this one keeps its own look.
+  // A modifier sits on the part it changes, so a component of the same kind inside this one keeps its own look.
+  const names = new Set<string>()
   const modifier = (name: string, style: RecipeStyle) => {
+    if (names.has(name)) throw new Error(`${recipe.block}: two variants or flags are called "${name}", and both would be the class --${name}`)
+    names.add(name)
     const { root, parts } = recipeStyle(style)
     if (root) rule(`${block}--${name}`, root)
-    for (const [part, utilities] of Object.entries(parts ?? {})) rule(`${block}--${name} > ${block}__${part}`, utilities)
+    for (const [part, utilities] of Object.entries(parts ?? {})) rule(`${block}__${part}--${name}`, utilities)
   }
   for (const values of Object.values(recipe.variants)) for (const [value, style] of Object.entries(values)) modifier(value, style)
   for (const [name, flag] of Object.entries(recipe.flags ?? {})) modifier(name, flag)
@@ -107,11 +112,50 @@ function localValue(decl: Declaration, name: string): string | undefined {
   return undefined
 }
 
+const isBlock = (node: ChildNode): node is Rule | AtRule => node.type === 'rule' || (node.type === 'atrule' && node.nodes !== undefined)
+const condition = (node: Rule | AtRule) => (node.type === 'rule' ? node.selector : `@${node.name} ${node.params}`)
+
+/** Tailwind writes one nested block for each utility: blocks with the same condition become one, so that their variables are together. */
+function mergeBlocks(parent: Rule | AtRule): void {
+  for (const node of [...(parent.nodes ?? [])]) {
+    const before = node.prev()
+    if (isBlock(node) && before && isBlock(before) && condition(before) === condition(node)) {
+      before.append(...node.nodes!)
+      node.remove()
+    }
+  }
+  for (const node of parent.nodes ?? []) if (isBlock(node)) mergeBlocks(node)
+}
+
+/**
+ * `inset-ring hover:inset-ring-primary`: on hover only a variable changes, and the ring reads it. Without the variables the ring has to be
+ * written again in the hover block.
+ */
+function repeatDependents(block: Rule | AtRule, outer: Declaration[]): void {
+  const decls = (block.nodes ?? []).filter((node): node is Declaration => node.type === 'decl')
+  const set = new Set(decls.filter((d) => d.prop.startsWith('--tw-')).map((d) => d.prop))
+  const pseudoElement = block.type === 'rule' && block.selector.includes('::')
+  if (set.size && !pseudoElement) {
+    const reads = (value: string, seen = new Set<string>()): boolean =>
+      [...value.matchAll(/var\((--tw-[\w-]+)/g)].some(([, name]) => {
+        if (set.has(name!)) return true
+        if (seen.has(name!)) return false
+        seen.add(name!)
+        const source = outer.findLast((d) => d.prop === name)
+        return source !== undefined && reads(source.value, seen)
+      })
+    const last = new Map(outer.filter((d) => !d.prop.startsWith('--tw-')).map((d) => [d.prop, d]))
+    for (const [prop, decl] of last) if (!decls.some((d) => d.prop === prop) && reads(decl.value)) block.append(decl.clone())
+  }
+  const inner = [...(pseudoElement ? [] : outer), ...(block.nodes ?? []).filter((node): node is Declaration => node.type === 'decl')]
+  for (const node of block.nodes ?? []) if (isBlock(node)) repeatDependents(node, inner)
+}
+
 /** The part a rule draws (empty for the block), from its last class: rules of different parts never meet on one element. */
 function partOf(node: Declaration): string {
   let top: ChildNode | Declaration = node
   while (top.parent && top.parent.type !== 'root') top = top.parent as ChildNode
-  return top.type === 'rule' ? (top.selector.match(/\.[\w-]+?__([\w-]+)[^\s.]*$/)?.[1] ?? '') : ''
+  return top.type === 'rule' ? (top.selector.match(/__([\w-]+?)(?:--[\w-]+)?(?![\w-])[^\s.]*$/)?.[1] ?? '') : ''
 }
 
 /** One component as plain CSS: BEM selectors only, sizes in px, colours as the variables of the tokens. */
@@ -127,6 +171,12 @@ export async function buildRecipeCss(recipe: Recipe): Promise<string> {
   const keyframes = root.nodes.filter((node): node is AtRule => node.type === 'atrule' && node.name === 'keyframes')
   const own = (node: ChildNode) => node.type === 'rule' && node.selector.startsWith(`.${recipe.block}`)
   for (const node of [...root.nodes]) if (!own(node)) node.remove()
+
+  for (const node of root.nodes) {
+    if (!isBlock(node)) continue
+    mergeBlocks(node)
+    repeatDependents(node, [])
+  }
 
   const setBy = new Set<string>()
   const moving = new Set<string>()
@@ -148,6 +198,8 @@ export async function buildRecipeCss(recipe: Recipe): Promise<string> {
       return theme.get(name) ?? null
     }
     decl.value = toPx(replaceVars(decl.value, resolve))
+    // Rounded up: 1.33333 times 24px is a hair under 32px, and the browser would cut that to 31.98px.
+    if (decl.prop === 'line-height') decl.value = decl.value.replace(/^calc\(([\d.]+) \/ ([\d.]+)\)$/, (_, a: string, b: string) => String(Math.ceil((Number(a) / Number(b)) * 1e5) / 1e5))
     if (/^(?:animation|transition)/.test(decl.prop)) {
       let rule = decl.parent as ChildNode
       while (rule.parent!.type !== 'root') rule = rule.parent as ChildNode

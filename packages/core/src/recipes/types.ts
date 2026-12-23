@@ -64,3 +64,24 @@ export function recipeClasses(recipe: Recipe, picked: Record<string, string | bo
   const join = (list: string[]) => list.filter(Boolean).join(' ')
   return { root: join(root), parts: Object.fromEntries(Object.entries(parts).map(([name, list]) => [name, join(list)])) }
 }
+
+/**
+ * The same as `recipeClasses`, with the BEM class names of the compiled CSS in place of the utilities: `ispa-badge ispa-badge--lg` on the
+ * block and `ispa-badge__dot ispa-badge__dot--lg` on a part that the modifier changes.
+ */
+export function bemClasses(recipe: Recipe, picked: Record<string, string | boolean | null | undefined> = {}): { root: string; parts: Record<string, string> } {
+  const { block } = recipe
+  const root = [block]
+  const parts = Object.fromEntries(Object.keys(recipe.parts).map((name) => [name, [`${block}__${name}`]]))
+  const add = (name: string, style: RecipeStyle) => {
+    root.push(`${block}--${name}`)
+    for (const part of Object.keys(recipeStyle(style).parts ?? {})) parts[part]?.push(`${block}__${part}--${name}`)
+  }
+  for (const variant of Object.keys(recipe.variants)) {
+    if (picked[variant] === false) continue
+    const value = recipeValue(recipe, variant, picked[variant])
+    add(value, recipe.variants[variant]![value]!)
+  }
+  for (const [name, flag] of Object.entries(recipe.flags ?? {})) if (picked[name] === true) add(name, flag)
+  return { root: root.join(' '), parts: Object.fromEntries(Object.entries(parts).map(([name, list]) => [name, list.join(' ')])) }
+}

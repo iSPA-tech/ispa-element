@@ -130,7 +130,7 @@ describe('expressive floating layers', () => {
     await flushPromises()
     const panel = document.querySelector<HTMLElement>('.i-drawer__panel')!
     expect(panel.className).toContain('expressive:animate-drawer-in')
-    expect(panel.className).toContain('expressive:[--drawer-x:-100%]')
+    expect(panel.className).toContain('[--drawer-x:-100%]')
     expect(only(panel, /^animate-/)).toEqual([])
   })
 })

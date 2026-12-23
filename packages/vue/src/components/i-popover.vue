@@ -6,10 +6,9 @@
   Docs: https://element.ispa.io/components/popover
 -->
 <script setup lang="ts">
-import type { Placement } from '@ispa-tech/element-core'
+import { popoverRecipe, recipeClasses, type Placement } from '@ispa-tech/element-core'
 import { computed, shallowRef, useId, useSlots, watchPostEffect, type PropType } from 'vue'
 import { applyImportant } from '../composables/modal-dialog'
-import { GLASS, PANEL_POP } from '../expressive-classes'
 import { triggerNames, useFloatingPanel } from '../overlays-float'
 
 // The component renders no element around the trigger, so attributes go to the panel.
@@ -33,6 +32,7 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'openChange'])
 const slots = useSlots()
 const titleId = useId()
+const classes = recipeClasses(popoverRecipe)
 const hasTitle = computed(() => Boolean(props.title || slots.title))
 
 // Footprint: padding 12px, radius 8px, a 600 title 8px above the content, 177px wide at least.
@@ -74,8 +74,8 @@ watchPostEffect(() => {
     <div
       v-if="shown"
       :ref="setPanel"
-      class="i-popover fixed top-0 left-0 z-2100 w-max max-w-[min(90vw,32rem)] animate-fade-in rounded-lg bg-surface p-3 text-sm text-ink shadow-lg inset-ring inset-ring-border"
-      :class="[PANEL_POP, GLASS, overlayClassName]"
+      class="i-popover"
+      :class="[classes.root, overlayClassName]"
       role="dialog"
       :aria-labelledby="hasTitle ? titleId : undefined"
       v-bind="$attrs"
@@ -84,7 +84,7 @@ watchPostEffect(() => {
       @focusin="stay"
       @focusout="onPanelFocusout"
     >
-      <div v-if="hasTitle" :id="titleId" class="mb-2 min-w-[177px] text-sm font-semibold text-ink" data-part="title"><slot name="title">{{ title }}</slot></div>
+      <div v-if="hasTitle" :id="titleId" :class="classes.parts.title" data-part="title"><slot name="title">{{ title }}</slot></div>
       <div data-part="content"><slot name="content" /></div>
     </div>
   </Teleport>

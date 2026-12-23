@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { pickerOptionRecipe, pickerTimeRecipe, recipeClasses } from '@ispa-tech/element-core'
 import { computed, nextTick, onMounted, ref, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { focusSoon } from './focus'
@@ -108,24 +109,25 @@ defineExpose({ focus: async () => {
   })
 } })
 
-const OPTION = 'flex min-h-8 cursor-pointer items-center justify-center rounded-md px-2 text-ink tabular-nums outline-0 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus'
+const look = recipeClasses(pickerTimeRecipe)
+const optionClass = (selected: boolean) => recipeClasses(pickerOptionRecipe, { selected }).root
 </script>
 
 <template>
-  <div ref="root" class="flex gap-1" data-part="time" @keydown="onKeydown">
+  <div ref="root" :class="look.root" data-part="time" @keydown="onKeydown">
     <div
       v-for="column in columns"
       :key="column.name"
       role="listbox"
       :aria-label="column.label"
       :data-column="column.name"
-      class="max-h-56 min-w-10 flex-1 overflow-y-auto"
+      :class="look.parts.column"
     >
       <div
         v-for="(option, i) in column.options"
         :key="option.value"
         role="option"
-        :class="[OPTION, column.selected === option.value ? 'bg-primary-soft font-semibold text-primary-ink' : null]"
+        :class="optionClass(column.selected === option.value)"
         :data-value="option.value"
         :tabindex="i === column.stop ? 0 : -1"
         :aria-selected="column.selected === option.value ? 'true' : 'false'"
