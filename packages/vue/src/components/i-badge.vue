@@ -6,6 +6,7 @@
   Docs: https://element.ispa.io/components/badge
 -->
 <script setup lang="ts">
+import { badgeRecipe, recipeClasses, recipeValue } from '@ispa-tech/element-core'
 import { computed } from 'vue'
 import { useIspaConfig } from '../config'
 
@@ -30,32 +31,18 @@ const emit = defineEmits(['click', 'dismiss'])
 
 const config = useIspaConfig()
 
-// Literal class names so the Tailwind scanner finds them.
-const TONES: Record<string, string> = {
-  default: 'bg-surface border-border-strong text-ink',
-  // Bordered, so it keeps an edge where the sunken surface equals the page background (dark theme).
-  secondary: 'bg-surface-sunken border-border text-ink',
-  primary: 'bg-primary-soft border-transparent text-primary-ink',
-  success: 'bg-success-soft border-transparent text-success-ink',
-  warning: 'bg-warning-soft border-transparent text-warning-ink',
-  danger: 'bg-danger-soft border-transparent text-danger-ink',
-  info: 'bg-info-soft border-transparent text-info-ink',
-}
-// Paddings and text sizes are the 0.x ones.
-const SIZES: Record<string, string> = {
-  sm: 'px-2 py-0 text-sm',
-  md: 'px-3 py-0.5 text-sm',
-  lg: 'px-4 py-1 text-base',
-}
-
-// The new prop wins; the 0.x alias applies while `variant` is not given. Unknown values render as default: pages pass
-// values that come from data, so only the names above count (`constructor` is not one).
-const tone = computed(() => {
-  const asked = props.variant ?? props.type ?? 'default'
-  return Object.hasOwn(TONES, asked) ? TONES[asked] : TONES.default
-})
-const size = computed(() => (Object.hasOwn(SIZES, props.size) ? props.size : 'md'))
+// The new prop wins; the 0.x alias applies while `variant` is not given. Unknown values render as default (see `recipeValue`).
+const large = computed(() => recipeValue(badgeRecipe, 'size', props.size) === 'lg')
 const canDismiss = computed(() => props.dismissible || props.dismiss)
+const classes = computed(() =>
+  recipeClasses(badgeRecipe, {
+    variant: props.variant ?? props.type,
+    size: props.size,
+    dismissible: canDismiss.value,
+    dot: props.dot && !large.value,
+    'dot-lg': props.dot && large.value,
+  }),
+)
 
 function remove(event: MouseEvent) {
   emit('click', event)
@@ -64,14 +51,10 @@ function remove(event: MouseEvent) {
 </script>
 
 <template>
-  <span
-    class="i-badge relative inline-flex items-center rounded-full border font-medium"
-    :class="[tone, SIZES[size], canDismiss ? 'pr-1' : null, dot ? (size === 'lg' ? 'pl-2.5' : 'pl-2') : null]"
-  >
+  <span class="i-badge" :class="classes.root">
     <svg
       v-if="dot"
-      class="-ml-0.5 mr-1.5"
-      :class="size === 'lg' ? 'size-2.5' : 'size-2'"
+      :class="classes.parts.dot"
       fill="currentColor"
       viewBox="0 0 8 8"
       aria-hidden="true"
@@ -79,15 +62,14 @@ function remove(event: MouseEvent) {
       <circle cx="4" cy="4" r="3" />
     </svg>
     <slot />
-    <!-- after:-inset-1 widens the pointer target to 24px without changing the 16px drawing. -->
     <button
       v-if="canDismiss"
       type="button"
-      class="relative ml-0.5 inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-current/15 after:absolute after:-inset-1"
+      :class="classes.parts.remove"
       :aria-label="config.t('ispa.badge.remove', 'Remove')"
       @click="remove"
     >
-      <svg class="size-2" stroke="currentColor" fill="none" viewBox="0 0 8 8" aria-hidden="true">
+      <svg :class="classes.parts['remove-icon']" stroke="currentColor" fill="none" viewBox="0 0 8 8" aria-hidden="true">
         <path stroke-linecap="round" stroke-width="1.5" d="M1 1l6 6m0-6L1 7" />
       </svg>
     </button>
