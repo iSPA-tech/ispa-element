@@ -1,7 +1,7 @@
 import path from 'node:path'
 import { defineConfig, devices } from '@playwright/test'
 
-// GATE_PORT names a docs server that already runs, so shards can work side by side against it; give each its own --output.
+// GATE_PORT names a docs server that already runs, so the Vue and the Blade run can work side by side against it; give each its own --output.
 const PORT = Number(process.env.GATE_PORT) || 4318
 const root = path.resolve(import.meta.dirname, '../..')
 
