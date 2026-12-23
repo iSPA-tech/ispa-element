@@ -23,7 +23,7 @@ keyboard:
   - { keys: [Enter, Space], action: 'press the focused arrow, dot or pause button' }
 aria:
   role: region
-  attributes: [aria-roledescription, aria-label, aria-current, aria-live, aria-pressed]
+  attributes: [aria-roledescription, aria-label, aria-current, aria-live]
 motion:
   - { part: viewport, property: [scroll-position], duration: browser smooth scroll, curve: browser, reduced: instant jump }
   - { part: dot, property: [scale], duration: fast, curve: --ease-spring, reduced: swaps at once }
@@ -51,10 +51,17 @@ the page for search engines. Put a `carousel-item` around each slide.
 - `autoplay` is off by default. When on, a pause button is always shown. The carousel stops while the pointer or
   focus is inside it and while the tab is hidden. It never starts under reduced motion, and when reduced motion is
   turned on after the start it holds the slide still until the setting is turned off. `interval` is in
-  milliseconds. The strip is announced politely while autoplay is off and not at all while it runs.
+  milliseconds, 500 at least. A visitor's pause stays when slides or these props change.
+- A change of slide is said as "Slide n of N" by a visually hidden polite line, and not while autoplay runs. The pause
+  button swaps its name between "Pause autoplay" and "Start autoplay"; it has no `aria-pressed`.
+- The strip moves only to a position that can lead the view (`slides - perView + 1` of them): there is one dot for each,
+  Next, End and `loop` wrap at the last one, and a larger `modelValue` is brought back to it. During a move the slides
+  passed on the way are not reported; a swipe, wheel or press on the strip takes over at once.
+- The slide given by `modelValue` on first paint is shown at once, without an event.
 - `aspect` (for example `16/9`) gives every slide that ratio, so the carousel does not jump while images load.
 - With no slide, or one slide, no arrows, dots or pause button are drawn.
-- The strip itself takes focus (Tab), and Left, Right, Home and End move between slides. Each slide is a group named
+- The strip itself takes focus (Tab), and Left, Right, Home and End move between slides while it has the focus; the same
+  keys inside a slide stay with the control that has them. Each slide is a group named
   "Slide n of N". The dots are buttons, and the current one has `aria-current="true"`.
 
 ## Expressive

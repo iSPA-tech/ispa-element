@@ -18,7 +18,7 @@ states: [playing, paused]
 keyboard:
   - { keys: [Enter, Space], action: pause or play the loop }
 aria:
-  attributes: [aria-label, aria-pressed, aria-hidden]
+  attributes: [aria-label, aria-hidden]
 motion:
   - { part: track, property: [translate], duration: 'var(--marquee-duration), 40s by default', curve: linear, reduced: the loop is off and the logos show as a wrapped grid }
 footprint: { width: fluid, height: 'the tallest logo; the loop never changes it' }
@@ -33,6 +33,7 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 Customer and partner logos in one row. The default is calm: a centred grid that wraps, with no motion at all.
 
+- The pause button swaps its name (pause or play); it has no `aria-pressed`.
 - `autoplay` turns on the loop. It is off by default; when it is on, a pause button is always shown, and the loop also
   stops while the pointer is over it (`pauseOnHover`, default on) or focus is inside it.
 - The track is written twice so the loop needs no measuring and causes no layout shift. The second copy is

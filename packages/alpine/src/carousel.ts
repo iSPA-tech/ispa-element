@@ -25,9 +25,11 @@ export function ispaCarousel(options: CarouselOptions = {}) {
   return {
     active: 0,
     total: 0,
+    positions: 0,
+    status: '',
     playing: false,
     end: false,
-    init(this: { $el: HTMLElement; active: number; total: number; playing: boolean; end: boolean }) {
+    init(this: { $el: HTMLElement; active: number; total: number; positions: number; status: string; playing: boolean; end: boolean }) {
       const self = this
       root = this.$el
       const viewport = root.querySelector<HTMLElement>('[data-part="viewport"]')
@@ -41,13 +43,22 @@ export function ispaCarousel(options: CarouselOptions = {}) {
         loop: options.loop ?? false,
         autoplay: options.autoplay ?? false,
         interval: options.interval ?? 5000,
+        start: options.start,
+        onLayout() {
+          self.positions = carousel?.positions ?? 0
+          self.end = carousel?.atEnd ?? false
+        },
         onChange(index) {
           self.active = index
           self.end = carousel?.atEnd ?? false
+          // Said only while nothing moves by itself.
+          self.status = self.playing ? '' : fill(template, { n: index + 1, total: self.total })
           root?.dispatchEvent(new CustomEvent('ispa-change', { detail: { index }, bubbles: true }))
         },
       })
-      if (options.start) carousel.goTo(options.start)
+      this.active = carousel.index
+      this.positions = carousel.positions
+      this.end = carousel.atEnd
       this.playing = carousel.playing
     },
     get atStart(): boolean {
@@ -75,7 +86,8 @@ export function ispaCarousel(options: CarouselOptions = {}) {
       this.playing = carousel.playing
     },
     key(event: KeyboardEvent) {
-      if (!carousel) return
+      // Keys typed in a field, a select or a slider inside a slide are theirs.
+      if (!carousel || event.target !== event.currentTarget) return
       if (event.key === 'ArrowRight') carousel.next()
       else if (event.key === 'ArrowLeft') carousel.prev()
       else if (event.key === 'Home') carousel.goTo(0)

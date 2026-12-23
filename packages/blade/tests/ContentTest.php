@@ -219,13 +219,19 @@ class ContentTest extends TestCase
         $this->assertStringContainsString('--marquee-duration: 25s', $track->getAttribute('style'));
         $button = $dom->query('//button')->item(0);
         $this->assertSame('Pause', $button->getAttribute('aria-label'));
-        $this->assertSame('false', $button->getAttribute('aria-pressed'));
+        $this->assertFalse($button->hasAttribute('aria-pressed'));
         $root = $this->root($html);
         $this->assertSame('region', $root->getAttribute('role'));
         $this->assertSame('Our customers', $root->getAttribute('aria-label'));
         $this->assertSame('false', $root->getAttribute('data-paused'));
         $this->assertSame('Play', $root->getAttribute('data-play'));
         $this->assertStringContainsString('ispaMarquee', $root->getAttribute('x-data'));
+    }
+
+    public function test_logo_marquee_reads_the_text_false_as_false(): void
+    {
+        $this->assertStringNotContainsString('animate-marquee', $this->render('<x-ispa::logo-marquee autoplay="false">x</x-ispa::logo-marquee>'));
+        $this->assertStringNotContainsString('hover:[animation-play-state:paused]', $this->render('<x-ispa::logo-marquee autoplay pause-on-hover="false">x</x-ispa::logo-marquee>'));
     }
 
     public function test_logo_marquee_hover_pause_can_be_turned_off(): void
@@ -263,7 +269,7 @@ class ContentTest extends TestCase
         $dom = $this->dom($html);
         $this->assertSame(1, $dom->query('//*[@data-part="pause"]')->length);
         $this->assertSame('Pause autoplay', $dom->query('//*[@data-part="pause"]')->item(0)->getAttribute('aria-label'));
-        $this->assertSame('off', $dom->query('//*[@data-part="viewport"]')->item(0)->getAttribute('aria-live'));
+        $this->assertSame('off', $dom->query('//*[@data-part="status"]')->item(0)->getAttribute('aria-live'));
         $config = $this->root($html)->getAttribute('x-data');
         $this->assertStringContainsString('\\u0022autoplay\\u0022:true', $config);
         $this->assertStringContainsString('\\u0022interval\\u0022:3000', $config);
