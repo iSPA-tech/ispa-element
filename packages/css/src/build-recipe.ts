@@ -14,7 +14,7 @@ const targets = { chrome: 111 << 16, firefox: 128 << 16, safari: (16 << 16) | (4
 // What a host theme or the browser puts on a <button>, taken off again. The focus outline is the one of the tokens, which a page that
 // loads only the compiled files does not have.
 const BUTTON_RESET =
-  'appearance: none; margin: 0; border: 0; padding: 0; background: transparent; font: inherit; letter-spacing: inherit; color: inherit; line-height: inherit;'
+  'appearance: none; margin: 0; border: 0; padding: 0; background: transparent; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; box-shadow: none; min-width: 0; min-height: 0;'
 const BUTTON_FOCUS = '&:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }'
 
 /** Colours, curves and durations that the tokens define stay variables, because dark mode and the motion preset change them. */
