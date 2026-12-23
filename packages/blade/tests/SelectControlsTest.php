@@ -252,7 +252,7 @@ class SelectControlsTest extends TestCase
     public function test_an_emptied_multiple_select_stays_empty_and_another_form_does_not_touch_it(): void
     {
         $select = "<x-ispa::select name=\"tags\" multiple :value=\"['draft', 'review']\" :options=\"".self::STATUSES."\" />";
-        $marker = $this->dom($this->render($select))->query('//input[@data-part="field-marker"]')->item(0);
+        $marker = $this->dom($this->render('<x-ispa::form method="post">'.$select.'</x-ispa::form>'))->query('//input[@data-part="field-marker"]')->item(0);
         $this->assertSame(['_ispa_fields[]', 'tags'], [$marker->getAttribute('name'), $marker->getAttribute('value')]);
 
         // Posted with this select in it and no value: the person emptied it.
@@ -262,7 +262,7 @@ class SelectControlsTest extends TestCase
         $this->flashOld(['email' => 'x']);
         $this->assertSame([['tags[]', 'draft'], ['tags[]', 'review']], $this->posted($this->render($select)));
         // A disabled select posts nothing, so it leaves no marker.
-        $this->assertStringNotContainsString('_ispa_fields', $this->render('<x-ispa::select name="tags" multiple disabled :options="[1]" />'));
+        $this->assertStringNotContainsString('ispa-field:', $this->render('<x-ispa::select name="tags" multiple disabled :options="[1]" />'));
     }
 
     public function test_an_option_with_an_empty_value_can_be_the_chosen_one(): void

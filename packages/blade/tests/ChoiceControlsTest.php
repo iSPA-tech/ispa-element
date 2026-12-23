@@ -303,7 +303,7 @@ class ChoiceControlsTest extends TestCase
     public function test_an_emptied_control_stays_empty_and_one_of_another_form_keeps_its_value(string $blade, string $key, int $ticked): void
     {
         $count = fn (): int => $this->dom($this->render($blade))->query('//input[@checked]')->length;
-        $markers = $this->dom($this->render($blade))->query('//input[@type="hidden"][@name="_ispa_fields[]"][@data-part="field-marker"]');
+        $markers = $this->dom($this->render('<x-ispa::form method="post">'.$blade.'</x-ispa::form>'))->query('//input[@type="hidden"][@name="_ispa_fields[]"][@data-part="field-marker"]');
         $this->assertSame(1, $markers->length, 'one marker for the whole control');
         $this->assertSame($key, $markers->item(0)->getAttribute('value'));
 
@@ -312,12 +312,17 @@ class ChoiceControlsTest extends TestCase
         $this->assertSame($ticked, $count(), 'another form failed: the value stays');
         $this->flashOld(['email' => 'x', '_ispa_fields' => [$key]]);
         $this->assertSame(0, $count(), 'this form failed with nothing chosen');
+
+        // In a form the page writes itself nothing extra is sent, and old input alone means the control was emptied.
+        $this->assertStringNotContainsString('_ispa_fields', $this->render('<form>'.$blade.'</form>'));
+        $this->flashOld(['email' => 'x']);
+        $this->assertSame(0, $count(), 'a plain form failed with nothing chosen');
     }
 
     public function test_no_marker_without_a_name_or_when_disabled(): void
     {
         foreach (['<x-ispa::checkbox />', '<x-ispa::checkbox name="a" disabled />', '<x-ispa::checkbox-group name="a" disabled :options="[1]" />', '<x-ispa::chip-group label="L" :options="[[\'value\' => 1]]" />'] as $blade) {
-            $this->assertStringNotContainsString('field-marker', $this->render($blade), $blade);
+            $this->assertStringNotContainsString('ispa-field:', $this->render($blade), $blade);
         }
     }
 

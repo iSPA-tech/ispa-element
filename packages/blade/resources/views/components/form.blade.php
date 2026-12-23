@@ -38,7 +38,7 @@
         }
     }
     // The markers of the choice controls (see `Choices`) are for old input; a GET form would put them in the address.
-    $body = $verb === 'get' ? \IspaTech\Element\Blade\Choices::withoutMarkers((string) $slot) : (string) $slot;
+    $body = \IspaTech\Element\Blade\Choices::resolveMarkers((string) $slot, $verb !== 'get');
     $summaryId = \IspaTech\Element\Blade\Support::id('form-summary');
 @endphp
 <form

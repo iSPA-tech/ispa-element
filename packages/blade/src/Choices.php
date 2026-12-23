@@ -8,9 +8,9 @@ use Illuminate\Support\HtmlString;
 
 /**
  * What the choice controls share: a checkbox, a checkbox group or a chip group posts nothing when nothing is chosen, so after a
- * failed request a missing key alone cannot tell "emptied" from "another form was sent". Each of them therefore renders a hidden
- * `_ispa_fields[]` input with its name, and only a name in that list counts as emptied. A `<x-ispa::form>` with method GET takes
- * these inputs out again, so they never reach an address.
+ * failed request a missing key alone cannot tell "emptied" from "another form was sent". Each of them therefore leaves an HTML comment
+ * with its name, and a `<x-ispa::form>` that posts turns those into hidden `_ispa_fields[]` inputs: then only a name in that list
+ * counts as emptied. A form the page writes itself, and every GET form, sends nothing extra.
  */
 final class Choices
 {
@@ -31,7 +31,10 @@ final class Choices
         $missing = new \stdClass;
         $old = old($key, $missing);
         if ($old === $missing) {
-            return in_array($key, (array) old(self::MARKER, []), true) ? [] : null;
+            // Without the list the last form was not a `<x-ispa::form>`: any old input then counts for this control.
+            $posted = old(self::MARKER);
+
+            return ($posted === null ? old() !== [] : in_array($key, (array) $posted, true)) ? [] : null;
         }
 
         return array_values(array_map(
@@ -40,18 +43,22 @@ final class Choices
         ));
     }
 
-    /** The hidden input that says the control was in the request; nothing without a name or when the control is disabled. */
+    /** The comment that names the control for the form around it; nothing without a name or when the control is disabled. */
     public static function marker(?string $name, bool $disabled = false): HtmlString
     {
         $key = Support::dotName($name);
 
-        return new HtmlString($key === null || $disabled ? '' : '<input type="hidden" name="'.self::MARKER.'[]" value="'.e($key).'" data-part="field-marker" />');
+        return new HtmlString($key === null || $disabled ? '' : '<!--ispa-field:'.base64_encode($key).'-->');
     }
 
-    /** The HTML of a form's slot without the markers, for a form that writes its fields into the address. */
-    public static function withoutMarkers(string $html): string
+    /** The HTML of a form's slot with the comments turned into hidden inputs, or taken out for a form that writes its fields into the address. */
+    public static function resolveMarkers(string $html, bool $posts): string
     {
-        return (string) preg_replace('/<input\b[^>]*\bdata-part="field-marker"[^>]*>/', '', $html);
+        return (string) preg_replace_callback(
+            '/<!--ispa-field:([A-Za-z0-9+\/=]*)-->/',
+            fn (array $m): string => $posts ? '<input type="hidden" name="'.self::MARKER.'[]" value="'.e((string) base64_decode($m[1])).'" data-part="field-marker" />' : '',
+            $html,
+        );
     }
 
     /**

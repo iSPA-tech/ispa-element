@@ -17,4 +17,4 @@ Forms and choice controls, after the component review.
 - Upload: a drop respects `multiple`, a Blob from `beforeUpload` keeps the file name, unsafe addresses are not linked, and without an
   action the native input posts the files the list shows, dropped ones included.
 - Blade: a switch with a `name` posts its value; boxes in the slot of a checkbox group post a list without `model-value`; checkboxes,
-  checkbox groups and chip groups keep their value when another form of the page failed (hidden `_ispa_fields[]` input).
+  checkbox groups and chip groups keep their value when another form of the page failed (`x-ispa::form` posts a hidden `_ispa_fields[]` input for this).

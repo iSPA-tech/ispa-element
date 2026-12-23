@@ -7,8 +7,8 @@
   with `x-on:change` on the group (a native change event bubbles up from the boxes).
   `look="chip"` draws each option as a pill. `max` is the most boxes that can be chosen: the script `ispaCheckboxGroup`
   disables the unchecked ones once reached and fills a polite live text that says why (the row is reserved).
-  With a `name`, one hidden `_ispa_fields[]` input goes with the group: after a failed request it tells an emptied group from a
-  group of another form, which keeps its given value. A GET `x-ispa::form` leaves it out.
+  With a `name`, an `x-ispa::form` that posts sends one hidden `_ispa_fields[]` input for the group: after a failed request it
+  tells an emptied group from a group of another form, which keeps its given value.
   Vue twin: i-checkbox-group.
 --}}
 @props([

@@ -5,8 +5,8 @@
   `checkbox-group` it reads the group's `name`, `disabled` and `modelValue` (the list of ticked values) and posts as
   `name[]`, and its `look` (`chip` draws a pill). `class` and `style` go to the label; every other attribute goes to the input. `indeterminate` shows a
   bar and `aria-checked="mixed"`: a page that changes it binds `x-bind:aria-checked` itself.
-  With a `name`, a hidden `_ispa_fields[]` input goes with it (one for a whole group): after a failed request it tells an
-  unticked box from a box of another form, which keeps its given value. A GET `x-ispa::form` leaves it out.
+  With a `name`, an `x-ispa::form` that posts sends a hidden `_ispa_fields[]` input for it (one for a whole group): after a
+  failed request it tells an unticked box from a box of another form, which keeps its given value.
   Vue twin: i-checkbox.
 --}}
 @aware(['name' => '', 'disabled' => false, 'modelValue' => null, 'look' => 'default'])

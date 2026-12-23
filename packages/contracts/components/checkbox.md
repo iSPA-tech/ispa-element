@@ -46,11 +46,11 @@ A native checkbox with the element look. `v-model` holds `true` or `false`.
 ## Old input in Blade
 
 An unticked box posts nothing, so after a failed request a missing name alone does not say whether the person emptied the
-control or sent another form of the page. With a `name`, and when it is not disabled, the control renders
-`<input type="hidden" name="_ispa_fields[]" value="<dot name>" data-part="field-marker">` inside its label. When `old()` has no key for the
-control, it is empty only if `old('_ispa_fields')` holds its dot name; otherwise it keeps the value the page gave. An
-`x-ispa::form` with method GET takes these inputs out, so they are not in the address. The server can ignore the field. A page
-without a failed request renders as before apart from this input.
+control or sent another form of the page. With a `name`, and when it is not disabled, the control leaves an HTML comment, and
+an `x-ispa::form` that posts turns it into a hidden `_ispa_fields[]` input with the dot name. When `old()` has no key for the
+control, it is empty only if `old('_ispa_fields')` holds its dot name; otherwise it keeps the value the page gave. The server
+can ignore the field. A GET form and a `<form>` the page writes itself send nothing extra; after such a form failed, any old
+input means the control was in it.
 
 ## Expressive
 

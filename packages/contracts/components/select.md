@@ -144,12 +144,11 @@ item shows describes the input, after the chosen labels. In a disabled form the 
 form item it is full width; elsewhere it is as wide as it needs, at least
 120px, unless a class on the root sets a width.
 
-The Blade select with `multiple` or `mode="tags"` posts nothing when it is empty, so it also posts a marker, the hidden
-field `_ispa_fields[]` with its name. After a failed request an absent value then means "emptied" only when the marker is
-in the old input; when another form of the page was posted, the select keeps the value the page gives. A disabled select
-has no marker, and `form` takes the markers out of a GET form so that they do not get into the address. In a plain
-`<form method="get">` they are part of the address. Server code that stores `$request->all()` should leave `_ispa_fields`
-out.
+The Blade select with `multiple` or `mode="tags"` posts nothing when it is empty, so an `x-ispa::form` that posts also sends
+the hidden field `_ispa_fields[]` with its name. After a failed request an absent value then means "emptied" only when that
+name is in the old input; when another form of the page was posted, the select keeps the value the page gives. A disabled
+select has no marker. A GET form and a `<form>` the page writes itself send nothing extra, and there an absent value keeps
+the value of the page. Server code that stores `$request->all()` should leave `_ispa_fields` out.
 
 ## Expressive
 
