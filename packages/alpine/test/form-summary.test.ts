@@ -1,5 +1,5 @@
 import Alpine from 'alpinejs'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ispaCollapse } from '../src/collapse.ts'
 import { ispaFormSummary } from '../src/form-summary.ts'
 import { ispaTabs } from '../src/tabs.ts'
@@ -43,7 +43,8 @@ const page = `
 describe('ispaFormSummary', () => {
   it('focuses the heading on load and points each link at the id of its control', async () => {
     const host = await mount(page)
-    expect(document.activeElement).toBe(host.querySelector('[data-part="summary-title"]'))
+    // Alpine runs `$nextTick` from a timer, which a busy machine can delay.
+    await vi.waitFor(() => expect(document.activeElement).toBe(host.querySelector('[data-part="summary-title"]')))
     const hrefs = Array.from(host.querySelectorAll('a[data-field]')).map((a) => a.getAttribute('href'))
     expect(hrefs).toEqual(['#input-1', '#input-2', '#input-3', '#input-4'])
   })

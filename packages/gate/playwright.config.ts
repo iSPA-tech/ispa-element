@@ -1,7 +1,8 @@
 import path from 'node:path'
 import { defineConfig, devices } from '@playwright/test'
 
-const PORT = 4318
+// GATE_PORT lets two runs (Vue and Blade, or two shards) work side by side; give each its own --output too.
+const PORT = Number(process.env.GATE_PORT) || 4318
 const root = path.resolve(import.meta.dirname, '../..')
 
 export default defineConfig({
