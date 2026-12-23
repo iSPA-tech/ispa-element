@@ -35,6 +35,16 @@ const press = (el: Element, key: string) => el.dispatchEvent(new KeyboardEvent('
 const byKey = (root: Element, key: string) => root.querySelector<HTMLElement>(`[role="treeitem"][data-key="${key}"]`)!
 
 describe('ispaTree', () => {
+  it('leaves the keys of a control inside a node to the control', async () => {
+    const host = await mount(files())
+    const root = host.firstElementChild as HTMLElement
+    const field = document.createElement('input')
+    byKey(root, 'docs').querySelector('[data-part="row"]')!.append(field)
+    const event = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })
+    field.dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(false)
+  })
+
   it('tree arrows/Right/Left/Home/End follow the treeview pattern', async () => {
     const host = await mount(files())
     const root = host.firstElementChild as HTMLElement
@@ -143,16 +153,18 @@ describe('ispaTree', () => {
     expect(state('docs/b/1')).toBe('true')
     expect(byKey(root, 'docs/b').getAttribute('aria-selected')).toBe('false')
 
-    box('docs').click()
-    await flush()
-    expect(['docs', 'docs/a', 'docs/b', 'docs/b/1', 'docs/c'].map(state)).toEqual(['true', 'true', 'true', 'true', 'true'])
-    expect(posted()).toEqual(['docs', 'docs/a', 'docs/b', 'docs/b/1', 'docs/c'])
-
+    // Every node that is not disabled is checked already: the parent clears them, and the next click checks them again.
     box('docs').click()
     await flush()
     expect(['docs', 'docs/a', 'docs/b', 'docs/b/1', 'docs/c', 'pics'].map(state)).toEqual(['false', 'false', 'false', 'false', 'false', 'false'])
     expect(posted()).toEqual([])
     expect(checks.at(-1)).toEqual([])
+    box('docs').click()
+    await flush()
+    expect(['docs', 'docs/a', 'docs/b', 'docs/b/1', 'docs/c'].map(state)).toEqual(['mixed', 'true', 'true', 'true', 'false'])
+    // The disabled node keeps its state, so its parent is not fully checked.
+    expect(posted()).toEqual(['docs/a', 'docs/b', 'docs/b/1'])
+
     expect(checks[0]).toEqual(['docs/a'])
 
     // A disabled node is not checked by a click on it.
@@ -278,6 +290,16 @@ describe('ispaTree', () => {
       expect(byKey(root, 'p1-1')).toBeTruthy()
       document.head.innerHTML = ''
       warn.mockRestore()
+    })
+
+    it('a loaded leaf with an empty children list is a leaf', async () => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => [{ uuid: 'leaf', name: 'Leaf', isLeaf: true, children: [] }] }))
+      const host = await mount(lazy)
+      const root = host.firstElementChild as HTMLElement
+      byKey(root, 'p2').querySelector<HTMLElement>('[data-part="switcher"]')!.click()
+      await flush()
+      await flush()
+      expect(byKey(root, 'leaf').hasAttribute('aria-expanded')).toBe(false)
     })
 
     it('a non-ok response counts as a failure', async () => {

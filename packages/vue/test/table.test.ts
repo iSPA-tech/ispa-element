@@ -295,4 +295,33 @@ describe('ITable', () => {
     expect(cellTexts(0)).toEqual(['Parent', 'Child'])
     expect(bodyRows()[1]!.querySelector('[data-part="indent"]')!.className).toContain('w-[15px]')
   })
+
+  it('gives records without a key field a key of their own on every page and level', async () => {
+    const page = ref(1)
+    const data = Array.from({ length: 12 }, (_, i) => ({ name: `n${i}`, children: i === 0 ? [{ name: 'kid' }] : undefined }))
+    mountTable(
+      `<ITable :columns="[{ title: 'Name', dataIndex: 'name', key: 'name' }]" :data-source="data" :pagination="{ current: page }" :row-selection="{}" default-expand-all-rows />`,
+      () => ({ data, page }),
+    )
+    const selected = () => [...document.querySelectorAll('[data-part="row"]')].map((r) => r.querySelector<HTMLInputElement>('input')!.checked)
+    document.querySelector<HTMLInputElement>('[data-part="row"] input')!.click()
+    await nextTick()
+    expect(selected().slice(0, 3)).toEqual([true, false, false])
+    expect(cellTexts(0)[1]).toBe('kid')
+    page.value = 2
+    await nextTick()
+    expect(selected()).toEqual([false, false])
+  })
+
+  it('leaves the keys of a field in a sortable header to the field', async () => {
+    const onChange = vi.fn()
+    mountTable(
+      `<ITable :columns="[{ title: 'Name', dataIndex: 'name', key: 'name', sorter: true }]" :data-source="[]" @change="onChange"><template #headerCell><input id="filter"></template></ITable>`,
+      () => ({ onChange }),
+    )
+    const event = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })
+    document.getElementById('filter')!.dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(false)
+    expect(onChange).not.toHaveBeenCalled()
+  })
 })

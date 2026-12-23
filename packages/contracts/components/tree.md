@@ -60,7 +60,9 @@ A WAI-ARIA treeview: one tab stop, the arrow keys move between nodes, and rows c
   alone: the tree then keeps its own state.
 - `select(selectedKeys, { selected, node, selectedNodes, event })`: clicking a selected node selects nothing.
 - `check(checkedKeys, { checked, node, checkedNodes })`: checking a parent checks every node under it; a parent is
-  checked when all its children are, and half checked when only some are.
+  checked when all its children are, and half checked when only some are. A disabled node, and everything under it, keeps
+  its state when a parent is clicked; such a parent stays half checked until the disabled node is checked too, and a second
+  click clears the nodes the first one set.
 - `expand(expandedKeys, { expanded, node })`.
 - `node` is the data node wrapped: its fields, `key`, `title` and `dataRef` (the data node itself, which
   a page can change).
@@ -69,7 +71,12 @@ A WAI-ARIA treeview: one tab stop, the arrow keys move between nodes, and rows c
 
 With `loadData(node)`, a node that has no children and is not `isLeaf: true` can be opened: the node shows a spinner and
 `aria-busy`, and `loadData` is called once for it. The page puts the children into `treeData` when it has them. A node that
-already has children is not loaded. If the promise is rejected the node closes again.
+already has children is not loaded. If the promise is rejected the node closes again. A node that loses its children when
+the data is refreshed loads again.
+
+## Keyboard
+
+The tree reads keys only while a node itself has the focus. A field or a button in the `title` slot keeps its own keys.
 
 ## Lines and blocks
 

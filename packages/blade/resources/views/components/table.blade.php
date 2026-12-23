@@ -93,7 +93,13 @@
     $records = collect($dataSource)->values()->all();
     $pagePart = false;
     if ($pagination !== false) {
-        $perPage = (int) ($pagination['pageSize'] ?? request()->integer($pagination['sizeParam'] ?? 'per_page', 0));
+        $perPage = (int) ($pagination['pageSize'] ?? 0);
+        $asked = request()->integer($pagination['sizeParam'] ?? 'per_page', 0);
+        // The size select writes the query: the size it offers wins over `pageSize`, which is then the first size.
+        $offered = array_map('intval', (array) ($pagination['pageSizeOptions'] ?? [10, 20, 50, 100]));
+        if ($perPage <= 0 || (! empty($pagination['showSizeChanger']) && in_array($asked, $offered, true))) {
+            $perPage = $asked;
+        }
         $perPage = $perPage > 0 ? $perPage : 10;
         $total = (int) ($pagination['total'] ?? 0);
         $total = $total > 0 ? $total : count($records);
@@ -102,18 +108,21 @@
         $pagePart = ['current' => $current, 'pageSize' => $perPage, 'total' => $total];
         $records = Tables::page($records, $current, $perPage, $total);
     }
+    // Where the page starts: without a key field the position over all pages is the key.
+    $offset = $pagePart ? ($pagePart['current'] - 1) * $pagePart['pageSize'] : 0;
     $paginationShown = $pagePart && $pagePart['total'] > 0 && ! (($pagination['hideOnSinglePage'] ?? false) && $pagePart['total'] <= $pagePart['pageSize']);
     $paginationSize = $pagePart && isset($pagination['size']) ? ($pagination['size'] === 'small' ? 'xs' : 'base') : ($size === 'large' ? 'base' : 'xs');
     $position = (string) (($pagination['position'][0] ?? null) ?: 'bottomRight');
     $paginationAlign = str_ends_with($position, 'Left') ? 'justify-start' : (str_ends_with($position, 'Center') ? 'justify-center' : 'justify-end');
 
     // Expansion.
-    $childrenOf = fn ($record) => is_array($children = data_get($record, 'children')) ? array_values($children) : [];
-    $allKeys = function (array $records) use (&$allKeys, $rowKey, $childrenOf): array {
+    // An array or a Collection (a loaded `children` relation).
+    $childrenOf = fn ($record) => is_iterable($children = data_get($record, 'children')) ? collect($children)->values()->all() : [];
+    $allKeys = function (array $records, ?string $parent = null) use (&$allKeys, $rowKey, $childrenOf): array {
         $out = [];
         foreach ($records as $index => $record) {
-            $out[] = Tables::rowKey($record, $index, $rowKey);
-            array_push($out, ...$allKeys($childrenOf($record)));
+            $out[] = $key = Tables::rowKey($record, $index, $rowKey, $parent);
+            array_push($out, ...$allKeys($childrenOf($record), $key));
         }
 
         return $out;
@@ -124,9 +133,9 @@
 
     /** The rows to draw: the page's records and every child (collapsed ones hidden). */
     $rows = [];
-    $walk = function (array $records, int $level, ?string $parent, bool $visible) use (&$walk, &$rows, $rowKey, $childrenOf, $expandedKeys): void {
+    $walk = function (array $records, int $level, ?string $parent, bool $visible) use (&$walk, &$rows, $rowKey, $childrenOf, $expandedKeys, $offset): void {
         foreach ($records as $index => $record) {
-            $key = Tables::rowKey($record, $index, $rowKey);
+            $key = Tables::rowKey($record, $parent === null ? $offset + $index : $index, $rowKey, $parent);
             $children = $childrenOf($record);
             $rows[] = ['record' => $record, 'key' => $key, 'index' => $index, 'level' => $level, 'parent' => $parent, 'visible' => $visible, 'hasChildren' => $children !== []];
             $walk($children, $level + 1, $key, $visible && in_array($key, $expandedKeys, true));
@@ -249,7 +258,7 @@
                                                 data-part="th">
                                                 @if ($sortable)
                                                     {{-- A stretched link: the whole header is the target, and the other query params stay. --}}
-                                                    <a href="{{ $href }}" title="{{ $sortTitle($order) }}" aria-label="{{ $t('table.sort', ['column' => strip_tags($titleHtml($column))]) }}" class="flex flex-auto items-center justify-between text-inherit no-underline after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus" data-part="sorters">
+                                                    <a href="{{ $href }}" title="{{ $sortTitle($order) }}" aria-label="{{ $t('table.sort', ['column' => html_entity_decode(strip_tags($titleHtml($column)), ENT_QUOTES)]) }}" class="flex flex-auto items-center justify-between text-inherit no-underline after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus" data-part="sorters">
                                                         <span class="min-w-0 flex-1">{!! $titleHtml($column) !!}</span>
                                                         <span class="ms-1 inline-flex flex-col items-center text-ink/30" aria-hidden="true" data-part="sorter">
                                                             <svg viewBox="0 0 1024 1024" class="size-3 {{ $order === 'ascend' ? 'text-primary expressive:animate-caret-turn' : '' }}" fill="currentColor"><path d="M858.9 689L530.5 308.2c-9.4-10.9-27.5-10.9-37 0L165.1 689c-12.2 14.2-1.2 35 18.5 35h656.8c19.7 0 30.7-20.8 18.5-35z" /></svg>

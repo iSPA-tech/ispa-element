@@ -202,7 +202,9 @@ const pageState = computed(() => {
 })
 const pageData = computed(() => pageRecords(sortedData.value, pageState.value))
 
-const keyOf = (record: Row, index: number): Key => rowKeyOf(record, index, props.rowKey)
+// Without a key field the position is the key: counted over all pages, and under the parent's key in a tree.
+const keyOf = (record: Row, index: number, parent?: Key, offset = 0): Key =>
+  rowKeyOf(record, index, props.rowKey, parent === undefined ? offset + index : `${parent}-${index}`)
 const childrenOf = (record: Row): Row[] => {
   const children = record[childrenName.value]
   return Array.isArray(children) ? (children as Row[]) : []
@@ -211,10 +213,11 @@ const isTree = computed(() => props.dataSource.some((record) => childrenOf(recor
 
 // ---------------------------------------------------------------- expansion
 const expandedRender = computed(() => (slots.expandedRowRender ? 'slot' : props.expandable?.expandedRowRender ? 'prop' : undefined))
-const allKeys = (records: Row[], out: Key[] = []): Key[] => {
+const allKeys = (records: Row[], out: Key[] = [], parent?: Key): Key[] => {
   records.forEach((record, index) => {
-    out.push(keyOf(record, index))
-    allKeys(childrenOf(record), out)
+    const key = keyOf(record, index, parent)
+    out.push(key)
+    allKeys(childrenOf(record), out, key)
   })
   return out
 }
@@ -240,12 +243,14 @@ function toggleExpand(record: Row, key: Key) {
 /** The rows to draw: the page's records and, in a tree, the children of the expanded ones. */
 const rows = computed(() => {
   const out: Array<{ record: Row; key: Key; index: number; level: number; hasChildren: boolean }> = []
-  const walk = (records: Row[], level: number) =>
+  const page = pageState.value
+  const offset = page ? (page.current - 1) * page.pageSize : 0
+  const walk = (records: Row[], level: number, parent?: Key) =>
     records.forEach((record, index) => {
-      const key = keyOf(record, index)
+      const key = keyOf(record, index, parent, offset)
       const children = childrenOf(record)
       out.push({ record, key, index, level, hasChildren: children.length > 0 })
-      if (children.length && expandedKeys.value.includes(key)) walk(children, level + 1)
+      if (children.length && expandedKeys.value.includes(key)) walk(children, level + 1, key)
     })
   walk(pageData.value, 0)
   return out
@@ -309,7 +314,8 @@ function toggleSort(column: TableColumn, index: number) {
   emitChange('sort', pageState.value, next)
 }
 function onHeaderKey(event: KeyboardEvent, column: TableColumn, index: number) {
-  if (event.key !== 'Enter' && event.key !== ' ') return
+  // Keys typed in a control inside the header (a filter field in the `headerCell` slot) are that control's.
+  if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return
   event.preventDefault()
   toggleSort(column, index)
 }

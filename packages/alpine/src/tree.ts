@@ -24,6 +24,7 @@ export function ispaTree(options: TreeOptions = {}) {
   // native calls.
   let root: HTMLElement | null = null
   let tree: TreeNode[] = []
+  const byKey = new Map<string, TreeNode>()
   let expanded = new Set<TreeKey>()
   let selected: TreeKey[] = []
   let checked: TreeKey[] = []
@@ -51,17 +52,11 @@ export function ispaTree(options: TreeOptions = {}) {
     }))
   const rebuild = () => {
     tree = buildTree(root ? read(root) : [])
+    byKey.clear()
+    const index = (list: TreeNode[]) => list.forEach((node) => (byKey.set(String(node.key), node), index(node.children)))
+    index(tree)
   }
-  const find = (key: TreeKey): TreeNode | undefined => {
-    const walk = (list: TreeNode[]): TreeNode | undefined => {
-      for (const node of list) {
-        const hit = String(node.key) === String(key) ? node : walk(node.children)
-        if (hit) return hit
-      }
-      return undefined
-    }
-    return walk(tree)
-  }
+  const find = (key: TreeKey): TreeNode | undefined => byKey.get(String(key))
   const canExpand = (node: TreeNode) => node.children.length > 0 || !node.isLeaf
   const rows = () => flattenTree(tree, expanded)
   const emit = (name: string, detail: TreeKey[]) => root?.dispatchEvent(new CustomEvent(name, { detail, bubbles: true }))
@@ -149,7 +144,7 @@ export function ispaTree(options: TreeOptions = {}) {
       }
       const kids = data[names.children]
       const leaf = data.isLeaf === true
-      if (leaf && !Array.isArray(kids)) {
+      if (leaf && !(Array.isArray(kids) && kids.length)) {
         el.removeAttribute('aria-expanded')
         own(el, 'group')?.remove()
         row?.querySelector('[data-part="arrow"]')?.remove()
@@ -249,7 +244,8 @@ export function ispaTree(options: TreeOptions = {}) {
         select(node)
       }
       const onKeydown = (event: KeyboardEvent) => {
-        if (event.altKey || event.ctrlKey || event.metaKey) return
+        // Keys typed in a control inside a node are that control's.
+        if (event.altKey || event.ctrlKey || event.metaKey || (event.target as HTMLElement).getAttribute('role') !== 'treeitem') return
         const node = nodeAt(event.target)
         if (!node) return
         if (event.key === 'Enter' || event.key === ' ') {

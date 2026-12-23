@@ -43,6 +43,19 @@ describe('tree', () => {
     expect(toggleCheck(roots, ['a', 'a1', 'a2', 'a21'], roots[0]!)).toEqual([])
   })
 
+  it('a click on a parent leaves its disabled nodes as they are, and still turns on and off', () => {
+    const roots = buildTree([{ key: 'a', children: [{ key: 'a1', disabled: true, children: [{ key: 'a11' }] }, { key: 'a2' }] }])
+    const a = roots[0]!
+    expect(toggleCheck(roots, [], a)).toEqual(['a2'])
+    expect(toggleCheck(roots, ['a2'], a)).toEqual([])
+    // A disabled node that is checked stays checked.
+    expect(toggleCheck(roots, ['a1', 'a11'], a)).toEqual(['a', 'a1', 'a11', 'a2'])
+    expect(toggleCheck(roots, ['a', 'a1', 'a11', 'a2'], a)).toEqual(['a1', 'a11'])
+    // Nothing to reach: nothing changes.
+    const locked = buildTree([{ key: 'a', children: [{ key: 'a1', disabled: true }] }])
+    expect(toggleCheck(locked, [], locked[0]!)).toEqual([])
+  })
+
   it('checkInfo tells checked and half checked, and a parent key stands for its children', () => {
     const roots = tree()
     const info = checkInfo(roots, ['a1'])
