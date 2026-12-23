@@ -158,4 +158,17 @@ class EmbedTest extends TestCase
         $html = $this->render('<x-ispa::embed src="https://youtu.be/dQw4w9WgXcQ" :title="$t" :poster="$t" />', ['t' => $attack]);
         $this->assertSame(0, $this->dom($html)->query('//*[@onerror]')->length);
     }
+
+    public function test_refuses_an_address_the_two_readers_would_split_differently(): void
+    {
+        foreach (['https://www.youtube.com\\@evil.example/watch?v=abcdefgh', "https://exa\tmple.com/", 'https://exa mple.com/'] as $address) {
+            $this->assertSame(['provider' => 'other', 'src' => ''], Embed::parse($address), $address);
+        }
+        $this->assertSame('map', Embed::parse('https://www.google.com/maps?q=Ha Noi&output=embed')['provider']);
+    }
+
+    public function test_a_vimeo_frame_may_autoplay(): void
+    {
+        $this->assertStringContainsString('data-allow="autoplay;', $this->render('<x-ispa::embed src="https://vimeo.com/76979871" title="Film" />'));
+    }
 }

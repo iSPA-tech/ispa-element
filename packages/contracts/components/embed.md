@@ -41,7 +41,10 @@ and with a facade it is not created until the visitor presses the button.
 - `src`: the address. A YouTube address of any form (`watch?v=`, `youtu.be/`, `/live/`, `/shorts/`, `/embed/`) becomes the
   cookie-free embed address; a Vimeo page address becomes its player address; a `google.com/maps/embed` address is kept
   as it is. Any other `https:` address is kept as it is. An address with any other scheme, or text that is not an address,
-  renders nothing.
+  renders nothing. Blade also refuses an address with a control character, a space in the host or a backslash before the
+  query, which PHP would read differently from a browser.
+- A changed `src` goes back to the facade: nothing of the new address loads until the visitor asks. Every video frame,
+  YouTube and Vimeo, is allowed to autoplay.
 - `title`: the name of the frame. Every frame has one. When the page gives none, the name falls back to the string
   `ispa.embed.video` for a video, `ispa.embed.map` for a map and `ispa.embed.content` for any other page, and Vue
   logs a warning in development.

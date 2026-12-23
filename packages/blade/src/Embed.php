@@ -17,6 +17,10 @@ final class Embed
         $parts = parse_url($text);
         $scheme = strtolower((string) ($parts['scheme'] ?? ''));
         $host = strtolower((string) ($parts['host'] ?? ''));
+        // `parse_url` and the URL standard read these differently, so neither side of the split is trusted.
+        if (str_contains($host, ' ') || preg_match('/[\x00-\x1F\x7F]|^[^?#]*\\\\/', $text)) {
+            return self::NOTHING;
+        }
         if (! is_array($parts) || ! in_array($scheme, ['http', 'https'], true) || $host === '') {
             return self::NOTHING;
         }
