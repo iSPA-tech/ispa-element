@@ -17,7 +17,7 @@
     $tabbed = $list !== [];
     $panels = $tabbed ? $list : [['label' => '', 'code' => (string) $code]];
     $uid = \IspaTech\Element\Blade\Support::id('code-block');
-    $target = '#'.$uid.' [data-part="panel"]:not([aria-hidden="true"]) code';
+    $target = '#'.$uid.' [data-part="panel"]:not([aria-hidden="true"]) [data-copy]';
     $header = $tabbed || $language !== '' || $copy;
     $config = \Illuminate\Support\Js::from(['group' => (string) $group, 'labels' => array_column($list, 'label')]);
     $tab = 'relative inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap border-0 bg-transparent px-3 py-2.5 text-ink-muted transition-colors duration-fast ease-standard after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-transparent hover:text-ink aria-selected:text-primary-ink aria-selected:after:bg-primary motion-reduce:transition-none';
@@ -70,7 +70,7 @@
                 @endif
                 @class(['min-w-0 [grid-area:1/1]', 'invisible' => $tabbed && $index !== 0])
                 data-part="panel"
-            ><pre class="m-0 p-4 font-mono text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus {{ $wrap ? 'whitespace-pre-wrap break-words' : 'overflow-x-auto whitespace-pre' }}" tabindex="0"><code data-part="code">@if ($custom && ! $custom->isEmpty()){{ $custom }}@else{{ $panel['code'] }}@endif</code></pre></div>
+            ><pre class="m-0 p-4 font-mono text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus {{ $wrap ? 'whitespace-pre-wrap break-words' : 'overflow-x-auto whitespace-pre' }}" tabindex="0"><code data-part="code" @if (! $custom || $custom->isEmpty()) data-copy @endif>@if ($custom && ! $custom->isEmpty()){{ $custom }}@else{{ $panel['code'] }}@endif</code></pre>@if ($custom && ! $custom->isEmpty())<span hidden data-copy>{{ $panel['code'] }}</span>@endif</div>
         @endforeach
     </div>
 </div>

@@ -18,7 +18,10 @@
         $target = \Illuminate\Support\Carbon::instance($to);
     } elseif (is_int($to) || is_float($to)) {
         $target = \Illuminate\Support\Carbon::createFromTimestampMs((int) $to);
-    } elseif (is_string($to) && trim($to) !== '') {
+    } elseif (is_string($to) && preg_match('/^\s*\d+\s*$/', $to)) {
+        // A plain attribute arrives as text: digits are epoch ms.
+        $target = \Illuminate\Support\Carbon::createFromTimestampMs((int) $to);
+    } elseif (is_string($to) && preg_match('/^\s*\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?\s*(Z|[+-]\d{2}(:?\d{2})?)?)?\s*$/i', $to)) {
         try {
             $target = \Illuminate\Support\Carbon::parse($to);
         } catch (\Throwable) {

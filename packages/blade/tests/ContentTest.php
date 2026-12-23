@@ -1558,4 +1558,21 @@ class ContentTest extends TestCase
         $html = $this->render('<x-ispa::float-button :items="[[\'label\' => $t, \'href\' => $t, \'icon\' => $t, \'path\' => $t]]" :label="$t" group />', ['t' => $attack]);
         $this->assertSame(0, $this->dom($html)->query('//script | //img | //*[@onerror]')->length);
     }
+
+    public function test_countdown_reads_digits_as_epoch_ms_and_refuses_free_text(): void
+    {
+        $this->assertStringContainsString('1798761600000', $this->render('<x-ispa::countdown to="1798761600000" />'));
+
+        $this->expectException(\Illuminate\View\ViewException::class);
+        $this->render('<x-ispa::countdown to="next friday" />');
+    }
+
+    public function test_code_block_copies_the_code_of_the_item_and_not_a_custom_panel(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::code-block code="npm i"><x-slot:panel-0><span>$ </span>npm i</x-slot:panel-0></x-ispa::code-block>'));
+        $source = $dom->query('//*[@data-part="panel"]//*[@data-copy]')->item(0);
+
+        $this->assertSame('npm i', $source->textContent);
+        $this->assertTrue($source->hasAttribute('hidden'));
+    }
 }

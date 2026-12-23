@@ -175,3 +175,14 @@ describe('ICodeBlock', () => {
     expectContract(ICodeBlock, 'code-block')
   })
 })
+
+describe('ICodeBlock with fewer items than the chosen tab', () => {
+  it('shows the last one as chosen', async () => {
+    const items = [{ label: 'npm', code: 'a' }, { label: 'yarn', code: 'b' }]
+    const w = mount(ICodeBlock, { props: { items }, global: { plugins: [IspaElement] } })
+    await w.findAll('[data-part="tab"]')[1]!.trigger('click')
+    await w.setProps({ items: items.slice(0, 1) })
+    expect(w.get('[data-part="tab"]').attributes('aria-selected')).toBe('true')
+    expect(w.get('[data-part="panel"]').attributes('aria-hidden')).toBeUndefined()
+  })
+})

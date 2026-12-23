@@ -36,12 +36,14 @@ const bar = ref<HTMLElement | null>(null)
 
 const tabbed = computed(() => props.items.length > 0)
 const panels = computed(() => (tabbed.value ? props.items : [{ label: '', code: props.code }]))
-const shown = computed(() => panels.value[Math.min(chosen.value, panels.value.length - 1)]?.code ?? '')
+// Fewer items than before can leave the choice past the end.
+const current = computed(() => Math.min(chosen.value, panels.value.length - 1))
+const shown = computed(() => panels.value[current.value]?.code ?? '')
 const header = computed(() => tabbed.value || props.language !== '' || props.copy)
 const barName = computed(() => props.language || config.t('ispa.code-block.label', 'Code'))
 
 // A panel that is not shown is also `inert`, so its code area is not a tab stop.
-const lock = (index: number): Record<string, string> => (tabbed.value && index !== chosen.value ? { inert: '' } : {})
+const lock = (index: number): Record<string, string> => (tabbed.value && index !== current.value ? { inert: '' } : {})
 
 function follow(label: string) {
   const at = props.items.findIndex((item) => item.label === label)
@@ -85,9 +87,9 @@ onBeforeUnmount(() => stop?.())
           type="button"
           role="tab"
           class="relative inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap border-0 bg-transparent px-3 py-2.5 text-ink-muted transition-colors duration-fast ease-standard after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-transparent hover:text-ink aria-selected:text-primary-ink aria-selected:after:bg-primary motion-reduce:transition-none"
-          :aria-selected="index === chosen ? 'true' : 'false'"
+          :aria-selected="index === current ? 'true' : 'false'"
           :aria-controls="`${uid}-${index}-panel`"
-          :tabindex="index === chosen ? 0 : -1"
+          :tabindex="index === current ? 0 : -1"
           data-part="tab"
           @click="choose(index)"
           @keydown="onKeydown($event, index)"
@@ -103,10 +105,10 @@ onBeforeUnmount(() => stop?.())
         :id="tabbed ? `${uid}-${index}-panel` : undefined"
         :key="index"
         class="min-w-0 [grid-area:1/1]"
-        :class="tabbed && index !== chosen ? 'invisible' : null"
+        :class="tabbed && index !== current ? 'invisible' : null"
         :role="tabbed ? 'tabpanel' : undefined"
         :aria-labelledby="tabbed ? `${uid}-${index}-tab` : undefined"
-        :aria-hidden="tabbed && index !== chosen ? 'true' : undefined"
+        :aria-hidden="tabbed && index !== current ? 'true' : undefined"
         v-bind="lock(index)"
         data-part="panel"
       >

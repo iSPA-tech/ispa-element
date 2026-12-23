@@ -73,3 +73,6 @@ state. The accessible text does not change: the cards are `aria-hidden` and the 
 Under `data-motion="expressive"` a number that changes slides in from below with a fade. In the flip look only the
 digit that changed turns in, with `rotateX` and a perspective over 300ms (transform and opacity only). Under the calm
 preset and under reduced motion every number changes at once.
+
+A string is an ISO 8601 date or a string of digits (epoch ms). Always give a date with a time its offset or `Z`: without
+one the Blade view reads it in the application's time zone and the browser in each visitor's own, so they can disagree.
