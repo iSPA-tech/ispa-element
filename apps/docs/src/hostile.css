@@ -3,8 +3,8 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { font-size: 14px; }
-/* The family is inherited by design, so it is the same as on the normal page; everything else differs. */
-body { margin: 8px; font: 14px/1.42857 ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"; color: #333; }
+/* The components inherit the font family by design; the gate sets one family on both pages before it compares them. */
+body { margin: 8px; font: 14px/1.42857 Georgia, serif; color: #333; }
 button { margin: 4px; padding: 6px 12px; min-width: 80px; min-height: 36px; border: 1px solid #ccc; border-radius: 4px; background: #eee; color: #06c; font-size: 14px; font-weight: 700; line-height: 1.42857; letter-spacing: 1px; text-transform: uppercase; box-shadow: 0 2px 4px #0006; }
 svg { overflow: hidden; vertical-align: middle; }
 span { line-height: 1.42857; }

@@ -209,6 +209,8 @@ export async function checkHostile(page: Page, example: string, theme: 'light' |
   const picture = async (hostile: boolean) => {
     await openExample(page, example, theme, hostile)
     const sizes = await page.evaluate(() => {
+      // The family is inherited by design, so it is the one thing both pages are given alike.
+      document.body.style.fontFamily = 'sans-serif'
       const targets = [...document.querySelectorAll<HTMLElement>('[data-gate-target]')]
       const sizes = targets.map((el) => [el.offsetWidth, el.offsetHeight])
       document.body.style.visibility = 'hidden'
