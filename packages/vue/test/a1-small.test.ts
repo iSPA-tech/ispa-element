@@ -133,6 +133,19 @@ describe('IDivider', () => {
 describe('ISpin', () => {
   it('spin matches its contract', () => expectContract(ISpin, 'spin'))
 
+  it('gives the focus back to the content when loading ends', async () => {
+    const w = mount(ISpin, { props: { spinning: false }, slots: { default: '<button id="b">Refresh</button>' }, global: { plugins: [IspaElement] }, attachTo: document.body })
+    const button = w.get<HTMLElement>('#b').element
+    button.focus()
+    await w.setProps({ spinning: true })
+    // What a browser does when the content becomes inert; jsdom does not.
+    button.blur()
+    await w.setProps({ spinning: false })
+    await nextTick()
+    expect(document.activeElement).toBe(button)
+    w.unmount()
+  })
+
   it('spin under reduced motion is static', () => {
     const w = mount(ISpin, { global: { plugins: [IspaElement] } })
     const ring = w.get('[data-part="indicator"]')
