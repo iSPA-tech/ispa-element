@@ -64,3 +64,4 @@ export { calendarEvent, calendarRule, googleCalendarUrl, icsDataUrl, icsEscape, 
 export { eventsByDay, eventTime, monthGrid as calendarMonthGrid, shiftMonth as shiftCalendarMonth, todayKey, type MonthEvent } from './calendar-month.ts'
 export { embedFrameSrc, mapSearchLink, parseEmbed, youtubePoster, type EmbedProvider, type ParsedEmbed } from './embed.ts'
 export { moveItem, pointerTarget, slideOffset, sortableIdle, sortableKeys, startPointerSort, type PointerSortOptions, type SortableNote, type SortableState, type SortableStep } from './sortable-list.ts'
+export { cssColor, safeHref } from './safe.ts'

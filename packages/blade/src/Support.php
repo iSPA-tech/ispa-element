@@ -243,6 +243,32 @@ final class Support
         return 'ispa-'.$prefix.'-'.(++self::$serial);
     }
 
+    /**
+     * The address when it is safe to put in `href`, else null: empty text and the schemes that run code (`javascript:`, `vbscript:`,
+     * `data:`) are dropped. Browsers ignore control characters and spaces around and inside a scheme, so they are removed before the
+     * check. The same as `safeHref` in `packages/core/src/safe.ts`.
+     */
+    public static function safeHref(mixed $value): ?string
+    {
+        if (! is_string($value) && ! $value instanceof \Stringable) {
+            return null;
+        }
+        $bare = (string) preg_replace('/[\x00-\x20]+/', '', (string) $value);
+
+        return $bare === '' || preg_match('/^(?:javascript|vbscript|data):/i', $bare) ? null : trim((string) $value);
+    }
+
+    /**
+     * The colour when it is a hex colour (3, 4, 6 or 8 digits) or an `rgb()`/`rgba()` of plain numbers, else null, so the text cannot carry
+     * a second declaration into a `style` attribute. The same as `cssColor` in `packages/core/src/safe.ts`.
+     */
+    public static function cssColor(mixed $value): ?string
+    {
+        $text = is_string($value) || $value instanceof \Stringable ? trim((string) $value) : '';
+
+        return preg_match('/^(?:#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\([\d\s.,%\/]+\))$/iD', $text) ? $text : null;
+    }
+
     /** The application locale as a BCP 47 tag (`vi`, `en-US`). */
     public static function locale(): string
     {
