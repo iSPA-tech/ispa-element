@@ -1,5 +1,63 @@
 # @ispa-tech/element-contracts
 
+## 2026.12.11
+
+### Patch Changes
+
+- 7400f85: Fixes from the review of the data and navigation components, the same in Vue, Alpine and Blade.
+  
+  - Timeline progress follows a scrolling panel, new items and a change of the motion setting.
+  - Tree: a click on a parent leaves disabled nodes as they are. A field in a node or in a sortable table header keeps its own keys.
+  - Pricing toggle keeps the choice itself when `v-model` is left out. Plan compare and rating summary read numeric text.
+  - Table: records without a key field get a unique key, and a table inside a table works on its own.
+  - Pagination shows the last page for a page past the end. Stat tile shows no trend without a value.
+  - Tabs, collapse and segmented compare keys as text; an unknown tab key shows the first enabled tab.
+  - Badge: `variant` wins over `type`. Button: an `href` makes it a link.
+  - Addresses and colours from data are checked before they are written to the page.
+  - Blade: numbers round as in the browser, ids differ between responses, list props take a Collection, and the page size select of a table works beside `pageSize`.
+- 3ab545b: Forms and choice controls, after the component review.
+  
+  - Rules: a validator may answer with its return value (it never settled before), and one that returns what its callback returns no
+    longer always passes. Built-in messages name the field by its label and can be translated (`ispa.form.email`,
+    `ispa.form.string-min` and so on; `RULE_MESSAGES` in the core).
+  - Form item: the message describes every control, and controls that a label cannot name take the label of the item. Switch, slider,
+    rate, chip group and upload report change and blur, so a message leaves once the field is fixed. A failed submit, a label and an
+    error summary link can focus a switch or an upload button. A disabled form disables slider, rate and drop zone.
+  - Slider: an arrow from a maximum off the step grid no longer skips a step; very small steps work.
+  - Upload: a drop respects `multiple`, a Blob from `beforeUpload` keeps the file name, unsafe addresses are not linked, and without an
+    action the native input posts the files the list shows, dropped ones included.
+  - Blade: a switch with a `name` posts its value; boxes in the slot of a checkbox group post a list without `model-value`; checkboxes,
+    checkbox groups and chip groups keep their value when another form of the page failed (`x-ispa::form` posts a hidden `_ispa_fields[]` input for this).
+- 5043b0d: Select, auto-complete and the text inputs after the component review (the Blade package has the same fixes):
+  
+  - Select and auto-complete: Enter that chooses an option no longer submits the form around the field.
+  - Select: the chosen labels are read by screen readers, Backspace or Delete clears a closed single select with `allowClear`, and the clear button shows on touch screens. An option with the value `''` can be the chosen one.
+  - Select in Vue: a list whose options arrive after opening is placed beside the field, and the active option stays when the page passes a new `options` array.
+  - Select in Blade: a multiple select that the person emptied stays empty after a failed request. `x-ispa::form` posts the marker `_ispa_fields[]` for this.
+  - Input number: a value the page resets while the field has the focus no longer comes back, and very small numbers with `precision` no longer become NaN.
+  - Textarea: `autoSize` keeps its height on every key press. In Blade a first line break is kept.
+  - Input: the password button is a tab stop with one fixed name. A render during an input method's composition keeps the text.
+  - Select and the text inputs in Vue: the message of the form item describes the field for screen readers, and a select in a disabled form cannot be opened.
+- 049d277: Overlays and messages, after a review. The Blade views of the same components change with them.
+  
+  - Modal, drawer and confirm stay open when the page says so, however often Escape is pressed, and always release the page scroll. A dialog the browser closed is asked about and shown again if it must stay.
+  - Escape closes one layer at a time: a popconfirm or a tooltip inside a modal (Vue), a lightbox or a command palette over a modal (Alpine) no longer takes the modal with it.
+  - Toasts and notifications raised while a dialog is open appear above it and can be used. Several raised together are all announced, and the pointer and the focus hold a message independently. In Vue the hosts `i-toast` and `i-notification` are now rendered in a `Teleport`.
+  - Escape closes a banner only when the focus is inside it, so closing a dialog no longer stores a dismissal.
+  - Menu items without a `key` work with the keyboard and report `item_<position>`.
+  - The command palette keeps the active result in view, and in Blade a press on the dark area closes it, as in Vue.
+  - A tooltip keeps the focus when the control it wraps becomes disabled or loading, and back.
+  - Addresses that run code are dropped from command palette, menu and lightbox links.
+  - Smaller fixes: focus after a popconfirm, popover and spin; modifier clicks on lightbox thumbnails; a one-word `x-ispa-confirm`; two confirms that wait at once; the page's own message in a bulk action bar (Alpine); `model-value` false on a Blade banner; app locales such as `vi_VN` in the save status.
+- d07694d: Pickers after the component review (the Blade package has the same fixes):
+  
+  - Date, range, time and time range picker: Tab and Shift+Tab move between the stops of the panel, so OK, Now, the presets and the header buttons are reachable from the keyboard. The panel closes when the focus would leave it.
+  - Range and time range picker can be typed field by field. Text typed while the panel is open is no longer lost in Alpine. The end can be chosen before the start.
+  - A typed time that does not exist (`10:75`) is refused. A week shows the year it belongs to (new token `GGGG`).
+  - Calendar: "+N more" opens the rest of the day, and an event address that runs code is not a link.
+  - Cascader: a disabled option disables everything under it. Enter checks a branch with `multiple`, Backspace or Delete clears a single value, and paths that are not loaded stay in the value.
+  - OTP input: `complete` fires again for the same code after the page cleared it. Color input: a pasted colour with spaces is read, black can be picked from empty, and Alpine reports one `change` for each pick.
+
 ## 2026.12.10
 
 ### Patch Changes
