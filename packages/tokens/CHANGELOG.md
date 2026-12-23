@@ -1,5 +1,13 @@
 # @ispa-tech/element-tokens
 
+## 2026.12.11
+
+### Patch Changes
+
+- c7d6e1c: Fixes from the review of the media, content and time components: the carousel reports only positions it can reach, a
+  ticker fed after mount loops, a failed image retries a new `src`, a sortable list can be reordered by pressing handles,
+  and reduced motion no longer spins endless animations. The Blade views carry the same fixes.
+
 ## 2026.12.10
 
 First stable release under the shared CalVer number; no change since 2026.12.9.
