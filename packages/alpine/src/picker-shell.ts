@@ -1,4 +1,4 @@
-import { formatDate, parseDate, weekStartOf } from '@ispa-tech/element-core'
+import { movePanelFocus, parseDate, weekStartOf } from '@ispa-tech/element-core'
 import { placeFloating } from './floating.ts'
 import { onEscape, openLayer } from './layers.ts'
 
@@ -10,15 +10,8 @@ import { onEscape, openLayer } from './layers.ts'
 export const pageLocale = (): string => document.documentElement.lang || (typeof navigator === 'undefined' ? '' : navigator.language) || 'en-US'
 export { weekStartOf }
 
-/**
- * Read `text` written in `format`; null when it does not fit. `parseDate` lets `25:99` roll over into the next day, so
- * the text must come back the same when it is written again.
- */
-export function readFormatted(text: unknown, format: string, locale: string): Date | null {
-  if (typeof text !== 'string' || text.trim() === '') return null
-  const date = parseDate(text, format)
-  return date && formatDate(date, format, locale).toLowerCase() === text.trim().toLowerCase() ? date : null
-}
+/** Read `text` written in `format`; null when it is no text or does not fit. */
+export const readFormatted = (text: unknown, format: string): Date | null => (typeof text === 'string' ? parseDate(text, format) : null)
 
 const split = (classes: string | undefined) => (classes ?? '').split(/\s+/).filter(Boolean)
 
@@ -43,6 +36,8 @@ export function toggleClasses(el: Element, classes: string[], on: boolean): void
 export type ShellOptions = {
   /** One flag for each text input. A disabled input posts nothing and does not open the panel. */
   disabled: boolean[]
+  /** The person leaves the field or the panel (Tab, a press outside), before the panel closes: read the text typed so far. */
+  onLeave: () => void
   /** After the panel opened or closed. */
   onToggle: (open: boolean) => void
   /** A press on the clear button. */
@@ -65,7 +60,7 @@ export type Shell = {
  * The frame the pickers share. Finds the parts by `data-part` (`input`, or `start` and `end`; `clear`; `icon`; `panel`),
  * moves each input's `name` to a hidden input (the visible text posts under its name only without JavaScript), sets the
  * combobox attributes and runs the floating panel: placed beside the field, closed by Escape (the topmost layer only),
- * by a press outside and by Tab.
+ * by a press outside and by Tab. Tab in the panel goes from stop to stop first (`movePanelFocus`).
  */
 export function createShell(root: HTMLElement, options: ShellOptions): Shell | null {
   const found = root.querySelector<HTMLElement>('[data-part="panel"]')
@@ -106,12 +101,18 @@ export function createShell(root: HTMLElement, options: ShellOptions): Shell | n
   const onOutside = (event: Event) => {
     const target = event.target as Node | null
     if (target && (root.contains(target) || panel.contains(target))) return
-    close(false)
+    leave(false)
   }
   const onTab = (event: KeyboardEvent) => {
     if (event.key !== 'Tab') return
-    if (panel.contains(document.activeElement)) close(true)
-    else if (root.contains(document.activeElement)) close(false)
+    if (panel.contains(document.activeElement)) {
+      if (movePanelFocus(panel, event.shiftKey)) event.preventDefault()
+      else leave(true) // the browser's own Tab goes on from the field
+    } else if (root.contains(document.activeElement)) leave(false)
+  }
+  function leave(refocus: boolean) {
+    options.onLeave()
+    close(refocus)
   }
   // A press in the panel keeps the focus where it is, so the field does not blur and re-read its text.
   const keepFocus = (event: Event) => event.preventDefault()

@@ -41,7 +41,8 @@ const columns = computed(() => {
   if (has.value.minute) out.push({ name: 'minute', label: t('minute', 'Minute'), options: range(60, props.minuteStep).map((v) => ({ value: v, text: pad(v) })), selected: props.value ? current.value.getMinutes() : null })
   if (has.value.second) out.push({ name: 'second', label: t('second', 'Second'), options: range(60, props.secondStep).map((v) => ({ value: v, text: pad(v) })), selected: props.value ? current.value.getSeconds() : null })
   if (twelve.value) out.push({ name: 'period', label: t('period', 'AM or PM'), options: ['AM', 'PM'].map((v) => ({ value: v, text: v })), selected: props.value ? (pm.value ? 'PM' : 'AM') : null })
-  return out
+  // The tab stop of a column: the chosen option, or the first one when nothing is chosen or the value is between the steps.
+  return out.map((column) => ({ ...column, stop: Math.max(0, column.options.findIndex((o) => o.value === column.selected)) }))
 })
 
 function choose(name: string, value: number | string) {
@@ -126,7 +127,7 @@ const OPTION = 'flex min-h-8 cursor-pointer items-center justify-center rounded-
         role="option"
         :class="[OPTION, column.selected === option.value ? 'bg-primary-soft font-semibold text-primary-ink' : null]"
         :data-value="option.value"
-        :tabindex="column.selected === option.value || (column.selected === null && i === 0) ? 0 : -1"
+        :tabindex="i === column.stop ? 0 : -1"
         :aria-selected="column.selected === option.value ? 'true' : 'false'"
         @click="choose(column.name, option.value)"
       >{{ option.text }}</div>

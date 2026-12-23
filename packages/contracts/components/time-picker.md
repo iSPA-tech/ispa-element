@@ -24,7 +24,7 @@ keyboard:
   - { keys: [ArrowDown], action: 'in the field: open the panel and move into it, to the chosen day or the first enabled one' }
   - { keys: [Enter], action: 'in the field: commit the typed text, or open the panel' }
   - { keys: [Escape], action: 'close the panel, keep the value and return to the field' }
-  - { keys: [Tab], action: 'close the panel and move on from the field' }
+  - { keys: [Tab, Shift+Tab], action: 'in the field: close the panel and move on. In the panel: go to the next or previous stop (each column, Now, OK); past the last or the first one the panel closes and the focus goes on from the field' }
   - { keys: [ArrowUp, ArrowDown], action: 'in a column: move to the previous or next option', wraps: false }
   - { keys: [ArrowLeft, ArrowRight], action: 'move to the previous or next column' }
   - { keys: [Home, End], action: 'in a column: first and last option' }
@@ -69,7 +69,14 @@ adds seconds, and `use12Hours` (or an `A` or `a` token) adds an AM and PM column
 ## Keyboard
 
 The field moves into the columns with ArrowDown; ArrowLeft and ArrowRight change column and the arrows up and down move inside it.
-Escape closes the panel and returns to the field.
+Tab and Shift+Tab go from column to column and on to **Now** and **OK**, so a time can be committed with the keyboard only; Tab past the last
+stop closes the panel and goes on from the field. A value between the steps selects nothing in its column, and the first option is the stop.
+Escape closes the panel, drops the draft and returns to the field.
+
+## Typing
+
+Enter or leaving the field reads the text with `format`; text that does not fit or a time that does not exist (`10:75`) goes back to the
+value. Text typed while the panel is open is read the same way when Tab or a press outside closes the panel; Escape does not commit it.
 
 ## Expressive
 

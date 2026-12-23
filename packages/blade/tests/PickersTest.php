@@ -247,7 +247,11 @@ class PickersTest extends TestCase
         $this->assertSame('tháng 12', Pickers::format($d, 'MMMM', 'vi'));
         $this->assertNull(Pickers::parse('2026-02-31', 'YYYY-MM-DD'));
         $this->assertNull(Pickers::parse('25:99', 'HH:mm'));
-        $this->assertNull(Pickers::parse('2026-W50', 'YYYY-[W]WW'));
+        $this->assertNull(Pickers::parse('13:00 PM', 'hh:mm A'));
+        $this->assertNull(Pickers::parse('2026-W50', 'GGGG-[W]WW'));
+        $this->assertSame('2026-W01', Pickers::format(Pickers::parse('2025-12-29', 'YYYY-MM-DD'), 'GGGG-[W]WW', 'en'));
+        // A date object from the page (an Eloquent date cast) shows and posts like its text.
+        $this->assertSame(['text' => '14/12/2026', 'value' => '2026-12-14'], Pickers::text($d, 'YYYY-MM-DD', 'DD/MM/YYYY'));
         $this->assertSame('2026-04-01', Pickers::parse('2026-Q2', 'YYYY-[Q]Q')->format('Y-m-d'));
     }
 

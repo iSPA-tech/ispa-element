@@ -26,8 +26,8 @@
                 <div class="@container w-[min(17rem,calc(100vw-3.5rem))]" data-part="calendar">
                     <div class="mb-2 flex flex-wrap items-center justify-between gap-1">
                         <span class="flex">
-                            <button type="button" tabindex="-1" class="{{ Pickers::HEAD }} @max-[16rem]:hidden" aria-label="{{ __('ispa-element::element.datepicker.previous_year') }}" data-part="prev-year"><svg class="{{ $arrow }}" {!! $svg !!}><path d="M10 5l-5 5 5 5M15 5l-5 5 5 5" /></svg></button>
-                            <button type="button" tabindex="-1" class="{{ Pickers::HEAD }}" aria-label="{{ __('ispa-element::element.datepicker.previous_month') }}" data-part="prev-month"><svg class="{{ $arrow }}" {!! $svg !!}><path d="M12 5l-5 5 5 5" /></svg></button>
+                            <button type="button" class="{{ Pickers::HEAD }} @max-[16rem]:hidden" aria-label="{{ __('ispa-element::element.datepicker.previous_year') }}" data-part="prev-year"><svg class="{{ $arrow }}" {!! $svg !!}><path d="M10 5l-5 5 5 5M15 5l-5 5 5 5" /></svg></button>
+                            <button type="button" class="{{ Pickers::HEAD }}" aria-label="{{ __('ispa-element::element.datepicker.previous_month') }}" data-part="prev-month"><svg class="{{ $arrow }}" {!! $svg !!}><path d="M12 5l-5 5 5 5" /></svg></button>
                         </span>
                         <span id="{{ $panelId }}-head" class="flex min-w-0 flex-1 basis-32 items-center justify-center @max-[16rem]:order-last @max-[16rem]:basis-full" aria-live="polite" data-part="head">
                             <button type="button" class="{{ Pickers::LABEL }}" aria-label="{{ __('ispa-element::element.datepicker.choose_month') }}" data-part="month"></button>
@@ -35,8 +35,8 @@
                             <span class="px-2 py-1 text-sm font-semibold text-ink" data-part="decade" hidden></span>
                         </span>
                         <span class="flex">
-                            <button type="button" tabindex="-1" class="{{ Pickers::HEAD }}" aria-label="{{ __('ispa-element::element.datepicker.next_month') }}" data-part="next-month"><svg class="{{ $arrow }}" {!! $svg !!}><path d="M8 5l5 5-5 5" /></svg></button>
-                            <button type="button" tabindex="-1" class="{{ Pickers::HEAD }} @max-[16rem]:hidden" aria-label="{{ __('ispa-element::element.datepicker.next_year') }}" data-part="next-year"><svg class="{{ $arrow }}" {!! $svg !!}><path d="M5 5l5 5-5 5M10 5l5 5-5 5" /></svg></button>
+                            <button type="button" class="{{ Pickers::HEAD }}" aria-label="{{ __('ispa-element::element.datepicker.next_month') }}" data-part="next-month"><svg class="{{ $arrow }}" {!! $svg !!}><path d="M8 5l5 5-5 5" /></svg></button>
+                            <button type="button" class="{{ Pickers::HEAD }} @max-[16rem]:hidden" aria-label="{{ __('ispa-element::element.datepicker.next_year') }}" data-part="next-year"><svg class="{{ $arrow }}" {!! $svg !!}><path d="M5 5l5 5-5 5M10 5l5 5-5 5" /></svg></button>
                         </span>
                     </div>
                     <div role="grid" aria-labelledby="{{ $panelId }}-head" data-part="grid"></div>

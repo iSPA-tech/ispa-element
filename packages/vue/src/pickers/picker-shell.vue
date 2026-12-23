@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { anchorTo } from '@ispa-tech/element-core'
+import { anchorTo, movePanelFocus } from '@ispa-tech/element-core'
 import { computed, nextTick, normalizeClass, onBeforeUnmount, ref, useId, watch } from 'vue'
 import { useIspaConfig } from '../config'
 import { CONTROL_HEIGHT, controlSize, FIELD_BOX, FIELD_DISABLED, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, fieldWidth } from '../control-size'
@@ -30,7 +30,9 @@ const props = defineProps({
   /** For `aria-multiselectable` on the panel. */
   multiselectable: { type: Boolean, default: false },
 })
-const emit = defineEmits<{ 'update:open': [boolean]; clear: []; escape: [] }>()
+// `update:open` (false): a press outside, or Tab in the field. `escape`: close and focus the field. `leave`: Tab went past the last stop of the
+// panel; close and focus the field at once (not on the next tick), so the browser's own Tab goes on from there.
+const emit = defineEmits<{ 'update:open': [boolean]; clear: []; escape: []; leave: [] }>()
 
 const config = useIspaConfig()
 const root = ref<HTMLElement | null>(null)
@@ -57,12 +59,10 @@ const onKey = (event: KeyboardEvent) => {
   if (event.key === 'Escape') {
     event.preventDefault()
     event.stopPropagation()
-    emit('update:open', false)
     emit('escape')
   } else if (event.key === 'Tab' && panel.value?.contains(document.activeElement)) {
-    // Tab leaves the panel: back to the field, so the next Tab goes on from there.
-    emit('update:open', false)
-    emit('escape')
+    if (movePanelFocus(panel.value, event.shiftKey)) event.preventDefault()
+    else emit('leave')
   } else if (event.key === 'Tab' && root.value?.contains(document.activeElement)) emit('update:open', false)
 }
 

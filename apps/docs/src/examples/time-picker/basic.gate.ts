@@ -13,7 +13,11 @@ export const gateActions = [
     await page.keyboard.press('Enter')
     await page.keyboard.press('ArrowRight')
     await expect(page.locator('[data-column="minute"] [data-value="30"]')).toBeFocused()
-    await page.getByRole('button', { name: 'OK' }).click()
+    // Tab goes on through the panel: Now, then OK.
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('button', { name: 'OK' })).toBeFocused()
+    await page.keyboard.press('Enter')
     await expect(page.getByTestId('opens-value')).toHaveText('Opens: 09:30')
     await expect(opens).toBeFocused()
     // Esc closes and keeps the value.

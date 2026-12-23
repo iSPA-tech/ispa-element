@@ -365,3 +365,154 @@ describe('ITimeRangePicker', () => {
     expect(end!.format('HH:mm')).toBe('18:00')
   })
 })
+
+describe('the keyboard through the panel, and typed text', () => {
+  const tab = (shiftKey = false) => keyOn(document.activeElement, 'Tab', { shiftKey })
+  const part = () => (document.activeElement as HTMLElement).dataset.part
+  const until = async (find: () => Element | null) => vi.waitFor(() => expect(document.activeElement).toBe(find()))
+  const enter = async (w: W) => {
+    await flushPromises() // dayjs is loaded
+    input(w).element.focus()
+    await keyOn(input(w).element, 'ArrowDown')
+  }
+  const focusStop = () => document.body.querySelector('[role="gridcell"][tabindex="0"]')
+  const leave = async (w: W, i: number, to?: number) => {
+    input(w, i).element.dispatchEvent(new FocusEvent('blur', { relatedTarget: to === undefined ? null : input(w, to).element }))
+    await flushPromises()
+  }
+
+  it('Tab goes through the grid, the columns and the footer, and OK commits a value chosen by keyboard only', async () => {
+    const v = ref<unknown>('2026-12-14 08:00:00')
+    const w = mountWith('<IDatePicker v-model="v" show-time value-format="YYYY-MM-DD HH:mm:ss" />', { v })
+    await enter(w)
+    await until(focusStop)
+    await keyOn(document.activeElement, 'ArrowRight')
+    await until(() => cell('2026-12-15'))
+    await keyOn(document.activeElement, 'Enter')
+    const seen: Array<string | undefined> = []
+    for (let i = 0; i < 5; i++) {
+      await tab()
+      seen.push(part() ?? (document.activeElement as HTMLElement).parentElement!.dataset.column)
+    }
+    expect(seen).toEqual(['hour', 'minute', 'second', 'today', 'ok'])
+    expect(panel()).not.toBeNull()
+    ;(document.activeElement as HTMLElement).click()
+    await flushPromises()
+    expect(v.value).toBe('2026-12-15 08:00:00')
+    expect(panel()).toBeNull()
+  })
+
+  it('Shift+Tab reaches the header buttons; the month button moves the focus into the month grid', async () => {
+    const w = mountWith('<IDatePicker model-value="2026-12-14" value-format="YYYY-MM-DD" />')
+    await enter(w)
+    await until(focusStop)
+    const seen: Array<string | undefined> = []
+    for (let i = 0; i < 6; i++) {
+      await tab(true)
+      seen.push(part())
+    }
+    expect(seen).toEqual(['next-year', 'next-month', 'year', 'month', 'prev-month', 'prev-year'])
+    for (let i = 0; i < 2; i++) await tab()
+    ;(document.activeElement as HTMLElement).click()
+    await flushPromises()
+    await until(() => document.body.querySelector('[data-month="2026-12"]'))
+  })
+
+  it('the panel closes when Tab leaves it, with the focus on the field in the same key press', async () => {
+    const w = mountWith('<ITimePicker value-format="HH:mm" format="HH:mm" />')
+    await enter(w)
+    await until(() => document.body.querySelector('[data-column="hour"] [tabindex="0"]'))
+    const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true })
+    document.activeElement!.dispatchEvent(event)
+    // The browser's own Tab goes on from the field.
+    expect(document.activeElement).toBe(input(w).element)
+    expect(event.defaultPrevented).toBe(false)
+    await flushPromises()
+    expect(panel()).toBeNull()
+    expect(w.findComponent(ITimePicker).emitted('update:modelValue')).toBeUndefined()
+  })
+
+  it('a time range is chosen by keyboard only: OK on the start goes to the columns of the end', async () => {
+    const v = ref<unknown>(null)
+    const w = mountWith('<ITimeRangePicker v-model="v" value-format="HH:mm" format="HH:mm" />', { v })
+    await enter(w)
+    const hour = () => document.body.querySelector('[data-column="hour"] [tabindex="0"]')
+    await until(hour)
+    for (const [i, end] of [[2, false], [3, true]] as const) {
+      for (let n = 0; n < i; n++) await keyOn(document.activeElement, 'ArrowDown')
+      await keyOn(document.activeElement, 'Enter')
+      await tab()
+      await tab()
+      expect(part()).toBe('ok')
+      ;(document.activeElement as HTMLElement).click()
+      await flushPromises()
+      if (!end) await until(hour)
+    }
+    expect(v.value).toEqual(['02:00', '03:00'])
+  })
+
+  it.each([
+    ['IRangePicker', 'YYYY-MM-DD', '2026-12-01', '2026-12-09'],
+    ['ITimeRangePicker', 'HH:mm', '08:00', '17:30'],
+  ])('%s: a range is typed field by field, with the panel closed or open', async (name, format, start, end) => {
+    for (const opened of [false, true]) {
+      const v = ref<unknown>(null)
+      const w = mountWith(`<${name} v-model="v" value-format="${format}" format="${format}" />`, { v })
+      if (opened) await open(w)
+      input(w).element.focus()
+      await input(w).setValue(start)
+      if (opened) await keyOn(input(w).element, 'Tab')
+      await leave(w, 0, 1)
+      expect(input(w).element.value).toBe(start)
+      expect(v.value).toBeNull()
+      await input(w, 1).setValue(end)
+      await leave(w, 1)
+      expect(v.value).toEqual([start, end])
+      w.unmount()
+    }
+  })
+
+  it('range: both ends typed while the panel is open, and a press outside, commit the pair', async () => {
+    const v = ref<unknown>(['2026-12-01', '2026-12-05'])
+    const w = mountWith('<IRangePicker v-model="v" value-format="YYYY-MM-DD" />', { v })
+    await open(w)
+    await input(w).setValue('2026-12-02')
+    await leave(w, 0, 1)
+    await input(w, 1).setValue('2026-12-08')
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    await flushPromises()
+    expect(v.value).toEqual(['2026-12-02', '2026-12-08'])
+    expect(panel()).toBeNull()
+  })
+
+  it('range: the end chosen first is kept when the start follows', async () => {
+    const v = ref<unknown>(null)
+    const w = mountWith('<IRangePicker v-model="v" value-format="YYYY-MM-DD" />', { v })
+    await open(w, 1)
+    const month = document.body.querySelector<HTMLElement>('[role="gridcell"]:not([data-outside])')!.dataset.date!.slice(0, 7)
+    for (const day of ['20', '05']) {
+      cell(`${month}-${day}`)!.click()
+      await flushPromises()
+    }
+    expect(v.value).toEqual([`${month}-05`, `${month}-20`])
+  })
+
+  it('a time between the steps still has a tab stop in its column', async () => {
+    const w = mountWith('<ITimePicker model-value="10:07" format="HH:mm" value-format="HH:mm" :minute-step="5" />')
+    await open(w)
+    expect(document.body.querySelectorAll('[data-column="minute"] [tabindex="0"]')).toHaveLength(1)
+  })
+
+  it('refuses a typed time that does not exist', async () => {
+    const w = mountWith('<ITimePicker model-value="10:00" format="HH:mm" value-format="HH:mm" />')
+    await input(w).setValue('10:99')
+    await leave(w, 0)
+    expect(input(w).element.value).toBe('10:00')
+    expect(w.findComponent(ITimePicker).emitted('update:modelValue')).toBeUndefined()
+  })
+
+  it('a week shows the year it belongs to', () => {
+    const w = mountWith('<IDatePicker picker="week" model-value="2025-12-29" value-format="YYYY-MM-DD" />')
+    expect(input(w).element.value).toBe('2026-W01')
+  })
+})

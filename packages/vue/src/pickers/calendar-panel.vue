@@ -141,6 +141,11 @@ function gridKeydown(event: KeyboardEvent) {
 }
 
 // --- header
+/** The month and the year button open their grid. The button itself goes away, so a focus on it moves into the grid. */
+function show(next: Mode) {
+  mode.value = next
+  if (root.value?.contains(document.activeElement)) void focusCell()
+}
 const prevYear = () => go(addYears(props.viewDate, mode.value === 'year' ? -10 : -1))
 const nextYear = () => go(addYears(props.viewDate, mode.value === 'year' ? 10 : 1))
 const decade = computed(() => `${Math.floor(year.value / 10) * 10} - ${Math.floor(year.value / 10) * 10 + 9}`)
@@ -168,26 +173,26 @@ const cellClass = (c: { date: Date; outside: boolean }) => [
   <div ref="root" class="@container w-[min(17rem,calc(100vw-3.5rem))]" data-part="calendar" :data-mode="mode">
     <div class="mb-2 flex flex-wrap items-center justify-between gap-1">
       <span class="flex">
-        <button type="button" tabindex="-1" :class="[HEAD, '@max-[16rem]:hidden']" :aria-label="mode === 'year' ? t('previous_decade', 'Previous decade') : t('previous_year', 'Previous year')" data-part="prev-year" @click="prevYear">
+        <button type="button" :class="[HEAD, '@max-[16rem]:hidden']" :aria-label="mode === 'year' ? t('previous_decade', 'Previous decade') : t('previous_year', 'Previous year')" data-part="prev-year" @click="prevYear">
           <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5l-5 5 5 5M15 5l-5 5 5 5" /></svg>
         </button>
-        <button v-if="mode === 'date'" type="button" tabindex="-1" :class="HEAD" :aria-label="t('previous_month', 'Previous month')" data-part="prev-month" @click="go(addMonths(viewDate, -1))">
+        <button v-if="mode === 'date'" type="button" :class="HEAD" :aria-label="t('previous_month', 'Previous month')" data-part="prev-month" @click="go(addMonths(viewDate, -1))">
           <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l-5 5 5 5" /></svg>
         </button>
       </span>
       <span :id="headId" class="flex min-w-0 flex-1 basis-32 items-center justify-center @max-[16rem]:order-last @max-[16rem]:basis-full" aria-live="polite">
         <template v-if="mode === 'date'">
-          <button type="button" :class="LABEL" :aria-label="t('choose_month', 'Choose a month')" data-part="month" @click="mode = 'month'">{{ months[month] }}</button>
-          <button type="button" :class="LABEL" :aria-label="t('choose_year', 'Choose a year')" data-part="year" @click="mode = 'year'">{{ year }}</button>
+          <button type="button" :class="LABEL" :aria-label="t('choose_month', 'Choose a month')" data-part="month" @click="show('month')">{{ months[month] }}</button>
+          <button type="button" :class="LABEL" :aria-label="t('choose_year', 'Choose a year')" data-part="year" @click="show('year')">{{ year }}</button>
         </template>
-        <button v-else-if="mode === 'month'" type="button" :class="LABEL" :aria-label="t('choose_year', 'Choose a year')" data-part="year" @click="mode = 'year'">{{ year }}</button>
+        <button v-else-if="mode === 'month'" type="button" :class="LABEL" :aria-label="t('choose_year', 'Choose a year')" data-part="year" @click="show('year')">{{ year }}</button>
         <span v-else class="px-2 py-1 text-sm font-semibold text-ink" data-part="decade">{{ decade }}</span>
       </span>
       <span class="flex">
-        <button v-if="mode === 'date'" type="button" tabindex="-1" :class="HEAD" :aria-label="t('next_month', 'Next month')" data-part="next-month" @click="go(addMonths(viewDate, 1))">
+        <button v-if="mode === 'date'" type="button" :class="HEAD" :aria-label="t('next_month', 'Next month')" data-part="next-month" @click="go(addMonths(viewDate, 1))">
           <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5l5 5-5 5" /></svg>
         </button>
-        <button type="button" tabindex="-1" :class="[HEAD, '@max-[16rem]:hidden']" :aria-label="mode === 'year' ? t('next_decade', 'Next decade') : t('next_year', 'Next year')" data-part="next-year" @click="nextYear">
+        <button type="button" :class="[HEAD, '@max-[16rem]:hidden']" :aria-label="mode === 'year' ? t('next_decade', 'Next decade') : t('next_year', 'Next year')" data-part="next-year" @click="nextYear">
           <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l5 5-5 5M10 5l5 5-5 5" /></svg>
         </button>
       </span>

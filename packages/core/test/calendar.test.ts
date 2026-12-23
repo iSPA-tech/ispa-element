@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addMonths, formatDate, monthGrid, monthNames, moveDay, parseDate, weekdayNames, weekStartOf } from '../src/index.ts'
+import { addMonths, formatDate, monthGrid, monthNames, moveDay, movePanelFocus, parseDate, weekdayNames, weekStartOf } from '../src/index.ts'
 
 const d = (y: number, m: number, day: number) => new Date(y, m - 1, day)
 const key = (k: string, init: KeyboardEventInit = {}) => new KeyboardEvent('keydown', { key: k, ...init })
@@ -40,6 +40,39 @@ describe('calendar', () => {
     expect(parseDate('04/12/2026', 'DD/MM/YYYY')).toEqual(d(2026, 12, 4))
     expect(parseDate('2026-02-31', 'YYYY-MM-DD')).toBeNull()
     expect(parseDate('soon', 'YYYY-MM-DD')).toBeNull()
+    // A time that does not exist is refused, not rolled over.
+    for (const [text, format] of [['10:99', 'HH:mm'], ['10:30:75', 'HH:mm:ss'], ['24:00', 'HH:mm'], ['13:00 PM', 'hh:mm A']] as const) expect(parseDate(text, format), text).toBeNull()
+    expect(parseDate('12:05 AM', 'hh:mm A', d(2026, 12, 4))).toEqual(new Date(2026, 11, 4, 0, 5))
+  })
+
+  it('GGGG is the year the ISO week belongs to', () => {
+    expect(formatDate(d(2025, 12, 29), 'GGGG-[W]WW')).toBe('2026-W01')
+    expect(formatDate(d(2027, 1, 1), 'GGGG-[W]WW')).toBe('2026-W53')
+    expect(formatDate(d(2026, 12, 14), 'GGGG-[W]WW')).toBe('2026-W51')
+  })
+
+  it('movePanelFocus goes from stop to stop, one for each grid and column, and says when there is no other', () => {
+    document.body.innerHTML = `<div id="panel">
+      <button id="a"></button><button tabindex="-1"></button><button hidden></button>
+      <div role="grid"><i tabindex="-1"></i><i id="day" tabindex="0"></i></div>
+      <div role="listbox"><i id="moved" tabindex="-1"></i><i id="hour" tabindex="0"></i></div>
+      <button disabled></button><button id="ok"></button></div>`
+    const panel = document.getElementById('panel')!
+    const at = () => document.activeElement!.id
+    expect(movePanelFocus(panel)).toBe(false)
+    document.getElementById('a')!.focus()
+    const seen: string[] = []
+    while (movePanelFocus(panel)) seen.push(at())
+    expect(seen).toEqual(['day', 'hour', 'ok'])
+    // The arrows moved off the column's own stop: Tab still leaves the column.
+    document.getElementById('moved')!.focus()
+    expect(movePanelFocus(panel)).toBe(true)
+    expect(at()).toBe('ok')
+    document.getElementById('hour')!.focus()
+    expect(movePanelFocus(panel, true) && at()).toBe('day')
+    expect(movePanelFocus(panel, true) && at()).toBe('a')
+    expect(movePanelFocus(panel, true)).toBe(false)
+    document.body.innerHTML = ''
   })
 
   it('names come from Intl', () => {

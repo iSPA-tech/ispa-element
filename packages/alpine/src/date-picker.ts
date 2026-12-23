@@ -31,7 +31,7 @@ export type DatePickerOptions = {
 
 type Self = Magics & { model: Value }
 
-const DEFAULT_FORMAT: Record<string, string> = { date: 'YYYY-MM-DD', week: 'YYYY-[W]WW', month: 'YYYY-MM', quarter: 'YYYY-[Q]Q', year: 'YYYY' }
+const DEFAULT_FORMAT: Record<string, string> = { date: 'YYYY-MM-DD', week: 'GGGG-[W]WW', month: 'YYYY-MM', quarter: 'YYYY-[Q]Q', year: 'YYYY' }
 const withTime = (day: Date, from: Date | null) => new Date(day.getFullYear(), day.getMonth(), day.getDate(), from?.getHours() ?? 0, from?.getMinutes() ?? 0, from?.getSeconds() ?? 0)
 const keyToDate = (key: string) => new Date(Number(key.slice(0, 4)), Number(key.slice(5, 7)) - 1, Number(key.slice(8, 10)))
 
@@ -75,6 +75,8 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
   let weekStart = 1
   let committed: Pair = [null, null]
   let pending: Pair = [null, null]
+  // One end typed while the other is still missing: it stays in its field, with no value yet, until the other end is known.
+  let typed: Pair | null = null
   let draft: Date | null = null
   let viewDate = startOfDay(new Date())
   let mode: Mode = picker === 'year' ? 'year' : picker === 'month' || picker === 'quarter' ? 'month' : 'date'
@@ -88,7 +90,7 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
   // ---- values ----------------------------------------------------------------------------------------------------
 
   const show = (d: Date | null) => (d ? formatDate(d, format, locale) : '')
-  const readValue = (v: unknown): Date | null => readFormatted(v, valueFormat, locale) ?? readFormatted(v, format, locale)
+  const readValue = (v: unknown): Date | null => readFormatted(v, valueFormat) ?? readFormatted(v, format)
   const toPair = (model: unknown): Pair => {
     const items = Array.isArray(model) ? model : [model]
     return [readValue(items[0]), count === 2 ? readValue(items[1]) : null]
@@ -103,7 +105,7 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
     return list.some((item) => (Array.isArray(item) ? key >= item[0] && key <= item[1] : key === item))
   }
   const isOpen = () => shell.isOpen()
-  const shown = (): Pair => (isOpen() ? pending : committed)
+  const shown = (): Pair => (isOpen() ? pending : (typed ?? committed))
   const selected = (): Date | null => (range ? null : time ? draft : committed[0])
 
   // ---- the fields ------------------------------------------------------------------------------------------------
@@ -126,6 +128,9 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
       const [a, b] = pair
       committed = a && b && (compareDay(a, b) > 0 || (compareDay(a, b) === 0 && a > b)) ? [b, a] : pair
     }
+    pending = [...committed]
+    draft = committed[0]
+    typed = null
     const model = modelOf(committed)
     self.model = model
     paintFields()
@@ -291,7 +296,9 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
     if (range) {
       const k = active
       const day = time ? withTime(date, pending[k] ?? committed[k] ?? null) : date
-      pending = k === 0 ? [day, null] : [pending[0], day]
+      // A new start asks for a new end, unless the end was chosen first.
+      pending = k === 0 ? [day, pending[0] ? null : pending[1]] : [pending[0], day]
+      typed = null
       if (pending[0] && pending[1]) {
         if (!time) {
           commit(pending)
@@ -299,7 +306,6 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
           return
         }
       } else active = k === 0 ? 1 : 0
-      if (time && !(pending[0] && pending[1]) && active === 0) active = 1
       paintFields()
       columns?.update(pending[active] ?? null)
       render()
@@ -372,24 +378,22 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
       // Emptying every field clears the value (the keyboard and touch way to clear); emptying one goes back.
       if (allowClear && !others) {
         commit(null)
-        pending = [null, null]
-        draft = null
         return
       }
     } else {
-      const date = readFormatted(raw, format, locale)
+      const date = readFormatted(raw, format)
       if (date && !blocked(date) && !(count === 1 && committed[0] && date.getTime() === committed[0].getTime())) {
         const next: Pair = [...shown()]
         next[i] = date
         if (count === 1 || (next[0] && next[1])) {
           commit(next)
-          pending = [...committed]
-        } else pending = next
+        } else typed = pending = next
       }
     }
     paintFields()
   }
   const changedText = (i: number) => shell.inputs[i]!.value.trim() !== show(shown()[i] ?? null)
+  const readChanged = () => shell.inputs.forEach((_, i) => changedText(i) && readText(i))
 
   function listen(target: EventTarget, type: string, handler: (event: any) => void) {
     target.addEventListener(type, handler)
@@ -398,10 +402,10 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
 
   function onOpen(open: boolean) {
     if (open) {
-      pending = [...committed]
+      pending = [...(typed ?? committed)]
       draft = committed[0]
       hover = null
-      viewDate = new Date(committed[active] ?? startOfDay(new Date()))
+      viewDate = new Date(pending[active] ?? startOfDay(new Date()))
       mode = picker === 'year' ? 'year' : picker === 'month' || picker === 'quarter' ? 'month' : 'date'
       builtKey = ''
       columns?.update(time ? ((range ? pending[active] : draft) ?? null) : null)
@@ -419,10 +423,8 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
       locale = pageLocale()
       weekStart = weekStartOf(locale)
       committed = toPair(this.model)
-      const created = createShell(root, { disabled, onToggle: onOpen, onClear: () => {
+      const created = createShell(root, { disabled, onLeave: readChanged, onToggle: onOpen, onClear: () => {
         commit(null)
-        pending = [null, null]
-        draft = null
         shell.close(true)
       } })
       const gridEl = created?.panel.querySelector<HTMLElement>('[data-part="grid"]')
@@ -473,7 +475,7 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
         })
         listen(input, 'blur', (event: FocusEvent) => {
           if (shell.panel.contains(event.relatedTarget as Node | null)) return
-          if (!isOpen() && changedText(i)) readText(i)
+          if (changedText(i)) readText(i)
         })
       })
 
@@ -553,16 +555,16 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
       step('next-year', () => addYears(viewDate, mode === 'year' ? 10 : 1))
       step('prev-month', () => addMonths(viewDate, -1))
       step('next-month', () => addMonths(viewDate, 1))
-      const monthButton = part('month')
-      if (monthButton) listen(monthButton, 'click', () => {
-        mode = 'month'
-        render()
-      })
-      const yearButton = part('year')
-      if (yearButton) listen(yearButton, 'click', () => {
-        mode = 'year'
-        render()
-      })
+      // The month and the year button open their grid. The button itself goes away, so a focus on it moves into the grid.
+      for (const name of ['month', 'year'] as const) {
+        const button = part(name)
+        if (button) listen(button, 'click', () => {
+          const focused = shell.panel.contains(document.activeElement)
+          mode = name
+          render()
+          if (focused) focusCell()
+        })
+      }
 
       for (const button of Array.from(shell.panel.querySelectorAll<HTMLElement>('[data-part="preset"]'))) listen(button, 'click', () => usePreset(Number(button.dataset.preset)))
       const today = part('today')
@@ -577,6 +579,7 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
         if (sameModel(value, modelOf(committed))) return
         committed = toPair(value)
         pending = [...committed]
+        typed = null
         draft = committed[0]
         paintFields()
         if (isOpen()) render()

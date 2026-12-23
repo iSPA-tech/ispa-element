@@ -25,7 +25,7 @@ keyboard:
   - { keys: [ArrowDown], action: 'in the field: open the panel and move into it, to the chosen day or the first enabled one' }
   - { keys: [Enter], action: 'in the field: commit the typed text, or open the panel' }
   - { keys: [Escape], action: 'close the panel, keep the value and return to the field' }
-  - { keys: [Tab], action: 'close the panel and move on from the field' }
+  - { keys: [Tab, Shift+Tab], action: 'in the field: close the panel and move on. In the panel: go to the next or previous stop (the presets, the header buttons, the grid, each time column, the footer buttons); past the last or the first one the panel closes and the focus goes on from the field' }
   - { keys: [ArrowLeft, ArrowRight], action: 'move one day' }
   - { keys: [ArrowUp, ArrowDown], action: 'move one week' }
   - { keys: [PageUp, PageDown], action: 'move one month, one year with Shift' }
@@ -77,11 +77,12 @@ It shares the calendar of the date picker, with these differences.
 
 - The value is `[start, end]`, in the same types as the date picker (dayjs, string with `valueFormat`, `Date`).
 - Choosing the first day sets the start and moves to the end; choosing the second commits. If the second day is
-  before the first, the two swap, so the start is never after the end.
+  before the first, the two swap, so the start is never after the end. With an empty range the end can be chosen first; it is kept when the start follows.
 - The days between the start and the day under the pointer or the focus show as the range while the end is open.
 - One calendar is shown, not two side by side: it fits a phone, and the month and year buttons reach any month.
   Quick ranges are set with `presets`.
-- Each field can be typed in; focusing the other field switches which end the next day sets.
+- Each field can be typed in; focusing the other field switches which end the next day sets. The text is read by Enter and when the field is left, also while the panel is open. One end typed while the
+  other is still missing stays in its field and is not a value yet: nothing is emitted and nothing is posted until the other end is known. Escape does not commit.
 - With `showTime` the range commits with **OK** once both ends have a day and a time.
 
 ## Expressive
