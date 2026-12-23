@@ -15,7 +15,7 @@ The styles of iSPA Element as plain compiled CSS. The page needs no Tailwind and
 
 | File | What it holds |
 |---|---|
-| `tokens.css` | The variables of `@ispa-tech/element-tokens`: colours (light, and dark under `.dark` or `[data-theme="dark"]`), curves and durations. Load it once per page. A page that already loads the tokens through Tailwind does not need it. |
+| `tokens.css` | The variables of `@ispa-tech/element-tokens`: colours (light, and dark under `.dark` or `[data-theme="dark"]`), curves and durations. Load it once per page. A page that already loads the tokens through Tailwind does not need it. Its selectors have no specificity, so your own `:root { --color-primary: … }` wins in any load order. |
 | `badge.css`, `timeline.css`, `timeline-item.css` | The rules of one component, and nothing outside its class |
 
 ## Class names

@@ -90,6 +90,14 @@ describe('buildTokensCss', () => {
     expect(tokens).not.toMatch(/--tw-|@layer|@property/)
   })
 
+  it('has selectors without specificity, in the order light, motion, dark', () => {
+    const selectors: string[] = []
+    postcss.parse(tokens).walkRules((rule) => void selectors.push(rule.selector))
+    expect(selectors.every((selector) => /^:where\(.*\)$/s.test(selector))).toBe(true)
+    expect(selectors[0]).toBe(':where(:root)')
+    expect(selectors.at(-1)).toContain('.dark')
+  })
+
   it('defines every variable it reads', () => {
     for (const [, name] of tokens.matchAll(/var\((--[\w-]+)\)/g)) expect(tokens).toContain(`${name}:`)
   })

@@ -144,7 +144,11 @@ export async function buildRecipeCss(recipe: Recipe): Promise<string> {
   return print(root.toString(), recipe.block)
 }
 
-/** The token variables without Tailwind: light, dark and motion values. */
+/**
+ * The token variables without Tailwind: light, dark and motion values. The selectors have no specificity (`:where`), so a page or a
+ * theme that sets one of the variables on `:root` wins, whichever file loads last. That lets several widgets on one page each bring
+ * this file along.
+ */
 export async function buildTokensCss(): Promise<string> {
   const root = await tailwind('')
   const light: Declaration[] = []
@@ -153,6 +157,9 @@ export async function buildTokensCss(): Promise<string> {
   })
   for (const node of [...root.nodes]) if (node.type !== 'rule') node.remove()
   root.prepend(postcss.rule({ selector: ':root', nodes: light }))
+  root.each((rule) => {
+    if (rule.type === 'rule') rule.selector = `:where(${rule.selector})`
+  })
   return print(root.toString(), 'tokens')
 }
 
