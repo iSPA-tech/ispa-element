@@ -14,8 +14,9 @@
     'label' => '',
 ])
 @php
-    // Only a ratio reaches the style.
-    throw_if(preg_match('/^\s*\d+(\.\d+)?(\s*\/\s*\d+(\.\d+)?)?\s*$/', (string) $ratio) !== 1, \InvalidArgumentException::class, 'compare-slider needs a ratio such as 16/9: without it the page jumps when the pictures arrive.');
+    throw_if(blank($ratio), \InvalidArgumentException::class, 'compare-slider needs a ratio such as 16/9: without it the page jumps when the pictures arrive.');
+    // Only a ratio reaches the style; anything else is left out, as in Vue, and never breaks a live page.
+    $box = preg_match('/^\s*\d+(\.\d+)?(\s*\/\s*\d+(\.\d+)?)?\s*$/', (string) $ratio) === 1 ? ['aspect-ratio: '.trim((string) $ratio)] : [];
     $number = is_numeric($modelValue) && is_finite((float) $modelValue) ? (float) $modelValue : 50.0;
     $pos = min(100, max(0, $number));
     $pos = $pos == floor($pos) ? (int) $pos : round($pos, 2);
@@ -26,7 +27,7 @@
     $imageClass = 'pointer-events-none absolute inset-0 size-full object-cover';
     $chipClass = 'pointer-events-none absolute top-2 rounded-full bg-black/60 px-2 py-0.5 text-xs font-medium text-white';
 @endphp
-<div {{ $attributes->class('i-compare-slider relative isolate block w-full select-none overflow-hidden')->style(['aspect-ratio: '.$ratio, '--pos: '.$pos.'%']) }} dir="ltr" x-data="ispaCompareSlider({{ $config }})" x-bind:style="{ '--pos': pos + '%' }">
+<div {{ $attributes->class('i-compare-slider relative isolate block w-full select-none overflow-hidden')->style([...$box, '--pos: '.$pos.'%']) }} dir="ltr" x-data="ispaCompareSlider({{ $config }})" x-bind:style="{ '--pos': pos + '%' }">
     <img class="{{ $imageClass }}" src="{{ $picture($after, 'src') }}" alt="{{ $picture($after, 'alt') }}" @foreach ($size as $name => $value) {{ $name }}="{{ $value }}" @endforeach loading="lazy" decoding="async" draggable="false">
     <img class="{{ $imageClass }}" src="{{ $picture($before, 'src') }}" alt="{{ $picture($before, 'alt') }}" @foreach ($size as $name => $value) {{ $name }}="{{ $value }}" @endforeach loading="lazy" decoding="async" draggable="false" style="clip-path: inset(0 calc(100% - var(--pos)) 0 0)">
     <span class="{{ $chipClass }} start-2" data-part="chip">{{ $beforeLabel !== '' ? $beforeLabel : __('ispa-element::element.compare_slider.before') }}</span>

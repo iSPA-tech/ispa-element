@@ -22,11 +22,12 @@
     // Only a ratio and only a tiny image in a data URI reach the style.
     $isRatio = fn ($value) => preg_match('/^\s*\d+(\.\d+)?(\s*\/\s*\d+(\.\d+)?)?\s*$/', (string) $value) === 1;
     $box = $isRatio($ratio) ? trim((string) $ratio) : (filled($width) && filled($height) && $isRatio("{$width} / {$height}") ? "{$width} / {$height}" : '');
-    throw_if($box === '', \InvalidArgumentException::class, 'image needs width and height, or ratio: without them the page jumps when the picture arrives.');
+    // A missing size is a mistake of the page's author; a malformed one is only left out, as in Vue.
+    throw_if($box === '' && blank($ratio) && (blank($width) || blank($height)), \InvalidArgumentException::class, 'image needs width and height, or ratio: without them the page jumps when the picture arrives.');
     $showPlaceholder = ! $priority && $placeholder !== 'none';
     $blurred = $placeholder === 'blur' && preg_match('/^data:image\/[^\'"\\\\\n]*$/', (string) $blur) === 1;
 @endphp
-<div {{ $attributes->class('i-image group relative block w-full overflow-hidden')->style(['aspect-ratio: '.$box]) }} data-state="loading" x-data="ispaImage()">
+<div {{ $attributes->class('i-image group relative block w-full overflow-hidden')->style($box === '' ? [] : ['aspect-ratio: '.$box]) }} data-state="loading" x-data="ispaImage()">
     @if ($showPlaceholder)
         <div @class(['absolute inset-0 group-data-[state=loaded]:opacity-0 expressive:transition-opacity expressive:duration-base expressive:ease-standard', $blurred ? 'scale-110 bg-cover bg-center blur-lg' : 'bg-border bg-linear-to-r from-transparent via-surface-sunken to-transparent bg-size-[200%_100%] bg-no-repeat animate-shimmer motion-reduce:animate-none motion-reduce:bg-none']) @if ($blurred) style="background-image: url('{{ $blur }}')" @endif data-part="placeholder" aria-hidden="true"></div>
     @endif
