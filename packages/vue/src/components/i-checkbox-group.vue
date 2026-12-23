@@ -13,7 +13,7 @@ import { CHECKBOX_GROUP, normalizeOption, type ChoiceOption, type ChoiceValue } 
 import { useFormField } from '../form-field'
 import ICheckbox from './i-checkbox.vue'
 
-defineOptions({ name: 'ICheckboxGroup' })
+defineOptions({ name: 'ICheckboxGroup', inheritAttrs: false })
 
 const props = defineProps({
   modelValue: { type: Array as PropType<ChoiceValue[]>, default: () => [] },
@@ -54,7 +54,7 @@ provide(CHECKBOX_GROUP, {
 </script>
 
 <template>
-  <div class="i-checkbox-group flex-wrap" :class="[chip ? 'gap-2' : 'gap-x-4 gap-y-2', ownDisplay($attrs.class, 'inline-flex')]" role="group" :data-look="look">
+  <div class="i-checkbox-group flex-wrap" :class="[chip ? 'gap-2' : 'gap-x-4 gap-y-2', ownDisplay($attrs.class, 'inline-flex')]" role="group" :data-look="look" v-bind="$attrs" :aria-labelledby="field.labelledBy($attrs)" :aria-describedby="field.describedBy($attrs['aria-describedby'])" @focusout="field.onFocusout">
     <slot>
       <ICheckbox v-for="item in items" :key="String(item.value)" :value="item.value" :disabled="item.disabled">{{ item.label }}</ICheckbox>
     </slot>

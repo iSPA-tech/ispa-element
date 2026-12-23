@@ -18,7 +18,7 @@ export function usePickerBase(disabledDate: () => ((current: any) => boolean) | 
   const rootAttrs = computed(() => ({ class: attrs.class as never, style: attrs.style as never }))
   const inputAttrs = computed(() => {
     const { class: _class, style: _style, ...rest } = attrs
-    return rest
+    return { ...rest, 'aria-describedby': field.describedBy(rest['aria-describedby']) }
   })
   const blocked = (d: Date) => disabledDate()?.(forCallback(d)) === true
   return { config, field, locale, weekStart, t, ready, rootAttrs, inputAttrs, blocked }

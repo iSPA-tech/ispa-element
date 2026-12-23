@@ -14,7 +14,7 @@ import { useFormField } from '../form-field'
 import IRadioButton from './i-radio-button.vue'
 import IRadio from './i-radio.vue'
 
-defineOptions({ name: 'IRadioGroup' })
+defineOptions({ name: 'IRadioGroup', inheritAttrs: false })
 
 const props = defineProps({
   modelValue: { type: [String, Number, Boolean] as PropType<ChoiceValue | null>, default: null },
@@ -91,6 +91,11 @@ function onKeydown(event: KeyboardEvent) {
     :style="asCards ? { '--cols': columns } : undefined"
     role="radiogroup"
     :data-option-type="optionType"
+    :aria-invalid="field.invalid()"
+    v-bind="$attrs"
+    :aria-labelledby="field.labelledBy($attrs)"
+    :aria-describedby="field.describedBy($attrs['aria-describedby'])"
+    @focusout="field.onFocusout"
     @keydown="onKeydown"
   >
     <slot>

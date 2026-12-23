@@ -69,6 +69,16 @@ Toggling emits `update:modelValue` with the new value, then `change` with the ev
 Run a side effect (a save, a request) from `toggle`, not from `update:modelValue`: the normalisation on mount
 emits `update:modelValue` too, and a listener there would run when the page opens. Listen to `@toggle` rather than `@change`.
 
+## In a form
+
+Inside a form item a toggle reports a change and leaving the switch reports a blur, so the item runs its rules. The normalisation on
+mount reports nothing.
+
+In Blade, `name` makes the switch a form field: a hidden input posts `valueOn` or `valueOff` in both states (`true` and `false` post as
+`1` and `0`), Alpine keeps it in step, `old()` refills it, and the button carries `aria-invalid` and the id of the message. It always
+posts, so it needs no `_ispa_fields[]` marker; a disabled switch posts nothing. With a `name` the value is compared with `valueOn`
+as text, so the `1` of a database column is on. Without a `name` it posts nothing and compares with the type, as in Vue.
+
 ## Text
 
 - `textOn` and `textOff` show the state after the switch. With only `textOn`, it shows in both states.
@@ -78,7 +88,7 @@ emits `update:modelValue` too, and a listener there would run when the page open
 
 ## Name
 
-The switch is named by `title` and the state text. `desc` describes it. With none of them, pass `aria-label`:
+The switch is named by `title` and the state text; without a `title`, by the label of its form item and the state text. `desc` describes it. With none of them, pass `aria-label`:
 `aria-*` attributes go to the button, every other attribute to the root.
 
 ## Colours

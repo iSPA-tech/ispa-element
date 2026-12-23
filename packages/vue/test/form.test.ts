@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick, reactive, ref } from 'vue'
-import { IForm, IFormItem, IInput, Form } from '../src/index.ts'
+import { ICheckbox, ICheckboxGroup, IChipGroup, IForm, IFormItem, IInput, IRadioGroup, IRate, ISlider, ISwitch, IUpload, IspaElement, Form } from '../src/index.ts'
 import { expectContract } from './contract.ts'
 
 const wrappers: Array<{ unmount(): void }> = []
@@ -308,5 +308,158 @@ describe('IForm', () => {
     await settle()
     expect(a.className).toContain('[:where(&)]:mb-0')
     expect(a.className).not.toMatch(/(^| )mb-0( |$)/)
+  })
+})
+
+describe('choice controls in a form item', () => {
+  const components = { ICheckbox, ICheckboxGroup, IChipGroup, IForm, IFormItem, IInput, IRadioGroup, IRate, ISlider, ISwitch, IUpload }
+  function mountControls(template: string, state: Record<string, unknown>, plugin: Record<string, unknown> = {}) {
+    const w = mount({ components, setup: () => state, template }, { attachTo: document.body, global: { plugins: [[IspaElement, plugin]] } })
+    wrappers.push(w)
+    return w
+  }
+  const submit = async () => {
+    document.querySelector('form')!.requestSubmit()
+    await settle()
+  }
+  const never = (message: string) => ({ validator: () => Promise.reject(message) })
+  const text = (ids: string | null) => (ids ?? '').split(' ').map((id) => document.getElementById(id)?.textContent?.trim()).join(' ')
+
+  it('each control takes the label of its item as its name and the message as its description', async () => {
+    const model = reactive({ kind: 'a', days: [], chips: [], volume: 5, score: 1, on: false, agree: false, files: [] })
+    const fail = [never('Not good')]
+    mountControls(
+      `<IForm :model="model" layout="vertical">
+        <IFormItem label="Kind" name="kind" :rules="fail"><IRadioGroup v-model="model.kind" :options="['a', 'b']" /></IFormItem>
+        <IFormItem label="Days" name="days" :rules="fail"><ICheckboxGroup v-model="model.days" :options="['a', 'b']" /></IFormItem>
+        <IFormItem label="Volume" name="volume" :rules="fail"><ISlider v-model="model.volume" aria-describedby="hint" /></IFormItem>
+        <IFormItem label="Score" name="score" :rules="fail"><IRate v-model="model.score" /></IFormItem>
+        <IFormItem label="Notify" name="on" :rules="fail"><ISwitch v-model="model.on" text-on="On" text-off="Off" /></IFormItem>
+        <IFormItem label="Agree" name="agree" :rules="fail"><ICheckbox v-model="model.agree" /></IFormItem>
+        <IFormItem label="Files" name="files" :rules="fail"><IUpload dragger>Drop here</IUpload></IFormItem>
+        <IFormItem label="Papers" name="files" :rules="fail"><IUpload><button type="button">Choose</button></IUpload></IFormItem>
+        <IFormItem label="Named" name="kind" :rules="fail"><IRadioGroup aria-label="Own name" :options="['a']" /></IFormItem>
+        <IFormItem label="Chips" name="chips" :rules="fail"><IChipGroup label="Topics" multiple :options="[{ value: 'a', label: 'A' }]" /></IFormItem>
+      </IForm><p id="hint">Loudness</p>`,
+      { model, fail },
+    )
+    const controls = ['[role="radiogroup"]', '.i-checkbox-group', '.i-slider [role="slider"]', '.i-rate', '[role="switch"]', '.i-checkbox:not(.i-checkbox-group *) input', '[data-part="zone"]', '.i-upload[role="group"]'].map((s) => document.querySelector(s)!)
+    expect(controls.map((el) => text(el.getAttribute('aria-labelledby')))).toEqual(['Kind', 'Days', 'Volume', 'Score', 'Notify Off', 'Agree', 'Files Drop here', 'Papers'])
+    expect(controls.map((el) => el.getAttribute('aria-describedby'))).toEqual([null, null, 'hint', null, null, null, null, null])
+    await submit()
+    expect(controls.map((el) => text(el.getAttribute('aria-describedby')))).toEqual(['Not good', 'Not good', 'Loudness Not good', 'Not good', 'Not good', 'Not good', 'Not good', 'Not good'])
+    for (const i of [0, 2, 3, 4, 5]) expect(controls[i]!.getAttribute('aria-invalid')).toBe('true')
+    // A name of the page wins; a chip group is named by its legend.
+    const named = document.querySelector('[aria-label="Own name"]')!
+    expect(named.getAttribute('aria-labelledby')).toBeNull()
+    expect(text(document.querySelector('.i-chip-group')!.getAttribute('aria-describedby'))).toBe('Not good')
+  })
+
+  it('a text field, a select and a date picker point at the message too', async () => {
+    const model = reactive({ title: '', city: null, day: null })
+    const { IDatePicker, ISelect } = await import('../src/index.ts')
+    const w = mount({ components: { ...components, IDatePicker, ISelect }, setup: () => ({ model, fail: [never('Not good')] }), template: `<IForm :model="model">
+      <IFormItem label="Title" name="title" :rules="fail"><IInput v-model="model.title" aria-describedby="hint" /></IFormItem>
+      <IFormItem label="City" name="city" :rules="fail"><ISelect v-model="model.city" :options="[]" /></IFormItem>
+      <IFormItem label="Day" name="day" :rules="fail"><IDatePicker v-model:value="model.day" /></IFormItem>
+    </IForm><p id="hint">Short</p>` }, { attachTo: document.body, global: { plugins: [IspaElement] } })
+    wrappers.push(w)
+    await submit()
+    const described = (id: string) => text(document.getElementById(id)!.getAttribute('aria-describedby'))
+    expect(described('form_item_title')).toBe('Short Not good')
+    expect(described('form_item_city')).toContain('Not good')
+    expect(described('form_item_day')).toBe('Not good')
+  })
+
+  it('a change of a switch, slider, rate, chip group or upload runs the change rules, so a fixed field loses its message', async () => {
+    const model = reactive({ on: false, volume: 0, score: 0, chip: null as string | null, files: [] as unknown[] })
+    const rule = (ok: (v: never) => boolean) => ({ validator: (_: unknown, v: never) => ok(v) || new Error('Fix it') })
+    const rules = { on: rule((v) => v === true), volume: rule((v) => v > 0), score: rule((v) => v > 0), chip: rule((v) => v === 'a'), files: rule((v: never) => (v as unknown[]).length > 0) }
+    const w = mountControls(
+      `<IForm :model="model" :rules="rules">
+        <IFormItem name="on"><ISwitch v-model="model.on" /></IFormItem>
+        <IFormItem name="volume"><ISlider v-model="model.volume" /></IFormItem>
+        <IFormItem name="score"><IRate v-model="model.score" /></IFormItem>
+        <IFormItem name="chip"><IChipGroup v-model="model.chip" label="C" :options="[{ value: 'a', label: 'A' }]" /></IFormItem>
+        <IFormItem name="files"><IUpload v-model:file-list="model.files"><button type="button">Choose</button></IUpload></IFormItem>
+      </IForm>`,
+      { model, rules },
+    )
+    const states = () => [...document.querySelectorAll('.i-form-item')].map((el) => el.getAttribute('data-status'))
+    await submit()
+    expect(states()).toEqual(Array(5).fill('error'))
+    await w.get('[role="switch"]').trigger('click')
+    await w.get('.i-slider [role="slider"]').trigger('keydown', { key: 'ArrowRight' })
+    await w.get('[data-star="2"]').trigger('click')
+    await w.get('.i-chip-group input').setValue(true)
+    const file = w.get('input[type="file"]')
+    Object.defineProperty(file.element, 'files', { value: [new File(['x'], 'a.txt')], configurable: true })
+    await file.trigger('change')
+    await settle()
+    expect(states()).toEqual(Array(5).fill('success'))
+  })
+
+  it('a control reports a blur when the focus leaves it, not when it moves inside', async () => {
+    const model = reactive({ kind: '', on: false })
+    const rules = { kind: { required: true, trigger: 'blur', message: 'Choose' }, on: { ...never('Turn on'), trigger: 'blur' } }
+    mountControls(
+      `<IForm :model="model" :rules="rules">
+        <IFormItem name="kind"><IRadioGroup v-model="model.kind" :options="['a', 'b']" /></IFormItem>
+        <IFormItem name="on"><ISwitch v-model="model.on" /></IFormItem>
+      </IForm>`,
+      { model, rules },
+    )
+    const radios = document.querySelectorAll<HTMLInputElement>('input[type="radio"]')
+    const messages = () => [...document.querySelectorAll('[role="alert"]')].map((el) => el.textContent)
+    radios[0]!.focus()
+    radios[1]!.focus()
+    await settle()
+    expect(messages()).toEqual([])
+    document.querySelector<HTMLElement>('[role="switch"]')!.focus()
+    await settle()
+    expect(messages()).toEqual(['Choose'])
+    document.querySelector<HTMLElement>('[role="switch"]')!.blur()
+    await settle()
+    expect(messages()).toEqual(['Choose', 'Turn on'])
+  })
+
+  it('a failed submit and a click on the label focus a switch or the button of an upload', async () => {
+    const model = reactive({ on: false, files: [] })
+    const fail = [never('No')]
+    const w = mountControls(
+      `<IForm :model="model">
+        <IFormItem name="on" :rules="fail"><template #label>Notify <button type="button" id="help">?</button></template><ISwitch v-model="model.on" /></IFormItem>
+        <IFormItem label="Files" name="files"><IUpload><button type="button" id="choose">Choose</button></IUpload></IFormItem>
+        <button type="submit">Save</button>
+      </IForm>`,
+      { model, fail },
+    )
+    await submit()
+    expect(document.activeElement?.getAttribute('role')).toBe('switch')
+    await w.findAll('[data-part="label"]')[1]!.trigger('click')
+    expect(document.activeElement?.id).toBe('choose')
+  })
+
+  it('a disabled form disables a slider, a rate and a drop zone', () => {
+    mountControls('<IForm disabled><ISlider /><IRate /><IUpload dragger>Drop</IUpload></IForm>', {})
+    expect(document.querySelector('.i-slider [role="slider"]')!.getAttribute('aria-disabled')).toBe('true')
+    expect(document.querySelector('.i-rate')!.getAttribute('role')).toBe('img')
+    expect(document.querySelector('[data-part="zone"]')!.getAttribute('aria-disabled')).toBe('true')
+  })
+
+  it('built-in messages name the field by its label, in the language of the page', async () => {
+    const model = reactive({ phone: 'ab' })
+    const t = (key: string, fallback: string) => (key === 'ispa.form.string-min' ? '${label} cần ít nhất ${min} ký tự' : fallback)
+    const template = `<IForm :model="model"><IFormItem label="Phone" name="phone" :rules="[{ min: 3 }, { type: 'email' }]"><IInput v-model="model.phone" /></IFormItem></IForm>`
+    mountControls(template, { model }, { t })
+    await submit()
+    expect([...document.querySelectorAll('[role="alert"]')].map((el) => el.textContent)).toEqual(['Phone cần ít nhất 3 ký tự', 'Phone is not a valid email'])
+  })
+
+  it('every built-in message is a string of the contract', async () => {
+    const { RULE_MESSAGES } = await import('@ispa-tech/element-core')
+    const { loadContract } = await import('@ispa-tech/element-contracts')
+    const strings = loadContract('form').strings
+    for (const [key, message] of Object.entries(RULE_MESSAGES)) expect(strings[`ispa.form.${key}`], key).toBe(message)
   })
 })

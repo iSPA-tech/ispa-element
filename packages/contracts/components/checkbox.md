@@ -43,6 +43,15 @@ A native checkbox with the element look. `v-model` holds `true` or `false`.
 
 `class` and `style` go to the label; every other attribute goes to the native checkbox.
 
+## Old input in Blade
+
+An unticked box posts nothing, so after a failed request a missing name alone does not say whether the person emptied the
+control or sent another form of the page. With a `name`, and when it is not disabled, the control renders
+`<input type="hidden" name="_ispa_fields[]" value="<dot name>" data-part="field-marker">` inside its label. When `old()` has no key for the
+control, it is empty only if `old('_ispa_fields')` holds its dot name; otherwise it keeps the value the page gave. An
+`x-ispa::form` with method GET takes these inputs out, so they are not in the address. The server can ignore the field. A page
+without a failed request renders as before apart from this input.
+
 ## Expressive
 
 Under `data-motion="expressive"` the check mark draws in (`animate-draw`, 180ms, `stroke-dashoffset`). Nothing changes without the switch.

@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { cloneValue, getValue, nameKey, setValue, toNamePath, type FormRule, type NamePath, type NameSegment } from '@ispa-tech/element-core'
-import { requestReveal } from '@ispa-tech/element-core'
+import { focusTarget, requestReveal } from '@ispa-tech/element-core'
 import { computed, nextTick, normalizeClass, provide, ref, shallowReactive, useAttrs, useId, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { FORM, type FormCol, type FormFieldEntry, type FormLayout, type LabelSpacing, type ValidateErrorInfo } from '../form-context'
@@ -56,6 +56,7 @@ provide(FORM, {
   colon: computed(() => props.colon),
   labelSpacing: computed(() => props.labelSpacing),
   validateTrigger: computed(() => props.validateTrigger),
+  disabled: computed(() => props.disabled),
   register: (key, entry) => fields.set(key, entry),
   unregister: (key) => fields.delete(key),
 })
@@ -111,11 +112,12 @@ function scrollToField(name: NamePath, options: ScrollIntoViewOptions = {}) {
   fieldElement(name)?.scrollIntoView({ block: 'nearest', ...options })
 }
 
-/** Focus the control of a field: its element by id, or the first focusable thing in the item. */
+/** The part of an item that holds its control, so a button in the label is not taken for it. */
+const controlPart = (el?: Element) => el?.querySelector('[data-part="control-input"]') ?? el
+
+/** Focus the control of a field: its element by id, or the first thing in the item that takes the focus. */
 function focusField(name: NamePath) {
-  const el = fieldElement(name)
-  const target = el?.matches('input, textarea, select, button, [tabindex]') ? el : el?.querySelector<HTMLElement>('input:not([type="hidden"]), textarea, select, [tabindex]:not([tabindex="-1"])')
-  target?.focus()
+  focusTarget(controlPart(fieldElement(name)))?.focus()
 }
 
 // Error summary. It shows after a failed submit, follows the items as they are fixed, and is gone when none is left.
@@ -124,12 +126,12 @@ const summaryId = useId()
 const failed = ref(false)
 const heading = ref<HTMLElement>()
 
-/** The control of a field: the element with the item's id, else the first focusable thing in the item. */
+/** The control of a field: the element with the item's id, else the first thing in the item that takes the focus. */
 function controlOf(entry: FormFieldEntry): HTMLElement | undefined {
   const byId = entry.id() ? document.getElementById(entry.id()!) : null
   if (byId) return byId
   const el = entry.el()
-  return el?.matches('input, textarea, select, button, [tabindex]') ? el : (el?.querySelector<HTMLElement>('input:not([type="hidden"]), textarea, select, [tabindex]:not([tabindex="-1"])') ?? el)
+  return focusTarget(controlPart(el)) ?? el
 }
 /** The id a summary link points at: the item's own id when a control has it, else one made from the form name and the path. */
 function targetId(entry: FormFieldEntry): string {
@@ -156,10 +158,7 @@ function goTo(row: { entry: FormFieldEntry; href: string }, event: Event) {
   if (!control) return
   if (!control.id) control.id = row.href.slice(1)
   requestReveal(control)
-  void nextTick(() => {
-    const target = control.matches('input, textarea, select, button, [tabindex]') ? control : control.querySelector<HTMLElement>('input:not([type="hidden"]), textarea, select, [tabindex]:not([tabindex="-1"])')
-    ;(target ?? control).focus()
-  })
+  void nextTick(() => (focusTarget(control) ?? control).focus())
 }
 
 function onSubmit(event: Event) {

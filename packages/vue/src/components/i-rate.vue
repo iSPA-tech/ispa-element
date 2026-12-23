@@ -6,10 +6,12 @@
   Docs: https://element.ispa.io/components/rate
 -->
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useAttrs } from 'vue'
 import { useIspaConfig } from '../config'
+import { useFormField } from '../form-field'
 
-defineOptions({ name: 'IRate' })
+// Page attributes are bound by hand, so an `aria-describedby` of the page and the message of the form item are joined.
+defineOptions({ name: 'IRate', inheritAttrs: false })
 
 const props = defineProps({
   modelValue: { type: Number, default: 0 },
@@ -20,6 +22,9 @@ const props = defineProps({
 })
 const emit = defineEmits(['update:modelValue', 'change', 'hoverChange'])
 
+const attrs = useAttrs()
+const field = useFormField()
+const isDisabled = computed(() => props.disabled || field.disabled())
 const config = useIspaConfig()
 // The pointer previews the score under it; leaving puts the real score back.
 const hover = ref<number | undefined>(undefined)
@@ -34,9 +39,10 @@ function set(value: number) {
   hover.value = undefined
   emit('update:modelValue', next)
   emit('change', next)
+  field.onFieldChange()
 }
 function preview(value: number | undefined) {
-  if (props.disabled || hover.value === value) return
+  if (isDisabled.value || hover.value === value) return
   hover.value = value
   emit('hoverChange', value)
 }
@@ -54,37 +60,43 @@ function onKeydown(event: KeyboardEvent) {
   if (next === v) return
   emit('update:modelValue', next)
   emit('change', next)
+  field.onFieldChange()
 }
 </script>
 
 <template>
   <span
     class="i-rate inline-flex items-center gap-2 rounded-sm leading-none outline-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-    :role="disabled ? 'img' : 'slider'"
-    :tabindex="disabled ? undefined : 0"
-    :aria-label="disabled ? label : undefined"
-    :aria-valuemin="disabled ? undefined : 0"
-    :aria-valuemax="disabled ? undefined : count"
-    :aria-valuenow="disabled ? undefined : modelValue"
-    :aria-valuetext="disabled ? undefined : label"
-    @keydown="disabled ? undefined : onKeydown($event)"
+    :role="isDisabled ? 'img' : 'slider'"
+    :tabindex="isDisabled ? undefined : 0"
+    :aria-label="isDisabled ? label : undefined"
+    :aria-valuemin="isDisabled ? undefined : 0"
+    :aria-valuemax="isDisabled ? undefined : count"
+    :aria-valuenow="isDisabled ? undefined : modelValue"
+    :aria-valuetext="isDisabled ? undefined : label"
+    :aria-invalid="isDisabled ? undefined : field.invalid()"
+    v-bind="attrs"
+    :aria-labelledby="isDisabled ? (attrs['aria-labelledby'] as string) : field.labelledBy(attrs)"
+    :aria-describedby="field.describedBy(attrs['aria-describedby'])"
+    @blur="field.onFieldBlur()"
+    @keydown="isDisabled ? undefined : onKeydown($event)"
     @mouseleave="preview(undefined)"
   >
     <span
       v-for="n in stars"
       :key="n"
       class="relative inline-block size-[1em] text-border-strong"
-      :class="disabled ? null : 'cursor-pointer expressive:transition-transform expressive:duration-fast expressive:hover:scale-110'"
+      :class="isDisabled ? null : 'cursor-pointer expressive:transition-transform expressive:duration-fast expressive:hover:scale-110'"
       :data-star="n"
       :data-fill="fill(n)"
       @mouseenter="allowHalf ? undefined : preview(n)"
-      @click="disabled || allowHalf ? undefined : set(n)"
+      @click="isDisabled || allowHalf ? undefined : set(n)"
     >
       <svg class="absolute inset-0 size-[1em]" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 1.5l2.6 5.6 6 .7-4.5 4.1 1.2 6L10 14.9 4.7 17.9l1.2-6L1.4 7.8l6-.7z" /></svg>
       <span class="absolute inset-y-0 left-0 overflow-hidden text-amber-400" :class="fill(n) === 'full' ? 'w-full' : fill(n) === 'half' ? 'w-1/2' : 'w-0'" aria-hidden="true">
         <svg class="size-[1em] max-w-none" viewBox="0 0 20 20" fill="currentColor"><path d="M10 1.5l2.6 5.6 6 .7-4.5 4.1 1.2 6L10 14.9 4.7 17.9l1.2-6L1.4 7.8l6-.7z" /></svg>
       </span>
-      <template v-if="allowHalf && !disabled">
+      <template v-if="allowHalf && !isDisabled">
         <span class="absolute inset-y-0 left-0 w-1/2" data-half @mouseenter="preview(n - 0.5)" @click.stop="set(n - 0.5)" />
         <span class="absolute inset-y-0 right-0 w-1/2" data-full @mouseenter="preview(n)" @click.stop="set(n)" />
       </template>

@@ -6,9 +6,10 @@
   Docs: https://element.ispa.io/components/upload
 -->
 <script setup lang="ts">
-import { acceptsFile, sendFile, type UploadFailure } from '@ispa-tech/element-core'
-import { computed, onBeforeUnmount, ref, useAttrs, watch, type PropType } from 'vue'
+import { acceptsFile, safeHref, sendFile, type UploadFailure } from '@ispa-tech/element-core'
+import { computed, onBeforeUnmount, ref, useAttrs, useId, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
+import { useFormField } from '../form-field'
 import { CLOSE_ICON } from '../icons'
 
 // class, style and ordinary attributes go to the root; the aria attributes that name the control go to the drop zone.
@@ -47,9 +48,12 @@ const props = defineProps({
 const emit = defineEmits(['update:fileList', 'change', 'remove', 'reject'])
 
 const attrs = useAttrs()
+const field = useFormField()
+const isDisabled = computed(() => props.disabled || field.disabled())
 const config = useIspaConfig()
 const input = ref<HTMLInputElement | null>(null)
 const dragging = ref(false)
+const several = computed(() => props.multiple || (props.maxCount !== null && props.maxCount > 1))
 
 // The files are the page's (`v-model:fileList`), or kept here when it does not bind them.
 const files = ref<UploadFile[]>([...(props.fileList ?? [])])
@@ -91,6 +95,7 @@ function start(uid: string, name: string, blob: File) {
   const sent = sendFile({
     action: props.action,
     file: blob,
+    fileName: name,
     name: props.name,
     data,
     headers: props.headers ?? undefined,
@@ -110,11 +115,13 @@ function start(uid: string, name: string, blob: File) {
     .then(({ response }) => {
       const file = patch(uid, { status: 'done', percent: 100, response })
       if (file) announce('done', file)
+      field.onFieldChange()
     })
     .catch((failure: UploadFailure) => {
       if (failure.aborted) return
       const file = patch(uid, { status: 'error', response: failure.response, error: failure })
       if (file) alertText.value = fmt('ispa.upload.error_detail', '{name}: upload failed, {message}', { name, message: failure.message })
+      field.onFieldChange()
     })
     .finally(() => {
       aborts.delete(uid)
@@ -123,7 +130,7 @@ function start(uid: string, name: string, blob: File) {
 }
 
 async function addFiles(picked: File[]) {
-  if (props.disabled) return
+  if (isDisabled.value) return
   let incoming = picked.filter((f) => acceptsFile(f, props.accept))
   // Files that `accept` turned away are never listed: the page hears of them to tell the person why.
   const rejected = picked.filter((f) => !incoming.includes(f))
@@ -151,6 +158,7 @@ async function addFiles(picked: File[]) {
     const next = [...files.value, item]
     setFiles(next)
     emit('change', { file: item, fileList: next })
+    field.onFieldChange()
     if (send) {
       announce('uploading', item)
       start(item.uid, item.name, blob)
@@ -165,7 +173,7 @@ function onPick(event: Event) {
   void addFiles(picked)
 }
 const open = () => {
-  if (!props.disabled) input.value?.click()
+  if (!isDisabled.value) input.value?.click()
 }
 function onZoneKey(event: KeyboardEvent) {
   if (event.key === 'Enter' || event.key === ' ') {
@@ -175,7 +183,9 @@ function onZoneKey(event: KeyboardEvent) {
 }
 function onDrop(event: DragEvent) {
   dragging.value = false
-  void addFiles([...(event.dataTransfer?.files ?? [])])
+  const dropped = [...(event.dataTransfer?.files ?? [])]
+  // A drop follows the dialog: one file at a time unless several are allowed.
+  void addFiles(several.value ? dropped : dropped.slice(0, 1))
 }
 function remove(file: UploadFile) {
   emit('remove', file)
@@ -183,6 +193,7 @@ function remove(file: UploadFile) {
   const next = files.value.filter((f) => f.uid !== file.uid)
   setFiles(next)
   emit('change', { file: { ...file, status: 'removed' }, fileList: next })
+  field.onFieldChange()
 }
 
 // --- how the list looks
@@ -205,26 +216,41 @@ const reason = (file: UploadFile) => {
 }
 const ARIA = ['aria-label', 'aria-labelledby', 'aria-describedby']
 const zoneAttrs = computed(() => Object.fromEntries(Object.entries(attrs).filter(([k]) => ARIA.includes(k))))
+// Without a zone the button names itself: the root is the group that carries the label and the message of the form item.
+const groupAttrs = computed(() => {
+  const label = field.labelledBy(attrs)
+  const message = field.describedBy(attrs['aria-describedby'])
+  return props.dragger || (!label && !message) ? {} : { role: 'group', 'aria-labelledby': label, 'aria-describedby': message }
+})
+// The words in the zone say what to do, so the label of the form item is read before them.
+const zoneId = useId()
+const zoneLabel = computed(() => {
+  const own = field.labelledBy(attrs)
+  return own && own !== attrs['aria-labelledby'] ? `${own} ${zoneId}` : own
+})
 const rootAttrs = computed(() => Object.fromEntries(Object.entries(attrs).filter(([k]) => !ARIA.includes(k) || !props.dragger)))
 defineExpose({ open })
 </script>
 
 <template>
-  <div class="i-upload" v-bind="rootAttrs" :data-list-type="listType">
-    <input ref="input" hidden type="file" tabindex="-1" aria-hidden="true" :accept="accept || undefined" :multiple="multiple || maxCount !== 1 && maxCount !== null && maxCount > 1" :disabled="disabled" @change="onPick" />
+  <div class="i-upload" v-bind="{ ...rootAttrs, ...groupAttrs }" :data-list-type="listType" @focusout="field.onFocusout">
+    <input ref="input" hidden type="file" tabindex="-1" aria-hidden="true" :accept="accept || undefined" :multiple="several" :disabled="isDisabled" @change="onPick" />
     <div
       v-if="dragger"
       role="button"
       class="flex w-full cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-border-strong bg-surface-sunken px-6 py-8 text-center text-sm text-ink outline-0 transition-colors duration-fast hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none data-[dragging=true]:border-primary data-[dragging=true]:bg-primary-soft"
-      :class="disabled ? 'cursor-not-allowed opacity-60 hover:border-border-strong' : null"
-      :tabindex="disabled ? undefined : 0"
-      :aria-disabled="disabled ? 'true' : undefined"
+      :class="isDisabled ? 'cursor-not-allowed opacity-60 hover:border-border-strong' : null"
+      :tabindex="isDisabled ? undefined : 0"
+      :aria-disabled="isDisabled ? 'true' : undefined"
       :data-dragging="dragging ? 'true' : undefined"
       v-bind="zoneAttrs"
+      :id="zoneId"
+      :aria-labelledby="zoneLabel"
+      :aria-describedby="field.describedBy(attrs['aria-describedby'])"
       data-part="zone"
       @click="open"
       @keydown="onZoneKey"
-      @dragover.prevent="dragging = !disabled"
+      @dragover.prevent="dragging = !isDisabled"
       @dragleave="dragging = false"
       @drop.prevent="onDrop"
     ><slot /></div>
@@ -244,7 +270,7 @@ defineExpose({ open })
           <svg v-else class="size-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5h6.5L15 6v11.5H5z M11.5 2.5V6H15" /></svg>
         </span>
         <div class="min-w-0 flex-1">
-          <a v-if="file.url" class="block truncate text-primary-ink hover:underline" :href="file.url" target="_blank" rel="noopener" data-part="name">{{ file.name }}</a>
+          <a v-if="safeHref(file.url)" class="block truncate text-primary-ink hover:underline" :href="safeHref(file.url)" target="_blank" rel="noopener" data-part="name">{{ file.name }}</a>
           <span v-else class="block truncate" :class="file.status === 'error' ? 'text-danger-ink' : 'text-ink'" data-part="name">{{ file.name }}</span>
           <div
             v-if="file.status === 'uploading'"

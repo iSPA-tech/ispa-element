@@ -33,6 +33,26 @@ strings:
   ispa.form.required: Please enter ${label}
   ispa.form.invalid: ${label} is not valid
   ispa.form.error-summary: Please fix these fields
+  ispa.form.email: ${label} is not a valid email
+  ispa.form.url: ${label} is not a valid url
+  ispa.form.number: ${label} is not a number
+  ispa.form.integer: ${label} is not an integer
+  ispa.form.date: ${label} is not a date
+  ispa.form.whitespace: ${label} cannot be empty
+  ispa.form.enum: ${label} must be one of ${values}
+  ispa.form.pattern: ${label} value ${value} does not match pattern ${pattern}
+  ispa.form.string-len: ${label} must be exactly ${len} characters
+  ispa.form.string-min: ${label} must be at least ${min} characters
+  ispa.form.string-max: ${label} cannot be longer than ${max} characters
+  ispa.form.string-range: ${label} must be between ${min} and ${max} characters
+  ispa.form.number-len: ${label} must equal ${len}
+  ispa.form.number-min: ${label} cannot be less than ${min}
+  ispa.form.number-max: ${label} cannot be greater than ${max}
+  ispa.form.number-range: ${label} must be between ${min} and ${max}
+  ispa.form.array-len: ${label} must be exactly ${len} in length
+  ispa.form.array-min: ${label} cannot be less than ${min} in length
+  ispa.form.array-max: ${label} cannot be greater than ${max} in length
+  ispa.form.array-range: ${label} must be between ${min} and ${max} in length
 depends_on: [form-item]
 gate: [light, dark, 375px, keyboard, axe, no-console-errors]
 ---
@@ -65,7 +85,9 @@ A name is a string or a path (`['address', 'city']`); a list of names is an arra
 ## Submit
 
 The form handles its native `submit`: it emits `submit(event)`, validates every field, then emits `finish(values)`
-or `finishFailed(info)` and moves the focus to the first field in error.
+or `finishFailed(info)` and moves the focus to the first field in error. The focus goes to the control with the field's id, else
+to the first text field, box or slider of the item, else to its first button: a switch and the button of an upload take the focus
+as an input does.
 
 ## Error summary
 
@@ -84,20 +106,32 @@ Without the option the focus goes to the first field in error, as before.
 
 In Blade, `errorSummary` builds the box on the server from the Laravel `$errors` bag: a link to `#<field name>` for each
 field of a form item inside the form that has a message, in the order of the items. `ispaFormSummary` points each link
-at the id of its control, focuses the heading on load, and does the same showing and focusing on a click.
+at the id of its control, focuses the heading on load, and does the same showing and focusing on a click. The control is the
+visible field of that name, else the focusable part of the element with `data-field="<field name>"`: a form item writes it on its root
+(a switch, an upload), a select with a search box on its input.
 
 ## Rules
 
 Rules follow async-validator: `required`, `message`, `type`, `min`, `max`, `len`, `pattern`,
-`whitespace`, `enum`, `transform`, `validator(rule, value, callback)` that may return a promise, `warningOnly`
+`whitespace`, `enum`, `transform`, `validator(rule, value, callback)`, `warningOnly`
 and `trigger` (`change` or `blur`). A rule without `trigger` runs on the form's `validateTrigger`, `change` by
 default. `${label}` in a message is the item's label. A required rule without a message says
 `ispa.form.required` ("Please enter ${label}").
 
+A `validator` answers in one of three ways: it calls the callback (with nothing, a string or an Error), it returns a promise (the
+reason of a rejection is the message), or it returns at once: `true` passes; `false`, an Error or a list of errors fails. `false`
+without a `message` says `ispa.form.invalid`. A validator that returns nothing must call the callback, or the validation never ends.
+
+The other built-in rules name the field by the label of its item too ("Phone must be at least 3 characters"), or by its `name`
+without a label. Their texts are the `ispa.form.*` strings above, one for each rule (`string-min`, `number-range`, `email`), so a
+page translates them as any other string; `${label}`, `${min}`, `${max}`, `${len}`, `${values}`, `${value}` and `${pattern}` are filled in.
+Outside a form item, `validateValue` of the core takes the texts in `messages` and says "field" when it gets no label.
+
 `labelSpacing` sets the space under the labels of the vertical layout: `default` 8px, `tight`
 4px (the admin's `.cms-form`), `none`. An item's own `labelSpacing` wins.
 
-`disabled` disables every native control inside through a `<fieldset>` with `display: contents`.
+`disabled` disables every native control inside through a `<fieldset>` with `display: contents`. A slider, a rate and the drop zone
+of an upload are not native controls: they read the state from the form.
 
 `Form.useForm(model, rules)` is exported for pages that keep a state object outside a form: `resetFields()` puts
 back the values the object had when it was called.
