@@ -58,7 +58,7 @@ describe('ITimeline progress', () => {
     expect(fills(w)).toEqual(['', '', '', ''])
     // The dots take the brand colour when lit, and the line fill is there to be full.
     const dot = w.get('[data-part="dot"]')
-    expect(dot.classes()).toContain('group-data-[state=lit]/timeline:bg-primary')
+    expect(dot.classes()).toContain('[[data-state=lit]>&]:bg-primary')
     expect(dot.classes()).not.toContain('bg-green-500')
     expect(w.get('[data-part="line-fill"]').classes()).toContain('[--fill:1]')
   })
@@ -107,6 +107,6 @@ describe('ITimeline progress', () => {
     const w = make('progress')
     await flush()
     w.unmount()
-    expect(remove).toHaveBeenCalledWith('scroll', expect.any(Function))
+    expect(remove).toHaveBeenCalledWith('scroll', expect.any(Function), { capture: true })
   })
 })

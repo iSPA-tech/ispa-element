@@ -12,7 +12,8 @@ import { useIspaConfig } from '../config'
 defineOptions({ name: 'IBadge' })
 
 const props = defineProps({
-  variant: { type: String, default: 'default' },
+  /** Null: the 0.x `type` when it is given, else `default`. */
+  variant: { type: String, default: null },
   size: { type: String, default: 'md' },
   /** Leading dot in the text colour. */
   dot: { type: Boolean, default: false },
@@ -47,13 +48,13 @@ const SIZES: Record<string, string> = {
   lg: 'px-4 py-1 text-base',
 }
 
-// The new prop wins; the 0.x alias applies while `variant` is at its default. Unknown values render as default:
-// pages pass values that come from data.
+// The new prop wins; the 0.x alias applies while `variant` is not given. Unknown values render as default: pages pass
+// values that come from data, so only the names above count (`constructor` is not one).
 const tone = computed(() => {
-  const asked = props.variant !== 'default' ? props.variant : (props.type ?? 'default')
-  return TONES[asked] ?? TONES.default
+  const asked = props.variant ?? props.type ?? 'default'
+  return Object.hasOwn(TONES, asked) ? TONES[asked] : TONES.default
 })
-const size = computed(() => (props.size in SIZES ? props.size : 'md'))
+const size = computed(() => (Object.hasOwn(SIZES, props.size) ? props.size : 'md'))
 const canDismiss = computed(() => props.dismissible || props.dismiss)
 
 function remove(event: MouseEvent) {

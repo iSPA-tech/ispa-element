@@ -114,6 +114,18 @@ describe('observeScroll', () => {
     expect(calls.at(-1)!.progress).toBe(0)
   })
 
+  it('hears a panel that scrolls around the target, and no other scroller', () => {
+    document.body.innerHTML = '<div id="panel"><article id="target"></article></div><div id="other"></div>'
+    const onChange = vi.fn()
+    observeScroll(onChange, document.getElementById('target'))
+    document.getElementById('other')!.dispatchEvent(new Event('scroll'))
+    runFrames()
+    expect(onChange).toHaveBeenCalledTimes(1)
+    document.getElementById('panel')!.dispatchEvent(new Event('scroll'))
+    runFrames()
+    expect(onChange).toHaveBeenCalledTimes(2)
+  })
+
   it('cleanup removes the listeners and cancels a pending frame', () => {
     const onChange = vi.fn()
     const stop = observeScroll(onChange)

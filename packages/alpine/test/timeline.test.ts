@@ -56,6 +56,14 @@ describe('ispaTimeline', () => {
     expect(states(host)).toEqual(['lit', 'lit', 'lit', 'lit'])
   })
 
+  it('goes back to lit when the switch is turned off', async () => {
+    const host = await mountTimeline()
+    await scroll()
+    host.querySelector('[data-motion]')!.removeAttribute('data-motion')
+    await flush()
+    expect(states(host)).toEqual(['lit', 'lit', 'lit', 'lit'])
+  })
+
   it('stops listening and puts the items back to lit when it is removed', async () => {
     const host = await mountTimeline()
     await scroll()

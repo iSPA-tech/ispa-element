@@ -1,5 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
+import { createSSRApp, h } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 import { ITimeline, ITimelineItem, IspaElement } from '../src/index.ts'
 import { expectContract } from './contract.ts'
 
@@ -20,7 +22,7 @@ describe('ITimeline', () => {
 
   it('the line is drawn by every item and hidden after the last', () => {
     const w = make('<ITimeline><ITimelineItem>One</ITimelineItem><ITimelineItem>Two</ITimelineItem></ITimeline>')
-    for (const line of w.findAll('[data-part="line"]')) expect(line.classes()).toContain('group-last/timeline:hidden')
+    for (const line of w.findAll('[data-part="line"]')) expect(line.classes()).toContain('[:last-child>&]:hidden')
   })
 
   it('colour names set the dot, unknown names draw the default, a hex colour fills it', () => {
@@ -34,6 +36,20 @@ describe('ITimeline', () => {
     expect(dots[3]!.classes()).toContain('bg-blue-500')
     expect(dots[4]!.attributes('style')).toContain('background-color: rgb(30, 58, 138)')
     expect(dots[5]!.classes()).toContain('bg-blue-500')
+  })
+
+  it('a colour from data cannot carry more CSS, and a name every object has is unknown', async () => {
+    const evil = 'rgb(0,0,0);position:fixed;inset:0'
+    const html = await renderToString(createSSRApp({ render: () => h(ITimelineItem, { color: evil }) }))
+    expect(html).not.toContain('position:fixed')
+    const w = make('<ITimeline><ITimelineItem color="constructor">a</ITimelineItem><ITimelineItem color="#12345678">b</ITimelineItem></ITimeline>')
+    const dots = w.findAll('[data-part="dot"]')
+    expect(dots[0]!.classes()).toContain('bg-blue-500')
+    expect(dots[1]!.attributes('style')).toContain('background-color')
+  })
+
+  it('keeps the list role', () => {
+    expect(make('<ITimeline />').get('ol').attributes('role')).toBe('list')
   })
 
   it('the dot is decoration', () => {

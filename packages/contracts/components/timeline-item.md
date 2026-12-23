@@ -25,7 +25,8 @@ gate: [light, dark, 375px, reduced-motion, axe, no-console-errors]
 The line runs down from the dot to the next item and is left out after the last one.
 
 - `color`: `blue` (default), `green`, `red`, `gray`, or a state name (`success`, `error`, `warning`, `processing`).
-  Any other hex or rgb colour fills the dot; an unknown name draws the default.
+  A hex colour (3, 4, 6 or 8 digits) or an `rgb()`/`rgba()` of plain numbers fills the dot. Anything else draws the default:
+  the value may come from data and ends up in a `style` attribute, so it goes through `cssColor` (core) first.
 - The dot is decoration: the item's text carries the meaning, so a colour never stands alone.
 
 ## Expressive

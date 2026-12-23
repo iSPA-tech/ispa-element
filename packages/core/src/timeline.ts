@@ -19,15 +19,29 @@ export function timelineProgress(dotTops: readonly number[], line: number): { li
   return { lit, fill }
 }
 
+/** The nearest element around `el` that scrolls its content up and down, or null when the page does. */
+function scrollPanel(el: Element): Element | null {
+  for (let up = el.parentElement; up && up !== document.body && up !== document.documentElement; up = up.parentElement) {
+    if (up.scrollHeight > up.clientHeight && /^(auto|scroll|overlay)$/.test(getComputedStyle(up).overflowY)) return up
+  }
+  return null
+}
+
 /**
  * The reading line: the middle of the viewport, moving down to the bottom of it over the last half-screen of the page,
- * so that the last item of a timeline near the end of the page lights up too. A page that cannot scroll puts it at the bottom.
+ * so that the last item of a timeline near the end of the page lights up too. A page that cannot scroll puts it at the
+ * bottom. Inside a panel that scrolls, the visible part of the panel takes the place of the viewport.
  */
-function readingLine(): number {
-  const middle = window.innerHeight / 2
-  if (!(middle > 0)) return 0
-  const remaining = document.documentElement.scrollHeight - window.innerHeight - window.scrollY
-  return middle + middle * clamp01(1 - remaining / middle)
+function readingLine(root: Element): number {
+  const panel = scrollPanel(root)
+  const box = panel?.getBoundingClientRect()
+  const top = box ? Math.max(0, box.top) : 0
+  const half = ((box ? Math.min(window.innerHeight, box.bottom) : window.innerHeight) - top) / 2
+  if (!(half > 0)) return top
+  const remaining = panel
+    ? panel.scrollHeight - panel.clientHeight - panel.scrollTop
+    : document.documentElement.scrollHeight - window.innerHeight - window.scrollY
+  return top + half + half * clamp01(1 - remaining / half)
 }
 
 const round = (n: number) => String(Math.round(n * 1000) / 1000)
@@ -37,11 +51,12 @@ const round = (n: number) => String(Math.round(n * 1000) / 1000)
  * has passed the middle of the viewport (`idle` before that; over the last half-screen of the page the line moves down to
  * the bottom of the viewport, so the last item lights too), and its `[data-part="line-fill"]` gets the share of its
  * line already passed in `--fill`. Uses `observeScroll`, so it is throttled to one pass for each frame and runs once
- * at the start. The markup is lit and full without this; the cleanup puts it back to that.
+ * at the start; it also runs when items are added or removed and when the layout around the list changes its height.
+ * The markup is lit and full without this; the cleanup puts it back to that.
  */
 export function watchTimeline(root: HTMLElement): () => void {
   const items = () => Array.from(root.children).filter((el): el is HTMLElement => el instanceof HTMLElement && el.tagName === 'LI')
-  const stop = observeScroll(() => {
+  const pass = () => {
     const list = items()
     const tops = list.map((item) => {
       const dot = item.querySelector<HTMLElement>('[data-part="dot"]')
@@ -49,14 +64,22 @@ export function watchTimeline(root: HTMLElement): () => void {
       const box = dot.getBoundingClientRect()
       return box.top + box.height / 2
     })
-    const { lit, fill } = timelineProgress(tops, readingLine())
+    const { lit, fill } = timelineProgress(tops, readingLine(root))
     list.forEach((item, i) => {
       item.dataset.state = lit[i] ? 'lit' : 'idle'
       item.querySelector<HTMLElement>('[data-part="line-fill"]')?.style.setProperty('--fill', round(fill[i]!))
     })
-  }, root)
+  }
+  const stop = observeScroll(pass, root)
+  const added = new MutationObserver(pass)
+  added.observe(root, { childList: true })
+  // Content above the list (an image that loads, a panel that opens) moves the dots without a scroll.
+  const resized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(pass)
+  for (const el of [root, root.parentElement, document.body]) if (el) resized?.observe(el)
   return () => {
     stop()
+    added.disconnect()
+    resized?.disconnect()
     for (const item of items()) {
       item.dataset.state = 'lit'
       item.querySelector<HTMLElement>('[data-part="line-fill"]')?.style.removeProperty('--fill')

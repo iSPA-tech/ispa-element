@@ -595,7 +595,22 @@ class ComponentsTest extends TestCase
         $this->assertSame(2, $fills->length);
         $this->assertStringContainsString('[--fill:1]', $fills->item(0)->getAttribute('class'));
         // The dot takes the brand colour once lit; the item colour is not used with progress.
-        $this->assertStringContainsString('group-data-[state=lit]/timeline:bg-primary', $dom->query('//*[@data-part="dot"]')->item(0)->getAttribute('class'));
+        $this->assertStringContainsString('[[data-state=lit]>&]:bg-primary', $dom->query('//*[@data-part="dot"]')->item(0)->getAttribute('class'));
         $this->assertStringNotContainsString('bg-green-500', $html);
+    }
+
+    public function test_timeline_item_takes_a_colour_from_data_but_no_other_css(): void
+    {
+        $html = $this->render('<x-ispa::timeline-item :color="$c">A</x-ispa::timeline-item>', ['c' => 'rgb(0,0,0);position:fixed;inset:0']);
+        $this->assertStringNotContainsString('position:fixed', $html);
+        $this->assertStringContainsString('bg-blue-500', $html);
+        $this->assertStringContainsString('style="background-color: #12345678"', $this->render('<x-ispa::timeline-item color="#12345678">A</x-ispa::timeline-item>'));
+        $this->assertSame('list', $this->root($this->render('<x-ispa::timeline />'))->getAttribute('role'));
+    }
+
+    public function test_badge_variant_wins_over_the_old_type_also_when_it_says_default(): void
+    {
+        $this->assertStringContainsString('bg-danger-soft', $this->render('<x-ispa::badge type="danger">A</x-ispa::badge>'));
+        $this->assertStringContainsString('bg-surface border-border-strong', $this->render('<x-ispa::badge variant="default" type="danger">A</x-ispa::badge>'));
     }
 }

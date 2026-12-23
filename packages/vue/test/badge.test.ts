@@ -18,6 +18,7 @@ describe('IBadge', () => {
     expect(mountBadge({ type: 'secondary' }).classes()).toContain('bg-surface-sunken')
     // The new prop wins when both are given.
     expect(mountBadge({ variant: 'info', type: 'danger' }).classes()).toContain('bg-info-soft')
+    expect(mountBadge({ variant: 'default', type: 'danger' }).classes()).toContain('bg-surface')
   })
 
   it('renders the default variant with a border, and an unknown variant as default', () => {
@@ -25,6 +26,7 @@ describe('IBadge', () => {
     expect(base.classes()).toEqual(expect.arrayContaining(['bg-surface', 'border-border-strong', 'text-ink']))
     expect(mountBadge({ type: 'whatever-the-database-says' }).attributes('class')).toBe(base.attributes('class'))
     expect(mountBadge({ variant: '' }).attributes('class')).toBe(base.attributes('class'))
+    expect(mountBadge({ variant: 'constructor', size: 'toString' }).attributes('class')).toBe(base.attributes('class'))
     expect(base.text()).toBe('Editor')
     expect(base.element.tagName).toBe('SPAN')
   })
