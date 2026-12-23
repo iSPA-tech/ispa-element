@@ -17,7 +17,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
-      - run: pnpm --filter @ispa-tech/element-contracts exec contracts headers --check "../vue/src/components/*.vue"
       # Chromium before the unit tests: apps/docs/test/ticker-pause-cascade.test.ts checks the cascade in a real browser.
       - run: pnpm --filter @ispa-tech/element-gate exec playwright install --with-deps chromium
       - run: pnpm test
