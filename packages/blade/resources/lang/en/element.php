@@ -28,7 +28,7 @@ return [
     'float_button' => ['label' => 'Contact', 'close' => 'Close'],
     'calendar' => ['previous' => 'Previous month', 'next' => 'Next month', 'today' => 'Today', 'more' => '+{count} more', 'empty' => 'No events this month', 'agenda' => 'Events this month'],
     'add_to_calendar' => ['label' => 'Add to calendar', 'google' => 'Google Calendar', 'outlook' => 'Outlook.com', 'ics' => 'Apple Calendar or other app (.ics)'],
-    'sortable_list' => ['move' => 'Move {label}', 'instructions' => 'Press Space to pick up. Use the arrow keys to move, Space to drop, Escape to cancel.', 'picked' => '{label} picked up, position {position} of {total}.', 'moved' => '{label}, position {position} of {total}.', 'dropped' => '{label} dropped at position {position} of {total}.', 'cancelled' => 'Move cancelled. {label} is back at position {position}.'],
+    'sortable_list' => ['move' => 'Move {label}', 'instructions' => 'Press Space to pick up. Use the arrow keys to move, Space to drop, Escape to cancel. Or press one handle, then another, to move the item there.', 'picked' => '{label} picked up, position {position} of {total}.', 'moved' => '{label}, position {position} of {total}.', 'dropped' => '{label} dropped at position {position} of {total}.', 'cancelled' => 'Move cancelled. {label} is back at position {position}.'],
     'ticker' => ['label' => 'Latest news', 'pause' => 'Pause', 'play' => 'Play'],
     'embed' => ['video' => 'Video', 'map' => 'Map', 'content' => 'Embedded content', 'play' => 'Play video: {title}', 'show_map' => 'Show map: {title}', 'show' => 'Show content: {title}', 'open_map' => 'Open in Google Maps'],
     'language_switch' => ['label' => 'Language'],

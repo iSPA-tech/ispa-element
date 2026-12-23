@@ -28,7 +28,7 @@ return [
     'float_button' => ['label' => 'Liên hệ', 'close' => 'Đóng'],
     'calendar' => ['previous' => 'Tháng trước', 'next' => 'Tháng sau', 'today' => 'Hôm nay', 'more' => '+{count} sự kiện', 'empty' => 'Tháng này chưa có sự kiện', 'agenda' => 'Sự kiện trong tháng'],
     'add_to_calendar' => ['label' => 'Thêm vào lịch', 'google' => 'Google Calendar', 'outlook' => 'Outlook.com', 'ics' => 'Apple Calendar hoặc ứng dụng khác (.ics)'],
-    'sortable_list' => ['move' => 'Di chuyển {label}', 'instructions' => 'Nhấn phím cách để nhấc lên. Dùng phím mũi tên để di chuyển, nhấn phím cách để thả, nhấn Esc để hủy.', 'picked' => 'Đã nhấc {label}, vị trí {position} trên {total}.', 'moved' => '{label}, vị trí {position} trên {total}.', 'dropped' => 'Đã thả {label} ở vị trí {position} trên {total}.', 'cancelled' => 'Đã hủy di chuyển. {label} trở về vị trí {position}.'],
+    'sortable_list' => ['move' => 'Di chuyển {label}', 'instructions' => 'Nhấn phím cách để nhấc lên. Dùng phím mũi tên để di chuyển, nhấn phím cách để thả, nhấn Esc để hủy. Cũng có thể nhấn một nút kéo rồi nhấn nút kéo khác để chuyển mục đến đó.', 'picked' => 'Đã nhấc {label}, vị trí {position} trên {total}.', 'moved' => '{label}, vị trí {position} trên {total}.', 'dropped' => 'Đã thả {label} ở vị trí {position} trên {total}.', 'cancelled' => 'Đã hủy di chuyển. {label} trở về vị trí {position}.'],
     'ticker' => ['label' => 'Tin mới nhất', 'pause' => 'Tạm dừng', 'play' => 'Phát'],
     'embed' => ['video' => 'Video', 'map' => 'Bản đồ', 'content' => 'Nội dung nhúng', 'play' => 'Phát video: {title}', 'show_map' => 'Xem bản đồ: {title}', 'show' => 'Xem nội dung: {title}', 'open_map' => 'Mở trong Google Maps'],
     'language_switch' => ['label' => 'Ngôn ngữ'],

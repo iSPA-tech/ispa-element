@@ -55,6 +55,9 @@ const labelOf = (item: Row | undefined) => {
 }
 const text = (key: string, fallback: string, values: Record<string, string | number> = {}) =>
   Object.entries(values).reduce((out, [name, value]) => out.replaceAll(`{${name}}`, String(value)), config.t(`ispa.sortable-list.${key}`, fallback))
+const isHeld = (index: number) => state.value.held && state.value.index === index
+// The click that ends a drag is not a press.
+let dragged = false
 const heldKey = computed(() => (state.value.held ? keyOf(order.value[state.value.index] as Row) : ''))
 
 const FALLBACKS: Record<SortableNote, string> = {
@@ -64,7 +67,9 @@ const FALLBACKS: Record<SortableNote, string> = {
   cancelled: 'Move cancelled. {label} is back at position {position}.',
 }
 function announce(note: SortableNote, index: number) {
-  live.value = text(note, FALLBACKS[note], { label: labelOf(order.value[index]), position: index + 1, total: order.value.length })
+  const next = text(note, FALLBACKS[note], { label: labelOf(order.value[index]), position: index + 1, total: order.value.length })
+  // The same words twice change nothing in the region and are not read again.
+  live.value = next === live.value ? `${next}\u00a0` : next
 }
 
 const handleOf = (key: string) => [...(list.value?.querySelectorAll<HTMLElement>('[data-part="handle"]') ?? [])].find((el) => el.closest('li')?.dataset.key === key)
@@ -80,6 +85,7 @@ function commit(from: number, to: number) {
 }
 
 function onKeydown(event: KeyboardEvent, index: number) {
+  dragged = false
   if (props.disabled || event.altKey || event.ctrlKey || event.metaKey) return
   const before = state.value
   const step = sortableKeys(before, event.key, order.value.length, index)
@@ -94,12 +100,28 @@ function onKeydown(event: KeyboardEvent, index: number) {
   if (step.handled) void focusHandle(key)
 }
 
-// Blur drops nothing: the visitor may leave the handle and come back. Only Tab (above) or a press drops.
+function onClick(index: number) {
+  if (props.disabled || dragged) {
+    dragged = false
+    return
+  }
+  const before = state.value
+  const step = sortableKeys(before, 'Click', order.value.length, index)
+  const key = before.held ? heldKey.value : keyOf(order.value[index] as Row)
+  if (before.held) order.value = moveItem(order.value, before.index, index)
+  state.value = step.state
+  announce(step.note!, index)
+  if (step.commit) commit(step.commit.from, step.commit.to)
+  void focusHandle(key)
+}
+
+// Blur drops nothing: the visitor may leave the handle and come back. Only Tab or a press drops.
 function onPointerdown(event: PointerEvent, index: number) {
-  if (props.disabled || !list.value) return
+  dragged = false
+  // While an item is held a press does not drag, so the move in hand is never thrown away: the click places it.
+  if (props.disabled || state.value.held || !list.value) return
   const item = (event.currentTarget as HTMLElement).closest('li')
   if (!item) return
-  if (state.value.held) state.value = sortableIdle(index)
   const handle = event.currentTarget as HTMLElement
   const key = keyOf(order.value[index] as Row)
   event.preventDefault()
@@ -111,8 +133,10 @@ function onPointerdown(event: PointerEvent, index: number) {
     item,
     handle,
     event,
-    onEnd: (result) => {
+    onEnd: (result, press) => {
       dragging.value = false
+      if (press) return
+      dragged = true
       if (!result) {
         announce('cancelled', index)
       } else {
@@ -134,7 +158,7 @@ function onPointerdown(event: PointerEvent, index: number) {
         v-for="(item, index) in order"
         :key="keyOf(item)"
         :data-key="keyOf(item)"
-        :data-held="heldKey === keyOf(item) || undefined"
+        :data-held="isHeld(index) || undefined"
         class="relative flex items-center gap-2 rounded-lg bg-surface p-1 pe-3 text-sm text-ink inset-ring inset-ring-border transition-[translate] duration-fast ease-smooth motion-reduce:transition-none data-[dragging=true]:z-10 data-[dragging=true]:shadow-lg data-[dragging=true]:transition-none data-[held=true]:z-10 data-[held=true]:shadow-lg data-[held=true]:inset-ring-2 data-[held=true]:inset-ring-primary"
       >
         <button
@@ -144,8 +168,10 @@ function onPointerdown(event: PointerEvent, index: number) {
           :disabled="disabled"
           :aria-label="text('move', 'Move {label}', { label: labelOf(item) })"
           :aria-describedby="`${uid}-help`"
-          :aria-pressed="heldKey === keyOf(item) ? 'true' : 'false'"
+          :aria-pressed="isHeld(index) ? 'true' : 'false'"
           @keydown="onKeydown($event, index)"
+          @keyup.space.prevent
+          @click="onClick(index)"
           @pointerdown="onPointerdown($event, index)"
         >
           <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M7 4.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zm0 5.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zm-1.5 7a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM16 4.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM14.5 11.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM16 15.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" /></svg>
@@ -155,7 +181,7 @@ function onPointerdown(event: PointerEvent, index: number) {
         </div>
       </li>
     </ul>
-    <span :id="`${uid}-help`" class="sr-only">{{ text('instructions', 'Press Space to pick up. Use the arrow keys to move, Space to drop, Escape to cancel.') }}</span>
+    <span :id="`${uid}-help`" class="sr-only">{{ text('instructions', 'Press Space to pick up. Use the arrow keys to move, Space to drop, Escape to cancel. Or press one handle, then another, to move the item there.') }}</span>
     <div class="sr-only" aria-live="assertive" aria-atomic="true" data-part="live">{{ live }}</div>
   </div>
 </template>

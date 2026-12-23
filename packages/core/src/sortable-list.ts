@@ -43,14 +43,20 @@ const isPress = (key: string) => key === ' ' || key === 'Spacebar' || key === 'E
  * The reducer for a key pressed on a handle. `at` is the place of the item the handle belongs to; it is only read
  * while nothing is held. Space or Enter picks up, and drops when held. The arrows, Home and End move the held item.
  * Escape puts it back. Tab drops first and is left to the browser (`handled` false).
+ * The key `'Click'` is a handle activated with no movement (a tap, a screen reader, voice control): it picks up, and
+ * while an item is held it moves that item to the pressed handle's place and drops it.
  */
 export function sortableKeys(state: SortableState, key: string, total: number, at: number = state.index): SortableStep {
   const idle = (index: number): SortableState => sortableIdle(index)
   const none = (handled: boolean): SortableStep => ({ state, note: null, handled, commit: null })
   if (total <= 0) return none(false)
   const clamp = (n: number) => Math.min(Math.max(n, 0), total - 1)
+  if (state.held && key === 'Click') {
+    const index = clamp(at)
+    return { state: idle(index), note: 'dropped', handled: true, commit: index === state.from ? null : { from: state.from, to: index } }
+  }
   if (!state.held) {
-    if (!isPress(key)) return none(false)
+    if (!isPress(key) && key !== 'Click') return none(false)
     const index = clamp(at)
     return { state: { held: true, from: index, index }, note: 'picked', handled: true, commit: null }
   }
@@ -95,8 +101,11 @@ export type PointerSortOptions = {
   item: HTMLElement
   handle: HTMLElement
   event: PointerEvent
-  /** Called once when the drag ends. `null` when it was cancelled or nothing moved. */
-  onEnd: (result: { from: number; to: number } | null) => void
+  /**
+   * Called once when the drag ends. `null` when it was cancelled or nothing moved. `press` is true for a release without
+   * movement: a plain press, which the handle's `click` answers.
+   */
+  onEnd: (result: { from: number; to: number } | null, press: boolean) => void
 }
 
 /**
@@ -118,6 +127,7 @@ export function startPointerSort(options: PointerSortOptions): (() => void) | nu
   const startY = event.clientY
   let to = from
   let done = false
+  let moved = false
   try {
     handle.setPointerCapture(event.pointerId)
   } catch {
@@ -135,7 +145,9 @@ export function startPointerSort(options: PointerSortOptions): (() => void) | nu
     })
   }
   const move = (e: PointerEvent) => {
-    if (e.pointerId === event.pointerId) apply(e.clientY - startY)
+    if (e.pointerId !== event.pointerId) return
+    if (Math.abs(e.clientY - startY) > 4) moved = true
+    apply(e.clientY - startY)
   }
   const finish = (commit: boolean) => {
     if (done) return
@@ -159,7 +171,7 @@ export function startPointerSort(options: PointerSortOptions): (() => void) | nu
     requestAnimationFrame(() => {
       for (const el of items) el.style.transition = ''
     })
-    options.onEnd(commit && to !== from ? { from, to } : null)
+    options.onEnd(commit && to !== from ? { from, to } : null, commit && !moved)
   }
   const up = (e: PointerEvent) => {
     if (e.pointerId === event.pointerId) finish(true)

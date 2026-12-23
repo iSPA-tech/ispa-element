@@ -26,7 +26,7 @@ motion:
 footprint: { width: fluid, height: 'one row for each item; nothing is added while an item is held or dragged' }
 strings:
   ispa.sortable-list.move: 'Move {label}'
-  ispa.sortable-list.instructions: 'Press Space to pick up. Use the arrow keys to move, Space to drop, Escape to cancel.'
+  ispa.sortable-list.instructions: 'Press Space to pick up. Use the arrow keys to move, Space to drop, Escape to cancel. Or press one handle, then another, to move the item there.'
   ispa.sortable-list.picked: '{label} picked up, position {position} of {total}.'
   ispa.sortable-list.moved: '{label}, position {position} of {total}.'
   ispa.sortable-list.dropped: '{label} dropped at position {position} of {total}.'
@@ -60,6 +60,14 @@ it back; Tab drops it and moves on. The focus stays on the handle of the moved i
 While an item is held, the list shows the new order, but `update:modelValue` and `change` have not fired. They fire
 once, on the drop, and only when the order changed. `change` carries `{ from, to, item }`. Escape and a drop where the
 item started fire nothing.
+
+## One press
+
+A handle activated without movement (a tap, a click, a screen reader's double tap, voice control, a switch) picks the item
+up. While an item is held, pressing a handle moves it to that handle's place and drops it; pressing its own handle drops
+it where it is. So reordering needs neither the keyboard nor a drag.
+
+While an item is held, a pointer press does not start a drag, so a move in progress is never thrown away.
 
 ## Pointer
 

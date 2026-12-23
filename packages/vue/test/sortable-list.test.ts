@@ -33,7 +33,7 @@ describe('ISortableList', () => {
     const w = mountIt()
     const id = handles(w)[0]!.attributes('aria-describedby')!
     const help = document.getElementById(id)!
-    expect(help.textContent).toBe('Press Space to pick up. Use the arrow keys to move, Space to drop, Escape to cancel.')
+    expect(help.textContent).toBe('Press Space to pick up. Use the arrow keys to move, Space to drop, Escape to cancel. Or press one handle, then another, to move the item there.')
     expect(help.classList).toContain('sr-only')
     expect(w.get('[data-part="live"]').attributes('aria-live')).toBe('assertive')
   })
@@ -137,5 +137,43 @@ describe('ISortableList', () => {
 
   it('matches its contract', () => {
     expectContract(ISortableList, 'sortable-list')
+  })
+
+  const press = async (w: ReturnType<typeof mountIt>, i: number) => {
+    await handles(w)[i]!.trigger('pointerdown', { button: 0, pointerId: 1, clientY: 0, pointerType: 'touch' })
+    document.dispatchEvent(Object.assign(new Event('pointerup'), { pointerId: 1 }))
+    await handles(w)[i]!.trigger('click')
+  }
+
+  it('one press picks up and a press on another handle moves it there', async () => {
+    const w = mountIt()
+    await press(w, 0)
+    expect(handles(w)[0]!.attributes('aria-pressed')).toBe('true')
+    expect(live(w)).toBe('Mass times picked up, position 1 of 3.')
+    await press(w, 2)
+    expect(order(w)).toEqual(['b', 'c', 'a'])
+    expect(live(w)).toBe('Mass times dropped at position 3 of 3.')
+    expect(w.emitted('change')![0]![0]).toMatchObject({ from: 0, to: 2 })
+  })
+
+  it('a pointer press never throws away a move made from the keyboard', async () => {
+    const w = mountIt()
+    await handles(w)[0]!.trigger('keydown', { key: ' ' })
+    await handles(w)[0]!.trigger('keydown', { key: 'ArrowDown' })
+    await press(w, 1)
+    expect(order(w)).toEqual(['b', 'a', 'c'])
+    expect(w.emitted('change')![0]![0]).toMatchObject({ from: 0, to: 1 })
+  })
+
+  it('does not call every row held when the key field is missing, and repeats an announcement', async () => {
+    const w = mountIt({ itemKey: 'missing' })
+    expect(handles(w).map((h) => h.attributes('aria-pressed'))).toEqual(['false', 'false', 'false'])
+    const other = mountIt()
+    await handles(other)[0]!.trigger('keydown', { key: ' ' })
+    const region = other.get('[data-part="live"]').element
+    await handles(other)[0]!.trigger('keydown', { key: 'ArrowUp' })
+    const first = region.textContent
+    await handles(other)[0]!.trigger('keydown', { key: 'ArrowUp' })
+    expect(region.textContent).not.toBe(first)
   })
 })

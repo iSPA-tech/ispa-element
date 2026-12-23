@@ -137,7 +137,7 @@ describe('startPointerSort', () => {
     handle.dispatchEvent(at('pointerup', 70))
     handle.dispatchEvent(at('lostpointercapture', 70))
     expect(onEnd).toHaveBeenCalledTimes(1)
-    expect(onEnd).toHaveBeenCalledWith({ from: 0, to: 1 })
+    expect(onEnd).toHaveBeenCalledWith({ from: 0, to: 1 }, false)
     expect(items[0]!.dataset.dragging).toBeUndefined()
     expect(items.map((li) => li.style.translate)).toEqual(['', '', ''])
   })
@@ -147,26 +147,36 @@ describe('startPointerSort', () => {
     const first = vi.fn()
     startPointerSort({ list: a.list, item: a.items[0]!, handle: a.handle, event: down(20), onEnd: first })
     a.handle.dispatchEvent(a.at('pointerup', 22))
-    expect(first).toHaveBeenCalledWith(null)
+    expect(first).toHaveBeenCalledWith(null, true)
 
     const b = setup()
     const second = vi.fn()
     startPointerSort({ list: b.list, item: b.items[0]!, handle: b.handle, event: down(20), onEnd: second })
     b.handle.dispatchEvent(b.at('pointermove', 90))
     b.handle.dispatchEvent(b.at('pointercancel', 90))
-    expect(second).toHaveBeenCalledWith(null)
+    expect(second).toHaveBeenCalledWith(null, false)
 
     const c = setup()
     const third = vi.fn()
     startPointerSort({ list: c.list, item: c.items[0]!, handle: c.handle, event: down(20), onEnd: third })
     c.handle.dispatchEvent(c.at('pointermove', 90))
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
-    expect(third).toHaveBeenCalledWith(null)
+    expect(third).toHaveBeenCalledWith(null, false)
   })
 
   it('ignores a secondary mouse button', () => {
     const { list, items, handle } = setup()
     const onEnd = vi.fn()
     expect(startPointerSort({ list, item: items[0]!, handle, event: { pointerId: 1, clientY: 0, button: 2, pointerType: 'mouse' } as PointerEvent, onEnd })).toBeNull()
+  })
+})
+
+describe("sortableKeys 'Click' (a handle activated with no movement)", () => {
+  it('picks up, then drops at the handle that is pressed next', () => {
+    const picked = sortableKeys(sortableIdle(), 'Click', 3, 0)
+    expect(picked.note).toBe('picked')
+    const dropped = sortableKeys(picked.state, 'Click', 3, 2)
+    expect(dropped).toMatchObject({ note: 'dropped', state: { held: false, index: 2 }, commit: { from: 0, to: 2 } })
+    expect(sortableKeys(picked.state, 'Click', 3, 0).commit).toBeNull()
   })
 })
