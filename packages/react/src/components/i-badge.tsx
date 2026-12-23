@@ -3,7 +3,7 @@
  * Needs: @ispa-tech/element-css/badge.css and, once per page, @ispa-tech/element-css/tokens.css.
  * Docs: https://element.ispa.io/components/badge
  */
-import { badgeRecipe, recipeValue } from '@ispa-tech/element-core'
+import { badgeRecipe, bemClasses, recipeValue } from '@ispa-tech/element-core'
 import type { HTMLAttributes, MouseEvent } from 'react'
 import { useIspaConfig } from '../config'
 
@@ -24,20 +24,12 @@ export interface IBadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'onCl
 
 export function IBadge({ variant, size, dot, dismissible, onDismiss, onClick, className, children, ...rest }: IBadgeProps) {
   const { t } = useIspaConfig()
-  const block = badgeRecipe.block
-  const sizeName = recipeValue(badgeRecipe, 'size', size)
-  const classes = [
-    block,
-    `${block}--${recipeValue(badgeRecipe, 'variant', variant)}`,
-    `${block}--${sizeName}`,
-    dot && `${block}--${sizeName === 'lg' ? 'dot-lg' : 'dot'}`,
-    dismissible && `${block}--dismissible`,
-    className,
-  ]
+  const large = recipeValue(badgeRecipe, 'size', size) === 'lg'
+  const classes = bemClasses(badgeRecipe, { variant, size, dismissible, dot: dot && !large, 'dot-lg': dot && large })
   return (
-    <span {...rest} className={classes.filter(Boolean).join(' ')}>
+    <span {...rest} className={[classes.root, className].filter(Boolean).join(' ')}>
       {dot && (
-        <svg className={`${block}__dot`} fill="currentColor" viewBox="0 0 8 8" aria-hidden="true">
+        <svg className={classes.parts.dot} fill="currentColor" viewBox="0 0 8 8" aria-hidden="true">
           <circle cx="4" cy="4" r="3" />
         </svg>
       )}
@@ -45,14 +37,14 @@ export function IBadge({ variant, size, dot, dismissible, onDismiss, onClick, cl
       {dismissible && (
         <button
           type="button"
-          className={`${block}__remove`}
+          className={classes.parts.remove}
           aria-label={t('ispa.badge.remove', 'Remove')}
           onClick={(event) => {
             onClick?.(event)
             onDismiss?.(event)
           }}
         >
-          <svg className={`${block}__remove-icon`} stroke="currentColor" fill="none" viewBox="0 0 8 8" aria-hidden="true">
+          <svg className={classes.parts['remove-icon']} stroke="currentColor" fill="none" viewBox="0 0 8 8" aria-hidden="true">
             <path strokeLinecap="round" strokeWidth="1.5" d="M1 1l6 6m0-6L1 7" />
           </svg>
         </button>

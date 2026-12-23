@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readdirSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { test } from '@playwright/test'
 import { listContracts } from '@ispa-tech/element-contracts'
@@ -32,7 +32,12 @@ async function loadClock(id: string, name: string): Promise<string | number | un
 for (const contract of listContracts().filter((c) => c.status !== 'planned')) {
   const dir = path.join(examplesDir, contract.id)
   const names = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(extension)).map((f) => f.slice(0, -extension.length)) : []
+  // The `hostile` check looks at what an example marks. A panel is marked in an example of its own that shows it open.
+  const marked = adapter === 'react' ? names.filter((name) => readFileSync(path.join(dir, `${name}.tsx`), 'utf8').includes('data-gate-target')) : []
+  if (names.length && adapter === 'react' && !marked.length) throw new Error(`no React example of ${contract.id} marks a [data-gate-target]`)
   for (const name of names) {
+    // An example that only React has is not compared with a Vue picture.
+    if (adapter === 'react' && parity && !existsSync(path.join(examplesDir, '../examples', contract.id, `${name}.vue`))) continue
     const example = `${contract.id}/${name}`
     test.describe(example, () => {
       test.beforeEach(async ({ page }) => {
@@ -60,7 +65,7 @@ for (const contract of listContracts().filter((c) => c.status !== 'planned')) {
           }
         })
       }
-      if (adapter === 'react' && !parity) {
+      if (marked.includes(name) && !parity) {
         test(`${example} hostile`, async ({ page }) => {
           await checkHostile(page, example, 'light')
           await checkHostile(page, example, 'dark')

@@ -2,7 +2,23 @@
 
 iSPA Element components for React 18 and later. The styles come compiled from `@ispa-tech/element-css`, so the page needs no Tailwind and no CSS reset. That makes the package fit for pages whose styles you do not control, such as a Mendix app.
 
-The package has `IBadge`, `ITimeline` and `ITimelineItem` so far.
+| Component | Files of `@ispa-tech/element-css` |
+|---|---|
+| `IActionBar` | `action-bar.css` |
+| `IAlert` | `alert.css` |
+| `IBadge` | `badge.css` |
+| `ICard` | `card.css`, and `skeleton.css` with `loading` |
+| `ICountdown` | `countdown.css` |
+| `IDatePicker` | `picker.css`, `picker-panel.css`, `picker-calendar.css`, `picker-cell.css`, `date-picker.css`, and `picker-time.css` and `picker-option.css` with `showTime` |
+| `IDescriptions` | `descriptions.css` |
+| `IDrawer` | `drawer.css` |
+| `IPopover` | `popover.css` |
+| `ISkeleton` | `skeleton.css` |
+| `ISteps` | `steps.css`, `step.css` |
+| `ITimeline`, `ITimelineItem` | `timeline.css`, `timeline-item.css` |
+| `ITree` | `tree.css`, `tree-node.css` |
+
+Every component also needs `tokens.css`, once per page. The props are described in the types.
 
 ## Use
 
@@ -41,6 +57,13 @@ import { ITimeline, ITimelineItem } from '@ispa-tech/element-react'
 | `ITimeline` | `progress` | `false` | The line fills and the items light up as the page is read, only below `data-motion="expressive"` and not for people who asked for less motion. Everywhere else all items are lit. |
 | `ITimelineItem` | `color` | `blue` | `blue`, `green`, `red`, `gray`, `processing`, `success`, `warning`, `error`, or a hex or rgb colour. Not used with `progress`. |
 
+## Differences from the Vue package
+
+- What Vue takes as a slot is a prop that takes React content: `title`, `extra`, `footer`, `action`, `actions`, `content`, `renderTitle`.
+- `open` of a drawer, and `value` of a date picker, belong to the page: change them in `onClose` and `onChange`. The popover and the alert keep their state themselves when `open` is left out. So does the tree with each list of keys.
+- The tree shows a change of its data only when it gets a new array.
+- `ICard` has no `spotlight`. `IDatePicker` has no custom icon and takes no part in a form component, but has `readOnly`.
+
 ## Texts
 
 The components have English texts. A provider replaces them:
@@ -57,7 +80,7 @@ Set `class="dark"` or `data-theme="dark"` on `<html>` or on any element around t
 
 ## Mendix
 
-The package needs React 18 or later as a peer. Mendix provides React itself: version 19.0 from Mendix 11.6 and 19.2 from 11.10. Keep React out of the widget bundle.
+The package needs React 18 or later as a peer. Mendix provides React itself: version 19.0 from Mendix 11.6 and 19.2 from 11.10. Keep `react` and `react-dom` out of the widget bundle.
 
 Put `tokens.css` once in the theme of the app and import only the component files in the widgets.
 
@@ -69,6 +92,7 @@ Measured on 23 December 2026, minified, without React.
 |---|---|---|
 | `IBadge` with what it uses of `element-core` | 2.8 KB | 1.2 KB |
 | `ITimeline` and `ITimelineItem` with what they use of `element-core` | 6.6 KB | 2.6 KB |
+| All components | 49.7 KB | 14.2 KB |
 | `element-css/badge.css` | 2.9 KB | 0.9 KB |
 | `element-css/timeline.css` and `timeline-item.css` | 2.7 KB | 0.9 KB |
 | `element-css/tokens.css`, once per page | 4.1 KB | 1.1 KB |

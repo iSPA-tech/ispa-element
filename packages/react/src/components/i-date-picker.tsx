@@ -1,0 +1,260 @@
+/*
+ * What it does: Field that chooses a day, week, month, quarter or year from a calendar, with typing, presets and an optional time.
+ * Needs: from @ispa-tech/element-css: picker.css, picker-panel.css, picker-calendar.css, picker-cell.css, date-picker.css,
+ * with `showTime` also picker-time.css and picker-option.css, and once per page tokens.css.
+ * Docs: https://element.ispa.io/components/date-picker
+ */
+import { addDays, bemClasses, datePickerRecipe, formatDate, parseDate, pickerRecipe, startOfDay, weekStartOf, type Picker } from '@ispa-tech/element-core'
+import { useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent } from 'react'
+import { useIspaConfig } from '../config'
+import { CalendarPanel } from '../pickers/calendar-panel'
+import { PickerShell, setsWidth } from '../pickers/picker-shell'
+import { TimePanel } from '../pickers/time-panel'
+
+export interface IDatePickerTime {
+  format?: string
+  use12Hours?: boolean
+  hourStep?: number
+  minuteStep?: number
+  secondStep?: number
+}
+
+type OwnProps = 'value' | 'defaultValue' | 'onChange' | 'size' | 'type' | 'disabled' | 'readOnly' | 'placeholder' | 'onFocus' | 'onBlur' | 'className' | 'style'
+
+/** `className` and `style` go to the root; every other attribute goes to the input. */
+export interface IDatePickerProps extends Omit<InputHTMLAttributes<HTMLInputElement>, OwnProps> {
+  value?: Date | null
+  /** `text` is the value as the field shows it. */
+  onChange?: (value: Date | null, text: string) => void
+  format?: string
+  picker?: Picker
+  showTime?: boolean | IDatePickerTime
+  allowClear?: boolean
+  placeholder?: string
+  presets?: Array<{ label: string; value: Date }>
+  disabledDate?: (date: Date) => boolean
+  disabled?: boolean
+  /** The value shows and takes the focus, but cannot be changed: the panel does not open. */
+  readOnly?: boolean
+  size?: string
+  /** `error` or `warning`. */
+  status?: string
+  locale?: string
+  /** 0 Sunday to 6 Saturday; the default comes from the locale. */
+  weekStart?: number
+  onOpenChange?: (open: boolean) => void
+  /** A value with a time was confirmed. */
+  onOk?: (value: Date) => void
+  onFocus?: (event: FocusEvent<HTMLInputElement>) => void
+  onBlur?: (event: FocusEvent<HTMLInputElement>) => void
+  className?: string
+  style?: CSSProperties
+}
+
+const DEFAULT_FORMAT: Record<Picker, string> = { date: 'YYYY-MM-DD', week: 'GGGG-[W]WW', month: 'YYYY-MM', quarter: 'YYYY-[Q]Q', year: 'YYYY' }
+const valid = (date: Date | null | undefined): Date | null => (date && !Number.isNaN(date.getTime()) ? new Date(date) : null)
+const withTime = (day: Date, from: Date | null) => new Date(day.getFullYear(), day.getMonth(), day.getDate(), from?.getHours() ?? 0, from?.getMinutes() ?? 0, from?.getSeconds() ?? 0)
+
+export function IDatePicker({
+  value, onChange, format, picker = 'date', showTime = false, allowClear = true, placeholder, presets = [], disabledDate, disabled = false, readOnly = false,
+  size, status, locale = 'en-US', weekStart, onOpenChange, onOk, onFocus, onBlur, className, style, onClick, onKeyDown, ...rest
+}: IDatePickerProps) {
+  const { t } = useIspaConfig()
+  const panelId = useId()
+  const input = useRef<HTMLInputElement>(null)
+  const committed = valid(value)
+  const firstDay = weekStart ?? weekStartOf(locale)
+  const time = showTime && picker === 'date' ? { format: 'HH:mm:ss', ...(typeof showTime === 'object' ? showTime : {}) } : null
+  const displayFormat = format || (time ? `YYYY-MM-DD ${time.format}` : (DEFAULT_FORMAT[picker] ?? DEFAULT_FORMAT.date))
+  const show = (date: Date | null) => (date ? formatDate(date, displayFormat, locale) : '')
+  const shown = show(committed)
+  const blocked = (date: Date) => disabledDate?.(date) === true
+
+  const [isOpen, setIsOpen] = useState(false)
+  // Handlers that run one after another must see that it was just closed, before the next render.
+  const openNow = useRef(false)
+  const [draft, setDraft] = useState<Date | null>(null)
+  const [viewDate, setViewDate] = useState(() => startOfDay(new Date()))
+  const [focusRequest, setFocusRequest] = useState(0)
+
+  // The typed text stays until the value, the format or the locale changes.
+  const key = `${committed?.getTime()}|${displayFormat}|${locale}`
+  const [typed, setTyped] = useState({ key, text: shown })
+  if (typed.key !== key) setTyped({ key, text: shown })
+  const text = typed.key === key ? typed.text : shown
+  const setText = (next: string) => setTyped({ key, text: next })
+
+  function setOpen(next: boolean) {
+    if (next === openNow.current || (next && (disabled || readOnly))) return
+    openNow.current = next
+    setIsOpen(next)
+    if (next) {
+      setDraft(committed)
+      setViewDate(committed ?? startOfDay(new Date()))
+      setFocusRequest(0)
+    }
+    onOpenChange?.(next)
+  }
+  const close = () => {
+    setOpen(false)
+    input.current?.focus()
+  }
+
+  function commit(date: Date | null) {
+    setDraft(date) // text read while the panel is open: OK must not bring the old draft back
+    onChange?.(date, show(date))
+  }
+  function pick(date: Date) {
+    if (picker === 'week') date = addDays(date, -((date.getDay() - firstDay + 7) % 7))
+    setViewDate(date)
+    if (time) {
+      setDraft(withTime(date, draft ?? committed))
+      return
+    }
+    commit(picker === 'date' ? withTime(date, committed) : date)
+    close()
+  }
+  function confirm() {
+    const date = draft ?? committed
+    if (!date) return
+    commit(date)
+    onOk?.(date)
+    close()
+  }
+  function now() {
+    const date = new Date()
+    if (blocked(date)) return
+    if (time) setDraft(date)
+    else pick(date)
+  }
+  function usePreset(date: Date) {
+    const next = valid(date)
+    if (!next) return
+    commit(next)
+    close()
+  }
+
+  // Typing: Enter and leaving the field read the text; anything that does not fit goes back to the value.
+  function readText() {
+    const raw = text.trim()
+    // Emptied text clears the value (the keyboard and touch way to clear); without allowClear it goes back.
+    if (raw === '' && allowClear) return commit(null)
+    const date = raw === '' ? null : parseDate(raw, displayFormat)
+    if (date && !blocked(date) && (!committed || date.getTime() !== committed.getTime())) commit(date)
+    // A value that the page does not change leaves the text as typed, so the value shows again.
+    setText(shown)
+  }
+  function keyDown(event: KeyboardEvent<HTMLInputElement>) {
+    onKeyDown?.(event)
+    if (disabled || event.nativeEvent.isComposing) return
+    if (event.key === 'ArrowDown' && !event.altKey) {
+      event.preventDefault()
+      setOpen(true)
+      setFocusRequest((n) => n + 1)
+    } else if (event.key === 'Enter') {
+      event.preventDefault()
+      if (!readOnly && text.trim() !== shown) readText()
+      else setOpen(!openNow.current)
+    }
+  }
+  function blur(event: FocusEvent<HTMLInputElement>) {
+    if ((event.relatedTarget as HTMLElement | null)?.closest('.ispa-picker-panel')) return
+    if (!openNow.current && !readOnly && text.trim() !== shown) readText()
+    onBlur?.(event)
+  }
+
+  const open = isOpen && !disabled && !readOnly
+  const sized = !setsWidth(className)
+  const look = bemClasses(datePickerRecipe).parts
+  return (
+    <PickerShell
+      open={open}
+      size={size}
+      status={status}
+      disabled={disabled}
+      extraClass={bemClasses(datePickerRecipe, { sized }).root}
+      className={className}
+      style={style}
+      canClear={allowClear && committed !== null && !disabled && !readOnly}
+      clearLabel={t('ispa.datepicker.clear', 'Clear')}
+      panelId={panelId}
+      panelLabel={t('ispa.datepicker.calendar', 'Calendar')}
+      onClose={() => setOpen(false)}
+      onEscape={close}
+      onLeave={close}
+      onClear={() => {
+        commit(null)
+        setOpen(false)
+      }}
+      panel={
+        <div className={look.body}>
+          {presets.length > 0 && (
+            <div className={look.presets} role="group" aria-label={t('ispa.datepicker.presets', 'Presets')} data-part="presets">
+              {presets.map((preset) => (
+                <button key={preset.label} type="button" className={look.preset} data-part="preset" onClick={() => usePreset(preset.value)}>
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          )}
+          <div className={look.main}>
+            <div className={look.panels}>
+              <CalendarPanel
+                picker={picker}
+                viewDate={viewDate}
+                selected={time ? draft : committed}
+                disabledDate={blocked}
+                locale={locale}
+                weekStart={firstDay}
+                focusRequest={focusRequest}
+                onViewDate={setViewDate}
+                onPick={pick}
+              />
+              {time && <TimePanel {...time} value={draft ?? committed} onChange={setDraft} />}
+            </div>
+            <div className={look.footer} data-part="footer">
+              {picker === 'date' ? (
+                <button type="button" className={look.today} data-part="today" onClick={now}>
+                  {time ? t('ispa.timepicker.now', 'Now') : t('ispa.datepicker.today', 'Today')}
+                </button>
+              ) : (
+                <span />
+              )}
+              {time && (
+                <button type="button" className={look.ok} disabled={!(draft ?? committed)} data-part="ok" onClick={confirm}>
+                  {t('ispa.datepicker.ok', 'OK')}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      }
+    >
+      <input
+        {...rest}
+        ref={input}
+        className={bemClasses(pickerRecipe).parts.input}
+        value={text}
+        type="text"
+        role="combobox"
+        autoComplete="off"
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
+        aria-controls={panelId}
+        aria-invalid={status === 'error' ? true : undefined}
+        placeholder={placeholder || t('ispa.datepicker.placeholder', 'Select date')}
+        disabled={disabled}
+        readOnly={readOnly}
+        data-part="input"
+        onChange={(event) => setText(event.target.value)}
+        onClick={(event) => {
+          onClick?.(event)
+          setOpen(true)
+        }}
+        onKeyDown={keyDown}
+        onFocus={onFocus}
+        onBlur={blur}
+      />
+    </PickerShell>
+  )
+}
