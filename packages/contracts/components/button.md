@@ -30,7 +30,7 @@ api:
   events: [click, update:done]
 states: [idle, hover, focus-visible, disabled, loading, done]
 keyboard:
-  - { keys: [Enter, Space], action: activate the button }
+  - { keys: [Enter, Space], action: 'activate the button; nothing while loading' }
   - { keys: [Enter], action: follow the link when rendered as a link }
 aria:
   role: button
@@ -115,9 +115,15 @@ The package never imports vue-router. It uses the `RouterLink` component the app
 
 ## Disabled and loading
 
-`loading` implies disabled. A disabled button sets `aria-disabled="true"`, ignores pointer events, and emits no
-`click`. A native button also gets `disabled`; a link gets `tabindex="-1"`. While loading, the button sets
-`aria-busy="true"` and a spinner replaces the `icon` slot.
+A disabled and a loading button both set `aria-disabled="true"`, emit no `click`, follow no link and
+submit no form, also not through the Enter key in a field of the form. They differ in the focus:
+
+- `disabled`: it ignores the pointer. A native button also gets `disabled`, and a link gets `tabindex="-1"`, so neither takes the focus.
+- `loading`: no `disabled` and no `tabindex`. The person who pressed the button keeps the focus while the action runs, a
+  screen reader can say that it is busy, and a tooltip on it still opens. The button sets `aria-busy="true"`, and a spinner replaces the `icon` slot.
+
+With both, `disabled` decides the focus. An adapter has to stop the click itself, before any other listener on the button. In
+Blade the Alpine plugin does that for the whole page.
 
 ## Focus
 

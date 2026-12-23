@@ -146,9 +146,9 @@ describe('ITooltip', () => {
     expect(escape()).toBe(false)
   })
 
-  it('keeps the focus when the trigger becomes loading and when it is ready again', async () => {
+  it('keeps the focus when the trigger becomes disabled and when it is ready again', async () => {
     const saving = ref(false)
-    const w = mountTip(`<ITooltip title="Save"><IButton :loading="saving">Save</IButton></ITooltip>`, () => ({ saving }))
+    const w = mountTip(`<ITooltip title="Save"><IButton :disabled="saving">Save</IButton></ITooltip>`, () => ({ saving }))
     w.get('button').element.focus()
     saving.value = true
     await flushPromises()
@@ -161,5 +161,16 @@ describe('ITooltip', () => {
     saving.value = true
     await flushPromises()
     expect(document.activeElement).toBe(document.body)
+  })
+
+  it('puts no wrapper around a loading button, which keeps the focus itself', async () => {
+    const saving = ref(false)
+    const w = mountTip(`<ITooltip title="Save"><IButton :loading="saving">Save</IButton></ITooltip>`, () => ({ saving }))
+    const button = w.get('button').element
+    button.focus()
+    saving.value = true
+    await flushPromises()
+    expect(w.find('[data-part="trigger"]').exists()).toBe(false)
+    expect(document.activeElement).toBe(button)
   })
 })

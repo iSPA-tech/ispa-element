@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { h } from 'vue'
-import { describe, expect, it } from 'vitest'
+import { h, nextTick, ref } from 'vue'
+import { describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { IButton, IspaElement } from '../src/index.ts'
 import { expectContract } from './contract.ts'
@@ -98,12 +98,36 @@ describe('i-button', () => {
     expect(enabled.emitted('click')).toHaveLength(1)
   })
 
-  it('marks loading as busy and disabled, and shows the spinner instead of the icon slot', () => {
+  it('keeps a loading button focusable and stops its presses, form submits and page listeners', async () => {
+    const onSubmit = vi.fn((event: Event) => event.preventDefault())
+    const onNative = vi.fn()
+    const w = mount({ components: { IButton }, setup: () => ({ onSubmit, onNative, loading: ref(true) }), template: '<form @submit="onSubmit"><IButton native-type="submit" :loading="loading" @click.once="onNative">Save</IButton></form>' }, { attachTo: document.body })
+    const button = w.get('button').element
+    button.focus()
+    expect(document.activeElement).toBe(button)
+    button.click()
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(onNative).not.toHaveBeenCalled()
+    ;(w.vm as unknown as { loading: boolean }).loading = false
+    await nextTick()
+    expect(document.activeElement).toBe(button)
+    button.click()
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+    expect(onNative).toHaveBeenCalledTimes(1)
+    w.unmount()
+
+    const link = mount(IButton, { props: { as: 'a', href: '/x', loading: true } }).get('a')
+    expect(link.attributes('tabindex')).toBeUndefined()
+    expect(mount(IButton, { props: { as: 'a', href: '/x', loading: true, disabled: true } }).get('a').attributes('tabindex')).toBe('-1')
+    expect(mount(IButton, { props: { loading: true, disabled: true } }).get('button').attributes('disabled')).toBeDefined()
+  })
+
+  it('marks loading as busy and inactive, and shows the spinner instead of the icon slot', () => {
     const w = mount(IButton, { props: { loading: true }, slots: { icon: '<i data-testid="icon" />' } })
     const button = w.get('button')
     expect(button.attributes('aria-busy')).toBe('true')
     expect(button.attributes('aria-disabled')).toBe('true')
-    expect(button.attributes('disabled')).toBeDefined()
+    expect(button.attributes('disabled')).toBeUndefined()
     expect(w.find('.i-button__icon.animate-spin').exists()).toBe(true)
     // An infinite spin never settles under the reduced-motion clamp, so the ring is static there.
     expect(w.get('.i-button__icon').classes()).toContain('motion-reduce:animate-none')

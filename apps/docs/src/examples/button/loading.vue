@@ -7,7 +7,7 @@ const publishing = ref(false)
 <template>
   <div class="space-y-4 p-6">
     <p class="text-sm text-ink-muted">
-      A loading button is disabled and busy. The spinner takes the place of the icon slot.
+      A loading button is busy: it ignores presses and keeps the focus. The spinner takes the place of the icon slot.
     </p>
     <div class="flex flex-wrap items-center gap-2">
       <i-button loading>Saving</i-button>

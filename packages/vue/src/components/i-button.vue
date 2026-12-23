@@ -48,7 +48,8 @@ const slots = useSlots()
 // The application's RouterLink when the plugin option `router` is on; otherwise links are plain anchors.
 const routerLink = useRouterLink()
 
-// Disabled when explicitly disabled or while loading.
+// Inactive when disabled or while loading. Only `disabled` sets the native attribute: a loading button stays focusable, so the
+// person who pressed it keeps the focus and a screen reader can say that it is busy.
 const isDisabled = computed(() => props.disabled || props.loading)
 // A `to` target makes it a link even when `as` stays at its default: a plain <button> silently ignores `to`,
 // and pages pass `:to` without `as` throughout.
@@ -267,7 +268,9 @@ const resolvedClass = computed(() => {
     sizeClasses[props.size] || sizeClasses.sm,
     shapeClasses[props.shape] || shapeClasses.default,
     props.block ? 'w-full' : null,
-    isDisabled.value ? 'pointer-events-none select-none opacity-40 cursor-not-allowed!' : null,
+    props.disabled ? 'pointer-events-none select-none opacity-40 cursor-not-allowed!' : null,
+    // Without `pointer-events-none`, so a tooltip on it still opens; the click is stopped by `blockInactive`.
+    props.loading && !props.disabled ? 'select-none opacity-40 cursor-not-allowed!' : null,
     // After the admin's own classes, so their order stays as it was.
     lively ? EXPRESSIVE_PRESS : null,
     filled ? EXPRESSIVE_DEPTH : null,
@@ -293,7 +296,7 @@ const elementBindings = computed(() => {
   if (resolvedAs.value === 'a' && props.href) bindings.href = props.href
   if (isButton.value) {
     if (props.nativeType) bindings.type = props.nativeType
-    bindings.disabled = isDisabled.value
+    bindings.disabled = props.disabled
   }
   return bindings
 })
@@ -309,13 +312,12 @@ const spinnerClass = computed(() => {
   return `${sizeClass} rounded-full border-2 border-current border-r-transparent animate-spin motion-reduce:animate-none`
 })
 
-function handleClick(event: MouseEvent) {
-  if (isDisabled.value) {
-    event.preventDefault()
-    event.stopPropagation()
-    return
-  }
-  emit('click', event)
+// In the capture phase, so an inactive button also stops RouterLink's own listener, a form submit by the Enter key and any
+// listener the page adds.
+function blockInactive(event: MouseEvent) {
+  if (!isDisabled.value) return
+  event.preventDefault()
+  event.stopImmediatePropagation()
 }
 </script>
 
@@ -327,10 +329,11 @@ function handleClick(event: MouseEvent) {
     :aria-label="ariaLabel || undefined"
     :class="resolvedClass"
     :data-state="isDone ? 'done' : undefined"
-    :tabindex="isDisabled && !isButton ? -1 : undefined"
+    :tabindex="disabled && !isButton ? -1 : undefined"
     :title="title || undefined"
     v-bind="{ ...elementBindings, ...attrsWithoutClass }"
-    @click="handleClick"
+    @click.capture="blockInactive"
+    @click="emit('click', $event)"
   >
     <span v-if="glowing" data-part="glow" :class="GLOW_RING" aria-hidden="true"><span data-part="glow-sweep" :class="GLOW_SWEEP" /></span>
     <span v-if="reservesSlot" class="inline-grid size-4 shrink-0 place-items-center" data-part="icon-slot">

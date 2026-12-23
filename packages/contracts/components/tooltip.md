@@ -53,10 +53,10 @@ usual side names; the tooltip flips to the other side when it does not fit and s
 
 ## Disabled trigger
 
-A disabled button gets no pointer or focus events. When the wrapped element is disabled (or a loading button),
+A disabled button gets no pointer or focus events. When the wrapped element is disabled,
 the tooltip puts it in a focusable `span`, so the reason it is disabled can be read on hover and with the
 keyboard. Going into the span and out of it renders the element again; when it had the focus, the span gets it, and the
-element gets it back when it is enabled.
+element gets it back when it is enabled. A loading button takes both events itself, so it gets no `span`.
 
 ## Accessibility
 

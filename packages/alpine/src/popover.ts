@@ -54,7 +54,8 @@ export type PanelController = {
 }
 
 const EXPOSES = 'button, a[href], summary, [role="button"], [role="link"], [role="combobox"], [role="menuitem"]'
-const isDisabled = (el: Element) => el.matches(':disabled, [aria-disabled="true"]')
+// A loading button is `aria-disabled` too, but it still takes the pointer and the focus.
+const isDisabled = (el: Element) => el.matches(':disabled, [aria-disabled="true"]:not([aria-busy="true"])')
 
 /**
  * What the dropdown, the popover, the tooltip and the popconfirm share: the open state, the trigger events (hover with

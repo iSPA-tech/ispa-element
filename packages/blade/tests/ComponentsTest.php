@@ -383,7 +383,12 @@ class ComponentsTest extends TestCase
 
         $loading = $this->root($this->render('<x-ispa::button href="/posts" loading>Posts</x-ispa::button>'));
         $this->assertSame('true', $loading->getAttribute('aria-busy'));
-        $this->assertSame('-1', $loading->getAttribute('tabindex'));
+        // A loading one keeps the focus: only `disabled` takes it out of the tab order.
+        $this->assertSame('true', $loading->getAttribute('aria-disabled'));
+        $this->assertFalse($loading->hasAttribute('tabindex'));
+        $this->assertSame('-1', $this->root($this->render('<x-ispa::button href="/posts" disabled>Posts</x-ispa::button>'))->getAttribute('tabindex'));
+        $this->assertFalse($this->root($this->render('<x-ispa::button loading>Save</x-ispa::button>'))->hasAttribute('disabled'));
+        $this->assertTrue($this->root($this->render('<x-ispa::button loading disabled>Save</x-ispa::button>'))->hasAttribute('disabled'));
         $this->assertStringContainsString('animate-spin', $loading->firstElementChild->getAttribute('class'));
     }
 

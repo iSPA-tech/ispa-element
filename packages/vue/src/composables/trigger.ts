@@ -59,7 +59,7 @@ export function useTriggerElement(onChange: (el: HTMLElement | null, previous: H
     const nodes = (context.slots.default?.() ?? []) as VNode[]
     if (!options.wrapDisabled) return nodes
     const first = flatten(nodes).find((node) => typeof node.type !== 'symbol')
-    const disabled = first?.props && (isOn(first.props.disabled) || isOn(first.props.loading))
+    const disabled = first?.props && isOn(first.props.disabled)
     if (wrapped !== null && wrapped !== !!disabled) refocus = !!current?.contains(document.activeElement)
     wrapped = !!disabled
     return disabled ? h('span', { class: 'inline-flex cursor-not-allowed', tabindex: 0, 'data-part': 'trigger' }, nodes) : nodes

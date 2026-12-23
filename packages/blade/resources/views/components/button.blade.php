@@ -25,7 +25,8 @@
     'doneFor' => 0,
 ])
 @php
-    // Disabled when explicitly disabled or while loading.
+    // Inactive when disabled or while loading. Only `disabled` sets the native attribute: a loading button stays focusable, and
+    // the plugin of the package stops its clicks and submits.
     $isDisabled = $disabled || $loading;
     $url = $href ?: (is_string($to) ? $to : '');
     // A link when asked for one, and whenever there is a target: a button cannot carry an href.
@@ -164,7 +165,9 @@
         'depth:shadow-soft depth:hover:shadow-lift' => $filled,
         'depth:relative' => $glowing,
         'w-full' => $block,
-        'pointer-events-none select-none opacity-40 cursor-not-allowed!' => $isDisabled,
+        'pointer-events-none select-none opacity-40 cursor-not-allowed!' => $disabled,
+        // Without `pointer-events-none`, so a tooltip on it still opens.
+        'select-none opacity-40 cursor-not-allowed!' => $loading && ! $disabled,
     ];
     $bindings = [
         'data-state' => $isDone ? 'done' : null,
@@ -174,10 +177,10 @@
         'title' => $title ?: null,
     ];
     if ($isButton) {
-        $bindings += ['type' => in_array($nativeType, ['button', 'submit', 'reset'], true) ? $nativeType : 'button', 'disabled' => $isDisabled];
+        $bindings += ['type' => in_array($nativeType, ['button', 'submit', 'reset'], true) ? $nativeType : 'button', 'disabled' => (bool) $disabled];
     } else {
         // A disabled link leaves the tab order; it has no `disabled` attribute to do that.
-        $bindings += ['href' => $url ?: null, 'tabindex' => $isDisabled ? '-1' : null];
+        $bindings += ['href' => $url ?: null, 'tabindex' => $disabled ? '-1' : null];
     }
     // motion-reduce: an infinite spin never settles under the tokens clamp and would flicker; the ring is static there.
     $doneConfig = \Illuminate\Support\Js::from(['look' => $enabledLook, 'doneLook' => $doneLook, 'doneFor' => max(0, (int) $doneFor)]);
