@@ -71,6 +71,19 @@ describe('createCarousel', () => {
     expect(c.index).toBe(1)
   })
 
+  it('reports a layout when the last slide leaves the view and the index stays', () => {
+    let end: boolean | undefined
+    let c: ReturnType<typeof setup>['c'] | null = null
+    const made = setup(3, { onLayout: () => (end = c?.atEnd) })
+    c = made.c
+    // Before the styles arrive every slide is in view.
+    made.slides.forEach((slide) => show(slide))
+    expect(end).toBe(true)
+    fire([{ target: made.slides[2]!, isIntersecting: false, intersectionRatio: 0 }])
+    expect(c.index).toBe(0)
+    expect(end).toBe(false)
+  })
+
   it('with several slides in view the first of them is the index and the last one in view sets atEnd', () => {
     const { c, slides } = setup(5)
     fire(slides.slice(0, 3).map((target) => ({ target, isIntersecting: true, intersectionRatio: 1 })))

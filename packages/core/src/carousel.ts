@@ -9,7 +9,7 @@ export type CarouselOptions = {
   interval: number
   /** The slide shown first: scrolled to at once, without a report. */
   start?: number
-  /** Called when the strip changes size, so `positions` and `atEnd` can be read again. */
+  /** Called when the strip changes size or other slides are in view, so `positions` and `atEnd` can be read again. */
   onLayout?: () => void
   /** Called when the active slide changes. */
   onChange: (index: number) => void
@@ -110,6 +110,8 @@ export function createCarousel(viewport: HTMLElement, opts: CarouselOptions): Ca
               if (entry.isIntersecting && entry.intersectionRatio >= 0.59) visible.add(at)
               else visible.delete(at)
             }
+            // The slides can move without a new index: styles that arrive late, a tab that opens.
+            opts.onLayout?.()
             if (!visible.size) return
             const first = Math.min(...visible)
             if (pending !== null && first !== pending) return
