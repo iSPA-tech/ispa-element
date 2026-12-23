@@ -50,7 +50,10 @@ const active = ref<0 | 1>(0)
 const pending = ref<Pair>([null, null])
 const texts = ref<[string, string]>(['', ''])
 const show = (d: Date | null) => (d ? formatDate(d, props.format, locale.value) : '')
-const shown = computed<Pair>(() => (isOpen.value ? pending.value : committed.value))
+// One end typed while the other is still missing: it stays in its field, with no value yet, until the other end is known.
+const typed = ref<Pair | null>(null)
+watch(() => committed.value.map((d) => d?.getTime()).join(), () => (typed.value = null))
+const shown = computed<Pair>(() => (isOpen.value ? pending.value : (typed.value ?? committed.value)))
 watch([shown, () => props.format, locale], () => (texts.value = [show(shown.value[0]), show(shown.value[1])]), { immediate: true })
 
 function setOpen(next: boolean, which: 0 | 1 = active.value) {
@@ -58,7 +61,7 @@ function setOpen(next: boolean, which: 0 | 1 = active.value) {
   if (next) active.value = which
   if (next === isOpen.value) return
   isOpen.value = next
-  if (next) pending.value = [...committed.value]
+  if (next) pending.value = [...(typed.value ?? committed.value)]
   emit('openChange', next)
 }
 const close = () => {
@@ -68,13 +71,16 @@ const close = () => {
 
 const seconds = (d: Date) => d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()
 function commit(pair: Pair | null) {
+  typed.value = null
   if (!pair) {
+    pending.value = [null, null]
     emit('update:modelValue', null)
     emit('change', null, ['', ''])
     field.onFieldChange()
     return
   }
   const sorted = (seconds(pair[0]!) > seconds(pair[1]!) ? [pair[1], pair[0]] : pair) as [Date, Date]
+  pending.value = sorted
   const values = sorted.map((d, i) => writeDate(d, props.modelValue?.[i], props.valueFormat, props.format, locale.value))
   emit('update:modelValue', values)
   emit('change', values, sorted.map(show))
@@ -90,6 +96,8 @@ function confirm() {
   if (!pending.value[active.value]) return
   if (active.value === 0) {
     active.value = 1
+    // By keyboard the focus goes to the columns of the end (OK is off until a time is chosen in them).
+    if (document.activeElement?.closest('.i-picker-panel')) void panel.value?.focus()
     return
   }
   if (!pending.value[0]) return
@@ -103,18 +111,25 @@ function readText(i: 0 | 1) {
   const date = raw ? parseDate(raw, props.format) : null
   if (!raw && props.allowClear && !texts.value[i === 0 ? 1 : 0].trim()) {
     commit(null)
-    pending.value = [null, null]
   } else if (date) {
     const next: Pair = [...shown.value]
     next[i] = date
     if (next[0] && next[1]) {
       commit(next)
-      pending.value = [...committed.value]
-    } else pending.value = next
+    } else typed.value = pending.value = next
   }
   void nextTick(() => (texts.value = [show(shown.value[0]), show(shown.value[1])]))
 }
 const changedText = (i: 0 | 1) => texts.value[i].trim() !== show(shown.value[i])
+// Closing shows the value again, so the text typed so far is read first.
+function dismiss() {
+  for (const i of [0, 1] as const) if (changedText(i)) readText(i)
+  setOpen(false)
+}
+const leave = () => {
+  dismiss()
+  inputs.value[active.value]?.focus()
+}
 function onKeydown(event: KeyboardEvent, i: 0 | 1) {
   if (event.isComposing || isDisabled(i)) return
   if (event.key === 'ArrowDown' && !event.altKey) {
@@ -129,7 +144,7 @@ function onKeydown(event: KeyboardEvent, i: 0 | 1) {
 }
 function onBlur(event: FocusEvent, i: 0 | 1) {
   if ((event.relatedTarget as HTMLElement | null)?.closest('.i-picker-panel')) return
-  if (!isOpen.value && changedText(i)) readText(i)
+  if (changedText(i)) readText(i)
   emit('blur', event)
   field.onFieldBlur()
 }
@@ -159,9 +174,10 @@ defineExpose({ focus: () => inputs.value[0]?.focus(), blur: () => inputs.value.f
     :can-clear="allowClear && hasValue && !allDisabled"
     :clear-label="t('ispa.timepicker.clear', 'Clear')"
     :panel-label="t('ispa.timepicker.panel', 'Time')"
-    @update:open="setOpen($event)"
+    @update:open="dismiss"
     @clear="clear"
     @escape="close"
+    @leave="leave"
   >
     <template #default="{ panelId }">
       <template v-for="i in [0, 1] as const" :key="i">

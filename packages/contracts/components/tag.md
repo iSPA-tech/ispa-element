@@ -37,14 +37,17 @@ It is drawn with the element tokens. It keeps the 8px gap after itself that page
 - State names use the status tokens: `success`, `processing` (info), `warning`, `error`, `default`.
 - Palette names give a soft fill with coloured text: `magenta`, `red`, `volcano`, `orange`, `gold`, `yellow`,
   `lime`, `green`, `cyan`, `blue`, `geekblue`, `purple`, `pink`.
-- Any other value is a CSS colour (`#1e3a8a`, `rgb(...)`): the tag is filled with it, and the text is black or
-  white, whichever reads better on that fill. A value that is not a hex or rgb colour gets white text.
-- An unknown name that is not a colour renders as `default`.
+- An opaque colour as `#rgb`, `#rrggbb` or `rgb(r, g, b)` fills the tag, and the text is black or white, whichever reads
+  better on that fill.
+- Anything else renders as `default`: an unknown name, a CSS colour name (`tomato`), `hsl()`, `oklch()`, and a colour with
+  an alpha part, because the contrast of the text on it is not known. The value may come from data and ends up in a
+  `style` attribute, so it goes through `cssColor` (core) first.
 
 ## Closing
 
 With `closable`, the close button emits `close` and the tag disappears. Call `preventDefault()` on the event to
-keep it, for example while a request runs.
+keep it, for example while a request runs. When the close button had the focus, the focus moves to the close button of the
+next tag in the same parent, or of the previous one, so a keyboard user does not start again from the top of the page.
 
 Use `i-badge` for a status pill with a dot; use `i-tag` for a plain label.
 

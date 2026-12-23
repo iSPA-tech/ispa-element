@@ -1,0 +1,10 @@
+{
+  "href": {
+    "kept": ["/mass", "#top", "?page=2", "page.html", "//cdn.example.com/a", "https://example.com/a?b=javascript:1", "HTTP://example.com", "mailto:a@example.com", "tel:+84901234567", "sms:123", "zalo://chat", "itms-apps://apps.apple.com/app", " https://example.com "],
+    "dropped": ["", "   ", "javascript:alert(1)", " JavaScript:alert(1)", "java\tscript:alert(1)", "java\nscript:alert(1)", "\u0001javascript:alert(1)", "javascript\r:alert(1)", "vbscript:msgbox(1)", "data:text/html,<script>alert(1)</script>"]
+  },
+  "color": {
+    "kept": ["#abc", "#abcd", "#aabbcc", "#AABBCCDD", "rgb(1, 2, 3)", "rgb(1 2 3 / 50%)", "rgba(1,2,3,.5)", " #abc "],
+    "dropped": ["", "red", "#ab", "#12345", "rgb()", "rgb(0,0,0);position:fixed", "rgb(0,0,0);x:rgb(0)", "rgba(url(x))", "#abc;color:red", "#abc\n;color:red", "constructor"]
+  }
+}

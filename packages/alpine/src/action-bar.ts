@@ -26,7 +26,8 @@ export function ispaActionBar(options: ActionBarOptions = {}) {
       if (options.variant === 'bulk' && detail.count !== undefined) {
         const n = Number.isFinite(detail.count) ? detail.count : 0
         const message = root.querySelector('[data-part="message"]')
-        if (message) message.textContent = (root.dataset.selectedLabel ?? '{n} selected').replace('{n}', String(n))
+        // Only the default text is a count; the page's own words stay.
+        if (message && root.dataset.ownMessage === undefined) message.textContent = (root.dataset.selectedLabel ?? '{n} selected').replace('{n}', String(n))
       }
     },
   }

@@ -12,9 +12,13 @@ export function ispaTable() {
   let root: HTMLElement | null = null
   let stop: (() => void) | null = null
 
-  const rows = () => Array.from(root?.querySelectorAll<HTMLElement>('tr[data-row-key]') ?? [])
-  const boxes = () => Array.from(root?.querySelectorAll<HTMLInputElement>('[data-part="row-select"]') ?? []).filter((box) => !box.disabled)
-  const header = () => root?.querySelector<HTMLInputElement>('[data-part="select-all"]') ?? null
+  // A table inside a cell or an expanded row is its own component: this one leaves its parts alone.
+  const mine = (el: Element) => el.closest('[x-data^="ispaTable"]') === root
+  const all = <T extends HTMLElement>(selector: string) => Array.from(root?.querySelectorAll<T>(selector) ?? []).filter(mine)
+  const rows = () => all('tr[data-row-key]')
+  const allBoxes = () => all<HTMLInputElement>('[data-part="row-select"]')
+  const boxes = () => allBoxes().filter((box) => !box.disabled)
+  const header = () => all<HTMLInputElement>('[data-part="select-all"]')[0] ?? null
   const plus = (button: HTMLElement, open: boolean) => button.querySelector('[data-part="plus"]')?.classList.toggle('hidden', open)
 
   /** Show a tree row only while every ancestor is expanded. */
@@ -42,7 +46,7 @@ export function ispaTable() {
       if (some) head.setAttribute('aria-checked', 'mixed')
       else head.removeAttribute('aria-checked')
     }
-    for (const box of root?.querySelectorAll<HTMLInputElement>('[data-part="row-select"]') ?? []) {
+    for (const box of allBoxes()) {
       box.closest('tr')?.setAttribute('aria-selected', box.checked ? 'true' : 'false')
     }
   }
@@ -61,14 +65,14 @@ export function ispaTable() {
       root = this.$el
       const onClick = (event: Event) => {
         const button = (event.target as HTMLElement).closest<HTMLElement>('[data-part="tree-expand"], [data-part="expand"]')
-        if (button && root?.contains(button)) flip(button)
+        if (button && mine(button)) flip(button)
       }
       const onChange = (event: Event) => {
         const target = event.target as HTMLElement
         if (target === header()) {
           const on = header()!.checked
           for (const box of boxes()) box.checked = on
-        } else if (!target.matches('[data-part="row-select"]')) return
+        } else if (!target.matches('[data-part="row-select"]') || !mine(target)) return
         sync()
       }
       root.addEventListener('click', onClick)

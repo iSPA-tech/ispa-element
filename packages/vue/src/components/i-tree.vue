@@ -78,6 +78,7 @@ const nodesOf = (list: readonly TreeKey[]) => list.map((k) => byKey.value.get(St
 // --- expanding and loading
 const loadingKeys = ref<TreeKey[]>([])
 const loadedKeys = new Set<TreeKey>()
+watch(byKey, (map) => loadedKeys.forEach((key) => map.get(String(key))?.children.length && loadedKeys.delete(key)))
 function setExpanded(next: TreeKey[], node: TreeNode, expanded: boolean) {
   expandedInner.value = next
   emit('update:expandedKeys', next)
@@ -89,7 +90,8 @@ async function open(node: TreeNode) {
   loadingKeys.value = [...loadingKeys.value, node.key]
   try {
     await props.loadData(nodeInfo(node))
-    loadedKeys.add(node.key)
+    // Only a node that came back empty is remembered: one that loses its children in a later refresh loads again.
+    if (!byKey.value.get(String(node.key))?.children.length) loadedKeys.add(node.key)
   } catch {
     // A node that could not load closes again, so a second click tries again.
     setExpanded(expandedList.value.filter((k) => k !== node.key), node, false)
@@ -135,8 +137,9 @@ async function moveFocus(key: TreeKey) {
 }
 function onKeydown(event: KeyboardEvent) {
   if (event.altKey || event.ctrlKey || event.metaKey) return
-  const el = (event.target as HTMLElement).closest<HTMLElement>('[role="treeitem"]')
-  const node = el ? byKey.value.get(el.dataset.key ?? '') : undefined
+  // Keys typed in a control inside a node (a field or a button in the `title` slot) are that control's.
+  const el = event.target as HTMLElement
+  const node = el.getAttribute('role') === 'treeitem' ? byKey.value.get(el.dataset.key ?? '') : undefined
   if (!node) return
   if (event.key === 'Enter' || event.key === ' ') {
     event.preventDefault()

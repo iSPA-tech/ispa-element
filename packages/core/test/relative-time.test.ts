@@ -31,4 +31,9 @@ describe('relativeTime', () => {
       expect(relativeTime(bad as never, NOW, 'en')).toBe('')
     }
   })
+
+  it('takes an app locale with an underscore, and does not throw on a bad one', () => {
+    expect(relativeTime(NOW - 120_000, NOW, 'en_US')).toBe('2 minutes ago')
+    expect(relativeTime(NOW - 120_000, NOW, 'not a locale')).not.toBe('')
+  })
 })

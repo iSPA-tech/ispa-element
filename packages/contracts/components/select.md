@@ -2,7 +2,7 @@
 id: select
 status: beta
 summary: Field that chooses one or several options from a list, with search, tags, option groups and long lists.
-anatomy: [root, selector, tag, tag-remove, tag-rest, value, placeholder, input, suffix, loading, clear, arrow, list, rows, group, option, empty]
+anatomy: [root, selector, tag, tag-remove, tag-rest, value, value-text, placeholder, input, suffix, loading, clear, arrow, list, rows, group, option, empty]
 api:
   props:
     modelValue: { type: string | number | boolean | object | array }
@@ -27,17 +27,18 @@ api:
 states: [closed, open, hover, focus, disabled, loading, error, warning]
 keyboard:
   - { keys: [ArrowDown, ArrowUp], action: 'open the list; move to the next or previous enabled option', wraps: true }
-  - { keys: [Enter], action: 'open the list; choose the active option' }
+  - { keys: [Enter], action: 'open the list; choose the active option. Enter never submits the form around the field' }
   - { keys: [Space], action: 'open the list, when the field cannot be typed in' }
   - { keys: [Escape], action: close the list and keep the value }
   - { keys: [Tab], action: close the list and move on }
   - { keys: [Home, End, PageUp, PageDown], action: jump in the list }
   - { keys: [Backspace], action: 'multiple and tags: remove the last chosen value when no text is typed' }
+  - { keys: [Backspace, Delete], action: 'one value with allowClear: clear it while the list is closed' }
   - { keys: [a letter], action: 'without search: jump to the option that starts with the typed letters' }
 aria:
   role: combobox
   item_role: option
-  attributes: [aria-expanded, aria-controls, aria-activedescendant, aria-haspopup, aria-autocomplete, aria-busy, aria-invalid, aria-selected, aria-disabled, aria-multiselectable, aria-setsize, aria-posinset, aria-label]
+  attributes: [aria-expanded, aria-controls, aria-activedescendant, aria-haspopup, aria-autocomplete, aria-describedby, aria-busy, aria-invalid, aria-selected, aria-disabled, aria-multiselectable, aria-setsize, aria-posinset, aria-label]
 motion:
   - part: list
     property: [opacity]
@@ -70,6 +71,9 @@ Chooses from a list. `v-model` holds the chosen value; an array in `multiple` an
   draws the rows itself, so `v-for` and `v-if` work as on any element.
 - An option object may also carry `description` (a second line) and `avatar` (an image URL, or `''` for the
   initials of the label). See "Avatar and second line" below.
+- The values must be unique: the select finds an option by its value.
+- When the page passes a new list while the select is open, the active option stays active as long as it is still in the
+  list. After new typed text the first match becomes active.
 - The `option` slot draws a row from the option's fields. The chosen value shows the option's own content or
   label.
 
@@ -92,7 +96,9 @@ without `show-search`, `multiple` or `mode="tags"` shows the label only.
 `showSearch` lets the person type in the field. The list is filtered by `optionFilterProp` (the option's
 `value` by default; `label` is the usual choice, and `children` is the text of an
 `i-select-option`). `filterOption` takes a function `(input, option)` for another rule, or `false` to do no
-filtering: the page then answers the `search` event with new options, for a search on the server.
+filtering: the page then answers the `search` event with new options, for a search on the server. Choosing an option or
+closing the list empties the typed text without a `search` event, so the page resets its options on
+`dropdownVisibleChange` when it needs the full list again.
 
 Without `showSearch` the field cannot be typed in, and a letter jumps to the option that starts with it.
 
@@ -106,9 +112,13 @@ person types: Enter adds it, and each of `tokenSeparators` ends a tag while typi
 ## Nothing to choose
 
 With no option the list shows the string `ispa.select.empty` ("No data"), the `notFoundContent` text, or the
-`notFoundContent` slot. `:not-found-content="null"` shows no list at all.
+`notFoundContent` slot. `:not-found-content="null"` shows no list at all; the list appears beside the field when options
+arrive while the select is open.
 
 ## Value shape
+
+`undefined` and `null` mean that nothing is chosen. An empty text means the same, unless an option has the value `''`
+("All"): then that option is chosen.
 
 `labelInValue` makes the value `{ value, label }`, so a value that is no longer among the options still shows a
 label. `change` carries the value and the option (or the options). Clearing a single
@@ -122,13 +132,23 @@ stays quick. The options then carry `aria-setsize` and `aria-posinset`.
 ## Keyboard and assistive technology
 
 The input is the combobox: `aria-expanded`, `aria-controls` and `aria-activedescendant` point at the list and
-its active option, and the focus never leaves the field. The clear button and the tag buttons are not tab stops.
+its active option, and the focus never leaves the field. The input itself stays empty, so a hidden text (`value-text`) with the labels of
+all chosen options describes it (`aria-describedby`, after an id the page gives). The clear button and the tag buttons are
+not tab stops: the keyboard clears with Backspace or Delete. The clear button takes the place of the arrow while the
+pointer is over the field, and always on a screen without hover.
 
 ## In a form
 
-It reports change and blur to the form item through the plugin option `formField`, like `i-input`. Inside a
+It reports change and blur to the form item through the plugin option `formField`, like `i-input`. The message the form
+item shows describes the input, after the chosen labels. In a disabled form the select looks and acts disabled. Inside a
 form item it is full width; elsewhere it is as wide as it needs, at least
 120px, unless a class on the root sets a width.
+
+The Blade select with `multiple` or `mode="tags"` posts nothing when it is empty, so an `x-ispa::form` that posts also sends
+the hidden field `_ispa_fields[]` with its name. After a failed request an absent value then means "emptied" only when that
+name is in the old input; when another form of the page was posted, the select keeps the value the page gives. A disabled
+select has no marker. A GET form and a `<form>` the page writes itself send nothing extra, and there an absent value keeps
+the value of the page. Server code that stores `$request->all()` should leave `_ispa_fields` out.
 
 ## Expressive
 

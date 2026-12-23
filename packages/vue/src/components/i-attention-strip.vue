@@ -11,6 +11,7 @@
  * consequence, and a link to where it is handled. Rows with a count of zero are not shown; the panel hides when
  * nothing is left. Danger rows come first, then by count (stable), capped at `max`.
  */
+import { safeHref } from '@ispa-tech/element-core'
 import { computed, useId, type PropType } from 'vue'
 import { useRouterLink } from '../composables/router-link'
 import { useIspaConfig } from '../config'
@@ -59,7 +60,7 @@ const linkFor = (item: AttentionItem) =>
 
 /** Link attributes: the router target with a router; otherwise an href, which only a string route can give. */
 const linkBindings = (item: AttentionItem) =>
-  routerLink ? { to: linkFor(item) } : typeof item.route === 'string' ? { href: item.route } : {}
+  routerLink ? { to: linkFor(item) } : { href: safeHref(item.route) }
 
 /** True for a yes/no condition rather than a count. */
 const isFlag = (item: AttentionItem) => item.count === true

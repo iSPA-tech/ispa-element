@@ -30,6 +30,8 @@ export function ispaSegmented(options: SegmentedOptions = {}) {
   let values: Value[] = []
 
   const radios = () => Array.from(track?.querySelectorAll<HTMLElement>('[role="radio"]') ?? [])
+  // Values compare as text (a value from markup or the address bar is a string); the events carry the option's own value.
+  const indexOfValue = (value: Value | null | undefined) => (value === null || value === undefined ? -1 : values.findIndex((v) => String(v) === String(value)))
   const disabled = (index: number) => radios()[index]?.getAttribute('aria-disabled') === 'true'
 
   function apply(measure: IndicatorMeasure | null) {
@@ -80,7 +82,7 @@ export function ispaSegmented(options: SegmentedOptions = {}) {
 
       this.sync()
       // The observer tells us when to measure; sync() does the measuring, because it also knows the scroll offset.
-      stopObserving = observeIndicator(track, () => radios()[values.indexOf(this.value as Value)] ?? null, () => this.sync())
+      stopObserving = observeIndicator(track, () => radios()[indexOfValue(this.value)] ?? null, () => this.sync())
       // The first placement has no transition; later moves do.
       if (typeof requestAnimationFrame === 'function') frame = requestAnimationFrame(() => indicator?.setAttribute('data-ready', ''))
       this.$watch('value', () => this.sync())
@@ -90,7 +92,7 @@ export function ispaSegmented(options: SegmentedOptions = {}) {
     sync(this: { value: Value | null }) {
       if (!track) return
       const list = radios()
-      const selected = this.value == null ? -1 : values.indexOf(this.value)
+      const selected = indexOfValue(this.value)
       // One tab stop: the chosen option, or the first enabled one when nothing is chosen.
       const tabStop = selected >= 0 ? selected : list.findIndex((_, index) => !disabled(index))
       list.forEach((radio, index) => {
@@ -107,7 +109,7 @@ export function ispaSegmented(options: SegmentedOptions = {}) {
     select(this: Magics & { value: Value | null; sync(): void }, index: number, focus = false) {
       const next = values[index]
       if (next === undefined || disabled(index)) return
-      if (next !== this.value) {
+      if (index !== indexOfValue(this.value)) {
         this.value = next
         this.sync()
         this.$dispatch('change', next)

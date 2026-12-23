@@ -25,4 +25,5 @@ gate: []
 # Menu item
 
 Set the item key with `key`. `click` gives `{ key, keyPath, domEvent }`; the item's own listener runs before the
-menu's. A disabled item gives no click and does not close a dropdown.
+menu's. A disabled item gives no click and does not close a dropdown. In Blade an item may take an `href`; an address that
+runs code (`javascript:`, `vbscript:`, `data:`) is dropped and the item is not a link.

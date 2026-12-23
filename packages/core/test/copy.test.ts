@@ -10,6 +10,12 @@ afterEach(() => {
 const secure = (value: boolean) => Object.defineProperty(window, 'isSecureContext', { value, configurable: true })
 
 describe('copyText', () => {
+  it('leaves the clipboard alone when the text is empty, and says it failed', async () => {
+    const writeText = vi.fn()
+    vi.stubGlobal('navigator', { clipboard: { writeText } })
+    expect(await copyText('')).toBe(false)
+    expect(writeText).not.toHaveBeenCalled()
+  })
   it('uses clipboard.writeText in a secure context', async () => {
     secure(true)
     const writeText = vi.fn().mockResolvedValue(undefined)

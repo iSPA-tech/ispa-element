@@ -67,16 +67,25 @@ The default slot is what opens the file dialog: a button, or, with `dragger`, th
 - `beforeUpload(file, fileList)` returns `false` to keep the file in the list without sending it (the page sends it
   itself), or a promise of that. A promise that rejects drops the file.
 - `maxCount` of 1 replaces the file in the list; a larger number takes files until it is full.
+- A drop follows the dialog: without `multiple` (or a `maxCount` above 1) it takes the first file only.
+- `beforeUpload` may resolve with a Blob to send in place of the file; it is sent under the name of the chosen file.
 - `accept` filters dropped files as well as the ones the dialog chooses. `*` takes every file. The files it turns away are
   never listed: `reject(files)` hands them to the page, which tells the person why.
 - `data` is an object, or a function of the file that returns one. The file is sent as multipart form data under `name`,
   with `headers`, and `withCredentials` for cookies.
 - `remove` fires before a file leaves the list. A file that is still uploading is aborted.
 
+## Without an action in Blade
+
+The files stay in the native input and post with the form. The input always holds what the list shows: a dropped file joins it, a
+removed file leaves it, and a file that `accept` or `maxCount` leaves out is not posted. The dialog replaces the files of the input,
+as a native file input does; a drop adds to them, or replaces the one file without `multiple`.
+
 ## List
 
 `showUploadList` shows each file with its name, a progress bar while it uploads, a check when it is done, the reason when it
-fails, and a remove button. `listType="picture"` adds a thumbnail of an image, made from the file.
+fails, and a remove button. The name is a link when the file has a `url` that is safe
+to open (`safeHref`: no `javascript:`, `vbscript:` or `data:`). `listType="picture"` adds a thumbnail of an image, made from the file.
 
 ## Drop zone
 

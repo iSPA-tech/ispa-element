@@ -151,4 +151,20 @@ describe('ITicker', () => {
   it('matches its contract', () => {
     expectContract(ITicker, 'ticker')
   })
+
+  it('loops once items arrive after mount, and stays reachable by hand until then', async () => {
+    const w = mountTicker({ items: [] })
+    expect(w.get('[data-part="viewport"]').attributes('tabindex')).toBe('0')
+    await w.setProps({ items })
+    expect(w.attributes('data-loop')).toBe('true')
+    expect(w.findAll('[data-part="copy"]')).toHaveLength(2)
+    expect(w.get('[data-part="viewport"]').attributes('tabindex')).toBeUndefined()
+    expect(w.get('[data-part="viewport"]').classes()).toContain('motion-safe:group-data-[loop=true]:overflow-hidden')
+  })
+
+  it('writes no link for an address that runs code', () => {
+    const w = mountTicker({ items: [{ label: 'Bad', href: ' javascript:alert(1)' }], autoplay: false })
+    expect(w.find('a').exists()).toBe(false)
+    expect(w.text()).toContain('Bad')
+  })
 })

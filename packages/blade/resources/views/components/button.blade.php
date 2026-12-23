@@ -2,7 +2,7 @@
   What it does: Action button that also renders as a link, with colour variants, five sizes and a loading state.
   How to use it: props variant, shape, size, loading, disabled, block, as, to, href, nativeType, ariaLabel, title, danger, ghost, icon, glow, done, doneFor; slots icon, left, default, right.
   `done` marks the action as finished: a check icon takes the icon's place, `data-state="done"` and the success tone of the variant. Passing `done` (even `:done="false"`) or `done-for` reserves a fixed icon slot, so idle, loading and done are the same width, and gives the button the script `ispaButtonDone`: `x-on:click="show()"` on the button turns it done (and, with `done-for` milliseconds, back), `clear()` turns it off; each change raises `ispa-button-done` with `{ done }`.
-  Vue twin: i-button. There is no router here: `to` (a string) and `href` both make a plain link. The `icon` prop is markup (a string or an Htmlable); the `icon` slot overrides it.
+  Vue twin: i-button. There is no router here: `to` (a string) and `href` both make a plain link. The `icon` prop is an Htmlable (`new HtmlString('<svg ...>')`); a plain string is printed as text. The `icon` slot overrides it.
 --}}
 @props([
     'variant' => 'default',
@@ -25,7 +25,8 @@
     'doneFor' => 0,
 ])
 @php
-    // Disabled when explicitly disabled or while loading.
+    // Inactive when disabled or while loading. Only `disabled` sets the native attribute: a loading button stays focusable, and
+    // the plugin of the package stops its clicks and submits.
     $isDisabled = $disabled || $loading;
     $url = $href ?: (is_string($to) ? $to : '');
     // A link when asked for one, and whenever there is a target: a button cannot carry an href.
@@ -65,6 +66,12 @@
         'indigo' => 'bg-indigo-50 text-indigo-700 inset-ring-indigo-700/10 hover:bg-indigo-100 dark:bg-indigo-400/10 dark:text-indigo-400 dark:inset-ring-indigo-400/30 dark:hover:bg-indigo-400/20',
         'purple' => 'bg-purple-50 text-purple-700 inset-ring-purple-700/10 hover:bg-purple-100 dark:bg-purple-400/10 dark:text-purple-400 dark:inset-ring-purple-400/30 dark:hover:bg-purple-400/20',
         'pink' => 'bg-pink-50 text-pink-700 inset-ring-pink-700/10 hover:bg-pink-100 dark:bg-pink-400/10 dark:text-pink-400 dark:inset-ring-pink-400/20 dark:hover:bg-pink-400/20',
+        'solid-green' => 'bg-green-500 text-white hover:bg-green-600 inset-ring-transparent',
+        'solid-cyan' => 'bg-cyan-500 text-white hover:bg-cyan-600 inset-ring-transparent',
+        'solid-yellow' => 'bg-yellow-500 text-white hover:bg-yellow-600 inset-ring-transparent',
+        'solid-indigo' => 'bg-indigo-500 text-white hover:bg-indigo-600 inset-ring-transparent',
+        'outline-green' => 'bg-surface text-green-600 inset-ring-green-400 hover:bg-green-600 hover:text-white hover:inset-ring-transparent',
+        'outline-cyan' => 'bg-surface text-cyan-600 inset-ring-cyan-400 hover:bg-cyan-600 hover:text-white hover:inset-ring-transparent',
     ];
     $disabledVariants = [
         'primary' => 'bg-primary text-on-primary inset-ring-transparent',
@@ -158,7 +165,9 @@
         'depth:shadow-soft depth:hover:shadow-lift' => $filled,
         'depth:relative' => $glowing,
         'w-full' => $block,
-        'pointer-events-none select-none opacity-40 cursor-not-allowed!' => $isDisabled,
+        'pointer-events-none select-none opacity-40 cursor-not-allowed!' => $disabled,
+        // Without `pointer-events-none`, so a tooltip on it still opens.
+        'select-none opacity-40 cursor-not-allowed!' => $loading && ! $disabled,
     ];
     $bindings = [
         'data-state' => $isDone ? 'done' : null,
@@ -168,10 +177,10 @@
         'title' => $title ?: null,
     ];
     if ($isButton) {
-        $bindings += ['type' => in_array($nativeType, ['button', 'submit', 'reset'], true) ? $nativeType : 'button', 'disabled' => $isDisabled];
+        $bindings += ['type' => in_array($nativeType, ['button', 'submit', 'reset'], true) ? $nativeType : 'button', 'disabled' => (bool) $disabled];
     } else {
         // A disabled link leaves the tab order; it has no `disabled` attribute to do that.
-        $bindings += ['href' => $url ?: null, 'tabindex' => $isDisabled ? '-1' : null];
+        $bindings += ['href' => $url ?: null, 'tabindex' => $disabled ? '-1' : null];
     }
     // motion-reduce: an infinite spin never settles under the tokens clamp and would flicker; the ring is static there.
     $doneConfig = \Illuminate\Support\Js::from(['look' => $enabledLook, 'doneLook' => $doneLook, 'doneFor' => max(0, (int) $doneFor)]);

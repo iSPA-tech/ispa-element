@@ -1,5 +1,5 @@
 import Alpine from 'alpinejs'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ispaCollapse } from '../src/collapse.ts'
 import { ispaFormSummary } from '../src/form-summary.ts'
 import { ispaTabs } from '../src/tabs.ts'
@@ -43,7 +43,8 @@ const page = `
 describe('ispaFormSummary', () => {
   it('focuses the heading on load and points each link at the id of its control', async () => {
     const host = await mount(page)
-    expect(document.activeElement).toBe(host.querySelector('[data-part="summary-title"]'))
+    // Alpine runs `$nextTick` from a timer, which a busy machine can delay.
+    await vi.waitFor(() => expect(document.activeElement).toBe(host.querySelector('[data-part="summary-title"]')))
     const hrefs = Array.from(host.querySelectorAll('a[data-field]')).map((a) => a.getAttribute('href'))
     expect(hrefs).toEqual(['#input-1', '#input-2', '#input-3', '#input-4'])
   })
@@ -75,5 +76,22 @@ describe('ispaFormSummary', () => {
     const event = new MouseEvent('click', { bubbles: true, cancelable: true })
     link.dispatchEvent(event)
     expect(event.defaultPrevented).toBe(false)
+  })
+
+  it('finds a control that has no named field: a switch, an upload, a select with a search box', async () => {
+    const host = await mount(`
+      <form>
+        ${summary}
+        <div data-field="title"><div data-part="label"><button type="button" id="help">?</button></div><div data-part="control"><input type="hidden" name="title"><button type="button" role="switch" id="s"></button></div></div>
+        <div data-field="user.email"><div data-part="control"><input type="file" name="user[email]" hidden tabindex="-1"><button type="button" id="choose">Choose</button></div></div>
+        <input role="combobox" id="combo" data-field="slug">
+      </form>`)
+    const links = [...host.querySelectorAll<HTMLElement>('a[data-field]')]
+    expect(links.slice(0, 3).map((a) => a.getAttribute('href'))).toEqual(['#s', '#choose', '#combo'])
+    for (const [i, id] of ['s', 'choose', 'combo'].entries()) {
+      links[i]!.click()
+      await flush()
+      expect(document.activeElement?.id).toBe(id)
+    }
   })
 })

@@ -63,7 +63,7 @@
             @disabled($disabled)
         />
         @if ($allowClear && ! $disabled)
-            <button type="button" tabindex="-1" class="flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-faint hover:text-ink-muted" aria-label="{{ __('ispa-element::element.select.clear') }}" data-part="clear" @if ($text === '') hidden @endif>
+            <button type="button" tabindex="-1" class="relative flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-faint before:absolute before:-inset-1 hover:text-ink-muted" aria-label="{{ __('ispa-element::element.select.clear') }}" data-part="clear" @if ($text === '') hidden @endif>
                 <svg class="size-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="{{ Support::CLOSE_ICON }}" /></svg>
             </button>
         @endif

@@ -44,9 +44,10 @@ describe('IShareButton', () => {
     expect(email!.attributes('target')).toBeUndefined()
   })
 
-  it('uses the current page when no url is given', () => {
+  it('uses the current page when no url is given', async () => {
     noShare()
     const w = mountIt({ url: '' })
+    await nextTick()
     expect(links(w)[0]!.attributes('href')).toContain(encodeURIComponent(location.href))
   })
 

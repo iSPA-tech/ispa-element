@@ -40,7 +40,7 @@ const emit = defineEmits(['update:modelValue', 'change', 'openChange', 'ok', 'fo
 const { field, locale, weekStart, t, ready, rootAttrs, inputAttrs, blocked } = usePickerBase(() => props.disabledDate)
 
 const timeConfig = computed(() => (props.showTime && props.picker === 'date' ? { format: 'HH:mm:ss', use12Hours: false, hourStep: 1, minuteStep: 1, secondStep: 1, ...(typeof props.showTime === 'object' ? props.showTime : {}) } : null))
-const DEFAULT_FORMAT: Record<string, string> = { date: 'YYYY-MM-DD', week: 'YYYY-[W]WW', month: 'YYYY-MM', quarter: 'YYYY-[Q]Q', year: 'YYYY' }
+const DEFAULT_FORMAT: Record<string, string> = { date: 'YYYY-MM-DD', week: 'GGGG-[W]WW', month: 'YYYY-MM', quarter: 'YYYY-[Q]Q', year: 'YYYY' }
 const displayFormat = computed(() => props.format || (timeConfig.value ? `YYYY-MM-DD ${timeConfig.value.format}` : (DEFAULT_FORMAT[props.picker] ?? DEFAULT_FORMAT.date!)))
 const committed = computed(() => readDate(props.modelValue, props.valueFormat, displayFormat.value))
 
@@ -65,8 +65,13 @@ const close = () => {
   setOpen(false)
   void nextTick(() => input.value?.focus())
 }
+const leave = () => {
+  setOpen(false)
+  input.value?.focus()
+}
 
 function commit(date: Date | null) {
+  draft.value = date // text read while the panel is open: OK must not bring the old draft back
   const value = writeDate(date, props.modelValue, props.valueFormat, displayFormat.value, locale.value)
   emit('update:modelValue', value)
   emit('change', value, date ? formatDate(date, displayFormat.value, locale.value) : '')
@@ -163,6 +168,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
     @update:open="setOpen"
     @clear="clear"
     @escape="close"
+    @leave="leave"
   >
     <template #default="{ panelId }">
       <input

@@ -87,7 +87,10 @@ const setFloating = (el: unknown) => {
   floating = el as HTMLElement | null
 }
 const onEscape = (event: KeyboardEvent) => {
-  if (event.key === 'Escape') set(false)
+  if (event.key !== 'Escape' || event.defaultPrevented) return
+  // Used up here, so the dialog around the trigger stays open: the next Escape is for the dialog.
+  event.preventDefault()
+  set(false)
 }
 /** Start or stop following the trigger, and say on the trigger what describes it. */
 function place() {

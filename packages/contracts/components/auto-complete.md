@@ -18,13 +18,13 @@ api:
 states: [closed, open, hover, focus, disabled, error, warning]
 keyboard:
   - { keys: [ArrowDown, ArrowUp], action: 'open the suggestions; move to the next or previous one', wraps: true }
-  - { keys: [Enter], action: 'put the active suggestion in the field; with none active, Enter is left to the form' }
+  - { keys: [Enter], action: 'put the active suggestion in the field, without submitting the form; with none active or the list closed, Enter is left to the form' }
   - { keys: [Escape], action: close the suggestions and keep the text }
   - { keys: [Tab], action: close the suggestions and move on }
 aria:
   role: combobox
   item_role: option
-  attributes: [aria-expanded, aria-controls, aria-activedescendant, aria-autocomplete, aria-haspopup, aria-invalid, aria-selected, aria-label]
+  attributes: [aria-expanded, aria-controls, aria-activedescendant, aria-autocomplete, aria-haspopup, aria-invalid, aria-describedby, aria-selected, aria-label]
 motion:
   - part: list
     property: [opacity]
@@ -43,6 +43,7 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 A text field with suggestions. `v-model` holds the text: the person may choose a suggestion or type anything.
 
 - `options`: strings, or `{ value, label }`. Choosing one puts its `value` in the field and emits `select`.
+  The values must be unique.
 - `filterOption`: `true` (default) keeps the suggestions that contain the typed text; a function
   `(input, option)` decides; `false` shows them as given, for suggestions that come from the server on `search`.
 - The list shows only while there is something to suggest.
@@ -51,6 +52,7 @@ A text field with suggestions. `v-model` holds the text: the person may choose a
 Home, End and the page keys move the caret, as in any text field: only the arrows and Enter drive the list.
 
 It reports change and blur to the form item through the plugin option `formField`, like `i-input`.
+The message the form item shows describes the native input (`aria-describedby`).
 
 ## Expressive
 

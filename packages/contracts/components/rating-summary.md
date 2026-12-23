@@ -41,7 +41,8 @@ count and five rows, from five stars down to one, each with a bar and a count.
 
 - `average` and `count` are required. `distribution` is an object of review counts by star, for example
   `{ 5: 120, 4: 40, 3: 9, 2: 2, 1: 1 }`; a missing level counts as 0. The numbers are formatted with `locale`
-  (default: the app locale), the average with one decimal.
+  (default: the app locale), the average with one decimal. Numeric text ("70") counts as its number.
+- `max` sets the stars and the best score. The rows are always five down to one, so use another `max` only for the average.
 - A bar is `count of that level / count`, clamped between 0 and 1. With no reviews every bar is empty. A
   distribution that does not add up to `count` is allowed: it is shown as given and never overflows the track.
 - It does **not** use `progress`: the bars are decoration beside a number, and each row is named by its label and

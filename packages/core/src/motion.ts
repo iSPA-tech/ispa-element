@@ -4,6 +4,30 @@ export function prefersReducedMotion(win: Window = window): boolean {
 }
 
 /**
+ * Report whether the expressive motion layer is on for an element (`data-motion="expressive"` on it or an ancestor, and the
+ * OS not asking for reduced motion): once at the start, then whenever the switch or the OS setting changes the answer.
+ * Returns the cleanup.
+ */
+export function watchExpressiveMotion(getElement: () => Element | null, onChange: (on: boolean) => void): () => void {
+  let last: boolean | null = null
+  const read = () => {
+    const on = !prefersReducedMotion() && getElement()?.closest('[data-motion="expressive"]') != null
+    if (on === last) return
+    last = on
+    onChange(on)
+  }
+  read()
+  const query = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+  query?.addEventListener?.('change', read)
+  const observer = new MutationObserver(read)
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion'], subtree: true })
+  return () => {
+    observer.disconnect()
+    query?.removeEventListener?.('change', read)
+  }
+}
+
+/**
  * Read a duration token from the element's computed style, in milliseconds.
  * `token` may be written with or without the leading `--`. Returns 0 under reduced motion,
  * and 0 when the property is missing or unparsable.

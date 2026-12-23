@@ -10,6 +10,7 @@
     'dashed' => false,
 ])
 @php
+    // With text there is no `role="separator"`: what is inside a separator is not read out, and the text must be.
     // With text, the two lines are the pseudo-elements beside it: the side next to the text is short, the other takes the rest.
     $sides = [
         'left' => 'before:w-[5%] before:flex-none after:flex-1',
@@ -25,7 +26,7 @@
         'i-divider my-4 flex items-center gap-4 text-base font-medium text-ink before:border-t before:border-border after:border-t after:border-border',
         $sides[$side],
         'border-dashed before:border-dashed after:border-dashed' => $dashed,
-    ]) }} data-orientation="{{ $side }}" role="separator">
+    ]) }} data-orientation="{{ $side }}">
         <span data-part="text">{{ $slot }}</span>
     </div>
 @else

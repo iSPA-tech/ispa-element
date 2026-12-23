@@ -28,10 +28,15 @@ const pad = (n: number, width = 2) => String(n).padStart(width, '0')
 /** `2026-12-14`: the key a grid cell carries in `data-date`, and a stable sort key. */
 export const dayKey = (d: Date): string => `${pad(d.getFullYear(), 4)}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 
-/** ISO 8601 week number (weeks start on Monday, week 1 holds the first Thursday). */
-export function isoWeek(d: Date): number {
+/** The Thursday of the ISO week of `d`, in UTC: its year is the year the week belongs to. */
+const isoThursday = (d: Date): Date => {
   const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))
   t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7))
+  return t
+}
+/** ISO 8601 week number (weeks start on Monday, week 1 holds the first Thursday). */
+export function isoWeek(d: Date): number {
+  const t = isoThursday(d)
   const first = Date.UTC(t.getUTCFullYear(), 0, 1)
   return Math.ceil(((t.getTime() - first) / 86400000 + 1) / 7)
 }
@@ -84,9 +89,9 @@ export function weekdayNames(locale: string, weekStart = 1, style: 'short' | 'na
   return Array.from({ length: 7 }, (_, i) => f.format(new Date(2026, 11, 13 + ((weekStart + i) % 7))))
 }
 
-const TOKENS = /\[([^\]]*)\]|YYYY|YY|MMMM|MMM|MM|M|DD|D|HH|H|hh|h|mm|m|ss|s|A|a|Q|WW|W/g
+const TOKENS = /\[([^\]]*)\]|YYYY|YY|MMMM|MMM|MM|M|DD|D|HH|H|hh|h|mm|m|ss|s|A|a|Q|WW|W|GGGG/g
 
-/** Format with dayjs tokens: YYYY YY MMMM MMM MM M DD D HH H hh h mm m ss s A a Q WW W, and `[text]` kept as it is. */
+/** Format with dayjs tokens: YYYY YY MMMM MMM MM M DD D HH H hh h mm m ss s A a Q WW W, GGGG (the ISO year the week belongs to), and `[text]` kept as it is. */
 export function formatDate(d: Date, format: string, locale = 'en-US'): string {
   const h12 = d.getHours() % 12 || 12
   return format.replace(TOKENS, (token, literal?: string) => {
@@ -112,6 +117,7 @@ export function formatDate(d: Date, format: string, locale = 'en-US'): string {
       case 'a': return d.getHours() < 12 ? 'am' : 'pm'
       case 'Q': return String(quarterOf(d))
       case 'WW': return pad(isoWeek(d))
+      case 'GGGG': return pad(isoThursday(d).getUTCFullYear(), 4)
       default: return String(isoWeek(d)) // W
     }
   })
@@ -125,7 +131,7 @@ const PARSE: Record<string, string> = {
 
 /**
  * Read a text written in `format` (the tokens of `formatDate` without the names and the week). Returns null when the
- * text does not fit or names a day that does not exist (`2026-02-31`). A format with no date part takes the day from
+ * text does not fit or names a day or a time that does not exist (`2026-02-31`, `10:75`). A format with no date part takes the day from
  * `base`; a missing month or day is 1, a missing time part is 0.
  */
 export function parseDate(text: string, format: string, base: Date = new Date()): Date | null {
@@ -160,11 +166,38 @@ export function parseDate(text: string, format: string, base: Date = new Date())
   day ??= 1
   let hour = num('HH', 'H')
   const h12 = num('hh', 'h')
+  const minute = num('mm', 'm') ?? 0
+  const second = num('ss', 's') ?? 0
+  // `Date` rolls these over into the next hour or day without a word.
+  if ((hour ?? 0) > 23 || (h12 ?? 0) > 12 || minute > 59 || second > 59) return null
   if (hour === undefined && h12 !== undefined) {
     const pm = String(v.A ?? v.a ?? 'am').toLowerCase() === 'pm'
     hour = (h12 % 12) + (pm ? 12 : 0)
   }
-  const out = new Date(year, month - 1, day, hour ?? 0, num('mm', 'm') ?? 0, num('ss', 's') ?? 0)
+  const out = new Date(year, month - 1, day, hour ?? 0, minute, second)
   const exact = out.getFullYear() === year && out.getMonth() === month - 1 && out.getDate() === day
   return exact && !Number.isNaN(out.getTime()) ? out : null
+}
+
+/**
+ * Tab inside an open picker panel: move the focus to the next stop (the previous one with `back`) and say whether there
+ * was one. The stops are the enabled buttons, and one place in each grid of days and each time column. When it returns
+ * false the focus is about to leave: the caller closes the panel and focuses the field, and the browser's own Tab goes on
+ * from there.
+ */
+export function movePanelFocus(panel: HTMLElement, back = false): boolean {
+  const from = document.activeElement
+  if (!from || !panel.contains(from)) return false
+  // Inside a grid or a column the arrow keys move, so the rest of it is not a stop.
+  const group = from.closest('[role="grid"], [role="listbox"]')
+  const inGroup = (el: Element) => !!group && panel.contains(group) && group.contains(el)
+  const side = back ? Node.DOCUMENT_POSITION_PRECEDING : Node.DOCUMENT_POSITION_FOLLOWING
+  const stops = [...panel.querySelectorAll<HTMLElement>('button:not([disabled]):not([tabindex="-1"]), [tabindex="0"]')]
+    .filter((el) => !inGroup(el) && !el.closest('[hidden]') && from.compareDocumentPosition(el) & side)
+  if (back) stops.reverse()
+  // A button that the narrow layout hides cannot take the focus: go on to the next one.
+  return stops.some((el) => {
+    el.focus()
+    return document.activeElement === el
+  })
 }

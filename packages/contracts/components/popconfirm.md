@@ -59,7 +59,10 @@ the trigger opens nothing. Use `confirm()` (the modal dialog) when the question 
 - Escape, Cancel and a click outside close it. Cancel emits `cancel`; Escape and a click outside only close.
 - OK emits `confirm`. When the listener returns a promise, OK shows a spinner until it settles, then the
   popconfirm closes; a rejection is handled and it closes too.
-- When it closes, the focus returns to the trigger.
+- When it closes, the focus returns to the trigger, unless it was closed by a press outside while the promise was pending:
+  the person has moved on, and the focus stays where it is.
+- Inside a dialog Escape closes the popconfirm only, not the dialog.
+- With OK disabled the panel itself takes the focus, so Escape and Tab still work.
 
 ## Expressive
 

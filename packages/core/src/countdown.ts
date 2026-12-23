@@ -62,7 +62,7 @@ export function startCountdown(target: number, onTick: (result: CountdownResult)
 export function countdownTarget(to: string | number | Date): number {
   if (typeof to === 'number') return to
   if (to instanceof Date) return to.getTime()
-  if (typeof to === 'string' && to.trim() !== '') return Date.parse(to)
+  if (typeof to === 'string' && to.trim() !== '') return /^\s*\d+\s*$/.test(to) ? Number(to) : Date.parse(to)
   return Number.NaN
 }
 

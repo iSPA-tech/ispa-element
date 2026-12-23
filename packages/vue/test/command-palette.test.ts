@@ -162,4 +162,28 @@ describe('ICommandPalette', () => {
   it('matches its contract', () => {
     expectContract(ICommandPalette, 'command-palette')
   })
+
+  it('scrolls the active result into view', async () => {
+    const scroll = vi.fn()
+    Element.prototype.scrollIntoView = scroll
+    const w = mountP()
+    await nextTick()
+    await input(w).trigger('keydown', { key: 'ArrowDown' })
+    await nextTick()
+    expect(scroll.mock.contexts.at(-1)).toBe(options(w)[1]!.element)
+    expect(scroll).toHaveBeenLastCalledWith({ block: 'nearest' })
+  })
+
+  it('does not follow an address that runs code', async () => {
+    const assign = vi.fn()
+    vi.stubGlobal('location', { assign })
+    const w = mountP({ items: [{ id: 'bad', label: 'Bad', href: 'java\nscript:alert(1)' }, { id: 'ok', label: 'Ok', href: '/posts' }] })
+    await nextTick()
+    await options(w)[0]!.trigger('click')
+    expect(w.emitted('select')).toHaveLength(1)
+    expect(assign).not.toHaveBeenCalled()
+    await options(w)[1]!.trigger('click')
+    expect(assign).toHaveBeenCalledWith('/posts')
+    vi.unstubAllGlobals()
+  })
 })

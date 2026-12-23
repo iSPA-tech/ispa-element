@@ -7,6 +7,7 @@
 -->
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch, type FunctionalComponent, type VNode } from 'vue'
+import { onDialogEscape } from '../composables/modal-dialog'
 import { useIspaConfig } from '../config'
 import { CONFIRM_POP, GLASS } from '../expressive-classes'
 import { confirmStore, type ConfirmEntry } from '../confirm'
@@ -23,9 +24,9 @@ const ids = { title: `${id}-title`, content: `${id}-content`, field: `${id}-fiel
 const list = shallowRef<ConfirmEntry[]>([])
 /** The dialog on top: the one raised last. */
 const current = computed(() => list.value[list.value.length - 1] ?? null)
-/** Id of the entry whose `onOk` promise is pending. */
-const pending = ref<number | null>(null)
-const loading = computed(() => current.value !== null && pending.value === current.value.id)
+/** Ids of the entries whose `onOk` promise is pending: a second dialog may be raised while the first one waits. */
+const pending = ref(new Set<number>())
+const loading = computed(() => current.value !== null && pending.value.has(current.value.id))
 const danger = computed(() => current.value?.config.okType === 'danger' || current.value?.config.okButtonProps?.danger === true)
 // Literal class names so the Tailwind scanner finds them. A question keeps the warning mark.
 const ICONS: Record<string, { path: string; tone: string }> = {
@@ -46,6 +47,7 @@ const setDialog = (el: unknown) => {
 }
 let returnTo: HTMLElement | null = null
 let unsubscribe: (() => void) | null = null
+let stopEscape: (() => void) | null = null
 const focusOk = () => dialog?.querySelector<HTMLElement>('[data-part="ok"]')?.focus()
 // With a text to type, the focus starts in the field; otherwise on OK.
 const focusStart = () => (dialog?.querySelector<HTMLElement>('[data-part="field"]') ?? dialog?.querySelector<HTMLElement>('[data-part="ok"]'))?.focus()
@@ -70,12 +72,15 @@ watch(
       if (!dialog.open) {
         returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null
         dialog.showModal()
+        stopEscape = onDialogEscape(dialog, cancel)
       }
       await nextTick()
       // The focus starts on OK, so Enter confirms (or in the field, when there is a text to type). A dialog that comes back from under another one gets it again.
       if (now !== before) typed.value = ''
       focusStart()
     } else if (before !== null) {
+      stopEscape?.()
+      stopEscape = null
       if (dialog.open) dialog.close()
       const back = returnTo
       returnTo = null
@@ -93,10 +98,21 @@ onMounted(() => {
 onBeforeUnmount(() => {
   unsubscribe?.()
   unsubscribe = null
+  stopEscape?.()
+  stopEscape = null
   if (dialog?.open) dialog.close()
   dialog = null
   returnTo = null
 })
+
+// The browser can close the dialog in spite of `cancel.prevent` (a second back gesture). An entry that is still there,
+// because its `onOk` is pending, keeps it on screen.
+async function onNativeClose() {
+  await nextTick()
+  if (!dialog || dialog.open || !current.value) return
+  dialog.showModal()
+  focusStart()
+}
 
 async function ok() {
   const entry = current.value
@@ -104,7 +120,7 @@ async function ok() {
   try {
     const result = entry.config.onOk?.()
     if (result && typeof (result as PromiseLike<unknown>).then === 'function') {
-      pending.value = entry.id
+      pending.value.add(entry.id)
       await result
     }
     store.remove(entry.id)
@@ -114,7 +130,7 @@ async function ok() {
     await nextTick()
     if (current.value?.id === entry.id) focusOk()
   } finally {
-    if (pending.value === entry.id) pending.value = null
+    pending.value.delete(entry.id)
     await nextTick()
     if (current.value?.id === entry.id) focusOk()
   }
@@ -139,6 +155,7 @@ function cancel() {
     :aria-labelledby="current?.config.title ? ids.title : undefined"
     :aria-describedby="current?.config.content ? ids.content : undefined"
     @cancel.prevent="cancel"
+    @close="onNativeClose"
   >
     <div v-if="current" class="p-6">
       <div class="flex items-start gap-3">

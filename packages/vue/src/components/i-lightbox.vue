@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { nextZoom, swipeDirection, wrapIndex } from '@ispa-tech/element-core'
+import { nextZoom, safeHref, swipeDirection, wrapIndex } from '@ispa-tech/element-core'
 import { useIspaConfig } from '../config'
 import { useModalDialog } from '../composables/modal-dialog'
 
@@ -86,6 +86,8 @@ const { setDialog, onCancel, onMousedown, onClick } = useModalDialog({
 })
 
 function openAt(event: MouseEvent, index: number) {
+  // The thumbnail is a real link: a click with a modifier key opens it in a new tab or window, or saves it.
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
   event.preventDefault()
   // Some browsers do not focus a link on click; the dialog hands focus back to what had it.
   ;(event.currentTarget as HTMLElement | null)?.focus()
@@ -137,6 +139,10 @@ function onMove(event: PointerEvent) {
 
 const round =
   'absolute z-10 grid size-10 place-items-center rounded-full bg-black/50 text-white hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+
+// The link to the full file. A `data:` picture keeps its link, without which the keyboard cannot reach the thumbnail; browsers never
+// open such an address as a page.
+const fileHref = (src: string) => safeHref(src) ?? (/^\s*data:image\//i.test(src) ? src : undefined)
 </script>
 
 <template>
@@ -145,7 +151,7 @@ const round =
       <a
         v-for="(entry, index) in list"
         :key="index"
-        :href="entry.src"
+        :href="fileHref(entry.src)"
         data-part="thumbnail"
         class="block overflow-hidden rounded-lg bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         :style="{ aspectRatio: ratio }"

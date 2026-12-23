@@ -64,3 +64,7 @@ form.
 ## Expressive
 
 The spinner turns only while saving and is still under reduced motion. Nothing else moves.
+
+Escape is taken only while the field is being edited; otherwise it reaches the drawer or dialog around the component.
+Enter that confirms an input method's character does not save. Leaving the window does not save, and a failed save does
+not pull the focus back from another field.

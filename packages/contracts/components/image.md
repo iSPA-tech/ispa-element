@@ -50,7 +50,10 @@ arrives.
   made invisible, so it shows as soon as it paints, with or without JavaScript. For a picture with transparent areas,
   use `placeholder="none"`.
 - **Error**: when the file fails, the `fallback` slot (or the `fallback` text, default string `ispa.image.error`) takes
-  the place, at the same size.
+  the place, at the same size. It is an image named by `alt`; with `alt=""` it is hidden from assistive technology and
+  has no default text. The picture under it is made invisible, never taken out of the layout, and a new `src` or
+  `srcset` starts again at `loading`.
+- `ratio` is taken only as numbers (`16/9` or `1.5`), and `blur` only as a `data:image/` URI without quotes.
 
 A picture that finished loading before the script started (server-rendered pages) is detected and counts as loaded.
 

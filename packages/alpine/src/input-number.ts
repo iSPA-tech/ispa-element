@@ -25,8 +25,13 @@ const toNumber = (value: Value | undefined): number | null => {
   const n = typeof value === 'number' ? value : Number(value)
   return Number.isFinite(n) ? n : null
 }
+/** Move the decimal point through the text of the number, which may already have an exponent (1e-7). */
+const shift = (n: number, by: number) => {
+  const [digits, exponent = '0'] = String(n).split('e')
+  return Number(`${digits}e${Number(exponent) + by}`)
+}
 /** Round to `places` decimals without the binary noise of 0.1 + 0.2. */
-const round = (n: number, places: number) => Number(`${Math.round(Number(`${n}e${places}`))}e-${places}`)
+const round = (n: number, places: number) => shift(Math.round(shift(n, places)), -places)
 
 /**
  * `x-data="ispaInputNumber({ value, min, max, step, precision, keyboard })"` around a text `input[role="spinbutton"]`
@@ -123,9 +128,13 @@ export function ispaInputNumber(options: InputNumberOptions = {}) {
         down?.removeEventListener('mousedown', keepFocus)
       }
 
-      // A value that the page changes from outside (x-model) shows in the field unless a person is typing.
+      // A value that the page changes from outside (x-model) shows in the field. While a person types, the text stays
+      // when it already says the new value (this also runs for the value typed here).
       this.$watch('value', () => {
-        if (!focused && field.value !== plain(this.value)) field.value = plain(this.value)
+        const next = toNumber(this.value)
+        const typed = parse(field.value)
+        if (focused && (typed === null ? null : fix(typed)) === next) return this.refresh()
+        if (field.value !== plain(next)) field.value = plain(next)
         this.refresh()
       })
       this.refresh()

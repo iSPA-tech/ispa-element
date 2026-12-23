@@ -53,6 +53,15 @@ For a filter bar or a short pick-list: categories, tags, a type of place, a time
   inputs; it bubbles to the group.
 - Blade takes `value` (a value, or a list in `multiple` mode) and refills from `old()` after a failed request.
 
+## Old input in Blade
+
+An unticked box posts nothing, so after a failed request a missing name alone does not say whether the person emptied the
+control or sent another form of the page. With a `name`, and when it is not disabled, the control leaves an HTML comment (one for the whole group), and
+an `x-ispa::form` that posts turns it into a hidden `_ispa_fields[]` input with the dot name. When `old()` has no key for the
+control, it is empty only if `old('_ispa_fields')` holds its dot name; otherwise it keeps the value the page gave. The server
+can ignore the field. A GET form and a `<form>` the page writes itself send nothing extra; after such a form failed, any old
+input means the control was in it.
+
 ## Expressive
 
 No expressive layer: the calm look is the only look. The colour change of a chip is the whole motion.

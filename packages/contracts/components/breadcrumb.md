@@ -29,13 +29,14 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 # Breadcrumb
 
 Show where the page sits in the site. `items` is an array of `{ label, href? }` from the home page down to the current
-page. An item with an `href` is a link; the last item, or any item without an `href`, is the current page and is plain
-text marked `aria-current="page"`.
+page. An item with an `href` is a link. The last item is the current page: plain text marked `aria-current="page"`. An item
+before it with no `href` (a category without a page) is plain text too, without that mark. An `href` that would run code is
+dropped by `safeHref` (core).
 
 - `separator`: `chevron` (default) or `slash`. The separator is decorative (`aria-hidden`), outside the link text.
 - `label`: the accessible name of the navigation. Empty means the string `ispa.breadcrumb.label` ("Breadcrumb").
 - `jsonLd`: also writes a `<script type="application/ld+json">` with a `BreadcrumbList` (`position` from 1, `name`,
-  and `item` = `baseUrl` + `href`). The last item gets no `item` when it has no `href`. Turn it on only on pages where
+  and `item` = `baseUrl` + `href`; an `href` with its own origin is used as it is). The last item gets no `item` when it has no `href`. Turn it on only on pages where
   the trail is the real path; `baseUrl` must be the absolute origin (`https://example.com`) because search engines need
   absolute URLs. The JSON is escaped so a label can never close the script element.
 - Vue only: an item may carry `to` instead of `href`; it then renders through the application's router link when the

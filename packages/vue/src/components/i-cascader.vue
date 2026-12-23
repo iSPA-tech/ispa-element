@@ -162,6 +162,10 @@ function onKeydown(event: KeyboardEvent) {
     remove(chosen.value[chosen.value.length - 1]!)
     return
   }
+  if ((key === 'Backspace' || key === 'Delete') && !props.multiple && props.allowClear && query.value === '' && hasValue.value) {
+    clear()
+    return
+  }
   if (!isOpen.value) {
     if (key === 'ArrowDown' || key === 'ArrowUp' || key === 'Enter' || (key === ' ' && !searchable.value)) {
       event.preventDefault()
@@ -192,7 +196,8 @@ function onKeydown(event: KeyboardEvent) {
     }
   } else if (key === 'Enter' || (key === ' ' && !searchable.value)) {
     event.preventDefault()
-    if (highlight.value) activate(highlight.value)
+    // With `multiple` Enter checks a branch too; ArrowRight opens it.
+    if (highlight.value) (props.multiple ? choose : activate)(highlight.value)
   }
 }
 // Typing opens the menu.

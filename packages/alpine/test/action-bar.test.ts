@@ -53,4 +53,11 @@ describe('ispaActionBar', () => {
     await flush()
     expect(host.firstElementChild!.hasAttribute('hidden')).toBe(false)
   })
+
+  it("a count leaves the page's own message alone", async () => {
+    const host = await mount(html('bulk').replace('hidden inert', 'hidden inert data-own-message').replace('You have unsaved changes', '<strong>3 posts</strong> will be archived'))
+    send({ open: true, count: 4 })
+    await flush()
+    expect(host.querySelector('[data-part="message"]')!.innerHTML).toBe('<strong>3 posts</strong> will be archived')
+  })
 })

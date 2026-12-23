@@ -1,6 +1,8 @@
 import { createRotator, dismissBanner, isDismissed, prefersReducedMotion, type Rotator } from '@ispa-tech/element-core'
 
 export type BannerOptions = {
+  /** False: it stays closed. Default true. */
+  open?: boolean
   /** Remember a dismissal under this key; empty stores nothing. */
   key?: string
   /** Days to stay away after a dismissal; 0 means a year. */
@@ -17,7 +19,7 @@ export type BannerOptions = {
  * `x-data="ispaBanner({ key, days, variant })"` on the root of a `<x-ispa::banner>`. The server writes the root
  * `hidden`; this script shows it after reading the browser's storage, so a cached page stays cacheable. `close()`
  * hides it, stores the dismissal and raises `ispa-dismiss`; the site's own buttons in the `actions` slot call it.
- * Escape closes an announcement or a popup but not a consent notice.
+ * Escape pressed inside it closes an announcement or a popup but not a consent notice.
  *
  * With `messages` (two or more) the markup holds each message with `data-current` and a `[data-part="rotate"]` row
  * of buttons; `index` is the current message and `canPlay` whether the pause button shows (never under reduced
@@ -49,7 +51,7 @@ export function ispaBanner(options: BannerOptions = {}) {
     init(this: { $el: HTMLElement } & Self) {
       const self = this
       root = this.$el
-      this.open = !(options.key && isDismissed(options.key))
+      this.open = options.open !== false && !(options.key && isDismissed(options.key))
       root.hidden = !this.open
       if (total > 1) {
         this.canPlay = !prefersReducedMotion()
@@ -84,9 +86,12 @@ export function ispaBanner(options: BannerOptions = {}) {
         this.begin()
       }
       onKey = (event) => {
-        if (event.key === 'Escape' && options.variant !== 'consent' && self.open) self.close()
+        // Only inside the banner: Escape elsewhere is for a dialog, a list or the page, and must not store a dismissal.
+        if (event.key !== 'Escape' || event.defaultPrevented || options.variant === 'consent' || !self.open) return
+        event.preventDefault()
+        self.close()
       }
-      document.addEventListener('keydown', onKey)
+      root.addEventListener('keydown', onKey)
     },
     begin(this: Self) {
       halt()
@@ -125,7 +130,7 @@ export function ispaBanner(options: BannerOptions = {}) {
       halt()
       stopListening?.()
       stopListening = null
-      if (onKey) document.removeEventListener('keydown', onKey)
+      if (onKey) root?.removeEventListener('keydown', onKey)
       onKey = null
     },
   }

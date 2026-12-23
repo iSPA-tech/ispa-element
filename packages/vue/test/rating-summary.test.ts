@@ -88,4 +88,9 @@ describe('IRatingSummary', () => {
   it('matches its contract', () => {
     expectContract(IRatingSummary, 'rating-summary')
   })
+
+  it('reads numeric text as its number', () => {
+    const w = mountS({ distribution: { 5: '70', 4: 'x' } })
+    expect(rows(w).slice(0, 2).map((r) => r.get('[data-part="row-count"]').text())).toEqual(['70', '0'])
+  })
 })

@@ -164,12 +164,16 @@ describe('ITree', () => {
     expect(checked.value).toEqual(['a1', 'a2', 'a21'])
     await focus('a')
     await press(' ')
-    expect(checked.value).toEqual(['a', 'a1', 'a2', 'a21', 'a3'])
-    expect(item('a')!.getAttribute('aria-checked')).toBe('true')
+    // Every node that is not disabled is checked already: the parent clears them, and checks them again.
+    expect(checked.value).toEqual([])
+    await press(' ')
+    expect(checked.value).toEqual(['a1', 'a2', 'a21'])
+    expect(item('a')!.getAttribute('aria-checked')).toBe('mixed')
+    await click(item('b')!.querySelector('[data-part="checkbox"]'))
     const [keysArg, info] = emitted(w, 'check').at(-1) as [string[], { checked: boolean; node: { key: string } }]
-    expect(keysArg).toEqual(['a', 'a1', 'a2', 'a21', 'a3'])
+    expect(keysArg).toEqual(['a1', 'a2', 'a21', 'b'])
     expect(info.checked).toBe(true)
-    expect(info.node.key).toBe('a')
+    expect(info.node.key).toBe('b')
     expect(emitted(w, 'select')).toHaveLength(0) // Space checks, it does not select
   })
 
@@ -212,5 +216,34 @@ describe('ITree', () => {
     expect(document.body.querySelector('[role="tree"]')!.getAttribute('data-block')).toBe('true')
     expect(item('a1')!.querySelectorAll('[data-part="indent"]').length).toBe(1)
     expect(item('a1')!.querySelector('[data-part="indent"]')!.className).toContain('border-l')
+  })
+
+  it('leaves the keys of a field in the title slot to the field', async () => {
+    const w = mountWith('<ITree :tree-data="data"><template #title="n"><input :id="n.key"></template></ITree>')
+    const field = document.getElementById('a')!
+    field.focus()
+    for (const name of [' ', 'Enter', 'ArrowDown']) {
+      const event = new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true })
+      field.dispatchEvent(event)
+      expect(event.defaultPrevented).toBe(false)
+    }
+    expect(emitted(w, 'select')).toEqual([])
+    expect(document.activeElement).toBe(field)
+  })
+
+  it('loads a node again after a refresh took its children away', async () => {
+    const data = ref<unknown[]>([{ key: 'p', title: 'Province' }])
+    const loadData = vi.fn(async () => {
+      data.value = [{ key: 'p', title: 'Province', children: [{ key: 'q', title: 'City' }] }]
+    })
+    mountWith('<ITree :tree-data="data" :load-data="loadData" />', { data, loadData })
+    const flip = () => click(item('p')!.querySelector('[data-part="switcher"]'))
+    await flip()
+    expect(keys()).toEqual(['p', 'q'])
+    await flip()
+    data.value = [{ key: 'p', title: 'Province' }]
+    await flushPromises()
+    await flip()
+    expect(loadData).toHaveBeenCalledTimes(2)
   })
 })

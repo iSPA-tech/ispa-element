@@ -17,12 +17,12 @@ class SelectControlsTest extends TestCase
         view()->share('errors', (new ViewErrorBag)->put('default', new MessageBag([$name => [$message]])));
     }
 
-    /** `name => value` pairs a browser would post for the first form of the markup (hidden and text inputs, selects). */
+    /** `name => value` pairs a browser would post for the first form of the markup, without the field markers. */
     private function posted(string $html): array
     {
         $dom = $this->dom($html);
         $out = [];
-        foreach ($dom->query('//input[@name and not(@disabled)]') as $el) {
+        foreach ($dom->query('//input[@name and not(@disabled) and not(@data-part="field-marker")]') as $el) {
             $out[] = [$el->getAttribute('name'), $el->getAttribute('value')];
         }
         foreach ($dom->query('//select[@name and not(@disabled)]') as $el) {
@@ -106,7 +106,7 @@ class SelectControlsTest extends TestCase
         $this->assertSame([['tags[]', 'draft']], $this->posted($html));
         $input = $dom->query('//*[@role="combobox"]')->item(0);
         $this->assertSame('true', $input->getAttribute('aria-invalid'));
-        $this->assertSame(Support::errorId('tags'), $input->getAttribute('aria-describedby'));
+        $this->assertContains(Support::errorId('tags'), explode(' ', $input->getAttribute('aria-describedby')));
 
         $html = $this->render("<x-ispa::select name=\"search\" show-search value=\"review\" :options=\"".self::STATUSES."\" />");
         $this->assertSame([['search', 'draft']], $this->posted($html));
@@ -240,5 +240,60 @@ class SelectControlsTest extends TestCase
         // The native select shows the label only.
         $native = $this->render('<x-ispa::select name="owner" :options="'.self::PEOPLE.'" />');
         $this->assertSame(0, $this->dom($native)->query('//img')->length);
+    }
+
+    private function flashOld(array $input): void
+    {
+        $store = app('session.store');
+        $store->flashInput($input);
+        request()->setLaravelSession($store);
+    }
+
+    public function test_an_emptied_multiple_select_stays_empty_and_another_form_does_not_touch_it(): void
+    {
+        $select = "<x-ispa::select name=\"tags\" multiple :value=\"['draft', 'review']\" :options=\"".self::STATUSES."\" />";
+        $marker = $this->dom($this->render('<x-ispa::form method="post">'.$select.'</x-ispa::form>'))->query('//input[@data-part="field-marker"]')->item(0);
+        $this->assertSame(['_ispa_fields[]', 'tags'], [$marker->getAttribute('name'), $marker->getAttribute('value')]);
+
+        // Posted with this select in it and no value: the person emptied it.
+        $this->flashOld(['email' => 'x', '_ispa_fields' => ['tags']]);
+        $this->assertSame([], $this->posted($this->render($select)));
+        // Posted by another form of the page: the value the page gives stays.
+        $this->flashOld(['email' => 'x']);
+        $this->assertSame([['tags[]', 'draft'], ['tags[]', 'review']], $this->posted($this->render($select)));
+        // A disabled select posts nothing, so it leaves no marker.
+        $this->assertStringNotContainsString('ispa-field:', $this->render('<x-ispa::select name="tags" multiple disabled :options="[1]" />'));
+    }
+
+    public function test_an_option_with_an_empty_value_can_be_the_chosen_one(): void
+    {
+        $options = "[['label' => 'All', 'value' => ''], ['label' => 'Open', 'value' => 'open']]";
+        $native = "<x-ispa::select name=\"state\" value=\"\" placeholder=\"Pick\" :options=\"{$options}\" />";
+        $dom = $this->dom($this->render($native));
+        $this->assertSame(2, $dom->query('//option')->length);
+        $this->assertSame('All', trim($dom->query('//option[@selected]')->item(0)->textContent));
+        $dom = $this->dom($this->render("<x-ispa::select name=\"state\" show-search value=\"\" :options=\"{$options}\" />"));
+        $this->assertSame('All', trim($dom->query('//*[@data-part="value"]')->item(0)->textContent));
+        // Nothing chosen is still the prompt.
+        $dom = $this->dom($this->render("<x-ispa::select name=\"state\" placeholder=\"Pick\" :options=\"{$options}\" />"));
+        $this->assertSame('Pick', trim($dom->query('//option[@selected]')->item(0)->textContent));
+        // Laravel flashes the posted '' as null.
+        $this->flashOld(['state' => null]);
+        $dom = $this->dom($this->render(str_replace('value=""', 'value="open"', $native)));
+        $this->assertSame('All', trim($dom->query('//option[@selected]')->item(0)->textContent));
+    }
+
+    public function test_the_combobox_is_described_by_its_chosen_labels_and_can_be_found_by_its_name(): void
+    {
+        $dom = $this->dom($this->render("<x-ispa::form-item label=\"Tags\" name=\"tags\"><x-ispa::select name=\"tags[]\" multiple aria-describedby=\"hint\" placeholder=\"Pick\" :value=\"['draft', 'review']\" :options=\"".self::STATUSES."\" /></x-ispa::form-item>"));
+        $input = $dom->query('//*[@role="combobox"]')->item(0);
+        [$hint, $value] = explode(' ', $input->getAttribute('aria-describedby'));
+        $this->assertSame('hint', $hint);
+        $this->assertSame('Draft, Review', $dom->query("//*[@id='{$value}']")->item(0)->textContent);
+        $this->assertSame('tags', $input->getAttribute('data-field'));
+        // The label names it, so the placeholder must not take its place.
+        $this->assertSame($input->getAttribute('id'), $dom->query('//label')->item(0)->getAttribute('for'));
+        $this->assertFalse($input->hasAttribute('aria-label'));
+        $this->assertSame('Pick', $input->getAttribute('placeholder'));
     }
 }

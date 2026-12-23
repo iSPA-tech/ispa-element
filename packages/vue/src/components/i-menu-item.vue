@@ -6,7 +6,7 @@
   Docs: https://element.ispa.io/components/menu-item
 -->
 <script setup lang="ts">
-import { computed, getCurrentInstance, inject, useSlots } from 'vue'
+import { computed, getCurrentInstance, inject, ref, useSlots } from 'vue'
 import { MENU_KEY, menuItemClass, type MenuClick } from '../overlays-menu'
 
 defineOptions({ name: 'IMenuItem' })
@@ -20,10 +20,12 @@ const props = defineProps({
 const emit = defineEmits<{ click: [payload: MenuClick] }>()
 const slots = useSlots()
 const menu = inject(MENU_KEY, null)
-// The key is the Vue `key` of the element, as on a-menu-item.
+const instance = getCurrentInstance()
+const root = ref<HTMLElement | null>(null)
+// The key is the Vue `key` of the element, as on a-menu-item; without one, `item_<position>` from the menu.
 const key = computed(() => {
-  const own = getCurrentInstance()?.vnode.key
-  return own !== null && own !== undefined ? String(own) : ''
+  const own = instance?.vnode.key
+  return own !== null && own !== undefined ? String(own) : root.value ? (menu?.keyOf(root.value) ?? '') : ''
 })
 const selected = computed(() => menu?.isSelected(key.value) ?? false)
 const active = computed(() => menu?.activeKey.value === key.value)
@@ -39,6 +41,7 @@ function onClick(event: MouseEvent) {
 
 <template>
   <li
+    ref="root"
     role="menuitem"
     :data-key="key"
     :data-active="active || undefined"

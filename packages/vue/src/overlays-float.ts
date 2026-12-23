@@ -92,6 +92,11 @@ export function useFloatingPanel(options: FloatOptions) {
     leaveTimer = setTimeout(() => set(false), options.leaveDelay * 1000)
   }
   const stay = () => clearTimeout(leaveTimer)
+  // Tab moved the focus from the panel to something else (a press on plain text has no `relatedTarget`).
+  const onPanelFocusout = (event: FocusEvent) => {
+    const to = event.relatedTarget as Node | null
+    if (has('focus') && to && !panel?.contains(to)) closeSoon()
+  }
   const onClick = () => {
     if (!has('click') || props.disabled) return
     set(!shown.value)
@@ -167,7 +172,9 @@ export function useFloatingPanel(options: FloatOptions) {
     if (event.key === 'Escape') {
       event.preventDefault()
       event.stopPropagation()
-      set(false, 'pointer', true)
+      // The focus goes back only when it was here: a panel opened by the pointer must not take it from another field.
+      const active = document.activeElement
+      set(false, 'pointer', !active || active === document.body || !!trigger()?.contains(active))
       return
     }
     if (event.key === 'Tab' && options.closeOnTab) {
@@ -222,5 +229,5 @@ export function useFloatingPanel(options: FloatOptions) {
     panel = null
   })
 
-  return { shown, set, trigger, TriggerSlot, setPanel, stay, closeSoon: () => closeSoon(), floatTarget: () => floatTarget(trigger()), focusFirst }
+  return { shown, set, trigger, TriggerSlot, setPanel, stay, onPanelFocusout, closeSoon: () => closeSoon(), floatTarget: () => floatTarget(trigger()), focusFirst }
 }

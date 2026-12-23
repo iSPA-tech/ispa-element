@@ -175,4 +175,32 @@ describe('ispaSelect', () => {
     await type(input, 'zzz')
     expect(shown()).toEqual([])
   })
+
+  it('uses up the Enter that chooses, and describes the input by the chosen labels', async () => {
+    const host = await mount(markup({ multiple: true, name: 'tags[]' }).replace('<input data-part="input"', '<span id="s-value" hidden data-part="value-text"></span><input data-part="input" aria-describedby="s-value"'))
+    const input = host.querySelector<HTMLInputElement>('[data-part="input"]')!
+    press(input, 'ArrowDown')
+    expect(press(input, 'Enter')).toBe(false)
+    press(input, 'ArrowDown')
+    press(input, 'Enter')
+    await flush()
+    expect(host.querySelector('#s-value')!.textContent).toBe('Draft, Review')
+  })
+
+  it('Backspace and Delete clear a closed single select with allowClear only', async () => {
+    for (const [key, allowClear, left] of [['Backspace', true, ''], ['Delete', true, ''], ['Delete', false, 'draft']] as const) {
+      const host = await mount(markup({ value: 'draft', allowClear }))
+      press(host.querySelector('[data-part="input"]')!, key)
+      await flush()
+      expect(hidden(host)).toEqual([`status=${left}`])
+    }
+  })
+
+  it('an option with an empty value can be chosen', async () => {
+    const host = await mount(markup({ value: '' }).replace('data-value="draft"', 'data-value=""'))
+    expect(host.querySelector<HTMLElement>('[data-part="value"]')!.hidden).toBe(false)
+    expect(host.querySelector('[data-part="value"]')!.textContent).toBe('Draft')
+    const none = await mount(markup({ value: '' }))
+    expect(none.querySelector<HTMLElement>('[data-part="placeholder"]')!.hidden).toBe(false)
+  })
 })

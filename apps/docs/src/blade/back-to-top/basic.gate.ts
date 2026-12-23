@@ -20,6 +20,8 @@ export const gateActions: Array<(page: Page) => Promise<void>> = [
     await page.getByRole('button', { name: 'Back to top' }).click()
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
     await expect(button(page)).toHaveAttribute('data-state', 'hidden')
+    // The focus is at the top of the content, so the next Tab reaches its first control.
+    await page.keyboard.press('Tab')
     await expect(page.getByRole('link', { name: 'Jump to the end' })).toBeFocused()
   },
   async (page) => {

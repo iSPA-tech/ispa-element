@@ -94,6 +94,39 @@ describe('watchTimeline', () => {
     stop()
   })
 
+  it('follows a panel that scrolls instead of the page', () => {
+    const root = build([95, 295, 495, 695])
+    Object.defineProperty(document.documentElement, 'scrollHeight', { value: 800, configurable: true })
+    const panel = document.createElement('div')
+    panel.style.overflowY = 'auto'
+    document.body.append(panel)
+    panel.append(root)
+    Object.defineProperty(panel, 'scrollHeight', { value: 3000, configurable: true })
+    Object.defineProperty(panel, 'clientHeight', { value: 600, configurable: true })
+    panel.getBoundingClientRect = () => ({ top: 100, bottom: 700, height: 600, left: 0, right: 0, width: 0, x: 0, y: 100, toJSON: () => ({}) })
+    const stop = watchTimeline(root)
+    // The middle of the visible panel is at 400.
+    expect(states()).toEqual(['lit', 'lit', 'idle', 'idle'])
+    panel.scrollTop = 2400
+    panel.dispatchEvent(new Event('scroll'))
+    frames.splice(0).forEach((fn) => fn())
+    // At the end of the panel the line is at its bottom (700).
+    expect(states()).toEqual(['lit', 'lit', 'lit', 'lit'])
+    stop()
+  })
+
+  it('works out the state of items added later, without a scroll', async () => {
+    const root = build([95, 295])
+    const stop = watchTimeline(root)
+    const item = root.lastElementChild!.cloneNode(true) as HTMLElement
+    item.dataset.state = 'lit'
+    item.querySelector<HTMLElement>('[data-part="dot"]')!.getBoundingClientRect = () => ({ top: 900, height: 10, bottom: 0, left: 0, right: 0, width: 10, x: 0, y: 0, toJSON: () => ({}) })
+    root.append(item)
+    await Promise.resolve()
+    expect(states()).toEqual(['lit', 'lit', 'idle'])
+    stop()
+  })
+
   it('puts everything back to lit and full when stopped', () => {
     const root = build([95, 495, 895])
     const stop = watchTimeline(root)

@@ -24,11 +24,13 @@
     $panels = \IspaTech\Element\Blade\Panels::read('tab', (string) $slot);
     $uid = \IspaTech\Element\Blade\Support::id('tabs');
 
-    // The chosen key: the request's query param, then the prop; an unknown key falls back to the first enabled tab.
-    $wanted = $query ? request()->query($query) : null;
-    $wanted = is_scalar($wanted) && $wanted !== '' ? (string) $wanted : (is_scalar($modelValue) && $modelValue !== '' ? (string) $modelValue : null);
+    // The chosen key: the request's query param (never a disabled tab), then the prop; an unknown key falls back to the first enabled tab.
     $keys = array_column($panels, 'key');
-    $active = $wanted !== null ? array_search($wanted, $keys, true) : false;
+    $find = fn ($key) => is_scalar($key) && $key !== '' ? array_search((string) $key, $keys, true) : false;
+    $active = $find($query ? request()->query($query) : null);
+    if ($active === false || $panels[$active]['disabled']) {
+        $active = $find($modelValue);
+    }
     if ($active === false) {
         $active = array_search(false, array_column($panels, 'disabled'), true);
     }
@@ -47,11 +49,13 @@
     $off = 'cursor-not-allowed text-ink-faint hover:text-ink-faint';
 
     $base = $query ? request()->url() : '';
+    // With `query` a tab link loads the page again and the panel ids are new then, so it points at the root, whose id stays the same.
+    $anchor = $query ? ($attributes->get('id') ?: 'ispa-tabs-'.\Illuminate\Support\Str::slug($query)) : null;
     $config = \Illuminate\Support\Js::from(['value' => $active >= 0 ? $keys[$active] : null, 'keys' => $keys] + ($autoplay ? ['autoplay' => true, 'interval' => max(500, (int) $interval)] : []));
     $timer = 'pointer-events-none absolute bottom-0 left-0 h-0.5 w-full origin-left animate-tab-timer bg-primary-ink';
     $pause = 'grid size-8 shrink-0 place-items-center rounded-full text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 @endphp
-<div {{ $attributes->except(['aria-label', 'aria-labelledby'])->class('i-tabs')->merge(['x-data' => "ispaTabs({$config})", 'x-modelable' => 'value']) }}>
+<div {{ $attributes->except(['aria-label', 'aria-labelledby'])->class('i-tabs')->merge(['x-data' => "ispaTabs({$config})", 'x-modelable' => 'value'] + ($anchor ? ['id' => $anchor] : [])) }}>
     {{-- With autoplay the bar line moves to a row that also holds the pause button, which is not a tab and so stays out of the tablist. --}}
     @if ($autoplay)<div class="mb-4 flex items-center gap-2 border-b border-border">@endif
     {{-- `relative` is always on: the bar is the frame the sliding indicator is measured against. --}}
@@ -64,7 +68,7 @@
                 @class([$tab, $card ? $boxed : $line, $off => $panel['disabled']])
                 aria-selected="{{ $index === $active ? 'true' : 'false' }}"
                 aria-controls="{{ $uid }}-{{ $index }}-panel"
-                @if ($panel['disabled']) aria-disabled="true" @else href="{{ $base.($query ? \IspaTech\Element\Blade\Panels::query([$query => $panel['key']]) : '') }}#{{ $uid }}-{{ $index }}-panel" @endif
+                @if ($panel['disabled']) aria-disabled="true" @else href="{{ $base.($query ? \IspaTech\Element\Blade\Panels::query([$query => $panel['key']]) : '') }}#{{ $anchor ?? $uid.'-'.$index.'-panel' }}" @endif
                 data-key="{{ $panel['key'] }}"
                 data-part="tab"
             >{!! $panel['tab'] !!}@if ($autoplay)<span class="{{ $timer }}" aria-hidden="true" hidden data-part="timer"></span>@endif</a>

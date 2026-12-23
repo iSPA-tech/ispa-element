@@ -22,7 +22,9 @@ describe('ispaImage', () => {
     host.querySelector('img')!.dispatchEvent(new Event('error'))
     expect((host.firstElementChild as HTMLElement).dataset.state).toBe('error')
     expect(host.querySelector<HTMLElement>('[data-part="fallback"]')!.hidden).toBe(false)
-    expect(host.querySelector('img')!.hidden).toBe(true)
+    expect(host.querySelector('img')!.classList.contains('invisible')).toBe(true)
+    host.querySelector('img')!.dispatchEvent(new Event('load'))
+    expect(host.querySelector('img')!.classList.contains('invisible')).toBe(false)
   })
 
   it('an image that finished before Alpine started is loaded', async () => {

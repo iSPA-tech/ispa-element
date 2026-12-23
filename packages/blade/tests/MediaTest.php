@@ -72,9 +72,27 @@ class MediaTest extends TestCase
         $this->assertStringContainsString('group-data-[state=loaded]:opacity-0', $skeleton->query('//*[@data-part="placeholder"]')->item(0)->getAttribute('class'));
         $fallback = $skeleton->query('//*[@data-part="fallback"]')->item(0);
         $this->assertTrue($fallback->hasAttribute('hidden'));
-        $this->assertSame('Image unavailable', trim($fallback->textContent));
+        $this->assertSame('', trim($fallback->textContent), 'a decorative picture says nothing');
 
         $custom = $this->dom($this->render('<x-ispa::image src="/a.jpg" alt="" ratio="1/1" fallback="Ảnh lỗi" />'));
         $this->assertSame('Ảnh lỗi', trim($custom->query('//*[@data-part="fallback"]')->item(0)->textContent));
+    }
+
+    public function test_image_writes_only_a_ratio_and_a_blur_data_uri_into_the_style(): void
+    {
+        $html = $this->render('<x-ispa::image src="/a.jpg" alt="" :width="640" :height="360" ratio="1/1; position: fixed" placeholder="blur" blur="/x.jpg\'); color: red" />');
+
+        $this->assertStringContainsString('aspect-ratio: 640 / 360', $html);
+        $this->assertStringNotContainsString('position: fixed', $html);
+        $this->assertStringNotContainsString('background-image', $html);
+    }
+
+    public function test_image_fallback_of_a_decorative_picture_is_silent(): void
+    {
+        $fallback = $this->dom($this->render('<x-ispa::image src="/a.jpg" alt="" ratio="1/1" />'))->query('//*[@data-part="fallback"]')->item(0);
+
+        $this->assertFalse($fallback->hasAttribute('role'));
+        $this->assertSame('true', $fallback->getAttribute('aria-hidden'));
+        $this->assertSame('', trim($fallback->textContent));
     }
 }

@@ -90,3 +90,6 @@ All motion on this component belongs to the expressive layer: with `data-motion`
 `highlight`, a static band). Only `translate`, `opacity`, `scale` and (the `circle` ring) `rotate` move, with one exception: the `annotate` marks are drawn left to right by opening a
 `clip-path` over 600ms when the element is revealed (a paint property, so nothing in the layout moves). Without the
 layer, and under reduced motion, the mark is drawn at once.
+
+`as` takes `span`, `p`, `div`, `strong`, `em` or `h1` to `h6`; anything else gives a `span`. With fewer than two words
+`rotate` shows the word with no pause button. `interval` is 500ms at least.

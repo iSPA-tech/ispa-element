@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { computed, useTemplateRef, type PropType } from 'vue'
-import { rovingKeys } from '@ispa-tech/element-core'
+import { rovingKeys, safeHref } from '@ispa-tech/element-core'
 import { useIspaConfig } from '../config'
 import { MENU_ROOT } from '../overlays-menu'
 import IDropdown from './i-dropdown.vue'
@@ -51,7 +51,7 @@ function onKeydown(event: KeyboardEvent) {
     <ul v-if="look !== 'menu'" class="flex flex-wrap items-center text-sm">
       <li v-for="item in items" :key="item.code" class="flex items-center not-first:before:mx-1 not-first:before:h-4 not-first:before:w-px not-first:before:bg-border-strong">
         <span v-if="item.current" class="inline-flex min-h-8 items-center px-2 font-bold text-ink" aria-current="true" :lang="item.code">{{ item.label }}</span>
-        <a v-else :href="item.href" :hreflang="item.code" :lang="item.code" :class="linkClass">{{ item.label }}</a>
+        <a v-else :href="safeHref(item.href)" :hreflang="item.code" :lang="item.code" :class="linkClass">{{ item.label }}</a>
       </li>
     </ul>
     <IDropdown v-else :trigger="['click']" placement="bottomRight">
@@ -69,7 +69,7 @@ function onKeydown(event: KeyboardEvent) {
         <ul ref="panel" role="menu" aria-orientation="vertical" :class="MENU_ROOT.dropdown" @keydown="onKeydown">
           <li v-for="item in items" :key="item.code" role="none">
             <span v-if="item.current" role="menuitem" tabindex="-1" aria-current="true" :lang="item.code" :class="itemClass">{{ item.label }}</span>
-            <a v-else role="menuitem" tabindex="-1" :href="item.href" :hreflang="item.code" :lang="item.code" :class="itemClass">{{ item.label }}</a>
+            <a v-else role="menuitem" tabindex="-1" :href="safeHref(item.href)" :hreflang="item.code" :lang="item.code" :class="itemClass">{{ item.label }}</a>
           </li>
         </ul>
       </template>

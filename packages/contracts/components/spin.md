@@ -40,7 +40,8 @@ A loading spinner.
 
 - Alone: a ring, with `tip` under it when given.
 - Around content (default slot): while `spinning`, the content is dimmed and cannot be used (`inert`), and the
-  ring sits in its centre. When `spinning` is false only the content shows.
+  ring sits in its centre. When `spinning` is false only the content shows. In Vue the control that had the focus gets it
+  back when loading ends, unless the person has moved on.
 - `indicator` (a VNode, or the `indicator` slot) replaces the ring.
 
 A screen reader is told "Loading" (the string `ispa.spin.loading`, or `tip`) once, politely. Under reduced

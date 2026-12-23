@@ -41,7 +41,7 @@ selected (`bulk`). The page decides when it is open and supplies the buttons in 
 - It is fixed to the bottom of the window, so it never moves the page. Add bottom padding to the page while it is
   open, so the bar does not cover the last lines or the primary action.
 - In Blade, send `ispa-action-bar` with `{ open, count }` (for example `$dispatch('ispa-action-bar', { open: true })`)
-  to open, close or update it.
+  to open, close or update it. A `count` rewrites the default `bulk` text only, never a `message` or the slot.
 
 ## Expressive
 

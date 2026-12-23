@@ -187,4 +187,24 @@ class FormTest extends TestCase
         $this->assertSame('Be kind', trim($dom->query('//*[@data-part="help"]')->item(0)->textContent));
         $this->assertSame('Shown', trim($dom->query('//*[@data-part="extra"]')->item(0)->textContent));
     }
+
+    public function test_the_markers_of_choice_controls_stay_out_of_a_get_form(): void
+    {
+        $controls = '<x-ispa::select mode="multiple" name="tags" :options="[\'a\', \'b\']" /><x-ispa::checkbox name="agree">Yes</x-ispa::checkbox>';
+        $values = fn (string $html): array => array_map(fn ($el) => $el->getAttribute('value'), iterator_to_array($this->dom($html)->query('//form//input[@name="_ispa_fields[]"]')));
+        $get = $this->render("<x-ispa::form>{$controls}</x-ispa::form>");
+        $this->assertSame([], $values($get));
+        $this->assertStringContainsString('name="agree"', $get);
+        $this->assertSame(['tags', 'agree'], $values($this->render("<x-ispa::form method=\"post\">{$controls}</x-ispa::form>")));
+    }
+
+    public function test_an_item_names_its_field_and_its_label_points_at_a_switch(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::form-item name="user[notify]" label="Notify"><x-ispa::switch name="user[notify]" /></x-ispa::form-item>'));
+        $this->assertSame('user.notify', $this->root($this->render('<x-ispa::form-item name="user[notify]"><i>1</i></x-ispa::form-item>'))->getAttribute('data-field'));
+        $this->assertSame($dom->query('//*[@role="switch"]')->item(0)->getAttribute('id'), $dom->query('//label[@data-part="label"]')->item(0)->getAttribute('for'));
+        // A switch with a name of its own keeps it; the item names the group around it.
+        $named = $this->dom($this->render('<x-ispa::form-item name="n" label="Notify"><x-ispa::switch name="n" text-on="On" /></x-ispa::form-item>'));
+        $this->assertSame(1, $named->query('//*[@role="group"][@aria-labelledby]')->length);
+    }
 }

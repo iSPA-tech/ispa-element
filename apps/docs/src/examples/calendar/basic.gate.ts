@@ -47,8 +47,16 @@ export const gateActions: Array<(page: Page) => Promise<void>> = [
     await expect(calendar(page).locator('tbody tr')).toHaveCount(6)
     // A day with five events shows three titles and "+2 more"; a muted day still shows its event.
     const busy = calendar(page).locator('td[data-date="2026-12-24"]')
-    await expect(busy.locator('[data-part="event"]')).toHaveCount(3)
-    await expect(busy.locator('[data-part="more"]')).toHaveText('+2 more')
+    await expect(busy.locator('[data-part="event"]:visible')).toHaveCount(3)
+    const more = busy.locator('[data-part="more"]')
+    await expect(more).toHaveText('+2 more')
+    // From the keyboard it shows the whole day; closed again, the grid has its height back.
+    await more.focus()
+    await page.keyboard.press('Enter')
+    await expect(busy.locator('[data-part="event"]:visible')).toHaveCount(5)
+    await page.keyboard.press('Space')
+    await expect(busy.locator('[data-part="event"]:visible')).toHaveCount(3)
+    expect((await gridHeights(page))[0]).toBe(december)
     await expect(calendar(page).locator('td[data-date="2026-11-30"] [data-part="event"]')).toHaveCount(1)
     // The multi-day event is on each day it covers.
     for (const d of ['2026-12-28', '2026-12-29', '2026-12-30']) await expect(calendar(page).locator(`td[data-date="${d}"] [data-part="event-title"]`, { hasText: 'Tĩnh tâm' })).toHaveCount(1)

@@ -1,6 +1,6 @@
 {{--
   What it does: Round buttons fixed to a corner of the screen for contact actions such as a call, a chat or an email, alone or behind one button that opens them.
-  How to use it: props items, position, group, label; slots none; events ispa-float-button-select (detail { index }, raised on the root for an item without `href`). Put it once in the layout. Each item is `['label' => ..., 'href' => ..., 'icon' => ..., 'path' => ..., 'tone' => ...]`; `path` is a raw 24px icon path and wins over `icon`; an `href` that starts with `javascript:` is dropped. Without JavaScript every button is shown and the main button of a group stays hidden.
+  How to use it: props items, position, group, label; slots none; events ispa-float-button-select (detail { index }, raised on the root for an item without `href`). Put it once in the layout. Each item is `['label' => ..., 'href' => ..., 'icon' => ..., 'path' => ..., 'tone' => ...]`; `path` is a raw 24px icon path and wins over `icon`; an `href` that would run a script is dropped. Without JavaScript every button is shown and the main button of a group stays hidden.
   Footprint: fixed, min-width 48px, height 48px for each button, and 12px between them.
   Vue twin: i-float-button.
 --}}
@@ -18,14 +18,10 @@
         'success' => 'bg-success text-on-primary hover:opacity-90',
     ];
     $list = [];
-    foreach ((array) $items as $item) {
-        if (! is_array($item)) {
-            continue;
-        }
-        $href = isset($item['href']) && is_string($item['href']) && $item['href'] !== '' && ! preg_match('/^\s*javascript:/i', $item['href']) ? $item['href'] : null;
+    foreach (\IspaTech\Element\Blade\Support::rows($items) as $item) {
         $list[] = [
             'label' => (string) ($item['label'] ?? ''),
-            'href' => $href,
+            'href' => \IspaTech\Element\Blade\Support::safeHref($item['href'] ?? null),
             'icon' => (string) ($item['icon'] ?? 'reload-alert'),
             'path' => isset($item['path']) && is_string($item['path']) && $item['path'] !== '' ? $item['path'] : null,
             'tone' => $tones[$item['tone'] ?? 'neutral'] ?? $tones['neutral'],

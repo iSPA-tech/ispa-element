@@ -74,6 +74,8 @@ function stamp(seconds: number, part: 'date' | 'time', zulu: boolean): string {
 
 const REPEATS: Record<Exclude<CalendarRepeat, 'none'>, string> = { daily: 'DAILY', weekly: 'WEEKLY', monthly: 'MONTHLY', yearly: 'YEARLY' }
 
+const whole = (text: string) => text.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '\uFFFD')
+
 /**
  * Normalise the input. Null when there is no title or the start is not an ISO date or date-time.
  * - A start with an offset or `Z` is a moment: the stamps are in UTC. A start with no offset is floating local time,
@@ -84,7 +86,8 @@ const REPEATS: Record<Exclude<CalendarRepeat, 'none'>, string> = { daily: 'DAILY
  * - `until` is the last day of the repetition and is inclusive: the end of that day in the offset of the start.
  */
 export function calendarEvent(input: CalendarInput): CalendarEvent | null {
-  const title = (input.title ?? '').trim()
+  // A title cut inside an emoji leaves half a pair, which `encodeURIComponent` refuses.
+  const title = whole((input.title ?? '').trim())
   const s = parse(input.start)
   if (!title || !s) return null
   const e = parse(input.end)
@@ -92,7 +95,7 @@ export function calendarEvent(input: CalendarInput): CalendarEvent | null {
   const u = repeat === 'none' ? null : parse(input.until)
   const url = (input.url ?? '').trim()
   const description = [(input.description ?? '').trim(), url].filter(Boolean).join('\n')
-  const base = { title, location: (input.location ?? '').trim(), description, repeat }
+  const base = { title, location: whole((input.location ?? '').trim()), description: whole(description), repeat }
 
   if (!s.hasTime) {
     const first = clock(s)

@@ -7,6 +7,7 @@
 -->
 <script setup lang="ts">
 import { computed, useAttrs, useId, type PropType } from 'vue'
+import { useFormField } from '../form-field'
 
 // Attributes are split by hand: aria-* name the button, everything else belongs to the root.
 defineOptions({ name: 'ISwitch', inheritAttrs: false })
@@ -43,6 +44,7 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'change', 'toggle'])
 
 const attrs = useAttrs()
+const field = useFormField()
 const id = useId()
 const ids = { control: `${id}-control`, title: `${id}-title`, desc: `${id}-desc`, label: `${id}-label` }
 
@@ -77,7 +79,10 @@ if (props.modelValue !== props.valueOn && props.modelValue !== props.valueOff) e
 
 const controlAttrs = computed(() => Object.fromEntries(Object.entries(attrs).filter(([name]) => name.startsWith('aria-'))))
 const rootAttrs = computed(() => Object.fromEntries(Object.entries(attrs).filter(([name]) => !name.startsWith('aria-'))))
-const labelledBy = computed(() => [props.title && ids.title, label.value && ids.label].filter(Boolean).join(' ') || undefined)
+// Without a title or a name from the page, the switch takes the label of its form item, before the state text.
+const itemLabel = computed(() => (props.title || attrs['aria-label'] ? undefined : field.labelledBy()))
+const labelledBy = computed(() => [props.title ? ids.title : itemLabel.value, label.value && ids.label].filter(Boolean).join(' ') || undefined)
+const describedBy = computed(() => field.describedBy(attrs['aria-describedby'] ?? (props.desc && ids.desc)))
 
 function toggle(event: MouseEvent) {
   if (props.loading) return
@@ -87,6 +92,7 @@ function toggle(event: MouseEvent) {
   // Only a person's toggle, with the value first: what a migrated 0.x `change` listener expects. It never
   // fires for the normalisation on mount.
   emit('toggle', next, event)
+  field.onFieldChange()
 }
 </script>
 
@@ -105,11 +111,13 @@ function toggle(event: MouseEvent) {
       :class="[size.control, label ? null : 'mr-auto']"
       :aria-checked="checked ? 'true' : 'false'"
       :aria-labelledby="labelledBy"
-      :aria-describedby="desc ? ids.desc : undefined"
+      :aria-invalid="field.invalid()"
       :aria-busy="loading ? 'true' : undefined"
       :disabled="disabled || loading"
       v-bind="controlAttrs"
+      :aria-describedby="describedBy"
       @click="toggle"
+      @blur="field.onFieldBlur()"
     >
       <span
         class="absolute rounded-full transition-colors duration-base ease-standard motion-reduce:transition-none"

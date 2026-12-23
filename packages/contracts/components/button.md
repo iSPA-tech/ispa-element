@@ -30,7 +30,7 @@ api:
   events: [click, update:done]
 states: [idle, hover, focus-visible, disabled, loading, done]
 keyboard:
-  - { keys: [Enter, Space], action: activate the button }
+  - { keys: [Enter, Space], action: 'activate the button; nothing while loading' }
   - { keys: [Enter], action: follow the link when rendered as a link }
 aria:
   role: button
@@ -72,6 +72,8 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 - `ghost`, `muted`, `secondary`: transparent until hovered.
 - `success`, `warning`, `danger`, `info` (also `tone-*`): soft status fill with ink text.
 - `gray`, `red`, `yellow`, `green`, `blue`, `indigo`, `purple`, `pink`: raw palette colours, kept for existing call sites.
+- `solid-green`, `solid-cyan`, `solid-yellow`, `solid-indigo` (filled) and `outline-green`, `outline-cyan` (a coloured edge
+  that fills on hover): kept for existing call sites.
 - `link`: text in the brand colour, no fill. `text`: the full text colour, no edge, a soft fill on hover.
   `dashed`: a neutral button with a dashed edge.
 - An unknown variant renders as `gray`.
@@ -104,8 +106,8 @@ disabled button keeps its disabled look.
 
 | Condition | Element |
 |---|---|
-| no `to`, `as="button"` | `<button type="nativeType">` |
-| `as="a"` | `<a href>` |
+| no `to` and no `href`, `as="button"` | `<button type="nativeType">` |
+| `as="a"`, or `href` set without `to` | `<a href>` |
 | `to` set, or `as="router-link"`, with the plugin option `router: true` and vue-router installed in the app | `RouterLink` |
 | `to` set, or `as="router-link"`, otherwise | `<a>`; `href` is `to` when `to` is a string |
 
@@ -113,9 +115,15 @@ The package never imports vue-router. It uses the `RouterLink` component the app
 
 ## Disabled and loading
 
-`loading` implies disabled. A disabled button sets `aria-disabled="true"`, ignores pointer events, and emits no
-`click`. A native button also gets `disabled`; a link gets `tabindex="-1"`. While loading, the button sets
-`aria-busy="true"` and a spinner replaces the `icon` slot.
+A disabled and a loading button both set `aria-disabled="true"`, emit no `click`, follow no link and
+submit no form, also not through the Enter key in a field of the form. They differ in the focus:
+
+- `disabled`: it ignores the pointer. A native button also gets `disabled`, and a link gets `tabindex="-1"`, so neither takes the focus.
+- `loading`: no `disabled` and no `tabindex`. The person who pressed the button keeps the focus while the action runs, a
+  screen reader can say that it is busy, and a tooltip on it still opens. The button sets `aria-busy="true"`, and a spinner replaces the `icon` slot.
+
+With both, `disabled` decides the focus. An adapter has to stop the click itself, before any other listener on the button. In
+Blade the Alpine plugin does that for the whole page.
 
 ## Focus
 

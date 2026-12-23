@@ -19,6 +19,10 @@ const press = (el: Element, key: string) => el.dispatchEvent(new KeyboardEvent('
 const state = (root: Element) => Array.from(root.querySelectorAll('[role="radio"]')).map((r) => `${r.getAttribute('aria-checked')}:${r.getAttribute('tabindex')}`)
 
 describe('ispaSegmented', () => {
+  it('compares values as text', async () => {
+    const host = await mount(markup('2').replace("['day', 'week', 'month']", '[1, 2, 3]'))
+    expect(state(host.firstElementChild!)).toEqual(['false:-1', 'true:0', 'false:-1'])
+  })
   it('segmented arrow keys move selection', async () => {
     const host = await mount(markup('day'))
     const root = host.firstElementChild as HTMLElement

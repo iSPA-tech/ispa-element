@@ -14,9 +14,13 @@ final class Embed
     public static function parse(string $address): array
     {
         $text = trim($address);
-        $parts = parse_url($text);
+        $parts = self::split($text);
         $scheme = strtolower((string) ($parts['scheme'] ?? ''));
         $host = strtolower((string) ($parts['host'] ?? ''));
+        // `parse_url` and the URL standard read these differently, so neither side of the split is trusted.
+        if (str_contains($host, ' ') || preg_match('/[\x00-\x1F\x7F]|^[^?#]*\\\\/', $text)) {
+            return self::NOTHING;
+        }
         if (! is_array($parts) || ! in_array($scheme, ['http', 'https'], true) || $host === '') {
             return self::NOTHING;
         }
@@ -69,13 +73,23 @@ final class Embed
     /** "Open in Google Maps" for an embed address with a `q` parameter; an empty string without one. */
     public static function mapLink(string $src): string
     {
-        $parts = parse_url($src);
+        $parts = self::split($src);
         $q = is_array($parts) ? (self::query($parts)['q'] ?? '') : '';
         if (! is_string($q) || $q === '') {
             return '';
         }
 
         return 'https://www.google.com/maps/search/?api=1&query='.strtr(rawurlencode($q), ['%21' => '!', '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*']);
+    }
+
+    /**
+     * `parse_url`, safe for letters outside ASCII: under a UTF-8 locale on macOS it replaces some of their bytes with `_`.
+     *
+     * @return array<string, int|string>|false
+     */
+    private static function split(string $address): array|false
+    {
+        return parse_url((string) preg_replace_callback('/[\x80-\xFF]+/', fn (array $bytes): string => rawurlencode($bytes[0]), $address));
     }
 
     private static function onDomain(string $host, string $domain): bool

@@ -6,7 +6,7 @@
   Docs: https://element.ispa.io/components/embed
 -->
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { embedFrameSrc, mapSearchLink, parseEmbed, youtubePoster } from '@ispa-tech/element-core'
 import { useIspaConfig } from '../config'
 
@@ -33,6 +33,11 @@ const loaded = ref(false)
 // Without a script the facade is a plain link; once the page runs it is a button.
 const ready = ref(false)
 onMounted(() => (ready.value = true))
+// A new address is a new third party: the visitor asks again.
+watch(
+  () => props.src,
+  () => (loaded.value = false),
+)
 
 const parsed = computed(() => parseEmbed(props.src))
 const kind = computed(() => parsed.value.provider)
@@ -60,7 +65,7 @@ const mapLink = computed(() => (kind.value === 'map' ? mapSearchLink(parsed.valu
 const BOX = { '16/9': 'aspect-video', '4/3': 'aspect-4/3', '1/1': 'aspect-square' } as Record<string, string>
 const boxClass = computed(() => (props.ratio === 'auto' ? 'h-(--embed-height)' : (BOX[props.ratio] ?? 'aspect-video')))
 const boxStyle = computed(() => (props.ratio === 'auto' ? { '--embed-height': `${props.height}px` } : undefined))
-const allow = computed(() => (kind.value === 'youtube' ? 'autoplay; encrypted-media; picture-in-picture; fullscreen' : undefined))
+const allow = computed(() => (video.value ? 'autoplay; encrypted-media; picture-in-picture; fullscreen' : undefined))
 
 async function play(event: Event) {
   event.preventDefault()

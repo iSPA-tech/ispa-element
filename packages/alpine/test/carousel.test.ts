@@ -18,7 +18,7 @@ const html = (options = '{}', count = 3) => `
   </div>
   <button type="button" data-part="previous" @click="prev()" :disabled="atStart">Prev</button>
   <button type="button" data-part="next" @click="next()" :disabled="atEnd">Next</button>
-  <template x-for="n in total" :key="n"><button type="button" data-part="dot" @click="goTo(n - 1)" :aria-current="n - 1 === active ? 'true' : null" :aria-label="goLabel(n)"></button></template>
+  <template x-for="n in positions" :key="n"><button type="button" data-part="dot" @click="goTo(n - 1)" :aria-current="n - 1 === active ? 'true' : null" :aria-label="goLabel(n)"></button></template>
 </div>`
 
 describe('ispaCarousel', () => {
@@ -57,6 +57,17 @@ describe('ispaCarousel', () => {
     host.querySelector('[data-part="viewport"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }))
     await flush()
     expect(seen).toEqual([1, 2])
+  })
+
+  it('shows the start slide without an event and ignores keys from inside a slide', async () => {
+    const host = await mount(html('{ start: 2 }').replace('>Slide 1<', '><input>Slide 1<'))
+    expect(scrollTo.mock.calls.at(-1)?.[0]).toMatchObject({ behavior: 'instant' })
+    expect(host.querySelectorAll('[data-part="dot"]')[2]!.getAttribute('aria-current')).toBe('true')
+    scrollTo.mockClear()
+    const event = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })
+    host.querySelector('input')!.dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(false)
+    expect(scrollTo).not.toHaveBeenCalled()
   })
 
   it('with no slide nothing throws and total is 0', async () => {

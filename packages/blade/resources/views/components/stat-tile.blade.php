@@ -27,7 +27,7 @@
 @php
     $format = in_array($format, ['number', 'currency', 'percent'], true) ? $format : 'number';
     $stat = \IspaTech\Element\Blade\Support::stat(compact('value', 'delta', 'previous', 'reverse', 'format', 'fractionDigits', 'currency', 'compact', 'meter'));
-    $href = is_string($to) && $to !== '' ? $to : null;
+    $href = \IspaTech\Element\Blade\Support::safeHref($to);
     // Clickable without a target: a native button, so keyboard users can activate it.
     $isButton = ! $href && $as === 'button';
     $tag = $href ? 'a' : ($isButton ? 'button' : 'div');

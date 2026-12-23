@@ -36,7 +36,7 @@
 @if ($title !== '')
     <span class="shrink-0 rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary-ink" data-part="title">{{ $title }}</span>
 @endif
-    <div class="min-w-0 flex-1 overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus [scrollbar-width:thin] @if ($loop) motion-safe:overflow-hidden @endif" data-part="viewport" @if (! $loop) tabindex="0" @endif>
+    <div class="min-w-0 flex-1 overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus [scrollbar-width:thin] @if ($loop) motion-safe:group-data-[loop=true]:overflow-hidden @endif" data-part="viewport" tabindex="0">
         <div data-part="track" class="{{ $trackClass }}"@if ($seconds > 0) style="--marquee-duration: {{ $seconds }}s"@endif>
 @if ($entries->isNotEmpty())
             <ul data-part="copy" class="flex shrink-0 items-center">
@@ -45,8 +45,8 @@
 @if (filled($item['meta'] ?? null))
                     <span class="tabular-nums text-ink-muted" data-part="meta">{{ $item['meta'] }}</span>
 @endif
-@if (filled($item['href'] ?? null))
-                    <a href="{{ $item['href'] }}" class="{{ $linkClass }}">{{ $item['label'] }}</a>
+@if (($href = \IspaTech\Element\Blade\Support::safeHref($item['href'] ?? null)) !== null)
+                    <a href="{{ $href }}" class="{{ $linkClass }}">{{ $item['label'] }}</a>
 @else
                     <span class="text-ink">{{ $item['label'] }}</span>
 @endif

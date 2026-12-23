@@ -41,7 +41,8 @@ const initials = (name: string) =>
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
+    // By character, not by code unit: an emoji is two of those.
+    .map((word) => [...word][0]!.toUpperCase())
     .join('')
 </script>
 

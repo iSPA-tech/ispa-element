@@ -7,8 +7,9 @@
 -->
 <script setup lang="ts">
 import { computed, useId, type PropType } from 'vue'
+import { useFormField } from '../form-field'
 
-defineOptions({ name: 'IChipGroup' })
+defineOptions({ name: 'IChipGroup', inheritAttrs: false })
 
 type ChipValue = string | number
 type ChipOption = { value: ChipValue; label: string; count?: number; disabled?: boolean }
@@ -35,6 +36,8 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'change'])
 
+const field = useFormField()
+
 // Radios need a shared name to behave as one group, so one is made up when the page gives none.
 const generated = useId()
 const radioName = computed(() => props.name || `i-chip-${generated}`)
@@ -54,6 +57,7 @@ function onChange(option: ChipOption, event: Event) {
   }
   emit('update:modelValue', next)
   emit('change', next)
+  field.onFieldChange()
   if (props.autoSubmit) input.closest('form')?.requestSubmit()
 }
 
@@ -62,7 +66,7 @@ const CHIP =
 </script>
 
 <template>
-  <fieldset class="i-chip-group m-0 min-w-0 border-0 p-0" :data-size="size" :data-wrap="wrap ? 'true' : 'false'">
+  <fieldset class="i-chip-group m-0 min-w-0 border-0 p-0" :data-size="size" :data-wrap="wrap ? 'true' : 'false'" v-bind="$attrs" :aria-describedby="field.describedBy($attrs['aria-describedby'])" @focusout="field.onFocusout">
     <legend class="mb-2 p-0 text-sm font-medium text-ink" :class="hideLabel ? 'sr-only' : ''" data-part="legend">{{ label }}</legend>
     <div class="flex" :class="[size === 'sm' ? 'gap-x-2' : 'gap-2', wrap ? 'flex-wrap' : 'snap-x snap-proximity flex-nowrap overflow-x-auto py-1']" data-part="list">
       <label v-for="option in options" :key="String(option.value)" class="group/chip relative inline-flex shrink-0 snap-start cursor-pointer has-disabled:cursor-not-allowed" :class="size === 'sm' ? 'py-1' : ''" data-part="chip">
@@ -73,6 +77,7 @@ const CHIP =
           :value="String(option.value)"
           :checked="isChecked(option.value)"
           :disabled="option.disabled === true"
+          :aria-invalid="multiple ? field.invalid() : undefined"
           @change="onChange(option, $event)"
         />
         <span :class="[CHIP, size === 'sm' ? 'min-h-9 px-3' : 'min-h-11 px-4']" data-part="face">

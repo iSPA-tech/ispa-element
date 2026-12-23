@@ -49,7 +49,7 @@ Put one `i-collapse-panel` in the slot for each section. The `key` of a panel is
 compared as text, and the emitted keys are text.
 
 With `accordion`, one panel is open at most. The value is then one key, or `undefined` when all are closed, and
-opening a panel closes the one that was open. Choosing the open panel closes it.
+opening a panel closes the one that was open. An array that the page changes in place is followed too. Choosing the open panel closes it.
 
 Without `v-model` the collapse keeps its own state and starts closed. `update:modelValue` and `change` carry the
 new value. Content is built the first time its panel opens and is then kept, hidden, so a form inside keeps its

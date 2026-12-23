@@ -1,11 +1,13 @@
 {{--
   What it does: Small pill label in a status colour, with an optional leading dot and an optional remove button.
   How to use it: props variant, size, dot, dismissible; slots default. The remove button dispatches a `dismiss`
-  event that bubbles through the badge (`x-on:dismiss="..."` on the tag); the badge does not remove itself.
+  event that bubbles through the badge (`x-on:dismiss="..."` on the tag); the badge does not remove itself. A `click`
+  listener on the tag is the browser's own and hears a click anywhere on the badge, so use `dismiss` for the button.
   Vue twin: i-badge.
 --}}
 @props([
-    'variant' => 'default',
+    // Null: the 0.x `type` when it is given, else `default`.
+    'variant' => null,
     'size' => 'md',
     'dot' => false,
     'dismissible' => false,
@@ -25,8 +27,8 @@
         'info' => 'bg-info-soft border-transparent text-info-ink',
     ];
     $sizes = ['sm' => 'px-2 py-0 text-sm', 'md' => 'px-3 py-0.5 text-sm', 'lg' => 'px-4 py-1 text-base'];
-    // The new prop wins; the 0.x alias applies while `variant` is at its default. Unknown values render as default.
-    $asked = $variant !== 'default' ? $variant : ($type ?? 'default');
+    // The new prop wins; the 0.x alias applies while `variant` is not given. Unknown values render as default.
+    $asked = $variant ?? $type ?? 'default';
     $size = isset($sizes[$size]) ? $size : 'md';
     $canDismiss = $dismissible || $dismiss;
 @endphp

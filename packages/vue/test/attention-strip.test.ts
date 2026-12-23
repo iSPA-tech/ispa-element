@@ -158,4 +158,9 @@ describe('i-attention-strip (Cần xử lý panel)', () => {
   it('attention strip matches its contract', () => {
     expectContract(IAttentionStrip, 'attention-strip')
   })
+
+  it('drops an address that would run code', () => {
+    const w = mountPanel([item('a', 1, { route: 'javascript:alert(1)' })], { router: false })
+    expect(w.get('[data-testid="attention-action"]').attributes('href')).toBeUndefined()
+  })
 })

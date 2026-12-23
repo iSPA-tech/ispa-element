@@ -171,6 +171,15 @@ class ChoiceControlsTest extends TestCase
         $this->assertSame(1, $password->query('//*[@data-part="visibility"]')->length);
         $this->assertSame('Show password', $password->query('//*[@data-part="visibility"]')->item(0)->getAttribute('aria-label'));
         $this->assertSame(0, $this->dom($this->render('<x-ispa::input type="password" :visibility-toggle="false" />'))->query('//*[@data-part="visibility"]')->length);
+        // A tab stop with one name: the pressed state says whether the password shows.
+        $this->assertFalse($password->query('//*[@data-part="visibility"]')->item(0)->hasAttribute('tabindex'));
+        $this->assertFalse($password->query('//*[@data-part="visibility"]')->item(0)->hasAttribute('x-bind:aria-label'));
+
+        // HTML drops the first line break of a textarea: a text that starts with one gets one more.
+        $this->assertStringContainsString(">\n\nsecond line</textarea>", $this->render('<x-ispa::textarea :value="$t" />', ['t' => "\nsecond line"]));
+        $this->assertStringContainsString('>first</textarea>', $this->render('<x-ispa::textarea value="first" />'));
+        // Enter that confirms an input method's candidate is not a search.
+        $this->assertStringContainsString('isComposing', $this->dom($this->render('<x-ispa::input type="search" name="q" />'))->query('//input[@name="q"]')->item(0)->getAttribute('x-on:keydown.enter'));
 
         // Search: a native text field with a submit button, so the form searches without JavaScript.
         $search = $this->dom($this->render('<x-ispa::input type="search" name="q" />'));
@@ -273,9 +282,90 @@ class ChoiceControlsTest extends TestCase
         $this->assertTrue($disabled->query('//input')->item(0)->hasAttribute('checked'));
 
         // A form that came back from a failed request with the box unticked leaves it unticked.
-        $this->flashOld(['other' => 'x']);
+        $this->flashOld(['other' => 'x', '_ispa_fields' => ['agree']]);
         $unticked = $this->dom($this->render('<x-ispa::checkbox name="agree" :model-value="true" />'));
         $this->assertFalse($unticked->query('//input[@name="agree"]')->item(0)->hasAttribute('checked'));
+    }
+
+    /** Each control with a value, and how many of its boxes are ticked before a request. */
+    public static function emptiable(): array
+    {
+        return [
+            'checkbox' => ['<x-ispa::checkbox name="agree" :model-value="true">Agree</x-ispa::checkbox>', 'agree', 1],
+            'checkbox-group' => ['<x-ispa::checkbox-group name="agree" :model-value="[\'a\', \'b\']" :options="[\'a\', \'b\', \'c\']" />', 'agree', 2],
+            'checkbox-group slot' => ['<x-ispa::checkbox-group name="agree" :model-value="[\'a\']"><x-ispa::checkbox value="a">A</x-ispa::checkbox><x-ispa::checkbox value="b">B</x-ispa::checkbox></x-ispa::checkbox-group>', 'agree', 1],
+            'chip-group' => ['<x-ispa::chip-group name="agree" label="L" multiple :model-value="[\'a\', \'b\']" :options="[[\'value\' => \'a\'], [\'value\' => \'b\'], [\'value\' => \'c\']]" />', 'agree', 2],
+            'nested name' => ['<x-ispa::checkbox name="user[agree]" :model-value="true" />', 'user.agree', 1],
+        ];
+    }
+
+    #[DataProvider('emptiable')]
+    public function test_an_emptied_control_stays_empty_and_one_of_another_form_keeps_its_value(string $blade, string $key, int $ticked): void
+    {
+        $count = fn (): int => $this->dom($this->render($blade))->query('//input[@checked]')->length;
+        $markers = $this->dom($this->render('<x-ispa::form method="post">'.$blade.'</x-ispa::form>'))->query('//input[@type="hidden"][@name="_ispa_fields[]"][@data-part="field-marker"]');
+        $this->assertSame(1, $markers->length, 'one marker for the whole control');
+        $this->assertSame($key, $markers->item(0)->getAttribute('value'));
+
+        $this->assertSame($ticked, $count());
+        $this->flashOld(['email' => 'x', '_ispa_fields' => ['newsletter']]);
+        $this->assertSame($ticked, $count(), 'another form failed: the value stays');
+        $this->flashOld(['email' => 'x', '_ispa_fields' => [$key]]);
+        $this->assertSame(0, $count(), 'this form failed with nothing chosen');
+
+        // In a form the page writes itself nothing extra is sent, and old input alone means the control was emptied.
+        $this->assertStringNotContainsString('_ispa_fields', $this->render('<form>'.$blade.'</form>'));
+        $this->flashOld(['email' => 'x']);
+        $this->assertSame(0, $count(), 'a plain form failed with nothing chosen');
+    }
+
+    public function test_no_marker_without_a_name_or_when_disabled(): void
+    {
+        foreach (['<x-ispa::checkbox />', '<x-ispa::checkbox name="a" disabled />', '<x-ispa::checkbox-group name="a" disabled :options="[1]" />', '<x-ispa::chip-group label="L" :options="[[\'value\' => 1]]" />'] as $blade) {
+            $this->assertStringNotContainsString('ispa-field:', $this->render($blade), $blade);
+        }
+    }
+
+    public function test_boxes_in_the_slot_of_a_group_post_a_list_without_a_model_value(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::checkbox-group name="tags" look="chip"><p><x-ispa::checkbox value="a">A</x-ispa::checkbox></p><x-ispa::checkbox value="b">B</x-ispa::checkbox></x-ispa::checkbox-group><x-ispa::checkbox name="after" value="c" />'));
+        $this->assertSame(['tags[]', 'tags[]', 'after'], array_map(fn (DOMElement $b) => $b->getAttribute('name'), iterator_to_array($dom->query('//input[@type="checkbox"]'))));
+        $this->assertSame(2, $dom->query('//label[@data-part="chip"]')->length);
+        // The name of a form item is not a group.
+        $item = $this->dom($this->render('<x-ispa::form-item name="agree"><x-ispa::checkbox value="yes">Yes</x-ispa::checkbox></x-ispa::form-item>'));
+        $this->assertSame('agree', $item->query('//input[@type="checkbox"]')->item(0)->getAttribute('name'));
+    }
+
+    public function test_switch_with_a_name_posts_its_value(): void
+    {
+        $state = function (string $attributes): array {
+            $dom = $this->dom($this->render("<x-ispa::switch {$attributes} />"));
+            $input = $dom->query('//input[@type="hidden"]')->item(0);
+
+            return [$dom->query('//*[@role="switch"]')->item(0)->getAttribute('aria-checked'), $input?->getAttribute('name'), $input?->getAttribute('value')];
+        };
+        $this->assertSame(['true', 'notify', '1'], $state('name="notify" :model-value="true"'));
+        $this->assertSame(['false', 'notify', '0'], $state('name="notify"'));
+        // A database column gives 1 or "1".
+        $this->assertSame(['true', 'notify', '1'], $state('name="notify" :model-value="1"'));
+        $this->assertSame(['true', 'mode', 'dark'], $state('name="mode" model-value="dark" value-on="dark" value-off="light"'));
+        $this->assertSame(['false', 'mode', 'light'], $state('name="mode" value-on="dark" value-off="light"'));
+        // Without a name nothing is posted, and the value is compared with its type, as before.
+        $this->assertSame(['false', null, null], $state(':model-value="1"'));
+
+        $dom = $this->dom($this->render('<x-ispa::switch name="notify" disabled :model-value="true" />'));
+        $this->assertTrue($dom->query('//input')->item(0)->hasAttribute('disabled'));
+        $this->assertFalse($dom->query('//body/*')->item(0)->hasAttribute('name'));
+
+        $this->flashOld(['notify' => '0']);
+        $this->assertSame(['false', 'notify', '0'], $state('name="notify" :model-value="true"'));
+        $this->flashOld(['email' => 'x']);
+        $this->assertSame(['true', 'notify', '1'], $state('name="notify" :model-value="true"'));
+
+        $this->withErrors('notify');
+        $button = $this->dom($this->render('<x-ispa::switch name="notify" desc="By email" />'))->query('//*[@role="switch"]')->item(0);
+        $this->assertSame('true', $button->getAttribute('aria-invalid'));
+        $this->assertStringEndsWith('-desc '.Support::errorId('notify'), $button->getAttribute('aria-describedby'));
     }
 
     public function test_checkbox_group_posts_a_list_and_disables_options(): void
@@ -290,8 +380,8 @@ class ChoiceControlsTest extends TestCase
 
         // Boxes in the slot take the group's name and list.
         $slot = $this->dom($this->render('<x-ispa::checkbox-group name="tags" :model-value="[\'a\']"><x-ispa::checkbox value="a">A</x-ispa::checkbox><x-ispa::checkbox value="b">B</x-ispa::checkbox></x-ispa::checkbox-group>'));
-        $this->assertSame(['tags[]', 'tags[]'], array_map(fn (DOMElement $b) => $b->getAttribute('name'), iterator_to_array($slot->query('//input'))));
-        $this->assertSame([true, false], array_map(fn (DOMElement $b) => $b->hasAttribute('checked'), iterator_to_array($slot->query('//input'))));
+        $this->assertSame(['tags[]', 'tags[]'], array_map(fn (DOMElement $b) => $b->getAttribute('name'), iterator_to_array($slot->query('//input[@type="checkbox"]'))));
+        $this->assertSame([true, false], array_map(fn (DOMElement $b) => $b->hasAttribute('checked'), iterator_to_array($slot->query('//input[@type="checkbox"]'))));
     }
 
     public function test_checkbox_group_chips_keep_native_boxes_and_max_reserves_a_live_row(): void

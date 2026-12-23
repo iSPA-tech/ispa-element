@@ -40,7 +40,7 @@ const announce = (status: string) => (status === 'finish' ? config.t('ispa.steps
 <template>
   <!-- Under 28rem the steps stack: the connector runs down from the icon instead of across. -->
   <div class="i-steps @container">
-    <ol class="m-0 flex list-none p-0 @max-[28rem]:flex-col">
+    <ol role="list" class="m-0 flex list-none p-0 @max-[28rem]:flex-col">
       <li
         v-for="(item, i) in items"
         :key="i"

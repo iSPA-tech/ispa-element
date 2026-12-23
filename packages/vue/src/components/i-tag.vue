@@ -6,6 +6,7 @@
   Docs: https://element.ispa.io/components/tag
 -->
 <script setup lang="ts">
+import { cssColor } from '@ispa-tech/element-core'
 import { computed, ref } from 'vue'
 import { useIspaConfig } from '../config'
 import { CLOSE_ICON } from '../icons'
@@ -13,7 +14,7 @@ import { CLOSE_ICON } from '../icons'
 defineOptions({ name: 'ITag' })
 
 const props = defineProps({
-  /** A state name, a palette name, or a CSS colour (`#1e3a8a`). */
+  /** A state name, a palette name, or an opaque hex or rgb colour (`#1e3a8a`). */
   color: { type: String, default: 'default' },
   /** End with a close button. */
   closable: { type: Boolean, default: false },
@@ -47,14 +48,14 @@ const TONES: Record<string, string> = {
   purple: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-400/10 dark:text-purple-400 dark:border-purple-400/20',
 }
 
-/** `#rgb`, `#rrggbb` or `rgb(r, g, b)` as three 0..255 channels, or null when the value is something else. */
+/** `#rgb`, `#rrggbb` or an opaque `rgb(r, g, b)` as three 0..255 channels, or null when the value is something else. */
 function channels(value: string): [number, number, number] | null {
   const hex = value.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i)?.[1]
   if (hex) {
     const full = hex.length === 3 ? hex.replace(/./g, '$&$&') : hex
     return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16)) as [number, number, number]
   }
-  const rgb = value.match(/^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i)
+  const rgb = value.match(/^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)\s*(?:[,/]\s*(?:1(?:\.0*)?|100%)\s*)?\)$/i)
   return rgb ? [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])] : null
 }
 /** WCAG relative luminance. */
@@ -65,15 +66,15 @@ function luminance([r, g, b]: [number, number, number]): number {
 
 /** A custom colour fills the tag. The text is black or white, whichever has more contrast: one of them always reaches 4.5:1. */
 const custom = computed(() => {
-  if (props.color in TONES) return null
-  const rgb = channels(props.color.trim())
+  const color = Object.hasOwn(TONES, props.color) ? undefined : cssColor(props.color)
+  const rgb = color ? channels(color) : null
   if (!rgb) return null
   const l = luminance(rgb)
   const onWhite = 1.05 / (l + 0.05)
   const onBlack = (l + 0.05) / 0.05
-  return { backgroundColor: props.color, borderColor: props.color, color: onWhite >= onBlack ? '#ffffff' : '#000000' }
+  return { backgroundColor: color, borderColor: color, color: onWhite >= onBlack ? '#ffffff' : '#000000' }
 })
-const tone = computed(() => (custom.value ? '' : (TONES[props.color] ?? TONES.default)))
+const tone = computed(() => (custom.value ? '' : Object.hasOwn(TONES, props.color) ? TONES[props.color] : TONES.default))
 
 // Layout note (not in the template: a comment at its root would make the root a fragment): `me-2` is the 8px
 // that 0.x tags keep after themselves, and pages rely on it.
@@ -82,7 +83,15 @@ const tone = computed(() => (custom.value ? '' : (TONES[props.color] ?? TONES.de
 const visible = ref(true)
 function close(event: MouseEvent) {
   emit('close', event)
-  if (!event.defaultPrevented) visible.value = false
+  if (event.defaultPrevented) return
+  // The button goes away with the tag, so the focus moves to the close button of the tag beside it.
+  const button = event.currentTarget as HTMLElement
+  if (document.activeElement === button) {
+    const all = [...(button.parentElement?.parentElement?.querySelectorAll<HTMLElement>(':scope > .i-tag > [data-part="close"]') ?? [])]
+    const at = all.indexOf(button)
+    ;(all[at + 1] ?? all[at - 1])?.focus()
+  }
+  visible.value = false
 }
 </script>
 

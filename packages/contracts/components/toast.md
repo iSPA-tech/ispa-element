@@ -92,11 +92,15 @@ when the host appears.
 
 - At most five show; a sixth removes the oldest.
 - The timer of a message stops while the pointer is over it or the focus is inside it, and continues with the
-  time that was left.
+  time that was left. The two are independent (the pointer leaving does not restart it while the focus is inside), and a
+  message replaced by key keeps them.
 - A message with an action stays at least 10 seconds (a longer duration is kept, `0` stays until dismissed), and it is
   never removed while the focus is inside it, so the button cannot leave while it is being reached.
 - Each message has a dismiss button. Escape dismisses the message that holds the focus. On a touch screen a
   swipe to the right dismisses.
+- While a modal dialog is open the host lives inside the dialog on top (as a manual popover, so the dialog's box neither moves
+  nor cuts it) and goes back when it closes. Everything outside an open modal dialog is covered and inert, so this is what
+  keeps a message raised by a failed save readable and its buttons usable. Escape on a message does not close the dialog.
 - Position: bottom right from 640px; full width along the bottom on a phone.
 - Focus is never lost: when the message that holds the focus is dismissed, the focus moves to the next message's
   dismiss button, or to the previous one. When none is left it returns to the element that had the focus before
@@ -106,6 +110,7 @@ when the host appears.
 
 The host keeps two hidden live regions. A new message is copied into the polite one, or into the assertive one
 when it is an error, so a screen reader announces errors at once and everything else when it is free.
+Several messages raised together are written one after the other, about 150ms apart, so each is announced.
 The visible messages are not live regions themselves; they stay reachable for reading and for their buttons.
 
 Do not put the only way to do something in a toast: it leaves. An Undo is fine when the page also offers one. The

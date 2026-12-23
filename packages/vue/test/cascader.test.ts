@@ -213,3 +213,30 @@ describe('ICascader', () => {
     expect(panel()!.querySelector('[data-part="empty"]')!.textContent).toBe('No data')
   })
 })
+
+it('Enter checks a highlighted branch with multiple, and keeps a path that is not loaded', async () => {
+  const v = ref<unknown[]>([[9, 91]])
+  const w = mountWith('<ICascader v-model="v" :options="options" :field-names="names" multiple />', { v })
+  await input(w).trigger('keydown', { key: 'ArrowDown' })
+  await input(w).trigger('keydown', { key: 'ArrowDown' })
+  await input(w).trigger('keydown', { key: 'Enter' })
+  await flushPromises()
+  expect(v.value).toEqual([[9, 91], [2]])
+})
+
+it('Backspace and Delete clear a single value, only with allowClear and no text', async () => {
+  for (const key of ['Backspace', 'Delete']) {
+    const v = ref<unknown>([3])
+    const w = mountWith('<ICascader v-model="v" :options="options" :field-names="names" show-search />', { v })
+    await input(w).setValue('h')
+    await input(w).trigger('keydown', { key })
+    expect(v.value).toEqual([3])
+    await input(w).setValue('')
+    await input(w).trigger('keydown', { key })
+    expect(v.value).toBeUndefined()
+  }
+  const kept = ref<unknown>([3])
+  const w = mountWith('<ICascader v-model="v" :options="options" :field-names="names" :allow-clear="false" />', { v: kept })
+  await input(w).trigger('keydown', { key: 'Backspace' })
+  expect(kept.value).toEqual([3])
+})

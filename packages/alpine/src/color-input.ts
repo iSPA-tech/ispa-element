@@ -99,7 +99,12 @@ export function ispaColorInput(options: ColorInputOptions = {}) {
     },
     onSwatchInput() {
       const hex = parseHex(swatch?.value ?? '')
-      if (hex !== null) set(hex)
+      if (hex !== null) set(hex, true)
+    },
+    /** The system picker closed: the page that listens to the box hears one `change`, not one for each step of a drag. */
+    onSwatchChange() {
+      this.onSwatchInput()
+      box?.dispatchEvent(new Event('change', { bubbles: true }))
     },
     pick(hex: string) {
       const next = parseHex(hex)

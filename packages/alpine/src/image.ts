@@ -1,4 +1,5 @@
 import { watchImage } from '@ispa-tech/element-core'
+import { INVISIBLE } from './classes.ts'
 
 /**
  * `x-data="ispaImage()"` on the wrapper of an `i-image` / `<x-ispa::image>`. Sets `data-state` on the wrapper
@@ -17,7 +18,8 @@ export function ispaImage() {
         root.dataset.state = state
         const fallback = root.querySelector<HTMLElement>('[data-part="fallback"]')
         if (fallback) fallback.hidden = state !== 'error'
-        img.hidden = state === 'error'
+        // Not `hidden`: a lazy picture without a box is never asked for again when its src changes.
+        img.classList.toggle(INVISIBLE, state === 'error')
       })
     },
     destroy() {

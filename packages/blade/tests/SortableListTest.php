@@ -37,7 +37,7 @@ BLADE);
         $help = $handles[0]->getAttribute('aria-describedby');
         $this->assertStringNotContainsString('__ISPA', $help);
         $this->assertSame($help, $handles[2]->getAttribute('aria-describedby'));
-        $this->assertSame('Press Space to pick up. Use the arrow keys to move, Space to drop, Escape to cancel.', trim($dom->query("//*[@id='{$help}']")->item(0)->textContent));
+        $this->assertSame('Press Space to pick up. Use the arrow keys to move, Space to drop, Escape to cancel. Or press one handle, then another, to move the item there.', trim($dom->query("//*[@id='{$help}']")->item(0)->textContent));
         $this->assertSame('assertive', $dom->query('//*[@data-part="live"]')->item(0)->getAttribute('aria-live'));
     }
 

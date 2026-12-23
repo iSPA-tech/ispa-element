@@ -1,7 +1,9 @@
 import Alpine from 'alpinejs'
-import { afterEach, describe, expect, it } from 'vitest'
+import './dialog-polyfill.ts'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { notificationQueue, notify, notifyMagic } from '../src/notification.ts'
 import { flush, mount } from './alpine.ts'
+import { confirmDialog } from '../src/confirm.ts'
 
 Alpine.magic('ispaNotify', () => notifyMagic)
 
@@ -70,15 +72,15 @@ describe('notify', () => {
   })
 
   it('leaves by itself after the duration and pauses while the pointer is on it', async () => {
+    // "Held" has a long enough life to be reached by the pointer on a busy machine, and is then held past it.
     notify.info({ message: 'Short', duration: 0.12 })
-    notify.info({ message: 'Held', duration: 0.12 })
+    notify.info({ message: 'Held', duration: 0.6 })
     await flush()
-    items()[1]!.dispatchEvent(new MouseEvent('mouseenter'))
-    await new Promise((resolve) => setTimeout(resolve, 200))
+    items().at(-1)!.dispatchEvent(new MouseEvent('mouseenter'))
+    await new Promise((resolve) => setTimeout(resolve, 750))
     expect(titles()).toEqual(['Held'])
     items()[0]!.dispatchEvent(new MouseEvent('mouseleave'))
-    await new Promise((resolve) => setTimeout(resolve, 250))
-    expect(items()).toHaveLength(0)
+    await vi.waitFor(() => expect(items()).toHaveLength(0), { timeout: 3000 })
   })
 
   it('makes the host again when the page was replaced under it', async () => {
@@ -88,5 +90,44 @@ describe('notify', () => {
     notify.info({ message: 'Two', duration: 0 })
     await flush()
     expect(titles()).toEqual(['One', 'Two'])
+  })
+
+  it('moves into the modal dialog on top and back, also when the dialog leaves the page', async () => {
+    notify.info({ message: 'First', duration: 0 })
+    await flush()
+    const el = document.querySelector<HTMLElement>('.i-notification')!
+    const home = el.parentNode
+    const dialog = document.createElement('dialog')
+    document.body.append(dialog)
+    dialog.setAttribute('open', '')
+    await flush()
+    expect(el.parentNode).toBe(dialog)
+    notify.error({ message: 'Could not save', duration: 0 })
+    await flush()
+    expect(dialog.querySelectorAll('[data-part="notification"]').length).toBeGreaterThan(0)
+    dialog.removeAttribute('open')
+    await flush()
+    expect(el.parentNode).toBe(home)
+    // `$ispaConfirm` removes its dialog in the same moment it closes.
+    const answer = confirmDialog({ content: 'Sure?' })
+    await flush()
+    expect(el.closest('dialog')).not.toBeNull()
+    document.querySelector<HTMLElement>('.i-confirm [data-part="cancel"]')!.click()
+    await answer
+    await flush()
+    expect(el.parentNode).toBe(home)
+    notify.info({ message: 'Still here', duration: 0 })
+    await flush()
+    expect(el.textContent).toContain('Still here')
+  })
+
+  it('a notification replaced by key while it holds the focus keeps it', async () => {
+    notify.info({ message: 'Deleted', key: 'k', duration: 0 })
+    await flush()
+    items()[0]!.querySelector<HTMLElement>('[data-part="dismiss"]')!.focus()
+    notify.success({ message: 'Restored', key: 'k', duration: 0 })
+    await flush()
+    expect(titles()).toEqual(['Restored'])
+    expect(items()[0]!.contains(document.activeElement)).toBe(true)
   })
 })

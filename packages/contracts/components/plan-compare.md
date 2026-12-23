@@ -44,10 +44,12 @@ each plan includes.
 
 - `plans`: `{ id, name, price, priceLabel?, period?, description?, highlight?, seatPrice?, ctaLabel?, ctaHref? }`.
   `price: null` shows `priceLabel` instead of a number (for "Contact us"). The highlighted plan gets a ring and a
-  "Recommended" badge.
+  "Recommended" badge. An `id` is a text or a number, and `price` and `seatPrice` can be numeric text ("29.00"), as an
+  API sends them. A whole price has no decimals, any other price has two. A `ctaHref` that would run code
+  (`javascript:`) is dropped, with its button.
 - `features`: `{ id, label, group? }`, in the order to show them. A `group` adds a heading row the first time it is
   seen, and a heading with no visible row under it is hidden.
-- `values`: `values[featureId][planId]` is `true` (a check), `false` or missing (a dash), or a string shown as text.
+- `values`: `values[featureId][planId]` is `true` (a check), `false` or missing (a dash), or a string or number shown as text.
   The check and the dash carry the words "Included" and "Not included" for screen readers.
 - `differencesOnly` hides the rows where every plan has the same value, so the plans' real differences stand out.
   Without JavaScript every row is shown. The hide is done by the component, not by the server.

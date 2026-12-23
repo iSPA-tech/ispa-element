@@ -273,4 +273,39 @@ class TableTest extends TestCase
         $this->assertStringContainsString('left:0px', str_replace(' ', '', $dom->query('//tr[@data-part="row"]/td')->item(0)->getAttribute('style')));
         $this->assertStringContainsString('width:180px', str_replace(' ', '', $dom->query('//col')->item(0)->getAttribute('style')));
     }
+
+    public function test_children_can_be_a_collection_and_records_without_a_key_get_their_own(): void
+    {
+        $rows = array_map(fn ($i) => ['name' => "n$i", 'children' => collect($i === 10 ? [['name' => 'kid']] : [])], range(0, 11));
+        $this->visit('/members?page=2');
+        $dom = $this->dom($this->table('', ['rows' => $rows]));
+        $keys = array_map(fn ($tr) => $tr->getAttribute('data-row-key'), iterator_to_array($dom->query('//tr[@data-part="row"]')));
+        $this->assertSame(['10', '10-0', '11'], $keys);
+    }
+
+    public function test_the_size_select_wins_over_the_page_size(): void
+    {
+        $rows = array_map(fn ($i) => ['uuid' => "k$i", 'name' => "n$i"], range(1, 60));
+        $count = fn (string $url, string $pagination) => $this->visitCount($url, $pagination, $rows);
+        $this->assertSame(50, $count('/m?per_page=50', "['pageSize' => 20, 'showSizeChanger' => true]"));
+        $this->assertSame(20, $count('/m', "['pageSize' => 20, 'showSizeChanger' => true]"));
+        // A size the select does not offer, or a table without the select, keeps `pageSize`.
+        $this->assertSame(20, $count('/m?per_page=5000', "['pageSize' => 20, 'showSizeChanger' => true]"));
+        $this->assertSame(20, $count('/m?per_page=50', "['pageSize' => 20]"));
+    }
+
+    private function visitCount(string $url, string $pagination, array $rows): int
+    {
+        $this->visit($url);
+
+        return $this->dom($this->table(':pagination="'.$pagination.'"', ['rows' => $rows]))->query('//tr[@data-part="row"]')->length;
+    }
+
+    public function test_the_sort_link_name_is_escaped_once(): void
+    {
+        $dom = $this->dom($this->table('', ['columns' => [['title' => 'Q&A', 'dataIndex' => 'name', 'key' => 'name', 'sorter' => true]]]));
+        $label = $dom->query('//a[@data-part="sorters"]')->item(0)->getAttribute('aria-label');
+        $this->assertStringContainsString('Q&A', $label);
+        $this->assertStringNotContainsString('&amp;', $label);
+    }
 }

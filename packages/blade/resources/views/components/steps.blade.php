@@ -33,7 +33,7 @@
     };
 @endphp
 <div {{ $attributes->class('i-steps @container') }}>
-    <ol class="m-0 flex list-none p-0 @max-[28rem]:flex-col">
+    <ol role="list" class="m-0 flex list-none p-0 @max-[28rem]:flex-col">
         @foreach ($steps as $i => $item)
             @php($state = $item['status'])
             <li class="group/step relative flex min-w-0 flex-1 flex-col last:flex-none" data-status="{{ $state }}" @if ($state === 'process' || ($i === (int) $current && $state === 'error')) aria-current="step" @endif>

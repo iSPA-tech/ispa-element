@@ -49,8 +49,9 @@ const innerPage = ref(1)
 const innerSize = ref(props.pageSize)
 watch(() => props.pageSize, (value) => (innerSize.value = value))
 const size = computed(() => innerSize.value)
-const current = computed(() => props.modelValue ?? innerPage.value)
 const pages = computed(() => pageCount(props.total, size.value))
+// A page past the end (records were removed) shows the last page.
+const current = computed(() => Math.min(Math.max(1, props.modelValue ?? innerPage.value), Math.max(1, pages.value)))
 const slots = computed(() => pageWindow(current.value, pages.value, props.showLessItems))
 const jump = computed(() => (props.showLessItems ? 3 : 5))
 const changer = computed(() => props.showSizeChanger ?? props.total > 50)
@@ -89,9 +90,9 @@ function changeSize(next: number) {
 const draft = ref(String(current.value))
 watch(current, (value) => (draft.value = String(value)))
 function commit() {
-  const typed = Number(draft.value)
-  if (draft.value.trim() === '' || Number.isNaN(typed)) draft.value = String(current.value)
-  else go(typed)
+  if (draft.value.trim() !== '') go(Number(draft.value))
+  // The field shows the page on screen, also when the typed one did not exist.
+  draft.value = String(current.value)
 }
 
 // Expressive layer: a ring that slides to the current page. Not rendered without the switch (the page's own ring is

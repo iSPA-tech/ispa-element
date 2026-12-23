@@ -17,7 +17,8 @@ const tokens = (classes: string | undefined) => (classes ?? '').split(/\s+/).fil
  * Space and Enter, because the control is a native button) toggles the value. The markup is in its final state;
  * on a change, each element inside swaps the classes in `data-class-on` and `data-class-off`, and an element with
  * `data-text-on` and `data-text-off` gets the matching text. Bind the value with `x-modelable="value"`; a
- * `change` event carries the new value in `detail`.
+ * `change` event carries the new value in `detail`. With a `name` the markup has an `input[data-part="input"]` that posts the
+ * value: it takes the text in its `data-on` or `data-off`.
  */
 export function ispaSwitch(options: SwitchOptions = {}) {
   const on = options.on ?? true
@@ -40,6 +41,8 @@ export function ispaSwitch(options: SwitchOptions = {}) {
     sync(this: Magics & { value: Value }) {
       const checked = this.value === on
       this.$el.querySelector('[role="switch"]')?.setAttribute('aria-checked', checked ? 'true' : 'false')
+      const input = this.$el.querySelector<HTMLInputElement>('[data-part="input"]')
+      if (input) input.value = (checked ? input.dataset.on : input.dataset.off) ?? ''
       for (const el of this.$el.querySelectorAll<HTMLElement>('[data-class-on], [data-class-off]')) {
         el.classList.remove(...tokens(checked ? el.dataset.classOff : el.dataset.classOn))
         el.classList.add(...tokens(checked ? el.dataset.classOn : el.dataset.classOff))

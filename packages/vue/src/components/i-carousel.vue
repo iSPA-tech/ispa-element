@@ -37,6 +37,10 @@ const viewport = useTemplateRef<HTMLElement>('viewport')
 const active = ref(props.modelValue)
 const total = ref(0)
 const playing = ref(false)
+const positions = ref(0)
+const status = ref('')
+// The visitor's pause outlives a rebuild (a slide added, a prop changed).
+let userPaused = false
 const endReached = ref(false)
 let carousel: Carousel | null = null
 
@@ -70,32 +74,50 @@ function build() {
   if (!el || !el.children.length) return
   carousel = createCarousel(el, {
     loop: props.loop,
-    autoplay: props.autoplay,
+    autoplay: props.autoplay && !userPaused,
     interval: props.interval,
+    start: active.value,
+    onLayout: measure,
     onChange(index) {
       active.value = index
       endReached.value = carousel?.atEnd ?? false
+      // Said only while nothing moves by itself.
+      status.value = playing.value ? '' : text('slide', 'Slide {n} of {total}', { n: index + 1, total: total.value })
       emit('update:modelValue', index)
       emit('change', index)
     },
   })
   playing.value = carousel.playing
+  active.value = carousel.index
+  measure()
 }
+function measure() {
+  positions.value = carousel?.positions ?? 0
+  endReached.value = carousel?.atEnd ?? false
+}
+watch(() => [props.loop, props.autoplay, props.interval], build)
 onMounted(syncSlides)
 onUpdated(syncSlides)
 onBeforeUnmount(() => carousel?.destroy())
 watch(
   () => props.modelValue,
   (value) => {
-    if (value !== active.value) {
-      carousel?.goTo(value)
-      active.value = Math.min(Math.max(value, 0), Math.max(total.value - 1, 0))
+    if (value === active.value) return
+    if (!carousel) {
+      active.value = value
+      return
     }
+    const before = carousel.index
+    carousel.goTo(value)
+    active.value = carousel.index
+    // A position the strip cannot reach and that moved nothing: the model is told where the strip is.
+    if (carousel.index === before && value !== before) emit('update:modelValue', before)
   },
 )
 
 function onKey(event: KeyboardEvent) {
-  if (!carousel) return
+  // Keys typed in a field, a select or a slider inside a slide are theirs.
+  if (!carousel || event.target !== event.currentTarget) return
   const last = total.value - 1
   if (event.key === 'ArrowRight') carousel.next()
   else if (event.key === 'ArrowLeft') carousel.prev()
@@ -106,6 +128,7 @@ function onKey(event: KeyboardEvent) {
 }
 function togglePlay() {
   if (!carousel) return
+  userPaused = playing.value
   if (playing.value) carousel.pause()
   else carousel.play()
   playing.value = carousel.playing
@@ -123,7 +146,6 @@ const arrow =
       ref="viewport"
       data-part="viewport"
       tabindex="0"
-      :aria-live="autoplay && playing ? 'off' : 'polite'"
       class="relative flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus [&::-webkit-scrollbar]:hidden"
       :class="widths"
       :style="aspect ? { '--carousel-aspect': aspect } : undefined"
@@ -131,6 +153,7 @@ const arrow =
     >
       <slot />
     </div>
+    <span class="sr-only" :aria-live="autoplay && playing ? 'off' : 'polite'" aria-atomic="true" data-part="status">{{ status }}</span>
     <template v-if="hasControls">
       <template v-if="arrows">
         <button type="button" data-part="previous" :class="[arrow, 'left-2']" :aria-label="text('prev', 'Previous slide')" :disabled="atStart" @click="carousel?.prev()">
@@ -143,7 +166,7 @@ const arrow =
       <div v-if="dots || autoplay" class="mt-3 flex items-center justify-center gap-3">
         <div v-if="dots" class="flex items-center gap-2">
           <button
-            v-for="n in total"
+            v-for="n in positions"
             :key="n"
             type="button"
             data-part="dot"
@@ -159,7 +182,6 @@ const arrow =
           type="button"
           data-part="pause"
           class="grid size-7 place-items-center rounded-full text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:hidden"
-          :aria-pressed="paused ? 'true' : 'false'"
           :aria-label="paused ? text('play', 'Start autoplay') : text('pause', 'Pause autoplay')"
           @click="togglePlay"
         >

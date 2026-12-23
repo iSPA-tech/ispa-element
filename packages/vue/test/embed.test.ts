@@ -172,3 +172,14 @@ describe('IEmbed: other pages and bad addresses', () => {
     expectContract(IEmbed, 'embed')
   })
 })
+
+describe('IEmbed: a new address', () => {
+  it('goes back to the facade, and a Vimeo frame may autoplay', async () => {
+    const w = mountEmbed()
+    await w.get('[data-part="facade"]').trigger('click')
+    await w.setProps({ src: 'https://vimeo.com/76979871' })
+    expect(w.find('iframe').exists()).toBe(false)
+    await w.get('[data-part="facade"]').trigger('click')
+    expect(w.get('iframe').attributes('allow')).toContain('autoplay')
+  })
+})

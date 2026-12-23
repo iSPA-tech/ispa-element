@@ -95,6 +95,8 @@ watch(
       if (el && panel) stopAnchor = anchorTo(el, panel, { placement: props.placement, offset: 8 })
       // The focus starts on OK, so Enter confirms.
       button('ok')?.focus()
+      // OK is disabled: the panel takes the focus, so Escape and Tab still reach it.
+      if (panel && !panel.contains(document.activeElement)) panel.focus()
     } else {
       document.removeEventListener('pointerdown', onOutside, true)
       loading.value = false
@@ -115,6 +117,8 @@ onBeforeUnmount(() => {
 
 function onKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape') {
+    // Prevented as well as stopped: the browser would otherwise also cancel the dialog around the trigger.
+    event.preventDefault()
     event.stopPropagation()
     set(false)
     trigger()?.focus()
@@ -151,6 +155,8 @@ async function ok(event: MouseEvent) {
   } catch {
     // The page reports its own error. The question was answered, so the popconfirm closes either way.
   }
+  // Closed while it waited: the person has moved on, and so has the focus.
+  if (!shown.value) return
   set(false)
   trigger()?.focus()
 }
@@ -162,9 +168,10 @@ async function ok(event: MouseEvent) {
     <div
       v-if="shown"
       :ref="setPanel"
-      class="i-popconfirm fixed top-0 left-0 z-2100 w-max max-w-xs animate-fade-in rounded-lg bg-surface p-3 text-sm text-ink shadow-lg inset-ring inset-ring-border"
+      class="i-popconfirm fixed top-0 left-0 z-2100 w-max max-w-xs animate-fade-in rounded-lg bg-surface p-3 text-sm text-ink shadow-lg inset-ring inset-ring-border outline-none"
       :class="[PANEL_POP, GLASS]"
       role="dialog"
+      tabindex="-1"
       :aria-labelledby="ids.title"
       :aria-describedby="hasDescription ? ids.description : undefined"
       v-bind="$attrs"

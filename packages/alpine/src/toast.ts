@@ -1,4 +1,5 @@
-import { CLOSE_ICON, STATUS_ICONS, createToastQueue, runToastAction, type Toast, type ToastAction, type ToastQueue, type ToastVariant } from '@ispa-tech/element-core'
+import { CLOSE_ICON, STATUS_ICONS, createAnnouncer, createToastQueue, runToastAction, type Toast, type ToastAction, type ToastHold, type ToastQueue, type ToastVariant } from '@ispa-tech/element-core'
+import { followDialogs } from './message-host.ts'
 import type { Magics } from './types.ts'
 
 /** The object form of a toast call. */
@@ -65,6 +66,8 @@ export function ispaToast() {
   const queue = toastQueue()
   let host: HTMLElement | null = null
   let unsubscribe: (() => void) | null = null
+  let stopFollowing: (() => void) | null = null
+  let announcers: Record<'polite' | 'assertive', ReturnType<typeof createAnnouncer>> | null = null
   // Where the focus was before it entered the stack.
   let returnTo: HTMLElement | null = null
   // What has been announced, by toast id, so a message is announced once and again only when it is replaced.
@@ -73,6 +76,8 @@ export function ispaToast() {
 
   const items = () => Array.from(host?.querySelectorAll<HTMLElement>('[data-part="toast"]') ?? [])
 
+  const holdsFocus = (id: string) => items().some((el) => el.dataset.id === id && el.contains(document.activeElement))
+
   return {
     list: [] as Toast<string>[],
     polite: '',
@@ -80,16 +85,22 @@ export function ispaToast() {
 
     init(this: Magics & State) {
       host = this.$el
+      announcers = { polite: createAnnouncer((text) => (this.polite = text)), assertive: createAnnouncer((text) => (this.assertive = text)) }
+      stopFollowing = followDialogs(host, () => {
+        for (const item of this.list) if (!holdsFocus(item.id)) queue.resume(item.id, 'focus')
+      })
       unsubscribe = queue.subscribe((next) => {
-        // Read before the list changes: the message that holds the focus and is about to leave.
-        const active = host?.ownerDocument.activeElement ?? null
-        const at = items().findIndex((el) => el.contains(active))
-        const leaving = at >= 0 && !next.some((t) => t.id === this.list[at]?.id) ? at : -1
+        // Read before the list changes: the message that holds the focus.
+        const at = this.list.findIndex((t) => holdsFocus(t.id))
+        const id = this.list[at]?.id
         this.list = next
-        if (leaving >= 0) {
+        if (id !== undefined) {
           void this.$nextTick(() => {
-            // The message that took the place, else the one before, else where the focus came from.
-            const target = next[leaving] ?? next[leaving - 1]
+            // The message itself (replaced by key, and its focused button is gone), else the one that took the place,
+            // else the one before, else where the focus came from.
+            const same = next.find((t) => t.id === id)
+            if (same && holdsFocus(id)) return
+            const target = same ?? next[at] ?? next[at - 1]
             if (target) {
               // Matched by dataset, not by a selector: an id is a caller's key and may hold any character.
               items().find((el) => el.dataset.id === target.id)?.querySelector<HTMLElement>('[data-part="dismiss"]')?.focus()
@@ -105,14 +116,7 @@ export function ispaToast() {
         for (const item of next) {
           if (announced.get(item.id) === item.content) continue
           announced.set(item.id, item.content)
-          const region = item.variant === 'danger' ? 'assertive' : 'polite'
-          if (this[region] === item.content) {
-            // The same words again: empty the region first, or nothing is announced.
-            this[region] = ''
-            void this.$nextTick(() => {
-              this[region] = item.content
-            })
-          } else this[region] = item.content
+          announcers?.[item.variant === 'danger' ? 'assertive' : 'polite'].say(item.content)
         }
       })
     },
@@ -120,6 +124,10 @@ export function ispaToast() {
     destroy() {
       unsubscribe?.()
       unsubscribe = null
+      stopFollowing?.()
+      announcers?.polite.stop()
+      announcers?.assertive.stop()
+      stopFollowing = announcers = null
       host = returnTo = null
     },
 
@@ -132,8 +140,9 @@ export function ispaToast() {
       if (item.action) runToastAction(item.action)
       queue.dismiss(item.id)
     },
-    pause: (id: string) => queue.pause(id),
-    resume: (id: string) => queue.resume(id),
+    /** Stop the timer of a message while the pointer (the default) or the `focus` is on it; each holds it on its own. */
+    pause: (id: string, reason?: ToastHold) => queue.pause(id, reason),
+    resume: (id: string, reason?: ToastHold) => queue.resume(id, reason),
 
     onFocusIn(event: FocusEvent) {
       const from = event.relatedTarget

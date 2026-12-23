@@ -62,6 +62,18 @@ describe('cascader', () => {
     expect(checkState(n, [[1, 11]], findNode(n, [1])!)).toBe('checked') // the disabled leaf does not count
   })
 
+  it('a disabled branch disables everything under it', () => {
+    const n = buildNodes([{ value: 'a', label: 'North', children: [{ value: 'b', label: 'Closed', disabled: true, children: [{ value: 'b1', label: 'Town one' }] }, { value: 'c', label: 'Open town' }] }])
+    expect(searchNodes(n, 'town one').map((x) => x.disabled)).toEqual([true])
+    expect(toggleChecked(n, [], n[0]!)).toEqual([['a', 'c']])
+    expect(checkState(n, [['a', 'c']], n[0]!)).toBe('checked')
+  })
+
+  it('toggleChecked keeps a path whose options are not loaded', () => {
+    const n = nodes()
+    expect(toggleChecked(n, [[9, 91], [3]], findNode(n, [2])!)).toEqual([[9, 91], [2], [3]])
+  })
+
   it('pathKey tells 1 and "1" apart', () => {
     expect(pathKey([1, 2])).not.toBe(pathKey(['1', 2]))
   })

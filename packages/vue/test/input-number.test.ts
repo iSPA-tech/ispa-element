@@ -162,4 +162,29 @@ describe('IInputNumber', () => {
   it('input-number matches its contract', () => {
     expectContract(IInputNumber, 'input-number')
   })
+
+  it('a value the page resets while the field has the focus replaces the text and does not come back on blur', async () => {
+    const value = ref<number | null>(null)
+    const w = mount({ components: { IInputNumber }, setup: () => ({ value }), template: '<IInputNumber v-model="value" :precision="2" />' }, { attachTo: document.body })
+    wrappers.push(w)
+    const input = w.get<HTMLInputElement>('input')
+    await input.trigger('focus')
+    // Typed text stays as typed, also when it is not yet in its final form.
+    await input.setValue('5.0')
+    expect(value.value).toBe(5)
+    expect(input.element.value).toBe('5.0')
+    value.value = null
+    await nextTick()
+    expect(input.element.value).toBe('')
+    await input.trigger('blur')
+    expect(value.value).toBeNull()
+  })
+
+  it('rounds numbers that are written with an exponent', async () => {
+    const w = mountNumber({ precision: 2 })
+    await type(w, '0.0000001')
+    await field(w).trigger('blur')
+    expect(last(w)).toBe(0)
+    expect(field(w).element.value).toBe('0.00')
+  })
 })

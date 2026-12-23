@@ -27,7 +27,7 @@
     $auto = $ratio === 'auto';
     $boxClass = $auto ? 'h-(--embed-height)' : ($boxes[$ratio] ?? 'aspect-video');
     $pixels = is_numeric($height) && (int) $height > 0 ? (int) $height : 360;
-    $allow = $kind === 'youtube' ? 'autoplay; encrypted-media; picture-in-picture; fullscreen' : '';
+    $allow = $video ? 'autoplay; encrypted-media; picture-in-picture; fullscreen' : '';
     $frameClass = 'absolute inset-0 size-full border-0';
 @endphp
 @if ($embed['src'] !== '')

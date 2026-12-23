@@ -119,3 +119,16 @@ describe('IOtpInput', () => {
     expectContract(IOtpInput, 'otp-input')
   })
 })
+
+it('complete fires again for the same code after the page cleared it', async () => {
+  const w = mountO({ modelValue: '' })
+  await type(w, '123456')
+  await w.setProps({ modelValue: '123456' })
+  await w.setProps({ modelValue: '' })
+  await type(w, '123456')
+  expect(w.emitted('complete')).toEqual([['123456'], ['123456']])
+  // A full code set by the page is not a code the person finished.
+  await w.setProps({ modelValue: '654321' })
+  await type(w, '654321')
+  expect(w.emitted('complete')).toHaveLength(2)
+})

@@ -30,7 +30,8 @@ gate: [light, dark, 375px, keyboard, axe, no-console-errors]
 # Menu
 
 Put `i-menu-item` and `i-menu-divider` elements in the slot. The menu reads them in order, so `v-for` and `v-if`
-work. The item key is the Vue `key` of the element.
+work. The item key is the Vue `key` of the element (`key` in Blade). An item without one gets `item_<position>`, counted
+from 0 over the items and dividers; Vue itself gives an element with `v-if` a key.
 
 `click` gives `{ key, keyPath, domEvent }` (`keyPath` is `[key]`; there are no sub menus, and
 no `item`). `select` and `update:selectedKeys` fire when `selectable` is on and an item is chosen.

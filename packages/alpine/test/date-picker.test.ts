@@ -254,3 +254,97 @@ it('a month picker starts on the month grid and posts the first day', async () =
     expect(visible(host).value).toBe('2026-03')
   })
 })
+
+describe('the keyboard through the panel, and typed text', () => {
+  const press = (name: string, init: KeyboardEventInit = {}) => {
+    const event = new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true, ...init })
+    document.activeElement!.dispatchEvent(event)
+    return event
+  }
+  const part = () => (document.activeElement as HTMLElement).dataset.part
+  const leave = (el: HTMLElement, to: HTMLElement | null = null) => el.dispatchEvent(new FocusEvent('blur', { relatedTarget: to }))
+  const outside = () => document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+
+  it('Tab and Shift+Tab go through the panel; leaving it closes the panel with the focus on the field', async () => {
+    const host = await mount(single({}, '2026-12-14'))
+    const input = visible(host)
+    input.focus()
+    press('ArrowDown')
+    await flush()
+    expect(document.activeElement).toBe(cell(host, '2026-12-14'))
+    const back = Array.from({ length: 6 }, () => (press('Tab', { shiftKey: true }), part()))
+    expect(back).toEqual(['next-year', 'next-month', 'year', 'month', 'prev-month', 'prev-year'])
+    // The month button leaves with its press, so the focus goes into the month grid.
+    press('Tab')
+    press('Tab')
+    ;(document.activeElement as HTMLElement).click()
+    await flush()
+    expect((document.activeElement as HTMLElement).dataset.month).toBe('2026-12')
+    press('Tab')
+    expect(part()).toBe('today')
+    expect(panelOf(host).hidden).toBe(false)
+    const last = press('Tab')
+    expect(last.defaultPrevented).toBe(false)
+    expect(document.activeElement).toBe(input)
+    expect(panelOf(host).hidden).toBe(true)
+  })
+
+  it('text typed while the panel is open is read when the field is left, by Tab or by a press outside', async () => {
+    for (const away of [() => press('Tab'), outside]) {
+      const host = await mount(single({}, '2026-12-14'))
+      const input = visible(host)
+      input.focus()
+      await open(host)
+      input.value = '2026-12-20'
+      away()
+      leave(input)
+      expect(input.value).toBe('2026-12-20')
+      expect(hidden(host).map((h) => h.value)).toEqual(['2026-12-20'])
+      host.remove()
+    }
+    // Escape does not commit.
+    const host = await mount(single({}, '2026-12-14'))
+    visible(host).focus()
+    await open(host)
+    visible(host).value = '2026-12-20'
+    press('Escape')
+    expect(hidden(host).map((h) => h.value)).toEqual(['2026-12-14'])
+  })
+
+  it('a range is typed field by field, with the panel closed or open', async () => {
+    for (const opened of [false, true]) {
+      const host = await mount(range({}))
+      const [start, end] = [...host.querySelectorAll<HTMLInputElement>('input[data-part]')].filter((i) => i.type === 'text') as [HTMLInputElement, HTMLInputElement]
+      start.focus()
+      if (opened) await open(host)
+      start.value = '2026-12-01'
+      if (opened) press('Tab')
+      leave(start, end)
+      expect(start.value).toBe('2026-12-01')
+      expect(hidden(host).map((h) => h.value)).toEqual(['', ''])
+      end.value = '2026-12-09'
+      leave(end)
+      expect(hidden(host).map((h) => h.value)).toEqual(['2026-12-01', '2026-12-09'])
+      host.remove()
+    }
+  })
+
+  it('reads typed text as leniently as the Vue picker', async () => {
+    const host = await mount(single({ format: 'M/D/YYYY' }))
+    const input = visible(host)
+    input.value = '01/05/2026'
+    leave(input)
+    expect(input.value).toBe('1/5/2026')
+    expect(hidden(host)[0]!.value).toBe('2026-01-05')
+  })
+
+  it('range: the end chosen first is kept when the start follows', async () => {
+    const host = await mount(range({}))
+    await open(host, 'input[data-part="end"]')
+    const month = host.querySelector<HTMLElement>('[role="gridcell"][tabindex="0"]')!.dataset.date!.slice(0, 7)
+    cell(host, `${month}-20`).click()
+    cell(host, `${month}-05`).click()
+    await flush()
+    expect(hidden(host).map((h) => h.value)).toEqual([`${month}-05`, `${month}-20`])
+  })
+})

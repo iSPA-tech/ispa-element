@@ -51,12 +51,13 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
   let locale = 'en-US'
   let committed: Pair = [null, null]
   let pending: Pair = [null, null]
+  // One end typed while the other is still missing: it stays in its field, with no value yet, until the other end is known.
+  let typed: Pair | null = null
   let active = 0
   let stopListening: Array<() => void> = []
 
   const show = (d: Date | null) => (d ? formatDate(d, format, locale) : '')
-  const read = (text: unknown, fmt: string): Date | null => readFormatted(text, fmt, locale)
-  const readValue = (v: unknown): Date | null => read(v, valueFormat) ?? read(v, format)
+  const readValue = (v: unknown): Date | null => readFormatted(v, valueFormat) ?? readFormatted(v, format)
   const toPair = (model: unknown): Pair => {
     const list = Array.isArray(model) ? model : [model]
     return [readValue(list[0]), count === 2 ? readValue(list[1]) : null]
@@ -68,7 +69,7 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
   }
   const sameModel = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null)
   const isOpen = () => shell.isOpen()
-  const shown = (): Pair => (isOpen() ? pending : committed)
+  const shown = (): Pair => (isOpen() ? pending : (typed ?? committed))
 
   function paint() {
     const pair = shown()
@@ -91,6 +92,8 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
   function commit(pair: Pair | null) {
     if (!pair) committed = [null, null]
     else committed = range && pair[0] && pair[1] && seconds(pair[0]) > seconds(pair[1]) ? [pair[1], pair[0]] : pair
+    pending = [...committed]
+    typed = null
     const model = modelOf(committed)
     self.model = model
     paint()
@@ -104,29 +107,31 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
       // Emptying every field clears the value (the keyboard way to clear); emptying one goes back.
       if (allowClear && !others) {
         commit(null)
-        pending = [null, null]
         return
       }
     } else {
-      const date = read(raw, format)
+      const date = readFormatted(raw, format)
       if (date) {
         const next: Pair = [...shown()]
         next[i] = date
         if (count === 1 || (next[0] && next[1])) {
           commit(next)
-          pending = [...committed]
-        } else pending = next
+        } else typed = pending = next
       }
     }
     paint()
   }
   const changedText = (i: number) => shell.inputs[i]!.value.trim() !== show(shown()[i] ?? null)
+  const readChanged = () => shell.inputs.forEach((_, i) => changedText(i) && readText(i))
 
   function confirm() {
     if (!pending[active]) return
     if (range && active === 0) {
+      // By keyboard the focus goes to the columns of the end (OK is off until a time is chosen in them).
+      const focused = shell.panel.contains(document.activeElement)
       active = 1
       paint()
+      if (focused) columns?.focus()
       return
     }
     if (range && !pending[0]) return
@@ -149,9 +154,10 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
       committed = toPair(this.model)
       const created = createShell(root, {
         disabled,
+        onLeave: readChanged,
         onToggle(open) {
           if (open) {
-            pending = [...committed]
+            pending = [...(typed ?? committed)]
             columns?.update(pending[active] ?? null)
           }
           paint()
@@ -159,7 +165,6 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
         },
         onClear() {
           commit(null)
-          pending = [null, null]
           shell.close(true)
         },
       })
@@ -200,7 +205,7 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
         })
         listen(input, 'blur', (event: FocusEvent) => {
           if (shell.panel.contains(event.relatedTarget as Node | null)) return
-          if (!isOpen() && changedText(i)) readText(i)
+          if (changedText(i)) readText(i)
         })
       })
       const now = shell.panel.querySelector<HTMLElement>('[data-part="now"]')
@@ -218,6 +223,7 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
         if (sameModel(value, modelOf(committed))) return
         committed = toPair(value)
         pending = [...committed]
+        typed = null
         paint()
       })
     },

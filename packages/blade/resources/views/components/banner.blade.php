@@ -29,6 +29,9 @@
     $list = array_values(array_map('strval', array_filter(is_iterable($messages) ? [...$messages] : [], fn ($m) => is_scalar($m) && (string) $m !== '')));
     $rotates = count($list) > 1;
     $settings = ['key' => (string) $storageKey, 'days' => max(0, (int) $dismissFor), 'variant' => $kind];
+    if ($modelValue === false) {
+        $settings['open'] = false;
+    }
     if ($rotates) {
         $settings += ['messages' => $list, 'interval' => max(1000, (int) $interval)];
     }

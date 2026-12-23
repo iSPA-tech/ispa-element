@@ -10,8 +10,8 @@ export type NamePath = NameSegment | NameSegment[]
 
 /**
  * A validation rule in the form item's shape, which is async-validator's rule with `trigger` and `warningOnly` added.
- * `validator(rule, value, callback)` may call the callback or return a promise; a rejected promise's reason (a
- * string or an Error) is the message.
+ * `validator(rule, value, callback)` may call the callback, return a promise (a rejected promise's reason, a string or an
+ * Error, is the message), or answer at once: `true` passes; `false`, an Error or a list of errors fails.
  */
 export type FormRule = Omit<RuleItem, 'validator' | 'message'> & {
   message?: string
@@ -20,7 +20,37 @@ export type FormRule = Omit<RuleItem, 'validator' | 'message'> & {
   validator?: (rule: FormRule, value: unknown, callback: (error?: string | Error) => void) => unknown
 }
 
-export type ValidateMessages = { required?: string; default?: string }
+/**
+ * The texts of the built-in rules, as `packages/contracts/components/form.md` lists them. `${label}` is the field; the other
+ * names in braces are the values of the rule.
+ */
+export const RULE_MESSAGES = {
+  email: '${label} is not a valid email',
+  url: '${label} is not a valid url',
+  number: '${label} is not a number',
+  integer: '${label} is not an integer',
+  date: '${label} is not a date',
+  whitespace: '${label} cannot be empty',
+  enum: '${label} must be one of ${values}',
+  pattern: '${label} value ${value} does not match pattern ${pattern}',
+  'string-len': '${label} must be exactly ${len} characters',
+  'string-min': '${label} must be at least ${min} characters',
+  'string-max': '${label} cannot be longer than ${max} characters',
+  'string-range': '${label} must be between ${min} and ${max} characters',
+  'number-len': '${label} must equal ${len}',
+  'number-min': '${label} cannot be less than ${min}',
+  'number-max': '${label} cannot be greater than ${max}',
+  'number-range': '${label} must be between ${min} and ${max}',
+  'array-len': '${label} must be exactly ${len} in length',
+  'array-min': '${label} cannot be less than ${min} in length',
+  'array-max': '${label} cannot be greater than ${max} in length',
+  'array-range': '${label} must be between ${min} and ${max} in length',
+}
+export type RuleMessageKey = keyof typeof RULE_MESSAGES
+
+/** Texts that replace the defaults: a page passes its own language here. */
+export type ValidateMessages = { required?: string; default?: string } & Partial<Record<RuleMessageKey, string>>
+type Messages = Required<ValidateMessages>
 
 export type RuleResult = { errors: string[]; warnings: string[] }
 
@@ -72,26 +102,54 @@ export function rulesForTrigger(rules: FormRule[], trigger: string | undefined, 
 
 const toArray = <T>(value: T | T[]): T[] => (Array.isArray(value) ? value : [value])
 
-const fill = (template: string, values: Record<string, string>) => template.replace(/\$\{(\w+)\}/g, (_, key: string) => values[key] ?? '')
+const fill = (template: string, values: Record<string, unknown>) => template.replace(/\$\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ''))
 
-/** The validator wrapper: a validator may answer through the callback or with a promise, not both. */
-function wrapValidator(rule: FormRule): RuleItem {
+/** Our texts in the shape async-validator wants: it calls each one with the field and the values of the failed rule. */
+function libraryMessages(messages: Messages) {
+  const text = (key: RuleMessageKey, ...names: string[]) => (label: string, ...values: unknown[]) => fill(messages[key], { label, ...Object.fromEntries(names.map((name, i) => [name, values[i]])) })
+  const sizes = (type: 'string' | 'number' | 'array') => ({ len: text(`${type}-len`, 'len'), min: text(`${type}-min`, 'min'), max: text(`${type}-max`, 'max'), range: text(`${type}-range`, 'min', 'max') })
+  return {
+    required: messages.required,
+    default: messages.default,
+    whitespace: text('whitespace'),
+    enum: text('enum', 'values'),
+    types: { email: text('email'), url: text('url'), number: text('number'), integer: text('integer'), date: text('date') },
+    string: sizes('string'),
+    number: sizes('number'),
+    array: sizes('array'),
+    pattern: { mismatch: text('pattern', 'value', 'pattern') },
+  }
+}
+
+/** The validator wrapper: a validator may answer through the callback, with a promise, or with its return value. */
+function wrapValidator(rule: FormRule, messages: Messages): RuleItem {
   const { trigger: _trigger, warningOnly: _warningOnly, validator, ...rest } = rule
   if (!validator) return rest as RuleItem
   return {
     ...(rest as RuleItem),
     validator: (_rule, value, callback) => {
       let promised = false
-      const result = validator(rule, value, (error) => Promise.resolve().then(() => !promised && callback(error as never)))
+      let called = false
+      // Returns nothing: `(rule, value, callback) => callback('Bad')` must not look like a returned promise.
+      const result = validator(rule, value, (error) => {
+        called = true
+        void Promise.resolve().then(() => !promised && callback(error as never))
+      })
       promised = !!result && typeof (result as Promise<unknown>).then === 'function'
       if (promised) (result as Promise<unknown>).then(() => callback(), (error: unknown) => callback((error as never) || ' '))
+      else if (called) return
+      else if (result === true) callback()
+      else if (result === false) callback(messages.default)
+      else if (result instanceof Error) callback(result.message || messages.default)
+      else if (Array.isArray(result)) callback(result as never)
     },
   }
 }
 
-async function runRule(value: unknown, rule: FormRule, messages: Required<ValidateMessages>, variables: Record<string, string>): Promise<string[]> {
-  const schema = new Schema({ field: wrapValidator(rule) })
-  schema.messages({ required: messages.required, default: messages.default } as never)
+async function runRule(value: unknown, rule: FormRule, messages: Messages, variables: Record<string, string>, label: string | undefined): Promise<string[]> {
+  // `fullField` is the name the built-in messages use.
+  const schema = new Schema({ field: { ...wrapValidator(rule, messages), ...(label ? { fullField: label } : {}) } })
+  schema.messages(libraryMessages(messages) as never)
   try {
     await schema.validate({ field: value }, { suppressWarning: true } as never)
     return []
@@ -105,7 +163,8 @@ async function runRule(value: unknown, rule: FormRule, messages: Required<Valida
 /**
  * Run rules on one value. Without `validateFirst` every rule runs and every message is returned; with it, rules run
  * in order and stop at the first error. Messages of `warningOnly` rules are warnings, not errors.
- * `${label}` and `${name}` in a message are replaced.
+ * `${label}` and `${name}` in a message are replaced. The built-in messages name the field by its label ("field" without one);
+ * `messages` replaces their texts.
  */
 export async function validateValue(
   value: unknown,
@@ -114,19 +173,19 @@ export async function validateValue(
 ): Promise<RuleResult> {
   const name = nameKey(options.name ?? '')
   const variables = { label: options.label || name, name }
-  const messages = { required: 'Please enter ${label}', default: 'Field validation error for ${label}', ...options.messages }
+  const messages = { required: 'Please enter ${label}', default: 'Field validation error for ${label}', ...RULE_MESSAGES, ...options.messages }
   // Warnings run last.
   const ordered = [...rules].sort((a, b) => Number(!!a.warningOnly) - Number(!!b.warningOnly))
   const outcome: RuleResult = { errors: [], warnings: [] }
   const add = (rule: FormRule, found: string[]) => (rule.warningOnly ? outcome.warnings : outcome.errors).push(...found)
   if (options.validateFirst) {
     for (const rule of ordered) {
-      const found = await runRule(value, rule, messages, variables)
+      const found = await runRule(value, rule, messages, variables, options.label)
       add(rule, found)
       if (found.length && !rule.warningOnly) break
     }
   } else {
-    const all = await Promise.all(ordered.map((rule) => runRule(value, rule, messages, variables)))
+    const all = await Promise.all(ordered.map((rule) => runRule(value, rule, messages, variables, options.label)))
     all.forEach((found, i) => add(ordered[i]!, found))
   }
   return outcome

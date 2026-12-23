@@ -39,9 +39,10 @@
     <div
         id="{{ $id }}"
         role="dialog"
+        tabindex="-1"
         aria-labelledby="{{ $id }}-title"
         @if ($hasDescription) aria-describedby="{{ $id }}-description" @endif
-        class="fixed top-0 left-0 z-2100 w-max max-w-xs animate-fade-in rounded-lg bg-surface p-3 text-sm text-ink shadow-lg inset-ring inset-ring-border expressive:animate-pop-in expressive:[animation-duration:160ms] expressive:data-[placement^=top]:origin-bottom expressive:data-[placement^=bottom]:origin-top expressive:data-[placement^=left]:origin-right expressive:data-[placement^=right]:origin-left depth:bg-glass depth:backdrop-blur-md depth:inset-ring-glass-line depth:shadow-lift"
+        class="fixed top-0 left-0 z-2100 w-max max-w-xs animate-fade-in rounded-lg bg-surface p-3 text-sm text-ink shadow-lg inset-ring inset-ring-border outline-none expressive:animate-pop-in expressive:[animation-duration:160ms] expressive:data-[placement^=top]:origin-bottom expressive:data-[placement^=bottom]:origin-top expressive:data-[placement^=left]:origin-right expressive:data-[placement^=right]:origin-left depth:bg-glass depth:backdrop-blur-md depth:inset-ring-glass-line depth:shadow-lift"
         data-part="panel"
         @if (! $shown) hidden @endif
     >

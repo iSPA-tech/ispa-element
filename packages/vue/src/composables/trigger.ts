@@ -26,6 +26,9 @@ export function useTriggerElement(onChange: (el: HTMLElement | null, previous: H
   const instance = getCurrentInstance()
   let current: HTMLElement | null = null
   let unmounted = false
+  // Whether the control was in the span at the last render, and whether it held the focus when that changed.
+  let wrapped: boolean | null = null
+  let refocus = false
 
   function resolve() {
     if (unmounted) return
@@ -44,6 +47,9 @@ export function useTriggerElement(onChange: (el: HTMLElement | null, previous: H
     const previous = current
     current = found
     onChange(found, previous)
+    // Going into the span or out of it renders the control again, which drops the focus: give it to what took the place.
+    if (refocus && found && document.activeElement === document.body) found.focus({ preventScroll: true })
+    refocus = false
   }
 
   // The slot content can change without this component rendering again (a v-if inside the slot), so the lookup
@@ -53,7 +59,9 @@ export function useTriggerElement(onChange: (el: HTMLElement | null, previous: H
     const nodes = (context.slots.default?.() ?? []) as VNode[]
     if (!options.wrapDisabled) return nodes
     const first = flatten(nodes).find((node) => typeof node.type !== 'symbol')
-    const disabled = first?.props && (isOn(first.props.disabled) || isOn(first.props.loading))
+    const disabled = first?.props && isOn(first.props.disabled)
+    if (wrapped !== null && wrapped !== !!disabled) refocus = !!current?.contains(document.activeElement)
+    wrapped = !!disabled
     return disabled ? h('span', { class: 'inline-flex cursor-not-allowed', tabindex: 0, 'data-part': 'trigger' }, nodes) : nodes
   }
 

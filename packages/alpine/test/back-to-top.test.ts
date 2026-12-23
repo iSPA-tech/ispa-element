@@ -59,7 +59,7 @@ describe('ispaBackToTop', () => {
     await flush()
     host.querySelector('button')!.click()
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' })
-    expect(document.activeElement?.id).toBe('first')
+    expect(document.activeElement?.tagName).toBe('MAIN')
   })
 
   it('stops listening when removed', async () => {

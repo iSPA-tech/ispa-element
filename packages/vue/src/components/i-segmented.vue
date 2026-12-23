@@ -34,7 +34,8 @@ const SIZES: Record<string, { track: string; indicator: string; option: string }
 }
 const sizeClass = computed(() => SIZES[props.size] ?? SIZES.md!)
 
-const selected = computed(() => props.options.findIndex((o) => o.value === props.modelValue))
+const selected = computed(() => props.modelValue === null ? -1 : props.options.findIndex((o) => String(o.value) === String(props.modelValue)))
+// Values compare as text (a value from the address bar or from markup is a string); the events carry the option's own value.
 // One tab stop: the chosen option, or the first enabled one when nothing is chosen.
 const tabStop = computed(() => (selected.value >= 0 ? selected.value : props.options.findIndex((o) => !o.disabled)))
 
@@ -105,7 +106,7 @@ if (process.env.NODE_ENV !== 'production') {
 function select(index: number, focus = false) {
   const option = props.options[index]
   if (!option || option.disabled) return
-  if (option.value !== props.modelValue) {
+  if (index !== selected.value) {
     emit('update:modelValue', option.value)
     emit('change', option.value)
   }

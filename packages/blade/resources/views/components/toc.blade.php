@@ -12,9 +12,9 @@
     'sticky' => false,
 ])
 @php
-    $list = array_values(array_filter((array) $items, fn ($item) => is_array($item) && isset($item['id'], $item['label']) && is_string($item['id'])));
+    $list = array_values(array_filter(\IspaTech\Element\Blade\Support::rows($items), fn ($item) => isset($item['id'], $item['label']) && is_string($item['id'])));
     $name = $title !== '' ? $title : __('ispa-element::element.toc.title');
-    $listId = 'toc-'.substr(md5(json_encode($list)), 0, 8);
+    $listId = \IspaTech\Element\Blade\Support::id('toc');
     $chips = $layout === 'chips';
 @endphp
 @if ($list !== [])

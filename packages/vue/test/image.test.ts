@@ -93,4 +93,28 @@ describe('IImage', () => {
   it('image matches its contract', () => {
     expectContract(IImage, 'image')
   })
+
+  it('asks for a new src after a failure, without taking the picture out of the layout', async () => {
+    const w = mountImage()
+    await w.get('img').trigger('error')
+    expect(w.get('img').classes()).toContain('invisible')
+    expect(w.get('img').classes()).not.toContain('hidden')
+    await w.setProps({ src: '/b.jpg' })
+    expect(w.element.getAttribute('data-state')).toBe('loading')
+    expect(w.get('img').classes()).not.toContain('invisible')
+  })
+
+  it('a decorative picture that fails leaves an unnamed, silent box', async () => {
+    const w = mountImage({ alt: '' })
+    await w.get('img').trigger('error')
+    const fallback = w.get('[data-part="fallback"]')
+    expect(fallback.attributes('role')).toBeUndefined()
+    expect(fallback.attributes('aria-hidden')).toBe('true')
+    expect(fallback.text()).toBe('')
+  })
+
+  it('drops a ratio that is not one, and a blur that is not an image data URI', () => {
+    expect(mountImage({ ratio: '1/1; position: fixed' }).element.getAttribute('style')).toContain('aspect-ratio: 640 / 360')
+    expect(mountImage({ placeholder: 'blur', blur: "/x.jpg') ; color: red" }).get('[data-part="placeholder"]').attributes('style')).toBeUndefined()
+  })
 })

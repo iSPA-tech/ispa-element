@@ -69,6 +69,11 @@ The component never closes itself: the close button, a click on the dark area an
   unless the close button is.
 - The body is rendered the first time the drawer opens and kept afterwards; with `destroyOnClose` it is removed on close.
 - `afterOpenChange` is emitted with `true` once it has opened and with `false` once it has closed.
+- The page decides, not the browser. Escape is used up on key down, also with `keyboard` false: a browser lets a page
+  prevent the dialog's `cancel` event only once per user action, and then closes the dialog by itself. When the dialog is
+  closed natively all the same (a second back gesture, a form with `method="dialog"`), the component asks to close, and
+  shows the dialog again if the page keeps it open. The scroll lock is always released with the last close.
+- Escape closes one layer at a time: a panel, a popconfirm or a tooltip inside it closes first.
 - When it closes, the focus returns to the element that had it before. The page does not scroll behind it; nested
   drawers and modals lock the page once.
 - `bodyStyle` is an object of CSS properties set on the body element. `headerStyle`, `maskStyle` (the dark area) and

@@ -22,8 +22,9 @@ keyboard:
   - { keys: [Home, End], action: 'when selectable, on a date: move the focus to the first or last day of the week' }
   - { keys: [PageUp, PageDown], action: 'when selectable, on a date: show the previous or next month and keep the focus on the same day of the month' }
   - { keys: [Enter, Space], action: 'when selectable, on a date: select it' }
+  - { keys: [Enter, Space], action: 'on "+N more": show or hide the rest of the events of that day' }
 aria:
-  attributes: [aria-current, aria-pressed, aria-label, aria-live]
+  attributes: [aria-current, aria-pressed, aria-label, aria-live, aria-expanded]
 motion: []
 footprint: { width: fluid, height: 'fixed by six week rows: each row is h-12 below md and at least min-h-36 from md up; the list of days below md is extra and sits under the grid' }
 strings:
@@ -55,7 +56,8 @@ A month of events, for the schedule of a parish, a school or a team. It shows ev
     contrast never depends on the event colour.
 - `weekStart` is the first day of the week, 0 (Sunday) to 6. Default 1, Monday, as in Vietnam.
 - `today` fixes "today" for a server render and for tests. Default: the real date.
-- `maxEvents` is how many titles a cell shows before "+N more" (default 3).
+- `maxEvents` is how many titles a cell shows before "+N more" (default 3). "+N more" is a button with `aria-expanded` (in Blade a native
+  `<details>`, so it needs no script): it shows the rest of the day under it. Only an open day makes its row taller; another month starts closed.
 - `selectable` turns the dates into buttons. `selected` is the picked day (`YYYY-MM-DD`); Vue: `v-model:selected`.
 - `monthParam` is Blade only: the query parameter that previous, next and today set. The Vue adapter has no URL.
 
@@ -76,14 +78,15 @@ of the month that have events sits under the grid, so a phone reads the month wi
   start or end of the week, PageUp and PageDown change the month, Enter and Space select. Moving past the shown month
   changes the month and keeps the focus on the date.
 - Today has `aria-current="date"`. The selected date has `aria-pressed="true"`.
-- An event title is a link when it has `href`. Otherwise it is a button when the page listens for `event-click`, and
+- An event title is a link when it has a safe `href` (`safeHref`: an address that runs code, such as `javascript:`, is dropped). Otherwise it is a button when the page listens for `event-click`, and
   plain text when not.
 - Vue slots: `day` (scoped `{ date, events, inMonth, isToday }`) replaces the events inside a cell; `header-extra` sits
   in the header, for a "New event" button. Blade has no `day` slot; its `header-extra` slot works the same.
 
 ## Blade
 
-`<x-ispa::calendar>` renders the whole month on the server. Previous, next and today are plain links that keep the
+`<x-ispa::calendar>` renders the whole month on the server. `events` can be a Collection, and its items arrays, objects or models; a date
+object is read as its date and time, and at midnight as an all-day date. Previous, next and today are plain links that keep the
 other query parameters and set `?month=YYYY-MM` (the name is `monthParam`), so the month works with no script. The
 Alpine data `ispaCalendar` adds the keyboard when `selectable` and raises the DOM events `calendar-select`
 (`detail.date`) and `calendar-month` (`detail.month`); `calendar-month` can be cancelled to handle the change in the

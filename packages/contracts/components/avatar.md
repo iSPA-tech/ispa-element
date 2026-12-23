@@ -26,9 +26,10 @@ gate: [light, dark, 375px, reduced-motion, axe, no-console-errors]
 # Avatar
 
 With a `src` it draws the picture; if the picture cannot load, or there is no `src`, it
-draws the default slot (initials, a short text) or, with no slot, a person icon.
+draws the default slot (initials, a short text) or, with no slot, a person icon. Blade draws the initials of `alt` before
+it falls back to the icon. A picture that failed before the script started counts as failed too.
 
-- `size`: `small` 24px, `default` 32px, `large` 40px, or a number of pixels (`72`). The text in the slot scales with it.
+- `size`: `small` 24px, `default` 32px, `large` 40px, or a number of pixels (`72`, also as the text `"72"` in markup). The text in the slot scales with it.
 - `shape`: `circle` or `square` (square has a rounded corner).
 - A picture is described by `alt`. Without a picture the avatar is an image with that `alt` as its label, so a screen
   reader hears the name rather than the initials; with no `alt` the slot text is read.

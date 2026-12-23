@@ -14,7 +14,7 @@
 @elseif ($slot->isEmpty())
     <div {{ $attributes->class('i-list px-3 py-8 text-center text-sm text-ink-faint') }} data-part="empty">{{ $empty }}</div>
 @else
-    <ul {{ $attributes->class('i-list group/list m-0 list-none p-0') }} @if ($split) data-split="true" @endif data-layout="{{ $itemLayout === 'vertical' ? 'vertical' : 'horizontal' }}">
+    <ul role="list" {{ $attributes->class('i-list group/list m-0 list-none p-0') }} @if ($split) data-split="true" @endif data-layout="{{ $itemLayout === 'vertical' ? 'vertical' : 'horizontal' }}">
         {{ $slot }}
     </ul>
 @endif

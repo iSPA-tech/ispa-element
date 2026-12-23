@@ -102,4 +102,23 @@ describe('IPricingToggle', () => {
     await note.trigger('animationend')
     expect(note.classes()).not.toContain('animate-wiggle')
   })
+
+  it('keeps the choice itself without v-model, and still follows the props', async () => {
+    const w = mount(IPricingToggle, {
+      props: { plans: PLANS },
+      slots: { action: '<template #action="{ plan, cycle }"><i id="act">{{ plan.name }} {{ cycle }}</i></template>' },
+      global: { plugins: [[IspaElement, { locale: () => 'vi-VN', icons: { check: 'M0 0' } }]] },
+    })
+    const lists = () => w.findAll<HTMLElement>('[data-part="features"] ul').map((ul) => ul.element.style.display !== 'none')
+    await w.findAll('input[type="radio"]')[1]!.trigger('change')
+    expect(w.emitted('update:plan')).toEqual([[1]])
+    expect(lists()).toEqual([false, true])
+    await w.findAll('[role="radio"]')[1]!.trigger('click')
+    expect(w.emitted('change')).toEqual([[{ plan: 1, cycle: 'monthly' }], [{ plan: 1, cycle: 'yearly' }]])
+    expect(w.get('#act').text()).toBe('Pro yearly')
+    expect(w.findAll('[data-part="final-text"]').map((el) => el.text().replace(/\s/g, ' '))).toEqual(['166.000 ₫', '333.000 ₫'])
+    await w.setProps({ plan: 1, cycle: 'yearly' })
+    await w.setProps({ plan: 0 })
+    expect(lists()).toEqual([true, false])
+  })
 })

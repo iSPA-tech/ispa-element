@@ -27,7 +27,7 @@ keyboard:
   - { keys: [Click], action: 'clicking the label focuses the control' }
 aria:
   role: group
-  attributes: [for, role=alert, aria-invalid]
+  attributes: [for, role=alert, aria-invalid, aria-labelledby, aria-describedby]
 motion: []
 footprint: { width: fluid, height: '62px vertical (22px label, 8px gap, 32px control), 32px horizontal; 24px bottom margin, which the message takes when there is one' }
 strings: {}
@@ -48,7 +48,24 @@ the form unless it has its own `rules`, and gives the control inside an id (`for
 ```
 
 Element inputs inside report changes and blur to the item, which runs its `change` and `blur` rules, and show the
-item's status (red edge for `error`, `aria-invalid`).
+item's status (red edge for `error`, `aria-invalid`). A switch, a slider, a rate, a chip group and an upload report too: a change
+when the value changes, a blur when the focus leaves the whole control. A switch does not report the value it normalises on mount.
+
+## Name and message of the control
+
+- The label and the message each have an id. While a message shows, the control points at it with `aria-describedby`, after the
+  page's own `aria-describedby` and the control's own help line. A group (radio, checkbox, chip) carries it on its root.
+- A text control takes its name from the label's `for`. A control that a `<label>` cannot name takes the label with
+  `aria-labelledby`: radio group, checkbox group, slider, rate, a checkbox with an empty slot, a switch without a `title`, the drop
+  zone of an upload (the label, then the words in the zone) and the root of an upload with a button (`role="group"`). An
+  `aria-label` or `aria-labelledby` of the page wins. A chip group is always named by its own legend.
+- A click on the label focuses the control, also when it is a button.
+- `aria-invalid` is on the control itself: a radio group on its root, a checkbox group and chips with `multiple` on each box.
+- In Blade an item cannot tell a rendered control its label. When the slot has no field with an id, the label is a `<span>` and the
+  control column is `role="group"` with `aria-labelledby`; a click on that label does nothing. A switch without a name of its own
+  gets a real `<label for>`. The root carries `data-field` with the dot name for the error summary.
+
+## Options
 
 - `required` shows the star; with a `name` and no required rule it adds one.
 - `help` replaces the messages; `validateStatus` replaces the status the rules give.

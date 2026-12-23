@@ -139,3 +139,9 @@ describe('countdownWords', () => {
     expect(countdownWords({ days: 3 }, 'vi')).toMatch(/3 ngày/)
   })
 })
+
+describe('countdownTarget with a string of digits', () => {
+  it('reads it as epoch milliseconds, as the Blade view does', () => {
+    expect(countdownTarget('1798761600000')).toBe(1798761600000)
+  })
+})

@@ -12,6 +12,17 @@ const mountCrumb = (props: Record<string, unknown> = {}) =>
   mount(IBreadcrumb, { props: { items: trail, ...props }, global: { plugins: [IspaElement] } })
 
 describe('IBreadcrumb', () => {
+  it('marks only the last item as the current page, and drops an unsafe address', () => {
+    const w = mountCrumb({ items: [{ label: 'Group' }, { label: 'Bad', href: 'java\tscript:alert(1)' }, { label: 'Page' }] })
+    expect(w.findAll('[aria-current="page"]').map((e) => e.text())).toEqual(['Page'])
+    expect(w.find('a').exists()).toBe(false)
+  })
+
+  it('keeps an address with its own origin as it is in the structured data', () => {
+    const w = mountCrumb({ jsonLd: true, baseUrl: 'https://example.com', items: [{ label: 'Shop', href: 'https://shop.example.com/x' }, { label: 'P', href: '/p' }] })
+    const list = JSON.parse(w.get('script').element.innerHTML).itemListElement
+    expect(list.map((e: { item: string }) => e.item)).toEqual(['https://shop.example.com/x', 'https://example.com/p'])
+  })
   it('marks the last item aria-current and renders it as text', () => {
     const items = mountCrumb().findAll('li')
     expect(items).toHaveLength(3)

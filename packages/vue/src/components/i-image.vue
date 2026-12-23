@@ -6,7 +6,7 @@
   Docs: https://element.ispa.io/components/image
 -->
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { watchImage } from '@ispa-tech/element-core'
 import { useIspaConfig } from '../config'
 
@@ -43,17 +43,25 @@ const img = ref<HTMLImageElement | null>(null)
 const state = ref<'loading' | 'loaded' | 'error'>('loading')
 let stop: (() => void) | null = null
 
+// Only a ratio and only a tiny image in a data URI reach the style, also in a server render.
+const RATIO = /^\s*\d+(\.\d+)?(\s*\/\s*\d+(\.\d+)?)?\s*$/
+const blurred = computed(() => (props.placeholder === 'blur' && /^data:image\/[^'"\\\n]*$/.test(props.blur) ? props.blur : ''))
 const box = computed(() => {
-  if (props.ratio) return props.ratio
+  if (RATIO.test(props.ratio)) return props.ratio
   return props.width && props.height ? `${props.width} / ${props.height}` : ''
 })
-const placeholderStyle = computed(() => (props.placeholder === 'blur' && props.blur ? { backgroundImage: `url("${props.blur}")` } : undefined))
+const placeholderStyle = computed(() => (blurred.value ? { backgroundImage: `url("${blurred.value}")` } : undefined))
 const showPlaceholder = computed(() => !props.priority && props.placeholder !== 'none')
 
 if (process.env.NODE_ENV !== 'production' && !box.value) {
   console.warn('[ispa-element] i-image needs width and height, or ratio: without them the page jumps when the picture arrives.')
 }
 
+// A new file gets a new try.
+watch(
+  () => [props.src, props.srcset],
+  () => (state.value = 'loading'),
+)
 onMounted(() => {
   if (!img.value) return
   stop = watchImage(img.value, (next) => {
@@ -70,7 +78,7 @@ onBeforeUnmount(() => stop?.())
     <div
       v-if="showPlaceholder"
       class="absolute inset-0 group-data-[state=loaded]:opacity-0 expressive:transition-opacity expressive:duration-base expressive:ease-standard"
-      :class="placeholder === 'blur' && blur ? 'scale-110 bg-cover bg-center blur-lg' : 'bg-border bg-linear-to-r from-transparent via-surface-sunken to-transparent bg-size-[200%_100%] bg-no-repeat animate-shimmer motion-reduce:animate-none motion-reduce:bg-none'"
+      :class="blurred ? 'scale-110 bg-cover bg-center blur-lg' : 'bg-border bg-linear-to-r from-transparent via-surface-sunken to-transparent bg-size-[200%_100%] bg-no-repeat animate-shimmer motion-reduce:animate-none motion-reduce:bg-none'"
       :style="placeholderStyle"
       data-part="placeholder"
       aria-hidden="true"
@@ -78,7 +86,7 @@ onBeforeUnmount(() => stop?.())
     <img
       ref="img"
       class="relative block size-full"
-      :class="[fit === 'contain' ? 'object-contain' : 'object-cover', state === 'error' ? 'hidden' : '']"
+      :class="[fit === 'contain' ? 'object-contain' : 'object-cover', state === 'error' ? 'invisible' : '']"
       :src="src"
       :alt="alt"
       :width="width"
@@ -89,8 +97,8 @@ onBeforeUnmount(() => stop?.())
       :fetchpriority="priority ? 'high' : undefined"
       decoding="async"
     />
-    <div v-if="state === 'error'" class="absolute inset-0 grid place-items-center bg-surface-sunken p-4 text-center text-sm text-ink-muted" data-part="fallback" role="img" :aria-label="alt || undefined">
-      <slot name="fallback">{{ fallback || config.t('ispa.image.error', 'Image unavailable') }}</slot>
+    <div v-if="state === 'error'" class="absolute inset-0 grid place-items-center bg-surface-sunken p-4 text-center text-sm text-ink-muted" data-part="fallback" :role="alt ? 'img' : undefined" :aria-label="alt || undefined" :aria-hidden="alt ? undefined : 'true'">
+      <slot name="fallback">{{ fallback || (alt ? config.t('ispa.image.error', 'Image unavailable') : '') }}</slot>
     </div>
   </div>
 </template>

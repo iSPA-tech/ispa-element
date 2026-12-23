@@ -73,7 +73,7 @@ describe('IBackToTop', () => {
     await w.vm.$nextTick()
     await w.get('button').trigger('click')
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' })
-    expect(document.activeElement?.id).toBe('first')
+    expect(document.activeElement?.tagName).toBe('MAIN')
   })
 
   it('position start puts it on the start side', () => {

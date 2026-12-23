@@ -6,21 +6,22 @@
   Docs: https://element.ispa.io/components/plan-compare
 -->
 <script setup lang="ts">
+import { safeHref } from '@ispa-tech/element-core'
 import { computed, ref, watch } from 'vue'
 import { useIspaConfig } from '../config'
 
 defineOptions({ name: 'IPlanCompare' })
 
-type Plan = { id: string; name: string; price: number | null; priceLabel?: string; period?: string; description?: string; highlight?: boolean; seatPrice?: number; ctaLabel?: string; ctaHref?: string }
-type Feature = { id: string; label: string; group?: string }
-type Cell = boolean | string | undefined
+type Plan = { id: string | number; name: string; price: number | string | null; priceLabel?: string; period?: string; description?: string; highlight?: boolean; seatPrice?: number | string; ctaLabel?: string; ctaHref?: string }
+type Feature = { id: string | number; label: string; group?: string }
+type Cell = boolean | string | number | undefined
 
 const props = defineProps({
   /** The plans, one column each. */
   plans: { type: Array as () => Plan[], default: () => [] },
   /** The features, one row each, in the order to show them. */
   features: { type: Array as () => Feature[], default: () => [] },
-  /** `values[featureId][planId]`: `true`, `false` or a text. */
+  /** `values[featureId][planId]`: `true`, `false`, or a text or number. */
   values: { type: Object as () => Record<string, Record<string, Cell>>, default: () => ({}) },
   /** Hide the rows where every plan has the same value. Works with `v-model:differences-only`. */
   differencesOnly: { type: Boolean, default: false },
@@ -43,8 +44,9 @@ watch(() => props.differencesOnly, (value) => (differences.value = value))
 const count = ref<number | null>(props.seats)
 watch(() => props.seats, (value) => (count.value = value))
 
-const planList = computed(() => (Array.isArray(props.plans) ? props.plans.filter((plan) => plan && typeof plan.id === 'string') : []))
-const featureList = computed(() => (Array.isArray(props.features) ? props.features.filter((feature) => feature && typeof feature.id === 'string') : []))
+const hasId = (item: { id: unknown } | null | undefined) => !!item && (typeof item.id === 'string' || typeof item.id === 'number')
+const planList = computed(() => (Array.isArray(props.plans) ? props.plans.filter(hasId) : []))
+const featureList = computed(() => (Array.isArray(props.features) ? props.features.filter(hasId) : []))
 const cell = (feature: Feature, plan: Plan): Cell => props.values?.[feature.id]?.[plan.id]
 const norm = (value: Cell) => (value === undefined || value === null ? false : value)
 const same = (feature: Feature) => {
@@ -69,14 +71,19 @@ const rows = computed(() => {
 const tag = computed(() => props.locale || config.locale())
 const money = (value: number) => {
   try {
-    return new Intl.NumberFormat(tag.value, { style: 'currency', currency: props.currency, minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value)
+    // A whole price has no decimals, any other price has both: $29, $29.50.
+    const whole = Number.isInteger(Math.round(value * 100) / 100)
+    return new Intl.NumberFormat(tag.value, { style: 'currency', currency: props.currency, minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2 }).format(value)
   } catch {
     return new Intl.NumberFormat(tag.value).format(value)
   }
 }
-const finite = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) ? n : 0)
-const priceText = (plan: Plan) => (plan.price === null || plan.price === undefined ? (plan.priceLabel ?? '') : money(finite(plan.price)))
-const total = (plan: Plan) => (plan.price === null || plan.price === undefined ? (plan.priceLabel ?? '') : money(finite(plan.price) + finite(plan.seatPrice) * Math.max(1, finite(count.value))))
+// A database decimal arrives as text ("29.00").
+const isNumber = (n: unknown) => (typeof n === 'number' || (typeof n === 'string' && n.trim() !== '')) && Number.isFinite(Number(n))
+const finite = (n: unknown) => (isNumber(n) ? Number(n) : 0)
+const priceText = (plan: Plan) => (isNumber(plan.price) ? money(finite(plan.price)) : (plan.priceLabel ?? ''))
+const total = (plan: Plan) => (isNumber(plan.price) ? money(finite(plan.price) + finite(plan.seatPrice) * Math.max(1, finite(count.value))) : (plan.priceLabel ?? ''))
+const isText = (value: Cell) => typeof value === 'string' || typeof value === 'number'
 
 function toggle(event: Event) {
   differences.value = (event.target as HTMLInputElement).checked
@@ -113,9 +120,9 @@ const sticky = 'sticky left-0 z-1 bg-surface'
             <th v-for="plan in planList" :key="plan.id" scope="col" class="min-w-36 border-b border-border p-4 text-start align-top font-normal" :class="plan.highlight ? 'bg-surface-sunken' : 'bg-surface'" :data-highlight="plan.highlight ? 'true' : undefined">
               <p v-if="plan.highlight" class="m-0 mb-1 inline-block rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-on-primary" data-part="badge">{{ text('recommended', 'Recommended') }}</p>
               <p class="m-0 text-base font-semibold">{{ plan.name }}</p>
-              <p class="m-0 mt-1" data-part="price"><span class="text-xl font-semibold tabular-nums">{{ priceText(plan) }}</span><span v-if="plan.period && plan.price !== null && plan.price !== undefined" class="text-ink-muted">{{ plan.period }}</span></p>
+              <p class="m-0 mt-1" data-part="price"><span class="text-xl font-semibold tabular-nums">{{ priceText(plan) }}</span><span v-if="plan.period && isNumber(plan.price)" class="text-ink-muted">{{ plan.period }}</span></p>
               <p v-if="plan.description" class="m-0 mt-1 text-ink-muted">{{ plan.description }}</p>
-              <a v-if="plan.ctaLabel && plan.ctaHref" :href="plan.ctaHref" class="mt-3 inline-block rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-on-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">{{ plan.ctaLabel }}</a>
+              <a v-if="plan.ctaLabel && safeHref(plan.ctaHref)" :href="safeHref(plan.ctaHref)" class="mt-3 inline-block rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-on-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">{{ plan.ctaLabel }}</a>
             </th>
           </tr>
         </thead>
@@ -127,7 +134,7 @@ const sticky = 'sticky left-0 z-1 bg-surface'
             <tr v-else data-part="row">
               <th scope="row" :class="[sticky, 'border-b border-border px-4 py-3 text-start font-normal text-ink']">{{ row.feature.label }}</th>
               <td v-for="plan in planList" :key="plan.id" class="border-b border-border px-4 py-3" :class="plan.highlight ? 'bg-surface-sunken' : ''">
-                <template v-if="typeof cell(row.feature, plan) === 'string'">{{ cell(row.feature, plan) }}</template>
+                <template v-if="isText(cell(row.feature, plan))">{{ cell(row.feature, plan) }}</template>
                 <template v-else-if="cell(row.feature, plan) === true">
                   <svg class="size-5 text-success" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" /></svg>
                   <span class="sr-only">{{ text('included', 'Included') }}</span>

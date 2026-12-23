@@ -71,6 +71,29 @@ describe('ICalendar', () => {
     expect(cell('2026-12-29').querySelector('[data-part="more"]')).toBeNull()
   })
 
+  it('"+N more" is a button that shows every event of that day, until the month changes', async () => {
+    const w = mountIt()
+    const more = () => cell('2026-12-28').querySelector<HTMLButtonElement>('button[data-part="more"]')!
+    expect(more().getAttribute('aria-expanded')).toBe('false')
+    more().click()
+    await nextTick()
+    expect(more().getAttribute('aria-expanded')).toBe('true')
+    expect(titles('2026-12-28')).toEqual(['Council', 'Retreat', 'Rosary', 'Choir', 'Vigil'])
+    more().click()
+    await nextTick()
+    expect(titles('2026-12-28')).toHaveLength(3)
+    more().click()
+    await w.setProps({ month: '2027-01' })
+    await w.setProps({ month: '2026-12' })
+    expect(more().getAttribute('aria-expanded')).toBe('false')
+  })
+
+  it('an address that runs code is not a link', () => {
+    mountIt({ events: [{ title: 'Bad', start: '2026-12-24', href: 'java\tscript:alert(1)' }] })
+    expect(document.querySelectorAll('[data-part="event"]')).toHaveLength(2)
+    expect(document.querySelectorAll('a[data-part="event"]')).toHaveLength(0)
+  })
+
   it('shows the time of an event and takes the dot from a valid hex colour only', () => {
     mountIt({ maxEvents: 9 })
     const rows = [...cell('2026-12-28').querySelectorAll<HTMLElement>('[data-part="event"]')]

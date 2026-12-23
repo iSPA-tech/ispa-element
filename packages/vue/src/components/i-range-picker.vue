@@ -42,7 +42,7 @@ const emit = defineEmits(['update:modelValue', 'change', 'openChange', 'ok', 'fo
 const { field, locale, weekStart, t, ready, rootAttrs, inputAttrs, blocked } = usePickerBase(() => props.disabledDate)
 
 const timeConfig = computed(() => (props.showTime && props.picker === 'date' ? { format: 'HH:mm:ss', use12Hours: false, hourStep: 1, minuteStep: 1, secondStep: 1, ...(typeof props.showTime === 'object' ? props.showTime : {}) } : null))
-const DEFAULT_FORMAT: Record<string, string> = { date: 'YYYY-MM-DD', week: 'YYYY-[W]WW', month: 'YYYY-MM', quarter: 'YYYY-[Q]Q', year: 'YYYY' }
+const DEFAULT_FORMAT: Record<string, string> = { date: 'YYYY-MM-DD', week: 'GGGG-[W]WW', month: 'YYYY-MM', quarter: 'YYYY-[Q]Q', year: 'YYYY' }
 const displayFormat = computed(() => props.format || (timeConfig.value ? `YYYY-MM-DD ${timeConfig.value.format}` : (DEFAULT_FORMAT[props.picker] ?? DEFAULT_FORMAT.date!)))
 const committed = computed<Pair>(() => [0, 1].map((i) => readDate(props.modelValue?.[i], props.valueFormat, displayFormat.value)) as Pair)
 const hasValue = computed(() => committed.value[0] !== null || committed.value[1] !== null)
@@ -58,8 +58,11 @@ const texts = ref<[string, string]>(['', ''])
 const viewDate = ref(startOfDay(new Date()))
 const hover = ref<Date | null>(null)
 const show = (d: Date | null) => (d ? formatDate(d, displayFormat.value, locale.value) : '')
-// The fields show the pair being chosen while the panel is open, and the value otherwise.
-const shown = computed<Pair>(() => (isOpen.value ? pending.value : committed.value))
+// One end typed while the other is still missing: it stays in its field, with no value yet, until the other end is known.
+const typed = ref<Pair | null>(null)
+watch(() => committed.value.map((d) => d?.getTime()).join(), () => (typed.value = null))
+// The fields show the pair being chosen while the panel is open, and the value (or the half that was typed) otherwise.
+const shown = computed<Pair>(() => (isOpen.value ? pending.value : (typed.value ?? committed.value)))
 watch([shown, displayFormat, locale], () => (texts.value = [show(shown.value[0]), show(shown.value[1])]), { immediate: true })
 
 function setOpen(next: boolean, which: 0 | 1 = active.value) {
@@ -71,8 +74,8 @@ function setOpen(next: boolean, which: 0 | 1 = active.value) {
   }
   isOpen.value = next
   if (next) {
-    pending.value = [...committed.value]
-    viewDate.value = new Date(committed.value[which] ?? startOfDay(new Date()))
+    pending.value = [...(typed.value ?? committed.value)]
+    viewDate.value = new Date(pending.value[which] ?? startOfDay(new Date()))
   }
   emit('openChange', next)
 }
@@ -82,13 +85,16 @@ const close = () => {
 }
 
 function commit(pair: Pair | null) {
+  typed.value = null
   if (!pair) {
+    pending.value = [null, null]
     emit('update:modelValue', null)
     emit('change', null, ['', ''])
     field.onFieldChange()
     return
   }
   const sorted = (compareDay(pair[0]!, pair[1]!) > 0 || (compareDay(pair[0]!, pair[1]!) === 0 && pair[0]! > pair[1]!) ? [pair[1], pair[0]] : pair) as [Date, Date]
+  pending.value = sorted
   const values = sorted.map((d, i) => writeDate(d, props.modelValue?.[i], props.valueFormat, displayFormat.value, locale.value))
   emit('update:modelValue', values)
   emit('change', values, sorted.map(show))
@@ -98,8 +104,10 @@ const withTime = (day: Date, from: Date | null) => new Date(day.getFullYear(), d
 
 function set(date: Date) {
   const k = active.value
-  const next: Pair = k === 0 ? [date, null] : [pending.value[0], date]
+  // A new start asks for a new end, unless the end was chosen first.
+  const next: Pair = k === 0 ? [date, pending.value[0] ? null : pending.value[1]] : [pending.value[0], date]
   pending.value = next
+  typed.value = null
   if (next[0] && next[1]) {
     if (timeConfig.value) return // OK commits once both have a day and a time
     commit(next)
@@ -110,7 +118,6 @@ function pick(date: Date) {
   if (props.picker === 'week') date = addDays(date, -((date.getDay() - weekStart.value + 7) % 7))
   viewDate.value = date
   set(timeConfig.value ? withTime(date, pending.value[active.value] ?? committed.value[active.value]) : date)
-  if (timeConfig.value && !(pending.value[0] && pending.value[1]) && active.value === 0) active.value = 1
 }
 function changeTime(date: Date) {
   const next: Pair = [...pending.value]
@@ -138,7 +145,6 @@ function readText(i: 0 | 1) {
   // Emptying both fields clears the value; emptying one goes back.
   if (!raw && props.allowClear && !texts.value[i === 0 ? 1 : 0].trim()) {
     commit(null)
-    pending.value = [null, null]
     return
   }
   if (!date || blocked(date)) {
@@ -149,11 +155,19 @@ function readText(i: 0 | 1) {
   next[i] = date
   if (next[0] && next[1]) {
     commit(next)
-    pending.value = [...committed.value]
-  } else pending.value = next
+  } else typed.value = pending.value = next
   void nextTick(() => (texts.value = [show(shown.value[0]), show(shown.value[1])]))
 }
 const changedText = (i: 0 | 1) => texts.value[i].trim() !== show(shown.value[i])
+// Closing shows the value again, so the text typed so far is read first.
+function dismiss() {
+  for (const i of [0, 1] as const) if (changedText(i)) readText(i)
+  setOpen(false)
+}
+const leave = () => {
+  dismiss()
+  inputs.value[active.value]?.focus()
+}
 function onKeydown(event: KeyboardEvent, i: 0 | 1) {
   if (event.isComposing || isDisabled(i)) return
   if (event.key === 'ArrowDown' && !event.altKey) {
@@ -168,7 +182,7 @@ function onKeydown(event: KeyboardEvent, i: 0 | 1) {
 }
 function onBlur(event: FocusEvent, i: 0 | 1) {
   if ((event.relatedTarget as HTMLElement | null)?.closest('.i-picker-panel')) return
-  if (!isOpen.value && changedText(i)) readText(i)
+  if (changedText(i)) readText(i)
   emit('blur', event)
   field.onFieldBlur()
 }
@@ -197,9 +211,10 @@ defineExpose({ focus: () => inputs.value[0]?.focus(), blur: () => inputs.value.f
     width="w-72"
     :can-clear="allowClear && hasValue && !allDisabled"
     :clear-label="t('ispa.datepicker.clear', 'Clear')"
-    @update:open="setOpen($event)"
+    @update:open="dismiss"
     @clear="clear"
     @escape="close"
+    @leave="leave"
   >
     <template #default="{ panelId }">
       <template v-for="i in [0, 1] as const" :key="i">

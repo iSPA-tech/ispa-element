@@ -1,5 +1,5 @@
 import Alpine from 'alpinejs'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flush, mount } from './alpine.ts'
 
 const html = (state = '', doneFor = 0) => `
@@ -54,13 +54,12 @@ describe('ispaButtonDone', () => {
   })
 
   it('clears itself after doneFor, a second show() waits again', async () => {
-    const host = await mount(html('', 150))
+    const host = await mount(html('', 500))
     button(host).click()
     await flush()
     expect(button(host).dataset.state).toBe('done')
-    await new Promise((resolve) => setTimeout(resolve, 200))
+    await vi.waitFor(() => expect(button(host).dataset.state).toBeUndefined(), { timeout: 3000 })
     await flush()
-    expect(button(host).dataset.state).toBeUndefined()
     expect(part(host, 'done-icon').hasAttribute('hidden')).toBe(true)
     button(host).click()
     await flush()

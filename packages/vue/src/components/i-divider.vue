@@ -15,6 +15,7 @@ defineProps({
   dashed: { type: Boolean, default: false },
 })
 
+// With text there is no `role="separator"`: what is inside a separator is not read out, and the text must be.
 // With text, the two lines are the pseudo-elements beside it. Literal class names so the Tailwind scanner finds
 // them: the side next to the text is short, the other takes the rest.
 const SIDES: Record<string, string> = {
@@ -35,9 +36,8 @@ const SIDES: Record<string, string> = {
   <div
     v-else-if="$slots.default"
     class="i-divider my-4 flex items-center gap-4 text-base font-medium text-ink before:border-t before:border-border after:border-t after:border-border"
-    :class="[SIDES[orientation] ?? SIDES.center, dashed ? 'border-dashed before:border-dashed after:border-dashed' : null]"
-    :data-orientation="orientation in SIDES ? orientation : 'center'"
-    role="separator"
+    :class="[Object.hasOwn(SIDES, orientation) ? SIDES[orientation] : SIDES.center, dashed ? 'border-dashed before:border-dashed after:border-dashed' : null]"
+    :data-orientation="Object.hasOwn(SIDES, orientation) ? orientation : 'center'"
   >
     <span data-part="text"><slot /></span>
   </div>

@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { onEscape, openLayer } from '../src/layers.ts'
 import { flush, mount } from './alpine.ts'
 
 beforeAll(() => {
@@ -20,7 +21,7 @@ const opt = (id: string, label: string, extra = '') =>
 const html = (hotkey = 'mod+k') => `
 <div x-data="ispaCommandPalette({ hotkey: '${hotkey}' })" x-on:ispa-command-palette.window="toggle($event.detail)">
   <button id="outside" type="button">Open</button>
-  <dialog data-part="dialog" x-on:cancel="onCancel($event)">
+  <dialog data-part="dialog" x-on:cancel="onCancel($event)" x-on:mousedown="onMousedown($event)" x-on:click="onMaskClick($event)">
     <input data-part="input" role="combobox" aria-controls="list" x-on:input="filter($event.target.value)" x-on:keydown="onKey($event)">
     <p data-part="empty" hidden>No results</p>
     <div id="list" role="listbox" data-part="listbox">
@@ -151,5 +152,47 @@ describe('ispaCommandPalette', () => {
     await flush()
     expect(remove.mock.calls.filter(([type]) => type === 'keydown')).toHaveLength(1)
     remove.mockRestore()
+  })
+
+  it('Escape closes it and not the layer under it', async () => {
+    await mount(html())
+    const under = document.createElement('div')
+    const closeUnder = vi.fn()
+    const leave = openLayer(under)
+    const stop = onEscape(under, closeUnder)
+    press('k', { ctrlKey: true })
+    await flush()
+    const escape = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    escape()
+    await flush()
+    expect(dialog().hasAttribute('open')).toBe(false)
+    expect(closeUnder).not.toHaveBeenCalled()
+    escape()
+    expect(closeUnder).toHaveBeenCalledOnce()
+    stop()
+    leave()
+  })
+
+  it('a press on the dark area closes it, a drag out of the box does not', async () => {
+    await mount(html())
+    press('k', { ctrlKey: true })
+    await flush()
+    const send = (el: Element, type: string) => el.dispatchEvent(new MouseEvent(type, { bubbles: true }))
+    send(input(), 'mousedown')
+    send(dialog(), 'click')
+    expect(dialog().hasAttribute('open')).toBe(true)
+    send(dialog(), 'mousedown')
+    send(dialog(), 'click')
+    expect(dialog().hasAttribute('open')).toBe(false)
+  })
+
+  it('does not follow an address that runs code', async () => {
+    const host = await mount(html())
+    const row = host.querySelector<HTMLElement>('[data-id="out"]')!
+    row.dataset.href = 'javascript:alert(1)'
+    const seen = vi.fn()
+    host.addEventListener('ispa-select', (event) => seen((event as CustomEvent).detail.href))
+    row.click()
+    expect(seen).toHaveBeenCalledWith('')
   })
 })

@@ -29,6 +29,7 @@
     'status' => '',
 ])
 @php
+    use IspaTech\Element\Blade\Choices;
     use IspaTech\Element\Blade\Options;
     use IspaTech\Element\Blade\Support;
 
@@ -47,13 +48,25 @@
     // Every option, from the prop or from the children, which wrote themselves into the slot as markers.
     $entries = is_iterable($options) ? Options::fromArray($options) : Options::read((string) $slot);
     $field = Support::field($name, $value ?? $modelValue);
-    $chosen = array_values(array_filter(array_map(fn ($item) => is_bool($item) ? ($item ? '1' : '0') : (string) $item, \Illuminate\Support\Arr::wrap($field['value'])), fn ($item) => $item !== ''));
-    if (! $several) {
-        $chosen = array_slice($chosen, 0, 1);
-    }
     $known = [];
     foreach ($entries as $entry) {
         $known[$entry['value']] = $entry;
+    }
+    // An empty text is a value only when an option has it ("All"); otherwise it means nothing chosen.
+    $takesEmpty = isset($known['']);
+    $given = $field['value'];
+    $dotName = Support::dotName($name);
+    $old = $dotName !== null && app()->bound('session') ? (array) old() : [];
+    if ($dotName !== null && \Illuminate\Support\Arr::has($old, $dotName)) {
+        // Laravel turns a posted '' into null.
+        $given = ! $several && $given === null && $takesEmpty ? '' : $given;
+    } elseif ($several && in_array($dotName, (array) ($old[Choices::MARKER] ?? []), true)) {
+        // An emptied list posts nothing. The marker field says this select was in the last request, so it stays empty.
+        $given = [];
+    }
+    $chosen = array_values(array_filter(array_map(fn ($item) => is_bool($item) ? ($item ? '1' : '0') : (string) $item, \Illuminate\Support\Arr::wrap($given)), fn ($item) => $item !== '' || $takesEmpty));
+    if (! $several) {
+        $chosen = array_slice($chosen, 0, 1);
     }
     $state = (string) $status !== '' ? (string) $status : ($field['invalid'] ? 'error' : '');
     $tone = $disabled ? Support::FIELD_TONE['default'] : (Support::FIELD_TONE[$state] ?? Support::FIELD_TONE['default']);
@@ -79,7 +92,8 @@
             $entries[] = ['value' => $item, 'label' => $item, 'disabled' => false, 'group' => '', 'html' => null];
         }
         // The prompt: an empty option, which is chosen while nothing is, and is not a value when it is only a prompt.
-        $prompt = $placeholder !== '' || $allowClear || $chosen === [];
+        // An option with an empty value takes its place once something is chosen.
+        $prompt = $chosen === [] || (! $takesEmpty && ($placeholder !== '' || $allowClear));
         $groups = [];
         foreach ($entries as $entry) {
             if ($groups === [] || end($groups)['label'] !== $entry['group']) {
@@ -126,6 +140,8 @@
 @else
     @php
         $listId = Support::id('select');
+        // The input stays empty, so its description carries the chosen labels to assistive technology.
+        $describedby = trim($attributes->get('aria-describedby', '').' '.$listId.'-value '.$field['describedby']);
         $multiSelect = $several;
         $postName = $name === null || $name === '' ? null : ($several && ! str_ends_with((string) $name, '[]') ? $name.'[]' : (string) $name);
         $labelOf = fn (string $item) => $known[$item]['label'] ?? $item;
@@ -187,7 +203,8 @@
                 @endif
                 <span class="pointer-events-none absolute inset-0 flex items-center truncate text-ink-faint" data-part="placeholder" @if ($hasValue || $placeholder === '') hidden @endif>{{ $placeholder }}</span>
                 <input
-                    {{ $attributes->except(['class', 'style'])->filter(fn ($v, $k) => ! (str_starts_with($k, 'x-') || str_starts_with($k, '@')))->class(['h-full w-0 min-w-0 flex-1 bg-transparent p-0 text-inherit outline-none disabled:cursor-not-allowed', Support::NATIVE_CONTROL_RESET, 'cursor-pointer caret-transparent' => ! $searchable])->merge([
+                    {{ $attributes->except(['class', 'style', 'aria-describedby'])->filter(fn ($v, $k) => ! (str_starts_with($k, 'x-') || str_starts_with($k, '@')))->class(['h-full w-0 min-w-0 flex-1 bg-transparent p-0 text-inherit outline-none placeholder:opacity-0 disabled:cursor-not-allowed', Support::NATIVE_CONTROL_RESET, 'cursor-pointer caret-transparent' => ! $searchable])->merge([
+                        'id' => $listId.'-input',
                         'type' => 'text',
                         'role' => 'combobox',
                         'autocomplete' => 'off',
@@ -197,30 +214,34 @@
                         'aria-autocomplete' => $searchable ? 'list' : null,
                         'aria-busy' => $loading ? 'true' : null,
                         'aria-invalid' => $state === 'error' ? 'true' : null,
-                        'aria-describedby' => $field['describedby'],
-                        'aria-label' => $attributes->get('aria-label') ?? ($placeholder !== '' ? $placeholder : null),
+                        'aria-describedby' => $describedby,
+                        // Never seen (the placeholder part is), but it names the field when it has no label.
+                        'placeholder' => $placeholder !== '' ? $placeholder : null,
+                        'data-field' => $dotName,
                         'value' => '',
                     ]) }}
                     data-part="input"
                     @if (! $searchable) readonly @endif
                     @disabled($disabled)
                 />
+                <span id="{{ $listId }}-value" hidden data-part="value-text">{{ implode(', ', array_map($labelOf, $chosen)) }}</span>
             </span>
             <span class="flex size-4 shrink-0 items-center justify-center text-ink-faint" data-part="suffix">
                 @if ($loading)
                     <span class="size-3 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none" aria-hidden="true" data-part="loading"></span>
                 @else
                     @if ($allowClear && ! $disabled)
-                        <button type="button" tabindex="-1" class="hidden size-4 cursor-pointer items-center justify-center rounded-full group-hover/select:group-data-has-value/select:flex hover:text-ink-muted" aria-label="{{ __('ispa-element::element.select.clear') }}" data-part="clear">
+                        <button type="button" tabindex="-1" class="relative hidden size-4 cursor-pointer items-center justify-center rounded-full group-hover/select:group-data-has-value/select:flex before:absolute before:-inset-1 hover:text-ink-muted [@media(hover:none)]:group-data-has-value/select:flex" aria-label="{{ __('ispa-element::element.select.clear') }}" data-part="clear">
                             <svg class="size-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="{{ Support::CLOSE_ICON }}" /></svg>
                         </button>
                     @endif
-                    {!! str_replace('class="size-3.5 ', 'class="size-3.5 '.($allowClear && ! $disabled ? 'group-hover/select:group-data-has-value/select:hidden ' : '').'group-data-open/select:rotate-180 ', $arrow) !!}
+                    {!! str_replace('class="size-3.5 ', 'class="size-3.5 '.($allowClear && ! $disabled ? 'group-hover/select:group-data-has-value/select:hidden [@media(hover:none)]:group-data-has-value/select:hidden ' : '').'group-data-open/select:rotate-180 ', $arrow) !!}
                 @endif
             </span>
         </span>
         @if ($postName !== null && ! $disabled)
             @if ($several)
+                {{ Choices::marker($name) }}
                 @foreach ($chosen as $item)
                     <input type="hidden" name="{{ $postName }}" value="{{ $item }}" data-part="value-input" />
                 @endforeach

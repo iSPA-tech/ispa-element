@@ -114,4 +114,20 @@ describe('ispaTable tree and expandable rows', () => {
     await flush()
     expect(host.querySelector<HTMLElement>('#p1')!.hidden).toBe(true)
   })
+
+  it('leaves a table inside a cell to its own component', async () => {
+    const inner = selectable(['a'])
+    const host = await mount(selectable().replace('</td></tr>', `<div>${inner}</div></td></tr>`))
+    const outer = host.firstElementChild as HTMLElement
+    const nested = outer.querySelector<HTMLElement>('[x-data]')!
+    const checks = () => [...nested.querySelectorAll<HTMLInputElement>('[data-part="row-select"]')].map((b) => b.checked)
+    all(outer).click()
+    await flush()
+    expect(checks()).toEqual([true, false, false])
+    expect(outer.querySelector<HTMLInputElement>('[data-row-key="c"]:last-child [data-part="row-select"]')).toBeTruthy()
+    all(nested).click()
+    await flush()
+    expect(checks()).toEqual([true, true, true])
+    expect(all(outer).checked).toBe(true)
+  })
 })

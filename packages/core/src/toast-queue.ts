@@ -21,16 +21,19 @@ export type ToastInput<C = string> = {
 
 export type Toast<C = string> = ToastInput<C> & { id: string; paused: boolean }
 
+/** What keeps a toast on screen: the pointer over it (the default) or the focus inside it. */
+export type ToastHold = 'pointer' | 'focus'
+
 export type ToastQueue<C = string> = {
   /** Add a toast, or replace the one with the same key. Returns its id (the key when there is one). */
   push(toast: ToastInput<C>): string
   dismiss(id: string): void
   /** Remove every toast. */
   clear(): void
-  /** Stop a toast's timer (pointer over it, focus inside it). */
-  pause(id: string): void
-  /** Restart the timer with the time that was left. */
-  resume(id: string): void
+  /** Stop a toast's timer. `reason` says what holds it; the pointer and the focus hold it independently. */
+  pause(id: string, reason?: ToastHold): void
+  /** Drop one reason; with none left the timer restarts with the time that was left. */
+  resume(id: string, reason?: ToastHold): void
   /** `fn` is called at once with the current list, then on every change. Returns the unsubscribe function. */
   subscribe(fn: (list: Toast<C>[]) => void): () => void
 }
@@ -46,6 +49,9 @@ export function createToastQueue<C = string>(opts: { max?: number } = {}): Toast
   const subscribers = new Set<(list: Toast<C>[]) => void>()
   // Per toast: the running timer (if any), when it started and how many milliseconds are left.
   const clocks = new Map<string, { timer: ReturnType<typeof setTimeout> | null; startedAt: number; left: number }>()
+
+  // Per toast: what holds it. Kept when the toast is replaced by key, because the pointer or the focus is still there.
+  const holds = new Map<string, Set<ToastHold>>()
 
   const notify = () => {
     for (const fn of subscribers) fn([...list])
@@ -76,14 +82,21 @@ export function createToastQueue<C = string>(opts: { max?: number } = {}): Toast
     const toast = list.find((t) => t.id === id)
     if (!toast) return
     forget(id)
+    holds.delete(id)
     list = list.filter((t) => t.id !== id)
     notify()
     toast.onClose?.()
   }
 
-  function setPaused(id: string, paused: boolean) {
+  function hold(id: string, reason: ToastHold, on: boolean) {
     const toast = list.find((t) => t.id === id)
-    if (!toast || toast.paused === paused) return
+    if (!toast) return
+    const reasons = holds.get(id) ?? new Set<ToastHold>()
+    if (on) reasons.add(reason)
+    else reasons.delete(reason)
+    holds.set(id, reasons)
+    const paused = reasons.size > 0
+    if (toast.paused === paused) return
     list = list.map((t) => (t.id === id ? { ...t, paused } : t))
     if (paused) stop(id)
     else start(id)
@@ -94,7 +107,7 @@ export function createToastQueue<C = string>(opts: { max?: number } = {}): Toast
     push(input) {
       const id = input.key ?? `toast-${++serial}`
       const duration = input.action && input.duration > 0 ? Math.max(input.duration, TOAST_ACTION_MIN_SECONDS) : input.duration
-      const toast: Toast<C> = { ...input, duration, id, paused: false }
+      const toast: Toast<C> = { ...input, duration, id, paused: (holds.get(id)?.size ?? 0) > 0 }
       forget(id)
       clocks.set(id, { timer: null, startedAt: 0, left: duration * 1000 })
       const at = list.findIndex((t) => t.id === id)
@@ -104,6 +117,7 @@ export function createToastQueue<C = string>(opts: { max?: number } = {}): Toast
       const pushedOut: Toast<C>[] = []
       while (list.length > max) {
         forget(list[0]!.id)
+        holds.delete(list[0]!.id)
         pushedOut.push(list[0]!)
         list = list.slice(1)
       }
@@ -117,11 +131,12 @@ export function createToastQueue<C = string>(opts: { max?: number } = {}): Toast
       const closed = list
       for (const t of list) forget(t.id)
       list = []
+      holds.clear()
       notify()
       for (const t of closed) t.onClose?.()
     },
-    pause: (id) => setPaused(id, true),
-    resume: (id) => setPaused(id, false),
+    pause: (id, reason = 'pointer') => hold(id, reason, true),
+    resume: (id, reason = 'pointer') => hold(id, reason, false),
     subscribe(fn) {
       subscribers.add(fn)
       fn([...list])

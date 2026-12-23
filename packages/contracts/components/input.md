@@ -26,10 +26,11 @@ api:
 states: [idle, hover, focus, disabled, readonly, error, warning]
 keyboard:
   - { keys: [Enter], action: 'emit pressEnter; a search field also emits search with its text' }
-  - { keys: [Tab], action: 'move to the next field: the clear, show-password and search buttons are not tab stops' }
+  - { keys: [Tab], action: 'move to the next field: the clear and search buttons are not tab stops' }
+  - { keys: [Enter, Space], action: 'on the show-password button: show or hide the password; the focus stays on the button' }
   - { keys: [Enter, Space], action: 'with a suggestion shown, the focused address button puts it in the field' }
 aria:
-  attributes: [aria-invalid, aria-label, aria-pressed, aria-live, aria-atomic]
+  attributes: [aria-invalid, aria-describedby, aria-label, aria-pressed, aria-live, aria-atomic]
 motion:
   - part: field
     property: [box-shadow, background-color]
@@ -55,7 +56,8 @@ A text field for one line. `v-model` holds its text.
 - `update:modelValue` carries the text.
 - `change` and `input` carry the native event, on every keystroke: a page that
   reads `$event.target.value` keeps working.
-- While an input method composes (Vietnamese Telex, pinyin), nothing is emitted until the composition ends.
+- While an input method composes (Vietnamese Telex, pinyin), nothing is emitted until the composition ends. The field keeps the
+  text being composed when it renders again, and an Enter that confirms the composition is not a search.
 - `pressEnter` carries the keyboard event. With `type="search"`, Enter, the search button and the clear button
   also emit `search` with the text.
 - `defaultValue` is the starting text when no value is bound.
@@ -65,13 +67,15 @@ A text field for one line. `v-model` holds its text.
 - `allowClear`: a button that empties the field, shown while it has a value and can be edited.
 - `showCount`: the number of characters, as a person counts them (an emoji is one), and the limit with
   `maxlength`.
-- `type="password"`: a button shows and hides the password and keeps the caret where it was.
+- `type="password"`: a button shows and hides the password and keeps the caret where it was. Its name stays
+  "Show password" and `aria-pressed` says whether the password shows.
   `visibilityToggle="false"` leaves it out.
 - `type="search"`: a search button closes the field.
 - `prefix` and `suffix` slots sit inside the field. `addonBefore` and `addonAfter` (text or slot) are attached
   outside it.
 
-The three buttons are not tab stops: Tab goes from field to field, which is what people filling a form expect.
+The clear and search buttons are not tab stops: Tab goes from field to field, and the keyboard clears by selecting the text
+and deleting it, and searches with Enter. The password button is a tab stop, because no key does its work.
 
 ## Email suggestion
 
@@ -96,6 +100,7 @@ corrected address. The button puts it in the field and gives the focus back to t
 The field tells the form item around it about every change and blur, through the plugin option `formField`.
 Inside another form, pass that form's item context hook as `formField`; the item's rules then run, and its error state colours the field. `status` (`error` or `warning`) sets the state by hand
 and wins over the form item.
+The message the form item shows describes the native input (`aria-describedby`).
 
 ## Attributes
 

@@ -191,4 +191,27 @@ describe('ispaPopover', () => {
     await flush()
     expect(seen).toEqual([true, false])
   })
+
+  it('with trigger focus, Tab out of the panel closes it; Escape leaves the focus in another field', async () => {
+    const host = await mount(`${popover(1, ['focus'])}<input id="other">`)
+    const other = host.querySelector<HTMLElement>('#other')!
+    host.querySelector<HTMLElement>('#t1')!.focus()
+    await flush()
+    host.querySelector<HTMLElement>('#inside1')!.focus()
+    await wait()
+    expect(pop(host).hidden).toBe(false)
+    other.focus()
+    await wait()
+    expect(pop(host).hidden).toBe(true)
+    document.body.innerHTML = ''
+    const second = await mount(`${popover(1, ['hover'])}<input id="other">`)
+    second.querySelector('#t1')!.dispatchEvent(new MouseEvent('mouseenter'))
+    await wait()
+    const field = second.querySelector<HTMLElement>('#other')!
+    field.focus()
+    press(field, 'Escape')
+    await flush()
+    expect(pop(second).hidden).toBe(true)
+    expect(document.activeElement).toBe(field)
+  })
 })

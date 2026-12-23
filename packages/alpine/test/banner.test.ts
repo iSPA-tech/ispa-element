@@ -37,14 +37,18 @@ describe('ispaBanner', () => {
     expect(until).toBeGreaterThan(Date.now() + 23 * 3600 * 1000)
   })
 
-  it('Escape closes a popup and an announcement but not a consent notice', async () => {
+  it('Escape inside it closes a popup and an announcement but not a consent notice; elsewhere it does nothing', async () => {
+    const escapeIn = (host: HTMLElement) => host.querySelector('[data-part="ok"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
     const popup = await mount(html())
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await flush()
+    expect(popup.firstElementChild!.hasAttribute('hidden')).toBe(false)
+    escapeIn(popup)
     await flush()
     expect(popup.firstElementChild!.hasAttribute('hidden')).toBe(true)
     document.body.innerHTML = ''
     const consent = await mount(html("{ key: '', variant: 'consent' }"))
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    escapeIn(consent)
     await flush()
     expect(consent.firstElementChild!.hasAttribute('hidden')).toBe(false)
   })
@@ -60,5 +64,10 @@ describe('ispaBanner', () => {
       throw new Error('blocked')
     })
     expect((await mount(html())).firstElementChild!.hasAttribute('hidden')).toBe(false)
+  })
+
+  it('open: false keeps it closed', async () => {
+    const host = await mount(html("{ open: false }"))
+    expect(host.firstElementChild!.hasAttribute('hidden')).toBe(true)
   })
 })

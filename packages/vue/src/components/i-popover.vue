@@ -36,7 +36,7 @@ const titleId = useId()
 const hasTitle = computed(() => Boolean(props.title || slots.title))
 
 // Footprint: padding 12px, radius 8px, a 600 title 8px above the content, 177px wide at least.
-const { shown, TriggerSlot, setPanel: floatPanel, stay, closeSoon, floatTarget: target } = useFloatingPanel({
+const { shown, TriggerSlot, setPanel: floatPanel, stay, onPanelFocusout, closeSoon, floatTarget: target } = useFloatingPanel({
   props: {
     get modelValue() {
       return props.modelValue
@@ -82,6 +82,7 @@ watchPostEffect(() => {
       @mouseenter="stay"
       @mouseleave="closeSoon"
       @focusin="stay"
+      @focusout="onPanelFocusout"
     >
       <div v-if="hasTitle" :id="titleId" class="mb-2 min-w-[177px] text-sm font-semibold text-ink" data-part="title"><slot name="title">{{ title }}</slot></div>
       <div data-part="content"><slot name="content" /></div>

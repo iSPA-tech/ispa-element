@@ -66,7 +66,6 @@ const copyClass = 'flex shrink-0 items-center gap-x-12 pr-12 motion-reduce:flex-
       <button
         type="button"
         class="mx-auto mt-4 flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:hidden"
-        :aria-pressed="paused ? 'true' : 'false'"
         :aria-label="buttonLabel"
         @click="paused = !paused"
       >

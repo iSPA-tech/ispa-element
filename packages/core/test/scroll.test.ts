@@ -114,6 +114,18 @@ describe('observeScroll', () => {
     expect(calls.at(-1)!.progress).toBe(0)
   })
 
+  it('hears a panel that scrolls around the target, and no other scroller', () => {
+    document.body.innerHTML = '<div id="panel"><article id="target"></article></div><div id="other"></div>'
+    const onChange = vi.fn()
+    observeScroll(onChange, document.getElementById('target'))
+    document.getElementById('other')!.dispatchEvent(new Event('scroll'))
+    runFrames()
+    expect(onChange).toHaveBeenCalledTimes(1)
+    document.getElementById('panel')!.dispatchEvent(new Event('scroll'))
+    runFrames()
+    expect(onChange).toHaveBeenCalledTimes(2)
+  })
+
   it('cleanup removes the listeners and cancels a pending frame', () => {
     const onChange = vi.fn()
     const stop = observeScroll(onChange)
@@ -132,10 +144,10 @@ describe('scrollToTop', () => {
     document.body.innerHTML = '<header><a id="skip" href="#main">Skip</a></header><main><button id="first">First</button><a href="/x">Two</a></main>'
   })
 
-  it('scrolls smoothly and moves focus to the first focusable element of main', () => {
+  it('scrolls smoothly and moves focus to main, not to a search field in it', () => {
     scrollToTop()
     expect(scrollSpy).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' })
-    expect(document.activeElement?.id).toBe('first')
+    expect(document.activeElement?.tagName).toBe('MAIN')
   })
 
   it('scrolls at once under reduced motion', () => {
@@ -144,12 +156,10 @@ describe('scrollToTop', () => {
     expect(scrollSpy).toHaveBeenCalledWith({ top: 0, behavior: 'auto' })
   })
 
-  it('uses the body when there is no main, and falls back to main itself when nothing in it can take focus', () => {
+  it('uses the body when there is no main', () => {
     document.body.innerHTML = '<a id="top" href="/">Home</a>'
+    document.getElementById('top')!.focus()
     scrollToTop()
-    expect(document.activeElement?.id).toBe('top')
-    document.body.innerHTML = '<main id="m"><p>Text</p></main>'
-    scrollToTop()
-    expect(document.activeElement?.id).toBe('m')
+    expect(document.activeElement).toBe(document.body)
   })
 })

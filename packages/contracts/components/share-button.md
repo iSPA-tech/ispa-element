@@ -52,10 +52,11 @@ No script, SDK or tracking of a service is loaded.
   `copy-button`. The email link opens the mail program in the same tab.
 - The menu is a `<details>` element in the server HTML, so the links work without JavaScript. With scripts the menu also
   closes on Escape (the focus goes back to the button), on a press outside, when the focus leaves it and after a link
-  is chosen. It stays open after copying, so the visitor sees "Link copied".
+  is chosen (the focus goes back to the button). It stays open after copying, so the visitor sees "Link copied".
 - Arrow keys move between the items; Tab works as well. A link is an ordinary link, so there is no menu role to
   announce.
-- The menu opens below the button, from its start edge, and is never wider than the screen minus 32px.
+- The menu opens below the button, from its start edge, and is never wider than the screen minus 32px. When it would run past
+  the side of the window it opens from the end edge instead (`data-side="end"`).
 
 ## Expressive
 

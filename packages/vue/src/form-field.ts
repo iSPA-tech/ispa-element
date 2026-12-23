@@ -1,6 +1,6 @@
 import { inject } from 'vue'
 import { useIspaConfig } from './config'
-import { FORM_ITEM } from './form-context'
+import { FORM, FORM_ITEM } from './form-context'
 
 /**
  * What a form item needs from a control inside it, and what it tells the control. The shape is the one
@@ -16,6 +16,10 @@ export type FormFieldContext = {
   id?: { value: string | undefined } | string
   /** The validation state the form item shows: `error`, `warning`, `success`, `validating` or empty. */
   status?: { value: string | undefined } | string
+  /** The id of the item's label, for a control a `<label for>` cannot name. */
+  labelId?: { value: string | undefined } | string
+  /** The id of the message the item shows now. */
+  messageId?: { value: string | undefined } | string
 }
 
 export type FormField = {
@@ -23,6 +27,16 @@ export type FormField = {
   onFieldBlur(): void
   id(): string | undefined
   status(): string
+  /** The item shows an error: the control sets `aria-invalid`. */
+  invalid(): 'true' | undefined
+  /** The form around the control is disabled. Native controls need nothing (a fieldset disables them); a widget made of other elements does. */
+  disabled(): boolean
+  /** `aria-labelledby` of a control no `<label>` can name: the page's own name (`aria-label`, `aria-labelledby`) wins, else the item's label. */
+  labelledBy(attrs?: Record<string, unknown>): string | undefined
+  /** `aria-describedby`: what is given (the page's own, a line of the control), then the item's message. */
+  describedBy(...own: unknown[]): string | undefined
+  /** For `@focusout` on the root: reports a blur when the focus leaves the whole control. */
+  onFocusout(event: FocusEvent): void
 }
 
 const read = (value: FormFieldContext['id']): string | undefined => (typeof value === 'object' && value !== null ? value.value : value)
@@ -33,6 +47,7 @@ const read = (value: FormFieldContext['id']): string | undefined => (typeof valu
  */
 export function useFormField(): FormField {
   const own = inject(FORM_ITEM, undefined)
+  const form = inject(FORM, null)
   const config = useIspaConfig()
   const context = own === undefined ? config.formField() : own
   return {
@@ -40,5 +55,12 @@ export function useFormField(): FormField {
     onFieldBlur: () => context?.onFieldBlur(),
     id: () => read(context?.id),
     status: () => read(context?.status) ?? '',
+    invalid: () => (read(context?.status) === 'error' ? 'true' : undefined),
+    disabled: () => form?.disabled.value === true,
+    labelledBy: (attrs = {}) => (attrs['aria-labelledby'] as string | undefined) ?? (attrs['aria-label'] ? undefined : read(context?.labelId)),
+    describedBy: (...own) => [...own, read(context?.messageId)].filter(Boolean).join(' ') || undefined,
+    onFocusout: (event) => {
+      if (!(event.currentTarget as Element).contains(event.relatedTarget as Node | null)) context?.onFieldBlur()
+    },
   }
 }

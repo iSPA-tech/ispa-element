@@ -219,13 +219,19 @@ class ContentTest extends TestCase
         $this->assertStringContainsString('--marquee-duration: 25s', $track->getAttribute('style'));
         $button = $dom->query('//button')->item(0);
         $this->assertSame('Pause', $button->getAttribute('aria-label'));
-        $this->assertSame('false', $button->getAttribute('aria-pressed'));
+        $this->assertFalse($button->hasAttribute('aria-pressed'));
         $root = $this->root($html);
         $this->assertSame('region', $root->getAttribute('role'));
         $this->assertSame('Our customers', $root->getAttribute('aria-label'));
         $this->assertSame('false', $root->getAttribute('data-paused'));
         $this->assertSame('Play', $root->getAttribute('data-play'));
         $this->assertStringContainsString('ispaMarquee', $root->getAttribute('x-data'));
+    }
+
+    public function test_logo_marquee_reads_the_text_false_as_false(): void
+    {
+        $this->assertStringNotContainsString('animate-marquee', $this->render('<x-ispa::logo-marquee autoplay="false">x</x-ispa::logo-marquee>'));
+        $this->assertStringNotContainsString('hover:[animation-play-state:paused]', $this->render('<x-ispa::logo-marquee autoplay pause-on-hover="false">x</x-ispa::logo-marquee>'));
     }
 
     public function test_logo_marquee_hover_pause_can_be_turned_off(): void
@@ -263,7 +269,7 @@ class ContentTest extends TestCase
         $dom = $this->dom($html);
         $this->assertSame(1, $dom->query('//*[@data-part="pause"]')->length);
         $this->assertSame('Pause autoplay', $dom->query('//*[@data-part="pause"]')->item(0)->getAttribute('aria-label'));
-        $this->assertSame('off', $dom->query('//*[@data-part="viewport"]')->item(0)->getAttribute('aria-live'));
+        $this->assertSame('off', $dom->query('//*[@data-part="status"]')->item(0)->getAttribute('aria-live'));
         $config = $this->root($html)->getAttribute('x-data');
         $this->assertStringContainsString('\\u0022autoplay\\u0022:true', $config);
         $this->assertStringContainsString('\\u0022interval\\u0022:3000', $config);
@@ -1551,5 +1557,45 @@ class ContentTest extends TestCase
         $attack = '<script>alert(1)</script>"\'><img src=x onerror=alert(2)>';
         $html = $this->render('<x-ispa::float-button :items="[[\'label\' => $t, \'href\' => $t, \'icon\' => $t, \'path\' => $t]]" :label="$t" group />', ['t' => $attack]);
         $this->assertSame(0, $this->dom($html)->query('//script | //img | //*[@onerror]')->length);
+    }
+
+    public function test_countdown_reads_digits_as_epoch_ms_and_refuses_free_text(): void
+    {
+        $this->assertStringContainsString('1798761600000', $this->render('<x-ispa::countdown to="1798761600000" />'));
+
+        $this->expectException(\Illuminate\View\ViewException::class);
+        $this->render('<x-ispa::countdown to="next friday" />');
+    }
+
+    public function test_code_block_copies_the_code_of_the_item_and_not_a_custom_panel(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::code-block code="npm i"><x-slot:panel-0><span>$ </span>npm i</x-slot:panel-0></x-ispa::code-block>'));
+        $source = $dom->query('//*[@data-part="panel"]//*[@data-copy]')->item(0);
+
+        $this->assertSame('npm i', $source->textContent);
+        $this->assertTrue($source->hasAttribute('hidden'));
+    }
+
+    public function test_palette_and_lightbox_drop_an_address_that_runs_code(): void
+    {
+        $palette = $this->dom($this->render('<x-ispa::command-palette :items="$i" />', ['i' => [['id' => 'bad', 'label' => 'Bad', 'href' => 'javascript:alert(1)'], ['id' => 'ok', 'label' => 'Ok', 'href' => '/posts']]]));
+        $this->assertSame(['/posts'], array_map(fn ($el) => $el->getAttribute('data-href'), iterator_to_array($palette->query('//*[@data-href]'))));
+        $box = $this->dom($this->render('<x-ispa::lightbox :items="$i" />', ['i' => [['src' => 'data:image/png;base64,AA', 'alt' => 'A'], ['src' => 'data:text/html,x', 'alt' => 'B']]]));
+        // A picture keeps its link, so the keyboard reaches it; another `data:` address does not.
+        $this->assertSame('data:image/png;base64,AA', $box->query('//a')->item(0)->getAttribute('href'));
+        $this->assertFalse($box->query('//a')->item(1)->hasAttribute('href'));
+        $this->assertSame('data:text/html,x', $box->query('//a')->item(1)->getAttribute('data-src'));
+    }
+
+    public function test_banner_with_model_value_false_stays_closed(): void
+    {
+        $this->assertStringContainsString('open', $this->root($this->render('<x-ispa::banner :model-value="false">Hi</x-ispa::banner>'))->getAttribute('x-data'));
+        $this->assertStringNotContainsString('open', $this->root($this->render('<x-ispa::banner>Hi</x-ispa::banner>'))->getAttribute('x-data'));
+    }
+
+    public function test_action_bar_marks_a_message_of_the_page(): void
+    {
+        $this->assertTrue($this->root($this->render('<x-ispa::action-bar variant="bulk"><b>3 posts</b></x-ispa::action-bar>'))->hasAttribute('data-own-message'));
+        $this->assertFalse($this->root($this->render('<x-ispa::action-bar variant="bulk" :count="3" />'))->hasAttribute('data-own-message'));
     }
 }

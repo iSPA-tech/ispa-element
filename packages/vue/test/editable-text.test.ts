@@ -217,3 +217,21 @@ describe('IEditableText', () => {
     expectContract(IEditableText, 'editable-text')
   })
 })
+
+describe('IEditableText: keys it does not use', () => {
+  it('lets Escape through when nothing is being edited, and ignores Enter during composition', async () => {
+    const w = mount(IEditableText, { props: { modelValue: 'a', label: 'Title' }, attachTo: document.body, global: { plugins: [IspaElement] } })
+    const seen = vi.fn()
+    document.addEventListener('keydown', seen)
+    await w.get('[data-part="edit"]').trigger('keydown', { key: 'Escape' })
+    expect(seen).toHaveBeenCalledTimes(1)
+    await w.get('[data-part="edit"]').trigger('click')
+    await w.get('input').trigger('keydown', { key: 'Enter', isComposing: true })
+    expect(w.find('input').exists()).toBe(true)
+    await w.get('input').trigger('keydown', { key: 'Escape' })
+    expect(w.find('input').exists()).toBe(false)
+    expect(seen).toHaveBeenCalledTimes(2)
+    document.removeEventListener('keydown', seen)
+    w.unmount()
+  })
+})

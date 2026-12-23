@@ -54,7 +54,12 @@ const close = () => {
   setOpen(false)
   void nextTick(() => input.value?.focus())
 }
+const leave = () => {
+  setOpen(false)
+  input.value?.focus()
+}
 function commit(date: Date | null) {
+  draft.value = date // text read while the panel is open: OK must not bring the old draft back
   const value = writeDate(date, props.modelValue, props.valueFormat, props.format, locale.value)
   emit('update:modelValue', value)
   emit('change', value, show(date))
@@ -125,6 +130,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
     @update:open="setOpen"
     @clear="clear"
     @escape="close"
+    @leave="leave"
   >
     <template #default="{ panelId }">
       <input

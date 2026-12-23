@@ -37,6 +37,25 @@ afterEach(() => {
 })
 
 describe('IMenu', () => {
+  it('items without a key work with the keyboard and report item_<position>, dividers counted', async () => {
+    const onClick = vi.fn()
+    const more = ref(false)
+    mountView(`<IMenu @click="onClick"><IMenuItem v-if="more">Zero</IMenuItem><IMenuItem>One</IMenuItem><IMenuDivider /><IMenuItem>Two</IMenuItem></IMenu>`, () => ({ onClick, more }))
+    await flushPromises()
+    expect(items().map((i) => i.dataset.key)).toEqual(['item_0', 'item_2'])
+    root().focus()
+    await press(root(), 'ArrowDown')
+    await press(document.activeElement!, 'ArrowDown')
+    expect(document.activeElement!.textContent).toBe('Two')
+    expect(items().map((i) => i.tabIndex)).toEqual([-1, 0])
+    await press(document.activeElement!, 'Enter')
+    expect(onClick.mock.calls[0]![0]).toMatchObject({ key: 'item_2', keyPath: ['item_2'] })
+    // Vue itself gives an element with `v-if` a key.
+    more.value = true
+    await flushPromises()
+    expect(items().map((i) => i.dataset.key)).toEqual(['0', 'item_1', 'item_3'])
+  })
+
   it('menu arrow keys and type-ahead', async () => {
     mountView(MENU, () => ({ onClick: vi.fn() }))
     await flushPromises()

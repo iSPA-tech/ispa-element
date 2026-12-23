@@ -16,12 +16,12 @@ export type CascaderNode = {
   parent: CascaderNode | null
 }
 
-/** Nodes for `options`. `disabled` is read from the option's own `disabled`. */
+/** Nodes for `options`. A node is disabled when its option is, or when any option above it is. */
 export function buildNodes(options: unknown[], names: CascaderFieldNames = {}, parent: CascaderNode | null = null): CascaderNode[] {
   const { label = 'label', value = 'value', children = 'children' } = names
   return (options ?? []).map((raw) => {
     const option = raw as Record<string, unknown>
-    const node: CascaderNode = { value: option[value], label: String(option[label] ?? ''), disabled: option.disabled === true, raw, children: [], parent }
+    const node: CascaderNode = { value: option[value], label: String(option[label] ?? ''), disabled: option.disabled === true || parent?.disabled === true, raw, children: [], parent }
     const kids = option[children]
     if (Array.isArray(kids)) node.children = buildNodes(kids, names, node)
     return node
@@ -94,7 +94,10 @@ export function checkState(nodes: CascaderNode[], value: unknown[][], node: Casc
   return enabled.length && count === enabled.length ? 'checked' : count ? 'some' : 'none'
 }
 
-/** Check or uncheck `node` and everything under it (disabled leaves keep their state). Returns the new value paths. */
+/**
+ * Check or uncheck `node` and everything under it (disabled leaves keep their state). Returns the new value paths. A path
+ * that is not in the tree (its options are not loaded yet) stays, first in the list.
+ */
 export function toggleChecked(nodes: CascaderNode[], value: unknown[][], node: CascaderNode): unknown[][] {
   const set = checkedLeaves(nodes, value)
   const enabled = leavesOf(node).filter((leaf) => !leaf.disabled)
@@ -103,7 +106,7 @@ export function toggleChecked(nodes: CascaderNode[], value: unknown[][], node: C
     if (all) set.delete(leaf)
     else set.add(leaf)
   }
-  const out: unknown[][] = []
+  const out: unknown[][] = (value ?? []).filter((path) => !findNode(nodes, path))
   const collect = (list: CascaderNode[]) => {
     for (const n of list) {
       const leaves = leavesOf(n)

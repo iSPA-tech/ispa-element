@@ -88,7 +88,9 @@ function onSwatchInput(event: Event) {
   const hex = parseHex((event.target as HTMLInputElement).value)
   if (hex !== null) setValue(hex, false)
 }
-function onSwatchChange() {
+function onSwatchChange(event: Event) {
+  // Black is what the swatch shows for no colour: confirming it moves nothing, so no `input` came before.
+  onSwatchInput(event)
   if (value.value !== '') emit('change', value.value)
 }
 
@@ -160,7 +162,6 @@ const describedby = computed(() => [background.value !== null ? contrastId : '',
           autocomplete="off"
           autocapitalize="off"
           spellcheck="false"
-          maxlength="7"
           :name="name || undefined"
           :placeholder="placeholder || undefined"
           :disabled="disabled"

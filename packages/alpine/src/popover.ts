@@ -54,7 +54,8 @@ export type PanelController = {
 }
 
 const EXPOSES = 'button, a[href], summary, [role="button"], [role="link"], [role="combobox"], [role="menuitem"]'
-const isDisabled = (el: Element) => el.matches(':disabled, [aria-disabled="true"]')
+// A loading button is `aria-disabled` too, but it still takes the pointer and the focus.
+const isDisabled = (el: Element) => el.matches(':disabled, [aria-disabled="true"]:not([aria-busy="true"])')
 
 /**
  * What the dropdown, the popover, the tooltip and the popconfirm share: the open state, the trigger events (hover with
@@ -143,7 +144,11 @@ export function floatingPanel(root: HTMLElement, config: PanelConfig, hooks: Pan
     if (now) {
       panel.hidden = false
       releaseLayer = openLayer(panel)
-      stopEscape = onEscape(panel, () => request(false, 'pointer', true))
+      stopEscape = onEscape(panel, () => {
+        // The focus goes back only when it was here: a panel opened by the pointer must not take it from another field.
+        const active = document.activeElement
+        request(false, 'pointer', !active || active === document.body || wrap.contains(active))
+      })
       document.addEventListener('pointerdown', onOutside, true)
       document.addEventListener('keydown', onTab, true)
       if (config.matchWidth) panel.style.setProperty('min-width', `${trigger.getBoundingClientRect().width}px`, 'important')
@@ -181,6 +186,11 @@ export function floatingPanel(root: HTMLElement, config: PanelConfig, hooks: Pan
     leaveTimer = setTimeout(() => request(false), (config.leaveDelay ?? 0.1) * 1000)
   }
   const stay = () => clearTimeout(leaveTimer)
+  // Tab moved the focus from the panel to something else (a press on plain text has no `relatedTarget`).
+  const onPanelFocusout = (event: Event) => {
+    const to = (event as FocusEvent).relatedTarget as Node | null
+    if (has('focus') && to && !panel.contains(to)) closeSoon()
+  }
   const onClick = () => {
     if (has('click') && !config.disabled) request(!want)
   }
@@ -235,6 +245,7 @@ export function floatingPanel(root: HTMLElement, config: PanelConfig, hooks: Pan
     ['mouseenter', stay],
     ['mouseleave', closeSoon],
     ['focusin', stay],
+    ['focusout', onPanelFocusout],
     ['keydown', onPanelKeydown],
   ]
   for (const [name, handler] of triggerEvents) trigger.addEventListener(name, handler)

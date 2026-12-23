@@ -192,3 +192,12 @@ describe('ITextEffect', () => {
     expectContract(ITextEffect, 'text-effect')
   })
 })
+
+describe('ITextEffect: guards', () => {
+  it('draws no pause button for one word, and takes no script tag', () => {
+    const one = mount(ITextEffect, { props: { effect: 'rotate', text: 'Feel {word}', words: ['alive'], autoplay: true }, global: { plugins: [IspaElement] } })
+    expect(one.find('[data-part="control"]').exists()).toBe(false)
+    expect(one.get('[data-part="rotating-word"]').attributes('aria-hidden')).toBeUndefined()
+    expect(mount(ITextEffect, { props: { as: 'script', text: 'x' }, global: { plugins: [IspaElement] } }).element.tagName).toBe('SPAN')
+  })
+})

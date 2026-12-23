@@ -89,6 +89,11 @@ body draws the leaves (sorting reads top-level columns only). A cell shows the `
   the records: the server does.
 - **Selection.** `rowSelection.selectedRowKeys` keeps keys of other pages, so a selection survives a page change;
   `onChange(keys, rows)` reports rows from every page seen. The header box selects the enabled rows of the page.
+- **Row key.** `rowKey` names the field (or, in Vue, is a function) that identifies a record. Set it whenever rows can be
+  selected, expanded, sorted or paged: without it the position over all pages is the key (`0-1` for a child in a tree), and
+  a position belongs to another record after a sort or a reload.
+- **Header keys.** Enter and Space sort only while the header itself has the focus; a field in the `headerCell` slot keeps
+  its keys.
 - **Expansion.** The `expandedRowRender` slot adds a 48px expand column. Records with `children` are tree rows,
   indented 15px a level, with the expand button in the first column.
 - **Fixed columns** are sticky; a shadow shows on the edge while the table is scrolled.

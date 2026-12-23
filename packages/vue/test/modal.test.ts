@@ -441,4 +441,67 @@ describe('IModal', () => {
     expect(part('panel')!.classList.contains('w-screen')).toBe(false)
     expect(part('panel')!.style.getPropertyValue('width')).toBe('520px')
   })
+
+  // What the browser does on the second Escape: a `cancel` that cannot be prevented, then `close`.
+  const forceClose = () => {
+    dialog().dispatchEvent(new Event('cancel'))
+    dialog().close()
+  }
+  const escape = (el: Element = dialog()) => {
+    const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+    el.dispatchEvent(event)
+    return event
+  }
+
+  it('the Escape key is always used up, so the browser never gets to close the dialog', async () => {
+    const open = ref(true)
+    const keyboard = ref(false)
+    const onCancel = vi.fn()
+    mountModal(`<IModal v-model="open" :keyboard="keyboard" @cancel="onCancel"><button id="b">x</button></IModal>`, () => ({ open, keyboard, onCancel }))
+    await flushPromises()
+    expect(escape().defaultPrevented).toBe(true)
+    expect(onCancel).not.toHaveBeenCalled()
+    keyboard.value = true
+    await flushPromises()
+    // A panel in the dialog that used the key keeps the dialog open.
+    document.getElementById('b')!.addEventListener('keydown', (e) => e.preventDefault(), { once: true })
+    escape(document.getElementById('b')!)
+    expect(onCancel).not.toHaveBeenCalled()
+    escape()
+    expect(onCancel).toHaveBeenCalledOnce()
+    expect(open.value).toBe(false)
+    await flushPromises()
+    expect(escape(document.body).defaultPrevented).toBe(false)
+  })
+
+  it('a dialog the browser closed is shown again while the page keeps it open, and the page is unlocked at the end', async () => {
+    const open = ref(true)
+    const afterClose = vi.fn()
+    mountModal(`<IModal v-model="open" :keyboard="false" @after-close="afterClose">x</IModal>`, () => ({ open, afterClose }))
+    await flushPromises()
+    forceClose()
+    await flushPromises()
+    expect(isOpen()).toBe(true)
+    expect(open.value).toBe(true)
+    expect(afterClose).not.toHaveBeenCalled()
+    open.value = false
+    await flushPromises()
+    expect(isOpen()).toBe(false)
+    expect(afterClose).toHaveBeenCalledOnce()
+    expect(document.body.style.overflow).toBe('')
+  })
+
+  it('a native close without a cancel (a form with method="dialog") asks the page once and releases the page', async () => {
+    const open = ref(true)
+    const onCancel = vi.fn()
+    const afterClose = vi.fn()
+    mountModal(`<IModal v-model="open" @cancel="onCancel" @after-close="afterClose">x</IModal>`, () => ({ open, onCancel, afterClose }))
+    await flushPromises()
+    dialog().close()
+    await flushPromises()
+    expect(onCancel).toHaveBeenCalledOnce()
+    expect(open.value).toBe(false)
+    expect(afterClose).toHaveBeenCalledOnce()
+    expect(document.body.style.overflow).toBe('')
+  })
 })

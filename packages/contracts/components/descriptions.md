@@ -46,7 +46,8 @@ the last item of a row is stretched to fill it.
 
 ## Markup
 
-The list is a real `<table>`. In the bordered form each pair is a row header (`<th scope="row">`, the label) and a
+The list is a real `<table>`. (In Blade, a `column` map by screen width draws a `<dl>` in a CSS grid instead, because the server
+does not know the width; a number draws the table.) In the bordered form each pair is a row header (`<th scope="row">`, the label) and a
 cell (the value), so a screen reader reads label and value together. Without a border each pair is one cell with
 the label, a colon and the value. When a bordered table is wider than its box it scrolls sideways inside itself.
 

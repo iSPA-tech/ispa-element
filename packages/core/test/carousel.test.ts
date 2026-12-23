@@ -71,6 +71,19 @@ describe('createCarousel', () => {
     expect(c.index).toBe(1)
   })
 
+  it('reports a layout when the last slide leaves the view and the index stays', () => {
+    let end: boolean | undefined
+    let c: ReturnType<typeof setup>['c'] | null = null
+    const made = setup(3, { onLayout: () => (end = c?.atEnd) })
+    c = made.c
+    // Before the styles arrive every slide is in view.
+    made.slides.forEach((slide) => show(slide))
+    expect(end).toBe(true)
+    fire([{ target: made.slides[2]!, isIntersecting: false, intersectionRatio: 0 }])
+    expect(c.index).toBe(0)
+    expect(end).toBe(false)
+  })
+
   it('with several slides in view the first of them is the index and the last one in view sets atEnd', () => {
     const { c, slides } = setup(5)
     fire(slides.slice(0, 3).map((target) => ({ target, isIntersecting: true, intersectionRatio: 1 })))
@@ -176,5 +189,68 @@ describe('createCarousel', () => {
     vi.advanceTimersByTime(3000)
     expect(scrollTo).not.toHaveBeenCalled()
     expect(c.index).toBe(0)
+  })
+})
+
+describe('carousel positions', () => {
+  // Five slides of 300px in a 900px strip: the third slide is the last one that can lead the view.
+  function three(opts: Partial<Parameters<typeof createCarousel>[1]> = {}) {
+    const made = setup(5, opts)
+    const viewport = document.body.firstElementChild!.firstElementChild as HTMLElement
+    Object.defineProperty(viewport, 'clientWidth', { value: 900 })
+    Object.defineProperty(viewport, 'scrollWidth', { value: 1500 })
+    return { ...made, viewport, slides: [...viewport.children] }
+  }
+  const seen = (slides: Element[], on: number[], off: number[] = []) =>
+    fire([
+      ...on.map((i) => ({ target: slides[i]!, isIntersecting: true, intersectionRatio: 1 })),
+      ...off.map((i) => ({ target: slides[i]!, isIntersecting: false, intersectionRatio: 0 })),
+    ])
+
+  it('counts reachable positions and wraps after the last one', () => {
+    const { c, onChange } = three({ loop: true })
+    expect(c.positions).toBe(3)
+    c.goTo(4)
+    expect(c.index).toBe(2)
+    expect(c.atEnd).toBe(true)
+    c.next()
+    expect(c.index).toBe(0)
+    c.prev()
+    expect(c.index).toBe(2)
+    expect(onChange.mock.calls.map((c) => c[0])).toEqual([2, 0, 2])
+  })
+
+  it('does not report the slides passed on the way to a target', () => {
+    const { c, onChange, slides } = three()
+    seen(slides, [0, 1, 2])
+    c.goTo(2)
+    seen(slides, [], [0])
+    seen(slides, [3])
+    seen(slides, [4], [1])
+    expect(onChange.mock.calls.map((c) => c[0])).toEqual([2])
+    expect(c.index).toBe(2)
+  })
+
+  it('follows the visitor again when they take the strip over during a move', () => {
+    const { c, onChange, slides, viewport } = three()
+    seen(slides, [0, 1, 2])
+    c.goTo(2)
+    viewport.dispatchEvent(new Event('pointerdown'))
+    seen(slides, [3], [0])
+    expect(onChange.mock.calls.map((c) => c[0])).toEqual([2, 1])
+  })
+
+  it('shows the start slide without reporting a change', () => {
+    const { c, onChange, scrollTo } = setup(4, { start: 2 })
+    expect(c.index).toBe(2)
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('never moves faster than twice a second', () => {
+    const { scrollTo } = setup(3, { autoplay: true, interval: 0 })
+    vi.advanceTimersByTime(499)
+    expect(scrollTo).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(1)
+    expect(scrollTo).toHaveBeenCalledTimes(1)
   })
 })

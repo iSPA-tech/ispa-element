@@ -68,12 +68,17 @@ the modal works.
 - The body is rendered the first time the modal opens and kept afterwards. With `destroyOnClose` it is removed on close.
 - Escape and a click on the dark area cancel, unless `keyboard` or `maskClosable` is false. A press that starts inside
   the dialog and ends on the dark area (a drag over text) does not cancel.
+- The page decides, not the browser. Escape is used up on key down, also with `keyboard` false: a browser lets a page
+  prevent the dialog's `cancel` event only once per user action, and then closes the dialog by itself. When the dialog is
+  closed natively all the same (a second back gesture, a form with `method="dialog"`), the component asks to close, and
+  shows the dialog again if the page keeps it open. The scroll lock is always released with the last close.
+- Escape closes one layer at a time: a panel, a popconfirm or a tooltip inside it closes first.
 - When it opens the browser moves the focus to the first control inside; when it closes the focus returns to the
   element that had it before.
 - The page does not scroll behind the dialog. Nested modals lock the page once and release it when the last one closes.
 - `afterClose` is emitted once the dialog has closed.
 - `footer`: omitted, the footer is Cancel (default button) and OK (primary, spinning while `confirmLoading`), 8px apart,
-  right aligned. `null` or `false` hides it; the `footer` slot replaces it.
+  right aligned. `null` or `false` hides it (in Blade only `false`: `null` counts as left out); the `footer` slot replaces it.
 - `okType="danger"` is a red default button; for a filled red OK use `:ok-button-props="{ danger: true }"`.
 - `width` is a number in pixels or any CSS length, `100%` included. It never exceeds the viewport width minus 32px.
 - `wrapClassName` is added to the root `<dialog>`; `class` and `style` on the component go to the panel.

@@ -11,6 +11,7 @@
  * Neutral by default; colour appears only when the figure needs attention (a dot for warning/danger, the badge chip).
  * Inside `i-stat-strip` it drops its own border and radius. Colours come from design tokens only.
  */
+import { safeHref } from '@ispa-tech/element-core'
 import { computed, getCurrentInstance, inject, ref, useAttrs, type Component, type ComponentPublicInstance, type PropType } from 'vue'
 import { useCountUp } from '../composables/count-up'
 import { useExpressiveMotion } from '../composables/expressive'
@@ -93,7 +94,7 @@ const rootBindings = computed(() => {
   if (props.to) {
     if (routerLink) return { to: props.to }
     // Without a router only a string target can be an href.
-    return typeof props.to === 'string' ? { href: props.to } : {}
+    return { href: safeHref(props.to) }
   }
   return isButton.value ? { type: 'button' } : {}
 })
@@ -104,7 +105,7 @@ const inStrip = inject('iStatStrip', false)
 /** A spark only when the series has a value above zero; the chart colours it from the slot and follows theme switches. */
 const hasSpark = computed(() => !!chart && Array.isArray(props.spark) && props.spark.some((v) => Number(v) > 0))
 
-const isZero = computed(() => props.value === 0 || props.value === '0')
+const isZero = computed(() => numeric.value === 0)
 const valueToneClass = computed(() => {
   if (!props.valueTone || isZero.value) return ''
   return { success: 'text-success-ink', warning: 'text-warning-ink', danger: 'text-danger-ink' }[props.valueTone] || ''
@@ -199,10 +200,12 @@ const fullValue = computed(() => {
 
 /** Effective change in percent: the `delta` prop, else derived from `previous`, else null. */
 const effectiveDelta = computed(() => {
-  if (typeof props.delta === 'number' && Number.isFinite(props.delta)) return props.delta
-  const current = Number(props.value)
-  if (typeof props.previous === 'number' && Number.isFinite(props.previous) && props.previous > 0 && Number.isFinite(current)) {
-    return Math.round(((current - props.previous) / props.previous) * 1000) / 10
+  // Rounded to the one decimal shown first, so a change that reads 0% has no sign, arrow or colour.
+  const round = (n: number) => (Math.sign(n) * Math.round(Math.abs(n) * 10)) / 10
+  if (typeof props.delta === 'number' && Number.isFinite(props.delta)) return round(props.delta)
+  const current = numeric.value
+  if (typeof props.previous === 'number' && Number.isFinite(props.previous) && props.previous > 0 && current !== null && Number.isFinite(current)) {
+    return round(((current - props.previous) / props.previous) * 100)
   }
   return null
 })

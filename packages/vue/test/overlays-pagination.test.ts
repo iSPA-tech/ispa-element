@@ -178,4 +178,24 @@ describe('IPagination', () => {
     await w.get('[data-page="2"]').trigger('click')
     expect(page.value).toBe(2)
   })
+
+  it('shows the last page for a page past the end, and the real page after a typed one', async () => {
+    const past = mountPg({ modelValue: 5, total: 20, pageSize: 10 })
+    expect(past.get('[aria-current="page"]').text()).toBe('2')
+    expect(past.emitted()).not.toHaveProperty('update:modelValue')
+    await past.get('[data-part="prev"]').trigger('click')
+    expect(past.emitted('update:modelValue')).toEqual([[1]])
+
+    const simple = mountPg({ total: 30, pageSize: 10, simple: true })
+    const field = simple.get<HTMLInputElement>('[data-part="simple"] input')
+    const type = async (text: string) => {
+      await field.setValue(text)
+      await field.trigger('keydown', { key: 'Enter' })
+      return field.element.value
+    }
+    expect(await type('0')).toBe('1')
+    expect(await type('99')).toBe('3')
+    expect(await type('99')).toBe('3')
+    expect(await type('x')).toBe('3')
+  })
 })

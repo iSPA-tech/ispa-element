@@ -303,4 +303,26 @@ describe('IUpload', () => {
     await drop(w.get('[data-part="zone"]').element, [file('a.txt')])
     expect(FakeXhr.all).toHaveLength(0)
   })
+
+  it('a drop takes one file unless several are allowed', async () => {
+    const w = mountWith('<IUpload dragger>Drop</IUpload>')
+    await drop(w.get('[data-part="zone"]').element, [file('a.txt'), file('b.txt')])
+    expect(w.findAll('[data-part="file"]')).toHaveLength(1)
+    const many = mountWith('<IUpload dragger multiple>Drop</IUpload>')
+    await drop(many.get('[data-part="zone"]').element, [file('a.txt'), file('b.txt')])
+    expect(many.findAll('[data-part="file"]')).toHaveLength(2)
+  })
+
+  it('a Blob from beforeUpload keeps the name of the chosen file', async () => {
+    stub()
+    const w = mountWith('<IUpload action="/u" :before-upload="shrink"><button>Choose</button></IUpload>', { shrink: async () => new Blob(['x']) })
+    await choose(w, file('photo.png', 'image/png'))
+    expect((xhr().body!.get('file') as File).name).toBe('photo.png')
+  })
+
+  it('a file whose address would run code is listed without a link', () => {
+    const w = mountWith(`<IUpload :file-list="[{ uid: '1', name: 'x.pdf', url: 'javascript:alert(1)' }]" />`)
+    expect(w.find('a').exists()).toBe(false)
+    expect(w.get('[data-part="name"]').text()).toBe('x.pdf')
+  })
 })

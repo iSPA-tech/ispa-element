@@ -16,10 +16,10 @@ use IntlDateFormatter;
 final class Pickers
 {
     /** The text a field shows for each picker, when `format` is empty. */
-    public const DISPLAY = ['date' => 'YYYY-MM-DD', 'week' => 'YYYY-[W]WW', 'month' => 'YYYY-MM', 'quarter' => 'YYYY-[Q]Q', 'year' => 'YYYY'];
+    public const DISPLAY = ['date' => 'YYYY-MM-DD', 'week' => 'GGGG-[W]WW', 'month' => 'YYYY-MM', 'quarter' => 'YYYY-[Q]Q', 'year' => 'YYYY'];
 
     /** The same, on a Vietnamese page: day first, as people write it. */
-    public const DISPLAY_VI = ['date' => 'DD/MM/YYYY', 'week' => 'YYYY-[W]WW', 'month' => 'MM/YYYY', 'quarter' => '[Quý] Q/YYYY', 'year' => 'YYYY'];
+    public const DISPLAY_VI = ['date' => 'DD/MM/YYYY', 'week' => 'GGGG-[W]WW', 'month' => 'MM/YYYY', 'quarter' => '[Quý] Q/YYYY', 'year' => 'YYYY'];
 
     public const TIME_DEFAULTS = ['format' => 'HH:mm:ss', 'use12Hours' => false, 'hourStep' => 1, 'minuteStep' => 1, 'secondStep' => 1];
 
@@ -61,7 +61,7 @@ final class Pickers
 
     public const PADDING = ['xs' => 'pl-2 pr-1.5', 'sm' => 'pl-2 pr-1.5', 'base' => 'pl-[11px] pr-2', 'md' => 'pl-3 pr-2', 'lg' => 'pl-3 pr-2.5'];
 
-    private const TOKENS = '/\[([^\]]*)\]|YYYY|YY|MMMM|MMM|MM|M|DD|D|HH|H|hh|h|mm|m|ss|s|A|a|Q|WW|W/';
+    private const TOKENS = '/\[([^\]]*)\]|YYYY|YY|MMMM|MMM|MM|M|DD|D|HH|H|hh|h|mm|m|ss|s|A|a|Q|WW|W|GGGG/';
 
     private const PARSE = [
         'YYYY' => '(\d{4})', 'YY' => '(\d{2})', 'MM' => '(\d{2})', 'M' => '(\d{1,2})', 'DD' => '(\d{2})', 'D' => '(\d{1,2})', 'HH' => '(\d{2})', 'H' => '(\d{1,2})',
@@ -142,6 +142,7 @@ final class Pickers
                 'a' => (int) $d->format('G') < 12 ? 'am' : 'pm',
                 'Q' => (string) (intdiv((int) $d->format('n') - 1, 3) + 1),
                 'WW' => $d->format('W'),
+                'GGGG' => str_pad($d->format('o'), 4, '0', STR_PAD_LEFT),
                 default => (string) (int) $d->format('W'),
             };
         }, $format);
@@ -205,7 +206,7 @@ final class Pickers
         }
         $minute = $num('mm', 'm') ?? 0;
         $second = $num('ss', 's') ?? 0;
-        if ($month < 1 || $month > 12 || $day < 1 || $day > (int) date('t', mktime(0, 0, 0, $month, 1, $year)) || ($hour ?? 0) > 23 || $minute > 59 || $second > 59) {
+        if ($month < 1 || $month > 12 || $day < 1 || $day > (int) date('t', mktime(0, 0, 0, $month, 1, $year)) || ($hour ?? 0) > 23 || ($h12 ?? 0) > 12 || $minute > 59 || $second > 59) {
             return null;
         }
 
@@ -215,12 +216,15 @@ final class Pickers
     /**
      * The text and the posted value of one field, from a value (`old()` wins, as `Support::field` does): a string in
      * `value-format` is shown in `format`; a string already in `format` (what a form without JavaScript posted) is kept;
-     * anything else is shown as it is and posts nothing.
+     * a date object (an Eloquent date cast) is written in `value-format` first; anything else is shown as it is and posts nothing.
      *
      * @return array{text: string, value: string}
      */
     public static function text(mixed $raw, string $valueFormat, string $format): array
     {
+        if ($raw instanceof DateTimeInterface) {
+            $raw = self::format($raw, $valueFormat);
+        }
         if (! is_scalar($raw) || trim((string) $raw) === '') {
             return ['text' => '', 'value' => ''];
         }

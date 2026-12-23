@@ -25,6 +25,16 @@ export function shareTargets(url: string, title: string, ids: readonly ShareTarg
   return list
 }
 
+/**
+ * Keep the open menu of a share button on the screen: it starts at the start edge of the button, and `data-side="end"` on
+ * `root` puts it at the end edge when it would run past the side of the window.
+ */
+export function placeShareMenu(root: HTMLDetailsElement): void {
+  delete root.dataset.side
+  const box = root.open ? root.querySelector('[data-part="menu"]')?.getBoundingClientRect() : undefined
+  if (box && (box.left < 0 || box.right > window.innerWidth)) root.dataset.side = 'end'
+}
+
 /** True when the browser has the Web Share API on a secure page (phones, Safari, Chrome on Windows and Android). */
 export function canNativeShare(): boolean {
   return typeof navigator !== 'undefined' && typeof navigator.share === 'function' && window.isSecureContext !== false

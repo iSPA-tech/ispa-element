@@ -90,3 +90,6 @@ The same input gives the same links and a byte-identical file as the script, bec
 ## Expressive
 
 The menu fades in. Under reduced motion it appears at once.
+
+A repeating event whose `start` has an offset or `Z` is written in UTC, so in a zone with daylight saving it moves by an
+hour when the clocks change. For a repeating local event give the time without an offset.

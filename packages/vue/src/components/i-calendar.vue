@@ -6,7 +6,7 @@
   Docs: https://element.ispa.io/components/calendar
 -->
 <script setup lang="ts">
-import { addMonths, calendarMonthGrid, dayKey, eventsByDay, eventTime, moveDay, shiftCalendarMonth, todayKey, type MonthEvent } from '@ispa-tech/element-core'
+import { addMonths, calendarMonthGrid, dayKey, eventsByDay, eventTime, moveDay, safeHref, shiftCalendarMonth, todayKey, type MonthEvent } from '@ispa-tech/element-core'
 import { computed, getCurrentInstance, nextTick, ref, useId, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 
@@ -72,8 +72,18 @@ const agendaLabel = (date: string) => format({ weekday: 'short', day: 'numeric' 
 const dayNumber = (date: string) => String(Number(date.slice(8)))
 const inMonth = (date: string) => date.startsWith(viewMonth.value)
 const agenda = computed(() => dates.value.filter((date) => inMonth(date) && byDay.value[date]?.length))
-const visible = (date: string) => (byDay.value[date] ?? []).slice(0, Math.max(0, props.maxEvents))
 const hidden = (date: string) => Math.max(0, (byDay.value[date]?.length ?? 0) - Math.max(0, props.maxEvents))
+// The days whose "+N more" is open. Another month starts closed, so the grid keeps its height from month to month.
+const opened = ref(new Set<string>())
+watch(viewMonth, () => opened.value.clear())
+const toggleDay = (date: string) => opened.value.delete(date) || opened.value.add(date)
+/** What a cell lists: the first titles, then the "+N more" button (null), then the rest while it is open. */
+function items(date: string): Array<MonthEvent | null> {
+  const list = byDay.value[date] ?? []
+  const first = Math.max(0, props.maxEvents)
+  return [...list.slice(0, first), ...(hidden(date) ? [null] : []), ...(opened.value.has(date) ? list.slice(first) : [])]
+}
+const hrefOf = (event: MonthEvent) => safeHref(event.href)
 
 const validHex = (color: string | undefined) => /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test((color ?? '').trim())
 const dotStyle = (event: MonthEvent) => (validHex(event.color) ? { backgroundColor: event.color!.trim() } : undefined)
@@ -198,22 +208,30 @@ async function onKeydown(event: KeyboardEvent, date: string) {
                   <span v-for="(event, i) in (byDay[date] ?? []).slice(0, 3)" :key="i" class="size-1.5 rounded-full" :class="validHex(event.color) ? '' : 'bg-primary'" :style="dotStyle(event)" />
                 </div>
                 <ul v-if="byDay[date]" class="relative z-10 m-0 hidden min-w-0 list-none gap-0.5 p-0 md:grid" data-part="events">
-                  <li v-for="(event, i) in visible(date)" :key="i" class="min-w-0">
+                  <li v-for="(event, i) in items(date)" :key="i" class="min-w-0">
+                    <button
+                      v-if="event === null"
+                      type="button"
+                      data-part="more"
+                      class="relative block cursor-pointer rounded px-1 text-start text-xs text-ink-muted after:absolute after:inset-x-0 after:top-0 after:bottom-0 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus aria-[expanded=false]:after:-bottom-2"
+                      :aria-expanded="opened.has(date) ? 'true' : 'false'"
+                      @click="toggleDay(date)"
+                    >{{ text('more', '+{count} more', { count: hidden(date) }) }}</button>
                     <component
-                      :is="event.href ? 'a' : listening ? 'button' : 'span'"
+                      :is="hrefOf(event) ? 'a' : listening ? 'button' : 'span'"
+                      v-else
                       data-part="event"
-                      :href="event.href || undefined"
-                      :type="!event.href && listening ? 'button' : undefined"
+                      :href="hrefOf(event)"
+                      :type="!hrefOf(event) && listening ? 'button' : undefined"
                       class="flex min-h-6 w-full min-w-0 items-center gap-1 rounded px-1 text-start text-xs text-ink"
-                      :class="event.href || listening ? 'hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus' : ''"
-                      @click="(event.href || listening) && emit('event-click', event)"
+                      :class="hrefOf(event) || listening ? 'hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus' : ''"
+                      @click="(hrefOf(event) || listening) && emit('event-click', event)"
                     >
                       <span data-part="dot" class="size-2 shrink-0 rounded-full" :class="validHex(event.color) ? '' : 'bg-primary'" :style="dotStyle(event)" aria-hidden="true" />
                       <time v-if="eventTime(event)" class="shrink-0 text-ink-muted">{{ eventTime(event) }}</time>
                       <span data-part="event-title" class="min-w-0 truncate text-ink" :title="event.title">{{ event.title }}</span>
                     </component>
                   </li>
-                  <li v-if="hidden(date)" class="px-1 text-xs text-ink-muted" data-part="more">{{ text('more', '+{count} more', { count: hidden(date) }) }}</li>
                 </ul>
               </slot>
             </div>
@@ -230,13 +248,13 @@ async function onKeydown(event: KeyboardEvent, date: string) {
           <ul class="m-0 grid min-w-0 flex-1 list-none gap-1 p-0">
             <li v-for="(event, i) in byDay[date]" :key="i" class="min-w-0">
               <component
-                :is="event.href ? 'a' : listening ? 'button' : 'span'"
+                :is="hrefOf(event) ? 'a' : listening ? 'button' : 'span'"
                 data-part="event"
-                :href="event.href || undefined"
-                :type="!event.href && listening ? 'button' : undefined"
+                :href="hrefOf(event)"
+                :type="!hrefOf(event) && listening ? 'button' : undefined"
                 class="flex min-h-6 w-full min-w-0 items-center gap-2 rounded text-start text-sm text-ink"
-                :class="event.href || listening ? 'hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus' : ''"
-                @click="(event.href || listening) && emit('event-click', event)"
+                :class="hrefOf(event) || listening ? 'hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus' : ''"
+                @click="(hrefOf(event) || listening) && emit('event-click', event)"
               >
                 <span data-part="dot" class="size-2 shrink-0 rounded-full" :class="validHex(event.color) ? '' : 'bg-primary'" :style="dotStyle(event)" aria-hidden="true" />
                 <time v-if="eventTime(event)" class="shrink-0 text-ink-muted">{{ eventTime(event) }}</time>

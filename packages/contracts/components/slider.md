@@ -41,7 +41,8 @@ the page's `aria-label` or `aria-labelledby`.
 - A press on the rail moves the handle there and starts a drag; the pointer can leave the rail while it drags.
 - `update:modelValue` and `change` fire on every new value. `afterChange` fires once when the pointer is released, and on
   every key press.
-- Values snap to `step`, counted from `min`. A value outside `min` and `max` is shown at the nearest end.
+- Values snap to `step`, counted from `min`; `max` is always allowed. From a `max` that is not on a step an arrow goes to the nearest
+  step below it. A value outside `min` and `max` is shown at the nearest end.
 - A bubble with the value shows above the handle while the pointer is over the slider, it has the focus from the keyboard
   or it is dragged.
 - `range`, `marks`, `dots` and vertical sliders are not supported.

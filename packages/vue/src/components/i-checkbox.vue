@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { NATIVE_CONTROL_RESET } from '../control-size'
-import { computed, inject, onMounted, ref, useAttrs, watch, type PropType } from 'vue'
+import { computed, inject, onMounted, ref, useAttrs, useSlots, watch, type PropType } from 'vue'
 import { CHECKBOX_GROUP, type ChoiceValue } from '../choice-group'
 import { useFormField } from '../form-field'
 
@@ -27,9 +27,10 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'change'])
 
 const attrs = useAttrs()
+const slots = useSlots()
 const group = inject(CHECKBOX_GROUP, null)
 // A box in a group reports through the group; a box on its own reports to the form item itself.
-const field = group ? null : useFormField()
+const field = useFormField()
 
 const input = ref<HTMLInputElement | null>(null)
 const inGroup = computed(() => group !== null && props.value !== null)
@@ -49,12 +50,17 @@ function onChange(event: Event) {
   if (inGroup.value) group!.toggle(props.value!, next)
   else emit('update:modelValue', next)
   emit('change', event)
-  field?.onFieldChange()
+  if (!group) field.onFieldChange()
 }
 
 const inputAttrs = computed(() => {
   const { class: _class, style: _style, ...rest } = attrs
-  return rest
+  // In a group the group carries the name and the message; the slot is the name of a box on its own.
+  return {
+    ...rest,
+    'aria-invalid': (rest['aria-invalid'] as 'true' | undefined) ?? field.invalid(),
+    ...(group ? {} : { 'aria-describedby': field.describedBy(rest['aria-describedby']), ...(slots.default ? {} : { 'aria-labelledby': field.labelledBy(rest) }) }),
+  }
 })
 
 defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(), input })
@@ -99,6 +105,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
         :disabled="isDisabled"
         :aria-checked="indeterminate ? 'mixed' : undefined"
         @change="onChange"
+        @blur="!group && field.onFieldBlur()"
       />
       <!-- The mark is drawn over the box: a tick when checked, a bar when indeterminate. -->
       <svg class="pointer-events-none absolute inset-0 hidden size-4 text-on-primary peer-checked:block peer-indeterminate:hidden" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-part="tick">

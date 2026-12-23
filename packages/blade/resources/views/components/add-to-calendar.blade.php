@@ -37,11 +37,11 @@
     </x-ispa::button>
     <noscript>
         <ul class="m-0 ms-2 inline-flex list-none flex-wrap gap-x-3 p-0 text-sm">
-            <li><a class="text-primary underline" href="{{ \IspaTech\Element\Blade\Calendar::googleUrl($event) }}" target="_blank" rel="noopener">{{ __('ispa-element::element.add_to_calendar.google') }}</a></li>
+            <li><a class="text-primary-ink underline" href="{{ \IspaTech\Element\Blade\Calendar::googleUrl($event) }}" target="_blank" rel="noopener">{{ __('ispa-element::element.add_to_calendar.google') }}</a></li>
 @if ($outlook !== null)
-            <li><a class="text-primary underline" href="{{ $outlook }}" target="_blank" rel="noopener">{{ __('ispa-element::element.add_to_calendar.outlook') }}</a></li>
+            <li><a class="text-primary-ink underline" href="{{ $outlook }}" target="_blank" rel="noopener">{{ __('ispa-element::element.add_to_calendar.outlook') }}</a></li>
 @endif
-            <li><a class="text-primary underline" href="{{ \IspaTech\Element\Blade\Calendar::dataUrl($event) }}" download="{{ $filename }}">{{ __('ispa-element::element.add_to_calendar.ics') }}</a></li>
+            <li><a class="text-primary-ink underline" href="{{ \IspaTech\Element\Blade\Calendar::dataUrl($event) }}" download="{{ $filename }}">{{ __('ispa-element::element.add_to_calendar.ics') }}</a></li>
         </ul>
     </noscript>
     <x-slot:overlay>

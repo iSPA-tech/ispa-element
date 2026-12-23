@@ -39,10 +39,11 @@ export const gateActions = [
     await item(page, 'checks', 'docs/b').focus()
     await page.keyboard.press('Space') // Space checks, it does not select
     await expect(page.getByTestId('checked-value')).toHaveText('Checked: docs/a, docs/b, docs/b/1')
-    await item(page, 'checks', 'docs').locator('[data-part="checkbox"]').click()
-    await expect(page.getByTestId('checked-value')).toHaveText('Checked: docs, docs/a, docs/b, docs/b/1, docs/c')
+    // The disabled Locked.pdf keeps its state, so a click on its parent clears or checks the others only.
     await item(page, 'checks', 'docs').locator('[data-part="checkbox"]').click()
     await expect(page.getByTestId('checked-value')).toHaveText('Checked:')
+    await item(page, 'checks', 'docs').locator('[data-part="checkbox"]').click()
+    await expect(page.getByTestId('checked-value')).toHaveText('Checked: docs/a, docs/b, docs/b/1')
   },
   async (page: Page) => {
     const province = item(page, 'load', 'p1')

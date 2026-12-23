@@ -12,6 +12,7 @@ import { useExpressiveMotion } from '../composables/expressive'
 import { TIMELINE_PROGRESS } from '../timeline-context'
 
 defineOptions({ name: 'ITimeline' })
+// `role="list"` is written out in the markup: Safari drops the list role of a list without markers.
 
 // `mode="left"` is the only layout, so the prop is accepted and nothing reads it.
 const props = defineProps({
@@ -34,7 +35,7 @@ watchEffect(
 </script>
 
 <template>
-  <ol ref="root" class="i-timeline m-0 list-none p-0">
+  <ol ref="root" role="list" class="i-timeline m-0 list-none p-0">
     <slot />
   </ol>
 </template>

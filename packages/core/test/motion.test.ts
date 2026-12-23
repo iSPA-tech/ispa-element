@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { marqueeSeconds, prefersReducedMotion, readDuration } from '../src/index.ts'
+import { marqueeSeconds, prefersReducedMotion, readDuration, watchExpressiveMotion } from '../src/index.ts'
 
 const withToken = (value: string) => {
   const el = document.createElement('div')
@@ -13,6 +13,28 @@ const mockReduced = (matches: boolean) =>
 afterEach(() => {
   vi.unstubAllGlobals()
   document.body.innerHTML = ''
+})
+
+describe('watchExpressiveMotion', () => {
+  it('follows the switch and the OS setting while it runs', async () => {
+    let reduce = false
+    let changed = () => {}
+    vi.stubGlobal('matchMedia', () => ({ get matches() { return reduce }, addEventListener: (_: string, fn: () => void) => (changed = fn), removeEventListener: () => (changed = () => {}) }))
+    document.body.innerHTML = '<div data-motion="expressive"><p></p></div>'
+    const seen: boolean[] = []
+    const stop = watchExpressiveMotion(() => document.querySelector('p'), (on) => seen.push(on))
+    reduce = true
+    changed()
+    reduce = false
+    changed()
+    document.querySelector('div')!.removeAttribute('data-motion')
+    await Promise.resolve()
+    expect(seen).toEqual([true, false, true, false])
+    stop()
+    document.querySelector('div')!.setAttribute('data-motion', 'expressive')
+    await Promise.resolve()
+    expect(seen).toHaveLength(4)
+  })
 })
 
 describe('readDuration', () => {

@@ -24,12 +24,12 @@ keyboard:
   - { keys: [ArrowDown], action: 'in the field: open the panel and move into it, to the chosen day or the first enabled one' }
   - { keys: [Enter], action: 'in the field: commit the typed text, or open the panel' }
   - { keys: [Escape], action: 'close the panel, keep the value and return to the field' }
-  - { keys: [Tab], action: 'close the panel and move on from the field' }
+  - { keys: [Tab, Shift+Tab], action: 'in the field: close the panel and move on. In the panel: go to the next or previous stop (the presets, the header buttons, the grid, each time column, the footer buttons); past the last or the first one the panel closes and the focus goes on from the field' }
   - { keys: [ArrowLeft, ArrowRight], action: 'move one day' }
   - { keys: [ArrowUp, ArrowDown], action: 'move one week' }
   - { keys: [PageUp, PageDown], action: 'move one month, one year with Shift' }
   - { keys: [Home, End], action: 'go to the start and the end of the week' }
-  - { keys: [Enter, Space], action: 'choose the focused day; a disabled day cannot be chosen' }
+  - { keys: [Enter, Space], action: 'choose the focused day; a disabled day cannot be chosen; on a button of the panel: press it' }
   - { keys: [ArrowLeft, ArrowRight, ArrowUp, ArrowDown], action: 'month, quarter and year grids: move one cell, three with up and down' }
 aria:
   role: combobox
@@ -81,22 +81,33 @@ same floating layer as a select, so it flips and shifts inside the viewport and 
 - A **dayjs** value comes back as dayjs. A **string** comes back as a string written with `valueFormat`. A `Date`
   comes back as a `Date`. With no value yet, `valueFormat` set gives a string and otherwise a dayjs value. `dayjs` is an optional peer: it is loaded only when a dayjs value is needed.
 - `format` is what the field shows (`YYYY-MM-DD`, with time `YYYY-MM-DD HH:mm:ss`, `YYYY-MM` for `month`,
-  `YYYY-[Q]Q` for `quarter`, `YYYY` for `year`, `YYYY-[W]WW` for `week`). Tokens: `YYYY YY MM M DD D HH H hh h mm m ss s A a Q WW W` and `[text]`.
-  Names (`MMMM`) show but cannot be typed back.
+  `YYYY-[Q]Q` for `quarter`, `YYYY` for `year`, `GGGG-[W]WW` for `week`). Tokens: `YYYY YY MM M DD D HH H hh h mm m ss s A a Q WW W GGGG` and `[text]`.
+  Names (`MMMM`) and weeks show but cannot be typed back. `GGGG` is the year an ISO week belongs to: the week of 2025-12-29 is `2026-W01`.
 - A `week`, `month`, `quarter` or `year` value is the first day of that period.
 - Choosing a day keeps the time of the current value, or midnight when there is none.
 
 ## Panel
 
 - The header has buttons for the previous and next year and month, and one each for the month and the year: they
-  open the month grid and the year grid. A `month`, `quarter` or `year` picker starts on that grid.
+  open the month grid and the year grid, and a keyboard focus on them moves into that grid. A `month`, `quarter` or `year` picker starts on that grid.
 - Month and weekday names, and the first day of the week, come from `Intl` and the plugin's `locale`.
 - `disabledDate(current)` receives a dayjs value (a `Date` when dayjs is not loaded). A disabled day carries
   `aria-disabled` and cannot be chosen; the keyboard can still reach it.
 - `showTime` (or `{ format, use12Hours, hourStep, minuteStep, secondStep }`) adds hour, minute and second columns.
   The value is committed with **OK**; without `showTime` choosing a day commits and closes.
 - `presets`: `[{ label, value }]`; a click sets the value. A **Today** button follows the grid.
-- Typing: Enter or leaving the field reads the text with `format`; text that does not fit, or a disabled day, goes back to the value.
+- Typing: Enter or leaving the field reads the text with `format`; text that does not fit, a time that does not exist (`10:75`)
+  or a disabled day goes back to the value. Text typed while the panel is open is read the same way when Tab or a press outside closes the panel; Escape does not commit it.
+
+## Focus in the panel
+
+The grid is one stop and each time column is one stop: the arrow keys move inside them. Tab and Shift+Tab move between the stops, so a value
+that needs **OK** can be chosen and committed with the keyboard only. The panel is not a focus trap: Tab past the last stop closes it and goes on
+from the field, and a draft that was not confirmed is dropped.
+
+## Blade
+
+`model-value` is a string in `value-format`, or a date object (an Eloquent date cast).
 
 ## Panel width
 

@@ -66,6 +66,9 @@ recolours it in place.
 `options` is merged over the built options: plain objects merge deeply, arrays and other values replace. Numbers
 on the value axis and in tooltips are formatted with the locale from the plugin (`locale()`).
 
+The value axis starts at 0. For values below zero set `options.yaxis.min` (a number, or a function that gets the lowest
+value), or they are cut off.
+
 ## Updates
 
 A change of `series` updates the chart in place. A change of options keeps the chart when its ApexCharts type is

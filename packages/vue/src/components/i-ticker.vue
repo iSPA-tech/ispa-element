@@ -6,8 +6,8 @@
   Docs: https://element.ispa.io/components/ticker
 -->
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, type PropType } from 'vue'
-import { marqueeSeconds, prefersReducedMotion, watchDocumentHidden } from '@ispa-tech/element-core'
+import { computed, onBeforeUnmount, onMounted, ref, watch, type PropType } from 'vue'
+import { marqueeSeconds, prefersReducedMotion, safeHref, watchDocumentHidden } from '@ispa-tech/element-core'
 import { useIspaConfig } from '../config'
 
 defineOptions({ name: 'ITicker' })
@@ -30,7 +30,7 @@ const props = defineProps({
 })
 
 const config = useIspaConfig()
-const looping = ref(false)
+const mounted = ref(false)
 const reduced = ref(false)
 const paused = ref(false)
 const hidden = ref(false)
@@ -39,24 +39,32 @@ const measured = ref(0)
 let stopWatching: (() => void) | null = null
 let resize: ResizeObserver | null = null
 
-// The server HTML holds the first copy only. The second copy and the loop start once the page is running, and never
-// under reduced motion.
+// The server HTML holds the first copy only. The second copy and the loop start once the page is running and there are
+// items (they may arrive later), and never under reduced motion.
+const looping = computed(() => mounted.value && props.autoplay && !reduced.value && props.items.length > 0)
 onMounted(() => {
   reduced.value = prefersReducedMotion()
-  looping.value = props.autoplay && !reduced.value && props.items.length > 0
+  mounted.value = true
   stopWatching = watchDocumentHidden((value) => (hidden.value = value))
-  // Without a set duration the loop lasts as long as one copy takes to pass at `speed`, measured again when the copy
-  // changes size (web fonts, a narrower window).
-  const copy = firstCopy.value
-  if (looping.value && !(props.duration > 0) && copy) {
+})
+// Without a set duration the loop lasts as long as one copy takes to pass at `speed`, measured again when the copy
+// changes size (web fonts, a narrower window, new items).
+watch(
+  [looping, () => props.duration, () => props.speed],
+  () => {
+    resize?.disconnect()
+    measured.value = 0
+    const copy = firstCopy.value
+    if (!looping.value || props.duration > 0 || !copy) return
     const pace = () => (measured.value = marqueeSeconds(copy.getBoundingClientRect().width, props.speed > 0 ? props.speed : 60))
     pace()
     if (typeof ResizeObserver !== 'undefined') {
       resize = new ResizeObserver(pace)
       resize.observe(copy)
     }
-  }
-})
+  },
+  { flush: 'post' },
+)
 onBeforeUnmount(() => {
   stopWatching?.()
   resize?.disconnect()
@@ -66,7 +74,7 @@ const seconds = computed(() => (props.duration > 0 ? props.duration : measured.v
 const name = computed(() => props.title || config.t('ispa.ticker.label', 'Latest news'))
 const buttonLabel = computed(() => (paused.value ? config.t('ispa.ticker.play', 'Play') : config.t('ispa.ticker.pause', 'Pause')))
 // A strip with no loop scrolls by hand, so the keyboard needs to reach it.
-const byHand = computed(() => !props.autoplay || reduced.value)
+const byHand = computed(() => !looping.value)
 
 // The loop's animation rule sits in :where() so it stays one class specific: the pause rules (button, hidden tab,
 // hover, focus) then win on specificity, also in sites that build Tailwind with `important`, where `!` decides nothing.
@@ -91,7 +99,7 @@ const linkClass = 'rounded-sm text-ink hover:underline focus-visible:outline-2 f
     <span v-if="title" class="shrink-0 rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary-ink" data-part="title">{{ title }}</span>
     <div
       class="min-w-0 flex-1 overflow-x-auto [scrollbar-width:thin] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
-      :class="autoplay ? 'motion-safe:overflow-hidden' : ''"
+      :class="autoplay ? 'motion-safe:group-data-[loop=true]:overflow-hidden' : ''"
       data-part="viewport"
       :tabindex="byHand ? 0 : undefined"
     >
@@ -99,14 +107,14 @@ const linkClass = 'rounded-sm text-ink hover:underline focus-visible:outline-2 f
         <ul ref="firstCopy" data-part="copy" class="flex shrink-0 items-center">
           <li v-for="(item, index) in items" :key="index" :class="itemClass">
             <span v-if="item.meta" class="tabular-nums text-ink-muted" data-part="meta">{{ item.meta }}</span>
-            <a v-if="item.href" :href="item.href" :class="linkClass">{{ item.label }}</a>
+            <a v-if="safeHref(item.href)" :href="safeHref(item.href)" :class="linkClass">{{ item.label }}</a>
             <span v-else class="text-ink">{{ item.label }}</span>
           </li>
         </ul>
         <ul v-if="looping" data-part="copy" class="flex shrink-0 items-center motion-reduce:hidden" aria-hidden="true" inert>
           <li v-for="(item, index) in items" :key="index" :class="itemClass">
             <span v-if="item.meta" class="tabular-nums text-ink-muted">{{ item.meta }}</span>
-            <a v-if="item.href" :href="item.href" :class="linkClass">{{ item.label }}</a>
+            <a v-if="safeHref(item.href)" :href="safeHref(item.href)" :class="linkClass">{{ item.label }}</a>
             <span v-else class="text-ink">{{ item.label }}</span>
           </li>
         </ul>

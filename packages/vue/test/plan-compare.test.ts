@@ -117,4 +117,21 @@ describe('IPlanCompare', () => {
   it('matches its contract', () => {
     expectContract(IPlanCompare, 'plan-compare')
   })
+
+  it('takes the values of a database: numeric text, number ids and number cells', () => {
+    const w = mountC({
+      plans: [{ id: 1, name: 'Pro', price: '29.00', seatPrice: '5.25' }, { id: 2, name: 'Max', price: 29.5 }, { id: 3, name: 'Ask', price: '', priceLabel: 'Contact us' }],
+      features: [{ id: 7, label: 'Projects' }],
+      values: { 7: { 1: 10, 2: 0 } },
+      seats: 2,
+    })
+    expect(w.findAll('[data-part="price"]').map((p) => p.text())).toEqual(['$29', '$29.50', 'Contact us'])
+    expect(w.findAll('[data-part="total"]').map((p) => p.text())).toEqual(['$39.50', '$29.50', 'Contact us'])
+    expect(w.findAll('tbody td').map((td) => td.text())).toEqual(['10', '0', '—Not included'])
+  })
+
+  it('drops an address that would run code', () => {
+    const w = mountC({ plans: [{ id: 'a', name: 'A', price: 1, ctaLabel: 'Buy', ctaHref: 'java\nscript:alert(1)' }] })
+    expect(w.find('thead a').exists()).toBe(false)
+  })
 })

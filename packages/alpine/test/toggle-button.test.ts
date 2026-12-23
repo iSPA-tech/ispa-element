@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flush, mount } from './alpine.ts'
 
 afterEach(() => {
@@ -31,8 +31,7 @@ describe('ispaToggleButton', () => {
     button(host).click()
     await flush()
     expect(button(host).dataset.burst).toBe('true')
-    await new Promise((r) => setTimeout(r, 450))
-    expect(button(host).dataset.burst).toBe('false')
+    await vi.waitFor(() => expect(button(host).dataset.burst).toBe('false'), { timeout: 3000 })
   })
 
   it('ignores presses while loading and is busy', async () => {

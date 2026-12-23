@@ -63,6 +63,12 @@ describe('upload', () => {
     expect(progress).toEqual([25, 99]) // the last percent waits for the answer
   })
 
+  it('fileName names a Blob that has no name', () => {
+    vi.stubGlobal('XMLHttpRequest', FakeXhr)
+    sendFile({ action: '/u', file: new Blob(['x']), fileName: 'photo.png' })
+    expect((FakeXhr.last.body!.get('file') as File).name).toBe('photo.png')
+  })
+
   it('a text answer stays text', async () => {
     vi.stubGlobal('XMLHttpRequest', FakeXhr)
     const sent = sendFile({ action: '/u', file: file() })

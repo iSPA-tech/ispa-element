@@ -99,10 +99,10 @@ describe('ICarousel', () => {
     const w = await mountCarousel(3, { autoplay: true })
     const button = w.get('[data-part="pause"]')
     expect(button.attributes('aria-label')).toBe('Pause autoplay')
-    expect(button.attributes('aria-pressed')).toBe('false')
+    expect(button.attributes('aria-pressed')).toBeUndefined()
     await button.trigger('click')
     expect(button.attributes('aria-label')).toBe('Start autoplay')
-    expect(button.attributes('aria-pressed')).toBe('true')
+    expect(button.attributes('aria-pressed')).toBeUndefined()
   })
 
   it('autoplay advances at the interval', async () => {
@@ -139,8 +139,33 @@ describe('ICarousel', () => {
   })
 
   it('the strip is polite while still and silent while autoplay runs', async () => {
-    expect((await mountCarousel(3)).get('[data-part="viewport"]').attributes('aria-live')).toBe('polite')
-    expect((await mountCarousel(3, { autoplay: true })).get('[data-part="viewport"]').attributes('aria-live')).toBe('off')
+    expect((await mountCarousel(3)).get('[data-part="status"]').attributes('aria-live')).toBe('polite')
+    expect((await mountCarousel(3, { autoplay: true })).get('[data-part="status"]').attributes('aria-live')).toBe('off')
+  })
+
+  it('scrolls to the first modelValue at once, without an event', async () => {
+    const w = await mountCarousel(4, { modelValue: 2 })
+    expect(scrollTo.mock.calls.at(-1)?.[0]).toMatchObject({ behavior: 'instant' })
+    expect(w.findAll('[data-part="dot"]')[2]!.attributes('aria-current')).toBe('true')
+    expect(w.emitted('change')).toBeUndefined()
+  })
+
+  it('leaves the keys of a control inside a slide alone', async () => {
+    const w = mount(ICarousel, { slots: { default: () => [h(ICarouselItem, null, () => h('input')), h(ICarouselItem, null, () => 'two')] }, attachTo: document.body, global: { plugins: [IspaElement] } })
+    await nextTick()
+    const event = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })
+    w.get('input').element.dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(false)
+    expect(scrollTo).not.toHaveBeenCalled()
+  })
+
+  it('keeps the visitor pause when a prop rebuilds it, and says a change politely', async () => {
+    const w = await mountCarousel(3, { autoplay: true })
+    await w.get('[data-part="pause"]').trigger('click')
+    await w.setProps({ interval: 2000 })
+    expect(w.get('[data-part="pause"]').attributes('aria-label')).toBe('Start autoplay')
+    await w.get('button[aria-label="Next slide"]').trigger('click')
+    expect(w.get('[data-part="status"]').text()).toBe('Slide 2 of 3')
   })
 
   it('matches its contract', async () => {

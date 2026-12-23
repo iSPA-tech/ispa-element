@@ -25,7 +25,7 @@ keyboard:
   - { keys: [ArrowDown], action: 'in the field: open the panel and move into it, to the chosen day or the first enabled one' }
   - { keys: [Enter], action: 'in the field: commit the typed text, or open the panel' }
   - { keys: [Escape], action: 'close the panel, keep the value and return to the field' }
-  - { keys: [Tab], action: 'close the panel and move on from the field' }
+  - { keys: [Tab, Shift+Tab], action: 'in the field: close the panel and move on. In the panel: go to the next or previous stop (each column, OK); past the last or the first one the panel closes and the focus goes on from the field' }
   - { keys: [ArrowUp, ArrowDown], action: 'in a column: move to the previous or next option', wraps: false }
   - { keys: [ArrowLeft, ArrowRight], action: 'move to the previous or next column' }
   - { keys: [Enter, Space], action: 'choose the focused option' }
@@ -58,8 +58,9 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 It is the time picker twice.
 
 - The value is `[start, end]` in the same types as the time picker.
-- **OK** commits the start and moves to the end; **OK** on the end commits the pair. If the end is before the start, the two swap.
-- Each field can be typed in.
+- **OK** commits the start and moves to the end; **OK** on the end commits the pair. By keyboard, **OK** on the start moves the focus to the columns of the end. If the end is before the start, the two swap.
+- Each field can be typed in. The text is read by Enter and when the field is left, also while the panel is open. One end typed while the
+  other is still missing stays in its field and is not a value yet: nothing is emitted and nothing is posted until the other end is known. Escape does not commit.
 
 ## Expressive
 

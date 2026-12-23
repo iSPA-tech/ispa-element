@@ -32,6 +32,21 @@ const selected = (root: Element) => tabs(root).map((t) => t.getAttribute('aria-s
 const shown = (root: Element) => Array.from(root.querySelectorAll<HTMLElement>('[role="tabpanel"]')).map((p) => !p.hidden)
 
 describe('ispaTabs', () => {
+  it('drives its own panels when the page has the same ids already', async () => {
+    const first = await mount(markup('profile'))
+    const second = await mount(markup('profile'))
+    tabs(second)[2]!.click()
+    await flush()
+    expect(shown(second)).toEqual([false, false, true, false])
+    expect(shown(first)).toEqual([true, false, false, false])
+  })
+
+  it('compares keys as text and shows the first enabled tab for an unknown key', async () => {
+    const number = await mount(markup('1').replaceAll("'profile'", "'0'").replace("value: '1'", 'value: 1').replaceAll("'security'", "'1'"))
+    expect(selected(number)).toEqual(['false', 'false', 'true', 'false'])
+    const unknown = await mount(markup('gone'))
+    expect(shown(unknown)).toEqual([true, false, false, false])
+  })
   it('makes the bar one tab stop on the chosen tab', async () => {
     const host = await mount(markup('security'))
     const root = host.firstElementChild as HTMLElement

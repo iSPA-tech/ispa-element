@@ -279,4 +279,11 @@ class FloatingTest extends TestCase
         $this->assertInstanceOf(DOMElement::class, $submit);
         $this->assertSame('delete', $submit->getAttribute('value'));
     }
+
+    public function test_menu_item_drops_an_address_that_runs_code(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::menu><x-ispa::menu-item key="bad" href="javascript:alert(1)">Bad</x-ispa::menu-item></x-ispa::menu>'));
+        $this->assertSame(0, $dom->query('//*[@href]')->length);
+        $this->assertSame(1, $dom->query('//li[@role="menuitem"]')->length);
+    }
 }

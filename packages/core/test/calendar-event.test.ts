@@ -121,3 +121,11 @@ describe('the .ics file', () => {
     expect(icsDataUrl(e).startsWith('data:text/calendar;charset=utf-8,BEGIN%3AVCALENDAR%0D%0A')).toBe(true)
   })
 })
+
+describe('a title cut inside an emoji', () => {
+  it('still gives links', () => {
+    const event = calendarEvent({ title: 'Party \ud83c', start: '2026-03-01' })!
+    expect(() => googleCalendarUrl(event)).not.toThrow()
+    expect(event.title).toBe('Party \ufffd')
+  })
+})

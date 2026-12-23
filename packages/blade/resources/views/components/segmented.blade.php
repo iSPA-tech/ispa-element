@@ -24,10 +24,12 @@
         'disabled' => (bool) data_get($option, 'disabled', false),
     ], is_iterable($options) ? [...$options] : []));
     $values = array_column($options, 'value');
-    $selected = $modelValue === null ? false : array_search($modelValue, $values, true);
+    // Values compare as text: a value from markup or the query string is a string. Alpine keeps the option's own value.
+    $text = fn ($value) => is_scalar($value) ? (string) $value : null;
+    $selected = $text($modelValue) === null ? false : array_search($text($modelValue), array_map($text, $values), true);
     // One tab stop: the chosen option, or the first enabled one when nothing is chosen.
     $tabStop = $selected !== false ? $selected : array_search(false, array_column($options, 'disabled'), true);
-    $config = \Illuminate\Support\Js::from(['value' => $selected === false ? null : $modelValue, 'values' => $values]);
+    $config = \Illuminate\Support\Js::from(['value' => $selected === false ? null : $values[$selected], 'values' => $values]);
 @endphp
 <div {{ $attributes->class('i-segmented relative inline-flex max-w-full overflow-x-auto rounded-lg bg-surface-sunken inset-ring inset-ring-border '.$sizeClass['track'])->merge([
     'role' => 'radiogroup',

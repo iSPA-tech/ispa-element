@@ -1,4 +1,5 @@
 import { isTopmost, onEscape, openLayer } from './layers.ts'
+import { bringHostsHome } from './message-host.ts'
 import type { Magics } from './types.ts'
 
 export type DialogOptions = {
@@ -60,7 +61,10 @@ export function ispaDialog(options: DialogOptions = {}) {
   let unlock: (() => void) | null = null
   let leaveLayer: (() => void) | null = null
   let stopEscape: (() => void) | null = null
+  let onNativeClose: (() => void) | null = null
   let pressed: EventTarget | null = null
+  // The browser is about to close the dialog and the page has already been asked.
+  let asked = false
 
   // The dark area is the dialog and the elements marked `data-mask`.
   const isMask = (target: EventTarget | null) => target === dialog || (target instanceof HTMLElement && target.hasAttribute('data-mask'))
@@ -77,6 +81,16 @@ export function ispaDialog(options: DialogOptions = {}) {
 
     init(this: State) {
       dialog = this.$el as HTMLDialogElement
+      // The browser lets a page prevent `cancel` once per user action and then closes the dialog all the same; a form
+      // with method="dialog" closes it with no `cancel` at all. Ask the page, and show the dialog again if it stays open.
+      onNativeClose = () => {
+        const again = asked
+        asked = false
+        if (!dialog || !this.isOpen || dialog.hasAttribute('open')) return
+        if (!again) this.request(request, null)
+        if (this.isOpen) dialog.showModal()
+      }
+      dialog.addEventListener('close', onNativeClose)
       // Rendered open (the page's no-JS state): the dialog is a plain element; make it a modal one.
       if (dialog.hasAttribute('open')) {
         dialog.removeAttribute('open')
@@ -85,6 +99,8 @@ export function ispaDialog(options: DialogOptions = {}) {
     },
 
     destroy() {
+      if (dialog && onNativeClose) dialog.removeEventListener('close', onNativeClose)
+      if (dialog) bringHostsHome(dialog)
       if (dialog?.hasAttribute('open')) dialog.close()
       release()
       dialog = returnTo = null
@@ -96,7 +112,10 @@ export function ispaDialog(options: DialogOptions = {}) {
       dialog.showModal()
       leaveLayer = openLayer(dialog)
       // Escape arrives as a keydown first: the layer on top handles it, so a dropdown in a modal closes first.
-      if (keyboard) stopEscape = onEscape(dialog, () => this.request(request, null))
+      // With `keyboard: false` the key is still used up: left alone, the second press closes the dialog in the browser.
+      stopEscape = onEscape(dialog, () => {
+        if (keyboard) this.request(request, null)
+      })
       unlock = lockBodyScroll()
       this.isOpen = true
     },
@@ -143,6 +162,7 @@ export function ispaDialog(options: DialogOptions = {}) {
     // handed to the layer stack, so only the topmost dialog asks to close.
     onCancel(this: State, event: Event) {
       event.preventDefault()
+      asked = !event.cancelable
       if (keyboard && dialog && isTopmost(dialog)) this.request(request, event)
     },
 

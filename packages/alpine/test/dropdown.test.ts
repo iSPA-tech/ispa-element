@@ -152,16 +152,14 @@ describe('ispaDropdown', () => {
     const host = await mount(dropdown(1, { trigger: ['hover'] }))
     const trigger = host.querySelector<HTMLElement>('#t1')!
     trigger.dispatchEvent(new MouseEvent('mouseenter'))
-    await new Promise((resolve) => setTimeout(resolve, 80))
-    expect(panelOf(host).hidden).toBe(false)
+    await vi.waitFor(() => expect(panelOf(host).hidden).toBe(false), { timeout: 3000 })
     // The pointer may cross to the panel.
     trigger.dispatchEvent(new MouseEvent('mouseleave'))
     panelOf(host).dispatchEvent(new MouseEvent('mouseenter'))
     await new Promise((resolve) => setTimeout(resolve, 80))
     expect(panelOf(host).hidden).toBe(false)
     panelOf(host).dispatchEvent(new MouseEvent('mouseleave'))
-    await new Promise((resolve) => setTimeout(resolve, 80))
-    expect(panelOf(host).hidden).toBe(true)
+    await vi.waitFor(() => expect(panelOf(host).hidden).toBe(true), { timeout: 3000 })
   })
 
   it('a right click opens a contextmenu dropdown and stops the browser menu', async () => {

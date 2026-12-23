@@ -40,6 +40,7 @@ export type FormContext = {
   labelSpacing: ComputedRef<LabelSpacing>
   colon: ComputedRef<boolean>
   validateTrigger: ComputedRef<string | string[] | undefined>
+  disabled: ComputedRef<boolean>
   register: (key: symbol, entry: FormFieldEntry) => void
   unregister: (key: symbol) => void
 }

@@ -69,7 +69,7 @@
     // The live parts: the text for the count and the clear button, and the password toggle that keeps the caret.
     $data = '{ text: '.\Illuminate\Support\Js::from($text).', search: '.($isSearch ? 'true' : 'false').', limit: '.\Illuminate\Support\Js::from($limit).', visible: false,'
         .' count() { const n = typeof Intl.Segmenter === \'function\' ? [...new Intl.Segmenter(undefined, { granularity: \'grapheme\' }).segment(this.text)].length : [...this.text].length; return this.limit === null ? String(n) : n + \' / \' + this.limit },'
-        .' toggle(input) { const from = input.selectionStart, to = input.selectionEnd; this.visible = !this.visible; this.$nextTick(() => { input.focus(); if (from !== null && to !== null) input.setSelectionRange(from, to) }) },'
+        .' toggle(input, button) { if (document.activeElement === button) { this.visible = !this.visible; return } const from = input.selectionStart, to = input.selectionEnd; this.visible = !this.visible; this.$nextTick(() => { input.focus(); if (from !== null && to !== null) input.setSelectionRange(from, to) }) },'
         .' send(input, text) { input.dispatchEvent(new CustomEvent(\'search\', { detail: text, bubbles: true })) },'
         .' clear(input) { input.value = \'\'; input.dispatchEvent(new Event(\'input\', { bubbles: true })); if (this.search) this.send(input, \'\'); input.focus() } }';
     // What the field takes from Alpine: its text for the count and the clear button, the type for the toggle, Enter for search.
@@ -77,7 +77,7 @@
         'x-ref' => $live ? 'input' : null,
         'x-on:input' => $live ? 'text = $event.target.value' : null,
         ':type' => $live && $isPassword ? "visible ? 'text' : 'password'" : null,
-        'x-on:keydown.enter' => $isSearch ? 'send($el, text)' : null,
+        'x-on:keydown.enter' => $isSearch ? '$event.isComposing || send($el, text)' : null,
     ]);
 @endphp
 <span {{ $attributes->only(['class', 'style'])->class(['i-input inline-flex min-w-0 items-stretch align-middle', $suggesting ? Support::SUGGEST_ROW[$s] : Support::CONTROL_HEIGHT[$s], Support::FIELD_TEXT[$s], $width])->merge($live ? ['x-data' => $data] : []) }} data-size="{{ $s }}">
@@ -102,7 +102,7 @@
         ], fn ($v) => $v !== null && $v !== false) + $alpine) }} />
         {{-- Not a tab stop: Tab goes from field to field. The keyboard clears with select-all and delete. --}}
         @if ($canClear)
-            <button type="button" tabindex="-1" class="flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-faint hover:text-ink-muted" aria-label="{{ __('ispa-element::element.input.clear') }}" data-part="clear" @if ($text === '') hidden @endif x-bind:hidden="text === ''" x-on:mousedown.prevent x-on:click="clear($refs.input)">
+            <button type="button" tabindex="-1" class="relative flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-faint before:absolute before:-inset-1 hover:text-ink-muted" aria-label="{{ __('ispa-element::element.input.clear') }}" data-part="clear" @if ($text === '') hidden @endif x-bind:hidden="text === ''" x-on:mousedown.prevent x-on:click="clear($refs.input)">
                 <svg class="size-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="{{ Support::CLOSE_ICON }}" /></svg>
             </button>
         @endif
@@ -113,7 +113,7 @@
             <span class="flex shrink-0 items-center text-ink-muted" data-part="suffix">{{ $suffix }}</span>
         @endif
         @if ($hasToggle)
-            <button type="button" tabindex="-1" class="flex size-4 shrink-0 cursor-pointer items-center justify-center text-ink-faint hover:text-ink-muted disabled:cursor-not-allowed" @disabled($disabled) hidden x-bind:hidden="false" aria-label="{{ __('ispa-element::element.input.show_password') }}" aria-pressed="false" x-bind:aria-label="visible ? @js(__('ispa-element::element.input.hide_password')) : @js(__('ispa-element::element.input.show_password'))" x-bind:aria-pressed="visible ? 'true' : 'false'" data-part="visibility" x-on:mousedown.prevent x-on:click="toggle($refs.input)">
+            <button type="button" class="relative flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-ink-faint before:absolute before:-inset-1 hover:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:cursor-not-allowed" @disabled($disabled) hidden x-bind:hidden="false" aria-label="{{ __('ispa-element::element.input.show_password') }}" aria-pressed="false" x-bind:aria-pressed="visible ? 'true' : 'false'" data-part="visibility" x-on:mousedown.prevent x-on:click="toggle($refs.input, $el)">
                 <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z" />
                     <circle cx="10" cy="10" r="2.25" />

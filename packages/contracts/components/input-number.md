@@ -31,7 +31,7 @@ keyboard:
   - { keys: [Enter], action: 'clamp and round the typed text, then emit pressEnter' }
 aria:
   role: spinbutton
-  attributes: [aria-valuenow, aria-valuemin, aria-valuemax, aria-invalid, aria-label]
+  attributes: [aria-valuenow, aria-valuemin, aria-valuemax, aria-invalid, aria-describedby, aria-label]
 motion:
   - part: field
     property: [box-shadow, background-color]
@@ -61,6 +61,8 @@ A field for one number. `v-model` holds a number, or `null` when the field is em
   (`update:modelValue`, then `change`, both with the number).
 - Leaving the field, or Enter, settles it: the number is clamped to `min` and `max` and rounded to `precision`,
   and text that is not a number goes back to the last value.
+- A value that the page sets while the field has the focus (a reset) replaces the typed text, unless the text already says
+  that number.
 - The decimal mark is a dot.
 
 ## Stepping
@@ -87,6 +89,7 @@ tab stops: the keyboard is unchanged (arrow up and down on the field).
 ## In a form
 
 It reports change and blur to the form item through the plugin option `formField`, like `i-input`.
+The message the form item shows describes the native input (`aria-describedby`).
 
 ## Sizes
 

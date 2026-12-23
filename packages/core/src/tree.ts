@@ -69,7 +69,9 @@ export function allExpandableKeys(roots: TreeNode[]): TreeKey[] {
   return keys
 }
 
-const descendants = (node: TreeNode): TreeNode[] => node.children.flatMap((c) => [c, ...descendants(c)])
+/** The nodes with no children that a click on `node` reaches: a disabled node, and everything under it, keeps its state. */
+const reachableLeaves = (node: TreeNode): TreeNode[] =>
+  node.children.length ? node.children.filter((c) => !c.disabled).flatMap(reachableLeaves) : [node]
 
 /**
  * Checked and half checked keys for the keys the page holds. A parent key stands for everything under it, and a
@@ -99,19 +101,27 @@ export function checkInfo(roots: TreeNode[], keys: readonly TreeKey[]): { checke
   return { checked, half }
 }
 
-/** The checked keys after `node` is checked or unchecked (with everything under it), in tree order. */
+/**
+ * The checked keys after `node` is checked or unchecked, in tree order. A parent passes the click to everything under it except disabled
+ * nodes, which keep their state, and follows its children: it is checked when all of them are. A click checks as long as one node it
+ * reaches is unchecked, so a parent with a disabled child still turns on and off.
+ */
 export function toggleCheck(roots: TreeNode[], keys: readonly TreeKey[], node: TreeNode): TreeKey[] {
   const { checked } = checkInfo(roots, keys)
-  const turnOn = !checked.has(node.key)
-  for (const n of [node, ...descendants(node)]) {
+  const leaves = reachableLeaves(node)
+  const turnOn = leaves.some((n) => !checked.has(n.key))
+  for (const n of leaves) {
     if (turnOn) checked.add(n.key)
     else checked.delete(n.key)
   }
-  // Parents follow their children.
-  for (let up = node.parent; up; up = up.parent) {
-    if (up.children.every((c) => checked.has(c.key))) checked.add(up.key)
-    else checked.delete(up.key)
+  // Parents follow their children, the deepest first.
+  const settle = (n: TreeNode) => {
+    if (!n.children.length) return
+    n.children.forEach(settle)
+    if (n.children.every((c) => checked.has(c.key))) checked.add(n.key)
+    else checked.delete(n.key)
   }
+  roots.forEach(settle)
   const out: TreeKey[] = []
   const walk = (list: TreeNode[]) => {
     for (const n of list) {

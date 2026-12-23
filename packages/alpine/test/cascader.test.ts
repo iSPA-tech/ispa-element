@@ -218,3 +218,26 @@ describe('ispaCascader', () => {
     expect(root.querySelector('[data-part="value"]')!.textContent).toBe('Huế')
   })
 })
+
+it('multiple: Enter checks a branch; a path that is not loaded stays and the right tag is removed', async () => {
+  const host = await mount(markup({ multiple: true, value: [[9, 91], [3]] }))
+  const root = host.firstElementChild as HTMLElement
+  const input = root.querySelector<HTMLInputElement>('input')!
+  press(input, 'ArrowDown')
+  press(input, 'ArrowDown')
+  press(input, 'Enter')
+  await flush()
+  expect(posted(root)).toEqual(['area[0][]=9', 'area[0][]=91', 'area[1][]=2', 'area[2][]=3'])
+  press(input, 'Backspace') // the last path that shows
+  expect(posted(root)).toEqual(['area[0][]=9', 'area[0][]=91', 'area[1][]=2'])
+})
+
+it('Backspace and Delete clear a single value', async () => {
+  for (const key of ['Backspace', 'Delete']) {
+    const host = await mount(markup({ value: [3] }))
+    const root = host.firstElementChild as HTMLElement
+    press(root.querySelector('input')!, key)
+    expect(posted(root)).toEqual(['area='])
+    host.remove()
+  }
+})

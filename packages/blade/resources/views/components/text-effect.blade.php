@@ -17,7 +17,7 @@
     'speed' => 'slow',
 ])
 @php
-    $tag = preg_match('/^[a-z][a-z0-9]*$/i', (string) $as) ? strtolower((string) $as) : 'span';
+    $tag = in_array(strtolower((string) $as), ['span', 'p', 'div', 'strong', 'em', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'], true) ? strtolower((string) $as) : 'span';
     $text = (string) $text;
     $words = array_values(array_map('strval', (array) $words));
     $rotate = $effect === 'rotate';
@@ -28,8 +28,8 @@
         $at = strpos($text, '{word}');
         [$before, $after] = $at === false ? [$text !== '' ? $text.' ' : '', ''] : [substr($text, 0, $at), substr($text, $at + 6)];
         $inner = e($before)
-            .'<span class="relative expressive:inline-block expressive:animate-count" data-part="rotating-word"'.($autoplay ? ' aria-hidden="true"' : '').'>'.e($words[0] ?? '').'</span>'
-            .($autoplay ? '<span class="sr-only" data-part="list">'.e(implode(', ', $words)).'</span>' : '')
+            .'<span class="relative expressive:inline-block expressive:animate-count" data-part="rotating-word"'.($auto ? ' aria-hidden="true"' : '').'>'.e($words[0] ?? '').'</span>'
+            .($auto ? '<span class="sr-only" data-part="list">'.e(implode(', ', $words)).'</span>' : '')
             .e($after);
     } elseif ($effect === 'annotate') {
         $mark = in_array($mark, ['underline', 'circle', 'box', 'highlight'], true) ? $mark : 'underline';

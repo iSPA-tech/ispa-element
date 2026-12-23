@@ -81,4 +81,19 @@ describe('ispaSortableList', () => {
     press(handles(host)[1]!, 'Enter')
     expect(live(host)).toBe('Đã nhấc Lễ Giáng Sinh: vị trí 2/3.')
   })
+
+  it('two presses move an item, also after a keyboard pick up', async () => {
+    const host = await mount(html())
+    const tap = (i: number) => {
+      const handle = handles(host)[i]!
+      handle.dispatchEvent(Object.assign(new Event('pointerdown', { bubbles: true, cancelable: true }), { button: 0, pointerId: 1, clientY: 0, pointerType: 'touch' }))
+      document.dispatchEvent(Object.assign(new Event('pointerup'), { pointerId: 1 }))
+      handle.click()
+    }
+    tap(0)
+    expect(handles(host)[0]!.getAttribute('aria-pressed')).toBe('true')
+    tap(2)
+    expect(live(host)).toBe('Mass times dropped at position 3 of 3.')
+    expect(handles(host)[2]!.getAttribute('aria-pressed')).toBe('false')
+  })
 })

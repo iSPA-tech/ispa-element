@@ -134,7 +134,8 @@ function commit(event: Event) {
   field.onFieldChange()
 }
 function onInput(event: Event) {
-  if (composing) return
+  // The text is held back, but kept: a render in the middle of a composition must not put the old text back.
+  if (composing) return void (text.value = (event.target as HTMLInputElement).value)
   commit(event)
 }
 function onCompositionEnd(event: Event) {
@@ -163,7 +164,9 @@ function clear(event: MouseEvent) {
 }
 
 /** Show or hide the password. Changing the input type drops the caret in some browsers: it is put back. */
-async function toggleVisible() {
+async function toggleVisible(event: MouseEvent) {
+  // Pressed with the keyboard, the button keeps the focus.
+  if (document.activeElement === event.currentTarget) return void (visible.value = !visible.value)
   const el = input.value
   const selection = el ? ([el.selectionStart, el.selectionEnd] as const) : null
   visible.value = !visible.value
@@ -207,6 +210,7 @@ defineExpose({
         :readonly="readonly"
         :maxlength="maxlength ?? undefined"
         :aria-invalid="state === 'error' ? 'true' : undefined"
+        :aria-describedby="field.describedBy(attrs['aria-describedby'])"
         @input="onInput"
         @compositionstart="composing = true"
         @compositionend="onCompositionEnd"
@@ -219,7 +223,7 @@ defineExpose({
         v-if="canClear"
         type="button"
         tabindex="-1"
-        class="flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-faint hover:text-ink-muted"
+        class="relative flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-faint before:absolute before:-inset-1 hover:text-ink-muted"
         :aria-label="config.t('ispa.input.clear', 'Clear')"
         data-part="clear"
         @mousedown.prevent
@@ -232,8 +236,7 @@ defineExpose({
       <button
         v-if="isPassword && visibilityToggle"
         type="button"
-        tabindex="-1"
-        class="flex size-4 shrink-0 cursor-pointer items-center justify-center text-ink-faint hover:text-ink-muted disabled:cursor-not-allowed"
+        class="relative flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-ink-faint before:absolute before:-inset-1 hover:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:cursor-not-allowed"
         :disabled="disabled"
         :aria-label="config.t('ispa.input.show_password', 'Show password')"
         :aria-pressed="visible ? 'true' : 'false'"

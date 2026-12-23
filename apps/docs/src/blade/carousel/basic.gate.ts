@@ -20,15 +20,17 @@ export const gateActions: Array<(page: Page) => Promise<void>> = [
     await page.keyboard.press('ArrowRight')
     await expect(cards.getByRole('button', { name: 'Go to slide 2' })).toHaveAttribute('aria-current', 'true')
     await page.keyboard.press('End')
-    await expect(cards.getByRole('button', { name: 'Go to slide 6' })).toHaveAttribute('aria-current', 'true')
+    // Several cards are in view, so there are fewer positions than cards: one dot for each.
+    const dots = cards.getByRole('button', { name: /^Go to slide/ })
+    expect(await dots.count()).toBeLessThan(6)
+    await expect(dots.last()).toHaveAttribute('aria-current', 'true')
   },
   async (page) => {
     const highlights = region(page, 'Highlights')
     const pause = highlights.locator('[data-part="pause"]')
     if (await pause.isVisible()) {
-      await expect(pause).toHaveAttribute('aria-pressed', 'false')
+      await expect(pause).toHaveAccessibleName('Pause autoplay')
       await pause.click()
-      await expect(pause).toHaveAttribute('aria-pressed', 'true')
       await expect(pause).toHaveAccessibleName('Start autoplay')
     }
   },

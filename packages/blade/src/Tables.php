@@ -103,12 +103,12 @@ final class Tables
         return $cycle[(($at === false ? -1 : $at) + 1) % count($cycle)];
     }
 
-    /** The key of a record: the field `$rowKey` of it, else its position. */
-    public static function rowKey(mixed $record, int $index, string $rowKey): string
+    /** The key of a record: the field `$rowKey` of it, else its position (under the key of its parent, in a tree). */
+    public static function rowKey(mixed $record, int $index, string $rowKey, ?string $parent = null): string
     {
         $value = data_get($record, $rowKey);
 
-        return (string) ($value === null ? $index : $value);
+        return (string) ($value ?? ($parent === null ? $index : $parent.'-'.$index));
     }
 
     /**

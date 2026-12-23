@@ -11,8 +11,8 @@
     'label' => '',
 ])
 @php
-    $people = collect(is_array($items) ? $items : [])
-        ->filter(fn ($item) => is_array($item) && isset($item['name']) && is_string($item['name']))
+    $people = collect(\IspaTech\Element\Blade\Support::rows($items))
+        ->filter(fn ($item) => isset($item['name']) && is_string($item['name']))
         ->values();
     $limit = is_numeric($max) ? max(0, (int) $max) : 4;
     $shown = $people->take($limit);

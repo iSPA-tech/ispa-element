@@ -84,4 +84,15 @@ describe('ispaAutoComplete', () => {
     expect(root.querySelector<HTMLInputElement>('input')!.value).toBe('')
     expect(root.querySelector<HTMLElement>('[data-part="clear"]')!.hidden).toBe(true)
   })
+
+  it('uses up only the Enter that chooses', async () => {
+    const host = await mount(markup())
+    const input = host.querySelector<HTMLInputElement>('input')!
+    // dispatchEvent gives false when the key was cancelled.
+    expect(press(input, 'Enter')).toBe(true)
+    await type(input, 'nguyễn')
+    expect(press(input, 'Enter')).toBe(true)
+    press(input, 'ArrowDown')
+    expect(press(input, 'Enter')).toBe(false)
+  })
 })

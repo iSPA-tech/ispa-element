@@ -122,4 +122,16 @@ describe('createListbox', () => {
     listbox.setActive(listbox.active)
     expect(seen).toHaveLength(3)
   })
+
+  it('uses up the Enter that chooses, and leaves an Enter with nothing active to the page', () => {
+    const { listbox, onSelect } = make()
+    const idle = key('Enter')
+    expect(listbox.onKeydown(idle)).toBe(false)
+    expect(idle.defaultPrevented).toBe(false)
+    listbox.setActive(2)
+    const choosing = key('Enter')
+    expect(listbox.onKeydown(choosing)).toBe(true)
+    expect(choosing.defaultPrevented).toBe(true)
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith(2)
+  })
 })

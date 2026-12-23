@@ -21,7 +21,7 @@ states: [idle, hover, focus, disabled, readonly, error, warning]
 keyboard:
   - { keys: [Enter], action: add a line and emit pressEnter }
 aria:
-  attributes: [aria-invalid, aria-label]
+  attributes: [aria-invalid, aria-describedby, aria-label]
 motion:
   - part: field
     property: [box-shadow, background-color]
@@ -44,11 +44,12 @@ A text field for several lines. `v-model` holds its text.
 - `showCount` shows the number of characters under the field, and the limit with `maxlength`. Characters are
   counted as a person counts them.
 - `change` and `input` carry the native event on every keystroke. Nothing is
-  emitted while an input method composes.
+  emitted while an input method composes, and a render in that time keeps the text being composed.
 
 A row is 22px and the box adds 10px, so one row is as tall as a `base` control (32px).
 
 In a form it reports change and blur to the form item through the plugin option `formField`, like `i-input`.
+The message the form item shows describes the native textarea (`aria-describedby`).
 `class` and `style` go to the root; every other attribute goes to the native textarea.
 
 ## Expressive

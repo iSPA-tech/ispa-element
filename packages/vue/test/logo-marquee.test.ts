@@ -30,15 +30,15 @@ describe('ILogoMarquee', () => {
     expect(w.get('[data-part="track"]').classes().join(' ')).toContain('motion-safe:animate-marquee')
   })
 
-  it('the pause button toggles data-paused, aria-pressed and its name', async () => {
+  it('the pause button toggles data-paused, its name', async () => {
     const w = mountMarquee({ autoplay: true })
     const button = w.get('button')
     expect(w.attributes('data-paused')).toBe('false')
-    expect(button.attributes('aria-pressed')).toBe('false')
+    expect(button.attributes('aria-pressed')).toBeUndefined()
     expect(button.attributes('aria-label')).toBe('Pause')
     await button.trigger('click')
     expect(w.attributes('data-paused')).toBe('true')
-    expect(button.attributes('aria-pressed')).toBe('true')
+    expect(button.attributes('aria-pressed')).toBeUndefined()
     expect(button.attributes('aria-label')).toBe('Play')
   })
 

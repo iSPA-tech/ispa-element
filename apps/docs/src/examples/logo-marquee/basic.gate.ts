@@ -8,7 +8,7 @@ export const gateActions: Array<(page: Page) => Promise<void>> = [
     if (await button.isVisible()) {
       await button.click()
       await expect(region).toHaveAttribute('data-paused', 'true')
-      await expect(button).toHaveAttribute('aria-pressed', 'true')
+      await expect(button).toHaveAccessibleName('Play')
       await button.click()
       await expect(region).toHaveAttribute('data-paused', 'false')
     } else {

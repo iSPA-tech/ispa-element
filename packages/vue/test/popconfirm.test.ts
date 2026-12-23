@@ -128,4 +128,33 @@ describe('IPopconfirm', () => {
     expect(part('cancel').textContent!.trim()).toBe('Huỷ')
     expectContract(IPopconfirm, 'popconfirm')
   })
+
+  it('uses Escape up, so a dialog around it stays open; with a disabled OK the panel has the focus', async () => {
+    const w = mountPop(`<IPopconfirm title="Sure?" :ok-button-props="{ disabled: true }"><button type="button" id="t">Go</button></IPopconfirm>`)
+    await w.get('#t').trigger('click')
+    await flushPromises()
+    expect(document.activeElement).toBe(panel())
+    const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+    panel()!.dispatchEvent(event)
+    await flushPromises()
+    expect(event.defaultPrevented).toBe(true)
+    expect(panel()).toBeNull()
+    expect(document.activeElement).toBe(w.get('#t').element)
+  })
+
+  it('does not take the focus back when it was closed while the confirm was pending', async () => {
+    let finish: () => void = () => {}
+    const w = mountPop(`<div><IPopconfirm title="Sure?" @confirm="onConfirm"><button type="button" id="t">Go</button></IPopconfirm><input id="other"></div>`, () => ({ onConfirm: () => new Promise<void>((resolve) => (finish = resolve)) }))
+    await w.get('#t').trigger('click')
+    await flushPromises()
+    part('ok').click()
+    await flushPromises()
+    const other = document.getElementById('other')!
+    other.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    other.focus()
+    await flushPromises()
+    finish()
+    await flushPromises()
+    expect(document.activeElement).toBe(other)
+  })
 })

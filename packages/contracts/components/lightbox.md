@@ -38,14 +38,16 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 # Lightbox
 
 A photo gallery. Each thumbnail is a real link to the full image, so search engines see the images, and a visitor
-without JavaScript still gets the picture.
+without JavaScript still gets the picture. A click with Ctrl, Cmd, Shift or Alt is left to the link. A `src` that may not be a
+link (`javascript:`, `vbscript:`, `data:`) gives a thumbnail without `href`, except a `data:image/` picture, which keeps it: without
+it the keyboard could not reach the thumbnail, and browsers never open such an address as a page.
 
 - `items`: `{ src, thumb?, alt, caption?, width?, height? }`. `thumb` is a smaller file for the grid; `width` and
   `height` reserve the thumbnail space. `alt` is required text.
 - `columns` is 2, 3 or 4 (two on a phone). `ratio` is the shape of every thumbnail, default `4/3`.
 - `modelValue` is the index of the open image, or `null` when closed (`v-model` works).
 - The dialog is a native `<dialog>`: the page behind is inert, Escape closes it and focus goes back to the thumbnail
-  that opened it. The full image file is requested only when it opens; thumbnails load lazily.
+  that opened it. Opened from inside a modal, Escape closes the lightbox only. The full image file is requested only when it opens; thumbnails load lazily.
 - Left and Right (or a swipe) change the image and wrap at the ends. A press on the image, or `+` and `-`, toggles
   zoom (2x), and the image follows the pointer while zoomed.
 - The dialog is named by the caption of the current image, or its alt text. A counter shows "2 of 6".

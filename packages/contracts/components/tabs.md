@@ -61,7 +61,9 @@ element. The `key` of a panel is its id: `<i-tab-panel key="profile" tab="Profil
 `v-model` holds the `key` of the chosen panel, in the type the page gave the key. Choosing a tab emits
 `update:modelValue`, then `change`, both with the key. Choosing the tab that is already chosen emits nothing.
 Keys are compared as text, so key `1` and model `'1'` match. Without `v-model` the tabs keep their own choice and
-start on the first enabled tab.
+start on the first enabled tab. A key that matches no panel (the panel was removed, or the key came from an old link) shows
+the first enabled tab, and nothing is emitted. In Blade with `query`, a key in the address that names a disabled tab is
+ignored in the same way.
 
 ## Panels
 

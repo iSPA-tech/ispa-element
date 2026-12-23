@@ -29,6 +29,9 @@ final class Support
 
     private static int $serial = 0;
 
+    /** The part of every id that differs between responses. */
+    private static ?string $response = null;
+
     /**
      * The lang strings that UI built in JavaScript uses (the confirm dialog, the notification host): the key the plugin asks
      * for, and the lang key it is translated from. `<x-ispa::strings />` writes them for the page language.
@@ -188,7 +191,7 @@ final class Support
     /** A `descriptions-item` writes itself as one marker comment; `descriptions` reads the markers back out of its slot. */
     public static function pairMarker(?string $label, ?int $span, string $content): string
     {
-        return '<!--ispa-pair:'.base64_encode((string) json_encode(['label' => $label, 'span' => $span, 'content' => $content])).'-->';
+        return '<!--ispa-pair:'.base64_encode((string) json_encode(['label' => $label, 'span' => $span, 'content' => $content], JSON_INVALID_UTF8_SUBSTITUTE)).'-->';
     }
 
     /**
@@ -237,10 +240,65 @@ final class Support
         return $rows;
     }
 
-    /** An id that is unique in this response, for example `ispa-switch-3`. */
+    /**
+     * An id for example `ispa-switch-4f2a9c-3`: a part that is the same for the whole response, then a serial number. The serial
+     * starts again in every request, so without that part a fragment added to a page later (an AJAX modal, a "load more" block)
+     * would carry the ids that are on the page already.
+     */
     public static function id(string $prefix): string
     {
-        return 'ispa-'.$prefix.'-'.(++self::$serial);
+        self::$response ??= bin2hex(random_bytes(3));
+
+        return 'ispa-'.$prefix.'-'.self::$response.'-'.(++self::$serial);
+    }
+
+    /**
+     * A list prop as a list of arrays: takes an array, a Collection or any iterable, whose items are arrays, models or plain
+     * objects. Anything else in the list is left out.
+     *
+     * @return list<array<array-key, mixed>>
+     */
+    public static function rows(mixed $items): array
+    {
+        $rows = [];
+        foreach (is_iterable($items) ? $items : [] as $item) {
+            $item = match (true) {
+                $item instanceof \Illuminate\Contracts\Support\Arrayable => $item->toArray(),
+                is_object($item) => get_object_vars($item),
+                default => $item,
+            };
+            if (is_array($item)) {
+                $rows[] = $item;
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
+     * The address when it is safe to put in `href`, else null: empty text and the schemes that run code (`javascript:`, `vbscript:`,
+     * `data:`) are dropped. Browsers ignore control characters and spaces around and inside a scheme, so they are removed before the
+     * check. The same as `safeHref` in `packages/core/src/safe.ts`.
+     */
+    public static function safeHref(mixed $value): ?string
+    {
+        if (! is_string($value) && ! $value instanceof \Stringable) {
+            return null;
+        }
+        $bare = (string) preg_replace('/[\x00-\x20]+/', '', (string) $value);
+
+        return $bare === '' || preg_match('/^(?:javascript|vbscript|data):/i', $bare) ? null : trim((string) $value);
+    }
+
+    /**
+     * The colour when it is a hex colour (3, 4, 6 or 8 digits) or an `rgb()`/`rgba()` of plain numbers, else null, so the text cannot carry
+     * a second declaration into a `style` attribute. The same as `cssColor` in `packages/core/src/safe.ts`.
+     */
+    public static function cssColor(mixed $value): ?string
+    {
+        $text = is_string($value) || $value instanceof \Stringable ? trim((string) $value) : '';
+
+        return preg_match('/^(?:#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\([\d\s.,%\/]+\))$/iD', $text) ? $text : null;
     }
 
     /** The application locale as a BCP 47 tag (`vi`, `en-US`). */
@@ -272,6 +330,8 @@ final class Support
         $compact = ($options['notation'] ?? '') === 'compact';
 
         $configure = function (NumberFormatter $formatter) use ($options): NumberFormatter {
+            // `Intl.NumberFormat` rounds a half away from zero; ICU's own default is to the even neighbour.
+            $formatter->setAttribute(NumberFormatter::ROUNDING_MODE, NumberFormatter::ROUND_HALFUP);
             if (isset($options['minimumFractionDigits'])) {
                 $formatter->setAttribute(NumberFormatter::MIN_FRACTION_DIGITS, (int) $options['minimumFractionDigits']);
             }
@@ -368,10 +428,11 @@ final class Support
         // The change in percent: the `delta` prop, else derived from `previous`, else none.
         $delta = null;
         if (is_numeric($props['delta'])) {
-            $delta = $props['delta'] + 0;
+            $delta = round($props['delta'] + 0, 1);
         } elseif (is_numeric($props['previous']) && $props['previous'] > 0 && $numeric !== null) {
-            $delta = round((($numeric - $props['previous']) / $props['previous']) * 1000) / 10;
+            $delta = round((($numeric - $props['previous']) / $props['previous']) * 100, 1);
         }
+        // Rounded to the one decimal shown, so a change that reads 0% has no sign, arrow or colour.
         $d = $delta ?? 0;
         $good = $props['reverse'] ? $d < 0 : $d > 0;
         $meter = is_numeric($props['meter']) ? min(100, max(0, $props['meter'] + 0)) : null;
@@ -380,7 +441,7 @@ final class Support
             'main' => $main,
             'unit' => $unit,
             'full' => $final === $full ? null : $full,
-            'zero' => $value === 0 || $value === '0',
+            'zero' => $numeric !== null && (float) $numeric === 0.0,
             'delta' => $delta,
             'deltaText' => ($d > 0 ? '+' : ($d < 0 ? '-' : '')).self::formatNumber(abs($d), ['maximumFractionDigits' => 1]).'%',
             'deltaIcon' => $d > 0 ? 'arrow-up' : ($d < 0 ? 'arrow-down' : ''),

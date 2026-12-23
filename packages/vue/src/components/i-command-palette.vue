@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
-import { createListbox, filterCommands, matchesHotkey } from '@ispa-tech/element-core'
+import { createListbox, filterCommands, matchesHotkey, safeHref } from '@ispa-tech/element-core'
 import { useIspaConfig } from '../config'
 import { useModalDialog } from '../composables/modal-dialog'
 
@@ -62,19 +62,24 @@ const sections = computed(() => {
 })
 const flat = computed(() => sections.value.flatMap((section) => section.rows.map((row) => row.item)))
 
+const optionId = (index: number) => `${id}-opt-${index}`
 const active = ref(-1)
 const box = createListbox({ count: () => flat.value.length, onSelect: (index) => choose(flat.value[index]!) })
-box.subscribe((index) => (active.value = index))
+box.subscribe((index) => {
+  active.value = index
+  // The focus stays in the search box, so the browser does not scroll the list: keep the active result in view.
+  if (index >= 0) void nextTick(() => document.getElementById(optionId(index))?.scrollIntoView?.({ block: 'nearest' }))
+})
 watch(flat, (rows) => {
   box.reset()
   if (rows.length > 0) box.setActive(0)
 })
-const optionId = (index: number) => `${id}-opt-${index}`
 
 function choose(item: Item) {
   emit('select', item)
   setOpen(false)
-  if (item.href) window.location.assign(item.href)
+  const href = safeHref(item.href)
+  if (href) window.location.assign(href)
 }
 function onInputKey(event: KeyboardEvent) {
   box.onKeydown(event)

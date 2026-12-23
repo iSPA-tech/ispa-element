@@ -39,8 +39,9 @@ the same without it.
 - `label`: the accessible name. Falls back to the string `ispa.back-to-top.label`.
 - While hidden the button is out of the tab order and hidden from assistive technology (`tabindex="-1"`,
   `aria-hidden="true"`, `data-state="hidden"`); when shown it is a normal button (`data-state="shown"`).
-- A press scrolls to the top (instantly under reduced motion, smoothly otherwise) and moves keyboard focus to the first
-  focusable element of `main` (of the body when the page has no `main`), so the next Tab starts at the top of the page.
+- A press scrolls to the top (instantly under reduced motion, smoothly otherwise) and moves keyboard focus to `main`
+  (to the body when the page has no `main`), so the next Tab reaches the first control there. The control itself is not
+  focused, because a search field would open the keyboard of a phone.
 - On a page that cannot scroll the button never appears. Without JavaScript it never appears either.
 - Next to a `float-button` on the same side it sits above that stack: its distance from the bottom is 16px plus the
   variable `--ispa-float-offset-end` (or `-start`), which the float button sets on the page's root element. Without a

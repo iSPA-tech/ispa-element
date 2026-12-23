@@ -9,6 +9,8 @@ export type MenuClick = { key: string; keyPath: string[]; domEvent: Event }
 export type MenuContext = {
   look: 'dropdown' | 'standalone' | 'inline'
   activeKey: Ref<string | null>
+  /** The key of an item without a Vue `key`, from its place in the menu. */
+  keyOf: (el: HTMLElement) => string
   isSelected: (key: string) => boolean
   press: (key: string, event: Event, itemClick: (payload: MenuClick) => void) => void
 }
@@ -24,18 +26,20 @@ const isOn = (value: unknown) => value === true || value === ''
 
 /**
  * The items of a menu from the vnodes of its slot: fragments are opened (`v-for`, `v-if`), and an item without a
- * `key` gets `item_<position>`. The vnodes are read, not rendered, so the order on the page is the order of the list.
+ * `key` gets `item_<position>`, counted over items and dividers as the Blade menu does. The vnodes are read, not rendered, so the order on the page is the order of the list.
  */
-export function readMenuItems(nodes: VNode[], isItem: (type: unknown) => boolean, out: MenuEntry[] = []): MenuEntry[] {
+export function readMenuItems(nodes: VNode[], isItem: (type: unknown) => boolean, isDivider: (type: unknown) => boolean = () => false, out: MenuEntry[] = [], at = { position: 0 }): MenuEntry[] {
   for (const node of nodes) {
     if (node.type === Fragment) {
-      if (Array.isArray(node.children)) readMenuItems(node.children as VNode[], isItem, out)
+      if (Array.isArray(node.children)) readMenuItems(node.children as VNode[], isItem, isDivider, out, at)
       continue
     }
+    if (isDivider(node.type)) at.position++
     if (!isItem(node.type)) continue
     const props = (node.props ?? {}) as Record<string, unknown>
     const slot = node.children && typeof node.children === 'object' && !Array.isArray(node.children) ? ((node.children as Record<string, unknown>).default as (() => unknown) | undefined) : undefined
-    out.push({ key: node.key !== null && node.key !== undefined ? String(node.key) : `item_${out.length}`, label: slot ? textOf(slot()).trim() : '', disabled: isOn(props.disabled) })
+    out.push({ key: node.key !== null && node.key !== undefined ? String(node.key) : `item_${at.position}`, label: slot ? textOf(slot()).trim() : '', disabled: isOn(props.disabled) })
+    at.position++
   }
   return out
 }

@@ -7,10 +7,11 @@ export type SortOrder = 'ascend' | 'descend' | null
 /** A row key: a field of the record, or a function of the record and its index. */
 export type RowKey<T> = string | ((record: T, index: number) => string | number)
 
-export function rowKeyOf<T>(record: T, index: number, rowKey: RowKey<T> = 'key'): string | number {
+/** The key of a record. A record without the field gets `fallback`: its position, which the caller makes unique in the whole table. */
+export function rowKeyOf<T>(record: T, index: number, rowKey: RowKey<T> = 'key', fallback: string | number = index): string | number {
   if (typeof rowKey === 'function') return rowKey(record, index)
   const value = getValue(record, toNamePath(rowKey))
-  return value === undefined || value === null ? index : (value as string | number)
+  return value === undefined || value === null ? fallback : (value as string | number)
 }
 
 /** The value a column shows: the record's field at `dataIndex` (a key or a path). */

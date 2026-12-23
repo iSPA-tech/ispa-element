@@ -57,7 +57,7 @@
             <{{ $tagName }} @if ($filterable) type="button" aria-pressed="{{ $picked === $row['star'] ? 'true' : 'false' }}" x-on:click="pick({{ $row['star'] }})" x-bind:aria-pressed="String(selected === {{ $row['star'] }})" @endif class="grid w-full grid-cols-[4.5rem_minmax(0,1fr)_3rem] items-center gap-3 rounded-md px-1 py-0.5 text-start text-sm{{ $filterable ? ' cursor-pointer hover:bg-surface-hover aria-pressed:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus' : '' }}" data-part="row">
                 <span class="text-ink-muted" data-part="label">{{ str_replace('{n}', Support::formatNumber($row['star'], [], $tag), $starsLabel) }}</span>
                 <span class="block h-2 overflow-hidden rounded-full bg-surface-sunken" data-part="track" aria-hidden="true">
-                    <span class="block h-full origin-left scale-x-(--pct) rounded-full bg-amber-400 expressive:transition-transform expressive:duration-slower expressive:ease-smooth" style="--pct: {{ $row['pct'] }}" data-part="fill"></span>
+                    <span class="block h-full origin-left rtl:origin-right scale-x-(--pct) rounded-full bg-amber-400 expressive:transition-transform expressive:duration-slower expressive:ease-smooth" style="--pct: {{ $row['pct'] }}" data-part="fill"></span>
                 </span>
                 <span class="text-end tabular-nums text-ink-muted" data-part="row-count">{{ Support::formatNumber($row['n'], [], $tag) }}</span>
             </{{ $tagName }}>

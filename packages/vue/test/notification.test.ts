@@ -123,4 +123,26 @@ describe('notification and INotification', () => {
   it('notification matches its contract', () => {
     expectContract(INotification, 'notification')
   })
+
+  it('moves into the modal dialog on top, where it can be used, and back', async () => {
+    const w = mountHost()
+    const el = document.querySelector<HTMLElement>('.i-notification')!
+    const home = el.parentNode
+    const dialog = document.createElement('dialog')
+    document.body.append(dialog)
+    dialog.setAttribute('open', '')
+    await vi.waitFor(() => expect(el.parentNode).toBe(dialog))
+    notification.error({ message: 'Could not save', duration: 0 })
+    await flushPromises()
+    expect(dialog.querySelectorAll('[data-part="notification"]')).toHaveLength(1)
+    // Escape on it is for the message, not for the dialog.
+    const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+    dialog.querySelector('[data-part="notification"]')!.dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(true)
+    // The dialog leaves the page with the host in it: the host comes back all the same.
+    dialog.removeAttribute('open')
+    dialog.remove()
+    await vi.waitFor(() => expect(el.parentNode).toBe(home))
+    expect(w.exists()).toBe(true)
+  })
 })

@@ -43,11 +43,12 @@ For API keys, share links, install commands and code blocks: one press puts the 
   region, so it is not only visual.
 - `variant` and `size` (default `sm`) are those of `button`; so is the height. The default slot replaces the visible label (an icon-only button must
   still pass `label`, which becomes its accessible name).
-- Events: `copy` with the copied string; `error` when the browser refused.
+- Events: `copy` with the copied string; `error` when the browser refused or there was nothing to copy.
+- An empty text (no `value` and a `target` that matches nothing) is a failure, and the clipboard is left as it was.
 
 Clipboard access needs a secure context (HTTPS or localhost). Where `navigator.clipboard` is missing or refused, the
 button tries the old `execCommand('copy')` route. When both fail, the button shows `failedLabel` ("Copy failed, select
-the text") and, when there is a `target`, selects its text so the visitor can copy it by hand.
+the text"), its icon turns into a red cross, also when the default slot replaces the label, and, when there is a `target`, selects its text so the visitor can copy it by hand.
 
 ## Expressive
 

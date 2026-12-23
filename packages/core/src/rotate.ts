@@ -9,7 +9,7 @@ export type Rotator = { start(): void; stop(): void; readonly running: boolean }
  * turned off.
  * `stop()` also removes the visibility listener.
  */
-export function createRotator(words: readonly string[], opts: { interval: number; onChange: (index: number) => void }): Rotator {
+export function createRotator(words: readonly string[], opts: { interval: number /* 500 at least */; onChange: (index: number) => void }): Rotator {
   let index = 0
   let timer: ReturnType<typeof setInterval> | null = null
   let running = false
@@ -24,7 +24,7 @@ export function createRotator(words: readonly string[], opts: { interval: number
       if (prefersReducedMotion()) return
       index = (index + 1) % words.length
       opts.onChange(index)
-    }, opts.interval)
+    }, Math.max(500, opts.interval))
   }
   const onVisibility = () => {
     if (!running) return

@@ -152,3 +152,35 @@ describe('ispaTimePicker', () => {
     expect(input.value).toBe('07:45')
   })
 })
+
+it('a time range is chosen by keyboard only, and typed field by field', async () => {
+  const host = await mount(pair({}))
+  const [start, end] = [...host.querySelectorAll<HTMLInputElement>('input[data-part="start"], input[data-part="end"]')] as [HTMLInputElement, HTMLInputElement]
+  const press = (name: string) => key(document.activeElement!, name)
+  start.focus()
+  press('ArrowDown')
+  await flush()
+  for (const times of [2, 3]) {
+    expect((document.activeElement as HTMLElement).parentElement!.dataset.column).toBe('hour')
+    for (let i = 0; i < times; i++) press('ArrowDown')
+    press('Enter')
+    press('Tab')
+    press('Tab') // from the minutes to Now
+    press('Tab')
+    expect((document.activeElement as HTMLElement).dataset.part).toBe('ok')
+    ;(document.activeElement as HTMLElement).click()
+    await flush()
+  }
+  expect(hidden(host).map((h) => h.value)).toEqual(['02:00', '03:00'])
+  host.remove()
+
+  const typed = await mount(pair({}))
+  const [from, to] = [...typed.querySelectorAll<HTMLInputElement>('input[data-part="start"], input[data-part="end"]')] as [HTMLInputElement, HTMLInputElement]
+  from.value = '08:00'
+  from.dispatchEvent(new FocusEvent('blur', { relatedTarget: to }))
+  expect(from.value).toBe('08:00')
+  to.value = '17:30'
+  to.dispatchEvent(new FocusEvent('blur'))
+  expect(hidden(typed).map((h) => h.value)).toEqual(['08:00', '17:30'])
+  expect(end.isConnected).toBe(false)
+})

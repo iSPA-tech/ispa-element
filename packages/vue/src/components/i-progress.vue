@@ -36,7 +36,7 @@ const TONES: Record<string, { bar: string; ring: string }> = {
 
 const value = computed(() => Math.min(100, Math.max(0, Number.isFinite(props.percent) ? props.percent : 0)))
 const tone = computed(() => {
-  if (props.strokeColor in TONES) return TONES[props.strokeColor]!
+  if (Object.hasOwn(TONES, props.strokeColor)) return TONES[props.strokeColor]!
   if (props.status === 'exception') return TONES.danger!
   if (props.status === 'success' || value.value >= 100) return TONES.success!
   return TONES.primary!

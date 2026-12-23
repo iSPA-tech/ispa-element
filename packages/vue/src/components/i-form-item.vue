@@ -6,8 +6,8 @@
   Docs: https://element.ispa.io/components/form-item
 -->
 <script setup lang="ts">
-import { cloneValue, getValue, rulesForTrigger, setValue, toNamePath, validateValue, type FormRule, type NamePath, type RuleResult } from '@ispa-tech/element-core'
-import { computed, inject, nextTick, onBeforeUnmount, onMounted, provide, ref, useSlots, watch, watchEffect, type PropType } from 'vue'
+import { RULE_MESSAGES, cloneValue, focusTarget, getValue, rulesForTrigger, setValue, toNamePath, validateValue, type FormRule, type NamePath, type RuleResult } from '@ispa-tech/element-core'
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, provide, ref, useId, useSlots, watch, watchEffect, type PropType } from 'vue'
 import { applyImportant } from '../composables/modal-dialog'
 import { useIspaConfig } from '../config'
 import { FORM, FORM_ITEM, type FormCol, type FormFieldEntry, type LabelSpacing } from '../form-context'
@@ -88,6 +88,9 @@ let resetting = false
 
 const labelText = computed(() => (typeof props.label === 'string' ? props.label : props.name !== undefined ? String(props.name) : ''))
 
+/** The built-in rule messages in the page's language: `ispa.form.email`, `ispa.form.string-min` and so on. */
+const ruleTexts = () => Object.fromEntries(Object.entries(RULE_MESSAGES).map(([key, text]) => [key, config.t(`ispa.form.${key}`, text)]))
+
 async function validate(triggerName?: string): Promise<RuleResult & { name: typeof namePath.value }> {
   const name = namePath.value
   const rules = rulesForTrigger(mergedRules.value, triggerName, trigger.value)
@@ -95,7 +98,7 @@ async function validate(triggerName?: string): Promise<RuleResult & { name: type
   const token = ++run
   state.value = 'validating'
   errors.value = []
-  const messages = { required: config.t('ispa.form.required', 'Please enter ${label}'), default: config.t('ispa.form.invalid', '${label} is not valid') }
+  const messages = { required: config.t('ispa.form.required', 'Please enter ${label}'), default: config.t('ispa.form.invalid', '${label} is not valid'), ...ruleTexts() }
   const result = await validateValue(value.value, rules, { label: labelText.value, name, validateFirst: props.validateFirst, messages })
   if (token === run) {
     errors.value = result.errors
@@ -124,6 +127,10 @@ function reset() {
 const status = computed(() => props.validateStatus ?? (errors.value.length ? 'error' : warnings.value.length ? 'warning' : state.value) ?? '')
 const statusRef = computed(() => status.value)
 
+const uid = useId()
+const labelId = computed(() => (hasLabel.value && !props.noStyle ? `${uid}-label` : undefined))
+const messageId = computed(() => (withHelp.value && !props.noStyle ? `${uid}-message` : undefined))
+
 const context: FormFieldContext = {
   onFieldChange: () => {
     if (resetting) return void (resetting = false)
@@ -132,6 +139,8 @@ const context: FormFieldContext = {
   onFieldBlur: () => void validate('blur'),
   id: fieldId,
   status: statusRef,
+  labelId,
+  messageId,
 }
 provide(FORM_ITEM, context)
 
@@ -196,7 +205,7 @@ function focusControl(event: MouseEvent) {
   const id = labelFor.value
   if (!id || document.getElementById(id)) return
   event.preventDefault()
-  root.value?.querySelector<HTMLElement>('input, textarea, select, [tabindex]:not([tabindex="-1"])')?.focus()
+  focusTarget(controlEl.value)?.focus()
 }
 </script>
 
@@ -222,6 +231,7 @@ function focusControl(event: MouseEvent) {
         ]"
       >
         <label
+          :id="labelId"
           :for="labelFor"
           data-part="label"
           class="relative max-w-full items-center text-sm text-ink/88"
@@ -237,7 +247,7 @@ function focusControl(event: MouseEvent) {
         <div class="relative flex min-h-8 items-center" data-part="control-input">
           <div class="max-w-full flex-auto"><slot /></div>
         </div>
-        <div v-if="withHelp" class="min-h-6 text-xs/4" :class="helpTone" data-part="help">
+        <div v-if="withHelp" :id="messageId" class="min-h-6 text-xs/4" :class="helpTone" data-part="help">
           <slot name="help">
             <div v-for="(message, i) in helpText" :key="i" :role="status === 'error' ? 'alert' : undefined">{{ message }}</div>
           </slot>

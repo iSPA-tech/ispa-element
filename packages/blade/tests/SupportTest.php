@@ -49,5 +49,38 @@ class SupportTest extends TestCase
     public function test_ids_are_unique(): void
     {
         $this->assertNotSame(Support::id('switch'), Support::id('switch'));
+        // The same part for the whole response, so an id of another response cannot be equal.
+        $this->assertMatchesRegularExpression('/^ispa-switch-[0-9a-f]{6}-\d+$/', $first = Support::id('switch'));
+        $this->assertSame(explode('-', $first)[2], explode('-', Support::id('tabs'))[2]);
+    }
+
+    public function test_rounds_a_half_away_from_zero_like_the_browser(): void
+    {
+        $this->assertSame('3', Support::formatNumber(2.5, ['maximumFractionDigits' => 0], 'en-US'));
+        $this->assertSame('-3', Support::formatNumber(-2.5, ['maximumFractionDigits' => 0], 'en-US'));
+        $this->assertSame('4.3', Support::formatNumber(4.25, ['maximumFractionDigits' => 1], 'en-US'));
+        $this->assertSame('$13', Support::formatNumber(12.5, ['style' => 'currency', 'currency' => 'USD', 'maximumFractionDigits' => 0], 'en-US'));
+        $this->assertSame('$1.3M', Support::formatNumber(1250000, ['style' => 'currency', 'currency' => 'USD', 'notation' => 'compact', 'maximumFractionDigits' => 1], 'en-US'));
+    }
+
+    public function test_rows_reads_any_list(): void
+    {
+        $this->assertSame([['a' => 1], ['a' => 2]], Support::rows(collect([['a' => 1], (object) ['a' => 2], 'text'])));
+        $this->assertSame([], Support::rows(null));
+    }
+
+    public function test_a_pair_with_broken_text_is_not_lost(): void
+    {
+        $this->assertCount(1, Support::readPairs(Support::pairMarker('Name', null, "caf\xE9")));
+    }
+
+    public function test_stat_reads_a_float_zero_and_rounds_the_change_before_its_sign(): void
+    {
+        $stat = fn (array $props) => Support::stat($props + ['value' => 5, 'delta' => null, 'previous' => null, 'reverse' => false, 'format' => 'number', 'fractionDigits' => 0, 'currency' => 'VND', 'compact' => true, 'meter' => null]);
+        $this->assertTrue($stat(['value' => 0.0])['zero']);
+        $this->assertTrue($stat(['value' => '0.00'])['zero']);
+        $flat = $stat(['delta' => -0.04]);
+        $this->assertSame(['0%', '', 'neutral'], [$flat['deltaText'], $flat['deltaIcon'], $flat['deltaClass']]);
+        $this->assertSame('-2.5%', $stat(['delta' => -2.5])['deltaText']);
     }
 }
