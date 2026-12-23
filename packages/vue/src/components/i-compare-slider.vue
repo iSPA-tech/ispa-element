@@ -59,7 +59,7 @@ function onInput(event: Event) {
   <div
     class="i-compare-slider relative isolate block w-full select-none overflow-hidden"
     dir="ltr"
-    :style="{ aspectRatio: ratio || undefined, '--pos': `${pos}%` }"
+    :style="{ aspectRatio: /^\s*\d+(\.\d+)?(\s*\/\s*\d+(\.\d+)?)?\s*$/.test(ratio) ? ratio : undefined, '--pos': `${pos}%` }"
   >
     <img class="pointer-events-none absolute inset-0 size-full object-cover" :src="after?.src" :alt="after?.alt ?? ''" v-bind="size" loading="lazy" decoding="async" draggable="false" />
     <img

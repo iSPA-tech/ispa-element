@@ -19,10 +19,12 @@
     'fallback' => '',
 ])
 @php
-    $box = filled($ratio) ? $ratio : (filled($width) && filled($height) ? "{$width} / {$height}" : '');
+    // Only a ratio and only a tiny image in a data URI reach the style.
+    $isRatio = fn ($value) => preg_match('/^\s*\d+(\.\d+)?(\s*\/\s*\d+(\.\d+)?)?\s*$/', (string) $value) === 1;
+    $box = $isRatio($ratio) ? trim((string) $ratio) : (filled($width) && filled($height) && $isRatio("{$width} / {$height}") ? "{$width} / {$height}" : '');
     throw_if($box === '', \InvalidArgumentException::class, 'image needs width and height, or ratio: without them the page jumps when the picture arrives.');
     $showPlaceholder = ! $priority && $placeholder !== 'none';
-    $blurred = $placeholder === 'blur' && filled($blur);
+    $blurred = $placeholder === 'blur' && preg_match('/^data:image\/[^\'"\\\\\n]*$/', (string) $blur) === 1;
 @endphp
 <div {{ $attributes->class('i-image group relative block w-full overflow-hidden')->style(['aspect-ratio: '.$box]) }} data-state="loading" x-data="ispaImage()">
     @if ($showPlaceholder)
@@ -35,5 +37,5 @@
         @if (filled($srcset)) srcset="{{ $srcset }}" @endif
         @if (filled($sizes)) sizes="{{ $sizes }}" @endif
         loading="{{ $priority ? 'eager' : 'lazy' }}" @if ($priority) fetchpriority="high" @endif decoding="async">
-    <div class="absolute inset-0 grid place-items-center bg-surface-sunken p-4 text-center text-sm text-ink-muted" data-part="fallback" role="img" @if (filled($alt)) aria-label="{{ $alt }}" @endif hidden>{{ filled($fallback) ? $fallback : __('ispa-element::element.image.error') }}</div>
+    <div class="absolute inset-0 grid place-items-center bg-surface-sunken p-4 text-center text-sm text-ink-muted" data-part="fallback" @if (filled($alt)) role="img" aria-label="{{ $alt }}" @else aria-hidden="true" @endif hidden>{{ filled($fallback) ? $fallback : (filled($alt) ? __('ispa-element::element.image.error') : '') }}</div>
 </div>

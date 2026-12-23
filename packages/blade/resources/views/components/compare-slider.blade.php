@@ -14,7 +14,8 @@
     'label' => '',
 ])
 @php
-    throw_if(! filled($ratio), \InvalidArgumentException::class, 'compare-slider needs a ratio such as 16/9: without it the page jumps when the pictures arrive.');
+    // Only a ratio reaches the style.
+    throw_if(preg_match('/^\s*\d+(\.\d+)?(\s*\/\s*\d+(\.\d+)?)?\s*$/', (string) $ratio) !== 1, \InvalidArgumentException::class, 'compare-slider needs a ratio such as 16/9: without it the page jumps when the pictures arrive.');
     $number = is_numeric($modelValue) && is_finite((float) $modelValue) ? (float) $modelValue : 50.0;
     $pos = min(100, max(0, $number));
     $pos = $pos == floor($pos) ? (int) $pos : round($pos, 2);
