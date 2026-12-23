@@ -98,7 +98,8 @@ export function ispaEditableText(options: EditableTextOptions = {}) {
         if (message) {
           this.error = message
           this.state = 'editing'
-          void this.$nextTick(() => this.$refs.field?.focus())
+          // A visitor already typing elsewhere is not pulled back.
+          void this.$nextTick(() => this.moveFocus(this.$refs.field))
           return
         }
         this.accept(outcome.value)
@@ -124,7 +125,19 @@ export function ispaEditableText(options: EditableTextOptions = {}) {
       root?.dispatchEvent(new CustomEvent('ispa-editable-text-cancel', { bubbles: true }))
       void this.$nextTick(() => this.moveFocus(this.$refs.pencil))
     },
+    // Escape is taken only while there is an edit to cancel: otherwise the drawer or dialog around it gets the key.
+    escape(this: Self & { cancel: () => void }, event: KeyboardEvent) {
+      if (this.state !== 'editing') return
+      event.stopPropagation()
+      this.cancel()
+    },
+    // Enter that confirms a character of an input method is not a save.
+    enter(this: Self & { commit: () => void }, event: KeyboardEvent) {
+      if (!event.isComposing) this.commit()
+    },
     onFocusout(this: Self & { commit: (fromBlur?: boolean) => void }, event: FocusEvent) {
+      // The window lost the focus, not the field: the visitor went to copy a word.
+      if (!document.hasFocus()) return
       const next = event.relatedTarget as Node | null
       if (next && root?.contains(next)) return
       this.commit(true)

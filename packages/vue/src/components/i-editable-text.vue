@@ -78,7 +78,8 @@ async function reopen(message: string) {
   error.value = message
   state.value = 'editing'
   await nextTick()
-  field.value?.focus()
+  // A visitor already typing elsewhere is not pulled back.
+  moveFocus(field.value)
 }
 
 function accept(value: string) {
@@ -130,7 +131,20 @@ function cancel() {
   void nextTick().then(() => moveFocus(pencil.value))
 }
 
+// Escape is taken only while there is an edit to cancel: otherwise the drawer or dialog around it gets the key.
+function onEscape(event: KeyboardEvent) {
+  if (state.value !== 'editing') return
+  event.stopPropagation()
+  cancel()
+}
+// Enter that confirms a character of an input method is not a save.
+function onEnter(event: KeyboardEvent) {
+  if (!event.isComposing) void commit()
+}
+
 function onFocusout(event: FocusEvent) {
+  // The window lost the focus, not the field: the visitor went to copy a word.
+  if (!document.hasFocus()) return
   const next = event.relatedTarget as Node | null
   if (next && root.value?.contains(next)) return
   void commit(true)
@@ -138,7 +152,7 @@ function onFocusout(event: FocusEvent) {
 </script>
 
 <template>
-  <div ref="root" class="i-editable-text inline-flex max-w-full flex-col gap-1 data-[state=editing]:w-full data-[state=saving]:w-full" :data-state="state" :aria-busy="state === 'saving' ? 'true' : undefined" @keydown.esc.stop="cancel">
+  <div ref="root" class="i-editable-text inline-flex max-w-full flex-col gap-1 data-[state=editing]:w-full data-[state=saving]:w-full" :data-state="state" :aria-busy="state === 'saving' ? 'true' : undefined" @keydown.esc="onEscape">
     <div v-if="state === 'display'" class="inline-flex max-w-full items-center gap-1">
       <component :is="tag" class="min-w-0 break-words data-[empty=true]:text-ink-muted" :data-empty="current === ''" data-part="text">{{ current || placeholder }}</component>
       <button
@@ -165,7 +179,7 @@ function onFocusout(event: FocusEvent) {
         :aria-invalid="error ? 'true' : undefined"
         :aria-describedby="error ? `${id}-error` : undefined"
         data-part="input"
-        @keydown.enter.prevent="commit()"
+        @keydown.enter.prevent="onEnter"
         @focusout="onFocusout"
       />
       <button

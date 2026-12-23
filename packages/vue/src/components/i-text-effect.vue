@@ -36,6 +36,10 @@ const props = defineProps({
   speed: { type: String, default: 'slow' },
 })
 
+const TAGS = ['span', 'p', 'div', 'strong', 'em', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6']
+const tag = computed(() => (TAGS.includes(props.as) ? props.as : 'span'))
+// One word has nothing to rotate, so it gets no pause button and is read as it is.
+const rotates = computed(() => props.autoplay && props.words.length > 1)
 const config = useIspaConfig()
 const root = ref<HTMLElement | null>(null)
 useReveal(root)
@@ -90,14 +94,14 @@ onBeforeUnmount(() => rotator?.stop())
 </script>
 
 <template>
-  <component :is="as" ref="root" class="i-text-effect group" :data-effect="effect">
+  <component :is="tag" ref="root" class="i-text-effect group" :data-effect="effect">
     <template v-if="effect === 'rotate'">{{ parts.before }}<span
         :key="index"
         class="relative expressive:inline-block expressive:animate-count"
         data-part="rotating-word"
-        :aria-hidden="autoplay ? 'true' : undefined"
-      >{{ current }}</span><span v-if="autoplay" class="sr-only" data-part="list">{{ words.join(', ') }}</span>{{ parts.after }}<button
-        v-if="autoplay"
+        :aria-hidden="rotates ? 'true' : undefined"
+      >{{ current }}</span><span v-if="rotates" class="sr-only" data-part="list">{{ words.join(', ') }}</span>{{ parts.after }}<button
+        v-if="rotates"
         type="button"
         class="ml-2 inline-grid size-6 place-items-center rounded-full align-middle text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:hidden"
         :aria-pressed="paused"
