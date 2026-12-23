@@ -22,7 +22,9 @@ export function ispaPlanCompare(options: PlanCompareOptions = {}) {
     const locale = root?.dataset.locale || undefined
     const currency = root?.dataset.currency || 'USD'
     try {
-      return new Intl.NumberFormat(locale, { style: 'currency', currency, minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value)
+      // A whole price has no decimals, any other price has both: $29, $29.50.
+      const whole = Number.isInteger(Math.round(value * 100) / 100)
+      return new Intl.NumberFormat(locale, { style: 'currency', currency, minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2 }).format(value)
     } catch {
       return new Intl.NumberFormat(locale).format(value)
     }
@@ -41,6 +43,11 @@ export function ispaPlanCompare(options: PlanCompareOptions = {}) {
         group = row
         shown = 0
         continue
+      }
+      // A row with no group does not belong to the heading above it.
+      if (row.dataset.ungrouped === 'true') {
+        closeGroup()
+        group = null
       }
       row.hidden = state.differencesOnly && row.dataset.same === 'true'
       if (!row.hidden) shown++

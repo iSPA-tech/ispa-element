@@ -34,9 +34,11 @@
     $radius = 46;
     $circumference = 2 * M_PI * $radius;
     $aria = ['role' => 'progressbar', 'aria-valuenow' => (string) round($value), 'aria-valuemin' => '0', 'aria-valuemax' => '100', 'aria-label' => $name];
+    // Only a missing name goes: `array_filter` alone would drop the "0" of an empty bar too.
+    $aria = array_filter($aria, fn ($value) => $value !== null);
 @endphp
 @if ($type === 'circle')
-    <div {{ $attributes->class(['i-progress relative inline-grid place-items-center', $size === 'small' ? 'size-20' : 'size-30'])->merge(array_filter($aria)) }}>
+    <div {{ $attributes->class(['i-progress relative inline-grid place-items-center', $size === 'small' ? 'size-20' : 'size-30'])->merge($aria) }}>
         <svg class="size-full -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
             <circle class="fill-none stroke-border" cx="50" cy="50" r="{{ $radius }}" stroke-width="8" data-part="track" />
             <circle class="fill-none transition-[stroke-dashoffset] duration-slow ease-smooth motion-reduce:transition-none {{ $tone['ring'] }}" cx="50" cy="50" r="{{ $radius }}" stroke-width="8" stroke-linecap="round" stroke-dasharray="{{ $circumference }}" style="stroke-dashoffset: {{ $circumference * (1 - $value / 100) }}" data-part="bar" />
@@ -46,7 +48,7 @@
         @endif
     </div>
 @else
-    <div {{ $attributes->class('i-progress flex items-center gap-2')->merge(array_filter($aria)) }}>
+    <div {{ $attributes->class('i-progress flex items-center gap-2')->merge($aria) }}>
         <div class="min-w-0 flex-1 overflow-hidden rounded-full bg-border {{ $size === 'small' ? 'h-1.5' : 'h-2' }}" data-part="track">
             <div class="h-full w-full rounded-full -translate-x-(--gap) rtl:translate-x-(--gap) transition-[translate] duration-slow ease-smooth motion-reduce:transition-none {{ $tone['bar'] }}" style="--gap: {{ $gap }}" data-part="bar"></div>
         </div>

@@ -30,7 +30,9 @@ function toRows(nodes: PanelNode[], column: number): Item[][] {
   let rest = column
   const fill = (node: PanelNode, span: number | undefined): Item => ({ node, span: span === undefined || span > rest ? rest : span })
   nodes.forEach((node, index) => {
-    const raw = node.props.span === undefined ? undefined : Number(node.props.span) || undefined
+    // A span of 1 is the default, so it counts as not set: the last item still fills its row.
+    const given = Number(node.props.span)
+    const raw = given > 1 ? given : undefined
     const merged = raw || 1
     if (index === nodes.length - 1) {
       row.push(fill(node, raw))

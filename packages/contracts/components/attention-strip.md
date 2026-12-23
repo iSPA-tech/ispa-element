@@ -69,7 +69,7 @@ application supplies them, as `label` or as a translation.
 
 Same rule as the button. With the plugin option `router: true` and vue-router installed, the action is a
 `RouterLink` to `{ name: route, query }`, or to the route object with the queries merged. Otherwise it is a plain
-anchor whose `href` is `route` when `route` is a string.
+anchor whose `href` is `route` when `route` is a string that does not run code (`javascript:`).
 
 ## Accessibility
 

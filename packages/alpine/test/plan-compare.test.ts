@@ -71,4 +71,18 @@ describe('ispaPlanCompare', () => {
     await flush()
     expect(seen).toHaveBeenCalledWith({ differencesOnly: false, seats: 3 })
   })
+
+  it('a row with no group does not keep the heading above it', async () => {
+    await mount(html('{ differencesOnly: true, seats: 4 }').replace('</tbody>', '<tr data-part="row" data-same="false" data-ungrouped="true"><th scope="row">Price list</th></tr></tbody>'))
+    expect(hidden()).toEqual(['Support', 'Security', 'SSO'])
+  })
+
+  it('writes both decimals of a total that is not whole', async () => {
+    await mount(html().replace('data-seat-price="5"', 'data-seat-price="0.5"'))
+    const seats = document.querySelector<HTMLInputElement>('[data-part="seats"]')!
+    seats.value = '3'
+    seats.dispatchEvent(new Event('input', { bubbles: true }))
+    await flush()
+    expect(totals()[1]).toBe('$30.50')
+  })
 })

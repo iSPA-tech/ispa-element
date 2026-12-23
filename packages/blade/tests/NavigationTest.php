@@ -84,4 +84,20 @@ class NavigationTest extends TestCase
         $this->assertSame(1, substr_count($attack, '</script>'), 'a label closed the script element');
         $this->assertSame('</script><b>"x"', json_decode($this->dom($attack)->query('//script')->item(0)->textContent, true)['itemListElement'][0]['name']);
     }
+
+    public function test_data_components_with_edge_values(): void
+    {
+        $bar = $this->dom($this->render('<x-ispa::progress :percent="0" />'))->query('//*[@role="progressbar"]')->item(0);
+        $this->assertSame(['0', '0', '100'], [$bar->getAttribute('aria-valuenow'), $bar->getAttribute('aria-valuemin'), $bar->getAttribute('aria-valuemax')]);
+
+        $plans = collect([['id' => 1, 'name' => 'Pro', 'price' => '29.50', 'ctaLabel' => 'Buy', 'ctaHref' => 'javascript:alert(1)'], ['id' => 2, 'name' => 'Max', 'price' => 30]]);
+        $dom = $this->dom($this->render('<x-ispa::plan-compare :plans="$plans" :features="[[\'id\' => 7, \'label\' => \'Projects\']]" :values="[7 => [1 => 10, 2 => 2.5]]" />', compact('plans')));
+        $texts = fn (string $path) => array_map(fn ($node) => trim($node->textContent), iterator_to_array($dom->query($path)));
+        $this->assertSame(['$29.50', '$30'], $texts('//*[@data-part="price"]'));
+        $this->assertSame(['10', '2.5'], $texts('//tr[@data-part="row"]/td'));
+        $this->assertSame(0, $dom->query('//thead//a')->length);
+
+        $this->assertStringNotContainsString('javascript:', $this->render('<x-ispa::stat-tile label="x" to="javascript:alert(1)" />'));
+        $this->assertStringNotContainsString('javascript:', $this->render('<x-ispa::attention-strip :items="[[\'key\' => \'a\', \'route\' => \'javascript:alert(1)\', \'count\' => 1]]" />'));
+    }
 }

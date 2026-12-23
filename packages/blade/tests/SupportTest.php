@@ -73,4 +73,14 @@ class SupportTest extends TestCase
     {
         $this->assertCount(1, Support::readPairs(Support::pairMarker('Name', null, "caf\xE9")));
     }
+
+    public function test_stat_reads_a_float_zero_and_rounds_the_change_before_its_sign(): void
+    {
+        $stat = fn (array $props) => Support::stat($props + ['value' => 5, 'delta' => null, 'previous' => null, 'reverse' => false, 'format' => 'number', 'fractionDigits' => 0, 'currency' => 'VND', 'compact' => true, 'meter' => null]);
+        $this->assertTrue($stat(['value' => 0.0])['zero']);
+        $this->assertTrue($stat(['value' => '0.00'])['zero']);
+        $flat = $stat(['delta' => -0.04]);
+        $this->assertSame(['0%', '', 'neutral'], [$flat['deltaText'], $flat['deltaIcon'], $flat['deltaClass']]);
+        $this->assertSame('-2.5%', $stat(['delta' => -2.5])['deltaText']);
+    }
 }

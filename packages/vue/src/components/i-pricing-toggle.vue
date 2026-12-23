@@ -52,8 +52,13 @@ const cycleOptions = computed(() => [
   { label: config.t('ispa.pricing.monthly', 'Monthly'), value: 'monthly' },
   { label: config.t('ispa.pricing.yearly', 'Yearly'), value: 'yearly' },
 ])
-const yearly = computed(() => props.cycle === 'yearly')
-const selected = computed(() => props.plans[props.plan] ?? null)
+// The choice on screen. It follows the props and changes with a click, so the component also works without `v-model`.
+const chosen = ref(props.plan)
+const billing = ref<Cycle>(props.cycle)
+watch(() => props.plan, (value) => (chosen.value = value))
+watch(() => props.cycle, (value) => (billing.value = value))
+const yearly = computed(() => billing.value === 'yearly')
+const selected = computed(() => props.plans[chosen.value] ?? null)
 const priceFormat = computed<Intl.NumberFormatOptions>(() => ({ style: 'currency', currency: props.currency, maximumFractionDigits: 0 }))
 const price = (plan: Plan) => (yearly.value ? plan.yearly : plan.monthly)
 const perYear = (plan: Plan) => new Intl.NumberFormat(config.locale(), priceFormat.value).format(plan.yearly * 12)
@@ -66,9 +71,10 @@ let wiggleFrame = 0
 
 function setCycle(next: string | number | null) {
   if (next !== 'monthly' && next !== 'yearly') return
-  if (next === props.cycle) return
+  if (next === billing.value) return
+  billing.value = next
   emit('update:cycle', next)
-  emit('change', { plan: props.plan, cycle: next })
+  emit('change', { plan: chosen.value, cycle: next })
   if (next === 'yearly') {
     // Restart the animation even when it is still running.
     wiggle.value = false
@@ -79,9 +85,10 @@ function setCycle(next: string | number | null) {
   }
 }
 function setPlan(index: number) {
-  if (index === props.plan) return
+  if (index === chosen.value) return
+  chosen.value = index
   emit('update:plan', index)
-  emit('change', { plan: index, cycle: props.cycle })
+  emit('change', { plan: index, cycle: billing.value })
 }
 
 // DOM nodes and the observer live in plain variables, not in reactive state (see i-segmented).
@@ -97,7 +104,7 @@ const setRoot = (el: unknown) => {
 const setHighlight = (el: unknown) => {
   highlight = el as HTMLElement | null
 }
-const activeCard = () => root?.querySelectorAll<HTMLElement>('[data-part="plan"]')[props.plan] ?? null
+const activeCard = () => root?.querySelectorAll<HTMLElement>('[data-part="plan"]')[chosen.value] ?? null
 
 /** Put the highlight on the chosen card. Offsets are relative to the fieldset, which is the positioned parent. */
 function place() {
@@ -130,7 +137,7 @@ onBeforeUnmount(() => {
   highlight = null
 })
 watch(
-  () => props.plan,
+  chosen,
   () => {
     moved.value = true
     place()
@@ -143,7 +150,7 @@ watch(() => props.plans, place, { flush: 'post' })
 <template>
   <div :ref="setRoot" class="i-pricing-toggle flex w-full max-w-sm flex-col gap-3.5">
     <div class="flex flex-wrap items-center justify-center gap-2" data-part="cycle">
-      <ISegmented :model-value="cycle" :options="cycleOptions" :aria-label="config.t('ispa.pricing.cycle', 'Billing cycle')" @update:model-value="setCycle" />
+      <ISegmented :model-value="billing" :options="cycleOptions" :aria-label="config.t('ispa.pricing.cycle', 'Billing cycle')" @update:model-value="setCycle" />
       <!-- motion-reduce: the tokens clamp would still run the keyframes in one step; the tag simply stays still. -->
       <span
         v-if="yearlyNote"
@@ -172,7 +179,7 @@ watch(() => props.plans, place, { flush: 'post' })
         class="group relative flex min-h-[108px] cursor-pointer items-center gap-3 rounded-xl bg-surface px-[18px] py-4 text-left inset-ring inset-ring-border transition-shadow duration-base ease-standard has-checked:inset-ring-2 has-checked:inset-ring-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus motion-reduce:transition-none"
         data-part="plan"
       >
-        <input type="radio" class="pointer-events-none absolute opacity-0" :name="name || id" :value="i" :checked="i === plan" @change="setPlan(i)" />
+        <input type="radio" class="pointer-events-none absolute opacity-0" :name="name || id" :value="i" :checked="i === chosen" @change="setPlan(i)" />
         <span
           class="grid size-[22px] flex-none place-items-center rounded-full inset-ring-2 inset-ring-border-strong transition-shadow duration-base group-has-checked:inset-ring-primary motion-reduce:transition-none"
           aria-hidden="true"
@@ -202,7 +209,7 @@ watch(() => props.plans, place, { flush: 'post' })
 
     <!-- One list per plan, so a plan change shows a list that was hidden, which restarts its entrance. -->
     <div aria-live="polite" data-part="features">
-      <ul v-for="(p, i) in plans" v-show="i === plan" :key="i" class="group/features m-0 list-none px-1 pt-1" :data-moved="moved ? '' : undefined">
+      <ul v-for="(p, i) in plans" v-show="i === chosen" :key="i" class="group/features m-0 list-none px-1 pt-1" :data-moved="moved ? '' : undefined">
         <li
           v-for="(feature, k) in p.features ?? []"
           :key="k"
@@ -216,7 +223,7 @@ watch(() => props.plans, place, { flush: 'post' })
     </div>
 
     <div v-if="$slots.action && selected" data-part="action">
-      <slot name="action" :plan="selected" :index="plan" :cycle="cycle" />
+      <slot name="action" :plan="selected" :index="chosen" :cycle="billing" />
     </div>
   </div>
 </template>

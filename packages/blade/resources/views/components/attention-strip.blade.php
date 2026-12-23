@@ -33,7 +33,7 @@
             $url .= (str_contains($url, '?') ? '&' : '?').http_build_query($query);
         }
 
-        return $url;
+        return \IspaTech\Element\Blade\Support::safeHref($url);
     };
     $titleId = \IspaTech\Element\Blade\Support::id('attention');
 @endphp

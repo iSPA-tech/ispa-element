@@ -428,10 +428,11 @@ final class Support
         // The change in percent: the `delta` prop, else derived from `previous`, else none.
         $delta = null;
         if (is_numeric($props['delta'])) {
-            $delta = $props['delta'] + 0;
+            $delta = round($props['delta'] + 0, 1);
         } elseif (is_numeric($props['previous']) && $props['previous'] > 0 && $numeric !== null) {
-            $delta = round((($numeric - $props['previous']) / $props['previous']) * 1000) / 10;
+            $delta = round((($numeric - $props['previous']) / $props['previous']) * 100, 1);
         }
+        // Rounded to the one decimal shown, so a change that reads 0% has no sign, arrow or colour.
         $d = $delta ?? 0;
         $good = $props['reverse'] ? $d < 0 : $d > 0;
         $meter = is_numeric($props['meter']) ? min(100, max(0, $props['meter'] + 0)) : null;
@@ -440,7 +441,7 @@ final class Support
             'main' => $main,
             'unit' => $unit,
             'full' => $final === $full ? null : $full,
-            'zero' => $value === 0 || $value === '0',
+            'zero' => $numeric !== null && (float) $numeric === 0.0,
             'delta' => $delta,
             'deltaText' => ($d > 0 ? '+' : ($d < 0 ? '-' : '')).self::formatNumber(abs($d), ['maximumFractionDigits' => 1]).'%',
             'deltaIcon' => $d > 0 ? 'arrow-up' : ($d < 0 ? 'arrow-down' : ''),

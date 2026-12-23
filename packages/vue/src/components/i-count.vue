@@ -27,13 +27,15 @@ const config = useIspaConfig()
 const root = ref<HTMLElement | null>(null)
 
 const formatter = computed(() => new Intl.NumberFormat(config.locale(), props.format))
-const finalText = computed(() => (props.value == null ? props.placeholder : formatter.value.format(props.value)))
+// Only a finite number is a value; anything else shows the placeholder, as in Alpine.
+const amount = computed(() => (Number.isFinite(props.value) ? props.value! : null))
+const finalText = computed(() => (amount.value == null ? props.placeholder : formatter.value.format(amount.value)))
 
 // Under the expressive layer the number counts up once when it first scrolls into view (odometer mode has its own roll).
 const expressive = useExpressiveMotion(() => root.value)
 const { shown, animating, stop } = useCountUp({
   intro: () => expressive.value && props.mode === 'countup',
-  value: () => props.value,
+  value: () => amount.value,
   el: root,
   duration: () => props.duration,
   // Odometer digits are moved by CSS, not counted.
@@ -42,7 +44,7 @@ const { shown, animating, stop } = useCountUp({
 })
 watch(() => props.mode, stop)
 
-const odometer = computed(() => props.mode === 'odometer' && props.value != null)
+const odometer = computed(() => props.mode === 'odometer' && amount.value != null)
 const columns = computed(() => (odometer.value ? odometerDigits(finalText.value) : []))
 const text = computed(() => (shown.value == null ? props.placeholder : formatter.value.format(shown.value)))
 // The visible part is hidden from assistive technology whenever it is not the final value as plain text.

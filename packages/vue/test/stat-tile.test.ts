@@ -357,4 +357,18 @@ describe('i-stat-strip', () => {
   it('stat strip matches its contract', () => {
     expectContract(IStatStrip, 'stat-strip')
   })
+
+  it('has no trend without a value, and a change that reads 0% is neutral', () => {
+    expect(mountTile({ value: null, previous: 100 }).find('[data-testid="stat-tile-delta"]').exists()).toBe(false)
+    const flat = mountTile({ delta: -0.04 }).get('[data-testid="stat-tile-delta"]')
+    expect(flat.text()).toBe('0%')
+    expect(flat.classes()).toContain('delta-flat')
+    expect(mountTile({ value: '0.00', tone: 'danger' }).find('[data-testid="stat-tile-dot"]').exists()).toBe(false)
+  })
+
+  it('drops an address that would run code', () => {
+    const w = mount(IStatTile, { props: { label: 'x', value: 1, to: 'javascript:alert(1)' }, global: { plugins: [IspaElement] } })
+    expect(w.element.tagName).toBe('A')
+    expect(w.attributes('href')).toBeUndefined()
+  })
 })

@@ -66,7 +66,7 @@ dot or the value colour.
 | Condition | Element |
 |---|---|
 | `to` set, plugin option `router: true`, vue-router installed | `RouterLink` |
-| `to` set otherwise | `<a>`; `href` is `to` when `to` is a string |
+| `to` set otherwise | `<a>`; `href` is `to` when `to` is a string that does not run code (`javascript:`) |
 | `as="button"`, or a click listener is attached | `<button type="button">` |
 | otherwise | `<div>` |
 
@@ -88,7 +88,7 @@ while loading, for non-numeric values, or under reduced motion. During the count
 ## Trend
 
 `delta` is the change in percent. Without it, the change is derived from `previous` when `previous` is above
-zero. `reverse` marks an increase as bad; the arrow still shows the real direction. The pill uses the icons
+zero and there is a value. It is rounded to one decimal first, so a change that reads 0% is neutral. `reverse` marks an increase as bad; the arrow still shows the real direction. The pill uses the icons
 `arrow-up` and `arrow-down`, which the application must register.
 
 ## Small chart

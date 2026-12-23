@@ -172,4 +172,8 @@ describe('ICount', () => {
   it('count matches its contract', () => {
     expectContract(ICount, 'count')
   })
+
+  it('shows the placeholder for a value that is no finite number', () => {
+    for (const value of [Number.NaN, Number.POSITIVE_INFINITY]) expect(mountCount({ value }).text()).toBe('—')
+  })
 })

@@ -25,7 +25,7 @@ const empty = computed(() => props.dataSource.length === 0 && !slots.default)
 
 <template>
   <div v-if="empty" class="i-list px-3 py-8 text-center text-sm text-ink-faint" data-part="empty"><slot name="empty">{{ config.t('ispa.list.empty', 'No data') }}</slot></div>
-  <ul v-else class="i-list group/list m-0 list-none p-0" :data-split="split ? 'true' : undefined" :data-layout="itemLayout === 'vertical' ? 'vertical' : 'horizontal'">
+  <ul v-else role="list" class="i-list group/list m-0 list-none p-0" :data-split="split ? 'true' : undefined" :data-layout="itemLayout === 'vertical' ? 'vertical' : 'horizontal'">
     <template v-for="(item, index) in dataSource" :key="index"><slot name="renderItem" :item="item" :index="index" /></template>
     <slot />
   </ul>

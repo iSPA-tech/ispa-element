@@ -36,7 +36,7 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 # Count
 
 Shows `value` formatted with `Intl.NumberFormat`, using the locale from the plugin (`locale()`) and the options
-in `format`. A `null` value shows `placeholder`.
+in `format`. A value that is not a finite number (`null`, `NaN`) shows `placeholder`.
 
 ## When it animates
 

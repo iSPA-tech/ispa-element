@@ -69,7 +69,9 @@ page 20 shows `1 ... 16 17 18 19 20`.
 - A new page size keeps the current page, limited to the last page of the new size). It emits
   `update:pageSize`, then `update:modelValue` if the page changed, then `showSizeChange`, then `change`.
 - Clicking the current page emits nothing. The current page has `aria-current="page"`.
-- `simple` shows previous, an input with the page, "/ total" and next. Enter goes to the typed page.
+- `simple` shows previous, an input with the page, "/ total" and next. Enter goes to the typed page; a page that does not
+  exist goes to the nearest one, and text that is no number is dropped.
+- A page past the end shows the last page. Nothing is emitted for it: the page's own value stays until the reader moves.
 
 ## Expressive
 

@@ -80,6 +80,7 @@ generated one.
 
 ## Behavior
 
+- `plan` and `cycle` can be bound (`v-model:plan`, `v-model:cycle`) or left alone: the component then keeps the choice itself.
 - The billing switch is a `segmented`. The plans are native radio buttons, so arrow keys and forms work without
   script.
 - A plan card shows its selection with a ring at once. A soft highlight slides to the chosen card. It takes the new card's height at once and plays the change with `scale` from its top edge, so only `translate` and `scale` animate.

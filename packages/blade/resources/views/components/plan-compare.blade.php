@@ -1,6 +1,6 @@
 {{--
   What it does: A table that compares plans feature by feature, with a "differences only" switch and an optional seat calculator.
-  How to use it: props plans (['id', 'name', 'price', 'priceLabel', 'period', 'description', 'highlight', 'seatPrice', 'ctaLabel', 'ctaHref']), features (['id', 'label', 'group']), values (values[featureId][planId] is true, false or a text), differencesOnly, seats (null hides the calculator), currency, locale, label. Every row is written by the server; the script hides the equal rows when the switch is on.
+  How to use it: props plans (['id', 'name', 'price', 'priceLabel', 'period', 'description', 'highlight', 'seatPrice', 'ctaLabel', 'ctaHref']), features (['id', 'label', 'group']), values (values[featureId][planId] is true, false, or a text or number), differencesOnly, seats (null hides the calculator), currency, locale, label. Every row is written by the server; the script hides the equal rows when the switch is on.
   Footprint: fluid, min width 320px; the table scrolls sideways inside its own region.
   Vue twin: i-plan-compare.
 --}}
@@ -17,13 +17,14 @@
 @php
     use IspaTech\Element\Blade\Support;
 
-    $planList = array_values(array_filter((array) $plans, fn ($plan) => is_array($plan) && isset($plan['id']) && is_scalar($plan['id'])));
-    $featureList = array_values(array_filter((array) $features, fn ($feature) => is_array($feature) && isset($feature['id']) && is_scalar($feature['id'])));
+    $planList = array_values(array_filter(Support::rows($plans), fn ($plan) => isset($plan['id']) && is_scalar($plan['id'])));
+    $featureList = array_values(array_filter(Support::rows($features), fn ($feature) => isset($feature['id']) && is_scalar($feature['id'])));
     $table = is_array($values) ? $values : [];
     $tag = $locale !== '' ? $locale : Support::locale();
     $name = $label !== '' ? $label : __('ispa-element::element.plan_compare.label');
     $finite = fn ($n) => is_numeric($n) && is_finite((float) $n) ? 0 + $n : 0;
-    $money = fn ($n) => Support::formatNumber($n, ['style' => 'currency', 'currency' => (string) $currency, 'minimumFractionDigits' => 0, 'maximumFractionDigits' => 2], $tag);
+    // A whole price has no decimals, any other price has both: $29, $29.50.
+    $money = fn ($n) => Support::formatNumber($n, ['style' => 'currency', 'currency' => (string) $currency, 'minimumFractionDigits' => fmod(round($n, 2), 1) === 0.0 ? 0 : 2, 'maximumFractionDigits' => 2], $tag);
     $hasPrice = fn ($plan) => array_key_exists('price', $plan) && $plan['price'] !== null && is_numeric($plan['price']);
     $count = $seats === null ? null : max(1, (int) $finite($seats));
     $cell = fn ($feature, $plan) => $table[$feature['id']][$plan['id']] ?? false;
@@ -68,8 +69,8 @@
 @if (! empty($plan['description']))
                         <p class="m-0 mt-1 text-ink-muted">{{ $plan['description'] }}</p>
 @endif
-@if (! empty($plan['ctaLabel']) && ! empty($plan['ctaHref']))
-                        <a href="{{ $plan['ctaHref'] }}" class="mt-3 inline-block rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-on-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">{{ $plan['ctaLabel'] }}</a>
+@if (! empty($plan['ctaLabel']) && Support::safeHref($plan['ctaHref'] ?? null))
+                        <a href="{{ Support::safeHref($plan['ctaHref']) }}" class="mt-3 inline-block rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-on-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">{{ $plan['ctaLabel'] }}</a>
 @endif
                     </th>
 @endforeach
@@ -85,12 +86,12 @@
                 </tr>
 @endif
 @php $last = $group; @endphp
-                <tr data-part="row" data-same="{{ count($planList) > 1 && $same($feature) ? 'true' : 'false' }}">
+                <tr data-part="row" @if ($group === '') data-ungrouped="true" @endif data-same="{{ count($planList) > 1 && $same($feature) ? 'true' : 'false' }}">
                     <th scope="row" class="{{ $sticky }} border-b border-border px-4 py-3 text-start font-normal text-ink">{{ $feature['label'] ?? '' }}</th>
 @foreach ($planList as $plan)
 @php $value = $cell($feature, $plan); @endphp
                     <td class="border-b border-border px-4 py-3 {{ ! empty($plan['highlight']) ? 'bg-surface-sunken' : '' }}">
-@if (is_string($value))
+@if (is_string($value) || is_int($value) || is_float($value))
                         {{ $value }}
 @elseif ($value === true)
                         <svg class="size-5 text-success" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" /></svg>

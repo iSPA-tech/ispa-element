@@ -40,7 +40,8 @@ const text = (key: string, fallback: string, vars: Record<string, string> = {}) 
 const selected = ref<number | null>(props.modelValue)
 watch(() => props.modelValue, (value) => (selected.value = value))
 
-const finite = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) ? n : 0)
+// A count from an API can be numeric text.
+const finite = (n: unknown) => (Number.isFinite(Number(n)) ? Number(n) : 0)
 const total = computed(() => Math.max(0, finite(props.count)))
 const best = computed(() => Math.max(1, finite(props.max) || 5))
 const average = computed(() => Math.min(best.value, Math.max(0, finite(props.average))))
@@ -95,7 +96,7 @@ const json = computed(() => {
         >
           <span class="text-ink-muted" data-part="label">{{ text('stars', '{n} stars', { n: fmt(row.star) }) }}</span>
           <span class="block h-2 overflow-hidden rounded-full bg-surface-sunken" data-part="track" aria-hidden="true">
-            <span class="block h-full origin-left scale-x-(--pct) rounded-full bg-amber-400 expressive:transition-transform expressive:duration-slower expressive:ease-smooth" :style="{ '--pct': String(row.pct) }" data-part="fill" />
+            <span class="block h-full origin-left rtl:origin-right scale-x-(--pct) rounded-full bg-amber-400 expressive:transition-transform expressive:duration-slower expressive:ease-smooth" :style="{ '--pct': String(row.pct) }" data-part="fill" />
           </span>
           <span class="text-end tabular-nums text-ink-muted" data-part="row-count">{{ fmt(row.n) }}</span>
         </component>
