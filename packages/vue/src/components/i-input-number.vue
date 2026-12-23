@@ -64,8 +64,13 @@ const toNumber = (value: Value | undefined): number | null => {
   return Number.isFinite(n) ? n : null
 }
 const clamp = (n: number) => Math.min(props.max, Math.max(props.min, n))
+/** Move the decimal point through the text of the number, which may already have an exponent (1e-7). */
+const shift = (n: number, by: number) => {
+  const [digits, exponent = '0'] = String(n).split('e')
+  return Number(`${digits}e${Number(exponent) + by}`)
+}
 /** Round to `precision`, without the binary noise of 0.1 + 0.2. */
-const round = (n: number, places: number) => Number(`${Math.round(Number(`${n}e${places}`))}e-${places}`)
+const round = (n: number, places: number) => shift(Math.round(shift(n, places)), -places)
 const fix = (n: number) => (props.precision === null ? n : round(n, props.precision))
 
 /** The text of a number: fixed decimals with `precision`, otherwise the shortest form. Always a dot. */
@@ -93,7 +98,9 @@ watch(
     const next = toNumber(value)
     if (next === current.value) return
     current.value = next
+    // While the person types, the text stays when it already says the new value; a reset from the page replaces it.
     if (!focused.value) text.value = display(next)
+    else if (parse(text.value) !== next) text.value = next !== null && !(props.formatter && props.parser) ? plain(next) : display(next)
   },
 )
 watch([() => props.precision, () => props.formatter], () => {

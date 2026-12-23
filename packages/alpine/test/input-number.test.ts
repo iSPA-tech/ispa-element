@@ -114,4 +114,26 @@ describe('ispaInputNumber', () => {
     expect(root.querySelector('input')!.value).toBe('4')
     expect(up.disabled).toBe(false)
   })
+
+  it('a value the page resets while the field has the focus replaces the text; typed text stays as typed', async () => {
+    const host = await mount(markup('{ value: null, precision: 2 }', ''))
+    const root = host.firstElementChild as HTMLElement
+    const input = root.querySelector('input')!
+    input.focus()
+    input.value = '5.004'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    await flush()
+    expect(input.value).toBe('5.004')
+    const data = Alpine.$data(root) as unknown as { value: number | null }
+    expect(data.value).toBe(5)
+    data.value = null
+    await flush()
+    expect(input.value).toBe('')
+    input.blur()
+    expect(data.value).toBeNull()
+
+    input.value = '0.0000001'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    expect(data.value).toBe(0)
+  })
 })
