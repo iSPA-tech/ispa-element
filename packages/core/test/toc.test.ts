@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { chipStripTarget, observeHeadings, scrollChipIntoStrip } from '../src/toc.ts'
+import { goToHeading, chipStripTarget, observeHeadings, scrollChipIntoStrip } from '../src/toc.ts'
 
 type Entry = { target: Element; isIntersecting: boolean; boundingClientRect: { top: number }; rootBounds: { top: number } | null }
 let fire: (entries: Entry[]) => void = () => {}
@@ -31,6 +31,21 @@ const entry = (id: string, top: number, intersecting = false): Entry => ({
   isIntersecting: intersecting,
   boundingClientRect: { top },
   rootBounds: { top: 0 },
+})
+
+describe('goToHeading', () => {
+  it('scrolls, keeps the state of the router and moves the focus to the heading', () => {
+    document.body.innerHTML = '<h2 id="intro">Intro</h2>'
+    Element.prototype.scrollIntoView = vi.fn()
+    history.replaceState({ position: 3 }, '')
+    const event = new Event('click', { cancelable: true })
+    expect(goToHeading(event, 'intro')).toBe(true)
+    expect(event.defaultPrevented).toBe(true)
+    expect(history.state).toEqual({ position: 3 })
+    expect(location.hash).toBe('#intro')
+    expect(document.activeElement?.id).toBe('intro')
+    expect(goToHeading(new Event('click', { cancelable: true }), 'gone')).toBe(false)
+  })
 })
 
 describe('observeHeadings', () => {

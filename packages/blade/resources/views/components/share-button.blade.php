@@ -37,7 +37,7 @@
         <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M13 4.5a2.5 2.5 0 11.702 1.737L6.97 9.604a2.518 2.518 0 010 .792l6.733 3.367a2.5 2.5 0 11-.671 1.341l-6.733-3.367a2.5 2.5 0 110-3.475l6.733-3.366A2.52 2.52 0 0113 4.5z" /></svg>
         {{ $name }}
     </summary>
-    <div class="absolute start-0 top-full z-20 mt-1 w-max min-w-48 max-w-[calc(100vw-2rem)] animate-fade-in rounded-lg bg-surface p-1 text-sm text-ink shadow-lg inset-ring inset-ring-border" data-part="menu">
+    <div class="absolute start-0 [[data-side=end]>&]:start-auto [[data-side=end]>&]:end-0 top-full z-20 mt-1 w-max min-w-48 max-w-[calc(100vw-2rem)] animate-fade-in rounded-lg bg-surface p-1 text-sm text-ink shadow-lg inset-ring inset-ring-border" data-part="menu">
         <ul class="grid">
 @foreach ($links as $id => [$caption, $href])
             <li><a class="flex min-h-9 items-center rounded-md px-3 hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-focus" href="{{ $href }}" @if ($id !== 'email') target="_blank" rel="noopener noreferrer" @endif data-target="{{ $id }}" x-on:click="afterLink()">{{ $caption }}</a></li>

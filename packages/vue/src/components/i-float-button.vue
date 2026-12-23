@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useId, type PropType } from 'vue'
-import { watchFloatOffset } from '@ispa-tech/element-core'
+import { safeHref, watchFloatOffset } from '@ispa-tech/element-core'
 import { useIspaConfig } from '../config'
 import IIcon from './i-icon.vue'
 
@@ -44,8 +44,7 @@ const TONES = {
 }
 const tone = (item: FloatButtonItem) => TONES[item.tone ?? 'neutral'] ?? TONES.neutral
 // A link that would run a script is dropped; the item then acts as a button.
-const safeHref = (item: FloatButtonItem) => (item.href && !/^\s*javascript:/i.test(item.href) ? item.href : undefined)
-const list = computed(() => props.items.filter((item) => item && typeof item === 'object').map((item) => ({ item, href: safeHref(item) })))
+const list = computed(() => props.items.filter((item) => item && typeof item === 'object').map((item) => ({ item, href: safeHref(item.href) })))
 const hidden = computed(() => props.group && !open.value)
 // A closed stack is also `inert`, so its buttons are not tab stops and are not read out.
 const lock = computed<Record<string, string>>(() => {

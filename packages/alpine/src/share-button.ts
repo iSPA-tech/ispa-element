@@ -1,4 +1,4 @@
-import { canNativeShare, nativeShare, rovingKeys } from '@ispa-tech/element-core'
+import { canNativeShare, nativeShare, placeShareMenu, rovingKeys } from '@ispa-tech/element-core'
 
 export type ShareButtonOptions = {
   /** The page to share. */
@@ -20,6 +20,7 @@ export function ispaShareButton(options: ShareButtonOptions) {
   // `$el` inside an event handler is the element that handled the event, so the root is kept from `init`.
   let root: HTMLDetailsElement | null = null
   let press: ((event: Event) => void) | null = null
+  const onToggle = () => root && placeShareMenu(root)
   const items = () => [...(root?.querySelectorAll<HTMLElement>('[data-part="menu"] a[href], [data-part="menu"] button') ?? [])]
   const trigger = () => root?.querySelector<HTMLElement>('summary') ?? null
   const sheet = () => options.native !== false && canNativeShare()
@@ -35,6 +36,7 @@ export function ispaShareButton(options: ShareButtonOptions) {
         if (root?.open && !root.contains(event.target as Node)) close()
       }
       document.addEventListener('pointerdown', press)
+      root.addEventListener('toggle', onToggle)
     },
     async onTrigger(event: MouseEvent) {
       if (!sheet()) return
@@ -69,10 +71,11 @@ export function ispaShareButton(options: ShareButtonOptions) {
       if (next && !root?.contains(next)) close()
     },
     afterLink() {
-      setTimeout(() => close())
+      setTimeout(() => close(true))
     },
     destroy() {
       if (press) document.removeEventListener('pointerdown', press)
+      root?.removeEventListener('toggle', onToggle)
     },
   }
 }

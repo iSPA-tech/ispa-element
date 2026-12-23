@@ -40,7 +40,8 @@
         $styles[] = 'margin-top: '.(float) $offset[1].'px';
     }
     foreach ((array) $numberStyle as $property => $value) {
-        $styles[] = e($property).': '.e($value);
+        // Escaped once, where the `style` attribute is printed.
+        $styles[] = $property.': '.$value;
     }
     $style = implode('; ', $styles);
 @endphp

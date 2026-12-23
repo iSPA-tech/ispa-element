@@ -36,11 +36,13 @@ export function ispaThemeSwitch() {
       ]
     },
     choose(this: Magics & { choice: ThemeChoice; shown: 'light' | 'dark' }, next: ThemeChoice, from?: Element | null) {
-      if (next === this.choice) return
+      const same = next === this.choice
+      // A stored choice that the page never applied (no head script) is applied by a press on it.
+      if (same && (next === 'system' || document.documentElement.dataset.theme === next)) return
       this.choice = next
       changeTheme(next, { from, reveal: root?.closest('[data-motion="expressive"]') != null })
       this.shown = resolveTheme(next)
-      this.$dispatch('change', next)
+      if (!same) this.$dispatch('change', next)
     },
     toggle(this: { shown: 'light' | 'dark'; choose(next: ThemeChoice, from?: Element | null): void }, from?: Element | null) {
       this.choose(this.shown === 'dark' ? 'light' : 'dark', from)

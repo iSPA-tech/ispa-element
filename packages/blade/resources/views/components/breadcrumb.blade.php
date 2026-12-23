@@ -12,15 +12,20 @@
     'label' => '',
 ])
 @php
-    $crumbs = collect((array) $items)->map(fn ($item) => is_array($item) ? $item : ['label' => (string) $item])->values();
+    // A list of arrays, models or plain texts. An unsafe address is dropped, so the crumb is text.
+    $crumbs = collect(is_iterable($items) ? $items : [])
+        ->map(fn ($item) => is_scalar($item) ? ['label' => (string) $item] : (\IspaTech\Element\Blade\Support::rows([$item])[0] ?? []))
+        ->map(fn ($item) => ['label' => (string) ($item['label'] ?? ''), 'href' => \IspaTech\Element\Blade\Support::safeHref($item['href'] ?? null)])
+        ->values();
     $last = $crumbs->count() - 1;
     $data = [
         '@context' => 'https://schema.org',
         '@type' => 'BreadcrumbList',
         'itemListElement' => $crumbs->map(function ($crumb, $i) use ($baseUrl) {
-            $entry = ['@type' => 'ListItem', 'position' => $i + 1, 'name' => (string) ($crumb['label'] ?? '')];
-            if (filled($crumb['href'] ?? null)) {
-                $entry['item'] = $baseUrl.$crumb['href'];
+            $entry = ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $crumb['label']];
+            if ($crumb['href'] !== null) {
+                // An address with its own origin is complete already.
+                $entry['item'] = preg_match('/^(?:[a-z][a-z\d+.-]*:|\/\/)/i', $crumb['href']) ? $crumb['href'] : $baseUrl.$crumb['href'];
             }
 
             return $entry;
@@ -30,12 +35,12 @@
 <nav {{ $attributes->class('i-breadcrumb text-sm text-ink-muted') }} aria-label="{{ $label ?: __('ispa-element::element.breadcrumb.label') }}">
     <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
         @foreach ($crumbs as $i => $crumb)
-            @php($current = $i === $last || blank($crumb['href'] ?? null))
+            @php($text = $i === $last || $crumb['href'] === null)
             <li class="flex min-w-0 items-center gap-x-2">
-                @if ($current)
-                    <span class="max-w-[16rem] truncate font-medium text-ink" aria-current="page" title="{{ $crumb['label'] ?? '' }}">{{ $crumb['label'] ?? '' }}</span>
+                @if ($text)
+                    <span class="max-w-[16rem] truncate font-medium text-ink" @if ($i === $last) aria-current="page" @endif title="{{ $crumb['label'] }}">{{ $crumb['label'] }}</span>
                 @else
-                    <a href="{{ $crumb['href'] }}" class="max-w-[16rem] truncate rounded-sm hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" title="{{ $crumb['label'] ?? '' }}">{{ $crumb['label'] ?? '' }}</a>
+                    <a href="{{ $crumb['href'] }}" class="max-w-[16rem] truncate rounded-sm hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" title="{{ $crumb['label'] }}">{{ $crumb['label'] }}</a>
                 @endif
                 @if ($i < $last)
                     <span class="shrink-0 text-ink-faint" data-part="separator" aria-hidden="true">

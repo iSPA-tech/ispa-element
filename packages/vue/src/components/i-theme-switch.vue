@@ -46,11 +46,13 @@ function sync() {
 }
 
 function choose(next: ThemeChoice, from: Element | null) {
-  if (next === choice.value) return
+  const same = next === choice.value
+  // A stored choice that the page never applied (no head script) is applied by a press on it.
+  if (same && (next === 'system' || document.documentElement.dataset.theme === next)) return
   choice.value = next
   changeTheme(next, { from, reveal: reveal.value })
   sync()
-  emit('change', next)
+  if (!same) emit('change', next)
 }
 
 function onKeydown(event: KeyboardEvent, index: number) {

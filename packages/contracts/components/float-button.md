@@ -34,8 +34,8 @@ For the call, chat and email buttons that follow a visitor down the page. Put it
 
 - `items`: a list of `{ label, href?, icon?, path?, tone? }`. `label` is the name of the button. `icon` is a name from the
   icon registry; `path` is a raw 24px icon path and wins over `icon`. `tone` is `primary`, `neutral` (default) or
-  `success`. An item with an `href` is a link (`tel:`, `mailto:`, `https:` or a path); a value that starts with
-  `javascript:` is dropped. An item with no `href` is a button: Vue emits `select` with the index and the item, and the
+  `success`. An item with an `href` is a link (`tel:`, `mailto:`, `https:` or a path); a value that would run
+  code (`javascript:`, `vbscript:`, `data:`, also with spaces or control characters in it) is dropped by `safeHref` (core). An item with no `href` is a button: Vue emits `select` with the index and the item, and the
   Blade view raises `ispa-float-button-select` with `detail: { index }`.
 - Each button is a 48px circle with the icon and the label as its accessible name. On a mouse the label also shows as a
   tooltip.

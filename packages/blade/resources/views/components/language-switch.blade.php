@@ -10,8 +10,9 @@
     'label' => '',
 ])
 @php
-    $entries = collect(is_array($items) ? $items : [])
-        ->filter(fn ($item) => is_array($item) && filled($item['code'] ?? null) && filled($item['label'] ?? null))
+    $entries = collect(\IspaTech\Element\Blade\Support::rows($items))
+        ->map(fn ($item) => ['href' => \IspaTech\Element\Blade\Support::safeHref($item['href'] ?? null) ?? '#'] + $item)
+        ->filter(fn ($item) => filled($item['code'] ?? null) && filled($item['label'] ?? null))
         ->values();
     $menu = $look === 'menu';
     $name = $label !== '' ? (string) $label : __('ispa-element::element.language_switch.label');
@@ -30,7 +31,7 @@
 @if ($isCurrent)
             <span class="inline-flex min-h-8 items-center px-2 font-bold text-ink" aria-current="true" lang="{{ $item['code'] }}">{{ $item['label'] }}</span>
 @else
-            <a href="{{ $item['href'] ?? '#' }}" hreflang="{{ $item['code'] }}" lang="{{ $item['code'] }}" class="{{ $linkClass }}">{{ $item['label'] }}</a>
+            <a href="{{ $item['href'] }}" hreflang="{{ $item['code'] }}" lang="{{ $item['code'] }}" class="{{ $linkClass }}">{{ $item['label'] }}</a>
 @endif
         </li>
 @endforeach
@@ -50,7 +51,7 @@
 @if ($isCurrent)
                     <span role="menuitem" tabindex="-1" data-key="{{ $item['code'] }}" aria-current="true" lang="{{ $item['code'] }}" class="{{ $itemClass }}">{{ $item['label'] }}</span>
 @else
-                    <a role="menuitem" tabindex="-1" data-key="{{ $item['code'] }}" href="{{ $item['href'] ?? '#' }}" hreflang="{{ $item['code'] }}" lang="{{ $item['code'] }}" class="{{ $itemClass }}">{{ $item['label'] }}</a>
+                    <a role="menuitem" tabindex="-1" data-key="{{ $item['code'] }}" href="{{ $item['href'] }}" hreflang="{{ $item['code'] }}" lang="{{ $item['code'] }}" class="{{ $itemClass }}">{{ $item['label'] }}</a>
 @endif
                 </li>
 @endforeach

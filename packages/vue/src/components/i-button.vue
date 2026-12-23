@@ -52,7 +52,8 @@ const routerLink = useRouterLink()
 const isDisabled = computed(() => props.disabled || props.loading)
 // A `to` target makes it a link even when `as` stays at its default: a plain <button> silently ignores `to`,
 // and pages pass `:to` without `as` throughout.
-const resolvedAs = computed(() => (props.as === 'button' && props.to ? 'router-link' : props.as))
+// `href` does the same.
+const resolvedAs = computed(() => (props.as !== 'button' ? props.as : props.to ? 'router-link' : props.href ? 'a' : 'button'))
 const isButton = computed(() => resolvedAs.value === 'button')
 const asRouterLink = computed(() => resolvedAs.value === 'router-link' && !!routerLink)
 const hasIconSlot = computed(() => Boolean(slots.icon || props.icon))
@@ -235,7 +236,11 @@ watch(
 )
 onBeforeUnmount(stopDoneTimer)
 
-const variantKey = computed(() => variantKeyMap[props.variant] || props.variant)
+// The variant may come from data, so only the names in the tables count (`constructor` is not one); the rest are gray.
+const variantKey = computed(() => {
+  const key = (Object.hasOwn(variantKeyMap, props.variant) ? variantKeyMap[props.variant] : undefined) ?? props.variant
+  return Object.hasOwn(variantEnabledClasses, key) ? key : 'gray'
+})
 // An enabled button that is not a link or text button; the same set the press and lift apply to.
 const glowing = computed(() => props.glow && !isDisabled.value && variantKey.value !== 'link' && variantKey.value !== 'text')
 

@@ -1,9 +1,23 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { canNativeShare, nativeShare, shareTargets } from '../src/share.ts'
+import { placeShareMenu, canNativeShare, nativeShare, shareTargets } from '../src/share.ts'
 
 afterEach(() => {
   vi.unstubAllGlobals()
   Object.defineProperty(window, 'isSecureContext', { value: true, configurable: true })
+})
+
+describe('placeShareMenu', () => {
+  it('opens from the end edge only when the menu would leave the window', () => {
+    document.body.innerHTML = '<details open><summary>S</summary><div data-part="menu"></div></details>'
+    const root = document.querySelector('details')!
+    const at = (left: number, right: number) => (root.querySelector('div')!.getBoundingClientRect = () => ({ left, right }) as DOMRect)
+    at(100, 292)
+    placeShareMenu(root)
+    expect(root.dataset.side).toBeUndefined()
+    at(window.innerWidth - 50, window.innerWidth + 142)
+    placeShareMenu(root)
+    expect(root.dataset.side).toBe('end')
+  })
 })
 
 describe('shareTargets', () => {

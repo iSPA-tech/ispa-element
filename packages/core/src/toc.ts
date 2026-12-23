@@ -1,3 +1,5 @@
+import { prefersReducedMotion } from './motion.ts'
+
 /**
  * Report which heading is being read. The reading line is the top 30% of the window: the active heading is the last
  * one (in `ids` order) that is above the bottom of that band, the first one when none is, and `null` when `ids` is
@@ -35,6 +37,22 @@ export function observeHeadings(ids: readonly string[], onActive: (id: string | 
   )
   for (const id of present) observer.observe(document.getElementById(id)!)
   return () => observer.disconnect()
+}
+
+/**
+ * Go to the heading of a clicked link: scroll to it (at once under reduced motion), put its id in the address bar, and move
+ * the focus to it as the browser's own link does, so the next Tab goes on inside the section. The router's
+ * `history.state` is kept. Returns false when the heading is not on the page; the link is then left to the browser.
+ */
+export function goToHeading(event: Event, id: string): boolean {
+  const target = document.getElementById(id)
+  if (!target) return false
+  event.preventDefault()
+  target.scrollIntoView({ behavior: prefersReducedMotion() ? 'instant' : 'smooth', block: 'start' })
+  history.replaceState(history.state, '', `#${id}`)
+  if (target.tabIndex < 0) target.setAttribute('tabindex', '-1')
+  target.focus({ preventScroll: true })
+  return true
 }
 
 /** Space kept between a chip scrolled into view and the edge of its strip. */

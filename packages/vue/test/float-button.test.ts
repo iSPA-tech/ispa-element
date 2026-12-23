@@ -23,6 +23,11 @@ const mountIt = (props: Record<string, unknown> = {}) => {
 const entries = (w: ReturnType<typeof mountIt>) => w.findAll('[data-part="item"]')
 
 describe('IFloatButton', () => {
+  it('drops an address that runs code, also with a tab in it', () => {
+    const w = mount(IFloatButton, { props: { items: [{ label: 'A', href: 'java\tscript:alert(1)' }, { label: 'B', href: 'tel:1' }] }, global: { plugins: [IspaElement] } })
+    expect(w.findAll('a').map((a) => a.attributes('href'))).toEqual(['tel:1'])
+    w.unmount()
+  })
   it('shows a round named button for each item: a link with an href, a button without', () => {
     const w = mountIt()
     const [call, chat, mail] = entries(w)

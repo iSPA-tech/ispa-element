@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, type PropType } from 'vue'
-import { canNativeShare, nativeShare, rovingKeys, shareTargets, type ShareTarget } from '@ispa-tech/element-core'
+import { canNativeShare, nativeShare, placeShareMenu, rovingKeys, shareTargets, type ShareTarget } from '@ispa-tech/element-core'
 import { useIspaConfig } from '../config'
 import ICopyButton from './i-copy-button.vue'
 
@@ -32,7 +32,14 @@ const config = useIspaConfig()
 const root = ref<HTMLDetailsElement | null>(null)
 const trigger = ref<HTMLElement | null>(null)
 
-const pageUrl = computed(() => props.url || (typeof location === 'undefined' ? '' : location.href))
+// Read after mount and again when the menu opens: a server render has no address, and an app may have moved to another page.
+const here = ref('')
+const readHere = () => (here.value = location.href)
+const pageUrl = computed(() => props.url || here.value)
+function onToggle() {
+  readHere()
+  if (root.value) placeShareMenu(root.value)
+}
 const name = computed(() => props.label || config.t('ispa.share-button.label', 'Share'))
 const names: Record<ShareTarget, () => string> = {
   facebook: () => 'Facebook',
@@ -54,6 +61,7 @@ function close(returnFocus = false) {
 async function onTrigger(event: MouseEvent) {
   if (!props.native || !canNativeShare()) return
   event.preventDefault()
+  readHere()
   if ((await nativeShare(pageUrl.value, props.title)) === 'failed' && root.value) root.value.open = true
 }
 
@@ -87,16 +95,19 @@ function onFocusout(event: FocusEvent) {
   if (next && !root.value?.contains(next)) close()
 }
 // The link has been followed by the time the menu closes.
-const afterLink = () => void setTimeout(() => close())
+const afterLink = () => void setTimeout(() => close(true))
 const onPress = (event: Event) => {
   if (root.value?.open && !root.value.contains(event.target as Node)) close()
 }
-onMounted(() => document.addEventListener('pointerdown', onPress))
+onMounted(() => {
+  readHere()
+  document.addEventListener('pointerdown', onPress)
+})
 onBeforeUnmount(() => document.removeEventListener('pointerdown', onPress))
 </script>
 
 <template>
-  <details ref="root" class="i-share-button relative inline-block" @keydown="onKeydown" @focusout="onFocusout">
+  <details ref="root" class="i-share-button relative inline-block" @keydown="onKeydown" @focusout="onFocusout" @toggle="onToggle">
     <summary
       ref="trigger"
       class="inline-flex min-h-9 cursor-pointer list-none items-center gap-2 rounded-md bg-surface px-3 text-sm font-medium text-ink inset-ring inset-ring-border-strong hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden"
@@ -106,7 +117,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPress))
       <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M13 4.5a2.5 2.5 0 11.702 1.737L6.97 9.604a2.518 2.518 0 010 .792l6.733 3.367a2.5 2.5 0 11-.671 1.341l-6.733-3.367a2.5 2.5 0 110-3.475l6.733-3.366A2.52 2.52 0 0113 4.5z" /></svg>
       {{ name }}
     </summary>
-    <div class="absolute start-0 top-full z-20 mt-1 w-max min-w-48 max-w-[calc(100vw-2rem)] animate-fade-in rounded-lg bg-surface p-1 text-sm text-ink shadow-lg inset-ring inset-ring-border" data-part="menu">
+    <div class="absolute start-0 [[data-side=end]>&]:start-auto [[data-side=end]>&]:end-0 top-full z-20 mt-1 w-max min-w-48 max-w-[calc(100vw-2rem)] animate-fade-in rounded-lg bg-surface p-1 text-sm text-ink shadow-lg inset-ring inset-ring-border" data-part="menu">
       <ul class="grid">
         <li v-for="link in links" :key="link.id">
           <a

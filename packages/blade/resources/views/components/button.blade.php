@@ -2,7 +2,7 @@
   What it does: Action button that also renders as a link, with colour variants, five sizes and a loading state.
   How to use it: props variant, shape, size, loading, disabled, block, as, to, href, nativeType, ariaLabel, title, danger, ghost, icon, glow, done, doneFor; slots icon, left, default, right.
   `done` marks the action as finished: a check icon takes the icon's place, `data-state="done"` and the success tone of the variant. Passing `done` (even `:done="false"`) or `done-for` reserves a fixed icon slot, so idle, loading and done are the same width, and gives the button the script `ispaButtonDone`: `x-on:click="show()"` on the button turns it done (and, with `done-for` milliseconds, back), `clear()` turns it off; each change raises `ispa-button-done` with `{ done }`.
-  Vue twin: i-button. There is no router here: `to` (a string) and `href` both make a plain link. The `icon` prop is markup (a string or an Htmlable); the `icon` slot overrides it.
+  Vue twin: i-button. There is no router here: `to` (a string) and `href` both make a plain link. The `icon` prop is an Htmlable (`new HtmlString('<svg ...>')`); a plain string is printed as text. The `icon` slot overrides it.
 --}}
 @props([
     'variant' => 'default',
@@ -65,6 +65,12 @@
         'indigo' => 'bg-indigo-50 text-indigo-700 inset-ring-indigo-700/10 hover:bg-indigo-100 dark:bg-indigo-400/10 dark:text-indigo-400 dark:inset-ring-indigo-400/30 dark:hover:bg-indigo-400/20',
         'purple' => 'bg-purple-50 text-purple-700 inset-ring-purple-700/10 hover:bg-purple-100 dark:bg-purple-400/10 dark:text-purple-400 dark:inset-ring-purple-400/30 dark:hover:bg-purple-400/20',
         'pink' => 'bg-pink-50 text-pink-700 inset-ring-pink-700/10 hover:bg-pink-100 dark:bg-pink-400/10 dark:text-pink-400 dark:inset-ring-pink-400/20 dark:hover:bg-pink-400/20',
+        'solid-green' => 'bg-green-500 text-white hover:bg-green-600 inset-ring-transparent',
+        'solid-cyan' => 'bg-cyan-500 text-white hover:bg-cyan-600 inset-ring-transparent',
+        'solid-yellow' => 'bg-yellow-500 text-white hover:bg-yellow-600 inset-ring-transparent',
+        'solid-indigo' => 'bg-indigo-500 text-white hover:bg-indigo-600 inset-ring-transparent',
+        'outline-green' => 'bg-surface text-green-600 inset-ring-green-400 hover:bg-green-600 hover:text-white hover:inset-ring-transparent',
+        'outline-cyan' => 'bg-surface text-cyan-600 inset-ring-cyan-400 hover:bg-cyan-600 hover:text-white hover:inset-ring-transparent',
     ];
     $disabledVariants = [
         'primary' => 'bg-primary text-on-primary inset-ring-transparent',

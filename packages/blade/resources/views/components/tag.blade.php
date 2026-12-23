@@ -31,22 +31,22 @@
         'geekblue' => 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-400/10 dark:text-indigo-400 dark:border-indigo-400/20',
         'purple' => 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-400/10 dark:text-purple-400 dark:border-purple-400/20',
     ];
-    // A custom colour (`#rgb`, `#rrggbb`, `rgb(r, g, b)`) fills the tag. The text is black or white, whichever has more contrast.
+    // A custom opaque colour (`#rgb`, `#rrggbb`, `rgb(r, g, b)`) fills the tag. The text is black or white, whichever has more contrast.
     $custom = null;
     if (! isset($tones[$color])) {
-        $value = trim((string) $color);
+        $value = (string) \IspaTech\Element\Blade\Support::cssColor($color);
         $channels = null;
         if (preg_match('/^#([0-9a-f]{3}|[0-9a-f]{6})$/i', $value, $hex)) {
             $full = strlen($hex[1]) === 3 ? preg_replace('/./', '$0$0', $hex[1]) : $hex[1];
             $channels = [hexdec(substr($full, 0, 2)), hexdec(substr($full, 2, 2)), hexdec(substr($full, 4, 2))];
-        } elseif (preg_match('/^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i', $value, $rgb)) {
+        } elseif (preg_match('/^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)\s*(?:[,\/]\s*(?:1(?:\.0*)?|100%)\s*)?\)$/i', $value, $rgb)) {
             $channels = [(int) $rgb[1], (int) $rgb[2], (int) $rgb[3]];
         }
         if ($channels) {
             [$x, $y, $z] = array_map(fn ($v) => $v / 255 <= 0.03928 ? $v / 255 / 12.92 : (($v / 255 + 0.055) / 1.055) ** 2.4, $channels);
             $l = 0.2126 * $x + 0.7152 * $y + 0.0722 * $z;
             $text = 1.05 / ($l + 0.05) >= ($l + 0.05) / 0.05 ? '#ffffff' : '#000000';
-            $custom = 'background-color: '.e($value).'; border-color: '.e($value).'; color: '.$text;
+            $custom = 'background-color: '.$value.'; border-color: '.$value.'; color: '.$text;
         }
     }
     $tone = $custom ? '' : ($tones[$color] ?? $tones['default']);
@@ -61,7 +61,7 @@
             aria-label="{{ __('ispa-element::element.tag.close') }}"
             data-part="close"
             x-data
-            x-on:click="const tag = $el.closest('.i-tag'); if (tag.dispatchEvent(new CustomEvent('close', { bubbles: true, cancelable: true, detail: $event }))) tag.remove()"
+            x-on:click="const tag = $el.closest('.i-tag'); if (tag.dispatchEvent(new CustomEvent('close', { bubbles: true, cancelable: true, detail: $event }))) { const all = [...tag.parentElement.querySelectorAll(':scope > .i-tag > [data-part=close]')], at = all.indexOf($el); if (document.activeElement === $el) (all[at + 1] ?? all[at - 1])?.focus(); tag.remove() }"
         >
             <svg class="size-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="{{ \IspaTech\Element\Blade\Support::CLOSE_ICON }}" /></svg>
         </button>

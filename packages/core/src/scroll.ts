@@ -51,19 +51,17 @@ export function observeScroll(onChange: (state: ScrollState) => void, target?: E
   }
 }
 
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 /**
- * Scroll to the top of the page (instantly under reduced motion, smoothly otherwise), then move keyboard focus to the
- * first focusable element of `main` (of the body without one) so the next Tab starts at the top, not where the button was.
+ * Scroll to the top of the page (instantly under reduced motion, smoothly otherwise), then move keyboard focus to `main`
+ * (to the body without one), so the next Tab reaches its first control, not what follows the button. The first control
+ * itself is not focused: it can be a search field, which opens the keyboard of a phone, or hidden, which takes no focus.
  */
 export function scrollToTop(): void {
   window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
   const scope = document.querySelector('main') ?? document.body
-  const first = scope.querySelector<HTMLElement>(FOCUSABLE)
-  if (first) first.focus({ preventScroll: true })
-  else if (scope instanceof HTMLElement && scope !== document.body) {
-    scope.setAttribute('tabindex', '-1')
-    scope.focus({ preventScroll: true })
-  }
+  if (scope.tabIndex < 0) scope.setAttribute('tabindex', '-1')
+  // The page as a whole needs no ring; the next Tab shows one on a control.
+  scope.style.outline = 'none'
+  scope.focus({ preventScroll: true })
 }

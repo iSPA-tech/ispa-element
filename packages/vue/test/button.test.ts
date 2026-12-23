@@ -17,6 +17,12 @@ const makeRouter = () =>
   })
 
 describe('i-button', () => {
+  it('is a link when it has an href, and an unknown variant is gray whatever its name', () => {
+    const w = mount(IButton, { props: { href: '/x' } })
+    expect(w.element.tagName).toBe('A')
+    expect(w.attributes('href')).toBe('/x')
+    expect(mount(IButton, { props: { variant: 'constructor' } }).attributes('class')).toBe(mount(IButton, { props: { variant: 'gray' } }).attributes('class'))
+  })
   // Ported from base-admin/src/__tests__/components/i-button.spec.ts. Only the mount differs: the package
   // renders RouterLink when the plugin option `router` is true.
   it('renders a router link for `to` even when `as` is left at its default, and navigates on click', async () => {

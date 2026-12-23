@@ -26,11 +26,11 @@ const props = defineProps({
 const FALLBACK = 'reload-alert'
 const { icons } = useIspaConfig()
 
-const unknown = computed(() => !props.path && !!props.icon && !(props.icon in icons))
+const unknown = computed(() => !props.path && !!props.icon && !Object.hasOwn(icons, props.icon))
 const resolved = computed(() => {
   if (props.path) return props.path
   if (!props.icon) return undefined
-  return icons[props.icon] ?? icons[FALLBACK]
+  return unknown.value ? icons[FALLBACK] : icons[props.icon]
 })
 
 // process.env.NODE_ENV survives the library build, so the consumer's bundler drops this branch in production.

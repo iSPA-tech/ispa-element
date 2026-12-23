@@ -57,6 +57,11 @@ function mountTabs(initial: string | undefined = 'a', props: Record<string, unkn
 const key = (name: string, extra: KeyboardEventInit = {}) => new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true, ...extra })
 
 describe('ITabs', () => {
+  it('shows the first enabled tab when the key matches no panel', () => {
+    const { w } = mountTabs('gone')
+    expect(w.findAll('[role="tab"]').map((t) => t.attributes('aria-selected')).filter((v) => v === 'true')).toHaveLength(1)
+    expect(w.findAll('[role="tabpanel"]').filter((p) => p.attributes('hidden') === undefined)).toHaveLength(1)
+  })
   it('tabs roving focus and Home/End', async () => {
     const { w, tab, tabs, onChange } = mountTabs('a')
     // One tab stop, on the chosen tab.
@@ -259,6 +264,14 @@ function mountCollapse(initial: unknown = [], props: Record<string, unknown> = {
 }
 
 describe('ICollapse', () => {
+  it('follows an array that the page changes in place', async () => {
+    const open = ref<string[]>([])
+    const w = mountTemplate('<ICollapse v-model="open"><ICollapsePanel key="a" header="A">a</ICollapsePanel></ICollapse>', () => ({ open }))
+    open.value.push('a')
+    await nextTick()
+    expect(w.get('button').attributes('aria-expanded')).toBe('true')
+  })
+
   it('v-model holds an array of keys, or reads a string as one open panel', async () => {
     const { w, open, headers, expanded, onChange } = mountCollapse(['a'])
     expect(expanded()).toEqual(['true', 'false', 'false'])

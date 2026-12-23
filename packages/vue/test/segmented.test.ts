@@ -45,6 +45,15 @@ afterEach(() => {
 })
 
 describe('ISegmented', () => {
+  it('compares values as text and emits the value of the option', async () => {
+    const w = mount(ISegmented, { props: { modelValue: '2', options: [{ label: 'One', value: 1 }, { label: 'Two', value: 2 }] } })
+    const radios = w.findAll('[role="radio"]')
+    expect(radios.map((r) => r.attributes('aria-checked'))).toEqual(['false', 'true'])
+    await radios[1]!.trigger('click')
+    expect(w.emitted('change')).toBeUndefined()
+    await radios[0]!.trigger('click')
+    expect(w.emitted('change')).toEqual([[1]])
+  })
   it('renders a radio group with one tab stop on the chosen option', () => {
     const { w, radios, checked, tabStops } = mountGroup({ options: OPTIONS, modelValue: 'week' })
     const group = w.get('[role="radiogroup"]')

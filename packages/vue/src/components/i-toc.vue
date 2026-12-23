@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
-import { observeHeadings, prefersReducedMotion, scrollChipIntoStrip } from '@ispa-tech/element-core'
+import { goToHeading, observeHeadings, prefersReducedMotion, scrollChipIntoStrip } from '@ispa-tech/element-core'
 import { useIspaConfig } from '../config'
 
 defineOptions({ name: 'IToc' })
@@ -66,11 +66,7 @@ function showActiveChip() {
 watch(active, () => chips.value && nextTick(showActiveChip))
 
 function go(event: MouseEvent, id: string) {
-  const target = document.getElementById(id)
-  if (!target) return
-  event.preventDefault()
-  target.scrollIntoView({ behavior: prefersReducedMotion() ? 'instant' : 'smooth', block: 'start' })
-  history.replaceState(null, '', `#${id}`)
+  if (!goToHeading(event, id)) return
   set(id)
   open.value = false
 }

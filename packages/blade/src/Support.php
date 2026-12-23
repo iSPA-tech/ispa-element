@@ -29,6 +29,9 @@ final class Support
 
     private static int $serial = 0;
 
+    /** The part of every id that differs between responses. */
+    private static ?string $response = null;
+
     /**
      * The lang strings that UI built in JavaScript uses (the confirm dialog, the notification host): the key the plugin asks
      * for, and the lang key it is translated from. `<x-ispa::strings />` writes them for the page language.
@@ -188,7 +191,7 @@ final class Support
     /** A `descriptions-item` writes itself as one marker comment; `descriptions` reads the markers back out of its slot. */
     public static function pairMarker(?string $label, ?int $span, string $content): string
     {
-        return '<!--ispa-pair:'.base64_encode((string) json_encode(['label' => $label, 'span' => $span, 'content' => $content])).'-->';
+        return '<!--ispa-pair:'.base64_encode((string) json_encode(['label' => $label, 'span' => $span, 'content' => $content], JSON_INVALID_UTF8_SUBSTITUTE)).'-->';
     }
 
     /**
@@ -237,10 +240,39 @@ final class Support
         return $rows;
     }
 
-    /** An id that is unique in this response, for example `ispa-switch-3`. */
+    /**
+     * An id for example `ispa-switch-4f2a9c-3`: a part that is the same for the whole response, then a serial number. The serial
+     * starts again in every request, so without that part a fragment added to a page later (an AJAX modal, a "load more" block)
+     * would carry the ids that are on the page already.
+     */
     public static function id(string $prefix): string
     {
-        return 'ispa-'.$prefix.'-'.(++self::$serial);
+        self::$response ??= bin2hex(random_bytes(3));
+
+        return 'ispa-'.$prefix.'-'.self::$response.'-'.(++self::$serial);
+    }
+
+    /**
+     * A list prop as a list of arrays: takes an array, a Collection or any iterable, whose items are arrays, models or plain
+     * objects. Anything else in the list is left out.
+     *
+     * @return list<array<array-key, mixed>>
+     */
+    public static function rows(mixed $items): array
+    {
+        $rows = [];
+        foreach (is_iterable($items) ? $items : [] as $item) {
+            $item = match (true) {
+                $item instanceof \Illuminate\Contracts\Support\Arrayable => $item->toArray(),
+                is_object($item) => get_object_vars($item),
+                default => $item,
+            };
+            if (is_array($item)) {
+                $rows[] = $item;
+            }
+        }
+
+        return $rows;
     }
 
     /**
@@ -298,6 +330,8 @@ final class Support
         $compact = ($options['notation'] ?? '') === 'compact';
 
         $configure = function (NumberFormatter $formatter) use ($options): NumberFormatter {
+            // `Intl.NumberFormat` rounds a half away from zero; ICU's own default is to the even neighbour.
+            $formatter->setAttribute(NumberFormatter::ROUNDING_MODE, NumberFormatter::ROUND_HALFUP);
             if (isset($options['minimumFractionDigits'])) {
                 $formatter->setAttribute(NumberFormatter::MIN_FRACTION_DIGITS, (int) $options['minimumFractionDigits']);
             }

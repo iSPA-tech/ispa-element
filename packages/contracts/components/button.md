@@ -72,6 +72,8 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 - `ghost`, `muted`, `secondary`: transparent until hovered.
 - `success`, `warning`, `danger`, `info` (also `tone-*`): soft status fill with ink text.
 - `gray`, `red`, `yellow`, `green`, `blue`, `indigo`, `purple`, `pink`: raw palette colours, kept for existing call sites.
+- `solid-green`, `solid-cyan`, `solid-yellow`, `solid-indigo` (filled) and `outline-green`, `outline-cyan` (a coloured edge
+  that fills on hover): kept for existing call sites.
 - `link`: text in the brand colour, no fill. `text`: the full text colour, no edge, a soft fill on hover.
   `dashed`: a neutral button with a dashed edge.
 - An unknown variant renders as `gray`.
@@ -104,8 +106,8 @@ disabled button keeps its disabled look.
 
 | Condition | Element |
 |---|---|
-| no `to`, `as="button"` | `<button type="nativeType">` |
-| `as="a"` | `<a href>` |
+| no `to` and no `href`, `as="button"` | `<button type="nativeType">` |
+| `as="a"`, or `href` set without `to` | `<a href>` |
 | `to` set, or `as="router-link"`, with the plugin option `router: true` and vue-router installed in the app | `RouterLink` |
 | `to` set, or `as="router-link"`, otherwise | `<a>`; `href` is `to` when `to` is a string |
 

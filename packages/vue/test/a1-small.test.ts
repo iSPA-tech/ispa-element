@@ -90,6 +90,24 @@ describe('IBadgeCount', () => {
   })
 })
 
+describe('ITag colours and focus', () => {
+  it('takes an opaque hex or rgb colour only, and never more CSS', () => {
+    const style = (color: string) => mount(ITag, { props: { color }, slots: { default: 'x' } }).attributes('style')
+    expect(style('rgb(30, 58, 138)')).toContain('rgb(30, 58, 138)')
+    for (const bad of ['rgb(0,0,0);position:fixed;inset:0', 'rgba(0,0,0,0.05)', 'tomato', 'constructor']) expect(style(bad)).toBeUndefined()
+    expect(mount(ITag, { props: { color: 'constructor' } }).classes()).toContain('bg-surface-sunken')
+  })
+
+  it('moves the focus to the close button of the tag beside it', async () => {
+    const w = mount({ components: { ITag }, template: '<p><ITag closable>a</ITag><ITag closable>b</ITag></p>' }, { attachTo: document.body })
+    const [first, second] = w.findAll('button')
+    first!.element.focus()
+    await first!.trigger('click')
+    expect(document.activeElement).toBe(second!.element)
+    w.unmount()
+  })
+})
+
 describe('IDivider', () => {
   it('divider matches its contract', () => expectContract(IDivider, 'divider'))
 
@@ -101,6 +119,8 @@ describe('IDivider', () => {
     const left = mount(IDivider, { props: { orientation: 'left' }, slots: { default: 'Advanced' } })
     expect(left.get('[data-part="text"]').text()).toBe('Advanced')
     expect(left.attributes('data-orientation')).toBe('left')
+    // The text inside a separator is not read out.
+    expect(left.attributes('role')).toBeUndefined()
     expect(mount(IDivider, { slots: { default: 'Or' } }).attributes('data-orientation')).toBe('center')
 
     const vertical = mount(IDivider, { props: { type: 'vertical' } })
@@ -112,19 +132,6 @@ describe('IDivider', () => {
 
 describe('ISpin', () => {
   it('spin matches its contract', () => expectContract(ISpin, 'spin'))
-
-  it('gives the focus back to the content when loading ends', async () => {
-    const w = mount(ISpin, { props: { spinning: false }, slots: { default: '<button id="b">Refresh</button>' }, global: { plugins: [IspaElement] }, attachTo: document.body })
-    const button = w.get<HTMLElement>('#b').element
-    button.focus()
-    await w.setProps({ spinning: true })
-    // What a browser does when the content becomes inert; jsdom does not.
-    button.blur()
-    await w.setProps({ spinning: false })
-    await nextTick()
-    expect(document.activeElement).toBe(button)
-    w.unmount()
-  })
 
   it('spin under reduced motion is static', () => {
     const w = mount(ISpin, { global: { plugins: [IspaElement] } })

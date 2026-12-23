@@ -53,7 +53,8 @@ For the header or footer of a public site.
 
 ## First paint
 
-The component only changes the theme when a person presses it. To apply the stored theme before the first paint, so a
+The component only changes the theme when a person presses it; a press on the choice that is already marked applies it when
+the page does not have it yet. To apply the stored theme before the first paint, so a
 visitor who chose dark does not see a light flash:
 
 - Blade: put `<x-ispa::theme-head />` in `<head>`, before the stylesheet. It prints an inline script (under 400 bytes) that

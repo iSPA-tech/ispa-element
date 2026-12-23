@@ -57,7 +57,8 @@ than its container it scrolls sideways inside itself, so the page never overflow
 ## Value
 
 `v-model` holds the `value` of the chosen option. Choosing emits `update:modelValue`, then `change`, both with
-the value. Choosing the option that is already chosen emits nothing. A value that matches no option shows no
+the value. Values are compared as text, so option `2` and model `'2'` match (a value from the address bar or from markup is
+text), and the events carry the option's own value. Choosing the option that is already chosen emits nothing. A value that matches no option shows no
 indicator, and the first enabled option takes the tab stop.
 
 ## Keyboard

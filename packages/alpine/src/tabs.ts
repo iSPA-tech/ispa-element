@@ -32,6 +32,7 @@ export type TabsOptions = {
  */
 export function ispaTabs(options: TabsOptions = {}) {
   // DOM nodes live in plain variables: Alpine makes component state reactive, and a proxied node breaks native calls.
+  let root: HTMLElement | null = null
   let list: HTMLElement | null = null
   let indicator: HTMLElement | null = null
   // Where the indicator was last put: the start of the next move.
@@ -44,6 +45,12 @@ export function ispaTabs(options: TabsOptions = {}) {
 
   const tabs = () => Array.from(list?.querySelectorAll<HTMLElement>('[role="tab"]') ?? [])
   const disabled = (index: number) => tabs()[index]?.getAttribute('aria-disabled') === 'true'
+  /** The position of the chosen tab. Keys compare as text; a key that matches no tab gives the first enabled one, null gives none. */
+  const indexOfValue = (value: unknown) => {
+    if (value === null || value === undefined) return -1
+    const at = keys.indexOf(String(value))
+    return at >= 0 ? at : tabs().findIndex((_, index) => !disabled(index))
+  }
 
   /** Show the indicator under the chosen tab while the expressive layer is on; hide it otherwise. */
   function place(chosen: number) {
@@ -69,7 +76,9 @@ export function ispaTabs(options: TabsOptions = {}) {
 
     init(this: Magics & { value: string | null; sync(): void; select(index: number, focus?: boolean): void }) {
       // The own bar comes first in the root; a tabs element inside a panel has its own `x-data` and its own bar.
-      list = this.$el.querySelector<HTMLElement>('[role="tablist"]')
+      const el = this.$el
+      root = el
+      list = el.querySelector<HTMLElement>('[role="tablist"]')
       if (!list) return
       keys = options.keys ?? tabs().map((tab) => tab.dataset.key ?? '')
       indicator = list.querySelector<HTMLElement>('[data-part="indicator"]')
@@ -108,26 +117,25 @@ export function ispaTabs(options: TabsOptions = {}) {
         if (!bar.contains(event.relatedTarget as Node | null)) this.sync()
       }
       // A field inside an inactive tab raises `ispa:reveal` (the form's error summary does): choose the tab that holds it.
-      const root = this.$el
       const onReveal = (event: Event) => {
-        const index = panelIndexOf(root, event.target, '[role="tabpanel"]')
+        const index = panelIndexOf(el, event.target, '[role="tabpanel"]')
         if (index >= 0) this.select(index)
       }
       bar.addEventListener('click', onClick)
       bar.addEventListener('keydown', onKeydown)
       bar.addEventListener('focusout', onFocusout)
-      root.addEventListener(REVEAL_EVENT, onReveal)
+      el.addEventListener(REVEAL_EVENT, onReveal)
       stopListening = () => {
         bar.removeEventListener('click', onClick)
         bar.removeEventListener('keydown', onKeydown)
         bar.removeEventListener('focusout', onFocusout)
-        root.removeEventListener(REVEAL_EVENT, onReveal)
+        el.removeEventListener(REVEAL_EVENT, onReveal)
       }
 
       this.sync()
       if (indicator) {
         // Tab widths change when a web font arrives or the bar resizes: place the indicator again.
-        const chosen = () => (this.value == null ? -1 : keys.indexOf(this.value))
+        const chosen = () => indexOfValue(this.value)
         if (typeof ResizeObserver === 'function') {
           const observer = new ResizeObserver(() => place(chosen()))
           observer.observe(bar)
@@ -145,13 +153,16 @@ export function ispaTabs(options: TabsOptions = {}) {
     sync(this: { value: string | null }) {
       if (!list) return
       const all = tabs()
-      const chosen = this.value == null ? -1 : keys.indexOf(this.value)
+      const chosen = indexOfValue(this.value)
+      // Looked up inside the root first: a fragment added to the page may repeat an id that is on the page already.
+      const panels = Array.from(root?.querySelectorAll<HTMLElement>('[role="tabpanel"]') ?? [])
       // One tab stop: the chosen tab, or the first enabled one when nothing is chosen.
       const stop = chosen >= 0 && !disabled(chosen) ? chosen : all.findIndex((_, index) => !disabled(index))
       all.forEach((tab, index) => {
         tab.setAttribute('aria-selected', index === chosen ? 'true' : 'false')
         tab.setAttribute('tabindex', index === stop ? '0' : '-1')
-        const panel = tab.getAttribute('aria-controls') ? document.getElementById(tab.getAttribute('aria-controls')!) : null
+        const id = tab.getAttribute('aria-controls')
+        const panel = id ? (panels.find((el) => el.id === id) ?? document.getElementById(id)) : null
         if (!panel) return
         panel.hidden = index !== chosen
         panel.setAttribute('tabindex', index === chosen ? '0' : '-1')
@@ -162,7 +173,7 @@ export function ispaTabs(options: TabsOptions = {}) {
     select(this: Magics & { value: string | null; sync(): void }, index: number, focus = false) {
       const next = keys[index]
       if (next === undefined || disabled(index)) return
-      if (next !== this.value) {
+      if (next !== (this.value === null ? null : String(this.value))) {
         this.value = next
         this.sync()
         this.$dispatch('change', next)
@@ -176,7 +187,7 @@ export function ispaTabs(options: TabsOptions = {}) {
       stopObserving?.()
       stopAutoplay?.()
       stopListening = stopObserving = stopAutoplay = null
-      list = indicator = null
+      root = list = indicator = null
     },
   }
 }
@@ -203,7 +214,7 @@ function autoplay(host: Host, bar: HTMLElement, getKeys: () => string[], getTabs
     getTabs().forEach((tab, index) => {
       const bar = tab.querySelector<HTMLElement>('[data-part="timer"]')
       if (!bar) return
-      const show = on && getKeys().indexOf(host.value ?? '') === index
+      const show = on && getKeys().indexOf(String(host.value ?? '')) === index
       bar.hidden = true
       if (show) {
         bar.style.setProperty('--tab-interval', `${interval}ms`)
@@ -230,7 +241,7 @@ function autoplay(host: Host, bar: HTMLElement, getKeys: () => string[], getTabs
     if (paused() || hovering || focused) return
     const all = getKeys()
     const enabled = all.filter((_, index) => !disabled(index))
-    const at = enabled.indexOf(host.value ?? '')
+    const at = enabled.indexOf(String(host.value ?? ''))
     // The rotator steps from its first word, so the chosen tab goes first.
     const words = at > 0 ? [...enabled.slice(at), ...enabled.slice(0, at)] : enabled
     rotator = createRotator(words, {

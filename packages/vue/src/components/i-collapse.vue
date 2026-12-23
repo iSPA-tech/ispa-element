@@ -41,9 +41,10 @@ export default defineComponent({
     const uid = useId()
     const open = ref<string[]>(asList(props.modelValue))
     watch(
-      () => props.modelValue,
+      // Reads every key, so an array that the page changes in place (`push`) is followed too.
+      () => asList(props.modelValue),
       (value) => {
-        open.value = asList(value)
+        open.value = value
       },
     )
     // Panels that were opened once stay in the page, hidden, so a form inside keeps its state.

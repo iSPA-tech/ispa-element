@@ -23,6 +23,10 @@ describe('IAvatarGroup', () => {
     expect(w.get('[data-part="more"]').text()).toBe('+2')
   })
 
+  it('takes whole characters as initials', () => {
+    expect(mountIt({ items: [{ name: '😀 Linh' }] }).get('.i-avatar').text()).toBe('😀L')
+  })
+
   it('names the group from the string when there is no label', () => {
     expect(mountIt().get('[role="group"]').attributes('aria-label')).toBe('Members')
   })

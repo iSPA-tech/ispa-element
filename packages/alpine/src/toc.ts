@@ -1,4 +1,4 @@
-import { observeHeadings, prefersReducedMotion, scrollChipIntoStrip } from '@ispa-tech/element-core'
+import { goToHeading, observeHeadings, prefersReducedMotion, scrollChipIntoStrip } from '@ispa-tech/element-core'
 
 /**
  * `x-data="ispaToc()"` on the `<nav>` of a `<x-ispa::toc>`. The links are the `a[data-part="link"]` elements, each with
@@ -36,11 +36,7 @@ export function ispaToc() {
       this.open = !this.open
     },
     go(this: { active: string | null; open: boolean }, event: Event, id: string) {
-      const target = document.getElementById(id)
-      if (!target) return
-      event.preventDefault()
-      target.scrollIntoView({ behavior: prefersReducedMotion() ? 'instant' : 'smooth', block: 'start' })
-      history.replaceState(null, '', `#${id}`)
+      if (!goToHeading(event, id)) return
       this.active = id
       this.open = false
       root?.dispatchEvent(new CustomEvent('ispa-toc-change', { detail: { id }, bubbles: true }))

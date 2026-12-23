@@ -199,7 +199,9 @@ export default defineComponent({
       current = panels
       const wanted = props.modelValue !== undefined ? props.modelValue : own.value
       const first = panels.findIndex((p) => !p.disabled)
-      const activeIndex = wanted !== undefined ? panels.findIndex((p) => text(p.key) === text(wanted)) : first
+      // A key that matches no panel (it was removed, or came from an old link) shows the first enabled one.
+      const match = wanted !== undefined ? panels.findIndex((p) => text(p.key) === text(wanted)) : -1
+      const activeIndex = match >= 0 ? match : first
       const active = activeIndex >= 0 ? text(panels[activeIndex]!.key) : ''
       activePosition = activeIndex
       snapshot = { keys: panels.filter((p) => !p.disabled).map((p) => p.key), active }

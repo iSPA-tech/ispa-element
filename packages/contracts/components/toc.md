@@ -39,7 +39,9 @@ be shared.
 - The heading being read is the last one above the reading line (the top 30% of the window); before any heading
   reaches the line it is the first. That link gets `aria-current="location"` and a stronger colour with a left marker.
   `modelValue` is that id, and `v-model` works.
-- A click scrolls to the heading (instantly under reduced motion) and puts it in the address bar.
+- A click scrolls to the heading (instantly under reduced motion), puts it in the address bar (the router's
+  `history.state` is kept) and moves the focus to the heading, as the browser's own link does, so the next Tab goes on inside
+  the section. The heading gets `tabindex="-1"` for that when it cannot take the focus by itself.
 - On screens under 1024px the list sits behind a button (`aria-expanded`, `aria-controls`), closed at first; from
   1024px it is always shown. Making it stick to the side is the page's job: pass `class="sticky top-4"`.
 - With no items nothing is drawn.

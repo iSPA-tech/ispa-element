@@ -36,6 +36,7 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 - `dot` shows a small dot in place of the number.
 - `status` with `text` is a coloured dot and a label, inline; nothing sits on a corner then.
 - `numberStyle` is a style object for the count.
+- `count` as text that is a number (`"12"`) counts as that number; any other text is shown as it is.
 
 The count is part of the text of the page, so a screen reader reads it after the element it sits on. Give the
 element a name that makes the number meaningful ("Inbox", then "12").

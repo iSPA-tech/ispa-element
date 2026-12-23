@@ -49,5 +49,28 @@ class SupportTest extends TestCase
     public function test_ids_are_unique(): void
     {
         $this->assertNotSame(Support::id('switch'), Support::id('switch'));
+        // The same part for the whole response, so an id of another response cannot be equal.
+        $this->assertMatchesRegularExpression('/^ispa-switch-[0-9a-f]{6}-\d+$/', $first = Support::id('switch'));
+        $this->assertSame(explode('-', $first)[2], explode('-', Support::id('tabs'))[2]);
+    }
+
+    public function test_rounds_a_half_away_from_zero_like_the_browser(): void
+    {
+        $this->assertSame('3', Support::formatNumber(2.5, ['maximumFractionDigits' => 0], 'en-US'));
+        $this->assertSame('-3', Support::formatNumber(-2.5, ['maximumFractionDigits' => 0], 'en-US'));
+        $this->assertSame('4.3', Support::formatNumber(4.25, ['maximumFractionDigits' => 1], 'en-US'));
+        $this->assertSame('$13', Support::formatNumber(12.5, ['style' => 'currency', 'currency' => 'USD', 'maximumFractionDigits' => 0], 'en-US'));
+        $this->assertSame('$1.3M', Support::formatNumber(1250000, ['style' => 'currency', 'currency' => 'USD', 'notation' => 'compact', 'maximumFractionDigits' => 1], 'en-US'));
+    }
+
+    public function test_rows_reads_any_list(): void
+    {
+        $this->assertSame([['a' => 1], ['a' => 2]], Support::rows(collect([['a' => 1], (object) ['a' => 2], 'text'])));
+        $this->assertSame([], Support::rows(null));
+    }
+
+    public function test_a_pair_with_broken_text_is_not_lost(): void
+    {
+        $this->assertCount(1, Support::readPairs(Support::pairMarker('Name', null, "caf\xE9")));
     }
 }

@@ -312,8 +312,13 @@ class DisclosureTest extends TestCase
         $href = $tabs->item(0)->getAttribute('href');
         parse_str((string) parse_url($href, PHP_URL_QUERY), $query);
         $this->assertSame(['tab' => 'profile', 'x' => '1'], $query);
-        $panelId = $dom->query('//*[@role="tabpanel"]')->item(0)->getAttribute('id');
-        $this->assertSame($panelId, ltrim((string) parse_url($href, PHP_URL_FRAGMENT)));
+        // The panel ids are new in every response, so the link points at the root, whose id stays the same.
+        $this->assertSame($this->root($html)->getAttribute('id'), (string) parse_url($href, PHP_URL_FRAGMENT));
+        $this->assertSame('ispa-tabs-tab', $this->root($html)->getAttribute('id'));
+        // The address cannot choose a disabled tab.
+        $this->visit('/account?tab=billing');
+        $this->assertSame('true', $this->dom($this->tabs('query="tab"'))->query('//a[@role="tab"]')->item(0)->getAttribute('aria-selected'));
+        $this->visit('/account?tab=team&x=1');
         // A disabled tab is not a link.
         $this->assertFalse($tabs->item(1)->hasAttribute('href'));
         // No tabindex of -1 before Alpine starts: every tab can be reached with Tab.
