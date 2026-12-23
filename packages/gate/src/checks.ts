@@ -3,8 +3,9 @@ import { expect, type Page } from '@playwright/test'
 
 export type GateAction = (page: Page) => Promise<void>
 
-/** Which examples the run checks: the Vue ones in the docs app, or the Blade ones rendered to static pages. */
-export const adapter: 'vue' | 'blade' = process.env.GATE_ADAPTER === 'blade' ? 'blade' : 'vue'
+export type Adapter = 'vue' | 'blade' | 'react'
+/** Which examples the run checks: the Vue ones in the docs app, the Blade ones rendered to static pages, or the React ones. */
+export const adapter: Adapter = process.env.GATE_ADAPTER === 'blade' || process.env.GATE_ADAPTER === 'react' ? process.env.GATE_ADAPTER : 'vue'
 
 /**
  * GATE_PRESET=expressive runs every check with data-motion="expressive" and data-look="expressive" on <html>
@@ -20,17 +21,22 @@ export const parity = process.env.GATE_PARITY === '1'
 
 const look = preset === 'expressive' ? '&look=expressive' : ''
 
-export const exampleUrl = (example: string, theme: 'light' | 'dark' = 'light') =>
-  adapter === 'blade'
-    ? `/blade/${example}.html?theme=${theme}&motion=${preset}${look}&dir=ltr`
-    : `/?example=${example}&theme=${theme}&motion=${preset}${look}&dir=ltr`
+const pages: Record<Adapter, (example: string) => string> = {
+  vue: (example) => `/?example=${example}&`,
+  blade: (example) => `/blade/${example}.html?`,
+  react: (example) => `/react.html?example=${example}&`,
+}
+
+/** `hostile` is for React only: the example on a page without Tailwind, under the base styles of a host theme. */
+export const exampleUrl = (example: string, theme: 'light' | 'dark' = 'light', hostile = false) =>
+  `${pages[adapter](example)}theme=${theme}&motion=${preset}${look}&dir=ltr${hostile ? '&hostile=1' : ''}`
 
 /** Open an example and wait for its root to have content. Collects console errors and page errors. */
-export async function openExample(page: Page, example: string, theme: 'light' | 'dark' = 'light') {
+export async function openExample(page: Page, example: string, theme: 'light' | 'dark' = 'light', hostile = false) {
   const errors: string[] = []
   page.on('console', (m) => m.type() === 'error' && errors.push(`console.error: ${m.text()}`))
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`))
-  await page.goto(exampleUrl(example, theme))
+  await page.goto(exampleUrl(example, theme, hostile))
   await expect(page.locator('[data-example-root] > *').first()).toBeAttached()
   // Charts draw after their library loads (a dynamic import), so every check waits for each chart host to have
   // content. Without this, a check could pass on an empty chart.
@@ -192,4 +198,32 @@ export async function checkNoConsoleErrors(page: Page, example: string, actions:
   for (const action of actions) await action(page)
   await page.waitForTimeout(50)
   expect(errors).toEqual([])
+}
+
+/**
+ * hostile: a component with compiled CSS looks the same on a page that has no Tailwind and no reset, under a host theme that
+ * styles bare elements. Every `[data-gate-target]` is laid out on a fixed grid on both pages, so only its own look can
+ * differ and not its place, and the two pictures must be equal pixel for pixel.
+ */
+export async function checkHostile(page: Page, example: string, theme: 'light' | 'dark') {
+  const picture = async (hostile: boolean) => {
+    await openExample(page, example, theme, hostile)
+    const sizes = await page.evaluate(() => {
+      const targets = [...document.querySelectorAll<HTMLElement>('[data-gate-target]')]
+      const sizes = targets.map((el) => [el.offsetWidth, el.offsetHeight])
+      document.body.style.visibility = 'hidden'
+      document.documentElement.style.background = 'none'
+      targets.forEach((el, i) => {
+        el.style.cssText += `;visibility:visible;position:fixed;margin:0;left:${16 + (i % 4) * 300}px;top:${16 + Math.floor(i / 4) * 64}px`
+      })
+      return sizes
+    })
+    await settle(page)
+    return { sizes, image: await page.screenshot() }
+  }
+  const normal = await picture(false)
+  expect(normal.sizes.length, 'the example marks no [data-gate-target]').toBeGreaterThan(0)
+  const hostile = await picture(true)
+  expect(hostile.sizes, `sizes under a host theme (${theme})`).toEqual(normal.sizes)
+  expect(hostile.image.equals(normal.image), `the picture under a host theme differs (${theme})`).toBe(true)
 }

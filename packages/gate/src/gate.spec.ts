@@ -3,14 +3,17 @@ import path from 'node:path'
 import { test } from '@playwright/test'
 import { listContracts } from '@ispa-tech/element-contracts'
 import {
-  adapter, checkAxe, checkKeyboard, checkNarrow, checkNoConsoleErrors, checkReducedMotion, checkTheme, preset, type GateAction,
+  adapter, checkAxe, checkHostile, checkKeyboard, checkNarrow, checkNoConsoleErrors, checkReducedMotion, checkTheme, parity, preset, type GateAction,
 } from './checks.ts'
 
 const here = import.meta.dirname
 // Vue examples are components of the docs app; Blade examples are rendered to static pages before the run
-// (`pnpm gate:blade`). Both keep their scripted actions in `<name>.gate.ts` next to the example.
-const examplesDir = path.resolve(here, adapter === 'blade' ? '../../../apps/docs/src/blade' : '../../../apps/docs/src/examples')
-const extension = adapter === 'blade' ? '.blade.php' : '.vue'
+// (`pnpm gate:blade`); React examples are components of the page react.html (`pnpm gate:react`). All keep their scripted
+// actions in `<name>.gate.ts` next to the example.
+const [folder, extension] = { vue: ['examples', '.vue'], blade: ['blade', '.blade.php'], react: ['react', '.tsx'] }[adapter] as [string, string]
+const examplesDir = path.resolve(here, '../../../apps/docs/src', folder)
+// React draws from the same recipes as Vue, so its parity run compares with the Vue pictures.
+const baseline = adapter === 'react' ? 'vue' : adapter
 const outDir = path.resolve(here, preset === 'expressive' ? '../output/expressive' : '../output')
 mkdirSync(outDir, { recursive: true })
 
@@ -38,11 +41,11 @@ for (const contract of listContracts().filter((c) => c.status !== 'planned')) {
       })
       for (const check of contract.gate) {
         test(`${example} ${check}`, async ({ page }) => {
-          const shot = (theme: string) => path.join(outDir, `${adapter === 'blade' ? 'blade-' : ''}${contract.id}-${name}-${theme}.png`)
+          const shot = (theme: string) => path.join(outDir, `${adapter === 'vue' ? '' : `${adapter}-`}${contract.id}-${name}-${theme}.png`)
           switch (check) {
             case 'light':
             case 'dark':
-              return checkTheme(page, example, check, shot(check), `${adapter}-${contract.id}-${name}-${check}.png`)
+              return checkTheme(page, example, check, shot(check), `${baseline}-${contract.id}-${name}-${check}.png`)
             case '375px':
               return checkNarrow(page, example)
             case 'keyboard':
@@ -55,6 +58,12 @@ for (const contract of listContracts().filter((c) => c.status !== 'planned')) {
             case 'no-console-errors':
               return checkNoConsoleErrors(page, example, await loadActions(contract.id, name))
           }
+        })
+      }
+      if (adapter === 'react' && !parity) {
+        test(`${example} hostile`, async ({ page }) => {
+          await checkHostile(page, example, 'light')
+          await checkHostile(page, example, 'dark')
         })
       }
     })

@@ -17,7 +17,7 @@ function bladeEntry(): Plugin {
     name: 'blade-page-entry',
     apply: 'build',
     config(config) {
-      const input = { main: path.resolve(import.meta.dirname, 'index.html'), 'blade-page': path.resolve(import.meta.dirname, 'src/blade-page.ts') }
+      const input = { main: path.resolve(import.meta.dirname, 'index.html'), react: path.resolve(import.meta.dirname, 'react.html'), 'blade-page': path.resolve(import.meta.dirname, 'src/blade-page.ts') }
       return { build: { rollupOptions: { input: { ...(typeof config.build?.rollupOptions?.input === 'object' ? config.build.rollupOptions.input : {}), ...input } } } }
     },
     generateBundle(_options, bundle) {
