@@ -193,6 +193,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
         :aria-controls="`${id}-list`"
         :aria-activedescendant="isOpen && active >= 0 ? optionId(active) : undefined"
         :aria-invalid="state === 'error' ? 'true' : undefined"
+        :aria-describedby="field.describedBy(attrs['aria-describedby'])"
         :value="text"
         :placeholder="placeholder || undefined"
         :disabled="disabled"

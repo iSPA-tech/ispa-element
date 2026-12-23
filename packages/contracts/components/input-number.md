@@ -31,7 +31,7 @@ keyboard:
   - { keys: [Enter], action: 'clamp and round the typed text, then emit pressEnter' }
 aria:
   role: spinbutton
-  attributes: [aria-valuenow, aria-valuemin, aria-valuemax, aria-invalid, aria-label]
+  attributes: [aria-valuenow, aria-valuemin, aria-valuemax, aria-invalid, aria-describedby, aria-label]
 motion:
   - part: field
     property: [box-shadow, background-color]
@@ -89,6 +89,7 @@ tab stops: the keyboard is unchanged (arrow up and down on the field).
 ## In a form
 
 It reports change and blur to the form item through the plugin option `formField`, like `i-input`.
+The message the form item shows describes the native input (`aria-describedby`).
 
 ## Sizes
 

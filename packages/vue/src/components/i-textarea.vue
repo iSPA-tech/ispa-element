@@ -139,6 +139,7 @@ defineExpose({ focus: () => textarea.value?.focus(), blur: () => textarea.value?
         :readonly="readonly"
         :maxlength="maxlength ?? undefined"
         :aria-invalid="state === 'error' ? 'true' : undefined"
+        :aria-describedby="field.describedBy(attrs['aria-describedby'])"
         @input="onInput"
         @compositionstart="composing = true"
         @compositionend="onCompositionEnd"

@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h, nextTick, ref } from 'vue'
-import { IAutoComplete, ISelect, ISelectOptGroup, ISelectOption, IspaElement } from '../src/index.ts'
+import { IAutoComplete, IForm, IFormItem, IInput, IInputNumber, ISelect, ISelectOptGroup, ISelectOption, ITextarea, IspaElement } from '../src/index.ts'
 import { CONTROL_HEIGHT } from '../src/control-size.ts'
 import { expectContract } from './contract.ts'
 
@@ -534,5 +534,29 @@ describe('ISelect: values, late options and assistive technology', () => {
     expect(active()).toBe('Date')
     await type(w, 'a')
     expect(active()).toBe('Apple')
+  })
+
+  it('in a form: every text control is described by the message of its item, and a disabled form closes the select', async () => {
+    const w = mount(
+      {
+        components: { IAutoComplete, IForm, IFormItem, IInput, IInputNumber, ISelect, ITextarea },
+        setup: () => ({ options: FRUIT }),
+        template: `<IForm disabled>
+          <IFormItem help="Not good"><ISelect model-value="apple" allow-clear :options="options" /></IFormItem>
+          <IFormItem help="Not good"><IAutoComplete /></IFormItem>
+          <IFormItem help="Not good"><IInput /></IFormItem>
+          <IFormItem help="Not good"><IInputNumber /></IFormItem>
+          <IFormItem help="Not good"><ITextarea /></IFormItem>
+        </IForm>`,
+      },
+      { attachTo: document.body, global: { plugins: [IspaElement] } },
+    )
+    wrappers.push(w)
+    const text = (ids?: string) => ids?.split(' ').map((id) => document.getElementById(id)?.textContent?.trim()).join(' ')
+    expect(w.findAll('input, textarea').map((el) => text(el.attributes('aria-describedby')))).toEqual(['Apple Not good', 'Not good', 'Not good', 'Not good', 'Not good'])
+    await w.get('[data-part="selector"]').trigger('mousedown')
+    await flushPromises()
+    expect(listbox()).toBeNull()
+    expect(w.find('[data-part="clear"]').exists()).toBe(false)
   })
 })

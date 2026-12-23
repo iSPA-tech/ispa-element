@@ -139,7 +139,8 @@ pointer is over the field, and always on a screen without hover.
 
 ## In a form
 
-It reports change and blur to the form item through the plugin option `formField`, like `i-input`. Inside a
+It reports change and blur to the form item through the plugin option `formField`, like `i-input`. The message the form
+item shows describes the input, after the chosen labels. In a disabled form the select looks and acts disabled. Inside a
 form item it is full width; elsewhere it is as wide as it needs, at least
 120px, unless a class on the root sets a width.
 

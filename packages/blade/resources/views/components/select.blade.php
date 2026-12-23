@@ -29,6 +29,7 @@
     'status' => '',
 ])
 @php
+    use IspaTech\Element\Blade\Choices;
     use IspaTech\Element\Blade\Options;
     use IspaTech\Element\Blade\Support;
 
@@ -59,7 +60,7 @@
     if ($dotName !== null && \Illuminate\Support\Arr::has($old, $dotName)) {
         // Laravel turns a posted '' into null.
         $given = ! $several && $given === null && $takesEmpty ? '' : $given;
-    } elseif ($several && in_array($dotName, (array) ($old['_ispa_fields'] ?? []), true)) {
+    } elseif ($several && in_array($dotName, (array) ($old[Choices::MARKER] ?? []), true)) {
         // An emptied list posts nothing. The marker field says this select was in the last request, so it stays empty.
         $given = [];
     }
@@ -240,7 +241,7 @@
         </span>
         @if ($postName !== null && ! $disabled)
             @if ($several)
-                <input type="hidden" name="_ispa_fields[]" value="{{ $dotName }}" data-part="field-marker" />
+                {{ Choices::marker($name) }}
                 @foreach ($chosen as $item)
                     <input type="hidden" name="{{ $postName }}" value="{{ $item }}" data-part="value-input" />
                 @endforeach

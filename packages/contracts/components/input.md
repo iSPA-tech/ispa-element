@@ -30,7 +30,7 @@ keyboard:
   - { keys: [Enter, Space], action: 'on the show-password button: show or hide the password; the focus stays on the button' }
   - { keys: [Enter, Space], action: 'with a suggestion shown, the focused address button puts it in the field' }
 aria:
-  attributes: [aria-invalid, aria-label, aria-pressed, aria-live, aria-atomic]
+  attributes: [aria-invalid, aria-describedby, aria-label, aria-pressed, aria-live, aria-atomic]
 motion:
   - part: field
     property: [box-shadow, background-color]
@@ -100,6 +100,7 @@ corrected address. The button puts it in the field and gives the focus back to t
 The field tells the form item around it about every change and blur, through the plugin option `formField`.
 Inside another form, pass that form's item context hook as `formField`; the item's rules then run, and its error state colours the field. `status` (`error` or `warning`) sets the state by hand
 and wins over the form item.
+The message the form item shows describes the native input (`aria-describedby`).
 
 ## Attributes
 

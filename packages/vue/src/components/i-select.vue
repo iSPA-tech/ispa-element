@@ -63,6 +63,8 @@ const slots = useSlots()
 const config = useIspaConfig()
 const field = useFormField()
 const id = useId()
+// A disabled form disables the input natively, but the box around it is not a native control.
+const off = computed(() => props.disabled || field.disabled())
 
 const VIEWPORT = 256
 /** Above this many options only the rows near the scroll position are in the document. */
@@ -82,7 +84,7 @@ const tags = computed(() => props.mode === 'tags')
 const searchable = computed(() => props.showSearch || tags.value)
 const size = computed(() => controlSize(props.size))
 const state = computed(() => props.status || field.status())
-const tone = computed(() => (props.disabled ? FIELD_TONE.default! : (FIELD_TONE[state.value] ?? FIELD_TONE.default!)))
+const tone = computed(() => (off.value ? FIELD_TONE.default! : (FIELD_TONE[state.value] ?? FIELD_TONE.default!)))
 
 // ---- options ---------------------------------------------------------------------------------------------------
 
@@ -198,7 +200,7 @@ const onOutside = (event: Event) => {
 }
 
 function open() {
-  if (isOpen.value || props.disabled) return
+  if (isOpen.value || off.value) return
   isOpen.value = true
   emit('dropdownVisibleChange', true)
 }
@@ -269,7 +271,7 @@ function commit(next: SelectEntry[] | SelectEntry | undefined) {
 }
 
 function choose(entry: SelectEntry) {
-  if (entry.disabled || props.disabled) return
+  if (entry.disabled || off.value) return
   if (!multiple.value) {
     emit('select', entry.value, entry.raw)
     if (!isChosen(entry)) commit(entry)
@@ -331,7 +333,7 @@ function onInput(event: Event) {
 }
 
 function onKeydown(event: KeyboardEvent) {
-  if (props.disabled || event.isComposing) return
+  if (off.value || event.isComposing) return
   const key = event.key
   if (!isOpen.value) {
     if (key === 'ArrowDown' || key === 'ArrowUp' || key === 'Enter' || (key === ' ' && !searchable.value)) {
@@ -370,7 +372,7 @@ function removeLast() {
 }
 
 function onSelectorDown(event: MouseEvent) {
-  if (props.disabled) return
+  if (off.value) return
   // The focus stays in (or goes to) the field; a click on a tag button or the clear button is theirs.
   if ((event.target as HTMLElement).closest('[data-part="tag-remove"], [data-part="clear"]')) return
   if (event.target !== input.value) event.preventDefault()
@@ -402,12 +404,12 @@ OptionContent.props = ['entry', 'row']
 const shownTags = computed(() => (props.maxTagCount === null ? selected.value : selected.value.slice(0, props.maxTagCount)))
 const restCount = computed(() => selected.value.length - shownTags.value.length)
 const hasValue = computed(() => chosen.value.length > 0)
-const canClear = computed(() => props.allowClear && hasValue.value && !props.disabled)
+const canClear = computed(() => props.allowClear && hasValue.value && !off.value)
 const emptyText = computed(() => props.notFoundContent || config.t('ispa.select.empty', 'No data'))
 // `:not-found-content="null"` is the way to show no list at all when there is nothing to choose.
 const showPanel = computed(() => isOpen.value && (rows.value.length > 0 || props.notFoundContent !== null || Boolean(slots.notFoundContent)))
 
-const describedby = computed(() => [attrs['aria-describedby'], `${id}-value`].filter(Boolean).join(' '))
+const describedby = computed(() => field.describedBy(attrs['aria-describedby'], `${id}-value`))
 const rootAttrs = computed(() => ({ class: attrs.class, style: attrs.style as never }))
 const inputAttrs = computed(() => {
   const { class: _class, style: _style, ...rest } = attrs
@@ -431,22 +433,22 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
   >
     <span
       class="flex min-w-0 flex-1 items-center gap-1"
-      :class="[FIELD_BOX, FIELD_RADIUS[size], PADDING[size], tone, disabled ? FIELD_DISABLED : 'cursor-pointer', multiple ? 'flex-wrap py-[3px]' : null]"
+      :class="[FIELD_BOX, FIELD_RADIUS[size], PADDING[size], tone, off ? FIELD_DISABLED : 'cursor-pointer', multiple ? 'flex-wrap py-[3px]' : null]"
       data-part="selector"
       data-focus-ring
-      :aria-disabled="disabled ? 'true' : undefined"
+      :aria-disabled="off ? 'true' : undefined"
       @mousedown="onSelectorDown"
     >
       <template v-if="multiple">
         <span v-for="entry in shownTags" :key="String(entry.value)" class="inline-flex h-6 max-w-full items-center gap-1 rounded-sm bg-surface-sunken pl-2 pr-1 text-xs text-ink" data-part="tag">
-          <slot name="tagRender" v-bind="{ label: entry.label, value: entry.value, closable: !disabled, option: entry.raw, onClose: () => remove(entry) }">
+          <slot name="tagRender" v-bind="{ label: entry.label, value: entry.value, closable: !off, option: entry.raw, onClose: () => remove(entry) }">
             <template v-if="entryAvatar(entry) !== null">
               <img v-if="entryAvatar(entry)" :src="entryAvatar(entry)!" alt="" class="-ml-1 size-4 shrink-0 rounded-full object-cover" loading="lazy" data-part="tag-avatar" />
               <span v-else class="-ml-1 grid size-4 shrink-0 place-items-center rounded-full bg-primary-soft text-[8px] font-semibold text-primary-ink" aria-hidden="true" data-part="tag-avatar">{{ initialsOf(entry.label) }}</span>
             </template>
             <span class="truncate"><OptionContent :entry="entry" /></span>
             <button
-              v-if="!disabled"
+              v-if="!off"
               type="button"
               tabindex="-1"
               class="flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-ink-faint hover:text-ink"
@@ -487,7 +489,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
           :aria-describedby="describedby"
           :value="search"
           :readonly="!searchable"
-          :disabled="disabled"
+          :disabled="off"
           @input="onInput"
           @keydown="onKeydown"
           @focus="onFocus"

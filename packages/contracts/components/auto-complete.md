@@ -24,7 +24,7 @@ keyboard:
 aria:
   role: combobox
   item_role: option
-  attributes: [aria-expanded, aria-controls, aria-activedescendant, aria-autocomplete, aria-haspopup, aria-invalid, aria-selected, aria-label]
+  attributes: [aria-expanded, aria-controls, aria-activedescendant, aria-autocomplete, aria-haspopup, aria-invalid, aria-describedby, aria-selected, aria-label]
 motion:
   - part: list
     property: [opacity]
@@ -52,6 +52,7 @@ A text field with suggestions. `v-model` holds the text: the person may choose a
 Home, End and the page keys move the caret, as in any text field: only the arrows and Enter drive the list.
 
 It reports change and blur to the form item through the plugin option `formField`, like `i-input`.
+The message the form item shows describes the native input (`aria-describedby`).
 
 ## Expressive
 

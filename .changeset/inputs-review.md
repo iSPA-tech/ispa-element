@@ -14,3 +14,4 @@ Select, auto-complete and the text inputs after the component review (the Blade 
 - Input number: a value the page resets while the field has the focus no longer comes back, and very small numbers with `precision` no longer become NaN.
 - Textarea: `autoSize` keeps its height on every key press. In Blade a first line break is kept.
 - Input: the password button is a tab stop with one fixed name. A render during an input method's composition keeps the text.
+- Select and the text inputs in Vue: the message of the form item describes the field for screen readers, and a select in a disabled form cannot be opened.

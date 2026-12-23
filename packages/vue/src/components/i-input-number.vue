@@ -238,6 +238,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
         :aria-valuemin="Number.isFinite(min) ? min : undefined"
         :aria-valuemax="Number.isFinite(max) ? max : undefined"
         :aria-invalid="state === 'error' ? 'true' : undefined"
+        :aria-describedby="field.describedBy(attrs['aria-describedby'])"
         :value="text"
         :placeholder="placeholder || undefined"
         :disabled="disabled"
