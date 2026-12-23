@@ -1,5 +1,16 @@
 # @ispa-tech/element-vue
 
+## 2026.12.12
+
+### Patch Changes
+
+- c1fada4: Date, range and time pickers: the pointer on the selected day keeps the primary colour (it became white text on a near white background), and the Today, Now and OK buttons and the presets show the focus ring.
+  
+  `element-core` has the recipes of the components that `@ispa-tech/element-react` has, and the modal dialog controller.
+- Updated dependencies [7d80a5b]
+- Updated dependencies [c1fada4]
+  - @ispa-tech/element-core@2026.13.0
+
 ## 2026.12.11
 
 ### Patch Changes

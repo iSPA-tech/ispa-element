@@ -1,5 +1,17 @@
 # @ispa-tech/element-core
 
+## 2026.13.0
+
+### Minor Changes
+
+- c1fada4: Date, range and time pickers: the pointer on the selected day keeps the primary colour (it became white text on a near white background), and the Today, Now and OK buttons and the presets show the focus ring.
+  
+  `element-core` has the recipes of the components that `@ispa-tech/element-react` has, and the modal dialog controller.
+
+### Patch Changes
+
+- 7d80a5b: `element-core` is marked free of side effects, so a bundle holds only the parts it uses. The Alpine script for static pages is 17 KB smaller.
+
 ## 2026.12.11
 
 ### Patch Changes
