@@ -67,10 +67,11 @@ class TickerTest extends TestCase
     public function test_ticker_with_autoplay_off_is_a_strip_the_keyboard_can_reach(): void
     {
         $viewport = fn (string $attributes) => $this->dom($this->render("<x-ispa::ticker :items=\"[['label' => 'A']]\" {$attributes} />"))->query('//*[@data-part="viewport"]')->item(0);
-        $this->assertFalse($viewport('')->hasAttribute('tabindex'));
+        // Without the script nothing loops, so the strip is reachable; the script removes the tab stop when the loop starts.
+        $this->assertSame('0', $viewport('')->getAttribute('tabindex'));
         $this->assertSame('0', $viewport(':autoplay="false"')->getAttribute('tabindex'));
-        $this->assertStringContainsString('motion-safe:overflow-hidden', $viewport('')->getAttribute('class'));
-        $this->assertStringNotContainsString('motion-safe:overflow-hidden', $viewport(':autoplay="false"')->getAttribute('class'));
+        $this->assertStringContainsString('motion-safe:group-data-[loop=true]:overflow-hidden', $viewport('')->getAttribute('class'));
+        $this->assertStringNotContainsString('overflow-hidden', $viewport(':autoplay="false"')->getAttribute('class'));
     }
 
     public function test_ticker_takes_its_items_from_the_slot_when_there_is_no_items_prop(): void
@@ -89,5 +90,13 @@ class TickerTest extends TestCase
         $this->assertSame(0, $dom->query('//img | //*[@onerror]')->length);
         $this->assertSame(1, $dom->query('//*[@data-part="copy"]/li')->length);
         $this->assertSame($attack, trim($dom->query('//*[@data-part="copy"]/li/a')->item(0)->textContent));
+    }
+
+    public function test_ticker_writes_no_link_for_an_address_that_runs_code(): void
+    {
+        $html = $this->render('<x-ispa::ticker :items="$items" />', ['items' => [['label' => 'Bad', 'href' => ' javascript:alert(1)']]]);
+
+        $this->assertStringNotContainsString('<a ', $html);
+        $this->assertStringContainsString('Bad', $html);
     }
 }

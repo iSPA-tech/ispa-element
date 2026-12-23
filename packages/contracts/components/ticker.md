@@ -47,8 +47,11 @@ The news line of a top bar: a dated headline or two on one row, replacing the ob
   twenty items moves no faster than a line of three. `duration` (seconds one loop takes) replaces that measure when it
   is above 0.
 - The track is written twice, as in `logo-marquee`. The second copy is added by the script, is `aria-hidden` and
-  `inert`, so a screen reader and the Tab key meet each item once. The server HTML holds the first copy only, clipped to
-  one line.
+  `inert`, so a screen reader and the Tab key meet each item once. The server HTML holds the first copy only, on one
+  line that scrolls by hand and takes focus; it is clipped and leaves the tab order when the loop starts.
+- Items may arrive after mount: the loop starts when the first one does. Whenever the line does not loop it scrolls by
+  hand.
+- An item `href` with a scheme that runs code (`javascript:`, `vbscript:`, `data:`) is not written as a link.
 - A pause button is shown while the loop runs. The loop also stops while the pointer is over the line
   (`pauseOnHover`, default on), while focus is on one of its links and while the document is hidden.
 - Under reduced motion there is no loop, no second copy and no pause button: the line is a strip of the same height

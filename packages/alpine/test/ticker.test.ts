@@ -9,7 +9,7 @@ afterEach(() => {
 
 const html = (autoplay = true, items = '<li><a href="/a">A</a></li><li><span>B</span></li>') => `
 <div class="group" x-data="ispaTicker({ autoplay: ${autoplay} })" data-loop="false" data-paused="false" data-hidden="false" data-pause="Pause" data-play="Play">
-  <div data-part="viewport"><div data-part="track"><ul data-part="copy">${items}</ul></div></div>
+  <div data-part="viewport" tabindex="0"><div data-part="track"><ul data-part="copy">${items}</ul></div></div>
   <button type="button" hidden x-bind:hidden="!looping" x-on:click="toggle()" x-bind:aria-label="paused ? $root.dataset.play : $root.dataset.pause" aria-label="Pause">x</button>
 </div>`
 const reduced = (on: boolean) =>
@@ -83,5 +83,10 @@ describe('ispaTicker', () => {
     const host = await mount(html(true, ''))
     expect(host.querySelectorAll('[data-part="copy"]')).toHaveLength(1)
     expect(host.querySelector('button')!.hidden).toBe(true)
+  })
+
+  it('takes the server tab stop away once the loop runs', async () => {
+    const host = await mount(html())
+    expect(host.querySelector('[data-part="viewport"]')!.hasAttribute('tabindex')).toBe(false)
   })
 })

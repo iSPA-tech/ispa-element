@@ -52,6 +52,8 @@ export function ispaTicker(options: TickerOptions = {}) {
           }
         }
         root.dataset.loop = 'true'
+        // The loop needs no hand: the tab stop the server wrote for a still strip goes.
+        root.querySelector('[data-part="viewport"]')?.removeAttribute('tabindex')
       } else {
         // A strip that scrolls by hand needs the keyboard to reach it.
         const viewport = root.querySelector<HTMLElement>('[data-part="viewport"]')
