@@ -12,6 +12,8 @@ export type SelectOptions = {
   /** Name of the hidden inputs, one for each value. Without it no input is written. */
   name?: string | null
   disabled?: boolean
+  /** A single value can be emptied: with the clear button, or with Backspace or Delete while the list is closed. */
+  allowClear?: boolean
   /** Characters that end a tag while typing or pasting (tags mode). */
   separators?: string[]
   /** What the filter reads: the option's `value` or its `label`. Default `value`. */
@@ -32,7 +34,7 @@ const place = (trigger: Element, panel: HTMLElement) => anchorTo(trigger, panel,
  * Mirrors `i-select`: the markup is in its final state (the chosen value or tags, one hidden input for each value, the
  * list closed). Alpine opens the list, moves through it with the arrows, filters it while typing, and writes the
  * hidden inputs, the tags and the chosen text on every change. The parts are found by `data-part`: `selector`,
- * `input`, `value`, `placeholder`, `tag-list`, `tag-template`, `listbox` (the `[role="listbox"]`), `rows`, `group`,
+ * `input`, `value`, `value-text` (the chosen labels, which describe the input), `placeholder`, `tag-list`, `tag-template`, `listbox` (the `[role="listbox"]`), `rows`, `group`,
  * `empty`, `option-template`; each option is a `[role="option"]` with `data-value`, `data-label` and `data-group`
  * (and `data-description` for a second line; a `tag-avatar-template` inside an option is the avatar of its tag).
  * Bind the value with `x-modelable="model"` on the same element; a `change` event carries the new value in `detail`,
@@ -195,6 +197,8 @@ export function ispaSelect(options: SelectOptions = {}) {
         else content.textContent = chosen[0] ?? ''
       }
     }
+    const spoken = part('value-text')
+    if (spoken) spoken.textContent = chosen.map(labelOf).join(', ')
     syncText()
   }
 
@@ -297,7 +301,8 @@ export function ispaSelect(options: SelectOptions = {}) {
 
       read = () => {
         const model = self.model
-        if (model === null || model === undefined || model === '') return []
+        // An empty text is a value only when an option has it ("All"); otherwise it means nothing chosen.
+        if (model === null || model === undefined || (model === '' && !entryOf(''))) return []
         return (Array.isArray(model) ? [...model] : [model]).map(String)
       }
       write = (values) => {
@@ -342,7 +347,10 @@ export function ispaSelect(options: SelectOptions = {}) {
             // An arrow also moves: the list opens with an option ready for Enter.
             if (key !== 'Enter' && key !== ' ' && active < 0) listbox.onKeydown(event)
           }
-          if (key === 'Backspace') removeLast()
+          if ((key === 'Backspace' || key === 'Delete') && !multiple && options.allowClear && read().length) {
+            event.preventDefault()
+            commit([], self)
+          } else if (key === 'Backspace') removeLast()
           return
         }
         if (key === 'Escape') {

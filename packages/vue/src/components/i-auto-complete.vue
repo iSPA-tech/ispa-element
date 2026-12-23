@@ -205,7 +205,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
         v-if="allowClear && text !== '' && !disabled"
         type="button"
         tabindex="-1"
-        class="flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-faint hover:text-ink-muted"
+        class="relative flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-faint before:absolute before:-inset-1 hover:text-ink-muted"
         :aria-label="config.t('ispa.select.clear', 'Clear')"
         data-part="clear"
         @mousedown.prevent

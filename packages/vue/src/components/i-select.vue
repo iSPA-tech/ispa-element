@@ -99,7 +99,8 @@ const unwrap = (item: SelectValue | Labeled): SelectValue => (item !== null && t
 /** The chosen values, always as a list. */
 const chosen = computed<SelectValue[]>(() => {
   const model = props.modelValue
-  if (model === undefined || model === null || model === '') return []
+  // An empty text is a value only when an option has it ("All"); otherwise it means nothing chosen.
+  if (model === undefined || model === null || (model === '' && !byValue.value.has(''))) return []
   return (Array.isArray(model) ? model : [model]).map(unwrap)
 })
 /** The label a `{ value, label }` model carries, for a value the options do not have. */
@@ -207,7 +208,7 @@ function close() {
   emit('dropdownVisibleChange', false)
 }
 
-watch(isOpen, async (now) => {
+watch(isOpen, (now) => {
   if (now) {
     document.addEventListener('pointerdown', onOutside, true)
     // Start on the chosen option, so the list opens where the value is.
@@ -216,27 +217,39 @@ watch(isOpen, async (now) => {
     listbox.setActive(at)
     active.value = listbox.active
     scrollTop.value = virtual.value && at >= 0 ? Math.max(0, (rowOfOption.value.get(at) ?? 0) * ROW.value - VIEWPORT / 2) : 0
-    await nextTick()
-    const el = panel.value
+  } else {
+    document.removeEventListener('pointerdown', onOutside, true)
+    listbox.reset()
+    setSearch('', false)
+  }
+})
+// The list may be drawn after the opening (`notFoundContent` null and options that arrive later), so it is put beside
+// the field when its element appears.
+watch(
+  panel,
+  (el) => {
+    stopAnchor?.()
+    stopAnchor = null
     if (!el || !root.value) return
     el.style.minWidth = `${root.value.getBoundingClientRect().width}px`
     el.scrollTop = scrollTop.value
     stopAnchor = anchorTo(root.value, el, { placement: 'bottom-start', offset: 4 })
     reveal()
-  } else {
-    document.removeEventListener('pointerdown', onOutside, true)
-    stopAnchor?.()
-    stopAnchor = null
-    listbox.reset()
-    setSearch('', false)
-  }
-})
-// The list changed under the active option (typing, new data): start again at the first match.
-watch(visible, () => {
+  },
+  { flush: 'post' },
+)
+// The list changed under the active option. New text starts again at the first match; new data for the same text (a
+// page that builds `options` on every render) keeps the active option while it is still there.
+let listedFor = ''
+watch(visible, (now, before) => {
+  const sameText = search.value === listedFor
+  listedFor = search.value
   if (!isOpen.value) return
-  const keep = active.value >= 0 && active.value < visible.value.length && !visible.value[active.value]!.disabled
+  const old = before[active.value]
+  const at = old && sameText ? now.findIndex((entry) => entry.value === old.value && !entry.disabled) : -1
+  if (at >= 0) return listbox.setActive(at)
   listbox.setActive(-1)
-  if (search.value.trim() || keep) listbox.onKeydown(new KeyboardEvent('keydown', { key: 'Home' }))
+  if (search.value.trim() || old) listbox.onKeydown(new KeyboardEvent('keydown', { key: 'Home' }))
 })
 onBeforeUnmount(() => {
   document.removeEventListener('pointerdown', onOutside, true)
@@ -327,7 +340,10 @@ function onKeydown(event: KeyboardEvent) {
       // An arrow also moves: the list opens with an option ready for Enter.
       if (key !== 'Enter' && key !== ' ') void nextTick(() => active.value < 0 && listbox.onKeydown(event))
     }
-    if (key === 'Backspace') removeLast()
+    if ((key === 'Backspace' || key === 'Delete') && !multiple.value && canClear.value) {
+      event.preventDefault()
+      clear()
+    } else if (key === 'Backspace') removeLast()
     return
   }
   if (key === 'Escape') {
@@ -391,6 +407,7 @@ const emptyText = computed(() => props.notFoundContent || config.t('ispa.select.
 // `:not-found-content="null"` is the way to show no list at all when there is nothing to choose.
 const showPanel = computed(() => isOpen.value && (rows.value.length > 0 || props.notFoundContent !== null || Boolean(slots.notFoundContent)))
 
+const describedby = computed(() => [attrs['aria-describedby'], `${id}-value`].filter(Boolean).join(' '))
 const rootAttrs = computed(() => ({ class: attrs.class, style: attrs.style as never }))
 const inputAttrs = computed(() => {
   const { class: _class, style: _style, ...rest } = attrs
@@ -467,6 +484,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
           :aria-autocomplete="searchable ? 'list' : undefined"
           :aria-busy="loading ? 'true' : undefined"
           :aria-invalid="state === 'error' ? 'true' : undefined"
+          :aria-describedby="describedby"
           :value="search"
           :readonly="!searchable"
           :disabled="disabled"
@@ -475,19 +493,21 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
           @focus="onFocus"
           @blur="onBlur"
         />
+        <!-- The input stays empty, so its description carries the chosen labels to assistive technology. -->
+        <span :id="`${id}-value`" hidden data-part="value-text">{{ selected.map((entry) => entry.label).join(', ') }}</span>
       </span>
 
       <span class="flex size-4 shrink-0 items-center justify-center text-ink-faint" data-part="suffix">
         <span v-if="loading" class="size-3 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none" aria-hidden="true" data-part="loading" />
         <!--
-          Not a tab stop, and shown in place of the arrow while the pointer is over the field.
-          The keyboard clears with Backspace (multiple) or by choosing again.
+          Not a tab stop, and shown in place of the arrow while the pointer is over the field, or always on a screen
+          without hover. The keyboard clears with Backspace, or Delete for a single value.
         -->
         <button
           v-else-if="canClear"
           type="button"
           tabindex="-1"
-          class="hidden size-4 cursor-pointer items-center justify-center rounded-full group-hover/select:flex hover:text-ink-muted"
+          class="relative hidden size-4 cursor-pointer items-center justify-center rounded-full group-hover/select:flex before:absolute before:-inset-1 hover:text-ink-muted [@media(hover:none)]:flex"
           :aria-label="config.t('ispa.select.clear', 'Clear')"
           data-part="clear"
           @mousedown.prevent
@@ -495,7 +515,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
         >
           <svg class="size-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path :d="CLOSE_ICON" /></svg>
         </button>
-        <svg v-if="!loading" class="size-3.5 transition-transform duration-fast motion-reduce:transition-none" :class="[isOpen ? 'rotate-180' : null, canClear ? 'group-hover/select:hidden' : null]" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-part="arrow">
+        <svg v-if="!loading" class="size-3.5 transition-transform duration-fast motion-reduce:transition-none" :class="[isOpen ? 'rotate-180' : null, canClear ? 'group-hover/select:hidden [@media(hover:none)]:hidden' : null]" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-part="arrow">
           <path d="M5 8l5 5 5-5" />
         </svg>
       </span>

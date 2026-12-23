@@ -110,7 +110,9 @@ export function createListbox(options: ListboxOptions): ListboxController {
         break
       }
       case 'Enter':
+        // Used up here: left alone, the key would also submit the form around the field.
         if (active < 0) return false
+        event.preventDefault()
         options.onSelect(active)
         return true
       default:

@@ -451,4 +451,88 @@ describe('IAutoComplete', () => {
     expectContract(IAutoComplete, 'auto-complete')
     expect(h).toBeTypeOf('function')
   })
+
+  it('Enter that chooses is used up; with no suggestion active or a closed list it is left to the form', async () => {
+    const enter = (w: W) => {
+      const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
+      combo(w).element.dispatchEvent(event)
+      return event.defaultPrevented
+    }
+    const w = mountWith('<IAutoComplete model-value="" :options="names" />', { names: NAMES })
+    expect(enter(w)).toBe(false)
+    await w.get('input').trigger('focus')
+    expect(enter(w)).toBe(false)
+    await press(w, 'ArrowDown')
+    expect(enter(w)).toBe(true)
+    w.unmount()
+
+    const select = mountWith('<ISelect :options="options" />', { options: FRUIT })
+    await press(select, 'ArrowDown')
+    expect(enter(select)).toBe(true)
+  })
+})
+
+describe('ISelect: values, late options and assistive technology', () => {
+  it('an option with an empty value can be chosen; without one an empty text means nothing chosen', async () => {
+    const options = [{ label: 'All', value: '' }, { label: 'Open', value: 'open' }]
+    const w = mountWith('<ISelect model-value="" placeholder="Pick" :options="options" />', { options })
+    expect(w.get('[data-part="value"]').text()).toBe('All')
+    expect(mountWith('<ISelect model-value="" placeholder="Pick" :options="options" />', { options: FRUIT }).get('[data-part="placeholder"]').text()).toBe('Pick')
+    expect(mountWith('<ISelect :model-value="null" placeholder="Pick" :options="options" />', { options }).get('[data-part="placeholder"]').text()).toBe('Pick')
+  })
+
+  it('describes the combobox by its chosen labels, next to the description of the page', async () => {
+    const value = ref<string[]>(['apple', 'date'])
+    const w = mountWith('<ISelect v-model="value" mode="multiple" :options="options" aria-describedby="hint" />', { value, options: FRUIT })
+    const ids = combo(w).attributes('aria-describedby')!.split(' ')
+    expect(ids[0]).toBe('hint')
+    expect(document.getElementById(ids[1]!)!.textContent).toBe('Apple, Date')
+    value.value = []
+    await nextTick()
+    expect(document.getElementById(ids[1]!)!.textContent).toBe('')
+  })
+
+  it('Backspace and Delete clear a closed single select with allowClear only', async () => {
+    for (const key of ['Backspace', 'Delete']) {
+      const value = ref<string | undefined>('apple')
+      const onClear = vi.fn()
+      const w = mountWith('<ISelect v-model="value" allow-clear :options="options" @clear="onClear" />', { value, options: FRUIT, onClear })
+      await press(w, key)
+      expect(value.value).toBeUndefined()
+      expect(onClear).toHaveBeenCalledOnce()
+    }
+    const kept = ref('apple')
+    await press(mountWith('<ISelect v-model="value" :options="options" />', { value: kept, options: FRUIT }), 'Delete')
+    expect(kept.value).toBe('apple')
+  })
+
+  it('places a list that is drawn only when the options arrive', async () => {
+    const options = ref<unknown[]>([])
+    const w = mountWith('<ISelect show-search :filter-option="false" :not-found-content="null" :options="options" />', { options })
+    await open(w)
+    await type(w, 'an')
+    expect(listbox()).toBeNull()
+    options.value = FRUIT
+    await flushPromises()
+    expect(listbox()!.dataset.placement).toBe('bottom-start')
+  })
+
+  it('keeps the active option when the page passes a new array, and starts again when the text changes', async () => {
+    const value = ref<string[]>([])
+    const list = ref(FRUIT)
+    const w = mountWith('<ISelect v-model="value" mode="multiple" show-search option-filter-prop="label" :options="list.map((o) => ({ ...o }))" />', { value, list })
+    await open(w)
+    for (let i = 0; i < 3; i++) await press(w, 'ArrowDown')
+    const active = () => document.getElementById(combo(w).attributes('aria-activedescendant') ?? '')?.textContent?.trim()
+    expect(active()).toBe('Date')
+    await press(w, 'Enter')
+    expect(value.value).toEqual(['date'])
+    expect(active()).toBe('Date')
+    // It follows the option, not the place in the list.
+    list.value = [{ label: 'Fig', value: 'fig' }, ...FRUIT]
+    await flushPromises()
+    expect(active()).toBe('Date')
+    await type(w, 'a')
+    expect(active()).toBe('Apple')
+  })
 })
