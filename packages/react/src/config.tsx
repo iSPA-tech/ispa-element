@@ -1,3 +1,5 @@
+'use client'
+
 import { createContext, useContext, useMemo, type ReactNode } from 'react'
 
 export interface IspaConfig {
@@ -19,6 +21,3 @@ export function IspaProvider({ t = defaults.t, children }: IspaProviderProps) {
 }
 
 export const useIspaConfig = (): IspaConfig => useContext(ConfigContext)
-
-/** Class names joined, the empty ones left out. */
-export const cx = (...names: Array<string | false | null | undefined>): string | undefined => names.filter(Boolean).join(' ') || undefined

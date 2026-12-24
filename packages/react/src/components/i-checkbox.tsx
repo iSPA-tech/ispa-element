@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: A native checkbox with a look, alone or in a group that shares one name.
  * Needs: from @ispa-tech/element-css: checkbox.css, checkbox-group.css for the group, and once per page tokens.css.
@@ -5,7 +7,7 @@
  */
 import { bemClasses, checkboxGroupRecipe, checkboxRecipe } from '@ispa-tech/element-core'
 import { forwardRef, useRef, type CSSProperties, type FieldsetHTMLAttributes, type InputHTMLAttributes, type ReactNode, type Ref } from 'react'
-import { cx } from '../config'
+import { cx } from '../cx'
 import { FieldContext, useBrowserLayoutEffect, useField, useForwarded, useGroupField } from '../field'
 
 /** `className` and `style` go to the label; `ref` and every other attribute to the native checkbox. */

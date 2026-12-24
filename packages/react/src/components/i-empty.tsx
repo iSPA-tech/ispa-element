@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Placeholder for a list or panel with nothing in it, with an icon, a title, a short explanation and one action.
  * Needs: @ispa-tech/element-css/empty.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -5,7 +7,8 @@
  */
 import { bemClasses, emptyRecipe } from '@ispa-tech/element-core'
 import type { HTMLAttributes, ReactNode } from 'react'
-import { cx, useIspaConfig } from '../config'
+import { useIspaConfig } from '../config'
+import { cx } from '../cx'
 
 export interface IEmptyProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children'> {
   /** A picture for the circle, 24px (20px in the simple look). Left out, an inbox. */

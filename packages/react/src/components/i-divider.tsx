@@ -5,7 +5,7 @@
  */
 import { bemClasses, dividerRecipe, recipeValue } from '@ispa-tech/element-core'
 import type { HTMLAttributes } from 'react'
-import { cx } from '../config'
+import { cx } from '../cx'
 
 export interface IDividerProps extends HTMLAttributes<HTMLElement> {
   /** `horizontal` or `vertical`; anything else renders as `horizontal`. */

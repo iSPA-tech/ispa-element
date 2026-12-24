@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: A QR code for a link or a short text, drawn as one SVG path, with an optional centre icon and a download button.
  * Needs: @ispa-tech/element-css/qr-code.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -5,7 +7,8 @@
  */
 import { bemClasses, qrCodeRecipe, qrMatrix, qrPath, qrSvgFile, saveTextFile, type QrLevel } from '@ispa-tech/element-core'
 import { useMemo, useRef, type HTMLAttributes } from 'react'
-import { cx, useIspaConfig } from '../config'
+import { useIspaConfig } from '../config'
+import { cx } from '../cx'
 
 export interface IQrCodeProps extends Omit<HTMLAttributes<HTMLDivElement>, 'color' | 'children'> {
   /** The text or link to encode. */

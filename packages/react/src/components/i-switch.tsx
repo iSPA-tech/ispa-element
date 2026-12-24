@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: On/off control with a sliding knob, optional state text, and an optional title and description beside it.
  * Needs: @ispa-tech/element-css/switch.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -5,7 +7,7 @@
  */
 import { bemClasses, switchRecipe } from '@ispa-tech/element-core'
 import { useId, type ButtonHTMLAttributes, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react'
-import { cx } from '../config'
+import { cx } from '../cx'
 
 /** `id`, `tabIndex`, `aria-*`, `onFocus` and `onBlur` go to the switch button; every other attribute goes to the root. */
 export interface ISwitchProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'onChange'> {
@@ -27,13 +29,15 @@ export interface ISwitchProps extends Omit<HTMLAttributes<HTMLDivElement>, 'titl
   colorOff?: string
   /** Check or cross on the knob. */
   showIcon?: boolean
+  /** A form sends `on` under this name while the switch is on. */
+  name?: string
   /** `right` lets the title block take the free space. */
   float?: 'left' | 'right'
 }
 
 export function ISwitch({
   value = false, onChange, textOn, textOff, title, desc, size, disabled = false, loading = false, colorOn = 'success', colorOff = 'default', showIcon = false,
-  float = 'left', id, tabIndex, onFocus, onBlur, className, ...rest
+  float = 'left', name, id, tabIndex, onFocus, onBlur, className, ...rest
 }: ISwitchProps) {
   const auto = useId()
   const ids = { control: id ?? `${auto}-control`, title: `${auto}-title`, desc: `${auto}-desc`, label: `${auto}-label` }
@@ -121,6 +125,7 @@ export function ISwitch({
           {label}
         </label>
       )}
+      {name && value && <input type="hidden" name={name} value="on" disabled={disabled} />}
     </div>
   )
 }

@@ -5,7 +5,7 @@
  */
 import { bemClasses, recipeValue, resultRecipe, STATUS_ICONS } from '@ispa-tech/element-core'
 import type { HTMLAttributes, ReactNode } from 'react'
-import { cx } from '../config'
+import { cx } from '../cx'
 
 export interface IResultProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   /** `success`, `error`, `warning`, `info`, `404`, `403` or `500`; anything else renders as `info`. */

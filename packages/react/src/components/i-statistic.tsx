@@ -5,7 +5,7 @@
  */
 import { bemClasses, statisticRecipe } from '@ispa-tech/element-core'
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react'
-import { cx } from '../config'
+import { cx } from '../cx'
 import { ICount } from './i-count'
 
 export interface IStatisticProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'prefix' | 'children'> {

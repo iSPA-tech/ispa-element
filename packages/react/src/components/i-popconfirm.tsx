@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Small confirmation that opens beside the element that was clicked, with OK and Cancel.
  * Needs: @ispa-tech/element-css/popconfirm.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -6,7 +8,8 @@
 import { anchorTo, bemClasses, popconfirmRecipe, STATUS_ICONS, type Placement } from '@ispa-tech/element-core'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { cx, useIspaConfig } from '../config'
+import { useIspaConfig } from '../config'
+import { cx } from '../cx'
 
 export interface IPopconfirmProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'onCancel'> {
   /** The element that asks: a click on it opens the panel. */

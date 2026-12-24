@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Page numbers with previous and next, a page size list and a total, as buttons or as real links.
  * Needs: from @ispa-tech/element-css: pagination.css, select.css for the page sizes, input.css for `simple`, and once per page tokens.css.
@@ -5,7 +7,8 @@
  */
 import { bemClasses, inputRecipe, paginationRecipe } from '@ispa-tech/element-core'
 import { useState, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react'
-import { cx, useIspaConfig } from '../config'
+import { useIspaConfig } from '../config'
+import { cx } from '../cx'
 import { FieldContext } from '../field'
 import { ISelect } from './i-select'
 

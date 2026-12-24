@@ -5,7 +5,7 @@
  */
 import { badgeCountRecipe, bemClasses } from '@ispa-tech/element-core'
 import type { HTMLAttributes } from 'react'
-import { cx } from '../config'
+import { cx } from '../cx'
 
 export interface IBadgeCountProps extends HTMLAttributes<HTMLSpanElement> {
   count?: number | string | null

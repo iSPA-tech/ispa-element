@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: A button that stays pressed or not, such as a like or a save, with an icon that fills when pressed, an
  * optional count and a loading state for a save in flight.
@@ -6,7 +8,7 @@
  */
 import { bemClasses, toggleButtonRecipe } from '@ispa-tech/element-core'
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSProperties } from 'react'
-import { cx } from '../config'
+import { cx } from '../cx'
 
 export interface IToggleButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange' | 'children' | 'type'> {
   /** On or off. A press flips it; a new value from the page takes over. */

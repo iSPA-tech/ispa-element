@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Small pill label in a status colour, with an optional leading dot and an optional remove button.
  * Needs: @ispa-tech/element-css/badge.css and, once per page, @ispa-tech/element-css/tokens.css.

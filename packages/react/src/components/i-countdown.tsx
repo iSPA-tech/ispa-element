@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: The time left until a date, in days, hours, minutes and seconds, ticking every second, with the date written below.
  * Needs: @ispa-tech/element-css/countdown.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -5,7 +7,8 @@
  */
 import { bemClasses, countdownRecipe, countdownTarget, countdownWords, startCountdown, type CountdownResult, type CountdownUnit } from '@ispa-tech/element-core'
 import { useEffect, useMemo, useRef, useState, type HTMLAttributes } from 'react'
-import { cx, useIspaConfig } from '../config'
+import { useIspaConfig } from '../config'
+import { cx } from '../cx'
 
 const ORDER: CountdownUnit[] = ['days', 'hours', 'minutes', 'seconds']
 const WORD: Record<CountdownUnit, string> = { days: 'Days', hours: 'Hours', minutes: 'Minutes', seconds: 'Seconds' }
@@ -68,14 +71,16 @@ export function ICountdown({ to, units = ORDER, label, showDate = true, locale =
     )
   }, [target, listedKey, locale])
 
+  // The server does not know the time zone of the reader: it writes the date in UTC, and the first tick in the browser puts it right.
+  const ticking = result !== null
   const date = useMemo(() => {
     const at = new Date(target)
     if (Number.isNaN(at.getTime())) return null
     return {
       iso: at.toISOString(),
-      text: new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }).format(at),
+      text: new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short', timeZone: ticking ? undefined : 'UTC' }).format(at),
     }
-  }, [target, locale])
+  }, [target, locale, ticking])
   const ended = result?.done === true
   const shown = (unit: CountdownUnit) => (result ? String(result.parts[unit] ?? 0).padStart(2, '0') : '--')
 

@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Pair of fields that choose a start time and an end time of day, with the columns of the time picker.
  * Needs: from @ispa-tech/element-css: picker.css, picker-panel.css, picker-time.css, picker-option.css,
@@ -6,7 +8,8 @@
  */
 import { bemClasses, formatDate, parseDate, pickerRecipe, timeRangePickerRecipe } from '@ispa-tech/element-core'
 import { useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent } from 'react'
-import { cx, useIspaConfig } from '../config'
+import { useIspaConfig } from '../config'
+import { cx } from '../cx'
 import { PickerShell, setsWidth } from '../pickers/picker-shell'
 import { TimePanel } from '../pickers/time-panel'
 

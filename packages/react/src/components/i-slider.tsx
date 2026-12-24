@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Handle on a rail that chooses a number between a minimum and a maximum, by pointer or keyboard.
  * Needs: @ispa-tech/element-css/slider.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -5,7 +7,7 @@
  */
 import { bemClasses, ratioOf, sliderKey, sliderRecipe, valueAtRatio } from '@ispa-tech/element-core'
 import { useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent } from 'react'
-import { cx } from '../config'
+import { cx } from '../cx'
 
 /** `className` and `style` go to the root; every other attribute goes to the handle, which is the slider. */
 export interface ISliderProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'onChange'> {
@@ -18,9 +20,11 @@ export interface ISliderProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'onC
   max?: number
   step?: number
   disabled?: boolean
+  /** A form sends the value under this name. */
+  name?: string
 }
 
-export function ISlider({ value = 0, onChange, onChangeEnd, min = 0, max = 100, step = 1, disabled = false, tabIndex = 0, className, style, onKeyDown, onKeyUp, onBlur, ...rest }: ISliderProps) {
+export function ISlider({ value = 0, onChange, onChangeEnd, min = 0, max = 100, step = 1, disabled = false, name, tabIndex = 0, className, style, onKeyDown, onKeyUp, onBlur, ...rest }: ISliderProps) {
   const root = useRef<HTMLDivElement>(null)
   const thumb = useRef<HTMLSpanElement>(null)
   const [dragging, setDragging] = useState(false)
@@ -118,6 +122,7 @@ export function ISlider({ value = 0, onChange, onChangeEnd, min = 0, max = 100, 
           {shown}
         </span>
       </span>
+      {name && <input type="hidden" name={name} value={shown} disabled={disabled} />}
     </div>
   )
 }

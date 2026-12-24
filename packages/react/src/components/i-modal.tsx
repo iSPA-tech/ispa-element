@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Dialog over the page with a title, a body and OK and Cancel buttons, on a native modal dialog element.
  * Needs: from @ispa-tech/element-css: modal.css, button.css, and once per page tokens.css.
@@ -6,7 +8,8 @@
 import { bemClasses, CLOSE_ICON, cssLength, modalDialog, modalRecipe } from '@ispa-tech/element-core'
 import { useEffect, useId, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { cx, useIspaConfig } from '../config'
+import { useIspaConfig } from '../config'
+import { cx } from '../cx'
 import { FieldContext } from '../field'
 import { IButton } from './i-button'
 

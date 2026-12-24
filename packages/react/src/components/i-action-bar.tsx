@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: A bar pinned to the bottom of the window that offers the next step for unsaved changes or for the rows that are selected.
  * Needs: @ispa-tech/element-css/action-bar.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -5,7 +7,8 @@
  */
 import { actionBarRecipe, bemClasses } from '@ispa-tech/element-core'
 import type { HTMLAttributes, ReactNode } from 'react'
-import { cx, useIspaConfig } from '../config'
+import { useIspaConfig } from '../config'
+import { cx } from '../cx'
 
 export interface IActionBarProps extends HTMLAttributes<HTMLDivElement> {
   /** Whether the bar is shown. */

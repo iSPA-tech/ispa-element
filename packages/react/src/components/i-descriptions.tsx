@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Read-only list of labels and values, laid out in a grid of columns.
  * Needs: @ispa-tech/element-css/descriptions.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -5,7 +7,7 @@
  */
 import { bemClasses, descriptionRows, descriptionsRecipe } from '@ispa-tech/element-core'
 import { useEffect, useState, type HTMLAttributes, type ReactNode } from 'react'
-import { cx } from '../config'
+import { cx } from '../cx'
 
 /** `xs` is under 576px, `sm` from 576px, `md` 768px, `lg` 992px, `xl` 1200px and `xxl` 1600px. */
 export type DescriptionsColumns = Partial<Record<'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl', number>>

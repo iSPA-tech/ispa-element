@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Action button that also renders as a link, with colour variants, five sizes and a loading state.
  * Needs: @ispa-tech/element-css/button.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -5,7 +7,7 @@
  */
 import { bemClasses, buttonRecipe } from '@ispa-tech/element-core'
 import { forwardRef, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type MouseEvent, type ReactNode, type Ref } from 'react'
-import { cx } from '../config'
+import { cx } from '../cx'
 
 export interface IButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'onClick'>, Pick<AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | 'target' | 'rel' | 'download'> {
   /** `default`, `primary`, `ghost`, `success`, `warning`, `danger`, `info`, `link`, `text` or `dashed`. */

@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Trail of links from the home page to the current page.
  * Needs: @ispa-tech/element-css/breadcrumb.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -5,7 +7,8 @@
  */
 import { bemClasses, breadcrumbRecipe, safeHref } from '@ispa-tech/element-core'
 import type { HTMLAttributes } from 'react'
-import { cx, useIspaConfig } from '../config'
+import { useIspaConfig } from '../config'
+import { cx } from '../cx'
 
 export interface Crumb {
   key?: string

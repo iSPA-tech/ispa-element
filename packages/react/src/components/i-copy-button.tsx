@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: A button that copies a value or the text of another element to the clipboard, then says so for a moment.
  * Needs: @ispa-tech/element-css/copy-button.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -5,7 +7,8 @@
  */
 import { bemClasses, CLOSE_ICON, copyButtonRecipe, copyText, recipeValue } from '@ispa-tech/element-core'
 import { useEffect, useRef, useState, type HTMLAttributes } from 'react'
-import { cx, useIspaConfig } from '../config'
+import { useIspaConfig } from '../config'
+import { cx } from '../cx'
 
 export interface ICopyButtonProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'onCopy' | 'onError'> {
   /** The text to copy. */

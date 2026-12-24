@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Table of records from a list of columns, with sorting, row selection, pages, a loading ring and an empty state.
  * Needs: from @ispa-tech/element-css: table.css, checkbox.css, pagination.css, select.css, spin.css, empty.css, and once per page tokens.css.
@@ -5,7 +7,8 @@
  */
 import { bemClasses, cellValue, nextSortOrder, pageRecords, rowKeyOf, sortRecords, tableRecipe, type NamePath, type RowKey, type SortOrder } from '@ispa-tech/element-core'
 import { useState, type HTMLAttributes, type ReactNode } from 'react'
-import { cx, useIspaConfig } from '../config'
+import { useIspaConfig } from '../config'
+import { cx } from '../cx'
 import { FieldContext } from '../field'
 import { ICheckbox } from './i-checkbox'
 import { IEmpty } from './i-empty'

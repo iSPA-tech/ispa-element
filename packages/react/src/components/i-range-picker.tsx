@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Pair of fields that choose a start day and an end day from one calendar, with typing, presets and an optional time.
  * Needs: from @ispa-tech/element-css: picker.css, picker-panel.css, picker-calendar.css, picker-cell.css, range-picker.css,
@@ -6,7 +8,8 @@
  */
 import { addDays, bemClasses, formatDate, parseDate, pickerRecipe, rangePickerRecipe, startOfDay, weekStartOf, type Picker } from '@ispa-tech/element-core'
 import { useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'
-import { cx, useIspaConfig } from '../config'
+import { useIspaConfig } from '../config'
+import { cx } from '../cx'
 import { CalendarPanel } from '../pickers/calendar-panel'
 import { PickerShell, setsWidth } from '../pickers/picker-shell'
 import { TimePanel } from '../pickers/time-panel'

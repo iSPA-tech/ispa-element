@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Panel that lists what needs the operator, one row per item with a count, a label and where to handle it.
  * Needs: @ispa-tech/element-css/attention-strip.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -5,7 +7,8 @@
  */
 import { attentionStripRecipe, bemClasses, safeHref } from '@ispa-tech/element-core'
 import { useId, type HTMLAttributes } from 'react'
-import { cx, useIspaConfig } from '../config'
+import { useIspaConfig } from '../config'
+import { cx } from '../cx'
 
 export interface AttentionItem {
   key: string

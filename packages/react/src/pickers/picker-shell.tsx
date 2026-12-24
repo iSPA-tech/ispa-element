@@ -1,8 +1,10 @@
+'use client'
+
 // The frame of a picker: the field box, the suffix with the clear button, and the floating panel.
 import { anchorTo, bemClasses, CLOSE_ICON, movePanelFocus, pickerPanelRecipe, pickerRecipe, recipeValue } from '@ispa-tech/element-core'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { cx } from '../config'
+import { cx } from '../cx'
 
 // A width that utility classes of the page set on the root: the default width, or the limit to the container, steps aside.
 const SETS_WIDTH = /(?:^|\s)!?(?:[\w-]+:)*(?:w-|size-|flex-|grow|basis-)/

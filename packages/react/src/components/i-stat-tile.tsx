@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Dashboard figure with a label, a value with a muted unit, and an optional trend pill, meter, badge and chart.
  * Needs: @ispa-tech/element-css/stat-tile.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -7,7 +9,7 @@ import {
   bemClasses, createCounter, formatStat, recipeValue, safeHref, splitStatUnit, statDelta, statDeltaText, statTileRecipe, watchExpressiveMotion, type Counter,
 } from '@ispa-tech/element-core'
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react'
-import { cx } from '../config'
+import { cx } from '../cx'
 import { StatStripContext } from './i-stat-strip'
 
 export interface IStatTileProps extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'onClick'> {

@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Vertical list of events in order, each with a coloured dot on a line.
  * Needs: ITimelineItem; @ispa-tech/element-css/timeline.css and timeline-item.css and, once per page, tokens.css.

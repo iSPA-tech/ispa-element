@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Panel with a title and content that opens beside an element on hover, click or focus.
  * Needs: @ispa-tech/element-css/popover.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -6,7 +8,7 @@
 import { anchorTo, bemClasses, popoverRecipe, type Placement } from '@ispa-tech/element-core'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent, type HTMLAttributes, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { cx } from '../config'
+import { cx } from '../cx'
 
 export type PopoverTrigger = 'hover' | 'click' | 'focus'
 

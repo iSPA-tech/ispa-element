@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Loading ring, alone or over a block of content that is being loaded.
  * Needs: @ispa-tech/element-css/spin.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -5,7 +7,8 @@
  */
 import { bemClasses, spinRecipe } from '@ispa-tech/element-core'
 import { useEffect, useLayoutEffect, useRef, type HTMLAttributes, type ReactNode } from 'react'
-import { cx, useIspaConfig } from '../config'
+import { useIspaConfig } from '../config'
+import { cx } from '../cx'
 
 export interface ISpinProps extends HTMLAttributes<HTMLElement> {
   /** True when left out. */

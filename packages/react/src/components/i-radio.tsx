@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: A native radio with a look, alone or in a group that shares one name, as dots or as cards.
  * Needs: from @ispa-tech/element-css: radio.css, radio-group.css for the group, radio-card.css for cards, and once per page tokens.css.
@@ -5,7 +7,7 @@
  */
 import { bemClasses, radioCardRecipe, radioGroupRecipe, radioRecipe } from '@ispa-tech/element-core'
 import { forwardRef, useId, type CSSProperties, type HTMLAttributes, type InputHTMLAttributes, type ReactNode, type Ref } from 'react'
-import { cx } from '../config'
+import { cx } from '../cx'
 import { useField, useGroupField } from '../field'
 
 /** `className` and `style` go to the label; `ref` and every other attribute to the native radio. */

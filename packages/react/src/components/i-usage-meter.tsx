@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: One bar split into labelled parts that shows how much of a limit is used, with a legend and a plain-words warning when the limit is near or reached.
  * Needs: @ispa-tech/element-css/usage-meter.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -5,7 +7,8 @@
  */
 import { bemClasses, usageMeterRecipe } from '@ispa-tech/element-core'
 import { useId, type HTMLAttributes } from 'react'
-import { cx, useIspaConfig } from '../config'
+import { useIspaConfig } from '../config'
+import { cx } from '../cx'
 
 export interface IUsageMeterSegment {
   label: string

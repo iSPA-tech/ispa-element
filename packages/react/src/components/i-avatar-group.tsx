@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: A row of overlapping avatars for the people on a task, a team or a thread, with one "+N" chip for the rest.
  * Needs: @ispa-tech/element-css/avatar-group.css and avatar.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -5,7 +7,8 @@
  */
 import { avatarGroupRecipe, bemClasses } from '@ispa-tech/element-core'
 import type { HTMLAttributes } from 'react'
-import { cx, useIspaConfig } from '../config'
+import { useIspaConfig } from '../config'
+import { cx } from '../cx'
 import { IAvatar } from './i-avatar'
 
 export interface IAvatarGroupItem {

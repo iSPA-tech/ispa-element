@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Switch between two to five options, with an indicator that slides to the chosen one.
  * Needs: @ispa-tech/element-css/segmented.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -5,7 +7,7 @@
  */
 import { bemClasses, measureIndicator, moveIndicator, observeIndicator, rovingKeys, segmentedRecipe, type IndicatorBox } from '@ispa-tech/element-core'
 import { useCallback, useEffect, useLayoutEffect, useRef, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'
-import { cx } from '../config'
+import { cx } from '../cx'
 
 export interface ISegmentedOption {
   label: ReactNode
@@ -23,11 +25,13 @@ export interface ISegmentedProps extends Omit<HTMLAttributes<HTMLDivElement>, 'o
   /** `sm` or `md`. */
   size?: string
   disabled?: boolean
+  /** A form sends the chosen value under this name. */
+  name?: string
 }
 
 const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
-export function ISegmented({ value = null, onChange, options = [], size, disabled = false, tabIndex = 0, className, ...rest }: ISegmentedProps) {
+export function ISegmented({ value = null, onChange, options = [], size, disabled = false, name, tabIndex = 0, className, ...rest }: ISegmentedProps) {
   const { root, parts } = bemClasses(segmentedRecipe, { size })
   const track = useRef<HTMLDivElement>(null)
   const indicator = useRef<HTMLSpanElement>(null)
@@ -105,6 +109,7 @@ export function ISegmented({ value = null, onChange, options = [], size, disable
           {option.label}
         </button>
       ))}
+      {name && value !== null && <input type="hidden" name={name} value={value} disabled={disabled} />}
     </div>
   )
 }

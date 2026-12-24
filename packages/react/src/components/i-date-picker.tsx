@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Field that chooses a day, week, month, quarter or year from a calendar, with typing, presets and an optional time.
  * Needs: from @ispa-tech/element-css: picker.css, picker-panel.css, picker-calendar.css, picker-cell.css, date-picker.css,

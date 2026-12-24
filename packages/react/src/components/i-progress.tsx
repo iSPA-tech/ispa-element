@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: How far a task has come, as a line or a ring, with the percentage beside it.
  * Needs: @ispa-tech/element-css/progress.css (line) or progress-ring.css (circle), and once per page @ispa-tech/element-css/tokens.css.
@@ -5,7 +7,8 @@
  */
 import { bemClasses, progressRecipe, progressRingRecipe } from '@ispa-tech/element-core'
 import type { CSSProperties, HTMLAttributes } from 'react'
-import { cx, useIspaConfig } from '../config'
+import { useIspaConfig } from '../config'
+import { cx } from '../cx'
 
 export interface IProgressProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   percent?: number

@@ -1,3 +1,5 @@
+'use client'
+
 // The calendar of the date picker: a grid of days (WAI-ARIA grid pattern, one tab stop that roves with the arrow keys),
 // and grids of months, quarters and years. It owns no value: it reports what was chosen and the date it is showing.
 import {

@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: One bordered band of stat tiles separated by hairlines, for overview pages.
  * Needs: @ispa-tech/element-css/stat-strip.css and stat-tile.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -5,7 +7,7 @@
  */
 import { bemClasses, statStripRecipe } from '@ispa-tech/element-core'
 import { Children, createContext, Fragment, isValidElement, type HTMLAttributes, type ReactNode } from 'react'
-import { cx } from '../config'
+import { cx } from '../cx'
 
 /** What a strip tells the tile it holds: the tile is a cell of the band, and whether it has to fill the row. */
 export const StatStripContext = createContext<{ locale?: string; span: string } | null>(null)

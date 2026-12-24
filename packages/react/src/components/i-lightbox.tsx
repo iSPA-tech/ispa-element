@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: A grid of image thumbnails that open the full image in a dialog with previous and next, a counter, a caption, swipe and zoom.
  * Needs: @ispa-tech/element-css/lightbox.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -5,7 +7,8 @@
  */
 import { bemClasses, lightboxRecipe, modalDialog, nextZoom, safeHref, swipeDirection, wrapIndex } from '@ispa-tech/element-core'
 import { useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
-import { cx, useIspaConfig } from '../config'
+import { useIspaConfig } from '../config'
+import { cx } from '../cx'
 
 export interface ILightboxItem {
   src: string

@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Grey lines with a moving band that stand in for content while it loads.
  * Needs: @ispa-tech/element-css/skeleton.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -5,7 +7,8 @@
  */
 import { bemClasses, skeletonRecipe } from '@ispa-tech/element-core'
 import type { HTMLAttributes } from 'react'
-import { cx, useIspaConfig } from '../config'
+import { useIspaConfig } from '../config'
+import { cx } from '../cx'
 
 export interface ISkeletonProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** Number of text lines; the last one is shorter. */

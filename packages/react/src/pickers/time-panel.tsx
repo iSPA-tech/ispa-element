@@ -1,3 +1,5 @@
+'use client'
+
 // Hour, minute, second and AM/PM columns. Each column is a listbox; the arrow keys up and down move inside one, left and
 // right go to the next column, Enter and Space choose. The panel owns no value: it reports a new `Date`.
 import { bemClasses, pickerOptionRecipe, pickerTimeRecipe } from '@ispa-tech/element-core'

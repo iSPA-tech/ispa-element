@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Row of stars that shows a score, or lets a person give one, in whole or half steps.
  * Needs: @ispa-tech/element-css/rate.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -5,7 +7,8 @@
  */
 import { bemClasses, rateRecipe } from '@ispa-tech/element-core'
 import { useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent } from 'react'
-import { cx, useIspaConfig } from '../config'
+import { useIspaConfig } from '../config'
+import { cx } from '../cx'
 
 export interface IRateProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'onChange'> {
   value?: number
@@ -18,11 +21,13 @@ export interface IRateProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'onCha
   allowClear?: boolean
   /** Shows the score as an image with a name. */
   disabled?: boolean
+  /** A form sends the score under this name. */
+  name?: string
 }
 
 const STAR = 'M10 1.5l2.6 5.6 6 .7-4.5 4.1 1.2 6L10 14.9 4.7 17.9l1.2-6L1.4 7.8l6-.7z'
 
-export function IRate({ value = 0, onChange, onHoverChange, count = 5, allowHalf = false, allowClear = true, disabled = false, tabIndex = 0, className, onKeyDown, onMouseLeave, ...rest }: IRateProps) {
+export function IRate({ value = 0, onChange, onHoverChange, count = 5, allowHalf = false, allowClear = true, disabled = false, name, tabIndex = 0, className, onKeyDown, onMouseLeave, ...rest }: IRateProps) {
   const { t } = useIspaConfig()
   // The pointer previews the score under it; leaving puts the real score back.
   const [hover, setHover] = useState<number>()
@@ -101,6 +106,7 @@ export function IRate({ value = 0, onChange, onHoverChange, count = 5, allowHalf
           </span>
         )
       })}
+      {name && <input type="hidden" name={name} value={value} disabled={disabled} />}
     </span>
   )
 }

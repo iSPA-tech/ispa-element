@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Number field with limits, a step, fixed decimals, and a formatter for units or grouping.
  * Needs: @ispa-tech/element-css/input-number.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -5,7 +7,8 @@
  */
 import { bemClasses, inputNumberRecipe, parseNumberText, plainNumber, settledNumber, stepNumber, toNumberValue, typedNumber } from '@ispa-tech/element-core'
 import { useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'
-import { cx, useIspaConfig } from '../config'
+import { useIspaConfig } from '../config'
+import { cx } from '../cx'
 import { setsWidth } from '../pickers/picker-shell'
 
 type OwnProps = 'value' | 'defaultValue' | 'onChange' | 'min' | 'max' | 'step' | 'size' | 'type' | 'className' | 'style'

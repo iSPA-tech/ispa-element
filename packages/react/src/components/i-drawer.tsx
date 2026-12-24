@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Panel that slides in from an edge of the screen over the page, with a title, a body and an optional footer, on a native modal dialog element.
  * Needs: @ispa-tech/element-css/drawer.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -6,7 +8,8 @@
 import { bemClasses, CLOSE_ICON, cssLength, drawerRecipe, modalDialog, recipeValue } from '@ispa-tech/element-core'
 import { useEffect, useId, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { cx, useIspaConfig } from '../config'
+import { useIspaConfig } from '../config'
+import { cx } from '../cx'
 
 export interface IDrawerProps extends Omit<HTMLAttributes<HTMLDialogElement>, 'title'> {
   open: boolean
@@ -41,8 +44,11 @@ export function IDrawer({
   const { t } = useIspaConfig()
   const titleId = useId()
   // The dialog is built the first time it opens and kept; the content goes on closing with `destroyOnClose`.
+  // It is a portal, which a server cannot render, so it waits for the page.
   const [built, setBuilt] = useState(false)
-  if (open && !built) setBuilt(true)
+  useEffect(() => {
+    if (open) setBuilt(true)
+  }, [open])
 
   const dialog = useRef<HTMLDialogElement>(null)
   const latest = useRef({ open, onClose, onAfterOpenChange, maskClosable, keyboard })
@@ -74,7 +80,7 @@ export function IDrawer({
     return () => el.removeEventListener('cancel', onCancel)
   }, [events])
 
-  if (!built || typeof document === 'undefined') return null
+  if (!built) return null
   const edge = recipeValue(drawerRecipe, 'placement', placement)
   const { root, parts } = bemClasses(drawerRecipe, { placement: edge })
   const sideways = edge === 'left' || edge === 'right'

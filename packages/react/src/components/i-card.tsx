@@ -5,7 +5,7 @@
  */
 import { bemClasses, cardRecipe } from '@ispa-tech/element-core'
 import type { HTMLAttributes, ReactNode } from 'react'
-import { cx } from '../config'
+import { cx } from '../cx'
 import { ISkeleton } from './i-skeleton'
 
 export interface ICardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {

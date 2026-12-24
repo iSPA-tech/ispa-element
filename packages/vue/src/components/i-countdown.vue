@@ -51,9 +51,10 @@ const shown = (u: CountdownUnit) => (result.value ? pad(result.value.parts[u] ??
 const digits = (u: CountdownUnit) => shown(u).split('')
 
 const iso = computed(() => (Number.isFinite(new Date(target.value).getTime()) ? new Date(target.value).toISOString() : ''))
+// The server does not know the time zone of the reader: it writes the date in UTC, and the first tick in the browser puts it right.
 const dateText = computed(() =>
   iso.value
-    ? new Intl.DateTimeFormat(tag.value, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }).format(target.value)
+    ? new Intl.DateTimeFormat(tag.value, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short', timeZone: result.value ? undefined : 'UTC' }).format(target.value)
     : '',
 )
 

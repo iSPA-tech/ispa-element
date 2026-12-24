@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: A label, its control, and the lines under it; the control inside takes its id, description and error state from here.
  * Needs: @ispa-tech/element-css/form-item.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -5,7 +7,7 @@
  */
 import { bemClasses, formItemRecipe } from '@ispa-tech/element-core'
 import { useCallback, useId, useMemo, useState, type HTMLAttributes, type ReactNode } from 'react'
-import { cx } from '../config'
+import { cx } from '../cx'
 import { FieldContext } from '../field'
 
 export interface IFormItemProps extends HTMLAttributes<HTMLDivElement> {

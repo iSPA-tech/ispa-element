@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Stack of panels whose headers open and close their content.
  * Needs: @ispa-tech/element-css/collapse.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -5,7 +7,7 @@
  */
 import { bemClasses, collapseRecipe, panelIndexOf, recipeValue, REVEAL_EVENT } from '@ispa-tech/element-core'
 import { useEffect, useId, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'
-import { cx } from '../config'
+import { cx } from '../cx'
 
 export interface ICollapseItem {
   key: string

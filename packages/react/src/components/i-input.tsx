@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Single-line text field with an optional clear button, character count, password toggle, search button, and text attached before or after it.
  * Needs: @ispa-tech/element-css/input.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -5,7 +7,8 @@
  */
 import { bemClasses, CLOSE_ICON, inputRecipe } from '@ispa-tech/element-core'
 import { forwardRef, useState, type ChangeEvent, type CSSProperties, type InputHTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from 'react'
-import { cx, useIspaConfig } from '../config'
+import { useIspaConfig } from '../config'
+import { cx } from '../cx'
 import { countText, useField, useFieldText, useForwarded } from '../field'
 import { setsWidth } from '../pickers/picker-shell'
 

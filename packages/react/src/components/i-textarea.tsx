@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Multi-line text field that can grow with its text and show a character count.
  * Needs: @ispa-tech/element-css/textarea.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -5,7 +7,7 @@
  */
 import { bemClasses, textareaRecipe } from '@ispa-tech/element-core'
 import { forwardRef, type CSSProperties, type KeyboardEvent, type Ref, type TextareaHTMLAttributes } from 'react'
-import { cx } from '../config'
+import { cx } from '../cx'
 import { countText, useBrowserLayoutEffect, useField, useFieldText, useForwarded } from '../field'
 
 /** A native textarea with a look: `className` and `style` go to the root, `ref` and every other attribute to the textarea. */

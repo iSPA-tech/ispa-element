@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Round or square picture of a person or an account, with a text or icon in its place when there is no picture.
  * Needs: @ispa-tech/element-css/avatar.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -5,7 +7,7 @@
  */
 import { avatarRecipe, bemClasses } from '@ispa-tech/element-core'
 import { useEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type SyntheticEvent } from 'react'
-import { cx } from '../config'
+import { cx } from '../cx'
 
 export interface IAvatarProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'onError'> {
   src?: string

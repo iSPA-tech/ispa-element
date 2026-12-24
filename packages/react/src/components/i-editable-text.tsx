@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Text that turns into a field when the visitor presses its pencil, and is saved with Enter or the Save button.
  * Needs: from @ispa-tech/element-css: editable-text.css, and once per page tokens.css.
@@ -5,7 +7,8 @@
  */
 import { bemClasses, editableTextRecipe, editOutcome } from '@ispa-tech/element-core'
 import { useId, useLayoutEffect, useRef, useState, type ElementType, type HTMLAttributes, type KeyboardEvent } from 'react'
-import { cx, useIspaConfig } from '../config'
+import { useIspaConfig } from '../config'
+import { cx } from '../cx'
 
 export interface IEditableTextProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'onCancel' | 'children'> {
   /** The text. A saved text stays shown until the page gives another one. */

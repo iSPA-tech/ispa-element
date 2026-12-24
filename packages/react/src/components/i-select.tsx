@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Field that opens a list of options of our own: one value or several, with search and a clear button.
  * Needs: @ispa-tech/element-css/select.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -7,7 +9,8 @@ import { anchorTo, bemClasses, CLOSE_ICON, createListbox, foldText, selectRecipe
 import {
   forwardRef, useContext, useEffect, useId, useRef, useState, type CSSProperties, type InputHTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactElement, type Ref, type RefAttributes,
 } from 'react'
-import { cx, useIspaConfig } from '../config'
+import { useIspaConfig } from '../config'
+import { cx } from '../cx'
 import { FieldContext, useBrowserLayoutEffect, useField, useForwarded, useFormReset } from '../field'
 import { setsWidth } from '../pickers/picker-shell'
 

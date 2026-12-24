@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Field that chooses a time of day with hour, minute and second columns, a 12 or 24 hour clock and steps.
  * Needs: from @ispa-tech/element-css: picker.css, picker-panel.css, picker-time.css, picker-option.css, time-picker.css,

@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Formatted number that animates to a new value, by counting up or by rolling its digits like an odometer.
  * Needs: @ispa-tech/element-css/count.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -5,7 +7,7 @@
  */
 import { bemClasses, countRecipe, createCounter, odometerDigits, watchExpressiveMotion, type Counter } from '@ispa-tech/element-core'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes } from 'react'
-import { cx } from '../config'
+import { cx } from '../cx'
 
 export interface ICountProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
   value?: number | null

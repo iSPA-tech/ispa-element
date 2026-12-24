@@ -17,6 +17,7 @@ The styles of iSPA Element as plain compiled CSS. The page needs no Tailwind and
 |---|---|
 | `tokens.css` | The variables of `@ispa-tech/element-tokens`: colours (light, and dark under `.dark` or `[data-theme="dark"]`), curves and durations. Load it once per page. A page that already loads the tokens through Tailwind does not need it. Its selectors have no specificity, so your own `:root { --color-primary: … }` wins in any load order. |
 | `badge.css`, `card.css` and so on | The rules of one component, and nothing outside its class. The README of `@ispa-tech/element-react` lists the files of each component. |
+| `all.css` | The tokens and every component, for a page that would rather have one file. |
 
 ## Class names
 

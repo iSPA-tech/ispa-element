@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: The average score, the number of reviews and a bar for each star level, optionally acting as a filter.
  * Needs: @ispa-tech/element-css/rating-summary.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -5,7 +7,8 @@
  */
 import { bemClasses, ratingSummaryRecipe } from '@ispa-tech/element-core'
 import { useState, type CSSProperties, type HTMLAttributes } from 'react'
-import { cx, useIspaConfig } from '../config'
+import { useIspaConfig } from '../config'
+import { cx } from '../cx'
 
 export interface IRatingSummaryProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'children'> {
   /** The average score. */

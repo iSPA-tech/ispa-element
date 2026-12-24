@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Short hint that appears beside an element on hover and on keyboard focus.
  * Needs: @ispa-tech/element-css/tooltip.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -6,7 +8,7 @@
 import { anchorTo, bemClasses, tooltipRecipe, type Placement } from '@ispa-tech/element-core'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { cx } from '../config'
+import { cx } from '../cx'
 
 export interface ITooltipProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   /** The element the hint stands beside. */

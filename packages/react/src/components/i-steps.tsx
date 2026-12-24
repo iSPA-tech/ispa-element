@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Row of numbered steps that shows how far a person is in a process, with the finished, current and coming steps told apart.
  * Needs: @ispa-tech/element-css/steps.css and step.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -5,7 +7,8 @@
  */
 import { bemClasses, recipeValue, stepRecipe, stepsRecipe } from '@ispa-tech/element-core'
 import type { HTMLAttributes, ReactNode } from 'react'
-import { cx, useIspaConfig } from '../config'
+import { useIspaConfig } from '../config'
+import { cx } from '../cx'
 
 export interface IStep {
   key?: string

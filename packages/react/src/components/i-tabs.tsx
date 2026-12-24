@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * What it does: Tabs that show one panel at a time; a panel that was shown keeps its state while hidden.
  * Needs: @ispa-tech/element-css/tabs.css, and once per page @ispa-tech/element-css/tokens.css.
@@ -5,7 +7,7 @@
  */
 import { bemClasses, moveIndicator, rovingKeys, tabsRecipe, watchExpressiveMotion, type IndicatorBox } from '@ispa-tech/element-core'
 import { useEffect, useId, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'
-import { cx } from '../config'
+import { cx } from '../cx'
 import { useBrowserLayoutEffect } from '../field'
 
 export interface ITabItem {

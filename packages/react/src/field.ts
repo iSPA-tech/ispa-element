@@ -1,3 +1,5 @@
+'use client'
+
 // What the form controls share: what a form item tells the control inside it, and a few hooks of a native control.
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type Ref, type RefObject } from 'react'
 
