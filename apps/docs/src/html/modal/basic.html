@@ -1,0 +1,168 @@
+<div class="space-y-6 p-6">
+  <section class="space-y-2" aria-labelledby="modal-basic">
+    <h2 id="modal-basic" class="text-sm font-semibold">Rename with OK and Cancel</h2>
+    <p class="text-sm text-ink-muted">OK keeps a spinner while the save runs. Escape, Cancel, the close button and the dark area all cancel.</p>
+    <div class="flex flex-wrap items-center gap-3">
+      <button type="button" class="ispa-button ispa-button--default ispa-button--sm" commandfor="rename" command="show-modal">Rename tag</button>
+      <span class="text-sm text-ink-muted" data-testid="saved">Last result: Nothing yet</span>
+    </div>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="modal-options">
+    <h2 id="modal-options" class="text-sm font-semibold">Centered, no footer, mask that does not close</h2>
+    <div class="flex flex-wrap gap-3">
+      <button type="button" class="ispa-button ispa-button--default ispa-button--sm" commandfor="info" command="show-modal">Centered notice</button>
+      <button type="button" class="ispa-button ispa-button--default ispa-button--sm" commandfor="list" command="show-modal">Pinned dialog</button>
+    </div>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="modal-nested">
+    <h2 id="modal-nested" class="text-sm font-semibold">A modal opened from a modal</h2>
+    <button type="button" class="ispa-button ispa-button--default ispa-button--sm" commandfor="outer" command="show-modal">Open first</button>
+    <p class="text-sm text-ink-muted" data-testid="log">Last event: Nothing yet</p>
+  </section>
+</div>
+
+<ispa-dialog>
+  <dialog id="rename" class="ispa-modal ispa-modal--top" aria-labelledby="rename-title">
+    <div class="ispa-modal__wrap">
+      <div class="ispa-modal__layout ispa-modal__layout--top">
+        <div class="ispa-modal__panel ispa-modal__panel--top" style="width: 520px">
+          <div class="ispa-modal__header">
+            <h2 id="rename-title" class="ispa-modal__title">Rename the tag</h2>
+          </div>
+          <div class="ispa-modal__body">
+            <label class="block text-sm" for="tag-name">Name</label>
+            <span class="ispa-input ispa-input--base ispa-input--default ispa-input--full">
+              <span class="ispa-input__field ispa-input__field--base ispa-input__field--default">
+                <input type="text" class="ispa-input__input" id="tag-name" value="Liturgy">
+              </span>
+            </span>
+          </div>
+          <div class="ispa-modal__footer">
+            <button type="button" class="ispa-button ispa-button--default ispa-button--base" commandfor="rename" command="request-close">Cancel</button>
+            <button type="button" class="ispa-button ispa-button--primary ispa-button--base" id="rename-save">
+              <span class="ispa-button__spinner" aria-hidden="true" hidden></span>
+              Save
+            </button>
+          </div>
+          <!-- Last, so that the first focus goes to the content. -->
+          <button type="button" class="ispa-modal__close" aria-label="Close" commandfor="rename" command="request-close">
+            <svg class="ispa-modal__close-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</ispa-dialog>
+
+<ispa-dialog>
+  <dialog id="info" class="ispa-modal ispa-modal--centered" aria-labelledby="info-title">
+    <div class="ispa-modal__wrap">
+      <div class="ispa-modal__layout ispa-modal__layout--centered">
+        <div class="ispa-modal__panel ispa-modal__panel--centered" style="width: 420px">
+          <div class="ispa-modal__header">
+            <h2 id="info-title" class="ispa-modal__title">Maintenance tonight</h2>
+          </div>
+          <div class="ispa-modal__body">
+            <p>The site is read-only from 22:00 to 23:00.</p>
+          </div>
+          <!-- Last, so that the first focus goes to the content. -->
+          <button type="button" class="ispa-modal__close" aria-label="Close" commandfor="info" command="request-close">
+            <svg class="ispa-modal__close-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</ispa-dialog>
+
+<!-- `closedby="none"`: neither Escape nor the dark area closes it. -->
+<ispa-dialog>
+  <dialog id="list" class="ispa-modal ispa-modal--top" closedby="none" aria-labelledby="list-title">
+    <div class="ispa-modal__wrap">
+      <div class="ispa-modal__layout ispa-modal__layout--top">
+        <div class="ispa-modal__panel ispa-modal__panel--top" style="width: 520px">
+          <div class="ispa-modal__header">
+            <h2 id="list-title" class="ispa-modal__title">Pinned dialog</h2>
+          </div>
+          <div class="ispa-modal__body">
+            <p>Only the Understood button closes this one.</p>
+          </div>
+          <div class="ispa-modal__footer">
+            <button type="button" class="ispa-button ispa-button--default ispa-button--base" commandfor="list" command="request-close">Cancel</button>
+            <button type="button" class="ispa-button ispa-button--primary ispa-button--base" commandfor="list" command="close">Understood</button>
+          </div>
+          <!-- Last, so that the first focus goes to the content. -->
+          <button type="button" class="ispa-modal__close" aria-label="Close" commandfor="list" command="request-close">
+            <svg class="ispa-modal__close-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</ispa-dialog>
+
+<ispa-dialog>
+  <dialog id="outer" class="ispa-modal ispa-modal--top" aria-labelledby="outer-title">
+    <div class="ispa-modal__wrap">
+      <div class="ispa-modal__layout ispa-modal__layout--top">
+        <div class="ispa-modal__panel ispa-modal__panel--top" style="width: 520px">
+          <div class="ispa-modal__header">
+            <h2 id="outer-title" class="ispa-modal__title">First dialog</h2>
+          </div>
+          <div class="ispa-modal__body">
+            <p class="mb-3">The second dialog stacks on top; Escape closes it first.</p>
+            <button type="button" class="ispa-button ispa-button--default ispa-button--sm" commandfor="inner" command="show-modal">Open second</button>
+            <ispa-dialog>
+              <dialog id="inner" class="ispa-modal ispa-modal--top" aria-labelledby="inner-title">
+                <div class="ispa-modal__wrap">
+                  <div class="ispa-modal__layout ispa-modal__layout--top">
+                    <div class="ispa-modal__panel ispa-modal__panel--top" style="width: 520px">
+                      <div class="ispa-modal__header">
+                        <h2 id="inner-title" class="ispa-modal__title">Second dialog</h2>
+                      </div>
+                      <div class="ispa-modal__body">
+                        <p>On top of the first.</p>
+                      </div>
+                      <div class="ispa-modal__footer">
+                        <button type="button" class="ispa-button ispa-button--default ispa-button--base" commandfor="inner" command="request-close">Cancel</button>
+                        <button type="button" class="ispa-button ispa-button--primary ispa-button--base" commandfor="inner" command="close">Done</button>
+                      </div>
+                      <!-- Last, so that the first focus goes to the content. -->
+                      <button type="button" class="ispa-modal__close" aria-label="Close" commandfor="inner" command="request-close">
+                        <svg class="ispa-modal__close-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </dialog>
+            </ispa-dialog>
+          </div>
+          <!-- Last, so that the first focus goes to the content. -->
+          <button type="button" class="ispa-modal__close" aria-label="Close" commandfor="outer" command="request-close">
+            <svg class="ispa-modal__close-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</ispa-dialog>
+<script>
+  {
+    const dialog = document.getElementById('rename')
+    const save = document.getElementById('rename-save')
+    // The browser sends `cancel` for Escape, for `request-close` and, through <ispa-dialog>, for a press on the dark area.
+    dialog.addEventListener('cancel', () => (document.querySelector('[data-testid="log"]').textContent = 'Last event: Rename cancelled'))
+    save.addEventListener('click', async () => {
+      const spinner = save.querySelector('.ispa-button__spinner')
+      for (const name of ['aria-busy', 'aria-disabled']) save.setAttribute(name, 'true')
+      spinner.hidden = false
+      await new Promise((resolve) => setTimeout(resolve, 600))
+      for (const name of ['aria-busy', 'aria-disabled']) save.removeAttribute(name)
+      spinner.hidden = true
+      document.querySelector('[data-testid="saved"]').textContent = `Last result: Saved ${document.getElementById('tag-name').value}`
+      dialog.close()
+    })
+  }
+</script>

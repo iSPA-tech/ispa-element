@@ -40,6 +40,9 @@ importers:
       '@ispa-tech/element-css':
         specifier: workspace:*
         version: link:../../packages/css
+      '@ispa-tech/element-html':
+        specifier: workspace:*
+        version: link:../../packages/html
       '@ispa-tech/element-react':
         specifier: workspace:*
         version: link:../../packages/react
@@ -192,6 +195,27 @@ importers:
       '@types/node':
         specifier: ^24.0.0
         version: 24.19.5
+
+  packages/html:
+    devDependencies:
+      '@ispa-tech/element-core':
+        specifier: workspace:*
+        version: link:../core
+      '@ispa-tech/element-css':
+        specifier: workspace:*
+        version: link:../css
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.5
+      jsdom:
+        specifier: ^27.0.0
+        version: 27.4.0
+      lightningcss:
+        specifier: ^1.33.0
+        version: 1.33.0
+      vite:
+        specifier: ^8.4.2
+        version: 8.4.2(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1)
 
   packages/react:
     dependencies:

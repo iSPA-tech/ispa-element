@@ -1,0 +1,43 @@
+{
+  "name": "@ispa-tech/element-html",
+  "version": "2026.12.11",
+  "private": true,
+  "description": "iSPA Element for plain HTML: one stylesheet and one script, no framework and no build step.",
+  "license": "MIT",
+  "type": "module",
+  "files": [
+    "dist",
+    "!dist/demo.html"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./element.css": "./dist/element.css"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": "./dist/element.js",
+      "./element.js": "./dist/element.js",
+      "./element.iife.js": "./dist/element.iife.js",
+      "./element.css": "./dist/element.css"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iSPA-tech/ispa-element.git",
+    "directory": "packages/html"
+  },
+  "scripts": {
+    "build": "vite build && node scripts/build-css.ts && node scripts/build-demo.ts",
+    "test": "vitest run",
+    "lint": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@ispa-tech/element-core": "workspace:*",
+    "@ispa-tech/element-css": "workspace:*",
+    "@types/node": "^24.0.0",
+    "jsdom": "^27.0.0",
+    "lightningcss": "^1.33.0",
+    "vite": "^8.4.2"
+  }
+}

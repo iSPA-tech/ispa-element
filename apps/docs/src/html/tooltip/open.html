@@ -1,0 +1,8 @@
+<div class="p-6">
+  <!-- A fixed anchor: the tooltip stands in the same place on a page with and without Tailwind. -->
+  <ispa-tooltip placement="bottom-start">
+    <div style="position: fixed; left: 24px; top: 24px; width: 80px; height: 32px"></div>
+    <div class="ispa-tooltip" role="tooltip" popover="manual" data-gate-target>Copy the link to this post</div>
+  </ispa-tooltip>
+</div>
+<script>document.querySelector('ispa-tooltip').show()</script>

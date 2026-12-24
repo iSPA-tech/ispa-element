@@ -1,0 +1,12 @@
+<div class="space-y-4 p-6">
+  <p class="text-sm text-ink-muted">
+    With <code>to</code> the button renders a link. This page has no router, so it falls back to a plain anchor.
+  </p>
+  <div class="flex flex-wrap items-center gap-2">
+    <a class="ispa-button ispa-button--default ispa-button--sm" href="/?example=button/variants" data-gate-target>Link from "to"</a>
+    <a class="ispa-button ispa-button--primary ispa-button--sm" href="/?example=button/loading" data-gate-target>Anchor with href</a>
+    <a class="ispa-button ispa-button--ghost ispa-button--sm" href="/?example=button/variants" data-gate-target><svg class="ispa-button__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z"/></svg> Ghost link</a>
+    <!-- A link is disabled by leaving out its address. -->
+    <a class="ispa-button ispa-button--default ispa-button--sm" role="link" aria-disabled="true" data-gate-target>Disabled link</a>
+  </div>
+</div>

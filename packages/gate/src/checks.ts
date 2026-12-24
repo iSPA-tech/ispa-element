@@ -3,9 +3,12 @@ import { expect, type Page } from '@playwright/test'
 
 export type GateAction = (page: Page) => Promise<void>
 
-export type Adapter = 'vue' | 'blade' | 'react'
-/** Which examples the run checks: the Vue ones in the docs app, the Blade ones rendered to static pages, or the React ones. */
-export const adapter: Adapter = process.env.GATE_ADAPTER === 'blade' || process.env.GATE_ADAPTER === 'react' ? process.env.GATE_ADAPTER : 'vue'
+const ADAPTERS = ['vue', 'blade', 'react', 'html'] as const
+export type Adapter = (typeof ADAPTERS)[number]
+/** Which examples the run checks: the Vue ones in the docs app, the Blade ones rendered to static pages, the React ones, or the plain HTML ones. */
+export const adapter: Adapter = ADAPTERS.find((name) => name === process.env.GATE_ADAPTER) ?? 'vue'
+/** React and plain HTML use the compiled CSS, from the recipes that Vue reads too. */
+export const compiled = adapter === 'react' || adapter === 'html'
 
 /**
  * GATE_PRESET=expressive runs every check with data-motion="expressive" and data-look="expressive" on <html>
@@ -27,9 +30,10 @@ const pages: Record<Adapter, (example: string) => string> = {
   vue: (example) => `/?example=${example}&`,
   blade: (example) => `/blade/${example}.html?`,
   react: (example) => `/react.html?example=${example}&`,
+  html: (example) => `/html.html?example=${example}&`,
 }
 
-/** `hostile` is for React only: the example on a page without Tailwind, under the base styles of a host theme. */
+/** `hostile` is for the compiled CSS only: the example on a page without Tailwind, under the base styles of a host theme. */
 export const exampleUrl = (example: string, theme: 'light' | 'dark' = 'light', hostile = false) =>
   `${pages[adapter](example)}theme=${theme}&motion=${preset}${look}&dir=ltr${hostile ? '&hostile=1' : ''}`
 
@@ -108,8 +112,10 @@ export async function checkKeyboard(page: Page, example: string) {
     }
     return stops
   })
+  // An open dialog has the focus on its first stop already.
+  const inFirst = await page.evaluate(() => document.activeElement !== document.body && document.querySelector('[data-example-root]')!.contains(document.activeElement))
   for (let i = 0; i < count; i++) {
-    await page.keyboard.press('Tab')
+    if (i > 0 || !inFirst) await page.keyboard.press('Tab')
     const result = await page.evaluate(() => {
       const el = document.activeElement
       const root = document.querySelector('[data-example-root]')
@@ -117,7 +123,7 @@ export async function checkKeyboard(page: Page, example: string) {
       // A text field draws its focus ring on the box around the input (prefix, suffix and buttons sit inside
       // it): the box is marked with data-focus-ring, and the indicator is looked for there.
       // A composite item (a tree item that holds its children) draws the ring on its own row: `:scope > [data-focus-ring]`.
-      const s = getComputedStyle(el.closest('[data-focus-ring]') ?? el.querySelector(':scope > [data-focus-ring]') ?? el)
+      const s = getComputedStyle(el.closest('[data-focus-ring], .ispa-input__field') ?? el.querySelector(':scope > [data-focus-ring]') ?? el)
       return {
         inside: true,
         visible: (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0) || s.boxShadow !== 'none',

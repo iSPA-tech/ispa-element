@@ -3,17 +3,17 @@ import path from 'node:path'
 import { test } from '@playwright/test'
 import { listContracts } from '@ispa-tech/element-contracts'
 import {
-  adapter, checkAxe, checkHostile, checkKeyboard, checkNarrow, checkNoConsoleErrors, checkReducedMotion, checkTheme, parity, preset, type GateAction,
+  adapter, compiled, checkAxe, checkHostile, checkKeyboard, checkNarrow, checkNoConsoleErrors, checkReducedMotion, checkTheme, parity, preset, type GateAction,
 } from './checks.ts'
 
 const here = import.meta.dirname
 // Vue examples are components of the docs app; Blade examples are rendered to static pages before the run
-// (`pnpm gate:blade`); React examples are components of the page react.html (`pnpm gate:react`). All keep their scripted
-// actions in `<name>.gate.ts` next to the example.
-const [folder, extension] = { vue: ['examples', '.vue'], blade: ['blade', '.blade.php'], react: ['react', '.tsx'] }[adapter] as [string, string]
+// (`pnpm gate:blade`); React examples are components of the page react.html (`pnpm gate:react`); plain HTML examples are the
+// content of the page html.html (`pnpm gate:html`). All keep their scripted actions in `<name>.gate.ts` next to the example.
+const [folder, extension] = { vue: ['examples', '.vue'], blade: ['blade', '.blade.php'], react: ['react', '.tsx'], html: ['html', '.html'] }[adapter] as [string, string]
 const examplesDir = path.resolve(here, '../../../apps/docs/src', folder)
-// React draws from the same recipes as Vue, so its parity run compares with the Vue pictures.
-const baseline = adapter === 'react' ? 'vue' : adapter
+// The compiled CSS comes from the recipes of Vue, so its parity run compares with the Vue pictures.
+const baseline = compiled ? 'vue' : adapter
 const outDir = path.resolve(here, preset === 'expressive' ? '../output/expressive' : '../output')
 mkdirSync(outDir, { recursive: true })
 
@@ -33,11 +33,11 @@ for (const contract of listContracts().filter((c) => c.status !== 'planned')) {
   const dir = path.join(examplesDir, contract.id)
   const names = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(extension)).map((f) => f.slice(0, -extension.length)) : []
   // The `hostile` check looks at what an example marks. A panel is marked in an example of its own that shows it open.
-  const marked = adapter === 'react' ? names.filter((name) => readFileSync(path.join(dir, `${name}.tsx`), 'utf8').includes('data-gate-target')) : []
-  if (names.length && adapter === 'react' && !marked.length) throw new Error(`no React example of ${contract.id} marks a [data-gate-target]`)
+  const marked = compiled ? names.filter((name) => readFileSync(path.join(dir, `${name}${extension}`), 'utf8').includes('data-gate-target')) : []
+  if (names.length && compiled && !marked.length) throw new Error(`no ${adapter} example of ${contract.id} marks a [data-gate-target]`)
   for (const name of names) {
-    // An example that only React has is not compared with a Vue picture.
-    if (adapter === 'react' && parity && !existsSync(path.join(examplesDir, '../examples', contract.id, `${name}.vue`))) continue
+    // An example that Vue does not have is not compared with a Vue picture.
+    if (compiled && parity && !existsSync(path.join(examplesDir, '../examples', contract.id, `${name}.vue`))) continue
     const example = `${contract.id}/${name}`
     test.describe(example, () => {
       test.beforeEach(async ({ page }) => {

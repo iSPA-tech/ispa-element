@@ -15,6 +15,7 @@
   },
   "devDependencies": {
     "@ispa-tech/element-css": "workspace:*",
+    "@ispa-tech/element-html": "workspace:*",
     "@ispa-tech/element-react": "workspace:*",
     "@mdi/js": "^7.4.47",
     "@playwright/test": "^1.66.0",

@@ -1,0 +1,21 @@
+/* What plain HTML needs next to the compiled components: native elements that stand in for a part, and the tags of this package. */
+
+/* The tags add behaviour and no box. A page without the script shows the same. */
+:where(ispa-dialog, ispa-popover, ispa-tooltip) { display: contents; }
+
+/* A component sets its own `display`, which would win over the attribute. */
+:is([class^="ispa-"], [class*=" ispa-"])[hidden] { display: none; }
+
+/* What a browser puts on `[popover]`: the panel is placed beside its trigger, and takes nothing from the text around it. */
+:where(.ispa-popover[popover], .ispa-tooltip[popover]) { right: auto; bottom: auto; margin: 0; border: 0; overflow: visible; letter-spacing: normal; line-height: 1.5; text-align: start; text-transform: none; white-space: normal; cursor: auto; }
+
+/* A collapse is made of `<details>`: the summary is the header, and the open state is its own. */
+.ispa-collapse__header { list-style: none; }
+.ispa-collapse__header::-webkit-details-marker { display: none; }
+.ispa-collapse__header:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.ispa-collapse__panel[open] > .ispa-collapse__header .ispa-collapse__arrow { rotate: 90deg; }
+
+/* The clear button is there while the field has a value. The field needs a placeholder for this; one space is enough. */
+.ispa-input__input:placeholder-shown ~ .ispa-input__clear { display: none; }
+/* The line through the eye goes away while the password is shown. */
+.ispa-input__visibility[aria-pressed="true"] path:last-child { display: none; }

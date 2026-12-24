@@ -1,0 +1,142 @@
+<div class="max-w-xl space-y-6 p-6">
+  <section class="space-y-2" aria-labelledby="input-basic">
+    <h2 id="input-basic" class="text-sm font-semibold">Text, with clear and count</h2>
+    <!-- The clear button is hidden while the placeholder shows, so a field with one has a placeholder: a space is enough. -->
+    <span class="ispa-input ispa-input--base ispa-input--default ispa-input--full">
+      <span class="ispa-input__field ispa-input__field--base ispa-input__field--default">
+        <input type="text" class="ispa-input__input" value="Nguyễn Văn An" placeholder=" " maxlength="60" aria-label="Full name" data-testid="name">
+        <button type="button" tabindex="-1" class="ispa-input__clear" aria-label="Clear">
+          <svg class="ispa-input__clear-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/></svg>
+        </button>
+        <span class="ispa-input__count">13 / 60</span>
+      </span>
+    </span>
+    <span class="ispa-input ispa-input--base ispa-input--default ispa-input--full">
+      <span class="ispa-input__field ispa-input__field--base ispa-input__field--default">
+        <input type="email" class="ispa-input__input" placeholder="name@example.com" aria-label="Email" autocomplete="off">
+      </span>
+    </span>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="input-password">
+    <h2 id="input-password" class="text-sm font-semibold">Password and search</h2>
+    <span class="ispa-input ispa-input--base ispa-input--default ispa-input--full">
+      <span class="ispa-input__field ispa-input__field--base ispa-input__field--default">
+        <input type="password" class="ispa-input__input" value="correct horse" aria-label="Password" autocomplete="new-password" data-testid="password">
+        <button type="button" class="ispa-input__visibility" aria-label="Show password" aria-pressed="false">
+          <svg class="ispa-input__visibility-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"/><circle cx="10" cy="10" r="2.25"/><path d="M3.5 3.5l13 13"/></svg>
+        </button>
+      </span>
+    </span>
+    <span class="ispa-input ispa-input--base ispa-input--default ispa-input--full ispa-input--joined-end">
+      <span class="ispa-input__field ispa-input__field--base ispa-input__field--default ispa-input__field--joined-end">
+        <input type="text" class="ispa-input__input" placeholder="Search posts" aria-label="Search posts" data-testid="search">
+        <button type="button" tabindex="-1" class="ispa-input__clear" aria-label="Clear">
+          <svg class="ispa-input__clear-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/></svg>
+        </button>
+      </span>
+      <button type="button" tabindex="-1" class="ispa-input__search" aria-label="Search">
+        <svg class="ispa-input__search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.25"/><path d="M13 13l4 4"/></svg>
+      </button>
+    </span>
+    <p class="text-sm text-ink-muted" data-testid="searched">Searched: </p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="input-addons">
+    <h2 id="input-addons" class="text-sm font-semibold">Prefix, suffix and addons</h2>
+    <span class="ispa-input ispa-input--base ispa-input--default ispa-input--full ispa-input--joined-start ispa-input--joined-end">
+      <span class="ispa-input__addon-before ispa-input__addon-before--base">https://</span>
+      <span class="ispa-input__field ispa-input__field--base ispa-input__field--default ispa-input__field--joined-start ispa-input__field--joined-end">
+        <input type="text" class="ispa-input__input" value="truongmoi" aria-label="Site address">
+      </span>
+      <span class="ispa-input__addon-after ispa-input__addon-after--base">.vn</span>
+    </span>
+    <span class="ispa-input ispa-input--base ispa-input--default ispa-input--full">
+      <span class="ispa-input__field ispa-input__field--base ispa-input__field--default">
+        <span class="ispa-input__prefix">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,5.5A3.5,3.5 0 0,1 15.5,9A3.5,3.5 0 0,1 12,12.5A3.5,3.5 0 0,1 8.5,9A3.5,3.5 0 0,1 12,5.5M5,8C5.56,8 6.08,8.15 6.53,8.42C6.38,9.85 6.8,11.27 7.66,12.38C7.16,13.34 6.16,14 5,14A3,3 0 0,1 2,11A3,3 0 0,1 5,8M19,8A3,3 0 0,1 22,11A3,3 0 0,1 19,14C17.84,14 16.84,13.34 16.34,12.38C17.2,11.27 17.62,9.85 17.47,8.42C17.92,8.15 18.44,8 19,8M5.5,18.25C5.5,16.18 8.41,14.5 12,14.5C15.59,14.5 18.5,16.18 18.5,18.25V20H5.5V18.25M0,20V18.5C0,17.11 1.89,15.94 4.45,15.6C3.86,16.28 3.5,17.22 3.5,18.25V20H0M24,20H20.5V18.25C20.5,17.22 20.14,16.28 19.55,15.6C22.11,15.94 24,17.11 24,18.5V20Z"/></svg>
+        </span>
+        <input type="text" class="ispa-input__input" value="Xin chào 👋" aria-label="Short bio">
+        <span class="ispa-input__count">10</span>
+        <span class="ispa-input__suffix"><span class="text-xs">optional</span></span>
+      </span>
+    </span>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="input-states">
+    <h2 id="input-states" class="text-sm font-semibold">States</h2>
+    <span class="ispa-input ispa-input--base ispa-input--default ispa-input--full">
+      <span class="ispa-input__field ispa-input__field--base ispa-input__field--default">
+        <input type="text" class="ispa-input__input" value="Cannot edit" disabled aria-label="Disabled">
+      </span>
+    </span>
+    <span class="ispa-input ispa-input--base ispa-input--default ispa-input--full">
+      <span class="ispa-input__field ispa-input__field--base ispa-input__field--default">
+        <input type="text" class="ispa-input__input" value="Read only" readonly aria-label="Read only">
+      </span>
+    </span>
+    <span class="ispa-input ispa-input--base ispa-input--default ispa-input--full">
+      <span class="ispa-input__field ispa-input__field--base ispa-input__field--default">
+        <input type="text" class="ispa-input__input" value="not-an-email" aria-label="With an error" aria-invalid="true" aria-describedby="input-error">
+      </span>
+    </span>
+    <p id="input-error" class="text-xs text-danger-ink">Enter a valid email address.</p>
+    <span class="ispa-input ispa-input--base ispa-input--warning ispa-input--full">
+      <span class="ispa-input__field ispa-input__field--base ispa-input__field--warning">
+        <input type="text" class="ispa-input__input" value="Almost full" aria-label="With a warning">
+      </span>
+    </span>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="input-sizes">
+    <h2 id="input-sizes" class="text-sm font-semibold">Sizes, level with the buttons</h2>
+    <div class="flex items-center gap-2" data-row="xs">
+      <span class="ispa-input ispa-input--xs ispa-input--default" style="width: 160px">
+        <span class="ispa-input__field ispa-input__field--xs ispa-input__field--default">
+          <input type="text" class="ispa-input__input" value="xs" aria-label="Size xs">
+        </span>
+      </span>
+      <button type="button" class="ispa-button ispa-button--primary ispa-button--xs">Save</button>
+    </div>
+    <div class="flex items-center gap-2" data-row="sm">
+      <span class="ispa-input ispa-input--sm ispa-input--default" style="width: 160px">
+        <span class="ispa-input__field ispa-input__field--sm ispa-input__field--default">
+          <input type="text" class="ispa-input__input" value="sm" aria-label="Size sm">
+        </span>
+      </span>
+      <button type="button" class="ispa-button ispa-button--primary ispa-button--sm">Save</button>
+    </div>
+    <div class="flex items-center gap-2" data-row="base">
+      <span class="ispa-input ispa-input--base ispa-input--default" style="width: 160px">
+        <span class="ispa-input__field ispa-input__field--base ispa-input__field--default">
+          <input type="text" class="ispa-input__input" value="base" aria-label="Size base">
+        </span>
+      </span>
+      <button type="button" class="ispa-button ispa-button--primary ispa-button--base">Save</button>
+    </div>
+    <div class="flex items-center gap-2" data-row="md">
+      <span class="ispa-input ispa-input--md ispa-input--default" style="width: 160px">
+        <span class="ispa-input__field ispa-input__field--md ispa-input__field--default">
+          <input type="text" class="ispa-input__input" value="md" aria-label="Size md">
+        </span>
+      </span>
+      <button type="button" class="ispa-button ispa-button--primary ispa-button--md">Save</button>
+    </div>
+    <div class="flex items-center gap-2" data-row="lg">
+      <span class="ispa-input ispa-input--lg ispa-input--default" style="width: 160px">
+        <span class="ispa-input__field ispa-input__field--lg ispa-input__field--default">
+          <input type="text" class="ispa-input__input" value="lg" aria-label="Size lg">
+        </span>
+      </span>
+      <button type="button" class="ispa-button ispa-button--primary ispa-button--lg">Save</button>
+    </div>
+  </section>
+</div>
+<script>
+  {
+    const search = document.querySelector('[data-testid="search"]')
+    const show = () => (document.querySelector('[data-testid="searched"]').textContent = `Searched: ${search.value}`)
+    search.addEventListener('keydown', (event) => event.key === 'Enter' && show())
+    document.querySelector('.ispa-input__search').addEventListener('click', show)
+  }
+</script>
