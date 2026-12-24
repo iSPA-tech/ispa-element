@@ -11,7 +11,7 @@
  * consequence, and a link to where it is handled. Rows with a count of zero are not shown; the panel hides when
  * nothing is left. Danger rows come first, then by count (stable), capped at `max`.
  */
-import { safeHref } from '@ispa-tech/element-core'
+import { attentionStripRecipe, recipeClasses, safeHref } from '@ispa-tech/element-core'
 import { computed, useId, type PropType } from 'vue'
 import { useRouterLink } from '../composables/router-link'
 import { useIspaConfig } from '../config'
@@ -69,6 +69,11 @@ const weight = (item: AttentionItem) => (isFlag(item) ? 1 : Number(item.count) |
 /** Row tone: explicit `danger`, otherwise warning. */
 const toneOf = (item: AttentionItem) => (item.tone === 'danger' ? 'danger' : 'warning')
 
+const classes = recipeClasses(attentionStripRecipe).parts
+const rootClass = recipeClasses(attentionStripRecipe, { tone: false, look: false }).root
+/** The parts of one row, by its tone and the look of its action. */
+const rowClasses = (item: AttentionItem) => recipeClasses(attentionStripRecipe, { tone: toneOf(item), look: item.primary ? 'primary' : 'secondary' }).parts
+
 /** Rows that need an operator: danger first, then by count (descending, stable), capped; zero counts are not shown. */
 const visibleItems = computed(() =>
   (props.items || [])
@@ -88,42 +93,40 @@ const visibleItems = computed(() =>
 <template>
   <section
     v-if="visibleItems.length"
-    class="overflow-hidden rounded-xl border border-border bg-surface"
+    :class="rootClass"
     :aria-labelledby="titleId"
     data-testid="attention-panel"
   >
-    <header class="flex items-center gap-2 border-b border-border px-4 py-2.5 text-sm font-semibold text-ink">
-      <span :id="titleId">{{ config.t(KEY + 'title', 'Needs attention') }}</span>
-      <span class="rounded-full bg-warning-soft px-2 text-xs font-medium tabular-nums text-warning-ink">
+    <header :class="classes.header">
+      <span :id="titleId" :class="classes.title || undefined">{{ config.t(KEY + 'title', 'Needs attention') }}</span>
+      <span :class="classes.total">
         {{ visibleItems.length }}
       </span>
     </header>
-    <div role="list" class="divide-y divide-border">
+    <div role="list" :class="classes.list">
       <div
         v-for="item in visibleItems"
         :key="item.key"
         role="listitem"
-        class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3"
+        :class="classes.row"
         :data-tone="toneOf(item)"
       >
         <span
-          class="grid h-7 min-w-7 place-items-center rounded-lg px-1.5 text-sm font-semibold tabular-nums"
-          :class="toneOf(item) === 'danger' ? 'bg-danger-soft text-danger-ink' : 'bg-warning-soft text-warning-ink'"
+          :class="rowClasses(item).count"
           data-testid="attention-count"
         >
           {{ isFlag(item) ? '!' : item.count }}
         </span>
-        <div class="min-w-0">
-          <div class="text-sm font-medium text-ink">
+        <div :class="classes.body">
+          <div :class="classes.label">
             {{ item.label || config.t(KEY + item.key, inWords(item.key)) }}
           </div>
-          <div v-if="item.description" class="mt-0.5 text-xs leading-5 text-ink-muted">{{ item.description }}</div>
+          <div v-if="item.description" :class="classes.description">{{ item.description }}</div>
         </div>
         <component
           :is="routerLink ?? 'a'"
           v-bind="linkBindings(item)"
-          class="inline-flex h-7 items-center whitespace-nowrap rounded-md px-2.5 text-xs font-semibold no-underline"
-          :class="item.primary ? 'bg-primary text-on-primary hover:bg-primary-hover' : 'border border-border-strong bg-surface text-ink hover:bg-surface-hover'"
+          :class="rowClasses(item).action"
           data-testid="attention-action"
         >
           {{ item.action || config.t(KEY + 'open', 'Handle') }}

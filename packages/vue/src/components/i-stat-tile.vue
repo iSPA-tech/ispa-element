@@ -11,7 +11,7 @@
  * Neutral by default; colour appears only when the figure needs attention (a dot for warning/danger, the badge chip).
  * Inside `i-stat-strip` it drops its own border and radius. Colours come from design tokens only.
  */
-import { safeHref } from '@ispa-tech/element-core'
+import { formatStat, recipeClasses, safeHref, splitStatUnit, statDelta, statDeltaText, statTileRecipe } from '@ispa-tech/element-core'
 import { computed, getCurrentInstance, inject, ref, useAttrs, type Component, type ComponentPublicInstance, type PropType } from 'vue'
 import { useCountUp } from '../composables/count-up'
 import { useExpressiveMotion } from '../composables/expressive'
@@ -106,33 +106,10 @@ const inStrip = inject('iStatStrip', false)
 const hasSpark = computed(() => !!chart && Array.isArray(props.spark) && props.spark.some((v) => Number(v) > 0))
 
 const isZero = computed(() => numeric.value === 0)
-const valueToneClass = computed(() => {
-  if (!props.valueTone || isZero.value) return ''
-  return { success: 'text-success-ink', warning: 'text-warning-ink', danger: 'text-danger-ink' }[props.valueTone] || ''
-})
 
-// Attention dot beside the label: only for figures that need someone. A zero count is never a warning: pages often
-// derive the tone from a threshold that a 0 also matches.
-const dotClass = computed(() =>
-  isZero.value ? '' : ({ warning: 'bg-warning', danger: 'bg-danger' } as Record<string, string>)[props.tone] || '',
-)
-const badgeClass = computed(
-  () =>
-    (
-      {
-        success: 'bg-success-soft text-success-ink',
-        warning: 'bg-warning-soft text-warning-ink',
-        danger: 'bg-danger-soft text-danger-ink',
-        info: 'bg-info-soft text-info-ink',
-      } as Record<string, string>
-    )[props.tone] || 'bg-surface-sunken text-ink-muted',
-)
 /** Meter fill clamped to 0-100, or null when no meter is requested. */
 const meterPercent = computed(() =>
   typeof props.meter === 'number' && Number.isFinite(props.meter) ? Math.min(100, Math.max(0, props.meter)) : null,
-)
-const meterClass = computed(
-  () => ({ warning: 'bg-warning', danger: 'bg-danger' } as Record<string, string>)[props.tone] || 'bg-primary',
 )
 
 const localeTag = computed(() => config.locale())
@@ -147,17 +124,8 @@ const numeric = computed(() => {
 /** Format a number for the active locale; compact notation applies from one million up. */
 function formatValue(n: number | null, compact: boolean): string {
   if (n === null) return String(props.value ?? '-')
-  if (props.format === 'percent') {
-    return new Intl.NumberFormat(localeTag.value, { maximumFractionDigits: 1 }).format(n) + '%'
-  }
-  const useCompact = compact && Math.abs(n) >= 1_000_000
-  const options: Intl.NumberFormatOptions = useCompact
-    ? { notation: 'compact', maximumFractionDigits: 1 }
-    : { maximumFractionDigits: props.format === 'number' ? props.fractionDigits : 0 }
-  if (props.format === 'currency') {
-    return new Intl.NumberFormat(localeTag.value, { style: 'currency', currency: props.currency, ...options }).format(n)
-  }
-  return new Intl.NumberFormat(localeTag.value, options).format(n)
+  const { format, fractionDigits, currency } = props
+  return formatStat(n, { locale: localeTag.value, format, fractionDigits, currency }, compact)
 }
 
 // Count-up on value change (never on first render). The root may be a component (RouterLink), so its element is
@@ -186,12 +154,7 @@ const displayValue = computed(() =>
 )
 
 /** Split the shown value into the figure and a muted unit (currency symbol or %). */
-const valueParts = computed(() => {
-  const text = displayValue.value
-  const match = text.match(/^(.*?)\s*(₫|%|VND|đ)$/u) || text.match(/^(₫|\$|€)\s*(.*)$/u)
-  if (!match) return { main: text, unit: '' }
-  return /^(₫|\$|€)$/u.test(match[1]!) ? { main: match[2]!, unit: match[1]! } : { main: match[1]!, unit: match[2]! }
-})
+const valueParts = computed(() => splitStatUnit(displayValue.value))
 /** Full, never-compacted value for the title attribute. */
 const fullValue = computed(() => {
   const full = formatValue(numeric.value, false)
@@ -199,32 +162,33 @@ const fullValue = computed(() => {
 })
 
 /** Effective change in percent: the `delta` prop, else derived from `previous`, else null. */
-const effectiveDelta = computed(() => {
-  // Rounded to the one decimal shown first, so a change that reads 0% has no sign, arrow or colour.
-  const round = (n: number) => (Math.sign(n) * Math.round(Math.abs(n) * 10)) / 10
-  if (typeof props.delta === 'number' && Number.isFinite(props.delta)) return round(props.delta)
-  const current = numeric.value
-  if (typeof props.previous === 'number' && Number.isFinite(props.previous) && props.previous > 0 && current !== null && Number.isFinite(current)) {
-    return round(((current - props.previous) / props.previous) * 100)
-  }
-  return null
-})
+const effectiveDelta = computed(() => statDelta(numeric.value, props.delta, props.previous))
 
 const deltaIcon = computed(() => {
   const d = effectiveDelta.value ?? 0
   return d > 0 ? 'arrow-up' : d < 0 ? 'arrow-down' : ''
 })
-const deltaClass = computed(() => {
+// `delta-up`, `delta-down` and `delta-flat` are also classes on the pill.
+const deltaKind = computed(() => {
   const d = effectiveDelta.value ?? 0
-  if (d === 0) return 'bg-surface-sunken text-ink-muted delta-flat'
-  const good = props.reverse ? d < 0 : d > 0
-  return good ? 'bg-success-soft text-success-ink delta-up' : 'bg-danger-soft text-danger-ink delta-down'
+  if (d === 0) return 'delta-flat'
+  return (props.reverse ? d < 0 : d > 0) ? 'delta-up' : 'delta-down'
 })
-const deltaText = computed(() => {
-  const d = effectiveDelta.value ?? 0
-  const sign = d > 0 ? '+' : d < 0 ? '-' : ''
-  return `${sign}${new Intl.NumberFormat(localeTag.value, { maximumFractionDigits: 1 }).format(Math.abs(d))}%`
-})
+const deltaText = computed(() => statDeltaText(effectiveDelta.value ?? 0, localeTag.value))
+
+// Attention dot beside the label: only for figures that need someone. A zero count is never a warning: pages often
+// derive the tone from a threshold that a 0 also matches.
+const hasDot = computed(() => !isZero.value && (props.tone === 'warning' || props.tone === 'danger'))
+
+const classes = computed(() =>
+  recipeClasses(statTileRecipe, {
+    frame: inStrip ? 'cell' : 'card',
+    element: props.to ? 'link' : isButton.value ? 'button' : 'static',
+    tone: props.tone,
+    value: !props.valueTone || isZero.value ? 'ink' : `value-${props.valueTone}`,
+    delta: deltaKind.value,
+  }),
+)
 </script>
 
 <template>
@@ -232,50 +196,44 @@ const deltaText = computed(() => {
     :is="rootTag"
     ref="rootRef"
     v-bind="rootBindings"
-    class="i-stat-tile flex min-w-0 flex-col gap-1.5 bg-surface p-3.5 no-underline"
-    :class="[
-      inStrip ? 'rounded-none shadow-[1px_0_0_0_var(--color-border),0_1px_0_0_var(--color-border)]' : 'rounded-lg border border-border',
-      to || isButton ? 'hover:bg-surface-hover transition-colors' : '',
-      isButton ? 'w-full text-left cursor-pointer' : '',
-    ]"
+    class="i-stat-tile"
+    :class="classes.root"
     :data-tone="tone"
     data-testid="stat-tile"
   >
     <!-- Label: sentence case, up to two lines; a dot only when the value needs attention (warning/danger). -->
-    <div class="flex min-w-0 items-start gap-1.5">
-      <span v-if="dotClass" class="mt-[7px] size-1.5 shrink-0 rounded-full" :class="dotClass" data-testid="stat-tile-dot" />
-      <span class="line-clamp-2 text-[13px] leading-5 text-ink-muted" :title="label">{{ label }}</span>
+    <div :class="classes.parts.head">
+      <span v-if="hasDot" :class="classes.parts.dot" data-testid="stat-tile-dot" />
+      <span :class="classes.parts.label" :title="label">{{ label }}</span>
     </div>
-    <div v-if="loading" data-testid="stat-tile-skeleton" aria-busy="true">
+    <div v-if="loading" :class="classes.parts.skeleton || undefined" data-testid="stat-tile-skeleton" aria-busy="true">
       <!-- motion-reduce: an endless pulse never settles under the tokens clamp; the block is static there. -->
-      <div class="h-7 w-20 rounded-sm bg-surface-sunken animate-pulse motion-reduce:animate-none" />
+      <div :class="classes.parts['skeleton-block']" />
     </div>
     <template v-else>
-      <div class="flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
+      <div :class="classes.parts.row">
         <!-- While a count runs, the visible parts are hidden from assistive technology and the last span holds the final text. -->
-        <span ref="valueEl" class="tabular-nums" :title="fullValue" data-testid="stat-tile-value">
+        <span ref="valueEl" :class="classes.parts.value" :title="fullValue" data-testid="stat-tile-value">
           <span
-            class="text-2xl font-semibold leading-tight"
-            :class="valueToneClass || 'text-ink'"
+            :class="classes.parts.figure"
             :aria-hidden="animating ? 'true' : undefined"
             >{{ valueParts.main }}</span
           >
           <span
             v-if="valueParts.unit"
-            class="ml-0.5 text-sm font-medium text-ink-muted"
+            :class="classes.parts.unit"
             :aria-hidden="animating ? 'true' : undefined"
             >{{ valueParts.unit }}</span
           >
-          <span v-if="animating" class="sr-only" data-testid="stat-tile-value-final">{{ finalValue }}</span>
+          <span v-if="animating" :class="classes.parts.final" data-testid="stat-tile-value-final">{{ finalValue }}</span>
         </span>
-        <span v-if="suffix" class="text-sm font-medium text-ink-faint tabular-nums" data-testid="stat-tile-suffix">{{ suffix }}</span>
+        <span v-if="suffix" :class="classes.parts.suffix" data-testid="stat-tile-suffix">{{ suffix }}</span>
         <span
           v-if="effectiveDelta !== null"
-          class="inline-flex items-center gap-0.5 rounded-sm px-1 py-px text-xs font-medium tabular-nums"
-          :class="deltaClass"
+          :class="[classes.parts.delta, deltaKind]"
           data-testid="stat-tile-delta"
         >
-          <IIcon v-if="deltaIcon" :icon="deltaIcon" class="size-3 shrink-0" aria-hidden="true" />
+          <IIcon v-if="deltaIcon" :icon="deltaIcon" :class="classes.parts['delta-icon']" aria-hidden="true" />
           {{ deltaText }}
         </span>
       </div>
@@ -288,12 +246,12 @@ const deltaText = computed(() => {
         :series="[{ name: label, data: spark }]"
         :first-slot="sparkSlot"
       />
-      <div v-if="meterPercent !== null" class="h-1 overflow-hidden rounded-full bg-border" data-testid="stat-tile-meter">
-        <span class="block h-full rounded-full" :class="meterClass" :style="{ width: meterPercent + '%' }" />
+      <div v-if="meterPercent !== null" :class="classes.parts.meter" data-testid="stat-tile-meter">
+        <span :class="classes.parts.fill" :style="{ width: meterPercent + '%' }" />
       </div>
-      <span v-if="badge" class="self-start rounded-full px-2 py-px text-xs font-medium" :class="badgeClass" data-testid="stat-tile-badge">{{ badge }}</span>
+      <span v-if="badge" :class="classes.parts.badge" data-testid="stat-tile-badge">{{ badge }}</span>
     </template>
-    <div v-if="description || $slots.description" class="text-xs leading-5 text-ink-faint" data-testid="stat-tile-description">
+    <div v-if="description || $slots.description" :class="classes.parts.description" data-testid="stat-tile-description">
       <slot name="description">{{ description }}</slot>
     </div>
   </component>

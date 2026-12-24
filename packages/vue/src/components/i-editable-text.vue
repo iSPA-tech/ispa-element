@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { computed, getCurrentInstance, nextTick, ref, useId, watch } from 'vue'
-import { editOutcome } from '@ispa-tech/element-core'
+import { editableTextRecipe, editOutcome, recipeClasses } from '@ispa-tech/element-core'
 import { useIspaConfig } from '../config'
 
 defineOptions({ name: 'IEditableText' })
@@ -38,6 +38,8 @@ const config = useIspaConfig()
 const instance = getCurrentInstance()
 const text = (key: string, fallback: string) => config.t(`ispa.editable-text.${key}`, fallback)
 const id = useId()
+
+const look = recipeClasses(editableTextRecipe)
 
 const root = ref<HTMLElement | null>(null)
 const field = ref<HTMLInputElement | null>(null)
@@ -152,26 +154,26 @@ function onFocusout(event: FocusEvent) {
 </script>
 
 <template>
-  <div ref="root" class="i-editable-text inline-flex max-w-full flex-col gap-1 data-[state=editing]:w-full data-[state=saving]:w-full" :data-state="state" :aria-busy="state === 'saving' ? 'true' : undefined" @keydown.esc="onEscape">
-    <div v-if="state === 'display'" class="inline-flex max-w-full items-center gap-1">
-      <component :is="tag" class="min-w-0 break-words data-[empty=true]:text-ink-muted" :data-empty="current === ''" data-part="text">{{ current || placeholder }}</component>
+  <div ref="root" class="i-editable-text" :class="look.root" :data-state="state" :aria-busy="state === 'saving' ? 'true' : undefined" @keydown.esc="onEscape">
+    <div v-if="state === 'display'" :class="look.parts.view">
+      <component :is="tag" :class="look.parts.text" :data-empty="current === ''" data-part="text">{{ current || placeholder }}</component>
       <button
         ref="pencil"
         type="button"
-        class="grid size-9 shrink-0 place-items-center rounded-md text-ink-muted hover:bg-surface-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        :class="look.parts.edit"
         :aria-label="editName"
         data-part="edit"
         @click="start"
       >
-        <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M2.695 14.763l-1.262 3.154a.5.5 0 00.65.65l3.155-1.262a4 4 0 001.343-.885L17.5 5.5a2.121 2.121 0 00-3-3L3.58 13.42a4 4 0 00-.885 1.343z" /></svg>
+        <svg :class="look.parts.icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M2.695 14.763l-1.262 3.154a.5.5 0 00.65.65l3.155-1.262a4 4 0 001.343-.885L17.5 5.5a2.121 2.121 0 00-3-3L3.58 13.42a4 4 0 00-.885 1.343z" /></svg>
       </button>
     </div>
-    <div v-else class="flex w-full items-center gap-1">
+    <div v-else :class="look.parts.row">
       <input
         ref="field"
         v-model="draft"
         type="text"
-        class="h-9 w-0 min-w-0 flex-1 rounded-md bg-surface px-2 text-ink inset-ring inset-ring-border-strong focus-visible:outline-2 focus-visible:outline-focus read-only:bg-surface-sunken aria-invalid:inset-ring-danger"
+        :class="look.parts.input"
         :aria-label="label"
         :placeholder="placeholder || undefined"
         :maxlength="maxlength > 0 ? maxlength : undefined"
@@ -184,29 +186,29 @@ function onFocusout(event: FocusEvent) {
       />
       <button
         type="button"
-        class="grid size-9 shrink-0 place-items-center rounded-md bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-disabled:cursor-default aria-disabled:hover:bg-primary"
+        :class="look.parts.save"
         :aria-label="text('save', 'Save')"
         :aria-disabled="state === 'saving' ? 'true' : undefined"
         data-part="save"
         @mousedown.prevent
         @click="commit()"
       >
-        <svg v-if="state === 'saving'" class="size-4 animate-spin motion-reduce:animate-none" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-opacity=".25" stroke-width="2" /><path d="M17 10a7 7 0 00-7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
-        <svg v-else class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" /></svg>
+        <svg v-if="state === 'saving'" :class="look.parts.spinner" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-opacity=".25" stroke-width="2" /><path d="M17 10a7 7 0 00-7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        <svg v-else :class="look.parts.icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" /></svg>
       </button>
       <button
         type="button"
-        class="grid size-9 shrink-0 place-items-center rounded-md text-ink-muted hover:bg-surface-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-disabled:cursor-default aria-disabled:opacity-60"
+        :class="look.parts.cancel"
         :aria-label="text('cancel', 'Cancel')"
         :aria-disabled="state === 'saving' ? 'true' : undefined"
         data-part="cancel"
         @mousedown.prevent
         @click="cancel"
       >
-        <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" /></svg>
+        <svg :class="look.parts.icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" /></svg>
       </button>
     </div>
-    <p v-if="error && state === 'editing'" :id="`${id}-error`" class="text-sm text-danger-ink" role="alert" data-part="error">{{ error }}</p>
-    <span v-if="state === 'saving'" class="sr-only" role="status" data-part="saving">{{ text('saving', 'Saving…') }}</span>
+    <p v-if="error && state === 'editing'" :id="`${id}-error`" :class="look.parts.error" role="alert" data-part="error">{{ error }}</p>
+    <span v-if="state === 'saving'" :class="look.parts.saving" role="status" data-part="saving">{{ text('saving', 'Saving…') }}</span>
   </div>
 </template>
