@@ -1,4 +1,5 @@
 import { anchorTo, type Placement } from '@ispa-tech/element-core'
+import { Base } from './base.ts'
 
 /** How long the pointer may be off the trigger and the hint, on its way from one to the other. */
 const LEAVE_DELAY = 100
@@ -10,7 +11,7 @@ let count = 0
  * put `<div class="ispa-tooltip" role="tooltip" popover="manual">` after the trigger. `placement` is `top` by default, `delay` is the
  * time the pointer rests on the trigger first, in milliseconds (100).
  */
-export class IspaTooltip extends HTMLElement {
+export class IspaTooltip extends Base {
   #observer: MutationObserver | null = null
   #enter: ReturnType<typeof setTimeout> | undefined
   #exit: ReturnType<typeof setTimeout> | undefined

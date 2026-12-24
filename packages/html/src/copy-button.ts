@@ -1,4 +1,5 @@
 import { bemClasses, CLOSE_ICON, copyButtonRecipe, copyText, recipeValue } from '@ispa-tech/element-core'
+import { Base } from './base.ts'
 
 type State = 'idle' | 'copied' | 'failed'
 
@@ -15,7 +16,7 @@ const CROSS = `<path fill-rule="evenodd" clip-rule="evenodd" d="${CLOSE_ICON}"/>
  * (the label is then read out but not shown), `disabled`, `timeout` (2000), and the texts `label`, `copied-label`, `failed-label`.
  * Events: `ispa:copy` with the text in `detail`, and `ispa:copy-failed`.
  */
-export class IspaCopyButton extends HTMLElement {
+export class IspaCopyButton extends Base {
   static observedAttributes = ['variant', 'size', 'label', 'copied-label', 'failed-label', 'icon-only', 'disabled']
   #state: State = 'idle'
   #timer: ReturnType<typeof setTimeout> | undefined

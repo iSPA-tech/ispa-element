@@ -1,0 +1,107 @@
+<div class="max-w-xl space-y-6 p-6">
+  <section class="space-y-2" aria-labelledby="checkbox-single">
+    <h2 id="checkbox-single" class="text-sm font-semibold">One box</h2>
+    <label class="ispa-checkbox" data-gate-target>
+      <span class="ispa-checkbox__box">
+        <input type="checkbox" class="ispa-checkbox__input" data-testid="agree">
+        <svg class="ispa-checkbox__tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ispa-checkbox__tick-path" d="M4 8.5l2.5 2.5L12 5.5"/></svg>
+        <svg class="ispa-checkbox__bar" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 8h7"/></svg>
+      </span>
+      <span class="ispa-checkbox__label">I agree to the terms</span>
+    </label>
+    <p class="text-sm text-ink-muted" data-testid="agree-state">Agreed: false</p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="checkbox-group">
+    <h2 id="checkbox-group" class="text-sm font-semibold">A group with select all</h2>
+    <label class="ispa-checkbox" data-gate-target>
+      <span class="ispa-checkbox__box">
+        <input type="checkbox" class="ispa-checkbox__input" data-testid="all">
+        <svg class="ispa-checkbox__tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ispa-checkbox__tick-path" d="M4 8.5l2.5 2.5L12 5.5"/></svg>
+        <svg class="ispa-checkbox__bar" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 8h7"/></svg>
+      </span>
+      <span class="ispa-checkbox__label">Every day</span>
+    </label>
+    <div>
+      <div class="ispa-checkbox-group" role="group" aria-labelledby="checkbox-group">
+        <label class="ispa-checkbox" data-gate-target>
+          <span class="ispa-checkbox__box">
+            <input type="checkbox" class="ispa-checkbox__input" name="day" value="mon" checked>
+            <svg class="ispa-checkbox__tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ispa-checkbox__tick-path" d="M4 8.5l2.5 2.5L12 5.5"/></svg>
+            <svg class="ispa-checkbox__bar" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 8h7"/></svg>
+          </span>
+          <span class="ispa-checkbox__label">Thứ hai</span>
+        </label>
+        <label class="ispa-checkbox" data-gate-target>
+          <span class="ispa-checkbox__box">
+            <input type="checkbox" class="ispa-checkbox__input" name="day" value="tue">
+            <svg class="ispa-checkbox__tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ispa-checkbox__tick-path" d="M4 8.5l2.5 2.5L12 5.5"/></svg>
+            <svg class="ispa-checkbox__bar" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 8h7"/></svg>
+          </span>
+          <span class="ispa-checkbox__label">Thứ ba</span>
+        </label>
+        <label class="ispa-checkbox" data-gate-target>
+          <span class="ispa-checkbox__box">
+            <input type="checkbox" class="ispa-checkbox__input" name="day" value="wed" checked>
+            <svg class="ispa-checkbox__tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ispa-checkbox__tick-path" d="M4 8.5l2.5 2.5L12 5.5"/></svg>
+            <svg class="ispa-checkbox__bar" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 8h7"/></svg>
+          </span>
+          <span class="ispa-checkbox__label">Thứ tư</span>
+        </label>
+        <label class="ispa-checkbox" data-gate-target>
+          <span class="ispa-checkbox__box">
+            <input type="checkbox" class="ispa-checkbox__input" name="day" value="sun" disabled>
+            <svg class="ispa-checkbox__tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ispa-checkbox__tick-path" d="M4 8.5l2.5 2.5L12 5.5"/></svg>
+            <svg class="ispa-checkbox__bar" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 8h7"/></svg>
+          </span>
+          <span class="ispa-checkbox__label">Chủ nhật</span>
+        </label>
+      </div>
+    </div>
+    <p class="text-sm text-ink-muted" data-testid="days">Days: mon, wed</p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="checkbox-states">
+    <h2 id="checkbox-states" class="text-sm font-semibold">States</h2>
+    <div class="flex flex-wrap gap-4">
+      <label class="ispa-checkbox" data-gate-target>
+        <span class="ispa-checkbox__box">
+          <input type="checkbox" class="ispa-checkbox__input" checked disabled>
+          <svg class="ispa-checkbox__tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ispa-checkbox__tick-path" d="M4 8.5l2.5 2.5L12 5.5"/></svg>
+          <svg class="ispa-checkbox__bar" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 8h7"/></svg>
+        </span>
+        <span class="ispa-checkbox__label">Checked, disabled</span>
+      </label>
+      <label class="ispa-checkbox" data-gate-target>
+        <span class="ispa-checkbox__box">
+          <input type="checkbox" class="ispa-checkbox__input" disabled>
+          <svg class="ispa-checkbox__tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ispa-checkbox__tick-path" d="M4 8.5l2.5 2.5L12 5.5"/></svg>
+          <svg class="ispa-checkbox__bar" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 8h7"/></svg>
+        </span>
+        <span class="ispa-checkbox__label">Disabled</span>
+      </label>
+      <label class="ispa-checkbox" data-gate-target>
+        <span class="ispa-checkbox__box">
+          <input type="checkbox" class="ispa-checkbox__input" aria-label="No visible label">
+          <svg class="ispa-checkbox__tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ispa-checkbox__tick-path" d="M4 8.5l2.5 2.5L12 5.5"/></svg>
+          <svg class="ispa-checkbox__bar" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 8h7"/></svg>
+        </span>
+      </label>
+    </div>
+  </section>
+</div>
+<script>
+  // "Some of them" is a property of the box, not an attribute: a page sets it by a script.
+  const box = (id) => document.querySelector(`[data-testid="${id}"]`)
+  const days = [...document.querySelectorAll('[name="day"]:enabled')]
+  const tell = () => {
+    const on = days.filter((day) => day.checked)
+    box('all').checked = on.length === days.length
+    box('all').indeterminate = on.length > 0 && on.length < days.length
+    box('days').textContent = `Days: ${on.map((day) => day.value).join(', ')}`
+  }
+  box('agree').addEventListener('change', (event) => { box('agree-state').textContent = `Agreed: ${event.target.checked}` })
+  box('all').addEventListener('change', (event) => { for (const day of days) day.checked = event.target.checked; tell() })
+  for (const day of days) day.addEventListener('change', tell)
+  tell()
+</script>

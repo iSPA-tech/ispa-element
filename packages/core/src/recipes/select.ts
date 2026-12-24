@@ -75,7 +75,8 @@ export const selectRecipe: Recipe = {
     { parent: '[data-clearable]', part: 'arrow', apply: '[@media(hover:none)]:hidden', utility: '[@media(hover:none)]:hidden', deep: true },
   ],
   states: [
-    { part: 'field', selector: ':has([aria-invalid="true"])', styles: { '': 'inset-ring inset-ring-danger' } },
-    { part: 'field', selector: ':has(:disabled)', styles: { '': 'bg-surface-sunken text-ink-faint cursor-not-allowed inset-ring inset-ring-border-strong' } },
+    { part: 'field', selector: ':has(> [aria-invalid="true"])', styles: { '': 'inset-ring inset-ring-danger' } },
+    // Only the select itself: an option can be disabled too.
+    { part: 'field', selector: ':has(> :disabled)', styles: { '': 'bg-surface-sunken text-ink-faint cursor-not-allowed inset-ring inset-ring-border-strong' } },
   ],
 }

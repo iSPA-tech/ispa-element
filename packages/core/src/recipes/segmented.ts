@@ -12,6 +12,8 @@ export const segmentedRecipe: Recipe = {
       base: 'relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md font-medium whitespace-nowrap text-ink-muted transition-colors duration-base ease-standard motion-reduce:transition-none hover:text-ink aria-checked:text-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:text-ink-muted',
       reset: 'button',
     },
+    // Plain HTML: an option is a label with a native radio that only a screen reader sees.
+    input: { base: 'sr-only', reset: 'input' },
   },
   variants: {
     size: {
@@ -20,4 +22,11 @@ export const segmentedRecipe: Recipe = {
     },
   },
   defaults: { size: 'md' },
+  // Without the script there is no indicator, and the chosen option carries its look.
+  states: [
+    { part: 'option', selector: ':has(> :checked)', styles: { '': 'text-ink' } },
+    { selector: ':not(:has(> .ispa-segmented__indicator)) > .ispa-segmented__option:has(> :checked)', styles: { '': 'bg-surface shadow-xs' } },
+    { part: 'option', selector: ':has(> :focus-visible)', styles: { '': 'outline-2 outline-offset-2 outline-focus' } },
+    { part: 'option', selector: ':has(> :disabled)', styles: { '': 'cursor-not-allowed opacity-50 hover:text-ink-muted' } },
+  ],
 }

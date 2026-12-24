@@ -1,4 +1,5 @@
 import { lockBodyScroll, onDialogEscape } from '@ispa-tech/element-core'
+import { Base } from './base.ts'
 
 /** Ask an open dialog to close: the page can refuse in the `cancel` event, as it can for the Escape key. */
 export function requestClose(dialog: HTMLDialogElement): void {
@@ -16,7 +17,7 @@ const MASK = 'dialog, .ispa-drawer__wrap, .ispa-modal__wrap, .ispa-modal__layout
  *
  * Nothing is looked up when the tag connects: a script in the head runs before the parser has reached the content.
  */
-export class IspaDialog extends HTMLElement {
+export class IspaDialog extends Base {
   #stop: (() => void) | null = null
   #release: (() => void) | null = null
 

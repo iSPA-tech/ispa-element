@@ -37,6 +37,8 @@ export const tableRecipe: Recipe = {
     sorted: { parts: { head: `${TABLE_HEADER_SORTED} before:hidden`, cell: TABLE_HEADER } },
     center: { parts: { head: 'text-center', cell: 'text-center' } },
     end: { parts: { head: 'text-end', cell: 'text-end' } },
+    // The column with the boxes that choose a row.
+    choice: { parts: { head: 'w-[55px] text-center before:hidden', cell: 'text-center' } },
     clip: { parts: { head: 'truncate', cell: 'truncate' } },
     'sticky-head': { parts: { head: 'sticky top-0 z-[3]' } },
   },

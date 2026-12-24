@@ -123,7 +123,7 @@ export async function checkKeyboard(page: Page, example: string) {
       // A text field draws its focus ring on the box around the input (prefix, suffix and buttons sit inside
       // it): the box is marked with data-focus-ring, and the indicator is looked for there.
       // A composite item (a tree item that holds its children) draws the ring on its own row: `:scope > [data-focus-ring]`.
-      const s = getComputedStyle(el.closest('[data-focus-ring], .ispa-input__field') ?? el.querySelector(':scope > [data-focus-ring]') ?? el)
+      const s = getComputedStyle(el.closest('[data-focus-ring], .ispa-input__field, .ispa-input-number__field, .ispa-select__field, .ispa-textarea__field') ?? el.querySelector(':scope > [data-focus-ring]') ?? el)
       return {
         inside: true,
         visible: (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0) || s.boxShadow !== 'none',

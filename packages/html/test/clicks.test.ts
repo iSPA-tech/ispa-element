@@ -108,3 +108,63 @@ describe('the buttons in a field', () => {
     expect($('.ispa-input__count').textContent).toBe('6')
   })
 })
+
+describe('the buttons of a number field', () => {
+  const field = (attributes: string) =>
+    `<span class="ispa-input-number"><button type="button" class="ispa-input-number__decrease"></button><input type="number" class="ispa-input-number__input" ${attributes}><button type="button" class="ispa-input-number__increase"></button></span>`
+
+  it('step by the step of the input, stop at its limits, and tell the page', () => {
+    document.body.innerHTML = field('value="4" min="0" max="10" step="5"')
+    const heard = vi.fn()
+    document.body.addEventListener('change', heard, { once: true })
+    $('.ispa-input-number__increase').click()
+    expect($<HTMLInputElement>('input').value).toBe('5')
+    expect(heard).toHaveBeenCalledOnce()
+    $('.ispa-input-number__increase').click()
+    $('.ispa-input-number__increase').click()
+    expect($<HTMLInputElement>('input').value).toBe('10')
+    const silent = vi.fn()
+    $('input').addEventListener('change', silent)
+    $('.ispa-input-number__increase').click()
+    expect(silent).not.toHaveBeenCalled()
+  })
+
+  it.each(['disabled', 'readonly'])('do nothing on a %s field', (state) => {
+    document.body.innerHTML = field(`value="4" ${state}`)
+    $('.ispa-input-number__increase').click()
+    expect($<HTMLInputElement>('input').value).toBe('4')
+  })
+})
+
+describe('a toggle button', () => {
+  const button = '<button type="button" class="ispa-toggle-button" aria-pressed="false">Like</button>'
+
+  it('stays pressed, and says the state to come', () => {
+    document.body.innerHTML = button
+    const heard = vi.fn((event: Event) => (event as CustomEvent).detail)
+    $('button').addEventListener('ispa:toggle', heard)
+    $('button').click()
+    expect($('button').getAttribute('aria-pressed')).toBe('true')
+    $('button').click()
+    expect($('button').getAttribute('aria-pressed')).toBe('false')
+    expect(heard.mock.results.map((result) => result.value)).toEqual([true, false])
+  })
+
+  it('does not change when the page prevents it, or while it is busy', () => {
+    document.body.innerHTML = button
+    $('button').addEventListener('ispa:toggle', (event) => event.preventDefault(), { once: true })
+    $('button').click()
+    $('button').ariaBusy = 'true'
+    $('button').click()
+    expect($('button').getAttribute('aria-pressed')).toBe('false')
+  })
+})
+
+describe('a text area', () => {
+  it('counts what is typed', () => {
+    document.body.innerHTML = '<span class="ispa-textarea"><textarea maxlength="20"></textarea><span class="ispa-textarea__count">0 / 20</span></span>'
+    $<HTMLTextAreaElement>('textarea').value = 'chào 👋🏽'
+    $('textarea').dispatchEvent(new Event('input', { bubbles: true }))
+    expect($('.ispa-textarea__count').textContent).toBe('6 / 20')
+  })
+})

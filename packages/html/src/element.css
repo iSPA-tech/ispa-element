@@ -1,13 +1,14 @@
 /* What plain HTML needs next to the compiled components: native elements that stand in for a part, and the tags of this package. */
 
 /* The tags add behaviour and no box. A page without the script shows the same. */
-:where(ispa-dialog, ispa-popover, ispa-tooltip) { display: contents; }
+:where(ispa-dialog, ispa-popover, ispa-tooltip, ispa-form, ispa-table) { display: contents; }
+:where(ispa-tabs, ispa-read-more) { display: block; }
 
 /* A component sets its own `display`, which would win over the attribute. */
 :is([class^="ispa-"], [class*=" ispa-"])[hidden] { display: none; }
 
 /* What a browser puts on `[popover]`: the panel is placed beside its trigger, and takes nothing from the text around it. */
-:where(.ispa-popover[popover], .ispa-tooltip[popover]) { right: auto; bottom: auto; margin: 0; border: 0; overflow: visible; letter-spacing: normal; line-height: 1.5; text-align: start; text-transform: none; white-space: normal; cursor: auto; }
+:where(.ispa-popover[popover], .ispa-tooltip[popover], .ispa-select__list[popover]) { right: auto; bottom: auto; margin: 0; border: 0; overflow: visible; letter-spacing: normal; line-height: 1.5; text-align: start; text-transform: none; white-space: normal; cursor: auto; }
 
 /* A collapse is made of `<details>`: the summary is the header, and the open state is its own. */
 .ispa-collapse__header { list-style: none; }
@@ -19,3 +20,9 @@
 .ispa-input__input:placeholder-shown ~ .ispa-input__clear { display: none; }
 /* The line through the eye goes away while the password is shown. */
 .ispa-input__visibility[aria-pressed="true"] path:last-child { display: none; }
+
+/* The native select under the one that `<ispa-select>` draws: it stays for the form, for the browser's own checks and for a label. */
+.ispa-select__native[data-drawn] { opacity: 0; pointer-events: none; }
+
+/* Before the script has drawn the slider, and without it: the browser's own, in our colour. */
+ispa-slider > input[type="range"]:not(.ispa-slider__input) { width: 100%; accent-color: var(--color-primary); }

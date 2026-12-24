@@ -1,0 +1,97 @@
+<div class="max-w-xl p-6">
+  <h2 class="mb-4 text-sm font-semibold">Checked by the browser, said under the field</h2>
+  <ispa-form>
+    <form>
+      <div class="ispa-form-item ispa-form-item--vertical ispa-form-item--default" data-gate-target>
+        <label class="ispa-form-item__label ispa-form-item__label--vertical" for="check-name"><span class="ispa-form-item__required" aria-hidden="true">*</span>Name</label>
+        <div class="ispa-form-item__body">
+          <div class="ispa-form-item__control">
+            <div class="ispa-form-item__field">
+              <span class="ispa-input ispa-input--base ispa-input--default ispa-input--full">
+                <span class="ispa-input__field ispa-input__field--base ispa-input__field--default"><input class="ispa-input__input" id="check-name" name="name" required autocomplete="name" data-value-missing="Enter your name"></span>
+              </span>
+            </div>
+          </div>
+          <div class="ispa-form-item__help ispa-form-item__help--default" id="check-name-help">As on your card.</div>
+        </div>
+      </div>
+      <div class="ispa-form-item ispa-form-item--vertical ispa-form-item--default" data-gate-target>
+        <label class="ispa-form-item__label ispa-form-item__label--vertical" for="check-mail"><span class="ispa-form-item__required" aria-hidden="true">*</span>Email</label>
+        <div class="ispa-form-item__body">
+          <div class="ispa-form-item__control">
+            <div class="ispa-form-item__field">
+              <span class="ispa-input ispa-input--base ispa-input--default ispa-input--full">
+                <span class="ispa-input__field ispa-input__field--base ispa-input__field--default"><input class="ispa-input__input" id="check-mail" name="email" type="email" required autocomplete="email" data-value-missing="Enter your email" data-type-mismatch="An email looks like name@example.com"></span>
+              </span>
+            </div>
+          </div>
+          <div class="ispa-form-item__help ispa-form-item__help--default" id="check-mail-help"></div>
+        </div>
+      </div>
+      <div class="ispa-form-item ispa-form-item--vertical ispa-form-item--default" data-gate-target>
+        <label class="ispa-form-item__label ispa-form-item__label--vertical" for="check-city"><span class="ispa-form-item__required" aria-hidden="true">*</span>City</label>
+        <div class="ispa-form-item__body">
+          <div class="ispa-form-item__control">
+            <div class="ispa-form-item__field">
+              <ispa-select style="width: 100%" class="ispa-select ispa-select--base ispa-select--default">
+                <span class="ispa-select__field ispa-select__field--base ispa-select__field--default">
+                  <select class="ispa-select__native ispa-select__native--base" id="check-city" name="city" required data-value-missing="Choose a city">
+                    <option value="">Choose a city</option>
+                    <option value="hue">Huế</option>
+                    <option value="hanoi">Hà Nội</option>
+                  </select>
+                  <span class="ispa-select__suffix"><svg class="ispa-select__arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></span>
+                </span>
+              </ispa-select>
+            </div>
+          </div>
+          <div class="ispa-form-item__help ispa-form-item__help--default" id="check-city-help"></div>
+        </div>
+      </div>
+      <div class="ispa-form-item ispa-form-item--vertical ispa-form-item--default" data-gate-target>
+        <div class="ispa-form-item__label ispa-form-item__label--vertical" id="plan-label"><span class="ispa-form-item__required" aria-hidden="true">*</span>Plan</div>
+        <div class="ispa-form-item__body">
+          <div class="ispa-form-item__control">
+            <div class="ispa-form-item__field">
+              <div class="ispa-radio-group ispa-radio-group--row" role="radiogroup" aria-labelledby="plan-label">
+                <label class="ispa-radio">
+                  <input type="radio" class="ispa-radio__input" name="plan" value="month" required data-value-missing="Choose a plan">
+                  <span class="ispa-radio__label">Monthly</span>
+                </label>
+                <label class="ispa-radio">
+                  <input type="radio" class="ispa-radio__input" name="plan" value="year" required data-value-missing="Choose a plan">
+                  <span class="ispa-radio__label">Yearly</span>
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="ispa-form-item__help ispa-form-item__help--default" id="plan-help"></div>
+        </div>
+      </div>
+      <div class="ispa-form-item ispa-form-item--vertical ispa-form-item--default" data-gate-target>
+        <label class="ispa-form-item__label ispa-form-item__label--vertical" for="check-note">Note</label>
+        <div class="ispa-form-item__body">
+          <div class="ispa-form-item__control">
+            <div class="ispa-form-item__field">
+              <span class="ispa-textarea ispa-textarea--default ispa-textarea--drag">
+                <span class="ispa-textarea__field ispa-textarea__field--default">
+                  <textarea class="ispa-textarea__input ispa-textarea__input--drag" id="check-note" name="note" rows="2" minlength="10" data-too-short="Write at least 10 characters"></textarea>
+                </span>
+              </span>
+            </div>
+          </div>
+          <div class="ispa-form-item__help ispa-form-item__help--default" id="check-note-help"></div>
+        </div>
+      </div>
+      <button type="submit" class="ispa-button ispa-button--default ispa-button--sm">Send</button>
+      <button type="reset" class="ispa-button ispa-button--default ispa-button--sm">Start again</button>
+    </form>
+  </ispa-form>
+  <p class="mt-4 text-sm text-ink-muted" data-testid="sent">Not sent</p>
+</div>
+<script>
+  document.querySelector('ispa-form form').addEventListener('submit', (event) => {
+    event.preventDefault()
+    document.querySelector('[data-testid="sent"]').textContent = `Sent: ${[...new FormData(event.target).values()].join(' | ')}`
+  })
+</script>

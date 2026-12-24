@@ -15,6 +15,9 @@ for (const recipe of Object.values(core).filter((value): value is core.Recipe =>
   }
 }
 
+// The colour of a switch when it is on: a modifier of the control that only the compiled CSS has.
+for (const tone of ['primary', 'secondary', 'success', 'warning', 'danger', 'info']) names.add(`ispa-switch__control--${tone}`)
+
 const root = path.resolve(import.meta.dirname, '../../..')
 const files = globSync(['apps/docs/src/html/**/*.html', 'packages/html/demo/**/*.html'], { cwd: root })
 

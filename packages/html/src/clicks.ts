@@ -1,6 +1,8 @@
 // Behaviour that only needs a click: one listener on the document knows the class of the button, so the markup needs no tag around it
 // and content that arrives later works without a call.
 
+import { announce } from './base.ts'
+
 const closest = (event: Event, selector: string) => (event.target instanceof Element ? event.target.closest<HTMLElement>(selector) : null)
 
 /** A button that is busy or `aria-disabled` keeps the focus, and does nothing. In the capture phase, before any listener of the page. */
@@ -27,9 +29,9 @@ export function onDismiss(event: MouseEvent): void {
 
 const inputOf = (button: Element) => button.closest('.ispa-input')?.querySelector<HTMLInputElement>('.ispa-input__input')
 
-/** The buttons in a text field do not take the focus from it. */
+/** The buttons in a field do not take the focus from it. */
 export function keepFocus(event: MouseEvent): void {
-  if (closest(event, '.ispa-input__clear, .ispa-input__visibility')) event.preventDefault()
+  if (closest(event, '.ispa-input__clear, .ispa-input__visibility, .ispa-input-number__control')) event.preventDefault()
 }
 
 /** Clear a field, or show and hide a password. */
@@ -39,9 +41,7 @@ export function onFieldButton(event: MouseEvent): void {
   if (!button || !input) return
   if (button.matches('.ispa-input__clear')) {
     input.value = ''
-    // What a person who empties the field by hand would send.
-    input.dispatchEvent(new Event('input', { bubbles: true }))
-    input.dispatchEvent(new Event('change', { bubbles: true }))
+    announce(input)
     input.focus()
     return
   }
@@ -58,9 +58,42 @@ export function onFieldButton(event: MouseEvent): void {
 /** The number of characters as a reader counts them, and the limit when the field has one. */
 export function countCharacters(event: Event): void {
   const input = event.target
-  if (!(input instanceof HTMLInputElement) || !input.matches('.ispa-input__input')) return
-  const count = input.closest('.ispa-input')?.querySelector('.ispa-input__count')
+  if (!(input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement)) return
+  const count = input.closest('.ispa-input, .ispa-textarea')?.querySelector('.ispa-input__count, .ispa-textarea__count')
   if (!count) return
   const length = [...new Intl.Segmenter().segment(input.value)].length
   count.textContent = input.maxLength < 0 ? String(length) : `${length} / ${input.maxLength}`
+}
+
+/** A text area that grows with its text, where the browser cannot do that by itself (Firefox, and Safari before 26.2). */
+export function growTextarea(event: Event): void {
+  const area = event.target
+  if (!(area instanceof HTMLTextAreaElement) || !area.matches('.ispa-textarea__input--grow')) return
+  area.style.height = 'auto'
+  area.style.height = `${area.scrollHeight}px`
+}
+
+const STEP = '.ispa-input-number__increase, .ispa-input-number__decrease, .ispa-input-number__control'
+
+/** The buttons of a number field, on its native `<input type="number">`: the step and the limits are the input's own. */
+export function onStep(event: MouseEvent): void {
+  const button = closest(event, STEP)
+  const input = button?.closest('.ispa-input-number')?.querySelector<HTMLInputElement>('.ispa-input-number__input')
+  if (!button || !input || input.disabled || input.readOnly) return
+  const before = input.value
+  if (button.matches('.ispa-input-number__decrease, .ispa-input-number__control-down')) input.stepDown()
+  else input.stepUp()
+  if (input.value !== before) announce(input)
+}
+
+/** A button that stays pressed. The page can refuse in `ispa:toggle`, whose `detail` is the state to come. */
+export function onToggle(event: MouseEvent): void {
+  const button = event.defaultPrevented ? null : closest(event, '.ispa-toggle-button[aria-pressed]')
+  if (!button || button.ariaBusy === 'true') return
+  const next = button.getAttribute('aria-pressed') !== 'true'
+  if (!button.dispatchEvent(new CustomEvent('ispa:toggle', { bubbles: true, cancelable: true, detail: next }))) return
+  button.setAttribute('aria-pressed', String(next))
+  // The burst belongs to a press by the visitor, so it is not played when the page sets the state.
+  button.dataset.burst = String(next)
+  if (next) setTimeout(() => (button.dataset.burst = 'false'), 400)
 }

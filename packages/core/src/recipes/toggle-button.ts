@@ -41,4 +41,8 @@ export const toggleButtonRecipe: Recipe = {
     { parent: '[data-burst="true"]', part: 'glyph', apply: 'expressive:motion-safe:animate-toggle-pop', utility: 'expressive:motion-safe:group-data-[burst=true]:animate-toggle-pop', deep: true },
     { parent: '[data-burst="true"]', part: 'burst', apply: 'expressive:motion-safe:animate-toggle-burst', utility: 'expressive:motion-safe:group-data-[burst=true]:animate-toggle-burst', deep: true },
   ],
+  states: [
+    { selector: '[aria-busy="true"]', styles: { '': 'cursor-progress opacity-70' } },
+    { selector: ':disabled', styles: { '': 'bg-surface text-ink-faint inset-ring inset-ring-border pointer-events-none select-none opacity-40 hover:bg-surface' } },
+  ],
 }

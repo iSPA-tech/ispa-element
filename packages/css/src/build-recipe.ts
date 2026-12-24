@@ -18,7 +18,7 @@ const TEXT = 'border: 0; padding: 0; background: transparent; font: inherit; let
 const CONTROL = `appearance: none; ${TEXT} border-radius: 0; box-shadow: none; min-width: 0; min-height: 0;`
 const RESET: Record<NonNullable<RecipePart['reset']>, string> = {
   button: CONTROL,
-  input: `${CONTROL} height: auto; max-width: none;`,
+  input: `${CONTROL} height: auto; max-width: none; opacity: 1;`,
   text: TEXT,
   table: `${TEXT} border-collapse: collapse; border-spacing: 0; max-width: none; table-layout: auto;`,
   cell: `${TEXT} vertical-align: inherit; text-align: start;`,
@@ -166,7 +166,9 @@ function repeatDependents(block: Rule | AtRule, outer: Declaration[]): void {
 function partOf(node: Declaration): string {
   let top: ChildNode | Declaration = node
   while (top.parent && top.parent.type !== 'root') top = top.parent as ChildNode
-  return top.type === 'rule' ? (top.selector.match(/__([\w-]+?)(?:--[\w-]+)?(?![\w-])[^\s.]*$/)?.[1] ?? '') : ''
+  // What stands in brackets is a condition, not the element that the rule draws.
+  const selector = top.type === 'rule' ? top.selector.replace(/\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g, '') : ''
+  return selector.match(/__([\w-]+?)(?:--[\w-]+)?(?![\w-])[^\s.]*$/)?.[1] ?? ''
 }
 
 /** One component as plain CSS: BEM selectors only, sizes in px, colours as the variables of the tokens. */

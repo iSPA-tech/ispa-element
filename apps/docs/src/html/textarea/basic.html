@@ -1,0 +1,44 @@
+<div class="max-w-xl space-y-6 p-6">
+  <section class="space-y-2" aria-labelledby="textarea-rows">
+    <h2 id="textarea-rows" class="text-sm font-semibold">Rows</h2>
+    <span class="ispa-textarea ispa-textarea--default ispa-textarea--drag" data-gate-target>
+      <span class="ispa-textarea__field ispa-textarea__field--default">
+        <textarea class="ispa-textarea__input ispa-textarea__input--drag" rows="3" aria-label="Note">Ghi chú cho biên tập viên.</textarea>
+      </span>
+    </span>
+    <span class="ispa-textarea ispa-textarea--default ispa-textarea--drag" data-gate-target>
+      <span class="ispa-textarea__field ispa-textarea__field--default">
+        <textarea class="ispa-textarea__input ispa-textarea__input--drag" rows="1" aria-label="One row" data-testid="one-row">One row is as tall as an input</textarea>
+      </span>
+    </span>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="textarea-auto">
+    <h2 id="textarea-auto" class="text-sm font-semibold">Grows with the text, two to five rows</h2>
+    <span class="ispa-textarea ispa-textarea--default ispa-textarea--grow" data-gate-target>
+      <span class="ispa-textarea__field ispa-textarea__field--default">
+        <textarea class="ispa-textarea__input ispa-textarea__input--grow" rows="2" aria-label="Description" data-testid="grows" style="min-height: 54px; max-height: 120px">Dòng một</textarea>
+      </span>
+    </span>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="textarea-count">
+    <h2 id="textarea-count" class="text-sm font-semibold">Count and states</h2>
+    <span class="ispa-textarea ispa-textarea--default ispa-textarea--drag" data-gate-target>
+      <span class="ispa-textarea__field ispa-textarea__field--default">
+        <textarea class="ispa-textarea__input ispa-textarea__input--drag" maxlength="200" rows="2" placeholder="Up to 200 characters" aria-label="Summary" data-testid="summary"></textarea>
+      </span>
+      <span class="ispa-textarea__count">0 / 200</span>
+    </span>
+    <span class="ispa-textarea ispa-textarea--default ispa-textarea--drag" data-gate-target>
+      <span class="ispa-textarea__field ispa-textarea__field--default">
+        <textarea class="ispa-textarea__input ispa-textarea__input--drag" rows="2" aria-invalid="true" aria-label="With an error">Too short</textarea>
+      </span>
+    </span>
+    <span class="ispa-textarea ispa-textarea--default ispa-textarea--drag" data-gate-target>
+      <span class="ispa-textarea__field ispa-textarea__field--default">
+        <textarea class="ispa-textarea__input ispa-textarea__input--drag" rows="2" disabled aria-label="Disabled">Cannot edit</textarea>
+      </span>
+    </span>
+  </section>
+</div>

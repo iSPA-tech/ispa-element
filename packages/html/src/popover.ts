@@ -1,4 +1,5 @@
 import { anchorTo, type Placement } from '@ispa-tech/element-core'
+import { Base } from './base.ts'
 
 const DELAY = 100
 
@@ -8,7 +9,7 @@ const DELAY = 100
  * still closes it.
  * `placement` is `top`, `bottom-start` and so on; the default is `bottom-start`.
  */
-export class IspaPopover extends HTMLElement {
+export class IspaPopover extends Base {
   #unplace: (() => void) | null = null
   #timer: ReturnType<typeof setTimeout> | undefined
   #listening = false

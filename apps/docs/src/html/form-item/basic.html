@@ -1,0 +1,56 @@
+<div class="max-w-xl p-6">
+  <h2 class="mb-4 text-sm font-semibold">Item states</h2>
+  <form>
+    <div class="ispa-form-item ispa-form-item--vertical ispa-form-item--default ispa-form-item--gap" data-gate-target>
+      <label class="ispa-form-item__label ispa-form-item__label--vertical" for="item-a">Success</label>
+      <div class="ispa-form-item__body">
+        <div class="ispa-form-item__control">
+          <div class="ispa-form-item__field">
+            <span class="ispa-input ispa-input--base ispa-input--default ispa-input--full">
+              <span class="ispa-input__field ispa-input__field--base ispa-input__field--default"><input class="ispa-input__input" id="item-a" name="a" value="Huế"></span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ispa-form-item ispa-form-item--vertical ispa-form-item--warning" data-gate-target>
+      <label class="ispa-form-item__label ispa-form-item__label--vertical" for="item-b">Warning</label>
+      <div class="ispa-form-item__body">
+        <div class="ispa-form-item__control">
+          <div class="ispa-form-item__field">
+            <span class="ispa-input ispa-input--base ispa-input--warning ispa-input--full">
+              <span class="ispa-input__field ispa-input__field--base ispa-input__field--warning"><input class="ispa-input__input" id="item-b" name="b" aria-describedby="item-b-help"></span>
+            </span>
+          </div>
+        </div>
+        <div class="ispa-form-item__help ispa-form-item__help--warning" id="item-b-help">This name is close to another parish.</div>
+      </div>
+    </div>
+    <div class="ispa-form-item ispa-form-item--vertical ispa-form-item--error" data-gate-target>
+      <label class="ispa-form-item__label ispa-form-item__label--vertical" for="item-c"><span class="ispa-form-item__required" aria-hidden="true">*</span>Error</label>
+      <div class="ispa-form-item__body">
+        <div class="ispa-form-item__control">
+          <div class="ispa-form-item__field">
+            <span class="ispa-input ispa-input--base ispa-input--default ispa-input--full">
+              <span class="ispa-input__field ispa-input__field--base ispa-input__field--default"><input class="ispa-input__input" id="item-c" name="c" required aria-invalid="true" aria-describedby="item-c-help"></span>
+            </span>
+          </div>
+        </div>
+        <div class="ispa-form-item__help ispa-form-item__help--error" id="item-c-help">Enter the city</div>
+      </div>
+    </div>
+    <div class="ispa-form-item ispa-form-item--vertical ispa-form-item--default" data-gate-target>
+      <label class="ispa-form-item__label ispa-form-item__label--vertical" for="item-d">With extra</label>
+      <div class="ispa-form-item__body">
+        <div class="ispa-form-item__control">
+          <div class="ispa-form-item__field">
+            <span class="ispa-input ispa-input--base ispa-input--default ispa-input--full">
+              <span class="ispa-input__field ispa-input__field--base ispa-input__field--default"><input class="ispa-input__input" id="item-d" name="d" value="Checking" aria-describedby="item-d-extra"></span>
+            </span>
+          </div>
+        </div>
+        <div class="ispa-form-item__extra" id="item-d-extra">Shown under the field.</div>
+      </div>
+    </div>
+  </form>
+</div>

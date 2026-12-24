@@ -9,6 +9,8 @@ export const sliderRecipe: Recipe = {
     handle: {
       base: 'absolute left-(--slider-pos) size-4 -translate-x-1/2 rounded-full bg-surface outline-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus expressive:transition-transform expressive:duration-fast',
     },
+    // The native range of plain HTML lies over the drawing. It reaches half a handle past both ends, so its own thumb is where ours is.
+    input: { base: 'absolute -inset-x-2 inset-y-0 w-[calc(100%+16px)] cursor-[inherit] opacity-0 [direction:ltr]', reset: 'input' },
     tooltip: {
       base: 'pointer-events-none invisible absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-md bg-ink px-2 py-0.5 text-xs whitespace-nowrap text-surface tabular-nums',
     },
@@ -26,5 +28,12 @@ export const sliderRecipe: Recipe = {
     { parent: ':has(:focus-visible)', part: 'tooltip', apply: 'visible', utility: 'group-has-focus-visible/slider:visible', deep: true },
     { parent: '[data-dragging]', part: 'tooltip', apply: 'visible', utility: 'group-data-dragging/slider:visible', deep: true },
     { parent: '[data-dragging]', part: 'handle', apply: 'expressive:scale-110', utility: 'expressive:group-data-dragging/slider:scale-110' },
+  ],
+  states: [
+    { selector: ':has(> :focus-visible) > .ispa-slider__handle', styles: { '': 'outline-2 outline-offset-2 outline-focus' } },
+    { selector: ':has(> :disabled)', styles: { '': 'cursor-not-allowed' } },
+    { selector: ':has(> :disabled) > .ispa-slider__track', styles: { '': 'bg-border-strong' } },
+    { selector: ':has(> :disabled) > .ispa-slider__handle', styles: { '': 'inset-ring-2 inset-ring-border-strong' } },
+    { selector: ':has(> :disabled) .ispa-slider__tooltip', styles: { '': 'hidden' } },
   ],
 }

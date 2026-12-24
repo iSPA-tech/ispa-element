@@ -1,8 +1,31 @@
-import type { Recipe, RecipeStyle } from './types.ts'
+import type { Recipe, RecipeState, RecipeStyle } from './types.ts'
 
 const ICON = 'absolute inset-0 flex items-center justify-center transition-opacity duration-base ease-standard motion-reduce:transition-none'
 const tone = (track: string, icon: string): RecipeStyle => ({ parts: { track, 'icon-on': icon, 'icon-off': icon } })
 const size = (control: string, track: string, knob: string): RecipeStyle => ({ parts: { control, track, knob } })
+
+// Plain HTML has a native checkbox over the drawing (`input`, last in the control), and the look follows it. The colour when on is a modifier
+// of the control: `ispa-switch__control--primary`.
+const ON: Record<string, [track: string, icon: string]> = {
+  '': ['bg-success', 'text-success'],
+  secondary: ['bg-ink-faint', 'text-base-500'],
+  primary: ['bg-primary', 'text-primary'],
+  success: ['bg-success', 'text-success'],
+  warning: ['bg-warning', 'text-warning'],
+  danger: ['bg-danger', 'text-danger'],
+  info: ['bg-info', 'text-info'],
+}
+const pick = (at: 0 | 1) => Object.fromEntries(Object.entries(ON).map(([name, classes]) => [name, classes[at]]))
+const NATIVE: RecipeState[] = [
+  { part: 'control', selector: ':has(> :checked) > .ispa-switch__track', styles: pick(0) },
+  { part: 'control', selector: ':has(> :checked) > .ispa-switch__knob', styles: { '': 'translate-x-5 rtl:-translate-x-5' } },
+  { part: 'control', selector: ':has(> :checked) .ispa-switch__icon-on', styles: pick(1) },
+  { part: 'control', selector: ':has(> :checked) .ispa-switch__icon-on', styles: { '': 'opacity-100' } },
+  { part: 'control', selector: ':has(> input:not(:checked)) .ispa-switch__icon-on', styles: { '': 'opacity-0' } },
+  { part: 'control', selector: ':has(> :checked) .ispa-switch__icon-off', styles: { '': 'opacity-0' } },
+  { part: 'control', selector: ':has(> :disabled)', styles: { '': 'cursor-not-allowed opacity-50' } },
+  { part: 'control', selector: ':has(> :checked) + .ispa-switch__label', styles: { '': 'text-ink' } },
+]
 
 export const switchRecipe: Recipe = {
   block: 'ispa-switch',
@@ -20,6 +43,7 @@ export const switchRecipe: Recipe = {
     'icon-off': { base: ICON },
     glyph: { base: 'size-3' },
     label: { base: 'ml-3 mr-auto text-sm font-medium', reset: 'text' },
+    input: { base: 'absolute inset-0 size-full cursor-[inherit] rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus', reset: 'input' },
   },
   variants: {
     // The knob travels 20px in every size.
@@ -52,4 +76,5 @@ export const switchRecipe: Recipe = {
     blocked: { parts: { label: 'cursor-not-allowed' } },
     clickable: { parts: { label: 'cursor-pointer' } },
   },
+  states: NATIVE,
 }

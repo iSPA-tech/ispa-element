@@ -73,4 +73,12 @@ export const inputNumberRecipe: Recipe = {
     { parent: ':hover', part: 'controls', apply: '[@media(hover:hover)]:opacity-100', utility: 'group-hover/number:opacity-100', deep: true },
     { parent: ':focus-within', part: 'controls', apply: 'opacity-100', utility: 'group-focus-within/number:opacity-100', deep: true },
   ],
+  states: [
+    // The browser's own arrows of `type="number"`.
+    { part: 'input', selector: '[type="number"]', styles: { '': '[appearance:textfield]' } },
+    { part: 'input', selector: '::-webkit-inner-spin-button', styles: { '': 'm-0 appearance-none' } },
+    { part: 'field', selector: ':has([aria-invalid="true"])', styles: { '': 'inset-ring inset-ring-danger' } },
+    { part: 'field', selector: ':has(> input:disabled)', styles: { '': 'bg-surface-sunken text-ink-faint cursor-not-allowed inset-ring inset-ring-border-strong' } },
+    { part: 'field', selector: ':has(> input:disabled) > .ispa-input-number__controls', styles: { '': 'hidden' } },
+  ],
 }
