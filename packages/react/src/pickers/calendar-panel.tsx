@@ -1,7 +1,7 @@
 // The calendar of the date picker: a grid of days (WAI-ARIA grid pattern, one tab stop that roves with the arrow keys),
 // and grids of months, quarters and years. It owns no value: it reports what was chosen and the date it is showing.
 import {
-  addMonths, addYears, bemClasses, dayKey, isSameDay, monthGrid, monthNames, moveDay, pickerCalendarRecipe, pickerCellRecipe, quarterOf, weekdayNames,
+  addMonths, addYears, bemClasses, compareDay, dayKey, isSameDay, monthGrid, monthNames, moveDay, pickerCalendarRecipe, pickerCellRecipe, quarterOf, weekdayNames,
   type Picker,
 } from '@ispa-tech/element-core'
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
@@ -13,6 +13,11 @@ export interface CalendarPanelProps {
   /** The date the grid shows and the cell that has the focus. */
   viewDate: Date
   selected: Date | null
+  rangeStart?: Date | null
+  rangeEnd?: Date | null
+  /** The day under the pointer or the focus: with only a start, the range runs up to it. */
+  hover?: Date | null
+  onHover?: (date: Date | null) => void
   disabledDate: (date: Date) => boolean
   locale: string
   weekStart: number
@@ -34,7 +39,7 @@ function Chevron({ className, path }: { className?: string; path: string }) {
   )
 }
 
-export function CalendarPanel({ picker, viewDate, selected, disabledDate, locale, weekStart, focusRequest, onViewDate: go, onPick }: CalendarPanelProps) {
+export function CalendarPanel({ picker, viewDate, selected, rangeStart, rangeEnd, hover, onHover, disabledDate, locale, weekStart, focusRequest, onViewDate: go, onPick }: CalendarPanelProps) {
   const config = useIspaConfig()
   const t = (key: string, fallback: string) => config.t(`ispa.datepicker.${key}`, fallback)
   const headId = useId()
@@ -65,6 +70,9 @@ export function CalendarPanel({ picker, viewDate, selected, disabledDate, locale
   // --- days
   const days = mode === 'date' ? monthGrid(year, month + 1, weekStart) : []
   const fullDate = mode === 'date' ? new Intl.DateTimeFormat(locale, { dateStyle: 'full' }) : null
+  const from = rangeStart
+  const to = rangeEnd ?? hover
+  const bounds = from && to ? (compareDay(from, to) <= 0 ? [from, to] : [to, from]) : null
   function dayKeyDown(event: KeyboardEvent) {
     if (isChoice(event)) {
       event.preventDefault()
@@ -76,6 +84,7 @@ export function CalendarPanel({ picker, viewDate, selected, disabledDate, locale
     event.preventDefault()
     pending.current = true
     go(next)
+    onHover?.(next)
   }
 
   // --- months, quarters, years
@@ -187,7 +196,7 @@ export function CalendarPanel({ picker, viewDate, selected, disabledDate, locale
       </div>
 
       {mode === 'date' ? (
-        <div key="days" role="grid" aria-labelledby={headId} className={look.parts.days} data-part="grid" onKeyDown={dayKeyDown}>
+        <div key="days" role="grid" aria-labelledby={headId} className={look.parts.days} data-part="grid" onKeyDown={dayKeyDown} onMouseLeave={() => onHover?.(null)}>
           <div role="row" className={look.parts.weekdays}>
             {/* Large text in a narrow panel shows the one-letter name: the short names would run into each other. */}
             {weekdayNames(locale, weekStart).map((name, i) => (
@@ -201,22 +210,29 @@ export function CalendarPanel({ picker, viewDate, selected, disabledDate, locale
             <div key={r} role="row" className={look.parts.week}>
               {days.slice(r * 7, r * 7 + 7).map((d) => {
                 const outside = d.getMonth() !== month
-                const chosen = !!selected && isSameDay(d, selected)
+                const inRange = !!bounds && compareDay(d, bounds[0]!) >= 0 && compareDay(d, bounds[1]!) <= 0
+                const edge = !!bounds && (isSameDay(d, bounds[0]!) || isSameDay(d, bounds[1]!))
+                const picked = !!selected && isSameDay(d, selected)
+                const chosen = picked || edge
                 const blocked = disabledDate(d)
                 const now = isSameDay(d, today)
                 return (
                   <div
                     key={dayKey(d)}
                     role="gridcell"
-                    className={bemClasses(pickerCellRecipe, { idle: !chosen, outside, selected: chosen, today: now, disabled: blocked }).root}
+                    className={bemClasses(pickerCellRecipe, { idle: !chosen, outside, 'in-range': inRange, selected: chosen, today: now, disabled: blocked }).root}
                     data-date={dayKey(d)}
                     data-outside={outside ? 'true' : undefined}
+                    data-in-range={inRange ? 'true' : undefined}
+                    data-range-edge={edge ? 'true' : undefined}
                     tabIndex={isSameDay(d, viewDate) ? 0 : -1}
-                    aria-selected={chosen}
+                    aria-selected={picked}
                     aria-disabled={blocked ? 'true' : undefined}
                     aria-current={now ? 'date' : undefined}
                     aria-label={fullDate!.format(d)}
                     onClick={blocked ? undefined : () => onPick(d)}
+                    onMouseEnter={onHover && (() => onHover(d))}
+                    onFocus={onHover && (() => onHover(d))}
                   >
                     {d.getDate()}
                   </div>

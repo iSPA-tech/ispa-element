@@ -19,6 +19,7 @@ export interface PickerShellProps {
   /** Classes of the picker itself, beside those of the frame. */
   extraClass?: string
   style?: CSSProperties
+  icon?: 'calendar' | 'clock'
   canClear: boolean
   clearLabel: string
   panelId: string
@@ -33,7 +34,7 @@ export interface PickerShellProps {
   panel: ReactNode
 }
 
-export function PickerShell({ open, size, status, disabled, className, extraClass, style, canClear, clearLabel, panelId, panelLabel, onClose, onEscape, onLeave, onClear, children, panel }: PickerShellProps) {
+export function PickerShell({ open, size, status, disabled, className, extraClass, style, icon = 'calendar', canClear, clearLabel, panelId, panelLabel, onClose, onEscape, onLeave, onClear, children, panel }: PickerShellProps) {
   const root = useRef<HTMLSpanElement>(null)
   const [host, setHost] = useState<Element | null>(null)
   const [panelEl, setPanelEl] = useState<HTMLDivElement | null>(null)
@@ -101,8 +102,17 @@ export function PickerShell({ open, size, status, disabled, className, extraClas
             </button>
           )}
           <svg className={classes.parts.icon} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-part="icon">
-            <rect x="3" y="4.5" width="14" height="12.5" rx="2" />
-            <path d="M3 8.5h14M7 3v3M13 3v3" />
+            {icon === 'clock' ? (
+              <>
+                <circle cx="10" cy="10" r="7.25" />
+                <path d="M10 5.5V10l3 2" />
+              </>
+            ) : (
+              <>
+                <rect x="3" y="4.5" width="14" height="12.5" rx="2" />
+                <path d="M3 8.5h14M7 3v3M13 3v3" />
+              </>
+            )}
           </svg>
         </span>
       </span>

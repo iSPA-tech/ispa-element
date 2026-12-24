@@ -6,17 +6,42 @@ iSPA Element components for React 18 and later. The styles come compiled from `@
 |---|---|
 | `IActionBar` | `action-bar.css` |
 | `IAlert` | `alert.css` |
+| `IAvatar` | `avatar.css` |
+| `IAvatarGroup` | `avatar-group.css`, `avatar.css` |
 | `IBadge` | `badge.css` |
 | `ICard` | `card.css`, and `skeleton.css` with `loading` |
+| `IChipGroup` | `chip-group.css`, `chip-group-item.css` |
+| `ICollapse` | `collapse.css` |
+| `ICopyButton` | `copy-button.css` |
+| `ICount` | `count.css` |
 | `ICountdown` | `countdown.css` |
 | `IDatePicker` | `picker.css`, `picker-panel.css`, `picker-calendar.css`, `picker-cell.css`, `date-picker.css`, and `picker-time.css` and `picker-option.css` with `showTime` |
 | `IDescriptions` | `descriptions.css` |
+| `IDivider` | `divider.css` |
 | `IDrawer` | `drawer.css` |
+| `IEmpty` | `empty.css` |
+| `IInputNumber` | `input-number.css` |
 | `IPopover` | `popover.css` |
+| `IProgress` | `progress.css` for the line, `progress-ring.css` for the circle |
+| `IQrCode` | `qr-code.css` |
+| `IRangePicker` | `picker.css`, `picker-panel.css`, `picker-calendar.css`, `picker-cell.css`, `range-picker.css`, and `picker-time.css` and `picker-option.css` with `showTime` |
+| `IRate` | `rate.css` |
+| `IRatingSummary` | `rating-summary.css` |
+| `IReadMore` | `read-more.css` |
+| `IResult` | `result.css` |
+| `ISegmented` | `segmented.css` |
 | `ISkeleton` | `skeleton.css` |
+| `ISlider` | `slider.css` |
+| `ISpin` | `spin.css` |
+| `IStatistic` | `statistic.css`, `count.css` |
 | `ISteps` | `steps.css`, `step.css` |
+| `ISwitch` | `switch.css` |
+| `ITag` | `tag.css` |
+| `ITimePicker` | `picker.css`, `picker-panel.css`, `picker-time.css`, `picker-option.css`, `time-picker.css` |
 | `ITimeline`, `ITimelineItem` | `timeline.css`, `timeline-item.css` |
+| `ITooltip` | `tooltip.css` |
 | `ITree` | `tree.css`, `tree-node.css` |
+| `IUsageMeter` | `usage-meter.css` |
 
 Every component also needs `tokens.css`, once per page. The props are described in the types.
 
@@ -59,9 +84,12 @@ import { ITimeline, ITimelineItem } from '@ispa-tech/element-react'
 
 ## Differences from the Vue package
 
-- What Vue takes as a slot is a prop that takes React content: `title`, `extra`, `footer`, `action`, `actions`, `content`, `renderTitle`.
+- What Vue takes as a slot is a prop that takes React content: `title`, `extra`, `footer`, `action`, `actions`, `content`, `icon`, `renderTitle`. The panels of `ICollapse` are the `items` list, with `header` and `content`.
+- `value` with `onChange` replaces `v-model`. The number field, slider, rating, switch, segmented control, chips and pickers show the `value` they are given, so the page keeps it.
+- `ISlider` also has `onChangeEnd`, called once when the pointer or the key is released. Use it to save.
 - `open` of a drawer, and `value` of a date picker, belong to the page: change them in `onClose` and `onChange`. The popover and the alert keep their state themselves when `open` is left out. So does the tree with each list of keys.
 - The tree shows a change of its data only when it gets a new array.
+- The components that write numbers (`ICount`, `IStatistic`, `IRatingSummary`, `IUsageMeter`) take a `locale`, `en-US` by default.
 - `ICard` has no `spotlight`. `IDatePicker` has no custom icon and takes no part in a form component, but has `readOnly`.
 
 ## Texts
@@ -86,14 +114,14 @@ Put `tokens.css` once in the theme of the app and import only the component file
 
 ## Size
 
-Measured on 23 December 2026, minified, without React.
+Measured on 24 December 2026, minified, without React.
 
 | File | Size | gzip |
 |---|---|---|
-| `IBadge` with what it uses of `element-core` | 2.8 KB | 1.2 KB |
-| `ITimeline` and `ITimelineItem` with what they use of `element-core` | 6.6 KB | 2.6 KB |
-| All components | 49.7 KB | 14.2 KB |
-| `element-css/badge.css` | 2.9 KB | 0.9 KB |
+| `IBadge` with what it uses of `element-core` | 2.6 KB | 1.2 KB |
+| `ITimeline` and `ITimelineItem` with what they use of `element-core` | 5.7 KB | 2.5 KB |
+| All components, with the QR code generator and the positioning library | 186 KB | 57 KB |
+| `element-css/badge.css` | 3.0 KB | 0.9 KB |
 | `element-css/timeline.css` and `timeline-item.css` | 2.7 KB | 0.9 KB |
 | `element-css/tokens.css`, once per page | 4.1 KB | 1.1 KB |
 

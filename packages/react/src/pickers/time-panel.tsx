@@ -3,6 +3,7 @@
 import { bemClasses, pickerOptionRecipe, pickerTimeRecipe } from '@ispa-tech/element-core'
 import { useLayoutEffect, useRef, type KeyboardEvent } from 'react'
 import { useIspaConfig } from '../config'
+import { focusSoon } from './focus'
 
 export interface TimePanelProps {
   value: Date | null
@@ -12,6 +13,8 @@ export interface TimePanelProps {
   hourStep?: number
   minuteStep?: number
   secondStep?: number
+  /** Each new number above 0 moves the focus into the first column. */
+  focusRequest?: number
   onChange: (date: Date) => void
 }
 
@@ -19,7 +22,7 @@ const range = (count: number, step: number, first = 0) => Array.from({ length: M
 const pad = (n: number) => String(n).padStart(2, '0')
 const stopOf = (column: Element) => column.querySelector<HTMLElement>('[role="option"][tabindex="0"]')
 
-export function TimePanel({ value, format, use12Hours = false, hourStep = 1, minuteStep = 1, secondStep = 1, onChange }: TimePanelProps) {
+export function TimePanel({ value, format, use12Hours = false, hourStep = 1, minuteStep = 1, secondStep = 1, focusRequest = 0, onChange }: TimePanelProps) {
   const config = useIspaConfig()
   const t = (key: string, fallback: string) => config.t(`ispa.timepicker.${key}`, fallback)
   const root = useRef<HTMLDivElement>(null)
@@ -80,6 +83,14 @@ export function TimePanel({ value, format, use12Hours = false, hourStep = 1, min
     event.preventDefault()
     to?.focus()
   }
+
+  useLayoutEffect(() => {
+    if (!focusRequest) return
+    focusSoon(() => {
+      const column = root.current?.querySelector('[role="listbox"]')
+      return column ? stopOf(column) : null
+    })
+  }, [focusRequest])
 
   // Bring the chosen option of every column into view.
   const time = value?.getTime()
