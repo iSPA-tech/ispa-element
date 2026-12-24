@@ -1,0 +1,8 @@
+<ispa-count id="orders" class="ispa-count" value="1280" style="font-size: 30px; font-weight: 600">1,280</ispa-count>
+<ispa-count id="visitors" class="ispa-count" value="98765" mode="odometer" style="font-size: 30px; font-weight: 600">98,765</ispa-count>
+<button type="button" class="ispa-button ispa-button--default ispa-button--base" id="count-more">Add 345</button>
+<script>
+  document.getElementById('count-more').addEventListener('click', () => {
+    for (const count of document.querySelectorAll('#orders, #visitors')) count.setAttribute('value', Number(count.getAttribute('value')) + 345)
+  })
+</script>

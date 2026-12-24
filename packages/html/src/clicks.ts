@@ -97,3 +97,8 @@ export function onToggle(event: MouseEvent): void {
   button.dataset.burst = String(next)
   if (next) setTimeout(() => (button.dataset.burst = 'false'), 400)
 }
+
+/** A picture of an avatar that does not load gives way to the letters or the icon after it. */
+export function onAvatarError(event: Event): void {
+  if (event.target instanceof HTMLImageElement && event.target.matches('.ispa-avatar__image')) event.target.hidden = true
+}

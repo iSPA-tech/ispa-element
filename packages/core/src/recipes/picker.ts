@@ -60,6 +60,11 @@ export const pickerRecipe: Recipe = {
     { parent: ':hover', part: 'clear', apply: '[@media(hover:hover)]:flex', utility: 'group-hover/picker:flex', deep: true },
     { parent: ':hover', part: 'icon', apply: '[@media(hover:hover)]:hidden', utility: 'group-hover/picker:hidden', flag: 'clearable', deep: true },
   ],
+  // Plain HTML: the native inputs of the field say it.
+  states: [
+    { part: 'field', selector: ':has(> [aria-invalid="true"])', styles: { '': '[--field-ring:var(--color-danger)]' } },
+    { part: 'field', selector: ':not(:has(> :enabled))', styles: { '': 'bg-surface-sunken text-ink-faint cursor-not-allowed [--field-ring:var(--color-border-strong)]' } },
+  ],
 }
 
 export const pickerPanelRecipe: Recipe = {

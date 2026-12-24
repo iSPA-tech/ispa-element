@@ -1,0 +1,152 @@
+<div class="space-y-6 p-6">
+  <section class="space-y-2" aria-labelledby="st-wide">
+    <h2 id="st-wide" class="text-sm font-semibold">Across, when there is room</h2>
+    <div class="w-[44rem] max-w-full" data-testid="wide">
+      <div aria-labelledby="st-wide" class="ispa-steps">
+        <ol role="list" class="ispa-steps__list">
+          <li class="ispa-step ispa-step--finish ispa-step--small">
+            <div class="ispa-step__head">
+              <span class="ispa-step__icon ispa-step__icon--finish ispa-step__icon--small">
+                <svg class="ispa-step__mark" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>
+              </span>
+              <span class="ispa-step__title ispa-step__title--finish"><span class="ispa-step__status">Completed</span><span>Hiểu góp ý</span></span>
+              <span class="ispa-step__connector ispa-step__connector--finish" aria-hidden="true"></span>
+            </div>
+            <div class="ispa-step__description ispa-step__description--finish ispa-step__description--small"></div>
+          </li>
+          <li class="ispa-step ispa-step--process ispa-step--small" aria-current="step">
+            <div class="ispa-step__head">
+              <span class="ispa-step__icon ispa-step__icon--process ispa-step__icon--small">2</span>
+              <span class="ispa-step__title ispa-step__title--process"><span>Đối chiếu dữ liệu</span></span>
+              <span class="ispa-step__connector ispa-step__connector--process" aria-hidden="true"></span>
+            </div>
+            <div class="ispa-step__description ispa-step__description--process ispa-step__description--small"></div>
+          </li>
+          <li class="ispa-step ispa-step--wait ispa-step--small">
+            <div class="ispa-step__head">
+              <span class="ispa-step__icon ispa-step__icon--wait ispa-step__icon--small">3</span>
+              <span class="ispa-step__title ispa-step__title--wait"><span>Xác minh nguồn</span></span>
+              <span class="ispa-step__connector ispa-step__connector--wait" aria-hidden="true"></span>
+            </div>
+            <div class="ispa-step__description ispa-step__description--wait ispa-step__description--small"></div>
+          </li>
+          <li class="ispa-step ispa-step--wait ispa-step--small">
+            <div class="ispa-step__head">
+              <span class="ispa-step__icon ispa-step__icon--wait ispa-step__icon--small">4</span>
+              <span class="ispa-step__title ispa-step__title--wait"><span>Soạn và áp dụng</span></span>
+              <span class="ispa-step__connector ispa-step__connector--wait" aria-hidden="true"></span>
+            </div>
+            <div class="ispa-step__description ispa-step__description--wait ispa-step__description--small"></div>
+          </li>
+          <li class="ispa-step ispa-step--wait ispa-step--small">
+            <div class="ispa-step__head">
+              <span class="ispa-step__icon ispa-step__icon--wait ispa-step__icon--small">5</span>
+              <span class="ispa-step__title ispa-step__title--wait"><span>Đóng góp ý</span></span>
+              <span class="ispa-step__connector ispa-step__connector--wait" aria-hidden="true"></span>
+            </div>
+            <div class="ispa-step__description ispa-step__description--wait ispa-step__description--small"></div>
+          </li>
+        </ol>
+      </div>
+    </div>
+    <div class="flex gap-2">
+      <button type="button" data-testid="back" class="ispa-button ispa-button--default ispa-button--sm">Back</button>
+      <button type="button" data-testid="next" class="ispa-button ispa-button--primary ispa-button--sm">Next</button>
+    </div>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="st-detail">
+    <h2 id="st-detail" class="text-sm font-semibold">With sub titles, descriptions and a failed step</h2>
+    <div class="w-[44rem] max-w-full" data-testid="detail">
+      <div aria-labelledby="st-detail" data-gate-target class="ispa-steps" style="width: 704px; max-width: 100%">
+        <ol role="list" class="ispa-steps__list">
+          <li class="ispa-step ispa-step--finish ispa-step--default">
+            <div class="ispa-step__head">
+              <span class="ispa-step__icon ispa-step__icon--finish ispa-step__icon--default">
+                <svg class="ispa-step__mark" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>
+              </span>
+              <span class="ispa-step__title ispa-step__title--finish"><span class="ispa-step__status">Completed</span><span>Draft</span></span>
+              <span class="ispa-step__connector ispa-step__connector--finish" aria-hidden="true"></span>
+            </div>
+            <div class="ispa-step__description ispa-step__description--finish ispa-step__description--default">Write the text</div>
+          </li>
+          <li class="ispa-step ispa-step--error ispa-step--default" aria-current="step">
+            <div class="ispa-step__head">
+              <span class="ispa-step__icon ispa-step__icon--error ispa-step__icon--default">
+                <svg class="ispa-step__mark" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+              </span>
+              <span class="ispa-step__title ispa-step__title--error"><span class="ispa-step__status">Error</span><span>Review</span><span class="ispa-step__subtitle">2 days</span></span>
+              <span class="ispa-step__connector ispa-step__connector--error" aria-hidden="true"></span>
+            </div>
+            <div class="ispa-step__description ispa-step__description--error ispa-step__description--default">A second pair of eyes</div>
+          </li>
+          <li class="ispa-step ispa-step--wait ispa-step--default">
+            <div class="ispa-step__head">
+              <span class="ispa-step__icon ispa-step__icon--wait ispa-step__icon--default">3</span>
+              <span class="ispa-step__title ispa-step__title--wait"><span>Publish</span></span>
+              <span class="ispa-step__connector ispa-step__connector--wait" aria-hidden="true"></span>
+            </div>
+            <div class="ispa-step__description ispa-step__description--wait ispa-step__description--default">Goes live</div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="st-narrow">
+    <h2 id="st-narrow" class="text-sm font-semibold">Stacked, when the steps are narrow</h2>
+    <div class="w-72" data-testid="narrow">
+      <div aria-labelledby="st-narrow" data-gate-target class="ispa-steps" style="width: 288px; max-width: 100%">
+        <ol role="list" class="ispa-steps__list">
+          <li class="ispa-step ispa-step--finish ispa-step--default">
+            <div class="ispa-step__head">
+              <span class="ispa-step__icon ispa-step__icon--finish ispa-step__icon--default">
+                <svg class="ispa-step__mark" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>
+              </span>
+              <span class="ispa-step__title ispa-step__title--finish"><span class="ispa-step__status">Completed</span><span>Draft</span></span>
+              <span class="ispa-step__connector ispa-step__connector--finish" aria-hidden="true"></span>
+            </div>
+            <div class="ispa-step__description ispa-step__description--finish ispa-step__description--default">Write the text</div>
+          </li>
+          <li class="ispa-step ispa-step--finish ispa-step--default">
+            <div class="ispa-step__head">
+              <span class="ispa-step__icon ispa-step__icon--finish ispa-step__icon--default">
+                <svg class="ispa-step__mark" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>
+              </span>
+              <span class="ispa-step__title ispa-step__title--finish"><span class="ispa-step__status">Completed</span><span>Review</span><span class="ispa-step__subtitle">2 days</span></span>
+              <span class="ispa-step__connector ispa-step__connector--finish" aria-hidden="true"></span>
+            </div>
+            <div class="ispa-step__description ispa-step__description--finish ispa-step__description--default">A second pair of eyes</div>
+          </li>
+          <li class="ispa-step ispa-step--process ispa-step--default" aria-current="step">
+            <div class="ispa-step__head">
+              <span class="ispa-step__icon ispa-step__icon--process ispa-step__icon--default">3</span>
+              <span class="ispa-step__title ispa-step__title--process"><span>Publish</span></span>
+              <span class="ispa-step__connector ispa-step__connector--process" aria-hidden="true"></span>
+            </div>
+            <div class="ispa-step__description ispa-step__description--process ispa-step__description--default">Goes live</div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  // The page says which step it is on: a server does so with the classes, and a page that moves on by itself does this.
+  const steps = [...document.querySelectorAll('[data-testid="wide"] li')]
+  const tick = steps[0].querySelector('.ispa-step__icon').innerHTML
+  let current = 1
+  const show = () => steps.forEach((step, i) => {
+    const status = i < current ? 'finish' : i === current ? 'process' : 'wait'
+    for (const el of [step, ...step.querySelectorAll('div, span')]) el.className = el.className.replace(/--(finish|process|wait)/g, `--${status}`)
+    step.querySelector('.ispa-step__icon').innerHTML = status === 'finish' ? tick : i + 1
+    step.querySelector('.ispa-step__status')?.remove()
+    if (status === 'finish') step.querySelector('.ispa-step__title').insertAdjacentHTML('afterbegin', '<span class="ispa-step__status">Completed</span>')
+    if (status === 'process') step.setAttribute('aria-current', 'step')
+    else step.removeAttribute('aria-current')
+  })
+  const [back, next] = document.querySelectorAll('.ispa-button')
+  back.addEventListener('click', () => { current = Math.max(0, current - 1); show() })
+  next.addEventListener('click', () => { current = Math.min(steps.length, current + 1); show() })
+</script>

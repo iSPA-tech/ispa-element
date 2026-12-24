@@ -1,0 +1,48 @@
+<div class="space-y-4 p-6">
+  <p class="text-sm text-ink-muted">While loading, a block stands in for the value. The label stays, so the layout does not jump.</p>
+  <div class="ispa-stat-strip ispa-stat-strip--cols-3">
+    <div class="ispa-stat-tile ispa-stat-tile--cell ispa-stat-tile--static ispa-stat-tile--default ispa-stat-tile--ink ispa-stat-tile--delta-up ispa-stat-tile--no-span">
+      <div class="ispa-stat-tile__head"><span class="ispa-stat-tile__label" title="Orders">Orders</span></div>
+      <div class="ispa-stat-tile__skeleton" aria-busy="true"><div class="ispa-stat-tile__skeleton-block"></div></div>
+    </div>
+    <div class="ispa-stat-tile ispa-stat-tile--cell ispa-stat-tile--static ispa-stat-tile--default ispa-stat-tile--ink ispa-stat-tile--delta-flat ispa-stat-tile--no-span">
+      <div class="ispa-stat-tile__head"><span class="ispa-stat-tile__label" title="Revenue">Revenue</span></div>
+      <div class="ispa-stat-tile__skeleton" aria-busy="true"><div class="ispa-stat-tile__skeleton-block"></div></div>
+    </div>
+    <div class="ispa-stat-tile ispa-stat-tile--cell ispa-stat-tile--static ispa-stat-tile--warning ispa-stat-tile--ink ispa-stat-tile--delta-flat ispa-stat-tile--no-span">
+      <div class="ispa-stat-tile__head">
+        <span class="ispa-stat-tile__dot ispa-stat-tile__dot--warning"></span>
+        <span class="ispa-stat-tile__label" title="Waiting for shipment">Waiting for shipment</span>
+      </div>
+      <div class="ispa-stat-tile__skeleton" aria-busy="true"><div class="ispa-stat-tile__skeleton-block"></div></div>
+    </div>
+  </div>
+  <div class="grid gap-3 sm:grid-cols-2">
+    <div class="ispa-stat-tile ispa-stat-tile--card ispa-stat-tile--static ispa-stat-tile--default ispa-stat-tile--ink ispa-stat-tile--delta-flat ispa-stat-tile--no-span ispa-stat-tile--flat">
+      <div class="ispa-stat-tile__head"><span class="ispa-stat-tile__label" title="Always loading">Always loading</span></div>
+      <div class="ispa-stat-tile__skeleton" aria-busy="true"><div class="ispa-stat-tile__skeleton-block"></div></div>
+      <div class="ispa-stat-tile__description">The description stays visible</div>
+    </div>
+    <div data-gate-target class="ispa-stat-tile ispa-stat-tile--card ispa-stat-tile--static ispa-stat-tile--default ispa-stat-tile--ink ispa-stat-tile--delta-flat ispa-stat-tile--no-span ispa-stat-tile--flat">
+      <div class="ispa-stat-tile__head"><span class="ispa-stat-tile__label" title="Loaded">Loaded</span></div>
+      <div class="ispa-stat-tile__row"><span class="ispa-stat-tile__value"><span class="ispa-stat-tile__figure ispa-stat-tile__figure--ink">512</span></span></div>
+      <div class="ispa-stat-tile__description">For comparison</div>
+    </div>
+  </div>
+  <button type="button" class="ispa-button ispa-button--default ispa-button--sm">Show figures</button>
+</div>
+<script>
+  // The block stands in for the row with the value.
+  const bones = [...document.querySelectorAll('.ispa-stat-strip .ispa-stat-tile__skeleton')]
+  const rows = ['1,284', '₫48.5M', '12'].map((value) => {
+    const row = document.createElement('div')
+    row.className = 'ispa-stat-tile__row'
+    row.innerHTML = `<span class="ispa-stat-tile__value"><span class="ispa-stat-tile__figure ispa-stat-tile__figure--ink">${value}</span></span>`
+    return row
+  })
+  document.querySelector('.ispa-button').addEventListener('click', (event) => {
+    const loads = !bones[0].isConnected
+    bones.forEach((bone, i) => loads ? rows[i].replaceWith(bone) : bone.replaceWith(rows[i]))
+    event.target.textContent = loads ? 'Show figures' : 'Show loading state'
+  })
+</script>

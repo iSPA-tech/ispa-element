@@ -9,13 +9,35 @@ const read = (file: string) => readFileSync(path.join(here, file), 'utf8')
 /** Title, then the samples: file, name, a sentence, and `wide` for one that fills the line. */
 type Sample = [file: string, name: string, text: string, wide?: true]
 const groups: Array<[title: string, samples: Sample[]]> = [
-  ['Actions and fields', [
+  ['Actions', [
     ['button', 'Button', 'One class for the look and one for the size, on a <code>&lt;button&gt;</code> or a link.'],
     ['button-sizes', 'Button sizes', '24, 28, 32, 36 and 40 pixels, level with the fields. Only the text of the smallest two is smaller.'],
     ['button-states', 'Disabled and busy', 'The attribute is enough, there is no class for it.'],
+    ['toggle-button', 'Toggle button', 'It turns <code>aria-pressed</code> on and off. The page hears <code>ispa:toggle</code>.'],
+    ['copy-button', 'Copy button', 'Copies a value, or the text of another element, and says so.'],
+    ['popconfirm', 'Ask before a button', 'OK lets the press through, so the button does what it always does. The page can wait for a request first.'],
+    ['action-bar', 'Action bar', 'Stands at the bottom of the window while something is picked.'],
+  ]],
+  ['Fields', [
     ['input', 'Text field', 'The buttons to clear the field and to show the password work by themselves, and so does the count.', true],
     ['input-states', 'Error and disabled field', '<code>aria-invalid</code> and <code>disabled</code> bring the look.', true],
-    ['copy-button', 'Copy button', 'Copies a value, or the text of another element, and says so.'],
+    ['textarea', 'Text area', 'The first one grows with its text.', true],
+    ['select', 'Select', 'The list of the browser. No script.'],
+    ['select-drawn', 'Select with a search', 'A native <code>&lt;select&gt;</code> in <code>&lt;ispa-select&gt;</code>: with a search, a clear button, or several values. The form sends the native one.'],
+    ['checkbox', 'Checkbox', '', true],
+    ['radio', 'Radio', ''],
+    ['radio-card', 'Radio cards', '', true],
+    ['switch', 'Switch', '', true],
+    ['segmented', 'Segmented control', 'Radios in one strip.'],
+    ['chip-group', 'Chips', 'Checkboxes or radios.'],
+    ['input-number', 'Number', 'The buttons follow <code>min</code>, <code>max</code> and <code>step</code>.'],
+    ['slider', 'Slider', 'Around a native range input.', true],
+    ['rate', 'Stars', 'Radios for a score, or a picture of one.'],
+    ['date-picker', 'Date', 'Around a native date input, which holds the value. Without the script the calendar of the browser opens.'],
+    ['range-picker', 'Two dates', 'With presets from a <code>&lt;datalist&gt;</code>.'],
+    ['time-picker', 'Time', ''],
+    ['form', 'Form', 'What the browser checks is said under the field, in the words of the page.', true],
+    ['editable-text', 'Text that can be edited', 'Enter saves, Escape goes back. The page can refuse a text.'],
   ]],
   ['Overlays', [
     ['modal', 'Modal', 'A <code>&lt;dialog&gt;</code> that a button opens by its <code>id</code>. Escape and the dark area cancel; the page can refuse in the <code>cancel</code> event.'],
@@ -23,6 +45,7 @@ const groups: Array<[title: string, samples: Sample[]]> = [
     ['drawer', 'Drawer', 'The same dialog at an edge: <code>right</code>, <code>left</code>, <code>top</code> or <code>bottom</code>.'],
     ['popover', 'Popover', 'Opens on a press, or on hover and focus, beside its button.'],
     ['tooltip', 'Tooltip', 'On hover and on keyboard focus, also for a disabled button.'],
+    ['lightbox', 'Pictures', 'Links to the large pictures. The script opens them over the page.', true],
   ]],
   ['Messages', [
     ['alert', 'Alert', 'The close button takes it away. The page hears <code>ispa:dismiss</code> and can prevent it.', true],
@@ -36,8 +59,14 @@ const groups: Array<[title: string, samples: Sample[]]> = [
     ['skeleton', 'Skeleton', '', true],
   ]],
   ['Data', [
+    ['table', 'Table', 'Sorts and picks the rows that are on the page.', true],
+    ['pagination', 'Pagination', 'Links to pages. No script.'],
+    ['tree', 'Tree', 'Made of a nested list, with the arrow keys.', true],
+    ['tree-check', 'Tree with boxes', 'A press on a parent goes to its children. The form sends the native boxes.', true],
     ['stat-tile', 'Figure with a trend', ''],
     ['statistic', 'Figure', ''],
+    ['count', 'Number that counts', 'It moves when the page changes <code>value</code>.'],
+    ['countdown', 'Countdown', ''],
     ['progress', 'Progress', '', true],
     ['usage-meter', 'Usage', '', true],
     ['rating-summary', 'Ratings', '', true],
@@ -46,10 +75,13 @@ const groups: Array<[title: string, samples: Sample[]]> = [
     ['descriptions', 'Details', '', true],
     ['avatar', 'Avatar', ''],
     ['avatar-group', 'Avatar group', ''],
+    ['qr-code', 'QR code', 'What stands in the tag shows while there is no script.'],
   ]],
   ['Page', [
+    ['tabs', 'Tabs', '', true],
     ['card', 'Card', '', true],
     ['collapse', 'Collapse', 'Made of <code>&lt;details&gt;</code>: no script at all.', true],
+    ['read-more', 'Read more', 'The button is there only when the text is longer than its lines.', true],
     ['breadcrumb', 'Breadcrumb', ''],
     ['divider', 'Divider', '', true],
   ]],
@@ -89,7 +121,7 @@ a { color: var(--color-primary-ink); }
 code, pre { font: 13px/1.6 ui-monospace, Menlo, Consolas, monospace; }
 p { margin: 0; max-width: 68ch; color: var(--color-ink-muted); }
 small { display: block; margin-top: 4px; color: var(--color-danger-ink); }
-label { display: block; margin-bottom: 4px; font-size: 14px; }
+label:not([class]) { display: block; margin-bottom: 4px; font-size: 14px; }
 h1 { margin: 0; font-size: 28px; line-height: 1.2; }
 h2 { margin: 48px 0 0; font-size: 20px; }
 h3 { margin: 0; font-size: 16px; }
@@ -105,7 +137,7 @@ h3 { margin: 0; font-size: 16px; }
 .view:has(> .ispa-badge-count) { gap: 28px; }
 .wide { display: block; }
 .wide > * + label { margin-top: 16px; }
-.wide > .ispa-alert + .ispa-alert, .wide > .ispa-progress + .ispa-progress { margin-top: 12px; }
+.wide > .ispa-textarea + .ispa-textarea, .wide > .ispa-checkbox + *, .wide > .ispa-tabs + .ispa-tabs, .wide > .ispa-alert + .ispa-alert, .wide > .ispa-progress + .ispa-progress { margin-top: 12px; }
 summary { cursor: pointer; }
 .sample > details > summary { width: fit-content; font-size: 14px; color: var(--color-ink-muted); }
 .code { position: relative; margin-top: 8px; }

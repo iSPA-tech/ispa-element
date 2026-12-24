@@ -1,10 +1,9 @@
 import { anchorTo, bemClasses, CLOSE_ICON, createListbox, foldText, recipeValue, selectRecipe, type ListboxController } from '@ispa-tech/element-core'
-import { announce, draw, escapeText, idOf, IspaElement } from './base.ts'
+import { announce, coverNative, draw, escapeText, idOf, IspaElement, mirror, MIRRORED, textOf } from './base.ts'
 
 const CLOSE = `<svg class="ispa-select__clear-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="${CLOSE_ICON}"/></svg>`
 const CHECK =
   '<svg class="ispa-select__check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>'
-const COPIED = ['aria-label', 'aria-labelledby', 'aria-describedby', 'aria-invalid', 'aria-required']
 
 /**
  * `<ispa-select class="ispa-select …">` around the field of a native `<select>`: a list of our own opens under it. With `searchable` the person types
@@ -37,19 +36,14 @@ export class IspaSelect extends IspaElement {
     const input = control.querySelector('input')!
     const spoken = control.lastElementChild as HTMLElement
     const list = draw(`<div class="${parts.list}" role="listbox" popover="manual"${many ? ' aria-multiselectable="true"' : ''}></div>`)
-    const clear = draw<HTMLButtonElement>(`<button type="button" tabindex="-1" class="${parts.clear}" aria-label="${escapeText(this.getAttribute('clear-label') || 'Clear')}">${CLOSE}</button>`)
+    const clear = draw<HTMLButtonElement>(`<button type="button" tabindex="-1" class="${parts.clear}" aria-label="${escapeText(this.getAttribute('clear-label') || textOf(this, 'ispa.select.clear', 'Clear'))}">${CLOSE}</button>`)
     const suffix = this.querySelector('.ispa-select__suffix')
     if (many) field.classList.add('ispa-select__field--many')
     field.insertBefore(control, native.nextSibling)
     suffix?.prepend(clear)
     this.append(list)
     input.setAttribute('aria-controls', idOf(list))
-    const tabIndex = native.getAttribute('tabindex')
-    if (tabIndex) input.tabIndex = Number(tabIndex)
-    native.tabIndex = -1
-    native.setAttribute('data-drawn', '')
-    // One field for a screen reader too: ours. What is drawn beside its input is said by its description.
-    native.setAttribute('aria-hidden', 'true')
+    const uncover = coverNative(native, input)
 
     // An option without a value is the text of the empty field, not a choice.
     const isBlank = (option: HTMLOptionElement) => option.value === '' && !many
@@ -81,7 +75,7 @@ export class IspaSelect extends IspaElement {
       for (const tag of field!.querySelectorAll(':scope > .ispa-select__tag')) tag.remove()
       if (many)
         for (const option of values) {
-          const remove = escapeText(`${self.getAttribute('remove-label') || 'Remove'} ${option.text}`)
+          const remove = escapeText(`${self.getAttribute('remove-label') || textOf(self, 'ispa.select.remove', 'Remove')} ${option.text}`)
           const tag = draw(
             `<span class="${parts.tag}"><span class="${parts.text}">${escapeText(option.text)}</span>` +
               (native!.disabled ? '' : `<button type="button" tabindex="-1" class="${parts['tag-remove']}" aria-label="${remove}">${CLOSE.replace('clear-icon', 'tag-icon')}</button>`) +
@@ -95,17 +89,9 @@ export class IspaSelect extends IspaElement {
       shown.firstElementChild!.textContent = text
       // The input is empty beside the chosen text, so its description says what is chosen.
       spoken.textContent = values.map((option) => option.text).join(', ')
-      input.disabled = native!.disabled
+      mirror(native!, input, spoken)
       shown.setAttribute('aria-disabled', String(input.disabled))
       self.toggleAttribute('data-clearable', self.hasAttribute('clearable') && values.length > 0 && !native!.disabled)
-      for (const name of COPIED) {
-        const value = name === 'aria-required' && native!.required ? 'true' : native!.getAttribute(name)
-        if (value !== null) input.setAttribute(name, value)
-        else input.removeAttribute(name)
-      }
-      input.setAttribute('aria-describedby', [native!.getAttribute('aria-describedby'), idOf(spoken)].filter(Boolean).join(' '))
-      // A label for the native select names our field too.
-      if (!native!.hasAttribute('aria-label') && !native!.hasAttribute('aria-labelledby') && native!.labels.length) input.setAttribute('aria-labelledby', Array.from(native!.labels, idOf).join(' '))
       list.setAttribute('aria-label', input.getAttribute('aria-label') ?? native!.labels[0]?.textContent?.trim() ?? (placeholder() || 'Options'))
     }
 
@@ -123,7 +109,7 @@ export class IspaSelect extends IspaElement {
           `<div class="${look.option}" role="option" id="${rowId(index)}" aria-selected="${option.selected}"${isOff(option) ? ' aria-disabled="true"' : ''}>` +
           `<span class="${parts.label}">${escapeText(option.text)}</span>${many && option.selected ? CHECK : ''}</div>`
       })
-      list.innerHTML = html || `<div class="${parts.empty}">${escapeText(self.getAttribute('empty-text') || 'No data')}</div>`
+      list.innerHTML = html || `<div class="${parts.empty}">${escapeText(self.getAttribute('empty-text') || textOf(self, 'ispa.select.empty', 'No data'))}</div>`
     }
 
     const open = () => {
@@ -226,8 +212,6 @@ export class IspaSelect extends IspaElement {
     const rowOf = (event: Event) => Number((event.target as Element).closest('[role="option"]')?.id.split('-').at(-1) ?? -1)
     on(list, 'mousemove', (event: MouseEvent) => rowOf(event) >= 0 && box.setActive(rowOf(event)))
     on(list, 'click', (event: MouseEvent) => rowOf(event) >= 0 && choose(options[rowOf(event)]!))
-    // A press on the label, or the browser that shows a field with an error, gives the focus to the native select.
-    on(native, 'focus', () => input.focus())
     on(native, 'change', () => {
       drawField()
       if (isOpen()) drawList()
@@ -238,7 +222,7 @@ export class IspaSelect extends IspaElement {
       drawField()
       if (isOpen()) drawList()
     })
-    observer.observe(native, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'label', ...COPIED] })
+    observer.observe(native, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['label', ...MIRRORED] })
     const self = this
     this.#redraw = drawField
     drawField()
@@ -250,10 +234,7 @@ export class IspaSelect extends IspaElement {
       for (const el of [control, clear, list, ...field.querySelectorAll(':scope > .ispa-select__tag')]) el.remove()
       field.classList.remove('ispa-select__field--many')
       this.removeAttribute('data-clearable')
-      native.removeAttribute('data-drawn')
-      native.removeAttribute('aria-hidden')
-      if (tabIndex === null) native.removeAttribute('tabindex')
-      else native.setAttribute('tabindex', tabIndex)
+      uncover()
       this.#redraw = () => {}
     }
   }

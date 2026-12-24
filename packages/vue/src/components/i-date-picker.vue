@@ -224,9 +224,8 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
               @change="draft = $event"
             />
           </div>
-          <div :class="look.footer" data-part="footer">
-            <button v-if="picker === 'date'" type="button" :class="look.today" data-part="today" @click="now">{{ timeConfig ? t('ispa.timepicker.now', 'Now') : t('ispa.datepicker.today', 'Today') }}</button>
-            <span v-else />
+          <div v-if="picker === 'date'" :class="look.footer" data-part="footer">
+            <button type="button" :class="look.today" data-part="today" @click="now">{{ timeConfig ? t('ispa.timepicker.now', 'Now') : t('ispa.datepicker.today', 'Today') }}</button>
             <button v-if="timeConfig" type="button" :class="look.ok" :disabled="!(draft ?? committed)" data-part="ok" @click="confirm">{{ t('ispa.datepicker.ok', 'OK') }}</button>
           </div>
         </div>

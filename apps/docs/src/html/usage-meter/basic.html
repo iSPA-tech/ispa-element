@@ -1,0 +1,102 @@
+<div class="grid max-w-xl gap-8 p-6">
+  <div data-gate-target data-testid="normal" class="ispa-usage-meter ispa-usage-meter--normal">
+    <div class="ispa-usage-meter__header">
+      <span id="usage-meter-r0_-title" class="ispa-usage-meter__label">Storage</span>
+      <span id="usage-meter-r0_-used" class="ispa-usage-meter__used">33 GB of 50 GB used</span>
+    </div>
+    <div class="ispa-usage-meter__track" role="meter" aria-valuemin="0" aria-valuemax="50" aria-valuenow="33" aria-valuetext="33 GB of 50 GB used" aria-labelledby="usage-meter-r0_-title">
+      <span class="ispa-usage-meter__segment ispa-usage-meter__segment--primary" style="width: 36%"></span>
+      <span class="ispa-usage-meter__segment ispa-usage-meter__segment--info" style="width: 18%"></span>
+      <span class="ispa-usage-meter__segment ispa-usage-meter__segment--neutral" style="width: 12%"></span>
+    </div>
+    <ul class="ispa-usage-meter__legend">
+      <li class="ispa-usage-meter__legend-item">
+        <span class="ispa-usage-meter__swatch ispa-usage-meter__swatch--primary" aria-hidden="true"></span>
+        <span class="ispa-usage-meter__legend-label">Photos</span>
+        <span class="ispa-usage-meter__legend-value">18 GB</span>
+      </li>
+      <li class="ispa-usage-meter__legend-item">
+        <span class="ispa-usage-meter__swatch ispa-usage-meter__swatch--info" aria-hidden="true"></span>
+        <span class="ispa-usage-meter__legend-label">Documents</span>
+        <span class="ispa-usage-meter__legend-value">9 GB</span>
+      </li>
+      <li class="ispa-usage-meter__legend-item">
+        <span class="ispa-usage-meter__swatch ispa-usage-meter__swatch--neutral" aria-hidden="true"></span>
+        <span class="ispa-usage-meter__legend-label">Backups</span>
+        <span class="ispa-usage-meter__legend-value">6 GB</span>
+      </li>
+    </ul>
+  </div>
+  <div data-gate-target data-testid="warning" class="ispa-usage-meter ispa-usage-meter--near">
+    <div class="ispa-usage-meter__header">
+      <span id="usage-meter-r1_-title" class="ispa-usage-meter__label">Storage</span>
+      <span id="usage-meter-r1_-used" class="ispa-usage-meter__used">40 GB of 50 GB used</span>
+    </div>
+    <div class="ispa-usage-meter__track" role="meter" aria-valuemin="0" aria-valuemax="50" aria-valuenow="40" aria-valuetext="40 GB of 50 GB used. Almost at the limit" aria-labelledby="usage-meter-r1_-title">
+      <span class="ispa-usage-meter__segment ispa-usage-meter__segment--warning" style="width: 62%"></span>
+      <span class="ispa-usage-meter__segment ispa-usage-meter__segment--warning" style="width: 18%"></span>
+    </div>
+    <ul class="ispa-usage-meter__legend">
+      <li class="ispa-usage-meter__legend-item">
+        <span class="ispa-usage-meter__swatch ispa-usage-meter__swatch--warning" aria-hidden="true"></span>
+        <span class="ispa-usage-meter__legend-label">Photos</span>
+        <span class="ispa-usage-meter__legend-value">31 GB</span>
+      </li>
+      <li class="ispa-usage-meter__legend-item">
+        <span class="ispa-usage-meter__swatch ispa-usage-meter__swatch--warning" aria-hidden="true"></span>
+        <span class="ispa-usage-meter__legend-label">Documents</span>
+        <span class="ispa-usage-meter__legend-value">9 GB</span>
+      </li>
+    </ul>
+    <p class="ispa-usage-meter__status ispa-usage-meter__status--near">
+      <svg class="ispa-usage-meter__status-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z"/></svg>
+      <span class="ispa-usage-meter__note">Almost at the limit</span>
+    </p>
+  </div>
+  <div data-gate-target data-testid="danger" class="ispa-usage-meter ispa-usage-meter--over">
+    <div class="ispa-usage-meter__header">
+      <span id="usage-meter-r2_-title" class="ispa-usage-meter__label">Storage</span>
+      <span id="usage-meter-r2_-used" class="ispa-usage-meter__used">53 GB of 50 GB used</span>
+    </div>
+    <div class="ispa-usage-meter__track" role="meter" aria-valuemin="0" aria-valuemax="50" aria-valuenow="50" aria-valuetext="53 GB of 50 GB used. Limit reached" aria-labelledby="usage-meter-r2_-title">
+      <span class="ispa-usage-meter__segment ispa-usage-meter__segment--danger" style="width: 71.7%"></span>
+      <span class="ispa-usage-meter__segment ispa-usage-meter__segment--danger" style="width: 28.3%"></span>
+    </div>
+    <ul class="ispa-usage-meter__legend">
+      <li class="ispa-usage-meter__legend-item">
+        <span class="ispa-usage-meter__swatch ispa-usage-meter__swatch--danger" aria-hidden="true"></span>
+        <span class="ispa-usage-meter__legend-label">Photos</span>
+        <span class="ispa-usage-meter__legend-value">38 GB</span>
+      </li>
+      <li class="ispa-usage-meter__legend-item">
+        <span class="ispa-usage-meter__swatch ispa-usage-meter__swatch--danger" aria-hidden="true"></span>
+        <span class="ispa-usage-meter__legend-label">Documents</span>
+        <span class="ispa-usage-meter__legend-value">15 GB</span>
+      </li>
+    </ul>
+    <p class="ispa-usage-meter__status ispa-usage-meter__status--over">
+      <svg class="ispa-usage-meter__status-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z"/></svg>
+      <span class="ispa-usage-meter__note">Limit reached</span>
+    </p>
+  </div>
+  <div data-gate-target data-testid="emails" class="ispa-usage-meter ispa-usage-meter--near">
+    <div class="ispa-usage-meter__header">
+      <span id="usage-meter-r3_-title" class="ispa-usage-meter__label">Emails this month</span>
+      <span id="usage-meter-r3_-used" class="ispa-usage-meter__used">12,480 of 20,000 used</span>
+    </div>
+    <div class="ispa-usage-meter__track" role="meter" aria-valuemin="0" aria-valuemax="20000" aria-valuenow="12480" aria-valuetext="12,480 of 20,000 used. Almost at the limit" aria-labelledby="usage-meter-r3_-title">
+      <span class="ispa-usage-meter__segment ispa-usage-meter__segment--warning" style="width: 62.4%"></span>
+    </div>
+    <ul class="ispa-usage-meter__legend">
+      <li class="ispa-usage-meter__legend-item">
+        <span class="ispa-usage-meter__swatch ispa-usage-meter__swatch--warning" aria-hidden="true"></span>
+        <span class="ispa-usage-meter__legend-label">Sent</span>
+        <span class="ispa-usage-meter__legend-value">12,480</span>
+      </li>
+    </ul>
+    <p class="ispa-usage-meter__status ispa-usage-meter__status--near">
+      <svg class="ispa-usage-meter__status-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z"/></svg>
+      <span class="ispa-usage-meter__note">Almost at the limit</span>
+    </p>
+  </div>
+</div>

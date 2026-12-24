@@ -1,0 +1,49 @@
+<div class="space-y-4 p-6">
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="bg-surface border border-border shadow-xs rounded-xl p-4 space-y-2.5 *:last:mb-0">
+      <div data-gate-target data-testid="orders" class="ispa-statistic">
+        <div class="ispa-statistic__title">Orders</div>
+        <div class="ispa-statistic__value"><ispa-count class="ispa-count" value="1280">1,280</ispa-count></div>
+      </div>
+    </div>
+    <div class="bg-surface border border-border shadow-xs rounded-xl p-4 space-y-2.5 *:last:mb-0">
+      <div data-gate-target class="ispa-statistic">
+        <div class="ispa-statistic__title">Revenue</div>
+        <div class="ispa-statistic__value">
+          <span class="ispa-statistic__prefix">$</span>
+          <ispa-count class="ispa-count" value="48500.5" format='{"minimumFractionDigits": 2}'>48,500.50</ispa-count>
+        </div>
+      </div>
+    </div>
+    <div class="bg-surface border border-border shadow-xs rounded-xl p-4 space-y-2.5 *:last:mb-0">
+      <div data-gate-target class="ispa-statistic">
+        <div class="ispa-statistic__title">Conversion</div>
+        <div class="ispa-statistic__value" style="color: var(--color-success-ink)">
+          <ispa-count class="ispa-count" value="12.4" format='{"minimumFractionDigits": 1}'>12.4</ispa-count>
+          <span class="ispa-statistic__suffix">%</span>
+        </div>
+      </div>
+    </div>
+    <div class="bg-surface border border-border shadow-xs rounded-xl p-4 space-y-2.5 *:last:mb-0">
+      <div data-gate-target class="ispa-statistic">
+        <div class="ispa-statistic__title">Plan</div>
+        <div class="ispa-statistic__value"><span class="ispa-statistic__text">Business</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <button type="button" data-testid="add" class="ispa-button ispa-button--primary ispa-button--sm">Add sales</button>
+    <button type="button" class="ispa-button ispa-button--default ispa-button--sm">Reset</button>
+  </div>
+</div>
+<script>
+  // A new `value` counts up from the old one.
+  const [orders, revenue] = document.querySelectorAll('ispa-count')
+  const set = (first, second) => {
+    orders.setAttribute('value', first)
+    revenue.setAttribute('value', second)
+  }
+  const [add, reset] = document.querySelectorAll('.ispa-button')
+  add.addEventListener('click', () => set(Number(orders.getAttribute('value')) + 345, Number(revenue.getAttribute('value')) + 12750.25))
+  reset.addEventListener('click', () => set(1280, 48500.5))
+</script>

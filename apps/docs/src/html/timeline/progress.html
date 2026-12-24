@@ -1,0 +1,41 @@
+<div class="p-6">
+  <p class="max-w-prose text-sm text-ink-muted">With progress the line fills and each item lights up as it passes the middle of the screen. Scroll down to see it. Without the motion switch, with reduced motion, or without JavaScript every item is lit and the line is full.</p>
+  <div class="h-[70vh]" aria-hidden="true"></div>
+  <ispa-timeline>
+    <ol role="list" aria-label="Project steps" data-testid="timeline" data-gate-target class="ispa-timeline">
+      <li class="ispa-timeline-item ispa-timeline-item--progress" data-state="lit">
+        <span class="ispa-timeline-item__line" aria-hidden="true"><span class="ispa-timeline-item__line-fill"></span></span>
+        <span class="ispa-timeline-item__dot ispa-timeline-item__dot--progress" aria-hidden="true"></span>
+        <div data-part="content">
+          <h3 class="font-semibold">Kick-off</h3>
+          <p class="pb-24 text-ink-muted">We agree on the goal and the people involved.</p>
+        </div>
+      </li>
+      <li class="ispa-timeline-item ispa-timeline-item--progress" data-state="lit">
+        <span class="ispa-timeline-item__line" aria-hidden="true"><span class="ispa-timeline-item__line-fill"></span></span>
+        <span class="ispa-timeline-item__dot ispa-timeline-item__dot--progress" aria-hidden="true"></span>
+        <div data-part="content">
+          <h3 class="font-semibold">Design</h3>
+          <p class="pb-24 text-ink-muted">Pages and flows are drawn and reviewed.</p>
+        </div>
+      </li>
+      <li class="ispa-timeline-item ispa-timeline-item--progress" data-state="lit">
+        <span class="ispa-timeline-item__line" aria-hidden="true"><span class="ispa-timeline-item__line-fill"></span></span>
+        <span class="ispa-timeline-item__dot ispa-timeline-item__dot--progress" aria-hidden="true"></span>
+        <div data-part="content">
+          <h3 class="font-semibold">Build</h3>
+          <p class="pb-24 text-ink-muted">The site is built and filled with content.</p>
+        </div>
+      </li>
+      <li class="ispa-timeline-item ispa-timeline-item--progress" data-state="lit">
+        <span class="ispa-timeline-item__line" aria-hidden="true"><span class="ispa-timeline-item__line-fill"></span></span>
+        <span class="ispa-timeline-item__dot ispa-timeline-item__dot--progress" aria-hidden="true"></span>
+        <div data-part="content">
+          <h3 class="font-semibold">Launch</h3>
+          <p class="text-ink-muted">The site goes live and we watch it for a week.</p>
+        </div>
+      </li>
+    </ol>
+  </ispa-timeline>
+  <div class="h-[40vh]" aria-hidden="true"></div>
+</div>

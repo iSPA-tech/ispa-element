@@ -212,20 +212,18 @@ export function IDatePicker({
               />
               {time && <TimePanel {...time} value={draft ?? committed} onChange={setDraft} />}
             </div>
-            <div className={look.footer} data-part="footer">
-              {picker === 'date' ? (
+            {picker === 'date' && (
+              <div className={look.footer} data-part="footer">
                 <button type="button" className={look.today} data-part="today" onClick={now}>
                   {time ? t('ispa.timepicker.now', 'Now') : t('ispa.datepicker.today', 'Today')}
                 </button>
-              ) : (
-                <span />
-              )}
-              {time && (
-                <button type="button" className={look.ok} disabled={!(draft ?? committed)} data-part="ok" onClick={confirm}>
-                  {t('ispa.datepicker.ok', 'OK')}
-                </button>
-              )}
-            </div>
+                {time && (
+                  <button type="button" className={look.ok} disabled={!(draft ?? committed)} data-part="ok" onClick={confirm}>
+                    {t('ispa.datepicker.ok', 'OK')}
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </div>
       }
