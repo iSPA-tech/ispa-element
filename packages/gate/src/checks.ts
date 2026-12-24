@@ -219,7 +219,7 @@ export async function checkNoConsoleErrors(page: Page, example: string, actions:
 export async function checkHostile(page: Page, example: string, theme: 'light' | 'dark') {
   const picture = async (hostile: boolean) => {
     await openExample(page, example, theme, hostile)
-    const sizes = await page.evaluate(() => {
+    const sizes = await page.evaluate(async () => {
       // The family is inherited by design, so it is the one thing both pages are given alike.
       document.body.style.fontFamily = 'sans-serif'
       const targets = [...document.querySelectorAll<HTMLElement>('[data-gate-target]')]
@@ -227,6 +227,11 @@ export async function checkHostile(page: Page, example: string, theme: 'light' |
       document.body.style.visibility = 'hidden'
       document.documentElement.style.background = 'none'
       for (const el of targets) el.style.cssText += ';visibility:visible;position:fixed;margin:0;left:0;top:0'
+      // Out of the flow, an element is as wide as its content: a picture that is still on its way has no width yet.
+      for (const image of targets.flatMap((el) => [...el.querySelectorAll('img')])) {
+        image.loading = 'eager'
+        if (!image.complete) await new Promise((done) => ['load', 'error'].forEach((name) => image.addEventListener(name, done, { once: true })))
+      }
       const sizes = targets.map((el) => [el.offsetWidth, el.offsetHeight])
       let [x, y, row] = [16, 16, 0]
       targets.forEach((el, i) => {
