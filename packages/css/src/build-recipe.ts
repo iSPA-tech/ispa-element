@@ -6,7 +6,8 @@ import postcss, { type AtRule, type ChildNode, type Declaration, type Root, type
 import { recipeStyle, type Recipe, type RecipePart, type RecipeStyle } from '@ispa-tech/element-core'
 
 const base = path.resolve(import.meta.dirname, '..')
-const IMPORTS = '@import "tailwindcss/theme" layer(theme);\n@import "@ispa-tech/element-tokens";\n'
+// The dark variant makes `dark:` follow the switch of the tokens and not the setting of the device.
+const IMPORTS = '@import "tailwindcss/theme" layer(theme);\n@import "@ispa-tech/element-tokens";\n@import "@ispa-tech/element-tokens/dark-variant.css";\n'
 
 // The browsers Tailwind 4 supports. Nested rules are written out flat for them.
 const targets = { chrome: 111 << 16, firefox: 128 << 16, safari: (16 << 16) | (4 << 8) }
