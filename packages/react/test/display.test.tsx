@@ -41,6 +41,11 @@ describe('IAvatar', () => {
 })
 
 describe('IAvatarGroup', () => {
+  it.each([['small', 'small'], ['large', 'large'], ['huge', 'default'], [72, 'pixels'], ['72', 'pixels']])('takes the overlap of its size: %s', (size, modifier) => {
+    const { container } = render(<IAvatarGroup items={[{ name: 'Linh Tran' }]} size={size} />)
+    expect((container.firstChild as HTMLElement).className).toBe(`ispa-avatar-group ispa-avatar-group--${modifier}`)
+  })
+
   it('counts the rest in one chip that names them, with initials taken by character', () => {
     render(<IAvatarGroup items={[{ name: 'linh tran' }, { name: '😀 x' }, { name: 'Chi' }, { name: 'Dung' }]} max={2} />)
     expect(screen.getByRole('group', { name: 'Members' })).toBeTruthy()

@@ -14,5 +14,17 @@ export const gateActions: Array<(page: Page) => Promise<void>> = [
     // The avatars overlap: the second starts before the first one ends.
     const [first, second] = await group.locator('.i-avatar').evaluateAll((nodes) => nodes.slice(0, 2).map((n) => n.getBoundingClientRect()))
     expect(second!.left).toBeLessThan(first!.right)
+    // In every size the letters end before the 2px ring of the next avatar, so both can be read.
+    const covered = await page.getByRole('group').locator('.i-avatar').evaluateAll((nodes) =>
+      nodes.flatMap((node) => {
+        const next = node.nextElementSibling
+        if (!next) return []
+        const letters = document.createRange()
+        letters.selectNodeContents(node.querySelector('[data-part="fallback"]')!)
+        const over = letters.getBoundingClientRect().right - (next.getBoundingClientRect().left - 2)
+        return over > 0.5 ? [`${node.textContent!.trim()} by ${over.toFixed(1)}px`] : []
+      }),
+    )
+    expect(covered).toEqual([])
   },
 ]

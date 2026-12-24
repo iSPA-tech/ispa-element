@@ -36,7 +36,7 @@ const initials = (name: string) =>
 
 export function IAvatarGroup({ items = [], max = 4, size = 'default', label, className, ...rest }: IAvatarGroupProps) {
   const { t } = useIspaConfig()
-  const { root } = bemClasses(avatarGroupRecipe)
+  const { root } = bemClasses(avatarGroupRecipe, { size: size !== '' && Number.isFinite(Number(size)) ? 'pixels' : String(size) })
   const people = items.filter((item) => !!item && typeof item.name === 'string')
   const limit = Number.isFinite(max) ? Math.max(0, Math.floor(max)) : 4
   const hidden = people.slice(limit)

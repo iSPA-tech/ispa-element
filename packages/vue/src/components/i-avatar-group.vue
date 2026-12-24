@@ -27,7 +27,8 @@ const props = defineProps({
 })
 
 const config = useIspaConfig()
-const classes = recipeClasses(avatarGroupRecipe)
+// `size="72"` in markup is a string.
+const classes = computed(() => recipeClasses(avatarGroupRecipe, { size: props.size !== '' && Number.isFinite(Number(props.size)) ? 'pixels' : String(props.size) }))
 const people = computed(() => props.items.filter((item): item is Person => !!item && typeof item.name === 'string'))
 const limit = computed(() => (Number.isFinite(props.max) ? Math.max(0, Math.floor(props.max)) : 4))
 const shown = computed(() => people.value.slice(0, limit.value))
