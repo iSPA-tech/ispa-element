@@ -6,9 +6,10 @@
   Docs: https://element.ispa.io/components/input-number
 -->
 <script setup lang="ts">
+import { inputNumberRecipe, parseNumberText, plainNumber, recipeClasses, settledNumber, stepNumber, toNumberValue, typedNumber } from '@ispa-tech/element-core'
 import { computed, ref, useAttrs, useSlots, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
-import { CONTROL_HEIGHT, controlSize, FIELD_BOX, FIELD_DISABLED, FIELD_PADDING, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, fieldWidth, NATIVE_CONTROL_RESET } from '../control-size'
+import { controlSize, fieldWidth, NATIVE_CONTROL_RESET } from '../control-size'
 import { useFormField } from '../form-field'
 
 // class and style go to the root; every other attribute, listeners included, goes to the input.
@@ -53,49 +54,22 @@ const field = useFormField()
 const input = ref<HTMLInputElement | null>(null)
 const focused = ref(false)
 
-const decimals = (n: number | string) => {
-  const text = String(n)
-  if (/e-/i.test(text)) return Number(text.split(/e-/i)[1]) + (text.split(/e-/i)[0]!.split('.')[1]?.length ?? 0)
-  return text.split('.')[1]?.length ?? 0
-}
-const toNumber = (value: Value | undefined): number | null => {
-  if (value === null || value === undefined || value === '') return null
-  const n = typeof value === 'number' ? value : Number(value)
-  return Number.isFinite(n) ? n : null
-}
-const clamp = (n: number) => Math.min(props.max, Math.max(props.min, n))
-/** Move the decimal point through the text of the number, which may already have an exponent (1e-7). */
-const shift = (n: number, by: number) => {
-  const [digits, exponent = '0'] = String(n).split('e')
-  return Number(`${digits}e${Number(exponent) + by}`)
-}
-/** Round to `precision`, without the binary noise of 0.1 + 0.2. */
-const round = (n: number, places: number) => shift(Math.round(shift(n, places)), -places)
-const fix = (n: number) => (props.precision === null ? n : round(n, props.precision))
-
-/** The text of a number: fixed decimals with `precision`, otherwise the shortest form. Always a dot. */
-const plain = (n: number) => (props.precision === null ? String(n) : n.toFixed(props.precision))
+const limits = computed(() => ({ min: props.min, max: props.max, precision: props.precision }))
+const plain = (n: number) => plainNumber(n, props.precision)
 /** What the field shows for a number when it does not have the focus. */
 const display = (n: number | null) => {
   if (n === null) return ''
   return props.formatter ? props.formatter(plain(n), { userTyping: false, input: plain(n) }) : plain(n)
 }
-/** The number in a text, through `parser` when there is one. A lone minus sign or a trailing dot is not a number yet. */
-function parse(textValue: string): number | null {
-  const raw = props.parser ? String(props.parser(textValue)) : textValue
-  const cleaned = raw.trim()
-  if (cleaned === '' || cleaned === '-' || cleaned === '.' || cleaned === '-.') return null
-  const n = Number(cleaned)
-  return Number.isFinite(n) ? n : null
-}
+const parse = (textValue: string) => parseNumberText(textValue, props.parser)
 
-const current = ref<number | null>(toNumber(props.modelValue))
+const current = ref<number | null>(toNumberValue(props.modelValue))
 const text = ref(display(current.value))
 
 watch(
   () => props.modelValue,
   (value) => {
-    const next = toNumber(value)
+    const next = toNumberValue(value)
     if (next === current.value) return
     current.value = next
     // While the person types, the text stays when it already says the new value; a reset from the page replaces it.
@@ -109,23 +83,24 @@ watch([() => props.precision, () => props.formatter], () => {
 
 const size = computed(() => controlSize(props.size))
 const state = computed(() => props.status || field.status())
-const tone = computed(() => (props.disabled ? FIELD_TONE.default! : (FIELD_TONE[state.value] ?? FIELD_TONE.default!)))
 const hasBefore = computed(() => Boolean(slots.addonBefore || props.addonBefore))
 const hasAfter = computed(() => Boolean(slots.addonAfter || props.addonAfter))
-const radius = computed(() => {
-  const r = FIELD_RADIUS[size.value]
-  if (hasBefore.value && hasAfter.value) return 'rounded-none'
-  if (hasBefore.value) return `${r} rounded-l-none`
-  if (hasAfter.value) return `${r} rounded-r-none`
-  return r
-})
 const stepper = computed(() => props.look === 'stepper')
+const classes = computed(() => {
+  const sized = fieldWidth(attrs.class, 'w') !== null
+  return recipeClasses(inputNumberRecipe, {
+    size: size.value,
+    tone: props.disabled ? 'disabled' : state.value,
+    look: props.look,
+    sized: sized && !stepper.value,
+    'sized-stepper': sized && stepper.value,
+    'joined-before': hasBefore.value,
+    'joined-after': hasAfter.value,
+  })
+})
 const atMin = computed(() => current.value !== null && current.value <= props.min)
 const atMax = computed(() => current.value !== null && current.value >= props.max)
 const editable = computed(() => !props.disabled && !props.readonly)
-const STEPPER_BUTTON = 'flex aspect-square h-full shrink-0 cursor-pointer items-center justify-center text-ink-muted transition-colors duration-fast hover:bg-surface-sunken hover:text-primary-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent motion-reduce:transition-none'
-const ADDON = 'flex shrink-0 items-center bg-surface-sunken text-ink-muted inset-ring inset-ring-border-strong'
-
 const rootAttrs = computed(() => ({ class: attrs.class, style: attrs.style as never }))
 const inputAttrs = computed(() => {
   const { class: _class, style: _style, ...rest } = attrs
@@ -144,18 +119,13 @@ function set(next: number | null) {
 function onInput(event: Event) {
   const value = (event.target as HTMLInputElement).value
   text.value = value
-  if (value.trim() === '') return set(null)
-  const n = parse(value)
-  if (n === null) return
-  // Out of range while typing ("1" on the way to "15" with min 10) is settled on blur, not on each key.
-  if (n < props.min || n > props.max) return
-  set(fix(n))
+  const next = typedNumber(value, limits.value, props.parser)
+  if (next !== undefined) set(next)
 }
 
 /** Leaving the field settles it: clamp, round, and show the formatted value. An unreadable text goes back. */
 function settle() {
-  const typed = text.value.trim() === '' ? null : parse(text.value)
-  const next = text.value.trim() === '' ? null : typed === null ? current.value : fix(clamp(typed))
+  const next = settledNumber(text.value, current.value, limits.value, props.parser)
   set(next)
   text.value = focused.value && !props.formatter ? (next === null ? '' : plain(next)) : display(next)
 }
@@ -175,14 +145,10 @@ function onBlur(event: FocusEvent) {
 /** One step up or down. */
 function stepBy(direction: 1 | -1, factor = 1) {
   if (!editable.value) return
-  const stepSize = Number(props.step) || 1
-  const places = props.precision ?? Math.max(decimals(stepSize), current.value === null ? 0 : decimals(current.value))
-  // From empty: the first step lands on the minimum when there is one, else one step from zero.
-  const from = current.value ?? (Number.isFinite(props.min) ? props.min - direction * stepSize * factor : 0)
-  const next = fix(clamp(round(from + direction * stepSize * factor, places)))
+  const { value: next, offset } = stepNumber(current.value, direction, props.step, factor, limits.value)
   set(next)
   text.value = focused.value && !(props.formatter && props.parser) ? plain(next) : display(next)
-  emit('step', next, { offset: stepSize * factor, type: direction === 1 ? 'up' : 'down' })
+  emit('step', next, { offset, type: direction === 1 ? 'up' : 'down' })
 }
 function onKeydown(event: KeyboardEvent) {
   if (event.key === 'Enter' && !event.isComposing) {
@@ -200,35 +166,33 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
 
 <template>
   <span
-    class="i-input-number group/number inline-flex min-w-0 items-stretch align-middle"
-    :class="[CONTROL_HEIGHT[size], FIELD_TEXT[size], fieldWidth(rootAttrs.class, stepper ? 'w-[144px]' : 'w-[90px]'), rootAttrs.class]"
+    class="i-input-number group/number"
+    :class="[classes.root, rootAttrs.class]"
     :style="rootAttrs.style"
     :data-size="size"
     :data-look="look"
   >
-    <span v-if="hasBefore" class="-mr-px rounded-l-lg" :class="[ADDON, FIELD_PADDING[size]]" data-part="addon-before">
+    <span v-if="hasBefore" :class="classes.parts['addon-before']" data-part="addon-before">
       <slot name="addonBefore">{{ addonBefore }}</slot>
     </span>
-    <span class="relative flex min-w-0 flex-1 items-center overflow-hidden" :class="[FIELD_BOX, radius, tone, disabled ? FIELD_DISABLED : null]" data-part="field" data-focus-ring>
+    <span :class="classes.parts.field" data-part="field" data-focus-ring>
       <button
         v-if="stepper && controls"
         type="button"
         tabindex="-1"
-        class="border-r border-border"
-        :class="STEPPER_BUTTON"
+        :class="classes.parts.decrease"
         :disabled="!editable || atMin"
         :aria-label="config.t('ispa.input-number.decrease', 'Decrease')"
         data-part="down"
         @mousedown.prevent
         @click="stepBy(-1)"
       >
-        <svg class="size-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 10h12" /></svg>
+        <svg :class="classes.parts['step-icon']" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 10h12" /></svg>
       </button>
       <input
         :id="field.id()"
         ref="input"
-        class="h-full min-w-0 flex-1 bg-transparent py-0 text-inherit outline-none placeholder:text-ink-faint disabled:cursor-not-allowed"
-        :class="[NATIVE_CONTROL_RESET, FIELD_PADDING[size], stepper ? 'text-center' : null]"
+        :class="[NATIVE_CONTROL_RESET, classes.parts.input]"
         v-bind="inputAttrs"
         type="text"
         :inputmode="stepper && precision === 0 ? 'numeric' : 'decimal'"
@@ -252,20 +216,19 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
         v-if="stepper && controls"
         type="button"
         tabindex="-1"
-        class="border-l border-border"
-        :class="STEPPER_BUTTON"
+        :class="classes.parts.increase"
         :disabled="!editable || atMax"
         :aria-label="config.t('ispa.input-number.increase', 'Increase')"
         data-part="up"
         @mousedown.prevent
         @click="stepBy(1)"
       >
-        <svg class="size-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 10h12M10 4v12" /></svg>
+        <svg :class="classes.parts['step-icon']" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 10h12M10 4v12" /></svg>
       </button>
       <!-- The buttons are for the pointer: the keyboard steps with the arrow keys, so they are not tab stops. -->
       <span
         v-if="!stepper && controls && editable"
-        class="absolute inset-y-px right-px flex w-[22px] flex-col border-l border-border bg-surface opacity-0 transition-opacity duration-fast group-focus-within/number:opacity-100 group-hover/number:opacity-100 motion-reduce:transition-none"
+        :class="classes.parts.controls"
         data-part="controls"
       >
         <button
@@ -273,21 +236,20 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
           :key="direction"
           type="button"
           tabindex="-1"
-          class="flex min-h-0 flex-1 cursor-pointer items-center justify-center text-ink-faint hover:text-primary-ink disabled:cursor-not-allowed disabled:opacity-40"
-          :class="direction === -1 ? 'border-t border-border' : null"
+          :class="[classes.parts.control, direction === -1 ? classes.parts['control-down'] : null]"
           :disabled="direction === 1 ? atMax : atMin"
           :aria-label="direction === 1 ? config.t('ispa.input-number.increase', 'Increase') : config.t('ispa.input-number.decrease', 'Decrease')"
           :data-part="direction === 1 ? 'up' : 'down'"
           @mousedown.prevent
           @click="stepBy(direction)"
         >
-          <svg class="size-2.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg :class="classes.parts['control-icon']" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path :d="direction === 1 ? 'M4 13l6-6 6 6' : 'M4 7l6 6 6-6'" />
           </svg>
         </button>
       </span>
     </span>
-    <span v-if="hasAfter" class="-ml-px rounded-r-lg" :class="[ADDON, FIELD_PADDING[size]]" data-part="addon-after">
+    <span v-if="hasAfter" :class="classes.parts['addon-after']" data-part="addon-after">
       <slot name="addonAfter">{{ addonAfter }}</slot>
     </span>
   </span>

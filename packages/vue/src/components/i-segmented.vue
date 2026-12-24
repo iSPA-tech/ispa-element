@@ -6,7 +6,7 @@
   Docs: https://element.ispa.io/components/segmented
 -->
 <script setup lang="ts">
-import { measureIndicator, moveIndicator, observeIndicator, rovingKeys, type IndicatorBox, type IndicatorMeasure } from '@ispa-tech/element-core'
+import { measureIndicator, moveIndicator, observeIndicator, recipeClasses, rovingKeys, segmentedRecipe, type IndicatorBox, type IndicatorMeasure } from '@ispa-tech/element-core'
 import { computed, nextTick, onBeforeUnmount, onMounted, watch, watchEffect, type PropType } from 'vue'
 
 defineOptions({ name: 'ISegmented' })
@@ -25,14 +25,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'change'])
 
-// Literal class names so the Tailwind scanner finds them.
-// The track padding plus the option height give the footprint: 28px sm and 36px md, as i-button sm and md, so a
-// group sits level with the buttons beside it.
-const SIZES: Record<string, { track: string; indicator: string; option: string }> = {
-  sm: { track: 'p-0.5', indicator: 'inset-y-0.5', option: 'h-6 px-2.5 text-xs' },
-  md: { track: 'p-1', indicator: 'inset-y-1', option: 'h-7 px-3 text-sm' },
-}
-const sizeClass = computed(() => SIZES[props.size] ?? SIZES.md!)
+const classes = computed(() => recipeClasses(segmentedRecipe, { size: props.size }))
 
 const selected = computed(() => props.modelValue === null ? -1 : props.options.findIndex((o) => String(o.value) === String(props.modelValue)))
 // Values compare as text (a value from the address bar or from markup is a string); the events carry the option's own value.
@@ -128,15 +121,14 @@ function onKeydown(event: KeyboardEvent, index: number) {
 <template>
   <div
     :ref="setTrack"
-    class="i-segmented relative inline-flex max-w-full overflow-x-auto rounded-lg bg-surface-sunken inset-ring inset-ring-border"
-    :class="sizeClass.track"
+    class="i-segmented"
+    :class="classes.root"
     role="radiogroup"
     :aria-label="ariaLabel || undefined"
   >
     <span
       :ref="setIndicator"
-      class="pointer-events-none absolute left-0 w-(--w) origin-left translate-x-(--x) scale-x-(--sx) rounded-md bg-surface shadow-xs data-ready:transition-[translate,scale] duration-base ease-selection motion-reduce:transition-none"
-      :class="sizeClass.indicator"
+      :class="classes.parts.indicator"
       aria-hidden="true"
       hidden
       data-part="indicator"
@@ -146,8 +138,7 @@ function onKeydown(event: KeyboardEvent, index: number) {
       :key="option.value"
       type="button"
       role="radio"
-      class="relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md font-medium whitespace-nowrap text-ink-muted transition-colors duration-base ease-standard motion-reduce:transition-none hover:text-ink aria-checked:text-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:text-ink-muted"
-      :class="sizeClass.option"
+      :class="classes.parts.option"
       :aria-checked="index === selected ? 'true' : 'false'"
       :aria-disabled="option.disabled ? 'true' : undefined"
       :tabindex="index === tabStop ? 0 : -1"

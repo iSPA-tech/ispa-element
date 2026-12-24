@@ -6,6 +6,7 @@
   Docs: https://element.ispa.io/components/statistic
 -->
 <script setup lang="ts">
+import { recipeClasses, statisticRecipe } from '@ispa-tech/element-core'
 import { computed, type CSSProperties, type PropType } from 'vue'
 import ICount from './i-count.vue'
 
@@ -24,6 +25,8 @@ const props = defineProps({
   valueStyle: { type: Object as PropType<CSSProperties>, default: undefined },
 })
 
+const classes = recipeClasses(statisticRecipe)
+
 /** The value as a number, or null when it is empty or not numeric. */
 const numeric = computed(() => {
   if (props.value === null || props.value === '') return null
@@ -35,13 +38,13 @@ const format = computed<Intl.NumberFormatOptions>(() => (props.precision === und
 
 <template>
   <div class="i-statistic">
-    <div v-if="title || $slots.title" class="mb-1 text-sm text-ink-muted" data-part="title"><slot name="title">{{ title }}</slot></div>
-    <div class="flex flex-wrap items-baseline gap-x-1 text-2xl font-semibold text-ink tabular-nums" :style="valueStyle" data-part="value">
-      <span v-if="prefix || $slots.prefix" data-part="prefix"><slot name="prefix">{{ prefix }}</slot></span>
+    <div v-if="title || $slots.title" :class="classes.parts.title" data-part="title"><slot name="title">{{ title }}</slot></div>
+    <div :class="classes.parts.value" :style="valueStyle" data-part="value">
+      <span v-if="prefix || $slots.prefix" :class="classes.parts.prefix || undefined" data-part="prefix"><slot name="prefix">{{ prefix }}</slot></span>
       <!-- Counts to a new value when it changes; never on first render, and not under reduced motion. -->
       <ICount v-if="numeric !== null" :value="numeric" :format="format" />
-      <span v-else>{{ value }}</span>
-      <span v-if="suffix || $slots.suffix" class="text-base font-medium" data-part="suffix"><slot name="suffix">{{ suffix }}</slot></span>
+      <span v-else :class="classes.parts.text || undefined">{{ value }}</span>
+      <span v-if="suffix || $slots.suffix" :class="classes.parts.suffix" data-part="suffix"><slot name="suffix">{{ suffix }}</slot></span>
     </div>
   </div>
 </template>

@@ -1,0 +1,76 @@
+import type { Recipe, RecipeStyle } from './types.ts'
+
+const ADDON = 'flex shrink-0 items-center bg-surface-sunken text-ink-muted inset-ring inset-ring-border-strong'
+const STEPPER =
+  'flex aspect-square h-full shrink-0 cursor-pointer items-center justify-center text-ink-muted transition-colors duration-fast hover:bg-surface-sunken hover:text-primary-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent motion-reduce:transition-none'
+const size = (root: string, radius: string, padding: string): RecipeStyle => ({
+  root,
+  parts: { field: radius, input: padding, 'addon-before': padding, 'addon-after': padding },
+})
+const tone = (field: string): RecipeStyle => ({ parts: { field } })
+
+export const inputNumberRecipe: Recipe = {
+  block: 'ispa-input-number',
+  root: 'inline-flex min-w-0 items-stretch align-middle',
+  parts: {
+    'addon-before': { base: `-mr-px rounded-l-lg ${ADDON}` },
+    'addon-after': { base: `-ml-px rounded-r-lg ${ADDON}` },
+    field: {
+      base:
+        'relative flex min-w-0 flex-1 items-center overflow-hidden transition-[box-shadow,background-color] duration-fast ease-standard motion-reduce:transition-none ' +
+        'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus ' +
+        'expressive:transition-[box-shadow,background-color,outline-width,outline-offset] expressive:duration-fast',
+    },
+    input: {
+      base: 'h-full min-w-0 flex-1 bg-transparent py-0 text-inherit outline-none placeholder:text-ink-faint disabled:cursor-not-allowed',
+      reset: 'input',
+    },
+    // The square buttons at the sides of the stepper look.
+    decrease: { base: `border-r border-border ${STEPPER}`, reset: 'button' },
+    increase: { base: `border-l border-border ${STEPPER}`, reset: 'button' },
+    'step-icon': { base: 'size-3.5' },
+    // The two small buttons of the default look.
+    controls: {
+      base: 'absolute inset-y-px right-px flex w-[22px] flex-col border-l border-border bg-surface opacity-0 transition-opacity duration-fast motion-reduce:transition-none',
+    },
+    control: {
+      base: 'flex min-h-0 flex-1 cursor-pointer items-center justify-center text-ink-faint hover:text-primary-ink disabled:cursor-not-allowed disabled:opacity-40',
+      reset: 'button',
+    },
+    'control-down': { base: 'border-t border-border' },
+    'control-icon': { base: 'size-2.5' },
+  },
+  variants: {
+    size: {
+      xs: size('h-6 text-xs', 'rounded-md', 'px-2'),
+      sm: size('h-7 text-xs', 'rounded-md', 'px-2'),
+      base: size('h-8 text-sm', 'rounded-lg', 'px-[11px]'),
+      md: size('h-9 text-sm', 'rounded-lg', 'px-3'),
+      lg: size('h-10 text-base', 'rounded-lg', 'px-3'),
+    },
+    // Ring, surface and text of the field. `disabled` is a tone of its own, so that no hover ring is left on it.
+    tone: {
+      default: tone('bg-surface text-ink inset-ring inset-ring-border-strong hover:inset-ring-primary has-[:focus-visible]:inset-ring-primary'),
+      error: tone('bg-surface text-ink inset-ring inset-ring-danger'),
+      warning: tone('bg-surface text-ink inset-ring inset-ring-warning'),
+      disabled: tone('bg-surface-sunken text-ink-faint cursor-not-allowed inset-ring inset-ring-border-strong'),
+    },
+    look: {
+      plain: '',
+      stepper: { parts: { input: 'text-center' } },
+    },
+  },
+  defaults: { size: 'base', tone: 'default', look: 'plain' },
+  flags: {
+    // The default width. Off when the page sets a width of its own.
+    sized: 'w-[90px]',
+    'sized-stepper': 'w-[144px]',
+    // An addon takes the corners on its side.
+    'joined-before': { parts: { field: 'rounded-l-none' } },
+    'joined-after': { parts: { field: 'rounded-r-none' } },
+  },
+  nested: [
+    { parent: ':hover', part: 'controls', apply: '[@media(hover:hover)]:opacity-100', utility: 'group-hover/number:opacity-100', deep: true },
+    { parent: ':focus-within', part: 'controls', apply: 'opacity-100', utility: 'group-focus-within/number:opacity-100', deep: true },
+  ],
+}

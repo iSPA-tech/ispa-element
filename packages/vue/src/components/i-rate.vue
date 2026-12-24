@@ -6,6 +6,7 @@
   Docs: https://element.ispa.io/components/rate
 -->
 <script setup lang="ts">
+import { rateRecipe, recipeClasses } from '@ispa-tech/element-core'
 import { computed, ref, useAttrs } from 'vue'
 import { useIspaConfig } from '../config'
 import { useFormField } from '../form-field'
@@ -32,6 +33,8 @@ const shown = computed(() => hover.value ?? props.modelValue)
 const step = computed(() => (props.allowHalf ? 0.5 : 1))
 const stars = computed(() => Array.from({ length: Math.max(0, props.count) }, (_, i) => i + 1))
 const fill = (n: number) => (shown.value >= n ? 'full' : props.allowHalf && shown.value >= n - 0.5 ? 'half' : 'none')
+const look = recipeClasses(rateRecipe, { fill: false })
+const starClasses = (n: number) => recipeClasses(rateRecipe, { fill: fill(n) === 'half' ? 'half-star' : fill(n), live: !isDisabled.value }).parts
 const label = computed(() => config.t('ispa.rate.value', '{value} of {count} stars').replace('{value}', String(props.modelValue)).replace('{count}', String(props.count)))
 
 function set(value: number) {
@@ -66,7 +69,8 @@ function onKeydown(event: KeyboardEvent) {
 
 <template>
   <span
-    class="i-rate inline-flex items-center gap-2 rounded-sm leading-none outline-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+    class="i-rate"
+    :class="look.root"
     :role="isDisabled ? 'img' : 'slider'"
     :tabindex="isDisabled ? undefined : 0"
     :aria-label="isDisabled ? label : undefined"
@@ -85,20 +89,19 @@ function onKeydown(event: KeyboardEvent) {
     <span
       v-for="n in stars"
       :key="n"
-      class="relative inline-block size-[1em] text-border-strong"
-      :class="isDisabled ? null : 'cursor-pointer expressive:transition-transform expressive:duration-fast expressive:hover:scale-110'"
+      :class="starClasses(n).star"
       :data-star="n"
       :data-fill="fill(n)"
       @mouseenter="allowHalf ? undefined : preview(n)"
       @click="isDisabled || allowHalf ? undefined : set(n)"
     >
-      <svg class="absolute inset-0 size-[1em]" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 1.5l2.6 5.6 6 .7-4.5 4.1 1.2 6L10 14.9 4.7 17.9l1.2-6L1.4 7.8l6-.7z" /></svg>
-      <span class="absolute inset-y-0 left-0 overflow-hidden text-amber-400" :class="fill(n) === 'full' ? 'w-full' : fill(n) === 'half' ? 'w-1/2' : 'w-0'" aria-hidden="true">
-        <svg class="size-[1em] max-w-none" viewBox="0 0 20 20" fill="currentColor"><path d="M10 1.5l2.6 5.6 6 .7-4.5 4.1 1.2 6L10 14.9 4.7 17.9l1.2-6L1.4 7.8l6-.7z" /></svg>
+      <svg :class="look.parts.back" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 1.5l2.6 5.6 6 .7-4.5 4.1 1.2 6L10 14.9 4.7 17.9l1.2-6L1.4 7.8l6-.7z" /></svg>
+      <span :class="starClasses(n).fill" aria-hidden="true">
+        <svg :class="look.parts.front" viewBox="0 0 20 20" fill="currentColor"><path d="M10 1.5l2.6 5.6 6 .7-4.5 4.1 1.2 6L10 14.9 4.7 17.9l1.2-6L1.4 7.8l6-.7z" /></svg>
       </span>
       <template v-if="allowHalf && !isDisabled">
-        <span class="absolute inset-y-0 left-0 w-1/2" data-half @mouseenter="preview(n - 0.5)" @click.stop="set(n - 0.5)" />
-        <span class="absolute inset-y-0 right-0 w-1/2" data-full @mouseenter="preview(n)" @click.stop="set(n)" />
+        <span :class="look.parts.half" data-half @mouseenter="preview(n - 0.5)" @click.stop="set(n - 0.5)" />
+        <span :class="look.parts.whole" data-full @mouseenter="preview(n)" @click.stop="set(n)" />
       </template>
     </span>
   </span>

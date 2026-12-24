@@ -6,7 +6,7 @@
   Docs: https://element.ispa.io/components/range-picker
 -->
 <script setup lang="ts">
-import { addDays, compareDay, formatDate, parseDate, startOfDay, type Picker } from '@ispa-tech/element-core'
+import { addDays, compareDay, formatDate, parseDate, pickerRecipe, rangePickerRecipe, recipeClasses, startOfDay, type Picker } from '@ispa-tech/element-core'
 import { computed, nextTick, ref, watch, type PropType } from 'vue'
 import { NATIVE_CONTROL_RESET } from '../control-size'
 import CalendarPanel from '../pickers/calendar-panel.vue'
@@ -194,8 +194,9 @@ const clear = () => {
 const state = computed(() => props.status || field.status())
 const placeholderOf = (i: 0 | 1) => props.placeholder[i] || t(i === 0 ? 'ispa.rangepicker.start' : 'ispa.rangepicker.end', i === 0 ? 'Start date' : 'End date')
 const timeValue = computed(() => pending.value[active.value])
-const BUTTON = 'min-h-7 cursor-pointer rounded-md px-2 text-sm outline-0 focus-visible:outline-2 focus-visible:outline-focus'
-const INPUT = 'h-full min-w-0 flex-1 bg-transparent p-0 text-inherit outline-none placeholder:text-ink-faint disabled:cursor-not-allowed'
+const look = recipeClasses(rangePickerRecipe).parts
+const inputClass = recipeClasses(pickerRecipe).parts.input
+const WIDTH = recipeClasses(rangePickerRecipe, { sized: true }).root
 defineExpose({ focus: () => inputs.value[0]?.focus(), blur: () => inputs.value.forEach((el) => el.blur()), open: () => setOpen(true, 0), close: () => setOpen(false) })
 </script>
 
@@ -208,7 +209,7 @@ defineExpose({ focus: () => inputs.value[0]?.focus(), blur: () => inputs.value.f
     :page-class="rootAttrs.class"
     :class="rootAttrs.class"
     :style="rootAttrs.style"
-    width="w-72"
+    :width="WIDTH"
     :can-clear="allowClear && hasValue && !allDisabled"
     :clear-label="t('ispa.datepicker.clear', 'Clear')"
     @update:open="dismiss"
@@ -218,14 +219,14 @@ defineExpose({ focus: () => inputs.value[0]?.focus(), blur: () => inputs.value.f
   >
     <template #default="{ panelId }">
       <template v-for="i in [0, 1] as const" :key="i">
-        <span v-if="i === 1" class="flex shrink-0 items-center text-ink-faint" aria-hidden="true" data-part="separator">
+        <span v-if="i === 1" :class="look.separator" aria-hidden="true" data-part="separator">
           <template v-if="separator">{{ separator }}</template>
-          <svg v-else class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h14M12 5l5 5-5 5" /></svg>
+          <svg v-else :class="look.arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h14M12 5l5 5-5 5" /></svg>
         </span>
         <input
           :ref="(el) => (inputs[i] = el as HTMLInputElement)"
           :id="i === 0 ? field.id() : undefined"
-          :class="[INPUT, NATIVE_CONTROL_RESET, isOpen && active === i ? 'font-semibold' : null]"
+          :class="[inputClass, NATIVE_CONTROL_RESET, isOpen && active === i ? look.current : null]"
           v-bind="i === 0 ? inputAttrs : {}"
           v-model="texts[i]"
           type="text"
@@ -248,12 +249,12 @@ defineExpose({ focus: () => inputs.value[0]?.focus(), blur: () => inputs.value.f
     </template>
     <template v-if="$slots.suffixIcon" #suffix><slot name="suffixIcon" /></template>
     <template #panel>
-      <div v-if="ready" class="flex flex-wrap gap-3">
-        <div v-if="presets.length" class="flex min-w-24 flex-col gap-1" role="group" :aria-label="t('ispa.datepicker.presets', 'Presets')" data-part="presets">
-          <button v-for="preset in presets" :key="preset.label" type="button" :class="[BUTTON, 'text-left text-primary-ink hover:bg-primary-soft']" data-part="preset" @click="usePreset(preset)">{{ preset.label }}</button>
+      <div v-if="ready" :class="look.body">
+        <div v-if="presets.length" :class="look.presets" role="group" :aria-label="t('ispa.datepicker.presets', 'Presets')" data-part="presets">
+          <button v-for="preset in presets" :key="preset.label" type="button" :class="look.preset" data-part="preset" @click="usePreset(preset)">{{ preset.label }}</button>
         </div>
-        <div class="flex flex-col">
-          <div class="flex flex-wrap gap-3">
+        <div :class="look.main">
+          <div :class="look.panels">
             <CalendarPanel
               ref="calendar"
               v-model:view-date="viewDate"
@@ -279,8 +280,8 @@ defineExpose({ focus: () => inputs.value[0]?.focus(), blur: () => inputs.value.f
               @change="changeTime"
             />
           </div>
-          <div v-if="timeConfig" class="mt-2 flex items-center justify-end border-t border-border pt-2" data-part="footer">
-            <button type="button" :class="[BUTTON, 'bg-primary text-on-primary hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50']" :disabled="!(pending[0] && pending[1])" data-part="ok" @click="confirm">{{ t('ispa.datepicker.ok', 'OK') }}</button>
+          <div v-if="timeConfig" :class="look.footer" data-part="footer">
+            <button type="button" :class="look.ok" :disabled="!(pending[0] && pending[1])" data-part="ok" @click="confirm">{{ t('ispa.datepicker.ok', 'OK') }}</button>
           </div>
         </div>
       </div>

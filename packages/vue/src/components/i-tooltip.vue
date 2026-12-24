@@ -6,9 +6,8 @@
   Docs: https://element.ispa.io/components/tooltip
 -->
 <script setup lang="ts">
-import { PANEL_POP } from '../expressive-classes'
 import { floatTarget } from '../overlays-float'
-import { anchorTo, type Placement } from '@ispa-tech/element-core'
+import { anchorTo, recipeClasses, tooltipRecipe, type Placement } from '@ispa-tech/element-core'
 import { computed, onBeforeUnmount, ref, useId, useSlots, watch, type PropType } from 'vue'
 import { useTriggerElement } from '../composables/trigger'
 
@@ -28,6 +27,7 @@ const props = defineProps({
 const emit = defineEmits(['update:open', 'openChange'])
 
 const slots = useSlots()
+const { root: rootClass } = recipeClasses(tooltipRecipe)
 const id = useId()
 /** How long the pointer may be off both the trigger and the tooltip, on its way from one to the other. */
 const LEAVE_DELAY = 100
@@ -125,8 +125,8 @@ onBeforeUnmount(() => {
       v-if="shown"
       :id="id"
       :ref="setFloating"
-      class="i-tooltip fixed top-0 left-0 z-2100 w-max max-w-xs animate-fade-in rounded-md bg-ink px-2 py-1 text-xs font-medium wrap-break-word text-surface shadow-md"
-      :class="PANEL_POP"
+      class="i-tooltip"
+      :class="rootClass"
       role="tooltip"
       v-bind="$attrs"
       @mouseenter="stay"

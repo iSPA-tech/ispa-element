@@ -7,6 +7,7 @@
 -->
 <script setup lang="ts">
 import { computed, nextTick, ref, watch, type FunctionalComponent, type PropType, type VNode } from 'vue'
+import { recipeClasses, spinRecipe } from '@ispa-tech/element-core'
 import { useIspaConfig } from '../config'
 
 defineOptions({ name: 'ISpin' })
@@ -22,9 +23,9 @@ const props = defineProps({
 
 const config = useIspaConfig()
 
-// Literal class names so the Tailwind scanner finds them.
-const SIZES: Record<string, string> = { small: 'size-4', default: 'size-5', large: 'size-8' }
-const ringSize = computed(() => SIZES[props.size] ?? SIZES.default)
+const classes = (layout: 'alone' | 'around') => computed(() => recipeClasses(spinRecipe, { size: props.size, layout, spinning: props.spinning }))
+const alone = classes('alone')
+const around = classes('around')
 
 // Around content, the content stays in place, dimmed and out of reach (inert), with the ring over its centre.
 // `inert` is bound as true-or-absent: Vue would write inert="false" for false, and the attribute's presence alone
@@ -52,32 +53,31 @@ Custom.props = ['node']
 </script>
 
 <template>
-  <div v-if="$slots.default" class="i-spin relative">
+  <div v-if="$slots.default" class="i-spin" :class="around.root">
     <div
       ref="content"
-      :class="spinning ? 'opacity-50 transition-opacity duration-base select-none motion-reduce:transition-none' : null"
+      :class="around.parts.content || null"
       :inert="spinning ? true : undefined"
       :aria-busy="spinning ? 'true' : undefined"
       data-part="content"
     >
       <slot />
     </div>
-    <div v-if="spinning" class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-primary" role="status" data-part="overlay">
+    <div v-if="spinning" :class="around.parts.overlay" role="status" data-part="overlay">
       <slot name="indicator">
         <Custom v-if="indicator" :node="indicator" />
-        <!-- motion-reduce: an endless turn never settles under the tokens clamp; the ring stands still there. -->
-        <span v-else class="animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none" :class="ringSize" aria-hidden="true" data-part="indicator" />
+        <span v-else :class="around.parts.indicator" aria-hidden="true" data-part="indicator" />
       </slot>
-      <span v-if="tip" class="text-sm text-ink-muted" data-part="tip">{{ tip }}</span>
-      <span v-else class="sr-only">{{ config.t('ispa.spin.loading', 'Loading') }}</span>
+      <span v-if="tip" :class="around.parts.tip" data-part="tip">{{ tip }}</span>
+      <span v-else :class="around.parts.label">{{ config.t('ispa.spin.loading', 'Loading') }}</span>
     </div>
   </div>
-  <span v-else-if="spinning" class="i-spin inline-flex flex-col items-center gap-2 align-middle text-primary" role="status">
+  <span v-else-if="spinning" class="i-spin" :class="alone.root" role="status">
     <slot name="indicator">
       <Custom v-if="indicator" :node="indicator" />
-      <span v-else class="animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none" :class="ringSize" aria-hidden="true" data-part="indicator" />
+      <span v-else :class="alone.parts.indicator" aria-hidden="true" data-part="indicator" />
     </slot>
-    <span v-if="tip" class="text-sm text-ink-muted" data-part="tip">{{ tip }}</span>
-    <span v-else class="sr-only">{{ config.t('ispa.spin.loading', 'Loading') }}</span>
+    <span v-if="tip" :class="alone.parts.tip" data-part="tip">{{ tip }}</span>
+    <span v-else :class="alone.parts.label">{{ config.t('ispa.spin.loading', 'Loading') }}</span>
   </span>
 </template>

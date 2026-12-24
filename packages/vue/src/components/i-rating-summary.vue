@@ -6,6 +6,7 @@
   Docs: https://element.ispa.io/components/rating-summary
 -->
 <script setup lang="ts">
+import { ratingSummaryRecipe, recipeClasses } from '@ispa-tech/element-core'
 import { computed, ref, watch } from 'vue'
 import { useIspaConfig } from '../config'
 import IRate from './i-rate.vue'
@@ -57,6 +58,8 @@ const rows = computed(() =>
   }),
 )
 
+const classes = computed(() => recipeClasses(ratingSummaryRecipe, { filterable: props.filterable }))
+
 function pick(star: number) {
   selected.value = selected.value === star ? null : star
   emit('update:modelValue', selected.value)
@@ -75,30 +78,29 @@ const json = computed(() => {
 </script>
 
 <template>
-  <div class="i-rating-summary grid min-w-60 gap-4 text-ink">
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-      <p class="m-0 text-4xl font-semibold tabular-nums" data-part="average">{{ fmt(average, 1) }}</p>
-      <div class="grid gap-1">
+  <div class="i-rating-summary" :class="classes.root">
+    <div :class="classes.parts.head">
+      <p :class="classes.parts.average" data-part="average">{{ fmt(average, 1) }}</p>
+      <div :class="classes.parts.side">
         <div data-part="stars"><IRate :model-value="average" :count="best" :allow-half="true" disabled /></div>
-        <p class="m-0 text-sm text-ink-muted" data-part="count">{{ text('reviews', '{count} reviews', { count: fmt(total) }) }}</p>
+        <p :class="classes.parts.count" data-part="count">{{ text('reviews', '{count} reviews', { count: fmt(total) }) }}</p>
       </div>
     </div>
-    <ul class="m-0 grid list-none gap-1 p-0">
-      <li v-for="row in rows" :key="row.star">
+    <ul :class="classes.parts.rows">
+      <li v-for="row in rows" :key="row.star" :class="classes.parts.item || undefined">
         <component
           :is="filterable ? 'button' : 'div'"
           :type="filterable ? 'button' : undefined"
           :aria-pressed="filterable ? String(selected === row.star) : undefined"
-          class="grid w-full grid-cols-[4.5rem_minmax(0,1fr)_3rem] items-center gap-3 rounded-md px-1 py-0.5 text-start text-sm"
-          :class="filterable ? 'cursor-pointer hover:bg-surface-hover aria-pressed:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus' : ''"
+          :class="classes.parts.row"
           data-part="row"
           @click="filterable ? pick(row.star) : undefined"
         >
-          <span class="text-ink-muted" data-part="label">{{ text('stars', '{n} stars', { n: fmt(row.star) }) }}</span>
-          <span class="block h-2 overflow-hidden rounded-full bg-surface-sunken" data-part="track" aria-hidden="true">
-            <span class="block h-full origin-left rtl:origin-right scale-x-(--pct) rounded-full bg-amber-400 expressive:transition-transform expressive:duration-slower expressive:ease-smooth" :style="{ '--pct': String(row.pct) }" data-part="fill" />
+          <span :class="classes.parts.label" data-part="label">{{ text('stars', '{n} stars', { n: fmt(row.star) }) }}</span>
+          <span :class="classes.parts.track" data-part="track" aria-hidden="true">
+            <span :class="classes.parts.fill" :style="{ '--pct': String(row.pct) }" data-part="fill" />
           </span>
-          <span class="text-end tabular-nums text-ink-muted" data-part="row-count">{{ fmt(row.n) }}</span>
+          <span :class="classes.parts['row-count']" data-part="row-count">{{ fmt(row.n) }}</span>
         </component>
       </li>
     </ul>

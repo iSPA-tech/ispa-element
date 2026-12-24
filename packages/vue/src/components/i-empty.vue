@@ -6,12 +6,14 @@
   Docs: https://element.ispa.io/components/empty
 -->
 <script setup lang="ts">
+import { emptyRecipe, recipeClasses } from '@ispa-tech/element-core'
+import { computed } from 'vue'
 import { useIspaConfig } from '../config'
 import IIcon from './i-icon.vue'
 
 defineOptions({ name: 'IEmpty' })
 
-defineProps({
+const props = defineProps({
   /** Name from the icon registry. */
   icon: { type: String, default: 'inbox-outline' },
   /** What is missing. Falls back to the string `ispa.empty.title`. */
@@ -23,18 +25,18 @@ defineProps({
 })
 
 const config = useIspaConfig()
+const classes = computed(() => recipeClasses(emptyRecipe, { look: props.simple ? 'simple' : 'default' }))
 </script>
 
 <template>
-  <div class="i-empty mx-2 flex flex-col items-center text-center expressive:animate-pop-in expressive:[animation-duration:240ms]">
-    <!-- The ring keeps an edge where the sunken surface equals the page background (dark theme). -->
-    <div class="mb-2 grid place-items-center" :class="simple ? 'h-10' : 'h-[100px]'" data-part="image">
-      <span class="grid place-items-center rounded-full bg-surface-sunken text-ink-faint inset-ring inset-ring-border" :class="simple ? 'size-10' : 'size-12'">
+  <div class="i-empty" :class="classes.root">
+    <div :class="classes.parts.image" data-part="image">
+      <span :class="classes.parts.circle">
         <IIcon :icon="icon" :size="simple ? 20 : 24" aria-hidden="true" />
       </span>
     </div>
-    <p class="text-sm leading-[22px] font-medium text-ink" data-part="title">{{ title || config.t('ispa.empty.title', 'Nothing here yet') }}</p>
-    <p v-if="description" class="max-w-prose text-sm leading-[22px] text-ink-muted" data-part="description">{{ description }}</p>
-    <div v-if="$slots.action" class="mt-4" data-part="action"><slot name="action" /></div>
+    <p :class="classes.parts.title" data-part="title">{{ title || config.t('ispa.empty.title', 'Nothing here yet') }}</p>
+    <p v-if="description" :class="classes.parts.description" data-part="description">{{ description }}</p>
+    <div v-if="$slots.action" :class="classes.parts.action" data-part="action"><slot name="action" /></div>
   </div>
 </template>
