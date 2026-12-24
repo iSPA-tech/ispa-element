@@ -1,6 +1,6 @@
+import { FIELD_ADDON } from './field.ts'
 import type { Recipe, RecipeStyle } from './types.ts'
 
-const ADDON = 'flex shrink-0 items-center bg-surface-sunken text-ink-muted inset-ring inset-ring-border-strong'
 const STEPPER =
   'flex aspect-square h-full shrink-0 cursor-pointer items-center justify-center text-ink-muted transition-colors duration-fast hover:bg-surface-sunken hover:text-primary-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent motion-reduce:transition-none'
 const size = (root: string, radius: string, padding: string): RecipeStyle => ({
@@ -13,8 +13,8 @@ export const inputNumberRecipe: Recipe = {
   block: 'ispa-input-number',
   root: 'inline-flex min-w-0 items-stretch align-middle',
   parts: {
-    'addon-before': { base: `-mr-px rounded-l-lg ${ADDON}` },
-    'addon-after': { base: `-ml-px rounded-r-lg ${ADDON}` },
+    'addon-before': { base: `-mr-px rounded-l-lg ${FIELD_ADDON}` },
+    'addon-after': { base: `-ml-px rounded-r-lg ${FIELD_ADDON}` },
     field: {
       base:
         'relative flex min-w-0 flex-1 items-center overflow-hidden transition-[box-shadow,background-color] duration-fast ease-standard motion-reduce:transition-none ' +

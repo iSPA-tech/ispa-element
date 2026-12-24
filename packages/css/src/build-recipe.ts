@@ -14,7 +14,7 @@ const targets = { chrome: 111 << 16, firefox: 128 << 16, safari: (16 << 16) | (4
 
 // What the browser or a host theme puts on bare elements, taken off again before the utilities of the part. A page that loads only the
 // compiled files has no reset, and no focus rule of the tokens either.
-const TEXT = 'margin: 0; border: 0; padding: 0; background: transparent; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit;'
+const TEXT = 'border: 0; padding: 0; background: transparent; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit;'
 const CONTROL = `appearance: none; ${TEXT} border-radius: 0; box-shadow: none; min-width: 0; min-height: 0;`
 const RESET: Record<NonNullable<RecipePart['reset']>, string> = {
   button: CONTROL,
@@ -77,7 +77,7 @@ function refuse(recipe: Recipe, utilities: string): void {
 /** `[:where(&)]:x` is a look that any class of the page may change: its rule has no specificity, so it loses whichever file loads last. */
 const SOFT = '[:where(&)]:'
 
-/** The recipe as rules with `@apply`, from the general to the specific: block, parts, variants, flags. */
+/** The recipe as rules with `@apply`, from the general to the specific: block, parts, variants, flags, states. */
 function source(recipe: Recipe): string {
   const rules: string[] = []
   const rule = (selector: string, all: string, before = '', after = '') => {
@@ -90,10 +90,10 @@ function source(recipe: Recipe): string {
     rules.push(`${selector} { --tw-keep: 1; ${before} ${utilities.trim() ? `@apply ${utilities};` : ''} ${after} }`)
   }
   const block = `.${recipe.block}`
-  rule(block, recipe.root, 'box-sizing: border-box;')
+  rule(block, recipe.root, `box-sizing: border-box; ${recipe.reset ? RESET[recipe.reset] : ''}`, recipe.reset && FOCUSABLE.has(recipe.reset) ? FOCUS : '')
   for (const [name, part] of Object.entries(recipe.parts)) {
     const { reset } = part
-    rule(`${block}__${name}`, part.base, `box-sizing: border-box; ${reset ? RESET[reset] : 'line-height: inherit;'}`, reset && FOCUSABLE.has(reset) ? FOCUS : '')
+    rule(`${block}__${name}`, part.base, `box-sizing: border-box; ${reset ? `margin: 0; ${RESET[reset]}` : 'line-height: inherit;'}`, reset && FOCUSABLE.has(reset) ? FOCUS : '')
   }
   // A modifier sits on the part it changes, so a component of the same kind inside this one keeps its own look.
   const names = new Set<string>()
@@ -107,6 +107,9 @@ function source(recipe: Recipe): string {
   for (const values of Object.values(recipe.variants)) for (const [value, style] of Object.entries(values)) modifier(value, style)
   for (const [name, flag] of Object.entries(recipe.flags ?? {})) modifier(name, flag)
   for (const { parent, part, apply, flag, deep } of recipe.nested ?? []) rule(`${block}${flag ? `--${flag}` : ''}${parent} ${deep ? '' : '> '}${block}__${part}`, apply)
+  // Last, so a state wins over the look and over its hover, which have the same specificity.
+  for (const { selector, part, styles } of recipe.states ?? [])
+    for (const [name, utilities] of Object.entries(styles)) rule(`${block}${part ? `__${part}` : ''}${name ? `--${name}` : ''}${selector}`, utilities)
   return rules.join('\n')
 }
 
@@ -238,6 +241,10 @@ export async function buildRecipeCss(recipe: Recipe): Promise<string> {
         `@media (prefers-reduced-motion: reduce) { ${[...moving].join(', ')} { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }`,
       ).nodes,
     )
+
+  // The margin around a block is the page's, and any class of the page may set it. In the layer of Tailwind's own reset even a utility
+  // wins over this rule, which is only for the margin a browser gives a bare button.
+  if (recipe.reset) root.append(postcss.parse(`@layer base { .${recipe.block} { margin: 0; } }`).nodes)
 
   return print(root.toString(), recipe.block)
 }

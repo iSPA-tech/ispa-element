@@ -27,7 +27,7 @@ The styles of iSPA Element as plain compiled CSS. The page needs no Tailwind and
 | `.ispa-<component>--<value>`, `.ispa-<component>__<part>--<value>` | One value of a variant, for example `--primary` or `--md`. It is on each element it changes, so a component inside another one of the same kind keeps its own look. `bemClasses` of `@ispa-tech/element-core` gives the classes of every part. |
 | `.ispa-<component>--<flag>`, `.ispa-<component>__<part>--<flag>` | Something that is on, for example `--dot` |
 
-Sizes are in `px`, so they do not change with the font size a host theme sets on `<html>`. Parts that are a native button, field, heading, paragraph or table take the host theme's styles off first. Animations have names of their own (`ispa-fade-in`), and stop for people who asked for less motion.
+Sizes are in `px`, so they do not change with the font size a host theme sets on `<html>`. Parts that are a native button, field, heading, paragraph or table take the host theme's styles off first. A block that is a native button does too, except for the margin around it: that is the page's. Animations have names of their own (`ispa-fade-in`), and stop for people who asked for less motion.
 
 ## How the files are made
 

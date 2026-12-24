@@ -6,10 +6,7 @@
   Docs: https://element.ispa.io/components/modal
 -->
 <script setup lang="ts">
-// Footprints: panel padding 20px 24px, radius 8px, header margin-bottom 8px, title 16px/600 with line
-// height 1.5, body 14px/1.5715, footer margin-top 12px with 8px between buttons, close button 22px at 17px from the
-// top and the end edge, 100px from the top unless centered, 24px below. The dark area is black at 45%, in both themes.
-import { MODAL_MASK, MODAL_POP } from '../expressive-classes'
+import { modalRecipe, recipeClasses } from '@ispa-tech/element-core'
 import { computed, nextTick, onUpdated, ref, shallowRef, useAttrs, useId, useSlots, watch, watchPostEffect, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { applyImportant, cssLength, useModalDialog } from '../composables/modal-dialog'
@@ -108,8 +105,7 @@ watchPostEffect(() => {
   if (body.value) bodyApplied = applyImportant(body.value, props.bodyStyle, bodyApplied)
 })
 
-// Fullscreen: the layout is as high as the viewport and has no side margin, so the body can scroll by itself.
-const layoutClass = computed(() => (props.fullscreen ? 'h-full items-stretch' : props.centered ? 'items-center px-4 py-6' : 'items-start px-4 pt-[100px] pb-6'))
+const look = computed(() => recipeClasses(modalRecipe, { placement: props.fullscreen ? 'fullscreen' : props.centered ? 'centered' : 'top' }))
 const showFooter = computed(() => props.footer !== null && props.footer !== false)
 const danger = computed(() => props.okType === 'danger' || props.okButtonProps?.danger === true)
 // okType danger is the default button in red; a primary one is red only through okButtonProps.
@@ -122,30 +118,30 @@ const okVariant = computed(() => (props.okType === 'primary' ? 'primary' : 'defa
     <dialog
       v-if="built"
       :ref="setDialog"
-      class="i-modal fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden bg-black/45 p-0 text-ink open:animate-fade-in"
-      :class="[MODAL_MASK, wrapClassName]"
+      class="i-modal"
+      :class="[look.root, wrapClassName]"
       data-part="root"
       :aria-labelledby="hasTitle ? titleId : undefined"
       @cancel="onCancel"
       @mousedown="onMousedown"
       @click="onClick"
     >
-      <div class="h-full overflow-y-auto" data-mask data-part="wrap">
-        <div class="flex min-h-full justify-center" :class="layoutClass" data-mask data-part="layout">
+      <div :class="look.parts.wrap" data-mask data-part="wrap">
+        <div :class="look.parts.layout" data-mask data-part="layout">
           <div
             v-bind="attrs"
             :ref="setPanel"
-            class="i-modal__panel relative min-w-0 bg-surface px-6 py-5 text-sm leading-[1.5715] text-ink shadow-lg"
-            :class="[MODAL_POP, fullscreen ? 'flex h-full w-screen max-w-none flex-col rounded-none' : 'max-w-[calc(100vw-32px)] rounded-lg']"
+            class="i-modal__panel"
+            :class="look.parts.panel"
             data-part="panel"
           >
-            <div v-if="hasTitle" class="mb-2 shrink-0" data-part="header">
-              <h2 :id="titleId" class="m-0 text-base leading-normal font-semibold wrap-break-word text-ink" data-part="title">
+            <div v-if="hasTitle" :class="look.parts.header" data-part="header">
+              <h2 :id="titleId" :class="look.parts.title" data-part="title">
                 <slot name="title">{{ title }}</slot>
               </h2>
             </div>
-            <div v-if="bodyOn" :ref="setBody" class="wrap-break-word" :class="fullscreen ? 'min-h-0 flex-1 overflow-y-scroll' : null" data-part="body"><slot /></div>
-            <div v-if="showFooter" class="mt-3 flex shrink-0 justify-end gap-2" data-part="footer">
+            <div v-if="bodyOn" :ref="setBody" :class="look.parts.body" data-part="body"><slot /></div>
+            <div v-if="showFooter" :class="look.parts.footer" data-part="footer">
               <slot name="footer">
                 <template v-if="typeof footer === 'string' && footer">{{ footer }}</template>
                 <template v-else>
@@ -168,12 +164,12 @@ const okVariant = computed(() => (props.okType === 'primary' ? 'primary' : 'defa
             <button
               v-if="closable"
               type="button"
-              class="absolute end-[17px] top-[17px] flex size-[22px] items-center justify-center rounded-sm text-ink-muted transition-colors duration-fast ease-standard hover:bg-surface-sunken hover:text-ink motion-reduce:transition-none"
+              :class="look.parts.close"
               :aria-label="config.t('ispa.modal.close', 'Close')"
               data-part="close"
               @click="cancel($event)"
             >
-              <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" :d="CLOSE_ICON" /></svg>
+              <svg :class="look.parts['close-icon']" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" :d="CLOSE_ICON" /></svg>
             </button>
           </div>
         </div>

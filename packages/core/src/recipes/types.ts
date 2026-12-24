@@ -9,6 +9,16 @@ export interface RecipePart {
   reset?: 'button' | 'input' | 'text' | 'table' | 'cell'
 }
 
+/** A look that the element's own state brings, with no class for it: plain HTML then needs only the attribute. For the compiled CSS. */
+export interface RecipeState {
+  /** The state as a selector on the element, for example `:disabled`. */
+  selector: string
+  /** The part that has it; left out, the block. */
+  part?: string
+  /** The utilities for each modifier the element may have, or under an empty name for all of them. */
+  styles: Record<string, string>
+}
+
 /** Utilities on the block (a plain string), or on the block and its parts. */
 export type RecipeStyle = string | { root?: string; parts?: Record<string, string> }
 
@@ -32,6 +42,8 @@ export interface Recipe {
   block: string
   /** Utilities on the block element. */
   root: string
+  /** The native element the block is drawn on, as on a part. */
+  reset?: RecipePart['reset']
   parts: Record<string, RecipePart>
   /** Variant name, then value, then its utilities. */
   variants: Record<string, Record<string, RecipeStyle>>
@@ -40,6 +52,7 @@ export interface Recipe {
   /** Modifiers that are on or off. */
   flags?: Record<string, RecipeStyle>
   nested?: RecipeNested[]
+  states?: RecipeState[]
 }
 
 export const recipeStyle = (style: RecipeStyle) => (typeof style === 'string' ? { root: style } : style) as { root?: string; parts?: Record<string, string> }
