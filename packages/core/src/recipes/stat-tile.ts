@@ -25,10 +25,10 @@ export const statTileRecipe: Recipe = {
     description: { base: 'text-xs leading-5 text-ink-faint' },
   },
   variants: {
-    // `cell` is the tile inside a strip: it draws only its right and bottom hairline.
+    // `cell` is the tile inside a strip: a hairline around it. The next tile covers the one between them and draws its own there.
     frame: {
       card: 'rounded-lg border border-border',
-      cell: 'rounded-none border-0 shadow-[1px_0_0_0_var(--color-border),0_1px_0_0_var(--color-border)]',
+      cell: 'rounded-none border-0 shadow-[0_0_0_1px_var(--color-border)]',
     },
     element: {
       static: '',

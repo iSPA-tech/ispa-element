@@ -20,8 +20,7 @@ const props = defineProps({
   cols: { type: Number, default: 6 },
 })
 
-// One bordered band separated by hairlines: each cell draws its right and bottom edge, and the strip clips the
-// outer ones. (No comment at the template root: it would make the root a fragment and stop attribute fallthrough.)
+// One bordered band separated by hairlines: each cell draws a line around itself, and the strip clips the outer ones. (No comment at the template root: it would make the root a fragment and stop attribute fallthrough.)
 provide('iStatStrip', true)
 
 // Static class strings so the Tailwind scanner keeps them.

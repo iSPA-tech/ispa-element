@@ -336,7 +336,7 @@ describe('i-stat-strip', () => {
     expect(tiles).toHaveLength(2)
     for (const tile of tiles) {
       expect(tile.classes()).toContain('rounded-none')
-      expect(tile.classes()).toContain('shadow-[1px_0_0_0_var(--color-border),0_1px_0_0_var(--color-border)]')
+      expect(tile.classes()).toContain('shadow-[0_0_0_1px_var(--color-border)]')
       expect(tile.classes()).not.toContain('border')
     }
   })
