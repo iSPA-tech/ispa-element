@@ -67,6 +67,7 @@ for (const [theme, tokens] of Object.entries(themes)) {
     for (const fg of ['ink', 'ink-muted', 'ink-faint']) {
       for (const bg of ['surface', 'bg', 'surface-sunken']) check(`${fg} on ${bg}`, 4.5, fg, bg)
     }
+    check('ink-muted on avatar', 4.5, 'ink-muted', 'avatar')
     check('primary-ink on surface', 4.5, 'primary-ink', 'surface')
     check('on-primary on primary', 4.5, 'on-primary', 'primary')
     for (const st of STATUSES) check(`${st}-ink on ${st}-soft over surface`, 4.5, `${st}-ink`, `${st}-soft`, 'surface')
@@ -74,3 +75,12 @@ for (const [theme, tokens] of Object.entries(themes)) {
     check('border-strong on surface', 3, 'border-strong', 'surface')
   })
 }
+
+// In dark mode the avatar had the colour of the page, so the disc behind the initials was not there.
+describe('avatar (dark)', () => {
+  for (const bg of ['bg', 'surface', 'surface-hover']) {
+    it(`stands out from ${bg}`, () => {
+      expect(contrast(resolve(themes.dark, '--color-avatar'), resolve(themes.dark, `--color-${bg}`))).toBeGreaterThan(1.3)
+    })
+  }
+})

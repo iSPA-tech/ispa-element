@@ -2,7 +2,7 @@ import type { Recipe } from './types.ts'
 
 export const avatarRecipe: Recipe = {
   block: 'ispa-avatar',
-  root: 'relative inline-flex shrink-0 items-center justify-center overflow-hidden bg-surface-sunken align-middle text-ink-muted select-none',
+  root: 'relative inline-flex shrink-0 items-center justify-center overflow-hidden bg-avatar align-middle text-ink-muted select-none',
   parts: {
     image: { base: 'size-full object-cover' },
     fallback: { base: 'flex items-center justify-center leading-none whitespace-nowrap' },
