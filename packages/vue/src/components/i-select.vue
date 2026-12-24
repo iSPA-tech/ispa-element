@@ -8,7 +8,7 @@
 <script setup lang="ts">
 import { GLASS, OPTION_STAGGER, PANEL_POP, STAGGER_LIMIT } from '../expressive-classes'
 import { floatTarget } from '../overlays-float'
-import { anchorTo, createListbox } from '@ispa-tech/element-core'
+import { anchorTo, createListbox, SELECT_PADDING as PADDING } from '@ispa-tech/element-core'
 import { computed, nextTick, onBeforeUnmount, ref, useAttrs, useId, useSlots, watch, type FunctionalComponent, type PropType, type VNode } from 'vue'
 import { useIspaConfig } from '../config'
 import { CONTROL_HEIGHT, controlSize, FIELD_BOX, FIELD_DISABLED, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, fieldWidth, NATIVE_CONTROL_RESET } from '../control-size'
@@ -417,7 +417,6 @@ const inputAttrs = computed(() => {
 })
 // Literal class names so the Tailwind scanner finds them.
 const MIN_HEIGHT: Record<string, string> = { xs: 'min-h-6', sm: 'min-h-7', base: 'min-h-8', md: 'min-h-9', lg: 'min-h-10' }
-const PADDING: Record<string, string> = { xs: 'pl-2 pr-1.5', sm: 'pl-2 pr-1.5', base: 'pl-[11px] pr-2', md: 'pl-3 pr-2', lg: 'pl-3 pr-2.5' }
 
 defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(), open, close, input })
 </script>

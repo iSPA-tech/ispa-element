@@ -6,6 +6,7 @@
   Docs: https://element.ispa.io/components/radio
 -->
 <script setup lang="ts">
+import { radioRecipe, recipeClasses } from '@ispa-tech/element-core'
 import { NATIVE_CONTROL_RESET } from '../control-size'
 import { computed, inject, ref, useAttrs, type PropType } from 'vue'
 import { RADIO_GROUP, type ChoiceValue } from '../choice-group'
@@ -22,6 +23,8 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['change'])
+
+const { root: ROW, parts: PART } = recipeClasses(radioRecipe)
 
 const attrs = useAttrs()
 const group = inject(RADIO_GROUP, null)
@@ -44,12 +47,11 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
 </script>
 
 <template>
-  <label class="i-radio inline-flex items-center gap-2 text-sm text-ink" :class="[isDisabled ? 'cursor-not-allowed text-ink-faint' : 'cursor-pointer', group ? 'me-4 last:me-0' : null, attrs.class]" :style="attrs.style as never">
+  <label class="i-radio" :class="[ROW, group ? 'me-4 last:me-0' : null, attrs.class]" :style="attrs.style as never">
     <!-- The dot is an inset ring that grows: 1px of border when off, 5px of the primary colour around a white centre when on. -->
     <input
       ref="input"
-      class="size-4 shrink-0 cursor-[inherit] appearance-none rounded-full bg-surface inset-ring inset-ring-border-strong transition-[box-shadow] duration-fast ease-standard checked:inset-ring-[5px] checked:inset-ring-primary enabled:hover:inset-ring-primary disabled:bg-surface-sunken disabled:checked:inset-ring-border-strong expressive:ease-spring expressive:duration-base motion-reduce:transition-none"
-      :class="NATIVE_CONTROL_RESET"
+      :class="[PART.input, NATIVE_CONTROL_RESET]"
       v-bind="inputAttrs"
       type="radio"
       :name="group?.name()"

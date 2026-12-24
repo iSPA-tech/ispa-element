@@ -6,8 +6,9 @@
   Docs: https://element.ispa.io/components/textarea
 -->
 <script setup lang="ts">
+import { recipeClasses, textareaRecipe } from '@ispa-tech/element-core'
 import { computed, nextTick, onMounted, ref, useAttrs, watch, type PropType } from 'vue'
-import { FIELD_BOX, FIELD_DISABLED, FIELD_TONE, fieldWidth, NATIVE_CONTROL_RESET } from '../control-size'
+import { FIELD_DISABLED, fieldWidth } from '../control-size'
 import { useFormField } from '../form-field'
 import { countGraphemes } from '../text'
 
@@ -44,7 +45,7 @@ let sized = false
 const overflow = ref<string | undefined>(undefined)
 
 const state = computed(() => props.status || field.status())
-const tone = computed(() => (props.disabled ? FIELD_TONE.default! : (FIELD_TONE[state.value] ?? FIELD_TONE.default!)))
+const parts = computed(() => recipeClasses(textareaRecipe, { tone: props.disabled ? 'default' : state.value, height: props.autoSize ? false : 'drag' }).parts)
 const count = computed(() => {
   const n = countGraphemes(text.value)
   return props.maxlength === null || props.maxlength === '' ? String(n) : `${n} / ${props.maxlength}`
@@ -124,12 +125,11 @@ defineExpose({ focus: () => textarea.value?.focus(), blur: () => textarea.value?
 
 <template>
   <span class="i-textarea relative block min-w-0 text-sm" :class="[fieldWidth(rootAttrs.class, 'w-full'), rootAttrs.class]" :style="rootAttrs.style">
-    <span class="block rounded-lg" :class="[FIELD_BOX, tone, disabled ? FIELD_DISABLED : null]" data-part="field" data-focus-ring>
+    <span :class="[parts.field, disabled ? FIELD_DISABLED : null]" data-part="field" data-focus-ring>
       <textarea
         :id="field.id()"
         ref="textarea"
-        class="block w-full min-w-0 bg-transparent px-[11px] py-[5px] leading-[22px] text-inherit outline-none placeholder:text-ink-faint disabled:cursor-not-allowed"
-        :class="[NATIVE_CONTROL_RESET, autoSize ? 'resize-none' : 'resize-y']"
+        :class="[parts.input, autoSize ? 'resize-none' : null]"
         :style="{ overflowY: overflow as never }"
         v-bind="areaAttrs"
         :rows="autoSize ? (typeof autoSize === 'object' && autoSize.minRows) || 1 : rows"
@@ -148,6 +148,6 @@ defineExpose({ focus: () => textarea.value?.focus(), blur: () => textarea.value?
         @blur="onBlur"
       />
     </span>
-    <span v-if="showCount" class="mt-0.5 block text-right text-xs text-ink-faint tabular-nums" data-part="count">{{ count }}</span>
+    <span v-if="showCount" :class="parts.count" data-part="count">{{ count }}</span>
   </span>
 </template>

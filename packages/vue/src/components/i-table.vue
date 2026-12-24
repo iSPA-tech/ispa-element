@@ -6,7 +6,7 @@
   Docs: https://element.ispa.io/components/table
 -->
 <script setup lang="ts">
-import { cellValue, nextSortOrder, pageRecords, rowKeyOf, sortRecords, type SortOrder } from '@ispa-tech/element-core'
+import { cellValue, nextSortOrder, pageRecords, rowKeyOf, sortRecords, TABLE_HEADER as HEADER_BG, TABLE_HEADER_SORTED as SORTED_HEADER_BG, TABLE_LINE as LINE, TABLE_PADDING as PADDING, type SortOrder } from '@ispa-tech/element-core'
 import { Comment, computed, Fragment, nextTick, onBeforeUnmount, onMounted, onUpdated, provide, ref, Text, useSlots, watch, type PropType, type VNode, type VNodeChild } from 'vue'
 import { applyImportant, cssLength } from '../composables/modal-dialog'
 import { useIspaConfig } from '../config'
@@ -337,7 +337,6 @@ const paginationAlign = computed(() => {
 })
 
 // ---------------------------------------------------------------- layout and look
-const PADDING = { large: 'p-4', middle: 'px-2 py-3', small: 'p-2' } as const
 // The scrolled empty box: minus the cell padding, plus 16px, whatever the size (a small table's empty row grows 16px).
 const EMPTY_SCROLL_BOX = { large: '-m-4 p-4', middle: '-mx-2 -my-3 p-4', small: '-m-2 p-4' } as const
 const SELECTION_PADDING = { large: 'px-2', middle: 'ps-0.5 pe-2', small: 'ps-0.5 pe-2' } as const
@@ -362,9 +361,6 @@ const totalColumns = computed(() => visibleColumns.value.length + (selection.val
 
 // Header and body colours: the old admin values (2% ink header, #f0f0f0 lines on light, 6% ink for a sorted
 // header), as opaque mixes so sticky cells hide what scrolls under them.
-const HEADER_BG = 'bg-[color-mix(in_srgb,var(--color-ink)_2%,var(--color-surface))]'
-const SORTED_HEADER_BG = 'bg-[color-mix(in_srgb,var(--color-ink)_6%,var(--color-surface))]'
-const LINE = 'border-[#f0f0f0] dark:border-border'
 // Tree rows indent 15px a level (`indentSize`), as literal classes for the Tailwind scanner.
 const INDENT = ['w-0', 'w-[15px]', 'w-[30px]', 'w-[45px]', 'w-[60px]', 'w-[75px]', 'w-[90px]', 'w-[105px]']
 
