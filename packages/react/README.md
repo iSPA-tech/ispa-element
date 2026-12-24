@@ -6,9 +6,12 @@ iSPA Element components for React 18 and later. The styles come compiled from `@
 |---|---|
 | `IActionBar` | `action-bar.css` |
 | `IAlert` | `alert.css` |
+| `IAttentionStrip` | `attention-strip.css` |
 | `IAvatar` | `avatar.css` |
 | `IAvatarGroup` | `avatar-group.css`, `avatar.css` |
 | `IBadge` | `badge.css` |
+| `IBadgeCount` | `badge-count.css` |
+| `IBreadcrumb` | `breadcrumb.css` |
 | `ICard` | `card.css`, and `skeleton.css` with `loading` |
 | `IChipGroup` | `chip-group.css`, `chip-group-item.css` |
 | `ICollapse` | `collapse.css` |
@@ -19,8 +22,11 @@ iSPA Element components for React 18 and later. The styles come compiled from `@
 | `IDescriptions` | `descriptions.css` |
 | `IDivider` | `divider.css` |
 | `IDrawer` | `drawer.css` |
+| `IEditableText` | `editable-text.css` |
 | `IEmpty` | `empty.css` |
 | `IInputNumber` | `input-number.css` |
+| `ILightbox` | `lightbox.css` |
+| `IPopconfirm` | `popconfirm.css` |
 | `IPopover` | `popover.css` |
 | `IProgress` | `progress.css` for the line, `progress-ring.css` for the circle |
 | `IQrCode` | `qr-code.css` |
@@ -34,11 +40,15 @@ iSPA Element components for React 18 and later. The styles come compiled from `@
 | `ISlider` | `slider.css` |
 | `ISpin` | `spin.css` |
 | `IStatistic` | `statistic.css`, `count.css` |
+| `IStatStrip` | `stat-strip.css`, `stat-tile.css` |
+| `IStatTile` | `stat-tile.css` |
 | `ISteps` | `steps.css`, `step.css` |
 | `ISwitch` | `switch.css` |
 | `ITag` | `tag.css` |
-| `ITimePicker` | `picker.css`, `picker-panel.css`, `picker-time.css`, `picker-option.css`, `time-picker.css` |
 | `ITimeline`, `ITimelineItem` | `timeline.css`, `timeline-item.css` |
+| `ITimePicker` | `picker.css`, `picker-panel.css`, `picker-time.css`, `picker-option.css`, `time-picker.css` |
+| `ITimeRangePicker` | `picker.css`, `picker-panel.css`, `picker-time.css`, `picker-option.css`, `time-range-picker.css` |
+| `IToggleButton` | `toggle-button.css` |
 | `ITooltip` | `tooltip.css` |
 | `ITree` | `tree.css`, `tree-node.css` |
 | `IUsageMeter` | `usage-meter.css` |
@@ -84,10 +94,12 @@ import { ITimeline, ITimelineItem } from '@ispa-tech/element-react'
 
 ## Differences from the Vue package
 
-- What Vue takes as a slot is a prop that takes React content: `title`, `extra`, `footer`, `action`, `actions`, `content`, `icon`, `renderTitle`. The panels of `ICollapse` are the `items` list, with `header` and `content`.
+- What Vue takes as a slot is a prop that takes React content: `title`, `extra`, `footer`, `action`, `actions`, `content`, `icon`, `chart`, `renderTitle`. The panels of `ICollapse` are the `items` list, with `header` and `content`.
 - `value` with `onChange` replaces `v-model`. The number field, slider, rating, switch, segmented control, chips and pickers show the `value` they are given, so the page keeps it.
 - `ISlider` also has `onChangeEnd`, called once when the pointer or the key is released. Use it to save.
-- `open` of a drawer, and `value` of a date picker, belong to the page: change them in `onClose` and `onChange`. The popover and the alert keep their state themselves when `open` is left out. So does the tree with each list of keys.
+- `open` of a drawer, and `value` of a date picker, belong to the page: change them in `onClose` and `onChange`. The popover and the alert keep their state themselves when `open` is left out. So do the tree with each list of keys, the popconfirm, and the lightbox when `index` is left out.
+- The toggle button and the editable text show a change at once, and take the value of the page when it changes. `onSave` of the editable text can return an error text, or a promise of one.
+- `locale` of a stat strip is the one of its tiles.
 - The tree shows a change of its data only when it gets a new array.
 - The components that write numbers (`ICount`, `IStatistic`, `IRatingSummary`, `IUsageMeter`) take a `locale`, `en-US` by default.
 - `ICard` has no `spotlight`. `IDatePicker` has no custom icon and takes no part in a form component, but has `readOnly`.
