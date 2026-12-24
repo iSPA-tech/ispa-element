@@ -1,0 +1,30 @@
+---
+/*
+ * What it does: Formatted number that animates to a new value, by counting up or by rolling its digits like an odometer.
+ * A page changes the attribute `value` of the element. Docs: https://element.ispa.io/components/count
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/count.css'
+import { bemClasses, countRecipe } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import { localeOf } from '../page.ts'
+import Script from '../script.astro'
+
+interface Props extends HTMLAttributes<'span'> {
+  value?: number | null
+  /** `countup` or `odometer`. */
+  mode?: 'countup' | 'odometer'
+  format?: Intl.NumberFormatOptions
+  /** Shown when there is no number. */
+  placeholder?: string
+  /** A duration token: `fast`, `base`, `slow` and so on. */
+  duration?: string
+  /** BCP 47 locale for the number; else that of the page in the i18n routing of Astro. */
+  locale?: string
+}
+const { value = null, mode, format, placeholder = '—', duration, locale = localeOf(Astro), class: className, ...rest } = Astro.props
+const amount = Number.isFinite(value) ? value : null
+const text = amount === null ? placeholder : new Intl.NumberFormat(locale ?? 'en-US', format).format(amount)
+const { root } = bemClasses(countRecipe, { duration: false })
+---
+<ispa-count {...rest} class:list={[root, className]} value={amount ?? undefined} mode={mode === 'odometer' ? mode : undefined} duration={duration} locale={locale} format={format && JSON.stringify(format)}>{text}<Script /></ispa-count>

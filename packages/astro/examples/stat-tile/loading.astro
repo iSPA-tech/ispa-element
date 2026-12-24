@@ -1,0 +1,34 @@
+---
+import { IButton, IStatStrip, IStatTile } from '../../src/index.ts'
+---
+<div class="space-y-4 p-6">
+  <p class="text-sm text-ink-muted">While loading, a block stands in for the value. The label stays, so the layout does not jump.</p>
+  <IStatStrip
+    cols={3}
+    items={[
+      { label: 'Orders', delta: 8.1, loading: true },
+      { label: 'Revenue', loading: true },
+      { label: 'Waiting for shipment', value: 23, tone: 'warning', loading: true },
+    ]}
+  />
+  <div class="grid gap-3 sm:grid-cols-2">
+    <IStatTile label="Always loading" loading description="The description stays visible" />
+    <IStatTile label="Loaded" value={512} description="For comparison" />
+  </div>
+  <IButton size="sm">Show figures</IButton>
+</div>
+<script>
+  // The block stands in for the row with the value.
+  const bones = [...document.querySelectorAll('.ispa-stat-strip .ispa-stat-tile__skeleton')]
+  const rows = ['1,284', '₫48.5M', '12'].map((value) => {
+    const row = document.createElement('div')
+    row.className = 'ispa-stat-tile__row'
+    row.innerHTML = `<span class="ispa-stat-tile__value"><span class="ispa-stat-tile__figure ispa-stat-tile__figure--ink">${value}</span></span>`
+    return row
+  })
+  document.querySelector('.ispa-button')!.addEventListener('click', (event) => {
+    const loads = !bones[0]!.isConnected
+    bones.forEach((bone, i) => (loads ? rows[i]!.replaceWith(bone) : bone.replaceWith(rows[i]!)))
+    ;(event.target as HTMLElement).textContent = loads ? 'Show figures' : 'Show loading state'
+  })
+</script>

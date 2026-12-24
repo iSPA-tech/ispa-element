@@ -11,7 +11,8 @@
   ],
   "exports": {
     ".": "./src/index.ts",
-    "./element.css": "./dist/element.css"
+    "./element.css": "./dist/element.css",
+    "./base.css": "./dist/base.css"
   },
   "publishConfig": {
     "access": "public",
@@ -19,7 +20,8 @@
       ".": "./dist/element.js",
       "./element.js": "./dist/element.js",
       "./element.iife.js": "./dist/element.iife.js",
-      "./element.css": "./dist/element.css"
+      "./element.css": "./dist/element.css",
+      "./base.css": "./dist/base.css"
     }
   },
   "repository": {

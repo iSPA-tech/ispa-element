@@ -1,0 +1,43 @@
+---
+/*
+ * What it does: Expandable list of nested nodes, with selection, optional checkboxes, connecting lines and children that load when a node
+ * opens. The slot of a node's key takes a title with markup. Docs: https://element.ispa.io/components/tree
+ */
+// The tag draws the rows with `treeNodeRecipe`.
+import '../base.ts'
+import '@ispa-tech/element-css/tree.css'
+import '@ispa-tech/element-css/tree-node.css'
+import { bemClasses, treeRecipe } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import Script from '../script.astro'
+import TreeLevel, { type ITreeItem } from '../tree-level.astro'
+
+interface Props extends HTMLAttributes<'div'> {
+  items: ITreeItem[]
+  /** The keys of the nodes that are open, chosen and ticked at first. */
+  open?: string[]
+  selected?: string[]
+  checked?: string[]
+  /** A box in each node. The boxes are sent with a form under `name`. */
+  checkable?: boolean
+  name?: string
+  /** Lines that connect the levels. */
+  lines?: boolean
+  /** A node takes the whole row. */
+  block?: boolean
+}
+const { items, open = [], selected = [], checked = [], checkable = false, name, lines, block, class: className, ...rest } = Astro.props
+const { root } = bemClasses(treeRecipe)
+const titles = new Map<string, string>()
+async function collect(list: ITreeItem[]) {
+  for (const item of list) {
+    if (Astro.slots.has(item.key)) titles.set(item.key, await Astro.slots.render(item.key))
+    await collect(item.children ?? [])
+  }
+}
+await collect(items)
+---
+<ispa-tree {...rest} class:list={[root, className]} lines={lines ? '' : undefined} block={block ? '' : undefined}>
+  <TreeLevel items={items} titles={titles} open={open} selected={selected} checked={checked} checkable={checkable} name={name} />
+  <Script />
+</ispa-tree>

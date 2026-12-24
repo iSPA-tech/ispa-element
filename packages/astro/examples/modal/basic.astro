@@ -1,0 +1,69 @@
+---
+import { IButton, IInput, IModal } from '../../src/index.ts'
+---
+<div class="space-y-6 p-6">
+  <section class="space-y-2" aria-labelledby="modal-basic">
+    <h2 id="modal-basic" class="text-sm font-semibold">Rename with OK and Cancel</h2>
+    <p class="text-sm text-ink-muted">OK keeps a spinner while the save runs. Escape, Cancel, the close button and the dark area all cancel.</p>
+    <div class="flex flex-wrap items-center gap-3">
+      <IButton commandfor="rename" command="show-modal">Rename tag</IButton>
+      <span class="text-sm text-ink-muted" data-testid="saved">Last result: Nothing yet</span>
+    </div>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="modal-options">
+    <h2 id="modal-options" class="text-sm font-semibold">Centered, no footer, mask that does not close</h2>
+    <div class="flex flex-wrap gap-3">
+      <IButton commandfor="info" command="show-modal">Centered notice</IButton>
+      <IButton commandfor="list" command="show-modal">Pinned dialog</IButton>
+    </div>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="modal-nested">
+    <h2 id="modal-nested" class="text-sm font-semibold">A modal opened from a modal</h2>
+    <IButton commandfor="outer" command="show-modal">Open first</IButton>
+    <p class="text-sm text-ink-muted" data-testid="log">Last event: Nothing yet</p>
+  </section>
+</div>
+
+<IModal id="rename" title="Rename the tag">
+  <label class="block text-sm" for="tag-name">Name</label>
+  <IInput id="tag-name" value="Liturgy" />
+  <Fragment slot="footer">
+    <IButton size="base" commandfor="rename" command="request-close">Cancel</IButton>
+    <IButton size="base" variant="primary" id="rename-save" spinner>Save</IButton>
+  </Fragment>
+</IModal>
+
+<IModal id="info" title="Maintenance tonight" width={420} centered footer={false}>
+  <p>The site is read-only from 22:00 to 23:00.</p>
+</IModal>
+
+<IModal id="list" title="Pinned dialog" closedby="none" okText="Understood">
+  <p>Only the Understood button closes this one.</p>
+</IModal>
+
+<IModal id="outer" title="First dialog" footer={false}>
+  <p class="mb-3">The second dialog stacks on top; Escape closes it first.</p>
+  <IButton commandfor="inner" command="show-modal">Open second</IButton>
+  <IModal id="inner" title="Second dialog" okText="Done">
+    <p>On top of the first.</p>
+  </IModal>
+</IModal>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#rename')!
+  const save = document.querySelector<HTMLButtonElement>('#rename-save')!
+  const say = (id: string, text: string) => (document.querySelector(`[data-testid="${id}"]`)!.textContent = text)
+  // The browser sends `cancel` for Escape, for `request-close` and for a press on the dark area.
+  dialog.addEventListener('cancel', () => say('log', 'Last event: Rename cancelled'))
+  save.addEventListener('click', async () => {
+    const spinner = save.querySelector<HTMLElement>('.ispa-button__spinner')!
+    for (const name of ['aria-busy', 'aria-disabled']) save.setAttribute(name, 'true')
+    spinner.hidden = false
+    await new Promise((resolve) => setTimeout(resolve, 600))
+    for (const name of ['aria-busy', 'aria-disabled']) save.removeAttribute(name)
+    spinner.hidden = true
+    say('saved', `Last result: Saved ${document.querySelector<HTMLInputElement>('#tag-name')!.value}`)
+    dialog.close()
+  })
+</script>

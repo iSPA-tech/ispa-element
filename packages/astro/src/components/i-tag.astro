@@ -1,0 +1,36 @@
+---
+/*
+ * What it does: A small label for a state or a category, which can be closed.
+ * Docs: https://element.ispa.io/components/tag
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/tag.css'
+import { bemClasses, CLOSE_ICON, tagFill, tagRecipe } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import { textOf } from '../page.ts'
+import Script from '../script.astro'
+
+/** The slot `icon` stands before the text. */
+interface Props extends Omit<HTMLAttributes<'span'>, 'style'> {
+  /** A state name, a palette name, an opaque hex or rgb colour (`#1e3a8a`), or `none` for a class of your own. */
+  color?: string
+  /** End with a close button. It sends `ispa:dismiss`, which the page can prevent, and takes the tag away. */
+  closable?: boolean
+  bordered?: boolean
+  style?: string
+}
+const { color = 'default', closable = false, bordered = true, class: className, style, ...rest } = Astro.props
+const fill = Object.hasOwn(tagRecipe.variants.tone!, color) ? null : tagFill(color)
+const { root, parts } = bemClasses(tagRecipe, { tone: fill ? false : color, borderless: !bordered })
+const own = fill ? [`background-color: ${fill.backgroundColor}; border-color: ${fill.borderColor}; color: ${fill.color}`, style].filter(Boolean).join('; ') : style
+---
+<span {...rest} class:list={[root, className]} style={own}>
+  <slot name="icon" />
+  <slot />
+  {closable && (
+    <button type="button" class={parts.close} aria-label={textOf(Astro, 'ispa.tag.close', 'Close')}>
+      <svg class={parts['close-icon']} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d={CLOSE_ICON} /></svg>
+    </button>
+    <Script />
+  )}
+</span>

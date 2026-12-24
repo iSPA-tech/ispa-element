@@ -56,6 +56,13 @@ export function fill(el: Element, ...drawn: Node[]): () => void {
   return () => el.replaceChildren(...own)
 }
 
+/** Change a text where it stands: a framework that wrote it goes on writing in the same place. */
+export function setText(el: Element, text: string): void {
+  const own = el.firstChild
+  if (own instanceof Text && !own.nextSibling) own.data = text
+  else el.textContent = text
+}
+
 export const escapeText = (text: string): string => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;')
 
 /** What a person's own input on a native control would send. */

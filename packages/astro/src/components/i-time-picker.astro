@@ -1,0 +1,20 @@
+---
+/*
+ * What it does: A time of the day.
+ * Docs: https://element.ispa.io/components/time-picker
+ */
+import '../base.ts'
+// The script draws the panel: `pickerPanelRecipe`, `pickerTimeRecipe`, `pickerOptionRecipe`, and the buttons of `datePickerRecipe`.
+import '@ispa-tech/element-css/picker-panel.css'
+import '@ispa-tech/element-css/picker-time.css'
+import '@ispa-tech/element-css/picker-option.css'
+import '@ispa-tech/element-css/date-picker.css'
+import '@ispa-tech/element-css/time-picker.css'
+import { bemClasses, timePickerRecipe } from '@ispa-tech/element-core'
+import PickerField, { type PickerProps } from '../picker-field.astro'
+
+/** `class` and `style` go to the root; every other attribute goes to the input. `step` is in seconds. */
+interface Props extends PickerProps {}
+const { root } = bemClasses(timePickerRecipe, { sized: !(Astro.props.class || Astro.props.style) })
+---
+<PickerField {...Astro.props} type="time" icon="clock" extraClass={root} />

@@ -1,0 +1,20 @@
+---
+import { IEditableText } from '../../src/index.ts'
+---
+<div class="grid max-w-md gap-8 p-6">
+  <div>
+    <p class="text-xs font-medium text-ink-muted">Project</p>
+    <IEditableText id="project" class="text-lg font-semibold text-ink" style="font-size: 18px; line-height: 28px; font-weight: 600; color: var(--color-ink)" name="project" value="Spring campaign" label="Project name" />
+  </div>
+  <div>
+    <p class="text-xs font-medium text-ink-muted">Title with no save step</p>
+    <IEditableText class="text-xl font-semibold text-ink" as="h2" name="title" placeholder="Untitled page" label="Page title" />
+  </div>
+</div>
+<script>
+  // A save that takes a moment, and refuses a name that contains "taken".
+  document.getElementById('project')!.addEventListener('ispa:save', (event) => {
+    const { detail } = event as CustomEvent<{ value: string; wait: (result: Promise<string>) => void }>
+    detail.wait(new Promise((resolve) => setTimeout(() => resolve(detail.value.includes('taken') ? 'That name is already taken' : ''), 400)))
+  })
+</script>

@@ -1,7 +1,7 @@
 // Behaviour that only needs a click: one listener on the document knows the class of the button, so the markup needs no tag around it
 // and content that arrives later works without a call.
 
-import { announce } from './base.ts'
+import { announce, setText } from './base.ts'
 
 const closest = (event: Event, selector: string) => (event.target instanceof Element ? event.target.closest<HTMLElement>(selector) : null)
 
@@ -62,7 +62,7 @@ export function countCharacters(event: Event): void {
   const count = input.closest('.ispa-input, .ispa-textarea')?.querySelector('.ispa-input__count, .ispa-textarea__count')
   if (!count) return
   const length = [...new Intl.Segmenter().segment(input.value)].length
-  count.textContent = input.maxLength < 0 ? String(length) : `${length} / ${input.maxLength}`
+  setText(count, input.maxLength < 0 ? String(length) : `${length} / ${input.maxLength}`)
 }
 
 /** A text area that grows with its text, where the browser cannot do that by itself (Firefox, and Safari before 26.2). */

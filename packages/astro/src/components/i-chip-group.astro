@@ -1,0 +1,57 @@
+---
+/*
+ * What it does: A set of pills to pick one value or several, made of native radios or checkboxes.
+ * Docs: https://element.ispa.io/components/chip-group
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/chip-group.css'
+import '@ispa-tech/element-css/chip-group-item.css'
+import { bemClasses, chipGroupItemRecipe, chipGroupRecipe } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import { newId } from '../page.ts'
+
+export interface IChipOption {
+  value: string | number
+  label: string
+  count?: number
+  disabled?: boolean
+}
+/** Every other attribute goes to the fieldset. */
+interface Props extends HTMLAttributes<'fieldset'> {
+  /** The chosen value, or the list of chosen values when `multiple`. */
+  value?: string | number | Array<string | number> | null
+  options?: IChipOption[]
+  /** Checkboxes and a list value instead of radios and one value. */
+  multiple?: boolean
+  /** The form field name; `name[]` in multiple mode. */
+  name?: string
+  /** The name of the group. */
+  label: string
+  /** Keep the label for screen readers only. */
+  hideLabel?: boolean
+  /** `base` or `sm`. */
+  size?: string
+  /** `false` keeps one row that scrolls sideways. */
+  wrap?: boolean
+}
+const { value = null, options = [], multiple = false, name, label, hideLabel, size, wrap = true, class: className, ...rest } = Astro.props
+const inputName = multiple ? (name ? `${name}[]` : undefined) : name || `ispa-chip-${newId(Astro)}`
+const chosen = (Array.isArray(value) ? value : value === null ? [] : [value]).map(String)
+const look = bemClasses(chipGroupRecipe, { size, rows: wrap ? 'wrap' : 'scroll', 'label-hidden': hideLabel })
+const item = bemClasses(chipGroupItemRecipe, { size })
+---
+<fieldset {...rest} class:list={[look.root, className]}>
+  <legend class={look.parts.legend}>{label}</legend>
+  <div class={look.parts.list}>
+    {options.map((option) => (
+      <label class={item.root}>
+        <input type={multiple ? 'checkbox' : 'radio'} class={item.parts.input} name={inputName} value={String(option.value)} checked={chosen.includes(String(option.value))} disabled={option.disabled} />
+        <span class={item.parts.face}>
+          <svg class={item.parts.tick} viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" /></svg>
+          <span class={item.parts.label}>{option.label}</span>
+          {option.count !== undefined && <span class={item.parts.count}>{`(${option.count})`}</span>}
+        </span>
+      </label>
+    ))}
+  </div>
+</fieldset>

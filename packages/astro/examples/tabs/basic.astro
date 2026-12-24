@@ -1,0 +1,39 @@
+---
+import { ITabs } from '../../src/index.ts'
+---
+<div class="space-y-8 p-6">
+  <section class="space-y-2" aria-labelledby="tabs-line">
+    <h2 id="tabs-line" class="text-sm font-semibold">Line tabs, one disabled</h2>
+    <ITabs
+      id="account"
+      label="Account sections"
+      items={[{ key: 'profile', label: 'Profile' }, { key: 'billing', label: 'Billing', disabled: true }, { key: 'security', label: 'Security' }, { key: 'team' }]}
+    >
+      <Fragment slot="team-label">Team <span class="ml-1 rounded-full bg-primary-soft px-1.5 text-xs">3</span></Fragment>
+      <Fragment slot="profile">
+        <p data-testid="body-profile" class="text-sm">Profile settings.</p>
+        <label class="mt-2 block text-sm">Draft <input class="ml-2 rounded border border-border px-2 py-1" data-testid="draft" /></label>
+      </Fragment>
+      <p slot="billing" class="text-sm">Billing settings.</p>
+      <p slot="security" data-testid="body-security" class="text-sm">Security settings.</p>
+      <p slot="team" data-testid="body-team" class="text-sm">Team members.</p>
+    </ITabs>
+    <p class="text-sm text-ink-muted" data-testid="state">Chosen: profile, changes: 0</p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="tabs-card">
+    <h2 id="tabs-card" class="text-sm font-semibold">Card tabs, large</h2>
+    <ITabs type="card" label="Report views" items={[{ key: 'overview', label: 'Overview' }, { key: 'details', label: 'Details' }]}>
+      <p slot="overview" class="text-sm">Overview body.</p>
+      <p slot="details" class="text-sm">Details body.</p>
+    </ITabs>
+  </section>
+</div>
+<script>
+  let changes = 0
+  document.querySelector('#account')!.addEventListener('ispa:change', (event) => {
+    const { index } = (event as CustomEvent<{ index: number }>).detail
+    changes++
+    document.querySelector('[data-testid="state"]')!.textContent = `Chosen: ${['profile', 'billing', 'security', 'team'][index]}, changes: ${changes}`
+  })
+</script>

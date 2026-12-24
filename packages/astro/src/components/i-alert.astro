@@ -1,0 +1,58 @@
+---
+/*
+ * What it does: A message in a box, with an icon, a heading, an action and a button that takes it away.
+ * Docs: https://element.ispa.io/components/alert
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/alert.css'
+import { alertRecipe, bemClasses, CLOSE_ICON, recipeValue, STATUS_ICONS } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import { textOf } from '../page.ts'
+import Script from '../script.astro'
+
+interface Props extends Omit<HTMLAttributes<'div'>, 'title'> {
+  /** `default`, `info`, `success`, `warning`, `danger` (`error` is the same), or `none` for a class of your own. */
+  variant?: string
+  /** A heading. It makes the box and the icon larger. The slot `title` takes markup. */
+  title?: string
+  /** Left border in the colour of the variant. */
+  accent?: boolean
+  /** False leaves the icon out. */
+  showIcon?: boolean
+  /** End with a button that takes the alert away. It sends `ispa:dismiss`, which the page can prevent. */
+  dismissible?: boolean
+}
+const { variant, title, accent = false, showIcon = true, dismissible = false, class: className, ...rest } = Astro.props
+const tone = recipeValue(alertRecipe, 'tone', variant === 'error' ? 'danger' : variant)
+const rich = Boolean(title) || Astro.slots.has('title')
+const action = Astro.slots.has('action')
+const { root, parts } = bemClasses(alertRecipe, {
+  tone,
+  layout: rich ? 'rich' : 'plain',
+  accent,
+  beside: showIcon && !rich,
+  'beside-rich': showIcon && rich,
+  pushed: !action,
+})
+---
+{/* Announced at once only when the person must act. */}
+<div {...{ role: tone === 'danger' || tone === 'warning' ? 'alert' : 'status', ...rest }} class:list={[root, className]}>
+  <div class={parts.row}>
+    {showIcon && <svg class={parts.icon} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d={STATUS_ICONS[tone] ?? STATUS_ICONS.default} /></svg>}
+    <div class={parts.body}>
+      {rich && <h3 class={parts.title}><slot name="title">{title}</slot></h3>}
+      <div class={parts.message}><slot /></div>
+    </div>
+    {action && <div class={parts.action}><slot name="action" /></div>}
+    {dismissible && (
+      <div class={parts.end}>
+        <div class={parts.pull}>
+          <button type="button" class={parts.dismiss} aria-label={textOf(Astro, 'ispa.alert.dismiss', 'Dismiss')}>
+            <svg class={parts['dismiss-icon']} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d={CLOSE_ICON} /></svg>
+          </button>
+        </div>
+      </div>
+    )}
+  </div>
+  {dismissible && <Script />}
+</div>

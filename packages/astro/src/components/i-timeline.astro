@@ -1,0 +1,28 @@
+---
+/*
+ * What it does: Events one under the other, on a line. With `progress` the line fills as the page is read.
+ * Docs: https://element.ispa.io/components/timeline
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/timeline.css'
+import { bemClasses, timelineRecipe } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import Script from '../script.astro'
+
+/** Every other attribute goes to the `<ol>`. */
+interface Props extends HTMLAttributes<'ol'> {
+  /** The line fills and the items light up as the page is read, under `data-motion="expressive"` only. Give every item `progress` too. */
+  progress?: boolean
+}
+const { progress = false, class: className, ...rest } = Astro.props
+const { root } = bemClasses(timelineRecipe)
+---
+{progress ? (
+  <ispa-timeline>
+    <ol {...{ role: 'list', ...rest }} class:list={[root, className]}><slot /></ol>
+    <Script />
+  </ispa-timeline>
+) : (
+  // `role` is written out: Safari drops the list role of a list without markers.
+  <ol {...{ role: 'list', ...rest }} class:list={[root, className]}><slot /></ol>
+)}

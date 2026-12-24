@@ -1,0 +1,32 @@
+---
+/*
+ * What it does: A bar at the bottom of the window with the next step for unsaved changes or selected rows.
+ * Docs: https://element.ispa.io/components/action-bar
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/action-bar.css'
+import { actionBarRecipe, bemClasses } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import { textOf } from '../page.ts'
+
+interface Props extends HTMLAttributes<'div'> {
+  /** Whether the bar is shown. */
+  open?: boolean
+  /** `unsaved` or `bulk`: which message is used when the default slot is empty. */
+  variant?: string
+  /** How many rows are selected; used by `bulk`. */
+  count?: number
+}
+const { open = false, variant = 'unsaved', count = 0, class: className, ...rest } = Astro.props
+const { root, parts } = bemClasses(actionBarRecipe)
+const text =
+  variant === 'bulk'
+    ? textOf(Astro, 'ispa.action-bar.selected', '{n} selected').replace('{n}', String(Number.isFinite(count) ? count : 0))
+    : textOf(Astro, 'ispa.action-bar.unsaved', 'You have unsaved changes')
+---
+<div {...rest} class:list={[root, className]} hidden={!open}>
+  <div class={parts.panel}>
+    <p class={parts.message} role="status" aria-live="polite"><slot>{text}</slot></p>
+    {Astro.slots.has('actions') && <div class={parts.actions}><slot name="actions" /></div>}
+  </div>
+</div>

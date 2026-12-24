@@ -1,5 +1,5 @@
 import { requestReveal } from '@ispa-tech/element-core'
-import { idOf, IspaElement } from './base.ts'
+import { fill, idOf, IspaElement } from './base.ts'
 
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 const isControl = (target: EventTarget | null): target is Control =>
@@ -15,12 +15,15 @@ const dashed = (name: string) => name.replace(/[A-Z]/g, (letter) => `-${letter.t
  */
 export class IspaForm extends IspaElement {
   protected start(): () => void {
-    const hints = new Map<Element, string>()
+    const hints = new Map<Element, () => void>()
     const helpOf = (control: Control) => control.closest('.ispa-form-item')?.querySelector<HTMLElement>('.ispa-form-item__help') ?? null
+    const restore = (help: Element) => {
+      hints.get(help)?.()
+      hints.delete(help)
+    }
     const show = (control: Control) => {
       const help = helpOf(control)
       if (!help) return
-      if (!hints.has(help)) hints.set(help, help.innerHTML)
       const wrong = !control.validity.valid
       // Radios and boxes that share a name are one field.
       const group = 'name' in control && control.name && (control.type === 'radio' || control.type === 'checkbox') ? control.form?.elements.namedItem(control.name) : null
@@ -34,8 +37,11 @@ export class IspaForm extends IspaElement {
       help.classList.toggle('ispa-form-item__help--default', !wrong)
       if (wrong) {
         const failed = CHECKS.find((check) => control.validity[check])
-        help.textContent = (failed && control.getAttribute(`data-${dashed(failed)}`)) || control.getAttribute('data-message') || control.validationMessage
-      } else help.innerHTML = hints.get(help)!
+        const message = (failed && control.getAttribute(`data-${dashed(failed)}`)) || control.getAttribute('data-message') || control.validationMessage
+        // The hint of the page is put aside as it is, and not written again.
+        if (hints.has(help)) help.textContent = message
+        else hints.set(help, fill(help, new Text(message)))
+      } else restore(help)
     }
 
     let first = true
@@ -55,8 +61,8 @@ export class IspaForm extends IspaElement {
     // A field that was wrong is checked again while the person corrects it; one that was not is left alone until the form is sent.
     const onEdit = (event: Event) => isControl(event.target) && event.target.getAttribute('aria-invalid') === 'true' && show(event.target)
     const onReset = () => {
-      for (const [help, hint] of hints) {
-        help.innerHTML = hint
+      for (const help of [...hints.keys()]) {
+        restore(help)
         help.classList.replace('ispa-form-item__help--error', 'ispa-form-item__help--default')
       }
       for (const control of this.querySelectorAll('[aria-invalid="true"]')) control.removeAttribute('aria-invalid')

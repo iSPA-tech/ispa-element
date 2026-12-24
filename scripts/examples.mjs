@@ -19,8 +19,11 @@ import path from 'node:path'
 const root = path.resolve(import.meta.dirname, '..')
 const { chromium } = createRequire(path.join(root, 'packages/gate/package.json'))('@playwright/test')
 // The server and the reader are in two time zones, as on most sites.
-const env = { ...process.env, TZ: 'UTC' }
+const env = { ...process.env, TZ: 'UTC', NEXT_TELEMETRY_DISABLED: '1', ASTRO_TELEMETRY_DISABLED: '1' }
 const run = (command, args, cwd) => execFileSync(command, args, { cwd, env, stdio: ['ignore', 'pipe', 'inherit'], encoding: 'utf8', maxBuffer: 1 << 26 })
+
+/** The files under a folder with this ending, as `<id>/<name>`. */
+const examplesIn = (from, ending) => readdirSync(path.join(root, from), { recursive: true, encoding: 'utf8' }).filter((file) => file.includes('/') && file.endsWith(ending)).map((file) => file.slice(0, -ending.length))
 
 /** What each example needs: the packages, the command that starts the built site, and pages that are made for the check alone. */
 const EXAMPLES = {
@@ -29,14 +32,13 @@ const EXAMPLES = {
     start: (port) => ['node_modules/.bin/next', ['start', '-p', port]],
     // Every React example of the documentation, on a page of its own.
     pages: () => {
-      const from = path.join(root, 'apps/docs/src/react')
-      const files = readdirSync(from, { recursive: true, encoding: 'utf8' }).filter((file) => /\/\w[^/]*\.tsx$/.test(file))
-      const read = (file) => readFileSync(path.join(from, file), 'utf8')
+      const from = 'apps/docs/src/react'
+      const read = (file) => readFileSync(path.join(root, from, `${file}.tsx`), 'utf8')
       return [
-        { file: 'app/each/demo.tsx', text: read('demo.tsx') },
-        ...files.map((file) => ({
-          route: `each/${file.slice(0, -4)}`,
-          file: `app/each/${file.slice(0, -4)}/page.tsx`,
+        { file: 'app/each/demo.tsx', text: read('demo') },
+        ...examplesIn(from, '.tsx').map((file) => ({
+          route: `each/${file}`,
+          file: `app/each/${file}/page.tsx`,
           // One moment for the server and the browser: a page takes it from its data.
           text: `'use client'\n${read(file).replace("'../demo'", "'../../demo'").replaceAll('Date.now()', String(Date.now()))}`,
         })),
@@ -45,7 +47,17 @@ const EXAMPLES = {
     // The examples of the documentation use an icon package.
     extra: { '@mdi/js': '^7.4.47' },
   },
-  astro: { packages: ['core', 'css', 'html', 'astro'], start: (port) => ['node_modules/.bin/astro', ['preview', '--port', port]] },
+  astro: {
+    packages: ['core', 'css', 'html', 'astro'],
+    // Without this flag Astro moves the server to the background when an AI agent runs the script, and it would stay there.
+    start: (port) => ['node_modules/.bin/astro', ['preview', '--ignore-lock', '--port', port]],
+    pages: () =>
+      examplesIn('packages/astro/examples', '.astro').map((file) => ({
+        route: `each/${file}`,
+        file: `src/pages/each/${file}.astro`,
+        text: readFileSync(path.join(root, 'packages/astro/examples', `${file}.astro`), 'utf8').replaceAll("'../../src/index.ts'", "'@ispa-tech/element-astro'"),
+      })),
+  },
   sveltekit: { packages: ['core', 'css', 'html', 'svelte'], start: () => [process.execPath, ['build/index.js']] },
 }
 
@@ -90,7 +102,7 @@ try {
       messages = []
       await still.goto(url + route)
       // A drawer is drawn in the browser alone.
-      if (!route.includes('drawer') && !(await still.locator('[class*="ispa-"]').count())) messages.push('no component in the HTML of the server')
+      if (!route.includes('drawer') && !/<ispa-|class="[^"]*ispa-/.test(await still.content())) messages.push('no component in the HTML of the server')
       await page.goto(url + route, { waitUntil: 'networkidle' })
       if (!route) await useTheOrdersPage(page).catch((error) => messages.push(String(error)))
       if (messages.length) failures.push(`/${route}\n    ${messages.join('\n    ').slice(0, 600)}`)
@@ -111,7 +123,7 @@ function install(pages) {
   const packed = {}
   for (const pkg of example.packages) {
     const cwd = path.join(root, 'packages', pkg)
-    run('pnpm', ['--silent', 'build'], cwd)
+    run('pnpm', ['--silent', '--if-present', 'build'], cwd)
     const { filename } = JSON.parse(run('pnpm', ['pack', '--json', '--pack-destination', dir], cwd))
     packed[`@ispa-tech/element-${pkg}`] = `file:${path.resolve(dir, filename)}`
   }
@@ -145,7 +157,7 @@ async function useTheOrdersPage(page) {
   await page.getByLabel('Name').fill('An Nguyen')
   await page.getByRole('combobox', { name: 'City' }).click()
   await page.getByRole('option', { name: 'Hanoi' }).click()
-  await page.getByLabel('Day').click()
+  await page.getByRole('combobox', { name: 'Day' }).click()
   await button('Today').click()
   await page.getByLabel('Guests').press('ArrowUp')
   await button('Place the order').click()
@@ -155,7 +167,8 @@ async function useTheOrdersPage(page) {
   // The table: sorted, the second page, one order in a drawer.
   await page.getByRole('tab', { name: 'All orders' }).click()
   await page.getByRole('button', { name: /^Total/ }).click()
-  await page.getByRole('button', { name: /^(Page )?2$/ }).click()
+  // A button where the page has a state, else a link to the next part of the list.
+  await page.getByRole('button', { name: /^(Page )?2$/ }).or(page.getByRole('link', { name: '2', exact: true })).click()
   await page.getByRole('cell').getByRole('button').first().click()
   await dialog.getByText(/^(An Nguyen|Binh Tran|Chi Le): \d+$/).waitFor()
   await page.keyboard.press('Escape')

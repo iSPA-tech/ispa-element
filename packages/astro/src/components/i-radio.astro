@@ -1,0 +1,19 @@
+---
+/*
+ * What it does: A native radio with a look.
+ * Docs: https://element.ispa.io/components/radio-group
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/radio.css'
+import { bemClasses, radioRecipe } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+
+/** `class` and `style` go to the label; every other attribute goes to the native radio. The default slot is the text beside the dot. */
+interface Props extends Omit<HTMLAttributes<'input'>, 'type' | 'size'> {}
+const { class: className, style, ...rest } = Astro.props
+const { root, parts } = bemClasses(radioRecipe)
+---
+<label class:list={[root, className]} style={style}>
+  <input {...rest} type="radio" class={parts.input} />
+  {Astro.slots.has('default') && <span class={parts.label}><slot /></span>}
+</label>

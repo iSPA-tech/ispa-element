@@ -1,0 +1,62 @@
+---
+/*
+ * What it does: Choice of one or several options from a list, with a search and a clear button. Without them it is the browser's own list.
+ * Docs: https://element.ispa.io/components/select
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/select.css'
+import { bemClasses, selectRecipe } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import Script from '../script.astro'
+
+export interface ISelectOption {
+  label: string
+  value: string | number
+  disabled?: boolean
+}
+export interface ISelectGroup {
+  label: string
+  options: ISelectOption[]
+}
+/** `class` and `style` go to the root; every other attribute goes to the native select. */
+interface Props extends Omit<HTMLAttributes<'select'>, 'size' | 'value'> {
+  options?: Array<ISelectOption | ISelectGroup>
+  /** The value, or the values of a `multiple` select. */
+  value?: string | number | null | Array<string | number>
+  /** `xs`, `sm`, `base`, `md` or `lg`. */
+  size?: string
+  /** `error` or `warning`. */
+  status?: string
+  /** False is the list of the browser: it needs no script. */
+  drawn?: boolean
+  /** Type to find an option. */
+  showSearch?: boolean
+  allowClear?: boolean
+  placeholder?: string
+  /** What the list says when no option fits. */
+  emptyText?: string
+}
+const { options = [], value, size, status, drawn = true, showSearch = false, allowClear = false, placeholder, emptyText, multiple, class: className, style, ...rest } = Astro.props
+const { root, parts } = bemClasses(selectRecipe, { size, tone: status === 'error' ? 'default' : status })
+const chosen = (Array.isArray(value) ? value : [value]).filter((one) => one !== undefined && one !== null).map(String)
+const Tag = drawn ? 'ispa-select' : 'span'
+// On a tag, `false` is written as a text, and the script only asks whether the attribute is there.
+const own = drawn ? { searchable: showSearch ? '' : undefined, clearable: allowClear ? '' : undefined, placeholder, 'empty-text': emptyText } : {}
+// Without this option a browser chooses the first one by itself.
+const blank = !multiple && drawn && !chosen.length && !options.some((one) => !('options' in one) && one.value === '')
+const flat = options.map((one) => ('options' in one ? one : { label: '', options: [one] }))
+---
+<Tag {...own} class:list={[root, className]} style={style}>
+  <span class={parts.field}>
+    <select aria-invalid={status === 'error' ? 'true' : undefined} {...rest} multiple={multiple ? '' : undefined} class={parts.native}>
+      {blank && <option value="" />}
+      {flat.map((group) => {
+        const list = group.options.map((one) => <option value={one.value} selected={chosen.includes(String(one.value))} disabled={one.disabled}>{one.label}</option>)
+        return group.label ? <optgroup label={group.label}>{list}</optgroup> : list
+      })}
+      <slot />
+    </select>
+    <span class={parts.suffix}><svg class={parts.arrow} viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5" /></svg></span>
+  </span>
+  {drawn && <Script />}
+</Tag>

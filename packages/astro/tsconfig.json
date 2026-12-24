@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "types": ["node", "astro/client"], "allowImportingTsExtensions": true, "jsx": "preserve", "declaration": false },
+  "include": ["src", "test", "examples", "vitest.config.ts"]
+}

@@ -1,9 +1,9 @@
+import { pageWindow } from '@ispa-tech/element-core'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 import IPagination from '../src/components/i-pagination.vue'
 import { IspaElement } from '../src/index.ts'
-import { pageWindow } from '../src/overlays-pagination.ts'
 import { expectContract } from './contract.ts'
 
 const wrappers: Array<{ unmount(): void }> = []

@@ -1,0 +1,19 @@
+---
+/*
+ * What it does: Handle on a rail that chooses a number, made of a native range.
+ * Docs: https://element.ispa.io/components/slider
+ */
+import '../base.ts'
+// The script puts the classes of `sliderRecipe` on the tag and draws the rail and the handle.
+import '@ispa-tech/element-css/slider.css'
+import type { HTMLAttributes } from 'astro/types'
+import Script from '../script.astro'
+
+/** `class` and `style` go to the root; every other attribute goes to the native range. */
+interface Props extends Omit<HTMLAttributes<'input'>, 'type' | 'size'> {}
+const { class: className, style, ...rest } = Astro.props
+---
+<ispa-slider class={className} style={style}>
+  <input {...rest} type="range" />
+  <Script />
+</ispa-slider>

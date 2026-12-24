@@ -1,0 +1,38 @@
+---
+import { IBadge, IButton } from '../../src/index.ts'
+
+const variants = ['default', 'secondary', 'primary', 'success', 'warning', 'danger', 'info']
+const permissions = ['Read posts', 'Edit posts', 'Publish posts', 'Manage users']
+---
+<div class="space-y-6 p-6">
+  <section class="space-y-2" aria-labelledby="badge-variants">
+    <h2 id="badge-variants" class="text-sm font-semibold">Variants</h2>
+    <p class="flex flex-wrap items-center gap-2">{variants.map((v) => <IBadge variant={v}>{v}</IBadge>)}</p>
+    <p class="flex flex-wrap items-center gap-2">{variants.map((v) => <IBadge variant={v} dot>{v}</IBadge>)}</p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="badge-sizes">
+    <h2 id="badge-sizes" class="text-sm font-semibold">Sizes</h2>
+    <p class="flex flex-wrap items-center gap-2">
+      <IBadge size="sm" variant="success">Active (sm)</IBadge>
+      <IBadge variant="success">Active (md)</IBadge>
+      <IBadge size="lg" variant="success">Active (lg)</IBadge>
+      <IBadge size="lg" variant="warning" dot>Inactive (lg, dot)</IBadge>
+    </p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="badge-remove">
+    <h2 id="badge-remove" class="text-sm font-semibold">Removable</h2>
+    <p class="text-sm text-ink-muted">The page removes the badge when its button is activated.</p>
+    <ul class="flex flex-wrap items-center gap-2" aria-label="Permissions of the Editor role">
+      {permissions.map((name) => <li><IBadge variant="primary" dismissible>{name}</IBadge></li>)}
+    </ul>
+    <IButton>Restore permissions</IButton>
+  </section>
+</div>
+<script>
+  // The script of the package removes a badge; the page can bring the list back.
+  const list = document.querySelector('ul')!
+  const all = list.innerHTML
+  list.parentElement!.querySelector(':scope > button')!.addEventListener('click', () => { list.innerHTML = all })
+</script>

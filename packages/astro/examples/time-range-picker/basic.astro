@@ -1,0 +1,32 @@
+---
+import { ITimeRangePicker } from '../../src/index.ts'
+---
+<div class="max-w-xl space-y-6 p-6">
+  <section class="space-y-2" aria-labelledby="trp-value">
+    <h2 id="trp-value" class="text-sm font-semibold">With a value</h2>
+    <ITimeRangePicker allowClear name="hours" value={['08:30', '17:30']} aria-label={['Opens at', 'Closes at']} />
+    <p class="text-sm text-ink-muted"><span>Hours: </span><output data-testid="hours"></output></p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="trp-empty">
+    <h2 id="trp-empty" class="text-sm font-semibold">From empty</h2>
+    <ITimeRangePicker name="shift" aria-label={['Shift starts', 'Shift ends']} />
+    <p class="text-sm text-ink-muted"><span>Shift: </span><output data-testid="shift"></output></p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="trp-states">
+    <h2 id="trp-states" class="text-sm font-semibold">States</h2>
+    <div class="flex flex-wrap gap-2">
+      <ITimeRangePicker value={['08:00:00', '17:00:00']} step="1" disabled aria-label={['Disabled start', 'Disabled end']} />
+      <ITimeRangePicker status="error" aria-label={['Start with an error', 'End with an error']} />
+    </div>
+  </section>
+</div>
+<script>
+  // The native inputs hold the values: a page reads them as it reads any field.
+  const tell = () => {
+    for (const out of document.querySelectorAll('output')) out.value = [...document.getElementsByName(out.dataset.testid!)].map((input) => (input as HTMLInputElement).value).join(' to ')
+  }
+  document.addEventListener('change', tell)
+  tell()
+</script>

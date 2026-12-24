@@ -1,0 +1,45 @@
+---
+/*
+ * What it does: A grid of thumbnails that open the large picture over the page, with arrow keys, swipe and zoom. Without the script the
+ * thumbnails are links to the pictures. Docs: https://element.ispa.io/components/lightbox
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/lightbox.css'
+import { bemClasses, lightboxRecipe, safeHref } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import Script from '../script.astro'
+
+export interface ILightboxItem {
+  src: string
+  thumb?: string
+  alt: string
+  caption?: string
+  width?: number
+  height?: number
+}
+interface Props extends HTMLAttributes<'div'> {
+  items: ILightboxItem[]
+  /** Thumbnails per row from the small breakpoint: 2, 3 or 4. */
+  columns?: number
+  /** Shape of every thumbnail, such as `4/3`. */
+  ratio?: string
+  /** A `style` for the grid, for example its width. */
+  gridStyle?: string
+}
+const { items, columns = 3, ratio = '4/3', gridStyle, class: className, ...rest } = Astro.props
+const { root } = bemClasses(lightboxRecipe, { columns: false, zoom: false })
+const { parts } = bemClasses(lightboxRecipe, { columns: `cols-${columns}`, zoom: false })
+const shape = /^[0-9.]+\s*\/\s*[0-9.]+$/.test(ratio) ? ratio : '4/3'
+// A `data:` picture keeps its link, without which the keyboard cannot reach the thumbnail.
+const fileHref = (src: string) => safeHref(src) ?? (/^\s*data:image\//i.test(src) ? src : undefined)
+---
+<ispa-lightbox {...rest} class:list={[root, className]}>
+  <div class={parts.grid} style={gridStyle}>
+    {items.map((item) => (
+      <a class={parts.thumbnail} href={fileHref(item.src)} data-caption={item.caption} style={`aspect-ratio: ${shape}`}>
+        <img class={parts.thumb} src={item.thumb || item.src} alt={item.alt} width={item.width} height={item.height} loading="lazy" decoding="async" />
+      </a>
+    ))}
+  </div>
+  <Script />
+</ispa-lightbox>

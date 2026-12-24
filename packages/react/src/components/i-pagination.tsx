@@ -5,7 +5,7 @@
  * Needs: from @ispa-tech/element-css: pagination.css, select.css for the page sizes, input.css for `simple`, and once per page tokens.css.
  * Docs: https://element.ispa.io/components/pagination
  */
-import { bemClasses, inputRecipe, paginationRecipe } from '@ispa-tech/element-core'
+import { bemClasses, inputRecipe, pageCount, pageRange, pageWindow, paginationRecipe } from '@ispa-tech/element-core'
 import { useState, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react'
 import { useIspaConfig } from '../config'
 import { cx } from '../cx'
@@ -37,23 +37,6 @@ export interface IPaginationProps extends Omit<HTMLAttributes<HTMLElement>, 'onC
   getHref?: (page: number) => string
 }
 
-/** The page numbers and the jumps: the first and the last page, and those around the current one. */
-function pageSlots(current: number, pages: number, less: boolean): Array<number | 'prev' | 'next'> {
-  const buffer = less ? 1 : 2
-  const range = (from: number, to: number) => Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i)
-  if (pages <= 3 + buffer * 2) return range(1, pages)
-  let left = Math.max(1, current - buffer)
-  let right = Math.min(current + buffer, pages)
-  if (current - 1 <= buffer) right = 1 + buffer * 2
-  if (pages - current <= buffer) left = pages - buffer * 2
-  const out: Array<number | 'prev' | 'next'> = range(left, right)
-  if (current - 1 >= buffer * 2 && current !== 3) out.unshift('prev')
-  if (pages - current >= buffer * 2 && current !== pages - 2) out.push('next')
-  if (left !== 1) out.unshift(1)
-  if (right !== pages) out.push(pages)
-  return out
-}
-
 export function IPagination({
   current, defaultCurrent = 1, pageSize, defaultPageSize = 10, total = 0, onChange, showTotal, showSizeChanger, pageSizeOptions = [10, 20, 50, 100],
   simple, showLessItems = false, size = 'base', disabled = false, getHref, className, ...rest
@@ -63,8 +46,7 @@ export function IPagination({
   const [ownPage, setOwnPage] = useState(defaultCurrent)
   const [ownSize, setOwnSize] = useState(defaultPageSize)
   const per = pageSize ?? ownSize
-  const count = (of: number) => (of > 0 ? Math.floor((total - 1) / of) + 1 : 0)
-  const pages = count(per)
+  const pages = pageCount(total, per)
   // A page past the end (records were removed) shows the last page.
   const page = Math.min(Math.max(1, current ?? ownPage), Math.max(1, pages))
   const jump = showLessItems ? 3 : 5
@@ -87,7 +69,7 @@ export function IPagination({
   }
   function resize(next: number) {
     // The page stays when it still exists; with fewer pages it moves to the last one.
-    const kept = count(next) > 0 ? Math.min(page, count(next)) : page
+    const kept = pageCount(total, next) > 0 ? Math.min(page, pageCount(total, next)) : page
     setOwnSize(next)
     setOwnPage(kept)
     onChange?.(kept, next)
@@ -145,7 +127,7 @@ export function IPagination({
       <ul className={parts.list}>
         {showTotal && (
           <li className={parts.total} data-part="total">
-            {showTotal(total, [total === 0 ? 0 : (page - 1) * per + 1, Math.min(page * per, total)])}
+            {showTotal(total, pageRange(page, per, total))}
           </li>
         )}
         {entry('previous', item(page - 1, chevron('M12.5 4 6.5 10l6 6'), { part: 'prev', label: text('prev', 'Previous Page'), off: page <= 1 }))}
@@ -171,7 +153,7 @@ export function IPagination({
         ) : (
           <>
             {pages === 0 && entry(1, item(1, 1, { part: 'item', off: true }))}
-            {pageSlots(page, pages, showLessItems).map((slot) =>
+            {pageWindow(page, pages, showLessItems).map((slot) =>
               slot === 'prev'
                 ? entry(slot, item(page - jump, '•••', { part: 'jump-prev', label: showLessItems ? text('prev3', 'Previous 3 Pages') : text('prev5', 'Previous 5 Pages') }))
                 : slot === 'next'

@@ -6,12 +6,11 @@
   Docs: https://element.ispa.io/components/pagination
 -->
 <script setup lang="ts">
-import { PAGE_BOX as BOX, PAGE_SIZE } from '@ispa-tech/element-core'
+import { PAGE_BOX as BOX, PAGE_SIZE, pageCount, pageRange, pageWindow } from '@ispa-tech/element-core'
 import { computed, getCurrentInstance, nextTick, onMounted, onUpdated, ref, watch, type PropType } from 'vue'
 import { useExpressiveMotion } from '../composables/expressive'
 import { useIspaConfig } from '../config'
 import { NATIVE_CONTROL_RESET } from '../control-size'
-import { pageCount, pageRange, pageWindow } from '../overlays-pagination'
 import ISelect from './i-select.vue'
 
 defineOptions({ name: 'IPagination' })

@@ -1,0 +1,22 @@
+---
+/*
+ * What it does: Short hint beside an element, the default slot, on hover and on keyboard focus.
+ * Docs: https://element.ispa.io/components/tooltip
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/tooltip.css'
+import { bemClasses, tooltipRecipe, type Placement } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import Script from '../script.astro'
+
+interface Props extends Omit<HTMLAttributes<'span'>, 'title'> {
+  /** The hint. The slot `title` takes markup. */
+  title?: string
+  placement?: Placement
+  /** Seconds the pointer rests on the trigger before the tooltip opens. */
+  mouseEnterDelay?: number
+}
+const { title, placement, mouseEnterDelay, ...rest } = Astro.props
+const { root } = bemClasses(tooltipRecipe)
+---
+<ispa-tooltip {...rest} text={title} placement={placement} delay={mouseEnterDelay === undefined ? undefined : mouseEnterDelay * 1000}><slot />{Astro.slots.has('title') && <div class={root} role="tooltip" popover="manual"><slot name="title" /></div>}<Script /></ispa-tooltip>

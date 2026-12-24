@@ -1,5 +1,5 @@
 import { watchClamp } from '@ispa-tech/element-core'
-import { idOf, IspaElement } from './base.ts'
+import { idOf, IspaElement, setText } from './base.ts'
 
 /**
  * `<ispa-read-more class="ispa-read-more">` around a body that shows a few lines and its `hidden` button. The button appears when the text is
@@ -10,7 +10,7 @@ export class IspaReadMore extends IspaElement {
     const body = this.querySelector<HTMLElement>('.ispa-read-more__body')
     const button = this.querySelector<HTMLButtonElement>('.ispa-read-more__toggle')
     if (!body || !button) return
-    const more = button.textContent
+    const more = button.textContent ?? ''
     let open = false
     button.setAttribute('aria-controls', idOf(body))
     const watcher = watchClamp(body, (cut) => {
@@ -23,7 +23,7 @@ export class IspaReadMore extends IspaElement {
       body.classList.toggle('ispa-read-more__body--expanded', open)
       button.setAttribute('aria-expanded', String(open))
       const less = this.getAttribute('less-label')
-      if (less) button.textContent = open ? less : more
+      if (less) setText(button, open ? less : more)
       if (!open) watcher.check()
     }
     const toggle = () => set(!open)

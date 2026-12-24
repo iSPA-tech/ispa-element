@@ -1,0 +1,25 @@
+---
+/*
+ * What it does: One event of a timeline.
+ * Docs: https://element.ispa.io/components/timeline
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/timeline-item.css'
+import { bemClasses, cssColor, timelineItemRecipe } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+
+interface Props extends Omit<HTMLAttributes<'li'>, 'color'> {
+  /** `blue`, `green`, `red`, `gray`, `processing`, `success`, `warning`, `error`, or a hex or rgb colour; anything else renders as `blue`. Not used with `progress`. */
+  color?: string
+  /** An item of a timeline with `progress`. An Astro component cannot read this from the timeline around it. */
+  progress?: boolean
+}
+const { color, progress = false, class: className, ...rest } = Astro.props
+const custom = progress ? undefined : cssColor(color)
+const { root, parts } = bemClasses(timelineItemRecipe, { color: progress || custom ? false : color, progress })
+---
+<li {...rest} class:list={[root, className]} data-state={progress ? 'lit' : undefined}>
+  <span class={parts.line} aria-hidden="true">{progress && <span class={parts['line-fill']} />}</span>
+  <span class={parts.dot} style={custom && `background-color: ${custom}`} aria-hidden="true" />
+  <div data-part="content"><slot /></div>
+</li>

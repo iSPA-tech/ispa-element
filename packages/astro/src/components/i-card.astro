@@ -1,0 +1,36 @@
+---
+/*
+ * What it does: A box with a title bar and a body.
+ * Docs: https://element.ispa.io/components/card
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/card.css'
+import { bemClasses, cardRecipe } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import ISkeleton from './i-skeleton.astro'
+
+interface Props extends Omit<HTMLAttributes<'div'>, 'title'> {
+  /** The slot `title` takes markup, for example a heading when the card is a section of the page. */
+  title?: string
+  /** Content at the end of the title bar. The slot `extra` takes markup. */
+  extra?: string
+  /** `default` or `small`. */
+  size?: string
+  bordered?: boolean
+  /** Shows skeleton lines in place of the content. */
+  loading?: boolean
+}
+const { title, extra, size, bordered = true, loading = false, class: className, ...rest } = Astro.props
+const { root, parts } = bemClasses(cardRecipe, { size, bordered })
+const extended = Boolean(extra) || Astro.slots.has('extra')
+const headed = Boolean(title) || Astro.slots.has('title') || extended
+---
+<div {...rest} class:list={[root, className]} aria-busy={loading ? 'true' : undefined}>
+  {headed && (
+    <div class={parts.head}>
+      <div class={parts.title}><slot name="title">{title}</slot></div>
+      {extended && <div class={parts.extra}><slot name="extra">{extra}</slot></div>}
+    </div>
+  )}
+  <div class={parts.body}>{loading ? <ISkeleton lines={4} /> : <slot />}</div>
+</div>

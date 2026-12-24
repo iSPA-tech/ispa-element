@@ -1,0 +1,52 @@
+---
+import { ITag, ITree } from '../../src/index.ts'
+
+const archive = { key: 'docs/b', title: 'Archive', children: [{ key: 'docs/b/1', title: '2025.zip' }] }
+const items = [
+  { key: 'docs', title: 'Documents', children: [{ key: 'docs/a', title: 'Contract.pdf' }, archive, { key: 'docs/c', title: 'Locked.pdf', disabled: true }] },
+  { key: 'pics', title: 'Pictures' },
+]
+const provinces = [{ key: 'p1', title: 'Hà Nội' }, { key: 'p2', title: 'Đà Nẵng' }]
+---
+<div class="max-w-xl space-y-6 p-6">
+  <section class="space-y-2" aria-labelledby="tree-select">
+    <h2 id="tree-select" class="text-sm font-semibold">Select, with lines and block rows</h2>
+    <ITree items={items} open={['docs']} lines block aria-labelledby="tree-select" data-testid="files" />
+    <p class="text-sm text-ink-muted" data-testid="selected-value">Selected: </p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="tree-check">
+    <h2 id="tree-check" class="text-sm font-semibold">Checkable, all open</h2>
+    <ITree items={items} open={['docs', 'docs/b']} checkable name="file" aria-labelledby="tree-check" data-testid="checks" />
+    <p class="text-sm text-ink-muted" data-testid="checked-value">Checked: </p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="tree-load">
+    <h2 id="tree-load" class="text-sm font-semibold">Children load when a node opens</h2>
+    <ITree items={provinces.map(({ key }) => ({ key, lazy: true }))} aria-labelledby="tree-load" data-testid="load">
+      {provinces.map(({ key, title }) => <span slot={key} class="flex items-center gap-2">{title} <ITag>province</ITag></span>)}
+    </ITree>
+    <p class="text-sm text-ink-muted" data-testid="load-calls">Loads: 0</p>
+  </section>
+</div>
+<script>
+  const by = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`)!
+  type Detail = CustomEvent<{ key: string; item: HTMLElement }>
+  by('files').addEventListener('ispa:select', (event) => {
+    const { detail } = event as Detail
+    by('selected-value').textContent = `Selected: ${detail.item.hasAttribute('data-selected') ? detail.key : ''}`
+  })
+  // The boxes of the list are native ones: a form sends them, and a page reads them as usual.
+  by('checks').addEventListener('change', () => {
+    by('checked-value').textContent = `Checked: ${[...by('checks').querySelectorAll<HTMLInputElement>('input:checked')].map((box) => box.value).join(', ')}`
+  })
+  let loads = 0
+  by('load').addEventListener('ispa:load', (event) => {
+    const { detail } = event as Detail
+    by('load-calls').textContent = `Loads: ${++loads}`
+    setTimeout(() => {
+      detail.item.insertAdjacentHTML('beforeend', `<ul><li data-key="${detail.key}-1">Quận 1</li><li data-key="${detail.key}-2">Quận 2</li></ul>`)
+      ;(by('load') as HTMLElement & { refresh(): void }).refresh()
+    }, 400)
+  })
+</script>

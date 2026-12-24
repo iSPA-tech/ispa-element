@@ -1,0 +1,37 @@
+---
+/*
+ * What it does: Switch between two to five options, made of native radios, with an indicator that slides to the chosen one.
+ * Docs: https://element.ispa.io/components/segmented
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/segmented.css'
+import { bemClasses, segmentedRecipe } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import { newId } from '../page.ts'
+import Script from '../script.astro'
+
+export interface ISegmentedOption {
+  label: string
+  value: string | number
+  disabled?: boolean
+}
+/** Every other attribute goes to the group. */
+interface Props extends HTMLAttributes<'div'> {
+  value?: string | number | null
+  /** Two to five options. */
+  options?: ISegmentedOption[]
+  /** `sm` or `md`. */
+  size?: string
+  disabled?: boolean
+  /** A form sends the chosen value under this name. One is made up when the page gives none. */
+  name?: string
+}
+const { value = null, options = [], size, disabled, name = `ispa-segmented-${newId(Astro)}`, class: className, ...rest } = Astro.props
+const { root, parts } = bemClasses(segmentedRecipe, { size })
+---
+<ispa-segmented role="radiogroup" {...rest} class:list={[root, className]}>
+  {options.map((option) => (
+    <label class={parts.option}><input type="radio" class={parts.input} name={name} value={option.value} checked={value !== null && String(option.value) === String(value)} disabled={disabled || option.disabled} />{option.label}</label>
+  ))}
+  <Script />
+</ispa-segmented>

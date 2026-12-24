@@ -1,0 +1,36 @@
+---
+/*
+ * What it does: The outcome of a task, with an icon, a line of explanation and the next actions.
+ * Docs: https://element.ispa.io/components/result
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/result.css'
+import { bemClasses, recipeValue, resultRecipe, STATUS_ICONS } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+
+/** The slot `icon` stands in place of the status icon, `extra` holds the actions, and the default slot is a box under them. */
+interface Props extends Omit<HTMLAttributes<'div'>, 'title'> {
+  /** `success`, `error`, `warning`, `info`, `404`, `403` or `500`; anything else renders as `info`. */
+  status?: string
+  /** The outcome. The slot `title` takes markup. */
+  title?: string
+  /** One line of explanation. The slot `subTitle` takes markup. */
+  subTitle?: string
+}
+// The HTTP codes have no illustration: 404 and 403 read as a warning, 500 as an error.
+const CODES: Record<string, string> = { '500': 'error', '404': 'warning', '403': 'warning' }
+const { status = 'info', title, subTitle, class: className, ...rest } = Astro.props
+const kind = recipeValue(resultRecipe, 'status', Object.hasOwn(CODES, status) ? CODES[status] : status)
+const { root, parts } = bemClasses(resultRecipe, { status: kind })
+---
+<div {...rest} class:list={[root, className]}>
+  <div class={parts.icon}>
+    <slot name="icon">
+      <svg class={parts['icon-svg']} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d={STATUS_ICONS[(kind === 'error' ? 'danger' : kind) as keyof typeof STATUS_ICONS]} /></svg>
+    </slot>
+  </div>
+  {(title || Astro.slots.has('title')) && <h2 class={parts.title}><slot name="title">{title}</slot></h2>}
+  {(subTitle || Astro.slots.has('subTitle')) && <p class={parts.subtitle}><slot name="subTitle">{subTitle}</slot></p>}
+  {Astro.slots.has('extra') && <div class={parts.extra}><slot name="extra" /></div>}
+  {Astro.slots.has('default') && <div class={parts.content}><slot /></div>}
+</div>

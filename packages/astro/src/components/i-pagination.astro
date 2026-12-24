@@ -1,0 +1,60 @@
+---
+/*
+ * What it does: Links to the pages of a list, with previous, next, jumps and a total. It needs no script.
+ * Docs: https://element.ispa.io/components/pagination
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/pagination.css'
+import { bemClasses, pageCount, pageRange, pageWindow, paginationRecipe } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import { textOf } from '../page.ts'
+
+interface Props extends HTMLAttributes<'nav'> {
+  /** The page, from 1. */
+  current?: number
+  /** Items on a page. */
+  pageSize?: number
+  total?: number
+  /** The address of a page. */
+  href: (page: number) => string
+  /** The text before the pages, from the total and the first and last item number of the page. The slot `total` takes markup. */
+  showTotal?: (total: number, range: [number, number]) => string
+  /** One page less on each side of the current page, and jumps of three pages. */
+  showLessItems?: boolean
+  /** `base` or `xs`. */
+  size?: 'base' | 'xs'
+  disabled?: boolean
+}
+const { current = 1, pageSize = 10, total = 0, href, showTotal, showLessItems = false, size, disabled = false, class: className, 'aria-label': named, ...rest } = Astro.props
+const pages = pageCount(total, pageSize)
+const jump = showLessItems ? 3 : 5
+const page = Math.min(Math.max(1, current), Math.max(1, pages))
+const { root, parts } = bemClasses(paginationRecipe, { size })
+const clamp = (to: number) => Math.min(Math.max(1, to), Math.max(1, pages))
+
+const jumpLabel = (way: 'prev' | 'next') => textOf(Astro, `ispa.pagination.${way}${jump}`, `${way === 'prev' ? 'Previous' : 'Next'} ${jump} Pages`)
+interface Entry { to: number; text?: string | number; icon?: string; label?: string; current?: boolean; off?: boolean }
+const entries: Entry[] = [
+  { to: page - 1, icon: 'M12.5 4 6.5 10l6 6', label: textOf(Astro, 'ispa.pagination.prev', 'Previous Page'), off: page <= 1 },
+  ...(pages === 0 ? [{ to: 1, text: 1, off: true }] : []),
+  ...pageWindow(page, pages, showLessItems).map((slot) => (slot === 'prev' || slot === 'next' ? { to: page + (slot === 'prev' ? -jump : jump), text: '•••', label: jumpLabel(slot) } : { to: slot, text: slot, current: slot === page })),
+  { to: page + 1, icon: 'm7.5 4 6 6-6 6', label: textOf(Astro, 'ispa.pagination.next', 'Next Page'), off: page >= pages },
+]
+---
+<nav aria-label={named ?? textOf(Astro, 'ispa.pagination.label', 'Pagination')} {...rest} class:list={[root, className]}>
+  <ul class={parts.list}>
+    {(showTotal || Astro.slots.has('total')) && <li class={parts.total}><slot name="total">{showTotal?.(total, pageRange(page, pageSize, total))}</slot></li>}
+    {entries.map((entry) => (
+      <li class={parts.entry}>
+        <a
+          class={parts.item}
+          href={disabled || entry.off ? undefined : href(clamp(entry.to))}
+          role={disabled || entry.off ? 'link' : undefined}
+          aria-disabled={disabled || entry.off ? 'true' : undefined}
+          aria-current={entry.current ? 'page' : undefined}
+          aria-label={entry.label}
+        >{entry.icon ? <svg class={parts.icon} viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={entry.icon} /></svg> : entry.text}</a>
+      </li>
+    ))}
+  </ul>
+</nav>

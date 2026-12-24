@@ -1,0 +1,12 @@
+---
+import { IPopover } from '../../src/index.ts'
+---
+<div class="p-6">
+  <!-- A fixed anchor: the panel stands in the same place on a page with and without Tailwind. -->
+  <IPopover trigger="click" id="open" title="Columns" content="Choose which columns the table shows.">
+    <div style="position: fixed; left: 24px; top: 24px; width: 80px; height: 32px"></div>
+  </IPopover>
+</div>
+<script>
+  document.getElementById('open')!.showPopover()
+</script>

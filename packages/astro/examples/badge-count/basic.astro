@@ -1,0 +1,40 @@
+---
+import { IBadgeCount, IButton } from '../../src/index.ts'
+
+const statuses = [['success', 'Enabled'], ['processing', 'Running'], ['warning', 'Degraded'], ['error', 'Stopped'], ['default', 'Off']]
+---
+<div class="space-y-6 p-6">
+  <section class="space-y-3" aria-labelledby="badge-count-corner">
+    <h2 id="badge-count-corner" class="text-sm font-semibold">On a corner</h2>
+    <div class="flex flex-wrap items-center gap-8 pt-2">
+      <IBadgeCount count={8}><IButton size="md" aria-label="Inbox, unread">Inbox</IButton></IBadgeCount>
+      <IBadgeCount count={100}><IButton size="md">Comments</IButton></IBadgeCount>
+      <IBadgeCount count={1000} overflowCount={999}><IButton size="md">Orders</IButton></IBadgeCount>
+      <IBadgeCount count={0} showZero><IButton size="md">Drafts</IButton></IBadgeCount>
+      <IBadgeCount dot><IButton size="md">Updates</IButton></IBadgeCount>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <IButton size="sm">Add 95 unread</IButton>
+      <IButton size="sm" variant="ghost">Mark all read</IButton>
+    </div>
+  </section>
+
+  <section class="space-y-3" aria-labelledby="badge-count-inline">
+    <h2 id="badge-count-inline" class="text-sm font-semibold">Alone, and as a status</h2>
+    <div class="flex flex-wrap items-center gap-6">
+      <span class="text-sm">Waiting <IBadgeCount count={5} /></span>
+      {statuses.map(([status, text]) => <IBadgeCount status={status} text={text} />)}
+    </div>
+  </section>
+</div>
+<script>
+  const count = document.querySelector<HTMLElement>('.ispa-badge-count__count')!
+  let unread = 8
+  const show = () => {
+    count.hidden = unread === 0
+    count.textContent = unread > 99 ? '99+' : String(unread)
+  }
+  const [more, none] = document.querySelectorAll('.ispa-button--sm')
+  more!.addEventListener('click', () => { unread += 95; show() })
+  none!.addEventListener('click', () => { unread = 0; show() })
+</script>

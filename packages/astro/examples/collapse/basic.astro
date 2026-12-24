@@ -1,0 +1,31 @@
+---
+import { ICollapse } from '../../src/index.ts'
+---
+<div class="space-y-8 p-6">
+  <section class="space-y-2" aria-labelledby="collapse-multi">
+    <h2 id="collapse-multi" class="text-sm font-semibold">Several open</h2>
+    <ICollapse data-list="open" open={['a']} items={[{ key: 'a', header: 'Shipping' }, { key: 'b', header: 'Billing' }, { key: 'c', header: 'Returns' }]}>
+      <p slot="a" class="text-sm">Ships in two days.</p>
+      <span slot="b-extra" class="text-xs text-ink-muted">3 invoices</span>
+      <p slot="b" class="text-sm">Invoices are monthly.</p>
+      <p slot="c" class="text-sm">Thirty days to return.</p>
+    </ICollapse>
+    <p class="text-sm text-ink-muted" data-testid="open">Open: a</p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="collapse-accordion">
+    <h2 id="collapse-accordion" class="text-sm font-semibold">Accordion, ghost</h2>
+    <ICollapse data-list="one" ghost accordion="accordion" open={['x']} items={[{ key: 'x', header: 'First' }, { key: 'y', header: 'Second' }]}>
+      <p slot="x" class="text-sm">First body.</p>
+      <p slot="y" class="text-sm">Second body.</p>
+    </ICollapse>
+    <p class="text-sm text-ink-muted" data-testid="one">Open: x</p>
+  </section>
+</div>
+<script>
+  for (const [list, keys] of [['open', 'abc'], ['one', 'xy']] as const) {
+    const panels = [...document.querySelectorAll<HTMLDetailsElement>(`[data-list="${list}"] > details`)]
+    const show = () => (document.querySelector(`[data-testid="${list}"]`)!.textContent = `Open: ${panels.map((panel, i) => (panel.open ? keys[i] : '')).filter(Boolean).join(',') || 'none'}`)
+    for (const panel of panels) panel.addEventListener('toggle', show)
+  }
+</script>

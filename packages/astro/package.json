@@ -1,0 +1,46 @@
+{
+  "name": "@ispa-tech/element-astro",
+  "version": "2026.12.11",
+  "private": true,
+  "description": "iSPA Element for Astro: components that write plain HTML, with one stylesheet and one small script.",
+  "keywords": [
+    "astro",
+    "astro-component",
+    "withastro"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "files": [
+    "src"
+  ],
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iSPA-tech/ispa-element.git",
+    "directory": "packages/astro"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "lint": "astro check"
+  },
+  "dependencies": {
+    "@ispa-tech/element-core": "workspace:*",
+    "@ispa-tech/element-css": "workspace:*",
+    "@ispa-tech/element-html": "workspace:*"
+  },
+  "peerDependencies": {
+    "astro": ">=5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.0",
+    "@types/node": "^24.0.0",
+    "astro": "^7.5.3",
+    "jsdom": "^27.0.0",
+    "typescript": "^5.9.3"
+  }
+}

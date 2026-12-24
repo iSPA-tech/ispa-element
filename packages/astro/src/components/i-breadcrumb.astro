@@ -1,0 +1,50 @@
+---
+/*
+ * What it does: The trail of pages from the home page down to the current one.
+ * Docs: https://element.ispa.io/components/breadcrumb
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/breadcrumb.css'
+import { bemClasses, breadcrumbRecipe, safeHref } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import { textOf } from '../page.ts'
+
+export interface Crumb {
+  label: string
+  href?: string
+}
+interface Props extends HTMLAttributes<'nav'> {
+  /** The trail from the home page down to the current page, which is shown as text. */
+  items: Crumb[]
+  /** `chevron` or `slash`. */
+  separator?: string
+  /** Accessible name of the navigation. */
+  label?: string
+}
+const { items, separator = 'chevron', label, class: className, ...rest } = Astro.props
+const { root, parts } = bemClasses(breadcrumbRecipe)
+---
+<nav {...{ 'aria-label': label || textOf(Astro, 'ispa.breadcrumb.label', 'Breadcrumb'), ...rest }} class:list={[root, className]}>
+  <ol class={parts.list}>
+    {items.map((crumb, index) => {
+      const last = index === items.length - 1
+      const href = safeHref(crumb.href)
+      return (
+        <li class={parts.item}>
+          {!last && href ? (
+            <a class={parts.link} title={crumb.label} href={href}>{crumb.label}</a>
+          ) : (
+            <span class={parts.current} aria-current={last ? 'page' : undefined} title={crumb.label}>{crumb.label}</span>
+          )}
+          {!last && (
+            <span class={parts.separator} aria-hidden="true">
+              {separator === 'slash' ? '/' : (
+                <svg class={parts.chevron} viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" /></svg>
+              )}
+            </span>
+          )}
+        </li>
+      )
+    })}
+  </ol>
+</nav>

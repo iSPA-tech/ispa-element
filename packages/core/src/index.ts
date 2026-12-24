@@ -12,6 +12,7 @@ export {
   RULE_MESSAGES, cloneValue, getValue, nameKey, rulesForTrigger, setValue, toNamePath, validateValue,
   type FormRule, type NamePath, type NameSegment, type RuleResult, type ValidateMessages,
 } from './validate.ts'
+export { pageCount, pageRange, pageWindow, type PageSlot } from './pagination.ts'
 export { cellValue, nextSortOrder, pageRecords, rowKeyOf, sortRecords, type PageState, type RowKey, type SortOrder } from './table.ts'
 export {
   addDays, addMonths, addYears, compareDay, dayKey, focusSoon, formatDate, isoWeek, isSameDay, monthGrid, monthNames, moveDay, movePanelFocus, parseDate, quarterOf, startOfDay, weekdayNames, weekStartOf,

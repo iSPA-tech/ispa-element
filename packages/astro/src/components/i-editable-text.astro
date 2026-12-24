@@ -1,0 +1,27 @@
+---
+/*
+ * What it does: Text that turns into a field when the visitor presses its pencil. The script sends `ispa:save`.
+ * Docs: https://element.ispa.io/components/editable-text
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/editable-text.css'
+import { bemClasses, editableTextRecipe } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import Script from '../script.astro'
+
+/** `id`, `class` and `style` go to the root; every other attribute goes to the input. */
+interface Props extends Omit<HTMLAttributes<'input'>, 'type' | 'size'> {
+  /** The name of the field: it names the field and the pencil. */
+  label: string
+  /** The element that shows the text: `span`, `p`, `strong` or `h1` to `h6`. */
+  as?: string
+  /** An empty text is refused. Turn off to allow saving an empty text. */
+  required?: boolean
+}
+const { label, as, required = true, id, class: className, style, ...rest } = Astro.props
+const { root, parts } = bemClasses(editableTextRecipe)
+---
+<ispa-editable-text id={id} class:list={[root, className]} style={style} as={as}>
+  <input {...rest} class={parts.input} type="text" aria-label={label} required={required} />
+  <Script />
+</ispa-editable-text>

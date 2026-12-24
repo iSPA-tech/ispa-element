@@ -1,0 +1,63 @@
+---
+/*
+ * What it does: The steps of a task, with the one being worked on.
+ * Docs: https://element.ispa.io/components/steps
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/step.css'
+import '@ispa-tech/element-css/steps.css'
+import { bemClasses, recipeValue, stepRecipe, stepsRecipe } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import { textOf } from '../page.ts'
+
+export interface IStep {
+  /** The slot of this name takes a description with markup. */
+  key?: string
+  title?: string
+  subTitle?: string
+  description?: string
+  /** `wait`, `process`, `finish` or `error`. Left out, it follows from `current`. */
+  status?: string
+}
+interface Props extends HTMLAttributes<'div'> {
+  items?: IStep[]
+  /** The zero based step being worked on. */
+  current?: number
+  /** `default` or `small`. */
+  size?: string
+  /** The status of the current step. */
+  status?: string
+}
+const { items = [], current = 0, size, status = 'process', class: className, ...rest } = Astro.props
+const steps = bemClasses(stepsRecipe)
+const held = await Promise.all(items.map(async ({ key }) => (key && Astro.slots.has(key) ? await Astro.slots.render(key) : '')))
+---
+<div {...rest} class:list={[steps.root, className]}>
+  <ol role="list" class={steps.parts.list}>
+    {items.map((item, i) => {
+      const state = recipeValue(stepRecipe, 'status', item.status ?? (i < current ? 'finish' : i === current ? status : 'wait'))
+      const { root, parts } = bemClasses(stepRecipe, { status: state, size })
+      const spoken = state === 'finish' ? textOf(Astro, 'ispa.steps.finish', 'Completed') : state === 'error' ? textOf(Astro, 'ispa.steps.error', 'Error') : ''
+      return (
+        <li class={root} aria-current={state === 'process' || (i === current && state === 'error') ? 'step' : undefined}>
+          <div class={parts.head}>
+            <span class={parts.icon}>
+              {state === 'finish' || state === 'error' ? (
+                <svg class={parts.mark} viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={state === 'finish' ? 'M4 10.5l4 4 8-9' : 'M5 5l10 10M15 5L5 15'} /></svg>
+              ) : (
+                i + 1
+              )}
+            </span>
+            <span class={parts.title}>
+              {spoken && <span class={parts.status}>{spoken}</span>}
+              <span>{item.title}</span>
+              {item.subTitle && <span class={parts.subtitle}>{item.subTitle}</span>}
+            </span>
+            <span class={parts.connector} aria-hidden="true" />
+          </div>
+          <div class={parts.description}>{held[i] ? <Fragment set:html={held[i]} /> : item.description}</div>
+        </li>
+      )
+    })}
+  </ol>
+</div>

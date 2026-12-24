@@ -1,0 +1,59 @@
+---
+/*
+ * What it does: Dialog over the page with a title, a body and two buttons. A button with `commandfor` and `command="show-modal"` opens it.
+ * Docs: https://element.ispa.io/components/modal
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/modal.css'
+import { bemClasses, CLOSE_ICON, cssLength, modalRecipe } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import { textOf } from '../page.ts'
+import Script from '../script.astro'
+import IButton from './i-button.astro'
+
+/** Every other attribute goes to the `<dialog>`, for example `closedby`: `closerequest` leaves out the dark area, `none` leaves out Escape too. */
+interface Props extends Omit<HTMLAttributes<'dialog'>, 'id' | 'title'> {
+  id: string
+  /** The slot `title` takes markup. */
+  title?: string
+  width?: string | number
+  centered?: boolean
+  fullscreen?: boolean
+  /** False leaves the button in the corner out. */
+  closable?: boolean
+  /** The two buttons. False leaves them out, and the slot `footer` takes your own. OK closes the dialog with the value `ok`. */
+  footer?: boolean
+  okText?: string
+  cancelText?: string
+}
+const { id, title, width = 520, centered = false, fullscreen = false, closable = true, footer = true, okText, cancelText, class: className, ...rest } = Astro.props
+const { root, parts } = bemClasses(modalRecipe, { placement: fullscreen ? 'fullscreen' : centered ? 'centered' : 'top' })
+const titled = Boolean(title) || Astro.slots.has('title')
+---
+<ispa-dialog>
+  <dialog id={id} aria-labelledby={titled ? `${id}-title` : undefined} {...rest} class:list={[root, className]}>
+    <div class={parts.wrap}>
+      <div class={parts.layout}>
+        <div class={parts.panel} style={fullscreen ? undefined : `width: ${cssLength(width)}`}>
+          {titled && <div class={parts.header}><h2 id={`${id}-title`} class={parts.title}><slot name="title">{title}</slot></h2></div>}
+          <div class={parts.body}><slot /></div>
+          {(Astro.slots.has('footer') || footer) && (
+            <div class={parts.footer}>
+              <slot name="footer">
+                <IButton size="base" commandfor={id} command="request-close">{cancelText ?? textOf(Astro, 'ispa.modal.cancel', 'Cancel')}</IButton>
+                <IButton size="base" variant="primary" commandfor={id} command="close" value="ok">{okText ?? textOf(Astro, 'ispa.modal.ok', 'OK')}</IButton>
+              </slot>
+            </div>
+          )}
+          {/* Last, so that the first focus goes to the content. */}
+          {closable && (
+            <button type="button" class={parts.close} aria-label={textOf(Astro, 'ispa.modal.close', 'Close')} commandfor={id} command="request-close">
+              <svg class={parts['close-icon']} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d={CLOSE_ICON} /></svg>
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  </dialog>
+  <Script />
+</ispa-dialog>

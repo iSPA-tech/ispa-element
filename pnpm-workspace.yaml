@@ -7,3 +7,6 @@ overrides:
   # new majors. The one caller (js-beautify, through @vue/test-utils) uses globSync and Minimatch, unchanged there.
   glob: ^14.0.6
   minimatch: ^11.0.10
+  # One compiler for the whole repository. Without this line a package that only asks for some TypeScript as a peer gets 7, which vue-tsc and
+  # vite-plugin-dts cannot use yet.
+  typescript: ^5.9.3

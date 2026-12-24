@@ -1,0 +1,26 @@
+---
+/*
+ * What it does: A block of text cut to a number of lines, with a button that shows the rest and takes it back.
+ * Docs: https://element.ispa.io/components/read-more
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/read-more.css'
+import { bemClasses, readMoreRecipe } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import { textOf } from '../page.ts'
+import Script from '../script.astro'
+
+interface Props extends HTMLAttributes<'div'> {
+  /** How many lines show while collapsed. */
+  lines?: number
+  moreLabel?: string
+  lessLabel?: string
+}
+const { lines = 3, moreLabel, lessLabel, class: className, ...rest } = Astro.props
+const { root, parts } = bemClasses(readMoreRecipe)
+---
+<ispa-read-more {...rest} class:list={[root, className]} less-label={lessLabel ?? textOf(Astro, 'ispa.read-more.less', 'Show less')}>
+  <div class={parts.body} style={`--lines: ${lines}`}><slot /></div>
+  <div class={parts.row}><button type="button" class={parts.toggle} hidden>{moreLabel ?? textOf(Astro, 'ispa.read-more.more', 'Read more')}</button></div>
+  <Script />
+</ispa-read-more>

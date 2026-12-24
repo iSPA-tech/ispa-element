@@ -1,0 +1,42 @@
+---
+/*
+ * What it does: Picture of a person, with letters or an icon when there is none.
+ * Docs: https://element.ispa.io/components/avatar
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/avatar.css'
+import { avatarRecipe, bemClasses } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import Script from '../script.astro'
+
+interface Props extends Omit<HTMLAttributes<'span'>, 'style'> {
+  /** The default slot takes the letters. With a picture, they show when it fails to load. */
+  src?: string
+  alt?: string
+  /** `small`, `default`, `large` or a number of pixels. */
+  size?: string | number
+  /** `circle` or `square`. */
+  shape?: string
+  /** Mark the letters with `data-part="fallback"`, which a group of avatars styles. */
+  marked?: boolean
+  style?: string
+}
+const { src = '', alt = '', size = 'default', shape, marked = false, class: className, style, ...rest } = Astro.props
+// `size="72"` in markup is a string.
+const pixels = size !== '' && Number.isFinite(Number(size)) ? Math.trunc(Number(size)) : null
+const { root, parts } = bemClasses(avatarRecipe, { size: pixels !== null ? 'pixels' : size === 'pixels' ? undefined : String(size), shape })
+// A number of pixels is data, so it goes in as a custom property that the compiled rule reads.
+const own = pixels === null ? style : [`--avatar-size: ${pixels}px; --avatar-font: ${Math.round(pixels / 2)}px`, style].filter(Boolean).join('; ')
+const given = Astro.slots.has('default')
+---
+<span {...rest} class:list={[root, className]} style={own}>
+  {src && <img class={parts.image} src={src} alt={alt} />}
+  {(!src || given) && (
+    <span class={parts.fallback} role={alt ? 'img' : undefined} aria-label={alt || undefined} data-part={marked ? 'fallback' : undefined}>
+      <slot>
+        <svg class={parts.icon} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm-7 7c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5v.5H3V17z" /></svg>
+      </slot>
+    </span>
+  )}
+  {src && <Script />}
+</span>

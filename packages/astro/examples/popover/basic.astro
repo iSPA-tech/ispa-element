@@ -1,0 +1,29 @@
+---
+import { IButton, IInput, IPopover } from '../../src/index.ts'
+---
+<div class="space-y-6 p-6">
+  <section class="space-y-2" aria-labelledby="popover-basic">
+    <h2 id="popover-basic" class="text-sm font-semibold">Hover, click and focus</h2>
+    <div class="flex flex-wrap items-center gap-3 pt-16">
+      <IPopover title="Columns">
+        <IButton size="sm">Hover</IButton>
+        <p slot="content">Choose which columns the table shows.</p>
+      </IPopover>
+      <!-- `popovertarget` is all the button needs; the tag places the panel. -->
+      <IPopover trigger="click" id="filters" title="Filters" contentClass="space-y-2">
+        <IButton size="sm" popovertarget="filters">Click</IButton>
+        <Fragment slot="content">
+          <p>Only posts that are published.</p>
+          <IButton size="xs" popovertarget="filters" popovertargetaction="hide">Close</IButton>
+        </Fragment>
+      </IPopover>
+      <IPopover trigger="focus" aria-label="Help" content="Shown while the field has the focus.">
+        <IInput style="width: 192px" placeholder="Focus me" aria-label="Focus me" />
+      </IPopover>
+      <span class="text-sm text-ink-muted" data-testid="state">closed</span>
+    </div>
+  </section>
+</div>
+<script>
+  document.getElementById('filters')!.addEventListener('toggle', (event) => (document.querySelector('[data-testid="state"]')!.textContent = (event as ToggleEvent).newState))
+</script>

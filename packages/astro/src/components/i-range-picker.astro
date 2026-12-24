@@ -1,0 +1,33 @@
+---
+/*
+ * What it does: Two dates, or two dates with a time, as a start and an end.
+ * Docs: https://element.ispa.io/components/range-picker
+ */
+import '../base.ts'
+// The script draws the panel: `pickerPanelRecipe`, `pickerCalendarRecipe`, `pickerCellRecipe`, `datePickerRecipe`, and for a time `pickerTimeRecipe` and `pickerOptionRecipe`.
+import '@ispa-tech/element-css/picker-panel.css'
+import '@ispa-tech/element-css/picker-calendar.css'
+import '@ispa-tech/element-css/picker-cell.css'
+import '@ispa-tech/element-css/picker-time.css'
+import '@ispa-tech/element-css/picker-option.css'
+import '@ispa-tech/element-css/date-picker.css'
+import '@ispa-tech/element-css/range-picker.css'
+import { bemClasses, rangePickerRecipe } from '@ispa-tech/element-core'
+import { textOf } from '../page.ts'
+import PickerField, { type PickerProps } from '../picker-field.astro'
+
+/** `class` and `style` go to the root; every other attribute goes to both inputs, `id` and `list` to the first. */
+interface Props extends PickerProps {
+  picker?: 'date' | 'week' | 'month'
+  showTime?: boolean
+  /** The names of the two inputs. */
+  'aria-label'?: [string, string]
+  placeholder?: [string, string]
+  /** Both ends, or one of them. */
+  disabled?: boolean | [boolean, boolean]
+}
+const { picker = 'date', showTime, ...rest } = Astro.props
+const { root, parts } = bemClasses(rangePickerRecipe, { sized: !(rest.class || rest.style) })
+const names: [string, string] = [textOf(Astro, 'ispa.rangepicker.start', 'Start date'), textOf(Astro, 'ispa.rangepicker.end', 'End date')]
+---
+<PickerField {...rest} type={showTime ? 'datetime-local' : picker} extraClass={root} range={{ separator: parts.separator!, arrow: parts.arrow!, names }} />

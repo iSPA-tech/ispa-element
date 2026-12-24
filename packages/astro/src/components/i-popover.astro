@@ -1,0 +1,38 @@
+---
+/*
+ * What it does: Panel with a title and content beside an element, the default slot. It opens on hover, on focus or with a button that
+ * names it in `popovertarget`. Docs: https://element.ispa.io/components/popover
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/popover.css'
+import { bemClasses, popoverRecipe, type Placement } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import { newId } from '../page.ts'
+import Script from '../script.astro'
+
+/** Every other attribute goes to the panel. */
+interface Props extends Omit<HTMLAttributes<'div'>, 'title' | 'content'> {
+  /** The slots `title` and `content` take markup. */
+  title?: string
+  content?: string
+  /** `top`, `bottom-start` and so on. */
+  placement?: Placement
+  /** What opens it: one name or a list. With `click`, give the panel an `id` and the button `popovertarget` with it. */
+  trigger?: 'hover' | 'click' | 'focus' | Array<'hover' | 'focus'>
+  /** More classes for the box of the content. */
+  contentClass?: string
+}
+const { title, content, placement, trigger = 'hover', contentClass, id, class: className, ...rest } = Astro.props
+const { root, parts } = bemClasses(popoverRecipe)
+const click = trigger === 'click'
+const titled = Boolean(title) || Astro.slots.has('title')
+const titleId = titled ? `${id ?? newId(Astro)}-title` : undefined
+---
+<ispa-popover trigger={click ? undefined : [trigger].flat().join(' ')} placement={placement}>
+  <slot />
+  <div id={id} popover={click ? '' : 'manual'} role="dialog" aria-labelledby={titleId} {...rest} class:list={[root, className]}>
+    {titled && <div id={titleId} class={parts.title}><slot name="title">{title}</slot></div>}
+    <div class:list={[parts.content, contentClass]}><slot name="content">{content}</slot></div>
+  </div>
+  <Script />
+</ispa-popover>

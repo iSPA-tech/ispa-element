@@ -1,0 +1,43 @@
+---
+/*
+ * What it does: Views of one page, one at a time, chosen from a row of tabs.
+ * Docs: https://element.ispa.io/components/tabs
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/tabs.css'
+import { bemClasses, tabsRecipe } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import Script from '../script.astro'
+
+export interface ITab {
+  /** The slot of this name is the panel. The slot `<key>-label` takes a label with markup. */
+  key: string
+  label?: string
+  disabled?: boolean
+}
+interface Props extends HTMLAttributes<'div'> {
+  items: ITab[]
+  /** The key of the tab that is open; left out, the first one that can be chosen. */
+  active?: string
+  /** `line` or `card`. */
+  type?: string
+  /** `xs`, `base` or `lg`, for the line. */
+  size?: string
+  /** Names the row of tabs. */
+  label?: string
+}
+const { items, active = items.find((item) => !item.disabled)?.key, type, size, label, class: className, ...rest } = Astro.props
+const { root, parts } = bemClasses(tabsRecipe, { type, size: type === 'card' ? false : size })
+// A slot is asked for by its name here: the markup knows only names that are written out.
+const slot = async (name: string) => (Astro.slots.has(name) ? await Astro.slots.render(name) : '')
+const tabs = await Promise.all(items.map(async (item) => ({ ...item, chosen: item.key === active, text: await slot(`${item.key}-label`), panel: await slot(item.key) })))
+---
+<ispa-tabs {...rest} class:list={[root, className]}>
+  <div class={parts.list} role="tablist" aria-label={label}>
+    {tabs.map(({ label, text, chosen, disabled }) => (
+      <button type="button" class={parts.tab} role="tab" aria-selected={chosen ? 'true' : 'false'} aria-disabled={disabled ? 'true' : undefined}>{text ? <Fragment set:html={text} /> : label}</button>
+    ))}
+  </div>
+  {tabs.map(({ panel, chosen }) => <div class={parts.panel} role="tabpanel" hidden={!chosen}><Fragment set:html={panel} /></div>)}
+  <Script />
+</ispa-tabs>

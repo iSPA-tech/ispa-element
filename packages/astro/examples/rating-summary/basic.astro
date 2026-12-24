@@ -1,0 +1,32 @@
+---
+import { IRatingSummary } from '../../src/index.ts'
+
+const reviews = { average: 4.6, count: 1234, distribution: { 5: 812, 4: 304, 3: 71, 2: 29, 1: 18 } }
+const style = 'font-size: 16px; line-height: 1.5'
+---
+<div class="grid gap-10 p-6 sm:grid-cols-2">
+  <section class="grid gap-3">
+    <h3 class="m-0 text-sm font-semibold text-ink">With reviews</h3>
+    <IRatingSummary {...reviews} style={style} />
+  </section>
+
+  <section class="grid gap-3">
+    <h3 class="m-0 text-sm font-semibold text-ink">No reviews yet</h3>
+    <IRatingSummary style={style} />
+  </section>
+
+  <section class="grid gap-3 sm:col-span-2">
+    <h3 class="m-0 text-sm font-semibold text-ink">Filter by star</h3>
+    <IRatingSummary {...reviews} filterable class="max-w-md" style={style} />
+    <p class="m-0 text-sm text-ink-muted" data-testid="picked">Showing all reviews</p>
+  </section>
+</div>
+<script>
+  // A row is a filter: a second press lets it go.
+  const rows = [...document.querySelectorAll('button.ispa-rating-summary__row')]
+  rows.forEach((row, i) => row.addEventListener('click', () => {
+    const on = row.getAttribute('aria-pressed') !== 'true'
+    for (const other of rows) other.setAttribute('aria-pressed', String(other === row && on))
+    document.querySelector('[data-testid="picked"]')!.textContent = on ? `Showing ${5 - i}-star reviews` : 'Showing all reviews'
+  }))
+</script>

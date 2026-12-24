@@ -1,0 +1,46 @@
+---
+/*
+ * What it does: Action button that also renders as a link, with colour variants, five sizes and a loading state.
+ * Docs: https://element.ispa.io/components/button
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/button.css'
+import { bemClasses, buttonRecipe } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import Script from '../script.astro'
+
+interface Props extends Omit<HTMLAttributes<'button'>, 'type'>, Pick<HTMLAttributes<'a'>, 'href' | 'target' | 'rel' | 'download'> {
+  /** `default`, `primary`, `ghost`, `success`, `warning`, `danger`, `info`, `link`, `text` or `dashed`. */
+  variant?: string
+  /** `default`, `flat` or `circle`. */
+  shape?: string
+  /** `xs`, `sm`, `base`, `md` or `lg`. */
+  size?: string
+  /** Busy: it keeps the focus and ignores presses. */
+  loading?: boolean
+  /** Have the spinner in the markup, hidden, for a script that makes the button busy. */
+  spinner?: boolean
+  block?: boolean
+  /** A destructive action, red in the style of the variant. */
+  danger?: boolean
+  /** The path of an icon of 24 by 24, before the label. The slot `icon` takes any other. */
+  icon?: string
+  type?: 'button' | 'submit' | 'reset'
+}
+const { variant = 'default', shape, size, loading = false, spinner = false, block, danger, icon, type = 'button', href, disabled, class: className, ...rest } = Astro.props
+const look = danger && Object.hasOwn(buttonRecipe.variants.look!, `${variant}-danger`) ? `${variant}-danger` : variant
+const { root, parts } = bemClasses(buttonRecipe, { look, size, square: shape === 'flat', round: shape === 'circle', block })
+const link = href !== undefined
+// One name for the types: the attributes of a link are a part of `Props`.
+const Tag = (link ? 'a' : 'button') as 'button'
+// A link has no `disabled`: it loses its address.
+const own = link
+  ? { href: disabled ? undefined : href, role: disabled ? ('link' as const) : undefined, 'aria-disabled': disabled || loading ? ('true' as const) : undefined }
+  : { type, disabled, 'aria-disabled': loading ? ('true' as const) : undefined }
+---
+<Tag {...own} aria-busy={loading ? 'true' : undefined} {...rest} class:list={[root, className]}>
+  {(loading || spinner) && <span class={parts.spinner} aria-hidden="true" hidden={!loading} />}
+  {!loading && <slot name="icon">{icon && <svg class={parts.icon} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={icon} /></svg>}</slot>}
+  <slot />
+  {(loading || spinner || rest.commandfor) && <Script />}
+</Tag>

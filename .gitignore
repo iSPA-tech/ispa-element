@@ -15,3 +15,5 @@ composer.lock
 .phpunit.cache/
 apps/docs/public/blade/
 .vitest/
+.astro/
+.svelte-kit/

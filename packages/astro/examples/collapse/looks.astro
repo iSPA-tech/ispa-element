@@ -1,0 +1,12 @@
+---
+import { ICollapse } from '../../src/index.ts'
+
+const items = (extra?: string) => [
+  { key: 'shipping', header: 'Shipping', extra, content: 'Ships in two days.' },
+  { key: 'returns', header: 'Returns', content: 'Thirty days to return.' },
+]
+const looks = [{ size: 'base' }, { size: 'xs', bordered: false }, { size: 'lg' }, { size: 'base', ghost: true }]
+---
+<div class="p-6" style="font-size: 16px; line-height: 1.5; color: var(--color-ink)">
+  {looks.map((look) => <ICollapse {...look} style="width: 320px" open={['shipping']} items={items('2 days')} />)}
+</div>

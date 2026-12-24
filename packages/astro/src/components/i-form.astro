@@ -1,0 +1,18 @@
+---
+/*
+ * What it does: A form that the browser checks, with the message under each field.
+ * Docs: https://element.ispa.io/components/form-item
+ */
+import '../base.ts'
+import type { HTMLAttributes } from 'astro/types'
+import Script from '../script.astro'
+
+/** Every attribute goes to the form. */
+interface Props extends HTMLAttributes<'form'> {}
+---
+<ispa-form>
+  <form {...Astro.props}>
+    <slot />
+  </form>
+  <Script />
+</ispa-form>

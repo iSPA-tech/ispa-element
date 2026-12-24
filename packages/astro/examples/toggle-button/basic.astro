@@ -1,0 +1,14 @@
+---
+import { IToggleButton } from '../../src/index.ts'
+---
+<div class="flex max-w-xl flex-wrap items-center gap-3 p-6">
+  <IToggleButton label="Like" count={128} data-testid="like" />
+  <IToggleButton icon="star" size="md" pressed label="Favourite" />
+</div>
+<script>
+  // The number is the page's own.
+  document.addEventListener('ispa:toggle', (event) => {
+    const count = (event.target as Element).querySelector('.ispa-toggle-button__count')
+    if (count) count.textContent = String(Number(count.textContent) + ((event as CustomEvent<boolean>).detail ? 1 : -1))
+  })
+</script>

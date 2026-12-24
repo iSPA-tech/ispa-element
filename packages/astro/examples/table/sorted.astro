@@ -1,0 +1,37 @@
+---
+import { ITable, ITag } from '../../src/index.ts'
+
+const columns = [
+  { key: 'parish', title: 'Parish', dataIndex: 'parish', sort: true },
+  { key: 'deanery', title: 'Deanery', dataIndex: 'deanery', sort: true },
+  { key: 'members', title: 'Members', dataIndex: 'members', align: 'right' as const, sort: 'number' },
+  { key: 'status', title: 'Status', dataIndex: 'status' },
+]
+const deaneries = ['Phú Cam', 'Thuận Hóa', 'Kim Long', 'Vỹ Dạ', 'Phú Cam', 'Thuận Hóa']
+const rows = deaneries.map((deanery, i) => ({ key: i + 1, parish: `Giáo xứ ${i + 1}`, deanery, members: 120 + i * 37, status: i % 5 ? 'active' : 'draft' }))
+---
+<div class="space-y-8 p-6">
+  <section class="space-y-3" aria-labelledby="table-local">
+    <h2 id="table-local" class="text-sm font-semibold">Sort and selection</h2>
+    <ITable columns={columns} dataSource={rows} size="small" selectable rowLabel={(row) => `Select ${row.parish}`}>
+      {(column: { key?: string }, row: { status: string }) => column.key === 'status' && <ITag color={row.status === 'active' ? 'success' : 'default'}>{row.status}</ITag>}
+    </ITable>
+    <p class="text-sm text-ink-muted" data-testid="log">Nothing yet</p>
+    <p class="text-sm text-ink-muted" data-testid="chosen">0 selected</p>
+  </section>
+
+  <section class="space-y-3" aria-labelledby="table-empty">
+    <h2 id="table-empty" class="text-sm font-semibold">Empty, middle size</h2>
+    <ITable columns={[{ key: 'deanery', title: 'Deanery' }, { key: 'members', title: 'Members' }]} size="middle" />
+  </section>
+</div>
+<script>
+  const say = (id: string, text: string) => {
+    document.querySelector(`[data-testid="${id}"]`)!.textContent = text
+  }
+  document.addEventListener('ispa:sort', (event) => {
+    const { detail } = event as CustomEvent<{ column: number; order: string }>
+    say('log', `column ${detail.column} ${detail.order}`)
+  })
+  document.addEventListener('ispa:select', (event) => say('chosen', `${(event as CustomEvent<{ rows: unknown[] }>).detail.rows.length} selected`))
+</script>

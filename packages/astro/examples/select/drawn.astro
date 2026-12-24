@@ -1,0 +1,51 @@
+---
+import { ISelect } from '../../src/index.ts'
+
+const statuses = [
+  { value: 'draft', label: 'Bản nháp' },
+  { value: 'review', label: 'Chờ duyệt' },
+  { value: 'published', label: 'Đã đăng' },
+  { value: 'archived', label: 'Lưu trữ', disabled: true },
+]
+const cities = [
+  { value: '', label: '' },
+  { label: 'Miền Bắc', options: [{ value: 1, label: 'Hà Nội' }, { value: 2, label: 'Hải Phòng' }] },
+  { label: 'Miền Nam', options: [{ value: 3, label: 'Cần Thơ' }, { value: 4, label: 'Sài Gòn' }] },
+]
+const days = [{ value: 'mon', label: 'Thứ hai' }, { value: 'tue', label: 'Thứ ba' }, { value: 'wed', label: 'Thứ tư' }, { value: 'thu', label: 'Thứ năm' }]
+---
+<div class="max-w-xl space-y-6 p-6">
+  <section class="space-y-2" aria-labelledby="select-single">
+    <h2 id="select-single" class="text-sm font-semibold">One value, with clear</h2>
+    <ISelect allowClear style="width: 224px" name="status" aria-label="Status" data-testid="status" options={[{ value: '', label: 'Trạng thái' }, ...statuses]} value="review" />
+    <p class="text-sm text-ink-muted" data-testid="status-value">Status: review</p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="select-search">
+    <h2 id="select-search" class="text-sm font-semibold">Search, with options in groups</h2>
+    <ISelect showSearch placeholder="Chọn thành phố" style="width: 224px" name="city" aria-label="City" data-testid="city" options={cities} />
+    <p class="text-sm text-ink-muted" data-testid="city-value">City:</p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="select-multiple">
+    <h2 id="select-multiple" class="text-sm font-semibold">Several values</h2>
+    <ISelect showSearch placeholder="Ngày" style="width: 320px" name="days" multiple aria-label="Days" data-testid="days" options={days} value={['mon']} />
+    <p class="text-sm text-ink-muted" data-testid="days-value">Days: mon</p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="select-states">
+    <h2 id="select-states" class="text-sm font-semibold">States</h2>
+    <div class="flex flex-wrap gap-2">
+      <ISelect style="width: 160px" disabled aria-label="Disabled" options={statuses} value="draft" />
+      <ISelect style="width: 160px" status="error" aria-label="With an error" options={statuses} value="draft" />
+    </div>
+  </section>
+</div>
+<script>
+  const say: Record<string, string> = { status: 'Status:', city: 'City:', days: 'Days:' }
+  document.addEventListener('change', (event) => {
+    const { name, selectedOptions } = event.target as HTMLSelectElement
+    const values = [...selectedOptions].map((option) => option.value).join(', ')
+    document.querySelector(`[data-testid="${name}-value"]`)!.textContent = `${say[name]} ${values}`
+  })
+</script>

@@ -1,0 +1,28 @@
+---
+/*
+ * What it does: A date, a week, a month, a quarter, a year, or a date with a time.
+ * Docs: https://element.ispa.io/components/date-picker
+ */
+import '../base.ts'
+// The script draws the panel: `pickerPanelRecipe`, `pickerCalendarRecipe`, `pickerCellRecipe`, and for a time `pickerTimeRecipe` and `pickerOptionRecipe`.
+import '@ispa-tech/element-css/picker-panel.css'
+import '@ispa-tech/element-css/picker-calendar.css'
+import '@ispa-tech/element-css/picker-cell.css'
+import '@ispa-tech/element-css/picker-time.css'
+import '@ispa-tech/element-css/picker-option.css'
+import '@ispa-tech/element-css/date-picker.css'
+import { bemClasses, datePickerRecipe } from '@ispa-tech/element-core'
+import PickerField, { type PickerProps } from '../picker-field.astro'
+
+/** `class` and `style` go to the root; every other attribute goes to the input. */
+interface Props extends PickerProps {
+  /** `date`, `week`, `month`, `quarter` or `year`. */
+  picker?: 'date' | 'week' | 'month' | 'quarter' | 'year'
+  showTime?: boolean
+}
+const { picker = 'date', showTime, ...rest } = Astro.props
+// No browser has an input for a quarter or a year: the tag says which it is, and the input is a text field.
+const own = picker === 'quarter' || picker === 'year'
+const { root } = bemClasses(datePickerRecipe, { sized: !(rest.class || rest.style) })
+---
+<PickerField {...rest} type={own ? 'text' : showTime ? 'datetime-local' : picker} kind={own ? picker : undefined} extraClass={root} />
