@@ -100,8 +100,8 @@ const { root, parts } = bemClasses(statTileRecipe, {
     <Fragment>
       <div class={parts.row}>
         <span class={parts.value} title={finalText === fullText ? undefined : fullText}>
-          <span class={parts.figure}>{main}</span>
-          {unit && <span class={parts.unit}>{unit}</span>}
+          {/* A new line between the two would show as a space. */}
+          <span class={parts.figure}>{main}</span>{unit && <span class={parts.unit}>{unit}</span>}
         </span>
         {suffix && <span class={parts.suffix}>{suffix}</span>}
         {change !== null && (

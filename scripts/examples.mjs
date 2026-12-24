@@ -55,10 +55,19 @@ const EXAMPLES = {
       examplesIn('packages/astro/examples', '.astro').map((file) => ({
         route: `each/${file}`,
         file: `src/pages/each/${file}.astro`,
-        text: readFileSync(path.join(root, 'packages/astro/examples', `${file}.astro`), 'utf8').replaceAll("'../../src/index.ts'", "'@ispa-tech/element-astro'"),
+        text: readFileSync(path.join(root, 'packages/astro/examples', `${file}.astro`), 'utf8').replaceAll("'../../src/index.ts'", "'@ispa-tech/element-astro'").replace('\n---\n', '\n---\n<meta charset="utf-8" />\n'),
       })),
   },
-  sveltekit: { packages: ['core', 'css', 'html', 'svelte'], start: () => [process.execPath, ['build/index.js']] },
+  sveltekit: {
+    packages: ['core', 'css', 'html', 'svelte'],
+    start: () => [process.execPath, ['build/index.js']],
+    pages: () =>
+      examplesIn('apps/docs/src/svelte', '.svelte').map((file) => ({
+        route: `each/${file}`,
+        file: `src/routes/each/${file}/+page.svelte`,
+        text: readFileSync(path.join(root, 'apps/docs/src/svelte', `${file}.svelte`), 'utf8').replaceAll('Date.now()', String(Date.now())),
+      })),
+  },
 }
 
 const [name, folder] = process.argv.slice(2)
@@ -93,7 +102,7 @@ try {
   const browser = await chromium.launch()
   const failures = []
   try {
-    const still = await (await browser.newContext({ javaScriptEnabled: false })).newPage()
+    const still = await (await browser.newContext({ javaScriptEnabled: false, reducedMotion: 'reduce' })).newPage()
     const page = await browser.newPage({ timezoneId: 'Asia/Ho_Chi_Minh' })
     let messages = []
     page.on('console', (message) => ['error', 'warning'].includes(message.type()) && messages.push(message.text()))
@@ -103,6 +112,8 @@ try {
       await still.goto(url + route)
       // A drawer is drawn in the browser alone.
       if (!route.includes('drawer') && !/<ispa-|class="[^"]*ispa-/.test(await still.content())) messages.push('no component in the HTML of the server')
+      const sample = path.join(root, 'apps/docs/src/html', `${route.replace('each/', '')}.html`)
+      if (route && example.packages.includes('html')) messages.push(...(await still.evaluate(moved, readFileSync(sample, 'utf8'))))
       await page.goto(url + route, { waitUntil: 'networkidle' })
       if (!route) await useTheOrdersPage(page).catch((error) => messages.push(String(error)))
       if (messages.length) failures.push(`/${route}\n    ${messages.join('\n    ').slice(0, 600)}`)
@@ -144,6 +155,33 @@ function install(pages) {
   run('pnpm', ['install', '--no-frozen-lockfile'], app)
   console.log(`${name}: building`)
   console.log(run('pnpm', ['run', 'build'], app).split('\n').slice(-12).join('\n'))
+}
+
+/**
+ * Runs in the page: the first part that has another size, or another place in its component, than in the plain HTML sample on the same page. The unit
+ * tests compare the elements, and cannot know whether a space between two of them shows.
+ */
+function moved(sample) {
+  const component = (el) => {
+    const around = el.parentElement.closest('[class*="ispa-"]')
+    return around ? component(around) : el
+  }
+  const boxes = () =>
+    [...document.body.querySelectorAll('[class*="ispa-"]')]
+      .filter((el) => el.checkVisibility())
+      .map((el) => {
+        const [box, from] = [el, component(el)].map((it) => it.getBoundingClientRect())
+        return [el.classList[0], ...[box.x - from.x, box.y - from.y, box.width, box.height].map((side) => side.toFixed(1))].join(' ')
+      })
+  const own = boxes()
+  const template = document.createElement('template')
+  template.innerHTML = sample
+  const first = document.body.querySelector(`[class="${template.content.firstElementChild.className}"]`)
+  if (!first) return ['the page does not start as the sample does']
+  first.parentElement.replaceChildren(template.content)
+  const wanted = boxes()
+  const at = wanted.findIndex((box, i) => box !== own[i])
+  return at < 0 && own.length === wanted.length ? [] : [`stands elsewhere than in the sample: ${own[at]}, not ${wanted[at]} (${own.length} and ${wanted.length} parts)`]
 }
 
 /** The same page in every example: a form, a table and a history in tabs. */

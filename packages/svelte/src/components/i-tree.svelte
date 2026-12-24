@@ -1,0 +1,118 @@
+<!--
+  What it does: Expandable list of nested nodes, with selection, optional checkboxes, connecting lines and children that load when a node opens.
+  Docs: https://element.ispa.io/components/tree
+-->
+<script module lang="ts">
+  import type { Snippet } from 'svelte'
+
+  export interface ITreeItem {
+    key: string
+    title?: string | Snippet
+    children?: ITreeItem[]
+    disabled?: boolean
+    /** The children load when the node opens. */
+    lazy?: boolean
+  }
+</script>
+
+<script lang="ts">
+  // The tag draws the rows with `treeNodeRecipe`.
+  import '../base.ts'
+  import '@ispa-tech/element-css/tree.css'
+  import '@ispa-tech/element-css/tree-node.css'
+  import { bemClasses, treeRecipe } from '@ispa-tech/element-core'
+  import type { HTMLAttributes } from 'svelte/elements'
+  import { behave, keepInStep, type Tag } from '../behaviour.svelte.ts'
+
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'onselect' | 'children'> {
+    /** A change shows only with a new array: the tree is then drawn again. */
+    items: ITreeItem[]
+    /** The keys of the nodes that are open, chosen and ticked. */
+    open?: string[]
+    selected?: string[]
+    checked?: string[]
+    /** A box in each node. The boxes are sent with a form under `name`. */
+    checkable?: boolean
+    name?: string
+    /** Lines that connect the levels. */
+    lines?: boolean
+    /** A node takes the whole row. */
+    block?: boolean
+    onexpand?: (keys: string[]) => void
+    onselect?: (keys: string[]) => void
+    oncheck?: (keys: string[]) => void
+    /** A lazy node without children opened. The page gives new `items`. The node closes again when the promise is rejected. */
+    loadData?: (node: ITreeItem) => unknown
+  }
+  let {
+    items, open = $bindable([]), selected = $bindable([]), checked = $bindable([]), checkable = false, name, lines, block, onexpand, onselect, oncheck, loadData, class: className, ...rest
+  }: Props = $props()
+  const { root } = bemClasses(treeRecipe)
+  let tag = $state<Tag>()
+  behave()
+  const seen = keepInStep(() => tag, () => JSON.stringify([open, selected, checked]))
+
+  const find = (list: ITreeItem[], key: string): ITreeItem | undefined => {
+    for (const item of list) {
+      const found = item.key === key ? item : find(item.children ?? [], key)
+      if (found) return found
+    }
+  }
+  type Told = CustomEvent<{ key: string; item: HTMLElement }>
+  const set = (list: string[], key: string, on: boolean) => (on ? [...list.filter((one) => one !== key), key] : list.filter((one) => one !== key))
+
+  function onToggle(event: Told) {
+    if (event.target !== tag) return
+    open = set(open, event.detail.key, event.detail.item.hasAttribute('data-open'))
+    seen()
+    onexpand?.(open)
+  }
+  function onSelect(event: Told) {
+    if (event.target !== tag) return
+    selected = event.detail.item.hasAttribute('data-selected') ? [event.detail.key] : []
+    seen()
+    onselect?.(selected)
+  }
+  function onChange() {
+    if (!checkable) return
+    const next = Array.from(tag!.querySelectorAll<HTMLInputElement>('li input[type="checkbox"]:checked'), (box) => box.value)
+    if (next.join('\n') === checked.join('\n')) return
+    checked = next
+    seen()
+    oncheck?.(next)
+  }
+  async function onLoad(event: Told) {
+    if (event.target !== tag) return
+    const node = find(items, event.detail.key)
+    if (!node || !loadData) return
+    try {
+      await loadData(node)
+    } catch {
+      open = set(open, node.key, false)
+      onexpand?.(open)
+    }
+    // A node that got nothing stops waiting. With new items the tree is new already.
+    tag?.refresh?.()
+  }
+  const heard = { 'onispa:toggle': onToggle, 'onispa:select': onSelect, 'onispa:load': onLoad, onchange: onChange }
+  const flag = (on: unknown) => (on ? '' : undefined)
+</script>
+
+{#snippet title(item: ITreeItem)}{#if typeof item.title === 'string'}{item.title}{:else}{@render item.title?.()}{/if}{/snippet}
+
+{#snippet level(list: ITreeItem[])}
+  <ul>
+    {#each list as item (item.key)}
+      <li data-key={item.key} data-open={flag(open.includes(item.key))} data-selected={flag(selected.includes(item.key))} data-disabled={flag(item.disabled && !checkable)} data-lazy={flag(item.lazy && !item.children?.length)}>
+        {#if checkable}
+          <label><input type="checkbox" {name} value={item.key} checked={checked.includes(item.key)} disabled={item.disabled} /> {@render title(item)}</label>
+        {:else}{@render title(item)}{/if}
+        {#if item.children?.length}{@render level(item.children)}{/if}
+      </li>
+    {/each}
+  </ul>
+{/snippet}
+
+{#key items}
+  <ispa-tree {...rest} class={[root, className]} lines={flag(lines)} block={flag(block)} bind:this={tag} {...heard}>{@render level(items)}</ispa-tree>
+{/key}

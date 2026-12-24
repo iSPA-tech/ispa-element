@@ -3,12 +3,12 @@ import { expect, type Page } from '@playwright/test'
 
 export type GateAction = (page: Page) => Promise<void>
 
-const ADAPTERS = ['vue', 'blade', 'react', 'html'] as const
+const ADAPTERS = ['vue', 'blade', 'react', 'html', 'svelte'] as const
 export type Adapter = (typeof ADAPTERS)[number]
-/** Which examples the run checks: the Vue ones in the docs app, the Blade ones rendered to static pages, the React ones, or the plain HTML ones. */
+/** Which examples the run checks: the Vue ones in the docs app, the Blade ones rendered to static pages, the React ones, the plain HTML ones, or the Svelte ones. */
 export const adapter: Adapter = ADAPTERS.find((name) => name === process.env.GATE_ADAPTER) ?? 'vue'
-/** React and plain HTML use the compiled CSS, from the recipes that Vue reads too. */
-export const compiled = adapter === 'react' || adapter === 'html'
+/** React, plain HTML and Svelte use the compiled CSS, from the recipes that Vue reads too. */
+export const compiled = adapter === 'react' || adapter === 'html' || adapter === 'svelte'
 
 /**
  * GATE_PRESET=expressive runs every check with data-motion="expressive" and data-look="expressive" on <html>
@@ -31,6 +31,7 @@ const pages: Record<Adapter, (example: string) => string> = {
   blade: (example) => `/blade/${example}.html?`,
   react: (example) => `/react.html?example=${example}&`,
   html: (example) => `/html.html?example=${example}&`,
+  svelte: (example) => `/svelte.html?example=${example}&`,
 }
 
 /** `hostile` is for the compiled CSS only: the example on a page without Tailwind, under the base styles of a host theme. */

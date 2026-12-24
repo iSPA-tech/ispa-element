@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "types": ["node", "svelte", "vite/client"], "allowImportingTsExtensions": true, "rewriteRelativeImportExtensions": true, "verbatimModuleSyntax": true },
+  "include": ["src", "test", "vitest.config.ts", "../../apps/docs/src/svelte"]
+}

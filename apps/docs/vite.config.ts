@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
+import { svelte } from '@sveltejs/vite-plugin-svelte'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig, type Plugin } from 'vite'
 
@@ -17,7 +18,7 @@ function bladeEntry(): Plugin {
     name: 'blade-page-entry',
     apply: 'build',
     config(config) {
-      const input = { main: path.resolve(import.meta.dirname, 'index.html'), react: path.resolve(import.meta.dirname, 'react.html'), html: path.resolve(import.meta.dirname, 'html.html'), 'blade-page': path.resolve(import.meta.dirname, 'src/blade-page.ts') }
+      const input = { main: path.resolve(import.meta.dirname, 'index.html'), react: path.resolve(import.meta.dirname, 'react.html'), html: path.resolve(import.meta.dirname, 'html.html'), svelte: path.resolve(import.meta.dirname, 'svelte.html'), 'blade-page': path.resolve(import.meta.dirname, 'src/blade-page.ts') }
       return { build: { rollupOptions: { input: { ...(typeof config.build?.rollupOptions?.input === 'object' ? config.build.rollupOptions.input : {}), ...input } } } }
     },
     generateBundle(_options, bundle) {
@@ -56,4 +57,4 @@ function bladeEntry(): Plugin {
   }
 }
 
-export default defineConfig({ plugins: [vue(), tailwindcss(), bladeEntry()] })
+export default defineConfig({ plugins: [vue(), svelte(), tailwindcss(), bladeEntry()] })

@@ -1,7 +1,8 @@
 import { expect, type Page } from '@playwright/test'
 
-const head = (page: Page, name: string) => page.locator('ispa-table').getByRole('columnheader', { name })
-const first = (page: Page) => page.locator('ispa-table tbody tr').first()
+const table = (page: Page) => page.locator('table').first()
+const head = (page: Page, name: string) => table(page).getByRole('columnheader', { name })
+const first = (page: Page) => table(page).locator('tbody tr').first()
 
 /** Scripted actions for the gate: choose rows, choose all of them, and sort by text and by number from the keyboard. */
 export const gateActions = [
