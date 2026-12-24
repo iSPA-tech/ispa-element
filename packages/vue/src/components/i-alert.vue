@@ -92,7 +92,7 @@ function close(event: MouseEvent) {
   >
     <div :class="classes.parts.row">
       <svg v-if="showIcon" :class="classes.parts.icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-        <path fill-rule="evenodd" clip-rule="evenodd" :d="STATUS_ICONS[variant]" />
+        <path fill-rule="evenodd" clip-rule="evenodd" :d="STATUS_ICONS[variant] ?? STATUS_ICONS.default" />
       </svg>
       <div :class="classes.parts.body">
         <h3 v-if="hasTitle" :class="classes.parts.title" data-part="title">

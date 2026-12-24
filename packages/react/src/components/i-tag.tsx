@@ -8,7 +8,7 @@ import { useState, type HTMLAttributes, type MouseEvent, type ReactNode } from '
 import { cx, useIspaConfig } from '../config'
 
 export interface ITagProps extends HTMLAttributes<HTMLSpanElement> {
-  /** A state name, a palette name, or an opaque hex or rgb colour (`#1e3a8a`). */
+  /** A state name, a palette name, an opaque hex or rgb colour (`#1e3a8a`), or `none` for a class of your own. */
   color?: string
   /** End with a close button. */
   closable?: boolean

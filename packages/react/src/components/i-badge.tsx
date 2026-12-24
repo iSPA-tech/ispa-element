@@ -8,7 +8,7 @@ import type { HTMLAttributes, MouseEvent } from 'react'
 import { useIspaConfig } from '../config'
 
 export interface IBadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'onClick'> {
-  /** `default`, `secondary`, `primary`, `success`, `warning`, `danger` or `info`; anything else renders as `default`. */
+  /** `default`, `secondary`, `primary`, `success`, `warning`, `danger`, `info`, or `none` for a class of your own; anything else renders as `default`. */
   variant?: string
   /** `sm`, `md` or `lg`; anything else renders as `md`. */
   size?: string

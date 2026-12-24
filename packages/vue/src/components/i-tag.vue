@@ -14,7 +14,7 @@ import { CLOSE_ICON } from '../icons'
 defineOptions({ name: 'ITag' })
 
 const props = defineProps({
-  /** A state name, a palette name, or an opaque hex or rgb colour (`#1e3a8a`). */
+  /** A state name, a palette name, an opaque hex or rgb colour (`#1e3a8a`), or `none` for a class of your own. */
   color: { type: String, default: 'default' },
   /** End with a close button. */
   closable: { type: Boolean, default: false },

@@ -74,10 +74,17 @@ function refuse(recipe: Recipe, utilities: string): void {
   }
 }
 
+/** `[:where(&)]:x` is a look that any class of the page may change: its rule has no specificity, so it loses whichever file loads last. */
+const SOFT = '[:where(&)]:'
+
 /** The recipe as rules with `@apply`, from the general to the specific: block, parts, variants, flags. */
 function source(recipe: Recipe): string {
   const rules: string[] = []
-  const rule = (selector: string, utilities: string, before = '', after = '') => {
+  const rule = (selector: string, all: string, before = '', after = '') => {
+    const soft = all.split(/\s+/).filter((utility) => utility.startsWith(SOFT))
+    if (soft.length) rule(`:where(${selector})`, soft.map((utility) => utility.slice(SOFT.length)).join(' '))
+    const utilities = all.split(/\s+/).filter((utility) => !soft.includes(utility)).join(' ')
+    if (soft.length && !utilities) return
     refuse(recipe, utilities)
     // Tailwind turns a rule with only a query in it inside out, and it would no longer start with our class: a declaration prevents that.
     rules.push(`${selector} { --tw-keep: 1; ${before} ${utilities.trim() ? `@apply ${utilities};` : ''} ${after} }`)
@@ -170,7 +177,7 @@ export async function buildRecipeCss(recipe: Recipe): Promise<string> {
   root.walkAtRules('property', (property) => property.walkDecls('initial-value', (d) => void initial.set(property.params, d.value)))
   // Only the component's own rules are kept: no reset, no :root, no @layer, no @property.
   const keyframes = root.nodes.filter((node): node is AtRule => node.type === 'atrule' && node.name === 'keyframes')
-  const own = (node: ChildNode) => node.type === 'rule' && node.selector.startsWith(`.${recipe.block}`)
+  const own = (node: ChildNode) => node.type === 'rule' && /^(?::where\()?\./.test(node.selector) && node.selector.replace(':where(', '').startsWith(`.${recipe.block}`)
   for (const node of [...root.nodes]) if (!own(node)) node.remove()
 
   for (const node of root.nodes) {

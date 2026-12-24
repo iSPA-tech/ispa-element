@@ -22,6 +22,8 @@ export const badgeRecipe: Recipe = {
       warning: 'bg-warning-soft border-transparent text-warning-ink',
       danger: 'bg-danger-soft border-transparent text-danger-ink',
       info: 'bg-info-soft border-transparent text-info-ink',
+      // For a class of the page. `:where` has no specificity, so that class can also set the border.
+      none: '[:where(&)]:border-transparent',
     },
     // Paddings and text sizes are the 0.x ones.
     size: {

@@ -25,6 +25,8 @@
         'warning' => 'bg-warning-soft border-transparent text-warning-ink',
         'danger' => 'bg-danger-soft border-transparent text-danger-ink',
         'info' => 'bg-info-soft border-transparent text-info-ink',
+        // For a class of the page. `:where` has no specificity, so that class can also set the border.
+        'none' => '[:where(&)]:border-transparent',
     ];
     $sizes = ['sm' => 'px-2 py-0 text-sm', 'md' => 'px-3 py-0.5 text-sm', 'lg' => 'px-4 py-1 text-base'];
     // The new prop wins; the 0.x alias applies while `variant` is not given. Unknown values render as default.

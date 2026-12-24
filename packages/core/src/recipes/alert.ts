@@ -24,6 +24,8 @@ export const alertRecipe: Recipe = {
       success: 'bg-success-soft text-success-ink border-success',
       warning: 'bg-warning-soft text-warning-ink border-warning',
       danger: 'bg-danger-soft text-danger-ink border-danger',
+      // For a class of the page.
+      none: '',
     },
     // A title makes the large box: 24px icon, 16px heading.
     layout: {

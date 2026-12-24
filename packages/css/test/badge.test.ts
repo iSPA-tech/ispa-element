@@ -34,13 +34,13 @@ describe('buildRecipeCss', () => {
       ...Object.keys(badgeRecipe.flags ?? {}).map((flag) => `--${flag}`),
       ...Object.keys(badgeRecipe.parts).map((part) => `__${part}`),
     ]
-    for (const name of names) expect(css).toMatch(new RegExp(`\\.ispa-badge${name}[ {:]`))
+    for (const name of names) expect(css).toMatch(new RegExp(`\\.ispa-badge${name}[ {:)]`))
   })
 
   it('touches nothing outside the component', () => {
     expect(css).not.toMatch(/\drem\b|@layer|@property|:root|--tw-|--spacing/)
     postcss.parse(css).walkRules((rule) => {
-      for (const selector of rule.selectors) expect(selector).toMatch(/^\.ispa-badge/)
+      for (const selector of rule.selectors) expect(selector).toMatch(/^(:where\()?\.ispa-badge/)
     })
   })
 
@@ -56,6 +56,13 @@ describe('buildRecipeCss', () => {
 
   it.each(['group-last/x:hidden', 'group-hover:flex', 'peer-checked:flex', 'sm:peer-focus:flex', 'in-[.x]:flex', '[&>svg]:flex'])('refuses %s and names it', async (utility) => {
     await expect(buildRecipeCss(withRoot(`flex ${utility}`))).rejects.toThrow(utility)
+  })
+
+  it('lets any class of the page change the look of `none`', () => {
+    const rules = postcss.parse(css).nodes.filter((node): node is Rule => node.type === 'rule' && node.selector.includes('--none'))
+    expect(rules.map((rule) => rule.toString().replace(/\s+/g, ' '))).toEqual([':where(.ispa-badge--none) { border-color: #0000; }'])
+    // The base has no colours either: they would win over a class of the page that loads first.
+    expect(Object.keys(declarations(css, '.ispa-badge')).filter((prop) => /color|background/.test(prop))).toEqual([])
   })
 
   it('refuses a utility that Tailwind does not know', async () => {

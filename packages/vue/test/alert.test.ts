@@ -30,6 +30,13 @@ describe('IAlert', () => {
     expect(mountAlert({ variant: 'danger' }).classes()).not.toContain('border-l-4')
   })
 
+  it('has no colours with `none`, and the icon of the default', () => {
+    const own = mountAlert({ variant: 'none' })
+    expect(own.classes().filter((name) => /^(?:bg|text|border)-/.test(name))).toEqual([])
+    expect(own.find('path').attributes('d')).toBe(mountAlert().find('path').attributes('d'))
+    expect(own.attributes('role')).toBe('status')
+  })
+
   it('danger alert uses role alert', () => {
     expect(mountAlert({ variant: 'danger' }).attributes('role')).toBe('alert')
     expect(mountAlert({ variant: 'warning' }).attributes('role')).toBe('alert')

@@ -8,7 +8,7 @@ import { useState, type HTMLAttributes, type MouseEvent, type ReactNode } from '
 import { cx, useIspaConfig } from '../config'
 
 export interface IAlertProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
-  /** `default`, `info`, `success`, `warning` or `danger` (`error` is the same); anything else renders as `default`. */
+  /** `default`, `info`, `success`, `warning`, `danger` (`error` is the same), or `none` for a class of your own; anything else renders as `default`. */
   variant?: string
   /** A heading. It makes the box and the icon larger. */
   title?: ReactNode
@@ -46,7 +46,7 @@ export function IAlert({ variant, title, accent, showIcon = true, action, dismis
       <div className={parts.row}>
         {showIcon && (
           <svg className={parts.icon} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-            <path fillRule="evenodd" clipRule="evenodd" d={STATUS_ICONS[tone as keyof typeof STATUS_ICONS]} />
+            <path fillRule="evenodd" clipRule="evenodd" d={STATUS_ICONS[tone] ?? STATUS_ICONS.default} />
           </svg>
         )}
         <div className={parts.body}>

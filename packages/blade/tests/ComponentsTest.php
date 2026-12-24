@@ -613,6 +613,16 @@ class ComponentsTest extends TestCase
         $this->assertSame('list', $this->root($this->render('<x-ispa::timeline />'))->getAttribute('role'));
     }
 
+    public function test_none_leaves_the_colours_to_a_class_of_the_page(): void
+    {
+        foreach (['<x-ispa::badge variant="none" class="gold">A</x-ispa::badge>', '<x-ispa::tag color="none" class="gold">A</x-ispa::tag>', '<x-ispa::alert variant="none" class="gold">A</x-ispa::alert>'] as $view) {
+            $html = $this->render($view);
+            $this->assertStringContainsString('gold', $html);
+            $this->assertDoesNotMatchRegularExpression('/\b(?:bg|text)-(?:surface|ink|[a-z]+-soft)/', $html);
+        }
+        $this->assertStringContainsString('M18 10a8 8 0 11-16 0', $this->render('<x-ispa::alert variant="none">A</x-ispa::alert>'));
+    }
+
     public function test_badge_variant_wins_over_the_old_type_also_when_it_says_default(): void
     {
         $this->assertStringContainsString('bg-danger-soft', $this->render('<x-ispa::badge type="danger">A</x-ispa::badge>'));

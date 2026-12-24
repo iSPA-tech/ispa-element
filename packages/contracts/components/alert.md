@@ -6,7 +6,7 @@ anatomy: [root, icon, title, message, action, dismiss]
 api:
   props:
     modelValue: { type: boolean, default: true }
-    variant: { type: string, default: default, values: [default, info, success, warning, danger, error], deprecated_alias: type }
+    variant: { type: string, default: default, values: [default, info, success, warning, danger, error, none], deprecated_alias: type }
     title: { type: string, default: '' }
     dismissible: { type: boolean, default: false, deprecated_alias: dismiss }
     accent: { type: boolean, default: false }
@@ -36,6 +36,8 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 `default` is neutral (sunken surface). `info`, `success`, `warning` and `danger` use the soft status fill with
 ink text. An unknown variant renders as `default`. `accent` adds a left border in the variant colour.
+
+`none` has no colours, for a class of the page: that class sets the background and the text. The icon is the one of `default`.
 
 ## Role
 
