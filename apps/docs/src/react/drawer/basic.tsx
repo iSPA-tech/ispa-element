@@ -18,7 +18,7 @@ export default function DrawerBasic() {
           <DemoButton onClick={() => setShown('left')}>Navigation</DemoButton>
           <DemoButton onClick={() => setShown('bottom')}>Activity</DemoButton>
         </div>
-        <p className="text-sm text-ink-muted" data-testid="log">Last event: {log}</p>
+        <p className="text-sm text-ink-muted" data-testid="log">{`Last event: ${log}`}</p>
 
         <IDrawer
           open={shown === 'right'}

@@ -15,7 +15,9 @@ export const preset: 'calm' | 'expressive' = process.env.GATE_PRESET === 'expres
 
 /**
  * GATE_PARITY=1 turns the light and dark checks into a pixel comparison with a baseline taken before the layer
- * existed (snapshots in .tmp/gate-parity/, written by `--update-snapshots`). Zero differing pixels are allowed.
+ * existed (snapshots in .tmp/gate-parity/, written by `--update-snapshots`). Zero differing pixels are allowed. The
+ * threshold is per pixel: 0.02 sees a pale line, which the default of 0.2 takes for white, and leaves out the rounding of one
+ * colour level at a rounded corner.
  */
 export const parity = process.env.GATE_PARITY === '1'
 
@@ -68,7 +70,7 @@ export async function checkTheme(page: Page, example: string, theme: 'light' | '
   await settle(page)
   if (await page.locator('.i-chart').count()) await page.waitForTimeout(900)
   if (parity) {
-    await expect(page).toHaveScreenshot(snapshotName, { fullPage: true, maxDiffPixels: 0 })
+    await expect(page).toHaveScreenshot(snapshotName, { fullPage: true, maxDiffPixels: 0, threshold: 0.02 })
     return
   }
   await page.screenshot({ path: outFile, fullPage: true })
