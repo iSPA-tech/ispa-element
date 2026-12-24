@@ -1,0 +1,77 @@
+{%- comment -%} Up to five events, one under the other, on a line. {%- endcomment -%}
+{%- capture events -%}
+  {%- for i in (1..5) -%}
+    {%- liquid
+      assign title_key = 'title_' | append: i
+      assign text_key = 'text_' | append: i
+      assign title = block.settings[title_key]
+      assign text = block.settings[text_key]
+    -%}
+    {%- if title != blank or text != blank -%}
+      <li class="ispa-timeline-item ispa-timeline-item--{{ block.settings.tone }}">
+        <span class="ispa-timeline-item__line" aria-hidden="true"></span>
+        <span class="ispa-timeline-item__dot ispa-timeline-item__dot--{{ block.settings.tone }}" aria-hidden="true"></span>
+        <div data-part="content">
+          {%- if title != blank %}<div class="ispa-store__name">{{ title | escape }}</div>{% endif -%}
+          {%- if text != blank %}<div class="ispa-store__rte rte">{{ text }}</div>{% endif -%}
+        </div>
+      </li>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if events != blank -%}
+  <div {% render 'look', block: block %}>
+    {%- if block.settings.title != blank %}<h2 class="ispa-store__title">{{ block.settings.title | escape }}</h2>{% endif %}
+    <ol role="list" class="ispa-timeline">{{ events }}</ol>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.timeline",
+  "target": "content",
+  "stylesheet": "timeline.css",
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:labels.title", "default": "t:defaults.timeline" },
+    {
+      "type": "select",
+      "id": "tone",
+      "label": "t:labels.dots",
+      "default": "blue",
+      "options": [
+        { "value": "blue", "label": "t:options.blue" },
+        { "value": "green", "label": "t:options.green" },
+        { "value": "gray", "label": "t:options.gray" }
+      ]
+    },
+    { "type": "header", "content": "t:labels.entry_1" },
+    { "type": "text", "id": "title_1", "label": "t:labels.title", "default": "t:defaults.event_1" },
+    { "type": "richtext", "id": "text_1", "label": "t:labels.text", "default": "t:defaults.event_text_1" },
+    { "type": "header", "content": "t:labels.entry_2" },
+    { "type": "text", "id": "title_2", "label": "t:labels.title", "default": "t:defaults.event_2" },
+    { "type": "richtext", "id": "text_2", "label": "t:labels.text", "default": "t:defaults.event_text_2" },
+    { "type": "header", "content": "t:labels.entry_3" },
+    { "type": "text", "id": "title_3", "label": "t:labels.title", "default": "t:defaults.event_3" },
+    { "type": "richtext", "id": "text_3", "label": "t:labels.text", "default": "t:defaults.event_text_3" },
+    { "type": "header", "content": "t:labels.entry_4" },
+    { "type": "text", "id": "title_4", "label": "t:labels.title" },
+    { "type": "richtext", "id": "text_4", "label": "t:labels.text" },
+    { "type": "header", "content": "t:labels.entry_5" },
+    { "type": "text", "id": "title_5", "label": "t:labels.title" },
+    { "type": "richtext", "id": "text_5", "label": "t:labels.text" },
+    { "type": "header", "content": "t:labels.colors" },
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "t:labels.scheme",
+      "info": "t:info.scheme",
+      "default": "light",
+      "options": [
+        { "value": "light", "label": "t:options.light" },
+        { "value": "dark", "label": "t:options.dark" }
+      ]
+    },
+    { "type": "color", "id": "accent", "label": "t:labels.accent", "info": "t:info.accent" }
+  ]
+}
+{% endschema %}

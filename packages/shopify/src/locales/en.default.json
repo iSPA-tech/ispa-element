@@ -1,0 +1,90 @@
+{
+  "alert": {
+    "dismiss": "Dismiss"
+  },
+  "breadcrumb": {
+    "label": "Breadcrumb",
+    "home": "Home"
+  },
+  "contact": {
+    "name": "Name",
+    "email": "Email",
+    "phone": "Phone",
+    "message": "Message"
+  },
+  "copy_code": {
+    "copy": "Copy the code",
+    "copied": "Copied",
+    "failed": "Copy failed, select the code"
+  },
+  "countdown": {
+    "days": "Days",
+    "hours": "Hours",
+    "minutes": "Minutes",
+    "seconds": "Seconds",
+    "left": "{{ time }} left",
+    "no_date": "Write the date of the end in the settings of this block, for example 2027-01-31 23:59."
+  },
+  "free_shipping": {
+    "away": "Add {{ amount }} more for free shipping.",
+    "reached": "Your order ships free.",
+    "label": "Way to free shipping"
+  },
+  "gallery": {
+    "label": "Picture",
+    "counter": "{{ n }} of {{ total }}",
+    "close": "Close",
+    "zoom": "Zoom",
+    "previous": "Previous picture",
+    "next": "Next picture",
+    "nothing": "Choose the pictures in the settings of this block."
+  },
+  "newsletter": {
+    "email": "Email"
+  },
+  "popup": {
+    "close": "Close"
+  },
+  "product_tabs": {
+    "label": "About the product",
+    "description": "Description"
+  },
+  "qr_code": {
+    "label": "QR code of this page",
+    "download": "Download",
+    "error": "This link is too long for a QR code"
+  },
+  "rating": {
+    "reviews": {
+      "one": "{{ count }} review",
+      "other": "{{ count }} reviews"
+    },
+    "nothing": "This product has no reviews yet. The stars show when your review app has saved its first rating."
+  },
+  "read_more": {
+    "more": "Read more",
+    "less": "Show less"
+  },
+  "sale_badge": {
+    "percent": "Save {{ percent }}%",
+    "amount": "Save {{ amount }}",
+    "sale": "Sale",
+    "sold_out": "Sold out"
+  },
+  "specifications": {
+    "vendor": "Brand",
+    "type": "Type",
+    "sku": "SKU"
+  },
+  "stars": {
+    "label": "{{ score }} of {{ best }} stars"
+  },
+  "stock": {
+    "left": {
+      "one": "Only {{ count }} left",
+      "other": "Only {{ count }} left"
+    },
+    "in_stock": "In stock",
+    "sold_out": "Sold out"
+  }
+}

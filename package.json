@@ -17,6 +17,7 @@
     "gate:react": "pnpm --filter @ispa-tech/element-css build && GATE_ADAPTER=react pnpm --filter @ispa-tech/element-gate --if-present gate",
     "gate:html": "pnpm --filter @ispa-tech/element-css build && pnpm --filter @ispa-tech/element-html build && GATE_ADAPTER=html pnpm --filter @ispa-tech/element-gate --if-present gate",
     "gate:svelte": "pnpm --filter @ispa-tech/element-css build && pnpm --filter @ispa-tech/element-html build && GATE_ADAPTER=svelte pnpm --filter @ispa-tech/element-gate --if-present gate",
+    "gate:shopify": "pnpm --filter @ispa-tech/element-css build && pnpm --filter @ispa-tech/element-shopify build && GATE_ADAPTER=shopify pnpm --filter @ispa-tech/element-gate --if-present gate",
     "changeset": "changeset"
   },
   "devDependencies": {

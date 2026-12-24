@@ -1,0 +1,44 @@
+{% doc %}
+  A field of a form, with its label and its message.
+
+  @param {string} id - The id of the field.
+  @param {string} name - The name that the form sends.
+  @param {string} label - The label.
+  @param {string} type - `text`, `email`, `tel` or `textarea`.
+  @param {string} [value] - What the buyer wrote before.
+  @param {boolean} [required] - The form does not go without it.
+  @param {string} [autocomplete] - What the browser may fill in.
+  @param {string} [error] - Why the store did not take the value.
+{% enddoc %}
+{%- liquid
+  assign tone = 'default'
+  if error != blank
+    assign tone = 'error'
+  endif
+-%}
+{%- capture state %}{% if required %} required{% endif %}{% if error != blank %} aria-invalid="true" aria-describedby="{{ id }}-help"{% endif %}{% endcapture -%}
+<div class="ispa-form-item ispa-form-item--vertical ispa-form-item--{{ tone }}{% if error == blank %} ispa-form-item--gap{% endif %}">
+  <label class="ispa-form-item__label ispa-form-item__label--vertical" for="{{ id }}">
+    {%- if required %}<span class="ispa-form-item__required" aria-hidden="true">*</span>{% endif %}{{ label -}}
+  </label>
+  <div class="ispa-form-item__body">
+    <div class="ispa-form-item__control">
+      <div class="ispa-form-item__field">
+        {%- if type == 'textarea' %}
+          <span class="ispa-textarea ispa-textarea--default ispa-textarea--drag">
+            <span class="ispa-textarea__field ispa-textarea__field--default">
+              <textarea class="ispa-textarea__input ispa-textarea__input--drag" id="{{ id }}" name="{{ name }}" rows="5"{{ state }}>{{ value | escape }}</textarea>
+            </span>
+          </span>
+        {%- else %}
+          <span class="ispa-input ispa-input--md ispa-input--default ispa-input--full">
+            <span class="ispa-input__field ispa-input__field--md ispa-input__field--default{% if error != blank %} ispa-input__field--error{% endif %}">
+              <input class="ispa-input__input" id="{{ id }}" type="{{ type }}" name="{{ name }}" value="{{ value | escape }}"{% if autocomplete != blank %} autocomplete="{{ autocomplete }}"{% endif %}{{ state }}>
+            </span>
+          </span>
+        {%- endif %}
+      </div>
+    </div>
+    {%- if error != blank %}<div class="ispa-form-item__help ispa-form-item__help--error" id="{{ id }}-help">{{ error }}</div>{% endif %}
+  </div>
+</div>

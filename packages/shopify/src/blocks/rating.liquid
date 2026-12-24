@@ -1,0 +1,45 @@
+{%- comment -%} The score of a product, which a review app keeps in the metafields that Shopify has for it. {%- endcomment -%}
+{%- liquid
+  assign item = block.settings.product | default: product
+  assign rating = item.metafields.reviews.rating.value
+  assign score = rating.rating | plus: 0
+  assign best = rating.scale_max | round
+  assign count = item.metafields.reviews.rating_count.value | plus: 0
+-%}
+{%- if count > 0 and score > 0 -%}
+  <div {% render 'look', block: block, center: block.settings.center %}>
+    <div class="ispa-store__row{% if block.settings.center %} ispa-store__row--center{% endif %}">
+      {% render 'stars', score: score, best: best %}
+      <span class="ispa-store__name" aria-hidden="true">{{ score }}</span>
+      <p class="ispa-store__note">{{ 'rating.reviews' | t: count: count }}</p>
+    </div>
+  </div>
+{%- elsif request.design_mode and item != blank -%}
+  {%- assign message = 'rating.nothing' | t -%}
+  <div {% render 'look', block: block %}>{% render 'alert', tone: 'info', message: message %}</div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.rating",
+  "target": "content",
+  "stylesheet": "rating.css",
+  "settings": [
+    { "type": "product", "id": "product", "label": "t:labels.product", "autofill": true },
+    { "type": "checkbox", "id": "center", "label": "t:labels.center", "default": false },
+    { "type": "header", "content": "t:labels.colors" },
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "t:labels.scheme",
+      "info": "t:info.scheme",
+      "default": "light",
+      "options": [
+        { "value": "light", "label": "t:options.light" },
+        { "value": "dark", "label": "t:options.dark" }
+      ]
+    },
+    { "type": "color", "id": "accent", "label": "t:labels.accent", "info": "t:info.accent" }
+  ]
+}
+{% endschema %}

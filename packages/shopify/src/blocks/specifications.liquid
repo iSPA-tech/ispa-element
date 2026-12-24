@@ -1,0 +1,86 @@
+{%- comment -%} What a buyer looks up about a product: lines of the merchant, and the facts that the product has. {%- endcomment -%}
+{%- liquid
+  assign item = block.settings.product | default: product
+  assign lines = block.settings.lines | newline_to_br | strip_newlines
+  if block.settings.show_vendor and item.vendor != blank
+    assign label = 'specifications.vendor' | t
+    assign lines = lines | append: '<br />' | append: label | append: ': ' | append: item.vendor
+  endif
+  if block.settings.show_type and item.type != blank
+    assign label = 'specifications.type' | t
+    assign lines = lines | append: '<br />' | append: label | append: ': ' | append: item.type
+  endif
+  if block.settings.show_sku and item.selected_or_first_available_variant.sku != blank
+    assign label = 'specifications.sku' | t
+    assign lines = lines | append: '<br />' | append: label | append: ': ' | append: item.selected_or_first_available_variant.sku
+  endif
+  assign rows = lines | split: '<br />'
+  assign count = 0
+  for row in rows
+    if row contains ':'
+      assign count = count | plus: 1
+    endif
+  endfor
+  assign columns = block.settings.columns
+  assign at = 0
+-%}
+{%- if count > 0 -%}
+  <div {% render 'look', block: block %}>
+    {%- if block.settings.title != blank %}<h2 class="ispa-store__title">{{ block.settings.title | escape }}</h2>{% endif %}
+    <div class="ispa-descriptions ispa-descriptions--bordered ispa-descriptions--default">
+      <table class="ispa-descriptions__table ispa-descriptions__table--bordered">
+        <tbody>
+          {%- for row in rows -%}
+            {%- unless row contains ':' -%}{%- continue -%}{%- endunless -%}
+            {%- liquid
+              assign label = row | split: ':' | first
+              assign start = label | size | plus: 1
+              assign length = row | size
+              assign value = row | slice: start, length
+              assign at = at | plus: 1
+              assign place = at | modulo: columns
+              assign span = 1
+              if at == count and place != 0
+                assign span = columns | minus: place | times: 2 | plus: 1
+              endif
+            -%}
+            {%- if place == 1 or columns == 1 %}<tr class="ispa-descriptions__row ispa-descriptions__row--bordered">{% endif %}
+              <th scope="row" class="ispa-descriptions__head ispa-descriptions__head--default">{{ label | strip }}</th>
+              <td colspan="{{ span }}" class="ispa-descriptions__cell ispa-descriptions__cell--default">{{ value | strip }}</td>
+            {%- if place == 0 or at == count %}</tr>{% endif -%}
+          {%- endfor -%}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.specifications",
+  "target": "content",
+  "stylesheet": "specifications.css",
+  "settings": [
+    { "type": "product", "id": "product", "label": "t:labels.product", "autofill": true },
+    { "type": "text", "id": "title", "label": "t:labels.title", "default": "t:defaults.specifications" },
+    { "type": "textarea", "id": "lines", "label": "t:labels.lines", "info": "t:info.lines", "default": "t:defaults.specification_lines" },
+    { "type": "checkbox", "id": "show_vendor", "label": "t:labels.show_vendor", "default": true },
+    { "type": "checkbox", "id": "show_type", "label": "t:labels.show_type", "default": true },
+    { "type": "checkbox", "id": "show_sku", "label": "t:labels.show_sku", "default": false },
+    { "type": "range", "id": "columns", "label": "t:labels.columns", "min": 1, "max": 3, "step": 1, "default": 1 },
+    { "type": "header", "content": "t:labels.colors" },
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "t:labels.scheme",
+      "info": "t:info.scheme",
+      "default": "light",
+      "options": [
+        { "value": "light", "label": "t:options.light" },
+        { "value": "dark", "label": "t:options.dark" }
+      ]
+    },
+    { "type": "color", "id": "accent", "label": "t:labels.accent", "info": "t:info.accent" }
+  ]
+}
+{% endschema %}

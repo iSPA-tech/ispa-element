@@ -1,0 +1,45 @@
+{%- comment -%} A line between two parts of a page, with or without a few words in it. {%- endcomment -%}
+{%- capture dashed %}{% if block.settings.dashed %}-dashed{% endif %}{% endcapture -%}
+<div {% render 'look', block: block %}>
+  {%- if block.settings.title != blank %}
+    <div class="ispa-divider ispa-divider--labelled{{ dashed }} ispa-divider--{{ block.settings.place }}"><span class="ispa-divider__text">{{ block.settings.title | escape }}</span></div>
+  {%- else %}
+    <div class="ispa-divider ispa-divider--rule{{ dashed }}" role="separator"></div>
+  {%- endif %}
+</div>
+
+{% schema %}
+{
+  "name": "t:blocks.divider",
+  "target": "content",
+  "stylesheet": "divider.css",
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:labels.title" },
+    {
+      "type": "select",
+      "id": "place",
+      "label": "t:labels.place",
+      "default": "center",
+      "options": [
+        { "value": "left", "label": "t:options.left" },
+        { "value": "center", "label": "t:options.center" },
+        { "value": "right", "label": "t:options.right" }
+      ]
+    },
+    { "type": "checkbox", "id": "dashed", "label": "t:labels.dashed", "default": false },
+    { "type": "header", "content": "t:labels.colors" },
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "t:labels.scheme",
+      "info": "t:info.scheme",
+      "default": "light",
+      "options": [
+        { "value": "light", "label": "t:options.light" },
+        { "value": "dark", "label": "t:options.dark" }
+      ]
+    },
+    { "type": "color", "id": "accent", "label": "t:labels.accent", "info": "t:info.accent" }
+  ]
+}
+{% endschema %}

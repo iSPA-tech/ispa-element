@@ -1,0 +1,56 @@
+{%- comment -%} The way from the home page to the page that the buyer is on. The home page has none. {%- endcomment -%}
+{%- liquid
+  assign trail = collection
+  if product
+    assign here = product.title
+    if trail == blank and block.settings.show_collection
+      assign trail = product.collections.first
+    endif
+  elsif article
+    assign here = article.title
+  elsif blog
+    assign here = blog.title
+  elsif collection
+    assign here = collection.title
+    assign trail = null
+  elsif page
+    assign here = page.title
+  endif
+-%}
+{%- if here != blank -%}
+  <div {% render 'look', block: block %}>
+    <nav aria-label="{{ 'breadcrumb.label' | t }}" class="ispa-breadcrumb">
+      <ol class="ispa-breadcrumb__list">
+        {%- assign home = 'breadcrumb.home' | t -%}
+        {% render 'crumb', label: home, href: routes.root_url %}
+        {%- if trail != blank and block.settings.show_collection %}{% render 'crumb', label: trail.title, href: trail.url %}{% endif %}
+        {%- if article and blog %}{% render 'crumb', label: blog.title, href: blog.url %}{% endif %}
+        {% render 'crumb', label: here %}
+      </ol>
+    </nav>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.breadcrumb",
+  "target": "content",
+  "stylesheet": "breadcrumb.css",
+  "settings": [
+    { "type": "checkbox", "id": "show_collection", "label": "t:labels.show_collection", "info": "t:info.show_collection", "default": true },
+    { "type": "header", "content": "t:labels.colors" },
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "t:labels.scheme",
+      "info": "t:info.scheme",
+      "default": "light",
+      "options": [
+        { "value": "light", "label": "t:options.light" },
+        { "value": "dark", "label": "t:options.dark" }
+      ]
+    },
+    { "type": "color", "id": "accent", "label": "t:labels.accent", "info": "t:info.accent" }
+  ]
+}
+{% endschema %}

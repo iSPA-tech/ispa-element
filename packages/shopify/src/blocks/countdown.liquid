@@ -1,0 +1,64 @@
+{%- comment -%} The time until a sale ends or a product comes out. The date is in the time zone of the store. {%- endcomment -%}
+{%- assign end = block.settings.end | date: '%s' | plus: 0 -%}
+{%- if end > 0 -%}
+  {%- capture texts -%}
+    {
+      "ispa.countdown.days": {{ 'countdown.days' | t | json }},
+      "ispa.countdown.hours": {{ 'countdown.hours' | t | json }},
+      "ispa.countdown.minutes": {{ 'countdown.minutes' | t | json }},
+      "ispa.countdown.seconds": {{ 'countdown.seconds' | t | json }},
+      "ispa.countdown.left": {{ 'countdown.left' | t: time: '{time}' | json }},
+      "ispa.countdown.ended": {{ block.settings.ended | json }}
+    }
+  {%- endcapture -%}
+  <div {% render 'look', block: block, texts: texts, center: block.settings.center %}>
+    {%- if block.settings.title != blank %}<h2 class="ispa-store__title">{{ block.settings.title | escape }}</h2>{% endif %}
+    <div class="ispa-store__timer{% if block.settings.center %} ispa-store__timer--center{% endif %}">
+      <ispa-countdown class="ispa-countdown" to="{{ end | times: 1000 }}" label="{{ block.settings.title | escape }}" locale="{{ request.locale.iso_code }}"
+        {%- if block.settings.look == 'flip' %} look="flip"{% endif -%}
+        {%- unless block.settings.show_date %} show-date="false"{% endunless %}>{{ end | date: '%Y-%m-%d %H:%M' }}</ispa-countdown>
+    </div>
+  </div>
+{%- elsif request.design_mode -%}
+  {%- assign message = 'countdown.no_date' | t -%}
+  <div {% render 'look', block: block %}>{% render 'alert', tone: 'warning', message: message %}</div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.countdown",
+  "target": "content",
+  "stylesheet": "countdown.css",
+  "javascript": "countdown.js",
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:labels.title", "default": "t:defaults.countdown" },
+    { "type": "text", "id": "end", "label": "t:labels.end", "info": "t:info.end", "placeholder": "2027-01-31 23:59" },
+    { "type": "text", "id": "ended", "label": "t:labels.ended", "default": "t:defaults.ended" },
+    {
+      "type": "select",
+      "id": "look",
+      "label": "t:labels.look",
+      "default": "default",
+      "options": [
+        { "value": "default", "label": "t:options.boxes" },
+        { "value": "flip", "label": "t:options.flip" }
+      ]
+    },
+    { "type": "checkbox", "id": "show_date", "label": "t:labels.show_date", "default": true },
+    { "type": "checkbox", "id": "center", "label": "t:labels.center", "default": false },
+    { "type": "header", "content": "t:labels.colors" },
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "t:labels.scheme",
+      "info": "t:info.scheme",
+      "default": "light",
+      "options": [
+        { "value": "light", "label": "t:options.light" },
+        { "value": "dark", "label": "t:options.dark" }
+      ]
+    },
+    { "type": "color", "id": "accent", "label": "t:labels.accent", "info": "t:info.accent" }
+  ]
+}
+{% endschema %}

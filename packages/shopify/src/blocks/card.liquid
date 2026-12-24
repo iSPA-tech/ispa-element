@@ -1,0 +1,52 @@
+{%- comment -%} A picture with a title, a text and a button. {%- endcomment -%}
+{%- liquid
+  assign image = block.settings.image
+  assign filled = false
+  if image != blank or block.settings.title != blank or block.settings.text != blank
+    assign filled = true
+  endif
+-%}
+{%- if filled -%}
+  <div {% render 'look', block: block, center: block.settings.center %}>
+    <div class="ispa-card ispa-card--default{% if block.settings.bordered %} ispa-card--bordered{% endif %}">
+      <div class="ispa-card__body ispa-card__body--default">
+        <div class="ispa-store__stack">
+          {%- if image != blank %}{{ image | image_url: width: 1200 | image_tag: class: 'ispa-store__image', loading: 'lazy', widths: '360, 600, 900, 1200', sizes: '(min-width: 990px) 600px, 100vw' }}{% endif %}
+          {%- if block.settings.title != blank %}<h2 class="ispa-store__heading">{{ block.settings.title | escape }}</h2>{% endif %}
+          {%- if block.settings.text != blank %}<div class="ispa-store__rte rte">{{ block.settings.text }}</div>{% endif %}
+          {%- if block.settings.button != blank and block.settings.link != blank %}<div>{% render 'button', label: block.settings.button, href: block.settings.link %}</div>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.card",
+  "target": "content",
+  "stylesheet": "card.css",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "t:labels.image" },
+    { "type": "text", "id": "title", "label": "t:labels.title", "default": "t:defaults.card" },
+    { "type": "richtext", "id": "text", "label": "t:labels.text", "default": "t:defaults.card_text" },
+    { "type": "text", "id": "button", "label": "t:labels.button" },
+    { "type": "url", "id": "link", "label": "t:labels.link" },
+    { "type": "checkbox", "id": "bordered", "label": "t:labels.bordered", "default": true },
+    { "type": "checkbox", "id": "center", "label": "t:labels.center", "default": false },
+    { "type": "header", "content": "t:labels.colors" },
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "t:labels.scheme",
+      "info": "t:info.scheme",
+      "default": "light",
+      "options": [
+        { "value": "light", "label": "t:options.light" },
+        { "value": "dark", "label": "t:options.dark" }
+      ]
+    },
+    { "type": "color", "id": "accent", "label": "t:labels.accent", "info": "t:info.accent" }
+  ]
+}
+{% endschema %}

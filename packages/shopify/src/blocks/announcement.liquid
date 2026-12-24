@@ -1,0 +1,61 @@
+{%- comment -%} A message to every visitor. One who closes it does not see it again until the text changes. {%- endcomment -%}
+{%- if block.settings.text != blank -%}
+  {%- capture message -%}
+    {{ block.settings.text }}
+    {%- if block.settings.link_label != blank and block.settings.link != blank %} <a class="ispa-store__link" href="{{ block.settings.link }}">{{ block.settings.link_label }}</a>{% endif -%}
+  {%- endcapture -%}
+  <div {% render 'look', block: block %} id="ispa-{{ block.id }}"{% if block.settings.dismissible %} data-announcement="{{ block.settings.text | md5 }}"{% endif %}>
+    {% render 'alert', tone: block.settings.tone, title: block.settings.title, message: message, dismissible: block.settings.dismissible %}
+  </div>
+  {%- if block.settings.dismissible and request.design_mode != true %}
+    <script>
+      // Before the page is painted, so that a closed message does not show for a moment.
+      try {
+        const box = document.getElementById({{ block.id | prepend: 'ispa-' | json }})
+        box.hidden = localStorage.getItem(box.id) === box.dataset.announcement
+      } catch {}
+    </script>
+  {%- endif %}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.announcement",
+  "target": "content",
+  "stylesheet": "announcement.css",
+  "javascript": "announcement.js",
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:labels.title" },
+    { "type": "inline_richtext", "id": "text", "label": "t:labels.text", "default": "t:defaults.announcement" },
+    { "type": "text", "id": "link_label", "label": "t:labels.link_label" },
+    { "type": "url", "id": "link", "label": "t:labels.link" },
+    {
+      "type": "select",
+      "id": "tone",
+      "label": "t:labels.tone",
+      "default": "info",
+      "options": [
+        { "value": "default", "label": "t:options.neutral" },
+        { "value": "info", "label": "t:options.info" },
+        { "value": "success", "label": "t:options.success" },
+        { "value": "warning", "label": "t:options.warning" },
+        { "value": "danger", "label": "t:options.danger" }
+      ]
+    },
+    { "type": "checkbox", "id": "dismissible", "label": "t:labels.dismissible", "default": true },
+    { "type": "header", "content": "t:labels.colors" },
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "t:labels.scheme",
+      "info": "t:info.scheme",
+      "default": "light",
+      "options": [
+        { "value": "light", "label": "t:options.light" },
+        { "value": "dark", "label": "t:options.dark" }
+      ]
+    },
+    { "type": "color", "id": "accent", "label": "t:labels.accent", "info": "t:info.accent" }
+  ]
+}
+{% endschema %}

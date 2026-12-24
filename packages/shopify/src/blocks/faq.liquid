@@ -1,0 +1,82 @@
+{%- comment -%} Up to eight questions. A press on one shows its answer, without a script. {%- endcomment -%}
+{%- capture panels -%}
+  {%- assign at = 0 -%}
+  {%- for i in (1..8) -%}
+    {%- liquid
+      assign question_key = 'question_' | append: i
+      assign answer_key = 'answer_' | append: i
+      assign question = block.settings[question_key]
+      if question == blank
+        continue
+      endif
+      assign at = at | plus: 1
+    -%}
+    <details class="ispa-collapse__panel ispa-collapse__panel--framed"{% if block.settings.one %} name="ispa-{{ block.id }}"{% endif %}{% if at == 1 and block.settings.open_first %} open{% endif %}>
+      <summary class="ispa-collapse__header ispa-collapse__header--framed ispa-collapse__header--base">
+        <span class="ispa-collapse__button">
+          <svg class="ispa-collapse__arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4l6 6-6 6"></path></svg>
+          <span class="ispa-collapse__header-text">{{ question | escape }}</span>
+        </span>
+      </summary>
+      <div class="ispa-collapse__content-wrap ispa-collapse__content-wrap--framed">
+        <div class="ispa-collapse__content ispa-collapse__content--framed-base"><div class="ispa-store__rte rte">{{ block.settings[answer_key] }}</div></div>
+      </div>
+    </details>
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if panels != blank -%}
+  <div {% render 'look', block: block %}>
+    {%- if block.settings.title != blank %}<h2 class="ispa-store__title">{{ block.settings.title | escape }}</h2>{% endif %}
+    <div class="ispa-collapse ispa-collapse--framed ispa-collapse--base">{{ panels }}</div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.faq",
+  "target": "content",
+  "stylesheet": "faq.css",
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:labels.title", "default": "t:defaults.faq" },
+    { "type": "checkbox", "id": "open_first", "label": "t:labels.open_first", "default": false },
+    { "type": "checkbox", "id": "one", "label": "t:labels.one_answer", "default": false },
+    { "type": "header", "content": "t:labels.entry_1" },
+    { "type": "text", "id": "question_1", "label": "t:labels.question", "default": "t:defaults.question_1" },
+    { "type": "richtext", "id": "answer_1", "label": "t:labels.answer", "default": "t:defaults.answer_1" },
+    { "type": "header", "content": "t:labels.entry_2" },
+    { "type": "text", "id": "question_2", "label": "t:labels.question", "default": "t:defaults.question_2" },
+    { "type": "richtext", "id": "answer_2", "label": "t:labels.answer", "default": "t:defaults.answer_2" },
+    { "type": "header", "content": "t:labels.entry_3" },
+    { "type": "text", "id": "question_3", "label": "t:labels.question", "default": "t:defaults.question_3" },
+    { "type": "richtext", "id": "answer_3", "label": "t:labels.answer", "default": "t:defaults.answer_3" },
+    { "type": "header", "content": "t:labels.entry_4" },
+    { "type": "text", "id": "question_4", "label": "t:labels.question" },
+    { "type": "richtext", "id": "answer_4", "label": "t:labels.answer" },
+    { "type": "header", "content": "t:labels.entry_5" },
+    { "type": "text", "id": "question_5", "label": "t:labels.question" },
+    { "type": "richtext", "id": "answer_5", "label": "t:labels.answer" },
+    { "type": "header", "content": "t:labels.entry_6" },
+    { "type": "text", "id": "question_6", "label": "t:labels.question" },
+    { "type": "richtext", "id": "answer_6", "label": "t:labels.answer" },
+    { "type": "header", "content": "t:labels.entry_7" },
+    { "type": "text", "id": "question_7", "label": "t:labels.question" },
+    { "type": "richtext", "id": "answer_7", "label": "t:labels.answer" },
+    { "type": "header", "content": "t:labels.entry_8" },
+    { "type": "text", "id": "question_8", "label": "t:labels.question" },
+    { "type": "richtext", "id": "answer_8", "label": "t:labels.answer" },
+    { "type": "header", "content": "t:labels.colors" },
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "t:labels.scheme",
+      "info": "t:info.scheme",
+      "default": "light",
+      "options": [
+        { "value": "light", "label": "t:options.light" },
+        { "value": "dark", "label": "t:options.dark" }
+      ]
+    },
+    { "type": "color", "id": "accent", "label": "t:labels.accent", "info": "t:info.accent" }
+  ]
+}
+{% endschema %}

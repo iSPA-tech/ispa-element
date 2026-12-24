@@ -1,0 +1,39 @@
+{%- comment -%} A discount code with a button that copies it. {%- endcomment -%}
+{%- if block.settings.code != blank -%}
+  <div {% render 'look', block: block, center: block.settings.center %}>
+    {%- if block.settings.title != blank %}<h2 class="ispa-store__title">{{ block.settings.title | escape }}</h2>{% endif %}
+    <div class="ispa-store__row{% if block.settings.center %} ispa-store__row--center{% endif %}">
+      <code class="ispa-store__code">{{ block.settings.code | strip | escape }}</code>
+      <ispa-copy-button value="{{ block.settings.code | strip | escape }}" variant="primary" size="md" label="{{ 'copy_code.copy' | t }}" copied-label="{{ 'copy_code.copied' | t }}" failed-label="{{ 'copy_code.failed' | t }}"></ispa-copy-button>
+    </div>
+    {%- if block.settings.text != blank %}<div class="ispa-store__below ispa-store__rte rte">{{ block.settings.text }}</div>{% endif %}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.copy_code",
+  "target": "content",
+  "stylesheet": "copy-code.css",
+  "javascript": "copy-code.js",
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:labels.title", "default": "t:defaults.code" },
+    { "type": "text", "id": "code", "label": "t:labels.code", "info": "t:info.code", "default": "WELCOME10" },
+    { "type": "richtext", "id": "text", "label": "t:labels.text" },
+    { "type": "checkbox", "id": "center", "label": "t:labels.center", "default": false },
+    { "type": "header", "content": "t:labels.colors" },
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "t:labels.scheme",
+      "info": "t:info.scheme",
+      "default": "light",
+      "options": [
+        { "value": "light", "label": "t:options.light" },
+        { "value": "dark", "label": "t:options.dark" }
+      ]
+    },
+    { "type": "color", "id": "accent", "label": "t:labels.accent", "info": "t:info.accent" }
+  ]
+}
+{% endschema %}

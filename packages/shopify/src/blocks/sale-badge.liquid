@@ -1,0 +1,81 @@
+{%- comment -%} What the buyer saves, or that a product is sold out. The script shows the badge of the variant that the buyer chooses. {%- endcomment -%}
+{%- liquid
+  assign item = block.settings.product | default: product
+  assign chosen = item.selected_or_first_available_variant
+-%}
+{%- capture badges -%}
+  {%- for variant in item.variants -%}
+    {%- liquid
+      assign text = ''
+      assign tone = 'danger'
+      if variant.available == false
+        if block.settings.show_sold_out
+          assign text = 'sale_badge.sold_out' | t
+          assign tone = 'secondary'
+        endif
+      elsif variant.compare_at_price > variant.price
+        assign saved = variant.compare_at_price | minus: variant.price
+        assign percent = saved | times: 100 | divided_by: variant.compare_at_price
+        assign text = 'sale_badge.sale' | t
+        if block.settings.kind == 'percent' and percent > 0
+          assign text = 'sale_badge.percent' | t: percent: percent
+        elsif block.settings.kind == 'amount'
+          assign amount = saved | money
+          assign text = 'sale_badge.amount' | t: amount: amount
+        endif
+      endif
+    -%}
+    <span data-variant="{{ variant.id }}"{% if text != blank %} class="ispa-badge ispa-badge--{{ tone }} ispa-badge--{{ block.settings.height }}"{% endif %}{% unless variant.id == chosen.id %} hidden{% endunless %}>{{ text }}</span>
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if badges contains 'ispa-badge' -%}
+  <div {% render 'look', block: block %}>{{ badges }}</div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.sale_badge",
+  "target": "content",
+  "stylesheet": "sale-badge.css",
+  "javascript": "sale-badge.js",
+  "settings": [
+    { "type": "product", "id": "product", "label": "t:labels.product", "autofill": true },
+    {
+      "type": "select",
+      "id": "kind",
+      "label": "t:labels.badge_text",
+      "default": "percent",
+      "options": [
+        { "value": "percent", "label": "t:options.percent" },
+        { "value": "amount", "label": "t:options.amount" },
+        { "value": "word", "label": "t:options.word" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "height",
+      "label": "t:labels.height",
+      "default": "md",
+      "options": [
+        { "value": "sm", "label": "t:options.small" },
+        { "value": "md", "label": "t:options.medium" },
+        { "value": "lg", "label": "t:options.large" }
+      ]
+    },
+    { "type": "checkbox", "id": "show_sold_out", "label": "t:labels.show_sold_out", "default": true },
+    { "type": "header", "content": "t:labels.colors" },
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "t:labels.scheme",
+      "info": "t:info.scheme",
+      "default": "light",
+      "options": [
+        { "value": "light", "label": "t:options.light" },
+        { "value": "dark", "label": "t:options.dark" }
+      ]
+    },
+    { "type": "color", "id": "accent", "label": "t:labels.accent", "info": "t:info.accent" }
+  ]
+}
+{% endschema %}
