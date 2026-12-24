@@ -11,7 +11,8 @@ const here = import.meta.dirname
 // (`pnpm gate:blade`); React examples are components of the page react.html (`pnpm gate:react`); plain HTML examples are the
 // content of the page html.html (`pnpm gate:html`). All keep their scripted actions in `<name>.gate.ts` next to the example. The Svelte
 // examples of the page svelte.html (`pnpm gate:svelte`) are the plain HTML ones once more, so they share those actions.
-const [folder, extension] = { vue: ['examples', '.vue'], blade: ['blade', '.blade.php'], react: ['react', '.tsx'], html: ['html', '.html'], svelte: ['svelte', '.svelte'] }[adapter] as [string, string]
+// The blocks for Shopify have a file of their own, shopify.spec.ts.
+const [folder, extension] = { vue: ['examples', '.vue'], blade: ['blade', '.blade.php'], react: ['react', '.tsx'], html: ['html', '.html'], svelte: ['svelte', '.svelte'] }[adapter as Exclude<typeof adapter, 'shopify'>] as [string, string]
 const examplesDir = path.resolve(here, '../../../apps/docs/src', folder)
 const actionsDir = adapter === 'svelte' ? path.resolve(examplesDir, '../html') : examplesDir
 // The compiled CSS comes from the recipes of Vue, so its parity run compares with the Vue pictures.

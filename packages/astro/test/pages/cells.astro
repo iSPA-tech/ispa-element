@@ -4,7 +4,7 @@ import { ICollapse, ISteps, ITable, ITabs, ITree } from '../../src/index.ts'
 const evil = '<img src=x onerror=alert(1)>'
 ---
 <ITable rowKey="id" columns={[{ key: 'plain', dataIndex: 'name' }, { key: 'text', dataIndex: 'name' }, { key: 'markup', dataIndex: 'name' }]} dataSource={[{ id: 1, name: evil }]}>
-  {(column, row) => (column.key === 'text' ? row.name : column.key === 'markup' ? <b>{row.name}</b> : null)}
+  {(column: { key?: string }, row: { name: string }) => (column.key === 'text' ? row.name : column.key === 'markup' ? <b>{row.name}</b> : null)}
 </ITable>
 <ITabs items={[{ key: 'a', label: evil }]} />
 <ICollapse items={[{ key: 'a', header: evil, content: evil, extra: evil }]} />
