@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../core/numbers.dart';
 import '../foundation/field.dart';
+import '../foundation/overlay.dart';
 import '../foundation/pressable.dart';
 import '../theme/theme.dart';
 
@@ -171,44 +172,35 @@ class _ISliderState extends State<ISlider> {
                     ),
                     Align(
                       alignment: AlignmentDirectional(ratio * 2 - 1, 0),
-                      child: SizedBox.square(
-                        dimension: _handle,
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          fit: StackFit.expand,
-                          children: [
-                            IspaFocusRing(
-                              visible: _focused,
-                              radius: _handle / 2,
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: colors.surface,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(color: fill, width: 3),
-                                ),
+                      // The value over the handle while it is dragged or has the focus of a keyboard. It lies over the page, so that a menu or a
+                      // card around the slider does not cut it.
+                      child: IspaAnchored(
+                        open: enabled && (_dragging || _focused),
+                        placement: IspaPlacement.top,
+                        panel: (context) => IgnorePointer(
+                          child: ExcludeSemantics(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(color: colors.ink, borderRadius: BorderRadius.circular(6)),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                child: Text(text(_shown), style: theme.text(13, color: colors.surface, tabular: true)),
                               ),
                             ),
-                            // The bubble with the value, over the handle while it is dragged or has the focus of a keyboard.
-                            if (enabled && (_dragging || _focused))
-                              Positioned(
-                                left: _handle / 2 - 60,
-                                width: 120,
-                                bottom: theme.tapTarget / 2 + 8,
-                                child: IgnorePointer(
-                                  child: ExcludeSemantics(
-                                    child: Center(
-                                      child: DecoratedBox(
-                                        decoration: BoxDecoration(color: colors.ink, borderRadius: BorderRadius.circular(6)),
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                          child: Text(text(_shown), style: theme.text(13, color: colors.surface, tabular: true)),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
+                          ),
+                        ),
+                        child: SizedBox.square(
+                          dimension: _handle,
+                          child: IspaFocusRing(
+                            visible: _focused,
+                            radius: _handle / 2,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: colors.surface,
+                                shape: BoxShape.circle,
+                                border: Border.all(color: fill, width: 3),
                               ),
-                          ],
+                            ),
+                          ),
                         ),
                       ),
                     ),

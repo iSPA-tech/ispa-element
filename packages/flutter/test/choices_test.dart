@@ -328,10 +328,36 @@ void main() {
       );
       final gesture = await tester.startGesture(tester.getCenter(find.byType(ISlider)));
       await gesture.moveBy(const Offset(30, 0));
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(find.text('10 km'), findsOneWidget);
       await gesture.up();
+      await tester.pumpAndSettle();
+      expect(find.text('10 km'), findsNothing);
       semantics.dispose();
+    });
+
+    testWidgets('the value over the handle shows whole in a box that clips, and at the edge of the screen', (tester) async {
+      await pumpIspa(
+        tester,
+        ClipRect(
+          child: ISlider(value: 100, onChanged: (_) {}, format: (value) => 'one hundred and more'),
+        ),
+      );
+      final rail = tester.getRect(find.byType(ISlider));
+      final gesture = await tester.startGesture(rail.centerRight - const Offset(12, 0));
+      await gesture.moveBy(const Offset(-30, 0));
+      await tester.pumpAndSettle();
+      final value = find.text('one hundred and more');
+      final clip = tester.renderObject(find.byType(ClipRect).first);
+      RenderObject? parent = tester.renderObject(value);
+      while (parent != null) {
+        expect(parent, isNot(clip), reason: 'the box would cut the value');
+        parent = parent.parent;
+      }
+      expect(tester.getRect(value).right, lessThan(390));
+      expect(tester.getRect(value).overlaps(rail.deflate(12)), isFalse, reason: 'it does not lie on the handle');
+      await gesture.up();
+      await tester.pumpAndSettle();
     });
 
     testWidgets('a vertical drag scrolls the page, not the value', (tester) async {
