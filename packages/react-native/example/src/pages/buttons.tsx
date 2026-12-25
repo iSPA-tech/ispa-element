@@ -1,6 +1,5 @@
-import { IButton, icons, IFormItem, IIcon, IInput } from '@ispa-tech/element-react-native'
+import { IButton, icons, IIcon } from '@ispa-tech/element-react-native'
 import { useState } from 'react'
-import { View } from 'react-native'
 import { Row, type GalleryEntry } from '../gallery'
 
 const variants = ['default', 'primary', 'ghost', 'success', 'warning', 'danger', 'info', 'link', 'text', 'dashed'] as const
@@ -43,17 +42,4 @@ export const entries: GalleryEntry[] = [
   { name: 'Loading and done', render: () => <Saves /> },
   { name: 'Disabled', render: () => <Row><IButton variant="primary" disabled>Save</IButton></Row> },
   { name: 'As wide as the page', render: () => <IButton block variant="primary">Continue</IButton> },
-  {
-    name: 'Input',
-    render: () => (
-      <View style={{ gap: 12 }}>
-        <IFormItem label="Product name" required><IInput defaultValue="Linen shirt" allowClear showCount maxLength={40} /></IFormItem>
-        <IFormItem label="Password"><IInput type="password" defaultValue="secret" /></IFormItem>
-        <IInput label="Search orders" placeholder="Search orders" type="search" />
-        <IFormItem label="Website" error="Enter a full address"><IInput defaultValue="example" addonBefore="https://" /></IFormItem>
-        <IInput label="Weight" defaultValue="12" suffix="kg" size="sm" />
-        <IInput label="Country" defaultValue="Vietnam" disabled />
-      </View>
-    ),
-  },
 ]

@@ -1,4 +1,4 @@
-import { IEditableText, IFormItem, IInputNumber, ISelect, ITextarea } from '@ispa-tech/element-react-native'
+import { IEditableText, IFormItem, IInput, IInputNumber, ISelect, ITextarea } from '@ispa-tech/element-react-native'
 import { View } from 'react-native'
 import { Holds, type GalleryEntry } from '../gallery'
 
@@ -9,6 +9,19 @@ const cities = [
 ]
 
 export const entries: GalleryEntry[] = [
+  {
+    name: 'Input',
+    render: () => (
+      <View style={{ gap: 12 }}>
+        <IFormItem label="Product name" required><IInput defaultValue="Linen shirt" allowClear showCount maxLength={40} /></IFormItem>
+        <IFormItem label="Password"><IInput type="password" defaultValue="secret" /></IFormItem>
+        <IInput label="Search orders" placeholder="Search orders" type="search" />
+        <IFormItem label="Website" error="Enter a full address"><IInput defaultValue="example" addonBefore="https://" /></IFormItem>
+        <IInput label="Weight" defaultValue="12" suffix="kg" size="sm" />
+        <IInput label="Country" defaultValue="Vietnam" disabled />
+      </View>
+    ),
+  },
   {
     name: 'Textarea',
     render: () => (
