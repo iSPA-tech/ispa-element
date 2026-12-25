@@ -140,6 +140,7 @@ final name = await showIspaPanel<String>(
 - `ITable` has no expandable rows, and it sorts only in the table layout. A page of a table draws all its rows, so long data belongs in pages.
 - `ISelect` has no free tags. Dates and times are chosen and not typed.
 - `IReadMore` takes a `String`.
+- `ISlider` takes a `format` for the value over its handle, which a screen reader reads too, such as `(value) => '${value.round()} km'`.
 
 ## License
 

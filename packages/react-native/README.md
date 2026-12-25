@@ -110,6 +110,7 @@ The app opens and closes a dialog with `open`. While the promise of `onOk` runs,
 - `ITable` has no expandable rows, only its first column can stay in place, and it sorts only in the table layout. A page of a table draws all its rows, so long data belongs in pages.
 - `ISelect` has no free tags. Dates and times are chosen and not typed.
 - `IActionBar` stands where the app puts it.
+- `ISlider` takes a `format` for the value over its handle, which a screen reader reads too, such as ``(value) => `${value} km` ``.
 
 ## License
 
