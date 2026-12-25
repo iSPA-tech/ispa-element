@@ -6,7 +6,7 @@
   Docs: https://element.ispa.io/components/tree
 -->
 <script setup lang="ts">
-import { allExpandableKeys, buildTree, checkInfo, flattenTree, toggleCheck, treeNavigate, type TreeFieldNames, type TreeKey, type TreeNode } from '@ispa-tech/element-core'
+import { allExpandableKeys, buildTree, checkInfo, flattenTree, recipeClasses, toggleCheck, treeNavigate, treeNodeFlags, treeNodeRecipe, type TreeFieldNames, type TreeKey, type TreeNode } from '@ispa-tech/element-core'
 import { computed, nextTick, ref, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 
@@ -156,20 +156,24 @@ function onKeydown(event: KeyboardEvent) {
 }
 
 // --- look
-const ROW = 'flex min-h-6 items-center rounded-md text-sm text-ink outline-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus'
 const lines = computed(() => props.showLine !== false)
-const rowClass = (node: TreeNode) => [ROW, props.blockNode ? ['w-full min-h-8', selectedSet.value.has(node.key) ? 'bg-primary-soft text-primary-ink' : 'hover:bg-surface-hover'] : 'w-fit max-w-full', node.disabled ? 'cursor-not-allowed text-ink-faint' : 'cursor-pointer']
-const titleClass = (node: TreeNode) => ['min-w-0 break-words rounded-md px-1 py-0.5', !props.blockNode && selectedSet.value.has(node.key) ? 'bg-primary-soft text-primary-ink' : null, !props.blockNode && !node.disabled ? 'hover:bg-surface-hover' : null]
 const ariaChecked = (node: TreeNode) => (checks.value.checked.has(node.key) ? 'true' : checks.value.half.has(node.key) ? 'mixed' : 'false')
+// The classes are the recipe's, shared with the compiled CSS.
+const views = computed(() =>
+  rows.value.map((row) => ({
+    ...row,
+    look: recipeClasses(treeNodeRecipe, treeNodeFlags({ block: props.blockNode, selected: selectedSet.value.has(row.node.key), disabled: row.node.disabled, lines: lines.value, ticked: ariaChecked(row.node) !== 'false', open: expandedSet.value.has(row.node.key) })),
+  })),
+)
 </script>
 
 <template>
   <div ref="root" class="i-tree" role="tree" :data-block="blockNode ? 'true' : undefined" @keydown="onKeydown">
     <div
-      v-for="row in rows"
+      v-for="row in views"
       :key="String(row.node.key)"
       role="treeitem"
-      :class="rowClass(row.node)"
+      :class="row.look.root"
       :data-key="String(row.node.key)"
       :aria-level="row.level + 1"
       :aria-setsize="row.setSize"
@@ -183,22 +187,21 @@ const ariaChecked = (node: TreeNode) => (checks.value.checked.has(node.key) ? 't
       @focusin="focusKey = row.node.key"
       @click="select(row.node, $event)"
     >
-      <span v-for="n in row.level" :key="n" class="ml-3 w-3 shrink-0 self-stretch" :class="lines ? 'border-l border-border' : null" data-part="indent" aria-hidden="true" />
-      <span class="flex size-6 shrink-0 items-center justify-center text-ink-faint" :data-leaf="canExpand(row.node) ? undefined : 'true'" data-part="switcher" @click.stop="toggle(row.node)">
-        <svg v-if="loadingKeys.includes(row.node.key)" class="size-3.5 animate-spin motion-reduce:animate-none" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" role="img" :aria-label="config.t('ispa.tree.loading', 'Loading')" data-part="loading"><path d="M10 2.5a7.5 7.5 0 1 0 7.5 7.5" /></svg>
-        <svg v-else-if="canExpand(row.node)" class="size-3.5 transition-transform duration-fast motion-reduce:transition-none" :class="expandedSet.has(row.node.key) ? 'rotate-90' : null" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5l5 5-5 5" /></svg>
+      <span v-for="n in row.level" :key="n" :class="row.look.parts.indent" data-part="indent" aria-hidden="true" />
+      <span :class="row.look.parts.switcher" :data-leaf="canExpand(row.node) ? undefined : 'true'" data-part="switcher" @click.stop="toggle(row.node)">
+        <svg v-if="loadingKeys.includes(row.node.key)" :class="row.look.parts.loading" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" role="img" :aria-label="config.t('ispa.tree.loading', 'Loading')" data-part="loading"><path d="M10 2.5a7.5 7.5 0 1 0 7.5 7.5" /></svg>
+        <svg v-else-if="canExpand(row.node)" :class="row.look.parts.chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5l5 5-5 5" /></svg>
       </span>
       <span
         v-if="checkable"
-        class="mr-1.5 flex size-4 shrink-0 items-center justify-center rounded-sm inset-ring"
-        :class="ariaChecked(row.node) === 'false' ? 'inset-ring-border-strong' : 'bg-primary text-on-primary inset-ring-primary'"
+        :class="row.look.parts.checkbox"
         data-part="checkbox"
         @click.stop="check(row.node, $event)"
       >
-        <svg v-if="ariaChecked(row.node) === 'true'" class="size-3" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9" /></svg>
-        <svg v-else-if="ariaChecked(row.node) === 'mixed'" class="size-3" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 10h10" /></svg>
+        <svg v-if="ariaChecked(row.node) === 'true'" :class="row.look.parts.mark" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9" /></svg>
+        <svg v-else-if="ariaChecked(row.node) === 'mixed'" :class="row.look.parts.mark" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 10h10" /></svg>
       </span>
-      <span :class="titleClass(row.node)" data-part="title"><slot name="title" v-bind="nodeInfo(row.node)">{{ row.node.title }}</slot></span>
+      <span :class="row.look.parts.title" data-part="title"><slot name="title" v-bind="nodeInfo(row.node)">{{ row.node.title }}</slot></span>
     </div>
   </div>
 </template>

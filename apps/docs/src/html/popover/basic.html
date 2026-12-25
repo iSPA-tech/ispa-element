@@ -1,0 +1,37 @@
+<div class="space-y-6 p-6">
+  <section class="space-y-2" aria-labelledby="popover-basic">
+    <h2 id="popover-basic" class="text-sm font-semibold">Hover, click and focus</h2>
+    <div class="flex flex-wrap items-center gap-3 pt-16">
+      <ispa-popover trigger="hover">
+        <button type="button" class="ispa-button ispa-button--default ispa-button--sm">Hover</button>
+        <div class="ispa-popover" popover="manual" role="dialog" aria-labelledby="columns-title">
+          <div id="columns-title" class="ispa-popover__title">Columns</div>
+          <div class="ispa-popover__content"><p>Choose which columns the table shows.</p></div>
+        </div>
+      </ispa-popover>
+      <!-- `popovertarget` is all the button needs; the tag places the panel. -->
+      <ispa-popover>
+        <button type="button" class="ispa-button ispa-button--default ispa-button--sm" popovertarget="filters">Click</button>
+        <div id="filters" class="ispa-popover" popover role="dialog" aria-labelledby="filters-title">
+          <div id="filters-title" class="ispa-popover__title">Filters</div>
+          <div class="ispa-popover__content space-y-2">
+            <p>Only posts that are published.</p>
+            <button type="button" class="ispa-button ispa-button--default ispa-button--xs" popovertarget="filters" popovertargetaction="hide">Close</button>
+          </div>
+        </div>
+      </ispa-popover>
+      <ispa-popover trigger="focus">
+        <span class="ispa-input ispa-input--base ispa-input--default" style="width: 192px">
+          <span class="ispa-input__field ispa-input__field--base ispa-input__field--default">
+            <input type="text" class="ispa-input__input" placeholder="Focus me" aria-label="Focus me">
+          </span>
+        </span>
+        <div class="ispa-popover" popover="manual" role="dialog" aria-label="Help"><div class="ispa-popover__content">Shown while the field has the focus.</div></div>
+      </ispa-popover>
+      <span class="text-sm text-ink-muted" data-testid="state">closed</span>
+    </div>
+  </section>
+</div>
+<script>
+  document.getElementById('filters').addEventListener('toggle', (event) => (document.querySelector('[data-testid="state"]').textContent = event.newState))
+</script>

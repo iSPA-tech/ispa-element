@@ -1,0 +1,27 @@
+<div class="max-w-xl space-y-6 p-6">
+  <section class="space-y-2" aria-labelledby="sl-scale">
+    <h2 id="sl-scale" class="text-sm font-semibold">A scale from 1 to 5</h2>
+    <ispa-slider data-gate-target><input type="range" min="1" max="5" value="3" aria-labelledby="sl-scale" data-testid="scale"></ispa-slider>
+    <p class="text-sm text-ink-muted" data-testid="scale-value">Answer: 3</p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="sl-volume">
+    <h2 id="sl-volume" class="text-sm font-semibold">Steps of 10, and afterChange</h2>
+    <ispa-slider data-gate-target><input type="range" step="10" value="40" aria-labelledby="sl-volume" data-testid="volume"></ispa-slider>
+    <p class="text-sm text-ink-muted" data-testid="volume-value">Volume: 40</p>
+    <p class="text-sm text-ink-muted" data-testid="volume-done">Finished at:</p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="sl-off">
+    <h2 id="sl-off" class="text-sm font-semibold">Disabled</h2>
+    <ispa-slider data-gate-target><input type="range" value="70" disabled aria-labelledby="sl-off" data-testid="off"></ispa-slider>
+  </section>
+</div>
+<script>
+  const say = (id, text) => { document.querySelector(`[data-testid="${id}"]`).textContent = text }
+  document.addEventListener('input', ({ target }) => {
+    if (target.dataset.testid === 'scale') say('scale-value', `Answer: ${target.value}`)
+    if (target.dataset.testid === 'volume') say('volume-value', `Volume: ${target.value}`)
+  })
+  document.addEventListener('change', ({ target }) => target.dataset.testid === 'volume' && say('volume-done', `Finished at: ${target.value}`))
+</script>

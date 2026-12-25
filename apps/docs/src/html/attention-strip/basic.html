@@ -1,0 +1,73 @@
+<div class="space-y-4 p-6">
+  <section aria-labelledby="attention-strip-0" data-gate-target class="ispa-attention-strip">
+    <header class="ispa-attention-strip__header">
+      <span id="attention-strip-0" class="ispa-attention-strip__title">Needs attention</span>
+      <span class="ispa-attention-strip__total">5</span>
+    </header>
+    <div role="list" class="ispa-attention-strip__list">
+      <div role="listitem" class="ispa-attention-strip__row">
+        <span class="ispa-attention-strip__count ispa-attention-strip__count--danger">!</span>
+        <div class="ispa-attention-strip__body">
+          <div class="ispa-attention-strip__label">Backups failing</div>
+          <div class="ispa-attention-strip__description">The last successful backup is three days old.</div>
+        </div>
+        <a href="/?example=stat-tile/basic" class="ispa-attention-strip__action ispa-attention-strip__action--primary ispa-attention-strip__action--pressable">Check backups</a>
+      </div>
+      <div role="listitem" class="ispa-attention-strip__row">
+        <span class="ispa-attention-strip__count ispa-attention-strip__count--warning">27</span>
+        <div class="ispa-attention-strip__body"><div class="ispa-attention-strip__label">Orders in progress</div></div>
+        <a href="/?example=stat-tile/strip" class="ispa-attention-strip__action ispa-attention-strip__action--secondary ispa-attention-strip__action--pressable">Open orders</a>
+      </div>
+      <div role="listitem" class="ispa-attention-strip__row">
+        <span class="ispa-attention-strip__count ispa-attention-strip__count--warning">12</span>
+        <div class="ispa-attention-strip__body"><div class="ispa-attention-strip__label">Posts awaiting review</div></div>
+        <a href="/?example=button/variants" class="ispa-attention-strip__action ispa-attention-strip__action--secondary ispa-attention-strip__action--pressable">Handle</a>
+      </div>
+      <div role="listitem" class="ispa-attention-strip__row">
+        <span class="ispa-attention-strip__count ispa-attention-strip__count--warning">4</span>
+        <div class="ispa-attention-strip__body"><div class="ispa-attention-strip__label">Comments awaiting review</div></div>
+        <a href="/?example=count/countup" class="ispa-attention-strip__action ispa-attention-strip__action--secondary ispa-attention-strip__action--pressable">Handle</a>
+      </div>
+      <div role="listitem" class="ispa-attention-strip__row">
+        <span class="ispa-attention-strip__count ispa-attention-strip__count--warning">2</span>
+        <div class="ispa-attention-strip__body"><div class="ispa-attention-strip__label">Tokens never expire</div></div>
+        <a href="/?example=icon/basic" class="ispa-attention-strip__action ispa-attention-strip__action--secondary ispa-attention-strip__action--pressable">Handle</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="attention-max">
+    <h2 id="attention-max" class="text-sm font-semibold">Capped at two rows with max</h2>
+    <section aria-labelledby="attention-strip-1" data-gate-target class="ispa-attention-strip">
+      <header class="ispa-attention-strip__header">
+        <span id="attention-strip-1" class="ispa-attention-strip__title">Needs attention</span>
+        <span class="ispa-attention-strip__total">2</span>
+      </header>
+      <div role="list" class="ispa-attention-strip__list">
+        <div role="listitem" class="ispa-attention-strip__row">
+          <span class="ispa-attention-strip__count ispa-attention-strip__count--danger">!</span>
+          <div class="ispa-attention-strip__body">
+            <div class="ispa-attention-strip__label">Backups failing</div>
+            <div class="ispa-attention-strip__description">The last successful backup is three days old.</div>
+          </div>
+          <a href="/?example=stat-tile/basic" class="ispa-attention-strip__action ispa-attention-strip__action--primary ispa-attention-strip__action--pressable">Check backups</a>
+        </div>
+        <div role="listitem" class="ispa-attention-strip__row">
+          <span class="ispa-attention-strip__count ispa-attention-strip__count--warning">27</span>
+          <div class="ispa-attention-strip__body"><div class="ispa-attention-strip__label">Orders in progress</div></div>
+          <a href="/?example=stat-tile/strip" class="ispa-attention-strip__action ispa-attention-strip__action--secondary ispa-attention-strip__action--pressable">Open orders</a>
+        </div>
+      </div>
+    </section>
+  </section>
+  <button type="button" class="ispa-button ispa-button--default ispa-button--sm">Handle everything</button>
+</div>
+<script>
+  // A panel without items goes away.
+  const strip = document.querySelector('.ispa-attention-strip')
+  const button = document.querySelector('.ispa-button')
+  button.addEventListener('click', () => {
+    strip.hidden = !strip.hidden
+    button.textContent = strip.hidden ? 'Bring the items back' : 'Handle everything'
+  })
+</script>

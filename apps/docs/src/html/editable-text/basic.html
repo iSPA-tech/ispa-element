@@ -1,0 +1,20 @@
+<div class="grid max-w-md gap-8 p-6">
+  <div>
+    <p class="text-xs font-medium text-ink-muted">Project</p>
+    <ispa-editable-text id="project" class="ispa-editable-text text-lg font-semibold text-ink" style="font-size: 18px; line-height: 28px; font-weight: 600; color: var(--color-ink)" data-gate-target>
+      <input class="ispa-editable-text__input" type="text" name="project" value="Spring campaign" aria-label="Project name" required>
+    </ispa-editable-text>
+  </div>
+  <div>
+    <p class="text-xs font-medium text-ink-muted">Title with no save step</p>
+    <ispa-editable-text class="ispa-editable-text text-xl font-semibold text-ink" as="h2">
+      <input class="ispa-editable-text__input" type="text" name="title" placeholder="Untitled page" aria-label="Page title" required>
+    </ispa-editable-text>
+  </div>
+</div>
+<script>
+  // A save that takes a moment, and refuses a name that contains "taken".
+  document.getElementById('project').addEventListener('ispa:save', ({ detail }) => {
+    detail.wait(new Promise((resolve) => setTimeout(() => resolve(detail.value.includes('taken') ? 'That name is already taken' : ''), 400)))
+  })
+</script>

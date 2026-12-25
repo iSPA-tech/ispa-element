@@ -6,7 +6,7 @@
   Docs: https://element.ispa.io/components/time-range-picker
 -->
 <script setup lang="ts">
-import { formatDate, parseDate } from '@ispa-tech/element-core'
+import { formatDate, parseDate, recipeClasses, timeRangePickerRecipe } from '@ispa-tech/element-core'
 import { computed, nextTick, ref, watch, type PropType } from 'vue'
 import { NATIVE_CONTROL_RESET } from '../control-size'
 import { readDate, writeDate } from '../pickers/date-value'
@@ -155,7 +155,8 @@ const clear = () => {
 
 const state = computed(() => props.status || field.status())
 const placeholderOf = (i: 0 | 1) => props.placeholder[i] || t(i === 0 ? 'ispa.timepicker.start' : 'ispa.timepicker.end', i === 0 ? 'Start time' : 'End time')
-const BUTTON = 'min-h-7 cursor-pointer rounded-md px-2 text-sm outline-none focus-visible:outline-2 focus-visible:outline-focus'
+const look = recipeClasses(timeRangePickerRecipe).parts
+const WIDTH = recipeClasses(timeRangePickerRecipe, { sized: true }).root
 const INPUT = 'h-full min-w-0 flex-1 bg-transparent p-0 text-inherit outline-none placeholder:text-ink-faint disabled:cursor-not-allowed'
 defineExpose({ focus: () => inputs.value[0]?.focus(), blur: () => inputs.value.forEach((el) => el.blur()), open: () => setOpen(true, 0), close: () => setOpen(false) })
 </script>
@@ -169,7 +170,7 @@ defineExpose({ focus: () => inputs.value[0]?.focus(), blur: () => inputs.value.f
     :page-class="rootAttrs.class"
     :class="rootAttrs.class"
     :style="rootAttrs.style"
-    width="w-60"
+    :width="WIDTH"
     icon="clock"
     :can-clear="allowClear && hasValue && !allDisabled"
     :clear-label="t('ispa.timepicker.clear', 'Clear')"
@@ -181,14 +182,14 @@ defineExpose({ focus: () => inputs.value[0]?.focus(), blur: () => inputs.value.f
   >
     <template #default="{ panelId }">
       <template v-for="i in [0, 1] as const" :key="i">
-        <span v-if="i === 1" class="flex shrink-0 items-center text-ink-faint" aria-hidden="true" data-part="separator">
+        <span v-if="i === 1" :class="look.separator" aria-hidden="true" data-part="separator">
           <template v-if="separator">{{ separator }}</template>
-          <svg v-else class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h14M12 5l5 5-5 5" /></svg>
+          <svg v-else :class="look.arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h14M12 5l5 5-5 5" /></svg>
         </span>
         <input
           :ref="(el) => (inputs[i] = el as HTMLInputElement)"
           :id="i === 0 ? field.id() : undefined"
-          :class="[INPUT, NATIVE_CONTROL_RESET, isOpen && active === i ? 'font-semibold' : null]"
+          :class="[INPUT, NATIVE_CONTROL_RESET, isOpen && active === i ? look.current : null]"
           v-bind="i === 0 ? inputAttrs : {}"
           v-model="texts[i]"
           type="text"
@@ -211,10 +212,10 @@ defineExpose({ focus: () => inputs.value[0]?.focus(), blur: () => inputs.value.f
     </template>
     <template v-if="$slots.suffixIcon" #suffix><slot name="suffixIcon" /></template>
     <template #panel>
-      <div v-if="ready" class="flex flex-col">
+      <div v-if="ready" :class="look.body">
         <TimePanel ref="panel" :value="pending[active]" :format="format" :use12-hours="use12Hours" :hour-step="hourStep" :minute-step="minuteStep" :second-step="secondStep" @change="changeTime" />
-        <div class="mt-2 flex items-center justify-end border-t border-border pt-2" data-part="footer">
-          <button type="button" :class="[BUTTON, 'bg-primary text-on-primary hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50']" :disabled="!pending[active]" data-part="ok" @click="confirm">{{ t('ispa.datepicker.ok', 'OK') }}</button>
+        <div :class="look.footer" data-part="footer">
+          <button type="button" :class="look.ok" :disabled="!pending[active]" data-part="ok" @click="confirm">{{ t('ispa.datepicker.ok', 'OK') }}</button>
         </div>
       </div>
     </template>

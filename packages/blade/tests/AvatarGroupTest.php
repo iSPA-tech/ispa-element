@@ -24,7 +24,7 @@ class AvatarGroupTest extends TestCase
 
         $this->assertSame('group', $root->getAttribute('role'));
         $this->assertSame('Assignees', $root->getAttribute('aria-label'));
-        $this->assertStringContainsString('-space-x-2', $root->getAttribute('class'));
+        $this->assertStringContainsString('-space-x-1', $root->getAttribute('class'));
         $this->assertStringContainsString('*:ring-surface', $root->getAttribute('class'));
         $this->assertSame(5, $dom->query('//*[contains(@class, "i-avatar ")]')->length);
         $this->assertSame('+2', trim($dom->query('//*[@data-part="more"]')->item(0)->textContent));
@@ -62,6 +62,15 @@ class AvatarGroupTest extends TestCase
         $this->assertSame(0, $all->query('//*[@data-part="more"]')->length);
         $none = $this->dom($this->render('<x-ispa::avatar-group :items="$items" :max="0" />', ['items' => $this->people()]));
         $this->assertSame('+6', trim($none->query('//*[@data-part="more"]')->item(0)->textContent));
+    }
+
+    public function test_avatars_overlap_less_where_the_letters_have_less_room(): void
+    {
+        foreach (['small' => '-space-x-0.5', 'default' => '-space-x-1', 'large' => '-space-x-1', 'huge' => '-space-x-1', '72' => '-space-x-[0.17em]'] as $size => $overlap) {
+            $classes = explode(' ', $this->root($this->render('<x-ispa::avatar-group :items="$items" :size="$size" />', ['items' => $this->people(), 'size' => $size]))->getAttribute('class'));
+            $this->assertSame([$overlap], array_values(array_filter($classes, fn ($class) => str_starts_with($class, '-space-x'))), (string) $size);
+            $this->assertContains('**:data-[part=fallback]:text-[0.85em]', $classes);
+        }
     }
 
     public function test_the_size_goes_to_every_avatar_and_avatars_in_the_slot_are_kept(): void

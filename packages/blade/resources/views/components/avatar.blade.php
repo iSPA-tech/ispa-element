@@ -23,7 +23,7 @@
     $hasImage = filled($src);
 @endphp
 <span {{ $attributes->class([
-    'i-avatar relative inline-flex shrink-0 items-center justify-center overflow-hidden bg-surface-sunken align-middle text-ink-muted select-none',
+    'i-avatar relative inline-flex shrink-0 items-center justify-center overflow-hidden bg-avatar align-middle text-ink-muted select-none',
     $sizeClass,
     $shape === 'square' ? 'rounded-lg' : 'rounded-full',
 ]) }} @if ($sizeStyle) style="{{ $sizeStyle }}" @endif data-shape="{{ $shape === 'square' ? 'square' : 'circle' }}">

@@ -6,10 +6,7 @@
   Docs: https://element.ispa.io/components/drawer
 -->
 <script setup lang="ts">
-// Footprints: header padding 16px 24px with a bottom border, title 16px/600 line height 1.5, the close
-// button before the title with 12px after it, body padding 24px, footer padding 8px 16px with a top border, 378px
-// wide (or high). The dark area is black at 45%, in both themes.
-import { DRAWER_FROM, MODAL_MASK } from '../expressive-classes'
+import { drawerRecipe, recipeClasses, recipeValue } from '@ispa-tech/element-core'
 import { computed, onUpdated, ref, shallowRef, useId, useSlots, watch, watchPostEffect, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { applyImportant, cssLength, useModalDialog } from '../composables/modal-dialog'
@@ -74,15 +71,9 @@ const { setDialog, onCancel, onMousedown, onClick } = useModalDialog({
   },
 })
 
-const sideways = computed(() => props.placement === 'left' || props.placement === 'right')
-// Literal class names so the Tailwind scanner finds them. An unknown placement is the right edge.
-const PLACEMENT: Record<string, string> = {
-  right: 'ml-auto h-full',
-  left: 'mr-auto h-full',
-  top: 'mb-auto w-full',
-  bottom: 'mt-auto w-full',
-}
-const placementClass = computed(() => [PLACEMENT[props.placement] ?? PLACEMENT.right, DRAWER_FROM[props.placement] ?? DRAWER_FROM.right])
+// An unknown placement is the right edge.
+const sideways = computed(() => ['left', 'right'].includes(recipeValue(drawerRecipe, 'placement', props.placement)))
+const classes = computed(() => recipeClasses(drawerRecipe, { placement: props.placement }))
 
 const root = shallowRef<HTMLElement | null>(null)
 const setRoot = (el: unknown) => {
@@ -105,7 +96,7 @@ const setPanel = (el: unknown) => {
 function applySize() {
   const el = panel.value
   if (!el) return
-  if (sideways.value || !(props.placement in PLACEMENT)) {
+  if (sideways.value) {
     el.style.setProperty('width', cssLength(props.width), 'important')
     el.style.removeProperty('height')
   } else {
@@ -144,39 +135,39 @@ const hasFooter = computed(() => Boolean(props.footer) || Boolean(slots.footer))
     <dialog
       v-if="built"
       :ref="setRoot"
-      class="i-drawer fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden bg-black/45 p-0 text-ink open:animate-fade-in"
-      :class="[MODAL_MASK, rootClassName]"
+      class="i-drawer"
+      :class="[classes.root, rootClassName]"
       data-part="root"
       :aria-labelledby="hasTitle ? titleId : undefined"
       @cancel="onCancel"
       @mousedown="onMousedown"
       @click="onClick"
     >
-      <div class="flex size-full" data-mask data-part="wrap">
+      <div :class="classes.parts.wrap" data-mask data-part="wrap">
         <div
           :ref="setPanel"
-          class="i-drawer__panel flex max-h-full max-w-full min-h-0 min-w-0 flex-col bg-surface text-sm leading-[1.5715] text-ink shadow-lg"
-          :class="placementClass"
+          class="i-drawer__panel"
+          :class="classes.parts.panel"
           data-part="panel"
         >
-          <div v-if="hasHeader" :ref="setHeader" class="flex shrink-0 items-center border-b border-border px-6 py-4" data-part="header">
+          <div v-if="hasHeader" :ref="setHeader" :class="classes.parts.header" data-part="header">
             <button
               v-if="closable"
               type="button"
-              class="me-3 flex size-6 shrink-0 items-center justify-center rounded-sm text-ink-muted transition-colors duration-fast ease-standard hover:bg-surface-sunken hover:text-ink motion-reduce:transition-none"
+              :class="classes.parts.close"
               :aria-label="config.t('ispa.drawer.close', 'Close')"
               data-part="close"
               @click="close($event)"
             >
-              <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" :d="CLOSE_ICON" /></svg>
+              <svg :class="classes.parts['close-icon']" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" :d="CLOSE_ICON" /></svg>
             </button>
-            <h2 v-if="hasTitle" :id="titleId" class="m-0 min-w-0 flex-1 text-base leading-normal font-semibold wrap-break-word text-ink" data-part="title">
+            <h2 v-if="hasTitle" :id="titleId" :class="classes.parts.title" data-part="title">
               <slot name="title">{{ title }}</slot>
             </h2>
-            <div v-if="hasExtra" class="ms-auto shrink-0" data-part="extra"><slot name="extra" /></div>
+            <div v-if="hasExtra" :class="classes.parts.extra" data-part="extra"><slot name="extra" /></div>
           </div>
-          <div v-if="bodyOn" :ref="setBody" class="min-h-0 flex-1 overflow-auto p-6 wrap-break-word" data-part="body"><slot /></div>
-          <div v-if="hasFooter" class="shrink-0 border-t border-border px-4 py-2" data-part="footer"><slot name="footer">{{ footer }}</slot></div>
+          <div v-if="bodyOn" :ref="setBody" :class="classes.parts.body" data-part="body"><slot /></div>
+          <div v-if="hasFooter" :class="classes.parts.footer" data-part="footer"><slot name="footer">{{ footer }}</slot></div>
         </div>
       </div>
     </dialog>

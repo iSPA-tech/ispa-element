@@ -6,10 +6,10 @@
   Docs: https://element.ispa.io/components/input
 -->
 <script setup lang="ts">
-import { suggestEmailDomain } from '@ispa-tech/element-core'
+import { inputRecipe, recipeClasses, suggestEmailDomain } from '@ispa-tech/element-core'
 import { computed, nextTick, ref, useAttrs, useSlots, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
-import { CONTROL_HEIGHT, controlSize, FIELD_BOX, FIELD_DISABLED, FIELD_PADDING, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, fieldWidth, NATIVE_CONTROL_RESET } from '../control-size'
+import { CONTROL_HEIGHT, controlSize, FIELD_DISABLED, FIELD_PADDING, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, fieldWidth } from '../control-size'
 import { useFormField } from '../form-field'
 import { CLOSE_ICON } from '../icons'
 import { countGraphemes } from '../text'
@@ -63,6 +63,8 @@ watch(
   },
 )
 
+// The parts without a size and a tone: those depend on what is attached, and are added below.
+const { root: ROOT, parts: PART } = recipeClasses(inputRecipe, { size: false, tone: false })
 const size = computed(() => controlSize(props.size))
 const isPassword = computed(() => props.type === 'password')
 const isSearch = computed(() => props.type === 'search')
@@ -119,7 +121,6 @@ const radius = computed(() => {
   if (hasAfter.value) return `${r} rounded-r-none`
   return r
 })
-const ADDON = 'flex shrink-0 items-center bg-surface-sunken text-ink-muted inset-ring inset-ring-border-strong'
 
 // While an input method composes (Vietnamese Telex, Chinese pinyin), the text in the field is not final.
 let composing = false
@@ -186,22 +187,20 @@ defineExpose({
 </script>
 
 <template>
-  <span class="i-input inline-flex min-w-0 items-stretch align-middle" :class="[suggesting ? SUGGEST_ROW[size] : CONTROL_HEIGHT[size], FIELD_TEXT[size], fieldWidth(rootAttrs.class, 'w-full'), rootAttrs.class]" :style="rootAttrs.style" :data-size="size">
-    <span v-if="hasBefore" class="-mr-px rounded-l-lg" :class="[ADDON, FIELD_PADDING[size]]" data-part="addon-before">
+  <span class="i-input" :class="[ROOT, suggesting ? SUGGEST_ROW[size] : CONTROL_HEIGHT[size], FIELD_TEXT[size], fieldWidth(rootAttrs.class, 'w-full'), rootAttrs.class]" :style="rootAttrs.style" :data-size="size">
+    <span v-if="hasBefore" :class="[PART['addon-before'], FIELD_PADDING[size]]" data-part="addon-before">
       <slot name="addonBefore">{{ addonBefore }}</slot>
     </span>
     <span
-      class="relative flex min-w-0 flex-1 items-center gap-1.5"
-      :class="[FIELD_BOX, FIELD_PADDING[size], radius, tone, disabled ? FIELD_DISABLED : null]"
+      :class="[PART.field, 'inset-ring', FIELD_PADDING[size], radius, tone, disabled ? FIELD_DISABLED : null]"
       data-part="field"
       data-focus-ring
     >
-      <span v-if="$slots.prefix" class="flex shrink-0 items-center text-ink-muted" data-part="prefix"><slot name="prefix" /></span>
+      <span v-if="$slots.prefix" :class="PART.prefix" data-part="prefix"><slot name="prefix" /></span>
       <input
         :id="field.id()"
         ref="input"
-        class="h-full min-w-0 flex-1 bg-transparent p-0 text-inherit outline-none placeholder:text-ink-faint disabled:cursor-not-allowed"
-        :class="NATIVE_CONTROL_RESET"
+        :class="PART.input"
         v-bind="inputAttrs"
         :type="nativeType"
         :value="text"
@@ -223,20 +222,20 @@ defineExpose({
         v-if="canClear"
         type="button"
         tabindex="-1"
-        class="relative flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-faint before:absolute before:-inset-1 hover:text-ink-muted"
+        :class="PART.clear"
         :aria-label="config.t('ispa.input.clear', 'Clear')"
         data-part="clear"
         @mousedown.prevent
         @click="clear"
       >
-        <svg class="size-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path :d="CLOSE_ICON" /></svg>
+        <svg :class="PART['clear-icon']" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path :d="CLOSE_ICON" /></svg>
       </button>
-      <span v-if="showCount" class="shrink-0 text-xs text-ink-faint tabular-nums" data-part="count">{{ count }}</span>
-      <span v-if="$slots.suffix" class="flex shrink-0 items-center text-ink-muted" data-part="suffix"><slot name="suffix" /></span>
+      <span v-if="showCount" :class="PART.count" data-part="count">{{ count }}</span>
+      <span v-if="$slots.suffix" :class="PART.suffix" data-part="suffix"><slot name="suffix" /></span>
       <button
         v-if="isPassword && visibilityToggle"
         type="button"
-        class="relative flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-ink-faint before:absolute before:-inset-1 hover:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:cursor-not-allowed"
+        :class="PART.visibility"
         :disabled="disabled"
         :aria-label="config.t('ispa.input.show_password', 'Show password')"
         :aria-pressed="visible ? 'true' : 'false'"
@@ -244,28 +243,28 @@ defineExpose({
         @mousedown.prevent
         @click="toggleVisible"
       >
-        <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg :class="PART['visibility-icon']" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z" />
           <circle cx="10" cy="10" r="2.25" />
           <path v-if="!visible" d="M3.5 3.5l13 13" />
         </svg>
       </button>
     </span>
-    <span v-if="$slots.addonAfter || addonAfter" class="-ml-px rounded-r-lg" :class="[ADDON, FIELD_PADDING[size]]" data-part="addon-after">
+    <span v-if="$slots.addonAfter || addonAfter" :class="[PART['addon-after'], FIELD_PADDING[size]]" data-part="addon-after">
       <slot name="addonAfter">{{ addonAfter }}</slot>
     </span>
     <button
       v-else-if="isSearch"
       type="button"
       tabindex="-1"
-      class="-ml-px flex aspect-square h-full shrink-0 cursor-pointer items-center justify-center rounded-r-lg bg-surface text-ink-muted inset-ring inset-ring-border-strong hover:text-primary-ink hover:inset-ring-primary disabled:cursor-not-allowed disabled:bg-surface-sunken disabled:text-ink-faint"
+      :class="PART.search"
       :disabled="disabled"
       :aria-label="config.t('ispa.input.search', 'Search')"
       data-part="search"
       @mousedown.prevent
       @click="emit('search', text, $event)"
     >
-      <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+      <svg :class="PART['search-icon']" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
         <circle cx="9" cy="9" r="5.25" />
         <path d="M13 13l4 4" />
       </svg>

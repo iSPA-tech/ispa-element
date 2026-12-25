@@ -1,0 +1,63 @@
+{
+  "name": "@ispa-tech/element-svelte",
+  "version": "2026.12.12",
+  "description": "iSPA Element for Svelte 5: components with compiled CSS that render on the server, with bindings for every value.",
+  "keywords": [
+    "svelte",
+    "sveltekit"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css",
+    "**/base.*"
+  ],
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "svelte": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "svelte": "./dist/index.js",
+        "default": "./dist/index.js"
+      }
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iSPA-tech/ispa-element.git",
+    "directory": "packages/svelte"
+  },
+  "scripts": {
+    "build": "svelte-package --input src",
+    "test": "vitest run",
+    "lint": "svelte-check --tsconfig ./tsconfig.json"
+  },
+  "dependencies": {
+    "@ispa-tech/element-core": "workspace:*",
+    "@ispa-tech/element-css": "workspace:*",
+    "@ispa-tech/element-html": "workspace:*"
+  },
+  "peerDependencies": {
+    "svelte": "^5.57.1"
+  },
+  "devDependencies": {
+    "@sveltejs/package": "^2.5.8",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@types/node": "^24.0.0",
+    "jsdom": "^27.0.0",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.2"
+  }
+}

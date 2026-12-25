@@ -1,0 +1,28 @@
+---
+/*
+ * What it does: Two times of the day, as a start and an end.
+ * Docs: https://element.ispa.io/components/time-range-picker
+ */
+import '../base.ts'
+// The script draws the panel: `pickerPanelRecipe`, `pickerTimeRecipe`, `pickerOptionRecipe`, and the buttons of `datePickerRecipe`.
+import '@ispa-tech/element-css/picker-panel.css'
+import '@ispa-tech/element-css/picker-time.css'
+import '@ispa-tech/element-css/picker-option.css'
+import '@ispa-tech/element-css/date-picker.css'
+import '@ispa-tech/element-css/time-range-picker.css'
+import { bemClasses, timeRangePickerRecipe } from '@ispa-tech/element-core'
+import { textOf } from '../page.ts'
+import PickerField, { type PickerProps } from '../picker-field.astro'
+
+/** `class` and `style` go to the root; every other attribute goes to both inputs, `id` to the first. `step` is in seconds. */
+interface Props extends PickerProps {
+  /** The names of the two inputs. */
+  'aria-label'?: [string, string]
+  placeholder?: [string, string]
+  /** Both ends, or one of them. */
+  disabled?: boolean | [boolean, boolean]
+}
+const { root, parts } = bemClasses(timeRangePickerRecipe, { sized: !(Astro.props.class || Astro.props.style) })
+const names: [string, string] = [textOf(Astro, 'ispa.timepicker.start', 'Start time'), textOf(Astro, 'ispa.timepicker.end', 'End time')]
+---
+<PickerField {...Astro.props} type="time" icon="clock" extraClass={root} range={{ separator: parts.separator!, arrow: parts.arrow!, names }} />

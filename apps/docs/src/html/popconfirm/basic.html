@@ -1,0 +1,45 @@
+<div class="space-y-6 p-6">
+  <section class="space-y-2" aria-labelledby="popconfirm-basic">
+    <h2 id="popconfirm-basic" class="text-sm font-semibold">Confirm beside the button</h2>
+    <p class="text-sm text-ink-muted">The focus moves to OK, so Enter confirms. Escape closes and returns the focus.</p>
+    <ul class="space-y-2 pt-16">
+      <li class="flex items-center gap-3">
+        <span class="ispa-badge ispa-badge--primary ispa-badge--md" data-gate-target>Featured</span>
+        <ispa-popconfirm question="Delete the tag “Featured”?" description="Posts keep their other tags." ok-text="Delete" cancel-text="Keep" danger>
+          <button type="button" class="ispa-button ispa-button--danger ispa-button--sm" aria-label="Delete Featured" data-tag="Featured">Delete</button>
+        </ispa-popconfirm>
+      </li>
+      <li class="flex items-center gap-3">
+        <span class="ispa-badge ispa-badge--primary ispa-badge--md" data-gate-target>Liturgy</span>
+        <ispa-popconfirm question="Delete the tag “Liturgy”?" description="Posts keep their other tags." ok-text="Delete" cancel-text="Keep" danger>
+          <button type="button" class="ispa-button ispa-button--danger ispa-button--sm" aria-label="Delete Liturgy" data-tag="Liturgy">Delete</button>
+        </ispa-popconfirm>
+      </li>
+      <li class="flex items-center gap-3">
+        <span class="ispa-badge ispa-badge--primary ispa-badge--md" data-gate-target>Youth</span>
+        <ispa-popconfirm question="Delete the tag “Youth”?" description="Posts keep their other tags." ok-text="Delete" cancel-text="Keep" danger>
+          <button type="button" class="ispa-button ispa-button--danger ispa-button--sm" aria-label="Delete Youth" data-tag="Youth">Delete</button>
+        </ispa-popconfirm>
+      </li>
+    </ul>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="popconfirm-async">
+    <h2 id="popconfirm-async" class="text-sm font-semibold">A promise keeps OK busy; disabled opens nothing</h2>
+    <div class="flex flex-wrap gap-3">
+      <ispa-popconfirm id="rotate" question="Rotate the gateway secret?" placement="bottom-start"><button type="button" class="ispa-button ispa-button--default ispa-button--sm">Rotate secret</button></ispa-popconfirm>
+      <ispa-popconfirm question="Never asked" disabled><button type="button" class="ispa-button ispa-button--default ispa-button--sm" id="run">Run without asking</button></ispa-popconfirm>
+    </div>
+    <p class="text-sm text-ink-muted" data-testid="log">Last answer: Nothing yet</p>
+  </section>
+</div>
+<script>
+  const log = (text) => { document.querySelector('[data-testid="log"]').textContent = `Last answer: ${text}` }
+  // The button is heard only after the question was answered with yes.
+  for (const button of document.querySelectorAll('[data-tag]')) {
+    button.addEventListener('click', () => { button.closest('li').remove(); log(`Deleted ${button.dataset.tag}`) })
+    button.parentElement.addEventListener('ispa:cancel', () => log(`Kept ${button.dataset.tag}`))
+  }
+  document.getElementById('rotate').addEventListener('ispa:confirm', ({ detail }) => detail.wait(new Promise((done) => setTimeout(done, 600)).then(() => log('Secret rotated'))))
+  document.getElementById('run').addEventListener('click', () => log('Ran without asking'))
+</script>

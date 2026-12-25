@@ -6,6 +6,7 @@
   Docs: https://element.ispa.io/components/toggle-button
 -->
 <script setup lang="ts">
+import { recipeClasses, toggleButtonRecipe } from '@ispa-tech/element-core'
 import { computed, onBeforeUnmount, ref, watch, type PropType } from 'vue'
 import IButton from './i-button.vue'
 
@@ -55,7 +56,7 @@ let timer: ReturnType<typeof setTimeout> | null = null
 onBeforeUnmount(() => timer && clearTimeout(timer))
 
 const path = computed(() => PATHS[props.icon] ?? PATHS.heart)
-const tone = computed(() => (props.icon === 'heart' ? 'aria-pressed:text-danger-ink' : 'aria-pressed:text-primary-ink'))
+const look = computed(() => recipeClasses(toggleButtonRecipe, { tone: props.icon === 'heart' ? 'danger' : 'primary', busy: props.loading }))
 
 function onClick() {
   if (props.loading) return
@@ -71,7 +72,7 @@ function onClick() {
 <template>
   <IButton
     class="i-toggle-button group"
-    :class="[tone, loading ? 'cursor-progress opacity-70' : '']"
+    :class="look.root"
     :size="size"
     :aria-pressed="state ? 'true' : 'false'"
     :aria-busy="loading ? 'true' : undefined"
@@ -79,9 +80,9 @@ function onClick() {
     @click="onClick"
   >
     <template #icon>
-      <span class="relative grid size-4 place-items-center" aria-hidden="true" data-part="icon">
+      <span :class="look.parts.icon" aria-hidden="true" data-part="icon">
         <svg
-          class="size-4 fill-transparent group-aria-pressed:fill-current expressive:motion-safe:group-data-[burst=true]:animate-toggle-pop"
+          :class="look.parts.glyph"
           viewBox="0 0 24 24"
           stroke="currentColor"
           stroke-width="1.75"
@@ -93,12 +94,12 @@ function onClick() {
         <span
           v-for="(dot, index) in DOTS"
           :key="index"
-          :class="['pointer-events-none absolute top-1/2 left-1/2 -mt-0.5 -ml-0.5 size-1 rounded-full bg-current opacity-0 expressive:motion-safe:group-data-[burst=true]:animate-toggle-burst', dot]"
+          :class="[look.parts.burst, dot]"
           data-part="burst"
         />
       </span>
     </template>
-    <span data-part="label">{{ label }}</span>
-    <span v-if="count !== null" class="min-w-[3ch] text-start tabular-nums" data-part="count">{{ count }}</span>
+    <span :class="look.parts.label || undefined" data-part="label">{{ label }}</span>
+    <span v-if="count !== null" :class="look.parts.count" data-part="count">{{ count }}</span>
   </IButton>
 </template>

@@ -1,0 +1,24 @@
+# @ispa-tech/element-svelte
+
+## 2026.12.12
+
+### Minor Changes
+
+- 4b5063a: New package: the components for Svelte 5. They render on the server, bind every value a person can change, and bring their stylesheets to the pages that use them. It has every component of the React package.
+
+### Patch Changes
+
+- Updated dependencies [b71a052]
+- Updated dependencies [94d7a0c]
+- Updated dependencies [7d80a5b]
+- Updated dependencies [3f00311]
+- Updated dependencies [0087440]
+- Updated dependencies [11f3657]
+- Updated dependencies [f3f8635]
+- Updated dependencies [971b4af]
+- Updated dependencies [621ab27]
+- Updated dependencies [c1fada4]
+- Updated dependencies [10c5f46]
+  - @ispa-tech/element-core@2026.12.12
+  - @ispa-tech/element-css@2026.12.12
+  - @ispa-tech/element-html@2026.12.12

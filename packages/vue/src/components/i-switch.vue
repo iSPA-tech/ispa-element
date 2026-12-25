@@ -6,6 +6,7 @@
   Docs: https://element.ispa.io/components/switch
 -->
 <script setup lang="ts">
+import { recipeClasses, switchRecipe } from '@ispa-tech/element-core'
 import { computed, useAttrs, useId, type PropType } from 'vue'
 import { useFormField } from '../form-field'
 
@@ -48,31 +49,26 @@ const field = useFormField()
 const id = useId()
 const ids = { control: `${id}-control`, title: `${id}-title`, desc: `${id}-desc`, label: `${id}-label` }
 
-// Literal class names so the Tailwind scanner finds them: track fill, and icon colour on the white knob.
-const TONES: Record<string, { track: string; icon: string }> = {
-  default: { track: 'bg-border-strong', icon: 'text-base-500' },
-  secondary: { track: 'bg-ink-faint', icon: 'text-base-500' },
-  primary: { track: 'bg-primary', icon: 'text-primary' },
-  success: { track: 'bg-success', icon: 'text-success' },
-  warning: { track: 'bg-warning', icon: 'text-warning' },
-  danger: { track: 'bg-danger', icon: 'text-danger' },
-  info: { track: 'bg-info', icon: 'text-info' },
-}
-// The knob travels 20px (translate-x-5) in every size.
-const SIZES: Record<string, { control: string; track: string; knob: string }> = {
-  // A slim track with the knob overlapping it.
-  small: { control: 'h-5 w-10', track: 'inset-0.5', knob: 'start-0 top-0 size-5 border border-border' },
-  default: { control: 'h-6 w-11', track: 'inset-0', knob: 'start-0.5 top-0.5 size-5' },
-  big: { control: 'h-7 w-12', track: 'inset-0', knob: 'start-0.5 top-0.5 size-6 border border-border' },
-}
-
 const checked = computed(() => props.modelValue === props.valueOn)
-const size = computed(() => SIZES[props.size] ?? SIZES.default!)
-const tone = computed(() =>
-  checked.value ? (TONES[props.colorOn] ?? TONES.success!) : (TONES[props.colorOff] ?? TONES.default!),
-)
 const hasText = computed(() => Boolean(props.title || props.desc))
 const label = computed(() => (checked.value ? props.textOn : props.textOff || props.textOn))
+const classes = computed(() => {
+  // An unknown name falls back to success when on, and to the default track when off.
+  const tone = !checked.value ? props.colorOff : Object.hasOwn(switchRecipe.variants.tone!, props.colorOn) ? props.colorOn : 'success'
+  const blocked = props.disabled || props.loading
+  return recipeClasses(switchRecipe, {
+    size: props.size,
+    tone,
+    'with-text': hasText.value,
+    alone: !hasText.value,
+    'float-right': props.float === 'right',
+    bare: !label.value,
+    on: checked.value,
+    off: !checked.value,
+    blocked,
+    clickable: !blocked,
+  })
+})
 
 // A value that is neither on nor off becomes a clean "off" (0.x behaviour that pages rely on).
 if (props.modelValue !== props.valueOn && props.modelValue !== props.valueOff) emit('update:modelValue', props.valueOff)
@@ -97,18 +93,17 @@ function toggle(event: MouseEvent) {
 </script>
 
 <template>
-  <div class="i-switch items-center justify-between" :class="hasText ? 'flex' : 'inline-flex'" v-bind="rootAttrs">
-    <span v-if="hasText" class="mr-3 flex flex-col" :class="float === 'right' ? 'grow' : null" data-part="text">
-      <span v-if="title" :id="ids.title" class="block text-sm font-medium text-ink">{{ title }}</span>
-      <span v-if="desc" :id="ids.desc" class="text-sm leading-normal text-ink-muted">{{ desc }}</span>
+  <div class="i-switch" :class="classes.root" v-bind="rootAttrs">
+    <span v-if="hasText" :class="classes.parts.text" data-part="text">
+      <span v-if="title" :id="ids.title" :class="classes.parts.title">{{ title }}</span>
+      <span v-if="desc" :id="ids.desc" :class="classes.parts.desc">{{ desc }}</span>
     </span>
     <!-- A native button: Space and Enter toggle it, and `disabled` takes it out of the tab order. -->
     <button
       :id="ids.control"
       type="button"
       role="switch"
-      class="relative inline-flex shrink-0 cursor-pointer rounded-full disabled:cursor-not-allowed disabled:opacity-50"
-      :class="[size.control, label ? null : 'mr-auto']"
+      :class="classes.parts.control"
       :aria-checked="checked ? 'true' : 'false'"
       :aria-labelledby="labelledBy"
       :aria-invalid="field.invalid()"
@@ -120,44 +115,39 @@ function toggle(event: MouseEvent) {
       @blur="field.onFieldBlur()"
     >
       <span
-        class="absolute rounded-full transition-colors duration-base ease-standard motion-reduce:transition-none"
-        :class="[size.track, tone.track]"
+        :class="classes.parts.track"
         aria-hidden="true"
         data-part="track"
       />
       <span
-        class="absolute rounded-full bg-white shadow transition-[translate] duration-base ease-spring motion-reduce:transition-none"
-        :class="[size.knob, checked ? 'translate-x-5 rtl:-translate-x-5' : null]"
+        :class="classes.parts.knob"
         aria-hidden="true"
         data-part="knob"
       >
-        <!-- motion-reduce: an endless turn never settles under the tokens clamp; the ring stands still there. -->
         <span
           v-if="loading"
-          class="absolute inset-1 animate-spin rounded-full border-2 border-current border-r-transparent text-ink-faint motion-reduce:animate-none"
+          :class="classes.parts.spinner"
           aria-hidden="true"
           data-part="spinner"
         />
         <template v-else-if="showIcon">
           <span
-            class="absolute inset-0 flex items-center justify-center transition-opacity duration-base ease-standard motion-reduce:transition-none"
-            :class="[tone.icon, checked ? 'opacity-0' : 'opacity-100']"
+            :class="classes.parts['icon-off']"
             aria-hidden="true"
             data-part="icon"
           >
             <i v-if="iconOff" :class="iconOff" />
-            <svg v-else class="size-3" fill="none" viewBox="0 0 12 12">
+            <svg v-else :class="classes.parts.glyph" fill="none" viewBox="0 0 12 12">
               <path d="M4 8l2-2m0 0l2-2M6 6L4 4m2 2l2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </span>
           <span
-            class="absolute inset-0 flex items-center justify-center transition-opacity duration-base ease-standard motion-reduce:transition-none"
-            :class="[tone.icon, checked ? 'opacity-100' : 'opacity-0']"
+            :class="classes.parts['icon-on']"
             aria-hidden="true"
             data-part="icon"
           >
             <i v-if="iconOn" :class="iconOn" />
-            <svg v-else class="size-3" fill="currentColor" viewBox="0 0 12 12">
+            <svg v-else :class="classes.parts.glyph" fill="currentColor" viewBox="0 0 12 12">
               <path d="M3.707 5.293a1 1 0 00-1.414 1.414l1.414-1.414zM5 8l-.707.707a1 1 0 001.414 0L5 8zm4.707-3.293a1 1 0 00-1.414-1.414l1.414 1.414zm-7.414 2l2 2 1.414-1.414-2-2-1.414 1.414zm3.414 2l4-4-1.414-1.414-4 4 1.414 1.414z" />
             </svg>
           </span>
@@ -169,8 +159,7 @@ function toggle(event: MouseEvent) {
       v-if="label"
       :id="ids.label"
       :for="ids.control"
-      class="ml-3 mr-auto text-sm font-medium"
-      :class="[checked ? 'text-ink' : 'text-ink-muted', disabled || loading ? 'cursor-not-allowed' : 'cursor-pointer']"
+      :class="classes.parts.label"
     >
       {{ label }}
     </label>

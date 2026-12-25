@@ -1,0 +1,170 @@
+# @ispa-tech/element-react
+
+iSPA Element components for React 18 and later. The styles come compiled from `@ispa-tech/element-css`, so the page needs no Tailwind and no CSS reset. That makes the package fit for pages whose styles you do not control, such as a Mendix app.
+
+```bash
+npm install @ispa-tech/element-react @ispa-tech/element-css
+```
+
+| Component | Files of `@ispa-tech/element-css` |
+|---|---|
+| `IActionBar` | `action-bar.css` |
+| `IAlert` | `alert.css` |
+| `IAttentionStrip` | `attention-strip.css` |
+| `IAvatar` | `avatar.css` |
+| `IAvatarGroup` | `avatar-group.css`, `avatar.css` |
+| `IBadge` | `badge.css` |
+| `IBadgeCount` | `badge-count.css` |
+| `IBreadcrumb` | `breadcrumb.css` |
+| `IButton` | `button.css` |
+| `ICard` | `card.css`, and `skeleton.css` with `loading` |
+| `ICheckbox`, `ICheckboxGroup` | `checkbox.css`, and `checkbox-group.css` for the group |
+| `IChipGroup` | `chip-group.css`, `chip-group-item.css` |
+| `ICollapse` | `collapse.css` |
+| `ICopyButton` | `copy-button.css` |
+| `ICount` | `count.css` |
+| `ICountdown` | `countdown.css` |
+| `IDatePicker` | `picker.css`, `picker-panel.css`, `picker-calendar.css`, `picker-cell.css`, `date-picker.css`, and `picker-time.css` and `picker-option.css` with `showTime` |
+| `IDescriptions` | `descriptions.css` |
+| `IDivider` | `divider.css` |
+| `IDrawer` | `drawer.css` |
+| `IEditableText` | `editable-text.css` |
+| `IEmpty` | `empty.css` |
+| `IFormItem` | `form-item.css` |
+| `IInput` | `input.css` |
+| `IInputNumber` | `input-number.css` |
+| `ILightbox` | `lightbox.css` |
+| `IModal` | `modal.css`, `button.css` |
+| `IPagination` | `pagination.css`, `select.css` for the page sizes, `input.css` with `simple` |
+| `IPopconfirm` | `popconfirm.css` |
+| `IPopover` | `popover.css` |
+| `IProgress` | `progress.css` for the line, `progress-ring.css` for the circle |
+| `IQrCode` | `qr-code.css` |
+| `IRadio`, `IRadioGroup` | `radio.css`, and `radio-group.css` for the group, `radio-card.css` for cards |
+| `IRangePicker` | `picker.css`, `picker-panel.css`, `picker-calendar.css`, `picker-cell.css`, `range-picker.css`, and `picker-time.css` and `picker-option.css` with `showTime` |
+| `IRate` | `rate.css` |
+| `IRatingSummary` | `rating-summary.css` |
+| `IReadMore` | `read-more.css` |
+| `IResult` | `result.css` |
+| `ISegmented` | `segmented.css` |
+| `ISelect` | `select.css` |
+| `ISkeleton` | `skeleton.css` |
+| `ISlider` | `slider.css` |
+| `ISpin` | `spin.css` |
+| `IStatistic` | `statistic.css`, `count.css` |
+| `IStatStrip` | `stat-strip.css`, `stat-tile.css` |
+| `IStatTile` | `stat-tile.css` |
+| `ISteps` | `steps.css`, `step.css` |
+| `ISwitch` | `switch.css` |
+| `ITable` | `table.css`, `checkbox.css`, `pagination.css`, `select.css`, `spin.css`, `empty.css` |
+| `ITabs` | `tabs.css` |
+| `ITag` | `tag.css` |
+| `ITextarea` | `textarea.css` |
+| `ITimeline`, `ITimelineItem` | `timeline.css`, `timeline-item.css` |
+| `ITimePicker` | `picker.css`, `picker-panel.css`, `picker-time.css`, `picker-option.css`, `time-picker.css` |
+| `ITimeRangePicker` | `picker.css`, `picker-panel.css`, `picker-time.css`, `picker-option.css`, `time-range-picker.css` |
+| `IToggleButton` | `toggle-button.css` |
+| `ITooltip` | `tooltip.css` |
+| `ITree` | `tree.css`, `tree-node.css` |
+| `IUsageMeter` | `usage-meter.css` |
+
+Every component also needs `tokens.css`, once per page. `all.css` has everything in one file (31 KB gzip). The props are described in the types.
+
+## Use
+
+```tsx
+import '@ispa-tech/element-css/tokens.css' // once per page
+import '@ispa-tech/element-css/badge.css'
+import { IBadge } from '@ispa-tech/element-react'
+
+<IBadge variant="success">Paid</IBadge>
+<IBadge variant="primary" dismissible onDismiss={() => remove(name)}>{name}</IBadge>
+```
+
+| Prop | Default | Meaning |
+|---|---|---|
+| `variant` | `default` | `default`, `secondary`, `primary`, `success`, `warning`, `danger`, `info` |
+| `size` | `md` | `sm`, `md`, `lg` |
+| `dot` | `false` | A leading dot in the text colour |
+| `dismissible` | `false` | End with a remove button |
+| `onDismiss`, `onClick` | | The remove button was pressed. The badge itself is not a control. The page takes the badge away. |
+
+An unknown `variant` or `size` renders as the default, so a value can come straight from data. Other attributes (`id`, `title`, `style`, `data-*`) go to the badge.
+
+```tsx
+import '@ispa-tech/element-css/timeline.css'
+import '@ispa-tech/element-css/timeline-item.css'
+import { ITimeline, ITimelineItem } from '@ispa-tech/element-react'
+
+<ITimeline aria-label="Order history">
+  <ITimelineItem color="success">Payment received</ITimelineItem>
+  <ITimelineItem color="#7c3aed">Shipped</ITimelineItem>
+</ITimeline>
+```
+
+| Component | Prop | Default | Meaning |
+|---|---|---|---|
+| `ITimeline` | `progress` | `false` | The line fills and the items light up as the page is read, only below `data-motion="expressive"` and not for people who asked for less motion. Everywhere else all items are lit. |
+| `ITimelineItem` | `color` | `blue` | `blue`, `green`, `red`, `gray`, `processing`, `success`, `warning`, `error`, or a hex or rgb colour. Not used with `progress`. |
+
+## Next.js
+
+The package works in the App Router as it is. `examples/next` in the repository is a small application.
+
+```tsx
+// app/layout.tsx
+import '@ispa-tech/element-css/all.css'
+```
+
+- Every component can stand in a server component, and its HTML is on the page before the script runs. A dialog that is open from the start and a drawer are drawn in the browser.
+- `ICard`, `IDivider`, `IResult`, `IStatistic` and `IBadgeCount` send no script. The others are client components: `'use client'` is in their files.
+- A function cannot go from a server component to a client component. A component with `onChange` or `render` therefore stands in a file of yours that starts with `'use client'`. So does `IspaProvider`, whose `t` is a function.
+- A server action reads the fields by `name`: the text fields, the checkboxes and radios, `ISelect`, `ISwitch` (`on`, or nothing), `ISlider`, `IRate`, `ISegmented` and `IChipGroup` send their value, the number field and the pickers the text they show.
+- The server does not know the time zone of the reader. `ICountdown` takes care of its date. A date picker takes a `Date` made of a day, `new Date(2027, 0, 15)`, not of a moment.
+
+## Differences from the Vue package
+
+- What Vue takes as a slot is a prop that takes React content: `title`, `extra`, `footer`, `action`, `actions`, `content`, `icon`, `chart`, `renderTitle`. The panels of `ICollapse` are the `items` list, with `header` and `content`.
+- `value` with `onChange` replaces `v-model`. The number field, slider, rating, switch, segmented control, chips and pickers show the `value` they are given, so the page keeps it.
+- `ISlider` also has `onChangeEnd`, called once when the pointer or the key is released. Use it to save.
+- `open` of a drawer and a modal, and `value` of a date picker, belong to the page: change them in `onClose` and `onChange`. The popover and the alert keep their state themselves when `open` is left out. So do the tree with each list of keys, the popconfirm, and the lightbox when `index` is left out.
+- The toggle button and the editable text show a change at once, and take the value of the page when it changes. `onSave` of the editable text can return an error text, or a promise of one.
+- `locale` of a stat strip is the one of its tiles.
+- The tree shows a change of its data only when it gets a new array.
+- The components that write numbers (`ICount`, `IStatistic`, `IRatingSummary`, `IUsageMeter`) take a `locale`, `en-US` by default.
+- `ICard` has no `spotlight`. `IDatePicker` has no custom icon and takes no part in a form component, but has `readOnly`.
+
+## Texts
+
+The components have English texts. A provider replaces them:
+
+```tsx
+<IspaProvider t={(key, fallback) => texts[key] ?? fallback}>…</IspaProvider>
+```
+
+The keys are the same as in the Vue package, for example `ispa.badge.remove`.
+
+## Dark mode
+
+Set `class="dark"` or `data-theme="dark"` on `<html>` or on any element around the components.
+
+## Mendix
+
+The package needs React 18 or later as a peer. Mendix provides React itself: version 19.0 from Mendix 11.6 and 19.2 from 11.10. Keep `react` and `react-dom` out of the widget bundle.
+
+Put `tokens.css` once in the theme of the app and import only the component files in the widgets.
+
+## Size
+
+Measured on 24 December 2026, minified, without React.
+
+| File | Size | gzip |
+|---|---|---|
+| `IBadge` with what it uses of `element-core` | 2.6 KB | 1.2 KB |
+| `ITimeline` and `ITimelineItem` with what they use of `element-core` | 5.7 KB | 2.5 KB |
+| All components, with the QR code generator and the positioning library | 186 KB | 57 KB |
+| `element-css/badge.css` | 3.0 KB | 0.9 KB |
+| `element-css/timeline.css` and `timeline-item.css` | 2.7 KB | 0.9 KB |
+| `element-css/tokens.css`, once per page | 4.1 KB | 1.1 KB |
+
+The CSS files are not minified.

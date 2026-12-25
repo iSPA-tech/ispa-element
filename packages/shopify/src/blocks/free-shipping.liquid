@@ -1,0 +1,51 @@
+{%- comment -%}
+  How much is missing until an order ships free. The amount is in the currency of the store, so the block does not show to a buyer who pays in another one.
+{%- endcomment -%}
+{%- assign goal = block.settings.amount | times: 100 -%}
+{%- if goal > 0 and cart.currency.iso_code == shop.currency -%}
+  {%- liquid
+    assign missing = goal | minus: cart.total_price | at_least: 0
+    assign percent = cart.total_price | times: 100 | divided_by: goal | at_most: 100
+    assign amount = missing | money
+    assign bar = 'primary'
+    if missing == 0
+      assign bar = 'success'
+    endif
+  -%}
+  <div {% render 'look', block: block %} data-free-shipping="{{ goal }}" data-cart="{{ routes.cart_url }}.js" data-currency="{{ shop.currency }}" data-locale="{{ request.locale.iso_code }}">
+    <div class="ispa-store__stack">
+      <div aria-live="polite">
+        <p class="ispa-store__note" data-away="{{ 'free_shipping.away' | t: amount: '[amount]' }}"{% if missing == 0 %} hidden{% endif %}>{{ 'free_shipping.away' | t: amount: amount }}</p>
+        <p class="ispa-store__note" data-reached{% if missing > 0 %} hidden{% endif %}>{{ 'free_shipping.reached' | t }}</p>
+      </div>
+      <div role="progressbar" aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ 'free_shipping.label' | t }}" class="ispa-progress ispa-progress--{{ bar }} ispa-progress--default">
+        <div class="ispa-progress__track ispa-progress__track--default"><div class="ispa-progress__bar ispa-progress__bar--{{ bar }}" style="--gap: {{ 100 | minus: percent }}%"></div></div>
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.free_shipping",
+  "target": "content",
+  "stylesheet": "free-shipping.css",
+  "javascript": "free-shipping.js",
+  "settings": [
+    { "type": "number", "id": "amount", "label": "t:labels.amount", "info": "t:info.amount", "default": 50 },
+    { "type": "header", "content": "t:labels.colors" },
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "t:labels.scheme",
+      "info": "t:info.scheme",
+      "default": "light",
+      "options": [
+        { "value": "light", "label": "t:options.light" },
+        { "value": "dark", "label": "t:options.dark" }
+      ]
+    },
+    { "type": "color", "id": "accent", "label": "t:labels.accent", "info": "t:info.accent" }
+  ]
+}
+{% endschema %}

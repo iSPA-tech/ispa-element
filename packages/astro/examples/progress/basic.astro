@@ -1,0 +1,37 @@
+---
+import { IButton, IProgress } from '../../src/index.ts'
+---
+<div class="max-w-xl space-y-6 p-6">
+  <section class="space-y-3" aria-labelledby="progress-line">
+    <h2 id="progress-line" class="text-sm font-semibold">Line</h2>
+    <IProgress aria-label="Upload" data-testid="upload" percent={35} />
+    <IProgress aria-label="Storage used" percent={72} size="small" />
+    <IProgress aria-label="Import" percent={45} status="exception" />
+    <IProgress aria-label="Quota" percent={60} strokeColor="warning" showInfo={false} />
+    <div class="flex flex-wrap gap-2">
+      <IButton size="sm" data-testid="more">Upload more</IButton>
+      <IButton size="sm" variant="ghost">Start again</IButton>
+    </div>
+  </section>
+
+  <section class="space-y-3" aria-labelledby="progress-circle">
+    <h2 id="progress-circle" class="text-sm font-semibold">Circle</h2>
+    <div class="flex flex-wrap items-center gap-6">
+      <IProgress type="circle" aria-label="Upload, as a circle" percent={35} />
+      <IProgress type="circle" aria-label="Backup" percent={100} size="small" />
+      <IProgress type="circle" aria-label="Sync" percent={30} size="small" status="exception" />
+    </div>
+  </section>
+</div>
+<script>
+  // The number of a bar is said once, to a screen reader, and drawn with a variable.
+  const bar = document.querySelector('[aria-label="Upload"]')!
+  const set = (value: number) => {
+    bar.setAttribute('aria-valuenow', String(value))
+    bar.querySelector<HTMLElement>('.ispa-progress__bar')!.style.setProperty('--gap', `${100 - value}%`)
+    bar.querySelector('.ispa-progress__info')!.textContent = `${value}%`
+  }
+  const [more, again] = document.querySelectorAll('.ispa-button')
+  more!.addEventListener('click', () => set(Math.min(100, Number(bar.getAttribute('aria-valuenow')) + 35)))
+  again!.addEventListener('click', () => set(0))
+</script>

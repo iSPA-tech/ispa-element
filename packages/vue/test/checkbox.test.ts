@@ -57,7 +57,7 @@ describe('ICheckbox', () => {
     expect(onFieldChange).toHaveBeenCalledOnce()
     const disabled = mountWith('<ICheckbox :model-value="true" disabled>Locked</ICheckbox>', {})
     expect(disabled.get('input').attributes('disabled')).toBeDefined()
-    expect(disabled.get('label').classes()).toContain('cursor-not-allowed')
+    expect(disabled.get('label').classes()).toContain('has-disabled:cursor-not-allowed')
   })
 
   it('a group holds the chosen values, from options or from checkboxes in its slot', async () => {

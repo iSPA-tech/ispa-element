@@ -1,0 +1,69 @@
+<div class="space-y-6 p-6">
+  <section class="space-y-3" aria-labelledby="badge-count-corner">
+    <h2 id="badge-count-corner" class="text-sm font-semibold">On a corner</h2>
+    <div class="flex flex-wrap items-center gap-8 pt-2">
+      <span class="ispa-badge-count ispa-badge-count--corner ispa-badge-count--wraps">
+        <button type="button" aria-label="Inbox, unread" class="ispa-button ispa-button--default ispa-button--md">Inbox</button>
+        <span class="ispa-badge-count__count ispa-badge-count__count--wraps">8</span>
+      </span>
+      <span class="ispa-badge-count ispa-badge-count--corner ispa-badge-count--wraps">
+        <button type="button" class="ispa-button ispa-button--default ispa-button--md">Comments</button>
+        <span class="ispa-badge-count__count ispa-badge-count__count--wraps">99+</span>
+      </span>
+      <span class="ispa-badge-count ispa-badge-count--corner ispa-badge-count--wraps">
+        <button type="button" class="ispa-button ispa-button--default ispa-button--md">Orders</button>
+        <span class="ispa-badge-count__count ispa-badge-count__count--wraps">999+</span>
+      </span>
+      <span class="ispa-badge-count ispa-badge-count--corner ispa-badge-count--wraps">
+        <button type="button" class="ispa-button ispa-button--default ispa-button--md">Drafts</button>
+        <span class="ispa-badge-count__count ispa-badge-count__count--wraps">0</span>
+      </span>
+      <span class="ispa-badge-count ispa-badge-count--corner ispa-badge-count--wraps">
+        <button type="button" class="ispa-button ispa-button--default ispa-button--md">Updates</button>
+        <span class="ispa-badge-count__dot ispa-badge-count__dot--wraps"></span>
+      </span>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button type="button" class="ispa-button ispa-button--default ispa-button--sm">Add 95 unread</button>
+      <button type="button" class="ispa-button ispa-button--ghost ispa-button--sm">Mark all read</button>
+    </div>
+  </section>
+
+  <section class="space-y-3" aria-labelledby="badge-count-inline">
+    <h2 id="badge-count-inline" class="text-sm font-semibold">Alone, and as a status</h2>
+    <div class="flex flex-wrap items-center gap-6">
+      <span class="text-sm">Waiting <span data-gate-target class="ispa-badge-count ispa-badge-count--corner"><span class="ispa-badge-count__count">5</span></span></span>
+      <span data-gate-target class="ispa-badge-count ispa-badge-count--inline ispa-badge-count--success">
+        <span class="ispa-badge-count__status ispa-badge-count__status--success" aria-hidden="true"></span>
+        <span class="ispa-badge-count__text">Enabled</span>
+      </span>
+      <span data-gate-target class="ispa-badge-count ispa-badge-count--inline ispa-badge-count--processing">
+        <span class="ispa-badge-count__status ispa-badge-count__status--processing" aria-hidden="true"></span>
+        <span class="ispa-badge-count__text">Running</span>
+      </span>
+      <span data-gate-target class="ispa-badge-count ispa-badge-count--inline ispa-badge-count--warning">
+        <span class="ispa-badge-count__status ispa-badge-count__status--warning" aria-hidden="true"></span>
+        <span class="ispa-badge-count__text">Degraded</span>
+      </span>
+      <span data-gate-target class="ispa-badge-count ispa-badge-count--inline ispa-badge-count--error">
+        <span class="ispa-badge-count__status ispa-badge-count__status--error" aria-hidden="true"></span>
+        <span class="ispa-badge-count__text">Stopped</span>
+      </span>
+      <span data-gate-target class="ispa-badge-count ispa-badge-count--inline ispa-badge-count--default">
+        <span class="ispa-badge-count__status ispa-badge-count__status--default" aria-hidden="true"></span>
+        <span class="ispa-badge-count__text">Off</span>
+      </span>
+    </div>
+  </section>
+</div>
+<script>
+  const count = document.querySelector('.ispa-badge-count__count')
+  let unread = 8
+  const show = () => {
+    count.hidden = unread === 0
+    count.textContent = unread > 99 ? '99+' : unread
+  }
+  const [more, none] = document.querySelectorAll('.ispa-button--sm')
+  more.addEventListener('click', () => { unread += 95; show() })
+  none.addEventListener('click', () => { unread = 0; show() })
+</script>

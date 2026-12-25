@@ -1,0 +1,33 @@
+---
+import { IActionBar } from '../../src/index.ts'
+
+const files = ['Annual report.pdf', 'Brand guidelines.pdf', 'Price list.xlsx']
+---
+<div class="grid gap-3 p-6 pb-28">
+  <p class="text-sm/6 text-ink-muted">Pick one or more files and a bar with the next steps appears at the bottom.</p>
+  <ul class="grid gap-2">
+    {files.map((file) => (
+      <li>
+        <label class="flex items-center gap-3 text-sm text-ink"><input class="size-4 rounded border-border-strong accent-primary" type="checkbox" />{file}</label>
+      </li>
+    ))}
+  </ul>
+  <IActionBar data-testid="bar" variant="bulk" count={0}>
+    <Fragment slot="actions">
+      <button type="button" class="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-on-primary">Download</button>
+      <button type="button" class="rounded-md px-3 py-1.5 text-sm font-medium text-ink inset-ring inset-ring-border-strong">Clear</button>
+    </Fragment>
+  </IActionBar>
+</div>
+<script>
+  // The bar is there while something is picked.
+  const boxes = [...document.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')]
+  const bar = document.querySelector<HTMLElement>('.ispa-action-bar')!
+  const tell = () => {
+    const picked = boxes.filter((box) => box.checked).length
+    bar.hidden = !picked
+    bar.querySelector('.ispa-action-bar__message')!.textContent = `${picked} selected`
+  }
+  for (const box of boxes) box.addEventListener('change', tell)
+  bar.querySelector('button:last-child')!.addEventListener('click', () => { for (const box of boxes) box.checked = false; tell() })
+</script>

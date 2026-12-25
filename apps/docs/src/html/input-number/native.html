@@ -1,0 +1,112 @@
+<div class="max-w-xl space-y-6 p-6">
+  <section class="space-y-2" aria-labelledby="number-basic">
+    <h2 id="number-basic" class="text-sm font-semibold">Limits and step</h2>
+    <span class="ispa-input-number ispa-input-number--base ispa-input-number--default ispa-input-number--plain ispa-input-number--sized" data-gate-target>
+      <span class="ispa-input-number__field ispa-input-number__field--base ispa-input-number__field--default">
+        <input type="number" class="ispa-input-number__input ispa-input-number__input--base" value="3" min="1" max="10" aria-label="Quantity" data-testid="quantity">
+        <span class="ispa-input-number__controls">
+          <button type="button" tabindex="-1" class="ispa-input-number__control" aria-label="Increase"><svg class="ispa-input-number__control-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l5-5 5 5"/></svg></button>
+          <button type="button" tabindex="-1" class="ispa-input-number__control ispa-input-number__control-down" aria-label="Decrease"><svg class="ispa-input-number__control-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg></button>
+        </span>
+      </span>
+    </span>
+    <p class="text-sm text-ink-muted" data-testid="quantity-value">Quantity: 3</p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="number-format">
+    <h2 id="number-format" class="text-sm font-semibold">Unit after the number</h2>
+    <span class="ispa-input-number ispa-input-number--base ispa-input-number--default ispa-input-number--plain ispa-input-number--joined-after" style="width: 144px" data-gate-target>
+      <span class="ispa-input-number__field ispa-input-number__field--base ispa-input-number__field--default ispa-input-number__field--joined-after">
+        <input type="number" class="ispa-input-number__input ispa-input-number__input--base" value="12" aria-label="Weight">
+        <span class="ispa-input-number__controls">
+          <button type="button" tabindex="-1" class="ispa-input-number__control" aria-label="Increase"><svg class="ispa-input-number__control-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l5-5 5 5"/></svg></button>
+          <button type="button" tabindex="-1" class="ispa-input-number__control ispa-input-number__control-down" aria-label="Decrease"><svg class="ispa-input-number__control-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg></button>
+        </span>
+      </span>
+      <span class="ispa-input-number__addon-after ispa-input-number__addon-after--base">kg</span>
+    </span>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="number-states">
+    <h2 id="number-states" class="text-sm font-semibold">States</h2>
+    <span class="ispa-input-number ispa-input-number--base ispa-input-number--default ispa-input-number--plain ispa-input-number--sized" data-gate-target>
+      <span class="ispa-input-number__field ispa-input-number__field--base ispa-input-number__field--default">
+        <input type="number" class="ispa-input-number__input ispa-input-number__input--base" value="5" disabled aria-label="Disabled">
+      </span>
+    </span>
+    <span class="ispa-input-number ispa-input-number--base ispa-input-number--default ispa-input-number--plain ispa-input-number--sized" data-gate-target>
+      <span class="ispa-input-number__field ispa-input-number__field--base ispa-input-number__field--default">
+        <input type="number" class="ispa-input-number__input ispa-input-number__input--base" value="99" aria-invalid="true" aria-label="With an error">
+        <span class="ispa-input-number__controls">
+          <button type="button" tabindex="-1" class="ispa-input-number__control" aria-label="Increase"><svg class="ispa-input-number__control-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l5-5 5 5"/></svg></button>
+          <button type="button" tabindex="-1" class="ispa-input-number__control ispa-input-number__control-down" aria-label="Decrease"><svg class="ispa-input-number__control-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg></button>
+        </span>
+      </span>
+    </span>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="number-sizes">
+    <h2 id="number-sizes" class="text-sm font-semibold">Sizes</h2>
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="ispa-input-number ispa-input-number--xs ispa-input-number--default ispa-input-number--plain ispa-input-number--sized" data-gate-target>
+        <span class="ispa-input-number__field ispa-input-number__field--xs ispa-input-number__field--default">
+          <input type="number" class="ispa-input-number__input ispa-input-number__input--xs" value="1" aria-label="Size xs">
+          <span class="ispa-input-number__controls">
+            <button type="button" tabindex="-1" class="ispa-input-number__control" aria-label="Increase"><svg class="ispa-input-number__control-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l5-5 5 5"/></svg></button>
+            <button type="button" tabindex="-1" class="ispa-input-number__control ispa-input-number__control-down" aria-label="Decrease"><svg class="ispa-input-number__control-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg></button>
+          </span>
+        </span>
+      </span>
+      <span class="ispa-input-number ispa-input-number--sm ispa-input-number--default ispa-input-number--plain ispa-input-number--sized" data-gate-target>
+        <span class="ispa-input-number__field ispa-input-number__field--sm ispa-input-number__field--default">
+          <input type="number" class="ispa-input-number__input ispa-input-number__input--sm" value="1" aria-label="Size sm">
+          <span class="ispa-input-number__controls">
+            <button type="button" tabindex="-1" class="ispa-input-number__control" aria-label="Increase"><svg class="ispa-input-number__control-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l5-5 5 5"/></svg></button>
+            <button type="button" tabindex="-1" class="ispa-input-number__control ispa-input-number__control-down" aria-label="Decrease"><svg class="ispa-input-number__control-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg></button>
+          </span>
+        </span>
+      </span>
+      <span class="ispa-input-number ispa-input-number--base ispa-input-number--default ispa-input-number--plain ispa-input-number--sized" data-gate-target>
+        <span class="ispa-input-number__field ispa-input-number__field--base ispa-input-number__field--default">
+          <input type="number" class="ispa-input-number__input ispa-input-number__input--base" value="1" aria-label="Size base">
+          <span class="ispa-input-number__controls">
+            <button type="button" tabindex="-1" class="ispa-input-number__control" aria-label="Increase"><svg class="ispa-input-number__control-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l5-5 5 5"/></svg></button>
+            <button type="button" tabindex="-1" class="ispa-input-number__control ispa-input-number__control-down" aria-label="Decrease"><svg class="ispa-input-number__control-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg></button>
+          </span>
+        </span>
+      </span>
+      <span class="ispa-input-number ispa-input-number--md ispa-input-number--default ispa-input-number--plain ispa-input-number--sized" data-gate-target>
+        <span class="ispa-input-number__field ispa-input-number__field--md ispa-input-number__field--default">
+          <input type="number" class="ispa-input-number__input ispa-input-number__input--md" value="1" aria-label="Size md">
+          <span class="ispa-input-number__controls">
+            <button type="button" tabindex="-1" class="ispa-input-number__control" aria-label="Increase"><svg class="ispa-input-number__control-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l5-5 5 5"/></svg></button>
+            <button type="button" tabindex="-1" class="ispa-input-number__control ispa-input-number__control-down" aria-label="Decrease"><svg class="ispa-input-number__control-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg></button>
+          </span>
+        </span>
+      </span>
+      <span class="ispa-input-number ispa-input-number--lg ispa-input-number--default ispa-input-number--plain ispa-input-number--sized" data-gate-target>
+        <span class="ispa-input-number__field ispa-input-number__field--lg ispa-input-number__field--default">
+          <input type="number" class="ispa-input-number__input ispa-input-number__input--lg" value="1" aria-label="Size lg">
+          <span class="ispa-input-number__controls">
+            <button type="button" tabindex="-1" class="ispa-input-number__control" aria-label="Increase"><svg class="ispa-input-number__control-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l5-5 5 5"/></svg></button>
+            <button type="button" tabindex="-1" class="ispa-input-number__control ispa-input-number__control-down" aria-label="Decrease"><svg class="ispa-input-number__control-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg></button>
+          </span>
+        </span>
+      </span>
+    </div>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="number-stepper">
+    <h2 id="number-stepper" class="text-sm font-semibold">With a button on each side</h2>
+    <span class="ispa-input-number ispa-input-number--base ispa-input-number--default ispa-input-number--stepper ispa-input-number--sized-stepper" data-gate-target>
+      <span class="ispa-input-number__field ispa-input-number__field--base ispa-input-number__field--default">
+        <button type="button" class="ispa-input-number__decrease" aria-label="Decrease"><svg class="ispa-input-number__step-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12"/></svg></button>
+        <input type="number" class="ispa-input-number__input ispa-input-number__input--base ispa-input-number__input--stepper" value="1" min="0" max="5" aria-label="Guests" data-testid="guests">
+        <button type="button" class="ispa-input-number__increase" aria-label="Increase"><svg class="ispa-input-number__step-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button>
+      </span>
+    </span>
+  </section>
+</div>
+<script>
+  document.addEventListener('change', ({ target }) => { if (target.dataset.testid === 'quantity') document.querySelector('[data-testid="quantity-value"]').textContent = `Quantity: ${target.value}` })
+</script>

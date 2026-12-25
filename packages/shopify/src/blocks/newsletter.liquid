@@ -1,0 +1,68 @@
+{%- comment -%} A form for the newsletter. Shopify adds the address to the customers of the store, with the tag `newsletter`. {%- endcomment -%}
+{%- assign field = 'ispa-' | append: block.id -%}
+<div {% render 'look', block: block, center: block.settings.center %}>
+  {%- if block.settings.title != blank %}<h2 class="ispa-store__title">{{ block.settings.title | escape }}</h2>{% endif %}
+  {% form 'customer', id: field %}
+    <input type="hidden" name="contact[tags]" value="newsletter">
+    <div class="ispa-store__stack">
+      {%- if block.settings.text != blank %}<div class="ispa-store__rte rte">{{ block.settings.text }}</div>{% endif %}
+      {%- if form.posted_successfully? -%}
+        {% render 'alert', tone: 'success', message: block.settings.thanks %}
+      {%- else -%}
+        {%- liquid
+          assign error = form.errors.messages.form
+          if form.errors.messages.email != blank
+            assign error = form.errors.translated_fields.email | capitalize | append: ' ' | append: form.errors.messages.email
+          endif
+        -%}
+        <div class="ispa-form-item ispa-form-item--vertical{% if error != blank %} ispa-form-item--error{% else %} ispa-form-item--default{% endif %} ispa-store__start">
+          <label class="ispa-form-item__label ispa-form-item__label--vertical" for="{{ field }}-email">{{ 'newsletter.email' | t }}</label>
+          <div class="ispa-form-item__body">
+            <div class="ispa-form-item__control">
+              <div class="ispa-form-item__field">
+                <div class="ispa-store__row">
+                  <span class="ispa-input ispa-input--md ispa-input--default ispa-input--full ispa-store__grow">
+                    <span class="ispa-input__field ispa-input__field--md ispa-input__field--default{% if error != blank %} ispa-input__field--error{% endif %}">
+                      <input class="ispa-input__input" id="{{ field }}-email" type="email" name="contact[email]" value="{{ form.email }}" autocomplete="email" required
+                        {%- if error != blank %} aria-invalid="true" aria-describedby="{{ field }}-email-help"{% endif %}>
+                    </span>
+                  </span>
+                  {% render 'button', label: block.settings.button %}
+                </div>
+              </div>
+            </div>
+            {%- if error != blank %}<div class="ispa-form-item__help ispa-form-item__help--error" id="{{ field }}-email-help">{{ error }}</div>{% endif %}
+          </div>
+        </div>
+      {%- endif -%}
+    </div>
+  {% endform %}
+</div>
+
+{% schema %}
+{
+  "name": "t:blocks.newsletter",
+  "target": "content",
+  "stylesheet": "newsletter.css",
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:labels.title", "default": "t:defaults.newsletter" },
+    { "type": "richtext", "id": "text", "label": "t:labels.text", "default": "t:defaults.newsletter_text" },
+    { "type": "text", "id": "button", "label": "t:labels.button", "default": "t:defaults.newsletter_button" },
+    { "type": "text", "id": "thanks", "label": "t:labels.thanks", "default": "t:defaults.newsletter_thanks" },
+    { "type": "checkbox", "id": "center", "label": "t:labels.center", "default": false },
+    { "type": "header", "content": "t:labels.colors" },
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "t:labels.scheme",
+      "info": "t:info.scheme",
+      "default": "light",
+      "options": [
+        { "value": "light", "label": "t:options.light" },
+        { "value": "dark", "label": "t:options.dark" }
+      ]
+    },
+    { "type": "color", "id": "accent", "label": "t:labels.accent", "info": "t:info.accent" }
+  ]
+}
+{% endschema %}

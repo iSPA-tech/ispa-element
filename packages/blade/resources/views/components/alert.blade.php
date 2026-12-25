@@ -28,6 +28,8 @@
         'success' => ['box' => 'bg-success-soft text-success-ink', 'accent' => 'border-success'],
         'warning' => ['box' => 'bg-warning-soft text-warning-ink', 'accent' => 'border-warning'],
         'danger' => ['box' => 'bg-danger-soft text-danger-ink', 'accent' => 'border-danger'],
+        // For a class of the page.
+        'none' => ['box' => '', 'accent' => ''],
     ];
     // The new prop wins; the 0.x alias applies while `variant` is at its default. Unknown values render as default.
     $asked = $variant !== 'default' ? $variant : ($type ?? 'default');
@@ -48,7 +50,7 @@
 <div {{ $attributes->class(['i-alert rounded-md', $hasTitle ? 'py-[17px] px-[25px]' : 'py-[9px] px-[13px]', $tones[$tone]['box'], 'border-l-4 rounded-l-none '.$tones[$tone]['accent'] => $accent])->merge(['role' => $role] + $behavior) }}>
     <div @class(['flex', 'items-start' => $hasTitle, 'items-center' => ! $hasTitle])>
         @if ($showIcon)
-            <svg @class(['shrink-0', 'size-6' => $hasTitle, 'size-4' => ! $hasTitle]) viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="{{ \IspaTech\Element\Blade\Support::STATUS_ICONS[$tone] }}" /></svg>
+            <svg @class(['shrink-0', 'size-6' => $hasTitle, 'size-4' => ! $hasTitle]) viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="{{ \IspaTech\Element\Blade\Support::STATUS_ICONS[$tone] ?? \IspaTech\Element\Blade\Support::STATUS_ICONS['default'] }}" /></svg>
         @endif
         <div @class(['min-w-0', 'ml-3' => $showIcon && $hasTitle, 'ml-2' => $showIcon && ! $hasTitle])>
             @if ($hasTitle)

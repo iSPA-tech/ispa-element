@@ -1,0 +1,66 @@
+---
+/*
+ * What it does: Radios that share one name, as dots or as cards.
+ * Docs: https://element.ispa.io/components/radio-group
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/radio-group.css'
+import '@ispa-tech/element-css/radio-card.css'
+import { bemClasses, radioCardRecipe, radioGroupRecipe } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import { newId } from '../page.ts'
+import IRadio from './i-radio.astro'
+
+export interface IRadioOption {
+  value: string | number
+  label?: string
+  disabled?: boolean
+  /** Cards only: a second line, and a text at the end. */
+  description?: string
+  extra?: string
+  /** Every other attribute goes to this radio. */
+  [attribute: `data-${string}`]: string | undefined
+}
+/** `required` and the two messages of `IForm` go to the radios; every other attribute goes to the group. */
+interface Props extends HTMLAttributes<'div'> {
+  options: IRadioOption[]
+  value?: string | number | null
+  /** The name the radios share. One is made up when the page gives none. */
+  name?: string
+  disabled?: boolean
+  required?: boolean
+  'data-value-missing'?: string
+  'data-message'?: string
+  /** `row` or `column`. */
+  layout?: string
+  /** `default` or `card`. */
+  look?: 'default' | 'card'
+  /** Cards: columns from 640px up. */
+  cols?: number
+}
+const {
+  options, value, name = `ispa-radio-${newId(Astro)}`, disabled, required, 'data-value-missing': missing, 'data-message': message, layout = 'row', look,
+  cols = 1, class: className, style, ...rest
+} = Astro.props
+const cards = look === 'card'
+const { root } = bemClasses(radioGroupRecipe, { layout: cards ? 'cards' : layout })
+const card = bemClasses(radioCardRecipe)
+const inputs = options.map(({ value: own, label, disabled: off, description, extra, ...attributes }) => ({
+  text: label ?? String(own), description, extra,
+  attributes: { ...attributes, name, value: own, checked: own === value, disabled: disabled || off, required, 'data-value-missing': missing, 'data-message': message },
+}))
+---
+<div role="radiogroup" {...rest} class:list={[root, className]} style={cards ? [`--cols: ${cols}`, style].filter(Boolean).join('; ') : style}>
+  {inputs.map(({ text, description, extra, attributes }) => cards ? (
+    <label class={card.root}>
+      <input {...attributes} type="radio" class={card.parts.input} />
+      <span class={card.parts.text}>
+        <span class={card.parts.label}>{text}</span>
+        {description && <span class={card.parts.description}>{description}</span>}
+      </span>
+      {extra && <span class={card.parts.extra}>{extra}</span>}
+    </label>
+  ) : (
+    <IRadio {...attributes}>{text}</IRadio>
+  ))}
+</div>

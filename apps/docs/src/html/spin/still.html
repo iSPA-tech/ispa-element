@@ -1,0 +1,26 @@
+<div class="flex flex-wrap items-start gap-8 p-6" style="font-size: 16px; line-height: 1.5; color: var(--color-ink)">
+  <style>.ispa-spin__indicator { animation: none !important; }</style>
+  <span role="status" data-gate-target class="ispa-spin ispa-spin--small ispa-spin--alone ispa-spin--spinning">
+    <span class="ispa-spin__indicator ispa-spin__indicator--small" aria-hidden="true"></span>
+    <span class="ispa-spin__label">Loading</span>
+  </span>
+  <span role="status" data-gate-target class="ispa-spin ispa-spin--default ispa-spin--alone ispa-spin--spinning">
+    <span class="ispa-spin__indicator ispa-spin__indicator--default" aria-hidden="true"></span>
+    <span class="ispa-spin__label">Loading</span>
+  </span>
+  <span role="status" data-gate-target class="ispa-spin ispa-spin--large ispa-spin--alone ispa-spin--spinning">
+    <span class="ispa-spin__indicator ispa-spin__indicator--large" aria-hidden="true"></span>
+    <span class="ispa-spin__label">Loading</span>
+  </span>
+  <span role="status" data-gate-target class="ispa-spin ispa-spin--default ispa-spin--alone ispa-spin--spinning">
+    <span class="ispa-spin__indicator ispa-spin__indicator--default" aria-hidden="true"></span>
+    <span class="ispa-spin__tip">Loading orders</span>
+  </span>
+  <div data-gate-target class="ispa-spin ispa-spin--default ispa-spin--around ispa-spin--spinning" style="width: 240px; height: 96px">
+    <div class="ispa-spin__content ispa-spin__content--spinning" aria-busy="true" inert><div>Content</div></div>
+    <div class="ispa-spin__overlay" role="status">
+      <span class="ispa-spin__indicator ispa-spin__indicator--default" aria-hidden="true"></span>
+      <span class="ispa-spin__tip">Refreshing</span>
+    </div>
+  </div>
+</div>

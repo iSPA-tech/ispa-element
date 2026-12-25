@@ -6,7 +6,7 @@
   Docs: https://element.ispa.io/components/timeline
 -->
 <script setup lang="ts">
-import { watchTimeline } from '@ispa-tech/element-core'
+import { timelineRecipe, watchTimeline } from '@ispa-tech/element-core'
 import { provide, ref, toRef, watchEffect } from 'vue'
 import { useExpressiveMotion } from '../composables/expressive'
 import { TIMELINE_PROGRESS } from '../timeline-context'
@@ -35,7 +35,7 @@ watchEffect(
 </script>
 
 <template>
-  <ol ref="root" role="list" class="i-timeline m-0 list-none p-0">
+  <ol ref="root" role="list" class="i-timeline" :class="timelineRecipe.root">
     <slot />
   </ol>
 </template>

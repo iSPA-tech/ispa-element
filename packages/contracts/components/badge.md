@@ -5,7 +5,7 @@ summary: Small pill label in a status colour, with an optional leading dot and a
 anatomy: [root, dot, label, remove]
 api:
   props:
-    variant: { type: string, default: null, values: [default, primary, secondary, success, warning, danger, info], deprecated_alias: type }
+    variant: { type: string, default: null, values: [default, primary, secondary, success, warning, danger, info, none], deprecated_alias: type }
     size: { type: string, default: md, values: [sm, md, lg] }
     dot: { type: boolean, default: false }
     dismissible: { type: boolean, default: false, deprecated_alias: dismiss }
@@ -33,6 +33,7 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 - `secondary`: sunken surface.
 - `primary`: soft brand fill.
 - `success`, `warning`, `danger`, `info`: soft status fill with ink text.
+- `none`: no colours, for a class of the page. That class sets the background and the text, and the border when there is to be one.
 
 Without `variant` (and without its old name `type`) the badge is `default`. An unknown variant or size renders as the
 default one, and so does a name such as `constructor` that every object of the language has. Pages pass values that come

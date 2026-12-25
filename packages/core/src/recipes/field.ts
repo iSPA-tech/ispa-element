@@ -1,0 +1,35 @@
+// The shared look of a text field's box. The Vue fields build their class list from it, and the recipes compose it for the compiled CSS.
+
+type Size = 'xs' | 'sm' | 'base' | 'md' | 'lg'
+
+/** xs 24px, sm 28px, base 32px, md 36px, lg 40px: the same height for every control of that size. */
+export const CONTROL_HEIGHT: Record<Size, string> = { xs: 'h-6', sm: 'h-7', base: 'h-8', md: 'h-9', lg: 'h-10' }
+/** Text size, side padding and radius of a field of that height. */
+export const FIELD_TEXT: Record<Size, string> = { xs: 'text-xs', sm: 'text-xs', base: 'text-sm', md: 'text-sm', lg: 'text-base' }
+export const FIELD_PADDING: Record<Size, string> = { xs: 'px-2', sm: 'px-2', base: 'px-[11px]', md: 'px-3', lg: 'px-3' }
+export const FIELD_RADIUS: Record<Size, string> = { xs: 'rounded-md', sm: 'rounded-md', base: 'rounded-lg', md: 'rounded-lg', lg: 'rounded-lg' }
+
+export const FIELD_FILL = 'bg-surface text-ink'
+/** The movement and the focus outline of the box. */
+export const FIELD_MOVE =
+  'transition-[box-shadow,background-color] duration-fast ease-standard motion-reduce:transition-none ' +
+  'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus ' +
+  // Expressive layer: the focus outline grows in from 0 instead of appearing at once.
+  'expressive:transition-[box-shadow,background-color,outline-width,outline-offset] expressive:duration-fast'
+/** The box in one string. The ring is inset, so the box is exactly the height of its size. */
+export const FIELD_BOX = `${FIELD_FILL} inset-ring ${FIELD_MOVE}`
+export const FIELD_TONE: Record<string, string> = {
+  default: 'inset-ring-border-strong hover:inset-ring-primary has-[:focus-visible]:inset-ring-primary',
+  error: 'inset-ring-danger',
+  warning: 'inset-ring-warning',
+}
+export const FIELD_DISABLED = 'bg-surface-sunken text-ink-faint cursor-not-allowed hover:inset-ring-border-strong'
+/**
+ * For the native control inside an element field (`<input>`, `<textarea>`). The field draws the box, so the control must carry none
+ * of its own: a host that styles native controls from its base layer (@tailwindcss/forms gives every text input a 1px border, a
+ * 1rem font size and a ring on focus; every checkbox and radio a border, a tick image and a ring) would otherwise show a second box
+ * inside the field. A utility beats the base layer.
+ */
+export const NATIVE_CONTROL_RESET = 'border-0 bg-none text-[length:inherit] focus:ring-0 focus:ring-offset-0'
+/** Text attached before or after a field. */
+export const FIELD_ADDON = 'flex shrink-0 items-center bg-surface-sunken text-ink-muted inset-ring inset-ring-border-strong'

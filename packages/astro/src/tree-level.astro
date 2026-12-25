@@ -1,0 +1,32 @@
+---
+// One list of `i-tree.astro`, and the lists inside it. It is the markup that `<ispa-tree>` reads.
+export interface ITreeItem {
+  key: string
+  title?: string
+  children?: ITreeItem[]
+  disabled?: boolean
+  /** The children load when the node opens. */
+  lazy?: boolean
+}
+interface Props {
+  items: ITreeItem[]
+  titles: Map<string, string>
+  open: string[]
+  selected: string[]
+  checked: string[]
+  checkable: boolean
+  name?: string
+}
+const { items, ...state } = Astro.props
+const { titles, open, selected, checked, checkable, name } = state
+---
+<ul>
+  {items.map((item) => (
+    <li data-key={item.key} data-open={open.includes(item.key) ? '' : undefined} data-selected={selected.includes(item.key) ? '' : undefined} data-disabled={item.disabled && !checkable ? '' : undefined} data-lazy={item.lazy ? '' : undefined}>
+      {checkable ? (
+        <label><input type="checkbox" name={name} value={item.key} checked={checked.includes(item.key)} disabled={item.disabled} /> {titles.has(item.key) ? <Fragment set:html={titles.get(item.key)} /> : item.title}</label>
+      ) : titles.has(item.key) ? <Fragment set:html={titles.get(item.key)} /> : item.title}
+      {item.children?.length ? <Astro.self items={item.children} {...state} /> : null}
+    </li>
+  ))}
+</ul>

@@ -9,6 +9,7 @@
     --color-surface:        var(--color-base-800);
     --color-surface-hover:  var(--color-base-700);
     --color-surface-sunken: var(--color-base-900);
+    --color-avatar:         var(--color-base-600);
     --color-border:         var(--color-base-700);
     --color-border-strong:  var(--color-base-600);
     --color-ink:            var(--color-base-100);

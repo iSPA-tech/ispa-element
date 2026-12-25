@@ -1,0 +1,103 @@
+<div class="max-w-xl space-y-6 p-6">
+  <section class="space-y-2" aria-labelledby="tp-time">
+    <h2 id="tp-time" class="text-sm font-semibold">A time</h2>
+    <ispa-picker class="ispa-picker ispa-picker--base ispa-picker--h-base ispa-picker--default ispa-picker--capped ispa-time-picker ispa-time-picker--sized" clearable data-gate-target>
+      <span class="ispa-picker__field ispa-picker__field--base ispa-picker__field--h-base ispa-picker__field--default">
+        <input class="ispa-picker__input" type="time" name="opens" value="08:30" aria-label="Opens at">
+        <span class="ispa-picker__suffix"><svg class="ispa-picker__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.25"/><path d="M10 5.5V10l3 2"/></svg></span>
+      </span>
+    </ispa-picker>
+    <p class="text-sm text-ink-muted"><span>Opens: </span><output data-testid="opens"></output></p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="tp-12">
+    <h2 id="tp-12" class="text-sm font-semibold">A 12 hour clock, in 15 minute steps</h2>
+    <ispa-picker class="ispa-picker ispa-picker--base ispa-picker--h-base ispa-picker--default ispa-picker--capped ispa-time-picker ispa-time-picker--sized" format="h:mm A" data-gate-target>
+      <span class="ispa-picker__field ispa-picker__field--base ispa-picker__field--h-base ispa-picker__field--default">
+        <input class="ispa-picker__input" type="time" name="clock" value="15:00" step="900" aria-label="Clock">
+        <span class="ispa-picker__suffix"><svg class="ispa-picker__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.25"/><path d="M10 5.5V10l3 2"/></svg></span>
+      </span>
+    </ispa-picker>
+    <p class="text-sm text-ink-muted"><span>Clock: </span><output data-testid="clock"></output></p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="tp-states">
+    <h2 id="tp-states" class="text-sm font-semibold">States</h2>
+    <div class="flex flex-wrap gap-2">
+      <ispa-picker class="ispa-picker ispa-picker--base ispa-picker--h-base ispa-picker--default ispa-picker--capped ispa-time-picker" style="width: 128px" data-gate-target>
+        <span class="ispa-picker__field ispa-picker__field--base ispa-picker__field--h-base ispa-picker__field--default">
+          <input class="ispa-picker__input" type="time" value="08:30:00" step="1" disabled aria-label="Disabled">
+          <span class="ispa-picker__suffix"><svg class="ispa-picker__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.25"/><path d="M10 5.5V10l3 2"/></svg></span>
+        </span>
+      </ispa-picker>
+      <ispa-picker class="ispa-picker ispa-picker--base ispa-picker--h-base ispa-picker--default ispa-picker--capped ispa-time-picker" style="width: 128px" data-gate-target>
+        <span class="ispa-picker__field ispa-picker__field--base ispa-picker__field--h-base ispa-picker__field--default">
+          <input class="ispa-picker__input" type="time" aria-invalid="true" aria-label="With an error">
+          <span class="ispa-picker__suffix"><svg class="ispa-picker__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.25"/><path d="M10 5.5V10l3 2"/></svg></span>
+        </span>
+      </ispa-picker>
+    </div>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="tp-sizes">
+    <h2 id="tp-sizes" class="text-sm font-semibold">Sizes, level with an input and a button</h2>
+    <div class="flex items-center gap-2" data-row="xs">
+      <ispa-picker class="ispa-picker ispa-picker--xs ispa-picker--h-xs ispa-picker--default ispa-picker--capped ispa-time-picker" style="width: 128px" data-gate-target>
+        <span class="ispa-picker__field ispa-picker__field--xs ispa-picker__field--h-xs ispa-picker__field--default">
+          <input class="ispa-picker__input" type="time" aria-label="Time xs">
+          <span class="ispa-picker__suffix"><svg class="ispa-picker__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.25"/><path d="M10 5.5V10l3 2"/></svg></span>
+        </span>
+      </ispa-picker>
+      <span class="ispa-input ispa-input--xs ispa-input--default" style="width: 112px"><span class="ispa-input__field ispa-input__field--xs ispa-input__field--default"><input class="ispa-input__input" value="xs" aria-label="Input xs"></span></span>
+      <button type="button" class="ispa-button ispa-button--default ispa-button--xs">Save</button>
+    </div>
+    <div class="flex items-center gap-2" data-row="sm">
+      <ispa-picker class="ispa-picker ispa-picker--sm ispa-picker--h-sm ispa-picker--default ispa-picker--capped ispa-time-picker" style="width: 128px" data-gate-target>
+        <span class="ispa-picker__field ispa-picker__field--sm ispa-picker__field--h-sm ispa-picker__field--default">
+          <input class="ispa-picker__input" type="time" aria-label="Time sm">
+          <span class="ispa-picker__suffix"><svg class="ispa-picker__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.25"/><path d="M10 5.5V10l3 2"/></svg></span>
+        </span>
+      </ispa-picker>
+      <span class="ispa-input ispa-input--sm ispa-input--default" style="width: 112px"><span class="ispa-input__field ispa-input__field--sm ispa-input__field--default"><input class="ispa-input__input" value="sm" aria-label="Input sm"></span></span>
+      <button type="button" class="ispa-button ispa-button--default ispa-button--sm">Save</button>
+    </div>
+    <div class="flex items-center gap-2" data-row="base">
+      <ispa-picker class="ispa-picker ispa-picker--base ispa-picker--h-base ispa-picker--default ispa-picker--capped ispa-time-picker" style="width: 128px" data-gate-target>
+        <span class="ispa-picker__field ispa-picker__field--base ispa-picker__field--h-base ispa-picker__field--default">
+          <input class="ispa-picker__input" type="time" aria-label="Time base">
+          <span class="ispa-picker__suffix"><svg class="ispa-picker__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.25"/><path d="M10 5.5V10l3 2"/></svg></span>
+        </span>
+      </ispa-picker>
+      <span class="ispa-input ispa-input--base ispa-input--default" style="width: 112px"><span class="ispa-input__field ispa-input__field--base ispa-input__field--default"><input class="ispa-input__input" value="base" aria-label="Input base"></span></span>
+      <button type="button" class="ispa-button ispa-button--default ispa-button--base">Save</button>
+    </div>
+    <div class="flex items-center gap-2" data-row="md">
+      <ispa-picker class="ispa-picker ispa-picker--md ispa-picker--h-md ispa-picker--default ispa-picker--capped ispa-time-picker" style="width: 128px" data-gate-target>
+        <span class="ispa-picker__field ispa-picker__field--md ispa-picker__field--h-md ispa-picker__field--default">
+          <input class="ispa-picker__input" type="time" aria-label="Time md">
+          <span class="ispa-picker__suffix"><svg class="ispa-picker__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.25"/><path d="M10 5.5V10l3 2"/></svg></span>
+        </span>
+      </ispa-picker>
+      <span class="ispa-input ispa-input--md ispa-input--default" style="width: 112px"><span class="ispa-input__field ispa-input__field--md ispa-input__field--default"><input class="ispa-input__input" value="md" aria-label="Input md"></span></span>
+      <button type="button" class="ispa-button ispa-button--default ispa-button--md">Save</button>
+    </div>
+    <div class="flex items-center gap-2" data-row="lg">
+      <ispa-picker class="ispa-picker ispa-picker--lg ispa-picker--h-lg ispa-picker--default ispa-picker--capped ispa-time-picker" style="width: 128px" data-gate-target>
+        <span class="ispa-picker__field ispa-picker__field--lg ispa-picker__field--h-lg ispa-picker__field--default">
+          <input class="ispa-picker__input" type="time" aria-label="Time lg">
+          <span class="ispa-picker__suffix"><svg class="ispa-picker__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.25"/><path d="M10 5.5V10l3 2"/></svg></span>
+        </span>
+      </ispa-picker>
+      <span class="ispa-input ispa-input--lg ispa-input--default" style="width: 112px"><span class="ispa-input__field ispa-input__field--lg ispa-input__field--default"><input class="ispa-input__input" value="lg" aria-label="Input lg"></span></span>
+      <button type="button" class="ispa-button ispa-button--default ispa-button--lg">Save</button>
+    </div>
+  </section>
+</div>
+<script>
+  // The native inputs hold the values: a page reads them as it reads any field.
+  const tell = () => {
+    for (const out of document.querySelectorAll('output')) out.value = [...document.getElementsByName(out.dataset.testid)].map((input) => input.value).join(' to ')
+  }
+  document.addEventListener('change', tell)
+  tell()
+</script>

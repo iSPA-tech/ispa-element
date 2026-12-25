@@ -6,6 +6,7 @@
   Docs: https://element.ispa.io/components/checkbox
 -->
 <script setup lang="ts">
+import { checkboxRecipe, recipeClasses } from '@ispa-tech/element-core'
 import { NATIVE_CONTROL_RESET } from '../control-size'
 import { computed, inject, onMounted, ref, useAttrs, useSlots, watch, type PropType } from 'vue'
 import { CHECKBOX_GROUP, type ChoiceValue } from '../choice-group'
@@ -25,6 +26,8 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:modelValue', 'change'])
+
+const { root: ROW, parts: PART } = recipeClasses(checkboxRecipe)
 
 const attrs = useAttrs()
 const slots = useSlots()
@@ -91,12 +94,12 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
     </svg>
     <span v-if="$slots.default" data-part="label"><slot /></span>
   </label>
-  <label v-else class="i-checkbox inline-flex items-center gap-2 text-sm text-ink" :class="[isDisabled ? 'cursor-not-allowed text-ink-faint' : 'cursor-pointer', attrs.class]" :style="attrs.style as never">
-    <span class="relative inline-flex size-4 shrink-0">
+  <label v-else class="i-checkbox" :class="[ROW, attrs.class]" :style="attrs.style as never">
+    <span :class="PART.box">
       <input
         ref="input"
-        class="peer size-4 cursor-[inherit] appearance-none rounded-sm bg-surface inset-ring inset-ring-border-strong transition-colors duration-fast ease-standard checked:bg-primary checked:inset-ring-primary indeterminate:bg-primary indeterminate:inset-ring-primary enabled:hover:inset-ring-primary disabled:bg-surface-sunken disabled:checked:bg-border-strong disabled:checked:inset-ring-border-strong disabled:indeterminate:bg-border-strong disabled:indeterminate:inset-ring-border-strong motion-reduce:transition-none"
-        :class="NATIVE_CONTROL_RESET"
+        class="peer"
+        :class="[PART.input, NATIVE_CONTROL_RESET]"
         v-bind="inputAttrs"
         type="checkbox"
         :name="name || group?.name() || undefined"
@@ -108,10 +111,10 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
         @blur="!group && field.onFieldBlur()"
       />
       <!-- The mark is drawn over the box: a tick when checked, a bar when indeterminate. -->
-      <svg class="pointer-events-none absolute inset-0 hidden size-4 text-on-primary peer-checked:block peer-indeterminate:hidden" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-part="tick">
-        <path class="expressive:animate-draw expressive:[stroke-dasharray:12] expressive:[stroke-dashoffset:12]" d="M4 8.5l2.5 2.5L12 5.5" />
+      <svg :class="PART.tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-part="tick">
+        <path :class="PART['tick-path']" d="M4 8.5l2.5 2.5L12 5.5" />
       </svg>
-      <svg class="pointer-events-none absolute inset-0 hidden size-4 text-on-primary peer-indeterminate:block" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" data-part="bar">
+      <svg :class="PART.bar" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" data-part="bar">
         <path d="M4.5 8h7" />
       </svg>
     </span>

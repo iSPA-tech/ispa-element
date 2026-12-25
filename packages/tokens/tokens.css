@@ -73,6 +73,7 @@
   --color-surface:        #ffffff;
   --color-surface-hover:  var(--color-base-50);
   --color-surface-sunken: var(--color-base-100);
+  --color-avatar:         var(--color-surface-sunken);
   --color-border:         var(--color-base-200);
   --color-border-strong:  var(--color-base-300);
   --color-ink:            var(--color-base-900);
@@ -224,6 +225,7 @@
   --color-surface:        var(--color-base-800);
   --color-surface-hover:  var(--color-base-700);
   --color-surface-sunken: var(--color-base-900);
+  --color-avatar:         var(--color-base-600);  /* seen on the page, a card and a hovered row */
   --color-border:         var(--color-base-700);
   --color-border-strong:  var(--color-base-600);
   --color-ink:            var(--color-base-100);

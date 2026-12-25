@@ -1,0 +1,24 @@
+---
+import { ITabs } from '../../src/index.ts'
+
+const items = [{ key: 'overview', label: 'Overview' }, { key: 'details', label: 'Details' }, { key: 'archive', label: 'Archive', disabled: true }]
+const looks = [
+  { id: 'tabs-xs', title: 'Small', label: 'Small', size: 'xs' },
+  { id: 'tabs-base', title: 'Base', label: 'Base', size: 'base' },
+  { id: 'tabs-lg', title: 'Large', label: 'Large', size: 'lg' },
+  { id: 'tabs-card', title: 'Card', label: 'Card', type: 'card' },
+]
+const style = 'font-size: 14px; line-height: 20px; color: var(--color-ink)'
+---
+<div class="space-y-8 p-6">
+  {looks.map(({ id, title, ...look }) => (
+    <section class="space-y-2" aria-labelledby={id}>
+      <h2 id={id} class="text-sm font-semibold">{title}</h2>
+      <ITabs {...look} items={items}>
+        <div slot="overview" style={style}>Overview body.</div>
+        <div slot="details" style={style}>Details body.</div>
+        <div slot="archive" style={style}>Archive body.</div>
+      </ITabs>
+    </section>
+  ))}
+</div>

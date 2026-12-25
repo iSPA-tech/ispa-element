@@ -1,0 +1,36 @@
+{
+  "name": "@ispa-tech/element-shopify",
+  "version": "2026.12.12",
+  "private": true,
+  "description": "iSPA Element for Shopify: a theme app extension with blocks for a store.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iSPA-tech/ispa-element.git",
+    "directory": "packages/shopify"
+  },
+  "scripts": {
+    "build": "node scripts/build.ts && node scripts/pages.ts",
+    "test": "vitest run",
+    "lint": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
+  },
+  "devDependencies": {
+    "@ispa-tech/element-core": "workspace:*",
+    "@ispa-tech/element-css": "workspace:*",
+    "@ispa-tech/element-html": "workspace:*",
+    "@ispa-tech/element-svelte": "workspace:*",
+    "@playwright/test": "^1.66.0",
+    "@shopify/theme-check-common": "^4.2.0",
+    "@shopify/theme-check-docs-updater": "^4.2.0",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@types/node": "^24.0.0",
+    "jsdom": "^27.0.0",
+    "lightningcss": "^1.33.0",
+    "liquidjs": "^10.31.1",
+    "postcss": "^8.5.35",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
+    "vite": "^8.4.2"
+  }
+}

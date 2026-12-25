@@ -6,7 +6,7 @@
   Docs: https://element.ispa.io/components/collapse
 -->
 <script lang="ts">
-import { panelIndexOf } from '@ispa-tech/element-core'
+import { collapseRecipe, panelIndexOf, recipeClasses, recipeValue } from '@ispa-tech/element-core'
 import { computed, defineComponent, h, ref, useId, watch, type PropType } from 'vue'
 import { isOn, readPanels } from '../containers-panels'
 import ICollapsePanel from './i-collapse-panel.vue'
@@ -16,15 +16,6 @@ type Model = Key | Key[] | undefined
 
 // Keys are compared as text and emitted as text.
 const asList = (value: unknown): string[] => (Array.isArray(value) ? value : typeof value === 'string' || typeof value === 'number' ? [value] : []).map(String)
-
-// Literal class names so the Tailwind scanner finds them. The header is 12px by 16px, the content 16px.
-// The content padding is one class for the framed look, and a side class with its own top and bottom otherwise:
-// two padding utilities for one side do not resolve by the order they are written.
-const SIZES: Record<string, { header: string; content: string; sides: string; bottom: string }> = {
-  xs: { header: 'px-3 py-2', content: 'p-3', sides: 'px-3', bottom: 'pb-3' },
-  base: { header: 'px-4 py-3', content: 'p-4', sides: 'px-4', bottom: 'pb-4' },
-  lg: { header: 'px-6 py-4', content: 'p-6', sides: 'px-6', bottom: 'pb-6' },
-}
 
 export default defineComponent({
   name: 'ICollapse',
@@ -76,10 +67,9 @@ export default defineComponent({
     return () => {
       const panels = readPanels(slots.default?.(), (type) => type === ICollapsePanel)
       keys = panels.map((panel) => String(panel.key))
-      const size = SIZES[props.size] ?? SIZES.base!
-      const framed = props.bordered && !props.ghost
-      // A ghost panel has 12px above and below its content, a borderless one 4px above and the usual below.
-      const contentClass = framed ? size.content : props.ghost ? [size.sides, 'py-3'] : [size.sides, 'pt-1', size.bottom]
+      const size = recipeValue(collapseRecipe, 'size', props.size)
+      const look = props.ghost ? 'ghost' : props.bordered ? 'framed' : 'borderless'
+      const classesOf = (isOpen: boolean) => recipeClasses(collapseRecipe, { look, size, padding: `${look}-${size}`, open: isOpen })
       const items = panels.map((panel, index) => {
         const key = String(panel.key)
         const id = `${uid}-${index}`
@@ -87,11 +77,12 @@ export default defineComponent({
         if (isOpen) visited.add(key)
         const title = panel.slots.header ? panel.slots.header() : String(panel.props.header ?? '')
         const extra = panel.slots.extra?.()
-        return h('div', { key: id, class: props.ghost ? null : 'border-b border-border last:border-b-0', 'data-part': 'panel' }, [
+        const { parts } = classesOf(isOpen)
+        return h('div', { key: id, class: parts.panel || null, 'data-part': 'panel' }, [
           h(
             'div',
             {
-              class: ['flex cursor-pointer items-center', size.header, props.ghost ? 'bg-transparent' : 'bg-surface-sunken'],
+              class: parts.header,
               'data-part': 'header',
               onClick: () => toggle(key),
             },
@@ -101,7 +92,7 @@ export default defineComponent({
                 {
                   type: 'button',
                   id: `${id}-header`,
-                  class: 'flex min-w-0 flex-1 cursor-pointer items-center border-0 bg-transparent p-0 text-start text-sm text-ink -outline-offset-2',
+                  class: parts.button,
                   'aria-expanded': isOpen ? 'true' : 'false',
                   'aria-controls': `${id}-content`,
                 },
@@ -109,7 +100,7 @@ export default defineComponent({
                   h(
                     'svg',
                     {
-                      class: ['me-3 size-3 shrink-0 transition-transform duration-fast ease-standard motion-reduce:transition-none expressive:duration-base expressive:ease-spring', isOpen ? 'rotate-90' : null],
+                      class: parts.arrow,
                       viewBox: '0 0 20 20',
                       fill: 'none',
                       stroke: 'currentColor',
@@ -121,10 +112,10 @@ export default defineComponent({
                     },
                     [h('path', { d: 'M8 4l6 6-6 6' })],
                   ),
-                  h('span', { class: 'min-w-0 flex-1', 'data-part': 'header-text' }, [title]),
+                  h('span', { class: parts['header-text'], 'data-part': 'header-text' }, [title]),
                 ],
               ),
-              extra ? h('div', { class: 'ms-auto ps-4 text-sm', 'data-part': 'extra' }, extra) : null,
+              extra ? h('div', { class: parts.extra, 'data-part': 'extra' }, extra) : null,
             ],
           ),
           h(
@@ -134,21 +125,17 @@ export default defineComponent({
               role: 'region',
               'aria-labelledby': `${id}-header`,
               hidden: !isOpen,
-              class: [framed ? 'border-t border-border bg-surface' : 'bg-transparent', 'expressive:animate-fade-in expressive:[animation-duration:160ms]'],
+              class: parts['content-wrap'],
               'data-part': 'content-wrap',
             },
-            visited.has(key) || isOn(panel.props.forceRender ?? panel.props['force-render']) ? [h('div', { class: contentClass, 'data-part': 'content' }, panel.slots.default?.())] : undefined,
+            visited.has(key) || isOn(panel.props.forceRender ?? panel.props['force-render']) ? [h('div', { class: parts.content, 'data-part': 'content' }, panel.slots.default?.())] : undefined,
           ),
         ])
       })
       return h(
         'div',
         {
-          class: [
-            'i-collapse overflow-hidden rounded-lg text-ink',
-            props.ghost ? 'bg-transparent' : 'bg-surface-sunken',
-            framed ? 'border border-border' : null,
-          ],
+          class: ['i-collapse', classesOf(false).root],
           'data-part': 'root',
           ref: setRoot,
           'onIspa:reveal': onReveal,

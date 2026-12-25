@@ -1,0 +1,79 @@
+<div class="space-y-8 p-6">
+  <section class="space-y-2" aria-labelledby="collapse-multi">
+    <h2 id="collapse-multi" class="text-sm font-semibold">Several open</h2>
+    <div class="ispa-collapse ispa-collapse--framed ispa-collapse--base" data-list="open">
+      <details class="ispa-collapse__panel ispa-collapse__panel--framed" open>
+        <summary class="ispa-collapse__header ispa-collapse__header--framed ispa-collapse__header--base">
+          <span class="ispa-collapse__button">
+            <svg class="ispa-collapse__arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4l6 6-6 6"/></svg>
+            <span class="ispa-collapse__header-text">Shipping</span>
+          </span>
+        </summary>
+        <div class="ispa-collapse__content-wrap ispa-collapse__content-wrap--framed">
+          <div class="ispa-collapse__content ispa-collapse__content--framed-base"><p class="text-sm">Ships in two days.</p></div>
+        </div>
+      </details>
+      <details class="ispa-collapse__panel ispa-collapse__panel--framed">
+        <summary class="ispa-collapse__header ispa-collapse__header--framed ispa-collapse__header--base">
+          <span class="ispa-collapse__button">
+            <svg class="ispa-collapse__arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4l6 6-6 6"/></svg>
+            <span class="ispa-collapse__header-text">Billing</span>
+          </span>
+          <span class="ispa-collapse__extra"><span class="text-xs text-ink-muted">3 invoices</span></span>
+        </summary>
+        <div class="ispa-collapse__content-wrap ispa-collapse__content-wrap--framed">
+          <div class="ispa-collapse__content ispa-collapse__content--framed-base"><p class="text-sm">Invoices are monthly.</p></div>
+        </div>
+      </details>
+      <details class="ispa-collapse__panel ispa-collapse__panel--framed">
+        <summary class="ispa-collapse__header ispa-collapse__header--framed ispa-collapse__header--base">
+          <span class="ispa-collapse__button">
+            <svg class="ispa-collapse__arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4l6 6-6 6"/></svg>
+            <span class="ispa-collapse__header-text">Returns</span>
+          </span>
+        </summary>
+        <div class="ispa-collapse__content-wrap ispa-collapse__content-wrap--framed">
+          <div class="ispa-collapse__content ispa-collapse__content--framed-base"><p class="text-sm">Thirty days to return.</p></div>
+        </div>
+      </details>
+    </div>
+    <p class="text-sm text-ink-muted" data-testid="open">Open: a</p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="collapse-accordion">
+    <h2 id="collapse-accordion" class="text-sm font-semibold">Accordion, ghost</h2>
+    <!-- Panels with the same name: the browser keeps one of them open. -->
+    <div class="ispa-collapse ispa-collapse--ghost ispa-collapse--base" data-list="one">
+      <details class="ispa-collapse__panel" name="accordion" open>
+        <summary class="ispa-collapse__header ispa-collapse__header--ghost ispa-collapse__header--base">
+          <span class="ispa-collapse__button">
+            <svg class="ispa-collapse__arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4l6 6-6 6"/></svg>
+            <span class="ispa-collapse__header-text">First</span>
+          </span>
+        </summary>
+        <div class="ispa-collapse__content-wrap ispa-collapse__content-wrap--ghost">
+          <div class="ispa-collapse__content ispa-collapse__content--ghost-base"><p class="text-sm">First body.</p></div>
+        </div>
+      </details>
+      <details class="ispa-collapse__panel" name="accordion">
+        <summary class="ispa-collapse__header ispa-collapse__header--ghost ispa-collapse__header--base">
+          <span class="ispa-collapse__button">
+            <svg class="ispa-collapse__arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4l6 6-6 6"/></svg>
+            <span class="ispa-collapse__header-text">Second</span>
+          </span>
+        </summary>
+        <div class="ispa-collapse__content-wrap ispa-collapse__content-wrap--ghost">
+          <div class="ispa-collapse__content ispa-collapse__content--ghost-base"><p class="text-sm">Second body.</p></div>
+        </div>
+      </details>
+    </div>
+    <p class="text-sm text-ink-muted" data-testid="one">Open: x</p>
+  </section>
+</div>
+<script>
+  for (const [list, keys] of [['open', 'abc'], ['one', 'xy']]) {
+    const panels = [...document.querySelectorAll(`[data-list="${list}"] > details`)]
+    const show = () => (document.querySelector(`[data-testid="${list}"]`).textContent = `Open: ${panels.map((panel, i) => (panel.open ? keys[i] : '')).filter(Boolean).join(',') || 'none'}`)
+    for (const panel of panels) panel.addEventListener('toggle', show)
+  }
+</script>

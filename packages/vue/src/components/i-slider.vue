@@ -6,7 +6,7 @@
   Docs: https://element.ispa.io/components/slider
 -->
 <script setup lang="ts">
-import { ratioOf, sliderKey, valueAtRatio } from '@ispa-tech/element-core'
+import { ratioOf, recipeClasses, sliderKey, sliderRecipe, valueAtRatio } from '@ispa-tech/element-core'
 import { computed, ref, useAttrs } from 'vue'
 import { useFormField } from '../form-field'
 
@@ -31,6 +31,7 @@ const dragging = ref(false)
 
 // A value outside the range shows at the nearest end.
 const value = computed(() => Math.min(props.max, Math.max(props.min, props.modelValue)))
+const classes = computed(() => recipeClasses(sliderRecipe, { state: isDisabled.value ? 'disabled' : 'enabled' }))
 const position = computed(() => `${ratioOf(value.value, props.min, props.max) * 100}%`)
 
 function setValue(next: number) {
@@ -79,8 +80,8 @@ const thumbAttrs = computed(() => {
 <template>
   <div
     ref="root"
-    class="i-slider group/slider relative mx-2 flex h-4 touch-none items-center select-none"
-    :class="[isDisabled ? 'cursor-not-allowed' : 'cursor-pointer', rootAttrs.class]"
+    class="i-slider group/slider"
+    :class="[classes.root, rootAttrs.class]"
     :style="rootAttrs.style"
     :data-dragging="dragging ? '' : undefined"
     @pointerdown="onDown"
@@ -88,8 +89,8 @@ const thumbAttrs = computed(() => {
     @pointerup="onUp"
     @pointercancel="onUp"
   >
-    <span class="absolute inset-x-0 h-1 rounded-full bg-border" data-part="rail" />
-    <span class="absolute left-0 h-1 w-(--slider-pos) rounded-full" :class="isDisabled ? 'bg-border-strong' : 'bg-primary'" :style="{ '--slider-pos': position }" data-part="track" />
+    <span :class="classes.parts.rail" data-part="rail" />
+    <span :class="classes.parts.track" :style="{ '--slider-pos': position }" data-part="track" />
     <span
       ref="thumb"
       v-bind="thumbAttrs"
@@ -97,8 +98,7 @@ const thumbAttrs = computed(() => {
       :aria-describedby="field.describedBy(attrs['aria-describedby'])"
       :aria-invalid="field.invalid()"
       role="slider"
-      class="absolute left-(--slider-pos) size-4 -translate-x-1/2 rounded-full bg-surface inset-ring-2 outline-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus expressive:transition-transform expressive:duration-fast expressive:group-data-dragging/slider:scale-110"
-      :class="isDisabled ? 'inset-ring-border-strong' : 'inset-ring-primary'"
+      :class="classes.parts.handle"
       :style="{ '--slider-pos': position }"
       :tabindex="isDisabled ? undefined : 0"
       :aria-valuemin="min"
@@ -111,8 +111,7 @@ const thumbAttrs = computed(() => {
       @blur="field.onFieldBlur()"
     >
       <span
-        class="pointer-events-none invisible absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-md bg-ink px-2 py-0.5 text-xs whitespace-nowrap text-surface tabular-nums group-hover/slider:visible group-has-focus-visible/slider:visible group-data-dragging/slider:visible"
-        :class="isDisabled ? 'hidden' : null"
+        :class="classes.parts.tooltip"
         aria-hidden="true"
         data-part="tooltip"
       >{{ value }}</span>

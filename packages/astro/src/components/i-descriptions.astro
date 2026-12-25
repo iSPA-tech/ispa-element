@@ -1,0 +1,61 @@
+---
+/*
+ * What it does: Pairs of a label and a value, in columns.
+ * Docs: https://element.ispa.io/components/descriptions
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/descriptions.css'
+import { bemClasses, descriptionRows, descriptionsRecipe } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+
+export interface IDescriptionsItem {
+  /** The slot of this name takes a value with markup, and the slot `<key>-label` a label with markup. */
+  key?: string
+  label?: string
+  value?: string | number
+  /** How many columns the pair takes. */
+  span?: number
+}
+interface Props extends HTMLAttributes<'div'> {
+  items?: IDescriptionsItem[]
+  /** Columns in a row. A number for each screen width needs a browser, so the server draws 3 for it, as React does. */
+  column?: number | Partial<Record<'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl', number>>
+  bordered?: boolean
+  /** `default`, `middle` or `small`. */
+  size?: string
+}
+const { items = [], column = 3, bordered = false, size, class: className, ...rest } = Astro.props
+const { root, parts } = bemClasses(descriptionsRecipe, { size, frame: bordered ? 'bordered' : 'plain' })
+const columns = typeof column === 'number' ? Math.max(1, Math.trunc(column) || 1) : 3
+// A slot is asked for by its name here: the markup knows only names that are written out.
+const slot = async (name: string) => (Astro.slots.has(name) ? await Astro.slots.render(name) : '')
+const filled = await Promise.all(items.map(async (item) => ({ ...item, named: item.key ? await slot(`${item.key}-label`) : '', held: item.key ? await slot(item.key) : '' })))
+const rows = descriptionRows(filled, columns, (item) => item.span)
+---
+<div {...rest} class:list={[root, className]}>
+  <table class={parts.table}>
+    <tbody>
+      {rows.map((row) => (
+        <tr class={parts.row}>
+          {row.map(({ item: { label, value, named, held }, span }) => {
+            const name = named ? <Fragment set:html={named} /> : label
+            const content = held ? <Fragment set:html={held} /> : value
+            return bordered ? (
+              <Fragment>
+                <th scope="row" class={parts.head}>{name}</th>
+                <td colspan={span * 2 - 1} class={parts.cell}>{content}</td>
+              </Fragment>
+            ) : (
+              <td colspan={span} class={parts.item}>
+                <div class={parts.pair}>
+                  {(named || (label !== undefined && label !== '')) && <span class={parts.label}>{name}</span>}
+                  <span class={parts.value}>{content}</span>
+                </div>
+              </td>
+            )
+          })}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

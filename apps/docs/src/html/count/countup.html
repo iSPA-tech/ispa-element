@@ -1,0 +1,36 @@
+<div class="space-y-4 p-6">
+  <p class="text-sm text-ink-muted">The number counts to a new value when it changes. It does not count on first render.</p>
+  <dl class="grid gap-4 sm:grid-cols-3">
+    <div class="bg-surface border border-border shadow-xs rounded-xl p-4 space-y-2.5 *:last:mb-0">
+      <dt class="text-sm text-ink-muted">Orders</dt>
+      <dd class="text-2xl font-semibold tabular-nums"><ispa-count class="ispa-count" value="1280" data-gate-target style="font-size: 24px; line-height: 32px; font-weight: 600; color: var(--color-ink); font-variant-numeric: tabular-nums">1,280</ispa-count></dd>
+    </div>
+    <div class="bg-surface border border-border shadow-xs rounded-xl p-4 space-y-2.5 *:last:mb-0">
+      <dt class="text-sm text-ink-muted">Revenue</dt>
+      <dd class="text-2xl font-semibold tabular-nums"><ispa-count class="ispa-count" value="48500000" format="{&quot;style&quot;:&quot;currency&quot;,&quot;currency&quot;:&quot;VND&quot;}" duration="slower" data-gate-target style="font-size: 24px; line-height: 32px; font-weight: 600; color: var(--color-ink); font-variant-numeric: tabular-nums">₫48,500,000</ispa-count></dd>
+    </div>
+    <div class="bg-surface border border-border shadow-xs rounded-xl p-4 space-y-2.5 *:last:mb-0">
+      <dt class="text-sm text-ink-muted">Conversion</dt>
+      <dd class="text-2xl font-semibold tabular-nums"><ispa-count class="ispa-count" value="0.124" format="{&quot;style&quot;:&quot;percent&quot;,&quot;minimumFractionDigits&quot;:1,&quot;maximumFractionDigits&quot;:1}" data-gate-target style="font-size: 24px; line-height: 32px; font-weight: 600; color: var(--color-ink); font-variant-numeric: tabular-nums">12.4%</ispa-count></dd>
+    </div>
+  </dl>
+  <div class="flex flex-wrap items-center gap-2">
+    <button type="button" class="ispa-button ispa-button--primary ispa-button--sm">Add sales</button>
+    <button type="button" class="ispa-button ispa-button--default ispa-button--sm">Reset</button>
+    <button type="button" class="ispa-button ispa-button--ghost ispa-button--sm">Clear orders</button>
+  </div>
+</div>
+<script>
+  // A page changes the attribute; the number counts from where it is.
+  const counts = document.querySelectorAll('ispa-count')
+  const start = [1280, 48500000, 0.124]
+  let now = [...start]
+  const show = (next) => {
+    now = next
+    counts.forEach((count, i) => count.setAttribute('value', next[i] ?? ''))
+  }
+  const [add, reset, clear] = document.querySelectorAll('button')
+  add.addEventListener('click', () => show([(now[0] ?? 0) + 345, now[1] + 12750000, Math.min(1, now[2] + 0.031)]))
+  reset.addEventListener('click', () => show([...start]))
+  clear.addEventListener('click', () => show([null, now[1], now[2]]))
+</script>

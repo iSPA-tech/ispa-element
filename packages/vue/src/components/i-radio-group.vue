@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { NATIVE_CONTROL_RESET, ownDisplay } from '../control-size'
-import { rovingKeys } from '@ispa-tech/element-core'
+import { radioCardRecipe, recipeClasses, rovingKeys } from '@ispa-tech/element-core'
 import { computed, provide, ref, useId, type PropType } from 'vue'
 import { normalizeOption, RADIO_GROUP, type ChoiceOption, type ChoiceValue } from '../choice-group'
 import { useFormField } from '../form-field'
@@ -34,6 +34,8 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:modelValue', 'change'])
+
+const { root: CARD, parts: CARD_PART } = recipeClasses(radioCardRecipe)
 
 const field = useFormField()
 const root = ref<HTMLElement | null>(null)
@@ -104,13 +106,12 @@ function onKeydown(event: KeyboardEvent) {
         <label
           v-for="item in items"
           :key="String(item.value)"
-          class="i-radio-card flex items-start gap-3 rounded-lg border border-border-strong bg-surface p-4 text-sm text-ink transition-[box-shadow,border-color] duration-fast ease-standard has-checked:border-primary has-checked:ring-2 has-checked:ring-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus has-disabled:bg-surface-sunken has-disabled:text-ink-faint motion-reduce:transition-none"
-          :class="disabled || item.disabled ? 'cursor-not-allowed' : 'cursor-pointer hover:border-primary'"
+          class="i-radio-card"
+          :class="CARD"
           data-part="card"
         >
           <input
-            class="mt-0.5 size-4 shrink-0 cursor-[inherit] appearance-none rounded-full bg-surface inset-ring inset-ring-border-strong transition-[box-shadow] duration-fast ease-standard checked:inset-ring-[5px] checked:inset-ring-primary disabled:bg-surface-sunken disabled:checked:inset-ring-border-strong motion-reduce:transition-none"
-            :class="NATIVE_CONTROL_RESET"
+            :class="[CARD_PART.input, NATIVE_CONTROL_RESET]"
             type="radio"
             :name="radioName"
             :value="item.value"
@@ -118,11 +119,11 @@ function onKeydown(event: KeyboardEvent) {
             :disabled="disabled || item.disabled"
             @change="select(item.value, $event)"
           />
-          <span class="flex min-w-0 flex-1 flex-col gap-1">
-            <span class="font-semibold break-words" data-part="label">{{ item.label }}</span>
-            <span v-if="item.description" class="break-words text-ink-muted" data-part="description">{{ item.description }}</span>
+          <span :class="CARD_PART.text">
+            <span :class="CARD_PART.label" data-part="label">{{ item.label }}</span>
+            <span v-if="item.description" :class="CARD_PART.description" data-part="description">{{ item.description }}</span>
           </span>
-          <span v-if="item.extra" class="shrink-0 ps-2 font-semibold" data-part="extra">{{ item.extra }}</span>
+          <span v-if="item.extra" :class="CARD_PART.extra" data-part="extra">{{ item.extra }}</span>
         </label>
       </template>
       <template v-else-if="asButtons">

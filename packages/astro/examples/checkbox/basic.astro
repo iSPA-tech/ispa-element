@@ -1,0 +1,50 @@
+---
+import { ICheckbox, ICheckboxGroup } from '../../src/index.ts'
+
+const days = [
+  { value: 'mon', label: 'Thứ hai' },
+  { value: 'tue', label: 'Thứ ba' },
+  { value: 'wed', label: 'Thứ tư' },
+  { value: 'sun', label: 'Chủ nhật', disabled: true },
+]
+---
+<div class="max-w-xl space-y-6 p-6">
+  <section class="space-y-2" aria-labelledby="checkbox-single">
+    <h2 id="checkbox-single" class="text-sm font-semibold">One box</h2>
+    <ICheckbox data-testid="agree">I agree to the terms</ICheckbox>
+    <p class="text-sm text-ink-muted" data-testid="agree-state">Agreed: false</p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="checkbox-group">
+    <h2 id="checkbox-group" class="text-sm font-semibold">A group with select all</h2>
+    <ICheckbox data-testid="all">Every day</ICheckbox>
+    <div>
+      <ICheckboxGroup aria-labelledby="checkbox-group" name="day" options={days} value={['mon', 'wed']} />
+    </div>
+    <p class="text-sm text-ink-muted" data-testid="days">Days: mon, wed</p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="checkbox-states">
+    <h2 id="checkbox-states" class="text-sm font-semibold">States</h2>
+    <div class="flex flex-wrap gap-4">
+      <ICheckbox checked disabled>Checked, disabled</ICheckbox>
+      <ICheckbox disabled>Disabled</ICheckbox>
+      <ICheckbox aria-label="No visible label" />
+    </div>
+  </section>
+</div>
+<script>
+  // "Some of them" is a property of the box, not an attribute: a page sets it by a script.
+  const box = (id: string) => document.querySelector<HTMLInputElement>(`[data-testid="${id}"]`)!
+  const days = [...document.querySelectorAll<HTMLInputElement>('[name="day"]:enabled')]
+  const tell = () => {
+    const on = days.filter((day) => day.checked)
+    box('all').checked = on.length === days.length
+    box('all').indeterminate = on.length > 0 && on.length < days.length
+    box('days').textContent = `Days: ${on.map((day) => day.value).join(', ')}`
+  }
+  box('agree').addEventListener('change', () => { box('agree-state').textContent = `Agreed: ${box('agree').checked}` })
+  box('all').addEventListener('change', () => { for (const day of days) day.checked = box('all').checked; tell() })
+  for (const day of days) day.addEventListener('change', tell)
+  tell()
+</script>

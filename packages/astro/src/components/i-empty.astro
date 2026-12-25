@@ -1,0 +1,37 @@
+---
+/*
+ * What it does: What a list or a page shows when there is nothing in it.
+ * Docs: https://element.ispa.io/components/empty
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/empty.css'
+import { bemClasses, emptyRecipe } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import { textOf } from '../page.ts'
+
+interface Props extends Omit<HTMLAttributes<'div'>, 'title'> {
+  /** The path of a picture of 24 by 24 for the circle. Left out, an inbox. The slot `icon` takes any other. */
+  icon?: string
+  /** What is missing. The slot `title` takes markup. */
+  title?: string
+  /** One sentence on why it is empty or what to do next. The slot `description` takes markup. */
+  description?: string
+  /** The small look of a table or a select. */
+  simple?: boolean
+}
+const INBOX =
+  'M19 3H5A2 2 0 0 0 3 5V19A2 2 0 0 0 5 21H19A2 2 0 0 0 21 19V5A2 2 0 0 0 19 3M5 19V17H8.13A4.13 4.13 0 0 0 9.4 19M19 19H14.6A4.13 4.13 0 0 0 15.87 17H19M19 15H14V16A2 2 0 0 1 10 16V15H5V5H19Z'
+const { icon = INBOX, title, description, simple = false, class: className, ...rest } = Astro.props
+const { root, parts } = bemClasses(emptyRecipe, { look: simple ? 'simple' : 'default' })
+const size = simple ? 20 : 24
+---
+<div {...rest} class:list={[root, className]}>
+  <div class={parts.image}>
+    <span class={parts.circle}>
+      <slot name="icon"><svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={icon} /></svg></slot>
+    </span>
+  </div>
+  <p class={parts.title}><slot name="title">{title || textOf(Astro, 'ispa.empty.title', 'Nothing here yet')}</slot></p>
+  {(description || Astro.slots.has('description')) && <p class={parts.description}><slot name="description">{description}</slot></p>}
+  {Astro.slots.has('action') && <div class={parts.action}><slot name="action" /></div>}
+</div>

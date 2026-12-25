@@ -1,0 +1,59 @@
+---
+/*
+ * What it does: Number field with limits, a step and buttons.
+ * Docs: https://element.ispa.io/components/input-number
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/input-number.css'
+import { bemClasses, inputNumberRecipe } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import { textOf } from '../page.ts'
+import Script from '../script.astro'
+
+/** `class` and `style` go to the root; every other attribute goes to the input. */
+interface Props extends Omit<HTMLAttributes<'input'>, 'size' | 'value' | 'type'> {
+  value?: number | null
+  /** `xs`, `sm`, `base`, `md` or `lg`. */
+  size?: string
+  /** `error` or `warning`. */
+  status?: string
+  /** The up and down buttons. */
+  controls?: boolean
+  /** `stepper` is a row of a minus button, the field and a plus button. */
+  look?: 'default' | 'stepper'
+  /** Attached outside the field. The slots `addon-before` and `addon-after` take markup. */
+  addonBefore?: string
+  addonAfter?: string
+}
+const { value, size, status, controls = true, look = 'default', addonBefore, addonAfter, class: className, style, ...rest } = Astro.props
+const stepper = look === 'stepper'
+const sized = !(className || style)
+const before = Boolean(addonBefore) || Astro.slots.has('addon-before')
+const after = Boolean(addonAfter) || Astro.slots.has('addon-after')
+const { root, parts } = bemClasses(inputNumberRecipe, {
+  size, tone: status === 'error' ? 'default' : status, look: stepper ? 'stepper' : 'plain', sized: sized && !stepper, 'sized-stepper': sized && stepper,
+  'joined-before': before, 'joined-after': after,
+})
+const locked = Boolean(rest.disabled || rest.readonly)
+const names = { up: textOf(Astro, 'ispa.input-number.increase', 'Increase'), down: textOf(Astro, 'ispa.input-number.decrease', 'Decrease') }
+---
+<span class:list={[root, className]} style={style}>
+  {before && <span class={parts['addon-before']}><slot name="addon-before">{addonBefore}</slot></span>}
+  <span class={parts.field}>
+    {stepper && controls && (
+      <button type="button" class={parts.decrease} aria-label={names.down} disabled={locked}><svg class={parts['step-icon']} viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12" /></svg></button>
+    )}
+    <input aria-invalid={status === 'error' ? 'true' : undefined} {...rest} type="number" value={value} class:list={[parts.input, stepper && `${parts.input!.split(' ')[0]}--stepper`]} />
+    {stepper && controls && (
+      <button type="button" class={parts.increase} aria-label={names.up} disabled={locked}><svg class={parts['step-icon']} viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg></button>
+    )}
+    {!stepper && controls && !locked && (
+      <span class={parts.controls}>
+        <button type="button" tabindex="-1" class={parts.control} aria-label={names.up}><svg class={parts['control-icon']} viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l5-5 5 5" /></svg></button>
+        <button type="button" tabindex="-1" class:list={[parts.control, parts['control-down']]} aria-label={names.down}><svg class={parts['control-icon']} viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5l5 5 5-5" /></svg></button>
+      </span>
+    )}
+  </span>
+  {after && <span class={parts['addon-after']}><slot name="addon-after">{addonAfter}</slot></span>}
+  {controls && !locked && <Script />}
+</span>

@@ -1,0 +1,35 @@
+<div class="grid gap-3 p-6 pb-28">
+  <p class="text-sm/6 text-ink-muted">Pick one or more files and a bar with the next steps appears at the bottom.</p>
+  <ul class="grid gap-2">
+    <li>
+      <label class="flex items-center gap-3 text-sm text-ink"><input class="size-4 rounded border-border-strong accent-primary" type="checkbox">Annual report.pdf</label>
+    </li>
+    <li>
+      <label class="flex items-center gap-3 text-sm text-ink"><input class="size-4 rounded border-border-strong accent-primary" type="checkbox">Brand guidelines.pdf</label>
+    </li>
+    <li>
+      <label class="flex items-center gap-3 text-sm text-ink"><input class="size-4 rounded border-border-strong accent-primary" type="checkbox">Price list.xlsx</label>
+    </li>
+  </ul>
+  <div data-testid="bar" class="ispa-action-bar" hidden>
+    <div class="ispa-action-bar__panel">
+      <p class="ispa-action-bar__message" role="status" aria-live="polite">0 selected</p>
+      <div class="ispa-action-bar__actions">
+        <button type="button" class="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-on-primary">Download</button>
+        <button type="button" class="rounded-md px-3 py-1.5 text-sm font-medium text-ink inset-ring inset-ring-border-strong">Clear</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  // The bar is there while something is picked.
+  const boxes = [...document.querySelectorAll('input[type="checkbox"]')]
+  const bar = document.querySelector('.ispa-action-bar')
+  const tell = () => {
+    const picked = boxes.filter((box) => box.checked).length
+    bar.hidden = !picked
+    bar.querySelector('.ispa-action-bar__message').textContent = `${picked} selected`
+  }
+  for (const box of boxes) box.addEventListener('change', tell)
+  bar.querySelector('button:last-child').addEventListener('click', () => { for (const box of boxes) box.checked = false; tell() })
+</script>

@@ -1,0 +1,30 @@
+---
+/*
+ * What it does: The time left until a date, in days, hours, minutes and seconds, ticking every second, with the date written below.
+ * The default slot is what shows without the script. Docs: https://element.ispa.io/components/countdown
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/countdown.css'
+import { bemClasses, countdownRecipe, type CountdownUnit } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import { localeOf, textOf } from '../page.ts'
+import Script from '../script.astro'
+
+interface Props extends HTMLAttributes<'div'> {
+  /** The moment to count down to: an ISO 8601 string with an offset, epoch ms or a Date. */
+  to: string | number | Date
+  /** The boxes to show. */
+  units?: CountdownUnit[]
+  /** Accessible name. */
+  label?: string
+  /** Write the target date under the boxes. */
+  showDate?: boolean
+  /** BCP 47 locale for the date and the words; else that of the page in the i18n routing of Astro. */
+  locale?: string
+  /** `default` or `flip`. */
+  look?: string
+}
+const { to, units, label = textOf(Astro, 'ispa.countdown.label', '') || undefined, showDate = true, locale = localeOf(Astro), look, class: className, ...rest } = Astro.props
+const { root } = bemClasses(countdownRecipe, { look: false })
+---
+<ispa-countdown {...rest} class:list={[root, className]} to={to instanceof Date ? to.toISOString() : to} units={units?.join(' ')} look={look === 'flip' ? look : undefined} label={label} locale={locale} show-date={showDate ? undefined : 'false'}><slot /><Script /></ispa-countdown>

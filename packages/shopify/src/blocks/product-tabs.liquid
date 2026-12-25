@@ -1,0 +1,85 @@
+{%- comment -%} The description of a product, and up to three texts of the merchant, behind tabs. {%- endcomment -%}
+{%- liquid
+  assign item = block.settings.product | default: product
+  assign at = 0
+-%}
+{%- capture tabs -%}
+  {%- if block.settings.show_description and item.description != blank -%}
+    {%- assign at = at | plus: 1 -%}
+    <button type="button" class="ispa-tabs__tab ispa-tabs__tab--line ispa-tabs__tab--base" role="tab" aria-selected="true">{{ 'product_tabs.description' | t }}</button>
+  {%- endif -%}
+  {%- for i in (1..3) -%}
+    {%- liquid
+      assign title_key = 'title_' | append: i
+      assign title = block.settings[title_key]
+      if title == blank
+        continue
+      endif
+      assign at = at | plus: 1
+    -%}
+    <button type="button" class="ispa-tabs__tab ispa-tabs__tab--line ispa-tabs__tab--base" role="tab" aria-selected="{% if at == 1 %}true{% else %}false{% endif %}">{{ title | escape }}</button>
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if at > 0 -%}
+  {%- assign at = 0 -%}
+  <div {% render 'look', block: block %}>
+    <ispa-tabs class="ispa-tabs ispa-tabs--line ispa-tabs--base">
+      <div class="ispa-tabs__list ispa-tabs__list--line" role="tablist" aria-label="{{ 'product_tabs.label' | t }}">{{ tabs }}</div>
+      {%- if block.settings.show_description and item.description != blank -%}
+        {%- assign at = at | plus: 1 -%}
+        <div class="ispa-tabs__panel" role="tabpanel"><div class="ispa-store__rte rte">{{ item.description }}</div></div>
+      {%- endif -%}
+      {%- for i in (1..3) -%}
+        {%- liquid
+          assign title_key = 'title_' | append: i
+          assign text_key = 'text_' | append: i
+          assign page_key = 'page_' | append: i
+          assign text = block.settings[page_key].content | default: block.settings[text_key]
+          if block.settings[title_key] == blank
+            continue
+          endif
+          assign at = at | plus: 1
+        -%}
+        <div class="ispa-tabs__panel" role="tabpanel"{% if at > 1 %} hidden{% endif %}><div class="ispa-store__rte rte">{{ text }}</div></div>
+      {%- endfor -%}
+    </ispa-tabs>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.product_tabs",
+  "target": "content",
+  "stylesheet": "product-tabs.css",
+  "javascript": "product-tabs.js",
+  "settings": [
+    { "type": "product", "id": "product", "label": "t:labels.product", "autofill": true },
+    { "type": "checkbox", "id": "show_description", "label": "t:labels.show_description", "default": true },
+    { "type": "header", "content": "t:labels.entry_1" },
+    { "type": "text", "id": "title_1", "label": "t:labels.title", "default": "t:defaults.tab_1" },
+    { "type": "richtext", "id": "text_1", "label": "t:labels.text", "default": "t:defaults.tab_text_1" },
+    { "type": "page", "id": "page_1", "label": "t:labels.page", "info": "t:info.page" },
+    { "type": "header", "content": "t:labels.entry_2" },
+    { "type": "text", "id": "title_2", "label": "t:labels.title", "default": "t:defaults.tab_2" },
+    { "type": "richtext", "id": "text_2", "label": "t:labels.text", "default": "t:defaults.tab_text_2" },
+    { "type": "page", "id": "page_2", "label": "t:labels.page", "info": "t:info.page" },
+    { "type": "header", "content": "t:labels.entry_3" },
+    { "type": "text", "id": "title_3", "label": "t:labels.title" },
+    { "type": "richtext", "id": "text_3", "label": "t:labels.text" },
+    { "type": "page", "id": "page_3", "label": "t:labels.page", "info": "t:info.page" },
+    { "type": "header", "content": "t:labels.colors" },
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "t:labels.scheme",
+      "info": "t:info.scheme",
+      "default": "light",
+      "options": [
+        { "value": "light", "label": "t:options.light" },
+        { "value": "dark", "label": "t:options.dark" }
+      ]
+    },
+    { "type": "color", "id": "accent", "label": "t:labels.accent", "info": "t:info.accent" }
+  ]
+}
+{% endschema %}

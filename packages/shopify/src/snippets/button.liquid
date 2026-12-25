@@ -1,0 +1,20 @@
+{% doc %}
+  A button, or a link that looks like one.
+
+  @param {string} label - The text.
+  @param {string} [href] - The address of a link. Without it, the button sends its form.
+  @param {string} [look] - `primary`, `default`, `ghost`, `danger`, `success` or `warning`.
+  @param {string} [height] - `xs`, `sm`, `base`, `md` or `lg`.
+  @param {boolean} [block] - As wide as the block.
+  @param {boolean} [new_tab] - The link opens in a new tab.
+{% enddoc %}
+{%- liquid
+  assign look = look | default: 'primary'
+  assign height = height | default: 'md'
+-%}
+{%- capture classes %}ispa-button ispa-button--{{ look }} ispa-button--{{ height }}{% if block %} ispa-button--block{% endif %} ispa-store__button{% endcapture -%}
+{%- if href != blank -%}
+  <a class="{{ classes }}" href="{{ href }}"{% if new_tab %} target="_blank" rel="noopener"{% endif %}>{{ label }}</a>
+{%- else -%}
+  <button type="submit" class="{{ classes }}">{{ label }}</button>
+{%- endif -%}

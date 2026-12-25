@@ -1,0 +1,120 @@
+---
+/*
+ * What it does: One key figure with its change, a meter, a badge and a description. It can be a link or a button.
+ * Docs: https://element.ispa.io/components/stat-tile
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/stat-tile.css'
+import { bemClasses, formatStat, recipeValue, safeHref, splitStatUnit, statDelta, statDeltaText, statTileRecipe } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import { localeOf } from '../page.ts'
+
+/** The slot `chart` is drawn under the value, such as a small chart. */
+export interface Props extends Omit<HTMLAttributes<'div'>, 'href'> {
+  /** Caption, sentence case, up to two lines. */
+  label?: string
+  /** Small text under the value. The slot `description` takes markup. */
+  description?: string
+  /** Main figure. Non-numeric text renders as it is. */
+  value?: number | string | null
+  /** Change in percent; wins over `previous`. */
+  delta?: number | null
+  /** Previous-period value; without `delta` the change is derived from it when it is above 0. */
+  previous?: number | null
+  /** "Lower is better": an increase gets the bad pill. */
+  reverse?: boolean
+  format?: 'number' | 'currency' | 'percent'
+  /** Most decimals shown for a plain number. */
+  fractionDigits?: number
+  /** ISO 4217 code used when `format` is `currency`. */
+  currency?: string
+  /** Compact values from one million up; the full value stays in the title attribute. */
+  compact?: boolean
+  /** Small muted text after the value. */
+  suffix?: string
+  /** Fill of a thin meter under the value, 0-100. */
+  meter?: number | null
+  /** Short status chip under the value, coloured by `tone`. */
+  badge?: string
+  /** `default`, `success`, `warning`, `danger` or `info`; anything else renders as `default`. */
+  tone?: string
+  /** `success`, `warning` or `danger` colours the value itself; a zero keeps the ink colour. */
+  valueTone?: string
+  /** A block in place of the value. */
+  loading?: boolean
+  /** Makes the tile a link. */
+  href?: string
+  /** Without `href`, makes the tile a button; a script of the page listens to it. */
+  button?: boolean
+  /** BCP 47 locale for the numbers; else that of the page in the i18n routing of Astro. */
+  locale?: string
+  /** Set by `IStatStrip`: the tile is a cell of its band. */
+  cell?: boolean
+  /** Set by `IStatStrip`: how the last cell fills its row. */
+  span?: string
+}
+
+const ARROW_UP = 'M13,20H11V8L5.5,13.5L4.08,12.08L12,4.16L19.92,12.08L18.5,13.5L13,8V20Z'
+const ARROW_DOWN = 'M11,4H13V16L18.5,10.5L19.92,11.92L12,19.84L4.08,11.92L5.5,10.5L11,16V4Z'
+
+const {
+  label = '', description, value = 0, delta = null, previous = null, reverse = false, format = 'number', fractionDigits = 0, currency = 'VND', compact = true,
+  suffix, meter = null, badge, tone, valueTone, loading = false, href, button = false, locale = localeOf(Astro) ?? 'en-US', cell = false, span, class: className, ...rest
+} = Astro.props
+const n = value === null || value === '' ? NaN : Number(value)
+const numeric = Number.isNaN(n) ? null : n
+const text = (short: boolean) => (numeric === null ? String(value ?? '-') : formatStat(numeric, { locale, format, fractionDigits, currency }, short))
+const finalText = text(compact)
+const fullText = text(false)
+const { main, unit } = splitStatUnit(finalText)
+const change = statDelta(numeric, delta, previous)
+const kind = !change ? 'delta-flat' : (reverse ? change < 0 : change > 0) ? 'delta-up' : 'delta-down'
+const percent = typeof meter === 'number' && Number.isFinite(meter) ? Math.min(100, Math.max(0, meter)) : null
+const link = safeHref(href)
+const tag = link ? 'a' : button ? 'button' : 'div'
+// One name for the types: the attributes of a link and of a button are passed as they are.
+const Tag = tag as 'div'
+const own = link ? { href: link } : tag === 'button' ? { type: 'button' } : {}
+const picked = recipeValue(statTileRecipe, 'tone', tone)
+const { root, parts } = bemClasses(statTileRecipe, {
+  frame: cell ? 'cell' : 'card',
+  element: link ? 'link' : button ? 'button' : 'static',
+  tone: picked,
+  value: numeric !== 0 && valueTone ? `value-${valueTone}` : 'ink',
+  delta: kind,
+  span,
+  'reset-link': tag === 'a',
+  'reset-button': tag === 'button',
+  flat: !cell,
+})
+---
+<Tag {...own} {...rest} class:list={[root, className]}>
+  <div class={parts.head}>
+    {/* Only for a figure that needs someone; a zero count is never a warning. */}
+    {numeric !== 0 && (picked === 'warning' || picked === 'danger') && <span class={parts.dot} />}
+    <span class={parts.label} title={label}>{label}</span>
+  </div>
+  {loading ? (
+    <div class={parts.skeleton} aria-busy="true"><div class={parts['skeleton-block']} /></div>
+  ) : (
+    <Fragment>
+      <div class={parts.row}>
+        <span class={parts.value} title={finalText === fullText ? undefined : fullText}>
+          {/* A new line between the two would show as a space. */}
+          <span class={parts.figure}>{main}</span>{unit && <span class={parts.unit}>{unit}</span>}
+        </span>
+        {suffix && <span class={parts.suffix}>{suffix}</span>}
+        {change !== null && (
+          <span class={parts.delta}>
+            {change !== 0 && <svg class={parts['delta-icon']} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={change > 0 ? ARROW_UP : ARROW_DOWN} /></svg>}
+            {statDeltaText(change, locale)}
+          </span>
+        )}
+      </div>
+      <slot name="chart" />
+      {percent !== null && <div class={parts.meter}><span class={parts.fill} style={`width: ${percent}%`} /></div>}
+      {badge && <span class={parts.badge}>{badge}</span>}
+    </Fragment>
+  )}
+  {(description || Astro.slots.has('description')) && <div class={parts.description}><slot name="description">{description}</slot></div>}
+</Tag>

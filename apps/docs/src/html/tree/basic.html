@@ -1,0 +1,68 @@
+<div class="max-w-xl space-y-6 p-6">
+  <section class="space-y-2" aria-labelledby="tree-select">
+    <h2 id="tree-select" class="text-sm font-semibold">Select, with lines and block rows</h2>
+    <ispa-tree class="ispa-tree" lines block aria-labelledby="tree-select" data-testid="files" data-gate-target>
+      <ul>
+        <li data-key="docs" data-open>Documents
+          <ul>
+            <li data-key="docs/a">Contract.pdf</li>
+            <li data-key="docs/b">Archive
+              <ul>
+                <li data-key="docs/b/1">2025.zip</li>
+              </ul>
+            </li>
+            <li data-key="docs/c" data-disabled>Locked.pdf</li>
+          </ul>
+        </li>
+        <li data-key="pics">Pictures</li>
+      </ul>
+    </ispa-tree>
+    <p class="text-sm text-ink-muted" data-testid="selected-value">Selected: </p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="tree-check">
+    <h2 id="tree-check" class="text-sm font-semibold">Checkable, all open</h2>
+    <ispa-tree class="ispa-tree" aria-labelledby="tree-check" data-testid="checks" data-gate-target>
+      <ul>
+        <li data-key="docs" data-open><label><input type="checkbox" name="file" value="docs"> Documents</label>
+          <ul>
+            <li data-key="docs/a"><label><input type="checkbox" name="file" value="docs/a"> Contract.pdf</label></li>
+            <li data-key="docs/b" data-open><label><input type="checkbox" name="file" value="docs/b"> Archive</label>
+              <ul>
+                <li data-key="docs/b/1"><label><input type="checkbox" name="file" value="docs/b/1"> 2025.zip</label></li>
+              </ul>
+            </li>
+            <li data-key="docs/c"><label><input type="checkbox" name="file" value="docs/c" disabled> Locked.pdf</label></li>
+          </ul>
+        </li>
+        <li data-key="pics"><label><input type="checkbox" name="file" value="pics"> Pictures</label></li>
+      </ul>
+    </ispa-tree>
+    <p class="text-sm text-ink-muted" data-testid="checked-value">Checked: </p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="tree-load">
+    <h2 id="tree-load" class="text-sm font-semibold">Children load when a node opens</h2>
+    <ispa-tree class="ispa-tree" aria-labelledby="tree-load" data-testid="load">
+      <ul>
+        <li data-key="p1" data-lazy><span class="flex items-center gap-2">Hà Nội <span class="ispa-tag ispa-tag--default">province</span></span></li>
+        <li data-key="p2" data-lazy><span class="flex items-center gap-2">Đà Nẵng <span class="ispa-tag ispa-tag--default">province</span></span></li>
+      </ul>
+    </ispa-tree>
+    <p class="text-sm text-ink-muted" data-testid="load-calls">Loads: 0</p>
+  </section>
+</div>
+<script>
+  const by = (id) => document.querySelector(`[data-testid="${id}"]`)
+  by('files').addEventListener('ispa:select', ({ detail }) => { by('selected-value').textContent = `Selected: ${detail.item.hasAttribute('data-selected') ? detail.key : ''}` })
+  // The boxes of the list are native ones: a form sends them, and a page reads them as usual.
+  by('checks').addEventListener('change', () => { by('checked-value').textContent = `Checked: ${[...by('checks').querySelectorAll('input:checked')].map((box) => box.value).join(', ')}` })
+  let loads = 0
+  by('load').addEventListener('ispa:load', ({ detail }) => {
+    by('load-calls').textContent = `Loads: ${++loads}`
+    setTimeout(() => {
+      detail.item.insertAdjacentHTML('beforeend', `<ul><li data-key="${detail.key}-1">Quận 1</li><li data-key="${detail.key}-2">Quận 2</li></ul>`)
+      by('load').refresh()
+    }, 400)
+  })
+</script>

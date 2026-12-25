@@ -1,0 +1,53 @@
+<div class="max-w-xl space-y-6 p-6">
+  <section class="space-y-2" aria-labelledby="radio-options">
+    <h2 id="radio-options" class="text-sm font-semibold">Radios, one disabled</h2>
+    <div class="ispa-radio-group ispa-radio-group--row" role="radiogroup" aria-labelledby="radio-options">
+      <label class="ispa-radio" data-gate-target>
+        <input type="radio" class="ispa-radio__input" name="status" value="draft" checked data-testid="draft">
+        <span class="ispa-radio__label">Bản nháp</span>
+      </label>
+      <label class="ispa-radio" data-gate-target>
+        <input type="radio" class="ispa-radio__input" name="status" value="review" disabled>
+        <span class="ispa-radio__label">Chờ duyệt</span>
+      </label>
+      <label class="ispa-radio" data-gate-target>
+        <input type="radio" class="ispa-radio__input" name="status" value="published">
+        <span class="ispa-radio__label">Đã đăng</span>
+      </label>
+    </div>
+    <p class="text-sm text-ink-muted" data-testid="status">Status: draft</p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="radio-column">
+    <h2 id="radio-column" class="text-sm font-semibold">Under each other</h2>
+    <div class="ispa-radio-group ispa-radio-group--column" role="radiogroup" aria-labelledby="radio-column">
+      <label class="ispa-radio" data-gate-target>
+        <input type="radio" class="ispa-radio__input" name="often" value="week" checked>
+        <span class="ispa-radio__label">Weekly</span>
+      </label>
+      <label class="ispa-radio" data-gate-target>
+        <input type="radio" class="ispa-radio__input" name="often" value="month">
+        <span class="ispa-radio__label">Monthly</span>
+      </label>
+    </div>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="radio-disabled">
+    <h2 id="radio-disabled" class="text-sm font-semibold">Disabled</h2>
+    <div class="ispa-radio-group ispa-radio-group--row" role="radiogroup" aria-labelledby="radio-disabled">
+      <label class="ispa-radio" data-gate-target>
+        <input type="radio" class="ispa-radio__input" name="off" value="a" checked disabled>
+        <span class="ispa-radio__label">a</span>
+      </label>
+      <label class="ispa-radio" data-gate-target>
+        <input type="radio" class="ispa-radio__input" name="off" value="b" disabled>
+        <span class="ispa-radio__label">b</span>
+      </label>
+    </div>
+  </section>
+</div>
+<script>
+  document.addEventListener('change', (event) => {
+    if (event.target.name === 'status') document.querySelector('[data-testid="status"]').textContent = `Status: ${event.target.value}`
+  })
+</script>

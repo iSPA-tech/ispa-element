@@ -34,7 +34,9 @@ For the people who work on a task or take part in a thread: a few faces in one r
 - `items`: `{ name, src? }`. An item with a `src` shows the picture; without one it shows the initials of `name`, as
   `avatar` does. `name` is the accessible name of each avatar. Blade also takes `<x-ispa::avatar>` elements as the
   default slot; they are drawn as they are, with no limit and no "+N" chip.
-- The avatars overlap by 8px and each has a 2px ring in the surface colour, so the edges stay clear on any background.
+- The avatars overlap by 4px, or 2px when `small`, and by a share of the size when it is a number of pixels. Each has a
+  2px ring in the surface colour, so the edges stay clear on any background. The initials are a little smaller than in an
+  `avatar` alone, so the next avatar does not cover the second letter.
 - `max` (default 4) is the number of avatars shown. When there are more items, one "+N" chip ends the row, with N the
   number of items left out. The chip is named by the string `ispa.avatar-group.more` ("3 more: Linh, Minh, An") and
   its `title` lists the same names, so a pointer shows them too.

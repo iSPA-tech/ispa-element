@@ -1,0 +1,30 @@
+---
+import { IButton, IDrawer, IPagination, ITable, ITag } from '@ispa-tech/element-astro'
+import type { Page } from 'astro'
+import type { Order } from '../orders'
+
+interface Props {
+  page: Page<Order>
+}
+const { page } = Astro.props
+---
+<ITable
+  size="middle"
+  selectable
+  rowKey="id"
+  rowLabel={(order) => `Order ${order.id}`}
+  dataSource={page.data}
+  columns={[
+    { key: 'id', title: 'Order', dataIndex: 'id' },
+    { key: 'customer', title: 'Customer', dataIndex: 'customer', sort: true },
+    { key: 'total', title: 'Total', dataIndex: 'total', align: 'right', sort: 'number' },
+    { key: 'paid', title: 'State', dataIndex: 'paid' },
+  ]}
+>
+  {(column: { key: string }, order: Order) =>
+    column.key === 'id' ? <IButton variant="link" commandfor={`order-${order.id}`} command="show-modal">{order.id}</IButton>
+    : column.key === 'paid' ? <ITag color={order.paid ? 'success' : 'warning'}>{order.paid ? 'Paid' : 'Open'}</ITag>
+    : null}
+</ITable>
+<IPagination class="pages" current={page.currentPage} pageSize={page.size} total={page.total} href={(to) => (to === 1 ? '/' : `/${to}`)} />
+{page.data.map((order) => <IDrawer id={`order-${order.id}`} title={`Order ${order.id}`}>{order.customer}: {order.total}</IDrawer>)}

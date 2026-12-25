@@ -1,0 +1,45 @@
+<div class="grid gap-6 p-6 sm:grid-cols-2">
+  <div data-testid="card" class="ispa-card ispa-card--default ispa-card--bordered">
+    <div class="ispa-card__head ispa-card__head--default">
+      <div class="ispa-card__title ispa-card__title--default">Delivery</div>
+      <div class="ispa-card__extra"><a class="text-primary-ink underline" href="#delivery">Edit</a></div>
+    </div>
+    <div class="ispa-card__body ispa-card__body--default"><p class="text-sm">Ships in two days.</p></div>
+  </div>
+  <div data-testid="card" class="ispa-card ispa-card--small ispa-card--bordered">
+    <div class="ispa-card__head ispa-card__head--small">
+      <div class="ispa-card__title ispa-card__title--small">Small card</div>
+      <div class="ispa-card__extra">Plain extra</div>
+    </div>
+    <div class="ispa-card__body ispa-card__body--small"><p class="text-sm">Tighter bar and body.</p></div>
+  </div>
+  <div data-testid="card" class="ispa-card ispa-card--default shadow-sm">
+    <div class="ispa-card__body ispa-card__body--default"><p class="text-sm">No title bar and no outline.</p></div>
+  </div>
+  <div data-testid="card" class="ispa-card ispa-card--default ispa-card--bordered" aria-busy="true">
+    <div class="ispa-card__head ispa-card__head--default"><div class="ispa-card__title ispa-card__title--default">Loading</div></div>
+    <div class="ispa-card__body ispa-card__body--default">
+      <div role="status" aria-busy="true" class="ispa-skeleton">
+        <span class="ispa-skeleton__label">Loading</span>
+        <span class="ispa-skeleton__blocks" aria-hidden="true">
+          <span class="ispa-skeleton__line"></span>
+          <span class="ispa-skeleton__line"></span>
+          <span class="ispa-skeleton__line"></span>
+          <span class="ispa-skeleton__line-end"></span>
+        </span>
+      </div>
+    </div>
+  </div>
+  <button class="self-start text-sm underline" type="button">Toggle loading</button>
+</div>
+<script>
+  // While it loads the card says so to a screen reader too.
+  const body = document.querySelector('[aria-busy="true"] .ispa-card__body')
+  const bones = body.innerHTML
+  document.querySelector('.self-start').addEventListener('click', () => {
+    const loads = body.parentElement.getAttribute('aria-busy') !== 'true'
+    body.parentElement.toggleAttribute('aria-busy', loads)
+    if (loads) body.parentElement.setAttribute('aria-busy', 'true')
+    body.innerHTML = loads ? bones : '<p class="text-sm">Loaded content.</p>'
+  })
+</script>

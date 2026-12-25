@@ -1,0 +1,10 @@
+<label style="margin: 0"><input id="pick" type="checkbox"> Pick the annual report</label>
+<div id="picked" class="ispa-action-bar" hidden>
+  <div class="ispa-action-bar__panel">
+    <p class="ispa-action-bar__message" role="status">1 selected</p>
+    <div class="ispa-action-bar__actions"><button type="button" class="ispa-button ispa-button--primary ispa-button--base">Download</button></div>
+  </div>
+</div>
+<script>
+  document.getElementById('pick').addEventListener('change', (event) => { document.getElementById('picked').hidden = !event.target.checked })
+</script>

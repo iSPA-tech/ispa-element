@@ -23,7 +23,7 @@
     <div data-part="list" class="relative overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <ol class="m-0 flex list-none gap-2 p-0">
 @foreach ($list as $item)
-            <li class="shrink-0"><a href="#{{ $item['id'] }}" data-part="link" data-id="{{ $item['id'] }}" class="inline-flex items-center rounded-full px-3 py-1.5 whitespace-nowrap text-ink-muted inset-ring inset-ring-border hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus aria-[current=location]:bg-primary-soft aria-[current=location]:font-medium aria-[current=location]:text-primary-ink aria-[current=location]:inset-ring-primary expressive:transition-colors expressive:duration-fast" x-on:click="go($event, @js($item['id']))" x-bind:aria-current="active === @js($item['id']) ? 'location' : null">{{ $item['label'] }}</a></li>
+            <li class="shrink-0"><a href="#{{ $item['id'] }}" data-part="link" data-id="{{ $item['id'] }}" class="inline-flex items-center rounded-full px-3 py-1.5 whitespace-nowrap text-ink-muted inset-ring inset-ring-border hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus aria-[current=location]:bg-primary-soft aria-[current=location]:font-medium aria-[current=location]:text-primary-ink aria-[current=location]:inset-ring-primary transition-none expressive:transition-colors expressive:duration-fast" x-on:click="go($event, @js($item['id']))" x-bind:aria-current="active === @js($item['id']) ? 'location' : null">{{ $item['label'] }}</a></li>
 @endforeach
         </ol>
     </div>

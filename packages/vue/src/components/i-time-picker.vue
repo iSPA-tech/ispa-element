@@ -6,7 +6,7 @@
   Docs: https://element.ispa.io/components/time-picker
 -->
 <script setup lang="ts">
-import { formatDate, parseDate } from '@ispa-tech/element-core'
+import { formatDate, parseDate, pickerRecipe, recipeClasses, timePickerRecipe } from '@ispa-tech/element-core'
 import { computed, nextTick, ref, watch, type PropType } from 'vue'
 import { NATIVE_CONTROL_RESET } from '../control-size'
 import { readDate, writeDate } from '../pickers/date-value'
@@ -109,7 +109,9 @@ function clear() {
 
 const state = computed(() => props.status || field.status())
 const placeholder = computed(() => props.placeholder || t('ispa.timepicker.placeholder', 'Select time'))
-const BUTTON = 'min-h-7 cursor-pointer rounded-md px-2 text-sm outline-none focus-visible:outline-2 focus-visible:outline-focus'
+const look = recipeClasses(timePickerRecipe).parts
+const inputClass = recipeClasses(pickerRecipe).parts.input
+const WIDTH = recipeClasses(timePickerRecipe, { sized: true }).root
 defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(), open: () => setOpen(true), close: () => setOpen(false), input })
 </script>
 
@@ -122,7 +124,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
     :page-class="rootAttrs.class"
     :class="rootAttrs.class"
     :style="rootAttrs.style"
-    width="w-36"
+    :width="WIDTH"
     icon="clock"
     :can-clear="allowClear && committed !== null && !disabled"
     :clear-label="t('ispa.timepicker.clear', 'Clear')"
@@ -136,8 +138,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
       <input
         :id="field.id()"
         ref="input"
-        class="h-full min-w-0 flex-1 bg-transparent p-0 text-inherit outline-none placeholder:text-ink-faint disabled:cursor-not-allowed"
-        :class="NATIVE_CONTROL_RESET"
+        :class="[inputClass, NATIVE_CONTROL_RESET]"
         v-bind="inputAttrs"
         v-model="text"
         type="text"
@@ -158,11 +159,11 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
     </template>
     <template v-if="$slots.suffixIcon" #suffix><slot name="suffixIcon" /></template>
     <template #panel>
-      <div v-if="ready" class="flex flex-col">
+      <div v-if="ready" :class="look.body">
         <TimePanel ref="panel" :value="draft" :format="format" :use12-hours="use12Hours" :hour-step="hourStep" :minute-step="minuteStep" :second-step="secondStep" @change="draft = $event" />
-        <div class="mt-2 flex items-center justify-between border-t border-border pt-2" data-part="footer">
-          <button type="button" :class="[BUTTON, 'text-primary-ink hover:bg-primary-soft']" data-part="now" @click="draft = new Date()">{{ t('ispa.timepicker.now', 'Now') }}</button>
-          <button type="button" :class="[BUTTON, 'bg-primary text-on-primary hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50']" :disabled="!draft" data-part="ok" @click="confirm">{{ t('ispa.datepicker.ok', 'OK') }}</button>
+        <div :class="look.footer" data-part="footer">
+          <button type="button" :class="look.now" data-part="now" @click="draft = new Date()">{{ t('ispa.timepicker.now', 'Now') }}</button>
+          <button type="button" :class="look.ok" :disabled="!draft" data-part="ok" @click="confirm">{{ t('ispa.datepicker.ok', 'OK') }}</button>
         </div>
       </div>
     </template>

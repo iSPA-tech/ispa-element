@@ -1,0 +1,40 @@
+<div class="space-y-8 p-6">
+  <section class="space-y-2" aria-labelledby="tabs-line">
+    <h2 id="tabs-line" class="text-sm font-semibold">Line tabs, one disabled</h2>
+    <ispa-tabs class="ispa-tabs ispa-tabs--line ispa-tabs--base">
+      <div class="ispa-tabs__list ispa-tabs__list--line" role="tablist" aria-label="Account sections">
+        <button type="button" class="ispa-tabs__tab ispa-tabs__tab--line ispa-tabs__tab--base" role="tab" aria-selected="true">Profile</button>
+        <button type="button" class="ispa-tabs__tab ispa-tabs__tab--line ispa-tabs__tab--base" role="tab" aria-selected="false" aria-disabled="true">Billing</button>
+        <button type="button" class="ispa-tabs__tab ispa-tabs__tab--line ispa-tabs__tab--base" role="tab" aria-selected="false">Security</button>
+        <button type="button" class="ispa-tabs__tab ispa-tabs__tab--line ispa-tabs__tab--base" role="tab" aria-selected="false">Team <span class="ml-1 rounded-full bg-primary-soft px-1.5 text-xs">3</span></button>
+      </div>
+      <div class="ispa-tabs__panel" role="tabpanel">
+        <p data-testid="body-profile" class="text-sm">Profile settings.</p>
+        <label class="mt-2 block text-sm">Draft <input class="ml-2 rounded border border-border px-2 py-1" data-testid="draft"></label>
+      </div>
+      <div class="ispa-tabs__panel" role="tabpanel" hidden><p class="text-sm">Billing settings.</p></div>
+      <div class="ispa-tabs__panel" role="tabpanel" hidden><p data-testid="body-security" class="text-sm">Security settings.</p></div>
+      <div class="ispa-tabs__panel" role="tabpanel" hidden><p data-testid="body-team" class="text-sm">Team members.</p></div>
+    </ispa-tabs>
+    <p class="text-sm text-ink-muted" data-testid="state">Chosen: profile, changes: 0</p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="tabs-card">
+    <h2 id="tabs-card" class="text-sm font-semibold">Card tabs, large</h2>
+    <ispa-tabs class="ispa-tabs ispa-tabs--card">
+      <div class="ispa-tabs__list ispa-tabs__list--card" role="tablist" aria-label="Report views">
+        <button type="button" class="ispa-tabs__tab ispa-tabs__tab--card" role="tab" aria-selected="true">Overview</button>
+        <button type="button" class="ispa-tabs__tab ispa-tabs__tab--card" role="tab" aria-selected="false">Details</button>
+      </div>
+      <div class="ispa-tabs__panel" role="tabpanel"><p class="text-sm">Overview body.</p></div>
+      <div class="ispa-tabs__panel" role="tabpanel" hidden><p class="text-sm">Details body.</p></div>
+    </ispa-tabs>
+  </section>
+</div>
+<script>
+  let changes = 0
+  document.querySelector('[role="tablist"][aria-label="Account sections"]').parentElement.addEventListener('ispa:change', ({ detail }) => {
+    changes++
+    document.querySelector('[data-testid="state"]').textContent = `Chosen: ${['profile', 'billing', 'security', 'team'][detail.index]}, changes: ${changes}`
+  })
+</script>

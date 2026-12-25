@@ -1,0 +1,65 @@
+{%- comment -%} A table that the merchant writes as text: a line for each row, and `|` between the cells. The first line has the names of the columns. {%- endcomment -%}
+{%- assign rows = block.settings.rows | strip | newline_to_br | strip_newlines | split: '<br />' -%}
+{%- if rows.size > 1 -%}
+  <div {% render 'look', block: block %}>
+    {%- if block.settings.title != blank %}<h2 class="ispa-store__title">{{ block.settings.title | escape }}</h2>{% endif %}
+    <div class="ispa-table ispa-table--large">
+      <table class="ispa-table__table">
+        <thead>
+          <tr>
+            {%- assign heads = rows.first | split: '|' -%}
+            {%- for head in heads -%}<th class="ispa-table__head ispa-table__head--{{ block.settings.height }}" scope="col">{{ head | strip | escape }}</th>{%- endfor -%}
+          </tr>
+        </thead>
+        <tbody>
+          {%- for row in rows offset: 1 -%}
+            {%- assign cells = row | split: '|' -%}
+            {%- if row != blank -%}
+              <tr class="ispa-table__row">
+                {%- for head in heads -%}<td class="ispa-table__cell ispa-table__cell--{{ block.settings.height }}">{{ cells[forloop.index0] | strip | escape }}</td>{%- endfor -%}
+              </tr>
+            {%- endif -%}
+          {%- endfor -%}
+        </tbody>
+      </table>
+    </div>
+    {%- if block.settings.text != blank %}<div class="ispa-store__below ispa-store__rte rte">{{ block.settings.text }}</div>{% endif %}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.size_table",
+  "target": "content",
+  "stylesheet": "size-table.css",
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:labels.title", "default": "t:defaults.sizes" },
+    { "type": "textarea", "id": "rows", "label": "t:labels.table", "info": "t:info.table", "default": "t:defaults.size_rows" },
+    {
+      "type": "select",
+      "id": "height",
+      "label": "t:labels.row_height",
+      "default": "middle",
+      "options": [
+        { "value": "small", "label": "t:options.small" },
+        { "value": "middle", "label": "t:options.medium" },
+        { "value": "large", "label": "t:options.large" }
+      ]
+    },
+    { "type": "richtext", "id": "text", "label": "t:labels.text" },
+    { "type": "header", "content": "t:labels.colors" },
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "t:labels.scheme",
+      "info": "t:info.scheme",
+      "default": "light",
+      "options": [
+        { "value": "light", "label": "t:options.light" },
+        { "value": "dark", "label": "t:options.dark" }
+      ]
+    },
+    { "type": "color", "id": "accent", "label": "t:labels.accent", "info": "t:info.accent" }
+  ]
+}
+{% endschema %}

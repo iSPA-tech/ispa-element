@@ -19,9 +19,11 @@
     $hidden = $people->slice($limit);
     $names = $hidden->pluck('name')->implode(', ');
     $moreName = str_replace(['{count}', '{names}'], [(string) $hidden->count(), $names], __('ispa-element::element.avatar_group.more'));
+    // `small` and a number of pixels have less room beside the letters, so they overlap less.
+    $overlap = is_numeric($size) ? '-space-x-[0.17em]' : ($size === 'small' ? '-space-x-0.5' : '-space-x-1');
     $groupName = $label !== '' ? (string) $label : __('ispa-element::element.avatar_group.label');
 @endphp
-<div {{ $attributes->class('i-avatar-group inline-flex items-center -space-x-2 *:ring-2 *:ring-surface') }} role="group" aria-label="{{ $groupName }}">
+<div {{ $attributes->class(['i-avatar-group inline-flex items-center *:ring-2 *:ring-surface **:data-[part=fallback]:text-[0.85em]', $overlap]) }} role="group" aria-label="{{ $groupName }}">
 @foreach ($shown as $person)
     <x-ispa::avatar :src="(string) ($person['src'] ?? '')" :alt="$person['name']" :size="$size" />
 @endforeach

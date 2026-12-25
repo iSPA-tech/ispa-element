@@ -1,0 +1,58 @@
+---
+/*
+ * What it does: Stack of panels whose headers open and close their content. Each panel is a `<details>`, so it needs no script.
+ * Docs: https://element.ispa.io/components/collapse
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/collapse.css'
+import { bemClasses, collapseRecipe, recipeValue } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import { newId } from '../page.ts'
+
+export interface ICollapseItem {
+  /** The slot of this name is the content. The slots `<key>-header` and `<key>-extra` take markup. */
+  key: string
+  header?: string
+  /** At the end of the header. */
+  extra?: string
+  content?: string
+}
+interface Props extends HTMLAttributes<'div'> {
+  items: ICollapseItem[]
+  /** The keys of the panels that are open at first. */
+  open?: string[]
+  /** One panel open at most. A string is the name that the panels share. */
+  accordion?: boolean | string
+  /** True when left out. */
+  bordered?: boolean
+  ghost?: boolean
+  /** `xs`, `base` or `lg`. */
+  size?: string
+}
+const { items, open = [], accordion, bordered = true, ghost, size, class: className, ...rest } = Astro.props
+const picked = recipeValue(collapseRecipe, 'size', size)
+const look = ghost ? 'ghost' : bordered ? 'framed' : 'borderless'
+// The padding is a choice for the content alone: the root does not name it.
+const { root } = bemClasses(collapseRecipe, { look, size: picked, padding: false })
+const { parts } = bemClasses(collapseRecipe, { look, size: picked, padding: `${look}-${picked}` })
+const name = typeof accordion === 'string' ? accordion : accordion ? newId(Astro) : undefined
+const opened = name ? open.slice(0, 1) : open
+const slot = async (key: string) => (Astro.slots.has(key) ? await Astro.slots.render(key) : '')
+const panels = await Promise.all(items.map(async (item) => ({ ...item, head: await slot(`${item.key}-header`), end: await slot(`${item.key}-extra`), body: await slot(item.key) })))
+---
+<div {...rest} class:list={[root, className]}>
+  {panels.map((panel) => (
+    <details class={parts.panel} name={name} open={opened.includes(panel.key)}>
+      <summary class={parts.header}>
+        <span class={parts.button}>
+          <svg class={parts.arrow} viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4l6 6-6 6" /></svg>
+          <span class={parts['header-text']}>{panel.head ? <Fragment set:html={panel.head} /> : panel.header}</span>
+        </span>
+        {(panel.end || panel.extra) && <span class={parts.extra}>{panel.end ? <Fragment set:html={panel.end} /> : panel.extra}</span>}
+      </summary>
+      <div class={parts['content-wrap']}>
+        <div class={parts.content}>{panel.body ? <Fragment set:html={panel.body} /> : panel.content}</div>
+      </div>
+    </details>
+  ))}
+</div>

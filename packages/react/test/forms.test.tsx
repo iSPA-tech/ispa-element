@@ -1,0 +1,248 @@
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { createRef, StrictMode } from 'react'
+import { renderToString } from 'react-dom/server'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { IButton, ICheckbox, ICheckboxGroup, IFormItem, IInput, IModal, IPagination, IRadioGroup, ISelect, ITable, ITabs, ITextarea } from '../src'
+
+HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', '') }
+HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); this.dispatchEvent(new Event('close')) }
+
+let errors: unknown[][] = []
+const spy = () => vi.spyOn(console, 'error').mockImplementation((...args) => void errors.push(args))
+spy()
+afterEach(() => {
+  cleanup()
+  // No act() warnings, and no warnings of React.
+  expect(errors).toEqual([])
+  errors = []
+  vi.restoreAllMocks()
+  spy()
+})
+
+const FRUIT = [{ value: 'apple', label: 'Apple' }, { value: 'pear', label: 'Pear' }]
+const formData = () => [...new FormData(document.querySelector('form')!)]
+
+describe('IButton', () => {
+  it('is a button that does not submit, and a link with href', () => {
+    render(<><IButton>Save</IButton><IButton href="/a">Go</IButton></>)
+    expect(screen.getByRole('button').getAttribute('type')).toBe('button')
+    expect(screen.getByRole('link').getAttribute('href')).toBe('/a')
+  })
+
+  it('ignores presses while busy and stays focusable', () => {
+    const onClick = vi.fn()
+    const onSubmit = vi.fn((e: { preventDefault(): void }) => e.preventDefault())
+    render(<form onSubmit={onSubmit}><IButton type="submit" loading onClick={onClick}>Save</IButton></form>)
+    const button = screen.getByRole('button') as HTMLButtonElement
+    fireEvent.click(button)
+    expect([onClick.mock.calls.length, onSubmit.mock.calls.length, button.disabled]).toEqual([0, 0, false])
+    expect(button.getAttribute('aria-busy')).toBe('true')
+    expect(button.getAttribute('aria-disabled')).toBe('true')
+  })
+})
+
+describe('the native controls', () => {
+  it('give their values to a form uncontrolled, with the native ref and onChange', () => {
+    const ref = createRef<HTMLInputElement>()
+    const onChange = vi.fn()
+    render(
+      <StrictMode>
+        <form>
+          <IInput ref={ref} name="title" defaultValue="Draft" onChange={(e) => onChange(e.target.value)} />
+          <ITextarea name="body" defaultValue="Text" autoSize />
+          <ICheckbox name="agree">Agree</ICheckbox>
+          <ICheckboxGroup name="fruit" options={FRUIT} defaultValue={['pear']} />
+          <IRadioGroup name="one" options={FRUIT} defaultValue="apple" />
+          <ISelect name="pick" options={FRUIT} defaultValue="pear" aria-label="Pick" />
+        </form>
+      </StrictMode>,
+    )
+    fireEvent.change(ref.current!, { target: { value: 'Final' } })
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Agree' }))
+    expect(onChange).toHaveBeenCalledWith('Final')
+    expect(formData()).toEqual([['title', 'Final'], ['body', 'Text'], ['agree', 'on'], ['fruit', 'pear'], ['one', 'apple'], ['pick', 'pear']])
+  })
+
+  it('clears an uncontrolled input through onChange', () => {
+    const onChange = vi.fn()
+    render(<IInput aria-label="Name" defaultValue="abc" allowClear onChange={(e) => onChange(e.target.value)} />)
+    fireEvent.click(screen.getByRole('button', { name: /clear/i }))
+    expect(onChange).toHaveBeenLastCalledWith('')
+    expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('')
+  })
+
+  it('shows the password, counts and answers Enter', () => {
+    const onPressEnter = vi.fn()
+    render(<IInput aria-label="Secret" type="password" showCount maxLength={9} defaultValue="abc" onPressEnter={onPressEnter} />)
+    const input = screen.getByLabelText('Secret') as HTMLInputElement
+    fireEvent.click(screen.getByRole('button'))
+    expect(input.type).toBe('text')
+    expect(document.body.textContent).toContain('3 / 9')
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(onPressEnter).toHaveBeenCalledTimes(1)
+  })
+
+  it('reports the groups by value', () => {
+    const boxes = vi.fn()
+    const radios = vi.fn()
+    render(
+      <>
+        <ICheckboxGroup options={FRUIT} defaultValue={['pear']} onChange={boxes} />
+        <IRadioGroup options={[{ value: 1, label: 'One' }, { value: 2, label: 'Two' }]} onChange={radios} />
+        <ICheckbox indeterminate>Some</ICheckbox>
+      </>,
+    )
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Apple' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Two' }))
+    expect(boxes).toHaveBeenCalledWith(['pear', 'apple'])
+    expect(radios).toHaveBeenCalledWith(2)
+    expect((screen.getByRole('checkbox', { name: 'Some' }) as HTMLInputElement).indeterminate).toBe(true)
+  })
+})
+
+describe('ISelect', () => {
+  it('chooses with the keys and keeps Escape to itself while open', () => {
+    const onChange = vi.fn()
+    const outside = vi.fn()
+    render(<div onKeyDown={outside}><ISelect aria-label="Fruit" options={FRUIT} onChange={onChange} /></div>)
+    const box = screen.getByRole('combobox')
+    fireEvent.keyDown(box, { key: 'ArrowDown' })
+    expect(box.getAttribute('aria-expanded')).toBe('true')
+    fireEvent.keyDown(box, { key: 'ArrowDown' })
+    fireEvent.keyDown(box, { key: 'Enter' })
+    expect(onChange).toHaveBeenCalledWith('pear', FRUIT[1])
+    fireEvent.keyDown(box, { key: 'ArrowDown' })
+    outside.mockClear()
+    fireEvent.keyDown(box, { key: 'Escape' })
+    expect(box.getAttribute('aria-expanded')).toBe('false')
+    expect(outside).not.toHaveBeenCalled()
+  })
+
+  it('writes one hidden input for each chosen value', () => {
+    render(<form><ISelect multiple name="fruit" aria-label="Fruit" options={FRUIT} defaultValue={['apple', 'pear']} /></form>)
+    expect(formData()).toEqual([['fruit', 'apple'], ['fruit', 'pear']])
+  })
+})
+
+describe('IFormItem', () => {
+  it('names and describes the control inside, without the page writing ids', () => {
+    render(<IFormItem label="Email" required error="Not an address"><IInput /></IFormItem>)
+    const input = screen.getByRole('textbox', { name: /Email/ })
+    expect(input.getAttribute('aria-invalid')).toBe('true')
+    expect(input.getAttribute('aria-required')).toBe('true')
+    expect(document.getElementById(input.getAttribute('aria-describedby')!)!.textContent).toBe('Not an address')
+  })
+
+  it('names a group with its label', () => {
+    render(<IFormItem label="Fruit" help="Any of them"><ICheckboxGroup options={FRUIT} /></IFormItem>)
+    expect(screen.getByRole('group', { name: 'Fruit' })).toBeTruthy()
+    expect(screen.getByRole('checkbox', { name: 'Apple' }).getAttribute('aria-describedby')).toBeNull()
+    expect(document.querySelector('label[for]:not(:has(input))')).toBeNull()
+  })
+})
+
+describe('IModal', () => {
+  it('opens with a name, asks to close, and is busy while onOk runs', async () => {
+    const onCancel = vi.fn()
+    let done = () => {}
+    const onOk = vi.fn(() => new Promise<void>((resolve) => { done = resolve }))
+    render(<IModal open title="Rename" onCancel={onCancel} onOk={onOk}><IInput aria-label="Name" /></IModal>)
+    expect(screen.getByRole('dialog', { name: 'Rename' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'OK' }))
+    fireEvent.click(screen.getByRole('button', { name: /OK/ }))
+    expect(onOk).toHaveBeenCalledTimes(1)
+    await act(async () => done())
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(onCancel).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('ITabs', () => {
+  it('moves the focus with the arrows past a disabled tab and keeps panels', () => {
+    const onChange = vi.fn()
+    render(
+      <ITabs
+        onChange={onChange}
+        items={[
+          { key: 'a', label: 'A', children: <input aria-label="draft" /> },
+          { key: 'b', label: 'B', disabled: true },
+          { key: 'c', label: 'C', children: 'Third' },
+        ]}
+      />,
+    )
+    fireEvent.change(screen.getByLabelText('draft'), { target: { value: 'kept' } })
+    const [a, , c] = screen.getAllByRole('tab')
+    a!.focus()
+    fireEvent.keyDown(a!, { key: 'ArrowRight' })
+    expect(document.activeElement).toBe(c)
+    expect(onChange).not.toHaveBeenCalled()
+    fireEvent.click(c!)
+    expect(onChange).toHaveBeenCalledWith('c')
+    expect((screen.getByLabelText('draft') as HTMLInputElement).value).toBe('kept')
+  })
+})
+
+describe('IPagination', () => {
+  it('pages uncontrolled, and renders links with getHref', () => {
+    const onChange = vi.fn()
+    const { unmount } = render(<IPagination total={30} onChange={onChange} />)
+    fireEvent.click(screen.getByRole('button', { name: /2/ }))
+    expect(onChange).toHaveBeenCalledWith(2, 10)
+    expect(document.querySelector('[aria-current="page"]')!.textContent).toBe('2')
+    unmount()
+    render(<IPagination total={30} getHref={(page) => `?page=${page}`} />)
+    expect(screen.getByRole('link', { name: /3/ }).getAttribute('href')).toBe('?page=3')
+  })
+})
+
+describe('ITable', () => {
+  const rows = [{ id: 1, name: 'Pear' }, { id: 2, name: 'Apple' }]
+  const names = () => [...document.querySelectorAll('tbody tr')].map((tr) => tr.lastElementChild!.textContent)
+
+  it('sorts with a function, selects rows and pages', () => {
+    const onSelect = vi.fn()
+    const onChange = vi.fn()
+    render(
+      <ITable
+        rowKey="id"
+        dataSource={rows}
+        columns={[{ title: 'Name', dataIndex: 'name', sorter: (a, b) => a.name.localeCompare(b.name) }]}
+        rowSelection={{ onChange: onSelect }}
+        onChange={onChange}
+        pagination={{ pageSize: 1 }}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Name/ }))
+    expect(names()).toEqual(['Apple'])
+    expect(onChange.mock.lastCall![2].order).toBe('ascend')
+    fireEvent.click(screen.getAllByRole('checkbox')[1]!)
+    expect(onSelect).toHaveBeenCalledWith([2], [rows[1]])
+  })
+
+  it('only reports a server sort, and says when it is empty', () => {
+    const { unmount } = render(<ITable rowKey="id" dataSource={rows} columns={[{ title: 'Name', dataIndex: 'name', sorter: true }]} />)
+    fireEvent.click(screen.getByRole('button', { name: /Name/ }))
+    expect(names()).toEqual(['Pear', 'Apple'])
+    unmount()
+    render(<ITable columns={[{ title: 'Name', dataIndex: 'name' }]} dataSource={[]} emptyText="Nothing here" />)
+    expect(document.body.textContent).toContain('Nothing here')
+  })
+})
+
+it('renders on a server', () => {
+  const html = renderToString(
+    <IFormItem label="All">
+      <IButton>b</IButton>
+      <IInput type="password" defaultValue="x" showCount />
+      <ITextarea autoSize />
+      <ICheckboxGroup options={FRUIT} />
+      <IRadioGroup options={FRUIT} />
+      <ISelect options={FRUIT} name="s" />
+      <IModal open title="t">c</IModal>
+      <ITabs items={[{ key: 'a', label: 'A' }]} />
+      <IPagination total={300} />
+      <ITable dataSource={[]} columns={[]} />
+    </IFormItem>,
+  )
+  expect(html).toContain('<table')
+})

@@ -1,0 +1,43 @@
+---
+/*
+ * What it does: A turning ring while something loads, alone or over the content.
+ * Docs: https://element.ispa.io/components/spin
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/spin.css'
+import { bemClasses, spinRecipe } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import { textOf } from '../page.ts'
+
+/** The default slot is the content the ring stands over; left out, the ring stands alone. The slot `indicator` replaces the ring. */
+interface Props extends HTMLAttributes<'div'> {
+  /** True when left out. */
+  spinning?: boolean
+  /** Text under the ring. The slot `tip` takes markup. */
+  tip?: string
+  /** `small`, `default` or `large`. */
+  size?: string
+}
+const { spinning = true, tip, size, class: className, ...rest } = Astro.props
+const around = Astro.slots.has('default')
+const { root, parts } = bemClasses(spinRecipe, { size, layout: around ? 'around' : 'alone', spinning })
+const tipped = Boolean(tip) || Astro.slots.has('tip')
+const ring = spinning ? await Astro.slots.render('indicator') : ''
+const text = spinning && Astro.slots.has('tip') ? await Astro.slots.render('tip') : ''
+---
+{around ? (
+  <div {...rest} class:list={[root, className]}>
+    <div class={parts.content} aria-busy={spinning ? 'true' : undefined} inert={spinning}><slot /></div>
+    {spinning && (
+      <div class={parts.overlay} role="status">
+        {ring ? <Fragment set:html={ring} /> : <span class={parts.indicator} aria-hidden="true" />}
+        {tipped ? <span class={parts.tip}>{text ? <Fragment set:html={text} /> : tip}</span> : <span class={parts.label}>{textOf(Astro, 'ispa.spin.loading', 'Loading')}</span>}
+      </div>
+    )}
+  </div>
+) : spinning && (
+  <span {...{ role: 'status', ...rest }} class:list={[root, className]}>
+    {ring ? <Fragment set:html={ring} /> : <span class={parts.indicator} aria-hidden="true" />}
+    {tipped ? <span class={parts.tip}>{text ? <Fragment set:html={text} /> : tip}</span> : <span class={parts.label}>{textOf(Astro, 'ispa.spin.loading', 'Loading')}</span>}
+  </span>
+)}

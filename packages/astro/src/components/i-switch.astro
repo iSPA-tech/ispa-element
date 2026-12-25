@@ -1,0 +1,58 @@
+---
+/*
+ * What it does: On/off control with a sliding knob, a native checkbox, and an optional text, title and description.
+ * Docs: https://element.ispa.io/components/switch
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/switch.css'
+import { bemClasses, switchRecipe } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import { newId } from '../page.ts'
+
+/** `class` and `style` go to the root; every other attribute goes to the native checkbox. */
+interface Props extends Omit<HTMLAttributes<'input'>, 'type' | 'size' | 'title'> {
+  /** The text after the switch. The slot `text-on` takes markup. */
+  textOn?: string
+  /** Heading and help line before the switch. */
+  title?: string
+  desc?: string
+  /** `small`, `default` or `big`. */
+  size?: string
+  /** Track tone when on and when off. */
+  colorOn?: string
+  colorOff?: string
+  /** Check or cross on the knob. */
+  showIcon?: boolean
+  /** `right` lets the title block take the free space. */
+  float?: 'left' | 'right'
+}
+const { textOn, title, desc, size, colorOn, colorOff, showIcon = false, float = 'left', class: className, style, ...rest } = Astro.props
+const titled = Boolean(title || desc)
+const worded = Boolean(textOn) || Astro.slots.has('text-on')
+const picked = { size, tone: colorOff }
+const { root } = bemClasses(switchRecipe, { ...picked, 'with-text': titled, alone: !titled, 'float-right': float === 'right' })
+const { parts } = bemClasses(switchRecipe, { ...picked, 'float-right': float === 'right' })
+// The label alone takes its look from a state: the style sheet changes it when the box is checked.
+const label = bemClasses(switchRecipe, { ...picked, off: true, clickable: !rest.disabled, blocked: Boolean(rest.disabled) }).parts.label
+// The colour when on is a modifier of the control, which the style sheet reads.
+const on = colorOn && `${parts.control!.split(' ')[0]}--${colorOn}`
+const id = titled ? newId(Astro) : ''
+const Root = (worded ? 'label' : 'span') as 'span'
+---
+<Root class:list={[root, className]} style={style}>
+  {titled && (
+    <span class={parts.text}>
+      {title && <span id={`${id}-title`} class={parts.title}>{title}</span>}
+      {desc && <span id={`${id}-desc`} class={parts.desc}>{desc}</span>}
+    </span>
+  )}
+  <span class:list={[parts.control, on]}>
+    <span class={parts.track}></span>
+    <span class={parts.knob}>
+      {showIcon && <span class={parts['icon-off']}><svg class={parts.glyph} fill="none" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 8l2-2m0 0l2-2M6 6L4 4m2 2l2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>}
+      {showIcon && <span class={parts['icon-on']}><svg class={parts.glyph} fill="currentColor" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.707 5.293a1 1 0 00-1.414 1.414l1.414-1.414zM5 8l-.707.707a1 1 0 001.414 0L5 8zm4.707-3.293a1 1 0 00-1.414-1.414l1.414 1.414zm-7.414 2l2 2 1.414-1.414-2-2-1.414 1.414zm3.414 2l4-4-1.414-1.414-4 4 1.414 1.414z" /></svg></span>}
+    </span>
+    <input aria-labelledby={title ? `${id}-title` : undefined} aria-describedby={desc ? `${id}-desc` : undefined} {...rest} type="checkbox" role="switch" class={parts.input} />
+  </span>
+  {worded && <span class={label}><slot name="text-on">{textOn}</slot></span>}
+</Root>

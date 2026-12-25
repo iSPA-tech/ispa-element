@@ -1,0 +1,32 @@
+---
+/*
+ * What it does: Checkboxes that share one name.
+ * Docs: https://element.ispa.io/components/checkbox
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/checkbox-group.css'
+import { bemClasses, checkboxGroupRecipe } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import ICheckbox from './i-checkbox.astro'
+
+export interface ICheckboxOption {
+  value: string | number
+  label?: string
+  disabled?: boolean
+}
+/** Every other attribute goes to the group. */
+interface Props extends HTMLAttributes<'div'> {
+  options: ICheckboxOption[]
+  /** The chosen values. */
+  value?: Array<string | number>
+  name?: string
+  disabled?: boolean
+}
+const { options, value = [], name, disabled, class: className, ...rest } = Astro.props
+const { root } = bemClasses(checkboxGroupRecipe)
+---
+<div role="group" {...rest} class:list={[root, className]}>
+  {options.map((option) => (
+    <ICheckbox name={name} value={option.value} checked={value.includes(option.value)} disabled={disabled || option.disabled}>{option.label ?? String(option.value)}</ICheckbox>
+  ))}
+</div>

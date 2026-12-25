@@ -1,0 +1,64 @@
+{%- comment -%} One link that looks like a button, or two beside each other. {%- endcomment -%}
+{%- assign height = block.settings.height -%}
+{%- if block.settings.button != blank and block.settings.link != blank -%}
+  <div {% render 'look', block: block, center: block.settings.center %}>
+    <div class="ispa-store__row{% if block.settings.center %} ispa-store__row--center{% endif %}">
+      {% render 'button', label: block.settings.button, href: block.settings.link, look: block.settings.look, height: height, block: block.settings.wide, new_tab: block.settings.new_tab %}
+      {%- if block.settings.second_button != blank and block.settings.second_link != blank %}
+        {% render 'button', label: block.settings.second_button, href: block.settings.second_link, look: 'default', height: height, block: block.settings.wide %}
+      {%- endif %}
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.button",
+  "target": "content",
+  "stylesheet": "button.css",
+  "settings": [
+    { "type": "text", "id": "button", "label": "t:labels.button", "default": "t:defaults.button" },
+    { "type": "url", "id": "link", "label": "t:labels.link", "default": "/collections/all" },
+    {
+      "type": "select",
+      "id": "look",
+      "label": "t:labels.look",
+      "default": "primary",
+      "options": [
+        { "value": "primary", "label": "t:options.filled" },
+        { "value": "default", "label": "t:options.outlined" },
+        { "value": "ghost", "label": "t:options.ghost" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "height",
+      "label": "t:labels.height",
+      "default": "md",
+      "options": [
+        { "value": "base", "label": "t:options.small" },
+        { "value": "md", "label": "t:options.medium" },
+        { "value": "lg", "label": "t:options.large" }
+      ]
+    },
+    { "type": "checkbox", "id": "wide", "label": "t:labels.wide", "default": false },
+    { "type": "checkbox", "id": "new_tab", "label": "t:labels.new_tab", "default": false },
+    { "type": "text", "id": "second_button", "label": "t:labels.second_button" },
+    { "type": "url", "id": "second_link", "label": "t:labels.second_link" },
+    { "type": "checkbox", "id": "center", "label": "t:labels.center", "default": false },
+    { "type": "header", "content": "t:labels.colors" },
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "t:labels.scheme",
+      "info": "t:info.scheme",
+      "default": "light",
+      "options": [
+        { "value": "light", "label": "t:options.light" },
+        { "value": "dark", "label": "t:options.dark" }
+      ]
+    },
+    { "type": "color", "id": "accent", "label": "t:labels.accent", "info": "t:info.accent" }
+  ]
+}
+{% endschema %}

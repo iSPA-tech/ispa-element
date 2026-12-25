@@ -1,0 +1,83 @@
+<div class="space-y-6 p-6">
+  <section class="space-y-2" aria-labelledby="drawer-basic">
+    <h2 id="drawer-basic" class="text-sm font-semibold">Edit in a panel from the right</h2>
+    <p class="text-sm text-ink-muted">The close button, Escape and the dark area all emit close; the page decides whether to close.</p>
+    <div class="flex flex-wrap items-center gap-3">
+      <button type="button" class="ispa-button ispa-button--default ispa-button--sm" commandfor="edit" command="show-modal">Edit post</button>
+      <button type="button" class="ispa-button ispa-button--default ispa-button--sm" commandfor="navigation" command="show-modal">Navigation</button>
+      <button type="button" class="ispa-button ispa-button--default ispa-button--sm" commandfor="activity" command="show-modal">Activity</button>
+    </div>
+    <p class="text-sm text-ink-muted" data-testid="log">Last event: Nothing yet</p>
+  </section>
+</div>
+
+<ispa-dialog>
+  <dialog id="edit" class="ispa-drawer ispa-drawer--right" aria-labelledby="edit-title">
+    <div class="ispa-drawer__wrap">
+      <div class="ispa-drawer__panel ispa-drawer__panel--right" style="width: 480px">
+        <div class="ispa-drawer__header">
+          <button type="button" class="ispa-drawer__close" aria-label="Close" commandfor="edit" command="request-close">
+            <svg class="ispa-drawer__close-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/></svg>
+          </button>
+          <h2 id="edit-title" class="ispa-drawer__title">Edit post</h2>
+          <div class="ispa-drawer__extra"><button type="button" class="ispa-button ispa-button--default ispa-button--xs">Help</button></div>
+        </div>
+        <div class="ispa-drawer__body">
+          <label class="block text-sm" for="post-title">Title</label>
+          <span class="ispa-input ispa-input--base ispa-input--default ispa-input--full">
+            <span class="ispa-input__field ispa-input__field--base ispa-input__field--default">
+              <input type="text" class="ispa-input__input" id="post-title" value="Spring retreat">
+            </span>
+          </span>
+        </div>
+        <div class="ispa-drawer__footer">
+          <div class="flex justify-end gap-2">
+            <button type="button" class="ispa-button ispa-button--default ispa-button--base" commandfor="edit" command="close">Cancel</button>
+            <button type="button" class="ispa-button ispa-button--primary ispa-button--base" commandfor="edit" command="close">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</ispa-dialog>
+
+<!-- Escape closes this one and the dark area does not. -->
+<ispa-dialog>
+  <dialog id="navigation" class="ispa-drawer ispa-drawer--left" closedby="closerequest" aria-labelledby="navigation-title">
+    <div class="ispa-drawer__wrap">
+      <div class="ispa-drawer__panel ispa-drawer__panel--left" style="width: 280px">
+        <div class="ispa-drawer__header">
+          <button type="button" class="ispa-drawer__close" aria-label="Close" commandfor="navigation" command="request-close">
+            <svg class="ispa-drawer__close-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/></svg>
+          </button>
+          <h2 id="navigation-title" class="ispa-drawer__title">Navigation</h2>
+        </div>
+        <div class="ispa-drawer__body">
+          <ul class="space-y-2 text-sm"><li>Posts</li><li>Media</li><li>Settings</li></ul>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</ispa-dialog>
+
+<!-- Only its own buttons close this one. -->
+<ispa-dialog>
+  <dialog id="activity" class="ispa-drawer ispa-drawer--bottom" closedby="none" aria-labelledby="activity-title">
+    <div class="ispa-drawer__wrap">
+      <div class="ispa-drawer__panel ispa-drawer__panel--bottom" style="height: 260px">
+        <div class="ispa-drawer__header">
+          <button type="button" class="ispa-drawer__close" aria-label="Close" commandfor="activity" command="close">
+            <svg class="ispa-drawer__close-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/></svg>
+          </button>
+          <h2 id="activity-title" class="ispa-drawer__title">Activity</h2>
+        </div>
+        <div class="ispa-drawer__body">
+          <p class="text-sm">Escape does not close this one; use the close button.</p>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</ispa-dialog>
+<script>
+  document.getElementById('edit').addEventListener('close', () => (document.querySelector('[data-testid="log"]').textContent = 'Last event: Edit settled'))
+</script>

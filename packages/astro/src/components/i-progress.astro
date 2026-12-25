@@ -1,0 +1,53 @@
+---
+/*
+ * What it does: How much of a task is done, as a line or a circle.
+ * Docs: https://element.ispa.io/components/progress
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/progress.css'
+import '@ispa-tech/element-css/progress-ring.css'
+import { bemClasses, progressRecipe, progressRingRecipe } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import { textOf } from '../page.ts'
+
+interface Props extends HTMLAttributes<'div'> {
+  percent?: number
+  /** `line` or `circle`. */
+  type?: string
+  /** `normal`, `success` or `exception`. */
+  status?: string
+  /** Show the percentage. */
+  showInfo?: boolean
+  /** `default` or `small`. */
+  size?: string
+  /** `primary`, `success`, `warning`, `danger` or `info`; anything else is ignored. */
+  strokeColor?: string
+}
+// The circle is drawn on a 100 by 100 view box: radius 46 leaves room for the 8px stroke.
+const RADIUS = 46
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS
+const { percent = 0, type, status, showInfo = true, size, strokeColor = '', class: className, ...rest } = Astro.props
+const value = Math.min(100, Math.max(0, Number.isFinite(percent) ? percent : 0))
+const tone = Object.hasOwn(progressRecipe.variants.tone!, strokeColor)
+  ? strokeColor
+  : status === 'exception'
+    ? 'danger'
+    : status === 'success' || value >= 100
+      ? 'success'
+      : 'primary'
+const circle = type === 'circle'
+const { root, parts } = bemClasses(circle ? progressRingRecipe : progressRecipe, { tone, size })
+// A page names the bar with `aria-label`; without one, the string does.
+const label = rest['aria-labelledby'] ? undefined : textOf(Astro, 'ispa.progress.label', 'Progress')
+---
+<div {...{ role: 'progressbar', 'aria-valuenow': Math.round(value), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-label': label, ...rest }} class:list={[root, className]}>
+  {circle ? (
+    <svg class={parts.svg} viewBox="0 0 100 100" aria-hidden="true">
+      <circle class={parts.track} cx="50" cy="50" r={RADIUS} stroke-width="8" />
+      <circle class={parts.bar} cx="50" cy="50" r={RADIUS} stroke-width="8" stroke-linecap="round" stroke-dasharray={CIRCUMFERENCE} style={`stroke-dashoffset: ${Math.round(CIRCUMFERENCE * (1 - value / 100) * 1000) / 1000}`} />
+    </svg>
+  ) : (
+    <div class={parts.track}><div class={parts.bar} style={`--gap: ${100 - value}%`} /></div>
+  )}
+  {showInfo && <span class={parts.info}>{`${Math.round(value)}%`}</span>}
+</div>

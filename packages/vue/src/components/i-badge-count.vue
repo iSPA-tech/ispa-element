@@ -6,6 +6,7 @@
   Docs: https://element.ispa.io/components/badge-count
 -->
 <script setup lang="ts">
+import { badgeCountRecipe, recipeClasses } from '@ispa-tech/element-core'
 import { computed, useSlots, type CSSProperties, type PropType } from 'vue'
 
 defineOptions({ name: 'IBadgeCount' })
@@ -28,17 +29,6 @@ const props = defineProps({
 
 const slots = useSlots()
 
-// Literal class names so the Tailwind scanner finds them.
-const STATUS: Record<string, string> = {
-  success: 'bg-success',
-  processing: 'bg-info',
-  default: 'bg-ink-faint',
-  error: 'bg-danger',
-  warning: 'bg-warning',
-}
-// On the corner of the wrapped element, with a ring in the surface colour so it reads on any content.
-const CORNER = 'absolute top-0 right-0 translate-x-1/2 -translate-y-1/2 ring-1 ring-surface'
-
 const wraps = computed(() => Boolean(slots.default))
 const label = computed(() => {
   const n = Number(props.count)
@@ -47,24 +37,25 @@ const label = computed(() => {
   if (n === 0 && !props.showZero) return null
   return n > props.overflowCount ? `${props.overflowCount}+` : String(n)
 })
+const classes = computed(() =>
+  recipeClasses(badgeCountRecipe, {
+    kind: props.status ? 'inline' : 'corner',
+    status: props.status || false,
+    wraps: wraps.value,
+  }),
+)
 const place = computed<CSSProperties>(() => (wraps.value && props.offset ? { marginRight: `${-props.offset[0]}px`, marginTop: `${props.offset[1]}px` } : {}))
 </script>
 
 <template>
-  <span v-if="status" class="i-badge-count inline-flex items-center gap-2 align-middle">
-    <span class="size-1.5 shrink-0 rounded-full" :class="STATUS[status] ?? STATUS.default" aria-hidden="true" data-part="status" />
-    <span v-if="text" class="text-sm text-ink" data-part="text">{{ text }}</span>
+  <span v-if="status" class="i-badge-count" :class="classes.root">
+    <span :class="classes.parts.status" aria-hidden="true" data-part="status" />
+    <span v-if="text" :class="classes.parts.text" data-part="text">{{ text }}</span>
   </span>
-  <span v-else class="i-badge-count relative inline-flex align-middle">
+  <span v-else class="i-badge-count" :class="classes.root">
     <slot />
-    <span v-if="dot" class="size-1.5 rounded-full bg-danger" :class="wraps ? CORNER : null" :style="place" data-part="dot" />
-    <span
-      v-else-if="label !== null"
-      class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-xs font-medium text-white tabular-nums"
-      :class="wraps ? CORNER : null"
-      :style="[place, numberStyle]"
-      data-part="count"
-    >
+    <span v-if="dot" :class="classes.parts.dot" :style="place" data-part="dot" />
+    <span v-else-if="label !== null" :class="classes.parts.count" :style="[place, numberStyle]" data-part="count">
       {{ label }}
     </span>
   </span>

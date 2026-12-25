@@ -1,0 +1,168 @@
+<div class="max-w-xl space-y-6 p-6">
+  <section class="space-y-2" aria-labelledby="dp-date">
+    <h2 id="dp-date" class="text-sm font-semibold">A date</h2>
+    <ispa-picker class="ispa-picker ispa-picker--base ispa-picker--h-base ispa-picker--default ispa-picker--capped ispa-date-picker ispa-date-picker--sized" clearable data-gate-target>
+      <span class="ispa-picker__field ispa-picker__field--base ispa-picker__field--h-base ispa-picker__field--default">
+        <input class="ispa-picker__input" type="date" name="due" value="2026-12-14" aria-label="Due date">
+        <span class="ispa-picker__suffix"><svg class="ispa-picker__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2"/><path d="M3 8.5h14M7 3v3M13 3v3"/></svg></span>
+      </span>
+    </ispa-picker>
+    <p class="text-sm text-ink-muted"><span>Due: </span><output data-testid="due"></output></p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="dp-format">
+    <h2 id="dp-format" class="text-sm font-semibold">Shown as people here write it</h2>
+    <ispa-picker class="ispa-picker ispa-picker--base ispa-picker--h-base ispa-picker--default ispa-picker--capped ispa-date-picker ispa-date-picker--sized" format="DD/MM/YYYY" clearable data-gate-target>
+      <span class="ispa-picker__field ispa-picker__field--base ispa-picker__field--h-base ispa-picker__field--default">
+        <input class="ispa-picker__input" type="date" name="birthday" value="2026-12-14" placeholder="dd/mm/yyyy" aria-label="Birthday">
+        <span class="ispa-picker__suffix"><svg class="ispa-picker__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2"/><path d="M3 8.5h14M7 3v3M13 3v3"/></svg></span>
+      </span>
+    </ispa-picker>
+    <p class="text-sm text-ink-muted"><span>Birthday: </span><output data-testid="birthday"></output></p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="dp-disabled">
+    <h2 id="dp-disabled" class="text-sm font-semibold">Weekends and early days cannot be chosen</h2>
+    <ispa-picker class="ispa-picker ispa-picker--base ispa-picker--h-base ispa-picker--default ispa-picker--capped ispa-date-picker ispa-date-picker--sized" id="workday" data-gate-target>
+      <span class="ispa-picker__field ispa-picker__field--base ispa-picker__field--h-base ispa-picker__field--default">
+        <input class="ispa-picker__input" type="date" name="workday" value="2026-12-15" min="2026-12-10" aria-label="Working day">
+        <span class="ispa-picker__suffix"><svg class="ispa-picker__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2"/><path d="M3 8.5h14M7 3v3M13 3v3"/></svg></span>
+      </span>
+    </ispa-picker>
+    <p class="text-sm text-ink-muted"><span>Working day: </span><output data-testid="workday"></output></p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="dp-time">
+    <h2 id="dp-time" class="text-sm font-semibold">With a time, and presets</h2>
+    <ispa-picker class="ispa-picker ispa-picker--base ispa-picker--h-base ispa-picker--default ispa-picker--capped ispa-date-picker" style="width: 256px" data-gate-target>
+      <span class="ispa-picker__field ispa-picker__field--base ispa-picker__field--h-base ispa-picker__field--default">
+        <input class="ispa-picker__input" type="datetime-local" name="meeting" value="2026-12-14T08:30" aria-label="Meeting">
+        <span class="ispa-picker__suffix"><svg class="ispa-picker__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2"/><path d="M3 8.5h14M7 3v3M13 3v3"/></svg></span>
+      </span>
+    </ispa-picker>
+    <p class="text-sm text-ink-muted"><span>Meeting: </span><output data-testid="meeting"></output></p>
+    <ispa-picker class="ispa-picker ispa-picker--base ispa-picker--h-base ispa-picker--default ispa-picker--capped ispa-date-picker ispa-date-picker--sized" data-gate-target>
+      <span class="ispa-picker__field ispa-picker__field--base ispa-picker__field--h-base ispa-picker__field--default">
+        <input class="ispa-picker__input" type="date" name="holiday" list="holidays" placeholder="Pick a holiday" aria-label="Holiday">
+        <span class="ispa-picker__suffix"><svg class="ispa-picker__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2"/><path d="M3 8.5h14M7 3v3M13 3v3"/></svg></span>
+      </span>
+    </ispa-picker>
+    <datalist id="holidays"><option value="2026-12-25">Christmas</option><option value="2027-01-01">New Year</option></datalist>
+    <p class="text-sm text-ink-muted"><span>Holiday: </span><output data-testid="holiday"></output></p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="dp-picker">
+    <h2 id="dp-picker" class="text-sm font-semibold">Week, month, quarter and year</h2>
+    <div class="flex flex-wrap gap-2">
+      <ispa-picker class="ispa-picker ispa-picker--base ispa-picker--h-base ispa-picker--default ispa-picker--capped ispa-date-picker" style="width: 160px" data-gate-target>
+        <span class="ispa-picker__field ispa-picker__field--base ispa-picker__field--h-base ispa-picker__field--default">
+          <input class="ispa-picker__input" type="week" name="week" placeholder="Week" aria-label="Week">
+          <span class="ispa-picker__suffix"><svg class="ispa-picker__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2"/><path d="M3 8.5h14M7 3v3M13 3v3"/></svg></span>
+        </span>
+      </ispa-picker>
+      <ispa-picker class="ispa-picker ispa-picker--base ispa-picker--h-base ispa-picker--default ispa-picker--capped ispa-date-picker" style="width: 160px" data-gate-target>
+        <span class="ispa-picker__field ispa-picker__field--base ispa-picker__field--h-base ispa-picker__field--default">
+          <input class="ispa-picker__input" type="month" name="month" placeholder="Month" aria-label="Month">
+          <span class="ispa-picker__suffix"><svg class="ispa-picker__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2"/><path d="M3 8.5h14M7 3v3M13 3v3"/></svg></span>
+        </span>
+      </ispa-picker>
+      <ispa-picker class="ispa-picker ispa-picker--base ispa-picker--h-base ispa-picker--default ispa-picker--capped ispa-date-picker" picker="quarter" style="width: 160px" data-gate-target>
+        <span class="ispa-picker__field ispa-picker__field--base ispa-picker__field--h-base ispa-picker__field--default">
+          <input class="ispa-picker__input" type="text" name="quarter" placeholder="Quarter" aria-label="Quarter">
+          <span class="ispa-picker__suffix"><svg class="ispa-picker__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2"/><path d="M3 8.5h14M7 3v3M13 3v3"/></svg></span>
+        </span>
+      </ispa-picker>
+      <ispa-picker class="ispa-picker ispa-picker--base ispa-picker--h-base ispa-picker--default ispa-picker--capped ispa-date-picker" picker="year" style="width: 160px" data-gate-target>
+        <span class="ispa-picker__field ispa-picker__field--base ispa-picker__field--h-base ispa-picker__field--default">
+          <input class="ispa-picker__input" type="text" name="year" placeholder="Year" aria-label="Year">
+          <span class="ispa-picker__suffix"><svg class="ispa-picker__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2"/><path d="M3 8.5h14M7 3v3M13 3v3"/></svg></span>
+        </span>
+      </ispa-picker>
+    </div>
+    <p class="text-sm text-ink-muted"><span>Week: </span><output data-testid="week"></output></p>
+    <p class="text-sm text-ink-muted"><span>Month: </span><output data-testid="month"></output></p>
+    <p class="text-sm text-ink-muted"><span>Quarter: </span><output data-testid="quarter"></output></p>
+    <p class="text-sm text-ink-muted"><span>Year: </span><output data-testid="year"></output></p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="dp-states">
+    <h2 id="dp-states" class="text-sm font-semibold">States</h2>
+    <div class="flex flex-wrap gap-2">
+      <ispa-picker class="ispa-picker ispa-picker--base ispa-picker--h-base ispa-picker--default ispa-picker--capped ispa-date-picker" style="width: 160px" data-gate-target>
+        <span class="ispa-picker__field ispa-picker__field--base ispa-picker__field--h-base ispa-picker__field--default">
+          <input class="ispa-picker__input" type="date" value="2026-12-14" disabled aria-label="Disabled">
+          <span class="ispa-picker__suffix"><svg class="ispa-picker__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2"/><path d="M3 8.5h14M7 3v3M13 3v3"/></svg></span>
+        </span>
+      </ispa-picker>
+      <ispa-picker class="ispa-picker ispa-picker--base ispa-picker--h-base ispa-picker--default ispa-picker--capped ispa-date-picker" style="width: 160px" data-gate-target>
+        <span class="ispa-picker__field ispa-picker__field--base ispa-picker__field--h-base ispa-picker__field--default">
+          <input class="ispa-picker__input" type="date" placeholder="With an error" aria-invalid="true" aria-label="With an error">
+          <span class="ispa-picker__suffix"><svg class="ispa-picker__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2"/><path d="M3 8.5h14M7 3v3M13 3v3"/></svg></span>
+        </span>
+      </ispa-picker>
+    </div>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="dp-sizes">
+    <h2 id="dp-sizes" class="text-sm font-semibold">Sizes, level with an input and a button</h2>
+    <div class="flex items-center gap-2" data-row="xs">
+      <ispa-picker class="ispa-picker ispa-picker--xs ispa-picker--h-xs ispa-picker--default ispa-picker--capped ispa-date-picker" style="width: 160px" data-gate-target>
+        <span class="ispa-picker__field ispa-picker__field--xs ispa-picker__field--h-xs ispa-picker__field--default">
+          <input class="ispa-picker__input" type="date" aria-label="Date xs">
+          <span class="ispa-picker__suffix"><svg class="ispa-picker__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2"/><path d="M3 8.5h14M7 3v3M13 3v3"/></svg></span>
+        </span>
+      </ispa-picker>
+      <span class="ispa-input ispa-input--xs ispa-input--default" style="width: 112px"><span class="ispa-input__field ispa-input__field--xs ispa-input__field--default"><input class="ispa-input__input" value="xs" aria-label="Input xs"></span></span>
+      <button type="button" class="ispa-button ispa-button--default ispa-button--xs">Save</button>
+    </div>
+    <div class="flex items-center gap-2" data-row="sm">
+      <ispa-picker class="ispa-picker ispa-picker--sm ispa-picker--h-sm ispa-picker--default ispa-picker--capped ispa-date-picker" style="width: 160px" data-gate-target>
+        <span class="ispa-picker__field ispa-picker__field--sm ispa-picker__field--h-sm ispa-picker__field--default">
+          <input class="ispa-picker__input" type="date" aria-label="Date sm">
+          <span class="ispa-picker__suffix"><svg class="ispa-picker__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2"/><path d="M3 8.5h14M7 3v3M13 3v3"/></svg></span>
+        </span>
+      </ispa-picker>
+      <span class="ispa-input ispa-input--sm ispa-input--default" style="width: 112px"><span class="ispa-input__field ispa-input__field--sm ispa-input__field--default"><input class="ispa-input__input" value="sm" aria-label="Input sm"></span></span>
+      <button type="button" class="ispa-button ispa-button--default ispa-button--sm">Save</button>
+    </div>
+    <div class="flex items-center gap-2" data-row="base">
+      <ispa-picker class="ispa-picker ispa-picker--base ispa-picker--h-base ispa-picker--default ispa-picker--capped ispa-date-picker" style="width: 160px" data-gate-target>
+        <span class="ispa-picker__field ispa-picker__field--base ispa-picker__field--h-base ispa-picker__field--default">
+          <input class="ispa-picker__input" type="date" aria-label="Date base">
+          <span class="ispa-picker__suffix"><svg class="ispa-picker__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2"/><path d="M3 8.5h14M7 3v3M13 3v3"/></svg></span>
+        </span>
+      </ispa-picker>
+      <span class="ispa-input ispa-input--base ispa-input--default" style="width: 112px"><span class="ispa-input__field ispa-input__field--base ispa-input__field--default"><input class="ispa-input__input" value="base" aria-label="Input base"></span></span>
+      <button type="button" class="ispa-button ispa-button--default ispa-button--base">Save</button>
+    </div>
+    <div class="flex items-center gap-2" data-row="md">
+      <ispa-picker class="ispa-picker ispa-picker--md ispa-picker--h-md ispa-picker--default ispa-picker--capped ispa-date-picker" style="width: 160px" data-gate-target>
+        <span class="ispa-picker__field ispa-picker__field--md ispa-picker__field--h-md ispa-picker__field--default">
+          <input class="ispa-picker__input" type="date" aria-label="Date md">
+          <span class="ispa-picker__suffix"><svg class="ispa-picker__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2"/><path d="M3 8.5h14M7 3v3M13 3v3"/></svg></span>
+        </span>
+      </ispa-picker>
+      <span class="ispa-input ispa-input--md ispa-input--default" style="width: 112px"><span class="ispa-input__field ispa-input__field--md ispa-input__field--default"><input class="ispa-input__input" value="md" aria-label="Input md"></span></span>
+      <button type="button" class="ispa-button ispa-button--default ispa-button--md">Save</button>
+    </div>
+    <div class="flex items-center gap-2" data-row="lg">
+      <ispa-picker class="ispa-picker ispa-picker--lg ispa-picker--h-lg ispa-picker--default ispa-picker--capped ispa-date-picker" style="width: 160px" data-gate-target>
+        <span class="ispa-picker__field ispa-picker__field--lg ispa-picker__field--h-lg ispa-picker__field--default">
+          <input class="ispa-picker__input" type="date" aria-label="Date lg">
+          <span class="ispa-picker__suffix"><svg class="ispa-picker__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2"/><path d="M3 8.5h14M7 3v3M13 3v3"/></svg></span>
+        </span>
+      </ispa-picker>
+      <span class="ispa-input ispa-input--lg ispa-input--default" style="width: 112px"><span class="ispa-input__field ispa-input__field--lg ispa-input__field--default"><input class="ispa-input__input" value="lg" aria-label="Input lg"></span></span>
+      <button type="button" class="ispa-button ispa-button--default ispa-button--lg">Save</button>
+    </div>
+  </section>
+</div>
+<script>
+  // The native inputs hold the values: a page reads them as it reads any field.
+  const tell = () => {
+    for (const out of document.querySelectorAll('output')) out.value = [...document.getElementsByName(out.dataset.testid)].map((input) => input.value).join(' to ')
+  }
+  document.addEventListener('change', tell)
+  tell()
+  document.getElementById('workday').disabledDate = (date) => date.getDay() === 0 || date.getDay() === 6
+</script>

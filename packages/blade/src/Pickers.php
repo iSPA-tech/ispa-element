@@ -30,7 +30,7 @@ final class Pickers
         // Large text in a narrow panel shows the one-letter name: the short names would run into each other.
         'weekday-short' => '@max-[16rem]:hidden',
         'weekday-narrow' => 'hidden @max-[16rem]:inline',
-        'cell' => 'flex min-h-8 min-w-0 cursor-pointer items-center justify-center rounded-md text-ink outline-0 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus',
+        'cell' => 'flex min-h-8 min-w-0 cursor-pointer items-center justify-center rounded-md text-ink outline-0 not-aria-selected:not-aria-disabled:hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus',
         'cell-block' => 'px-2',
         'outside' => 'text-ink-faint',
         'range' => 'bg-primary-soft',
@@ -52,7 +52,7 @@ final class Pickers
     public const LABEL = 'cursor-pointer rounded-md px-2 py-1 text-sm font-semibold text-ink outline-0 hover:text-primary-ink focus-visible:outline-2 focus-visible:outline-focus';
 
     /** A button in the panel (Today, OK, a preset). */
-    public const BUTTON = 'min-h-7 cursor-pointer rounded-md px-2 text-sm outline-none focus-visible:outline-2 focus-visible:outline-focus';
+    public const BUTTON = 'min-h-7 cursor-pointer rounded-md px-2 text-sm outline-0 focus-visible:outline-2 focus-visible:outline-focus';
 
     /** The panel: the same layer as a select (fixed, fades in, expressive pop-in and glass). */
     public const PANEL = 'i-picker-panel fixed top-0 left-0 z-2100 max-w-[calc(100vw-1rem)] animate-fade-in overflow-x-auto not-data-placement:invisible rounded-lg bg-surface p-3 text-sm text-ink shadow-lg inset-ring inset-ring-border '

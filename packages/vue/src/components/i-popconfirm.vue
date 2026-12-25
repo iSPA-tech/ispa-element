@@ -6,9 +6,8 @@
   Docs: https://element.ispa.io/components/popconfirm
 -->
 <script setup lang="ts">
-import { GLASS, PANEL_POP } from '../expressive-classes'
 import { floatTarget } from '../overlays-float'
-import { anchorTo, type Placement } from '@ispa-tech/element-core'
+import { anchorTo, popconfirmRecipe, recipeClasses, type Placement } from '@ispa-tech/element-core'
 import { computed, getCurrentInstance, nextTick, onBeforeUnmount, ref, useId, useSlots, watch, type PropType } from 'vue'
 import { useTriggerElement } from '../composables/trigger'
 import { useIspaConfig } from '../config'
@@ -47,6 +46,8 @@ const shown = computed(() => props.open ?? inner.value)
 const loading = ref(false)
 const danger = computed(() => props.okType === 'danger' || props.okButtonProps?.danger === true)
 const hasDescription = computed(() => Boolean(props.description || slots.description))
+// The buttons are `i-button`s: of the recipe's looks only the icon tone is read here.
+const look = computed(() => recipeClasses(popconfirmRecipe, { ok: danger.value ? 'danger' : 'primary' }))
 
 function set(next: boolean) {
   if (next === shown.value) return
@@ -168,8 +169,8 @@ async function ok(event: MouseEvent) {
     <div
       v-if="shown"
       :ref="setPanel"
-      class="i-popconfirm fixed top-0 left-0 z-2100 w-max max-w-xs animate-fade-in rounded-lg bg-surface p-3 text-sm text-ink shadow-lg inset-ring inset-ring-border outline-none"
-      :class="[PANEL_POP, GLASS]"
+      class="i-popconfirm"
+      :class="look.root"
       role="dialog"
       tabindex="-1"
       :aria-labelledby="ids.title"
@@ -177,16 +178,16 @@ async function ok(event: MouseEvent) {
       v-bind="$attrs"
       @keydown="onKeydown"
     >
-      <div class="flex items-start gap-2">
-        <svg class="mt-0.5 size-4 shrink-0" :class="danger ? 'text-danger' : 'text-warning'" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-part="icon">
+      <div :class="look.parts.body">
+        <svg :class="look.parts.icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-part="icon">
           <path fill-rule="evenodd" clip-rule="evenodd" :d="STATUS_ICONS.warning" />
         </svg>
-        <div class="min-w-0 flex-1 wrap-break-word">
-          <div :id="ids.title" class="font-medium" data-part="title"><slot name="title">{{ title }}</slot></div>
-          <div v-if="hasDescription" :id="ids.description" class="mt-1 text-ink-muted" data-part="description"><slot name="description">{{ description }}</slot></div>
+        <div :class="look.parts.text">
+          <div :id="ids.title" :class="look.parts.title" data-part="title"><slot name="title">{{ title }}</slot></div>
+          <div v-if="hasDescription" :id="ids.description" :class="look.parts.description" data-part="description"><slot name="description">{{ description }}</slot></div>
         </div>
       </div>
-      <div class="mt-3 flex justify-end gap-2" data-part="actions">
+      <div :class="look.parts.actions" data-part="actions">
         <IButton size="xs" :disabled="loading" data-part="cancel" @click="cancel">{{ cancelText || config.t('ispa.popconfirm.cancel', 'Cancel') }}</IButton>
         <IButton size="xs" :variant="danger ? 'danger' : 'primary'" :loading="loading" :disabled="okButtonProps?.disabled === true" data-part="ok" @click="ok">
           {{ okText || config.t('ispa.popconfirm.ok', 'OK') }}

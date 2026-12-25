@@ -2,6 +2,8 @@
 @import "@ispa-tech/element-tokens";
 @import "@ispa-tech/element-tokens/dark-variant.css";
 @source "../../../packages/vue/src";
+/* Looks that components read from the core as data. */
+@source "../../../packages/core/src/recipes";
 /* Blade examples: the Blade views, and the classes the Alpine plugin adds from JavaScript. */
 @source "../../../packages/blade/resources/views";
 @source "../../../packages/alpine/src/classes.ts";

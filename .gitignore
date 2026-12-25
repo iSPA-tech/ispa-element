@@ -14,4 +14,7 @@ vendor/
 composer.lock
 .phpunit.cache/
 apps/docs/public/blade/
+apps/docs/public/shopify/
 .vitest/
+.astro/
+.svelte-kit/

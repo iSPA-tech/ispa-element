@@ -1,0 +1,50 @@
+{%- comment -%} A code that opens a page on a phone. The script that draws it is larger than the others, so the page loads it when the block is near. {%- endcomment -%}
+{%- liquid
+  assign link = block.settings.link | default: request.path
+  assign start = link | slice: 0
+  if start == '/'
+    assign link = request.origin | append: link
+  endif
+  assign label = block.settings.title
+  if label == blank
+    assign label = 'qr_code.label' | t
+  endif
+-%}
+{%- capture texts -%}{ "ispa.qr-code.download": {{ 'qr_code.download' | t | json }}, "ispa.qr-code.error": {{ 'qr_code.error' | t | json }} }{%- endcapture -%}
+<div {% render 'look', block: block, texts: texts, center: block.settings.center %}>
+  {%- if block.settings.title != blank %}<h2 class="ispa-store__title">{{ block.settings.title | escape }}</h2>{% endif %}
+  <div class="ispa-store__row{% if block.settings.center %} ispa-store__row--center{% endif %}" style="min-height: {{ block.settings.width }}px">
+    <ispa-qr-code class="ispa-qr-code{% if block.settings.center %} ispa-store__middle{% endif %}" value="{{ link | escape }}" size="{{ block.settings.width }}" label="{{ label | escape }}" data-script="{{ 'qr-code-draw.js' | asset_url }}"{% if block.settings.download %} download{% endif %}><a class="ispa-store__link" href="{{ link | escape }}">{{ label | escape }}</a></ispa-qr-code>
+  </div>
+  {%- if block.settings.text != blank %}<div class="ispa-store__below ispa-store__rte rte">{{ block.settings.text }}</div>{% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "t:blocks.qr_code",
+  "target": "content",
+  "stylesheet": "qr-code.css",
+  "javascript": "qr-code.js",
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:labels.title", "default": "t:defaults.qr" },
+    { "type": "url", "id": "link", "label": "t:labels.link", "info": "t:info.this_page" },
+    { "type": "range", "id": "width", "label": "t:labels.width", "min": 100, "max": 400, "step": 20, "unit": "px", "default": 160 },
+    { "type": "checkbox", "id": "download", "label": "t:labels.download", "default": false },
+    { "type": "richtext", "id": "text", "label": "t:labels.text" },
+    { "type": "checkbox", "id": "center", "label": "t:labels.center", "default": false },
+    { "type": "header", "content": "t:labels.colors" },
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "t:labels.scheme",
+      "info": "t:info.scheme",
+      "default": "light",
+      "options": [
+        { "value": "light", "label": "t:options.light" },
+        { "value": "dark", "label": "t:options.dark" }
+      ]
+    },
+    { "type": "color", "id": "accent", "label": "t:labels.accent", "info": "t:info.accent" }
+  ]
+}
+{% endschema %}

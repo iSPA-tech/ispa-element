@@ -27,7 +27,7 @@ Optional files:
 |---|---|
 | Brand ladder | `--color-brand-50` to `--color-brand-950` |
 | Base ladder (slate values) | `--color-base-50` to `--color-base-950` |
-| Surfaces and text | `--color-bg`, `--color-surface`, `--color-surface-hover`, `--color-surface-sunken`, `--color-border`, `--color-border-strong`, `--color-ink`, `--color-ink-muted`, `--color-ink-faint` |
+| Surfaces and text | `--color-bg`, `--color-surface`, `--color-surface-hover`, `--color-surface-sunken`, `--color-avatar`, `--color-border`, `--color-border-strong`, `--color-ink`, `--color-ink-muted`, `--color-ink-faint` |
 | Brand roles | `--color-primary`, `--color-primary-hover`, `--color-primary-ink`, `--color-primary-soft`, `--color-on-primary`, `--color-focus` |
 | Status | `--color-success`, `--color-warning`, `--color-danger`, `--color-info`, each with `-soft` and `-ink` |
 | Charts | `--color-chart-1` to `--color-chart-5`, `--color-chart-other`, `--color-chart-grid`, `--color-chart-axis` |

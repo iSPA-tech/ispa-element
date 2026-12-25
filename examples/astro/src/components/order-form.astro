@@ -1,0 +1,35 @@
+---
+import { IButton, ICheckbox, IDatePicker, IForm, IFormItem, IInput, IInputNumber, IModal, ISelect, ITextarea } from '@ispa-tech/element-astro'
+---
+<IForm id="order">
+  <IFormItem label="Name" for="name" required help="">
+    <IInput id="name" name="name" required data-value-missing="Enter a name" />
+  </IFormItem>
+  <IFormItem label="City" for="city">
+    <ISelect id="city" name="city" showSearch allowClear placeholder="Choose a city" options={[{ value: 'hue', label: 'Hue' }, { value: 'hanoi', label: 'Hanoi' }]} />
+  </IFormItem>
+  <IFormItem label="Day" for="day">
+    <IDatePicker id="day" name="day" />
+  </IFormItem>
+  <IFormItem label="Guests" for="guests">
+    <IInputNumber id="guests" name="guests" min={1} max={12} value={2} />
+  </IFormItem>
+  <IFormItem label="Note" for="note">
+    <ITextarea id="note" name="note" rows={3} />
+  </IFormItem>
+  <IFormItem>
+    <ICheckbox name="news">Send me the news</ICheckbox>
+  </IFormItem>
+  <IButton type="submit" variant="primary">Place the order</IButton>
+</IForm>
+<IModal id="question" title="Place this order?"><p id="summary"></p></IModal>
+
+<script>
+  // The fields are native, so a page reads them as it reads any form.
+  document.querySelector<HTMLFormElement>('#order')!.addEventListener('submit', (event) => {
+    event.preventDefault()
+    const order = new FormData(event.currentTarget as HTMLFormElement)
+    document.querySelector('#summary')!.textContent = `${order.get('name')}, ${order.get('guests')} guests`
+    document.querySelector<HTMLDialogElement>('#question')!.showModal()
+  })
+</script>

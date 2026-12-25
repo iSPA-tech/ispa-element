@@ -1,5 +1,21 @@
 # @ispa-tech/element-alpine
 
+## 2026.12.12
+
+### Patch Changes
+
+- 7d80a5b: `element-core` is marked free of side effects, so a bundle holds only the parts it uses. The Alpine script for static pages is 17 KB smaller.
+- Updated dependencies [b71a052]
+- Updated dependencies [94d7a0c]
+- Updated dependencies [7d80a5b]
+- Updated dependencies [3f00311]
+- Updated dependencies [f3f8635]
+- Updated dependencies [971b4af]
+- Updated dependencies [621ab27]
+- Updated dependencies [c1fada4]
+- Updated dependencies [10c5f46]
+  - @ispa-tech/element-core@2026.12.12
+
 ## 2026.12.11
 
 ### Patch Changes

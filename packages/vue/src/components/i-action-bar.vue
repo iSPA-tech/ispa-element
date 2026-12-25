@@ -6,6 +6,7 @@
   Docs: https://element.ispa.io/components/action-bar
 -->
 <script setup lang="ts">
+import { actionBarRecipe, recipeClasses } from '@ispa-tech/element-core'
 import { computed } from 'vue'
 import { useIspaConfig } from '../config'
 
@@ -24,6 +25,7 @@ const props = defineProps({
 defineEmits<{ (e: 'update:modelValue', open: boolean): void }>()
 
 const config = useIspaConfig()
+const { root, parts } = recipeClasses(actionBarRecipe)
 const text = computed(() => {
   if (props.message) return props.message
   if (props.variant === 'bulk') return config.t('ispa.action-bar.selected', '{n} selected').replace('{n}', String(Number.isFinite(props.count) ? props.count : 0))
@@ -33,14 +35,15 @@ const text = computed(() => {
 
 <template>
   <div
-    class="i-action-bar fixed inset-x-4 bottom-4 z-1000 mx-auto max-w-2xl pb-[env(safe-area-inset-bottom)] expressive:animate-pop-in"
+    class="i-action-bar"
+    :class="root"
     :hidden="!modelValue"
     :inert="modelValue ? undefined : true"
     :data-variant="variant"
   >
-    <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface p-3 text-sm text-ink shadow-lg inset-ring inset-ring-border-strong">
-      <p class="m-0 min-w-0 flex-1 font-medium" role="status" aria-live="polite" data-part="message"><slot>{{ text }}</slot></p>
-      <div v-if="$slots.actions" class="flex shrink-0 flex-wrap items-center gap-2" data-part="actions"><slot name="actions" /></div>
+    <div :class="parts.panel">
+      <p :class="parts.message" role="status" aria-live="polite" data-part="message"><slot>{{ text }}</slot></p>
+      <div v-if="$slots.actions" :class="parts.actions" data-part="actions"><slot name="actions" /></div>
     </div>
   </div>
 </template>

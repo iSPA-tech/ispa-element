@@ -1,0 +1,46 @@
+---
+import { IBadge, IButton, IPopconfirm } from '../../src/index.ts'
+---
+<div class="space-y-6 p-6">
+  <section class="space-y-2" aria-labelledby="popconfirm-basic">
+    <h2 id="popconfirm-basic" class="text-sm font-semibold">Confirm beside the button</h2>
+    <p class="text-sm text-ink-muted">The focus moves to OK, so Enter confirms. Escape closes and returns the focus.</p>
+    <ul class="space-y-2 pt-16">
+      {['Featured', 'Liturgy', 'Youth'].map((tag) => (
+        <li class="flex items-center gap-3">
+          <IBadge variant="primary" size="md">{tag}</IBadge>
+          <IPopconfirm title={`Delete the tag “${tag}”?`} description="Posts keep their other tags." okText="Delete" cancelText="Keep" danger>
+            <IButton variant="danger" size="sm" aria-label={`Delete ${tag}`} data-tag={tag}>Delete</IButton>
+          </IPopconfirm>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="popconfirm-async">
+    <h2 id="popconfirm-async" class="text-sm font-semibold">A promise keeps OK busy; disabled opens nothing</h2>
+    <div class="flex flex-wrap gap-3">
+      <IPopconfirm id="rotate" title="Rotate the gateway secret?" placement="bottom-start"><IButton size="sm">Rotate secret</IButton></IPopconfirm>
+      <IPopconfirm title="Never asked" disabled><IButton size="sm" id="run">Run without asking</IButton></IPopconfirm>
+    </div>
+    <p class="text-sm text-ink-muted" data-testid="log">Last answer: Nothing yet</p>
+  </section>
+</div>
+<script>
+  const log = (text: string) => {
+    document.querySelector('[data-testid="log"]')!.textContent = `Last answer: ${text}`
+  }
+  // The button is heard only after the question was answered with yes.
+  for (const button of document.querySelectorAll<HTMLElement>('[data-tag]')) {
+    button.addEventListener('click', () => {
+      button.closest('li')!.remove()
+      log(`Deleted ${button.dataset.tag}`)
+    })
+    button.parentElement!.addEventListener('ispa:cancel', () => log(`Kept ${button.dataset.tag}`))
+  }
+  document.getElementById('rotate')!.addEventListener('ispa:confirm', (event) => {
+    const { detail } = event as CustomEvent<{ wait: (promise: Promise<unknown>) => void }>
+    detail.wait(new Promise((done) => setTimeout(done, 600)).then(() => log('Secret rotated')))
+  })
+  document.getElementById('run')!.addEventListener('click', () => log('Ran without asking'))
+</script>

@@ -1,0 +1,70 @@
+---
+/*
+ * What it does: A short list of what waits for the person, the most urgent first, each with a link.
+ * Docs: https://element.ispa.io/components/attention-strip
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/attention-strip.css'
+import { attentionStripRecipe, bemClasses, safeHref } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import { newId, textOf } from '../page.ts'
+
+export interface AttentionItem {
+  key: string
+  /** `true` marks a yes/no condition, shown as "!". A row with 0 or `false` is not shown. */
+  count: number | boolean
+  label: string
+  description?: string
+  /** Text of the link. */
+  action?: string
+  /** `danger`; anything else is a warning. */
+  tone?: string
+  primary?: boolean
+  /** Gives the row a link. */
+  href?: string
+  /** Shows the link as a disabled button. */
+  disabled?: boolean
+}
+interface Props extends Omit<HTMLAttributes<'section'>, 'title'> {
+  items: AttentionItem[]
+  /** Maximum number of rows shown. */
+  max?: number
+  title?: string
+}
+const KEY = 'text.dashboard.attention.'
+const { items, max = 6, title, class: className, ...rest } = Astro.props
+const weight = (item: AttentionItem) => (item.count === true ? 1 : Number(item.count) || 0)
+const toneOf = (item: AttentionItem) => (item.tone === 'danger' ? 'danger' : 'warning')
+// Danger first, then by count, both keeping the given order between equals.
+const rows = items
+  .filter((item) => weight(item) > 0)
+  .sort((a, b) => Number(toneOf(b) === 'danger') - Number(toneOf(a) === 'danger') || weight(b) - weight(a))
+  .slice(0, max)
+const titleId = rows.length ? newId(Astro) : undefined
+const { root, parts } = bemClasses(attentionStripRecipe, { tone: false, look: false })
+---
+{rows.length > 0 && (
+  <section {...{ 'aria-labelledby': titleId, ...rest }} class:list={[root, className]}>
+    <header class={parts.header}>
+      <span id={titleId} class={parts.title}>{title ?? textOf(Astro, `${KEY}title`, 'Needs attention')}</span>
+      <span class={parts.total}>{rows.length}</span>
+    </header>
+    <div role="list" class={parts.list}>
+      {rows.map((item) => {
+        const row = bemClasses(attentionStripRecipe, { tone: toneOf(item), look: item.primary ? 'primary' : 'secondary', pressable: true }).parts
+        const href = safeHref(item.href)
+        const action = item.action || textOf(Astro, `${KEY}open`, 'Handle')
+        return (
+          <div role="listitem" class={row.row}>
+            <span class={row.count}>{item.count === true ? '!' : item.count}</span>
+            <div class={row.body}>
+              <div class={row.label}>{item.label}</div>
+              {item.description && <div class={row.description}>{item.description}</div>}
+            </div>
+            {href && !item.disabled ? <a href={href} class={row.action}>{action}</a> : href && <button type="button" disabled class={row.action}>{action}</button>}
+          </div>
+        )
+      })}
+    </div>
+  </section>
+)}

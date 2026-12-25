@@ -44,6 +44,9 @@ function readingLine(root: Element): number {
   return top + half + half * clamp01(1 - remaining / half)
 }
 
+// The plain HTML has the class names of the compiled CSS only.
+const DOT = '[data-part="dot"], .ispa-timeline-item__dot'
+const FILL = '[data-part="line-fill"], .ispa-timeline-item__line-fill'
 const round = (n: number) => String(Math.round(n * 1000) / 1000)
 
 /**
@@ -59,7 +62,7 @@ export function watchTimeline(root: HTMLElement): () => void {
   const pass = () => {
     const list = items()
     const tops = list.map((item) => {
-      const dot = item.querySelector<HTMLElement>('[data-part="dot"]')
+      const dot = item.querySelector<HTMLElement>(DOT)
       if (!dot) return Number.NaN
       const box = dot.getBoundingClientRect()
       return box.top + box.height / 2
@@ -67,7 +70,7 @@ export function watchTimeline(root: HTMLElement): () => void {
     const { lit, fill } = timelineProgress(tops, readingLine(root))
     list.forEach((item, i) => {
       item.dataset.state = lit[i] ? 'lit' : 'idle'
-      item.querySelector<HTMLElement>('[data-part="line-fill"]')?.style.setProperty('--fill', round(fill[i]!))
+      item.querySelector<HTMLElement>(FILL)?.style.setProperty('--fill', round(fill[i]!))
     })
   }
   const stop = observeScroll(pass, root)
@@ -82,7 +85,7 @@ export function watchTimeline(root: HTMLElement): () => void {
     resized?.disconnect()
     for (const item of items()) {
       item.dataset.state = 'lit'
-      item.querySelector<HTMLElement>('[data-part="line-fill"]')?.style.removeProperty('--fill')
+      item.querySelector<HTMLElement>(FILL)?.style.removeProperty('--fill')
     }
   }
 }

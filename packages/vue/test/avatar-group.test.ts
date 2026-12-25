@@ -59,9 +59,15 @@ describe('IAvatarGroup', () => {
     expect(none.get('[data-part="more"]').text()).toBe('+6')
   })
 
+  it.each([['small', '-space-x-0.5'], ['large', '-space-x-1'], ['huge', '-space-x-1'], [72, '-space-x-[0.17em]'], ['72', '-space-x-[0.17em]']])('overlaps less where the letters have less room: %s', (size, overlap) => {
+    const classes = mountIt({ size }).get('[role="group"]').classes()
+    expect(classes.filter((name) => name.startsWith('-space-x'))).toEqual([overlap])
+    expect(classes).toContain('**:data-[part=fallback]:text-[0.85em]')
+  })
+
   it('overlaps the avatars and rings each one in the surface colour', () => {
     const classes = mountIt().get('[role="group"]').classes()
-    expect(classes).toContain('-space-x-2')
+    expect(classes).toContain('-space-x-1')
     expect(classes).toContain('*:ring-2')
     expect(classes).toContain('*:ring-surface')
   })

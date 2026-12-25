@@ -1,0 +1,28 @@
+---
+/*
+ * What it does: Placeholder lines, and a round block, while content loads.
+ * Docs: https://element.ispa.io/components/skeleton
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/skeleton.css'
+import { bemClasses, skeletonRecipe } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import { textOf } from '../page.ts'
+
+interface Props extends HTMLAttributes<'div'> {
+  /** Number of text lines; the last one is shorter. */
+  lines?: number
+  /** Round block before the lines. */
+  avatar?: boolean
+}
+const { lines = 3, avatar = false, class: className, ...rest } = Astro.props
+const { root, parts } = bemClasses(skeletonRecipe)
+const count = Math.max(1, Math.trunc(lines) || 1)
+---
+<div {...{ role: 'status', 'aria-busy': 'true', ...rest }} class:list={[root, className]}>
+  <span class={parts.label}>{textOf(Astro, 'ispa.skeleton.loading', 'Loading')}</span>
+  {avatar && <span class={parts.avatar} aria-hidden="true" />}
+  <span class={parts.blocks} aria-hidden="true">
+    {Array.from({ length: count }, (_, i) => <span class={count > 1 && i === count - 1 ? parts['line-end'] : parts.line} />)}
+  </span>
+</div>

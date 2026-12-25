@@ -1,5 +1,24 @@
 # @ispa-tech/element-core
 
+## 2026.12.12
+
+### Minor Changes
+
+- f3f8635: Recipes for the button, the text field, the text area, the select, the checkbox, the radio, the form item, the tabs, the table, the pagination and the modal. A recipe can name the native element that its block is (`reset`) and a look that an attribute brings (`states`), such as `disabled` on a button.
+- 971b4af: `none` as the `variant` of a badge or an alert and as the `color` of a tag, in Vue and Blade: the component keeps its shape and has no colours, so a class of the page gives them.
+- 621ab27: `pageWindow`, `pageCount` and `pageRange`: the page numbers and jumps of a pagination, how many pages there are, and which items a page shows.
+- c1fada4: Date, range and time pickers: the pointer on the selected day keeps the primary colour (it became white text on a near white background), and the Today, Now and OK buttons and the presets show the focus ring.
+  
+  `element-core` has the recipes of the components that `@ispa-tech/element-react` has, the modal dialog controller, and the texts of a stat tile (`formatStat`, `statDelta`).
+
+### Patch Changes
+
+- b71a052: Avatar, in Vue and Blade: the disc behind the initials is there in dark mode. It had the colour of the page, so only the letters were left. It reads the new token `--color-avatar`: `--color-surface-sunken` in light mode, as before, and `base-600` in dark mode.
+- 94d7a0c: Avatar group, in Vue and Blade: the next avatar no longer covers the second initial. The avatars overlap by 4px, or 2px when `small` (it was 8px), and the initials are a little smaller than in an avatar alone. A row is therefore a few pixels wider.
+- 7d80a5b: `element-core` is marked free of side effects, so a bundle holds only the parts it uses. The Alpine script for static pages is 17 KB smaller.
+- 3f00311: Editable text, in Vue and Blade: the field grows with a large font, such as that of a page title. It was 36px high, so large letters were cut off.
+- 10c5f46: Stat strip, in Vue and Blade: the hairlines between the tiles are there. Each tile drew its right and bottom line, and the background of the next tile covered it.
+
 ## 2026.12.11
 
 ### Patch Changes

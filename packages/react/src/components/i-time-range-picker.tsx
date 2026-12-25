@@ -1,0 +1,286 @@
+'use client'
+
+/*
+ * What it does: Pair of fields that choose a start time and an end time of day, with the columns of the time picker.
+ * Needs: from @ispa-tech/element-css: picker.css, picker-panel.css, picker-time.css, picker-option.css,
+ * time-range-picker.css, and once per page tokens.css.
+ * Docs: https://element.ispa.io/components/time-range-picker
+ */
+import { bemClasses, formatDate, parseDate, pickerRecipe, timeRangePickerRecipe } from '@ispa-tech/element-core'
+import { useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent } from 'react'
+import { useIspaConfig } from '../config'
+import { cx } from '../cx'
+import { PickerShell, setsWidth } from '../pickers/picker-shell'
+import { TimePanel } from '../pickers/time-panel'
+
+type OwnProps = 'value' | 'defaultValue' | 'onChange' | 'size' | 'type' | 'disabled' | 'readOnly' | 'placeholder' | 'onFocus' | 'onBlur' | 'className' | 'style'
+
+/** `className` and `style` go to the root; every other attribute goes to the first input. */
+export interface ITimeRangePickerProps extends Omit<InputHTMLAttributes<HTMLInputElement>, OwnProps> {
+  /** Only the time of day of the two dates counts. */
+  value?: [Date | null, Date | null] | null
+  onChange?: (value: [Date, Date] | null) => void
+  format?: string
+  use12Hours?: boolean
+  hourStep?: number
+  minuteStep?: number
+  secondStep?: number
+  allowClear?: boolean
+  placeholder?: [string, string]
+  /** Between the two fields; an arrow when left out. */
+  separator?: string
+  /** Both ends, or one of them. */
+  disabled?: boolean | [boolean, boolean]
+  /** The values show and take the focus, but cannot be changed: the panel does not open. */
+  readOnly?: boolean
+  size?: string
+  /** `error` or `warning`. */
+  status?: string
+  locale?: string
+  onOpenChange?: (open: boolean) => void
+  /** The pair was confirmed with OK. */
+  onOk?: (value: [Date, Date]) => void
+  onFocus?: (event: FocusEvent<HTMLInputElement>) => void
+  onBlur?: (event: FocusEvent<HTMLInputElement>) => void
+  className?: string
+  style?: CSSProperties
+}
+
+type End = 0 | 1
+type Pair = [Date | null, Date | null]
+const ENDS = [0, 1] as const
+const valid = (date: Date | null | undefined): Date | null => (date && !Number.isNaN(date.getTime()) ? new Date(date) : null)
+const seconds = (date: Date) => date.getHours() * 3600 + date.getMinutes() * 60 + date.getSeconds()
+
+/** State that handlers running one after another read before the next render. */
+function useLive<T>(initial: T) {
+  const [state, setState] = useState(initial)
+  const now = useRef(state)
+  const set = (next: T) => {
+    now.current = next
+    setState(next)
+  }
+  return [state, now, set] as const
+}
+
+export function ITimeRangePicker({
+  value, onChange, format = 'HH:mm:ss', use12Hours = false, hourStep = 1, minuteStep = 1, secondStep = 1, allowClear = true, placeholder, separator, disabled = false,
+  readOnly = false, size, status, locale = 'en-US', onOpenChange, onOk, onFocus, onBlur, className, style, onClick, onKeyDown, ...rest
+}: ITimeRangePickerProps) {
+  const { t } = useIspaConfig()
+  const panelId = useId()
+  const inputs = useRef<Array<HTMLInputElement | null>>([null, null])
+  const show = (date: Date | null) => (date ? formatDate(date, format, locale) : '')
+  const committed: Pair = [valid(value?.[0]), valid(value?.[1])]
+  const off = (end: End) => (Array.isArray(disabled) ? disabled[end] === true : disabled)
+  const allOff = off(0) && off(1)
+
+  const [isOpen, openNow, setIsOpen] = useLive(false)
+  const [active, activeNow, setActive] = useLive<End>(0)
+  const [pending, pendingNow, setPending] = useLive<Pair>([null, null])
+  // One end typed while the other is still missing: it stays in its field, with no value yet, until the other end is known.
+  const committedKey = `${committed[0]?.getTime()}|${committed[1]?.getTime()}`
+  const [, typedNow, setTyped] = useLive<{ key: string; pair: Pair } | null>(null)
+  // Typed text that was not read yet; it goes when the fields would show something else.
+  const [, editNow, setEdit] = useLive<{ key: string; texts: [string, string] } | null>(null)
+  const [focusRequest, setFocusRequest] = useState(0)
+
+  // The fields show the pair being chosen while the panel is open, and the value (or the half that was typed) otherwise.
+  const valueNow = (): Pair => (typedNow.current?.key === committedKey ? typedNow.current.pair : committed)
+  const shownNow = (): Pair => (openNow.current ? pendingNow.current : valueNow())
+  const keyOf = (pair: Pair) => `${pair[0]?.getTime()}|${pair[1]?.getTime()}|${format}|${locale}`
+  const textsNow = (): [string, string] => {
+    const pair = shownNow()
+    return editNow.current?.key === keyOf(pair) ? editNow.current.texts : [show(pair[0]), show(pair[1])]
+  }
+  const texts = textsNow()
+
+  function setOpen(next: boolean, which: End = activeNow.current) {
+    if (next && (allOff || readOnly)) return
+    if (next) setActive(which)
+    if (next === openNow.current) return
+    if (next) {
+      setPending([...valueNow()])
+      setFocusRequest(0)
+    }
+    setIsOpen(next)
+    onOpenChange?.(next)
+  }
+  const close = () => {
+    setOpen(false)
+    inputs.current[activeNow.current]?.focus()
+  }
+
+  function commit(pair: [Date, Date] | null) {
+    setTyped(null)
+    setEdit(null)
+    if (!pair) {
+      setPending([null, null])
+      onChange?.(null)
+      return null
+    }
+    const sorted: [Date, Date] = seconds(pair[0]) > seconds(pair[1]) ? [pair[1], pair[0]] : pair
+    setPending(sorted)
+    onChange?.(sorted)
+    return sorted
+  }
+  function changeTime(date: Date) {
+    const next: Pair = [...pendingNow.current]
+    next[activeNow.current] = date
+    setPending(next)
+  }
+  // OK on the start moves to the end; OK on the end commits the pair.
+  function confirm() {
+    if (!pendingNow.current[activeNow.current]) return
+    if (activeNow.current === 0) {
+      setActive(1)
+      // By keyboard the focus goes to the columns of the end (OK is off until a time is chosen in them).
+      if (document.activeElement?.closest('.ispa-picker-panel')) setFocusRequest((n) => n + 1)
+      return
+    }
+    const [start, end] = pendingNow.current
+    if (!start || !end) return
+    const sorted = commit([start, end])!
+    onOk?.(sorted)
+    close()
+  }
+
+  // Typing: Enter and leaving a field read its text; text that does not fit goes back to what the field showed.
+  function readText(end: End) {
+    const all = textsNow()
+    const raw = all[end].trim()
+    // Emptying both fields clears the value; emptying one goes back.
+    if (!raw && allowClear && !all[end === 0 ? 1 : 0].trim()) {
+      commit(null)
+      return
+    }
+    const date = raw ? parseDate(raw, format) : null
+    const next: Pair = [...shownNow()]
+    setEdit(null)
+    if (!date) return
+    next[end] = date
+    if (next[0] && next[1]) commit([next[0], next[1]])
+    else {
+      setTyped({ key: committedKey, pair: next })
+      setPending(next)
+    }
+  }
+  const changedText = (end: End) => textsNow()[end].trim() !== show(shownNow()[end])
+  // Closing shows the value again, so the text typed so far is read first.
+  function dismiss() {
+    if (!readOnly) for (const end of ENDS) if (changedText(end)) readText(end)
+    setOpen(false)
+  }
+  function keyDown(event: KeyboardEvent<HTMLInputElement>, end: End) {
+    onKeyDown?.(event)
+    if (event.nativeEvent.isComposing || off(end)) return
+    if (event.key === 'ArrowDown' && !event.altKey) {
+      event.preventDefault()
+      setOpen(true, end)
+      setFocusRequest((n) => n + 1)
+    } else if (event.key === 'Enter') {
+      event.preventDefault()
+      if (!readOnly && changedText(end)) readText(end)
+      else setOpen(!openNow.current, end)
+    }
+  }
+  function blur(event: FocusEvent<HTMLInputElement>, end: End) {
+    if ((event.relatedTarget as HTMLElement | null)?.closest('.ispa-picker-panel')) return
+    if (!readOnly && changedText(end)) readText(end)
+    onBlur?.(event)
+  }
+
+  const open = isOpen && !allOff && !readOnly
+  const look = bemClasses(timeRangePickerRecipe).parts
+  const inputClass = bemClasses(pickerRecipe).parts.input
+  const names = [placeholder?.[0] || t('ispa.timepicker.start', 'Start time'), placeholder?.[1] || t('ispa.timepicker.end', 'End time')] as const
+
+  return (
+    <PickerShell
+      open={open}
+      size={size}
+      status={status}
+      disabled={allOff}
+      extraClass={bemClasses(timeRangePickerRecipe, { sized: !setsWidth(className) }).root}
+      className={className}
+      style={style}
+      icon="clock"
+      canClear={allowClear && (committed[0] !== null || committed[1] !== null) && !allOff && !readOnly}
+      clearLabel={t('ispa.timepicker.clear', 'Clear')}
+      panelId={panelId}
+      panelLabel={t('ispa.timepicker.panel', 'Time')}
+      onClose={dismiss}
+      onEscape={close}
+      onLeave={() => {
+        dismiss()
+        inputs.current[activeNow.current]?.focus()
+      }}
+      onClear={() => {
+        commit(null)
+        setOpen(false)
+      }}
+      panel={
+        <div className={look.body}>
+          <TimePanel
+            value={pending[active]}
+            format={format}
+            use12Hours={use12Hours}
+            hourStep={hourStep}
+            minuteStep={minuteStep}
+            secondStep={secondStep}
+            focusRequest={focusRequest}
+            onChange={changeTime}
+          />
+          <div className={look.footer} data-part="footer">
+            <button type="button" className={look.ok} disabled={!pending[active]} data-part="ok" onClick={confirm}>
+              {t('ispa.datepicker.ok', 'OK')}
+            </button>
+          </div>
+        </div>
+      }
+    >
+      {ENDS.map((end) => [
+        end === 1 && (
+          <span key="separator" className={look.separator} aria-hidden="true" data-part="separator">
+            {separator || (
+              <svg className={look.arrow} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 10h14M12 5l5 5-5 5" />
+              </svg>
+            )}
+          </span>
+        ),
+        <input
+          key={end}
+          {...(end === 0 ? rest : {})}
+          ref={(el) => void (inputs.current[end] = el)}
+          className={cx(inputClass, isOpen && active === end && look.current)}
+          value={texts[end]}
+          type="text"
+          role="combobox"
+          autoComplete="off"
+          aria-haspopup="dialog"
+          aria-expanded={isOpen}
+          aria-controls={panelId}
+          aria-label={names[end]}
+          aria-invalid={status === 'error' ? true : end === 0 ? rest['aria-invalid'] : undefined}
+          placeholder={names[end]}
+          disabled={off(end)}
+          readOnly={readOnly}
+          data-part={end === 0 ? 'start' : 'end'}
+          onChange={(event) => {
+            const next = textsNow().slice() as [string, string]
+            next[end] = event.target.value
+            setEdit({ key: keyOf(shownNow()), texts: next })
+          }}
+          onClick={(event) => {
+            onClick?.(event)
+            setOpen(true, end)
+          }}
+          onKeyDown={(event) => keyDown(event, end)}
+          onFocus={onFocus}
+          onBlur={(event) => blur(event, end)}
+        />,
+      ])}
+    </PickerShell>
+  )
+}

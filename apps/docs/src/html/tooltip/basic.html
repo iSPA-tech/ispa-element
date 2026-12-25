@@ -1,0 +1,41 @@
+<div class="space-y-6 p-6">
+  <section class="space-y-2" aria-labelledby="tooltip-basic">
+    <h2 id="tooltip-basic" class="text-sm font-semibold">Hover or focus</h2>
+    <p class="text-sm text-ink-muted">The tooltip adds no element around its trigger. It opens on hover after a short delay and at once on keyboard focus.</p>
+    <div class="flex flex-wrap items-center gap-3 pt-8">
+      <ispa-tooltip text="Copy the link to this post"><button type="button" class="ispa-button ispa-button--default ispa-button--sm">Copy link</button></ispa-tooltip>
+      <ispa-tooltip text="Opens below when there is room" placement="bottom"><button type="button" class="ispa-button ispa-button--default ispa-button--sm">Below</button></ispa-tooltip>
+      <ispa-tooltip placement="right">
+        <button type="button" class="ispa-button ispa-button--ghost ispa-button--sm">With markup</button>
+        <div class="ispa-tooltip" role="tooltip" popover="manual">Markup works too: <strong>3 of 10</strong> seats used</div>
+      </ispa-tooltip>
+      <ispa-tooltip text="Shown on a link as well"><a class="text-sm text-primary-ink underline" href="/?example=button/variants">A link</a></ispa-tooltip>
+    </div>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="tooltip-disabled">
+    <h2 id="tooltip-disabled" class="text-sm font-semibold">Disabled trigger</h2>
+    <p class="text-sm text-ink-muted">A disabled button gets no events, so the tooltip gives it a focusable wrapper: the reason can be read by pointer and by keyboard.</p>
+    <div class="pt-8">
+      <ispa-tooltip text="Only the site owner can delete the site" data-part="trigger"><button type="button" class="ispa-button ispa-button--danger ispa-button--sm" disabled>Delete the site</button></ispa-tooltip>
+    </div>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="tooltip-open">
+    <h2 id="tooltip-open" class="text-sm font-semibold">Controlled</h2>
+    <div class="flex flex-wrap items-center gap-3 pt-8">
+      <ispa-tooltip id="pinned" text="Pinned from outside"><span class="ispa-badge ispa-badge--info ispa-badge--md">Status</span></ispa-tooltip>
+      <button type="button" class="ispa-button ispa-button--default ispa-button--sm" data-testid="pin">Show the tooltip</button>
+    </div>
+  </section>
+</div>
+<script>
+  {
+    let shown = false
+    document.querySelector('[data-testid="pin"]').addEventListener('click', (event) => {
+      shown = !shown
+      document.getElementById('pinned')[shown ? 'show' : 'hide']()
+      event.currentTarget.textContent = shown ? 'Hide the tooltip' : 'Show the tooltip'
+    })
+  }
+</script>

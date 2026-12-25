@@ -6,6 +6,7 @@
   Docs: https://element.ispa.io/components/button
 -->
 <script setup lang="ts">
+import { BUTTON_BUSY, BUTTON_DEPTH, BUTTON_DISABLED, BUTTON_LOOK, BUTTON_LOOK_DANGER, BUTTON_LOOK_OFF, BUTTON_PRESS, BUTTON_SIZE } from '@ispa-tech/element-core'
 import { computed, h, isVNode, onBeforeUnmount, useAttrs, useSlots, watch, type Component, type PropType, type VNode } from 'vue'
 import { useIspaConfig } from '../config'
 import { useRouterLink } from '../composables/router-link'
@@ -65,22 +66,12 @@ const IconNode = () => (props.icon ? (isVNode(props.icon) ? props.icon : h(props
 // Normal weight for every variant, primary included, as the old admin draws its buttons (the old admin is the visual authority).
 const baseClass = 'inline-flex items-center justify-center gap-1.5 font-normal inset-ring transition-all'
 const iconClass = 'i-button__icon'
-// Literal class names so the Tailwind scanner finds them. Both apply only under their switch.
-const EXPRESSIVE_PRESS = 'expressive:active:scale-[.97] expressive:active:duration-120 expressive:hover:-translate-y-px'
-const EXPRESSIVE_DEPTH = 'depth:shadow-soft depth:hover:shadow-lift'
 // The glow layer is out of flow and `hidden` until the look switch; its sweep turns under the motion switch. The only
 // class the button itself gains is `depth:relative`, so without the switches it renders as it does without the option.
 const GLOW_RING = 'pointer-events-none absolute -inset-[3px] hidden overflow-hidden rounded-[inherit] p-[2px] opacity-70 depth:block [mask-image:linear-gradient(#000_0_0),linear-gradient(#000_0_0)] [mask-clip:content-box,border-box] [mask-composite:exclude]'
 const GLOW_SWEEP = 'absolute top-1/2 left-1/2 aspect-square w-[200%] -translate-x-1/2 -translate-y-1/2 bg-[image:conic-gradient(from_0deg,transparent,var(--color-primary)_25%,transparent_50%,var(--color-info)_75%,transparent)] expressive:animate-spin-slow'
 
-const sizeClasses: Record<string, string> = {
-  xs: 'px-2 py-1 text-xs',
-  sm: 'px-2.5 py-1.5 text-xs',
-  // 32px, the height of a `base` input (the middle size of 0.x). The others get their height from the padding.
-  base: 'h-8 px-3 text-sm',
-  md: 'px-3 py-2 text-sm',
-  lg: 'px-3.5 py-2.5 text-sm',
-}
+const sizeClasses: Record<string, string> = BUTTON_SIZE
 
 const shapeClasses: Record<string, string> = {
   flat: 'rounded-none',
@@ -88,20 +79,10 @@ const shapeClasses: Record<string, string> = {
   circle: 'rounded-full',
 }
 
-// Brand and neutral variants need no dark: classes, because the tokens swap in dark mode.
-const primaryClasses = 'bg-primary text-on-primary hover:bg-primary-hover inset-ring-transparent'
-const ghostClasses = 'bg-transparent text-ink-muted hover:bg-surface-sunken hover:text-ink inset-ring-transparent'
-const neutralClasses = 'bg-surface text-ink inset-ring-border-strong hover:bg-surface-hover'
-
-// Semantic variants use design tokens (soft fill, ink text). Raw colour names stay for existing call sites.
+// The variants on design tokens are in the core, where the compiled CSS reads them too; they need no dark: classes, because the tokens
+// swap in dark mode. Raw colour names stay for existing call sites.
 const variantEnabledClasses: Record<string, string> = {
-  primary: primaryClasses,
-  ghost: ghostClasses,
-  neutral: neutralClasses,
-  'tone-success': 'bg-success-soft text-success-ink inset-ring-transparent hover:opacity-90',
-  'tone-warning': 'bg-warning-soft text-warning-ink inset-ring-transparent hover:opacity-90',
-  'tone-danger': 'bg-danger-soft text-danger-ink inset-ring-transparent hover:opacity-90',
-  'tone-info': 'bg-info-soft text-info-ink inset-ring-transparent hover:opacity-90',
+  ...BUTTON_LOOK,
   gray:
     'bg-gray-50 text-gray-600 inset-ring-gray-500/10 hover:bg-gray-100 ' +
     'dark:bg-gray-400/10 dark:text-gray-400 dark:inset-ring-gray-400/20 dark:hover:bg-gray-400/20',
@@ -136,24 +117,8 @@ const variantEnabledClasses: Record<string, string> = {
     'dark:bg-pink-400/10 dark:text-pink-400 dark:inset-ring-pink-400/20 dark:hover:bg-pink-400/20',
 }
 
-// The 0.x styles: `link` is text in the brand colour, `dashed` a neutral button with a dashed edge (drawn
-// as an outline, so it adds nothing to the height; the focus outline takes its place while focused).
-const linkClasses = 'bg-transparent text-primary-ink hover:text-primary inset-ring-transparent'
-const dashedClasses = 'bg-surface text-ink inset-ring-transparent outline-1 -outline-offset-1 outline-dashed outline-border-strong hover:text-primary-ink hover:outline-primary'
-variantEnabledClasses.link = linkClasses
-// `text`: the text button. The full text colour, no edge, a soft fill on hover. (`ghost` is the muted one.)
-variantEnabledClasses.text = 'bg-transparent text-ink hover:bg-surface-sunken inset-ring-transparent'
-variantEnabledClasses.dashed = dashedClasses
-
 // `danger` and `ghost` restyle the variant they are on. Keys are the resolved variant names.
-const dangerClasses: Record<string, string> = {
-  primary: 'bg-danger text-white hover:opacity-90 inset-ring-transparent',
-  neutral: 'bg-surface text-danger-ink inset-ring-danger hover:bg-danger-soft',
-  dashed: 'bg-surface text-danger-ink inset-ring-transparent outline-1 -outline-offset-1 outline-dashed outline-danger hover:bg-danger-soft',
-  ghost: 'bg-transparent text-danger-ink hover:bg-danger-soft inset-ring-transparent',
-  text: 'bg-transparent text-danger-ink hover:bg-danger-soft inset-ring-transparent',
-  link: 'bg-transparent text-danger-ink hover:opacity-80 inset-ring-transparent',
-}
+const dangerClasses: Record<string, string> = BUTTON_LOOK_DANGER
 const ghostFillClasses: Record<string, string> = {
   primary: 'bg-transparent text-primary-ink inset-ring-primary hover:bg-primary-soft',
   neutral: 'bg-transparent text-ink inset-ring-border-strong hover:bg-surface-hover',
@@ -162,16 +127,7 @@ const ghostFillClasses: Record<string, string> = {
 const dangerGhostClasses = 'bg-transparent text-danger-ink inset-ring-danger hover:bg-danger-soft'
 
 const variantDisabledClasses: Record<string, string> = {
-  link: 'bg-transparent text-ink-faint inset-ring-transparent',
-  text: 'bg-transparent text-ink-faint inset-ring-transparent',
-  dashed: 'bg-surface text-ink-faint inset-ring-transparent outline-1 -outline-offset-1 outline-dashed outline-border',
-  primary: 'bg-primary text-on-primary inset-ring-transparent',
-  ghost: 'bg-transparent text-ink-muted inset-ring-transparent',
-  neutral: 'bg-surface text-ink-faint inset-ring-border',
-  'tone-success': 'bg-success-soft text-success-ink inset-ring-transparent',
-  'tone-warning': 'bg-warning-soft text-warning-ink inset-ring-transparent',
-  'tone-danger': 'bg-danger-soft text-danger-ink inset-ring-transparent',
-  'tone-info': 'bg-info-soft text-info-ink inset-ring-transparent',
+  ...BUTTON_LOOK_OFF,
   gray:
     'bg-gray-50 text-gray-600 inset-ring-gray-500/10 ' +
     'dark:bg-gray-400/10 dark:text-gray-400 dark:inset-ring-gray-400/20',
@@ -268,12 +224,12 @@ const resolvedClass = computed(() => {
     sizeClasses[props.size] || sizeClasses.sm,
     shapeClasses[props.shape] || shapeClasses.default,
     props.block ? 'w-full' : null,
-    props.disabled ? 'pointer-events-none select-none opacity-40 cursor-not-allowed!' : null,
+    props.disabled ? BUTTON_DISABLED : null,
     // Without `pointer-events-none`, so a tooltip on it still opens; the click is stopped by `blockInactive`.
-    props.loading && !props.disabled ? 'select-none opacity-40 cursor-not-allowed!' : null,
+    props.loading && !props.disabled ? BUTTON_BUSY : null,
     // After the admin's own classes, so their order stays as it was.
-    lively ? EXPRESSIVE_PRESS : null,
-    filled ? EXPRESSIVE_DEPTH : null,
+    lively ? BUTTON_PRESS : null,
+    filled ? BUTTON_DEPTH : null,
     glowing.value ? 'depth:relative' : null,
     attrs.class,
   ]

@@ -6,6 +6,7 @@
   Docs: https://element.ispa.io/components/alert
 -->
 <script setup lang="ts">
+import { alertRecipe, recipeClasses, recipeValue } from '@ispa-tech/element-core'
 import { computed, ref, useSlots, watch } from 'vue'
 import { useIspaConfig } from '../config'
 import { CLOSE_ICON, STATUS_ICONS } from '../icons'
@@ -39,24 +40,12 @@ const emit = defineEmits(['update:modelValue', 'close'])
 const config = useIspaConfig()
 const slots = useSlots()
 
-// Literal class names so the Tailwind scanner finds them. `accent` is the left border colour.
-const TONES: Record<string, { box: string; accent: string }> = {
-  // The inset ring keeps a visible edge where the sunken surface equals the page background (dark theme).
-  default: { box: 'bg-surface-sunken text-ink inset-ring inset-ring-border', accent: 'border-border-strong' },
-  info: { box: 'bg-info-soft text-info-ink', accent: 'border-info' },
-  success: { box: 'bg-success-soft text-success-ink', accent: 'border-success' },
-  warning: { box: 'bg-warning-soft text-warning-ink', accent: 'border-warning' },
-  danger: { box: 'bg-danger-soft text-danger-ink', accent: 'border-danger' },
-}
-
 // The new prop wins; the 0.x alias applies while `variant` is at its default. Unknown values render as default.
 const variant = computed(() => {
   const asked = props.variant !== 'default' ? props.variant : (props.type ?? 'default')
   // `error` is the 0.x name of `danger`.
-  const name = asked === 'error' ? 'danger' : asked
-  return name in TONES ? name : 'default'
+  return recipeValue(alertRecipe, 'tone', asked === 'error' ? 'danger' : asked)
 })
-const tone = computed(() => TONES[variant.value]!)
 const canDismiss = computed(() => props.dismissible || props.dismiss)
 // With a description or slot content, `message` is the heading; alone it is the message, in normal weight, as
 // the 0.x alert shows it.
@@ -65,6 +54,16 @@ const heading = computed(() => props.title || (hasBody.value ? props.message : '
 const hasTitle = computed(() => Boolean(heading.value || slots.title))
 // A title makes the large box (`with-description`): 24px icon, 16px heading.
 const rich = computed(() => hasTitle.value)
+const classes = computed(() =>
+  recipeClasses(alertRecipe, {
+    tone: variant.value,
+    layout: rich.value ? 'rich' : 'plain',
+    accent: props.accent,
+    beside: props.showIcon && !rich.value,
+    'beside-rich': props.showIcon && rich.value,
+    pushed: !slots.action,
+  }),
+)
 // Announced at once only when the person must act.
 const role = computed(() => (variant.value === 'danger' || variant.value === 'warning' ? 'alert' : 'status'))
 
@@ -87,32 +86,32 @@ function close(event: MouseEvent) {
 <template>
   <div
     v-if="visible"
-    class="i-alert rounded-md"
-    :class="[tone.box, rich ? 'py-[17px] px-[25px]' : 'py-[9px] px-[13px]', accent ? ['border-l-4 rounded-l-none', tone.accent] : null]"
+    class="i-alert"
+    :class="classes.root"
     :role="role"
   >
-    <div class="flex" :class="rich ? 'items-start' : 'items-center'">
-      <svg v-if="showIcon" class="shrink-0" :class="rich ? 'size-6' : 'size-4'" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-        <path fill-rule="evenodd" clip-rule="evenodd" :d="STATUS_ICONS[variant]" />
+    <div :class="classes.parts.row">
+      <svg v-if="showIcon" :class="classes.parts.icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path fill-rule="evenodd" clip-rule="evenodd" :d="STATUS_ICONS[variant] ?? STATUS_ICONS.default" />
       </svg>
-      <div class="min-w-0" :class="showIcon ? (rich ? 'ml-3' : 'ml-2') : null">
-        <h3 v-if="hasTitle" class="m-0 p-0 text-base leading-6 font-medium" data-part="title">
+      <div :class="classes.parts.body">
+        <h3 v-if="hasTitle" :class="classes.parts.title" data-part="title">
           <slot name="title">{{ heading }}</slot>
         </h3>
-        <div class="text-sm leading-[22px]" :class="hasTitle ? 'mt-2' : null" data-part="message">
+        <div :class="classes.parts.message" data-part="message">
           <slot>{{ description || (hasTitle ? '' : message) }}</slot>
         </div>
       </div>
-      <div v-if="$slots.action" class="ml-auto shrink-0 pl-3" data-part="action"><slot name="action" /></div>
-      <div v-if="canDismiss" class="pl-3" :class="$slots.action ? null : 'ml-auto'">
-        <div class="-mx-1.5 -my-1.5">
+      <div v-if="$slots.action" :class="classes.parts.action" data-part="action"><slot name="action" /></div>
+      <div v-if="canDismiss" :class="classes.parts.end">
+        <div :class="classes.parts.pull">
           <button
             type="button"
-            class="inline-flex cursor-pointer rounded-md p-1.5 hover:bg-current/10"
+            :class="classes.parts.dismiss"
             :aria-label="config.t('ispa.alert.dismiss', 'Dismiss')"
             @click="close"
           >
-            <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <svg :class="classes.parts['dismiss-icon']" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
               <path fill-rule="evenodd" clip-rule="evenodd" :d="CLOSE_ICON" />
             </svg>
           </button>

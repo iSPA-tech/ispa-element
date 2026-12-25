@@ -1,0 +1,52 @@
+<div class="grid gap-6 p-6 lg:grid-cols-2">
+  <div class="bg-surface border border-border shadow-xs rounded-xl p-4 space-y-2.5 *:last:mb-0">
+    <h2 class="text-sm font-semibold">Posts</h2>
+    <div class="ispa-empty ispa-empty--default">
+      <div class="ispa-empty__image ispa-empty__image--default">
+        <span class="ispa-empty__circle ispa-empty__circle--default">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3H5A2 2 0 0 0 3 5V19A2 2 0 0 0 5 21H19A2 2 0 0 0 21 19V5A2 2 0 0 0 19 3M5 19V17H8.13A4.13 4.13 0 0 0 9.4 19M19 19H14.6A4.13 4.13 0 0 0 15.87 17H19M19 15H14V16A2 2 0 0 1 10 16V15H5V5H19Z"/></svg>
+        </span>
+      </div>
+      <p class="ispa-empty__title">No posts yet</p>
+      <p class="ispa-empty__description">Posts you write appear here, newest first.</p>
+      <div class="ispa-empty__action">
+        <button type="button" class="ispa-button ispa-button--primary ispa-button--sm">Write a post</button>
+      </div>
+    </div>
+  </div>
+  <div class="bg-surface border border-border shadow-xs rounded-xl p-4 space-y-2.5 *:last:mb-0">
+    <h2 class="text-sm font-semibold">Search results</h2>
+    <div class="ispa-empty ispa-empty--default">
+      <div class="ispa-empty__image ispa-empty__image--default">
+        <span class="ispa-empty__circle ispa-empty__circle--default">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"/></svg>
+        </span>
+      </div>
+      <p class="ispa-empty__title">No posts match these filters</p>
+      <p class="ispa-empty__description">Try a wider date range, or clear the filters to see every post.</p>
+      <div class="ispa-empty__action">
+        <button type="button" class="ispa-button ispa-button--default ispa-button--sm">Clear filters</button>
+      </div>
+    </div>
+  </div>
+  <div class="bg-surface border border-border shadow-xs rounded-xl p-4 space-y-2.5 *:last:mb-0">
+    <h2 class="text-sm font-semibold">Default text</h2>
+    <div data-gate-target class="ispa-empty ispa-empty--default">
+      <div class="ispa-empty__image ispa-empty__image--default">
+        <span class="ispa-empty__circle ispa-empty__circle--default">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3H5A2 2 0 0 0 3 5V19A2 2 0 0 0 5 21H19A2 2 0 0 0 21 19V5A2 2 0 0 0 19 3M5 19V17H8.13A4.13 4.13 0 0 0 9.4 19M19 19H14.6A4.13 4.13 0 0 0 15.87 17H19M19 15H14V16A2 2 0 0 1 10 16V15H5V5H19Z"/></svg>
+        </span>
+      </div>
+      <p class="ispa-empty__title">Nothing here yet</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // The empty state stands where the list will be: the first post takes its place.
+  const empty = document.querySelector('.ispa-empty')
+  const list = document.createElement('div')
+  list.innerHTML = '<ul class="divide-y divide-border text-sm"><li class="py-2">My first post</li></ul><button type="button" class="ispa-button ispa-button--ghost ispa-button--sm">Delete all posts</button>'
+  empty.querySelector('button').addEventListener('click', () => empty.replaceWith(list))
+  list.querySelector('button').addEventListener('click', () => list.replaceWith(empty))
+</script>

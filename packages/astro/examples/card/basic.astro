@@ -1,0 +1,29 @@
+---
+import { ICard } from '../../src/index.ts'
+---
+<div class="grid gap-6 p-6 sm:grid-cols-2">
+  <ICard data-testid="card" title="Delivery">
+    <a slot="extra" class="text-primary-ink underline" href="#delivery">Edit</a>
+    <p class="text-sm">Ships in two days.</p>
+  </ICard>
+  <ICard data-testid="card" size="small" title="Small card" extra="Plain extra">
+    <p class="text-sm">Tighter bar and body.</p>
+  </ICard>
+  <ICard data-testid="card" bordered={false} class="shadow-sm">
+    <p class="text-sm">No title bar and no outline.</p>
+  </ICard>
+  <ICard data-testid="card" title="Loading" loading />
+  <button class="self-start text-sm underline" type="button">Toggle loading</button>
+</div>
+<script>
+  // While it loads the card says so to a screen reader too.
+  const body = document.querySelector('[aria-busy="true"] .ispa-card__body')!
+  const bones = body.innerHTML
+  document.querySelector('.self-start')!.addEventListener('click', () => {
+    const card = body.parentElement!
+    const loads = card.getAttribute('aria-busy') !== 'true'
+    card.toggleAttribute('aria-busy', loads)
+    if (loads) card.setAttribute('aria-busy', 'true')
+    body.innerHTML = loads ? bones : '<p class="text-sm">Loaded content.</p>'
+  })
+</script>

@@ -1,0 +1,29 @@
+<div class="space-y-4 p-6">
+  <p class="text-sm text-ink-muted">Each digit slides to its new value. Separators stay still, and a new column appears when the number grows.</p>
+  <dl class="grid gap-4 sm:grid-cols-2">
+    <div class="bg-surface border border-border shadow-xs rounded-xl p-4 space-y-2.5 *:last:mb-0">
+      <dt class="text-sm text-ink-muted">Visitors</dt>
+      <dd class="text-3xl font-semibold"><ispa-count class="ispa-count" value="98765" mode="odometer" data-gate-target style="font-size: 30px; line-height: 36px; font-weight: 600; color: var(--color-ink)">98,765</ispa-count></dd>
+    </div>
+    <div class="bg-surface border border-border shadow-xs rounded-xl p-4 space-y-2.5 *:last:mb-0">
+      <dt class="text-sm text-ink-muted">Average order</dt>
+      <dd class="text-3xl font-semibold"><ispa-count class="ispa-count" value="1249.5" mode="odometer" duration="slow" format="{&quot;style&quot;:&quot;currency&quot;,&quot;currency&quot;:&quot;USD&quot;}" data-gate-target style="font-size: 30px; line-height: 36px; font-weight: 600; color: var(--color-ink)">$1,249.50</ispa-count></dd>
+    </div>
+  </dl>
+  <div class="flex flex-wrap items-center gap-2">
+    <button type="button" class="ispa-button ispa-button--primary ispa-button--sm">Next reading</button>
+    <button type="button" class="ispa-button ispa-button--default ispa-button--sm">Reset</button>
+  </div>
+</div>
+<script>
+  const [visitors, price] = document.querySelectorAll('ispa-count')
+  let now = [98765, 1249.5]
+  const show = (next) => {
+    now = next
+    visitors.setAttribute('value', next[0])
+    price.setAttribute('value', next[1])
+  }
+  const [reading, reset] = document.querySelectorAll('button')
+  reading.addEventListener('click', () => show([now[0] + 1357, now[1] + 87.25]))
+  reset.addEventListener('click', () => show([98765, 1249.5]))
+</script>

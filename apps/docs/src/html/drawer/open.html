@@ -1,0 +1,26 @@
+<!-- Smaller than the window, so that the check under a host theme can lay it out. -->
+<div class="p-6">
+  <p class="text-sm">The page behind the drawer.</p>
+  <ispa-dialog>
+    <dialog id="open" class="ispa-drawer ispa-drawer--right" aria-labelledby="open-title" style="width: 600px; height: 400px" data-gate-target>
+      <div class="ispa-drawer__wrap">
+        <div class="ispa-drawer__panel ispa-drawer__panel--right" style="width: 378px">
+          <div class="ispa-drawer__header">
+            <button type="button" class="ispa-drawer__close" aria-label="Close" commandfor="open" command="request-close">
+              <svg class="ispa-drawer__close-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/></svg>
+            </button>
+            <h2 id="open-title" class="ispa-drawer__title">Edit post</h2>
+            <div class="ispa-drawer__extra">Help</div>
+          </div>
+          <div class="ispa-drawer__body">
+            The content of the drawer.
+          </div>
+          <div class="ispa-drawer__footer">
+            Saved a minute ago
+          </div>
+        </div>
+      </div>
+    </dialog>
+  </ispa-dialog>
+</div>
+<script>document.getElementById('open').showModal()</script>

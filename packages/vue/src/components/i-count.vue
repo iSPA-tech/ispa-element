@@ -6,7 +6,7 @@
   Docs: https://element.ispa.io/components/count
 -->
 <script setup lang="ts">
-import { odometerDigits } from '@ispa-tech/element-core'
+import { countRecipe, odometerDigits, recipeClasses } from '@ispa-tech/element-core'
 import { computed, ref, watch, type PropType } from 'vue'
 import { useCountUp } from '../composables/count-up'
 import { useExpressiveMotion } from '../composables/expressive'
@@ -50,42 +50,32 @@ const text = computed(() => (shown.value == null ? props.placeholder : formatter
 // The visible part is hidden from assistive technology whenever it is not the final value as plain text.
 const hidden = computed(() => odometer.value || animating.value)
 
-// Literal class names so the Tailwind scanner finds them.
-const durationClasses: Record<string, string> = {
-  instant: 'duration-instant',
-  fast: 'duration-fast',
-  base: 'duration-base',
-  slow: 'duration-slow',
-  slower: 'duration-slower',
-  slowest: 'duration-slowest',
-}
-const durationClass = computed(() => durationClasses[props.duration] ?? durationClasses.base)
+const classes = computed(() => recipeClasses(countRecipe, { duration: props.duration, odometer: odometer.value }))
 </script>
 
 <template>
-  <span ref="root">
+  <span ref="root" :class="classes.root">
     <span
       data-part="value"
       :aria-hidden="hidden ? 'true' : undefined"
-      :class="odometer ? 'inline-flex tabular-nums' : undefined"
+      :class="classes.parts.value || undefined"
     >
       <template v-if="odometer">
         <!-- Keyed from the right, so the units column stays the units column when the number grows. -->
         <template v-for="(c, i) in columns" :key="columns.length - i">
-          <span v-if="c.digit === null" class="whitespace-pre">{{ c.char }}</span>
-          <span v-else data-part="digit-column" class="h-[1lh] overflow-clip">
+          <span v-if="c.digit === null" :class="classes.parts.still">{{ c.char }}</span>
+          <span v-else data-part="digit-column" :class="classes.parts.column">
             <span
-              class="flex flex-col translate-y-[calc(var(--d)*-1lh)] transition-[translate] ease-smooth motion-reduce:transition-none"
-              :class="durationClass"
+              :class="classes.parts.strip"
               :style="{ '--d': c.digit }"
             >
-              <span v-for="n in 10" :key="n" class="h-[1lh]">{{ n - 1 }}</span>
+              <span v-for="n in 10" :key="n" :class="classes.parts.cell">{{ n - 1 }}</span>
             </span>
           </span>
         </template>
       </template>
       <template v-else>{{ text }}</template>
     </span>
-    <span v-if="hidden" data-part="final-text" class="sr-only">{{ finalText }}</span>
+    <span v-if="hidden" data-part="final-text" :class="classes.parts.final">{{ finalText }}</span>
   </span>
 </template>

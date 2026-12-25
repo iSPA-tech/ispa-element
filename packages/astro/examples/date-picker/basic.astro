@@ -1,0 +1,69 @@
+---
+import { IButton, IDatePicker, IInput } from '../../src/index.ts'
+
+const kinds = [{ picker: 'week', hint: 'Week' }, { picker: 'month', hint: 'Month' }, { picker: 'quarter', hint: 'Quarter' }, { picker: 'year', hint: 'Year' }] as const
+const sizes = ['xs', 'sm', 'base', 'md', 'lg']
+---
+<div class="max-w-xl space-y-6 p-6">
+  <section class="space-y-2" aria-labelledby="dp-date">
+    <h2 id="dp-date" class="text-sm font-semibold">A date</h2>
+    <IDatePicker allowClear name="due" value="2026-12-14" aria-label="Due date" />
+    <p class="text-sm text-ink-muted"><span>Due: </span><output data-testid="due"></output></p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="dp-format">
+    <h2 id="dp-format" class="text-sm font-semibold">Shown as people here write it</h2>
+    <IDatePicker format="DD/MM/YYYY" allowClear name="birthday" value="2026-12-14" placeholder="dd/mm/yyyy" aria-label="Birthday" />
+    <p class="text-sm text-ink-muted"><span>Birthday: </span><output data-testid="birthday"></output></p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="dp-disabled">
+    <h2 id="dp-disabled" class="text-sm font-semibold">Weekends and early days cannot be chosen</h2>
+    <IDatePicker rootId="workday" name="workday" value="2026-12-15" min="2026-12-10" aria-label="Working day" />
+    <p class="text-sm text-ink-muted"><span>Working day: </span><output data-testid="workday"></output></p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="dp-time">
+    <h2 id="dp-time" class="text-sm font-semibold">With a time, and presets</h2>
+    <IDatePicker showTime style="width: 256px" name="meeting" value="2026-12-14T08:30" aria-label="Meeting" />
+    <p class="text-sm text-ink-muted"><span>Meeting: </span><output data-testid="meeting"></output></p>
+    <IDatePicker name="holiday" list="holidays" presets={[{ value: '2026-12-25', label: 'Christmas' }, { value: '2027-01-01', label: 'New Year' }]} placeholder="Pick a holiday" aria-label="Holiday" />
+    <p class="text-sm text-ink-muted"><span>Holiday: </span><output data-testid="holiday"></output></p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="dp-picker">
+    <h2 id="dp-picker" class="text-sm font-semibold">Week, month, quarter and year</h2>
+    <div class="flex flex-wrap gap-2">
+      {kinds.map(({ picker, hint }) => <IDatePicker picker={picker} style="width: 160px" name={picker} placeholder={hint} aria-label={hint} />)}
+    </div>
+    {kinds.map(({ picker, hint }) => <p class="text-sm text-ink-muted"><span>{hint}: </span><output data-testid={picker}></output></p>)}
+  </section>
+
+  <section class="space-y-2" aria-labelledby="dp-states">
+    <h2 id="dp-states" class="text-sm font-semibold">States</h2>
+    <div class="flex flex-wrap gap-2">
+      <IDatePicker style="width: 160px" value="2026-12-14" disabled aria-label="Disabled" />
+      <IDatePicker style="width: 160px" placeholder="With an error" status="error" aria-label="With an error" />
+    </div>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="dp-sizes">
+    <h2 id="dp-sizes" class="text-sm font-semibold">Sizes, level with an input and a button</h2>
+    {sizes.map((size) => (
+      <div class="flex items-center gap-2" data-row={size}>
+        <IDatePicker size={size} style="width: 160px" aria-label={`Date ${size}`} />
+        <IInput size={size} style="width: 112px" value={size} aria-label={`Input ${size}`} />
+        <IButton size={size}>Save</IButton>
+      </div>
+    ))}
+  </section>
+</div>
+<script>
+  // The native inputs hold the values: a page reads them as it reads any field.
+  const tell = () => {
+    for (const out of document.querySelectorAll('output')) out.value = [...document.getElementsByName(out.dataset.testid!)].map((input) => (input as HTMLInputElement).value).join(' to ')
+  }
+  document.addEventListener('change', tell)
+  tell()
+  Object.assign(document.getElementById('workday')!, { disabledDate: (date: Date) => date.getDay() === 0 || date.getDay() === 6 })
+</script>

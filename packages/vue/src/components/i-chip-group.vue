@@ -6,6 +6,7 @@
   Docs: https://element.ispa.io/components/chip-group
 -->
 <script setup lang="ts">
+import { chipGroupItemRecipe, chipGroupRecipe, recipeClasses } from '@ispa-tech/element-core'
 import { computed, useId, type PropType } from 'vue'
 import { useFormField } from '../form-field'
 
@@ -61,17 +62,18 @@ function onChange(option: ChipOption, event: Event) {
   if (props.autoSubmit) input.closest('form')?.requestSubmit()
 }
 
-const CHIP =
-  'inline-flex items-center gap-1.5 rounded-full bg-surface text-sm text-ink inset-ring inset-ring-border-strong transition-colors duration-fast ease-standard peer-checked:bg-primary peer-checked:text-on-primary peer-checked:inset-ring-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus peer-enabled:hover:inset-ring-primary peer-disabled:opacity-60 motion-reduce:transition-none'
+const look = computed(() => recipeClasses(chipGroupRecipe, { size: props.size, rows: props.wrap ? 'wrap' : 'scroll', 'label-hidden': props.hideLabel }))
+const item = computed(() => recipeClasses(chipGroupItemRecipe, { size: props.size }))
 </script>
 
 <template>
-  <fieldset class="i-chip-group m-0 min-w-0 border-0 p-0" :data-size="size" :data-wrap="wrap ? 'true' : 'false'" v-bind="$attrs" :aria-describedby="field.describedBy($attrs['aria-describedby'])" @focusout="field.onFocusout">
-    <legend class="mb-2 p-0 text-sm font-medium text-ink" :class="hideLabel ? 'sr-only' : ''" data-part="legend">{{ label }}</legend>
-    <div class="flex" :class="[size === 'sm' ? 'gap-x-2' : 'gap-2', wrap ? 'flex-wrap' : 'snap-x snap-proximity flex-nowrap overflow-x-auto py-1']" data-part="list">
-      <label v-for="option in options" :key="String(option.value)" class="group/chip relative inline-flex shrink-0 snap-start cursor-pointer has-disabled:cursor-not-allowed" :class="size === 'sm' ? 'py-1' : ''" data-part="chip">
+  <fieldset class="i-chip-group" :class="look.root" :data-size="size" :data-wrap="wrap ? 'true' : 'false'" v-bind="$attrs" :aria-describedby="field.describedBy($attrs['aria-describedby'])" @focusout="field.onFocusout">
+    <legend :class="look.parts.legend" data-part="legend">{{ label }}</legend>
+    <div :class="look.parts.list" data-part="list">
+      <label v-for="option in options" :key="String(option.value)" class="group/chip" :class="item.root" data-part="chip">
         <input
-          class="peer sr-only"
+          class="peer"
+          :class="item.parts.input"
           :type="multiple ? 'checkbox' : 'radio'"
           :name="inputName"
           :value="String(option.value)"
@@ -80,12 +82,12 @@ const CHIP =
           :aria-invalid="multiple ? field.invalid() : undefined"
           @change="onChange(option, $event)"
         />
-        <span :class="[CHIP, size === 'sm' ? 'min-h-9 px-3' : 'min-h-11 px-4']" data-part="face">
-          <svg class="hidden size-4 shrink-0 group-has-checked/chip:block" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-part="tick">
+        <span :class="item.parts.face" data-part="face">
+          <svg :class="item.parts.tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-part="tick">
             <path d="M3.5 8.5l3 3 6-6.5" />
           </svg>
           <span data-part="label">{{ option.label }}</span>
-          <span v-if="option.count !== undefined && option.count !== null" class="text-xs tabular-nums text-ink-muted group-has-checked/chip:text-on-primary" data-part="count">({{ option.count }})</span>
+          <span v-if="option.count !== undefined && option.count !== null" :class="item.parts.count" data-part="count">({{ option.count }})</span>
         </span>
       </label>
     </div>

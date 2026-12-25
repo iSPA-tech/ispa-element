@@ -1,0 +1,48 @@
+/* What plain HTML needs next to the compiled components: native elements that stand in for a part, and the tags of this package. */
+
+/* The tags add behaviour and no box. A page without the script shows the same. */
+:where(ispa-dialog, ispa-popover, ispa-tooltip, ispa-form, ispa-table, ispa-popconfirm, ispa-timeline) { display: contents; }
+:where(ispa-tabs, ispa-read-more, ispa-countdown, ispa-lightbox, ispa-tree) { display: block; }
+
+/* A component sets its own `display`, which would win over the attribute. */
+:is([class^="ispa-"], [class*=" ispa-"])[hidden] { display: none; }
+
+/* What a browser puts on `[popover]`: the panel is placed beside its trigger, and takes nothing from the text around it. */
+:where(.ispa-popover[popover], .ispa-tooltip[popover], .ispa-select__list[popover], .ispa-picker-panel[popover], .ispa-popconfirm[popover]) { right: auto; bottom: auto; margin: 0; border: 0; overflow: visible; letter-spacing: normal; line-height: 1.5; text-align: start; text-transform: none; white-space: normal; cursor: auto; }
+
+/* A collapse is made of `<details>`: the summary is the header, and the open state is its own. */
+.ispa-collapse__header { list-style: none; }
+.ispa-collapse__header::-webkit-details-marker { display: none; }
+.ispa-collapse__header:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.ispa-collapse__panel[open] > .ispa-collapse__header .ispa-collapse__arrow { rotate: 90deg; }
+
+/* The clear button is there while the field has a value. The field needs a placeholder for this; one space is enough. */
+.ispa-input__input:placeholder-shown ~ .ispa-input__clear { display: none; }
+/* The line through the eye goes away while the password is shown. */
+.ispa-input__visibility[aria-pressed="true"] path:last-child { display: none; }
+
+/* The native select under the one that `<ispa-select>` draws: it stays for the form, for the browser's own checks and for a label. */
+.ispa-select__native[data-drawn] { opacity: 0; pointer-events: none; }
+
+/* The same for the native date and time inputs under the field that `<ispa-picker>` draws. */
+.ispa-picker__input[data-drawn] { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+/* Without the script the button of the browser lies unseen over our icon, and opens its own calendar. */
+.ispa-picker__field:has(> .ispa-picker__input:only-of-type:not([data-drawn])) { position: relative; }
+.ispa-picker__input:only-of-type:not([data-drawn])::-webkit-calendar-picker-indicator { position: absolute; inset-block: 0; inset-inline-end: 0; width: 2rem; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+
+/* The letters of an avatar are for a picture that is missing or did not load. */
+.ispa-avatar__image:not([hidden]) ~ .ispa-avatar__fallback { display: none; }
+
+/* The page writes the columns of a list of descriptions. On a phone they stand under each other, as in the other packages. */
+@media (max-width: 575.98px) {
+  .ispa-descriptions__table { display: block; }
+  .ispa-descriptions__table > tbody { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+  .ispa-descriptions__table > tbody > tr { display: contents; }
+  .ispa-descriptions__item { grid-column: 1 / -1; }
+  .ispa-descriptions__head { align-content: center; }
+  .ispa-descriptions__cell { border-inline-end: 0; }
+  .ispa-descriptions__table--bordered > tbody > tr > :is(tr:not(:first-child) > *, :nth-child(n + 3)) { border-block-start: 1px solid var(--color-border); }
+}
+
+/* Before the script has drawn the slider, and without it: the browser's own, in our colour. */
+ispa-slider > input[type="range"]:not(.ispa-slider__input) { width: 100%; accent-color: var(--color-primary); }

@@ -1,0 +1,30 @@
+---
+/*
+ * What it does: A line between two blocks or two links, with or without text in it.
+ * Docs: https://element.ispa.io/components/divider
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/divider.css'
+import { bemClasses, dividerRecipe, recipeValue } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+
+interface Props extends HTMLAttributes<'div'> {
+  /** `horizontal` or `vertical`; anything else renders as `horizontal`. */
+  type?: string
+  /** Where the text sits: `left`, `center` or `right`. */
+  orientation?: string
+  dashed?: boolean
+}
+const { type, orientation, dashed = false, class: className, ...rest } = Astro.props
+const upright = type === 'vertical'
+// With text there is no `role="separator"`: what is inside a separator is not read out, and the text must be.
+const labelled = !upright && Astro.slots.has('default')
+const look = upright ? 'upright' : labelled ? 'labelled' : 'rule'
+const side = labelled ? recipeValue(dividerRecipe, 'orientation', orientation) : false
+const { root, parts } = bemClasses(dividerRecipe, { look: dashed ? `${look}-dashed` : look, orientation: side })
+// One name for the types: the attributes of a `span` are those of a `div`.
+const Tag = (upright ? 'span' : 'div') as 'div'
+---
+<Tag {...rest} class:list={[root, className]} role={labelled ? undefined : 'separator'} aria-orientation={upright ? 'vertical' : undefined}>
+  {labelled && <span class={parts.text}><slot /></span>}
+</Tag>

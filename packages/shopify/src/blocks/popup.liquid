@@ -1,0 +1,89 @@
+{%- comment -%} A button that opens a text over the page, such as the terms of delivery or a guide to the sizes. {%- endcomment -%}
+{%- liquid
+  assign id = 'ispa-' | append: block.id
+  assign title = block.settings.title | default: block.settings.page.title
+  assign text = block.settings.page.content | default: block.settings.text
+-%}
+{%- if block.settings.button != blank and title != blank and text != blank -%}
+  <div {% render 'look', block: block, center: block.settings.center %}>
+    <button type="button" class="ispa-button ispa-button--{{ block.settings.look }} ispa-button--md ispa-store__button" commandfor="{{ id }}" command="show-modal">{{ block.settings.button | escape }}</button>
+    <ispa-dialog>
+      {%- if block.settings.place == 'side' %}
+        <dialog id="{{ id }}" class="ispa-drawer ispa-drawer--right" aria-labelledby="{{ id }}-title">
+          <div class="ispa-drawer__wrap">
+            <div class="ispa-drawer__panel ispa-drawer__panel--right" style="width: 420px">
+              <div class="ispa-drawer__header">
+                <button type="button" class="ispa-drawer__close" aria-label="{{ 'popup.close' | t }}" commandfor="{{ id }}" command="request-close"><svg class="ispa-drawer__close-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"></path></svg></button>
+                <h2 id="{{ id }}-title" class="ispa-drawer__title">{{ title | escape }}</h2>
+              </div>
+              <div class="ispa-drawer__body"><div class="ispa-store__start ispa-store__rte rte">{{ text }}</div></div>
+            </div>
+          </div>
+        </dialog>
+      {%- else %}
+        <dialog id="{{ id }}" class="ispa-modal ispa-modal--centered" aria-labelledby="{{ id }}-title">
+          <div class="ispa-modal__wrap">
+            <div class="ispa-modal__layout ispa-modal__layout--centered">
+              <div class="ispa-modal__panel ispa-modal__panel--centered" style="width: 560px">
+                <div class="ispa-modal__header"><h2 id="{{ id }}-title" class="ispa-modal__title">{{ title | escape }}</h2></div>
+                <div class="ispa-modal__body"><div class="ispa-store__start ispa-store__rte rte">{{ text }}</div></div>
+                <button type="button" class="ispa-modal__close" aria-label="{{ 'popup.close' | t }}" commandfor="{{ id }}" command="request-close"><svg class="ispa-modal__close-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"></path></svg></button>
+              </div>
+            </div>
+          </div>
+        </dialog>
+      {%- endif %}
+    </ispa-dialog>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.popup",
+  "target": "content",
+  "stylesheet": "popup.css",
+  "javascript": "popup.js",
+  "settings": [
+    { "type": "text", "id": "button", "label": "t:labels.button", "default": "t:defaults.popup_button" },
+    {
+      "type": "select",
+      "id": "look",
+      "label": "t:labels.look",
+      "default": "default",
+      "options": [
+        { "value": "default", "label": "t:options.outlined" },
+        { "value": "primary", "label": "t:options.filled" },
+        { "value": "ghost", "label": "t:options.ghost" },
+        { "value": "link", "label": "t:options.link" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "place",
+      "label": "t:labels.opens",
+      "default": "middle",
+      "options": [
+        { "value": "middle", "label": "t:options.middle" },
+        { "value": "side", "label": "t:options.side" }
+      ]
+    },
+    { "type": "text", "id": "title", "label": "t:labels.title", "default": "t:defaults.popup" },
+    { "type": "richtext", "id": "text", "label": "t:labels.text", "default": "t:defaults.popup_text" },
+    { "type": "page", "id": "page", "label": "t:labels.page", "info": "t:info.page" },
+    { "type": "checkbox", "id": "center", "label": "t:labels.center", "default": false },
+    { "type": "header", "content": "t:labels.colors" },
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "t:labels.scheme",
+      "info": "t:info.scheme",
+      "default": "light",
+      "options": [
+        { "value": "light", "label": "t:options.light" },
+        { "value": "dark", "label": "t:options.dark" }
+      ]
+    },
+    { "type": "color", "id": "accent", "label": "t:labels.accent", "info": "t:info.accent" }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,35 @@
+---
+/*
+ * What it does: A band of stat tiles that share one frame.
+ * Docs: https://element.ispa.io/components/stat-tile
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/stat-strip.css'
+import { bemClasses, statStripRecipe } from '@ispa-tech/element-core'
+import type { ComponentProps, HTMLAttributes } from 'astro/types'
+import IStatTile from './i-stat-tile.astro'
+
+/** A tile of the band: the props of `IStatTile`. The slot named `key` is its chart. */
+export type IStatStripItem = ComponentProps<typeof IStatTile> & { key?: string }
+/** The tiles come as a list: an Astro component cannot tell the tiles in its slot that they are cells of a band. */
+interface Props extends HTMLAttributes<'div'> {
+  items: IStatStripItem[]
+  /** Columns at the widest breakpoint (2-6); match the number of tiles so no empty cell shows. */
+  cols?: number
+  /** BCP 47 locale for the numbers of the tiles; a tile's own wins. */
+  locale?: string
+}
+const { items, cols = 6, locale, class: className, ...rest } = Astro.props
+const count = [2, 3, 4, 5, 6].includes(cols) ? cols : 6
+const { root } = bemClasses(statStripRecipe, { cols: `cols-${count}` })
+// On the two-column layout an odd last tile spans both columns, so no empty cell is left in the band.
+const last = items.length % 2 && count >= 4 ? (count === 4 ? 'span-to-lg' : 'span-to-sm') : 'no-span'
+const charts = await Promise.all(items.map(async ({ key }) => (key && Astro.slots.has(key) ? await Astro.slots.render(key) : '')))
+---
+<div {...rest} class:list={[root, className]}>
+  {items.map(({ key, ...item }, index) => (
+    <IStatTile locale={locale} {...item} cell span={index === items.length - 1 ? last : 'no-span'}>
+      {charts[index] && <Fragment slot="chart" set:html={charts[index]} />}
+    </IStatTile>
+  ))}
+</div>

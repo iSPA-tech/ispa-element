@@ -31,6 +31,12 @@ describe('IBadge', () => {
     expect(base.element.tagName).toBe('SPAN')
   })
 
+  it('has no colours with `none`, so a class of the page gives them', () => {
+    const own = mountBadge({ variant: 'none' }, { class: 'gold' }).classes()
+    expect(own).toEqual(expect.arrayContaining(['gold', 'px-3', '[:where(&)]:border-transparent']))
+    expect(own.filter((name) => /^(?:bg|border|text)-(?!sm$)/.test(name))).toEqual([])
+  })
+
   it('sm size keeps 0.x padding', () => {
     const sm = mountBadge({ size: 'sm' }).classes()
     expect(sm).toEqual(expect.arrayContaining(['px-2', 'py-0', 'text-sm']))

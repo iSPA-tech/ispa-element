@@ -1,0 +1,27 @@
+<button type="button" class="ispa-button ispa-button--default-danger ispa-button--base" commandfor="delete-site" command="show-modal">Delete the site</button>
+
+<!-- `closedby="none"`: only a button closes it. -->
+<ispa-dialog>
+  <dialog id="delete-site" class="ispa-modal ispa-modal--centered" closedby="none" aria-labelledby="delete-site-title">
+    <div class="ispa-modal__wrap">
+      <div class="ispa-modal__layout ispa-modal__layout--centered">
+        <div class="ispa-modal__panel ispa-modal__panel--centered" style="width: 420px">
+          <div class="ispa-modal__header">
+            <h2 id="delete-site-title" class="ispa-modal__title">Delete the site?</h2>
+          </div>
+          <div class="ispa-modal__body">
+            All pages and orders go away. This cannot be undone.
+          </div>
+          <div class="ispa-modal__footer">
+            <button type="button" class="ispa-button ispa-button--default ispa-button--base" commandfor="delete-site" command="close" value="ok">Keep it</button>
+            <button type="button" class="ispa-button ispa-button--primary-danger ispa-button--base" commandfor="delete-site" command="close" value="delete">Delete</button>
+          </div>
+          <!-- Last, so that the first focus goes to the content. -->
+          <button type="button" class="ispa-modal__close" aria-label="Close" commandfor="delete-site" command="request-close">
+            <svg class="ispa-modal__close-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</ispa-dialog>

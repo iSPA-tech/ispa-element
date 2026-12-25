@@ -6,6 +6,7 @@
   Docs: https://element.ispa.io/components/avatar-group
 -->
 <script setup lang="ts">
+import { avatarGroupRecipe, recipeClasses } from '@ispa-tech/element-core'
 import { computed, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import IAvatar from './i-avatar.vue'
@@ -26,6 +27,8 @@ const props = defineProps({
 })
 
 const config = useIspaConfig()
+// `size="72"` in markup is a string.
+const classes = computed(() => recipeClasses(avatarGroupRecipe, { size: props.size !== '' && Number.isFinite(Number(props.size)) ? 'pixels' : String(props.size) }))
 const people = computed(() => props.items.filter((item): item is Person => !!item && typeof item.name === 'string'))
 const limit = computed(() => (Number.isFinite(props.max) ? Math.max(0, Math.floor(props.max)) : 4))
 const shown = computed(() => people.value.slice(0, limit.value))
@@ -47,7 +50,7 @@ const initials = (name: string) =>
 </script>
 
 <template>
-  <div class="i-avatar-group inline-flex items-center -space-x-2 *:ring-2 *:ring-surface" role="group" :aria-label="groupName">
+  <div class="i-avatar-group" :class="classes.root" role="group" :aria-label="groupName">
     <IAvatar v-for="(person, index) in shown" :key="index" :src="person.src || ''" :alt="person.name" :size="size">{{ initials(person.name) }}</IAvatar>
     <IAvatar v-if="hidden.length" :alt="moreName" :title="names" :size="size" data-part="more">+{{ hidden.length }}</IAvatar>
   </div>

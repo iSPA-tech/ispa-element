@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
-import { watchClamp } from '@ispa-tech/element-core'
+import { readMoreRecipe, recipeClasses, watchClamp } from '@ispa-tech/element-core'
 import { useIspaConfig } from '../config'
 
 defineOptions({ name: 'IReadMore' })
@@ -35,6 +35,8 @@ const label = computed(() =>
 // Once opened the text fits its box, so the button stays until the visitor closes it.
 const showButton = computed(() => expanded.value || clamped.value)
 
+const classes = computed(() => recipeClasses(readMoreRecipe, { state: expanded.value ? 'expanded' : 'collapsed' }))
+
 onMounted(() => {
   if (!body.value) return
   watcher = watchClamp(body.value, (now) => {
@@ -61,16 +63,15 @@ onBeforeUnmount(() => watcher?.stop())
     <div
       :id="id"
       ref="body"
-      class="overflow-hidden"
-      :class="expanded ? 'line-clamp-none' : 'line-clamp-[var(--lines)]'"
+      :class="classes.parts.body"
       :style="{ '--lines': String(lines) }"
       data-part="body"
     ><slot /></div>
-    <div class="data-[measured=false]:min-h-9" :data-measured="measured" data-part="row">
+    <div :class="classes.parts.row" :data-measured="measured" data-part="row">
       <button
         v-if="showButton"
         type="button"
-        class="-ms-1 inline-flex min-h-9 items-center rounded px-1 text-sm font-medium text-primary-ink underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        :class="classes.parts.toggle"
         :aria-expanded="expanded"
         :aria-controls="id"
         data-part="toggle"

@@ -1,0 +1,30 @@
+---
+/*
+ * What it does: Small confirmation beside a button or a link, the default slot. OK lets the press through, so the button does what it does.
+ * Docs: https://element.ispa.io/components/popconfirm
+ */
+// The tag draws the panel with `popconfirmRecipe`.
+import '../base.ts'
+import '@ispa-tech/element-css/popconfirm.css'
+import type { Placement } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import { textOf } from '../page.ts'
+import Script from '../script.astro'
+
+interface Props extends Omit<HTMLAttributes<'span'>, 'title'> {
+  /** The question. */
+  title?: string
+  /** One more line under the question. */
+  description?: string
+  okText?: string
+  cancelText?: string
+  /** The action of OK destroys something: red. */
+  danger?: boolean
+  /** A press on the trigger asks nothing. */
+  disabled?: boolean
+  placement?: Placement
+}
+const own = (key: string) => textOf(Astro, `ispa.popconfirm.${key}`, '') || undefined
+const { title = own('question'), description, okText = own('ok'), cancelText = own('cancel'), danger, disabled, placement, ...rest } = Astro.props
+---
+<ispa-popconfirm {...rest} question={title} description={description} ok-text={okText} cancel-text={cancelText} danger={danger ? '' : undefined} placement={placement} disabled={disabled ? '' : undefined}><slot /><Script /></ispa-popconfirm>

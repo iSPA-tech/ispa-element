@@ -1,0 +1,17 @@
+---
+import { IButton, IModal } from '../../src/index.ts'
+---
+<div class="p-6">
+  <p class="text-sm">The page behind the dialog.</p>
+  <IModal id="open" title="Rename the tag" style="width: 600px; height: 400px">
+    The content of the dialog.
+    <Fragment slot="footer">
+      <!-- The margin around a button is the page's, so the foreign theme is told that there is none. -->
+      <IButton size="base" commandfor="open" command="request-close" style="margin: 0">Cancel</IButton>
+      <IButton size="base" variant="primary" commandfor="open" command="close" value="ok" style="margin: 0">Save</IButton>
+    </Fragment>
+  </IModal>
+</div>
+<script>
+  document.querySelector<HTMLDialogElement>('#open')!.showModal()
+</script>

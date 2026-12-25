@@ -1,0 +1,48 @@
+---
+/*
+ * What it does: A number or a dot on the corner of an element, or a coloured dot before a status.
+ * Docs: https://element.ispa.io/components/badge-count
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/badge-count.css'
+import { badgeCountRecipe, bemClasses } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+
+interface Props extends HTMLAttributes<'span'> {
+  count?: number | string | null
+  /** A small dot in place of the number. */
+  dot?: boolean
+  /** Above this, the count shows as `99+`. */
+  overflowCount?: number
+  showZero?: boolean
+  /** A coloured dot before `text`, inline: `success`, `processing`, `default`, `error` or `warning`. */
+  status?: string
+  text?: string
+  /** `[x, y]` in pixels, from the top right corner. */
+  offset?: [number, number]
+  /** What a screen reader hears in place of the number or the dot. */
+  label?: string
+}
+const { count = null, dot = false, overflowCount = 99, showZero = false, status, text, offset, label, class: className, ...rest } = Astro.props
+// What the count sits on is the default slot.
+const wraps = Astro.slots.has('default')
+const { root, parts } = bemClasses(badgeCountRecipe, { kind: status ? 'inline' : 'corner', status: status || false, wraps })
+const n = Number(count)
+const shown = count === null || count === '' || (n === 0 && !showZero) ? null : Number.isNaN(n) ? String(count) : n > overflowCount ? `${overflowCount}+` : String(n)
+const style = wraps && offset ? `margin-right: ${-offset[0]}px; margin-top: ${offset[1]}px` : undefined
+const hidden = label ? ('true' as const) : undefined
+---
+<span {...rest} class:list={[root, className]}>
+  {status ? (
+    <Fragment>
+      <span class={parts.status} aria-hidden="true" />
+      {text && <span class={parts.text}>{text}</span>}
+    </Fragment>
+  ) : (
+    <Fragment>
+      <slot />
+      {dot ? <span class={parts.dot} style={style} aria-hidden={hidden} /> : shown !== null && <span class={parts.count} style={style} aria-hidden={hidden}>{shown}</span>}
+      {label && (dot || shown !== null) && <span class={parts.label}>{label}</span>}
+    </Fragment>
+  )}
+</span>

@@ -1,0 +1,39 @@
+{% doc %}
+  A message in a box.
+
+  @param {string} tone - `default`, `info`, `success`, `warning` or `danger`.
+  @param {string} message - The text, which may have links and bold words.
+  @param {string} [title] - A heading above it.
+  @param {boolean} [dismissible] - Ends with a button that takes the box away. The script of the block has to listen to it.
+{% enddoc %}
+{%- liquid
+  assign layout = 'plain'
+  assign beside = 'beside'
+  if title != blank
+    assign layout = 'rich'
+    assign beside = 'beside-rich'
+  endif
+  assign role = 'status'
+  if tone == 'danger' or tone == 'warning'
+    assign role = 'alert'
+  endif
+-%}
+<div role="{{ role }}" class="ispa-alert ispa-alert--{{ tone }} ispa-alert--{{ layout }} ispa-alert--{{ beside }} ispa-alert--pushed">
+  <div class="ispa-alert__row ispa-alert__row--{{ layout }}">
+    {% capture icon %}ispa-alert__icon ispa-alert__icon--{{ layout }}{% endcapture %}
+    {%- render 'status-icon', tone: tone, class: icon %}
+    <div class="ispa-alert__body ispa-alert__body--{{ beside }}">
+      {%- if title != blank %}<h3 class="ispa-alert__title">{{ title }}</h3>{% endif %}
+      <div class="ispa-alert__message{% if layout == 'rich' %} ispa-alert__message--rich{% endif %}">{{ message }}</div>
+    </div>
+    {%- if dismissible %}
+      <div class="ispa-alert__end ispa-alert__end--pushed">
+        <div class="ispa-alert__pull">
+          <button type="button" class="ispa-alert__dismiss" aria-label="{{ 'alert.dismiss' | t }}">
+            <svg class="ispa-alert__dismiss-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"></path></svg>
+          </button>
+        </div>
+      </div>
+    {%- endif %}
+  </div>
+</div>

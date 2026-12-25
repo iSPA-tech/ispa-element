@@ -1,0 +1,67 @@
+{%- comment -%} How many are left, from the inventory of the store. The script shows the line of the variant that the buyer chooses. {%- endcomment -%}
+{%- liquid
+  assign item = block.settings.product | default: product
+  assign chosen = item.selected_or_first_available_variant
+-%}
+{%- capture lines -%}
+  {%- for variant in item.variants -%}
+    {%- liquid
+      assign text = ''
+      assign tone = 'success'
+      assign left = variant.inventory_quantity
+      if variant.available == false
+        assign text = 'stock.sold_out' | t
+        assign tone = 'secondary'
+      elsif variant.inventory_management != blank and variant.inventory_policy == 'deny' and left > 0 and left <= block.settings.few
+        assign text = 'stock.left' | t: count: left
+        assign tone = 'warning'
+      elsif block.settings.show_in_stock
+        assign text = 'stock.in_stock' | t
+      endif
+    -%}
+    <span data-variant="{{ variant.id }}"{% if text != blank %} class="ispa-badge ispa-badge--{{ tone }} ispa-badge--{{ block.settings.height }} ispa-badge--dot{% if block.settings.height == 'lg' %}-lg{% endif %}"{% endif %}{% unless variant.id == chosen.id %} hidden{% endunless %}>
+      {%- if text != blank %}<svg class="ispa-badge__dot ispa-badge__dot--dot{% if block.settings.height == 'lg' %}-lg{% endif %}" fill="currentColor" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="3"></circle></svg>{{ text }}{% endif -%}
+    </span>
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if lines contains 'ispa-badge' -%}
+  <div {% render 'look', block: block %} role="status">{{ lines }}</div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.stock",
+  "target": "content",
+  "stylesheet": "stock.css",
+  "javascript": "stock.js",
+  "settings": [
+    { "type": "product", "id": "product", "label": "t:labels.product", "autofill": true },
+    { "type": "range", "id": "few", "label": "t:labels.few", "info": "t:info.few", "min": 1, "max": 50, "step": 1, "default": 5 },
+    { "type": "checkbox", "id": "show_in_stock", "label": "t:labels.show_in_stock", "default": true },
+    {
+      "type": "select",
+      "id": "height",
+      "label": "t:labels.height",
+      "default": "md",
+      "options": [
+        { "value": "sm", "label": "t:options.small" },
+        { "value": "md", "label": "t:options.medium" },
+        { "value": "lg", "label": "t:options.large" }
+      ]
+    },
+    { "type": "header", "content": "t:labels.colors" },
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "t:labels.scheme",
+      "info": "t:info.scheme",
+      "default": "light",
+      "options": [
+        { "value": "light", "label": "t:options.light" },
+        { "value": "dark", "label": "t:options.dark" }
+      ]
+    },
+    { "type": "color", "id": "accent", "label": "t:labels.accent", "info": "t:info.accent" }
+  ]
+}
+{% endschema %}

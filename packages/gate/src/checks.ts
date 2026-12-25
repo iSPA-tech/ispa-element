@@ -3,8 +3,12 @@ import { expect, type Page } from '@playwright/test'
 
 export type GateAction = (page: Page) => Promise<void>
 
-/** Which examples the run checks: the Vue ones in the docs app, or the Blade ones rendered to static pages. */
-export const adapter: 'vue' | 'blade' = process.env.GATE_ADAPTER === 'blade' ? 'blade' : 'vue'
+const ADAPTERS = ['vue', 'blade', 'react', 'html', 'svelte', 'shopify'] as const
+export type Adapter = (typeof ADAPTERS)[number]
+/** Which examples the run checks: the Vue ones in the docs app, the Blade ones rendered to static pages, the React ones, the plain HTML ones, the Svelte ones, or the blocks for Shopify. */
+export const adapter: Adapter = ADAPTERS.find((name) => name === process.env.GATE_ADAPTER) ?? 'vue'
+/** React, plain HTML and Svelte use the compiled CSS, from the recipes that Vue reads too. */
+export const compiled = adapter === 'react' || adapter === 'html' || adapter === 'svelte'
 
 /**
  * GATE_PRESET=expressive runs every check with data-motion="expressive" and data-look="expressive" on <html>
@@ -14,29 +18,41 @@ export const preset: 'calm' | 'expressive' = process.env.GATE_PRESET === 'expres
 
 /**
  * GATE_PARITY=1 turns the light and dark checks into a pixel comparison with a baseline taken before the layer
- * existed (snapshots in .tmp/gate-parity/, written by `--update-snapshots`). Zero differing pixels are allowed.
+ * existed (snapshots in .tmp/gate-parity/, written by `--update-snapshots`). Zero differing pixels are allowed. The
+ * threshold is per pixel: 0.02 sees a pale line, which the default of 0.2 takes for white, and leaves out the rounding of one
+ * colour level at a rounded corner.
  */
 export const parity = process.env.GATE_PARITY === '1'
 
 const look = preset === 'expressive' ? '&look=expressive' : ''
 
-export const exampleUrl = (example: string, theme: 'light' | 'dark' = 'light') =>
-  adapter === 'blade'
-    ? `/blade/${example}.html?theme=${theme}&motion=${preset}${look}&dir=ltr`
-    : `/?example=${example}&theme=${theme}&motion=${preset}${look}&dir=ltr`
+const pages: Record<Adapter, (example: string) => string> = {
+  vue: (example) => `/?example=${example}&`,
+  blade: (example) => `/blade/${example}.html?`,
+  react: (example) => `/react.html?example=${example}&`,
+  html: (example) => `/html.html?example=${example}&`,
+  svelte: (example) => `/svelte.html?example=${example}&`,
+  shopify: (example) => `/shopify/${example}.html?`,
+}
+
+/** `hostile` is for the compiled CSS only: the example on a page without Tailwind, under the base styles of a host theme. */
+export const exampleUrl = (example: string, theme: 'light' | 'dark' = 'light', hostile = false) =>
+  `${pages[adapter](example)}theme=${theme}&motion=${preset}${look}&dir=ltr${hostile ? '&hostile=1' : ''}`
 
 /** Open an example and wait for its root to have content. Collects console errors and page errors. */
-export async function openExample(page: Page, example: string, theme: 'light' | 'dark' = 'light') {
+export async function openExample(page: Page, example: string, theme: 'light' | 'dark' = 'light', hostile = false) {
   const errors: string[] = []
   page.on('console', (m) => m.type() === 'error' && errors.push(`console.error: ${m.text()}`))
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`))
-  await page.goto(exampleUrl(example, theme))
+  await page.goto(exampleUrl(example, theme, hostile))
   await expect(page.locator('[data-example-root] > *').first()).toBeAttached()
   // Charts draw after their library loads (a dynamic import), so every check waits for each chart host to have
   // content. Without this, a check could pass on an empty chart.
   await page.waitForFunction(() => [...document.querySelectorAll('.i-chart')].every((el) => el.childElementCount > 0), null, {
     timeout: 10_000,
   })
+  // A Svelte component loads the script of its tag once it is on the page: before that the tag has no tab stops and no roles.
+  if (adapter === 'svelte') await page.waitForFunction(() => !document.querySelector('[data-example-root] :not(:defined)'), null, { timeout: 10_000 })
   return errors
 }
 
@@ -62,7 +78,7 @@ export async function checkTheme(page: Page, example: string, theme: 'light' | '
   await settle(page)
   if (await page.locator('.i-chart').count()) await page.waitForTimeout(900)
   if (parity) {
-    await expect(page).toHaveScreenshot(snapshotName, { fullPage: true, maxDiffPixels: 0 })
+    await expect(page).toHaveScreenshot(snapshotName, { fullPage: true, maxDiffPixels: 0, threshold: 0.02 })
     return
   }
   await page.screenshot({ path: outFile, fullPage: true })
@@ -100,8 +116,10 @@ export async function checkKeyboard(page: Page, example: string) {
     }
     return stops
   })
+  // An open dialog has the focus on its first stop already.
+  const inFirst = await page.evaluate(() => document.activeElement !== document.body && document.querySelector('[data-example-root]')!.contains(document.activeElement))
   for (let i = 0; i < count; i++) {
-    await page.keyboard.press('Tab')
+    if (i > 0 || !inFirst) await page.keyboard.press('Tab')
     const result = await page.evaluate(() => {
       const el = document.activeElement
       const root = document.querySelector('[data-example-root]')
@@ -109,7 +127,7 @@ export async function checkKeyboard(page: Page, example: string) {
       // A text field draws its focus ring on the box around the input (prefix, suffix and buttons sit inside
       // it): the box is marked with data-focus-ring, and the indicator is looked for there.
       // A composite item (a tree item that holds its children) draws the ring on its own row: `:scope > [data-focus-ring]`.
-      const s = getComputedStyle(el.closest('[data-focus-ring]') ?? el.querySelector(':scope > [data-focus-ring]') ?? el)
+      const s = getComputedStyle(el.closest('[data-focus-ring], .ispa-input__field, .ispa-input-number__field, .ispa-select__field, .ispa-textarea__field, .ispa-picker__field') ?? el.querySelector(':scope > [data-focus-ring]') ?? el)
       return {
         inside: true,
         visible: (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0) || s.boxShadow !== 'none',
@@ -192,4 +210,50 @@ export async function checkNoConsoleErrors(page: Page, example: string, actions:
   for (const action of actions) await action(page)
   await page.waitForTimeout(50)
   expect(errors).toEqual([])
+}
+
+/**
+ * hostile: a component with compiled CSS looks the same on a page that has no Tailwind and no reset, under a host theme that
+ * styles bare elements. Every `[data-gate-target]` is laid out on a fixed grid on both pages, so only its own look can
+ * differ and not its place, and the two pictures must be equal pixel for pixel. What the example puts inside a container is
+ * the page's own markup, styled with utilities the host page does not have, so it is replaced by plain text.
+ */
+export async function checkHostile(page: Page, example: string, theme: 'light' | 'dark') {
+  const picture = async (hostile: boolean) => {
+    await openExample(page, example, theme, hostile)
+    const sizes = await page.evaluate(async () => {
+      // The family is inherited by design, so it is the one thing both pages are given alike.
+      document.body.style.fontFamily = 'sans-serif'
+      const targets = [...document.querySelectorAll<HTMLElement>('[data-gate-target]')]
+      for (const target of targets) for (const content of target.querySelectorAll('[data-part="content"]')) content.textContent = 'Content of the page'
+      document.body.style.visibility = 'hidden'
+      document.documentElement.style.background = 'none'
+      for (const el of targets) el.style.cssText += ';visibility:visible;position:fixed;margin:0;left:0;top:0'
+      // Out of the flow, an element is as wide as its content: a picture that is still on its way has no width yet.
+      for (const image of targets.flatMap((el) => [...el.querySelectorAll('img')])) {
+        image.loading = 'eager'
+        if (!image.complete) await new Promise((done) => ['load', 'error'].forEach((name) => image.addEventListener(name, done, { once: true })))
+      }
+      // A QR code on a page for Shopify is drawn by a script that loads when the code comes near the screen.
+      for (const code of targets.flatMap((el) => [...el.querySelectorAll('ispa-qr-code[data-script]')])) while (!code.querySelector('svg')) await new Promise(requestAnimationFrame)
+      const sizes = targets.map((el) => [el.offsetWidth, el.offsetHeight])
+      let [x, y, row] = [16, 16, 0]
+      targets.forEach((el, i) => {
+        const [width, height] = sizes[i] as [number, number]
+        if (x > 16 && x + width > innerWidth - 16) [x, y, row] = [16, y + row + 16, 0]
+        Object.assign(el.style, { left: `${x}px`, top: `${y}px` })
+        x += width + 16
+        row = Math.max(row, height)
+      })
+      if (y + row > innerHeight) throw new Error('the [data-gate-target] elements do not fit in one picture')
+      return sizes
+    })
+    await settle(page)
+    return { sizes, image: await page.screenshot() }
+  }
+  const normal = await picture(false)
+  expect(normal.sizes.length, 'the example marks no [data-gate-target]').toBeGreaterThan(0)
+  const hostile = await picture(true)
+  expect(hostile.sizes, `sizes under a host theme (${theme})`).toEqual(normal.sizes)
+  expect(hostile.image.equals(normal.image), `the picture under a host theme differs (${theme})`).toBe(true)
 }

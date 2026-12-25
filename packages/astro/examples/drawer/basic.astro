@@ -1,0 +1,36 @@
+---
+import { IButton, IDrawer, IInput } from '../../src/index.ts'
+---
+<div class="space-y-6 p-6">
+  <section class="space-y-2" aria-labelledby="drawer-basic">
+    <h2 id="drawer-basic" class="text-sm font-semibold">Edit in a panel from the right</h2>
+    <p class="text-sm text-ink-muted">The close button, Escape and the dark area all emit close; the page decides whether to close.</p>
+    <div class="flex flex-wrap items-center gap-3">
+      <IButton size="sm" commandfor="edit" command="show-modal">Edit post</IButton>
+      <IButton size="sm" commandfor="navigation" command="show-modal">Navigation</IButton>
+      <IButton size="sm" commandfor="activity" command="show-modal">Activity</IButton>
+    </div>
+    <p class="text-sm text-ink-muted" data-testid="log">Last event: Nothing yet</p>
+  </section>
+</div>
+
+<IDrawer id="edit" title="Edit post" width={480}>
+  <Fragment slot="extra"><IButton size="xs">Help</IButton></Fragment>
+  <label class="block text-sm" for="post-title">Title</label>
+  <IInput id="post-title" value="Spring retreat" />
+  <div slot="footer" class="flex justify-end gap-2">
+    <IButton size="base" commandfor="edit" command="close">Cancel</IButton>
+    <IButton size="base" variant="primary" commandfor="edit" command="close">Save</IButton>
+  </div>
+</IDrawer>
+
+<IDrawer id="navigation" title="Navigation" placement="left" width={280} closedby="closerequest">
+  <ul class="space-y-2 text-sm"><li>Posts</li><li>Media</li><li>Settings</li></ul>
+</IDrawer>
+
+<IDrawer id="activity" title="Activity" placement="bottom" height={260} closedby="none">
+  <p class="text-sm">Escape does not close this one; use the close button.</p>
+</IDrawer>
+<script>
+  document.getElementById('edit')!.addEventListener('close', () => (document.querySelector('[data-testid="log"]')!.textContent = 'Last event: Edit settled'))
+</script>

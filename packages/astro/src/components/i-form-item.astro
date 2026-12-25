@@ -1,0 +1,49 @@
+---
+/*
+ * What it does: Label, control, message and hint of one field of a form.
+ * Docs: https://element.ispa.io/components/form-item
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/form-item.css'
+import { bemClasses, formItemRecipe } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+
+interface Props extends HTMLAttributes<'div'> {
+  /** The slot `label` takes markup. */
+  label?: string
+  /** The id of the control. The message is `<for>-help` and the hint is `<for>-extra`: name them in `aria-describedby` of the control. */
+  for?: string
+  /** For a group of radios or boxes: the id of the label, to name in `aria-labelledby` of the group. */
+  labelId?: string
+  /** Shows the star. The control has `required` of its own. */
+  required?: boolean
+  /** `vertical` or `horizontal`. */
+  layout?: string
+  /** `error`, `warning` or `success`. */
+  status?: string
+  /** The message under the field. An empty one keeps a place for the messages of `IForm`. */
+  help?: string
+  /** A hint that stays. */
+  extra?: string
+}
+const { label, for: control, labelId, required = false, layout, status, help, extra, class: className, ...rest } = Astro.props
+const id = control ?? labelId?.replace(/-label$/, '')
+const has = (name: string, text?: string) => text !== undefined || Astro.slots.has(name)
+const helped = has('help', help)
+const hinted = has('extra', extra)
+const { root, parts } = bemClasses(formItemRecipe, { layout, tone: status, gap: !helped && !hinted })
+const Label = control ? 'label' : 'div'
+---
+<div {...rest} class:list={[root, className]}>
+  {has('label', label) && (
+    <Label class={parts.label} for={control} id={labelId}>
+      {required && <span class={parts.required} aria-hidden="true">*</span>}
+      <slot name="label">{label}</slot>
+    </Label>
+  )}
+  <div class={parts.body}>
+    <div class={parts.control}><div class={parts.field}><slot /></div></div>
+    {helped && <div class={parts.help} id={id && `${id}-help`}><slot name="help">{help}</slot></div>}
+    {hinted && <div class={parts.extra} id={id && `${id}-extra`}><slot name="extra">{extra}</slot></div>}
+  </div>
+</div>

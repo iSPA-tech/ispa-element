@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { qrMatrix, qrPath, qrSvgFile, saveTextFile } from '@ispa-tech/element-core'
+import { qrCodeRecipe, qrMatrix, qrPath, qrSvgFile, recipeClasses, saveTextFile } from '@ispa-tech/element-core'
 import { useIspaConfig } from '../config'
 
 defineOptions({ name: 'IQrCode' })
@@ -30,6 +30,7 @@ const props = defineProps({
 })
 
 const config = useIspaConfig()
+const classes = computed(() => recipeClasses(qrCodeRecipe, { color: props.color }))
 const text = (key: string, fallback: string) => config.t(`ispa.qr-code.${key}`, fallback)
 const name = computed(() => props.label || text('label', 'QR code'))
 const level = computed(() => (props.icon ? 'H' : (['L', 'M', 'Q', 'H'].includes(props.ecc) ? props.ecc : 'M')) as 'L' | 'M' | 'Q' | 'H')
@@ -45,14 +46,14 @@ function save() {
 </script>
 
 <template>
-  <div class="i-qr-code inline-flex flex-col items-start gap-2" :data-state="code ? 'ready' : 'error'">
-    <div class="relative shrink-0" :style="{ width: side, height: side }" data-part="frame">
-      <svg v-if="code" ref="svg" role="img" :aria-label="name" :viewBox="`0 0 ${code.size} ${code.size}`" shape-rendering="crispEdges" class="size-full rounded-lg bg-white inset-ring inset-ring-border" :class="color === 'primary' ? 'text-brand-700' : 'text-base-900'">
+  <div class="i-qr-code" :class="classes.root" :data-state="code ? 'ready' : 'error'">
+    <div :class="classes.parts.frame" :style="{ width: side, height: side }" data-part="frame">
+      <svg v-if="code" ref="svg" role="img" :aria-label="name" :viewBox="`0 0 ${code.size} ${code.size}`" shape-rendering="crispEdges" :class="classes.parts.code">
         <path :d="code.d" fill="currentColor" />
       </svg>
-      <img v-if="code && icon" :src="icon" alt="" class="absolute top-1/2 left-1/2 size-1/5 -translate-1/2 rounded-md bg-white object-contain p-[1.5%]" data-part="icon" />
-      <div v-if="!code" class="grid size-full place-items-center rounded-lg border border-border-strong p-3 text-center text-sm text-ink-muted" data-part="error">{{ text('error', 'This text is too long for a QR code') }}</div>
+      <img v-if="code && icon" :src="icon" alt="" :class="classes.parts.icon" data-part="icon" />
+      <div v-if="!code" :class="classes.parts.error" data-part="error">{{ text('error', 'This text is too long for a QR code') }}</div>
     </div>
-    <button v-if="download && code" type="button" class="inline-flex min-h-8 items-center rounded-md px-2 text-sm font-medium text-primary-ink underline underline-offset-2 hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" data-part="download" @click="save">{{ text('download', 'Download') }}</button>
+    <button v-if="download && code" type="button" :class="classes.parts.download" data-part="download" @click="save">{{ text('download', 'Download') }}</button>
   </div>
 </template>

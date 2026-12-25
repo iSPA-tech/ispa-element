@@ -1,0 +1,65 @@
+{%- comment -%} Up to four steps, such as those of an order. {%- endcomment -%}
+{%- capture steps -%}
+  {%- assign at = 0 -%}
+  {%- for i in (1..4) -%}
+    {%- liquid
+      assign title_key = 'title_' | append: i
+      assign text_key = 'text_' | append: i
+      assign title = block.settings[title_key]
+      if title == blank
+        continue
+      endif
+      assign at = at | plus: 1
+    -%}
+    <li class="ispa-step ispa-step--default ispa-step--process">
+      <div class="ispa-step__head">
+        <span class="ispa-step__icon ispa-step__icon--default ispa-step__icon--process">{{ at }}</span>
+        <span class="ispa-step__title ispa-step__title--process"><span>{{ title | escape }}</span></span>
+        <span class="ispa-step__connector ispa-step__connector--process" aria-hidden="true"></span>
+      </div>
+      <div class="ispa-step__description ispa-step__description--default ispa-step__description--process">{{ block.settings[text_key] | escape | newline_to_br }}</div>
+    </li>
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if steps != blank -%}
+  <div {% render 'look', block: block %}>
+    {%- if block.settings.title != blank %}<h2 class="ispa-store__title">{{ block.settings.title | escape }}</h2>{% endif %}
+    <div class="ispa-steps"><ol role="list" class="ispa-steps__list">{{ steps }}</ol></div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.steps",
+  "target": "content",
+  "stylesheet": "steps.css",
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:labels.title", "default": "t:defaults.steps" },
+    { "type": "header", "content": "t:labels.entry_1" },
+    { "type": "text", "id": "title_1", "label": "t:labels.title", "default": "t:defaults.step_1" },
+    { "type": "textarea", "id": "text_1", "label": "t:labels.text", "default": "t:defaults.step_text_1" },
+    { "type": "header", "content": "t:labels.entry_2" },
+    { "type": "text", "id": "title_2", "label": "t:labels.title", "default": "t:defaults.step_2" },
+    { "type": "textarea", "id": "text_2", "label": "t:labels.text", "default": "t:defaults.step_text_2" },
+    { "type": "header", "content": "t:labels.entry_3" },
+    { "type": "text", "id": "title_3", "label": "t:labels.title", "default": "t:defaults.step_3" },
+    { "type": "textarea", "id": "text_3", "label": "t:labels.text", "default": "t:defaults.step_text_3" },
+    { "type": "header", "content": "t:labels.entry_4" },
+    { "type": "text", "id": "title_4", "label": "t:labels.title" },
+    { "type": "textarea", "id": "text_4", "label": "t:labels.text" },
+    { "type": "header", "content": "t:labels.colors" },
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "t:labels.scheme",
+      "info": "t:info.scheme",
+      "default": "light",
+      "options": [
+        { "value": "light", "label": "t:options.light" },
+        { "value": "dark", "label": "t:options.dark" }
+      ]
+    },
+    { "type": "color", "id": "accent", "label": "t:labels.accent", "info": "t:info.accent" }
+  ]
+}
+{% endschema %}

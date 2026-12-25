@@ -1,0 +1,38 @@
+---
+import { IRangePicker } from '../../src/index.ts'
+---
+<div class="max-w-xl space-y-6 p-6">
+  <section class="space-y-2" aria-labelledby="rp-dates">
+    <h2 id="rp-dates" class="text-sm font-semibold">Two dates</h2>
+    <IRangePicker allowClear name="stay" value={['2026-12-10', '2026-12-14']} />
+    <p class="text-sm text-ink-muted"><span>Stay: </span><output data-testid="stay"></output></p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="rp-presets">
+    <h2 id="rp-presets" class="text-sm font-semibold">With presets</h2>
+    <IRangePicker name="period" value={['2026-12-01', '2026-12-31']} list="periods" presets={[{ value: ['2026-12-01', '2026-12-07'], label: 'First week' }]} aria-label={['Period start', 'Period end']} />
+    <p class="text-sm text-ink-muted"><span>Period: </span><output data-testid="period"></output></p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="rp-time">
+    <h2 id="rp-time" class="text-sm font-semibold">With a time</h2>
+    <IRangePicker showTime style="width: 384px" name="window" aria-label={['Window start', 'Window end']} />
+    <p class="text-sm text-ink-muted"><span>Window: </span><output data-testid="window"></output></p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="rp-states">
+    <h2 id="rp-states" class="text-sm font-semibold">States</h2>
+    <div class="flex flex-wrap gap-2">
+      <IRangePicker value={['2026-12-10', '2026-12-14']} disabled aria-label={['Disabled start', 'Disabled end']} />
+      <IRangePicker status="error" aria-label={['Start with an error', 'End with an error']} />
+    </div>
+  </section>
+</div>
+<script>
+  // The native inputs hold the values: a page reads them as it reads any field.
+  const tell = () => {
+    for (const out of document.querySelectorAll('output')) out.value = [...document.getElementsByName(out.dataset.testid!)].map((input) => (input as HTMLInputElement).value).join(' to ')
+  }
+  document.addEventListener('change', tell)
+  tell()
+</script>

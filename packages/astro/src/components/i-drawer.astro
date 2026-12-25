@@ -1,0 +1,57 @@
+---
+/*
+ * What it does: Panel that slides in from an edge of the screen over the page, on a native modal dialog. A button with `commandfor` and
+ * `command="show-modal"` opens it. Docs: https://element.ispa.io/components/drawer
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/drawer.css'
+import { bemClasses, CLOSE_ICON, cssLength, drawerRecipe, recipeValue } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import { textOf } from '../page.ts'
+import Script from '../script.astro'
+
+/** Every other attribute goes to the `<dialog>`, for example `closedby`: `closerequest` leaves out the dark area, `none` leaves out Escape too. */
+interface Props extends Omit<HTMLAttributes<'dialog'>, 'id' | 'title'> {
+  id: string
+  /** The slots `title`, `extra` (the end of the header) and `footer` take markup. */
+  title?: string
+  extra?: string
+  footer?: string
+  /** `right`, `left`, `top` or `bottom`. */
+  placement?: string
+  /** Width on the left and right. */
+  width?: number | string
+  /** Height on the top and bottom. */
+  height?: number | string
+  closable?: boolean
+}
+const { id, title, extra, footer, placement, width = 378, height = 378, closable = true, closedby, class: className, ...rest } = Astro.props
+const edge = recipeValue(drawerRecipe, 'placement', placement)
+const { root, parts } = bemClasses(drawerRecipe, { placement: edge })
+const has = (name: string, text?: string) => Boolean(text) || Astro.slots.has(name)
+const titled = has('title', title)
+const extended = has('extra', extra)
+const size = edge === 'left' || edge === 'right' ? `width: ${cssLength(width)}` : `height: ${cssLength(height)}`
+---
+<ispa-dialog>
+  <dialog id={id} closedby={closedby} aria-labelledby={titled ? `${id}-title` : undefined} {...rest} class:list={[root, className]}>
+    <div class={parts.wrap}>
+      <div class={parts.panel} style={size}>
+        {(titled || extended || closable) && (
+          <div class={parts.header}>
+            {closable && (
+              <button type="button" class={parts.close} aria-label={textOf(Astro, 'ispa.drawer.close', 'Close')} commandfor={id} command={closedby === 'none' ? 'close' : 'request-close'}>
+                <svg class={parts['close-icon']} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d={CLOSE_ICON} /></svg>
+              </button>
+            )}
+            {titled && <h2 id={`${id}-title`} class={parts.title}><slot name="title">{title}</slot></h2>}
+            {extended && <div class={parts.extra}><slot name="extra">{extra}</slot></div>}
+          </div>
+        )}
+        <div class={parts.body}><slot /></div>
+        {has('footer', footer) && <div class={parts.footer}><slot name="footer">{footer}</slot></div>}
+      </div>
+    </div>
+  </dialog>
+  <Script />
+</ispa-dialog>

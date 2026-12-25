@@ -1,0 +1,110 @@
+---
+/*
+ * What it does: Table of records from a list of columns, with sorting, row selection and an empty state. The default slot is a function
+ * `(column, row) => markup` for a cell with markup; when it gives nothing, the plain value stands there.
+ * Docs: https://element.ispa.io/components/table
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/table.css'
+import { bemClasses, cellValue, tableRecipe, type NamePath } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import { textOf } from '../page.ts'
+import Script from '../script.astro'
+import ICheckbox from './i-checkbox.astro'
+
+export interface ITableColumn {
+  /** Left out, `dataIndex` names the column. */
+  key?: string
+  title?: string
+  /** The field of the record, or the path to it. */
+  dataIndex?: NamePath
+  align?: 'left' | 'center' | 'right'
+  width?: number | string
+  /** One line, cut with an ellipsis. */
+  ellipsis?: boolean
+  /** The rows sort by this column. A string is the kind of value, such as `number`. */
+  sort?: boolean | string
+}
+interface Props extends HTMLAttributes<'div'> {
+  columns: ITableColumn[]
+  dataSource?: any[]
+  /** A field of the record, or a function. */
+  rowKey?: string | ((row: any) => string | number)
+  /** `large`, `middle` or `small`. */
+  size?: string
+  /** A column of checkboxes. A box has the key of its row as its value, and `name` when it is given. */
+  selectable?: boolean
+  name?: string
+  /** What a screen reader says for the box of a row. */
+  rowLabel?: (row: any) => string
+  /** The slot `emptyText` takes markup. */
+  emptyText?: string
+}
+const { columns, dataSource = [], rowKey = 'key', size, selectable = false, name, rowLabel, emptyText, class: className, ...rest } = Astro.props
+// The root has no size of its own to style: the cells take it.
+const { root, parts } = bemClasses(tableRecipe)
+const choice = bemClasses(tableRecipe, { size, choice: true }).parts
+const look = (column?: ITableColumn) => bemClasses(tableRecipe, { size, center: column?.align === 'center', end: column?.align === 'right', clip: column?.ellipsis }).parts
+const active = selectable || columns.some((column) => column.sort)
+const Tag = active ? 'ispa-table' : Fragment
+const keyOf = (row: any, index: number) => (typeof rowKey === 'function' ? rowKey(row) : (row[rowKey] ?? index))
+const rows = await Promise.all(dataSource.map(async (row, index) => ({
+  row,
+  key: keyOf(row, index),
+  cells: await Promise.all(columns.map(async (column) => ({
+    column,
+    markup: Astro.slots.has('default') ? String(await Astro.slots.render('default', [column, row])).trim() : '',
+    value: cellValue(row, column.dataIndex),
+  }))),
+})))
+const arrows = [
+  ['sorter-up', 'M858.9 689L530.5 308.2c-9.4-10.9-27.5-10.9-37 0L165.1 689c-12.2 14.2-1.2 35 18.5 35h656.8c19.7 0 30.7-20.8 18.5-35z'],
+  ['sorter-down', 'M840.4 300H183.6c-19.7 0-30.7 20.8-18.5 35l328.4 380.8c9.4 10.9 27.5 10.9 37 0L858.9 335c12.2-14.2 1.2-35-18.5-35z'],
+] as const
+const sized = columns.some((column) => column.width !== undefined)
+---
+<Tag>
+  <div {...rest} class:list={[root, className]}>
+    <table class={parts.table}>
+      {sized && (
+        <colgroup>
+          {selectable && <col />}
+          {columns.map((column) => <col style={column.width === undefined ? undefined : `width: ${typeof column.width === 'number' ? `${column.width}px` : column.width}`} />)}
+        </colgroup>
+      )}
+      <thead>
+        <tr>
+          {selectable && <th class={choice.head} scope="col"><ICheckbox aria-label={textOf(Astro, 'ispa.table.selectAll', 'Select all')} /></th>}
+          {columns.map((column) => (
+            <th class={look(column).head} scope="col" aria-sort={column.sort ? 'none' : undefined} data-sort={typeof column.sort === 'string' && column.sort !== 'text' ? column.sort : undefined}>
+              {column.sort ? (
+                <button type="button" class={parts.sort}>
+                  <span class={parts['sort-text']} style={column.align ? `text-align: ${column.align === 'right' ? 'end' : column.align}` : undefined}>{column.title}</span>
+                  <span class={parts.sorter} aria-hidden="true">
+                    {arrows.map(([part, d]) => <svg class={parts[part]} viewBox="0 0 1024 1024" fill="currentColor"><path d={d} /></svg>)}
+                  </span>
+                </button>
+              ) : column.title}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(({ row, key, cells }) => (
+          <tr class={parts.row}>
+            {selectable && <td class={choice.cell}><ICheckbox name={name} value={name ? key : undefined} aria-label={rowLabel?.(row) ?? textOf(Astro, 'ispa.table.selectRow', 'Select row')} /></td>}
+            {cells.map(({ column, markup, value }) => <td class={look(column).cell}>{markup ? <Fragment set:html={markup} /> : value}</td>)}
+          </tr>
+        ))}
+        {!rows.length && (
+          <tr class={parts.row}>
+            <td class:list={[look().cell, parts.empty]} colspan={columns.length + (selectable ? 1 : 0)}>
+              <slot name="emptyText">{emptyText ?? textOf(Astro, 'ispa.table.empty', 'No data')}</slot>
+            </td>
+          </tr>
+        )}
+      </tbody>
+    </table>
+  </div>
+  {active && <Script />}
+</Tag>

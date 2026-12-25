@@ -1,0 +1,90 @@
+{
+  "alert": {
+    "dismiss": "Đóng"
+  },
+  "breadcrumb": {
+    "label": "Đường dẫn trang",
+    "home": "Trang chủ"
+  },
+  "contact": {
+    "name": "Họ và tên",
+    "email": "Email",
+    "phone": "Số điện thoại",
+    "message": "Nội dung"
+  },
+  "copy_code": {
+    "copy": "Sao chép mã",
+    "copied": "Đã sao chép",
+    "failed": "Không sao chép được, hãy chọn mã và sao chép thủ công"
+  },
+  "countdown": {
+    "days": "Ngày",
+    "hours": "Giờ",
+    "minutes": "Phút",
+    "seconds": "Giây",
+    "left": "Còn {{ time }}",
+    "no_date": "Nhập thời điểm kết thúc trong phần cài đặt của khối này, ví dụ 2027-01-31 23:59."
+  },
+  "free_shipping": {
+    "away": "Mua thêm {{ amount }} để được miễn phí vận chuyển.",
+    "reached": "Đơn hàng của bạn được miễn phí vận chuyển.",
+    "label": "Mức mua để được miễn phí vận chuyển"
+  },
+  "gallery": {
+    "label": "Ảnh",
+    "counter": "{{ n }} trên {{ total }}",
+    "close": "Đóng",
+    "zoom": "Phóng to",
+    "previous": "Ảnh trước",
+    "next": "Ảnh sau",
+    "nothing": "Hãy chọn ảnh trong phần cài đặt của khối này."
+  },
+  "newsletter": {
+    "email": "Email"
+  },
+  "popup": {
+    "close": "Đóng"
+  },
+  "product_tabs": {
+    "label": "Thông tin sản phẩm",
+    "description": "Mô tả"
+  },
+  "qr_code": {
+    "label": "Mã QR của trang này",
+    "download": "Tải về",
+    "error": "Liên kết này quá dài để tạo mã QR"
+  },
+  "rating": {
+    "reviews": {
+      "one": "{{ count }} đánh giá",
+      "other": "{{ count }} đánh giá"
+    },
+    "nothing": "Sản phẩm này chưa có đánh giá. Số sao sẽ hiện khi ứng dụng đánh giá lưu điểm đầu tiên."
+  },
+  "read_more": {
+    "more": "Xem thêm",
+    "less": "Thu gọn"
+  },
+  "sale_badge": {
+    "percent": "Giảm {{ percent }}%",
+    "amount": "Giảm {{ amount }}",
+    "sale": "Giảm giá",
+    "sold_out": "Hết hàng"
+  },
+  "specifications": {
+    "vendor": "Thương hiệu",
+    "type": "Loại",
+    "sku": "Mã SKU"
+  },
+  "stars": {
+    "label": "{{ score }} trên {{ best }} sao"
+  },
+  "stock": {
+    "left": {
+      "one": "Chỉ còn {{ count }} sản phẩm",
+      "other": "Chỉ còn {{ count }} sản phẩm"
+    },
+    "in_stock": "Còn hàng",
+    "sold_out": "Hết hàng"
+  }
+}

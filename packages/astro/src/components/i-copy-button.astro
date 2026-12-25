@@ -1,0 +1,35 @@
+---
+/*
+ * What it does: A button that copies a value or the text of another element to the clipboard, then says so for a moment.
+ * Docs: https://element.ispa.io/components/copy-button
+ */
+// The tag draws the button with `copyButtonRecipe`.
+import '../base.ts'
+import '@ispa-tech/element-css/copy-button.css'
+import type { HTMLAttributes } from 'astro/types'
+import { textOf } from '../page.ts'
+import Script from '../script.astro'
+
+interface Props extends HTMLAttributes<'span'> {
+  /** The text to copy. */
+  value?: string
+  /** CSS selector of an element whose text is copied when there is no `value`. */
+  target?: string
+  /** `default`, `primary`, `ghost`, `text` or `link`. */
+  variant?: string
+  /** `xs`, `sm`, `base`, `md` or `lg`. */
+  size?: string
+  /** Visible label and accessible name. */
+  label?: string
+  copiedLabel?: string
+  failedLabel?: string
+  /** The label is read out but not shown. */
+  iconOnly?: boolean
+  /** Milliseconds the copied state stays. */
+  timeout?: number
+  disabled?: boolean
+}
+const own = (key: string) => textOf(Astro, `ispa.copy-button.${key}`, '') || undefined
+const { value, target, variant, size, label = own('copy'), copiedLabel = own('copied'), failedLabel = own('failed'), iconOnly, timeout, disabled, ...rest } = Astro.props
+---
+<ispa-copy-button value={value} target={target} variant={variant} size={size} label={label} copied-label={copiedLabel} failed-label={failedLabel} icon-only={iconOnly ? '' : undefined} timeout={timeout} disabled={disabled ? '' : undefined} {...rest}><slot /><Script /></ispa-copy-button>

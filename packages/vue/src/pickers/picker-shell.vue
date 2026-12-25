@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { anchorTo, movePanelFocus } from '@ispa-tech/element-core'
+import { anchorTo, movePanelFocus, pickerPanelRecipe, pickerRecipe, recipeClasses } from '@ispa-tech/element-core'
 import { computed, nextTick, normalizeClass, onBeforeUnmount, ref, useId, watch } from 'vue'
 import { useIspaConfig } from '../config'
-import { CONTROL_HEIGHT, controlSize, FIELD_BOX, FIELD_DISABLED, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, fieldWidth } from '../control-size'
-import { GLASS, PANEL_POP } from '../expressive-classes'
+import { controlSize, fieldWidth } from '../control-size'
 import { CLOSE_ICON } from '../icons'
 import { floatTarget } from '../overlays-float'
 
@@ -24,7 +23,7 @@ const props = defineProps({
   panelLabel: { type: String, default: '' },
   /** `dialog` for a calendar; `tree` or `listbox` for the cascader's menu. */
   panelRole: { type: String, default: 'dialog' },
-  panelClass: { type: String, default: 'p-3' },
+  panelClass: { type: String, default: pickerPanelRecipe.flags!.padded as string },
   /** The field grows with its content (tags) instead of keeping the height of its size. */
   multiline: { type: Boolean, default: false },
   /** For `aria-multiselectable` on the panel. */
@@ -39,11 +38,20 @@ const root = ref<HTMLElement | null>(null)
 const panel = ref<HTMLElement | null>(null)
 const panelId = useId()
 const size = computed(() => controlSize(props.size))
-const tone = computed(() => (props.disabled ? FIELD_TONE.default! : (FIELD_TONE[props.status] ?? FIELD_TONE.default!)))
 // A width the page sets (w-64) must not push the page sideways on a small screen or with large text.
-const capped = computed(() => (/(?:^|\s)!?(?:[\w-]+:)*max-w-/.test(normalizeClass(props.pageClass)) ? null : 'max-w-full'))
+const capped = computed(() => !/(?:^|\s)!?(?:[\w-]+:)*max-w-/.test(normalizeClass(props.pageClass)))
 const MIN_HEIGHT: Record<string, string> = { xs: 'min-h-6', sm: 'min-h-7', base: 'min-h-8', md: 'min-h-9', lg: 'min-h-10' }
-const PADDING: Record<string, string> = { xs: 'pl-2 pr-1.5', sm: 'pl-2 pr-1.5', base: 'pl-[11px] pr-2', md: 'pl-3 pr-2', lg: 'pl-3 pr-2.5' }
+const look = computed(() =>
+  recipeClasses(pickerRecipe, {
+    size: size.value,
+    height: props.multiline ? false : `h-${size.value}`,
+    tone: props.disabled ? 'default' : props.status,
+    disabled: props.disabled,
+    capped: capped.value,
+    clearable: props.canClear,
+  }),
+)
+const panelLook = recipeClasses(pickerPanelRecipe).root
 
 let stopAnchor: (() => void) | null = null
 const stop = () => {
@@ -95,35 +103,34 @@ defineExpose({ root, panel, panelId })
 <template>
   <span
     ref="root"
-    class="i-picker group/picker relative inline-flex min-w-0 items-center align-middle"
-    :class="[multiline ? MIN_HEIGHT[size] : CONTROL_HEIGHT[size], FIELD_TEXT[size], fieldWidth(pageClass, `${width} in-[.ant-form-item]:w-full`), capped]"
+    class="i-picker group/picker"
+    :class="[look.root, multiline ? MIN_HEIGHT[size] : null, fieldWidth(pageClass, `${width} in-[.ant-form-item]:w-full`)]"
     :data-size="size"
     :data-open="open ? '' : undefined"
   >
     <span
-      class="flex min-w-0 flex-1 items-center gap-1"
-      :class="[FIELD_BOX, FIELD_RADIUS[size], PADDING[size], tone, disabled ? FIELD_DISABLED : null, multiline ? 'flex-wrap py-[3px]' : 'h-full']"
+      :class="[look.parts.field, multiline ? 'flex-wrap py-[3px]' : null]"
       data-part="field"
       data-focus-ring
       :aria-disabled="disabled ? 'true' : undefined"
     >
       <slot :panel-id="panelId" />
-      <span class="ml-auto flex size-4 shrink-0 items-center justify-center text-ink-faint" data-part="suffix">
+      <span :class="look.parts.suffix" data-part="suffix">
         <!-- The clear button takes the icon's place while the pointer is over the field, as in the select. -->
         <button
           v-if="canClear"
           type="button"
           tabindex="-1"
-          class="hidden size-4 cursor-pointer items-center justify-center rounded-full group-hover/picker:flex hover:text-ink-muted"
+          :class="look.parts.clear"
           :aria-label="clearLabel"
           data-part="clear"
           @mousedown.prevent
           @click="emit('clear')"
         >
-          <svg class="size-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path :d="CLOSE_ICON" /></svg>
+          <svg :class="look.parts['clear-icon']" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path :d="CLOSE_ICON" /></svg>
         </button>
         <slot name="suffix">
-          <svg class="size-4" :class="canClear ? 'group-hover/picker:hidden' : null" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-part="icon">
+          <svg :class="look.parts.icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-part="icon">
             <template v-if="icon === 'clock'"><circle cx="10" cy="10" r="7.25" /><path d="M10 5.5V10l3 2" /></template>
             <template v-else><rect x="3" y="4.5" width="14" height="12.5" rx="2" /><path d="M3 8.5h14M7 3v3M13 3v3" /></template>
           </svg>
@@ -135,8 +142,8 @@ defineExpose({ root, panel, panelId })
         v-if="open && !disabled"
         :id="panelId"
         ref="panel"
-        class="i-picker-panel fixed top-0 left-0 z-2100 max-w-[calc(100vw-1rem)] animate-fade-in overflow-x-auto not-data-placement:invisible rounded-lg bg-surface text-sm text-ink shadow-lg inset-ring inset-ring-border"
-        :class="[panelClass, PANEL_POP, GLASS]"
+        class="i-picker-panel"
+        :class="[panelLook, panelClass]"
         :role="panelRole"
         :aria-multiselectable="multiselectable ? 'true' : undefined"
         :aria-label="panelLabel || config.t('ispa.datepicker.calendar', 'Calendar')"

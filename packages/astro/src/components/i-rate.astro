@@ -1,0 +1,49 @@
+---
+/*
+ * What it does: Row of stars that shows a score, or lets a person give one with native radios, in whole or half steps.
+ * Docs: https://element.ispa.io/components/rate
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/rate.css'
+import { bemClasses, rateRecipe } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import { newId, textOf } from '../page.ts'
+
+/** Every other attribute goes to the row of stars. */
+interface Props extends HTMLAttributes<'span'> {
+  value?: number
+  count?: number
+  allowHalf?: boolean
+  /** Shows the score as an image with a name. */
+  disabled?: boolean
+  /** A form sends the score under this name. One is made up when the page gives none. */
+  name?: string
+  required?: boolean
+}
+const { value = 0, count = 5, allowHalf = false, disabled = false, name = `ispa-rate-${newId(Astro)}`, required, class: className, ...rest } = Astro.props
+const text = textOf(Astro, 'ispa.rate.value', '{value} of {count} stars')
+const label = (score: number) => text.replace('{value}', String(score)).replace('{count}', String(count))
+const look = bemClasses(rateRecipe, { fill: false, live: !disabled })
+const radio = (score: number) => ({ type: 'radio' as const, class: look.parts.input, name, value: score, checked: score === value, required, 'aria-label': label(score) })
+const stars = Array.from({ length: Math.max(0, count) }, (_, i) => {
+  const n = i + 1
+  // With radios the style sheet fills the stars; a score that is only shown is filled here.
+  const fill = !disabled ? 'none' : value >= n ? 'full' : allowHalf && value >= n - 0.5 ? 'half-star' : 'none'
+  return { n, parts: bemClasses(rateRecipe, { fill, live: !disabled }).parts }
+})
+const STAR = 'M10 1.5l2.6 5.6 6 .7-4.5 4.1 1.2 6L10 14.9 4.7 17.9l1.2-6L1.4 7.8l6-.7z'
+---
+<span {...(disabled ? { role: 'img', 'aria-label': label(value) } : { role: 'radiogroup' })} {...rest} class:list={[look.root, className]}>
+  {stars.map(({ n, parts }) => {
+    const Star = (disabled || allowHalf ? 'span' : 'label') as 'span'
+    return (
+      <Star class={parts.star}>
+        {!disabled && !allowHalf && <input {...radio(n)} />}
+        <svg class={look.parts.back} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d={STAR} /></svg>
+        <span class={parts.fill}><svg class={look.parts.front} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d={STAR} /></svg></span>
+        {!disabled && allowHalf && <label class={look.parts.half}><input {...radio(n - 0.5)} /></label>}
+        {!disabled && allowHalf && <label class={look.parts.whole}><input {...radio(n)} /></label>}
+      </Star>
+    )
+  })}
+</span>

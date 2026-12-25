@@ -1,0 +1,48 @@
+---
+/*
+ * What it does: A large number with a caption, which counts up when its value changes.
+ * Docs: https://element.ispa.io/components/statistic
+ */
+import '../base.ts'
+import '@ispa-tech/element-css/count.css'
+import '@ispa-tech/element-css/statistic.css'
+import { bemClasses, countRecipe, statisticRecipe } from '@ispa-tech/element-core'
+import type { HTMLAttributes } from 'astro/types'
+import { localeOf } from '../page.ts'
+import Script from '../script.astro'
+
+/** A page changes the attribute `value` of the number, which is an `<ispa-count>`. */
+interface Props extends Omit<HTMLAttributes<'div'>, 'title' | 'prefix'> {
+  /** Caption over the value. The slot `title` takes markup. */
+  title?: string
+  /** A number is formatted for the locale; any other text is shown as it is. */
+  value?: number | string | null
+  /** Number of decimals. Left out, the value keeps the decimals it has (three at most). */
+  precision?: number
+  /** Before and after the value. The slots of the same names take markup. */
+  prefix?: string
+  suffix?: string
+  /** Style of the value. */
+  valueStyle?: string
+  /** BCP 47 locale for the number; else that of the page in the i18n routing of Astro. */
+  locale?: string
+}
+const { title, value = 0, precision, prefix, suffix, valueStyle, locale = localeOf(Astro), class: className, ...rest } = Astro.props
+const { root, parts } = bemClasses(statisticRecipe)
+const count = bemClasses(countRecipe, { duration: false })
+const n = value === null || value === '' ? NaN : Number(value)
+// The maximum is written only when it rounds something away.
+const rounds = precision !== undefined && Number.isFinite(n) && Number(n.toFixed(precision)) !== n
+const format = precision === undefined ? undefined : { minimumFractionDigits: precision, ...(rounds && { maximumFractionDigits: precision }) }
+const text = Number.isFinite(n) ? new Intl.NumberFormat(locale ?? 'en-US', format).format(n) : ''
+const written = format && `{${Object.entries(format).map(([key, digits]) => `"${key}": ${digits}`).join(', ')}}`
+---
+<div {...rest} class:list={[root, className]}>
+  {(title || Astro.slots.has('title')) && <div class={parts.title}><slot name="title">{title}</slot></div>}
+  <div class={parts.value} style={valueStyle}>
+    {(prefix || Astro.slots.has('prefix')) && <span class={parts.prefix}><slot name="prefix">{prefix}</slot></span>}
+    {Number.isFinite(n) ? <ispa-count class={count.root} value={n} locale={locale} format={written}>{text}</ispa-count> : <span class={parts.text}>{value}</span>}
+    {(suffix || Astro.slots.has('suffix')) && <span class={parts.suffix}><slot name="suffix">{suffix}</slot></span>}
+  </div>
+  {Number.isFinite(n) && <Script />}
+</div>

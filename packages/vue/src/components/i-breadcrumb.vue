@@ -6,7 +6,7 @@
   Docs: https://element.ispa.io/components/breadcrumb
 -->
 <script setup lang="ts">
-import { safeHref } from '@ispa-tech/element-core'
+import { breadcrumbRecipe, recipeClasses, safeHref } from '@ispa-tech/element-core'
 import { computed } from 'vue'
 import { useIspaConfig } from '../config'
 import { useRouterLink } from '../composables/router-link'
@@ -28,6 +28,7 @@ const props = defineProps({
   label: { type: String, default: '' },
 })
 
+const classes = recipeClasses(breadcrumbRecipe)
 const config = useIspaConfig()
 const routerLink = useRouterLink()
 const name = computed(() => props.label || config.t('ispa.breadcrumb.label', 'Breadcrumb'))
@@ -50,14 +51,14 @@ const json = computed(() => {
 </script>
 
 <template>
-  <nav class="i-breadcrumb text-sm text-ink-muted" :aria-label="name">
-    <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
-      <li v-for="(crumb, index) in items" :key="index" class="flex min-w-0 items-center gap-x-2">
-        <span v-if="isText(crumb, index)" class="max-w-[16rem] truncate font-medium text-ink" :aria-current="isLast(index) ? 'page' : undefined" :title="crumb.label">{{ crumb.label }}</span>
-        <component :is="crumb.to && routerLink ? routerLink : 'a'" v-else v-bind="crumb.to && routerLink ? { to: crumb.to } : { href: target(crumb) }" class="max-w-[16rem] truncate rounded-sm hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" :title="crumb.label">{{ crumb.label }}</component>
-        <span v-if="index < items.length - 1" class="shrink-0 text-ink-faint" data-part="separator" aria-hidden="true">
+  <nav class="i-breadcrumb" :class="classes.root" :aria-label="name">
+    <ol :class="classes.parts.list">
+      <li v-for="(crumb, index) in items" :key="index" :class="classes.parts.item">
+        <span v-if="isText(crumb, index)" :class="classes.parts.current" :aria-current="isLast(index) ? 'page' : undefined" :title="crumb.label">{{ crumb.label }}</span>
+        <component :is="crumb.to && routerLink ? routerLink : 'a'" v-else v-bind="crumb.to && routerLink ? { to: crumb.to } : { href: target(crumb) }" :class="classes.parts.link" :title="crumb.label">{{ crumb.label }}</component>
+        <span v-if="index < items.length - 1" :class="classes.parts.separator" data-part="separator" aria-hidden="true">
           <template v-if="separator === 'slash'">/</template>
-          <svg v-else class="size-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" /></svg>
+          <svg v-else :class="classes.parts.chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" /></svg>
         </span>
       </li>
     </ol>

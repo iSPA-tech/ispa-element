@@ -1,0 +1,5 @@
+/* The page of this example. It has no Tailwind, to show that the components need none. */
+body { margin: 0; background: var(--color-bg); color: var(--color-ink); font: 16px/1.5 system-ui, sans-serif; }
+main { display: grid; gap: 24px; max-width: 880px; margin: 0 auto; padding: 40px 24px; }
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }

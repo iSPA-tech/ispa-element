@@ -1,0 +1,79 @@
+{%- comment -%} Up to eight pictures. A press on one opens it large; without the script, the link opens the picture. {%- endcomment -%}
+{%- capture pictures -%}
+  {%- for i in (1..8) -%}
+    {%- liquid
+      assign image_key = 'image_' | append: i
+      assign image = block.settings[image_key]
+    -%}
+    {%- if image != blank -%}
+      <a class="ispa-lightbox__thumbnail" href="{{ image | image_url: width: 2048 }}"{% if block.settings.captions and image.alt != blank %} data-caption="{{ image.alt | escape }}"{% endif %} style="aspect-ratio: {{ block.settings.shape }}">
+        {{- image | image_url: width: 800 | image_tag: class: 'ispa-lightbox__thumb', loading: 'lazy', decoding: 'async', widths: '240, 400, 600, 800', sizes: '(min-width: 640px) 33vw, 50vw' -}}
+      </a>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if pictures != blank -%}
+  {%- capture texts -%}
+    {
+      "ispa.lightbox.label": {{ 'gallery.label' | t | json }},
+      "ispa.lightbox.counter": {{ 'gallery.counter' | t: n: '{n}', total: '{total}' | json }},
+      "ispa.lightbox.close": {{ 'gallery.close' | t | json }},
+      "ispa.lightbox.zoom": {{ 'gallery.zoom' | t | json }},
+      "ispa.lightbox.prev": {{ 'gallery.previous' | t | json }},
+      "ispa.lightbox.next": {{ 'gallery.next' | t | json }}
+    }
+  {%- endcapture -%}
+  <div {% render 'look', block: block, texts: texts %}>
+    {%- if block.settings.title != blank %}<h2 class="ispa-store__title">{{ block.settings.title | escape }}</h2>{% endif %}
+    <ispa-lightbox class="ispa-lightbox"><div class="ispa-lightbox__grid ispa-lightbox__grid--cols-{{ block.settings.columns }}">{{ pictures }}</div></ispa-lightbox>
+  </div>
+{%- elsif request.design_mode -%}
+  {%- assign message = 'gallery.nothing' | t -%}
+  <div {% render 'look', block: block %}>{% render 'alert', tone: 'info', message: message %}</div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.gallery",
+  "target": "content",
+  "stylesheet": "gallery.css",
+  "javascript": "gallery.js",
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:labels.title" },
+    { "type": "range", "id": "columns", "label": "t:labels.columns", "min": 2, "max": 4, "step": 1, "default": 3 },
+    {
+      "type": "select",
+      "id": "shape",
+      "label": "t:labels.shape",
+      "default": "4/3",
+      "options": [
+        { "value": "4/3", "label": "t:options.landscape" },
+        { "value": "1/1", "label": "t:options.square" },
+        { "value": "3/4", "label": "t:options.portrait" }
+      ]
+    },
+    { "type": "checkbox", "id": "captions", "label": "t:labels.captions", "info": "t:info.captions", "default": false },
+    { "type": "image_picker", "id": "image_1", "label": "t:labels.picture" },
+    { "type": "image_picker", "id": "image_2", "label": "t:labels.picture" },
+    { "type": "image_picker", "id": "image_3", "label": "t:labels.picture" },
+    { "type": "image_picker", "id": "image_4", "label": "t:labels.picture" },
+    { "type": "image_picker", "id": "image_5", "label": "t:labels.picture" },
+    { "type": "image_picker", "id": "image_6", "label": "t:labels.picture" },
+    { "type": "image_picker", "id": "image_7", "label": "t:labels.picture" },
+    { "type": "image_picker", "id": "image_8", "label": "t:labels.picture" },
+    { "type": "header", "content": "t:labels.colors" },
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "t:labels.scheme",
+      "info": "t:info.scheme",
+      "default": "light",
+      "options": [
+        { "value": "light", "label": "t:options.light" },
+        { "value": "dark", "label": "t:options.dark" }
+      ]
+    },
+    { "type": "color", "id": "accent", "label": "t:labels.accent", "info": "t:info.accent" }
+  ]
+}
+{% endschema %}

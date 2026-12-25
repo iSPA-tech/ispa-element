@@ -1,0 +1,24 @@
+{% doc %}
+  A score as a row of stars, in halves.
+
+  @param {number} score - The score.
+  @param {number} [best] - The highest score, which is the number of stars. Five when it is left out.
+{% enddoc %}
+{%- assign best = best | default: 5 -%}
+<span class="ispa-rate" role="img" aria-label="{{ 'stars.label' | t: score: score, best: best }}">
+  {%- for star in (1..best) -%}
+    {%- liquid
+      assign half = star | minus: 0.5
+      assign fill = 'none'
+      if score >= star
+        assign fill = 'full'
+      elsif score >= half
+        assign fill = 'half-star'
+      endif
+    -%}
+    <span class="ispa-rate__star">
+      <svg class="ispa-rate__back" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 1.5l2.6 5.6 6 .7-4.5 4.1 1.2 6L10 14.9 4.7 17.9l1.2-6L1.4 7.8l6-.7z"></path></svg>
+      <span class="ispa-rate__fill ispa-rate__fill--{{ fill }}"><svg class="ispa-rate__front" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 1.5l2.6 5.6 6 .7-4.5 4.1 1.2 6L10 14.9 4.7 17.9l1.2-6L1.4 7.8l6-.7z"></path></svg></span>
+    </span>
+  {%- endfor -%}
+</span>

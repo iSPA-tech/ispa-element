@@ -1,0 +1,12 @@
+<ispa-popconfirm question="Delete this post?" description="It cannot be brought back." ok-text="Delete" danger>
+  <button type="button" class="ispa-button ispa-button--danger ispa-button--base" id="delete-post">Delete</button>
+</ispa-popconfirm>
+<ispa-popconfirm id="publish" question="Publish now?" placement="bottom">
+  <button type="button" class="ispa-button ispa-button--default ispa-button--base">Publish</button>
+</ispa-popconfirm>
+<script>
+  // Heard only after the question was answered with OK.
+  document.getElementById('delete-post').addEventListener('click', (event) => { event.target.textContent = 'Deleted' })
+  // OK is busy until the promise is done.
+  document.getElementById('publish').addEventListener('ispa:confirm', (event) => event.detail.wait(new Promise((done) => setTimeout(done, 1000))))
+</script>

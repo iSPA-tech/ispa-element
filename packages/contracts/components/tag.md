@@ -39,6 +39,7 @@ It is drawn with the element tokens. It keeps the 8px gap after itself that page
   `lime`, `green`, `cyan`, `blue`, `geekblue`, `purple`, `pink`.
 - An opaque colour as `#rgb`, `#rrggbb` or `rgb(r, g, b)` fills the tag, and the text is black or white, whichever reads
   better on that fill.
+- `none` has no colours, for a class of the page: that class sets the background and the text, and the border when there is to be one.
 - Anything else renders as `default`: an unknown name, a CSS colour name (`tomato`), `hsl()`, `oklch()`, and a colour with
   an alpha part, because the contrast of the text on it is not known. The value may come from data and ends up in a
   `style` attribute, so it goes through `cssColor` (core) first.

@@ -1,0 +1,62 @@
+{%- comment -%} The tags of a product. A tag can lead to the other products that have it. {%- endcomment -%}
+{%- liquid
+  assign item = block.settings.product | default: product
+  assign skipped = block.settings.skip | downcase | newline_to_br | strip_newlines | split: '<br />'
+-%}
+{%- capture tags -%}
+  {%- for tag in item.tags -%}
+    {%- liquid
+      assign name = tag | downcase
+      assign hidden = false
+      for start in skipped
+        assign start_text = start | strip
+        assign length = start_text | size
+        assign head = name | slice: 0, length
+        if start_text != blank and head == start_text
+          assign hidden = true
+        endif
+      endfor
+      if hidden
+        continue
+      endif
+    -%}
+    <li>
+      {%- if block.settings.linked %}<a class="ispa-store__plain" href="{{ routes.all_products_collection_url }}/{{ tag | handleize }}">{% endif -%}
+      <span class="ispa-tag ispa-tag--default">{{ tag | escape }}</span>
+      {%- if block.settings.linked %}</a>{% endif -%}
+    </li>
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if tags != blank -%}
+  <div {% render 'look', block: block %}>
+    {%- if block.settings.title != blank %}<h2 class="ispa-store__title">{{ block.settings.title | escape }}</h2>{% endif %}
+    <ul role="list" class="ispa-store__tags">{{ tags }}</ul>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.product_tags",
+  "target": "content",
+  "stylesheet": "product-tags.css",
+  "settings": [
+    { "type": "product", "id": "product", "label": "t:labels.product", "autofill": true },
+    { "type": "text", "id": "title", "label": "t:labels.title" },
+    { "type": "checkbox", "id": "linked", "label": "t:labels.linked", "default": true },
+    { "type": "textarea", "id": "skip", "label": "t:labels.skip", "info": "t:info.skip" },
+    { "type": "header", "content": "t:labels.colors" },
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "t:labels.scheme",
+      "info": "t:info.scheme",
+      "default": "light",
+      "options": [
+        { "value": "light", "label": "t:options.light" },
+        { "value": "dark", "label": "t:options.dark" }
+      ]
+    },
+    { "type": "color", "id": "accent", "label": "t:labels.accent", "info": "t:info.accent" }
+  ]
+}
+{% endschema %}

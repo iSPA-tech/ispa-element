@@ -1,0 +1,10 @@
+---
+import { IDrawer } from '../../src/index.ts'
+---
+<div class="p-6">
+  <p class="text-sm">The page behind the drawer.</p>
+  <IDrawer id="open" title="Edit post" extra="Help" footer="Saved a minute ago" style="width: 600px; height: 400px">The content of the drawer.</IDrawer>
+</div>
+<script>
+  document.querySelector<HTMLDialogElement>('#open')!.showModal()
+</script>

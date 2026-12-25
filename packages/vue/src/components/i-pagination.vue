@@ -6,11 +6,11 @@
   Docs: https://element.ispa.io/components/pagination
 -->
 <script setup lang="ts">
+import { PAGE_BOX as BOX, PAGE_SIZE, pageCount, pageRange, pageWindow } from '@ispa-tech/element-core'
 import { computed, getCurrentInstance, nextTick, onMounted, onUpdated, ref, watch, type PropType } from 'vue'
 import { useExpressiveMotion } from '../composables/expressive'
 import { useIspaConfig } from '../config'
 import { NATIVE_CONTROL_RESET } from '../control-size'
-import { pageCount, pageRange, pageWindow } from '../overlays-pagination'
 import ISelect from './i-select.vue'
 
 defineOptions({ name: 'IPagination' })
@@ -114,9 +114,7 @@ onUpdated(place)
 // The first render with the layer on has no indicator yet; place it once the flag has rendered.
 watch(sliding, () => void nextTick(place))
 
-// Literal class names, so the Tailwind scanner finds them.
-const ITEM = computed(() => (props.size === 'xs' ? 'h-6 min-w-6' : 'h-8 min-w-8'))
-const BOX = 'inline-flex shrink-0 items-center justify-center rounded-md px-1 text-sm leading-none transition-colors duration-fast ease-standard motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
+const ITEM = computed(() => PAGE_SIZE[props.size === 'xs' ? 'xs' : 'base'])
 const itemClass = (active: boolean) => [BOX, ITEM.value, active ? ['bg-surface text-primary-ink inset-ring', sliding.value ? 'inset-ring-transparent' : 'inset-ring-primary'] : 'text-ink hover:bg-surface-hover', props.disabled ? 'cursor-not-allowed' : 'cursor-pointer']
 const stepClass = (enabled: boolean) => [BOX, ITEM.value, enabled ? 'cursor-pointer text-ink hover:bg-surface-hover' : 'cursor-not-allowed text-ink-faint']
 </script>

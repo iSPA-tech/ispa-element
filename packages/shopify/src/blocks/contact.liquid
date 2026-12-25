@@ -1,0 +1,71 @@
+{%- comment -%} A message to the store. Shopify sends it to the email address of the store. {%- endcomment -%}
+{%- assign field = 'ispa-' | append: block.id -%}
+<div {% render 'look', block: block %}>
+  {%- if block.settings.title != blank %}<h2 class="ispa-store__title">{{ block.settings.title | escape }}</h2>{% endif %}
+  {% form 'contact', id: field %}
+    <div class="ispa-store__stack">
+      {%- if form.posted_successfully? -%}
+        {% render 'alert', tone: 'success', message: block.settings.thanks %}
+      {%- else -%}
+        {%- liquid
+          assign name_id = field | append: '-name'
+          assign name_label = 'contact.name' | t
+          assign name_value = form.name | default: customer.name
+          assign email_id = field | append: '-email'
+          assign email_label = 'contact.email' | t
+          assign email_value = form.email | default: customer.email
+          assign phone_id = field | append: '-phone'
+          assign phone_label = 'contact.phone' | t
+          assign phone_value = form.phone | default: customer.phone
+          assign body_id = field | append: '-body'
+          assign body_label = 'contact.message' | t
+          if form.errors.messages.email != blank
+            assign error = form.errors.translated_fields.email | capitalize | append: ' ' | append: form.errors.messages.email
+          elsif form.errors
+            assign message = form.errors.messages.form
+            if message == blank
+              assign message = form.errors | default_errors
+            endif
+          endif
+        -%}
+        {%- if message != blank %}{% render 'alert', tone: 'danger', message: message %}{% endif %}
+        {%- if block.settings.text != blank %}<div class="ispa-store__rte rte">{{ block.settings.text }}</div>{% endif %}
+        <div>
+          {% render 'field', id: name_id, name: 'contact[name]', label: name_label, type: 'text', value: name_value, autocomplete: 'name' %}
+          {% render 'field', id: email_id, name: 'contact[email]', label: email_label, type: 'email', value: email_value, autocomplete: 'email', required: true, error: error %}
+          {%- if block.settings.show_phone %}{% render 'field', id: phone_id, name: 'contact[phone]', label: phone_label, type: 'tel', value: phone_value, autocomplete: 'tel' %}{% endif %}
+          {% render 'field', id: body_id, name: 'contact[body]', label: body_label, type: 'textarea', value: form.body, required: true %}
+          {% render 'button', label: block.settings.button %}
+        </div>
+      {%- endif -%}
+    </div>
+  {% endform %}
+</div>
+
+{% schema %}
+{
+  "name": "t:blocks.contact",
+  "target": "content",
+  "stylesheet": "contact.css",
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:labels.title", "default": "t:defaults.contact" },
+    { "type": "richtext", "id": "text", "label": "t:labels.text" },
+    { "type": "checkbox", "id": "show_phone", "label": "t:labels.show_phone", "default": false },
+    { "type": "text", "id": "button", "label": "t:labels.button", "default": "t:defaults.contact_button" },
+    { "type": "text", "id": "thanks", "label": "t:labels.thanks", "default": "t:defaults.contact_thanks" },
+    { "type": "header", "content": "t:labels.colors" },
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "t:labels.scheme",
+      "info": "t:info.scheme",
+      "default": "light",
+      "options": [
+        { "value": "light", "label": "t:options.light" },
+        { "value": "dark", "label": "t:options.dark" }
+      ]
+    },
+    { "type": "color", "id": "accent", "label": "t:labels.accent", "info": "t:info.accent" }
+  ]
+}
+{% endschema %}

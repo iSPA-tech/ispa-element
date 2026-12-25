@@ -1,0 +1,32 @@
+<div class="space-y-6 p-6">
+  <section class="space-y-2" aria-labelledby="segmented-period">
+    <h2 id="segmented-period" class="text-sm font-semibold">Five options, one disabled</h2>
+    <ispa-segmented class="ispa-segmented ispa-segmented--md" role="radiogroup" aria-label="Reporting period" data-gate-target>
+      <label class="ispa-segmented__option ispa-segmented__option--md"><input type="radio" class="ispa-segmented__input" name="period" value="day">Day</label>
+      <label class="ispa-segmented__option ispa-segmented__option--md"><input type="radio" class="ispa-segmented__input" name="period" value="week" checked>Week</label>
+      <label class="ispa-segmented__option ispa-segmented__option--md"><input type="radio" class="ispa-segmented__input" name="period" value="month">Month</label>
+      <label class="ispa-segmented__option ispa-segmented__option--md"><input type="radio" class="ispa-segmented__input" name="period" value="quarter" disabled>Quarter</label>
+      <label class="ispa-segmented__option ispa-segmented__option--md"><input type="radio" class="ispa-segmented__input" name="period" value="year">Year</label>
+    </ispa-segmented>
+    <p class="text-sm text-ink-muted" data-testid="period">Showing: week</p>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="segmented-small">
+    <h2 id="segmented-small" class="text-sm font-semibold">Small</h2>
+    <ispa-segmented class="ispa-segmented ispa-segmented--sm" role="radiogroup" aria-label="View" data-gate-target>
+      <label class="ispa-segmented__option ispa-segmented__option--sm"><input type="radio" class="ispa-segmented__input" name="view" value="list" checked>List</label>
+      <label class="ispa-segmented__option ispa-segmented__option--sm"><input type="radio" class="ispa-segmented__input" name="view" value="board">Board</label>
+    </ispa-segmented>
+  </section>
+
+  <section class="space-y-2" aria-labelledby="segmented-long">
+    <h2 id="segmented-long" class="text-sm font-semibold">Long labels</h2>
+    <ispa-segmented class="ispa-segmented ispa-segmented--md" role="radiogroup" aria-label="Chu kỳ thanh toán" data-gate-target>
+      <label class="ispa-segmented__option ispa-segmented__option--md"><input type="radio" class="ispa-segmented__input" name="cycle" value="monthly" checked>Theo tháng</label>
+      <label class="ispa-segmented__option ispa-segmented__option--md"><input type="radio" class="ispa-segmented__input" name="cycle" value="yearly">Theo năm (tiết kiệm 20%)</label>
+    </ispa-segmented>
+  </section>
+</div>
+<script>
+  document.addEventListener('change', ({ target }) => { if (target.name === 'period') document.querySelector('[data-testid="period"]').textContent = `Showing: ${target.value}` })
+</script>

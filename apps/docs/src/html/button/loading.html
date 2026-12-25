@@ -1,0 +1,32 @@
+<div class="space-y-4 p-6">
+  <p class="text-sm text-ink-muted">
+    A loading button is busy: it ignores presses and keeps the focus. The spinner takes the place of the icon slot.
+  </p>
+  <div class="flex flex-wrap items-center gap-2">
+    <button type="button" class="ispa-button ispa-button--default ispa-button--sm" aria-busy="true" aria-disabled="true"><span class="ispa-button__spinner" aria-hidden="true"></span> Saving</button>
+    <button type="button" class="ispa-button ispa-button--primary ispa-button--sm" aria-busy="true" aria-disabled="true"><span class="ispa-button__spinner" aria-hidden="true"></span> Saving</button>
+    <button type="button" class="ispa-button ispa-button--danger ispa-button--md" aria-busy="true" aria-disabled="true"><span class="ispa-button__spinner ispa-button__spinner--md" aria-hidden="true"></span> Deleting</button>
+    <button type="button" class="ispa-button ispa-button--primary ispa-button--lg" aria-busy="true" aria-disabled="true"><span class="ispa-button__spinner ispa-button__spinner--lg" aria-hidden="true"></span> Publishing</button>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    <button type="button" class="ispa-button ispa-button--primary ispa-button--sm" id="publish">
+      <span class="ispa-button__spinner" aria-hidden="true" hidden></span>
+      <svg class="ispa-button__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"/></svg>
+      Publish
+    </button>
+    <button type="button" class="ispa-button ispa-button--default ispa-button--sm" id="cancel-publishing" disabled>Cancel publishing</button>
+  </div>
+</div>
+<script>
+  {
+    const [publish, cancel] = ['publish', 'cancel-publishing'].map((id) => document.getElementById(id))
+    const set = (busy) => {
+      for (const name of ['aria-busy', 'aria-disabled']) busy ? publish.setAttribute(name, 'true') : publish.removeAttribute(name)
+      publish.querySelector('.ispa-button__spinner').hidden = !busy
+      publish.querySelector('svg').toggleAttribute('hidden', busy)
+      cancel.disabled = !busy
+    }
+    publish.addEventListener('click', () => set(true))
+    cancel.addEventListener('click', () => set(false))
+  }
+</script>

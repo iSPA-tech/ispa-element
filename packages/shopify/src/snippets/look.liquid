@@ -1,0 +1,39 @@
+{% doc %}
+  The attributes of the element around a block. It sets the colors, and the theme editor finds the block by it.
+
+  @param {object} block - The block.
+  @param {string} [texts] - A JSON object with the texts of a script.
+  @param {boolean} [center] - Puts the content in the middle.
+
+  @example
+  <div {% render 'look', block: block %}></div>
+{% enddoc %}
+{%- liquid
+  assign scheme = block.settings.scheme | default: 'light'
+  assign accent = block.settings.accent
+  if scheme == 'dark'
+    assign surface = '#1e293b'
+  else
+    assign surface = '#ffffff'
+  endif
+  if accent != blank
+    assign on_white = accent | color_contrast: '#ffffff'
+    assign on_surface = accent | color_contrast: surface
+    if on_white >= 4.5
+      assign on_accent = '#ffffff'
+      assign hover = accent | color_mix: '#000000', 88
+    else
+      assign on_accent = '#020617'
+      assign hover = accent | color_mix: '#ffffff', 88
+    endif
+    if on_surface >= 4.5
+      assign ink = accent
+    else
+      assign ink = 'var(--color-ink)'
+    endif
+    assign soft = accent | color_modify: 'alpha', 0.14
+  endif
+-%}
+class="ispa-store{% if center %} ispa-store--center{% endif %}" data-theme="{{ scheme }}"
+{%- if accent != blank %} style="--color-primary: {{ accent }}; --color-primary-hover: {{ hover }}; --color-on-primary: {{ on_accent }}; --color-primary-ink: {{ ink }}; --color-primary-soft: {{ soft }}; --color-focus: {{ ink }}"{% endif %}
+{%- if texts != blank %} data-ispa-texts="{{ texts | escape }}"{% endif %} {{ block.shopify_attributes }}

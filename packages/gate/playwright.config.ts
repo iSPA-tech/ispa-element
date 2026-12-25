@@ -7,7 +7,8 @@ const root = path.resolve(import.meta.dirname, '../..')
 
 export default defineConfig({
   testDir: 'src',
-  testMatch: 'gate.spec.ts',
+  // The blocks for Shopify are pages of a store and not examples of a component.
+  testMatch: process.env.GATE_ADAPTER === 'shopify' ? 'shopify.spec.ts' : 'gate.spec.ts',
   outputDir: 'output/results',
   // GATE_PARITY=1 baseline snapshots (gitignored): written with --update-snapshots, compared with zero tolerance.
   snapshotPathTemplate: path.join(root, '.tmp/gate-parity/{arg}{ext}'),

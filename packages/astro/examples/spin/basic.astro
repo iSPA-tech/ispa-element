@@ -1,0 +1,43 @@
+---
+import { IButton, ISpin } from '../../src/index.ts'
+---
+<div class="space-y-6 p-6">
+  <section class="space-y-3" aria-labelledby="spin-sizes">
+    <h2 id="spin-sizes" class="text-sm font-semibold">Alone</h2>
+    <div class="flex flex-wrap items-center gap-8">
+      <ISpin size="small" />
+      <ISpin />
+      <ISpin size="large" />
+      <ISpin tip="Loading orders" />
+    </div>
+  </section>
+
+  <section class="space-y-3" aria-labelledby="spin-content">
+    <h2 id="spin-content" class="text-sm font-semibold">Over content</h2>
+    <ISpin tip="Refreshing">
+      <div class="bg-surface border border-border shadow-xs rounded-xl p-4 space-y-2.5 *:last:mb-0 max-w-md">
+        <h3 class="text-sm font-semibold">Monthly report</h3>
+        <p class="text-sm text-ink-muted">While it loads, the content is dimmed and cannot be used.</p>
+        <IButton size="sm" data-testid="inside">Download</IButton>
+      </div>
+    </ISpin>
+    <IButton size="sm" data-testid="toggle">Finish loading</IButton>
+  </section>
+</div>
+<script>
+  // While it loads the content is `inert`: it can be seen, not used.
+  const content = document.querySelector<HTMLElement>('.ispa-spin__content')!
+  const spin = content.parentElement!
+  const overlay = content.nextElementSibling!
+  const button = document.querySelector('[data-testid="toggle"]')!
+  button.addEventListener('click', () => {
+    const loads = !content.inert
+    content.inert = loads
+    content.setAttribute('aria-busy', String(loads))
+    content.classList.toggle('ispa-spin__content--spinning', loads)
+    spin.classList.toggle('ispa-spin--spinning', loads)
+    if (loads) spin.append(overlay)
+    else overlay.remove()
+    button.textContent = loads ? 'Finish loading' : 'Load again'
+  })
+</script>
