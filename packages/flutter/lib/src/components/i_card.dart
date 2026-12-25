@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../foundation/size.dart';
@@ -60,30 +63,17 @@ class ICard extends StatelessWidget {
                 decoration: BoxDecoration(
                   border: Border(bottom: BorderSide(color: colors.border)),
                 ),
-                child: LayoutBuilder(
-                  builder: (context, constraints) => Row(
-                    children: [
-                      Expanded(
-                        child: title == null
-                            ? const SizedBox.shrink()
-                            : DefaultTextStyle(
-                                style: theme.text(small ? 15 : 17, weight: FontWeight.w600, height: 1.4),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                child: title!,
-                              ),
-                      ),
-                      if (extra != null)
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(start: 16),
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.55),
-                            child: extra,
-                          ),
+                child: _Head([
+                  title == null
+                      ? const SizedBox.shrink()
+                      : DefaultTextStyle(
+                          style: theme.text(small ? 15 : 17, weight: FontWeight.w600, height: 1.4),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          child: title!,
                         ),
-                    ],
-                  ),
-                ),
+                  ?extra,
+                ]),
               ),
             Padding(padding: EdgeInsets.all(side), child: loading ? const ISkeleton(lines: 4) : child),
           ],
@@ -91,4 +81,93 @@ class ICard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The title, and what stands at the end: that takes the width it needs, at most 55% of the card, and the title gets the rest.
+///
+/// A [LayoutBuilder] could do it too, but a card with one cannot stand in a dialog or in a row of cards of equal height.
+class _Head extends MultiChildRenderObjectWidget {
+  const _Head(List<Widget> children) : super(children: children);
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderHead(Directionality.of(context));
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderHead renderObject) => renderObject.direction = Directionality.of(context);
+}
+
+class _Slot extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderHead extends RenderBox with ContainerRenderObjectMixin<RenderBox, _Slot>, RenderBoxContainerDefaultsMixin<RenderBox, _Slot> {
+  _RenderHead(this._direction);
+
+  static const _gap = 16.0;
+
+  TextDirection _direction;
+  set direction(TextDirection value) {
+    if (value == _direction) return;
+    _direction = value;
+    markNeedsLayout();
+  }
+
+  RenderBox get _title => firstChild!;
+  RenderBox? get _extra => childAfter(_title);
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _Slot) child.parentData = _Slot();
+  }
+
+  /// The width of the card head, and what the end leaves for the title.
+  double _rest(double width, double? extra) => math.max(0, width - (extra == null ? 0 : extra + _gap));
+
+  double _height(double width, double Function(RenderBox child, double width) of) {
+    final extra = _extra;
+    final end = extra == null ? null : math.min(extra.getMaxIntrinsicWidth(double.infinity), width * 0.55);
+    return math.max(of(_title, _rest(width, end)), extra == null ? 0 : of(extra, end!));
+  }
+
+  double _width(double Function(RenderBox child) of) => of(_title) + (_extra == null ? 0 : of(_extra!) + _gap);
+
+  @override
+  double computeMinIntrinsicWidth(double height) => _width((child) => child.getMinIntrinsicWidth(double.infinity));
+
+  @override
+  double computeMaxIntrinsicWidth(double height) => _width((child) => child.getMaxIntrinsicWidth(double.infinity));
+
+  @override
+  double computeMinIntrinsicHeight(double width) => _height(width, (child, width) => child.getMinIntrinsicHeight(width));
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => _height(width, (child, width) => child.getMaxIntrinsicHeight(width));
+
+  ({Size size, Size title, Size? extra}) _place(BoxConstraints constraints, ChildLayouter layout) {
+    final width = constraints.maxWidth;
+    final extra = _extra == null ? null : layout(_extra!, BoxConstraints(maxWidth: width * 0.55, maxHeight: constraints.maxHeight));
+    final title = layout(
+      _title,
+      BoxConstraints.tightFor(width: _rest(width, extra?.width)).enforce(BoxConstraints(maxHeight: constraints.maxHeight)),
+    );
+    return (size: constraints.constrain(Size(width, math.max(title.height, extra?.height ?? 0))), title: title, extra: extra);
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => _place(constraints, ChildLayoutHelper.dryLayoutChild).size;
+
+  @override
+  void performLayout() {
+    final (:size, :title, :extra) = _place(constraints, ChildLayoutHelper.layoutChild);
+    this.size = size;
+    final rtl = _direction == TextDirection.rtl;
+    (_title.parentData! as _Slot).offset = Offset(rtl ? size.width - title.width : 0, (size.height - title.height) / 2);
+    if (extra != null) {
+      (_extra!.parentData! as _Slot).offset = Offset(rtl ? 0 : size.width - extra.width, (size.height - extra.height) / 2);
+    }
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) => defaultHitTestChildren(result, position: position);
+
+  @override
+  void paint(PaintingContext context, Offset offset) => defaultPaint(context, offset);
 }

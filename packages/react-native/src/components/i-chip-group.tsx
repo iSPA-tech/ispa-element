@@ -79,7 +79,7 @@ export function IChipGroup({
         </Text>
       )}
       {wrap ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 4 }}>{chips}</View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: size === 'xs' || size === 'sm' ? 0 : 4 }}>{chips}</View>
       ) : (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
           {chips}

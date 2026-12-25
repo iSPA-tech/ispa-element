@@ -116,7 +116,8 @@ class IChipGroup<T> extends StatelessWidget {
               ),
             ),
           if (wrap)
-            Wrap(spacing: 8, children: chips)
+            // Every chip has a tap target of 48 around it: with 44 of them drawn the gap between two rows is 8 as well.
+            Wrap(spacing: 8, runSpacing: size == IspaSize.xs || size == IspaSize.sm ? 0 : 4, children: chips)
           else
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,

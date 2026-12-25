@@ -302,6 +302,38 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('the handle stands at the value, from both sides', (tester) async {
+      for (final direction in TextDirection.values) {
+        final changes = <double>[];
+        await pumpIspa(tester, ISlider(value: 25, onChanged: changes.add), textDirection: direction);
+        final rect = tester.getRect(find.byType(ISlider));
+        final x = 12 + (rect.width - 24) / 4;
+        final handle = tester.getRect(find.byType(IspaFocusRing));
+        expect(handle.center.dx, closeTo(direction == TextDirection.ltr ? rect.left + x : rect.right - x, 0.01));
+        await tester.tapAt(handle.center);
+        expect(changes, isEmpty, reason: 'a tap on the handle keeps the value');
+      }
+    });
+
+    testWidgets('says and shows the value the way the app writes it', (tester) async {
+      final semantics = tester.ensureSemantics();
+      const radius = [5, 10, 20];
+      await pumpIspa(
+        tester,
+        ISlider(label: 'Radius', value: 1, max: 2, onChanged: (_) {}, format: (value) => '${radius[value.round()]} km'),
+      );
+      expect(
+        tester.getSemantics(find.byType(ISlider)),
+        isSemantics(label: 'Radius', value: '10 km', increasedValue: '20 km', decreasedValue: '5 km', isSlider: true),
+      );
+      final gesture = await tester.startGesture(tester.getCenter(find.byType(ISlider)));
+      await gesture.moveBy(const Offset(30, 0));
+      await tester.pump();
+      expect(find.text('10 km'), findsOneWidget);
+      await gesture.up();
+      semantics.dispose();
+    });
+
     testWidgets('a vertical drag scrolls the page, not the value', (tester) async {
       final changes = <double>[];
       await pumpIspa(tester, Column(children: [slider(changes, []), const SizedBox(height: 2000)]));
@@ -347,6 +379,15 @@ void main() {
       await tester.dragFrom(start + const Offset(10, 0), const Offset(200, 0));
       expect(value, 4.5);
       semantics.dispose();
+    });
+
+    testWidgets('more stars than fit get narrower together and still take the tap', (tester) async {
+      final given = <double>[];
+      await pumpIspa(tester, IRate(value: 0, count: 10, onChanged: given.add), size: const Size(320, 640));
+      expect(tester.takeException(), isNull);
+      final rect = tester.getRect(find.byType(IRate));
+      await tester.tapAt(rect.topLeft + Offset(rect.width / 10 * 6.5, 24));
+      expect(given, [7]);
     });
 
     testWidgets('without a handler it is an image of the score', (tester) async {
@@ -405,6 +446,22 @@ void main() {
       IChipOption(value: 2, label: 'Tea'),
       IChipOption(value: 3, label: 'Juice', disabled: true),
     ];
+
+    testWidgets('the gap between two rows is the one between two chips', (tester) async {
+      await pumpIspa(
+        tester,
+        IChipGroup<int>(
+          label: 'Size',
+          options: [for (var i = 0; i < 12; i++) IChipOption(value: i, label: 'Size $i')],
+          value: null,
+          onChanged: (_) {},
+        ),
+      );
+      Rect chip(int i) => tester.getRect(find.ancestor(of: find.text('Size $i'), matching: find.byType(AnimatedContainer)));
+      final below = [for (var i = 1; i < 12; i++) chip(i)].firstWhere((rect) => rect.top > chip(0).top);
+      expect(chip(1).left - chip(0).right, 8);
+      expect(below.top - chip(0).bottom, 8);
+    });
 
     testWidgets('multiple gives the list in the order of the options', (tester) async {
       List<int>? given;

@@ -1,11 +1,14 @@
-import type { ToastAction, ToastVariant } from '@ispa-tech/element-core/toast-queue'
+import type { ToastVariant } from '@ispa-tech/element-core/toast-queue'
 import type { ReactNode } from 'react'
 import { queue, ToastHost, type ToastInsets, type ToastPosition } from '../foundation/toast-host'
 
 /** Text, or a node when the message needs more than text. A screen reader is told the text. */
 export type ToastContent = ReactNode
-/** A text button on a toast. Pressing it runs `onClick` and dismisses the toast. */
-export type MessageAction = Pick<ToastAction, 'label' | 'onClick'>
+/** A text button on a toast. Pressing it runs `onPress` and dismisses the toast. */
+export interface MessageAction {
+  label: string
+  onPress?: () => void
+}
 export interface MessageConfig {
   content: ToastContent
   /** Seconds; 0 keeps the toast. */
@@ -46,7 +49,7 @@ const open =
       duration: config.duration ?? (typeof duration === 'number' ? duration : 3),
       key: config.key,
       onClose: config.onClose ?? (typeof duration === 'function' ? duration : onClose),
-      action: config.action,
+      action: config.action && { label: config.action.label, onClick: config.action.onPress },
     })
     return () => queue.dismiss(id)
   }

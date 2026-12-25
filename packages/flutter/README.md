@@ -117,6 +117,7 @@ final name = await showIspaPanel<String>(
 - Heights are minimums. With large text a control grows and does not cut its text.
 - Selects, dates and times open a sheet from the bottom. A tooltip opens on a long press.
 - `ITable` shows its rows as cards below a width of 600. Pass `layout: ITableLayout.table` to keep the columns and scroll sideways.
+- `ITable`, `IDescriptions`, `ISteps`, `IStatStrip`, `IAttentionStrip`, `IPagination`, `IReadMore`, the cards of an `IRadioGroup` and an `IFormItem` with `horizontal` lay themselves out by the width they get. Flutter cannot tell the natural size of such a widget, so they cannot stand inside an `IntrinsicWidth` or `IntrinsicHeight`, which an `AlertDialog` and a `MenuAnchor` of Material use too. In an `IModal` they can. Every other component stands in both.
 
 ## Components
 

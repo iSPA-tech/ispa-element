@@ -52,8 +52,10 @@ class _IRateState extends State<IRate> {
 
   double get _step => widget.allowHalf ? 0.5 : 1;
 
-  double _at(double dx, double cell) {
-    final width = cell * widget.count;
+  double _at(double dx) {
+    // The stars stand at the start and never take more than a tap target each.
+    final cell = math.min(IspaTheme.of(context).tapTarget, context.size!.width / widget.count);
+    final width = context.size!.width;
     final x = Directionality.of(context) == TextDirection.rtl ? width - dx : dx;
     return ((x / cell / _step).ceil() * _step).clamp(_step, widget.count.toDouble()).toDouble();
   }
@@ -85,27 +87,30 @@ class _IRateState extends State<IRate> {
     String spoken(double value) =>
         texts('ispa.rate.value', '{value} of {count} stars', {'value': formatNumber(value, locale: locale), 'count': widget.count});
 
-    Widget stars(double cell, double drawn) => Row(
+    /// Stars in cells of [cell], which get narrower together where the row has no room for them.
+    Widget stars(double cell) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         for (var i = 0; i < widget.count; i++)
-          SizedBox(
-            width: cell,
-            height: math.max(cell, drawn),
-            child: Center(
-              child: SizedBox.square(
-                dimension: drawn,
-                child: Stack(
-                  children: [
-                    IIcon(IspaIcons.star, size: drawn, color: colors.borderStrong),
-                    ClipRect(
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        widthFactor: ((_preview ?? widget.value) - i).clamp(0, 1).toDouble(),
-                        child: IIcon(IspaIcons.star, size: drawn, color: colors.bandWait),
+          Flexible(
+            child: SizedBox.square(
+              dimension: cell,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: SizedBox.square(
+                  dimension: star,
+                  child: Stack(
+                    children: [
+                      IIcon(IspaIcons.star, size: star, color: colors.borderStrong),
+                      ClipRect(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          widthFactor: ((_preview ?? widget.value) - i).clamp(0, 1).toDouble(),
+                          child: IIcon(IspaIcons.star, size: star, color: colors.bandWait),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -118,14 +123,7 @@ class _IRateState extends State<IRate> {
         container: true,
         image: true,
         label: [?field.label, spoken(widget.value)].join(', '),
-        child: ExcludeSemantics(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final cell = math.min(star + 6, constraints.maxWidth / widget.count);
-              return stars(cell, math.min(star, cell));
-            },
-          ),
-        ),
+        child: ExcludeSemantics(child: stars(star + 6)),
       );
     }
     return Semantics(
@@ -164,32 +162,27 @@ class _IRateState extends State<IRate> {
           focusNode: widget.focusNode,
           includeFocusSemantics: false,
           onShowFocusHighlight: (on) => setState(() => _focused = on),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final cell = math.min(theme.tapTarget, constraints.maxWidth / widget.count);
-              return IspaFocusRing(
-                visible: _focused,
-                radius: theme.radius,
-                gap: 0,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  excludeFromSemantics: true,
-                  onTapUp: (details) {
-                    final score = _at(details.localPosition.dx, cell);
-                    _give(widget.allowClear && score == widget.value ? 0 : score);
-                  },
-                  onHorizontalDragStart: (details) => setState(() => _preview = _at(details.localPosition.dx, cell)),
-                  onHorizontalDragUpdate: (details) => setState(() => _preview = _at(details.localPosition.dx, cell)),
-                  onHorizontalDragEnd: (_) {
-                    final score = _preview;
-                    setState(() => _preview = null);
-                    if (score != null) _give(score);
-                  },
-                  onHorizontalDragCancel: () => setState(() => _preview = null),
-                  child: ExcludeSemantics(child: stars(cell, math.min(star, cell))),
-                ),
-              );
-            },
+          child: IspaFocusRing(
+            visible: _focused,
+            radius: theme.radius,
+            gap: 0,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onTapUp: (details) {
+                final score = _at(details.localPosition.dx);
+                _give(widget.allowClear && score == widget.value ? 0 : score);
+              },
+              onHorizontalDragStart: (details) => setState(() => _preview = _at(details.localPosition.dx)),
+              onHorizontalDragUpdate: (details) => setState(() => _preview = _at(details.localPosition.dx)),
+              onHorizontalDragEnd: (_) {
+                final score = _preview;
+                setState(() => _preview = null);
+                if (score != null) _give(score);
+              },
+              onHorizontalDragCancel: () => setState(() => _preview = null),
+              child: ExcludeSemantics(child: stars(theme.tapTarget)),
+            ),
           ),
         ),
       ),

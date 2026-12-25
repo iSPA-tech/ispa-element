@@ -210,6 +210,16 @@ describe('ISlider', () => {
     expect(change).toHaveBeenLastCalledWith(5)
     expect(screen.getByLabelText('Discount')).toHaveAccessibilityValue({ now: 5, text: '5' })
   })
+
+  it('says and shows the value the way the app writes it', async () => {
+    const gesture = gestures()
+    await show(<ISlider label="Radius" defaultValue={1} max={2} format={(value) => `${[5, 10, 20][value]} km`} testID="slider" />)
+    expect(screen.getByTestId('slider')).toHaveAccessibilityValue({ now: 1, text: '10 km' })
+    await fireEvent(screen.getByTestId('slider'), 'layout', layout(224))
+    await gesture.grant(112)
+    await gesture.move(100)
+    expect(screen.getByText('20 km', { includeHiddenElements: true })).toBeTruthy()
+  })
 })
 
 describe('ISegmented', () => {

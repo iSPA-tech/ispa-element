@@ -21,6 +21,8 @@ export interface ISliderProps {
   step?: number
   disabled?: boolean
   label?: string
+  /** How the value is written in the bubble and read by a screen reader, such as `(v) => `${v} km``. Left out, the number is written. */
+  format?: (value: number) => string
   status?: IspaStatus
   style?: StyleProp<ViewStyle>
   testID?: string
@@ -34,7 +36,7 @@ const HANDLE = 24
  *
  * Contract: packages/contracts/components/slider.md
  */
-export function ISlider({ ref, value, defaultValue = 0, onChange, onChangeEnd, min = 0, max = 100, step = 1, disabled = false, label, status, style, testID }: ISliderProps) {
+export function ISlider({ ref, value, defaultValue = 0, onChange, onChangeEnd, min = 0, max = 100, step = 1, disabled = false, label, format, status, style, testID }: ISliderProps) {
   const { theme, locale } = useIspaConfig()
   const c = theme.colors
   const field = useField({ label, status })
@@ -46,7 +48,7 @@ export function ISlider({ ref, value, defaultValue = 0, onChange, onChangeEnd, m
   // A value outside the range shows at the nearest end.
   const shown = Math.min(max, Math.max(min, own))
   const percent = `${ratioOf(shown, min, max) * 100}%` as const
-  const text = new Intl.NumberFormat(locale, { maximumFractionDigits: 10 }).format(shown)
+  const text = format?.(shown) ?? new Intl.NumberFormat(locale, { maximumFractionDigits: 10 }).format(shown)
 
   const moveTo = (x: number) => {
     let ratio = (x - HANDLE / 2) / (width - HANDLE)

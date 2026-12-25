@@ -341,7 +341,7 @@ class _ToastCardState extends State<_ToastCard> with SingleTickerProviderStateMi
                         variant: IButtonVariant.link,
                         size: IspaSize.sm,
                         onPressed: () {
-                          action.onClick?.call();
+                          action.onPressed?.call();
                           widget.queue.dismiss(_id);
                         },
                         child: Text(action.label),

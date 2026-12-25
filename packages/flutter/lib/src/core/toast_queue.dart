@@ -11,13 +11,13 @@ enum ToastHold { pointer, focus }
 /// A text button on a toast.
 class ToastAction {
   /// A button with a [label].
-  const ToastAction({required this.label, this.onClick});
+  const ToastAction({required this.label, this.onPressed});
 
   /// The text of the button.
   final String label;
 
-  /// Runs when it is activated.
-  final void Function()? onClick;
+  /// Runs on a press. The toast then leaves.
+  final void Function()? onPressed;
 }
 
 /// Seconds a toast with an action stays at least, so there is time to reach the button. A sticky toast (0) stays sticky.

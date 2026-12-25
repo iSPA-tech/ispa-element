@@ -62,7 +62,7 @@ function Messages() {
     <Row>
       <IButton onPress={() => toast.success('Order saved')}>Saved</IButton>
       <IButton onPress={() => toast.error('The payment could not be taken', 8)}>Error</IButton>
-      <IButton onPress={() => toast.info({ content: 'Product archived', action: { label: 'Undo', onClick: () => {} } })}>With undo</IButton>
+      <IButton onPress={() => toast.info({ content: 'Product archived', action: { label: 'Undo', onPress: () => {} } })}>With undo</IButton>
       <IButton onPress={() => toast.promise(wait(2000).then(() => 24), { loading: 'Importing products', success: (count) => `${count} products imported`, error: 'The import failed' })}>
         Import
       </IButton>

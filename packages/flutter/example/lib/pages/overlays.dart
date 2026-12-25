@@ -141,7 +141,7 @@ class _Messages extends StatelessWidget {
       IButton(
         onPressed: () => IToast.of(context).info(
           'Product archived',
-          action: ToastAction(label: 'Undo', onClick: () {}),
+          action: ToastAction(label: 'Undo', onPressed: () {}),
         ),
         child: const Text('With undo'),
       ),

@@ -184,6 +184,30 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('the end of a card head takes what it needs, at most 55%, and the title the rest', (tester) async {
+      Widget card(double extra) => ICard(
+        size: IspaDensity.small,
+        title: const Text('Delivery address of the customer and of the shop'),
+        extra: SizedBox(key: const Key('extra'), width: extra, height: 20),
+        child: const SizedBox(),
+      );
+      for (final direction in TextDirection.values) {
+        await pumpIspa(tester, card(60), textDirection: direction);
+        final frame = tester.getRect(find.byType(ICard)).deflate(12);
+        final extra = tester.getRect(find.byKey(const Key('extra')));
+        final title = tester.getRect(find.textContaining('Delivery'));
+        expect(extra.width, 60);
+        if (direction == TextDirection.ltr) {
+          expect((title.left, title.right, extra.right), (frame.left, extra.left - 16, frame.right));
+        } else {
+          expect((title.right, title.left, extra.left), (frame.right, extra.right + 16, frame.left));
+        }
+        expect(extra.center.dy, title.center.dy);
+        await pumpIspa(tester, card(900), textDirection: direction);
+        expect(tester.getSize(find.byKey(const Key('extra'))).width, closeTo(frame.width * 0.55, 0.01));
+      }
+    });
+
     testWidgets('card accessible', (tester) async {
       await expectAccessible(
         tester,

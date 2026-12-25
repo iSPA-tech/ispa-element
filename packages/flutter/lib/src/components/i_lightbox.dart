@@ -5,8 +5,10 @@ import '../core/numbers.dart';
 import '../foundation/icon.dart';
 import '../foundation/overlay.dart';
 import '../foundation/pressable.dart';
+import '../foundation/ring.dart';
 import '../foundation/size.dart';
 import '../theme/theme.dart';
+import 'i_spin.dart';
 
 /// One picture of a lightbox.
 @immutable
@@ -170,6 +172,14 @@ class _ILightboxState extends State<ILightbox> with SingleTickerProviderStateMix
                         image: picture.image,
                         fit: BoxFit.contain,
                         semanticLabel: picture.alt,
+                        frameBuilder: (_, child, frame, atOnce) => atOnce || frame != null
+                            ? child
+                            : const Center(
+                                child: ISpin(
+                                  size: IspaSize.lg,
+                                  indicator: IspaRing(size: 32, color: _white),
+                                ),
+                              ),
                         errorBuilder: (context, _, _) => Center(
                           child: IIcon(IspaIcons.image, size: 48, color: _white, label: picture.alt),
                         ),

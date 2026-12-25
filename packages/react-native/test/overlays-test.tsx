@@ -201,6 +201,20 @@ describe('ILightbox', () => {
     expect(closed).toHaveBeenCalled()
   })
 
+  it('shows that a picture is loading, then the picture, or that it failed', async () => {
+    await show(<ILightbox items={items.slice(0, 1)} index={0} />)
+    const picture = () => screen.getByTestId('ispa-lightbox-picture', { includeHiddenElements: true })
+    const loading = () => screen.queryByTestId('ispa-lightbox-loading', { includeHiddenElements: true })
+    const failed = () => screen.queryByTestId('ispa-lightbox-failed', { includeHiddenElements: true })
+    expect(loading()).toBeTruthy()
+    await fireEvent(picture(), 'load')
+    expect(loading()).toBeNull()
+    expect(failed()).toBeNull()
+    await fireEvent(picture(), 'error')
+    expect(loading()).toBeNull()
+    expect(failed()).toBeTruthy()
+  })
+
   it('is readable', async () => {
     jest.useRealTimers()
     await expectAccessible(<ILightbox items={items} index={0} />)
@@ -221,7 +235,7 @@ describe('toast', () => {
     await tick(3000)
     await tick()
     expect(screen.queryByText('Saved')).toBeNull()
-    await act(async () => void toast.info({ content: 'Archived', action: { label: 'Undo', onClick: undo } }))
+    await act(async () => void toast.info({ content: 'Archived', action: { label: 'Undo', onPress: undo } }))
     await press('Undo')
     await tick()
     expect(undo).toHaveBeenCalled()

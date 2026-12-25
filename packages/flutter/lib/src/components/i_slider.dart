@@ -19,6 +19,7 @@ class ISlider extends StatefulWidget {
     this.max = 100,
     this.step = 1,
     this.label,
+    this.format,
     this.focusNode,
   });
 
@@ -34,6 +35,9 @@ class ISlider extends StatefulWidget {
   final double max;
   final double step;
   final String? label;
+
+  /// How the value is written in the bubble and read by a screen reader, such as `(v) => '${v.round()} km'`. Null writes the number.
+  final String Function(double value)? format;
   final FocusNode? focusNode;
 
   @override
@@ -57,7 +61,9 @@ class _ISliderState extends State<ISlider> {
     return true;
   }
 
-  void _at(double dx, double width) {
+  void _at(double dx) {
+    // The render object of the state is the slider itself, as wide as its rail with half a handle on both sides.
+    final width = context.size!.width;
     var ratio = (dx - _handle / 2) / (width - _handle);
     if (Directionality.of(context) == TextDirection.rtl) ratio = 1 - ratio;
     _give(valueAtRatio(ratio, widget.min, widget.max, widget.step).toDouble());
@@ -87,7 +93,7 @@ class _ISliderState extends State<ISlider> {
     final enabled = widget.onChanged != null;
     final locale = IspaTheme.localeOf(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    String text(double value) => formatNumber(value, locale: locale);
+    String text(double value) => widget.format?.call(value) ?? formatNumber(value, locale: locale);
     final ratio = ratioOf(_shown, widget.min, widget.max).toDouble();
     final fill = enabled ? colors.primary : colors.borderStrong;
 
@@ -124,90 +130,92 @@ class _ISliderState extends State<ISlider> {
           focusNode: widget.focusNode,
           includeFocusSemantics: false,
           onShowFocusHighlight: (on) => setState(() => _focused = on),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final width = constraints.hasBoundedWidth ? constraints.maxWidth : 240.0;
-              final x = _handle / 2 + ratio * (width - _handle);
-              return GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                excludeFromSemantics: true,
-                onTapUp: !enabled
-                    ? null
-                    : (details) {
-                        _at(details.localPosition.dx, width);
-                        _end();
-                      },
-                onHorizontalDragStart: !enabled
-                    ? null
-                    : (details) {
-                        setState(() => _dragging = true);
-                        _at(details.localPosition.dx, width);
-                      },
-                onHorizontalDragUpdate: !enabled ? null : (details) => _at(details.localPosition.dx, width),
-                onHorizontalDragEnd: !enabled ? null : (_) => _end(),
-                onHorizontalDragCancel: !enabled ? null : () => setState(() => _dragging = false),
-                child: SizedBox(
-                  width: width,
-                  height: theme.tapTarget,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      PositionedDirectional(
-                        start: _handle / 2,
-                        end: _handle / 2,
-                        top: theme.tapTarget / 2 - 3,
-                        height: 6,
-                        child: _bar(colors.border),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTapUp: !enabled
+                ? null
+                : (details) {
+                    _at(details.localPosition.dx);
+                    _end();
+                  },
+            onHorizontalDragStart: !enabled
+                ? null
+                : (details) {
+                    setState(() => _dragging = true);
+                    _at(details.localPosition.dx);
+                  },
+            onHorizontalDragUpdate: !enabled ? null : (details) => _at(details.localPosition.dx),
+            onHorizontalDragEnd: !enabled ? null : (_) => _end(),
+            onHorizontalDragCancel: !enabled ? null : () => setState(() => _dragging = false),
+            child: LimitedBox(
+              maxWidth: 240,
+              child: SizedBox(
+                width: double.infinity,
+                height: theme.tapTarget,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    PositionedDirectional(
+                      start: _handle / 2,
+                      end: _handle / 2,
+                      top: theme.tapTarget / 2 - 3,
+                      height: 6,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          _bar(colors.border),
+                          FractionallySizedBox(alignment: AlignmentDirectional.centerStart, widthFactor: ratio, child: _bar(fill)),
+                        ],
                       ),
-                      PositionedDirectional(
-                        start: _handle / 2,
-                        width: x - _handle / 2,
-                        top: theme.tapTarget / 2 - 3,
-                        height: 6,
-                        child: _bar(fill),
-                      ),
-                      PositionedDirectional(
-                        start: x - _handle / 2,
-                        top: (theme.tapTarget - _handle) / 2,
-                        width: _handle,
-                        height: _handle,
-                        child: IspaFocusRing(
-                          visible: _focused,
-                          radius: _handle / 2,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: colors.surface,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: fill, width: 3),
-                            ),
-                          ),
-                        ),
-                      ),
-                      // The bubble with the value, over the handle while it is dragged or has the focus of a keyboard.
-                      if (enabled && (_dragging || _focused))
-                        PositionedDirectional(
-                          start: x - 60,
-                          width: 120,
-                          bottom: theme.tapTarget - 4,
-                          child: IgnorePointer(
-                            child: ExcludeSemantics(
-                              child: Center(
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(color: colors.ink, borderRadius: BorderRadius.circular(6)),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                    child: Text(text(_shown), style: theme.text(13, color: colors.surface, tabular: true)),
-                                  ),
+                    ),
+                    Align(
+                      alignment: AlignmentDirectional(ratio * 2 - 1, 0),
+                      child: SizedBox.square(
+                        dimension: _handle,
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          fit: StackFit.expand,
+                          children: [
+                            IspaFocusRing(
+                              visible: _focused,
+                              radius: _handle / 2,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: colors.surface,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: fill, width: 3),
                                 ),
                               ),
                             ),
-                          ),
+                            // The bubble with the value, over the handle while it is dragged or has the focus of a keyboard.
+                            if (enabled && (_dragging || _focused))
+                              Positioned(
+                                left: _handle / 2 - 60,
+                                width: 120,
+                                bottom: theme.tapTarget / 2 + 8,
+                                child: IgnorePointer(
+                                  child: ExcludeSemantics(
+                                    child: Center(
+                                      child: DecoratedBox(
+                                        decoration: BoxDecoration(color: colors.ink, borderRadius: BorderRadius.circular(6)),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                          child: Text(text(_shown), style: theme.text(13, color: colors.surface, tabular: true)),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
-                    ],
-                  ),
+                      ),
+                    ),
+                  ],
                 ),
-              );
-            },
+              ),
+            ),
           ),
         ),
       ),

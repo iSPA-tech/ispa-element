@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' show PointerDeviceKind;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:ispa_element/src/components/i_button.dart';
@@ -12,6 +13,7 @@ import 'package:ispa_element/src/components/i_popconfirm.dart';
 import 'package:ispa_element/src/components/i_popover.dart';
 import 'package:ispa_element/src/components/i_toast.dart';
 import 'package:ispa_element/src/components/i_tooltip.dart';
+import 'package:ispa_element/src/foundation/ring.dart';
 
 import 'harness.dart';
 
@@ -52,6 +54,17 @@ Future<void> expectPanel(WidgetTester tester, Widget Function() build, Future<vo
     tester.view.resetViewInsets();
   }
   semantics.dispose();
+}
+
+/// A picture that arrives when the test says so.
+class _SlowPicture extends ImageProvider<_SlowPicture> {
+  final arrives = Completer<ImageInfo>();
+
+  @override
+  Future<_SlowPicture> obtainKey(ImageConfiguration configuration) => SynchronousFuture(this);
+
+  @override
+  ImageStreamCompleter loadImage(_SlowPicture key, ImageDecoderCallback decode) => OneFrameImageStreamCompleter(arrives.future);
 }
 
 final _picture = () {
@@ -526,6 +539,13 @@ void main() {
   });
 
   group('ILightbox', () {
+    /// Loads the picture first, so that the ring of a loading one does not turn for ever.
+    Future<void> decode(WidgetTester tester) => tester.runAsync(() {
+      final loaded = Completer<void>();
+      _picture.resolve(ImageConfiguration.empty).addListener(ImageStreamListener((_, _) => loaded.isCompleted ? null : loaded.complete()));
+      return loaded.future;
+    });
+
     final images = [
       ILightboxImage(image: _picture, alt: 'One', caption: 'First'),
       ILightboxImage(image: _picture, alt: 'Two'),
@@ -534,6 +554,7 @@ void main() {
     Widget build() => opener((context) => ILightbox.show(context, images: images));
 
     testWidgets('swipes and wraps, zooms without paging, closes by dragging down', (tester) async {
+      await decode(tester);
       await pumpIspa(tester, build());
       await tapOpen(tester);
       expect(find.text('1 of 3'), findsOneWidget);
@@ -567,8 +588,51 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('shows that a picture is loading, then the picture, or that it failed', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final slow = _SlowPicture();
+      await pumpIspa(
+        tester,
+        opener(
+          (context) => ILightbox.show(
+            context,
+            images: [ILightboxImage(image: slow, alt: 'Slow')],
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(IspaRing), findsOneWidget);
+      expect(find.bySemanticsLabel('Loading'), findsOneWidget);
+      slow.arrives.complete(ImageInfo(image: (await tester.runAsync(() => createTestImage(width: 4, height: 4)))!));
+      await tester.pumpAndSettle();
+      expect(find.byType(IspaRing), findsNothing);
+      await tester.tap(find.bySemanticsLabel('Close').last);
+      await tester.pumpAndSettle();
+
+      final broken = _SlowPicture();
+      await pumpIspa(
+        tester,
+        opener(
+          (context) => ILightbox.show(
+            context,
+            images: [ILightboxImage(image: broken, alt: 'Broken')],
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pump();
+      broken.arrives.completeError('gone');
+      await tester.pumpAndSettle();
+      expect(find.byType(IspaRing), findsNothing);
+      expect(find.bySemanticsLabel('Broken'), findsWidgets);
+      semantics.dispose();
+    });
+
     testWidgets('previous and next on a wide screen, arrow keys and the close button', (tester) async {
       final semantics = tester.ensureSemantics();
+      await decode(tester);
       await pumpIspa(tester, build(), size: const Size(800, 600));
       await tapOpen(tester);
       await tester.tap(find.bySemanticsLabel('Previous image'));
@@ -584,6 +648,7 @@ void main() {
     });
 
     testWidgets('accessible', (tester) async {
+      await decode(tester);
       // The text lies on black, not on the page behind, which is what the contrast check would read.
       await expectPanel(tester, build, () => tapOpen(tester), contrast: false);
     });
@@ -670,7 +735,7 @@ void main() {
       var undone = 0;
       toast.info(
         'Archived',
-        action: ToastAction(label: 'Undo', onClick: () => undone++),
+        action: ToastAction(label: 'Undo', onPressed: () => undone++),
       );
       await tester.pumpAndSettle();
       await tester.pump(const Duration(seconds: 5));

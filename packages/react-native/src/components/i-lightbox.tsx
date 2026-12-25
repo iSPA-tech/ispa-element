@@ -1,13 +1,15 @@
 import { nextZoom, swipeDirection, wrapIndex } from '@ispa-tech/element-core/lightbox'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Animated, I18nManager, Image, PanResponder, ScrollView, Text, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react'
+import { Animated, I18nManager, Image, PanResponder, ScrollView, StyleSheet, Text, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
 import { announce } from '../foundation/announce'
 import { useValue } from '../foundation/field'
+import { IIcon } from '../foundation/icon'
 import { icons, type IspaIconData } from '../foundation/icons'
 import { useInsets } from '../foundation/insets'
 import { curveOf } from '../foundation/motion'
 import { Panel } from '../foundation/panel'
+import { Ring } from '../foundation/ring'
 import { IconButton, Touch } from '../foundation/touch'
 import { textStyle } from '../theme/theme'
 
@@ -97,6 +99,28 @@ export function ILightbox({ items, columns = 3, ratio = '4/3', index, onIndexCha
         <Panel open={open} side="center" onClose={() => show(null)} onClosed={onClose} label={items[shown]?.caption || items[shown]?.alt}>
           <Viewer items={items} index={shown} onIndex={show} />
         </Panel>
+      )}
+    </>
+  )
+}
+
+/** One picture, with the ring while it loads and a sign when it cannot be shown. */
+function Picture({ src, style, testID }: { src: string; style: ComponentProps<typeof Animated.Image>['style']; testID?: string }) {
+  const [state, setState] = useState<'loading' | 'shown' | 'failed'>('loading')
+  return (
+    <>
+      <Animated.Image
+        source={{ uri: src }}
+        resizeMode="contain"
+        onLoad={() => setState('shown')}
+        onError={() => setState('failed')}
+        style={style}
+        testID={testID && `${testID}-picture`}
+      />
+      {state !== 'shown' && (
+        <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]} testID={testID && `${testID}-${state}`}>
+          {state === 'loading' ? <Ring size={32} color={WHITE} /> : <IIcon icon={icons.image} size={48} color={WHITE} />}
+        </View>
       )}
     </>
   )
@@ -276,10 +300,10 @@ function Viewer({ items, index, onIndex }: { items: ILightboxItem[]; index: numb
                   key={page + offset}
                   style={{ position: 'absolute', width: stage.width, height: stage.height, transform: [{ translateX: Animated.add(move.page, offset * ahead * stage.width) }] }}
                 >
-                  <Animated.Image
-                    source={{ uri: items[wrapIndex(page + offset, total)]!.src }}
-                    resizeMode="contain"
+                  <Picture
+                    src={items[wrapIndex(page + offset, total)]!.src}
                     style={{ width: stage.width, height: stage.height, transform: offset ? [] : [{ translateX: move.x }, { translateY: move.y }, { scale: move.scale }] }}
+                    testID={offset ? undefined : 'ispa-lightbox'}
                   />
                 </Animated.View>
               ))}
