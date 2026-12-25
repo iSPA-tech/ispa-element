@@ -4,12 +4,12 @@ const items = (page: Page) => page.locator('section').first().locator('td')
 const lefts = (page: Page) => items(page).evaluateAll((els) => new Set(els.map((el) => Math.round(el.getBoundingClientRect().x))).size)
 
 export const gateActions: Array<(page: Page) => Promise<void>> = [
-  // The page writes three columns; on a phone they stand under each other, each as wide as the list.
+  // The page writes three columns; on a phone they stand under each other, each as wide as the list. A component hears of the new width a moment later.
   async (page) => {
     await page.setViewportSize({ width: 1280, height: 800 })
-    expect(await lefts(page)).toBe(3)
+    await expect.poll(() => lefts(page)).toBe(3)
     await page.setViewportSize({ width: 400, height: 800 })
-    expect(await lefts(page)).toBe(1)
+    await expect.poll(() => lefts(page)).toBe(1)
     const [item, list] = [(await items(page).first().boundingBox())!, (await page.locator('.ispa-descriptions').first().boundingBox())!]
     expect(item.width).toBe(list.width)
     // With borders each label stands beside its value.

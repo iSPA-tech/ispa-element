@@ -51,6 +51,8 @@ export async function openExample(page: Page, example: string, theme: 'light' | 
   await page.waitForFunction(() => [...document.querySelectorAll('.i-chart')].every((el) => el.childElementCount > 0), null, {
     timeout: 10_000,
   })
+  // A Svelte component loads the script of its tag once it is on the page: before that the tag has no tab stops and no roles.
+  if (adapter === 'svelte') await page.waitForFunction(() => !document.querySelector('[data-example-root] :not(:defined)'), null, { timeout: 10_000 })
   return errors
 }
 
@@ -232,6 +234,8 @@ export async function checkHostile(page: Page, example: string, theme: 'light' |
         image.loading = 'eager'
         if (!image.complete) await new Promise((done) => ['load', 'error'].forEach((name) => image.addEventListener(name, done, { once: true })))
       }
+      // A QR code on a page for Shopify is drawn by a script that loads when the code comes near the screen.
+      for (const code of targets.flatMap((el) => [...el.querySelectorAll('ispa-qr-code[data-script]')])) while (!code.querySelector('svg')) await new Promise(requestAnimationFrame)
       const sizes = targets.map((el) => [el.offsetWidth, el.offsetHeight])
       let [x, y, row] = [16, 16, 0]
       targets.forEach((el, i) => {
