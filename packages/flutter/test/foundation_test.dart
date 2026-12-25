@@ -206,6 +206,26 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('a message of a validator is not a part of the name of its field', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final form = GlobalKey<FormState>();
+      await pumpIspa(
+        tester,
+        Form(
+          key: form,
+          child: IFormItem(label: 'Email', extra: 'For the receipt', validator: () => 'Enter an address', child: const IInput()),
+        ),
+      );
+      form.currentState!.validate();
+      await tester.pump();
+      final field = tester.getSemantics(find.byType(EditableText)).getSemanticsData();
+      expect(field.label, 'Email');
+      expect(field.hint, 'Enter an address. For the receipt');
+      expect(field.flagsCollection.isLiveRegion, isFalse, reason: 'the field is not read again with every letter');
+      expect(tester.getSemantics(find.text('Enter an address')), isSemantics(label: 'Enter an address', isLiveRegion: true));
+      semantics.dispose();
+    });
+
     testWidgets(
       'a tap focuses it, a long press selects a word and brings handles and the menu',
       (tester) async {

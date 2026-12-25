@@ -75,10 +75,14 @@ class _IFormItemState extends State<IFormItem> {
     return FormField<void>(
       validator: (_) => _given(widget.validator?.call()),
       // The field keeps the message of the last check. The value can be right since then, so the message is asked for again.
-      builder: (field) => _item(
-        context,
-        _given(widget.error) ?? (field.hasError ? _given(widget.validator?.call()) : null),
-        onChanged: () => field.didChange(null),
+      builder: (field) => Semantics(
+        // The form field around this marks an error for a screen reader, which would join the control and its message into one.
+        explicitChildNodes: true,
+        child: _item(
+          context,
+          _given(widget.error) ?? (field.hasError ? _given(widget.validator?.call()) : null),
+          onChanged: () => field.didChange(null),
+        ),
       ),
     );
   }
