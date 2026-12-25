@@ -1,4 +1,5 @@
 import { act, fireEvent, screen } from '@testing-library/react-native'
+import { Platform } from 'react-native'
 import { IEditableText } from '../src/components/i-editable-text'
 import { IFormItem } from '../src/components/i-form-item'
 import { IInputNumber } from '../src/components/i-input-number'
@@ -12,6 +13,15 @@ const cities = [
 ]
 
 afterEach(() => jest.useRealTimers())
+
+describe('selected text', () => {
+  it('can be read on Android, which paints the selection colour as it is', async () => {
+    const system = jest.replaceProperty(Platform, 'OS', 'android')
+    await show(<ITextarea defaultValue="Hello" aria-label="Note" />)
+    expect(screen.getByDisplayValue('Hello').props.selectionColor).toMatch(/^#[0-9a-f]{6}47$/i)
+    system.restore()
+  })
+})
 
 describe('IEditableText', () => {
   it('saves a changed text, keeps the field open on an error, and cancels', async () => {

@@ -1,7 +1,7 @@
 import { useImperativeHandle, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react'
 import { Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
-import { FieldBox, useField, useValue } from '../foundation/field'
+import { caretColors, FieldBox, useField, useValue } from '../foundation/field'
 import { IconContext } from '../foundation/icon'
 import { icons } from '../foundation/icons'
 import { SIZES, type IspaSize, type IspaStatus } from '../foundation/size'
@@ -100,8 +100,7 @@ export function IInput({
         autoCapitalize={password ? 'none' : rest.autoCapitalize}
         returnKeyType={search ? 'search' : rest.returnKeyType}
         placeholderTextColor={theme.colors.inkFaint}
-        selectionColor={theme.colors.primary}
-        cursorColor={theme.colors.primaryInk}
+        {...caretColors(theme)}
         onFocus={(event) => (setFocused(true), onFocus?.(event))}
         onBlur={(event) => (setFocused(false), onBlur?.(event))}
         onSubmitEditing={(event) => {

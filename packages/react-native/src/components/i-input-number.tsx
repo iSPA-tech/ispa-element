@@ -2,7 +2,7 @@ import { parseNumberText, plainNumber, settledNumber, stepNumber, toNumberValue,
 import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import { TextInput, useWindowDimensions, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
-import { FieldBox, useField } from '../foundation/field'
+import { caretColors, FieldBox, useField } from '../foundation/field'
 import { IconContext, IIcon } from '../foundation/icon'
 import { icons } from '../foundation/icons'
 import { SIZES, type IspaSize, type IspaStatus } from '../foundation/size'
@@ -183,8 +183,7 @@ export function IInputNumber({
             value={text}
             editable={editable}
             placeholderTextColor={theme.colors.inkFaint}
-            selectionColor={theme.colors.primary}
-            cursorColor={theme.colors.primaryInk}
+            {...caretColors(theme)}
             onChangeText={(typed) => {
               const next = typedNumber(typed, limits, read)
               update(next === undefined ? current : next, { draft: typed })

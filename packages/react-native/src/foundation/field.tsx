@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import { StyleSheet, View, type AccessibilityState, type StyleProp, type ViewStyle } from 'react-native'
+import { Platform, StyleSheet, View, type AccessibilityState, type StyleProp, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
+import { fade } from '../theme/color'
 import { textStyle, type IspaTheme } from '../theme/theme'
 import { IconContext } from './icon'
 import { icons } from './icons'
@@ -20,6 +21,13 @@ export interface FieldContextValue {
 
 /** What a form item tells the control inside it. `null` shields what is inside a component (the search field of a list) from the item around it. */
 export const FieldContext = createContext<FieldContextValue | null>(null)
+
+/** The colours of the caret and of the selected text of a `TextInput`. iOS fades the selection itself; Android paints the colour that it gets. */
+export const caretColors = ({ colors }: IspaTheme) => ({
+  selectionColor: Platform.OS === 'android' ? fade(colors.primaryInk, 0.28) : colors.primaryInk,
+  cursorColor: colors.primaryInk,
+  selectionHandleColor: colors.primaryInk,
+})
 
 /** The state and the semantics of a field: its own values first, then those of the form item around it. */
 export function useField(own: { label?: string; status?: IspaStatus }) {

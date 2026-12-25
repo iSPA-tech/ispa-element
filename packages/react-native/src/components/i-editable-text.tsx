@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AccessibilityInfo, AppState, Text, TextInput, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
 import { announce } from '../foundation/announce'
-import { FieldBox, useValue } from '../foundation/field'
+import { caretColors, FieldBox, useValue } from '../foundation/field'
 import { IIcon } from '../foundation/icon'
 import { icons } from '../foundation/icons'
 import { Ring } from '../foundation/ring'
@@ -211,8 +211,7 @@ export function IEditableText({
               editable={!saving}
               placeholder={placeholder || undefined}
               placeholderTextColor={theme.colors.inkFaint}
-              selectionColor={theme.colors.primary}
-              cursorColor={theme.colors.primaryInk}
+              {...caretColors(theme)}
               returnKeyType="done"
               submitBehavior="submit"
               onSubmitEditing={() => commit()}

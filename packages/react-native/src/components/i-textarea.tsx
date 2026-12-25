@@ -1,7 +1,7 @@
 import { useState, type Ref } from 'react'
 import { Text, TextInput, useWindowDimensions, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
-import { FieldBox, useField, useValue } from '../foundation/field'
+import { caretColors, FieldBox, useField, useValue } from '../foundation/field'
 import { SIZES, type IspaSize, type IspaStatus } from '../foundation/size'
 import { countText } from '../intl'
 import { textStyle } from '../theme/theme'
@@ -61,8 +61,7 @@ export function ITextarea({
           maxLength={maxLength}
           editable={!disabled && !readOnly}
           placeholderTextColor={theme.colors.inkFaint}
-          selectionColor={theme.colors.primary}
-          cursorColor={theme.colors.primaryInk}
+          {...caretColors(theme)}
           onFocus={(event) => (setFocused(true), onFocus?.(event))}
           onBlur={(event) => (setFocused(false), onBlur?.(event))}
           onKeyPress={(event) => {

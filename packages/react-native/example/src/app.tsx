@@ -1,7 +1,7 @@
 import { IButton, icons, IIcon, IspaProvider, IToaster, useIspaConfig } from '@ispa-tech/element-react-native'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect, useState, type ReactNode } from 'react'
-import { BackHandler, KeyboardAvoidingView, Platform, ScrollView, Text, useColorScheme, View } from 'react-native'
+import { BackHandler, KeyboardAvoidingView, ScrollView, Text, useColorScheme, View } from 'react-native'
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { GalleryList } from './gallery'
 import { pages } from './pages'
@@ -40,7 +40,7 @@ export function App() {
             </View>
           </Page>
         ) : (
-          <Page title={page} onBack={() => setPage(null)}>
+          <Page key={page} title={page} onBack={() => setPage(null)}>
             <GalleryList entries={pages[page]!} />
           </Page>
         )}
@@ -54,7 +54,7 @@ function Page({ title, onBack, children }: { title: string; onBack?: () => void;
   const { theme } = useIspaConfig()
   const insets = useSafeAreaInsets()
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: theme.colors.bg, paddingTop: insets.top }}>
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: theme.colors.bg, paddingTop: insets.top }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 56, paddingStart: onBack ? 8 : 16, paddingEnd: 16 }}>
         {onBack && <IButton variant="ghost" shape="circle" accessibilityLabel="Back" onPress={onBack} icon={<IIcon icon={icons.chevronLeft} size={24} />} />}
         <Text accessibilityRole="header" style={{ flex: 1, fontSize: 22, fontWeight: '600', color: theme.colors.ink }}>
