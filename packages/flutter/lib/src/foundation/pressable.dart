@@ -247,12 +247,16 @@ class IspaIconButton extends StatelessWidget {
     this.color,
     this.tapTarget,
     this.canRequestFocus = true,
+    this.toggled,
   });
 
   final Widget icon;
 
   /// What a screen reader says.
   final String label;
+
+  /// On or off, for a button that switches something. It belongs here: around the button it would reach whatever holds the button.
+  final bool? toggled;
   final VoidCallback? onPressed;
   final double size;
   final double iconSize;
@@ -267,6 +271,7 @@ class IspaIconButton extends StatelessWidget {
     return Semantics(
       container: true,
       button: true,
+      toggled: toggled,
       enabled: onPressed != null,
       label: label,
       child: IspaPressable(

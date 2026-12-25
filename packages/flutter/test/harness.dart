@@ -1,3 +1,6 @@
+import 'dart:ui' show CheckedState, Tristate;
+
+import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ispa_element/src/theme/theme.dart';
@@ -83,6 +86,24 @@ Color? fillOf(WidgetTester tester, Finder finder) {
   return boxes.map((box) => box.decoration).whereType<BoxDecoration>().firstOrNull?.color;
 }
 
+/// A state on the wrong node: a phone calls a text field that is on or off a switch, and reads a state without a name to nobody.
+void expectStatesOnControls(WidgetTester tester) {
+  void visit(SemanticsNode node) {
+    final data = node.getSemanticsData();
+    final flags = data.flagsCollection;
+    if (flags.isToggled != Tristate.none || flags.isChecked != CheckedState.none) {
+      expect(flags.isTextField, isFalse, reason: '"${data.label}" is a text field and a switch');
+      expect(data.label, isNotEmpty, reason: 'on or off, but it does not say what: $node');
+    }
+    node.visitChildren((child) {
+      visit(child);
+      return true;
+    });
+  }
+
+  visit(tester.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!);
+}
+
 /// Light and dark, large text on a small phone: no overflow, readable text, targets for a finger that have a name.
 Future<void> expectAccessible(WidgetTester tester, Widget Function() build, {bool tapTargets = true}) async {
   final semantics = tester.ensureSemantics();
@@ -90,6 +111,7 @@ Future<void> expectAccessible(WidgetTester tester, Widget Function() build, {boo
     await pumpIspa(tester, build(), dark: dark, reducedMotion: true);
     await tester.pump(const Duration(milliseconds: 100));
     await expectLater(tester, meetsGuideline(textContrastGuideline));
+    expectStatesOnControls(tester);
     if (tapTargets) {
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));

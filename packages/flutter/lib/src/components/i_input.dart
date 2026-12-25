@@ -201,17 +201,15 @@ class _IInputState extends State<IInput> {
                   ),
                 if (widget.suffix case final suffix?) side(suffix),
                 if (toggles)
-                  Semantics(
+                  IspaIconButton(
+                    icon: IIcon(_visible ? IspaIcons.eye : IspaIcons.eyeOff),
+                    label: texts('ispa.input.show_password', 'Show password'),
                     toggled: _visible,
-                    child: IspaIconButton(
-                      icon: IIcon(_visible ? IspaIcons.eye : IspaIcons.eyeOff),
-                      label: texts('ispa.input.show_password', 'Show password'),
-                      iconSize: size.icon,
-                      size: 32,
-                      tapTarget: Size(size.height.clamp(40, 48), size.height),
-                      canRequestFocus: false,
-                      onPressed: widget.enabled ? () => setState(() => _visible = !_visible) : null,
-                    ),
+                    iconSize: size.icon,
+                    size: 32,
+                    tapTarget: Size(size.height.clamp(40, 48), size.height),
+                    canRequestFocus: false,
+                    onPressed: widget.enabled ? () => setState(() => _visible = !_visible) : null,
                   ),
               ],
             );

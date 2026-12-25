@@ -181,9 +181,16 @@ void main() {
       await pumpIspa(tester, const IInput(label: 'Password', password: true));
       bool hidden() => tester.widget<EditableText>(find.byType(EditableText)).obscureText;
       expect(hidden(), isTrue);
-      await tester.tap(find.bySemanticsLabel('Show password'));
+      final eye = find.bySemanticsLabel('Show password');
+      expect(tester.getSemantics(eye), isSemantics(isButton: true, hasToggledState: true, isToggled: false));
+      await tester.tap(eye);
       await tester.pump();
       expect(hidden(), isFalse);
+      expect(tester.getSemantics(eye), isSemantics(isToggled: true));
+
+      // The state is the one of the button: a phone calls a field that has it a switch.
+      await pumpIspa(tester, const IFormItem(label: 'Password', child: IInput(password: true)));
+      expect(tester.getSemantics(find.byType(EditableText)), isSemantics(isTextField: true, hasToggledState: false));
     });
 
     testWidgets('the form item gives it a name, a message and the error state', (tester) async {

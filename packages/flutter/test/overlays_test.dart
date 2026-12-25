@@ -40,6 +40,7 @@ Future<void> expectPanel(WidgetTester tester, Widget Function() build, Future<vo
     await pumpIspa(tester, build(), dark: dark, reducedMotion: true);
     await open();
     if (contrast) await expectLater(tester, meetsGuideline(textContrastGuideline));
+    expectStatesOnControls(tester);
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     await tester.pumpWidget(const SizedBox());
@@ -579,6 +580,7 @@ void main() {
       expect(find.text('1 of 3'), findsOneWidget, reason: 'a zoomed picture moves, it does not page or close');
 
       final semantics = tester.ensureSemantics();
+      expect(tester.getSemantics(find.bySemanticsLabel('Zoom')), isSemantics(label: 'Zoom', isButton: true, isToggled: true));
       await tester.tap(find.bySemanticsLabel('Zoom'));
       await tester.pumpAndSettle();
       expect(tester.widget<InteractiveViewer>(find.byType(InteractiveViewer)).panEnabled, isFalse);

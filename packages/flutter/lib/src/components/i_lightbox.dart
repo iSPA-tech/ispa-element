@@ -128,9 +128,9 @@ class _ILightboxState extends State<ILightbox> with SingleTickerProviderStateMix
         : _pages.animateToPage(_page + by, duration: duration, curve: IspaTheme.of(context).motion.standardCurve);
   }
 
-  Widget _round(IspaIconData icon, String label, VoidCallback onPressed) => DecoratedBox(
+  Widget _round(IspaIconData icon, String label, VoidCallback onPressed, {bool? toggled}) => DecoratedBox(
     decoration: const BoxDecoration(color: Color(0x80000000), shape: BoxShape.circle),
-    child: IspaIconButton(icon: IIcon(icon), label: label, color: _white, size: 44, iconSize: 24, onPressed: onPressed),
+    child: IspaIconButton(icon: IIcon(icon), label: label, color: _white, size: 44, iconSize: 24, toggled: toggled, onPressed: onPressed),
   );
 
   @override
@@ -239,10 +239,11 @@ class _ILightboxState extends State<ILightbox> with SingleTickerProviderStateMix
                       padding: const EdgeInsets.all(8),
                       child: Row(
                         children: [
-                          Semantics(
-                            container: true,
+                          _round(
+                            _zoomIcon,
+                            texts('ispa.lightbox.zoom', 'Zoom'),
+                            () => _toggleZoom(_stage.center(Offset.zero)),
                             toggled: _zoomed,
-                            child: _round(_zoomIcon, texts('ispa.lightbox.zoom', 'Zoom'), () => _toggleZoom(_stage.center(Offset.zero))),
                           ),
                           const Spacer(),
                           _round(IspaIcons.close, texts('ispa.lightbox.close', 'Close'), () => Navigator.of(context).pop()),
