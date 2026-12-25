@@ -1,0 +1,305 @@
+{
+  "addMonths": [
+    {"args":[{"date":[2026,1,31,0,0,0]},1],"result":{"date":[2026,2,28,0,0,0]}},
+    {"args":[{"date":[2024,2,29,0,0,0]},12],"result":{"date":[2025,2,28,0,0,0]}},
+    {"args":[{"date":[2026,3,15,8,30,0]},-4],"result":{"date":[2025,11,15,8,30,0]}},
+    {"args":[{"date":[2026,12,31,0,0,0]},2],"result":{"date":[2027,2,28,0,0,0]}}
+  ],
+  "isoWeek": [
+    {"args":[{"date":[2026,1,1,0,0,0]}],"result":1},
+    {"args":[{"date":[2026,12,31,0,0,0]}],"result":53},
+    {"args":[{"date":[2027,1,3,0,0,0]}],"result":53},
+    {"args":[{"date":[2024,12,30,0,0,0]}],"result":1},
+    {"args":[{"date":[2026,6,15,0,0,0]}],"result":25}
+  ],
+  "quarterOf": [
+    {"args":[{"date":[2026,1,1,0,0,0]}],"result":1},
+    {"args":[{"date":[2026,6,30,0,0,0]}],"result":2},
+    {"args":[{"date":[2026,12,1,0,0,0]}],"result":4}
+  ],
+  "dayKey": [
+    {"args":[{"date":[2026,2,3,0,0,0]}],"result":"2026-02-03"},
+    {"args":[{"date":[987,11,12,0,0,0]}],"result":"0987-11-12"}
+  ],
+  "monthGrid": [
+    {"args":[2026,2,1],"result":[{"date":[2026,1,26,0,0,0]},{"date":[2026,1,27,0,0,0]},{"date":[2026,1,28,0,0,0]},{"date":[2026,1,29,0,0,0]},{"date":[2026,1,30,0,0,0]},{"date":[2026,1,31,0,0,0]},{"date":[2026,2,1,0,0,0]},{"date":[2026,2,2,0,0,0]},{"date":[2026,2,3,0,0,0]},{"date":[2026,2,4,0,0,0]},{"date":[2026,2,5,0,0,0]},{"date":[2026,2,6,0,0,0]},{"date":[2026,2,7,0,0,0]},{"date":[2026,2,8,0,0,0]},{"date":[2026,2,9,0,0,0]},{"date":[2026,2,10,0,0,0]},{"date":[2026,2,11,0,0,0]},{"date":[2026,2,12,0,0,0]},{"date":[2026,2,13,0,0,0]},{"date":[2026,2,14,0,0,0]},{"date":[2026,2,15,0,0,0]},{"date":[2026,2,16,0,0,0]},{"date":[2026,2,17,0,0,0]},{"date":[2026,2,18,0,0,0]},{"date":[2026,2,19,0,0,0]},{"date":[2026,2,20,0,0,0]},{"date":[2026,2,21,0,0,0]},{"date":[2026,2,22,0,0,0]},{"date":[2026,2,23,0,0,0]},{"date":[2026,2,24,0,0,0]},{"date":[2026,2,25,0,0,0]},{"date":[2026,2,26,0,0,0]},{"date":[2026,2,27,0,0,0]},{"date":[2026,2,28,0,0,0]},{"date":[2026,3,1,0,0,0]},{"date":[2026,3,2,0,0,0]},{"date":[2026,3,3,0,0,0]},{"date":[2026,3,4,0,0,0]},{"date":[2026,3,5,0,0,0]},{"date":[2026,3,6,0,0,0]},{"date":[2026,3,7,0,0,0]},{"date":[2026,3,8,0,0,0]}]},
+    {"args":[2026,2,0],"result":[{"date":[2026,2,1,0,0,0]},{"date":[2026,2,2,0,0,0]},{"date":[2026,2,3,0,0,0]},{"date":[2026,2,4,0,0,0]},{"date":[2026,2,5,0,0,0]},{"date":[2026,2,6,0,0,0]},{"date":[2026,2,7,0,0,0]},{"date":[2026,2,8,0,0,0]},{"date":[2026,2,9,0,0,0]},{"date":[2026,2,10,0,0,0]},{"date":[2026,2,11,0,0,0]},{"date":[2026,2,12,0,0,0]},{"date":[2026,2,13,0,0,0]},{"date":[2026,2,14,0,0,0]},{"date":[2026,2,15,0,0,0]},{"date":[2026,2,16,0,0,0]},{"date":[2026,2,17,0,0,0]},{"date":[2026,2,18,0,0,0]},{"date":[2026,2,19,0,0,0]},{"date":[2026,2,20,0,0,0]},{"date":[2026,2,21,0,0,0]},{"date":[2026,2,22,0,0,0]},{"date":[2026,2,23,0,0,0]},{"date":[2026,2,24,0,0,0]},{"date":[2026,2,25,0,0,0]},{"date":[2026,2,26,0,0,0]},{"date":[2026,2,27,0,0,0]},{"date":[2026,2,28,0,0,0]},{"date":[2026,3,1,0,0,0]},{"date":[2026,3,2,0,0,0]},{"date":[2026,3,3,0,0,0]},{"date":[2026,3,4,0,0,0]},{"date":[2026,3,5,0,0,0]},{"date":[2026,3,6,0,0,0]},{"date":[2026,3,7,0,0,0]},{"date":[2026,3,8,0,0,0]},{"date":[2026,3,9,0,0,0]},{"date":[2026,3,10,0,0,0]},{"date":[2026,3,11,0,0,0]},{"date":[2026,3,12,0,0,0]},{"date":[2026,3,13,0,0,0]},{"date":[2026,3,14,0,0,0]}]},
+    {"args":[2024,9,1],"result":[{"date":[2024,8,26,0,0,0]},{"date":[2024,8,27,0,0,0]},{"date":[2024,8,28,0,0,0]},{"date":[2024,8,29,0,0,0]},{"date":[2024,8,30,0,0,0]},{"date":[2024,8,31,0,0,0]},{"date":[2024,9,1,0,0,0]},{"date":[2024,9,2,0,0,0]},{"date":[2024,9,3,0,0,0]},{"date":[2024,9,4,0,0,0]},{"date":[2024,9,5,0,0,0]},{"date":[2024,9,6,0,0,0]},{"date":[2024,9,7,0,0,0]},{"date":[2024,9,8,0,0,0]},{"date":[2024,9,9,0,0,0]},{"date":[2024,9,10,0,0,0]},{"date":[2024,9,11,0,0,0]},{"date":[2024,9,12,0,0,0]},{"date":[2024,9,13,0,0,0]},{"date":[2024,9,14,0,0,0]},{"date":[2024,9,15,0,0,0]},{"date":[2024,9,16,0,0,0]},{"date":[2024,9,17,0,0,0]},{"date":[2024,9,18,0,0,0]},{"date":[2024,9,19,0,0,0]},{"date":[2024,9,20,0,0,0]},{"date":[2024,9,21,0,0,0]},{"date":[2024,9,22,0,0,0]},{"date":[2024,9,23,0,0,0]},{"date":[2024,9,24,0,0,0]},{"date":[2024,9,25,0,0,0]},{"date":[2024,9,26,0,0,0]},{"date":[2024,9,27,0,0,0]},{"date":[2024,9,28,0,0,0]},{"date":[2024,9,29,0,0,0]},{"date":[2024,9,30,0,0,0]},{"date":[2024,10,1,0,0,0]},{"date":[2024,10,2,0,0,0]},{"date":[2024,10,3,0,0,0]},{"date":[2024,10,4,0,0,0]},{"date":[2024,10,5,0,0,0]},{"date":[2024,10,6,0,0,0]}]},
+    {"args":[2026,12,6],"result":[{"date":[2026,11,28,0,0,0]},{"date":[2026,11,29,0,0,0]},{"date":[2026,11,30,0,0,0]},{"date":[2026,12,1,0,0,0]},{"date":[2026,12,2,0,0,0]},{"date":[2026,12,3,0,0,0]},{"date":[2026,12,4,0,0,0]},{"date":[2026,12,5,0,0,0]},{"date":[2026,12,6,0,0,0]},{"date":[2026,12,7,0,0,0]},{"date":[2026,12,8,0,0,0]},{"date":[2026,12,9,0,0,0]},{"date":[2026,12,10,0,0,0]},{"date":[2026,12,11,0,0,0]},{"date":[2026,12,12,0,0,0]},{"date":[2026,12,13,0,0,0]},{"date":[2026,12,14,0,0,0]},{"date":[2026,12,15,0,0,0]},{"date":[2026,12,16,0,0,0]},{"date":[2026,12,17,0,0,0]},{"date":[2026,12,18,0,0,0]},{"date":[2026,12,19,0,0,0]},{"date":[2026,12,20,0,0,0]},{"date":[2026,12,21,0,0,0]},{"date":[2026,12,22,0,0,0]},{"date":[2026,12,23,0,0,0]},{"date":[2026,12,24,0,0,0]},{"date":[2026,12,25,0,0,0]},{"date":[2026,12,26,0,0,0]},{"date":[2026,12,27,0,0,0]},{"date":[2026,12,28,0,0,0]},{"date":[2026,12,29,0,0,0]},{"date":[2026,12,30,0,0,0]},{"date":[2026,12,31,0,0,0]},{"date":[2027,1,1,0,0,0]},{"date":[2027,1,2,0,0,0]},{"date":[2027,1,3,0,0,0]},{"date":[2027,1,4,0,0,0]},{"date":[2027,1,5,0,0,0]},{"date":[2027,1,6,0,0,0]},{"date":[2027,1,7,0,0,0]},{"date":[2027,1,8,0,0,0]}]}
+  ],
+  "formatDate": [
+    {"args":[{"date":[2026,12,5,14,7,9]},"YYYY-MM-DD","en-US"],"result":"2026-12-05"},
+    {"args":[{"date":[2027,1,1,0,0,0]},"YYYY-MM-DD","en-US"],"result":"2027-01-01"},
+    {"args":[{"date":[2026,12,5,14,7,9]},"DD/MM/YYYY HH:mm","en-US"],"result":"05/12/2026 14:07"},
+    {"args":[{"date":[2027,1,1,0,0,0]},"DD/MM/YYYY HH:mm","en-US"],"result":"01/01/2027 00:00"},
+    {"args":[{"date":[2026,12,5,14,7,9]},"D/M/YY h:mm a","en-US"],"result":"5/12/26 2:07 pm"},
+    {"args":[{"date":[2027,1,1,0,0,0]},"D/M/YY h:mm a","en-US"],"result":"1/1/27 12:00 am"},
+    {"args":[{"date":[2026,12,5,14,7,9]},"hh:mm:ss A","en-US"],"result":"02:07:09 PM"},
+    {"args":[{"date":[2027,1,1,0,0,0]},"hh:mm:ss A","en-US"],"result":"12:00:00 AM"},
+    {"args":[{"date":[2026,12,5,14,7,9]},"[Q]Q YYYY","en-US"],"result":"Q4 2026"},
+    {"args":[{"date":[2027,1,1,0,0,0]},"[Q]Q YYYY","en-US"],"result":"Q1 2027"},
+    {"args":[{"date":[2026,12,5,14,7,9]},"GGGG-[W]WW","en-US"],"result":"2026-W49"},
+    {"args":[{"date":[2027,1,1,0,0,0]},"GGGG-[W]WW","en-US"],"result":"2026-W53"},
+    {"args":[{"date":[2026,12,5,14,7,9]},"H:m:s","en-US"],"result":"14:7:9"},
+    {"args":[{"date":[2027,1,1,0,0,0]},"H:m:s","en-US"],"result":"0:0:0"},
+    {"args":[{"date":[2026,12,5,14,7,9]},"MMMM D, YYYY","en-US"],"result":"December 5, 2026"},
+    {"args":[{"date":[2027,1,1,0,0,0]},"MMMM D, YYYY","en-US"],"result":"January 1, 2027"},
+    {"args":[{"date":[2026,12,5,14,7,9]},"MMM D","en-US"],"result":"Dec 5"},
+    {"args":[{"date":[2027,1,1,0,0,0]},"MMM D","en-US"],"result":"Jan 1"}
+  ],
+  "parseDate": [
+    {"args":["2026-12-05","YYYY-MM-DD",{"date":[2026,7,8,9,10,0]}],"result":{"date":[2026,12,5,0,0,0]}},
+    {"args":["05/12/2026 14:07","DD/MM/YYYY HH:mm",{"date":[2026,7,8,9,10,0]}],"result":{"date":[2026,12,5,14,7,0]}},
+    {"args":["2026-02-31","YYYY-MM-DD",{"date":[2026,7,8,9,10,0]}],"result":null},
+    {"args":["10:75","HH:mm",{"date":[2026,7,8,9,10,0]}],"result":null},
+    {"args":["12:05 am","hh:mm a",{"date":[2026,7,8,9,10,0]}],"result":{"date":[2026,7,8,0,5,0]}},
+    {"args":["12:05 PM","hh:mm A",{"date":[2026,7,8,9,10,0]}],"result":{"date":[2026,7,8,12,5,0]}},
+    {"args":["9:05","H:mm",{"date":[2026,7,8,9,10,0]}],"result":{"date":[2026,7,8,9,5,0]}},
+    {"args":["Q3 2026","[Q]Q YYYY",{"date":[2026,7,8,9,10,0]}],"result":{"date":[2026,7,1,0,0,0]}},
+    {"args":["26.1.2","YY.M.D",{"date":[2026,7,8,9,10,0]}],"result":{"date":[2026,1,2,0,0,0]}},
+    {"args":["","YYYY-MM-DD",{"date":[2026,7,8,9,10,0]}],"result":null},
+    {"args":["2026-12","YYYY-MM",{"date":[2026,7,8,9,10,0]}],"result":{"date":[2026,12,1,0,0,0]}},
+    {"args":["2026","YYYY",{"date":[2026,7,8,9,10,0]}],"result":{"date":[2026,1,1,0,0,0]}},
+    {"args":["December 5","MMMM D",{"date":[2026,7,8,9,10,0]}],"result":null},
+    {"args":[" 2026-12-05 ","YYYY-MM-DD",{"date":[2026,7,8,9,10,0]}],"result":{"date":[2026,12,5,0,0,0]}}
+  ],
+  "countdownParts": [
+    {"args":[183845000,0,["days","hours","minutes","seconds"]],"result":{"done":false,"parts":{"days":2,"hours":3,"minutes":4,"seconds":5}}},
+    {"args":[183845000,0,["hours","minutes"]],"result":{"done":false,"parts":{"hours":51,"minutes":4}}},
+    {"args":[1000,2000,["days","hours"]],"result":{"done":true,"parts":{"days":0,"hours":0}}},
+    {"args":[{"number":"NaN"},0,["minutes"]],"result":{"done":true,"parts":{"minutes":0}}},
+    {"args":[59999,0,["seconds"]],"result":{"done":false,"parts":{"seconds":59}}},
+    {"args":[86400000,0,["seconds","days"]],"result":{"done":false,"parts":{"days":1,"seconds":0}}}
+  ],
+  "toNumberValue": [
+    {"args":[""],"result":null},
+    {"args":[null],"result":null},
+    {"args":["12.5"],"result":12.5},
+    {"args":["abc"],"result":null},
+    {"args":[7],"result":7},
+    {"args":[" 3 "],"result":3}
+  ],
+  "fixNumber": [
+    {"args":[1.005,2],"result":1.01},
+    {"args":[0.30000000000000004,2],"result":0.3},
+    {"args":[-1.5,0],"result":-1},
+    {"args":[2.5,0],"result":3},
+    {"args":[1234.5678,null],"result":1234.5678},
+    {"args":[1e-7,3],"result":0}
+  ],
+  "plainNumber": [
+    {"args":[1,2],"result":"1.00"},
+    {"args":[1.5,null],"result":"1.5"},
+    {"args":[1000000,null],"result":"1000000"},
+    {"args":[0.1,3],"result":"0.100"}
+  ],
+  "parseNumberText": [
+    {"args":["-"],"result":null},
+    {"args":["."],"result":null},
+    {"args":["-.5"],"result":-0.5},
+    {"args":["1."],"result":1},
+    {"args":["1,000"],"result":null},
+    {"args":[" 42 "],"result":42},
+    {"args":[""],"result":null}
+  ],
+  "typedNumber": [
+    {"args":["",{"min":0,"max":100,"precision":null}],"result":null},
+    {"args":["5",{"min":0,"max":100,"precision":null}],"result":5},
+    {"args":["101",{"min":0,"max":100,"precision":null}],"result":{"undefined":true}},
+    {"args":["1.239",{"min":0,"max":100,"precision":2}],"result":1.24},
+    {"args":["x",{"min":0,"max":100,"precision":null}],"result":{"undefined":true}}
+  ],
+  "settledNumber": [
+    {"args":["",4,{"min":0,"max":100,"precision":null}],"result":null},
+    {"args":["500",4,{"min":0,"max":100,"precision":null}],"result":100},
+    {"args":["-5",4,{"min":0,"max":100,"precision":null}],"result":0},
+    {"args":["x",4,{"min":0,"max":100,"precision":null}],"result":4},
+    {"args":["1.005",null,{"min":0,"max":100,"precision":2}],"result":1.01}
+  ],
+  "stepNumber": [
+    {"args":[null,1,1,1,{"min":0,"max":100,"precision":null}],"result":{"value":0,"offset":1}},
+    {"args":[null,-1,1,1,{"min":0,"max":100,"precision":null}],"result":{"value":0,"offset":1}},
+    {"args":[0.1,1,0.2,1,{"min":0,"max":100,"precision":null}],"result":{"value":0.3,"offset":0.2}},
+    {"args":[99,1,5,1,{"min":0,"max":100,"precision":null}],"result":{"value":100,"offset":5}},
+    {"args":[5,1,1,10,{"min":0,"max":100,"precision":null}],"result":{"value":15,"offset":10}},
+    {"args":[null,1,1,1,{"min":-1e+21,"max":1e+21,"precision":null}],"result":{"value":-1e+21,"offset":1}},
+    {"args":[1.25,-1,0.5,1,{"min":0,"max":100,"precision":1}],"result":{"value":0.8,"offset":0.5}}
+  ],
+  "pageCount": [
+    {"args":[0,10],"result":0},
+    {"args":[1,10],"result":1},
+    {"args":[10,10],"result":1},
+    {"args":[11,10],"result":2},
+    {"args":[5,0],"result":0}
+  ],
+  "pageRange": [
+    {"args":[1,10,0],"result":[0,0]},
+    {"args":[1,10,95],"result":[1,10]},
+    {"args":[10,10,95],"result":[91,95]}
+  ],
+  "pageWindow": [
+    {"args":[1,20,false],"result":[1,2,3,4,5,"next",20]},
+    {"args":[1,20,true],"result":[1,2,3,"next",20]},
+    {"args":[3,20,false],"result":[1,2,3,4,5,"next",20]},
+    {"args":[3,20,true],"result":[1,2,3,4,"next",20]},
+    {"args":[4,20,false],"result":[1,2,3,4,5,6,"next",20]},
+    {"args":[4,20,true],"result":[1,"prev",3,4,5,"next",20]},
+    {"args":[5,20,false],"result":[1,"prev",3,4,5,6,7,"next",20]},
+    {"args":[5,20,true],"result":[1,"prev",4,5,6,"next",20]},
+    {"args":[10,20,false],"result":[1,"prev",8,9,10,11,12,"next",20]},
+    {"args":[10,20,true],"result":[1,"prev",9,10,11,"next",20]},
+    {"args":[18,20,false],"result":[1,"prev",16,17,18,19,20]},
+    {"args":[18,20,true],"result":[1,"prev",17,18,19,20]},
+    {"args":[20,20,false],"result":[1,"prev",16,17,18,19,20]},
+    {"args":[20,20,true],"result":[1,"prev",18,19,20]},
+    {"args":[1,7,false],"result":[1,2,3,4,5,6,7]},
+    {"args":[2,5,true],"result":[1,2,3,4,5]},
+    {"args":[1,0,false],"result":[]}
+  ],
+  "clampPercent": [
+    {"args":[-5],"result":0},
+    {"args":[150],"result":100},
+    {"args":[33.3],"result":33.3},
+    {"args":[{"number":"NaN"}],"result":50},
+    {"args":["40"],"result":40},
+    {"args":["x"],"result":50},
+    {"args":[null,0],"result":0}
+  ],
+  "snapToStep": [
+    {"args":[7,0,10,3],"result":6},
+    {"args":[10,0,10,3],"result":10},
+    {"args":[9.6,0,10,3],"result":10},
+    {"args":[0.29,0,1,0.1],"result":0.3},
+    {"args":[{"number":"NaN"},2,10,1],"result":2},
+    {"args":[5.4,0,10,0],"result":5.4},
+    {"args":[1.26,0.05,3,0.1],"result":1.25}
+  ],
+  "ratioOf": [
+    {"args":[5,0,10],"result":0.5},
+    {"args":[-1,0,10],"result":0},
+    {"args":[3,3,3],"result":0}
+  ],
+  "valueAtRatio": [
+    {"args":[0.5,0,100,1],"result":50},
+    {"args":[0.333,0,1,0.05],"result":0.35},
+    {"args":[2,0,10,1],"result":10}
+  ],
+  "sliderKey": [
+    {"args":["ArrowRight",5,0,10,1],"result":6},
+    {"args":["ArrowLeft",10,0,10,3],"result":9},
+    {"args":["PageUp",5,0,100,1],"result":15},
+    {"args":["Home",5,2,10,1],"result":2},
+    {"args":["End",5,2,10,1],"result":10},
+    {"args":["x",5,0,10,1],"result":null}
+  ],
+  "statDelta": [
+    {"args":[110,null,100],"result":10},
+    {"args":[90,null,100],"result":-10},
+    {"args":[100,0.04,null],"result":0},
+    {"args":[100,-12.345,null],"result":-12.3},
+    {"args":[100,null,0],"result":null},
+    {"args":[null,null,50],"result":null}
+  ],
+  "splitStatUnit": [
+    {"args":["1.234 ₫"],"result":{"main":"1.234","unit":"₫"}},
+    {"args":["12%"],"result":{"main":"12","unit":"%"}},
+    {"args":["$1,200"],"result":{"main":"1,200","unit":"$"}},
+    {"args":["€5"],"result":{"main":"5","unit":"€"}},
+    {"args":["42"],"result":{"main":"42","unit":""}}
+  ],
+  "parseHex": [
+    {"args":["#abc"],"result":"#aabbcc"},
+    {"args":["ABCDEF"],"result":"#abcdef"},
+    {"args":[" #AbCdEf "],"result":"#abcdef"},
+    {"args":["red"],"result":null},
+    {"args":["#12345"],"result":null}
+  ],
+  "contrastRatio": [
+    {"args":["#000","#fff"],"result":21},
+    {"args":["#17a2b8","#ffffff"],"result":3.04},
+    {"args":["#777777","#ffffff"],"result":4.47},
+    {"args":["x","#fff"],"result":0}
+  ],
+  "tagFill": [
+    {"args":["#17a2b8"],"result":{"backgroundColor":"#17a2b8","borderColor":"#17a2b8","color":"#000000"}},
+    {"args":["#fff"],"result":{"backgroundColor":"#fff","borderColor":"#fff","color":"#000000"}},
+    {"args":["#000080"],"result":{"backgroundColor":"#000080","borderColor":"#000080","color":"#ffffff"}},
+    {"args":["#facc15"],"result":{"backgroundColor":"#facc15","borderColor":"#facc15","color":"#000000"}},
+    {"args":["nope"],"result":null}
+  ],
+  "foldText": [
+    {"args":["Đào tạo"],"result":"dao tao"},
+    {"args":["  Hà Nội "],"result":"ha noi"},
+    {"args":["ĐÀ NẴNG"],"result":"da nang"},
+    {"args":["café"],"result":"cafe"},
+    {"args":[""],"result":""}
+  ],
+  "editOutcome": [
+    {"args":[" a ","a",false],"result":{"kind":"unchanged"}},
+    {"args":["","a",true],"result":{"kind":"required"}},
+    {"args":["","a",false],"result":{"kind":"save","value":""}},
+    {"args":["b","a",false],"result":{"kind":"save","value":"b"}},
+    {"args":["",null,false],"result":{"kind":"unchanged"}}
+  ],
+  "wrapIndex": [
+    {"args":[-1,5],"result":4},
+    {"args":[5,5],"result":0},
+    {"args":[2,5],"result":2},
+    {"args":[1,0],"result":0}
+  ],
+  "odometerDigits": [
+    {"args":["1,234.5"],"result":[{"char":"1","digit":1},{"char":",","digit":null},{"char":"2","digit":2},{"char":"3","digit":3},{"char":"4","digit":4},{"char":".","digit":null},{"char":"5","digit":5}]},
+    {"args":["-7 ₫"],"result":[{"char":"-","digit":null},{"char":"7","digit":7},{"char":" ","digit":null},{"char":"₫","digit":null}]}
+  ],
+  "nextSortOrder": [
+    {"args":[null],"result":"ascend"},
+    {"args":["ascend"],"result":"descend"},
+    {"args":["descend"],"result":null},
+    {"args":[null,["descend"]],"result":"descend"},
+    {"args":["descend",["descend"]],"result":null}
+  ],
+  "pageRecords": [
+    {"args":[[1,2,3,4,5],{"current":2,"pageSize":2}],"result":[3,4]},
+    {"args":[[1,2],{"current":3,"pageSize":2,"total":9}],"result":[1,2]},
+    {"args":[[1,2,3],{"current":2,"pageSize":2,"total":9}],"result":[3]},
+    {"args":[[1,2,3],false],"result":[1,2,3]}
+  ],
+  "descriptionRows": [
+    {"args":[[1,1,1,1],3],"result":[[1,1,1],[3]]},
+    {"args":[[2,2,1],3],"result":[[2,1],[3]]},
+    {"args":[[1,3,1],3],"result":[[1,2],[3]]},
+    {"args":[[5],2],"result":[[2]]},
+    {"args":[[],3],"result":[]}
+  ],
+  "sortRecords": [
+    {"args":[[3,1,2,11,21],"ascend"],"result":[1,11,21,2,3]},
+    {"args":[[3,1,2,11,21],"descend"],"result":[3,2,1,11,21]},
+    {"args":[[3,1,2,11,21],null],"result":[3,1,2,11,21]}
+  ],
+  "tree": {"data":[{"key":"a","title":"A","children":[{"key":"a1","title":"A1"},{"key":"a2","title":"A2","disabled":true},{"key":"a3","title":"A3","children":[{"key":"a31","title":"A31"},{"key":"a32","title":"A32"}]}]},{"key":"b","title":"B","children":[{"key":"b1","title":"B1"}]},{"key":"c","title":"C"}]},
+  "flattenTree": [
+    {"args":[[]],"result":[["a",0,1,3],["b",0,2,3],["c",0,3,3]]},
+    {"args":[["a"]],"result":[["a",0,1,3],["a1",1,1,3],["a2",1,2,3],["a3",1,3,3],["b",0,2,3],["c",0,3,3]]},
+    {"args":[["a","a3"]],"result":[["a",0,1,3],["a1",1,1,3],["a2",1,2,3],["a3",1,3,3],["a31",2,1,2],["a32",2,2,2],["b",0,2,3],["c",0,3,3]]},
+    {"args":[["a3"]],"result":[["a",0,1,3],["b",0,2,3],["c",0,3,3]]},
+    {"args":[["a","a3","b"]],"result":[["a",0,1,3],["a1",1,1,3],["a2",1,2,3],["a3",1,3,3],["a31",2,1,2],["a32",2,2,2],["b",0,2,3],["b1",1,1,1],["c",0,3,3]]}
+  ],
+  "allExpandableKeys": [
+    {"args":[],"result":["a","a3","b"]}
+  ],
+  "checkInfo": [
+    {"args":[[]],"result":{"checked":[],"half":[]}},
+    {"args":[["a"]],"result":{"checked":["a","a1","a2","a3","a31","a32"],"half":[]}},
+    {"args":[["a1"]],"result":{"checked":["a1"],"half":["a"]}},
+    {"args":[["a31","a32"]],"result":{"checked":["a3","a31","a32"],"half":["a"]}},
+    {"args":[["b1"]],"result":{"checked":["b","b1"],"half":[]}},
+    {"args":[["a1","a2","a31","a32"]],"result":{"checked":["a","a1","a2","a3","a31","a32"],"half":[]}}
+  ],
+  "toggleCheck": [
+    {"args":[[],"a"],"result":["a1","a3","a31","a32"]},
+    {"args":[["a1","a31","a32"],"a"],"result":[]},
+    {"args":[["b1"],"b"],"result":[]},
+    {"args":[[],"a31"],"result":["a31"]},
+    {"args":[["a31"],"a3"],"result":["a3","a31","a32"]}
+  ]
+}
