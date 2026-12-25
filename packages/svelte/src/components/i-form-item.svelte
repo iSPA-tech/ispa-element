@@ -35,7 +35,8 @@
 
 <div {...rest} class={[look.root, className]}>
   {#if label}
-    <svelte:element this={control ? 'label' : 'div'} class={look.parts.label} for={control} id={labelId}>
+    <!-- Without an id of its own the label keeps the one that the script of a field gives it: Svelte removes an attribute that it knows as `undefined`. -->
+    <svelte:element this={control ? 'label' : 'div'} class={look.parts.label} for={control} {...labelId ? { id: labelId } : {}}>
       {#if required}<span class={look.parts.required} aria-hidden="true">*</span>{/if}{@render part(label)}
     </svelte:element>
   {/if}
