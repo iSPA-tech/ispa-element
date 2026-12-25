@@ -1,5 +1,9 @@
 # @ispa-tech/element-codemod
 
+## 2026.12.12
+
+First stable release under the shared CalVer number; no change since 2026.12.11.
+
 ## 2026.12.11
 
 First stable release under the shared CalVer number; no change since 2026.12.10.

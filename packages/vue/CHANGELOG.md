@@ -1,5 +1,33 @@
 # @ispa-tech/element-vue
 
+## 2026.12.12
+
+### Minor Changes
+
+- 971b4af: `none` as the `variant` of a badge or an alert and as the `color` of a tag, in Vue and Blade: the component keeps its shape and has no colours, so a class of the page gives them.
+
+### Patch Changes
+
+- b71a052: Avatar, in Vue and Blade: the disc behind the initials is there in dark mode. It had the colour of the page, so only the letters were left. It reads the new token `--color-avatar`: `--color-surface-sunken` in light mode, as before, and `base-600` in dark mode.
+- 94d7a0c: Avatar group, in Vue and Blade: the next avatar no longer covers the second initial. The avatars overlap by 4px, or 2px when `small` (it was 8px), and the initials are a little smaller than in an avatar alone. A row is therefore a few pixels wider.
+- 7fba9a6: The countdown writes its date in UTC on a server, and in the time zone of the reader as soon as the page runs. Before, a server in another time zone made the two pages differ.
+- 3f00311: Editable text, in Vue and Blade: the field grows with a large font, such as that of a page title. It was 36px high, so large letters were cut off.
+- 1b5f043: Date picker: the panel for a week, a month, a quarter or a year no longer ends in an empty line.
+- c1fada4: Date, range and time pickers: the pointer on the selected day keeps the primary colour (it became white text on a near white background), and the Today, Now and OK buttons and the presets show the focus ring.
+  
+  `element-core` has the recipes of the components that `@ispa-tech/element-react` has, the modal dialog controller, and the texts of a stat tile (`formatStat`, `statDelta`).
+- 10c5f46: Stat strip, in Vue and Blade: the hairlines between the tiles are there. Each tile drew its right and bottom line, and the background of the next tile covered it.
+- Updated dependencies [b71a052]
+- Updated dependencies [94d7a0c]
+- Updated dependencies [7d80a5b]
+- Updated dependencies [3f00311]
+- Updated dependencies [f3f8635]
+- Updated dependencies [971b4af]
+- Updated dependencies [621ab27]
+- Updated dependencies [c1fada4]
+- Updated dependencies [10c5f46]
+  - @ispa-tech/element-core@2026.12.12
+
 ## 2026.12.11
 
 ### Patch Changes
