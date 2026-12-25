@@ -16,7 +16,7 @@ dependencies:
       path: packages/flutter
 ```
 
-Every component is on a page of the example app:
+The example app shows the components:
 
 ```bash
 cd packages/flutter/example

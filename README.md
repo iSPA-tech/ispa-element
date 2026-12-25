@@ -21,6 +21,8 @@ Open-source, multi-framework component library under the npm scope `@ispa-tech/e
 
 Only the Vue and the Blade components need Tailwind CSS. The others bring compiled CSS.
 
+**Mobile apps.** Native components for [Flutter](packages/flutter/README.md) and [React Native](packages/react-native/README.md) are in development: the same set as React, with sheets, dialogs and touch targets made for phones. They are not on pub.dev and npm yet. An Ionic or Capacitor app uses the web packages above.
+
 ## Packages
 
 All packages have the same version number, `YYYY.M.N`: the year, the month and the count of releases in that month. Update them together.
@@ -39,6 +41,8 @@ All packages have the same version number, `YYYY.M.N`: the year, the month and t
 | `@ispa-tech/element-astro` | The components for Astro, as plain HTML from the server |
 | `@ispa-tech/element-svelte` | The components for Svelte 5 and SvelteKit |
 | `packages/shopify` | The theme app extension for Shopify. It is not on npm. |
+| `packages/flutter` | The components as Flutter widgets. In development, not on pub.dev yet. |
+| `packages/react-native` | The components for React Native. In development, not on npm yet. |
 | `@ispa-tech/element-codemod` | Inventory of Ant Design Vue usage and rewrite to element components, driven by the contracts |
 
 Peer dependencies: `tailwindcss >= 4.2` and `vue >= 3.5` (Vue adapter), `alpinejs >= 3.13` (Alpine adapter), `react >= 18`, `astro >= 5` and `svelte >= 5.57`. See `CONTRIBUTING.md` for development.

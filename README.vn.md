@@ -21,6 +21,8 @@ iSPA Element là thư viện component mã nguồn mở cho nhiều nền tảng
 
 Chỉ component Vue và Blade cần Tailwind CSS. Các package còn lại có sẵn CSS đã dựng.
 
+**Ứng dụng di động.** Bộ component native cho [Flutter](packages/flutter/README.md) và [React Native](packages/react-native/README.md) đang được phát triển, có cùng danh sách component với bản React; sheet, hộp thoại và vùng chạm được làm riêng cho điện thoại. Hai package này chưa có trên pub.dev và npm. Ứng dụng Ionic hoặc Capacitor dùng các package web ở trên.
+
 Mọi package có cùng số phiên bản dạng `YYYY.M.N`, gồm năm, tháng và thứ tự bản phát hành trong tháng. Hãy cập nhật chúng cùng lúc.
 
 ## Bản 0.x

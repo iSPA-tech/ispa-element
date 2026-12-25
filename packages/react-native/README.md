@@ -1,0 +1,116 @@
+# @ispa-tech/element-react-native
+
+The components of [iSPA Element](https://element.ispa.tech) for React Native: buttons, fields, pickers, sheets, dialogs, tables and toasts, for light and dark themes. The names of the components and their props are those of `@ispa-tech/element-react`; the colours and the durations come from the same tokens.
+
+**In development. Not on npm yet.**
+
+The components are plain React Native views with `StyleSheet` styles. They need no Tailwind engine, no Reanimated and no gesture library, and they work in Expo Go.
+
+| Peer | Version |
+|---|---|
+| `react` | 19 |
+| `react-native` | 0.81 or later |
+| `react-native-svg` | 15 or later |
+| `react-native-safe-area-context` | 5 or later |
+
+## Try it
+
+The example app, an Expo project of its own, shows the components:
+
+```bash
+pnpm install                          # in the root of the repository
+cd packages/react-native/example
+npm install
+npx expo start
+```
+
+## Use
+
+```tsx
+import { IButton, IFormItem, IInput } from '@ispa-tech/element-react-native'
+
+<IFormItem label="E-mail" required error={message}>
+  <IInput value={email} onChange={setEmail} placeholder="name@example.com" keyboardType="email-address" />
+</IFormItem>
+
+<IButton variant="primary" loading={saving} onPress={save}>
+  Save
+</IButton>
+```
+
+Nothing has to be set up. Put these around the app when you need them:
+
+```tsx
+import { IspaProvider, IToaster } from '@ispa-tech/element-react-native'
+import { SafeAreaProvider } from 'react-native-safe-area-context'
+
+const theme = { primary: '#7c3aed' } // outside the component, or in a useMemo
+
+export function App() {
+  return (
+    <SafeAreaProvider>
+      <IspaProvider theme={theme} locale="vi-VN" t={(key, fallback) => texts[key] ?? fallback}>
+        <Screens />
+        <IToaster /> {/* for toast */}
+      </IspaProvider>
+    </SafeAreaProvider>
+  )
+}
+```
+
+- **Theme.** The components follow the light or dark setting of the system. Pass `colorScheme` when the app has a switch of its own. From a primary colour the package makes the text on it, the text in it and its soft fill, each readable on the theme.
+- **Texts.** Every text that a component brings has a key, such as `ispa.input.clear`, listed in the [contracts](../contracts/components). Numbers and dates follow `locale`, or the language of the device.
+- **Movement.** `theme={{ expressive: true }}` has longer movements and a selection that springs. Nothing moves when the system asks for less motion.
+
+## Dialogs, sheets and messages
+
+```tsx
+import { IButton, IDrawer, IModal, toast } from '@ispa-tech/element-react-native'
+
+<IModal open={asking} title="Delete this order?" okText="Delete" onOk={deleteOrder} onClose={() => setAsking(false)}>
+  It cannot be brought back.
+</IModal>
+
+<IDrawer open={filtering} title="Filters" onClose={() => setFiltering(false)}>
+  <Filters />
+</IDrawer>
+
+toast.success('Saved')
+```
+
+The app opens and closes a dialog with `open`. While the promise of `onOk` runs, the OK button is busy. `toast` can be called from anywhere and needs one `IToaster` in the app. Toasts also show over an open dialog or sheet.
+
+## Made for fingers
+
+- The five sizes `xs`, `sm`, `base`, `md` and `lg` are 28, 36, 48, 52 and 56 high. A control that is drawn smaller than 48 still takes a tap in an area of 48 by 48, except small buttons inside another control, such as the cross of a tag.
+- Heights are minimums. With large text a control grows and does not cut its text.
+- Selects, dates and times open a sheet from the bottom, and so does `IDrawer` unless it has another `placement`. A tooltip opens on a long press.
+- `ITable` shows its rows as cards below a width of 600. Pass `layout="table"` to keep the columns and scroll sideways.
+
+## Components
+
+| Group | Components |
+|---|---|
+| Actions | `IButton`, `ICopyButton`, `IToggleButton`, `ISegmented`, `IActionBar` |
+| Fields | `IFormItem`, `IInput`, `ITextarea`, `IInputNumber`, `ISelect`, `IEditableText`, `ICheckbox`, `ICheckboxGroup`, `IRadio`, `IRadioGroup`, `ISwitch`, `ISlider`, `IRate`, `IChipGroup` |
+| Dates and times | `IDatePicker`, `IRangePicker`, `ITimePicker`, `ITimeRangePicker` |
+| Dialogs and messages | `IModal`, `IDrawer`, `IPopover`, `ITooltip`, `IPopconfirm`, `ILightbox`, `toast` with `IToaster`, `IAlert`, `IAttentionStrip`, `IResult` |
+| Data | `ITable`, `ITree`, `IDescriptions`, `IPagination`, `ITimeline`, `ISteps`, `IQrCode` |
+| Figures | `IStatistic`, `IStatTile`, `IStatStrip`, `ICount`, `ICountdown`, `IUsageMeter`, `IRatingSummary`, `IProgress` |
+| Display | `IBadge`, `IBadgeCount`, `ITag`, `IAvatar`, `IAvatarGroup`, `ICard`, `IDivider`, `IEmpty`, `ISkeleton`, `ISpin`, `IReadMore` |
+| Navigation | `ITabs`, `ICollapse`, `IBreadcrumb` |
+
+`IIcon` draws one of the `icons`, and any other element can stand where a component takes an icon.
+
+## What differs from `@ispa-tech/element-react`
+
+- A press is `onPress`, and there is `style` instead of `className`. `value`, `defaultValue` and `onChange` work as in the React package, with the value first.
+- React Native has no clipboard of its own. `ICopyButton` takes an `onCopy` that writes the text, for example with `expo-clipboard`.
+- `IPopover`, `ITooltip` and `IPopconfirm` take one element as their child.
+- `ITable` has no expandable rows, only its first column can stay in place, and it sorts only in the table layout. A page of a table draws all its rows, so long data belongs in pages.
+- `ISelect` has no free tags. Dates and times are chosen and not typed.
+- `IActionBar` stands where the app puts it.
+
+## License
+
+MIT
