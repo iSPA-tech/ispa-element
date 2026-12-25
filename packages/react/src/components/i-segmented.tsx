@@ -3,7 +3,7 @@
 /*
  * What it does: Switch between two to five options, with an indicator that slides to the chosen one.
  * Needs: @ispa-tech/element-css/segmented.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/segmented
+ * Docs: https://element.ispa.tech/components/segmented
  */
 import { bemClasses, measureIndicator, moveIndicator, observeIndicator, rovingKeys, segmentedRecipe, type IndicatorBox } from '@ispa-tech/element-core'
 import { useCallback, useEffect, useLayoutEffect, useRef, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'

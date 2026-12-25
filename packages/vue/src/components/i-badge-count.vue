@@ -3,7 +3,7 @@
   How to use it: props count, dot, overflowCount, showZero, status, text, numberStyle, offset; slots default; events none.
   Footprint: fixed, height 20px count, 6px dot.
   Needs: none.
-  Docs: https://element.ispa.io/components/badge-count
+  Docs: https://element.ispa.tech/components/badge-count
 -->
 <script setup lang="ts">
 import { badgeCountRecipe, recipeClasses } from '@ispa-tech/element-core'

@@ -3,7 +3,7 @@
   How to use it: props title, start, end, location, description, url, repeat, until, label, filename, variant, size; slots none; events none.
   Footprint: fluid, height the height of the chosen button size; the menu floats below it and adds nothing to the page height.
   Needs: button, dropdown.
-  Docs: https://element.ispa.io/components/add-to-calendar
+  Docs: https://element.ispa.tech/components/add-to-calendar
 -->
 <script setup lang="ts">
 import { calendarEvent, googleCalendarUrl, icsDataUrl, outlookCalendarUrl, rovingKeys, type CalendarRepeat } from '@ispa-tech/element-core'

@@ -4,7 +4,7 @@
  * What it does: Pair of fields that choose a start time and an end time of day, with the columns of the time picker.
  * Needs: from @ispa-tech/element-css: picker.css, picker-panel.css, picker-time.css, picker-option.css,
  * time-range-picker.css, and once per page tokens.css.
- * Docs: https://element.ispa.io/components/time-range-picker
+ * Docs: https://element.ispa.tech/components/time-range-picker
  */
 import { bemClasses, formatDate, parseDate, pickerRecipe, timeRangePickerRecipe } from '@ispa-tech/element-core'
 import { useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent } from 'react'

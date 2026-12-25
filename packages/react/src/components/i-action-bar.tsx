@@ -3,7 +3,7 @@
 /*
  * What it does: A bar pinned to the bottom of the window that offers the next step for unsaved changes or for the rows that are selected.
  * Needs: @ispa-tech/element-css/action-bar.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/action-bar
+ * Docs: https://element.ispa.tech/components/action-bar
  */
 import { actionBarRecipe, bemClasses } from '@ispa-tech/element-core'
 import type { HTMLAttributes, ReactNode } from 'react'

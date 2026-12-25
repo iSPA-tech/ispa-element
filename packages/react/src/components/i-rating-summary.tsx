@@ -3,7 +3,7 @@
 /*
  * What it does: The average score, the number of reviews and a bar for each star level, optionally acting as a filter.
  * Needs: @ispa-tech/element-css/rating-summary.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/rating-summary
+ * Docs: https://element.ispa.tech/components/rating-summary
  */
 import { bemClasses, ratingSummaryRecipe } from '@ispa-tech/element-core'
 import { useState, type CSSProperties, type HTMLAttributes } from 'react'

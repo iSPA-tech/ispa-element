@@ -1,6 +1,6 @@
 <!--
   What it does: Panel that slides in from an edge of the screen over the page, on a native modal dialog. `bind:open` opens it, or a button with
-  `commandfor` and `command="show-modal"`. Docs: https://element.ispa.io/components/drawer
+  `commandfor` and `command="show-modal"`. Docs: https://element.ispa.tech/components/drawer
 -->
 <script lang="ts">
   import '../base.ts'

@@ -12,7 +12,7 @@ describe('renderHeader', () => {
         How to use it: props modelValue, size; slots default; events update:modelValue.
         Footprint: fixed, min-width 2.5rem, height 1.5rem.
         Needs: box.
-        Docs: https://element.ispa.io/components/fixture
+        Docs: https://element.ispa.tech/components/fixture
       -->"
     `)
   })

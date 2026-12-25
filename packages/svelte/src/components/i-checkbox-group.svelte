@@ -1,6 +1,6 @@
 <!--
   What it does: Checkboxes that share one name.
-  Docs: https://element.ispa.io/components/checkbox
+  Docs: https://element.ispa.tech/components/checkbox
 -->
 <script module lang="ts">
   export interface ICheckboxOption {

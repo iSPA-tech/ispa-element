@@ -3,7 +3,7 @@
   How to use it: props modelValue, value, disabled, indeterminate, name; slots default; events update:modelValue, change.
   Footprint: fixed, min-width 16px box, plus the label, height 16px box; the row is one line of text.
   Needs: none.
-  Docs: https://element.ispa.io/components/checkbox
+  Docs: https://element.ispa.tech/components/checkbox
 -->
 <script setup lang="ts">
 import { checkboxRecipe, recipeClasses } from '@ispa-tech/element-core'

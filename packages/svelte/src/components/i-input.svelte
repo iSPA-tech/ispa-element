@@ -1,6 +1,6 @@
 <!--
   What it does: Text field with a clear button, a count, a show button for a password, a search button and addons.
-  Docs: https://element.ispa.io/components/input
+  Docs: https://element.ispa.tech/components/input
 -->
 <script lang="ts">
   import '../base.ts'

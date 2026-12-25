@@ -3,7 +3,7 @@
   How to use it: props color; slots default; events none.
   Footprint: fluid, min-width the dot and 24px of space for the line.
   Needs: none.
-  Docs: https://element.ispa.io/components/timeline-item
+  Docs: https://element.ispa.tech/components/timeline-item
 -->
 <script setup lang="ts">
 import { cssColor, recipeClasses, timelineItemRecipe } from '@ispa-tech/element-core'

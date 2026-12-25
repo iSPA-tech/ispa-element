@@ -3,7 +3,7 @@
 /*
  * What it does: Dashboard figure with a label, a value with a muted unit, and an optional trend pill, meter, badge and chart.
  * Needs: @ispa-tech/element-css/stat-tile.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/stat-tile
+ * Docs: https://element.ispa.tech/components/stat-tile
  */
 import {
   bemClasses, createCounter, formatStat, recipeValue, safeHref, splitStatUnit, statDelta, statDeltaText, statTileRecipe, watchExpressiveMotion, type Counter,

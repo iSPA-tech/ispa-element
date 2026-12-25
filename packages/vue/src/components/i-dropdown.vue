@@ -3,7 +3,7 @@
   How to use it: props modelValue, trigger, placement, disabled; slots default, overlay; events update:modelValue, openChange.
   Footprint: fixed, min-width the trigger, at most as wide as its content needs.
   Needs: none.
-  Docs: https://element.ispa.io/components/dropdown
+  Docs: https://element.ispa.tech/components/dropdown
 -->
 <script setup lang="ts">
 import type { Placement } from '@ispa-tech/element-core'

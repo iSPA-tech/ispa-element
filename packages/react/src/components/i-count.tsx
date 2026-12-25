@@ -3,7 +3,7 @@
 /*
  * What it does: Formatted number that animates to a new value, by counting up or by rolling its digits like an odometer.
  * Needs: @ispa-tech/element-css/count.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/count
+ * Docs: https://element.ispa.tech/components/count
  */
 import { bemClasses, countRecipe, createCounter, odometerDigits, watchExpressiveMotion, type Counter } from '@ispa-tech/element-core'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes } from 'react'

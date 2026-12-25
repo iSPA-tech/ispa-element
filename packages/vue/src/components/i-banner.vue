@@ -3,7 +3,7 @@
   How to use it: props variant, placement, storageKey, dismissible, dismissFor, modelValue, label, messages, interval; slots default, actions; events update:modelValue, dismiss.
   Footprint: fluid, height its content; always fixed to the window, never in the page flow.
   Needs: none.
-  Docs: https://element.ispa.io/components/banner
+  Docs: https://element.ispa.tech/components/banner
 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch, type PropType } from 'vue'

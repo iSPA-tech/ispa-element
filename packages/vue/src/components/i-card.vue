@@ -3,7 +3,7 @@
   How to use it: props title, extra, size, bordered, loading, spotlight; slots default, title, extra; events none.
   Footprint: fluid, height bar at least 56px (38px small), padding 0 24px (0 12px small), title 16px semibold (14px small); body padding 24px (12px small); 8px radius, 1px border.
   Needs: skeleton.
-  Docs: https://element.ispa.io/components/card
+  Docs: https://element.ispa.tech/components/card
 -->
 <script setup lang="ts">
 import { computed, ref, useSlots, watchEffect } from 'vue'

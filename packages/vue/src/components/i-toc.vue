@@ -3,7 +3,7 @@
   How to use it: props items, title, modelValue, layout, sticky; slots none; events update:modelValue.
   Footprint: fluid, height one line for each item; the marker never changes it.
   Needs: none.
-  Docs: https://element.ispa.io/components/toc
+  Docs: https://element.ispa.tech/components/toc
 -->
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'

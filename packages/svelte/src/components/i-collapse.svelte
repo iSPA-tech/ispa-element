@@ -1,6 +1,6 @@
 <!--
   What it does: Stack of panels whose headers open and close their content. Each panel is a `<details>`, so it needs no script.
-  Docs: https://element.ispa.io/components/collapse
+  Docs: https://element.ispa.tech/components/collapse
 -->
 <script module lang="ts">
   import type { Snippet } from 'svelte'

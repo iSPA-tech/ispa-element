@@ -3,7 +3,7 @@
   How to use it: props modelValue, options, fieldNames, mode, placeholder, disabled, allowClear, showSearch, filterOption, optionFilterProp, loading, notFoundContent, maxTagCount, labelInValue, tokenSeparators, size, status; slots default, option, tagRender, notFoundContent; events update:modelValue, change, search, select, deselect, clear, dropdownVisibleChange, focus, blur.
   Footprint: fluid, min-width 120px; full width inside a form item (no minimum there), height 24px xs, 28px sm, 32px base, 36px md, 40px lg; multiple grows with its tags.
   Needs: select-option, select-opt-group.
-  Docs: https://element.ispa.io/components/select
+  Docs: https://element.ispa.tech/components/select
 -->
 <script setup lang="ts">
 import { GLASS, OPTION_STAGGER, PANEL_POP, STAGGER_LIMIT } from '../expressive-classes'

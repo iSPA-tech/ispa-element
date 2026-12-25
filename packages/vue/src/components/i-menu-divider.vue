@@ -3,7 +3,7 @@
   How to use it: props none; slots none; events none.
   Footprint: fluid.
   Needs: none.
-  Docs: https://element.ispa.io/components/menu-divider
+  Docs: https://element.ispa.tech/components/menu-divider
 -->
 <script setup lang="ts">
 defineOptions({ name: 'IMenuDivider' })

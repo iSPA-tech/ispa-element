@@ -3,7 +3,7 @@
   How to use it: props quote, author, role, avatar, rating, jsonLd, itemReviewed; slots default; events none.
   Footprint: fluid, height the quote plus one line for the person; never changes after load.
   Needs: image, rate.
-  Docs: https://element.ispa.io/components/testimonial
+  Docs: https://element.ispa.tech/components/testimonial
 -->
 <script setup lang="ts">
 import { computed } from 'vue'

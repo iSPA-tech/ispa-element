@@ -1,6 +1,6 @@
 <!--
   What it does: A message in a box, with an icon, a heading, an action and a button that takes it away.
-  Docs: https://element.ispa.io/components/alert
+  Docs: https://element.ispa.tech/components/alert
 -->
 <script lang="ts">
   import '../base.ts'

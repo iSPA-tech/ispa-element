@@ -3,7 +3,7 @@
   How to use it: props plans, features, values, differencesOnly, seats, currency, locale, label; slots none; events update:differencesOnly, update:seats.
   Footprint: fluid, min-width 320px, height its rows; the table scrolls sideways inside its own region, the page never does.
   Needs: none.
-  Docs: https://element.ispa.io/components/plan-compare
+  Docs: https://element.ispa.tech/components/plan-compare
 -->
 <script setup lang="ts">
 import { safeHref } from '@ispa-tech/element-core'

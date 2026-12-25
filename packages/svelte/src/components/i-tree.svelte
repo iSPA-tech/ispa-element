@@ -1,6 +1,6 @@
 <!--
   What it does: Expandable list of nested nodes, with selection, optional checkboxes, connecting lines and children that load when a node opens.
-  Docs: https://element.ispa.io/components/tree
+  Docs: https://element.ispa.tech/components/tree
 -->
 <script module lang="ts">
   import type { Snippet } from 'svelte'

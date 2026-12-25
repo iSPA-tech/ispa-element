@@ -3,7 +3,7 @@
   How to use it: props type, series, categories, palette, statusKeys, height, options, horizontal, firstSlot; slots none; events none.
   Footprint: fluid, min-width 0, height 260px trend and bars, 280px donut, 32px spark.
   Needs: none.
-  Docs: https://element.ispa.io/components/chart
+  Docs: https://element.ispa.tech/components/chart
 -->
 <script lang="ts">
 import type ApexCharts from 'apexcharts'

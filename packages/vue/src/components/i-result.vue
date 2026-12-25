@@ -3,7 +3,7 @@
   How to use it: props status, title, subTitle; slots default, icon, title, subTitle, extra; events none.
   Footprint: fluid.
   Needs: none.
-  Docs: https://element.ispa.io/components/result
+  Docs: https://element.ispa.tech/components/result
 -->
 <script setup lang="ts">
 import { recipeClasses, recipeValue, resultRecipe } from '@ispa-tech/element-core'

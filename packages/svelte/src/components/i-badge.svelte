@@ -1,6 +1,6 @@
 <!--
   What it does: Short status label with colour variants, a leading dot and an optional remove button.
-  Docs: https://element.ispa.io/components/badge
+  Docs: https://element.ispa.tech/components/badge
 -->
 <script lang="ts">
   import '../base.ts'

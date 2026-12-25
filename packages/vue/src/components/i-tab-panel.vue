@@ -3,7 +3,7 @@
   How to use it: props tab, disabled; slots default, tab; events none.
   Footprint: fluid.
   Needs: none.
-  Docs: https://element.ispa.io/components/tab-panel
+  Docs: https://element.ispa.tech/components/tab-panel
 -->
 <script setup lang="ts">
 // Data for the tabs around it: the tabs read the key, the label and the content, and draw both themselves, so

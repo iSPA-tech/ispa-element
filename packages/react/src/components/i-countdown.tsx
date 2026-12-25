@@ -3,7 +3,7 @@
 /*
  * What it does: The time left until a date, in days, hours, minutes and seconds, ticking every second, with the date written below.
  * Needs: @ispa-tech/element-css/countdown.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/countdown
+ * Docs: https://element.ispa.tech/components/countdown
  */
 import { bemClasses, countdownRecipe, countdownTarget, countdownWords, startCountdown, type CountdownResult, type CountdownUnit } from '@ispa-tech/element-core'
 import { useEffect, useMemo, useRef, useState, type HTMLAttributes } from 'react'

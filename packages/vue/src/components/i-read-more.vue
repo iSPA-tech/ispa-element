@@ -3,7 +3,7 @@
   How to use it: props lines, moreLabel, lessLabel; slots default; events none.
   Footprint: fluid, height the chosen number of lines, plus one row for the button until the text is measured.
   Needs: none.
-  Docs: https://element.ispa.io/components/read-more
+  Docs: https://element.ispa.tech/components/read-more
 -->
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'

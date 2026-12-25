@@ -3,7 +3,7 @@
   How to use it: props modelValue, length, kind, masked, disabled, invalid, autofocus, name, label; slots none; events update:modelValue, complete.
   Footprint: fixed, min-width 6 cells of 40px with 8px gaps: 288px at 320px wide, height 44px.
   Needs: none.
-  Docs: https://element.ispa.io/components/otp-input
+  Docs: https://element.ispa.tech/components/otp-input
 -->
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'

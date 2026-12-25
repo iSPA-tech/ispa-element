@@ -3,7 +3,7 @@
   How to use it: props modelValue, valueOn, valueOff, textOn, textOff, title, desc, size, disabled, loading, colorOn, colorOff, showIcon, iconOn, iconOff, float; slots none; events update:modelValue, change, toggle.
   Footprint: fixed, min-width 40px small, 44px default, 48px big, height 20px small, 24px default, 28px big.
   Needs: none.
-  Docs: https://element.ispa.io/components/switch
+  Docs: https://element.ispa.tech/components/switch
 -->
 <script setup lang="ts">
 import { recipeClasses, switchRecipe } from '@ispa-tech/element-core'

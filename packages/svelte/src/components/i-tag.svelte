@@ -1,6 +1,6 @@
 <!--
   What it does: A small label for a state or a category, which can be closed.
-  Docs: https://element.ispa.io/components/tag
+  Docs: https://element.ispa.tech/components/tag
 -->
 <script lang="ts">
   import '../base.ts'

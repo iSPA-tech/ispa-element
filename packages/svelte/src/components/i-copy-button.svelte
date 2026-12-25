@@ -1,6 +1,6 @@
 <!--
   What it does: A button that copies a value or the text of another element to the clipboard, then says so for a moment.
-  Docs: https://element.ispa.io/components/copy-button
+  Docs: https://element.ispa.tech/components/copy-button
 -->
 <script lang="ts">
   // The tag draws the button with `copyButtonRecipe`.

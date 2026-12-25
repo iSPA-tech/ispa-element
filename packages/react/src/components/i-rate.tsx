@@ -3,7 +3,7 @@
 /*
  * What it does: Row of stars that shows a score, or lets a person give one, in whole or half steps.
  * Needs: @ispa-tech/element-css/rate.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/rate
+ * Docs: https://element.ispa.tech/components/rate
  */
 import { bemClasses, rateRecipe } from '@ispa-tech/element-core'
 import { useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent } from 'react'

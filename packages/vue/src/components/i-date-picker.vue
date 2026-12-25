@@ -3,7 +3,7 @@
   How to use it: props modelValue, valueFormat, format, picker, disabledDate, showTime, allowClear, placeholder, presets, disabled, size, status; slots suffixIcon; events update:modelValue, change, openChange, ok, focus, blur.
   Footprint: fluid, min-width 192px by default; a width class on the root changes it, height 24px xs, 28px sm, 32px base, 36px md, 40px lg.
   Needs: none.
-  Docs: https://element.ispa.io/components/date-picker
+  Docs: https://element.ispa.tech/components/date-picker
 -->
 <script setup lang="ts">
 import { addDays, datePickerRecipe, formatDate, parseDate, pickerRecipe, recipeClasses, startOfDay, type Picker } from '@ispa-tech/element-core'

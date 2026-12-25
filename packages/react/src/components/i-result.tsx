@@ -1,7 +1,7 @@
 /*
  * What it does: Outcome of an action or a page state, with an icon, a title, a line of explanation and actions.
  * Needs: @ispa-tech/element-css/result.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/result
+ * Docs: https://element.ispa.tech/components/result
  */
 import { bemClasses, recipeValue, resultRecipe, STATUS_ICONS } from '@ispa-tech/element-core'
 import type { HTMLAttributes, ReactNode } from 'react'

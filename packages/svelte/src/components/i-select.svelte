@@ -1,6 +1,6 @@
 <!--
   What it does: Choice of one or several options from a list, with a search and a clear button. Without them it is the browser's own list.
-  Docs: https://element.ispa.io/components/select
+  Docs: https://element.ispa.tech/components/select
 -->
 <script module lang="ts">
   export interface ISelectOption {

@@ -3,7 +3,7 @@
   How to use it: props title, placement, open, mouseEnterDelay; slots default, title; events update:open, openChange.
   Footprint: fixed, min-width the text, at most 320px.
   Needs: none.
-  Docs: https://element.ispa.io/components/tooltip
+  Docs: https://element.ispa.tech/components/tooltip
 -->
 <script setup lang="ts">
 import { floatTarget } from '../overlays-float'

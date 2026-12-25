@@ -1,6 +1,6 @@
 <!--
   What it does: The average score of reviews, with a bar for each number of stars that can pick a filter.
-  Docs: https://element.ispa.io/components/rating-summary
+  Docs: https://element.ispa.tech/components/rating-summary
 -->
 <script lang="ts">
   import '../base.ts'

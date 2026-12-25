@@ -3,7 +3,7 @@
   How to use it: props color, closable, bordered; slots default, icon; events close.
   Footprint: fixed, height 22px.
   Needs: none.
-  Docs: https://element.ispa.io/components/tag
+  Docs: https://element.ispa.tech/components/tag
 -->
 <script setup lang="ts">
 import { recipeClasses, tagFill, tagRecipe } from '@ispa-tech/element-core'

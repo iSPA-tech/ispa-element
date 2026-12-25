@@ -3,7 +3,7 @@
   How to use it: props modelValue, variant, count, message; slots default, actions; events update:modelValue.
   Footprint: fluid, height its content; fixed to the bottom of the window, never in the page flow.
   Needs: none.
-  Docs: https://element.ispa.io/components/action-bar
+  Docs: https://element.ispa.tech/components/action-bar
 -->
 <script setup lang="ts">
 import { actionBarRecipe, recipeClasses } from '@ispa-tech/element-core'

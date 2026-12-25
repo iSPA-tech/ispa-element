@@ -3,7 +3,7 @@
   How to use it: props modelValue, valueFormat, format, use12Hours, hourStep, minuteStep, secondStep, allowClear, placeholder, separator, disabled, size, status; slots suffixIcon; events update:modelValue, change, openChange, ok, focus, blur.
   Footprint: fluid, min-width 240px by default; a width class on the root changes it, height 24px xs, 28px sm, 32px base, 36px md, 40px lg.
   Needs: time-picker.
-  Docs: https://element.ispa.io/components/time-range-picker
+  Docs: https://element.ispa.tech/components/time-range-picker
 -->
 <script setup lang="ts">
 import { formatDate, parseDate, recipeClasses, timeRangePickerRecipe } from '@ispa-tech/element-core'

@@ -3,7 +3,7 @@
   How to use it: props type, orientation, dashed; slots default; events none.
   Footprint: fluid.
   Needs: none.
-  Docs: https://element.ispa.io/components/divider
+  Docs: https://element.ispa.tech/components/divider
 -->
 <script setup lang="ts">
 import { dividerRecipe, recipeClasses, recipeValue } from '@ispa-tech/element-core'

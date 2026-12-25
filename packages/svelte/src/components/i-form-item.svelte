@@ -1,6 +1,6 @@
 <!--
   What it does: Label, control, message and hint of one field of a form.
-  Docs: https://element.ispa.io/components/form-item
+  Docs: https://element.ispa.tech/components/form-item
 -->
 <script lang="ts">
   import '../base.ts'

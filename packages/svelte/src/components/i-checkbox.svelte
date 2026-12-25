@@ -1,6 +1,6 @@
 <!--
   What it does: A native checkbox with a look.
-  Docs: https://element.ispa.io/components/checkbox
+  Docs: https://element.ispa.tech/components/checkbox
 -->
 <script lang="ts">
   import '../base.ts'

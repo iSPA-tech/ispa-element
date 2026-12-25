@@ -1,7 +1,7 @@
 import type { Contract } from './index.ts'
 
 /** Docs host used in generated headers. Placeholder until the owner confirms the docs domain. */
-export const DOCS_HOST = 'element.ispa.io'
+export const DOCS_HOST = 'element.ispa.tech'
 
 const list = (items: string[]) => (items.length ? items.join(', ') : 'none')
 

@@ -3,7 +3,7 @@
 /*
  * What it does: Field that opens a list of options of our own: one value or several, with search and a clear button.
  * Needs: @ispa-tech/element-css/select.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/select
+ * Docs: https://element.ispa.tech/components/select
  */
 import { anchorTo, bemClasses, CLOSE_ICON, createListbox, foldText, selectRecipe } from '@ispa-tech/element-core'
 import {

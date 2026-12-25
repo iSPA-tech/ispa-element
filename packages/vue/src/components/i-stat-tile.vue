@@ -3,7 +3,7 @@
   How to use it: props label, description, as, value, delta, previous, reverse, format, fractionDigits, currency, compact, to, suffix, meter, badge, tone, loading, spark, sparkSlot, valueTone; slots description; events none.
   Footprint: fluid, min-width 0.
   Needs: icon, chart.
-  Docs: https://element.ispa.io/components/stat-tile
+  Docs: https://element.ispa.tech/components/stat-tile
 -->
 <script setup lang="ts">
 /**

@@ -3,7 +3,7 @@
 /*
  * What it does: Placeholder for a list or panel with nothing in it, with an icon, a title, a short explanation and one action.
  * Needs: @ispa-tech/element-css/empty.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/empty
+ * Docs: https://element.ispa.tech/components/empty
  */
 import { bemClasses, emptyRecipe } from '@ispa-tech/element-core'
 import type { HTMLAttributes, ReactNode } from 'react'

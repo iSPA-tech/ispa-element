@@ -1,6 +1,6 @@
 <!--
   What it does: Action button that also renders as a link, with colour variants, five sizes and a loading state.
-  Docs: https://element.ispa.io/components/button
+  Docs: https://element.ispa.tech/components/button
 -->
 <script lang="ts">
   import '../base.ts'

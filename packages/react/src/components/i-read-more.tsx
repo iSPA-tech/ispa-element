@@ -3,7 +3,7 @@
 /*
  * What it does: A block of text cut to a number of lines, with a button that shows the rest and takes it back.
  * Needs: @ispa-tech/element-css/read-more.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/read-more
+ * Docs: https://element.ispa.tech/components/read-more
  */
 import { bemClasses, readMoreRecipe, watchClamp } from '@ispa-tech/element-core'
 import { useEffect, useId, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'

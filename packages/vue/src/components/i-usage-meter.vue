@@ -3,7 +3,7 @@
   How to use it: props segments, max, unit, warnAt, label, locale; slots none; events none.
   Footprint: fluid, height about 24px for the title row, 8px for the track, then the legend and the status line.
   Needs: none.
-  Docs: https://element.ispa.io/components/usage-meter
+  Docs: https://element.ispa.tech/components/usage-meter
 -->
 <script setup lang="ts">
 import { recipeClasses, usageMeterRecipe } from '@ispa-tech/element-core'

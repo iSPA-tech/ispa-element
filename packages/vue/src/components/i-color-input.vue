@@ -3,7 +3,7 @@
   How to use it: props modelValue, presets, contrastWith, name, disabled, size, placeholder, status; slots none; events update:modelValue, change.
   Footprint: fluid, height the control height of the size (28px sm, 32px base, 36px md), plus one row of 32px presets when given, plus one text line for the contrast.
   Needs: none.
-  Docs: https://element.ispa.io/components/color-input
+  Docs: https://element.ispa.tech/components/color-input
 -->
 <script setup lang="ts">
 import { contrastRatio, parseHex, passesAA } from '@ispa-tech/element-core'

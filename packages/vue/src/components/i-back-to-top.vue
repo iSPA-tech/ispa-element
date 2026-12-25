@@ -3,7 +3,7 @@
   How to use it: props threshold, progress, position, label; slots none; events none.
   Footprint: fixed, min-width 44px, height 44px.
   Needs: none.
-  Docs: https://element.ispa.io/components/back-to-top
+  Docs: https://element.ispa.tech/components/back-to-top
 -->
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, computed } from 'vue'

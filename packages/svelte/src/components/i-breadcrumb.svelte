@@ -1,6 +1,6 @@
 <!--
   What it does: The trail of pages from the home page down to the current one.
-  Docs: https://element.ispa.io/components/breadcrumb
+  Docs: https://element.ispa.tech/components/breadcrumb
 -->
 <script module lang="ts">
   export interface Crumb {

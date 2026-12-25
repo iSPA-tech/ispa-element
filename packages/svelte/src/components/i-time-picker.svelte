@@ -1,6 +1,6 @@
 <!--
   What it does: A time of the day.
-  Docs: https://element.ispa.io/components/time-picker
+  Docs: https://element.ispa.tech/components/time-picker
 -->
 <script lang="ts">
   import '../base.ts'

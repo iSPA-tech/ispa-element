@@ -3,7 +3,7 @@
   How to use it: props none; slots none; events none.
   Footprint: fixed, min-width full width up to 640px, 384px from 640px.
   Needs: none.
-  Docs: https://element.ispa.io/components/notification
+  Docs: https://element.ispa.tech/components/notification
 -->
 <script setup lang="ts">
 import { createAnnouncer, type Toast } from '@ispa-tech/element-core'

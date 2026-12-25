@@ -1,6 +1,6 @@
 <!--
   What it does: The outcome of a task, with an icon, a line of explanation and the next actions.
-  Docs: https://element.ispa.io/components/result
+  Docs: https://element.ispa.tech/components/result
 -->
 <script lang="ts">
   import '../base.ts'

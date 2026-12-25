@@ -3,7 +3,7 @@
   How to use it: props month, events, weekStart, selectable, selected, maxEvents, today, monthParam; slots day, header-extra; events update:month, update:selected, select, event-click.
   Footprint: fluid, height fixed by six week rows: each row is h-12 below md and at least min-h-36 from md up; the list of days below md is extra and sits under the grid.
   Needs: none.
-  Docs: https://element.ispa.io/components/calendar
+  Docs: https://element.ispa.tech/components/calendar
 -->
 <script setup lang="ts">
 import { addMonths, calendarMonthGrid, dayKey, eventsByDay, eventTime, moveDay, safeHref, shiftCalendarMonth, todayKey, type MonthEvent } from '@ispa-tech/element-core'

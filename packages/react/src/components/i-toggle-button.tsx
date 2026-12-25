@@ -4,7 +4,7 @@
  * What it does: A button that stays pressed or not, such as a like or a save, with an icon that fills when pressed, an
  * optional count and a loading state for a save in flight.
  * Needs: from @ispa-tech/element-css: toggle-button.css, and once per page tokens.css.
- * Docs: https://element.ispa.io/components/toggle-button
+ * Docs: https://element.ispa.tech/components/toggle-button
  */
 import { bemClasses, toggleButtonRecipe } from '@ispa-tech/element-core'
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSProperties } from 'react'

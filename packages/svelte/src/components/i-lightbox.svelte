@@ -1,6 +1,6 @@
 <!--
   What it does: A grid of thumbnails that open the large picture over the page, with arrow keys, swipe and zoom. Without the script the
-  thumbnails are links to the pictures. Docs: https://element.ispa.io/components/lightbox
+  thumbnails are links to the pictures. Docs: https://element.ispa.tech/components/lightbox
 -->
 <script module lang="ts">
   export interface ILightboxItem {

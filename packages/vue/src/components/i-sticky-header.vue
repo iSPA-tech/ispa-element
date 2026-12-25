@@ -3,7 +3,7 @@
   How to use it: props hide, offset, elevate, as; slots default; events none.
   Footprint: fluid, height the height of its content; it keeps its place in the page flow.
   Needs: none.
-  Docs: https://element.ispa.io/components/sticky-header
+  Docs: https://element.ispa.tech/components/sticky-header
 -->
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'

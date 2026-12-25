@@ -3,7 +3,7 @@
   How to use it: props value, for, minLength, rules, id; slots none; events none.
   Footprint: fluid, height about 28px for the label and the bar, then 20px for each rule.
   Needs: none.
-  Docs: https://element.ispa.io/components/password-strength
+  Docs: https://element.ispa.tech/components/password-strength
 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch, type PropType } from 'vue'

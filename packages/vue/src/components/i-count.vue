@@ -3,7 +3,7 @@
   How to use it: props value, mode, format, placeholder, duration; slots none; events none.
   Footprint: fluid.
   Needs: none.
-  Docs: https://element.ispa.io/components/count
+  Docs: https://element.ispa.tech/components/count
 -->
 <script setup lang="ts">
 import { countRecipe, odometerDigits, recipeClasses } from '@ispa-tech/element-core'

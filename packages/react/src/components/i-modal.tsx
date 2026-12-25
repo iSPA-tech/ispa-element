@@ -3,7 +3,7 @@
 /*
  * What it does: Dialog over the page with a title, a body and OK and Cancel buttons, on a native modal dialog element.
  * Needs: from @ispa-tech/element-css: modal.css, button.css, and once per page tokens.css.
- * Docs: https://element.ispa.io/components/modal
+ * Docs: https://element.ispa.tech/components/modal
  */
 import { bemClasses, CLOSE_ICON, cssLength, modalDialog, modalRecipe } from '@ispa-tech/element-core'
 import { useEffect, useId, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'

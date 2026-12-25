@@ -1,6 +1,6 @@
 <!--
   What it does: A QR code for a link or a short text, with an optional centre icon and a download button. The children are what shows without
-  the script; left out, the label or the value. Docs: https://element.ispa.io/components/qr-code
+  the script; left out, the label or the value. Docs: https://element.ispa.tech/components/qr-code
 -->
 <script lang="ts">
   import '../base.ts'

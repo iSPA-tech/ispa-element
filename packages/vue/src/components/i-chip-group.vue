@@ -3,7 +3,7 @@
   How to use it: props modelValue, options, multiple, name, label, hideLabel, size, wrap, autoSubmit; slots none; events update:modelValue, change.
   Footprint: fluid, height one row of 44px chips (36px at sm, with a 44px hit area); more rows when wrap is on.
   Needs: none.
-  Docs: https://element.ispa.io/components/chip-group
+  Docs: https://element.ispa.tech/components/chip-group
 -->
 <script setup lang="ts">
 import { chipGroupItemRecipe, chipGroupRecipe, recipeClasses } from '@ispa-tech/element-core'

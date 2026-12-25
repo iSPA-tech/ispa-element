@@ -1,6 +1,6 @@
 <!--
   What it does: A line between two blocks or two links, with or without text in it.
-  Docs: https://element.ispa.io/components/divider
+  Docs: https://element.ispa.tech/components/divider
 -->
 <script lang="ts">
   import '../base.ts'

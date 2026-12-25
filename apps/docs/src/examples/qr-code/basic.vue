@@ -4,7 +4,7 @@ const icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewB
 
 <template>
   <div class="flex flex-wrap items-start gap-8 p-6">
-    <i-qr-code value="https://element.ispa.io/components/qr-code" label="Link to the docs" download />
+    <i-qr-code value="https://element.ispa.tech/components/qr-code" label="Link to the docs" download />
     <i-qr-code value="Xin chào Việt Nam" color="primary" :icon="icon" :size="200" label="Greeting" />
   </div>
 </template>

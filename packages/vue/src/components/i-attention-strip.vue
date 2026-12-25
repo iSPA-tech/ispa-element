@@ -3,7 +3,7 @@
   How to use it: props items, max; slots none; events none.
   Footprint: fluid.
   Needs: none.
-  Docs: https://element.ispa.io/components/attention-strip
+  Docs: https://element.ispa.tech/components/attention-strip
 -->
 <script setup lang="ts">
 /**

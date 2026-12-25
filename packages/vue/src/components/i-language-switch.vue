@@ -3,7 +3,7 @@
   How to use it: props items, look, label; slots none; events none.
   Footprint: fluid, height one row of 32px; the menu panel floats and adds nothing to the page height.
   Needs: dropdown.
-  Docs: https://element.ispa.io/components/language-switch
+  Docs: https://element.ispa.tech/components/language-switch
 -->
 <script setup lang="ts">
 import { computed, useTemplateRef, type PropType } from 'vue'

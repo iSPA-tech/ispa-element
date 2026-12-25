@@ -3,7 +3,7 @@
   How to use it: props label, modelValue, perView, loop, autoplay, interval, arrows, dots, aspect; slots default; events update:modelValue, change.
   Footprint: fluid, height the tallest slide, or the height set by aspect; slides never change it.
   Needs: carousel-item.
-  Docs: https://element.ispa.io/components/carousel
+  Docs: https://element.ispa.tech/components/carousel
 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, onUpdated, ref, useTemplateRef, watch } from 'vue'

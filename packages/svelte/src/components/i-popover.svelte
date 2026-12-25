@@ -1,6 +1,6 @@
 <!--
   What it does: Panel with a title and content beside an element, the children. It opens on hover, on focus, with `bind:open` or with a button
-  that names it in `popovertarget`. Docs: https://element.ispa.io/components/popover
+  that names it in `popovertarget`. Docs: https://element.ispa.tech/components/popover
 -->
 <script lang="ts">
   import '../base.ts'

@@ -3,7 +3,7 @@
 /*
  * What it does: A set of pills to pick one value or several, such as a category filter, made of native radios or checkboxes.
  * Needs: from @ispa-tech/element-css: chip-group.css, chip-group-item.css, and once per page tokens.css.
- * Docs: https://element.ispa.io/components/chip-group
+ * Docs: https://element.ispa.tech/components/chip-group
  */
 import { bemClasses, chipGroupItemRecipe, chipGroupRecipe } from '@ispa-tech/element-core'
 import { useId, type ChangeEvent, type FieldsetHTMLAttributes } from 'react'

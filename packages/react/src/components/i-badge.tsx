@@ -3,7 +3,7 @@
 /*
  * What it does: Small pill label in a status colour, with an optional leading dot and an optional remove button.
  * Needs: @ispa-tech/element-css/badge.css and, once per page, @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/badge
+ * Docs: https://element.ispa.tech/components/badge
  */
 import { badgeRecipe, bemClasses, recipeValue } from '@ispa-tech/element-core'
 import type { HTMLAttributes, MouseEvent } from 'react'

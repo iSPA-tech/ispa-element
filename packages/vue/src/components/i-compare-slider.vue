@@ -3,7 +3,7 @@
   How to use it: props before, after, ratio, modelValue, beforeLabel, afterLabel, label; slots none; events update:modelValue, change.
   Footprint: fluid, height set by ratio; the box exists before the pictures arrive.
   Needs: none.
-  Docs: https://element.ispa.io/components/compare-slider
+  Docs: https://element.ispa.tech/components/compare-slider
 -->
 <script setup lang="ts">
 import { computed, ref, watch, type PropType } from 'vue'

@@ -3,7 +3,7 @@
   How to use it: props lines, avatar, loading, paragraph, title, rows, active; slots default; events none.
   Footprint: fluid.
   Needs: none.
-  Docs: https://element.ispa.io/components/skeleton
+  Docs: https://element.ispa.tech/components/skeleton
 -->
 <script setup lang="ts">
 import { recipeClasses, skeletonRecipe } from '@ispa-tech/element-core'

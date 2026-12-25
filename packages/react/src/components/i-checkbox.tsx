@@ -3,7 +3,7 @@
 /*
  * What it does: A native checkbox with a look, alone or in a group that shares one name.
  * Needs: from @ispa-tech/element-css: checkbox.css, checkbox-group.css for the group, and once per page tokens.css.
- * Docs: https://element.ispa.io/components/checkbox
+ * Docs: https://element.ispa.tech/components/checkbox
  */
 import { bemClasses, checkboxGroupRecipe, checkboxRecipe } from '@ispa-tech/element-core'
 import { forwardRef, useRef, type CSSProperties, type FieldsetHTMLAttributes, type InputHTMLAttributes, type ReactNode, type Ref } from 'react'

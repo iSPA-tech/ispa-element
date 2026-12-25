@@ -1,6 +1,6 @@
 <!--
   What it does: A box with a title bar and a body.
-  Docs: https://element.ispa.io/components/card
+  Docs: https://element.ispa.tech/components/card
 -->
 <script lang="ts">
   import '../base.ts'

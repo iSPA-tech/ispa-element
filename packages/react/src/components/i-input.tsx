@@ -3,7 +3,7 @@
 /*
  * What it does: Single-line text field with an optional clear button, character count, password toggle, search button, and text attached before or after it.
  * Needs: @ispa-tech/element-css/input.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/input
+ * Docs: https://element.ispa.tech/components/input
  */
 import { bemClasses, CLOSE_ICON, inputRecipe } from '@ispa-tech/element-core'
 import { forwardRef, useState, type ChangeEvent, type CSSProperties, type InputHTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from 'react'

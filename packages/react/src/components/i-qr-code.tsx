@@ -3,7 +3,7 @@
 /*
  * What it does: A QR code for a link or a short text, drawn as one SVG path, with an optional centre icon and a download button.
  * Needs: @ispa-tech/element-css/qr-code.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/qr-code
+ * Docs: https://element.ispa.tech/components/qr-code
  */
 import { bemClasses, qrCodeRecipe, qrMatrix, qrPath, qrSvgFile, saveTextFile, type QrLevel } from '@ispa-tech/element-core'
 import { useMemo, useRef, type HTMLAttributes } from 'react'

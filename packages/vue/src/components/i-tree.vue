@@ -3,7 +3,7 @@
   How to use it: props treeData, fieldNames, blockNode, showLine, defaultExpandAll, expandedKeys, selectedKeys, checkedKeys, checkable, loadData; slots title; events update:expandedKeys, update:selectedKeys, update:checkedKeys, expand, select, check.
   Footprint: fluid, height rows of 24px, 32px with block nodes.
   Needs: none.
-  Docs: https://element.ispa.io/components/tree
+  Docs: https://element.ispa.tech/components/tree
 -->
 <script setup lang="ts">
 import { allExpandableKeys, buildTree, checkInfo, flattenTree, recipeClasses, toggleCheck, treeNavigate, treeNodeFlags, treeNodeRecipe, type TreeFieldNames, type TreeKey, type TreeNode } from '@ispa-tech/element-core'

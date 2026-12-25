@@ -1,6 +1,6 @@
 <!--
   What it does: A number or a dot on the corner of an element, or a coloured dot before a status.
-  Docs: https://element.ispa.io/components/badge-count
+  Docs: https://element.ispa.tech/components/badge-count
 -->
 <script lang="ts">
   import '../base.ts'

@@ -3,7 +3,7 @@
   How to use it: props average, count, distribution, max, filterable, modelValue, jsonLd, itemReviewed, locale; slots none; events update:modelValue.
   Footprint: fluid, min-width 240px, height about 200px: the average, the stars, then five rows of 24px.
   Needs: rate.
-  Docs: https://element.ispa.io/components/rating-summary
+  Docs: https://element.ispa.tech/components/rating-summary
 -->
 <script setup lang="ts">
 import { ratingSummaryRecipe, recipeClasses } from '@ispa-tech/element-core'

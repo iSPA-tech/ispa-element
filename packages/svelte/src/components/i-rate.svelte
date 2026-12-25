@@ -1,6 +1,6 @@
 <!--
   What it does: Row of stars that shows a score, or lets a person give one with native radios, in whole or half steps.
-  Docs: https://element.ispa.io/components/rate
+  Docs: https://element.ispa.tech/components/rate
 -->
 <script lang="ts">
   import '../base.ts'

@@ -1,6 +1,6 @@
 <!--
   What it does: A set of pills to pick one value or several, made of native radios or checkboxes.
-  Docs: https://element.ispa.io/components/chip-group
+  Docs: https://element.ispa.tech/components/chip-group
 -->
 <script module lang="ts">
   export interface IChipOption {

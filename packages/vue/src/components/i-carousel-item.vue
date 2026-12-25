@@ -3,7 +3,7 @@
   How to use it: props none; slots default; events none.
   Footprint: fluid, min-width the carousel width divided by perView, height its content, or the ratio set by the carousel aspect.
   Needs: none.
-  Docs: https://element.ispa.io/components/carousel-item
+  Docs: https://element.ispa.tech/components/carousel-item
 -->
 <script setup lang="ts">
 defineOptions({ name: 'ICarouselItem' })

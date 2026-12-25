@@ -3,7 +3,7 @@
 /*
  * What it does: Page numbers with previous and next, a page size list and a total, as buttons or as real links.
  * Needs: from @ispa-tech/element-css: pagination.css, select.css for the page sizes, input.css for `simple`, and once per page tokens.css.
- * Docs: https://element.ispa.io/components/pagination
+ * Docs: https://element.ispa.tech/components/pagination
  */
 import { bemClasses, inputRecipe, pageCount, pageRange, pageWindow, paginationRecipe } from '@ispa-tech/element-core'
 import { useState, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react'

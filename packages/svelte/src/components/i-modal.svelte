@@ -1,6 +1,6 @@
 <!--
   What it does: Dialog over the page with a title, a body and two buttons. `bind:open` opens it, or a button with `commandfor` and `command="show-modal"`.
-  Docs: https://element.ispa.io/components/modal
+  Docs: https://element.ispa.tech/components/modal
 -->
 <script lang="ts">
   import '../base.ts'

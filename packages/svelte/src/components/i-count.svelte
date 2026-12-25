@@ -1,6 +1,6 @@
 <!--
   What it does: Formatted number that animates to a new value, by counting up or by rolling its digits like an odometer.
-  Docs: https://element.ispa.io/components/count
+  Docs: https://element.ispa.tech/components/count
 -->
 <script lang="ts">
   import '../base.ts'

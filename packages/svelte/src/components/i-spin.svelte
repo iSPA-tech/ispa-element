@@ -1,6 +1,6 @@
 <!--
   What it does: A turning ring while something loads, alone or over the content.
-  Docs: https://element.ispa.io/components/spin
+  Docs: https://element.ispa.tech/components/spin
 -->
 <script lang="ts">
   import '../base.ts'

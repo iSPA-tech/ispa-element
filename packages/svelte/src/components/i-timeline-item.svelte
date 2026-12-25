@@ -1,6 +1,6 @@
 <!--
   What it does: One event of a timeline.
-  Docs: https://element.ispa.io/components/timeline
+  Docs: https://element.ispa.tech/components/timeline
 -->
 <script lang="ts">
   import '../base.ts'

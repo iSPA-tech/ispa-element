@@ -3,7 +3,7 @@
 /*
  * What it does: Panel that slides in from an edge of the screen over the page, with a title, a body and an optional footer, on a native modal dialog element.
  * Needs: @ispa-tech/element-css/drawer.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/drawer
+ * Docs: https://element.ispa.tech/components/drawer
  */
 import { bemClasses, CLOSE_ICON, cssLength, drawerRecipe, modalDialog, recipeValue } from '@ispa-tech/element-core'
 import { useEffect, useId, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'

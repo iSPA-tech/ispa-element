@@ -1,6 +1,6 @@
 <!--
   What it does: Two times of the day, as a start and an end.
-  Docs: https://element.ispa.io/components/time-range-picker
+  Docs: https://element.ispa.tech/components/time-range-picker
 -->
 <script lang="ts">
   import '../base.ts'

@@ -3,7 +3,7 @@
   How to use it: props cols; slots default; events none.
   Footprint: fluid.
   Needs: stat-tile.
-  Docs: https://element.ispa.io/components/stat-strip
+  Docs: https://element.ispa.tech/components/stat-strip
 -->
 <script setup lang="ts">
 /**

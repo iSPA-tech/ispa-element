@@ -1,7 +1,7 @@
 /*
  * What it does: Count or dot on the corner of an element, or a status dot with a text.
  * Needs: @ispa-tech/element-css/badge-count.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/badge-count
+ * Docs: https://element.ispa.tech/components/badge-count
  */
 import { badgeCountRecipe, bemClasses } from '@ispa-tech/element-core'
 import type { HTMLAttributes } from 'react'

@@ -1,6 +1,6 @@
 <!--
   What it does: How much of a task is done, as a line or a circle.
-  Docs: https://element.ispa.io/components/progress
+  Docs: https://element.ispa.tech/components/progress
 -->
 <script lang="ts">
   import '../base.ts'

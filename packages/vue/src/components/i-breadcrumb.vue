@@ -3,7 +3,7 @@
   How to use it: props items, separator, jsonLd, baseUrl, label; slots none; events none.
   Footprint: fluid, height 20px a line; wraps to more lines on a narrow screen, never scrolls sideways.
   Needs: none.
-  Docs: https://element.ispa.io/components/breadcrumb
+  Docs: https://element.ispa.tech/components/breadcrumb
 -->
 <script setup lang="ts">
 import { breadcrumbRecipe, recipeClasses, safeHref } from '@ispa-tech/element-core'

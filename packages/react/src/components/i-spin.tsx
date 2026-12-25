@@ -3,7 +3,7 @@
 /*
  * What it does: Loading ring, alone or over a block of content that is being loaded.
  * Needs: @ispa-tech/element-css/spin.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/spin
+ * Docs: https://element.ispa.tech/components/spin
  */
 import { bemClasses, spinRecipe } from '@ispa-tech/element-core'
 import { useEffect, useLayoutEffect, useRef, type HTMLAttributes, type ReactNode } from 'react'

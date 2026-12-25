@@ -3,7 +3,7 @@
   How to use it: props none; slots none; events none.
   Footprint: fixed, min-width 416px, the viewport width minus 32px on a phone.
   Needs: button.
-  Docs: https://element.ispa.io/components/confirm
+  Docs: https://element.ispa.tech/components/confirm
 -->
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch, type FunctionalComponent, type VNode } from 'vue'

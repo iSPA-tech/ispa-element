@@ -1,6 +1,6 @@
 <!--
   What it does: A large number with a caption, which counts up when its value changes.
-  Docs: https://element.ispa.io/components/statistic
+  Docs: https://element.ispa.tech/components/statistic
 -->
 <script lang="ts">
   import '../base.ts'

@@ -1,6 +1,6 @@
 <!--
   What it does: Text that turns into a field when the visitor presses its pencil.
-  Docs: https://element.ispa.io/components/editable-text
+  Docs: https://element.ispa.tech/components/editable-text
 -->
 <script lang="ts">
   import '../base.ts'

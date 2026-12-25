@@ -3,7 +3,7 @@
   How to use it: props modelValue, defaultValue, type, size, placeholder, disabled, readonly, maxlength, allowClear, showCount, visibilityToggle, addonBefore, addonAfter, status, suggest, suggestDomains; slots prefix, suffix, addonBefore, addonAfter; events update:modelValue, change, input, pressEnter, search, focus, blur.
   Footprint: fluid, height 24px xs, 28px sm, 32px base, 36px md, 40px lg.
   Needs: none.
-  Docs: https://element.ispa.io/components/input
+  Docs: https://element.ispa.tech/components/input
 -->
 <script setup lang="ts">
 import { inputRecipe, recipeClasses, suggestEmailDomain } from '@ispa-tech/element-core'

@@ -1,6 +1,6 @@
 <!--
   What it does: Table of records from a list of columns, with sorting, row selection, pages, a loading ring and an empty state.
-  Docs: https://element.ispa.io/components/table
+  Docs: https://element.ispa.tech/components/table
 -->
 <script module lang="ts">
   import type { NamePath, SortOrder } from '@ispa-tech/element-core'

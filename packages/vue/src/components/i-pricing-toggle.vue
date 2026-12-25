@@ -3,7 +3,7 @@
   How to use it: props plans, plan, cycle, currency, yearlyNote, name; slots action; events update:plan, update:cycle, change.
   Footprint: fluid.
   Needs: segmented, count, icon.
-  Docs: https://element.ispa.io/components/pricing-toggle
+  Docs: https://element.ispa.tech/components/pricing-toggle
 -->
 <!-- Ported from Lucian UX/UI Prompt #056 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#056 -->
 <!-- Port: the billing switch is i-segmented, the prices are i-count in odometer mode, and the element CSS is Tailwind 4 utilities on the element tokens. -->

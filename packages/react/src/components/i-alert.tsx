@@ -3,7 +3,7 @@
 /*
  * What it does: Inline message in a status colour, with an icon, an optional title and an optional dismiss button.
  * Needs: @ispa-tech/element-css/alert.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/alert
+ * Docs: https://element.ispa.tech/components/alert
  */
 import { alertRecipe, bemClasses, CLOSE_ICON, recipeValue, STATUS_ICONS } from '@ispa-tech/element-core'
 import { useState, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react'
