@@ -80,5 +80,6 @@ export function countdownWords(parts: Partial<Record<CountdownUnit, number>>, lo
   const words = use.map((u) =>
     new Intl.NumberFormat(locale || undefined, { style: 'unit', unit: UNIT_NAME[u], unitDisplay: 'long' }).format(parts[u] ?? 0),
   )
-  return new Intl.ListFormat(locale || undefined, { type: 'unit', style: 'long' }).format(words)
+  // Hermes, the engine of React Native, has no `Intl.ListFormat`.
+  return Intl.ListFormat ? new Intl.ListFormat(locale || undefined, { type: 'unit', style: 'long' }).format(words) : words.join(', ')
 }

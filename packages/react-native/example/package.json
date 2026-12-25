@@ -1,0 +1,22 @@
+{
+  "name": "ispa-element-react-native-example",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios"
+  },
+  "dependencies": {
+    "@tanstack/table-core": "^8.21.3",
+    "async-validator": "^4.2.5",
+    "expo": "~58.1.5",
+    "expo-status-bar": "~58.0.0",
+    "qrcode-generator": "^2.0.4",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-svg": "15.16.0"
+  }
+}
