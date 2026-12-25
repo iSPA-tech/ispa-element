@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'tokens.g.dart';
@@ -78,7 +79,8 @@ class IspaThemeData {
   final IspaColors colors;
   final IspaMotion motion;
 
-  /// Null takes the font of the app.
+  /// Null takes the font around the components, with the letter spacing of the system font on Apple systems. Name the font of an app that has
+  /// its own.
   final String? fontFamily;
 
   /// The corners of buttons and fields.
@@ -99,9 +101,16 @@ class IspaThemeData {
     fontWeight: weight,
     color: color ?? colors.ink,
     height: height,
+    letterSpacing: _tracking(size),
     decoration: TextDecoration.none,
     fontFeatures: tabular ? const [FontFeature.tabularFigures()] : null,
   );
+
+  /// Apple's system font stands closer from 12 points up. Its own apps do that by themselves, Flutter does not.
+  double _tracking(double size) => switch (defaultTargetPlatform) {
+    TargetPlatform.iOS || TargetPlatform.macOS when fontFamily == null && !kIsWeb => ((12 - size) * 0.078).clamp(-0.45, 0),
+    _ => 0,
+  };
 
   /// The shadow of what floats: sheets, dialogs, popovers, toasts.
   List<BoxShadow> get shadow => [

@@ -1,5 +1,6 @@
 import 'dart:ui' show SemanticsValidationResult, Tristate;
 
+import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter/services.dart';
 import 'package:ispa_element/src/components/i_button.dart';
 import 'package:ispa_element/src/components/i_form_item.dart';
@@ -305,6 +306,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Body'), findsOneWidget);
     });
+  });
+
+  test('the system font of Apple stands closer, a font of the app does not', () {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    expect(IspaThemeData.light().text(16).letterSpacing, closeTo(-0.31, 0.01));
+    expect(IspaThemeData.light(fontFamily: 'Inter').text(16).letterSpacing, 0);
+    debugDefaultTargetPlatformOverride = null;
+    expect(IspaThemeData.light().text(16).letterSpacing, 0);
   });
 
   group('anchored', () {
