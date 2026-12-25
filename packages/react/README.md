@@ -2,6 +2,10 @@
 
 iSPA Element components for React 18 and later. The styles come compiled from `@ispa-tech/element-css`, so the page needs no Tailwind and no CSS reset. That makes the package fit for pages whose styles you do not control, such as a Mendix app.
 
+```bash
+npm install @ispa-tech/element-react @ispa-tech/element-css
+```
+
 | Component | Files of `@ispa-tech/element-css` |
 |---|---|
 | `IActionBar` | `action-bar.css` |

@@ -4,6 +4,10 @@ The styles of iSPA Element as plain compiled CSS. The page needs no Tailwind and
 
 ## Use
 
+```bash
+npm install @ispa-tech/element-css
+```
+
 ```css
 @import "@ispa-tech/element-css/tokens.css";
 @import "@ispa-tech/element-css/badge.css";

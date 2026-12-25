@@ -1,7 +1,6 @@
 {
   "name": "@ispa-tech/element-svelte",
   "version": "2026.12.11",
-  "private": true,
   "description": "iSPA Element for Svelte 5: components with compiled CSS that render on the server, with bindings for every value.",
   "keywords": [
     "svelte",

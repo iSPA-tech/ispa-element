@@ -2,15 +2,11 @@
 
 A theme app extension with 26 blocks. A merchant adds them to any Online Store 2.0 theme from the theme editor, under Apps, and changes them there. No theme file is edited, and removing the app removes the blocks.
 
-This package is not on npm. It builds a folder that goes into a Shopify app.
+This package is not on npm. Each [release](https://github.com/iSPA-tech/ispa-element/releases) has the folder that goes into a Shopify app as `element-shopify-<version>.zip`.
 
 ## Put it in an app
 
-```bash
-pnpm --filter @ispa-tech/element-shopify build
-```
-
-1. Copy `dist/element` into the `extensions` folder of the app. An app is needed, because Shopify installs a theme app extension only with one: `shopify app init` makes an empty one.
+1. Take the folder `element` from the zip file, or build it with `pnpm --filter @ispa-tech/element-shopify build`, which writes it to `dist/element`. Copy it into the `extensions` folder of the app. An app is needed, because Shopify installs a theme app extension only with one: `shopify app init` makes an empty one.
 2. Run `shopify app dev` and open the theme editor of the development store. The blocks are under Add block, Apps.
 3. Run `shopify app deploy` to give the blocks to the stores that have the app.
 

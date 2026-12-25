@@ -7,7 +7,13 @@ iSPA Element for plain HTML: one stylesheet and one script. The page needs no fr
 <script src="element.iife.js" defer></script>
 ```
 
+Both files are in the `dist` folder of the npm package. Copy them to your site.
+
 With a bundler:
+
+```bash
+npm install @ispa-tech/element-html
+```
 
 ```js
 import '@ispa-tech/element-html'

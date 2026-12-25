@@ -25,11 +25,11 @@ if (!/^\d{4}\.(?:[1-9]|1[0-2])\.(?:0|[1-9]\d*)$/.test(version ?? '')) {
 const root = path.resolve(import.meta.dirname, '..')
 const run = (...args) => execFileSync('pnpm', args, { cwd: root, stdio: 'inherit' })
 
-const packages = readdirSync(path.join(root, 'packages'))
+const all = readdirSync(path.join(root, 'packages'))
   .map((dir) => path.join(root, 'packages', dir))
   .filter((dir) => existsSync(path.join(dir, 'package.json')))
   .map((dir) => ({ dir, json: JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8')) }))
-  .filter(({ json }) => !json.private)
+const packages = all.filter(({ json }) => !json.private)
 
 const before = new Map(packages.map(({ json }) => [json.name, json.version]))
 
@@ -68,4 +68,10 @@ for (const { dir } of packages) {
   }
   writeFileSync(changelog, next)
   console.log(`${json.name}: ${before.get(json.name)} -> ${version}`)
+}
+
+// The Shopify extension is not on npm. It goes out as a file of the GitHub release, under the same number.
+for (const { dir, json } of all.filter(({ json }) => json.name === '@ispa-tech/element-shopify')) {
+  writeFileSync(path.join(dir, 'package.json'), `${JSON.stringify({ ...json, version }, null, 2)}\n`)
+  console.log(`${json.name}: ${json.version} -> ${version}`)
 }
