@@ -105,7 +105,7 @@ function Side({ onClose, title, extra, footer, placement, width = 378, height, c
       style={[
         floating(theme),
         corners,
-        { backgroundColor: theme.colors.surface, paddingTop: insets.top, paddingBottom: top ? 0 : insets.bottom },
+        { flexShrink: 1, backgroundColor: theme.colors.surface, paddingTop: insets.top, paddingBottom: top ? 0 : insets.bottom },
         top
           ? { width: '100%', height, maxHeight: Math.min(screen.height * 0.85, screen.height - insets.bottom) }
           : { width: Math.min(width, screen.width * 0.85), height: '100%', paddingStart: (placement === 'left') !== I18nManager.isRTL ? insets.left : 0 },

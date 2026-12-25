@@ -1,9 +1,10 @@
 import { createToastQueue, type Toast, type ToastVariant } from '@ispa-tech/element-core/toast-queue'
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { AccessibilityInfo, Animated, PanResponder, StyleSheet, View } from 'react-native'
+import { AccessibilityInfo, Animated, KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native'
 import { IButton } from '../components/i-button'
 import { useIspaConfig } from '../config'
 import { floating, textStyle } from '../theme/theme'
+import { createDrag } from './drag'
 import { IIcon } from './icon'
 import { icons, statusIcon } from './icons'
 import { useInsets } from './insets'
@@ -95,15 +96,15 @@ export function ToastHost({ root = false, position }: { root?: boolean; position
   const { items, hosts } = useSyncExternalStore(listen, read, read)
   const insets = useInsets()
   const base = hosts.find((other) => other.root)
-  if (!base || hosts.at(-1) !== host || !items.length) return null
+  if (!base || hosts.at(-1) !== host) return null
   const top = base.position === 'top'
   return (
-    <View
-      style={[
-        StyleSheet.absoluteFill,
-        {
+    // Also there without toasts: it has to hear the keyboard open to stay above it.
+    <KeyboardAvoidingView behavior={Platform.OS === 'web' ? undefined : 'padding'} style={[StyleSheet.absoluteFill, { pointerEvents: 'box-none', zIndex: 1000 }]}>
+      <View
+        style={{
+          flex: 1,
           pointerEvents: 'box-none',
-          zIndex: 1000,
           alignItems: 'center',
           justifyContent: top ? 'flex-start' : 'flex-end',
           gap: 8,
@@ -111,13 +112,13 @@ export function ToastHost({ root = false, position }: { root?: boolean; position
           paddingBottom: insets.bottom + 12,
           paddingStart: 12,
           paddingEnd: 12,
-        },
-      ]}
-    >
-      {items.map((item) => (
-        <Card key={item.toast.id} {...item} top={top} />
-      ))}
-    </View>
+        }}
+      >
+        {items.map((item) => (
+          <Card key={item.toast.id} {...item} top={top} />
+        ))}
+      </View>
+    </KeyboardAvoidingView>
   )
 }
 
@@ -148,18 +149,18 @@ function Card({ toast, leaving, top }: Item & { top: boolean }) {
   const pan = useMemo(() => {
     const away = top ? -1 : 1
     const back = () => Animated.spring(drag, { toValue: { x: 0, y: 0 }, bounciness: 0, useNativeDriver: true }).start()
-    return PanResponder.create({
-      onMoveShouldSetPanResponder: (_, g) => (Math.abs(g.dx) > 6 && Math.abs(g.dx) > Math.abs(g.dy)) || g.dy * away > 6,
-      onPanResponderMove: (_, g) => drag.setValue({ x: g.dx, y: Math.max(0, g.dy * away) * away }),
-      onPanResponderRelease: (_, g) => (Math.abs(g.dx) > 80 || g.dy * away > 40 || Math.hypot(g.vx, g.vy) > 0.7 ? queue.dismiss(id) : back()),
-      onPanResponderTerminate: back,
+    return createDrag({
+      starts: (g) => (Math.abs(g.dx) > 6 && Math.abs(g.dx) > Math.abs(g.dy)) || g.dy * away > 6,
+      onMove: (g) => drag.setValue({ x: g.dx, y: Math.max(0, g.dy * away) * away }),
+      onEnd: (g) => (Math.abs(g.dx) > 80 || g.dy * away > 40 || Math.hypot(g.vx, g.vy) > 0.7 ? queue.dismiss(id) : back()),
+      onCancel: back,
     })
   }, [drag, id, top])
 
   const color = theme.colors[TONES[variant]]
   return (
     <Animated.View
-      {...pan.panHandlers}
+      {...pan}
       onTouchStart={() => queue.pause(id)}
       onTouchEnd={() => queue.resume(id)}
       onTouchCancel={() => queue.resume(id)}

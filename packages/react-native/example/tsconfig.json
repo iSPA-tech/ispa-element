@@ -1,4 +1,13 @@
 {
-  "extends": "../tsconfig.json",
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "lib": ["DOM", "DOM.Iterable", "ESNext"],
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@ispa-tech/element-react-native": ["../src/index.ts"],
+      "@ispa-tech/element-core/*": ["../../core/src/*.ts"]
+    }
+  },
   "include": ["index.ts", "src"]
 }

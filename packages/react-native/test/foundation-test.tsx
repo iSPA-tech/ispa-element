@@ -1,10 +1,11 @@
 import { fireEvent, screen } from '@testing-library/react-native'
-import { StyleSheet, Text } from 'react-native'
+import { PanResponder, StyleSheet, Text, type PanResponderCallbacks } from 'react-native'
 import { IButton } from '../src/components/i-button'
 import { IFormItem } from '../src/components/i-form-item'
 import { IInput } from '../src/components/i-input'
 import { useIspaConfig } from '../src/config'
 import { placeBeside } from '../src/foundation/anchored'
+import { createDrag, type Drag } from '../src/foundation/drag'
 import { countText, formatFigure, weekStart } from '../src/intl'
 import { createTheme } from '../src/theme/theme'
 import { contrastRatio } from '@ispa-tech/element-core/color'
@@ -169,5 +170,56 @@ describe('a floating panel', () => {
     expect(placeBeside({ x: 0, y: 70, width: 40, height: 48 }, size, room, 'top', 8)).toEqual({ x: 8, y: 126 })
     expect(placeBeside({ x: 300, y: 400, width: 60, height: 48 }, size, room, 'right', 8)).toEqual({ x: 92, y: 374 })
     expect(placeBeside({ x: 100, y: 400, width: 260, height: 48 }, size, room, 'bottomStart', 8, true)).toEqual({ x: 160, y: 456 })
+  })
+})
+
+describe('a drag', () => {
+  const at = (dx: number, dy = 0) => ({ dx, dy }) as never
+  function sideways() {
+    let config: PanResponderCallbacks = {}
+    jest.spyOn(PanResponder, 'create').mockImplementationOnce((given) => ((config = given), { panHandlers: {} } as ReturnType<typeof PanResponder.create>))
+    const drag = { starts: jest.fn((g) => Math.abs(g.dx) > 6), onMove: jest.fn(), onEnd: jest.fn(), onCancel: jest.fn() } satisfies Drag
+    createDrag(drag)
+    return { drag, touch: config as Required<PanResponderCallbacks> }
+  }
+  const event = {} as never
+
+  it('takes the touch at its start, because a Modal asks nobody again later', () => {
+    const { drag, touch } = sideways()
+    expect(touch.onStartShouldSetPanResponder(event, at(0))).toBe(true)
+    touch.onPanResponderGrant(event, at(0))
+    expect(touch.onShouldBlockNativeResponder(event, at(0))).toBe(false)
+    touch.onPanResponderMove(event, at(3))
+    expect(touch.onPanResponderTerminationRequest(event, at(3))).toBe(true)
+    expect(drag.onMove).not.toHaveBeenCalled()
+    touch.onPanResponderMove(event, at(12))
+    expect(touch.onPanResponderTerminationRequest(event, at(12))).toBe(false)
+    touch.onPanResponderRelease(event, at(40))
+    expect(drag.onMove).toHaveBeenCalledTimes(1)
+    expect(drag.onEnd).toHaveBeenCalledTimes(1)
+  })
+
+  it('does nothing for a tap, and goes back when a list takes the finger', () => {
+    const { drag, touch } = sideways()
+    touch.onPanResponderGrant(event, at(0))
+    touch.onPanResponderRelease(event, at(1))
+    expect(drag.onEnd).not.toHaveBeenCalled()
+    touch.onPanResponderGrant(event, at(0))
+    touch.onPanResponderMove(event, at(2, 30))
+    touch.onPanResponderTerminate(event, at(2, 30))
+    expect(drag.onCancel).not.toHaveBeenCalled()
+    touch.onPanResponderGrant(event, at(0))
+    touch.onPanResponderMove(event, at(20))
+    touch.onPanResponderTerminate(event, at(20))
+    expect(drag.onCancel).toHaveBeenCalledTimes(1)
+  })
+
+  it('goes on from a button inside', () => {
+    const { drag, touch } = sideways()
+    expect(touch.onMoveShouldSetPanResponder(event, at(4))).toBe(false)
+    expect(touch.onMoveShouldSetPanResponder(event, at(9))).toBe(true)
+    touch.onPanResponderGrant(event, at(0))
+    touch.onPanResponderMove(event, at(1))
+    expect(drag.onMove).toHaveBeenCalledTimes(1)
   })
 })

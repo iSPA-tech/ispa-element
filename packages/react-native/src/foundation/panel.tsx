@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Animated, I18nManager, KeyboardAvoidingView, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, type PanResponderInstance } from 'react-native'
+import { Animated, I18nManager, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, type GestureResponderHandlers } from 'react-native'
 import { useIspaConfig } from '../config'
 import { floating, SCRIM, textStyle } from '../theme/theme'
+import { createDrag } from './drag'
 import { icons } from './icons'
 import { useInsets } from './insets'
 import { curveOf } from './motion'
@@ -26,12 +27,13 @@ export interface PanelProps {
   children: ReactNode
 }
 
-const Drag = createContext<PanResponderInstance['panHandlers'] | undefined>(undefined)
+const Drag = createContext<GestureResponderHandlers | undefined>(undefined)
 
 /** A panel over the page: a dialog in the middle or a surface that slides in from an edge, on a dark area. */
 export function Panel({ open, onClose, onClosed, side = 'bottom', dismissible = true, label, children }: PanelProps) {
   const { theme, reducedMotion } = useIspaConfig()
   const screen = useWindowDimensions()
+  const insets = useInsets()
   const [shown, setShown] = useState(open)
   if (open && !shown) setShown(true)
   const [progress] = useState(() => new Animated.Value(0))
@@ -63,15 +65,15 @@ export function Panel({ open, onClose, onClosed, side = 'bottom', dismissible = 
   const pan = useMemo(() => {
     const along = (g: { dx: number; dy: number }) => (vertical ? g.dy : g.dx) * sign
     const back = () => Animated.spring(drag, { toValue: 0, bounciness: 0, useNativeDriver: true }).start()
-    return PanResponder.create({
-      onMoveShouldSetPanResponder: (_, g) => along(g) > 6 && Math.abs(vertical ? g.dy : g.dx) > Math.abs(vertical ? g.dx : g.dy),
-      onPanResponderMove: (_, g) => drag.setValue(Math.max(0, along(g)) * sign),
-      onPanResponderRelease: (_, g) => {
+    return createDrag({
+      starts: (g) => along(g) > 6 && Math.abs(vertical ? g.dy : g.dx) > Math.abs(vertical ? g.dx : g.dy),
+      onMove: (g) => drag.setValue(Math.max(0, along(g)) * sign),
+      onEnd: (g) => {
         const speed = (vertical ? g.vy : g.vx) * sign
         if (speed > 0.6 || (speed > -0.6 && along(g) > extent.current * 0.4)) latest.current.onClose()
         else back()
       },
-      onPanResponderTerminate: back,
+      onCancel: back,
     })
   }, [drag, sign, vertical])
 
@@ -91,6 +93,8 @@ export function Panel({ open, onClose, onClosed, side = 'bottom', dismissible = 
           flex: 1,
           justifyContent: side === 'bottom' ? 'flex-end' : side === 'top' ? 'flex-start' : 'center',
           alignItems: side === 'left' ? atLeft : side === 'right' ? atRight : 'center',
+          // A sheet stays under the notch, also when the keyboard lifts it.
+          paddingTop: side === 'bottom' ? insets.top + 8 : 0,
         }}
       >
         {/* Not for a screen reader, which closes with the back button, the escape gesture or a button of the content. */}
@@ -102,9 +106,9 @@ export function Panel({ open, onClose, onClosed, side = 'bottom', dismissible = 
           aria-modal
           onAccessibilityEscape={close}
           onLayout={({ nativeEvent: { layout } }) => (extent.current = vertical ? layout.height : layout.width)}
-          {...(draggable && !vertical ? pan.panHandlers : undefined)}
+          {...(draggable && !vertical ? pan : undefined)}
           style={[
-            { maxWidth: '100%', maxHeight: '100%' },
+            { maxWidth: '100%', maxHeight: '100%', flexShrink: 1 },
             vertical && { width: '100%', alignItems: 'center' },
             (side === 'left' || side === 'right') && { height: '100%' },
             side === 'center'
@@ -112,7 +116,7 @@ export function Panel({ open, onClose, onClosed, side = 'bottom', dismissible = 
               : { transform: [vertical ? { translateY: Animated.add(slide, drag) } : { translateX: Animated.add(slide, drag) }] },
           ]}
         >
-          <Drag.Provider value={draggable && vertical ? pan.panHandlers : undefined}>{children}</Drag.Provider>
+          <Drag.Provider value={draggable && vertical ? pan : undefined}>{children}</Drag.Provider>
         </Animated.View>
       </KeyboardAvoidingView>
       <ToastHost />
@@ -151,7 +155,8 @@ export function Sheet({ title, header, footer, scrolls = true, padding = 20, onC
         {
           width: '100%',
           maxWidth: MAX_SHEET_WIDTH,
-          maxHeight: Math.min(height * 0.9, height - insets.top - 8),
+          maxHeight: height * 0.9,
+          flexShrink: 1,
           backgroundColor: theme.colors.surface,
           borderTopLeftRadius: theme.cardRadius + 4,
           borderTopRightRadius: theme.cardRadius + 4,

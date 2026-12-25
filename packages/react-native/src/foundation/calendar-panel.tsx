@@ -1,10 +1,11 @@
 import { addDays, addMonths, addYears, compareDay, dayKey, formatDate, isSameDay, monthGrid, monthNames, quarterOf, weekdayNames, type Picker } from '@ispa-tech/element-core/calendar'
 import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react'
-import { AccessibilityInfo, I18nManager, PanResponder, ScrollView, Text, useWindowDimensions, View } from 'react-native'
+import { AccessibilityInfo, I18nManager, ScrollView, Text, useWindowDimensions, View } from 'react-native'
 import { IButton } from '../components/i-button'
 import { useIspaConfig } from '../config'
 import { textStyle } from '../theme/theme'
 import { fade } from '../theme/color'
+import { createDrag } from './drag'
 import { IIcon } from './icon'
 import { icons, type IspaIconData } from './icons'
 import { Panel, Sheet } from './panel'
@@ -195,9 +196,9 @@ export function CalendarPanel({ picker, initial, selected, rangeStart, rangeEnd,
   const step = (by: number) => setView((from) => (mode === 'days' ? addMonths(from, by) : addYears(from, mode === 'years' ? by * 10 : by)))
   const swipe = useMemo(
     () =>
-      PanResponder.create({
-        onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
-        onPanResponderRelease: (_, g) => {
+      createDrag({
+        starts: (g) => Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
+        onEnd: (g) => {
           if (Math.abs(g.dx) < 40) return
           const by = g.dx < 0 !== rtl ? 1 : -1
           setView((from) => (mode === 'days' ? addMonths(from, by) : addYears(from, mode === 'years' ? by * 10 : by)))
@@ -383,7 +384,7 @@ export function CalendarPanel({ picker, initial, selected, rangeStart, rangeEnd,
   }
 
   return (
-    <View {...swipe.panHandlers} onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}>
+    <View {...swipe} onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}>
       {header}
       {mode === 'days' ? days() : cells()}
     </View>
