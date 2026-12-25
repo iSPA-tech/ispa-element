@@ -19,8 +19,9 @@ jobs:
       - run: pnpm lint
       # Chromium before the unit tests: apps/docs/test/ticker-pause-cascade.test.ts checks the cascade in a real browser.
       - run: pnpm --filter @ispa-tech/element-gate exec playwright install --with-deps chromium
-      - run: pnpm test
+      # Before the unit tests: the Svelte and the Shopify tests use the compiled styles of packages/css.
       - run: pnpm build
+      - run: pnpm test
       - run: pnpm gate
       - run: pnpm gate:react
       - uses: shivammathur/setup-php@v2
