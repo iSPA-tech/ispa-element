@@ -8,8 +8,10 @@
 <script setup lang="ts">
 import { measureIndicator, moveIndicator, observeIndicator, recipeClasses, rovingKeys, segmentedRecipe, type IndicatorBox, type IndicatorMeasure } from '@ispa-tech/element-core'
 import { computed, nextTick, onBeforeUnmount, onMounted, watch, watchEffect, type PropType } from 'vue'
+import { useFormField } from '../form-field'
 
-defineOptions({ name: 'ISegmented' })
+// Page attributes are bound by hand, so an `aria-describedby` of the page and the message of the form item are joined.
+defineOptions({ name: 'ISegmented', inheritAttrs: false })
 
 type Value = string | number
 type Option = { label: string; value: Value; disabled?: boolean }
@@ -24,6 +26,7 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:modelValue', 'change'])
+const field = useFormField()
 
 const classes = computed(() => recipeClasses(segmentedRecipe, { size: props.size }))
 
@@ -125,6 +128,8 @@ function onKeydown(event: KeyboardEvent, index: number) {
     :class="classes.root"
     role="radiogroup"
     :aria-label="ariaLabel || undefined"
+    v-bind="$attrs"
+    :aria-describedby="field.describedBy($attrs['aria-describedby'])"
   >
     <span
       :ref="setIndicator"

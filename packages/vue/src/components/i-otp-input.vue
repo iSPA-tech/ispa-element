@@ -9,8 +9,10 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { activeCell, sanitizeOtp } from '@ispa-tech/element-core'
 import { useIspaConfig } from '../config'
+import { useFormField } from '../form-field'
 
-defineOptions({ name: 'IOtpInput' })
+// Page attributes go to the root, bound by hand: `aria-describedby` belongs to the input.
+defineOptions({ name: 'IOtpInput', inheritAttrs: false })
 
 const props = defineProps({
   /** The code. Works with `v-model`. */
@@ -33,6 +35,7 @@ const props = defineProps({
 const emit = defineEmits<{ (e: 'update:modelValue', value: string): void; (e: 'complete', value: string): void }>()
 
 const config = useIspaConfig()
+const field = useFormField()
 const input = ref<HTMLInputElement | null>(null)
 const focused = ref(false)
 const mode = computed(() => (props.kind === 'alphanumeric' ? 'alphanumeric' : 'numeric'))
@@ -92,7 +95,7 @@ watch(value, (next) => {
 </script>
 
 <template>
-  <div class="i-otp-input group relative inline-flex gap-2" :data-invalid="invalid ? 'true' : undefined" :data-disabled="disabled ? 'true' : undefined" @click="input?.focus()">
+  <div class="i-otp-input group relative inline-flex gap-2" :data-invalid="invalid ? 'true' : undefined" :data-disabled="disabled ? 'true' : undefined" v-bind="{ ...$attrs, 'aria-describedby': undefined }" @click="input?.focus()">
     <div
       v-for="(char, index) in cells"
       :key="index"
@@ -117,6 +120,7 @@ watch(value, (next) => {
       :name="props.name || undefined"
       :aria-label="name"
       :aria-invalid="invalid ? 'true' : undefined"
+      :aria-describedby="field.describedBy($attrs['aria-describedby'])"
       :disabled="disabled"
       @input="onInput"
       @paste="onPaste"

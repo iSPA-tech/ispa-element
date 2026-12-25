@@ -9,6 +9,7 @@
 import { addDays, bemClasses, datePickerRecipe, formatDate, parseDate, pickerRecipe, startOfDay, weekStartOf, type Picker } from '@ispa-tech/element-core'
 import { useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent } from 'react'
 import { useIspaConfig } from '../config'
+import { useField } from '../field'
 import { CalendarPanel } from '../pickers/calendar-panel'
 import { PickerShell, setsWidth } from '../pickers/picker-shell'
 import { TimePanel } from '../pickers/time-panel'
@@ -63,6 +64,7 @@ export function IDatePicker({
 }: IDatePickerProps) {
   const { t } = useIspaConfig()
   const panelId = useId()
+  const field = useField({ ...rest, status })
   const input = useRef<HTMLInputElement>(null)
   const committed = valid(value)
   const firstDay = weekStart ?? weekStartOf(locale)
@@ -172,7 +174,7 @@ export function IDatePicker({
     <PickerShell
       open={open}
       size={size}
-      status={status}
+      status={field.status}
       disabled={disabled}
       extraClass={bemClasses(datePickerRecipe, { sized }).root}
       className={className}
@@ -232,6 +234,7 @@ export function IDatePicker({
     >
       <input
         {...rest}
+        {...field.aria}
         ref={input}
         className={bemClasses(pickerRecipe).parts.input}
         value={text}
@@ -241,7 +244,6 @@ export function IDatePicker({
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         aria-controls={panelId}
-        aria-invalid={status === 'error' ? true : undefined}
         placeholder={placeholder || t('ispa.datepicker.placeholder', 'Select date')}
         disabled={disabled}
         readOnly={readOnly}

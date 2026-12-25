@@ -48,12 +48,12 @@
     $id = Support::id('color-input');
     $errorId = $id.'-error';
     $contrastId = $id.'-contrast';
-    $describedby = collect([$background !== null ? $contrastId : null, $errorId, $field['describedby']])->filter()->implode(' ');
+    $describedby = collect([$attributes->get('aria-describedby'), $background !== null ? $contrastId : null, $errorId, $field['describedby']])->filter()->implode(' ');
     $config = \Illuminate\Support\Js::from(['strings' => $words, 'background' => $background ?? '']);
     $markOn = fn (string $hex) => Color::contrastRatio($hex, '#ffffff') >= Color::contrastRatio($hex, '#000000') ? 'text-white' : 'text-black';
     $check = 'M3.5 8.5l3 3 6-7';
 @endphp
-<div {{ $attributes->class('i-color-input flex min-w-0 flex-col gap-2') }} data-size="{{ $s }}" @if ($disabled) data-disabled="true" @endif x-data="ispaColorInput({{ $config }})">
+<div {{ $attributes->except('aria-describedby')->class('i-color-input flex min-w-0 flex-col gap-2') }} data-size="{{ $s }}" @if ($disabled) data-disabled="true" @endif x-data="ispaColorInput({{ $config }})">
     <div class="flex items-stretch gap-2">
         <input type="color" class="shrink-0 cursor-pointer appearance-none overflow-hidden border-0 bg-transparent p-0 inset-ring inset-ring-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50 [&::-moz-color-swatch]:border-0 [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0 {{ $dims['swatch'] }} {{ Support::FIELD_RADIUS[$dims['radius']] }}" value="{{ $current ?: '#000000' }}" @disabled($disabled) aria-label="{{ __('ispa-element::element.color_input.choose') }}" data-part="swatch" x-on:input="onSwatchInput()" x-on:change="onSwatchChange()">
         <span class="flex min-w-0 flex-1 items-center {{ Support::FIELD_BOX }} {{ Support::FIELD_TEXT[$dims['radius']] }} {{ $dims['box'] }} {{ $dims['pad'] }} {{ Support::FIELD_RADIUS[$dims['radius']] }} {{ $tone }} {{ $disabled ? Support::FIELD_DISABLED : '' }}" data-part="field" data-focus-ring>

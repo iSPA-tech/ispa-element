@@ -9,6 +9,7 @@ import { bemClasses, inputNumberRecipe, parseNumberText, plainNumber, settledNum
 import { useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'
 import { useIspaConfig } from '../config'
 import { cx } from '../cx'
+import { useField } from '../field'
 import { setsWidth } from '../pickers/picker-shell'
 
 type OwnProps = 'value' | 'defaultValue' | 'onChange' | 'min' | 'max' | 'step' | 'size' | 'type' | 'className' | 'style'
@@ -51,6 +52,7 @@ export function IInputNumber({
   onKeyDown, className, style, ...rest
 }: IInputNumberProps) {
   const { t } = useIspaConfig()
+  const item = useField({ ...rest, status })
   const limits = { min, max, precision }
   const plain = (n: number | null) => (n === null ? '' : plainNumber(n, precision))
   const display = (n: number | null) => (n === null || !formatter ? plain(n) : formatter(plain(n), { userTyping: false, input: plain(n) }))
@@ -107,7 +109,7 @@ export function IInputNumber({
   const after = Boolean(addonAfter)
   const { root, parts } = bemClasses(inputNumberRecipe, {
     size,
-    tone: disabled ? 'disabled' : status,
+    tone: disabled ? 'disabled' : item.status,
     look,
     sized: sized && !stepper,
     'sized-stepper': sized && stepper,
@@ -165,8 +167,8 @@ export function IInputNumber({
           aria-valuenow={current ?? undefined}
           aria-valuemin={Number.isFinite(min) ? min : undefined}
           aria-valuemax={Number.isFinite(max) ? max : undefined}
-          aria-invalid={status === 'error' || undefined}
           {...rest}
+          {...item.aria}
           type="text"
           role="spinbutton"
           className={parts.input}

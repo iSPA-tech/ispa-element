@@ -8,6 +8,7 @@
 import { bemClasses, chipGroupItemRecipe, chipGroupRecipe } from '@ispa-tech/element-core'
 import { useId, type ChangeEvent, type FieldsetHTMLAttributes } from 'react'
 import { cx } from '../cx'
+import { useGroupField } from '../field'
 
 export type IChipValue = string | number
 export interface IChipOption {
@@ -41,6 +42,7 @@ export interface IChipGroupProps extends Omit<FieldsetHTMLAttributes<HTMLFieldSe
 export function IChipGroup({ value = null, onChange, options = [], multiple = false, name, label, hideLabel, size, wrap = true, autoSubmit, className, ...rest }: IChipGroupProps) {
   // Radios need a shared name to behave as one group, so one is made up when the page gives none.
   const generated = useId()
+  const field = useGroupField(rest)
   const inputName = multiple ? (name ? `${name}[]` : undefined) : name || `ispa-chip-${generated}`
   const chosen = Array.isArray(value) ? value : value === null ? [] : [value]
   const isChecked = (own: IChipValue) => chosen.some((v) => String(v) === String(own))
@@ -56,7 +58,8 @@ export function IChipGroup({ value = null, onChange, options = [], multiple = fa
   }
 
   return (
-    <fieldset {...rest} className={cx(look.root, className)} data-size={size ?? 'base'} data-wrap={wrap ? 'true' : 'false'}>
+    // The legend names the group, so the label of a form item does not.
+    <fieldset {...rest} {...field.aria} aria-labelledby={rest['aria-labelledby']} className={cx(look.root, className)} data-size={size ?? 'base'} data-wrap={wrap ? 'true' : 'false'}>
       <legend className={look.parts.legend} data-part="legend">
         {label}
       </legend>
@@ -70,7 +73,7 @@ export function IChipGroup({ value = null, onChange, options = [], multiple = fa
               value={String(option.value)}
               checked={isChecked(option.value)}
               disabled={option.disabled === true}
-              aria-invalid={multiple && rest['aria-invalid'] ? true : undefined}
+              aria-invalid={multiple && (rest['aria-invalid'] ?? field.invalid) ? true : undefined}
               onChange={(event) => change(option, event)}
             />
             <span className={item.parts.face} data-part="face">

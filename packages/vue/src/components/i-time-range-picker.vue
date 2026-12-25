@@ -190,7 +190,7 @@ defineExpose({ focus: () => inputs.value[0]?.focus(), blur: () => inputs.value.f
           :ref="(el) => (inputs[i] = el as HTMLInputElement)"
           :id="i === 0 ? field.id() : undefined"
           :class="[INPUT, NATIVE_CONTROL_RESET, isOpen && active === i ? look.current : null]"
-          v-bind="i === 0 ? inputAttrs : {}"
+          v-bind="i === 0 ? inputAttrs : { 'aria-describedby': field.describedBy() }"
           v-model="texts[i]"
           type="text"
           role="combobox"

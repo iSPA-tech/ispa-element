@@ -10,6 +10,7 @@ import { bemClasses, formatDate, parseDate, pickerRecipe, timeRangePickerRecipe 
 import { useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent } from 'react'
 import { useIspaConfig } from '../config'
 import { cx } from '../cx'
+import { useField } from '../field'
 import { PickerShell, setsWidth } from '../pickers/picker-shell'
 import { TimePanel } from '../pickers/time-panel'
 
@@ -69,6 +70,9 @@ export function ITimeRangePicker({
 }: ITimeRangePickerProps) {
   const { t } = useIspaConfig()
   const panelId = useId()
+  const field = useField({ ...rest, status })
+  // The id and the page's own attributes belong to the first field; the state and the message of the item to both.
+  const second = { ...useField({ status }).aria, id: undefined }
   const inputs = useRef<Array<HTMLInputElement | null>>([null, null])
   const show = (date: Date | null) => (date ? formatDate(date, format, locale) : '')
   const committed: Pair = [valid(value?.[0]), valid(value?.[1])]
@@ -199,7 +203,7 @@ export function ITimeRangePicker({
     <PickerShell
       open={open}
       size={size}
-      status={status}
+      status={field.status}
       disabled={allOff}
       extraClass={bemClasses(timeRangePickerRecipe, { sized: !setsWidth(className) }).root}
       className={className}
@@ -251,7 +255,7 @@ export function ITimeRangePicker({
         ),
         <input
           key={end}
-          {...(end === 0 ? rest : {})}
+          {...(end === 0 ? { ...rest, ...field.aria } : second)}
           ref={(el) => void (inputs.current[end] = el)}
           className={cx(inputClass, isOpen && active === end && look.current)}
           value={texts[end]}
@@ -262,7 +266,6 @@ export function ITimeRangePicker({
           aria-expanded={isOpen}
           aria-controls={panelId}
           aria-label={names[end]}
-          aria-invalid={status === 'error' ? true : end === 0 ? rest['aria-invalid'] : undefined}
           placeholder={names[end]}
           disabled={off(end)}
           readOnly={readOnly}
