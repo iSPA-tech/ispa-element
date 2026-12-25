@@ -7,6 +7,10 @@ overrides:
   # new majors. The one caller (js-beautify, through @vue/test-utils) uses globSync and Minimatch, unchanged there.
   glob: ^14.0.6
   minimatch: ^11.0.10
+  # Dependabot 45 to 53, 2026-12-25 (css-what below 8.1.0, domutils up to 4.0.2): svgo 4.1.0, which comes with astro, still asks for css-select 6
+  # and css-what 7. css-select 7 brings the fixed domutils. Take the two lines out when svgo asks for these versions itself.
+  svgo>css-select: ^7.0.0
+  svgo>css-what: ^8.1.0
   # One compiler for the whole repository. Without this line a package that only asks for some TypeScript as a peer gets 7, which vue-tsc and
   # vite-plugin-dts cannot use yet.
   typescript: ^5.9.3
