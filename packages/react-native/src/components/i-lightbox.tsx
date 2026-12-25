@@ -1,6 +1,6 @@
 import { nextZoom, swipeDirection, wrapIndex } from '@ispa-tech/element-core/lightbox'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react'
-import { Animated, I18nManager, Image, PanResponder, ScrollView, StyleSheet, Text, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native'
+import { Animated, I18nManager, Image, PanResponder, ScrollView, StatusBar, StyleSheet, Text, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
 import { announce } from '../foundation/announce'
 import { useValue } from '../foundation/field'
@@ -269,6 +269,7 @@ function Viewer({ items, index, onIndex }: { items: ILightboxItem[]; index: numb
   const next = I18nManager.isRTL ? icons.chevronLeft : icons.chevronRight
   return (
     <View style={{ width: screen.width, height: screen.height, flexShrink: 1 }}>
+      <StatusBar barStyle="light-content" animated />
       {/* The page behind shows through while the picture is pulled away. */}
       <Animated.View
         style={{

@@ -1,5 +1,5 @@
 import { act, fireEvent, screen } from '@testing-library/react-native'
-import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native'
+import { AccessibilityInfo, StatusBar, StyleSheet, Text, View } from 'react-native'
 import { IButton } from '../src/components/i-button'
 import { IDrawer } from '../src/components/i-drawer'
 import { ILightbox } from '../src/components/i-lightbox'
@@ -199,6 +199,15 @@ describe('ILightbox', () => {
     await tick()
     expect(change).toHaveBeenLastCalledWith(null)
     expect(closed).toHaveBeenCalled()
+  })
+
+  it('makes the clock of the phone light on the black, and gives its colour back', async () => {
+    const style = jest.spyOn(StatusBar, 'pushStackEntry')
+    const back = jest.spyOn(StatusBar, 'popStackEntry')
+    const { unmount } = await show(<ILightbox items={items} index={0} />)
+    expect(style).toHaveBeenCalledWith(expect.objectContaining({ barStyle: 'light-content' }))
+    await unmount()
+    expect(back).toHaveBeenCalled()
   })
 
   it('shows that a picture is loading, then the picture, or that it failed', async () => {

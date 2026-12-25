@@ -630,6 +630,44 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets(
+      'the clock of the phone is light on the black, and gets its colour back',
+      (tester) async {
+        await decode(tester);
+        await pumpIspa(tester, build());
+        await tapOpen(tester);
+        expect(SystemChrome.latestStyle!.statusBarIconBrightness, Brightness.light);
+        expect(SystemChrome.latestStyle!.statusBarBrightness, Brightness.dark);
+        expect(SystemChrome.latestStyle!.systemNavigationBarColor, isNull);
+        await back(tester);
+        expect(SystemChrome.latestStyle!.statusBarIconBrightness, Brightness.dark);
+        expect(SystemChrome.latestStyle!.statusBarBrightness, Brightness.light);
+
+        // A page with colours of its own keeps them.
+        const own = SystemUiOverlayStyle(
+          statusBarBrightness: Brightness.dark,
+          statusBarIconBrightness: Brightness.light,
+          statusBarColor: Color(0xFF123456),
+        );
+        await tester.pumpWidget(
+          WidgetsApp(
+            color: const Color(0xFF006F83),
+            pageRouteBuilder: <T>(settings, builder) =>
+                PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+            home: AnnotatedRegion(
+              value: own,
+              child: SizedBox.expand(child: Center(child: build())),
+            ),
+          ),
+        );
+        await tapOpen(tester);
+        await back(tester);
+        expect(SystemChrome.latestStyle!.statusBarIconBrightness, Brightness.light);
+        expect(SystemChrome.latestStyle!.statusBarColor, const Color(0xFF123456));
+      },
+      variant: const TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS}),
+    );
+
     testWidgets('previous and next on a wide screen, arrow keys and the close button', (tester) async {
       final semantics = tester.ensureSemantics();
       await decode(tester);
