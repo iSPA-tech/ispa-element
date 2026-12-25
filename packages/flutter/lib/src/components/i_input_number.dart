@@ -340,7 +340,9 @@ class _IInputNumberState extends State<IInputNumber> {
         ).resolve(Directionality.of(context)),
         children: [
           if (widget.controls) _button(context, -1),
-          Expanded(child: input),
+          Expanded(
+            child: IspaEditableArea(focusNode: _focus, enabled: enabled, child: input),
+          ),
           if (widget.controls) _button(context, 1),
         ],
       ),

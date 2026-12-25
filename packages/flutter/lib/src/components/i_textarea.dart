@@ -93,46 +93,50 @@ class _ITextareaState extends State<ITextarea> {
     final min = widget.autoSize ? widget.minRows ?? widget.rows : widget.rows;
     final max = widget.autoSize ? widget.maxRows : widget.rows;
 
-    final box = MouseRegion(
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: ListenableBuilder(
-        listenable: _focus,
-        builder: (context, input) => IspaFieldBox(
-          size: size,
-          status: field.status,
-          enabled: widget.enabled,
-          focused: _focus.hasFocus,
-          hovered: _hovered,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [Expanded(child: input!)],
-        ),
-        child: Semantics(
-          label: field.label,
-          hint: field.message ?? widget.placeholder,
-          isRequired: field.required ? true : null,
-          validationResult: field.validation,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: IspaEditable(
-              controller: _text,
-              focusNode: _focus,
-              style: theme.text(size.fontSize, color: widget.enabled ? colors.ink : colors.inkFaint, height: 1.4),
-              placeholder: widget.placeholder,
-              enabled: widget.enabled,
-              readOnly: widget.readOnly,
-              autofocus: widget.autofocus,
-              textCapitalization: widget.textCapitalization,
-              textInputAction: TextInputAction.newline,
-              keyboardType: TextInputType.multiline,
-              minLines: max != null && max < min ? max : min,
-              maxLines: max,
-              inputFormatters: [if (widget.maxLength case final max?) LengthLimitingTextInputFormatter(max)],
-              onChanged: (text) {
-                widget.onChanged?.call(text);
-                field.changed?.call();
-              },
-              onTapOutside: widget.onTapOutside,
+    final box = IspaEditableArea(
+      focusNode: _focus,
+      enabled: widget.enabled,
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: ListenableBuilder(
+          listenable: _focus,
+          builder: (context, input) => IspaFieldBox(
+            size: size,
+            status: field.status,
+            enabled: widget.enabled,
+            focused: _focus.hasFocus,
+            hovered: _hovered,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [Expanded(child: input!)],
+          ),
+          child: Semantics(
+            label: field.label,
+            hint: field.message ?? widget.placeholder,
+            isRequired: field.required ? true : null,
+            validationResult: field.validation,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: IspaEditable(
+                controller: _text,
+                focusNode: _focus,
+                style: theme.text(size.fontSize, color: widget.enabled ? colors.ink : colors.inkFaint, height: 1.4),
+                placeholder: widget.placeholder,
+                enabled: widget.enabled,
+                readOnly: widget.readOnly,
+                autofocus: widget.autofocus,
+                textCapitalization: widget.textCapitalization,
+                textInputAction: TextInputAction.newline,
+                keyboardType: TextInputType.multiline,
+                minLines: max != null && max < min ? max : min,
+                maxLines: max,
+                inputFormatters: [if (widget.maxLength case final max?) LengthLimitingTextInputFormatter(max)],
+                onChanged: (text) {
+                  widget.onChanged?.call(text);
+                  field.changed?.call();
+                },
+                onTapOutside: widget.onTapOutside,
+              ),
             ),
           ),
         ),

@@ -262,34 +262,37 @@ class _IEditableTextState extends State<IEditableText> {
             child: Row(
               children: [
                 Expanded(
-                  child: ListenableBuilder(
-                    listenable: _field,
-                    builder: (context, input) => IspaFieldBox(
-                      size: IspaSize.sm,
-                      status: invalid ? IspaStatus.error : null,
-                      enabled: !saving,
-                      focused: _field.hasFocus,
-                      children: [Expanded(child: input!)],
-                    ),
-                    child: Semantics(
-                      label: widget.label,
-                      hint: _message ?? widget.placeholder,
-                      validationResult: invalid ? SemanticsValidationResult.invalid : SemanticsValidationResult.none,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        child: IspaEditable(
-                          controller: _draft,
-                          focusNode: _field,
-                          autofocus: true,
-                          style: style.copyWith(color: colors.ink, height: 1.4),
-                          placeholder: widget.placeholder,
-                          readOnly: saving,
-                          textInputAction: TextInputAction.done,
-                          inputFormatters: [if (widget.maxLength > 0) LengthLimitingTextInputFormatter(widget.maxLength)],
-                          // Keeps the focus: the save decides where it goes.
-                          onEditingComplete: () {},
-                          onSubmitted: (_) => _commit(),
-                          onTapOutside: (_) => _field.unfocus(),
+                  child: IspaEditableArea(
+                    focusNode: _field,
+                    child: ListenableBuilder(
+                      listenable: _field,
+                      builder: (context, input) => IspaFieldBox(
+                        size: IspaSize.sm,
+                        status: invalid ? IspaStatus.error : null,
+                        enabled: !saving,
+                        focused: _field.hasFocus,
+                        children: [Expanded(child: input!)],
+                      ),
+                      child: Semantics(
+                        label: widget.label,
+                        hint: _message ?? widget.placeholder,
+                        validationResult: invalid ? SemanticsValidationResult.invalid : SemanticsValidationResult.none,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: IspaEditable(
+                            controller: _draft,
+                            focusNode: _field,
+                            autofocus: true,
+                            style: style.copyWith(color: colors.ink, height: 1.4),
+                            placeholder: widget.placeholder,
+                            readOnly: saving,
+                            textInputAction: TextInputAction.done,
+                            inputFormatters: [if (widget.maxLength > 0) LengthLimitingTextInputFormatter(widget.maxLength)],
+                            // Keeps the focus: the save decides where it goes.
+                            onEditingComplete: () {},
+                            onSubmitted: (_) => _commit(),
+                            onTapOutside: (_) => _field.unfocus(),
+                          ),
                         ),
                       ),
                     ),

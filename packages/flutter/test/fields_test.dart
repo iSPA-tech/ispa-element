@@ -264,6 +264,45 @@ void main() {
     expect(find.text('No data'), findsNothing, reason: 'a sheet without its field closes');
   });
 
+  testWidgets('a tap anywhere in the box of a field starts the typing, not only a tap on its line of text', (tester) async {
+    final fields = <Widget>[
+      const IInput(label: 'Name'),
+      const IInput(label: 'Site', prefix: Text('https://')),
+      const ITextarea(label: 'Note'),
+      IInputNumber(label: 'Stock', value: 3, controls: false, onChanged: (_) {}),
+    ];
+    for (final field in fields) {
+      await pumpIspa(tester, field);
+      final box = tester.getRect(find.byType(IspaFieldBox));
+      for (final spot in [box.topCenter + const Offset(0, 3), box.bottomCenter - const Offset(0, 3), box.centerLeft + const Offset(4, 0)]) {
+        await tester.tapAt(spot);
+        await tester.pump();
+        expect(tester.testTextInput.isVisible, isTrue, reason: '$field at $spot of $box');
+        // Android hides the keyboard and leaves the focus: a second tap has to bring it back.
+        tester.testTextInput.hide();
+        await tester.tapAt(spot);
+        await tester.pump();
+        expect(tester.testTextInput.isVisible, isTrue, reason: '$field again at $spot of $box');
+        FocusManager.instance.primaryFocus?.unfocus();
+        await tester.pump();
+        expect(tester.testTextInput.isVisible, isFalse);
+      }
+      await tester.pumpWidget(const SizedBox());
+    }
+    await pumpIspa(tester, const IInput(label: 'Name', enabled: false));
+    await tester.tapAt(tester.getRect(find.byType(IspaFieldBox)).topCenter + const Offset(0, 3));
+    await tester.pump();
+    expect(tester.testTextInput.isVisible, isFalse, reason: 'a disabled field takes nothing');
+  });
+
+  testWidgets('a tap on the text puts the cursor there', (tester) async {
+    await pumpIspa(tester, const IInput(label: 'Name', initialValue: 'Linen shirt'));
+    final text = tester.getRect(find.byType(EditableText));
+    await tester.tapAt(text.centerLeft + const Offset(1, 0));
+    await tester.pumpAndSettle();
+    expect(tester.widget<EditableText>(find.byType(EditableText)).controller.selection, const TextSelection.collapsed(offset: 0));
+  });
+
   testWidgets('select: closing the sheet does not bring back the keyboard of the field before it', (tester) async {
     await pumpIspa(
       tester,

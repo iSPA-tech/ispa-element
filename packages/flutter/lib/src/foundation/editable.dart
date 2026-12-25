@@ -231,6 +231,26 @@ class _IspaEditableState extends State<IspaEditable> implements TextSelectionGes
   }
 }
 
+/// The room of a field around its text: a tap there starts the typing as well. The [IspaEditable] with [focusNode] stands in [child].
+class IspaEditableArea extends StatelessWidget {
+  const IspaEditableArea({super.key, required this.focusNode, this.enabled = true, required this.child});
+
+  final FocusNode focusNode;
+  final bool enabled;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TextFieldTapRegion(
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      // Not requestFocus: that does not bring back a keyboard which the back button of Android has hidden.
+      onTap: enabled ? () => focusNode.context?.findAncestorStateOfType<EditableTextState>()?.requestKeyboard() : null,
+      child: child,
+    ),
+  );
+}
+
 /// The two handles of a selection: a drop on Android, a pin on iOS.
 class IspaTextHandles extends TextSelectionControls with TextSelectionHandleControls {
   IspaTextHandles(this.color);
