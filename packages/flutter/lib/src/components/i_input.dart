@@ -146,113 +146,113 @@ class _IInputState extends State<IInput> {
     final ink = widget.enabled ? colors.ink : colors.inkFaint;
     Widget side(Widget child, {bool start = false}) => Padding(
       padding: EdgeInsetsDirectional.only(start: start ? 0 : size.gap, end: start ? size.gap : 0),
-      child: IconTheme(
-        data: IconThemeData(size: size.icon, color: colors.inkMuted),
-        child: DefaultTextStyle(
-          style: theme.text(size.fontSize, color: colors.inkMuted),
-          child: child,
+      child: Semantics(
+        // Read after the field, not as a part of its name.
+        container: true,
+        child: IconTheme(
+          data: IconThemeData(size: size.icon, color: colors.inkMuted),
+          child: DefaultTextStyle(
+            style: theme.text(size.fontSize, color: colors.inkMuted),
+            child: child,
+          ),
         ),
       ),
     );
 
-    final box = IspaEditableArea(
-      focusNode: _focus,
-      enabled: widget.enabled,
-      child: MouseRegion(
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        child: ListenableBuilder(
-          listenable: Listenable.merge([_text, _focus]),
-          builder: (context, input) {
-            final clears = widget.allowClear && widget.enabled && !widget.readOnly && _text.text.isNotEmpty;
-            final toggles = widget.password && widget.visibilityToggle;
-            final buttonLast = toggles || (clears && !widget.showCount && widget.suffix == null);
-            return IspaFieldBox(
-              size: size,
-              status: field.status,
+    final frame = MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: ListenableBuilder(
+        listenable: Listenable.merge([_text, _focus]),
+        builder: (context, input) {
+          final clears = widget.allowClear && widget.enabled && !widget.readOnly && _text.text.isNotEmpty;
+          final toggles = widget.password && widget.visibilityToggle;
+          final buttonLast = toggles || (clears && !widget.showCount && widget.suffix == null);
+          return IspaFieldBox(
+            size: size,
+            status: field.status,
+            enabled: widget.enabled,
+            focused: _focus.hasFocus,
+            hovered: _hovered,
+            borderRadius: BorderRadiusDirectional.horizontal(
+              start: before ? Radius.zero : radius,
+              end: after ? Radius.zero : radius,
+            ).resolve(Directionality.of(context)),
+            padding: EdgeInsetsDirectional.only(start: size.padding, end: buttonLast ? 0 : size.padding),
+            children: [
+              if (widget.prefix case final prefix?) side(prefix, start: true),
+              Expanded(child: input!),
+              if (clears)
+                IspaIconButton(
+                  icon: const IIcon(IspaIcons.close),
+                  label: texts('ispa.input.clear', 'Clear'),
+                  iconSize: size.icon - 2,
+                  color: colors.inkFaint,
+                  size: 28,
+                  tapTarget: Size(size.height.clamp(40, 48), size.height),
+                  canRequestFocus: false,
+                  onPressed: _clear,
+                ),
+              if (widget.showCount)
+                side(
+                  Text(
+                    widget.maxLength == null ? '${countText(_text.text)}' : '${countText(_text.text)} / ${widget.maxLength}',
+                    style: theme.text(12, color: colors.inkFaint, tabular: true),
+                  ),
+                ),
+              if (widget.suffix case final suffix?) side(suffix),
+              if (toggles)
+                IspaIconButton(
+                  icon: IIcon(_visible ? IspaIcons.eye : IspaIcons.eyeOff),
+                  label: texts('ispa.input.show_password', 'Show password'),
+                  toggled: _visible,
+                  iconSize: size.icon,
+                  size: 32,
+                  tapTarget: Size(size.height.clamp(40, 48), size.height),
+                  canRequestFocus: false,
+                  onPressed: widget.enabled ? () => setState(() => _visible = !_visible) : null,
+                ),
+            ],
+          );
+        },
+        child: Semantics(
+          label: field.label,
+          hint: field.message ?? widget.placeholder,
+          isRequired: field.required ? true : null,
+          validationResult: field.validation,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: IspaEditable(
+              controller: _text,
+              focusNode: _focus,
+              style: theme.text(size.fontSize, color: ink, height: 1.4),
+              placeholder: widget.placeholder,
               enabled: widget.enabled,
-              focused: _focus.hasFocus,
-              hovered: _hovered,
-              borderRadius: BorderRadiusDirectional.horizontal(
-                start: before ? Radius.zero : radius,
-                end: after ? Radius.zero : radius,
-              ).resolve(Directionality.of(context)),
-              padding: EdgeInsetsDirectional.only(start: size.padding, end: buttonLast ? 0 : size.padding),
-              children: [
-                if (widget.prefix case final prefix?) side(prefix, start: true),
-                Expanded(child: input!),
-                if (clears)
-                  IspaIconButton(
-                    icon: const IIcon(IspaIcons.close),
-                    label: texts('ispa.input.clear', 'Clear'),
-                    iconSize: size.icon - 2,
-                    color: colors.inkFaint,
-                    size: 28,
-                    tapTarget: Size(size.height.clamp(40, 48), size.height),
-                    canRequestFocus: false,
-                    onPressed: _clear,
-                  ),
-                if (widget.showCount)
-                  side(
-                    Text(
-                      widget.maxLength == null ? '${countText(_text.text)}' : '${countText(_text.text)} / ${widget.maxLength}',
-                      style: theme.text(12, color: colors.inkFaint, tabular: true),
-                    ),
-                  ),
-                if (widget.suffix case final suffix?) side(suffix),
-                if (toggles)
-                  IspaIconButton(
-                    icon: IIcon(_visible ? IspaIcons.eye : IspaIcons.eyeOff),
-                    label: texts('ispa.input.show_password', 'Show password'),
-                    toggled: _visible,
-                    iconSize: size.icon,
-                    size: 32,
-                    tapTarget: Size(size.height.clamp(40, 48), size.height),
-                    canRequestFocus: false,
-                    onPressed: widget.enabled ? () => setState(() => _visible = !_visible) : null,
-                  ),
-              ],
-            );
-          },
-          child: Semantics(
-            label: field.label,
-            hint: field.message ?? widget.placeholder,
-            isRequired: field.required ? true : null,
-            validationResult: field.validation,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: IspaEditable(
-                controller: _text,
-                focusNode: _focus,
-                style: theme.text(size.fontSize, color: ink, height: 1.4),
-                placeholder: widget.placeholder,
-                enabled: widget.enabled,
-                readOnly: widget.readOnly,
-                autofocus: widget.autofocus,
-                obscureText: widget.password && !_visible,
-                autocorrect: widget.autocorrect && !widget.password,
-                enableSuggestions: widget.enableSuggestions && !widget.password,
-                keyboardType: widget.keyboardType ?? (widget.password && _visible ? TextInputType.visiblePassword : null),
-                textInputAction: widget.textInputAction ?? (widget.search ? TextInputAction.search : null),
-                textCapitalization: widget.textCapitalization,
-                textAlign: widget.textAlign,
-                autofillHints: widget.autofillHints,
-                inputFormatters: [...?widget.inputFormatters, if (widget.maxLength case final max?) LengthLimitingTextInputFormatter(max)],
-                onChanged: _changed,
-                onSubmitted: (text) {
-                  widget.onSubmitted?.call(text);
-                  if (widget.search) widget.onSearch?.call(text);
-                },
-                onTapOutside: widget.onTapOutside,
-              ),
+              readOnly: widget.readOnly,
+              autofocus: widget.autofocus,
+              obscureText: widget.password && !_visible,
+              autocorrect: widget.autocorrect && !widget.password,
+              enableSuggestions: widget.enableSuggestions && !widget.password,
+              keyboardType: widget.keyboardType ?? (widget.password && _visible ? TextInputType.visiblePassword : null),
+              textInputAction: widget.textInputAction ?? (widget.search ? TextInputAction.search : null),
+              textCapitalization: widget.textCapitalization,
+              textAlign: widget.textAlign,
+              autofillHints: widget.autofillHints,
+              inputFormatters: [...?widget.inputFormatters, if (widget.maxLength case final max?) LengthLimitingTextInputFormatter(max)],
+              onChanged: _changed,
+              onSubmitted: (text) {
+                widget.onSubmitted?.call(text);
+                if (widget.search) widget.onSearch?.call(text);
+              },
+              onTapOutside: widget.onTapOutside,
             ),
           ),
         ),
       ),
     );
+    Widget area(Widget child) => IspaEditableArea(focusNode: _focus, enabled: widget.enabled, child: child);
     // The field is as tall as a finger needs, also in the small sizes.
-    final target = IspaTapTarget(minSize: Size(0, theme.tapTarget), child: box);
-    if (!before && !after) return target;
+    if (!before && !after) return area(IspaTapTarget(minSize: Size(0, theme.tapTarget), child: frame));
 
     // Open at the side of the field, which has an edge of its own.
     final edge = BorderSide(color: colors.borderStrong);
@@ -280,7 +280,7 @@ class _IInputState extends State<IInput> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (widget.addonBefore case final child?) IntrinsicWidth(child: addon(child, start: true)),
-            Expanded(child: box),
+            Expanded(child: area(frame)),
             if (widget.addonAfter case final child?)
               IntrinsicWidth(child: addon(child, start: false))
             else if (widget.search)

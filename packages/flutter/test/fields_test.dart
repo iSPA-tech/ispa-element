@@ -5,6 +5,7 @@ import 'package:ispa_element/src/components/i_input.dart';
 import 'package:ispa_element/src/components/i_input_number.dart';
 import 'package:ispa_element/src/components/i_select.dart';
 import 'package:ispa_element/src/components/i_textarea.dart';
+import 'package:ispa_element/src/foundation/editable.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
@@ -172,6 +173,28 @@ void main() {
         ],
       ),
     );
+  });
+
+  testWidgets('number: a unit beside it takes no room from the number, and the field fills a width that it is given', (tester) async {
+    double room() => tester.getSize(find.byType(IspaEditableArea)).width;
+    Widget weight({double? width}) => IInputNumber(
+      label: 'Weight',
+      value: 100,
+      onChanged: (_) {},
+      addonBefore: const Text('~'),
+      addonAfter: const Text('kg'),
+      width: width,
+    );
+    await pumpIspa(tester, IInputNumber(label: 'Weight', value: 100, onChanged: (_) {}));
+    final alone = room();
+    await pumpIspa(tester, weight());
+    expect(room(), alone);
+    await pumpIspa(tester, weight(width: 300));
+    expect(tester.getSize(find.byType(IInputNumber)).width, 300);
+    expect(room(), greaterThan(alone));
+    await pumpIspa(tester, SizedBox(width: 200, child: weight()));
+    expect(tester.getSize(find.byType(IInputNumber)).width, 200, reason: 'narrower than it likes, it shrinks and does not overflow');
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('select: the sheet chooses one, keeps disabled ones, searches without diacritics', (tester) async {

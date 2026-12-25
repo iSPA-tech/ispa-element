@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:ispa_element/src/components/i_button.dart';
 import 'package:ispa_element/src/components/i_form_item.dart';
 import 'package:ispa_element/src/components/i_input.dart';
+import 'package:ispa_element/src/components/i_input_number.dart';
+import 'package:ispa_element/src/components/i_textarea.dart';
 import 'package:ispa_element/src/foundation/editable.dart';
 
 import 'harness.dart';
@@ -203,6 +205,32 @@ void main() {
       expect(data.validationResult, SemanticsValidationResult.invalid);
       expect(data.flagsCollection.isRequired, Tristate.isTrue);
       expect(find.semantics.byLabel('Email'), findsOne, reason: 'the label is not read twice');
+      semantics.dispose();
+    });
+
+    testWidgets('a screen reader finds it in the whole box, not only on its line of text', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final focus = FocusNode();
+      addTearDown(focus.dispose);
+      final fields = {
+        'Price': IInput(label: 'Price', prefix: const IIcon(IspaIcons.search), suffix: const Text('VND'), focusNode: focus),
+        'Code': const IInput(label: 'Code', size: IspaSize.sm),
+        'Note': const ITextarea(label: 'Note'),
+        'Guests': IInputNumber(label: 'Guests', value: 2, onChanged: (_) {}),
+      };
+      for (final MapEntry(key: name, value: field) in fields.entries) {
+        await pumpIspa(tester, field);
+        final node = tester.getSemantics(find.byType(EditableText));
+        expect(node.getSemanticsData().label, name, reason: 'what stands beside the text is not in the name');
+        expect(node.rect.height, greaterThanOrEqualTo(48), reason: name);
+        expect(node.rect.width, tester.getSize(find.byType(IspaEditableArea)).width, reason: name);
+        expect(node, isSemantics(isTextField: true, hasTapAction: true), reason: name);
+      }
+      await pumpIspa(tester, fields['Price']!);
+      expect(find.semantics.byLabel('VND'), findsOne);
+      tester.semantics.tap(find.semantics.byLabel('Price'));
+      await tester.pump();
+      expect(focus.hasFocus, isTrue);
       semantics.dispose();
     });
 

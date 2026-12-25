@@ -39,7 +39,7 @@ export const entries: GalleryEntry[] = [
     render: () => (
       <View style={{ gap: 12 }}>
         <IInputNumber label="Quantity" defaultValue={2} min={0} max={20} />
-        <IInputNumber label="Weight" defaultValue={12.5} step={0.5} precision={1} addonAfter="kg" style={{ width: 240 }} />
+        <IInputNumber label="Weight" defaultValue={12.5} step={0.5} precision={1} addonAfter="kg" />
         <IInputNumber label="Stock" value={48} disabled />
       </View>
     ),

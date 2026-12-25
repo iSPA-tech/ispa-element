@@ -1,5 +1,5 @@
 import { act, fireEvent, screen } from '@testing-library/react-native'
-import { Platform } from 'react-native'
+import { Platform, StyleSheet } from 'react-native'
 import { IEditableText } from '../src/components/i-editable-text'
 import { IFormItem } from '../src/components/i-form-item'
 import { IInputNumber } from '../src/components/i-input-number'
@@ -119,6 +119,18 @@ describe('IInputNumber', () => {
     expect(screen.getByLabelText('Weight')).toHaveDisplayValue('5 kg')
     await fireEvent(screen.getByLabelText('Weight'), 'focus')
     expect(screen.getByLabelText('Weight')).toHaveDisplayValue('5')
+  })
+
+  it('keeps the room of the number when a unit stands beside it', async () => {
+    const room = async (unit?: string) => {
+      const view = await show(<IInputNumber label="Weight" defaultValue={100} addonBefore={unit} addonAfter={unit} />)
+      const { width, flexGrow, flexShrink } = StyleSheet.flatten(screen.getByLabelText('Weight').parent?.props.style)
+      await view.unmount()
+      return { width, flexGrow, flexShrink }
+    }
+    expect(await room('kg')).toEqual(await room())
+    // The test setup of React Native has text twice as large.
+    expect(await room()).toEqual({ width: 48 * 2 + 2 * 16 * 5.25, flexGrow: 1, flexShrink: 1 })
   })
 
   it('is readable', async () => {

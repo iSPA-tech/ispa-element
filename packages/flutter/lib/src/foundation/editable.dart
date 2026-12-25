@@ -240,15 +240,18 @@ class IspaEditableArea extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => TextFieldTapRegion(
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      excludeFromSemantics: true,
-      // Not requestFocus: that does not bring back a keyboard which the back button of Android has hidden.
-      onTap: enabled ? () => focusNode.context?.findAncestorStateOfType<EditableTextState>()?.requestKeyboard() : null,
-      child: child,
-    ),
-  );
+  Widget build(BuildContext context) {
+    // Not requestFocus: that does not bring back a keyboard which the back button of Android has hidden.
+    final type = enabled ? () => focusNode.context?.findAncestorStateOfType<EditableTextState>()?.requestKeyboard() : null;
+    return TextFieldTapRegion(
+      // One node for the field, as large as this: a finger that looks for it with a screen reader does not have to hit the line of text.
+      child: Semantics(
+        container: true,
+        onTap: type,
+        child: GestureDetector(behavior: HitTestBehavior.opaque, excludeFromSemantics: true, onTap: type, child: child),
+      ),
+    );
+  }
 }
 
 /// The two handles of a selection: a drop on Android, a pin on iOS.

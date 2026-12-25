@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -246,7 +247,6 @@ class _IInputNumberState extends State<IInputNumber> {
           onLongPress: () => _hold(direction),
           builder: (context, state) => Container(
             width: theme.tapTarget,
-            constraints: BoxConstraints(minHeight: widget.size.height),
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: state.active ? colors.surfaceSunken : null,
@@ -270,6 +270,8 @@ class _IInputNumberState extends State<IInputNumber> {
     final field = IspaField.of(context, label: widget.label, status: widget.status);
     final size = widget.size;
     final enabled = widget.onChanged != null;
+    // As tall as a finger needs in every size, because the field has two buttons inside.
+    final height = math.max(size.height, theme.tapTarget);
     final radius = Radius.circular(theme.radius);
     final before = widget.addonBefore != null;
     final after = widget.addonAfter != null;
@@ -284,7 +286,7 @@ class _IInputNumberState extends State<IInputNumber> {
           hint: field.message ?? widget.placeholder,
           isRequired: field.required ? true : null,
           validationResult: field.validation,
-          value: _text.text,
+          // The value is that of the editable. Given here as well, the two would not join, and the field would have no name.
           increasedValue: steps ? _display(_next(1)) : null,
           decreasedValue: steps ? _display(_next(-1)) : null,
           onIncrease: steps ? () => _step(1) : null,
@@ -334,6 +336,7 @@ class _IInputNumberState extends State<IInputNumber> {
         focused: _focus.hasFocus,
         hovered: _hovered,
         padding: EdgeInsets.zero,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         borderRadius: BorderRadiusDirectional.horizontal(
           start: before ? Radius.zero : radius,
           end: after ? Radius.zero : radius,
@@ -341,7 +344,14 @@ class _IInputNumberState extends State<IInputNumber> {
         children: [
           if (widget.controls) _button(context, -1),
           Expanded(
-            child: IspaEditableArea(focusNode: _focus, enabled: enabled, child: input),
+            child: IspaEditableArea(
+              focusNode: _focus,
+              enabled: enabled,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: height),
+                child: input,
+              ),
+            ),
           ),
           if (widget.controls) _button(context, 1),
         ],
@@ -366,26 +376,24 @@ class _IInputNumberState extends State<IInputNumber> {
       ),
     );
 
-    // Wider with large text, so that the number keeps its room between the buttons.
-    final width =
-        widget.width ?? (widget.controls ? theme.tapTarget * 2 : 0) + MediaQuery.textScalerOf(context).scale(size.fontSize) * 5.25;
+    // Wider with large text, so that the number keeps its room between the buttons. What stands beside the field comes on top.
+    final short = (widget.controls ? theme.tapTarget * 2 : 0) + MediaQuery.textScalerOf(context).scale(size.fontSize) * 5.25;
     return TextFieldTapRegion(
       child: SizedBox(
-        width: width,
-        child: IspaTapTarget(
-          minSize: Size(0, theme.tapTarget),
-          child: before || after
-              ? IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (widget.addonBefore case final child?) addon(child, start: true),
-                      Expanded(child: box),
-                      if (widget.addonAfter case final child?) addon(child, start: false),
-                    ],
-                  ),
-                )
-              : IntrinsicHeight(child: box),
+        width: widget.width,
+        child: IntrinsicWidth(
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (widget.addonBefore case final child?) addon(child, start: true),
+                Expanded(
+                  child: SizedBox(width: short, child: box),
+                ),
+                if (widget.addonAfter case final child?) addon(child, start: false),
+              ],
+            ),
+          ),
         ),
       ),
     );

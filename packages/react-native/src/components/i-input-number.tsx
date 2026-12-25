@@ -167,12 +167,13 @@ export function IInputNumber({
     </View>
   )
 
+  // Wider with large text, so that the number keeps its room between the buttons. What stands beside the field comes on top.
+  const short = (controls ? theme.tapTarget * 2 : 0) + fontScale * fontSize * 5.25
   return (
-    // Wider with large text, so that the number keeps its room between the buttons.
-    <View style={[{ alignSelf: 'flex-start', width: (controls ? theme.tapTarget * 2 : 0) + fontScale * fontSize * 5.25, maxWidth: '100%', minHeight: theme.tapTarget, justifyContent: 'center' }, style]}>
+    <View style={[{ alignSelf: 'flex-start', maxWidth: '100%', minHeight: theme.tapTarget, justifyContent: 'center' }, style]}>
       <View style={{ flexDirection: 'row', alignItems: 'stretch' }}>
         {addonBefore ? addon(addonBefore, true) : null}
-        <FieldBox size={size} status={item.status} focused={focused} disabled={disabled} joinedStart={Boolean(addonBefore)} joinedEnd={Boolean(addonAfter)} style={{ flex: 1, paddingHorizontal: 0, alignItems: 'stretch' }}>
+        <FieldBox size={size} status={item.status} focused={focused} disabled={disabled} joinedStart={Boolean(addonBefore)} joinedEnd={Boolean(addonAfter)} style={{ width: short, flexGrow: 1, flexShrink: 1, paddingHorizontal: 0, alignItems: 'stretch' }}>
           {controls && button(-1)}
           <TextInput
             keyboardType={min < 0 ? 'numbers-and-punctuation' : precision === 0 ? 'number-pad' : 'decimal-pad'}

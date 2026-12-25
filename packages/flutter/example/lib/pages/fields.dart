@@ -72,7 +72,6 @@ final fieldsEntries = <GalleryEntry>[
             step: 0.5,
             precision: 1,
             addonAfter: const Text('kg'),
-            width: 240,
           ),
         ),
         const SizedBox(height: 12),
