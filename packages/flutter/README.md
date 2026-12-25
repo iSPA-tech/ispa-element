@@ -84,6 +84,8 @@ Form(
 if (form.currentState!.validate()) save();
 ```
 
+Give each item a `key` when the form shows other fields after a choice, such as sign-in and sign-up in one form. Without it a message stays at its place in the list and lands under another field.
+
 ## Dialogs, sheets and messages
 
 ```dart
