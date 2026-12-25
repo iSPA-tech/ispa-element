@@ -80,7 +80,7 @@ function go(event: MouseEvent, id: string) {
           <a
             :href="`#${item.id}`"
             data-part="link"
-            class="inline-flex items-center rounded-full px-3 py-1.5 whitespace-nowrap text-ink-muted inset-ring inset-ring-border hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus aria-[current=location]:bg-primary-soft aria-[current=location]:font-medium aria-[current=location]:text-primary-ink aria-[current=location]:inset-ring-primary expressive:transition-colors expressive:duration-fast"
+            class="inline-flex items-center rounded-full px-3 py-1.5 whitespace-nowrap text-ink-muted inset-ring inset-ring-border hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus aria-[current=location]:bg-primary-soft aria-[current=location]:font-medium aria-[current=location]:text-primary-ink aria-[current=location]:inset-ring-primary transition-none expressive:transition-colors expressive:duration-fast"
             :aria-current="active === item.id ? 'location' : undefined"
             @click="go($event, item.id)"
           >{{ item.label }}</a>

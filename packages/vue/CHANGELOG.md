@@ -17,6 +17,7 @@
   
   `element-core` has the recipes of the components that `@ispa-tech/element-react` has, the modal dialog controller, and the texts of a stat tile (`formatStat`, `statDelta`).
 - 10c5f46: Stat strip, in Vue and Blade: the hairlines between the tiles are there. Each tile drew its right and bottom line, and the background of the next tile covered it.
+- Table of contents with chips, in Vue and Blade: the last chip is no longer cut off by a pixel for a person who asked for less motion.
 - Updated dependencies [b71a052]
 - Updated dependencies [94d7a0c]
 - Updated dependencies [7d80a5b]
