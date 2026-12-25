@@ -1,13 +1,10 @@
+import '@ispa-tech/element-css/button.css'
 import '@ispa-tech/element-css/empty.css'
-import { IEmpty } from '@ispa-tech/element-react'
+import { IButton, IEmpty } from '@ispa-tech/element-react'
 import { useState } from 'react'
-import { DemoButton } from '../demo'
 
 // The Vue box as plain markup.
 const BOX = 'i-box bg-surface border border-border shadow-xs rounded-xl p-4 space-y-2.5 *:last:mb-0'
-
-// The ghost look of the Vue button, which `DemoButton` does not have.
-const GHOST = 'inline-flex items-center justify-center gap-1.5 font-normal inset-ring transition-all rounded-md expressive:active:scale-[.97] expressive:active:duration-120 expressive:hover:-translate-y-px px-2.5 py-1.5 text-xs bg-transparent text-ink-muted hover:bg-surface-sunken hover:text-ink inset-ring-transparent'
 
 // The `magnify` icon of the Vue example, at the size the component draws.
 const magnify = (
@@ -32,10 +29,10 @@ export default function EmptyBasic() {
           <IEmpty
             title="No posts yet"
             description="Posts you write appear here, newest first."
-            action={<DemoButton look="primary" onClick={() => setPosts(['My first post'])}>Write a post</DemoButton>}
+            action={<IButton size="sm" variant="primary" onClick={() => setPosts(['My first post'])}>Write a post</IButton>}
           />
         )}
-        {posts.length > 0 && <button type="button" className={GHOST} onClick={() => setPosts([])}>Delete all posts</button>}
+        {posts.length > 0 && <IButton size="sm" variant="ghost" onClick={() => setPosts([])}>Delete all posts</IButton>}
       </div>
 
       <div className={BOX}>
@@ -44,7 +41,7 @@ export default function EmptyBasic() {
           icon={magnify}
           title="No posts match these filters"
           description="Try a wider date range, or clear the filters to see every post."
-          action={<DemoButton>Clear filters</DemoButton>}
+          action={<IButton size="sm">Clear filters</IButton>}
         />
       </div>
 

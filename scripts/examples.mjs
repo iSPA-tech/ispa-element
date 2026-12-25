@@ -31,19 +31,13 @@ const EXAMPLES = {
     packages: ['core', 'css', 'react'],
     start: (port) => ['node_modules/.bin/next', ['start', '-p', port]],
     // Every React example of the documentation, on a page of its own.
-    pages: () => {
-      const from = 'apps/docs/src/react'
-      const read = (file) => readFileSync(path.join(root, from, `${file}.tsx`), 'utf8')
-      return [
-        { file: 'app/each/demo.tsx', text: read('demo') },
-        ...examplesIn(from, '.tsx').map((file) => ({
-          route: `each/${file}`,
-          file: `app/each/${file}/page.tsx`,
-          // One moment for the server and the browser: a page takes it from its data.
-          text: `'use client'\n${read(file).replace("'../demo'", "'../../demo'").replaceAll('Date.now()', String(Date.now()))}`,
-        })),
-      ]
-    },
+    pages: () =>
+      examplesIn('apps/docs/src/react', '.tsx').map((file) => ({
+        route: `each/${file}`,
+        file: `app/each/${file}/page.tsx`,
+        // One moment for the server and the browser: a page takes it from its data.
+        text: `'use client'\n${readFileSync(path.join(root, 'apps/docs/src/react', `${file}.tsx`), 'utf8').replaceAll('Date.now()', String(Date.now()))}`,
+      })),
     // The examples of the documentation use an icon package.
     extra: { '@mdi/js': '^7.4.47' },
   },

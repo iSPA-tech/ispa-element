@@ -1,7 +1,7 @@
 import '@ispa-tech/element-css/alert.css'
-import { IAlert } from '@ispa-tech/element-react'
+import '@ispa-tech/element-css/button.css'
+import { IAlert, IButton } from '@ispa-tech/element-react'
 import { useState } from 'react'
-import { DemoButton } from '../demo'
 
 export default function AlertBasic() {
   const [saved, setSaved] = useState(true)
@@ -29,7 +29,7 @@ export default function AlertBasic() {
         <IAlert data-gate-target open={saved} onDismiss={() => setSaved(false)} variant="success" dismissible title="Password changed">
           Use the new password the next time you sign in.
         </IAlert>
-        {!saved && <DemoButton onClick={() => setSaved(true)}>Show the message again</DemoButton>}
+        {!saved && <IButton size="sm" onClick={() => setSaved(true)}>Show the message again</IButton>}
       </section>
     </div>
   )

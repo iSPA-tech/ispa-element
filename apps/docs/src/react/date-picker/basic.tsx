@@ -1,11 +1,13 @@
+import '@ispa-tech/element-css/button.css'
 import '@ispa-tech/element-css/date-picker.css'
+import '@ispa-tech/element-css/input.css'
 import '@ispa-tech/element-css/picker.css'
 import '@ispa-tech/element-css/picker-calendar.css'
 import '@ispa-tech/element-css/picker-cell.css'
 import '@ispa-tech/element-css/picker-option.css'
 import '@ispa-tech/element-css/picker-panel.css'
 import '@ispa-tech/element-css/picker-time.css'
-import { IDatePicker } from '@ispa-tech/element-react'
+import { IButton, IDatePicker, IInput } from '@ispa-tech/element-react'
 import { useState } from 'react'
 
 const presets = [
@@ -17,14 +19,7 @@ const disabledDate = (date: Date) => date.getDay() === 0 || date.getDay() === 6 
 const pad = (n: number) => String(n).padStart(2, '0')
 const fmt = (date: Date | null) => (date ? `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` : '')
 
-// The classes of the Vue input and button, which have no React version yet.
-const SIZES = {
-  xs: { input: 'h-6 text-xs', field: 'px-2 rounded-md', button: 'px-2 py-1 text-xs' },
-  sm: { input: 'h-7 text-xs', field: 'px-2 rounded-md', button: 'px-2.5 py-1.5 text-xs' },
-  base: { input: 'h-8 text-sm', field: 'px-[11px] rounded-lg', button: 'h-8 px-3 text-sm' },
-  md: { input: 'h-9 text-sm', field: 'px-3 rounded-lg', button: 'px-3 py-2 text-sm' },
-  lg: { input: 'h-10 text-base', field: 'px-3 rounded-lg', button: 'px-3.5 py-2.5 text-sm' },
-}
+const SIZES = ['xs', 'sm', 'base', 'md', 'lg']
 
 export default function DatePickerBasic() {
   const [due, setDue] = useState<Date | null>(() => new Date(2026, 11, 14))
@@ -85,22 +80,13 @@ export default function DatePickerBasic() {
 
       <section className="space-y-2" aria-labelledby="dp-sizes">
         <h2 id="dp-sizes" className="text-sm font-semibold">Sizes, level with an input and a button</h2>
-        {Object.entries(SIZES).map(([size, look]) => (
+        {SIZES.map((size) => (
           <div key={size} className="flex items-center gap-2" data-row={size}>
             <div style={{ display: 'flex' }} data-gate-target>
               <IDatePicker size={size} aria-label={`Date ${size}`} style={{ width: 160 }} />
             </div>
-            <span className={`i-input inline-flex w-28 min-w-0 items-stretch align-middle ${look.input}`}>
-              <span
-                className={`relative flex min-w-0 flex-1 items-center gap-1.5 bg-surface text-ink inset-ring inset-ring-border-strong hover:inset-ring-primary has-[:focus-visible]:inset-ring-primary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus ${look.field}`}
-                data-focus-ring=""
-              >
-                <input className="h-full min-w-0 flex-1 bg-transparent p-0 text-inherit outline-none" aria-label={`Input ${size}`} type="text" defaultValue={size} />
-              </span>
-            </span>
-            <button type="button" className={`inline-flex items-center justify-center gap-1.5 rounded-md bg-surface font-normal text-ink inset-ring inset-ring-border-strong hover:bg-surface-hover ${look.button}`}>
-              Save
-            </button>
+            <IInput className="w-28" size={size} aria-label={`Input ${size}`} defaultValue={size} />
+            <IButton size={size}>Save</IButton>
           </div>
         ))}
       </section>

@@ -1,11 +1,8 @@
-import '@ispa-tech/element-css/progress.css'
+import '@ispa-tech/element-css/button.css'
 import '@ispa-tech/element-css/progress-ring.css'
-import { IProgress } from '@ispa-tech/element-react'
+import '@ispa-tech/element-css/progress.css'
+import { IButton, IProgress } from '@ispa-tech/element-react'
 import { useState } from 'react'
-import { DemoButton } from '../demo'
-
-// The ghost look of the Vue button, which `DemoButton` does not have.
-const GHOST = 'inline-flex items-center justify-center gap-1.5 font-normal inset-ring transition-all rounded-md expressive:active:scale-[.97] expressive:active:duration-120 expressive:hover:-translate-y-px px-2.5 py-1.5 text-xs bg-transparent text-ink-muted hover:bg-surface-sunken hover:text-ink inset-ring-transparent'
 
 export default function ProgressBasic() {
   const [upload, setUpload] = useState(35)
@@ -18,8 +15,8 @@ export default function ProgressBasic() {
         <IProgress data-gate-target percent={45} status="exception" aria-label="Import" />
         <IProgress data-gate-target percent={60} strokeColor="warning" showInfo={false} aria-label="Quota" />
         <div className="flex flex-wrap gap-2">
-          <DemoButton data-testid="more" onClick={() => setUpload((v) => Math.min(100, v + 35))}>Upload more</DemoButton>
-          <button type="button" className={GHOST} onClick={() => setUpload(0)}>Start again</button>
+          <IButton size="sm" data-testid="more" onClick={() => setUpload((v) => Math.min(100, v + 35))}>Upload more</IButton>
+          <IButton size="sm" variant="ghost" onClick={() => setUpload(0)}>Start again</IButton>
         </div>
       </section>
 

@@ -1,7 +1,7 @@
+import '@ispa-tech/element-css/button.css'
 import '@ispa-tech/element-css/spin.css'
-import { ISpin } from '@ispa-tech/element-react'
+import { IButton, ISpin } from '@ispa-tech/element-react'
 import { useState } from 'react'
-import { DemoButton } from '../demo'
 
 export default function SpinBasic() {
   const [loading, setLoading] = useState(true)
@@ -23,10 +23,10 @@ export default function SpinBasic() {
           <div className="i-box bg-surface border border-border shadow-xs rounded-xl p-4 space-y-2.5 *:last:mb-0 max-w-md">
             <h3 className="text-sm font-semibold">Monthly report</h3>
             <p className="text-sm text-ink-muted">While it loads, the content is dimmed and cannot be used.</p>
-            <DemoButton data-testid="inside">Download</DemoButton>
+            <IButton size="sm" data-testid="inside">Download</IButton>
           </div>
         </ISpin>
-        <DemoButton data-testid="toggle" onClick={() => setLoading(!loading)}>{loading ? 'Finish loading' : 'Load again'}</DemoButton>
+        <IButton size="sm" data-testid="toggle" onClick={() => setLoading(!loading)}>{loading ? 'Finish loading' : 'Load again'}</IButton>
       </section>
     </div>
   )

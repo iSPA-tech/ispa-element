@@ -39,7 +39,7 @@ export const gateActions = [
     for (const [size, height] of Object.entries(HEIGHTS)) {
       const row = page.locator(`[data-row="${size}"]`)
       expect((await row.locator('.ispa-picker').boundingBox())?.height, `picker ${size}`).toBe(height)
-      expect((await row.locator('.i-input').boundingBox())?.height, `input ${size}`).toBe(height)
+      expect((await row.locator('.ispa-input').boundingBox())?.height, `input ${size}`).toBe(height)
     }
   },
 ]

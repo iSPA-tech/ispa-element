@@ -1,7 +1,7 @@
+import '@ispa-tech/element-css/button.css'
 import '@ispa-tech/element-css/count.css'
-import { ICount } from '@ispa-tech/element-react'
+import { IButton, ICount } from '@ispa-tech/element-react'
 import { useState } from 'react'
-import { DemoButton } from '../demo'
 
 // The Vue box as plain markup.
 const BOX = 'i-box bg-surface border border-border shadow-xs rounded-xl p-4 space-y-2.5 *:last:mb-0'
@@ -29,23 +29,25 @@ export default function CountOdometer() {
         </div>
       </dl>
       <div className="flex flex-wrap items-center gap-2">
-        <DemoButton
-          look="primary"
+        <IButton
+          size="sm"
+          variant="primary"
           onClick={() => {
             setVisitors((v) => v + 1357)
             setPrice((v) => v + 87.25)
           }}
         >
           Next reading
-        </DemoButton>
-        <DemoButton
+        </IButton>
+        <IButton
+          size="sm"
           onClick={() => {
             setVisitors(98765)
             setPrice(1249.5)
           }}
         >
           Reset
-        </DemoButton>
+        </IButton>
       </div>
     </div>
   )

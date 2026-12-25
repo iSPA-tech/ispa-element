@@ -1,8 +1,8 @@
-import '@ispa-tech/element-css/steps.css'
+import '@ispa-tech/element-css/button.css'
 import '@ispa-tech/element-css/step.css'
-import { ISteps } from '@ispa-tech/element-react'
+import '@ispa-tech/element-css/steps.css'
+import { IButton, ISteps } from '@ispa-tech/element-react'
 import { useState } from 'react'
-import { DemoButton } from '../demo'
 
 const items = [{ title: 'Hiểu góp ý' }, { title: 'Đối chiếu dữ liệu' }, { title: 'Xác minh nguồn' }, { title: 'Soạn và áp dụng' }, { title: 'Đóng góp ý' }]
 const detailed = [
@@ -21,8 +21,8 @@ export default function StepsBasic() {
           <ISteps current={step} items={items} size="small" aria-labelledby="st-wide" />
         </div>
         <div className="flex gap-2">
-          <DemoButton data-testid="back" disabled={step === 0} onClick={() => setStep(step - 1)}>Back</DemoButton>
-          <DemoButton look="primary" data-testid="next" disabled={step === items.length - 1} onClick={() => setStep(step + 1)}>Next</DemoButton>
+          <IButton size="sm" data-testid="back" disabled={step === 0} onClick={() => setStep(step - 1)}>Back</IButton>
+          <IButton size="sm" variant="primary" data-testid="next" disabled={step === items.length - 1} onClick={() => setStep(step + 1)}>Next</IButton>
         </div>
       </section>
 

@@ -1,7 +1,7 @@
 import '@ispa-tech/element-css/attention-strip.css'
-import { IAttentionStrip, type AttentionItem } from '@ispa-tech/element-react'
+import '@ispa-tech/element-css/button.css'
+import { IAttentionStrip, IButton, type AttentionItem } from '@ispa-tech/element-react'
 import { useState } from 'react'
-import { DemoButton } from '../demo'
 
 const all: AttentionItem[] = [
   { key: 'posts_pending', href: '/?example=button/variants', count: 12, label: 'Posts awaiting review' },
@@ -35,7 +35,7 @@ export default function AttentionStripBasic() {
         <IAttentionStrip data-gate-target items={all} max={2} />
       </section>
 
-      <DemoButton onClick={() => setHandled(!handled)}>{handled ? 'Bring the items back' : 'Handle everything'}</DemoButton>
+      <IButton size="sm" onClick={() => setHandled(!handled)}>{handled ? 'Bring the items back' : 'Handle everything'}</IButton>
     </div>
   )
 }

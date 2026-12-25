@@ -1,6 +1,7 @@
+import '@ispa-tech/element-css/tag.css'
 import '@ispa-tech/element-css/tree.css'
 import '@ispa-tech/element-css/tree-node.css'
-import { ITree, type ITreeNodeInfo } from '@ispa-tech/element-react'
+import { ITag, ITree, type ITreeNodeInfo } from '@ispa-tech/element-react'
 import { useState } from 'react'
 
 const files = [
@@ -9,8 +10,6 @@ const files = [
 ]
 const names = { key: 'uuid', title: 'name' }
 type Province = { uuid: string; name: string; type: string; children?: unknown[] }
-// The classes of the Vue tag, which has no React version yet.
-const TAG = 'me-2 inline-flex h-[22px] items-center gap-1 rounded-sm border px-[7px] text-xs/5 whitespace-nowrap bg-surface-sunken text-ink border-border m-0'
 
 export default function TreeBasic() {
   const [selected, setSelected] = useState<Array<string | number>>([])
@@ -55,7 +54,7 @@ export default function TreeBasic() {
           data-testid="load"
           renderTitle={(node) => (
             <span className="flex items-center gap-2">
-              {node.name} {node.type && <span className={TAG}>{node.type}</span>}
+              {node.name} {node.type && <ITag>{node.type}</ITag>}
             </span>
           )}
         />
