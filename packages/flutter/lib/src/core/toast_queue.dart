@@ -109,8 +109,9 @@ class ToastQueue<C> {
   void _start(String id) {
     final clock = _clocks[id];
     final toast = _find(id);
-    // Sticky, paused, already running, or nobody is looking yet.
-    if (clock == null || toast == null || clock.timer != null || toast.paused || toast.duration <= 0 || _subscribers.isEmpty) return;
+    // Sticky, endless, paused, already running, or nobody is looking yet.
+    if (clock == null || toast == null || clock.timer != null || toast.paused || _subscribers.isEmpty) return;
+    if (toast.duration <= 0 || !toast.duration.isFinite) return;
     clock.startedAt = _now();
     clock.timer = Timer(clock.left, () => dismiss(id));
   }
@@ -123,7 +124,6 @@ class ToastQueue<C> {
     final duration = input.action != null && input.duration > 0 ? math.max(input.duration, toastActionMinSeconds) : input.duration;
     final toast = Toast<C>._(input, id: id, duration: duration, paused: _holds[id]?.isNotEmpty ?? false);
     _forget(id);
-    // An endless duration never gets a timer that fires, as a sticky toast does.
     _clocks[id] = _Clock(Duration(microseconds: duration.isFinite ? (duration * 1000000).round() : 0));
     final at = _list.indexWhere((t) => t.id == id);
     _list = at >= 0 ? ([..._list]..[at] = toast) : [..._list, toast];

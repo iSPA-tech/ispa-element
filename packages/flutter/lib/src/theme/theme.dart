@@ -172,7 +172,9 @@ class IspaTheme extends StatelessWidget {
     final translate = context.dependOnInheritedWidgetOfExactType<_IspaScope>()?.t;
     return (key, fallback, [params = const {}]) {
       final text = translate?.call(key, fallback) ?? fallback;
-      return params.isEmpty ? text : text.replaceAllMapped(RegExp(r'\{(\w+)\}'), (m) => params.containsKey(m[1]) ? '${params[m[1]]}' : m[0]!);
+      return params.isEmpty
+          ? text
+          : text.replaceAllMapped(RegExp(r'\{(\w+)\}'), (m) => params.containsKey(m[1]) ? '${params[m[1]]}' : m[0]!);
     };
   }
 

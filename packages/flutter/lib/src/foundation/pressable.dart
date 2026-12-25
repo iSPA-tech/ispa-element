@@ -125,7 +125,8 @@ class IspaTapTarget extends SingleChildRenderObjectWidget {
   RenderObject createRenderObject(BuildContext context) => _RenderTapTarget(minSize);
 
   @override
-  void updateRenderObject(BuildContext context, covariant RenderObject renderObject) => (renderObject as _RenderTapTarget).minSize = minSize;
+  void updateRenderObject(BuildContext context, covariant RenderObject renderObject) =>
+      (renderObject as _RenderTapTarget).minSize = minSize;
 }
 
 class _RenderTapTarget extends RenderShiftedBox {
@@ -198,10 +199,8 @@ class IspaFocusRing extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    foregroundPainter: visible ? _RingPainter(IspaTheme.of(context).colors.focus, radius, gap) : null,
-    child: child,
-  );
+  Widget build(BuildContext context) =>
+      CustomPaint(foregroundPainter: visible ? _RingPainter(IspaTheme.of(context).colors.focus, radius, gap) : null, child: child);
 }
 
 class _RingPainter extends CustomPainter {
@@ -272,7 +271,10 @@ class IspaIconButton extends StatelessWidget {
             width: size,
             height: size,
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: ink.withValues(alpha: state.active ? 0.12 : 0), shape: BoxShape.circle),
+            decoration: BoxDecoration(
+              color: ink.withValues(alpha: state.active ? 0.12 : 0),
+              shape: BoxShape.circle,
+            ),
             child: IconTheme(
               data: IconThemeData(size: iconSize, color: state.enabled ? ink : colors.inkFaint),
               child: icon,

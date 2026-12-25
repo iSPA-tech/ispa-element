@@ -119,7 +119,11 @@ class IButton extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           mainAxisAlignment: MainAxisAlignment.center,
                           spacing: size.gap,
-                          children: [?lead, if (child != null) Flexible(child: child!), ?trailing],
+                          children: [
+                            ?lead,
+                            if (child != null) Flexible(child: child!),
+                            ?trailing,
+                          ],
                         ),
                       ),
                     ),
@@ -140,7 +144,9 @@ class IButton extends StatelessWidget {
       return switch (variant) {
         IButtonVariant.primary => (fill: c.success, active: c.success, ink: const Color(0xFFFFFFFF), edge: null),
         IButtonVariant.neutral || IButtonVariant.dashed => (fill: c.surface, active: c.successSoft, ink: c.successInk, edge: c.success),
-        IButtonVariant.ghost || IButtonVariant.text || IButtonVariant.link => (fill: none, active: c.successSoft, ink: c.successInk, edge: null),
+        IButtonVariant.ghost ||
+        IButtonVariant.text ||
+        IButtonVariant.link => (fill: none, active: c.successSoft, ink: c.successInk, edge: null),
         _ => (fill: c.successSoft, active: c.successSoft, ink: c.successInk, edge: null),
       };
     }
@@ -159,7 +165,12 @@ class IButton extends StatelessWidget {
     ({Color fill, Color active, Color ink, Color? edge}) soft(Color fill, Color ink) =>
         (fill: fill, active: Color.alphaBlend(ink.withValues(alpha: 0.1), fill), ink: ink, edge: null);
     return switch (variant) {
-      IButtonVariant.neutral => (fill: c.surface, active: theme.isDark ? c.surfaceHover : c.surfaceSunken, ink: c.ink, edge: c.borderStrong),
+      IButtonVariant.neutral => (
+        fill: c.surface,
+        active: theme.isDark ? c.surfaceHover : c.surfaceSunken,
+        ink: c.ink,
+        edge: c.borderStrong,
+      ),
       IButtonVariant.primary => (fill: c.primary, active: c.primaryHover, ink: c.onPrimary, edge: null),
       IButtonVariant.ghost => (fill: none, active: c.ink.withValues(alpha: 0.08), ink: c.inkMuted, edge: null),
       IButtonVariant.text => (fill: none, active: c.ink.withValues(alpha: 0.08), ink: c.ink, edge: null),

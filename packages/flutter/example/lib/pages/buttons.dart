@@ -46,7 +46,10 @@ final buttonEntries = <GalleryEntry>[
   ),
   GalleryEntry('Loading and done', (context) => const _Saves()),
   GalleryEntry('Disabled', (context) => const IButton(onPressed: null, variant: IButtonVariant.primary, child: Text('Save'))),
-  GalleryEntry('As wide as the page', (context) => IButton(block: true, variant: IButtonVariant.primary, onPressed: () {}, child: const Text('Continue'))),
+  GalleryEntry(
+    'As wide as the page',
+    (context) => IButton(block: true, variant: IButtonVariant.primary, onPressed: () {}, child: const Text('Continue')),
+  ),
 ];
 
 class _Saves extends StatefulWidget {
@@ -68,6 +71,11 @@ class _SavesState extends State<_Saves> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      IButton(variant: IButtonVariant.primary, loading: _step == 1, done: _step == 2, onPressed: _save, child: Text(_step == 2 ? 'Saved' : 'Save'));
+  Widget build(BuildContext context) => IButton(
+    variant: IButtonVariant.primary,
+    loading: _step == 1,
+    done: _step == 2,
+    onPressed: _save,
+    child: Text(_step == 2 ? 'Saved' : 'Save'),
+  );
 }

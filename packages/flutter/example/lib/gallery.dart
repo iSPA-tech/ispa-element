@@ -24,7 +24,10 @@ class GalleryList extends StatelessWidget {
         for (final entry in entries) ...[
           Semantics(
             header: true,
-            child: Text(entry.name, style: theme.text(13, weight: FontWeight.w500, color: theme.colors.inkMuted)),
+            child: Text(
+              entry.name,
+              style: theme.text(13, weight: FontWeight.w500, color: theme.colors.inkMuted),
+            ),
           ),
           const SizedBox(height: 10),
           Builder(builder: entry.builder),

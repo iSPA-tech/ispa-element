@@ -45,7 +45,10 @@ class _GalleryAppState extends State<GalleryApp> {
       transitionDuration: const Duration(milliseconds: 250),
       pageBuilder: (context, _, _) => _Page(title: name, child: GalleryList(galleryPages[name]!)),
       transitionsBuilder: (context, animation, _, child) => SlideTransition(
-        position: Tween(begin: const Offset(1, 0), end: Offset.zero).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),
+        position: Tween(
+          begin: const Offset(1, 0),
+          end: Offset.zero,
+        ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),
         child: child,
       ),
     ),
@@ -70,7 +73,7 @@ class _GalleryAppState extends State<GalleryApp> {
             textDirection: _rightToLeft ? TextDirection.rtl : TextDirection.ltr,
             child: AnnotatedRegion(
               value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
-              child: navigator!,
+              child: IToaster(child: navigator!),
             ),
           ),
         ),
@@ -94,7 +97,13 @@ class _GalleryAppState extends State<GalleryApp> {
             for (final name in galleryPages.keys)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: IButton(block: true, size: IspaSize.lg, trailing: const IIcon(IspaIcons.chevronRight), onPressed: () => _open(name), child: Text(name)),
+                child: IButton(
+                  block: true,
+                  size: IspaSize.lg,
+                  trailing: const IIcon(IspaIcons.chevronRight),
+                  onPressed: () => _open(name),
+                  child: Text(name),
+                ),
               ),
           ],
         ),
@@ -144,7 +153,10 @@ class _Page extends StatelessWidget {
                     const SizedBox(width: 8, height: 48),
                   const SizedBox(width: 4),
                   Expanded(
-                    child: Semantics(header: true, child: Text(title, style: theme.text(22, weight: FontWeight.w600))),
+                    child: Semantics(
+                      header: true,
+                      child: Text(title, style: theme.text(22, weight: FontWeight.w600)),
+                    ),
                   ),
                 ],
               ),

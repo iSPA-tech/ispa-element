@@ -6,7 +6,15 @@ import 'pressable.dart';
 
 /// The drawing of a checkbox: in a checkbox, in a tree and in a table with a selection. It has no semantics and takes no press.
 class IspaCheckMark extends StatelessWidget {
-  const IspaCheckMark({super.key, required this.checked, this.enabled = true, this.active = false, this.focused = false, this.invalid = false, this.size = 20});
+  const IspaCheckMark({
+    super.key,
+    required this.checked,
+    this.enabled = true,
+    this.active = false,
+    this.focused = false,
+    this.invalid = false,
+    this.size = 20,
+  });
 
   /// Null is half checked.
   final bool? checked;
@@ -38,7 +46,9 @@ class IspaCheckMark extends StatelessWidget {
           borderRadius: BorderRadius.circular(4),
           border: Border.all(color: edge, width: active && !filled ? 1.5 : 1),
         ),
-        child: filled ? IIcon(checked == null ? IspaIcons.minus : IspaIcons.check, size: size - 4, color: enabled ? colors.onPrimary : colors.surface) : null,
+        child: filled
+            ? IIcon(checked == null ? IspaIcons.minus : IspaIcons.check, size: size - 4, color: enabled ? colors.onPrimary : colors.surface)
+            : null,
       ),
     );
   }

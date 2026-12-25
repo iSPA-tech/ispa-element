@@ -14,34 +14,38 @@ const _shots = String.fromEnvironment('SHOTS');
 final _light = IspaThemeData.light(fontFamily: 'Roboto');
 final _dark = IspaThemeData.dark(fontFamily: 'Roboto');
 
-Widget _show(List<GalleryEntry> entries, {bool dark = false, double textScale = 1, TextDirection direction = TextDirection.ltr}) => WidgetsApp(
-  color: const Color(0xFF006F83),
-  debugShowCheckedModeBanner: false,
-  pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
-  builder: (context, navigator) => MediaQuery(
-    data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale), disableAnimations: true),
-    child: IspaTheme(
-      light: _light,
-      dark: _dark,
-      brightness: dark ? Brightness.dark : Brightness.light,
-      child: Directionality(textDirection: direction, child: navigator!),
-    ),
-  ),
-  home: Builder(
-    builder: (context) {
-      final theme = IspaTheme.of(context);
-      return ColoredBox(
-        color: theme.colors.bg,
-        child: DefaultTextStyle(
-          style: theme.text(16, height: 1.5),
-          child: SingleChildScrollView(
-            child: Padding(padding: const EdgeInsets.all(16), child: GalleryList(entries)),
+Widget _show(List<GalleryEntry> entries, {bool dark = false, double textScale = 1, TextDirection direction = TextDirection.ltr}) =>
+    WidgetsApp(
+      color: const Color(0xFF006F83),
+      debugShowCheckedModeBanner: false,
+      pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+      builder: (context, navigator) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale), disableAnimations: true),
+        child: IspaTheme(
+          light: _light,
+          dark: _dark,
+          brightness: dark ? Brightness.dark : Brightness.light,
+          child: Directionality(
+            textDirection: direction,
+            child: IToaster(child: navigator!),
           ),
         ),
-      );
-    },
-  ),
-);
+      ),
+      home: Builder(
+        builder: (context) {
+          final theme = IspaTheme.of(context);
+          return ColoredBox(
+            color: theme.colors.bg,
+            child: DefaultTextStyle(
+              style: theme.text(16, height: 1.5),
+              child: SingleChildScrollView(
+                child: Padding(padding: const EdgeInsets.all(16), child: GalleryList(entries)),
+              ),
+            ),
+          );
+        },
+      ),
+    );
 
 void main() {
   for (final MapEntry(key: name, value: entries) in galleryPages.entries) {
@@ -76,7 +80,10 @@ void main() {
 
       testWidgets('picture', (tester) async {
         for (final dark in [false, true]) {
-          final page = RepaintBoundary(key: const ValueKey('shot'), child: _show(entries, dark: dark));
+          final page = RepaintBoundary(
+            key: const ValueKey('shot'),
+            child: _show(entries, dark: dark),
+          );
           await pump(tester, const Size(390, 6000), page);
           final list = tester.getSize(find.byType(GalleryList)).height + 32;
           await pump(tester, Size(390, list.clamp(200, 12000)), page);

@@ -255,13 +255,19 @@ void main() {
     await wait(1);
     expect(list, isEmpty);
 
+    queue.push(toast('endless', key: 'e', duration: double.infinity));
+    await wait(60);
+    expect(shown(), ['endless']);
+    queue.clear();
+    expect(closed, ['early', 'held', 'endless']);
+
     queue.push(toast('one', key: 'k', duration: 0));
     queue.push(toast('two', duration: 0));
     queue.push(toast('one again', key: 'k', duration: 0));
     expect(shown(), ['one again', 'two']);
     queue.push(toast('three', action: const ToastAction(label: 'Undo')));
     expect(shown(), ['two', 'three']);
-    expect(closed, ['early', 'held', 'one again']);
+    expect(closed, ['early', 'held', 'endless', 'one again']);
     expect(list.last.duration, toastActionMinSeconds);
     await wait(9);
     expect(shown(), ['two', 'three']);

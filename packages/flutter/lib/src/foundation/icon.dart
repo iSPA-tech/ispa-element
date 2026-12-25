@@ -30,19 +30,31 @@ abstract final class IspaIcons {
   static const arrowUp = IspaIconData('M10 15.5v-11M5.5 9L10 4.5 14.5 9', stroke: 1.75);
   static const arrowDown = IspaIconData('M10 4.5v11M5.5 11l4.5 4.5 4.5-4.5', stroke: 1.75);
   static const search = IspaIconData('M14.25 9a5.25 5.25 0 1 1-10.5 0 5.25 5.25 0 0 1 10.5 0zM13 13l4 4', stroke: 1.75);
-  static const eye = IspaIconData('M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10zM12.25 10a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0z', stroke: 1.5);
+  static const eye = IspaIconData(
+    'M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10zM12.25 10a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0z',
+    stroke: 1.5,
+  );
   static const eyeOff = IspaIconData(
     'M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10zM12.25 10a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0zM3.5 3.5l13 13',
     stroke: 1.5,
   );
-  static const calendar = IspaIconData('M4.5 4.5h11a1.5 1.5 0 0 1 1.5 1.5v9.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 15.5V6a1.5 1.5 0 0 1 1.5-1.5zM3 8.5h14M6.75 3v3M13.25 3v3', stroke: 1.5);
+  static const calendar = IspaIconData(
+    'M4.5 4.5h11a1.5 1.5 0 0 1 1.5 1.5v9.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 15.5V6a1.5 1.5 0 0 1 1.5-1.5zM3 8.5h14M6.75 3v3M13.25 3v3',
+    stroke: 1.5,
+  );
   static const clock = IspaIconData('M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0zM10 6v4.25l2.75 1.75', stroke: 1.5);
-  static const copy = IspaIconData('M8 7h7.5a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 16V8.5A1.5 1.5 0 0 1 8 7zM4 13V4.5A1.5 1.5 0 0 1 5.5 3H13', stroke: 1.5);
+  static const copy = IspaIconData(
+    'M8 7h7.5a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 16V8.5A1.5 1.5 0 0 1 8 7zM4 13V4.5A1.5 1.5 0 0 1 5.5 3H13',
+    stroke: 1.5,
+  );
   static const pencil = IspaIconData('M13.5 3.5l3 3L7 16l-3.75.75L4 13z', stroke: 1.5);
   static const star = IspaIconData('M10 2.25l2.39 4.85 5.36.78-3.88 3.78.92 5.33L10 14.47l-4.79 2.52.92-5.33L2.25 7.88l5.36-.78z');
   static const list = IspaIconData('M7.5 5h9M7.5 10h9M7.5 15h9M3.5 5h.01M3.5 10h.01M3.5 15h.01', stroke: 1.75);
   static const sort = IspaIconData('M6.5 8L10 4.5 13.5 8M6.5 12l3.5 3.5 3.5-3.5', stroke: 1.75);
-  static const image = IspaIconData('M4.5 3.5h11A1.5 1.5 0 0 1 17 5v10a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 15V5a1.5 1.5 0 0 1 1.5-1.5zM3.5 14l4-4 3.5 3.5 2-2 3.5 3.5M13.75 7.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0z', stroke: 1.5);
+  static const image = IspaIconData(
+    'M4.5 3.5h11A1.5 1.5 0 0 1 17 5v10a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 15V5a1.5 1.5 0 0 1 1.5-1.5zM3.5 14l4-4 3.5 3.5 2-2 3.5 3.5M13.75 7.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0z',
+    stroke: 1.5,
+  );
   static const info = IspaIconData(_info);
   static const _info =
       'M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z';

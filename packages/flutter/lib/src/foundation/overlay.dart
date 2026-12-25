@@ -129,7 +129,10 @@ class IspaPanelRoute<T> extends PopupRoute<T> {
       IspaSide.left => Alignment.centerLeft,
       _ => Alignment.centerRight,
     };
-    final sliding = SlideTransition(position: Tween(begin: from, end: Offset.zero).animate(way), child: child);
+    final sliding = SlideTransition(
+      position: Tween(begin: from, end: Offset.zero).animate(way),
+      child: child,
+    );
     return Align(
       alignment: alignment,
       child: !dismissible
@@ -189,7 +192,10 @@ class IspaSheet extends StatelessWidget {
     final screen = MediaQuery.sizeOf(context);
     final body = Padding(padding: padding, child: child);
     return ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: ispaMaxSheetWidth, maxHeight: (screen.height - safe.top - 8).clamp(0, screen.height * maxHeightFactor)),
+      constraints: BoxConstraints(
+        maxWidth: ispaMaxSheetWidth,
+        maxHeight: (screen.height - safe.top - 8).clamp(0, screen.height * maxHeightFactor),
+      ),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: theme.colors.surface,
@@ -231,8 +237,7 @@ class IspaSheet extends StatelessWidget {
                 ),
               if (header case final header?) Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 12), child: header),
               Flexible(child: scrolls ? SingleChildScrollView(child: body) : body),
-              if (footer case final footer?)
-                Padding(padding: const EdgeInsets.fromLTRB(20, 12, 20, 0), child: footer),
+              if (footer case final footer?) Padding(padding: const EdgeInsets.fromLTRB(20, 12, 20, 0), child: footer),
               AnimatedPadding(
                 duration: IspaTheme.durationOf(context, (m) => m.fast),
                 padding: EdgeInsets.only(bottom: safe.bottom + 16),
@@ -288,15 +293,13 @@ class IspaAnchored extends StatefulWidget {
 
 class _IspaAnchoredState extends State<IspaAnchored> with SingleTickerProviderStateMixin {
   final _portal = OverlayPortalController();
-  late final _movement = AnimationController(vsync: this);
+  late final AnimationController _movement;
 
   @override
   void initState() {
     super.initState();
-    if (widget.open) {
-      _portal.show();
-      _movement.value = 1;
-    }
+    _movement = AnimationController(vsync: this, value: widget.open ? 1 : 0);
+    if (widget.open) _portal.show();
   }
 
   @override
@@ -305,8 +308,12 @@ class _IspaAnchoredState extends State<IspaAnchored> with SingleTickerProviderSt
     if (old.open == widget.open) return;
     _movement.duration = IspaTheme.durationOf(context, (m) => m.fast);
     if (widget.open) {
-      _portal.show();
-      _movement.forward();
+      // The portal cannot change while the page builds, and [open] usually changes in a build.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !widget.open) return;
+        _portal.show();
+        _movement.forward();
+      });
     } else {
       _movement.reverse().whenComplete(() {
         if (mounted && !widget.open) _portal.hide();
@@ -358,8 +365,9 @@ class _AnchorLayout extends SingleChildLayoutDelegate {
   static const _edge = 8.0;
 
   @override
-  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
-      BoxConstraints.loose(Size((constraints.maxWidth - safe.horizontal - 2 * _edge).clamp(0, 360), constraints.maxHeight - safe.vertical - 2 * _edge));
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) => BoxConstraints.loose(
+    Size((constraints.maxWidth - safe.horizontal - 2 * _edge).clamp(0, 360), constraints.maxHeight - safe.vertical - 2 * _edge),
+  );
 
   @override
   Offset getPositionForChild(Size size, Size child) {
@@ -370,7 +378,10 @@ class _AnchorLayout extends SingleChildLayoutDelegate {
       final before = anchor.left - gap - child.width;
       final after = anchor.right + gap;
       final x = at.x < 0 ? (before >= room.left ? before : after) : (after + child.width <= room.right ? after : before);
-      return Offset(keep(x, room.left, room.right - child.width), keep(anchor.center.dy - child.height / 2, room.top, room.bottom - child.height));
+      return Offset(
+        keep(x, room.left, room.right - child.width),
+        keep(anchor.center.dy - child.height / 2, room.top, room.bottom - child.height),
+      );
     }
     final above = anchor.top - gap - child.height;
     final below = anchor.bottom + gap;

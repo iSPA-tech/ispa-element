@@ -94,7 +94,9 @@ class _IspaEditableState extends State<IspaEditable> implements TextSelectionGes
 
   static bool get _apple => defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.macOS;
   static bool get _touch =>
-      defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.fuchsia;
+      defaultTargetPlatform == TargetPlatform.iOS ||
+      defaultTargetPlatform == TargetPlatform.android ||
+      defaultTargetPlatform == TargetPlatform.fuchsia;
 
   @override
   void initState() {
@@ -124,7 +126,9 @@ class _IspaEditableState extends State<IspaEditable> implements TextSelectionGes
     if (!_gestures.shouldShowSelectionToolbar || !_gestures.shouldShowSelectionHandles) return false;
     if (cause == SelectionChangedCause.keyboard || !widget.enabled) return false;
     if (widget.readOnly && widget.controller.selection.isCollapsed) return false;
-    return cause == SelectionChangedCause.longPress || cause == SelectionChangedCause.stylusHandwriting || widget.controller.text.isNotEmpty;
+    return cause == SelectionChangedCause.longPress ||
+        cause == SelectionChangedCause.stylusHandwriting ||
+        widget.controller.text.isNotEmpty;
   }
 
   void _onSelection(TextSelection selection, SelectionChangedCause? cause) {

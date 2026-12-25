@@ -195,7 +195,7 @@ class IspaPickerField extends StatelessWidget {
                 ),
               ),
               // The place of the clear button, which lies over the field: a button in a button has no semantics of its own.
-              if (clears) SizedBox(width: size.icon + size.gap * 2),
+              if (clears) SizedBox(width: theme.tapTarget - size.gap),
               if (suffix case final suffix?)
                 Padding(
                   padding: EdgeInsetsDirectional.only(start: size.gap),
@@ -215,14 +215,14 @@ class IspaPickerField extends StatelessWidget {
       children: [
         opener,
         Padding(
-          padding: EdgeInsetsDirectional.only(end: suffix == null ? 0 : size.icon + size.gap),
+          padding: EdgeInsetsDirectional.only(end: suffix == null ? 0 : size.padding + size.icon),
           child: IspaIconButton(
             icon: const IIcon(IspaIcons.close),
             label: clearLabel,
-            iconSize: size.icon,
+            iconSize: size.icon - 2,
             size: size.icon + 10,
             color: theme.colors.inkFaint,
-            tapTarget: Size(40, theme.tapTarget),
+            tapTarget: Size.square(theme.tapTarget),
             onPressed: onClear,
           ),
         ),

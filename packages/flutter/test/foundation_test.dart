@@ -56,8 +56,21 @@ void main() {
 
   test('every icon is a path', () {
     for (final icon in [
-      IspaIcons.check, IspaIcons.close, IspaIcons.search, IspaIcons.eye, IspaIcons.eyeOff, IspaIcons.calendar, IspaIcons.clock, IspaIcons.copy, IspaIcons.pencil, IspaIcons.star,
-      IspaIcons.image, IspaIcons.info, IspaIcons.sort, IspaIcons.list, for (final tone in ['info', 'success', 'warning', 'danger', 'x']) IspaIcons.status(tone),
+      IspaIcons.check,
+      IspaIcons.close,
+      IspaIcons.search,
+      IspaIcons.eye,
+      IspaIcons.eyeOff,
+      IspaIcons.calendar,
+      IspaIcons.clock,
+      IspaIcons.copy,
+      IspaIcons.pencil,
+      IspaIcons.star,
+      IspaIcons.image,
+      IspaIcons.info,
+      IspaIcons.sort,
+      IspaIcons.list,
+      for (final tone in ['info', 'success', 'warning', 'danger', 'x']) IspaIcons.status(tone),
     ]) {
       final box = parseSvgPath(icon.path).getBounds();
       expect(box.left >= 0 && box.top >= 0 && box.right <= 20 && box.bottom <= 20, isTrue, reason: '${icon.path}: $box');
@@ -68,7 +81,18 @@ void main() {
     testWidgets('is a button with a name, a target of 48 and a press beside the drawing', (tester) async {
       var presses = 0;
       await pumpIspa(tester, IButton(size: IspaSize.xs, onPressed: () => presses++, child: const Text('Save')));
-      expect(tester.getSemantics(find.byType(IButton)), matchesSemantics(label: 'Save', isButton: true, isEnabled: true, hasEnabledState: true, isFocusable: true, hasTapAction: true, hasFocusAction: true));
+      expect(
+        tester.getSemantics(find.byType(IButton)),
+        matchesSemantics(
+          label: 'Save',
+          isButton: true,
+          isEnabled: true,
+          hasEnabledState: true,
+          isFocusable: true,
+          hasTapAction: true,
+          hasFocusAction: true,
+        ),
+      );
       final box = tester.getRect(find.byType(IButton));
       expect(box.height, 48);
       await tester.tapAt(box.topCenter + const Offset(0, 2));
@@ -154,24 +178,28 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('a tap focuses it, a long press selects a word and brings handles and the menu', (tester) async {
-      final text = TextEditingController(text: 'Hello world');
-      addTearDown(text.dispose);
-      await pumpIspa(tester, IInput(label: 'Text', controller: text));
-      await tester.longPressAt(tester.getTopLeft(find.byType(EditableText)) + const Offset(12, 10));
-      await tester.pumpAndSettle();
-      expect(text.selection.textInside(text.text), 'Hello');
-      expect(find.byType(IspaTextMenu), findsOneWidget);
-      final copied = <Object?>[];
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-        if (call.method == 'Clipboard.setData') copied.add((call.arguments as Map)['text']);
-        return call.method == 'Clipboard.hasStrings' ? {'value': true} : null;
-      });
-      await tester.tap(find.text('Copy'));
-      await tester.pumpAndSettle();
-      expect(copied, ['Hello']);
-      expect(find.byType(IspaTextMenu), findsNothing);
-    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+    testWidgets(
+      'a tap focuses it, a long press selects a word and brings handles and the menu',
+      (tester) async {
+        final text = TextEditingController(text: 'Hello world');
+        addTearDown(text.dispose);
+        await pumpIspa(tester, IInput(label: 'Text', controller: text));
+        await tester.longPressAt(tester.getTopLeft(find.byType(EditableText)) + const Offset(12, 10));
+        await tester.pumpAndSettle();
+        expect(text.selection.textInside(text.text), 'Hello');
+        expect(find.byType(IspaTextMenu), findsOneWidget);
+        final copied = <Object?>[];
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+          if (call.method == 'Clipboard.setData') copied.add((call.arguments as Map)['text']);
+          return call.method == 'Clipboard.hasStrings' ? {'value': true} : null;
+        });
+        await tester.tap(find.text('Copy'));
+        await tester.pumpAndSettle();
+        expect(copied, ['Hello']);
+        expect(find.byType(IspaTextMenu), findsNothing);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.android),
+    );
 
     testWidgets('disabled takes no focus', (tester) async {
       await pumpIspa(tester, const IInput(label: 'Text', enabled: false, initialValue: 'Fixed'));
@@ -186,10 +214,22 @@ void main() {
         () => Column(
           spacing: 8,
           children: [
-            const IFormItem(label: 'Email', required: true, error: 'Not an address', help: 'x', child: IInput(initialValue: 'a@b', allowClear: true)),
-            const IFormItem(label: 'Site', help: 'Without the protocol', extra: 'You can change it later', child: IInput(addonBefore: Text('https://'), placeholder: 'example.com')),
+            const IFormItem(
+              label: 'Email',
+              required: true,
+              error: 'Not an address',
+              help: 'x',
+              child: IInput(initialValue: 'a@b', allowClear: true),
+            ),
+            const IFormItem(
+              label: 'Site',
+              help: 'Without the protocol',
+              extra: 'You can change it later',
+              child: IInput(addonBefore: Text('https://'), placeholder: 'example.com'),
+            ),
             IInput(label: 'Find', search: true, placeholder: 'Find a product', onSearch: (_) {}),
-            for (final size in [IspaSize.base, IspaSize.md, IspaSize.lg]) IInput(label: size.name, size: size, password: true, initialValue: 'secret'),
+            for (final size in [IspaSize.base, IspaSize.md, IspaSize.lg])
+              IInput(label: size.name, size: size, password: true, initialValue: 'secret'),
           ],
         ),
       );
@@ -288,11 +328,28 @@ void main() {
         await tester.pumpAndSettle();
         final panel = tester.getRect(find.byKey(const Key('panel')));
         final anchor = tester.getRect(find.byKey(const Key('anchor')));
-        expect(const Rect.fromLTWH(0, 0, 390, 844).contains(panel.topLeft) && const Rect.fromLTWH(0, 0, 390, 844).contains(panel.bottomRight), isTrue, reason: '$alignment: $panel');
+        expect(
+          const Rect.fromLTWH(0, 0, 390, 844).contains(panel.topLeft) && const Rect.fromLTWH(0, 0, 390, 844).contains(panel.bottomRight),
+          isTrue,
+          reason: '$alignment: $panel',
+        );
         expect(panel.overlaps(anchor), isFalse, reason: '$alignment');
       }
       await tester.tapAt(const Offset(4, 4));
       expect(dismissed, 1);
+    });
+
+    testWidgets('opens and closes after the page is drawn', (tester) async {
+      Widget at({required bool open}) =>
+          IspaAnchored(open: open, panel: (context) => const Text('Panel'), child: const SizedBox(width: 40, height: 40));
+      await pumpIspa(tester, at(open: false));
+      expect(find.text('Panel'), findsNothing);
+      await pumpIspa(tester, at(open: true));
+      await tester.pumpAndSettle();
+      expect(find.text('Panel'), findsOneWidget);
+      await pumpIspa(tester, at(open: false));
+      await tester.pumpAndSettle();
+      expect(find.text('Panel'), findsNothing);
     });
   });
 }

@@ -141,7 +141,10 @@ class _IInputState extends State<IInput> {
       padding: EdgeInsetsDirectional.only(start: start ? 0 : size.gap, end: start ? size.gap : 0),
       child: IconTheme(
         data: IconThemeData(size: size.icon, color: colors.inkMuted),
-        child: DefaultTextStyle(style: theme.text(size.fontSize, color: colors.inkMuted), child: child),
+        child: DefaultTextStyle(
+          style: theme.text(size.fontSize, color: colors.inkMuted),
+          child: child,
+        ),
       ),
     );
 
@@ -153,6 +156,7 @@ class _IInputState extends State<IInput> {
         builder: (context, input) {
           final clears = widget.allowClear && widget.enabled && !widget.readOnly && _text.text.isNotEmpty;
           final toggles = widget.password && widget.visibilityToggle;
+          final buttonLast = toggles || (clears && !widget.showCount && widget.suffix == null);
           return IspaFieldBox(
             size: size,
             status: field.status,
@@ -163,7 +167,7 @@ class _IInputState extends State<IInput> {
               start: before ? Radius.zero : radius,
               end: after ? Radius.zero : radius,
             ).resolve(Directionality.of(context)),
-            padding: EdgeInsetsDirectional.only(start: size.padding, end: clears || toggles ? 0 : size.padding),
+            padding: EdgeInsetsDirectional.only(start: size.padding, end: buttonLast ? 0 : size.padding),
             children: [
               if (widget.prefix case final prefix?) side(prefix, start: true),
               Expanded(child: input!),
@@ -225,10 +229,7 @@ class _IInputState extends State<IInput> {
               textCapitalization: widget.textCapitalization,
               textAlign: widget.textAlign,
               autofillHints: widget.autofillHints,
-              inputFormatters: [
-                ...?widget.inputFormatters,
-                if (widget.maxLength case final max?) LengthLimitingTextInputFormatter(max),
-              ],
+              inputFormatters: [...?widget.inputFormatters, if (widget.maxLength case final max?) LengthLimitingTextInputFormatter(max)],
               onChanged: widget.onChanged,
               onSubmitted: (text) {
                 widget.onSubmitted?.call(text);
@@ -244,6 +245,8 @@ class _IInputState extends State<IInput> {
     final target = IspaTapTarget(minSize: Size(0, theme.tapTarget), child: box);
     if (!before && !after) return target;
 
+    // Open at the side of the field, which has an edge of its own.
+    final edge = BorderSide(color: colors.borderStrong);
     Widget addon(Widget child, {required bool start}) => Container(
       constraints: BoxConstraints(minHeight: size.height),
       alignment: Alignment.center,
@@ -251,11 +254,14 @@ class _IInputState extends State<IInput> {
       decoration: BoxDecoration(
         color: colors.surfaceSunken,
         borderRadius: BorderRadiusDirectional.horizontal(start: start ? radius : Radius.zero, end: start ? Radius.zero : radius),
-        border: Border.all(color: colors.borderStrong),
+        border: BorderDirectional(top: edge, bottom: edge, start: start ? edge : BorderSide.none, end: start ? BorderSide.none : edge),
       ),
       child: IconTheme(
         data: IconThemeData(size: size.icon, color: colors.inkMuted),
-        child: DefaultTextStyle(style: theme.text(size.fontSize, color: colors.inkMuted), child: child),
+        child: DefaultTextStyle(
+          style: theme.text(size.fontSize, color: colors.inkMuted),
+          child: child,
+        ),
       ),
     );
     return IspaTapTarget(
