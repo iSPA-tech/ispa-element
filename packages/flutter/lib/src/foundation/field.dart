@@ -192,6 +192,7 @@ class IspaPickerField extends StatelessWidget {
         onPressed: onPressed,
         enabled: enabled,
         focusNode: focusNode,
+        focusOnTap: true,
         builder: (context, state) => ExcludeSemantics(
           child: IspaFieldBox(
             size: size,

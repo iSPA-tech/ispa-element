@@ -36,6 +36,7 @@ class IspaPressable extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
     this.canRequestFocus = true,
+    this.focusOnTap = false,
     this.tapTarget,
     this.excludeFromSemantics = false,
   });
@@ -49,6 +50,10 @@ class IspaPressable extends StatefulWidget {
   final FocusNode? focusNode;
   final bool autofocus;
   final bool canRequestFocus;
+
+  /// A tap takes the focus, for what opens a panel out of a form. Without it the panel gives the focus back to the text field before it when
+  /// it closes, and the keyboard comes up again.
+  final bool focusOnTap;
 
   /// The least size of the target; null takes the one of the theme, [Size.zero] none.
   final Size? tapTarget;
@@ -97,17 +102,24 @@ class _IspaPressableState extends State<IspaPressable> {
         SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
       },
       actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => _press())},
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: widget.excludeFromSemantics,
-        onTap: _live && widget.onPressed != null ? _press : null,
-        onTapDown: _live ? (_) => _set(() => _pressed = true) : null,
-        onTapUp: _live ? (_) => _set(() => _pressed = false) : null,
-        onTapCancel: _live ? () => _set(() => _pressed = false) : null,
-        onLongPress: _live ? widget.onLongPress : null,
-        child: IspaTapTarget(
-          minSize: target,
-          child: widget.builder(context, IspaPressState(hovered: _hovered, pressed: _pressed, focused: _focused, enabled: _live)),
+      child: Builder(
+        builder: (context) => GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: widget.excludeFromSemantics,
+          onTap: _live && widget.onPressed != null
+              ? () {
+                  if (widget.focusOnTap) Focus.of(context).requestFocus();
+                  _press();
+                }
+              : null,
+          onTapDown: _live ? (_) => _set(() => _pressed = true) : null,
+          onTapUp: _live ? (_) => _set(() => _pressed = false) : null,
+          onTapCancel: _live ? () => _set(() => _pressed = false) : null,
+          onLongPress: _live ? widget.onLongPress : null,
+          child: IspaTapTarget(
+            minSize: target,
+            child: widget.builder(context, IspaPressState(hovered: _hovered, pressed: _pressed, focused: _focused, enabled: _live)),
+          ),
         ),
       ),
     );

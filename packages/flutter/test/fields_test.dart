@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:ispa_element/src/components/i_editable_text.dart';
+import 'package:ispa_element/src/components/i_input.dart';
 import 'package:ispa_element/src/components/i_input_number.dart';
 import 'package:ispa_element/src/components/i_select.dart';
 import 'package:ispa_element/src/components/i_textarea.dart';
@@ -261,6 +262,28 @@ void main() {
     await pumpIspa(tester, const SizedBox(), reducedMotion: true);
     await tester.pumpAndSettle();
     expect(find.text('No data'), findsNothing, reason: 'a sheet without its field closes');
+  });
+
+  testWidgets('select: closing the sheet does not bring back the keyboard of the field before it', (tester) async {
+    await pumpIspa(
+      tester,
+      Column(
+        children: [
+          const IInput(label: 'Name'),
+          ISelect<String>(label: 'City', value: null, onChanged: (_) {}, options: _options),
+        ],
+      ),
+    );
+    await tester.showKeyboard(find.byType(EditableText));
+    // The back button of Android hides the keyboard and leaves the focus in the field.
+    tester.testTextInput.hide();
+    expect(tester.testTextInput.isVisible, isFalse);
+    await tester.tap(find.byType(ISelect<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hà Nội'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hà Nội'), findsNothing);
+    expect(tester.testTextInput.isVisible, isFalse);
   });
 
   testWidgets('select is accessible, closed and open', (tester) async {
