@@ -3,7 +3,7 @@
 /*
  * What it does: Small label for a category or a state, in a preset or a custom colour, with an optional close button.
  * Needs: @ispa-tech/element-css/tag.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/tag
+ * Docs: https://element.ispa.tech/components/tag
  */
 import { bemClasses, CLOSE_ICON, tagFill, tagRecipe } from '@ispa-tech/element-core'
 import { useState, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react'

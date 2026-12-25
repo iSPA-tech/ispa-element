@@ -1,7 +1,7 @@
 /*
  * What it does: A number with a title, formatted for the locale, with an optional prefix and suffix.
  * Needs: @ispa-tech/element-css/statistic.css and count.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/statistic
+ * Docs: https://element.ispa.tech/components/statistic
  */
 import { bemClasses, statisticRecipe } from '@ispa-tech/element-core'
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react'

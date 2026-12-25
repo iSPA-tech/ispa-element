@@ -229,6 +229,8 @@ export async function checkHostile(page: Page, example: string, theme: 'light' |
       document.body.style.visibility = 'hidden'
       document.documentElement.style.background = 'none'
       for (const el of targets) el.style.cssText += ';visibility:visible;position:fixed;margin:0;left:0;top:0'
+      // A panel beside its trigger goes back to its place (`anchorTo`) when the font above gives it another size. Here it stays where it is put.
+      for (const el of targets) el.style.setProperty = () => {}
       // Out of the flow, an element is as wide as its content: a picture that is still on its way has no width yet.
       for (const image of targets.flatMap((el) => [...el.querySelectorAll('img')])) {
         image.loading = 'eager'

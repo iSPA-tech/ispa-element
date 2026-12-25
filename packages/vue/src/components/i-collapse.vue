@@ -3,7 +3,7 @@
   How to use it: props modelValue, accordion, bordered, ghost, size; slots default; events update:modelValue, change.
   Footprint: fluid, height header padding 12px 16px (8px 12px xs, 16px 24px lg); content padding 16px (12px xs, 24px lg); 8px radius; arrow 12px, turns 90 degrees.
   Needs: collapse-panel.
-  Docs: https://element.ispa.io/components/collapse
+  Docs: https://element.ispa.tech/components/collapse
 -->
 <script lang="ts">
 import { collapseRecipe, panelIndexOf, recipeClasses, recipeValue } from '@ispa-tech/element-core'

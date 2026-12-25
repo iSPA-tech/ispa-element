@@ -1,89 +1,36 @@
-> The 0.x library (Vue 3, Tailwind) lives on branch `legacy/0.x`. The v2 monorepo is described in [README.md](README.md).
+# iSPA Element
 
-# iSPA Element UI
+[English](README.md)
 
-Một Thư viện hoạt động trên VueJS bản 3.x dựa trên TailwindCss.
+iSPA Element là thư viện component mã nguồn mở cho nhiều nền tảng: Vue 3, Laravel Blade, React, Astro, Svelte, HTML thuần, Shopify và Mendix. Mọi package dùng chung một bộ design token và contract mô tả hành vi, gồm trạng thái, thao tác bàn phím, ARIA và chuyển động. Nhờ vậy, một component trông và hoạt động giống nhau ở mọi nơi.
 
-<p align="center">
-  <a href="https://npmcharts.com/compare/ispa-element?minimal=true" target="_blank"><img src="https://img.shields.io/npm/dm/ispa-element.svg?sanitize=true" alt="Downloads"></a>
-  <a href="https://www.npmjs.com/package/ispa-element" target="_blank"><img src="https://img.shields.io/npm/v/ispa-element.svg?sanitize=true" alt="Version"></a>
-  <a href="https://lerna.js.org/" target="_blank"><img src="https://img.shields.io/badge/maintained%20with-lerna-cc00ff.svg" alt="lerna"></a>
-</p>
+**Tài liệu:** [element.ispa.tech](https://element.ispa.tech/vi), có tiếng Việt và [tiếng Anh](https://element.ispa.tech/en). Trang của từng component có ví dụ chạy trực tiếp, props, bảng phím và ARIA.
 
-## Bắt đầu sử dụng
-Để dùng thư viện này, mở cmd của bạn tại thư mục mà bạn muốn sử dụng và chạy dòng lệnh sau:
+## Chọn package
 
-```sh
-npm install ispa-element
-```
+| Dự án của bạn | Cài đặt | Component | Hướng dẫn |
+| --- | --- | --- | --- |
+| Vue 3 | `npm install @ispa-tech/element-vue @ispa-tech/element-tokens` | Đủ mọi component | [Vue](https://element.ispa.tech/vi/getting-started/vue) |
+| Laravel Blade | `composer require ispa-tech/element-blade` và `npm install @ispa-tech/element-alpine @ispa-tech/element-tokens` | Đủ, trừ chart, hộp thoại confirm và notification | [Blade](https://element.ispa.tech/vi/getting-started/blade) |
+| React, Next.js | `npm install @ispa-tech/element-react @ispa-tech/element-css` | Hơn 60 component thường dùng nhất | [React](https://element.ispa.tech/vi/getting-started/react) |
+| Trang không dùng framework | `npm install @ispa-tech/element-html`, hoặc nạp hai file từ CDN | Hơn 60 component thường dùng nhất | [HTML thuần](https://element.ispa.tech/vi/getting-started/html) |
+| Astro | `npm install @ispa-tech/element-astro` | Hơn 60 component thường dùng nhất | [Astro](https://element.ispa.tech/vi/getting-started/astro) |
+| Svelte 5, SvelteKit | `npm install @ispa-tech/element-svelte` | Hơn 60 component thường dùng nhất | [Svelte](https://element.ispa.tech/vi/getting-started/svelte) |
+| Shopify | Theme app extension, là file zip trong mục [releases](https://github.com/iSPA-tech/ispa-element/releases) | 26 block | [Shopify](https://element.ispa.tech/vi/getting-started/shopify) |
+| Mendix | Widget trong repository [element-mendix-widget](https://github.com/iSPA-tech/element-mendix-widget) | 47 widget | [Mendix](https://element.ispa.tech/vi/getting-started/mendix) |
 
-Sau đó thêm bộ thư viện vào file chính của dự án:
-```js
-import {createApp} from 'vue'
-import iSPAElement from 'ispa-element'
+Chỉ component Vue và Blade cần Tailwind CSS. Các package còn lại có sẵn CSS đã dựng.
 
-const app = createApp(App)
-app.use(iSPAElement).mount('#app')
-```
+Mọi package có cùng số phiên bản dạng `YYYY.M.N`, gồm năm, tháng và thứ tự bản phát hành trong tháng. Hãy cập nhật chúng cùng lúc.
 
-## Sử dụng từng phần tử
-Khi bạn không có nhu cầu sử dụng hết toàn bộ các phần tử của bộ thư viện này, bạn có thể tùy chỉnh chỉ sử dụng một vài thành phần riêng lẻ cho dự án của bạn bằng cách "import" như ví dụ bên dưới:
-```js
-impot { IButton } from 'ispa-element'
-```
+## Bản 0.x
 
-Ở bước tiếp theo, đăng ký phần tử với tên tag mà bạn muốn dùng theo cách của bạn.
-```js
-//  Dùng trong app.js
-import {createApp} from 'vue'
-const app = createApp(App)
+Package `ispa-element` 0.x dành cho Vue 3 là thế hệ trước của thư viện, được giữ ở nhánh `legacy/0.x`. Dự án mới nên dùng các package trong bảng trên.
 
-app.component(IButton.name, IButton)
-// OR app.component('i-button', IButton)
+## Đóng góp
 
-app.mount('#app')
+Cách cài đặt và quy tắc phát triển nằm trong [CONTRIBUTING.md](CONTRIBUTING.md).
 
-//  Dùng trong component.vue
-export default {
-  components: { IButton }
-}
-```
+## Giấy phép
 
-::: tip Lưu ý
-Việc bạn dùng tên tag nào cũng được, nhưng mà tên thẻ tag có thể gây xung đột với các thẻ tag thường dùng, do đó, để đảm bảo trường hợp này không xảy ra, bạn hãy chắc chắn rằng bạn đặt thẻ tag là duy nhất để sử dụng.
-:::
-
-# Tài liệu hướng dẫn
-Vui lòng [nhấp vào đây](https://element.ispa.io/) để đọc tài liệu hướng dẫn sử dụng iSPA Element UI.
-
-# Lời cảm ơn đặc biệt
-Chúng tôi xin gửi lời cảm ơn đến thư viện [PrimeVue](https://primefaces.org/primevue/showcase/#/) và [Element UI](https://element.eleme.io/#/), phiên bản đầu tiên của thư viện này được lấy cảm hứng từ hai thư viện trên.
-
-## Các mốc
-
-- [ ] Card Component
-- [ ] Loading Component/Directives
-- [ ] Nav/Tabs Component
-- [ ] Progress bar Component
-- [ ] Dropdown Component
-- [x] Badge Component (2020-12-26)
-- [x] Divider Component (2020-12-20)
-- [x] Switch Component (2020-12-20)
-- [x] Alert Component (2020-12-18)
-- [x] Form/Input Component (2020-12-16)
-- [x] Button Component (2020-12-09)
-
-## CHANGELOG
-Bạn có thể theo dõi các phiên bản thay đổi bằng cách click vào [đây (CHANGELOG.md)](CHANGELOG.md)
-
-## Các phiên bản
-Các phiên bản được xây dựng dựa trên Quy tắc xây dựng phiên bản của [Semantic Versioning guidelines](https://semver.org/).
-
-## Giấy Phép
-
-[MIT](https://opensource.org/licenses/MIT) © [Malayvuong](https://malayvuong.com/)
-
-## Muốn đóng góp/Hỗ trợ?
-Nếu bạn thích dự án này và muốn nó phát triển nhiều hơn nữa, bạn có thể gửi một email cho chúng tôi thông qua malayvuong@gmail.com, chúng tôi sẽ cung cấp thêm nhiều thông tin hơn cho bạn về việc đóng góp/hỗ trợ của bạn. Chúng tôi xin chân thành cảm ơn.
-
-[⬆ back to top](#)
+MIT

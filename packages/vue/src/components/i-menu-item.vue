@@ -3,7 +3,7 @@
   How to use it: props danger, disabled; slots default, icon; events click.
   Footprint: fluid, height 32px: 5px 12px padding and a line height of 22px.
   Needs: none.
-  Docs: https://element.ispa.io/components/menu-item
+  Docs: https://element.ispa.tech/components/menu-item
 -->
 <script setup lang="ts">
 import { computed, getCurrentInstance, inject, ref, useSlots } from 'vue'

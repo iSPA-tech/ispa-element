@@ -3,7 +3,7 @@
   How to use it: props none; slots default, actions, extra; events none.
   Footprint: fluid, min-width rows have 12px of space above and below.
   Needs: none.
-  Docs: https://element.ispa.io/components/list-item
+  Docs: https://element.ispa.tech/components/list-item
 -->
 <script setup lang="ts">
 defineOptions({ name: 'IListItem' })

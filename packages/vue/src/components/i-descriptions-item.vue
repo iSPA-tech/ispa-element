@@ -3,7 +3,7 @@
   How to use it: props label, span; slots default, label; events none.
   Footprint: fluid.
   Needs: none.
-  Docs: https://element.ispa.io/components/descriptions-item
+  Docs: https://element.ispa.tech/components/descriptions-item
 -->
 <script setup lang="ts">
 // Data for the list around it: the list reads the label, the span and the content, and draws the pair itself, so

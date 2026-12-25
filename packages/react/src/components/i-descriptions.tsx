@@ -3,7 +3,7 @@
 /*
  * What it does: Read-only list of labels and values, laid out in a grid of columns.
  * Needs: @ispa-tech/element-css/descriptions.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/descriptions
+ * Docs: https://element.ispa.tech/components/descriptions
  */
 import { bemClasses, descriptionRows, descriptionsRecipe } from '@ispa-tech/element-core'
 import { useEffect, useState, type HTMLAttributes, type ReactNode } from 'react'

@@ -1,6 +1,6 @@
 <!--
   What it does: Small confirmation beside a button or a link, the children. OK lets the press through, so the button does what it does.
-  Docs: https://element.ispa.io/components/popconfirm
+  Docs: https://element.ispa.tech/components/popconfirm
 -->
 <script lang="ts">
   // The tag draws the panel with `popconfirmRecipe`.

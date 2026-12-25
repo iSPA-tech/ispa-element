@@ -1,6 +1,6 @@
 <!--
   What it does: Views of one page, one at a time, chosen from a row of tabs.
-  Docs: https://element.ispa.io/components/tabs
+  Docs: https://element.ispa.tech/components/tabs
 -->
 <script module lang="ts">
   import type { Snippet } from 'svelte'

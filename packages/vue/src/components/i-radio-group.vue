@@ -3,7 +3,7 @@
   How to use it: props modelValue, options, disabled, name, optionType, buttonStyle, size, cols; slots default; events update:modelValue, change.
   Footprint: fluid, height button segments: 24px xs, 28px sm, 32px base, 36px md, 40px lg.
   Needs: radio, radio-button.
-  Docs: https://element.ispa.io/components/radio-group
+  Docs: https://element.ispa.tech/components/radio-group
 -->
 <script setup lang="ts">
 import { NATIVE_CONTROL_RESET, ownDisplay } from '../control-size'

@@ -15,10 +15,10 @@ afterEach(() => {
 })
 
 describe('ispa-qr-code', () => {
-  const LINK = '<a href="https://element.ispa.io">element.ispa.io</a>'
+  const LINK = '<a href="https://element.ispa.tech">element.ispa.tech</a>'
 
   it('draws the code in the place of the link, and gives the link back', () => {
-    const el = make(`<ispa-qr-code value="https://element.ispa.io" label="Docs" size="200">${LINK}</ispa-qr-code>`)
+    const el = make(`<ispa-qr-code value="https://element.ispa.tech" label="Docs" size="200">${LINK}</ispa-qr-code>`)
     const svg = el.querySelector('svg')!
     expect([svg.getAttribute('role'), svg.getAttribute('aria-label')]).toEqual(['img', 'Docs'])
     expect(svg.querySelector('path')!.getAttribute('d')).toMatch(/^M\d+ \d+h/)

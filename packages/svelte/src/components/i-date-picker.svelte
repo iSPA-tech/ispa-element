@@ -1,6 +1,6 @@
 <!--
   What it does: A date, a week, a month, a quarter, a year, or a date with a time.
-  Docs: https://element.ispa.io/components/date-picker
+  Docs: https://element.ispa.tech/components/date-picker
 -->
 <script lang="ts">
   import '../base.ts'

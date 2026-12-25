@@ -1,6 +1,6 @@
 <!--
   What it does: Handle on a rail that chooses a number, made of a native range.
-  Docs: https://element.ispa.io/components/slider
+  Docs: https://element.ispa.tech/components/slider
 -->
 <script lang="ts">
   import '../base.ts'

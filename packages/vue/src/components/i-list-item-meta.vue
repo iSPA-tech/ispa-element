@@ -3,7 +3,7 @@
   How to use it: props title, description; slots avatar, title, description; events none.
   Footprint: fluid.
   Needs: none.
-  Docs: https://element.ispa.io/components/list-item-meta
+  Docs: https://element.ispa.tech/components/list-item-meta
 -->
 <script setup lang="ts">
 defineOptions({ name: 'IListItemMeta' })

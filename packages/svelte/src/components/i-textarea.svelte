@@ -1,6 +1,6 @@
 <!--
   What it does: Multi-line text field that can grow with its text and show a character count.
-  Docs: https://element.ispa.io/components/textarea
+  Docs: https://element.ispa.tech/components/textarea
 -->
 <script lang="ts">
   import '../base.ts'

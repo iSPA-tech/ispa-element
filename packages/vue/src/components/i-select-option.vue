@@ -3,7 +3,7 @@
   How to use it: props value, label, disabled; slots default; events none.
   Footprint: fluid.
   Needs: none.
-  Docs: https://element.ispa.io/components/select-option
+  Docs: https://element.ispa.tech/components/select-option
 -->
 <script setup lang="ts">
 import type { PropType } from 'vue'

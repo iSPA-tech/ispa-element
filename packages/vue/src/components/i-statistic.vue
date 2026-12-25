@@ -3,7 +3,7 @@
   How to use it: props title, value, precision, prefix, suffix, valueStyle; slots title, prefix, suffix; events none.
   Footprint: fluid.
   Needs: count.
-  Docs: https://element.ispa.io/components/statistic
+  Docs: https://element.ispa.tech/components/statistic
 -->
 <script setup lang="ts">
 import { recipeClasses, statisticRecipe } from '@ispa-tech/element-core'

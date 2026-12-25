@@ -1,6 +1,6 @@
 <!--
   What it does: A form that the browser checks, with the message under each field.
-  Docs: https://element.ispa.io/components/form-item
+  Docs: https://element.ispa.tech/components/form-item
 -->
 <script lang="ts">
   import '../base.ts'

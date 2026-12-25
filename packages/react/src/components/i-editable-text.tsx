@@ -3,7 +3,7 @@
 /*
  * What it does: Text that turns into a field when the visitor presses its pencil, and is saved with Enter or the Save button.
  * Needs: from @ispa-tech/element-css: editable-text.css, and once per page tokens.css.
- * Docs: https://element.ispa.io/components/editable-text
+ * Docs: https://element.ispa.tech/components/editable-text
  */
 import { bemClasses, editableTextRecipe, editOutcome } from '@ispa-tech/element-core'
 import { useId, useLayoutEffect, useRef, useState, type ElementType, type HTMLAttributes, type KeyboardEvent } from 'react'

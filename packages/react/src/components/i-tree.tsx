@@ -3,7 +3,7 @@
 /*
  * What it does: Expandable list of nested nodes, with selection, optional checkboxes, connecting lines and children that load when a node opens.
  * Needs: @ispa-tech/element-css/tree.css and tree-node.css and, once per page, tokens.css.
- * Docs: https://element.ispa.io/components/tree
+ * Docs: https://element.ispa.tech/components/tree
  */
 import {
   allExpandableKeys, bemClasses, buildTree, checkInfo, flattenTree, toggleCheck, treeNavigate, treeNodeFlags, treeNodeRecipe, treeRecipe,

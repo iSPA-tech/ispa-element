@@ -3,7 +3,7 @@
   How to use it: props items, position, group, label; slots none; events select.
   Footprint: fixed, min-width 48px, height 48px for each button, and 12px between them.
   Needs: icon.
-  Docs: https://element.ispa.io/components/float-button
+  Docs: https://element.ispa.tech/components/float-button
 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useId, type PropType } from 'vue'

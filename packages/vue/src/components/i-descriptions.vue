@@ -3,7 +3,7 @@
   How to use it: props column, bordered, size; slots default; events none.
   Footprint: fluid, height bordered cell padding 16px 24px (12px 24px middle, 8px 16px small); plain item gap 16px (12px, 8px); 14px text; 8px radius.
   Needs: descriptions-item.
-  Docs: https://element.ispa.io/components/descriptions
+  Docs: https://element.ispa.tech/components/descriptions
 -->
 <script lang="ts">
 import { descriptionsRecipe, descriptionRows, recipeClasses } from '@ispa-tech/element-core'

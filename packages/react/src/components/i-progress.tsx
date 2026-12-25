@@ -3,7 +3,7 @@
 /*
  * What it does: How far a task has come, as a line or a ring, with the percentage beside it.
  * Needs: @ispa-tech/element-css/progress.css (line) or progress-ring.css (circle), and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/progress
+ * Docs: https://element.ispa.tech/components/progress
  */
 import { bemClasses, progressRecipe, progressRingRecipe } from '@ispa-tech/element-core'
 import type { CSSProperties, HTMLAttributes } from 'react'

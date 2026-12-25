@@ -3,7 +3,7 @@
 /*
  * What it does: Number field with limits, a step, fixed decimals, and a formatter for units or grouping.
  * Needs: @ispa-tech/element-css/input-number.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/input-number
+ * Docs: https://element.ispa.tech/components/input-number
  */
 import { bemClasses, inputNumberRecipe, parseNumberText, plainNumber, settledNumber, stepNumber, toNumberValue, typedNumber } from '@ispa-tech/element-core'
 import { useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'

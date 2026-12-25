@@ -3,7 +3,7 @@
   How to use it: props percent, type, status, showInfo, size, strokeColor; slots none; events none.
   Footprint: fluid, height 8px line, 6px small line, 120px circle, 80px small circle.
   Needs: none.
-  Docs: https://element.ispa.io/components/progress
+  Docs: https://element.ispa.tech/components/progress
 -->
 <script setup lang="ts">
 import { progressRecipe, progressRingRecipe, recipeClasses } from '@ispa-tech/element-core'

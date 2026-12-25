@@ -3,7 +3,7 @@
   How to use it: props variant, fade, color; slots none; events none.
   Footprint: fluid, height fills the positioned parent; adds no height of its own.
   Needs: none.
-  Docs: https://element.ispa.io/components/backdrop
+  Docs: https://element.ispa.tech/components/backdrop
 -->
 <script setup lang="ts">
 import { computed } from 'vue'

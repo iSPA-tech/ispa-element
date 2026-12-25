@@ -1,7 +1,7 @@
 /*
  * What it does: Line between sections, optionally with a short text in it, or a vertical line between inline items.
  * Needs: @ispa-tech/element-css/divider.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/divider
+ * Docs: https://element.ispa.tech/components/divider
  */
 import { bemClasses, dividerRecipe, recipeValue } from '@ispa-tech/element-core'
 import type { HTMLAttributes } from 'react'

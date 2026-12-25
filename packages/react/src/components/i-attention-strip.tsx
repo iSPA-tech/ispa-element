@@ -3,7 +3,7 @@
 /*
  * What it does: Panel that lists what needs the operator, one row per item with a count, a label and where to handle it.
  * Needs: @ispa-tech/element-css/attention-strip.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/attention-strip
+ * Docs: https://element.ispa.tech/components/attention-strip
  */
 import { attentionStripRecipe, bemClasses, safeHref } from '@ispa-tech/element-core'
 import { useId, type HTMLAttributes } from 'react'

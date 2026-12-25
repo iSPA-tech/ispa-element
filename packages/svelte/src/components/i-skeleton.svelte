@@ -1,6 +1,6 @@
 <!--
   What it does: Placeholder lines, and a round block, while content loads.
-  Docs: https://element.ispa.io/components/skeleton
+  Docs: https://element.ispa.tech/components/skeleton
 -->
 <script lang="ts">
   import '../base.ts'

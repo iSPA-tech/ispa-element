@@ -1,6 +1,6 @@
 <!--
   What it does: Avatars of several people, overlapping, with the rest counted in one chip.
-  Docs: https://element.ispa.io/components/avatar-group
+  Docs: https://element.ispa.tech/components/avatar-group
 -->
 <script module lang="ts">
   export interface IAvatarGroupItem {

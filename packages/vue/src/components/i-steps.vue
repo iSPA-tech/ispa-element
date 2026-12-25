@@ -3,7 +3,7 @@
   How to use it: props current, items, size, status; slots none; events none.
   Footprint: fluid, height 32px for the icons, 24px small.
   Needs: none.
-  Docs: https://element.ispa.io/components/steps
+  Docs: https://element.ispa.tech/components/steps
 -->
 <script setup lang="ts">
 import { recipeClasses, stepRecipe, stepsRecipe } from '@ispa-tech/element-core'

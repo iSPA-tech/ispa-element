@@ -1,6 +1,6 @@
 <!--
   What it does: A bar at the bottom of the window with the next step for unsaved changes or selected rows.
-  Docs: https://element.ispa.io/components/action-bar
+  Docs: https://element.ispa.tech/components/action-bar
 -->
 <script lang="ts">
   import '../base.ts'

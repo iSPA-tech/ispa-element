@@ -1,6 +1,6 @@
 <!--
   What it does: Switch between two to five options, made of native radios, with an indicator that slides to the chosen one.
-  Docs: https://element.ispa.io/components/segmented
+  Docs: https://element.ispa.tech/components/segmented
 -->
 <script module lang="ts">
   export interface ISegmentedOption {

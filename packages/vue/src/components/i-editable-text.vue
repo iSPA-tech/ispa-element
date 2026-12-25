@@ -3,7 +3,7 @@
   How to use it: props modelValue, label, placeholder, maxlength, required, as; slots none; events update:modelValue, save, cancel.
   Footprint: fluid, height one line of the text; the field takes the same line with a taller box of at most 40px.
   Needs: none.
-  Docs: https://element.ispa.io/components/editable-text
+  Docs: https://element.ispa.tech/components/editable-text
 -->
 <script setup lang="ts">
 import { computed, getCurrentInstance, nextTick, ref, useId, watch } from 'vue'

@@ -3,7 +3,7 @@
   How to use it: props variant, size, dot, dismissible; slots default; events click, dismiss.
   Footprint: fixed, height 20px sm, 24px md, 32px lg.
   Needs: none.
-  Docs: https://element.ispa.io/components/badge
+  Docs: https://element.ispa.tech/components/badge
 -->
 <script setup lang="ts">
 import { badgeRecipe, recipeClasses, recipeValue } from '@ispa-tech/element-core'

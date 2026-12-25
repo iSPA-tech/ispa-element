@@ -1,8 +1,8 @@
+import '@ispa-tech/element-css/button.css'
 import '@ispa-tech/element-css/stat-strip.css'
 import '@ispa-tech/element-css/stat-tile.css'
-import { IStatStrip, IStatTile } from '@ispa-tech/element-react'
+import { IButton, IStatStrip, IStatTile } from '@ispa-tech/element-react'
 import { useState } from 'react'
-import { DemoButton } from '../demo'
 
 export default function StatTileLoading() {
   const [loading, setLoading] = useState(true)
@@ -22,7 +22,7 @@ export default function StatTileLoading() {
         {/* A loading block pulses for ever, so only the loaded tile is a gate target. */}
         <IStatTile data-gate-target label="Loaded" value={512} description="For comparison" />
       </div>
-      <DemoButton onClick={() => setLoading(!loading)}>{loading ? 'Show figures' : 'Show loading state'}</DemoButton>
+      <IButton size="sm" onClick={() => setLoading(!loading)}>{loading ? 'Show figures' : 'Show loading state'}</IButton>
     </div>
   )
 }

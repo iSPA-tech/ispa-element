@@ -3,7 +3,7 @@
 /*
  * What it does: A label, its control, and the lines under it; the control inside takes its id, description and error state from here.
  * Needs: @ispa-tech/element-css/form-item.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/form-item
+ * Docs: https://element.ispa.tech/components/form-item
  */
 import { bemClasses, formItemRecipe } from '@ispa-tech/element-core'
 import { useCallback, useId, useMemo, useState, type HTMLAttributes, type ReactNode } from 'react'

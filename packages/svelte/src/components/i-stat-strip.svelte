@@ -1,6 +1,6 @@
 <!--
   What it does: A band of stat tiles that share one frame.
-  Docs: https://element.ispa.io/components/stat-tile
+  Docs: https://element.ispa.tech/components/stat-tile
 -->
 <script lang="ts">
   import '../base.ts'

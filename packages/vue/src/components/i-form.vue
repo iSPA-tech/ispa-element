@@ -3,7 +3,7 @@
   How to use it: props model, rules, layout, labelCol, wrapperCol, labelAlign, colon, labelSpacing, disabled, validateTrigger, name, errorSummary; slots default; events submit, finish, finishFailed.
   Footprint: fluid, height the items; inline puts them in a wrapping row.
   Needs: form-item.
-  Docs: https://element.ispa.io/components/form
+  Docs: https://element.ispa.tech/components/form
 -->
 <script setup lang="ts">
 import { cloneValue, getValue, nameKey, setValue, toNamePath, type FormRule, type NamePath, type NameSegment } from '@ispa-tech/element-core'

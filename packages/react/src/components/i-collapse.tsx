@@ -3,7 +3,7 @@
 /*
  * What it does: Stack of panels whose headers open and close their content.
  * Needs: @ispa-tech/element-css/collapse.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/collapse
+ * Docs: https://element.ispa.tech/components/collapse
  */
 import { bemClasses, collapseRecipe, panelIndexOf, recipeValue, REVEAL_EVENT } from '@ispa-tech/element-core'
 import { useEffect, useId, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'

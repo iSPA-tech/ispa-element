@@ -3,7 +3,7 @@
   How to use it: props autoplay, duration, direction, pauseOnHover, label, pauseLabel, playLabel; slots default; events none.
   Footprint: fluid, height the tallest logo; the loop never changes it.
   Needs: none.
-  Docs: https://element.ispa.io/components/logo-marquee
+  Docs: https://element.ispa.tech/components/logo-marquee
 -->
 <script setup lang="ts">
 import { computed, ref } from 'vue'

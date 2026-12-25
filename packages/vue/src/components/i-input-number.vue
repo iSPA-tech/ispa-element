@@ -3,7 +3,7 @@
   How to use it: props modelValue, min, max, step, precision, formatter, parser, size, placeholder, disabled, readonly, controls, keyboard, look, addonBefore, addonAfter, status; slots addonBefore, addonAfter; events update:modelValue, change, pressEnter, step, focus, blur.
   Footprint: fixed, min-width 90px by default, 144px with look stepper; a width class on the root changes it, height 24px xs, 28px sm, 32px base, 36px md, 40px lg.
   Needs: none.
-  Docs: https://element.ispa.io/components/input-number
+  Docs: https://element.ispa.tech/components/input-number
 -->
 <script setup lang="ts">
 import { inputNumberRecipe, parseNumberText, plainNumber, recipeClasses, settledNumber, stepNumber, toNumberValue, typedNumber } from '@ispa-tech/element-core'

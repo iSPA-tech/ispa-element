@@ -3,7 +3,7 @@
 /*
  * What it does: Row of numbered steps that shows how far a person is in a process, with the finished, current and coming steps told apart.
  * Needs: @ispa-tech/element-css/steps.css and step.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/steps
+ * Docs: https://element.ispa.tech/components/steps
  */
 import { bemClasses, recipeValue, stepRecipe, stepsRecipe } from '@ispa-tech/element-core'
 import type { HTMLAttributes, ReactNode } from 'react'

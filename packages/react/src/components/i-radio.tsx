@@ -3,7 +3,7 @@
 /*
  * What it does: A native radio with a look, alone or in a group that shares one name, as dots or as cards.
  * Needs: from @ispa-tech/element-css: radio.css, radio-group.css for the group, radio-card.css for cards, and once per page tokens.css.
- * Docs: https://element.ispa.io/components/radio-group
+ * Docs: https://element.ispa.tech/components/radio-group
  */
 import { bemClasses, radioCardRecipe, radioGroupRecipe, radioRecipe } from '@ispa-tech/element-core'
 import { forwardRef, useId, type CSSProperties, type HTMLAttributes, type InputHTMLAttributes, type ReactNode, type Ref } from 'react'

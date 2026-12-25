@@ -1,8 +1,29 @@
 # iSPA Element
 
+[Tiếng Việt](README.vn.md)
+
 Open-source, multi-framework component library under the npm scope `@ispa-tech/element-*`. Design tokens, behavior contracts (states, keyboard, ARIA, motion), a framework-free core and thin framework adapters, for Vue 3, Laravel Blade, React, Astro, Svelte, plain HTML and Shopify.
 
-This is the v2 monorepo. All packages have the same version number, `YYYY.M.N`: the year, the month and the count of releases in that month. Packages:
+**Documentation:** [element.ispa.tech](https://element.ispa.tech), in [English](https://element.ispa.tech/en) and [Vietnamese](https://element.ispa.tech/vi), with live examples, props, keyboard maps and ARIA for every component.
+
+## Choose a package
+
+| Your project | Install | Components | Guide |
+| --- | --- | --- | --- |
+| Vue 3 | `npm install @ispa-tech/element-vue @ispa-tech/element-tokens` | Every component | [Vue](https://element.ispa.tech/getting-started/vue) |
+| Laravel Blade | `composer require ispa-tech/element-blade` and `npm install @ispa-tech/element-alpine @ispa-tech/element-tokens` | All but the chart, the confirm dialog and the notification | [Blade](https://element.ispa.tech/getting-started/blade) |
+| React, Next.js | `npm install @ispa-tech/element-react @ispa-tech/element-css` | Over 60, the ones most pages use | [React](https://element.ispa.tech/getting-started/react) |
+| A page without a framework | `npm install @ispa-tech/element-html`, or two files from a CDN | Over 60, the ones most pages use | [Plain HTML](https://element.ispa.tech/getting-started/html) |
+| Astro | `npm install @ispa-tech/element-astro` | Over 60, the ones most pages use | [Astro](https://element.ispa.tech/getting-started/astro) |
+| Svelte 5, SvelteKit | `npm install @ispa-tech/element-svelte` | Over 60, the ones most pages use | [Svelte](https://element.ispa.tech/getting-started/svelte) |
+| Shopify | A theme app extension, as a zip file in the [releases](https://github.com/iSPA-tech/ispa-element/releases) | 26 blocks | [Shopify](https://element.ispa.tech/getting-started/shopify) |
+| Mendix | Widgets from [element-mendix-widget](https://github.com/iSPA-tech/element-mendix-widget) | 47 widgets | [Mendix](https://element.ispa.tech/getting-started/mendix) |
+
+Only the Vue and the Blade components need Tailwind CSS. The others bring compiled CSS.
+
+## Packages
+
+All packages have the same version number, `YYYY.M.N`: the year, the month and the count of releases in that month. Update them together.
 
 | Package | Purpose |
 | --- | --- |
@@ -10,17 +31,17 @@ This is the v2 monorepo. All packages have the same version number, `YYYY.M.N`: 
 | `@ispa-tech/element-contracts` | Behavior contracts validated by JSON Schema |
 | `@ispa-tech/element-core` | Framework-free TypeScript logic |
 | `@ispa-tech/element-vue` | Vue 3 plugin, resolver and components |
+| `ispa-tech/element-blade` (Composer, `packages/blade`) | Laravel Blade components with the same props and markup as the Vue components |
+| `@ispa-tech/element-alpine` | Alpine.js 3 plugin: reveal and count directives, behavior of the Blade components |
 | `@ispa-tech/element-css` | The styles as compiled CSS with BEM class names, for pages without Tailwind |
-| `@ispa-tech/element-react` | 62 React components on those styles, for Next.js too |
+| `@ispa-tech/element-react` | React components on those styles, for Next.js too |
 | `@ispa-tech/element-html` | One stylesheet and one script for plain HTML pages |
 | `@ispa-tech/element-astro` | The components for Astro, as plain HTML from the server |
 | `@ispa-tech/element-svelte` | The components for Svelte 5 and SvelteKit |
-| `packages/shopify` | A theme app extension for Shopify with 26 blocks. It is not on npm: the [releases](https://github.com/iSPA-tech/ispa-element/releases) have it as a zip file. |
-| `@ispa-tech/element-alpine` | Alpine.js 3 plugin: reveal and count directives, behavior of the Blade components |
+| `packages/shopify` | The theme app extension for Shopify. It is not on npm. |
 | `@ispa-tech/element-codemod` | Inventory of Ant Design Vue usage and rewrite to element components, driven by the contracts |
-| `ispa-tech/element-blade` (Composer, `packages/blade`) | Laravel Blade components with the same props and markup as the Vue components |
 
-Peer dependencies: `tailwindcss >= 4.2` and `vue >= 3.5` (Vue adapter), `alpinejs >= 3.13` (Alpine adapter), `react >= 18`, `astro >= 5` and `svelte >= 5.57`. Only the Vue and the Blade components need Tailwind CSS. See `CONTRIBUTING.md` for development.
+Peer dependencies: `tailwindcss >= 4.2` and `vue >= 3.5` (Vue adapter), `alpinejs >= 3.13` (Alpine adapter), `react >= 18`, `astro >= 5` and `svelte >= 5.57`. See `CONTRIBUTING.md` for development.
 
 ## 0.x
 

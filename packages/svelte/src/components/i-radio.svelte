@@ -1,6 +1,6 @@
 <!--
   What it does: A native radio with a look.
-  Docs: https://element.ispa.io/components/radio-group
+  Docs: https://element.ispa.tech/components/radio-group
 -->
 <script lang="ts">
   import '../base.ts'

@@ -3,7 +3,7 @@
   How to use it: props ios, android, appName, qr, size; slots ios, android; events none.
   Footprint: fluid, min-width the longest store text on one line at 320px, or the links stack, height one row of 44px, 48px or 56px links; the QR block (120px plus caption) shows from md and sits beside the links.
   Needs: qr-code.
-  Docs: https://element.ispa.io/components/app-download
+  Docs: https://element.ispa.tech/components/app-download
 -->
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'

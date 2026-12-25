@@ -1,6 +1,6 @@
 <!--
   What it does: The time left until a date, in days, hours, minutes and seconds, ticking every second, with the date written below.
-  The children are what shows without the script. Docs: https://element.ispa.io/components/countdown
+  The children are what shows without the script. Docs: https://element.ispa.tech/components/countdown
 -->
 <script lang="ts">
   import '../base.ts'

@@ -3,7 +3,7 @@
   How to use it: props mode, progress; slots default; events none.
   Footprint: fluid.
   Needs: timeline-item.
-  Docs: https://element.ispa.io/components/timeline
+  Docs: https://element.ispa.tech/components/timeline
 -->
 <script setup lang="ts">
 import { timelineRecipe, watchTimeline } from '@ispa-tech/element-core'

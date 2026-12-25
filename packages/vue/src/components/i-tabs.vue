@@ -3,7 +3,7 @@
   How to use it: props modelValue, size, type, autoplay, interval; slots default; events update:modelValue, change.
   Footprint: fluid, height bar 12px above and below the label (16px large, 8px xs), 32px between tabs, 1px bar line, 2px ink under the chosen tab, 16px under the bar.
   Needs: tab-panel.
-  Docs: https://element.ispa.io/components/tabs
+  Docs: https://element.ispa.tech/components/tabs
 -->
 <script lang="ts">
 import { createRotator, moveIndicator, panelIndexOf, prefersReducedMotion, rovingKeys, type IndicatorBox, type Rotator } from '@ispa-tech/element-core'

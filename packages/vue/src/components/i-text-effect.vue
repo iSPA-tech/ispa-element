@@ -3,7 +3,7 @@
   How to use it: props text, effect, as, words, autoplay, interval, mark, color, size, speed; slots none; events none.
   Footprint: fluid, height the height of the text; the effect never changes it.
   Needs: none.
-  Docs: https://element.ispa.io/components/text-effect
+  Docs: https://element.ispa.tech/components/text-effect
 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'

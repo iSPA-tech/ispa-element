@@ -3,7 +3,7 @@
 /*
  * What it does: A grid of image thumbnails that open the full image in a dialog with previous and next, a counter, a caption, swipe and zoom.
  * Needs: @ispa-tech/element-css/lightbox.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/lightbox
+ * Docs: https://element.ispa.tech/components/lightbox
  */
 import { bemClasses, lightboxRecipe, modalDialog, nextZoom, safeHref, swipeDirection, wrapIndex } from '@ispa-tech/element-core'
 import { useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'

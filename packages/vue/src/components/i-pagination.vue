@@ -3,7 +3,7 @@
   How to use it: props modelValue, pageSize, total, size, showSizeChanger, pageSizeOptions, showLessItems, simple, showTotal, disabled; slots none; events update:modelValue, update:pageSize, change, showSizeChange.
   Footprint: fluid, height 32px base, 24px xs.
   Needs: select, select-option.
-  Docs: https://element.ispa.io/components/pagination
+  Docs: https://element.ispa.tech/components/pagination
 -->
 <script setup lang="ts">
 import { PAGE_BOX as BOX, PAGE_SIZE, pageCount, pageRange, pageWindow } from '@ispa-tech/element-core'

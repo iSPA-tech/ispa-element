@@ -3,7 +3,7 @@
   How to use it: props value, disabled, checked; slots default; events change.
   Footprint: fixed, min-width 16px dot, plus the label, height 16px dot; the row is one line of text.
   Needs: none.
-  Docs: https://element.ispa.io/components/radio
+  Docs: https://element.ispa.tech/components/radio
 -->
 <script setup lang="ts">
 import { radioRecipe, recipeClasses } from '@ispa-tech/element-core'

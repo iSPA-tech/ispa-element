@@ -3,7 +3,7 @@
   How to use it: props dataSource, itemLayout, split; slots renderItem, default, empty; events none.
   Footprint: fluid.
   Needs: list-item, list-item-meta.
-  Docs: https://element.ispa.io/components/list
+  Docs: https://element.ispa.tech/components/list
 -->
 <script setup lang="ts">
 import { computed, useSlots, type PropType } from 'vue'

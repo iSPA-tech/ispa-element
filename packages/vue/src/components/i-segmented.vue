@@ -3,7 +3,7 @@
   How to use it: props modelValue, options, size, ariaLabel; slots none; events update:modelValue, change.
   Footprint: fixed, height 28px sm, 36px md.
   Needs: none.
-  Docs: https://element.ispa.io/components/segmented
+  Docs: https://element.ispa.tech/components/segmented
 -->
 <script setup lang="ts">
 import { measureIndicator, moveIndicator, observeIndicator, recipeClasses, rovingKeys, segmentedRecipe, type IndicatorBox, type IndicatorMeasure } from '@ispa-tech/element-core'

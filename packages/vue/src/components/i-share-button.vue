@@ -3,7 +3,7 @@
   How to use it: props url, title, targets, native, copy, label; slots none; events none.
   Footprint: fluid, height one button row; the menu floats below it and adds nothing to the page height.
   Needs: copy-button.
-  Docs: https://element.ispa.io/components/share-button
+  Docs: https://element.ispa.tech/components/share-button
 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, type PropType } from 'vue'

@@ -1,6 +1,6 @@
 <!--
   What it does: A short list of what waits for the person, the most urgent first, each with a link or a button.
-  Docs: https://element.ispa.io/components/attention-strip
+  Docs: https://element.ispa.tech/components/attention-strip
 -->
 <script module lang="ts">
   export interface AttentionItem {

@@ -3,7 +3,7 @@
   How to use it: props title, description, okText, cancelText, okType, okButtonProps, disabled, placement, open; slots default, title, description; events confirm, cancel, openChange, update:open.
   Footprint: fixed, min-width the content, at most 320px.
   Needs: button.
-  Docs: https://element.ispa.io/components/popconfirm
+  Docs: https://element.ispa.tech/components/popconfirm
 -->
 <script setup lang="ts">
 import { floatTarget } from '../overlays-float'

@@ -1,5 +1,6 @@
+import '@ispa-tech/element-css/count.css'
 import '@ispa-tech/element-css/segmented.css'
-import { ISegmented } from '@ispa-tech/element-react'
+import { ICount, ISegmented } from '@ispa-tech/element-react'
 import { mdiCheck } from '@mdi/js'
 import { useState, type CSSProperties } from 'react'
 
@@ -18,35 +19,6 @@ const plans = [
     features: ['Không giới hạn dự án', 'Mời tối đa 10 người', 'Lưu lịch sử không giới hạn', 'Hỗ trợ ưu tiên'],
   },
 ]
-
-// The Vue count in odometer mode as plain markup: it has no React version yet.
-function Odometer({ value }: { value: number }) {
-  const text = value.toLocaleString('vi-VN')
-  const columns = Array.from(text, (char) => ({ char, digit: char >= '0' && char <= '9' ? Number(char) : null }))
-  return (
-    <span>
-      <span data-part="value" aria-hidden="true" className="inline-flex tabular-nums">
-        {columns.map((c, i) =>
-          c.digit === null ? (
-            <span key={columns.length - i} className="whitespace-pre">{c.char}</span>
-          ) : (
-            <span key={columns.length - i} data-part="digit-column" className="h-[1lh] overflow-clip">
-              <span
-                className="flex flex-col translate-y-[calc(var(--d)*-1lh)] transition-[translate] ease-smooth motion-reduce:transition-none duration-slow"
-                style={{ '--d': c.digit } as CSSProperties}
-              >
-                {Array.from({ length: 10 }, (_, n) => (
-                  <span key={n} className="h-[1lh]">{n}</span>
-                ))}
-              </span>
-            </span>
-          ),
-        )}
-      </span>
-      <span data-part="final-text" className="sr-only">{text}</span>
-    </span>
-  )
-}
 
 export default function SegmentedPricing() {
   const [cycle, setCycle] = useState<string | number>('monthly')
@@ -80,7 +52,7 @@ export default function SegmentedPricing() {
               </span>
               <span className="shrink-0 text-right">
                 <span className="flex items-baseline justify-end text-2xl font-bold">
-                  <Odometer value={yearly ? p.yearly : p.monthly} />
+                  <ICount value={yearly ? p.yearly : p.monthly} mode="odometer" duration="slow" locale="vi-VN" />
                   <span className="ml-0.5">₫</span>
                 </span>
                 <small className="block text-xs font-medium text-ink-muted">mỗi tháng</small>

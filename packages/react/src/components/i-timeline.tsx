@@ -3,7 +3,7 @@
 /*
  * What it does: Vertical list of events in order, each with a coloured dot on a line.
  * Needs: ITimelineItem; @ispa-tech/element-css/timeline.css and timeline-item.css and, once per page, tokens.css.
- * Docs: https://element.ispa.io/components/timeline
+ * Docs: https://element.ispa.tech/components/timeline
  */
 import { bemClasses, cssColor, timelineItemRecipe, timelineRecipe, watchExpressiveMotion, watchTimeline } from '@ispa-tech/element-core'
 import { createContext, useContext, useEffect, useRef, type HTMLAttributes, type LiHTMLAttributes } from 'react'

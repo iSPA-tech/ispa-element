@@ -3,7 +3,7 @@
   How to use it: props modelValue, title, width, footer, okText, cancelText, okType, okButtonProps, confirmLoading, maskClosable, destroyOnClose, centered, fullscreen, closable, keyboard, wrapClassName, bodyStyle; slots default, title, footer; events ok, cancel, afterClose, update:modelValue.
   Footprint: fixed, min-width 520px by default, at most the viewport width minus 32px, height the content; 100px from the top, or centered.
   Needs: button.
-  Docs: https://element.ispa.io/components/modal
+  Docs: https://element.ispa.tech/components/modal
 -->
 <script setup lang="ts">
 import { modalRecipe, recipeClasses } from '@ispa-tech/element-core'

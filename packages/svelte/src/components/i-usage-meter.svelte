@@ -1,6 +1,6 @@
 <!--
   What it does: How much of a limit is used, as a bar in parts with a legend.
-  Docs: https://element.ispa.io/components/usage-meter
+  Docs: https://element.ispa.tech/components/usage-meter
 -->
 <script module lang="ts">
   export interface IUsageMeterSegment {

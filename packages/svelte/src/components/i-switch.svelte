@@ -1,6 +1,6 @@
 <!--
   What it does: On/off control with a sliding knob, a native checkbox, and an optional text, title and description.
-  Docs: https://element.ispa.io/components/switch
+  Docs: https://element.ispa.tech/components/switch
 -->
 <script lang="ts">
   import '../base.ts'

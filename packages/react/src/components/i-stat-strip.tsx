@@ -3,7 +3,7 @@
 /*
  * What it does: One bordered band of stat tiles separated by hairlines, for overview pages.
  * Needs: @ispa-tech/element-css/stat-strip.css and stat-tile.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/stat-strip
+ * Docs: https://element.ispa.tech/components/stat-strip
  */
 import { bemClasses, statStripRecipe } from '@ispa-tech/element-core'
 import { Children, createContext, Fragment, isValidElement, type HTMLAttributes, type ReactNode } from 'react'

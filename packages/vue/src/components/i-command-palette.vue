@@ -3,7 +3,7 @@
   How to use it: props modelValue, items, placeholder, hotkey, label; slots none; events update:modelValue, select.
   Footprint: fixed, min-width the window width minus 2rem, up to 36rem, height up to 60% of the window; the list scrolls.
   Needs: none.
-  Docs: https://element.ispa.io/components/command-palette
+  Docs: https://element.ispa.tech/components/command-palette
 -->
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'

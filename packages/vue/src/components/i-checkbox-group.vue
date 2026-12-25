@@ -3,7 +3,7 @@
   How to use it: props modelValue, options, disabled, name, look, max; slots default; events update:modelValue, change.
   Footprint: fluid.
   Needs: checkbox.
-  Docs: https://element.ispa.io/components/checkbox-group
+  Docs: https://element.ispa.tech/components/checkbox-group
 -->
 <script setup lang="ts">
 import { ownDisplay } from '../control-size'

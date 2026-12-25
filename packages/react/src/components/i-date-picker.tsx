@@ -4,7 +4,7 @@
  * What it does: Field that chooses a day, week, month, quarter or year from a calendar, with typing, presets and an optional time.
  * Needs: from @ispa-tech/element-css: picker.css, picker-panel.css, picker-calendar.css, picker-cell.css, date-picker.css,
  * with `showTime` also picker-time.css and picker-option.css, and once per page tokens.css.
- * Docs: https://element.ispa.io/components/date-picker
+ * Docs: https://element.ispa.tech/components/date-picker
  */
 import { addDays, bemClasses, datePickerRecipe, formatDate, parseDate, pickerRecipe, startOfDay, weekStartOf, type Picker } from '@ispa-tech/element-core'
 import { useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent } from 'react'

@@ -3,7 +3,7 @@
   How to use it: props modelValue, itemKey, itemLabel, disabled, name; slots item; events update:modelValue, change.
   Footprint: fluid, height one row for each item; nothing is added while an item is held or dragged.
   Needs: none.
-  Docs: https://element.ispa.io/components/sortable-list
+  Docs: https://element.ispa.tech/components/sortable-list
 -->
 <script setup lang="ts">
 import { moveItem, sortableIdle, sortableKeys, startPointerSort, type SortableNote, type SortableState } from '@ispa-tech/element-core'

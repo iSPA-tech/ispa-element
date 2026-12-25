@@ -3,7 +3,7 @@
   How to use it: props selectedKeys, selectable, mode; slots default; events click, select, update:selectedKeys.
   Footprint: fluid, min-width the trigger of the dropdown it is in.
   Needs: menu-item, menu-divider.
-  Docs: https://element.ispa.io/components/menu
+  Docs: https://element.ispa.tech/components/menu
 -->
 <script setup lang="ts">
 import { createListbox } from '@ispa-tech/element-core'

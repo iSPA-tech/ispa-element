@@ -3,7 +3,7 @@
   How to use it: props items, columns, ratio, modelValue; slots none; events update:modelValue, open, close.
   Footprint: fluid, height rows of the chosen ratio; the dialog never changes the page height.
   Needs: image.
-  Docs: https://element.ispa.io/components/lightbox
+  Docs: https://element.ispa.tech/components/lightbox
 -->
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'

@@ -3,7 +3,7 @@
   How to use it: props spinning, tip, size, indicator; slots default, indicator; events none.
   Footprint: fluid.
   Needs: none.
-  Docs: https://element.ispa.io/components/spin
+  Docs: https://element.ispa.tech/components/spin
 -->
 <script setup lang="ts">
 import { computed, nextTick, ref, watch, type FunctionalComponent, type PropType, type VNode } from 'vue'

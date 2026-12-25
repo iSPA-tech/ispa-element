@@ -1,6 +1,6 @@
 <!--
   What it does: A block of text cut to a number of lines, with a button that shows the rest and takes it back.
-  Docs: https://element.ispa.io/components/read-more
+  Docs: https://element.ispa.tech/components/read-more
 -->
 <script lang="ts">
   import '../base.ts'

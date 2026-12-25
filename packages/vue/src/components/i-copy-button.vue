@@ -3,7 +3,7 @@
   How to use it: props value, target, variant, size, label, copiedLabel, failedLabel, timeout, disabled; slots default; events copy, error.
   Footprint: fluid, height the height of the chosen button size.
   Needs: button, icon.
-  Docs: https://element.ispa.io/components/copy-button
+  Docs: https://element.ispa.tech/components/copy-button
 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'

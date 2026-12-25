@@ -1,6 +1,7 @@
 import '@ispa-tech/element-css/badge.css'
+import '@ispa-tech/element-css/button.css'
 import { useState } from 'react'
-import { IBadge } from '@ispa-tech/element-react'
+import { IBadge, IButton } from '@ispa-tech/element-react'
 
 const variants = ['default', 'secondary', 'primary', 'success', 'warning', 'danger', 'info']
 const all = ['Read posts', 'Edit posts', 'Publish posts', 'Manage users']
@@ -42,8 +43,7 @@ export default function BadgeBasic() {
           ))}
         </ul>
         {permissions.length === 0 && <p className="text-sm text-ink-muted">This role has no permissions.</p>}
-        {/* The classes of the Vue button, which has no React version yet. */}
-        <button type="button" className="inline-flex items-center justify-center gap-1.5 font-normal inset-ring transition-all bg-surface text-ink inset-ring-border-strong hover:bg-surface-hover px-2.5 py-1.5 text-xs rounded-md expressive:active:scale-[.97] expressive:active:duration-120 expressive:hover:-translate-y-px" onClick={() => setPermissions(all)}>Restore permissions</button>
+        <IButton size="sm" onClick={() => setPermissions(all)}>Restore permissions</IButton>
       </section>
     </div>
   )

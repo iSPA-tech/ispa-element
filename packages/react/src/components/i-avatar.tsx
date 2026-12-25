@@ -3,7 +3,7 @@
 /*
  * What it does: Round or square picture of a person or an account, with a text or icon in its place when there is no picture.
  * Needs: @ispa-tech/element-css/avatar.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/avatar
+ * Docs: https://element.ispa.tech/components/avatar
  */
 import { avatarRecipe, bemClasses } from '@ispa-tech/element-core'
 import { useEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type SyntheticEvent } from 'react'

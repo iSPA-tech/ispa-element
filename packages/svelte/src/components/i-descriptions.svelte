@@ -1,6 +1,6 @@
 <!--
   What it does: Pairs of a label and a value, in columns.
-  Docs: https://element.ispa.io/components/descriptions
+  Docs: https://element.ispa.tech/components/descriptions
 -->
 <script module lang="ts">
   import type { Snippet } from 'svelte'

@@ -1,6 +1,6 @@
 <!--
   What it does: Radios that share one name, as dots or as cards.
-  Docs: https://element.ispa.io/components/radio-group
+  Docs: https://element.ispa.tech/components/radio-group
 -->
 <script module lang="ts">
   export interface IRadioOption {

@@ -1,7 +1,7 @@
+import '@ispa-tech/element-css/button.css'
 import '@ispa-tech/element-css/stat-tile.css'
-import { IStatTile } from '@ispa-tech/element-react'
+import { IButton, IStatTile } from '@ispa-tech/element-react'
 import { useState } from 'react'
-import { DemoButton } from '../demo'
 
 export default function StatTileFigures() {
   const [views, setViews] = useState(12480)
@@ -27,23 +27,25 @@ export default function StatTileFigures() {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <DemoButton
-          look="primary"
+        <IButton
+          size="sm"
+          variant="primary"
           onClick={() => {
             setViews((n) => n + 1860)
             setRevenue((n) => n + 8450000)
           }}
         >
           Add a day of traffic
-        </DemoButton>
-        <DemoButton
+        </IButton>
+        <IButton
+          size="sm"
           onClick={() => {
             setViews(12480)
             setRevenue(192900000)
           }}
         >
           Reset
-        </DemoButton>
+        </IButton>
       </div>
     </div>
   )

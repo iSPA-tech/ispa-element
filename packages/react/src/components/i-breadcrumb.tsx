@@ -3,7 +3,7 @@
 /*
  * What it does: Trail of links from the home page to the current page.
  * Needs: @ispa-tech/element-css/breadcrumb.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/breadcrumb
+ * Docs: https://element.ispa.tech/components/breadcrumb
  */
 import { bemClasses, breadcrumbRecipe, safeHref } from '@ispa-tech/element-core'
 import type { HTMLAttributes } from 'react'

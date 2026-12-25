@@ -3,7 +3,7 @@
   How to use it: props pressed, label, icon, count, loading, size; slots none; events update:pressed, change.
   Footprint: fluid, min-width the label, the icon and a count of at least three digits, height the height of the chosen button size.
   Needs: button.
-  Docs: https://element.ispa.io/components/toggle-button
+  Docs: https://element.ispa.tech/components/toggle-button
 -->
 <script setup lang="ts">
 import { recipeClasses, toggleButtonRecipe } from '@ispa-tech/element-core'

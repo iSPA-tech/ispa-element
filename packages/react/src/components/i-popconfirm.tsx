@@ -3,7 +3,7 @@
 /*
  * What it does: Small confirmation that opens beside the element that was clicked, with OK and Cancel.
  * Needs: @ispa-tech/element-css/popconfirm.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/popconfirm
+ * Docs: https://element.ispa.tech/components/popconfirm
  */
 import { anchorTo, bemClasses, popconfirmRecipe, STATUS_ICONS, type Placement } from '@ispa-tech/element-core'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'

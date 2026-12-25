@@ -1,6 +1,6 @@
 <!--
   What it does: Number field with limits, a step and buttons.
-  Docs: https://element.ispa.io/components/input-number
+  Docs: https://element.ispa.tech/components/input-number
 -->
 <script lang="ts">
   import '../base.ts'

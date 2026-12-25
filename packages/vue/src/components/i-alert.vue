@@ -3,7 +3,7 @@
   How to use it: props modelValue, variant, title, dismissible, accent, message, description, showIcon; slots default, title, action; events update:modelValue, close.
   Footprint: fluid, height 40px with a message only, 88px with a title and a description, no outer margin.
   Needs: none.
-  Docs: https://element.ispa.io/components/alert
+  Docs: https://element.ispa.tech/components/alert
 -->
 <script setup lang="ts">
 import { alertRecipe, recipeClasses, recipeValue } from '@ispa-tech/element-core'

@@ -3,7 +3,7 @@
   How to use it: props modelValue, title, placement, width, height, footer, closable, maskClosable, destroyOnClose, keyboard, bodyStyle, headerStyle, maskStyle, contentWrapperStyle, rootClassName; slots default, title, extra, footer; events close, afterOpenChange, update:modelValue.
   Footprint: fixed, min-width 378px wide on the left and right, at most the viewport width, height the full height on the left and right; 378px on the top and bottom.
   Needs: none.
-  Docs: https://element.ispa.io/components/drawer
+  Docs: https://element.ispa.tech/components/drawer
 -->
 <script setup lang="ts">
 import { drawerRecipe, recipeClasses, recipeValue } from '@ispa-tech/element-core'

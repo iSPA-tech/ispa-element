@@ -1,8 +1,8 @@
+import '@ispa-tech/element-css/button.css'
 import '@ispa-tech/element-css/count.css'
 import '@ispa-tech/element-css/statistic.css'
-import { IStatistic } from '@ispa-tech/element-react'
+import { IButton, IStatistic } from '@ispa-tech/element-react'
 import { useState } from 'react'
-import { DemoButton } from '../demo'
 
 // The Vue box as plain markup.
 const BOX = 'i-box bg-surface border border-border shadow-xs rounded-xl p-4 space-y-2.5 *:last:mb-0'
@@ -19,8 +19,9 @@ export default function StatisticBasic() {
         <div className={BOX}><IStatistic data-gate-target title="Plan" value="Business" /></div>
       </div>
       <div className="flex flex-wrap gap-2">
-        <DemoButton
-          look="primary"
+        <IButton
+          size="sm"
+          variant="primary"
           data-testid="add"
           onClick={() => {
             setOrders((v) => v + 345)
@@ -28,15 +29,16 @@ export default function StatisticBasic() {
           }}
         >
           Add sales
-        </DemoButton>
-        <DemoButton
+        </IButton>
+        <IButton
+          size="sm"
           onClick={() => {
             setOrders(1280)
             setRevenue(48500.5)
           }}
         >
           Reset
-        </DemoButton>
+        </IButton>
       </div>
     </div>
   )

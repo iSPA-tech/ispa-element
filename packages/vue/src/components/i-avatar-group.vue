@@ -3,7 +3,7 @@
   How to use it: props items, max, size, label; slots none; events none.
   Footprint: fluid, height the height of the chosen avatar size: 32px default, 24px small, 40px large.
   Needs: avatar.
-  Docs: https://element.ispa.io/components/avatar-group
+  Docs: https://element.ispa.tech/components/avatar-group
 -->
 <script setup lang="ts">
 import { avatarGroupRecipe, recipeClasses } from '@ispa-tech/element-core'

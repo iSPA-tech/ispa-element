@@ -3,7 +3,7 @@
   How to use it: props modelValue, min, max, step, disabled; slots none; events update:modelValue, change, afterChange.
   Footprint: fluid, height 16px.
   Needs: none.
-  Docs: https://element.ispa.io/components/slider
+  Docs: https://element.ispa.tech/components/slider
 -->
 <script setup lang="ts">
 import { ratioOf, recipeClasses, sliderKey, sliderRecipe, valueAtRatio } from '@ispa-tech/element-core'

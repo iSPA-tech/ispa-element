@@ -3,7 +3,7 @@
   How to use it: props variant, label; slots none; events change.
   Footprint: fixed, height segmented: three 28px options in a 36px track, 92px wide; toggle: a 36px square.
   Needs: none.
-  Docs: https://element.ispa.io/components/theme-switch
+  Docs: https://element.ispa.tech/components/theme-switch
 -->
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'

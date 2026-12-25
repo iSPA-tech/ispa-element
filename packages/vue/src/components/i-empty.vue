@@ -3,7 +3,7 @@
   How to use it: props icon, title, description, simple; slots action; events none.
   Footprint: fluid, height 130px with a title only: 100px image area, 8px gap and a 22px title, no vertical padding; simple 70px with a 40px image area, as the empty of a table.
   Needs: icon.
-  Docs: https://element.ispa.io/components/empty
+  Docs: https://element.ispa.tech/components/empty
 -->
 <script setup lang="ts">
 import { emptyRecipe, recipeClasses } from '@ispa-tech/element-core'

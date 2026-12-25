@@ -3,7 +3,7 @@
   How to use it: props none; slots default; events none.
   Footprint: fluid.
   Needs: none.
-  Docs: https://element.ispa.io/components/box
+  Docs: https://element.ispa.tech/components/box
 -->
 <script setup lang="ts">
 // `i-box` stays on the root as a hook for callers; the utilities are the admin's former `.i-box` rule, unchanged.

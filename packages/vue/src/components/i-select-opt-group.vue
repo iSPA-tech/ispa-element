@@ -3,7 +3,7 @@
   How to use it: props label; slots default; events none.
   Footprint: fluid.
   Needs: none.
-  Docs: https://element.ispa.io/components/select-opt-group
+  Docs: https://element.ispa.tech/components/select-opt-group
 -->
 <script setup lang="ts">
 // Data for the select around it: a heading over the options inside. The select draws it; nothing renders here.

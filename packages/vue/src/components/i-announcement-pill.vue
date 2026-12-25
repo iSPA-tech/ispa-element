@@ -3,7 +3,7 @@
   How to use it: props href, badge, tone; slots default; events none.
   Footprint: fluid, height 32px, one line; as wide as its content and never wider than the container.
   Needs: none.
-  Docs: https://element.ispa.io/components/announcement-pill
+  Docs: https://element.ispa.tech/components/announcement-pill
 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'

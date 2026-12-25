@@ -3,7 +3,7 @@
   How to use it: props value, size, ecc, icon, label, download, color; slots none; events none.
   Footprint: fixed, min-width size px (default 160px), height size px (default 160px), plus the download button when it is on.
   Needs: none.
-  Docs: https://element.ispa.io/components/qr-code
+  Docs: https://element.ispa.tech/components/qr-code
 -->
 <script setup lang="ts">
 import { computed, ref } from 'vue'

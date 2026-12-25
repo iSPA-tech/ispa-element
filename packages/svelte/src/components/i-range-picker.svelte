@@ -1,6 +1,6 @@
 <!--
   What it does: Two dates, or two dates with a time, as a start and an end.
-  Docs: https://element.ispa.io/components/range-picker
+  Docs: https://element.ispa.tech/components/range-picker
 -->
 <script lang="ts">
   import '../base.ts'

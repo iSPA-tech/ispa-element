@@ -3,7 +3,7 @@
   How to use it: props name, label, rules, required, help, extra, validateStatus, labelCol, wrapperCol, colon, labelSpacing, htmlFor, noStyle, validateFirst, validateTrigger; slots default, label, help, extra; events none.
   Footprint: fluid, height 62px vertical (22px label, 8px gap, 32px control), 32px horizontal; 24px bottom margin, which the message takes when there is one.
   Needs: form.
-  Docs: https://element.ispa.io/components/form-item
+  Docs: https://element.ispa.tech/components/form-item
 -->
 <script setup lang="ts">
 import { RULE_MESSAGES, cloneValue, focusTarget, getValue, rulesForTrigger, setValue, toNamePath, validateValue, type FormRule, type NamePath, type RuleResult } from '@ispa-tech/element-core'

@@ -3,7 +3,7 @@
   How to use it: props modelValue, options, placeholder, disabled, allowClear, filterOption, size, status; slots none; events update:modelValue, change, search, select, clear, dropdownVisibleChange, focus, blur.
   Footprint: fluid, height 24px xs, 28px sm, 32px base, 36px md, 40px lg.
   Needs: none.
-  Docs: https://element.ispa.io/components/auto-complete
+  Docs: https://element.ispa.tech/components/auto-complete
 -->
 <script setup lang="ts">
 import { GLASS, OPTION_STAGGER, PANEL_POP, STAGGER_LIMIT } from '../expressive-classes'

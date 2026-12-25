@@ -1,6 +1,6 @@
 <!--
   What it does: Short hint beside an element, the children, on hover and on keyboard focus.
-  Docs: https://element.ispa.io/components/tooltip
+  Docs: https://element.ispa.tech/components/tooltip
 -->
 <script lang="ts">
   import '../base.ts'

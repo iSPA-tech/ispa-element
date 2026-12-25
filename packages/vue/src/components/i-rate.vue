@@ -3,7 +3,7 @@
   How to use it: props modelValue, count, allowHalf, allowClear, disabled; slots none; events update:modelValue, change, hoverChange.
   Footprint: fixed, min-width count x 1em plus 8px between stars, height 1em.
   Needs: none.
-  Docs: https://element.ispa.io/components/rate
+  Docs: https://element.ispa.tech/components/rate
 -->
 <script setup lang="ts">
 import { rateRecipe, recipeClasses } from '@ispa-tech/element-core'

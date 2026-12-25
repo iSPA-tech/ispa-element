@@ -1,6 +1,6 @@
 <!--
   What it does: The steps of a task, with the one being worked on.
-  Docs: https://element.ispa.io/components/steps
+  Docs: https://element.ispa.tech/components/steps
 -->
 <script module lang="ts">
   import type { Snippet } from 'svelte'

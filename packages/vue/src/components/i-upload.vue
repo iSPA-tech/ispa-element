@@ -3,7 +3,7 @@
   How to use it: props fileList, action, name, data, headers, withCredentials, accept, multiple, maxCount, listType, showUploadList, beforeUpload, disabled, dragger; slots default; events update:fileList, change, remove, reject.
   Footprint: fluid, min-width the zone is 100% wide with 24px of padding.
   Needs: none.
-  Docs: https://element.ispa.io/components/upload
+  Docs: https://element.ispa.tech/components/upload
 -->
 <script setup lang="ts">
 import { acceptsFile, safeHref, sendFile, type UploadFailure } from '@ispa-tech/element-core'

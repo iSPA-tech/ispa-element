@@ -3,7 +3,7 @@
   How to use it: props placement; slots none; events none.
   Footprint: fluid, height nothing while online; one or two lines of text while shown.
   Needs: none.
-  Docs: https://element.ispa.io/components/network-status
+  Docs: https://element.ispa.tech/components/network-status
 -->
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, type PropType } from 'vue'

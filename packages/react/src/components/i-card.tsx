@@ -1,7 +1,7 @@
 /*
  * What it does: Bordered box that groups related content under an optional title bar.
  * Needs: ISkeleton; @ispa-tech/element-css/card.css and, for `loading`, skeleton.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/card
+ * Docs: https://element.ispa.tech/components/card
  */
 import { bemClasses, cardRecipe } from '@ispa-tech/element-core'
 import type { HTMLAttributes, ReactNode } from 'react'

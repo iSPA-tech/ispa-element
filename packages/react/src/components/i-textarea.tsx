@@ -3,7 +3,7 @@
 /*
  * What it does: Multi-line text field that can grow with its text and show a character count.
  * Needs: @ispa-tech/element-css/textarea.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/textarea
+ * Docs: https://element.ispa.tech/components/textarea
  */
 import { bemClasses, textareaRecipe } from '@ispa-tech/element-core'
 import { forwardRef, type CSSProperties, type KeyboardEvent, type Ref, type TextareaHTMLAttributes } from 'react'

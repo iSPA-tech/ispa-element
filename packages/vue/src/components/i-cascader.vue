@@ -3,7 +3,7 @@
   How to use it: props modelValue, options, fieldNames, changeOnSelect, multiple, showSearch, allowClear, placeholder, disabled, notFoundContent, size, status; slots none; events update:modelValue, change, search, dropdownVisibleChange, focus, blur.
   Footprint: fluid, min-width 160px; full width inside a form item, height 24px xs, 28px sm, 32px base, 36px md, 40px lg; multiple grows with its tags.
   Needs: none.
-  Docs: https://element.ispa.io/components/cascader
+  Docs: https://element.ispa.tech/components/cascader
 -->
 <script setup lang="ts">
 import { buildNodes, checkState, findNode, pathOf, searchNodes, toggleChecked, type CascaderFieldNames, type CascaderNode } from '@ispa-tech/element-core'

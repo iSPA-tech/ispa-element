@@ -3,7 +3,7 @@
   How to use it: props icon, path, size; slots none; events none.
   Footprint: fixed, min-width 24px, height 24px.
   Needs: none.
-  Docs: https://element.ispa.io/components/icon
+  Docs: https://element.ispa.tech/components/icon
 -->
 <script lang="ts">
 // Module scope so each unknown name is reported once per page, not once per instance.

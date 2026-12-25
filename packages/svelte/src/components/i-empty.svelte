@@ -1,6 +1,6 @@
 <!--
   What it does: What a list or a page shows when there is nothing in it.
-  Docs: https://element.ispa.io/components/empty
+  Docs: https://element.ispa.tech/components/empty
 -->
 <script lang="ts">
   import '../base.ts'

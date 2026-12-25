@@ -3,7 +3,7 @@
   How to use it: props modelValue, title, placement, trigger, overlayClassName, overlayStyle, overlayInnerStyle; slots default, title, content; events update:modelValue, openChange.
   Footprint: fixed, min-width 177px when it has a title; padding 12px, radius 8px.
   Needs: none.
-  Docs: https://element.ispa.io/components/popover
+  Docs: https://element.ispa.tech/components/popover
 -->
 <script setup lang="ts">
 import { popoverRecipe, recipeClasses, type Placement } from '@ispa-tech/element-core'

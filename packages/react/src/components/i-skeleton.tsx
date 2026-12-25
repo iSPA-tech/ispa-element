@@ -3,7 +3,7 @@
 /*
  * What it does: Grey lines with a moving band that stand in for content while it loads.
  * Needs: @ispa-tech/element-css/skeleton.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/skeleton
+ * Docs: https://element.ispa.tech/components/skeleton
  */
 import { bemClasses, skeletonRecipe } from '@ispa-tech/element-core'
 import type { HTMLAttributes } from 'react'

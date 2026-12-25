@@ -3,7 +3,7 @@
 /*
  * What it does: Action button that also renders as a link, with colour variants, five sizes and a loading state.
  * Needs: @ispa-tech/element-css/button.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/button
+ * Docs: https://element.ispa.tech/components/button
  */
 import { bemClasses, buttonRecipe } from '@ispa-tech/element-core'
 import { forwardRef, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type MouseEvent, type ReactNode, type Ref } from 'react'

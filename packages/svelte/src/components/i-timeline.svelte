@@ -1,6 +1,6 @@
 <!--
   What it does: Events one under the other, on a line. With `progress` the line fills as the page is read.
-  Docs: https://element.ispa.io/components/timeline
+  Docs: https://element.ispa.tech/components/timeline
 -->
 <script module lang="ts">
   /** Tells the items that the line of their timeline fills. */

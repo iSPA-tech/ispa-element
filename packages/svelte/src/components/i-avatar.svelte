@@ -1,6 +1,6 @@
 <!--
   What it does: Picture of a person, with letters or an icon when there is none or when it fails to load.
-  Docs: https://element.ispa.io/components/avatar
+  Docs: https://element.ispa.tech/components/avatar
 -->
 <script module lang="ts">
   /** A group of avatars marks the letters in them, which it styles. */

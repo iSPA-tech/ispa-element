@@ -4,7 +4,7 @@
  * What it does: Field that chooses a time of day with hour, minute and second columns, a 12 or 24 hour clock and steps.
  * Needs: from @ispa-tech/element-css: picker.css, picker-panel.css, picker-time.css, picker-option.css, time-picker.css,
  * and once per page tokens.css.
- * Docs: https://element.ispa.io/components/time-picker
+ * Docs: https://element.ispa.tech/components/time-picker
  */
 import { bemClasses, formatDate, parseDate, pickerRecipe, timePickerRecipe } from '@ispa-tech/element-core'
 import { useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent } from 'react'

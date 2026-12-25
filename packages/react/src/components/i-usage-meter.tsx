@@ -3,7 +3,7 @@
 /*
  * What it does: One bar split into labelled parts that shows how much of a limit is used, with a legend and a plain-words warning when the limit is near or reached.
  * Needs: @ispa-tech/element-css/usage-meter.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/usage-meter
+ * Docs: https://element.ispa.tech/components/usage-meter
  */
 import { bemClasses, usageMeterRecipe } from '@ispa-tech/element-core'
 import { useId, type HTMLAttributes } from 'react'

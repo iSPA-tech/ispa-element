@@ -3,7 +3,7 @@
   How to use it: props src, alt, width, height, ratio, srcset, sizes, priority, placeholder, blur, fit, fallback; slots fallback; events load, error.
   Footprint: fluid, height set by width and height, or by ratio; the box exists before the file arrives.
   Needs: none.
-  Docs: https://element.ispa.io/components/image
+  Docs: https://element.ispa.tech/components/image
 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'

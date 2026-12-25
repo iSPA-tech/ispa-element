@@ -3,7 +3,7 @@
   How to use it: props code, items, language, group, copy, wrap; slots none; events none.
   Footprint: fluid, height header 40px (none without tabs, language or copy button), then the tallest panel plus 16px above and below; the same for every tab.
   Needs: copy-button.
-  Docs: https://element.ispa.io/components/code-block
+  Docs: https://element.ispa.tech/components/code-block
 -->
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, type PropType } from 'vue'

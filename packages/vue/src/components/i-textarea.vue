@@ -3,7 +3,7 @@
   How to use it: props modelValue, defaultValue, rows, autoSize, placeholder, disabled, readonly, maxlength, showCount, status; slots none; events update:modelValue, change, input, pressEnter, focus, blur.
   Footprint: fluid, height 22px a row plus 10px; one row is 32px.
   Needs: none.
-  Docs: https://element.ispa.io/components/textarea
+  Docs: https://element.ispa.tech/components/textarea
 -->
 <script setup lang="ts">
 import { recipeClasses, textareaRecipe } from '@ispa-tech/element-core'

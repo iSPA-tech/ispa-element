@@ -3,7 +3,7 @@
 /*
  * What it does: Panel with a title and content that opens beside an element on hover, click or focus.
  * Needs: @ispa-tech/element-css/popover.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/popover
+ * Docs: https://element.ispa.tech/components/popover
  */
 import { anchorTo, bemClasses, popoverRecipe, type Placement } from '@ispa-tech/element-core'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent, type HTMLAttributes, type ReactNode } from 'react'

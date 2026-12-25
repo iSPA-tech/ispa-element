@@ -3,7 +3,7 @@
   How to use it: props to, units, label, showDate, locale, look; slots none; events finish.
   Footprint: fluid, height the number boxes plus their unit words, and one line for the date; the same in the ended state.
   Needs: none.
-  Docs: https://element.ispa.io/components/countdown
+  Docs: https://element.ispa.tech/components/countdown
 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch, type PropType } from 'vue'

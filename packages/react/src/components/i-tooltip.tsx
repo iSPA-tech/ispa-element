@@ -3,7 +3,7 @@
 /*
  * What it does: Short hint that appears beside an element on hover and on keyboard focus.
  * Needs: @ispa-tech/element-css/tooltip.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/tooltip
+ * Docs: https://element.ispa.tech/components/tooltip
  */
 import { anchorTo, bemClasses, tooltipRecipe, type Placement } from '@ispa-tech/element-core'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'

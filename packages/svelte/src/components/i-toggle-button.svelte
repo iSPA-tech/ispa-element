@@ -1,6 +1,6 @@
 <!--
   What it does: A button that stays pressed or not, with an icon that fills when pressed and an optional count.
-  Docs: https://element.ispa.io/components/toggle-button
+  Docs: https://element.ispa.tech/components/toggle-button
 -->
 <script lang="ts">
   import '../base.ts'

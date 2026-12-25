@@ -3,7 +3,7 @@
   How to use it: props src, title, ratio, height, facade, poster; slots none; events none.
   Footprint: fluid, height set by ratio, or by height with ratio auto; the frame replaces the facade in the same box, so nothing shifts.
   Needs: none.
-  Docs: https://element.ispa.io/components/embed
+  Docs: https://element.ispa.tech/components/embed
 -->
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'

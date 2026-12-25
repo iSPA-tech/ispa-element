@@ -3,7 +3,7 @@
   How to use it: props src, alt, size, shape; slots default; events error.
   Footprint: fixed, height 32px default, 24px small, 40px large, or the number of pixels.
   Needs: none.
-  Docs: https://element.ispa.io/components/avatar
+  Docs: https://element.ispa.tech/components/avatar
 -->
 <script setup lang="ts">
 import { avatarRecipe, recipeClasses } from '@ispa-tech/element-core'

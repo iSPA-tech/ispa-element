@@ -1,8 +1,8 @@
 import '@ispa-tech/element-css/badge.css'
+import '@ispa-tech/element-css/button.css'
 import '@ispa-tech/element-css/popconfirm.css'
-import { IBadge, IPopconfirm } from '@ispa-tech/element-react'
+import { IBadge, IButton, IPopconfirm } from '@ispa-tech/element-react'
 import { useState } from 'react'
-import { DemoButton } from '../demo'
 
 const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms))
 
@@ -36,7 +36,7 @@ export default function PopconfirmBasic() {
                 }}
                 onCancel={() => setLog(`Kept ${tag}`)}
               >
-                <DemoButton look="danger" aria-label={`Delete ${tag}`}>Delete</DemoButton>
+                <IButton size="sm" variant="danger" aria-label={`Delete ${tag}`}>Delete</IButton>
               </IPopconfirm>
             </li>
           ))}
@@ -47,10 +47,10 @@ export default function PopconfirmBasic() {
         <h2 id="popconfirm-async" className="text-sm font-semibold">A promise keeps OK busy; disabled opens nothing</h2>
         <div className="flex flex-wrap gap-3">
           <IPopconfirm title="Rotate the gateway secret?" placement="bottomLeft" onConfirm={rotate}>
-            <DemoButton>Rotate secret</DemoButton>
+            <IButton size="sm">Rotate secret</IButton>
           </IPopconfirm>
           <IPopconfirm title="Never asked" disabled>
-            <DemoButton onClick={() => setLog('Ran without asking')}>Run without asking</DemoButton>
+            <IButton size="sm" onClick={() => setLog('Ran without asking')}>Run without asking</IButton>
           </IPopconfirm>
         </div>
         <p className="text-sm text-ink-muted" data-testid="log">{`Last answer: ${log}`}</p>

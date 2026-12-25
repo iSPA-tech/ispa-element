@@ -3,7 +3,7 @@
   How to use it: props items, title, autoplay, speed, duration, pauseOnHover; slots none; events none.
   Footprint: fluid, height one text line; the loop never changes it.
   Needs: none.
-  Docs: https://element.ispa.io/components/ticker
+  Docs: https://element.ispa.tech/components/ticker
 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch, type PropType } from 'vue'

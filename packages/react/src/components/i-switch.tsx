@@ -3,7 +3,7 @@
 /*
  * What it does: On/off control with a sliding knob, optional state text, and an optional title and description beside it.
  * Needs: @ispa-tech/element-css/switch.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/switch
+ * Docs: https://element.ispa.tech/components/switch
  */
 import { bemClasses, switchRecipe } from '@ispa-tech/element-core'
 import { useId, type ButtonHTMLAttributes, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react'

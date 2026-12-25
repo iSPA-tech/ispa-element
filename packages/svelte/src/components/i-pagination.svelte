@@ -1,6 +1,6 @@
 <!--
   What it does: Page numbers with previous and next, jumps, a total and a page size list, as buttons or as real links.
-  Docs: https://element.ispa.io/components/pagination
+  Docs: https://element.ispa.tech/components/pagination
 -->
 <script lang="ts">
   import '../base.ts'

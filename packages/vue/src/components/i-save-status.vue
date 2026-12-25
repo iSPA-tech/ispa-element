@@ -3,7 +3,7 @@
   How to use it: props state, savedAt, locale; slots none; events retry.
   Footprint: fluid, height one line of text; the same in every state, with nothing visible in idle.
   Needs: none.
-  Docs: https://element.ispa.io/components/save-status
+  Docs: https://element.ispa.tech/components/save-status
 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch, type PropType } from 'vue'

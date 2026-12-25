@@ -3,7 +3,7 @@
 /*
  * What it does: Handle on a rail that chooses a number between a minimum and a maximum, by pointer or keyboard.
  * Needs: @ispa-tech/element-css/slider.css, and once per page @ispa-tech/element-css/tokens.css.
- * Docs: https://element.ispa.io/components/slider
+ * Docs: https://element.ispa.tech/components/slider
  */
 import { bemClasses, ratioOf, sliderKey, sliderRecipe, valueAtRatio } from '@ispa-tech/element-core'
 import { useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent } from 'react'
