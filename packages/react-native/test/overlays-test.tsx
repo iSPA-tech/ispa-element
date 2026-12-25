@@ -1,5 +1,5 @@
 import { act, fireEvent, screen } from '@testing-library/react-native'
-import { AccessibilityInfo, Text, View } from 'react-native'
+import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native'
 import { IButton } from '../src/components/i-button'
 import { IDrawer } from '../src/components/i-drawer'
 import { ILightbox } from '../src/components/i-lightbox'
@@ -226,6 +226,19 @@ describe('toast', () => {
     await tick()
     expect(undo).toHaveBeenCalled()
     expect(screen.queryByText('Archived')).toBeNull()
+  })
+
+  it('keeps its insets free, and stays when they change', async () => {
+    const space = () => {
+      let view = screen.getByTestId('ispa-toast').parent
+      while (view && StyleSheet.flatten(view.props.style)?.paddingBottom === undefined) view = view.parent
+      return StyleSheet.flatten(view?.props.style).paddingBottom
+    }
+    const { rerender } = await show(<IToaster />)
+    await act(async () => void toast.info('Saved', 0))
+    expect(space()).toBe(34 + 12)
+    await rerender(<IToaster insets={{ bottom: 60 }} />)
+    expect(space()).toBe(34 + 60 + 12)
   })
 
   it('follows a promise', async () => {

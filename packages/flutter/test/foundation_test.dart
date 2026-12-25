@@ -53,6 +53,26 @@ void main() {
       expect(texts('a', '{n} of {total}', {'n': 1, 'total': 3}), '1 trên 3');
       expect(texts('b', '{n} of {total}', {'n': 1, 'total': 3}), '1 of 3');
     });
+
+    testWidgets('an app in Vietnamese has Vietnamese texts without a setup, and its own go before them', (tester) async {
+      late IspaText texts;
+      final child = Builder(
+        builder: (context) {
+          texts = IspaTheme.textsOf(context);
+          return const SizedBox();
+        },
+      );
+      String close() => texts('ispa.modal.close', 'Close');
+      await pumpIspa(tester, child);
+      expect(close(), 'Close');
+      await pumpIspa(tester, child, locale: const Locale('vi'));
+      expect(close(), 'Đóng');
+      expect(texts('ispa.lightbox.counter', '{n} of {total}', {'n': 1, 'total': 3}), '1 trên 3');
+      expect(texts('app.own', 'Own'), 'Own');
+      await pumpIspa(tester, child, locale: const Locale('vi'), t: (key, fallback) => key == 'ispa.modal.ok' ? 'Vâng' : null);
+      expect(texts('ispa.modal.ok', 'OK'), 'Vâng');
+      expect(close(), 'Đóng');
+    });
   });
 
   test('every icon is a path', () {
@@ -201,6 +221,59 @@ void main() {
       },
       variant: TargetPlatformVariant.only(TargetPlatform.android),
     );
+
+    testWidgets('a form item with a validator is a field of the form around it', (tester) async {
+      final form = GlobalKey<FormState>();
+      final name = TextEditingController();
+      addTearDown(name.dispose);
+      var kind = '';
+      String? fromServer;
+      late StateSetter update;
+      await pumpIspa(
+        tester,
+        Form(
+          key: form,
+          child: StatefulBuilder(
+            builder: (context, setState) {
+              update = setState;
+              return Column(
+                children: [
+                  IFormItem(
+                    label: 'Name',
+                    error: fromServer,
+                    validator: () => name.text.isEmpty ? 'Enter a name' : null,
+                    child: IInput(controller: name),
+                  ),
+                  IFormItem(
+                    label: 'Kind',
+                    validator: () => kind.isEmpty ? 'Choose a kind' : null,
+                    child: IButton(onPressed: () => setState(() => kind = 'church'), child: const Text('Church')),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      );
+      expect(find.text('Enter a name'), findsNothing, reason: 'nothing is wrong before the first check');
+      expect(form.currentState!.validate(), isFalse);
+      await tester.pump();
+      expect(find.text('Enter a name'), findsOneWidget);
+      expect(find.text('Choose a kind'), findsOneWidget);
+
+      // The page is not built again for the text of a controller, and the message leaves all the same.
+      await tester.enterText(find.byType(EditableText), 'Saint Anne');
+      await tester.pump();
+      expect(find.text('Enter a name'), findsNothing);
+      await tester.tap(find.text('Church'));
+      await tester.pump();
+      expect(find.text('Choose a kind'), findsNothing);
+      expect(form.currentState!.validate(), isTrue);
+
+      update(() => fromServer = 'This name is taken');
+      await tester.pump();
+      expect(find.text('This name is taken'), findsOneWidget);
+    });
 
     testWidgets('disabled takes no focus', (tester) async {
       await pumpIspa(tester, const IInput(label: 'Text', enabled: false, initialValue: 'Fixed'));

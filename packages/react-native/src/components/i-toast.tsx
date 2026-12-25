@@ -1,6 +1,6 @@
 import type { ToastAction, ToastVariant } from '@ispa-tech/element-core/toast-queue'
 import type { ReactNode } from 'react'
-import { queue, ToastHost, type ToastPosition } from '../foundation/toast-host'
+import { queue, ToastHost, type ToastInsets, type ToastPosition } from '../foundation/toast-host'
 
 /** Text, or a node when the message needs more than text. A screen reader is told the text. */
 export type ToastContent = ReactNode
@@ -77,16 +77,18 @@ export const toast: ToastApi = {
 export interface IToasterProps {
   /** The edge the toasts stand at. */
   position?: ToastPosition
+  /** Kept free inside the safe area, such as the height of a tab bar that the toasts must not cover. An open dialog covers the bar, so there it does not count. */
+  insets?: ToastInsets
   /** The app, or nothing when the toaster stands beside it. */
   children?: ReactNode
 }
 
 /** Draws the toasts of `toast`, at most five, over the view it stands in and over open dialogs and sheets. */
-export function IToaster({ position = 'bottom', children }: IToasterProps) {
+export function IToaster({ position = 'bottom', insets, children }: IToasterProps) {
   return (
     <>
       {children}
-      <ToastHost root position={position} />
+      <ToastHost root position={position} insets={insets} />
     </>
   )
 }

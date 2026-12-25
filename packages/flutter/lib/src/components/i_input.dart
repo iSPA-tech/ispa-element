@@ -111,6 +111,7 @@ class _IInputState extends State<IInput> {
   FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode(debugLabel: 'IInput'));
   bool _visible = false;
   bool _hovered = false;
+  VoidCallback? _itemChanged;
 
   @override
   void dispose() {
@@ -119,9 +120,14 @@ class _IInputState extends State<IInput> {
     super.dispose();
   }
 
+  void _changed(String text) {
+    widget.onChanged?.call(text);
+    _itemChanged?.call();
+  }
+
   void _clear() {
     _text.clear();
-    widget.onChanged?.call('');
+    _changed('');
     if (widget.search) widget.onSearch?.call('');
     _focus.requestFocus();
   }
@@ -132,6 +138,7 @@ class _IInputState extends State<IInput> {
     final colors = theme.colors;
     final texts = IspaTheme.textsOf(context);
     final field = IspaField.of(context, label: widget.label, status: widget.status, required: widget.required);
+    _itemChanged = field.changed;
     final size = widget.size;
     final radius = Radius.circular(theme.radius);
     final before = widget.addonBefore != null;
@@ -230,7 +237,7 @@ class _IInputState extends State<IInput> {
               textAlign: widget.textAlign,
               autofillHints: widget.autofillHints,
               inputFormatters: [...?widget.inputFormatters, if (widget.maxLength case final max?) LengthLimitingTextInputFormatter(max)],
-              onChanged: widget.onChanged,
+              onChanged: _changed,
               onSubmitted: (text) {
                 widget.onSubmitted?.call(text);
                 if (widget.search) widget.onSearch?.call(text);

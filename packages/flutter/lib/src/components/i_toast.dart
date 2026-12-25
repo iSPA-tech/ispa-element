@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/rendering.dart';
@@ -99,9 +100,12 @@ class _ToastScope extends InheritedWidget {
 
 /// Draws the messages of [IToast] over [child], at most five.
 class IToaster extends StatefulWidget {
-  const IToaster({super.key, this.position = IToastPosition.bottom, required this.child});
+  const IToaster({super.key, this.position = IToastPosition.bottom, this.insets = EdgeInsets.zero, required this.child});
 
   final IToastPosition position;
+
+  /// Kept free inside the safe area, such as the height of a tab bar that the messages must not cover.
+  final EdgeInsets insets;
   final Widget child;
 
   @override
@@ -170,6 +174,9 @@ class _IToasterState extends State<IToaster> {
     final theme = IspaTheme.of(context);
     final top = widget.position == IToastPosition.top;
     final announces = MediaQuery.supportsAnnounceOf(context);
+    // An open keyboard lies over the bar at the bottom, so the two are not added up.
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final bottom = math.max(keyboard, MediaQuery.viewPaddingOf(context).bottom + widget.insets.bottom);
     return _ToastScope(
       controller: _controller,
       child: Stack(
@@ -181,7 +188,7 @@ class _IToasterState extends State<IToaster> {
             Positioned.fill(
               child: AnimatedPadding(
                 duration: IspaTheme.durationOf(context, (m) => m.fast),
-                padding: ispaSafeInsets(context),
+                padding: (ispaSafeInsets(context) + widget.insets).copyWith(bottom: bottom),
                 child: Align(
                   alignment: top ? Alignment.topCenter : Alignment.bottomCenter,
                   child: ConstrainedBox(

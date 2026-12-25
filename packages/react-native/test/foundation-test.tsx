@@ -35,6 +35,23 @@ describe('theme', () => {
   })
 })
 
+describe('Vietnamese', () => {
+  const Texts = () => {
+    const { t } = useIspaConfig()
+    return <Text>{[t('ispa.modal.close', 'Close'), t('ispa.modal.ok', 'OK'), t('ispa.lightbox.counter', '{n} of {total}', { n: 1, total: 3 }), t('app.own', 'Own')].join('|')}</Text>
+  }
+  it('comes with the locale, and the texts of the app go before it', async () => {
+    await show(<Texts />, { locale: 'vi-VN' })
+    expect(screen.getByText('Đóng|Đồng ý|1 trên 3|Own')).toBeTruthy()
+    await show(<Texts />, { locale: 'vi', t: (key, fallback) => (key === 'ispa.modal.ok' ? 'Vâng' : fallback) })
+    expect(screen.getByText('Đóng|Vâng|1 trên 3|Own')).toBeTruthy()
+  })
+  it('does not come with the language of the device', async () => {
+    await show(<Texts />, { locale: undefined })
+    expect(screen.getByText('Close|OK|1 of 3|Own')).toBeTruthy()
+  })
+})
+
 describe('intl', () => {
   it('knows the first day of the week without help from the engine', () => {
     const prototype = Intl.Locale.prototype as any

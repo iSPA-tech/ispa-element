@@ -49,9 +49,9 @@ const theme = { primary: '#7c3aed' } // outside the component, or in a useMemo
 export function App() {
   return (
     <SafeAreaProvider>
-      <IspaProvider theme={theme} locale="vi-VN" t={(key, fallback) => texts[key] ?? fallback}>
+      <IspaProvider theme={theme} locale="vi-VN">
         <Screens />
-        <IToaster /> {/* for toast */}
+        <IToaster insets={{ bottom: 60 }} /> {/* for toast, above a tab bar of 60 */}
       </IspaProvider>
     </SafeAreaProvider>
   )
@@ -59,7 +59,7 @@ export function App() {
 ```
 
 - **Theme.** The components follow the light or dark setting of the system. Pass `colorScheme` when the app has a switch of its own. From a primary colour the package makes the text on it, the text in it and its soft fill, each readable on the theme.
-- **Texts.** Every text that a component brings has a key, such as `ispa.input.clear`, listed in the [contracts](../contracts/components). Numbers and dates follow `locale`, or the language of the device.
+- **Texts.** The components speak Vietnamese when `locale` is Vietnamese and English otherwise. Numbers and dates follow `locale`, or the language of the device. For another language, or another wording, every text has a key, such as `ispa.input.clear`, listed in the [contracts](../contracts/components): pass `t={(key, fallback) => texts[key] ?? fallback}`, with the function outside the component.
 - **Movement.** `theme={{ expressive: true }}` has longer movements and a selection that springs. Nothing moves when the system asks for less motion.
 
 ## Dialogs, sheets and messages

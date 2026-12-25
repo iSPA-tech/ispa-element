@@ -3,11 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'texts_vi.g.dart';
 import 'tokens.g.dart';
 
 export 'tokens.g.dart';
 
-/// Gives the text for a key of the contracts (`ispa.input.clear`). Null keeps [fallback], the English text.
+/// Gives the text for a key of the contracts (`ispa.input.clear`). Null keeps [fallback], the text of the component.
 typedef IspaTranslate = String? Function(String key, String fallback);
 
 /// The text for a key with its `{name}` places filled in.
@@ -157,7 +158,8 @@ class IspaThemeData {
 
 /// Gives the components below it their theme and their texts.
 ///
-/// It is optional: without one the components take the default light or dark theme, by the setting of the system, and the English texts.
+/// It is optional: without one the components take the default light or dark theme, by the setting of the system, and texts of their own,
+/// which are Vietnamese in an app in Vietnamese and English in any other.
 /// Inside an app with a theme switch of its own, pass [brightness].
 class IspaTheme extends StatelessWidget {
   const IspaTheme({super.key, this.light, this.dark, this.brightness, this.t, required this.child});
@@ -168,7 +170,7 @@ class IspaTheme extends StatelessWidget {
   /// Null follows the system.
   final Brightness? brightness;
 
-  /// The texts of the components, by their key.
+  /// The texts of the components, by their key. Null keeps the text of the component.
   final IspaTranslate? t;
   final Widget child;
 
@@ -179,8 +181,10 @@ class IspaTheme extends StatelessWidget {
   /// The texts for the components here.
   static IspaText textsOf(BuildContext context) {
     final translate = context.dependOnInheritedWidgetOfExactType<_IspaScope>()?.t;
-    return (key, fallback, [params = const {}]) {
-      final text = translate?.call(key, fallback) ?? fallback;
+    final vietnamese = Localizations.maybeLocaleOf(context)?.languageCode == 'vi';
+    return (key, english, [params = const {}]) {
+      final own = vietnamese ? ispaTextsVi[key] ?? english : english;
+      final text = translate?.call(key, own) ?? own;
       return params.isEmpty
           ? text
           : text.replaceAllMapped(RegExp(r'\{(\w+)\}'), (m) => params.containsKey(m[1]) ? '${params[m[1]]}' : m[0]!);

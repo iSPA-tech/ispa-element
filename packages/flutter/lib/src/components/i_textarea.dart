@@ -128,7 +128,10 @@ class _ITextareaState extends State<ITextarea> {
               minLines: max != null && max < min ? max : min,
               maxLines: max,
               inputFormatters: [if (widget.maxLength case final max?) LengthLimitingTextInputFormatter(max)],
-              onChanged: widget.onChanged,
+              onChanged: (text) {
+                widget.onChanged?.call(text);
+                field.changed?.call();
+              },
               onTapOutside: widget.onTapOutside,
             ),
           ),

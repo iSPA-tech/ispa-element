@@ -14,6 +14,10 @@ import { Content } from './text'
 import { IconButton } from './touch'
 
 export type ToastPosition = 'bottom' | 'top'
+export interface ToastInsets {
+  top?: number
+  bottom?: number
+}
 
 /** One queue for the app. Its timers start when a toaster listens. */
 export const queue = createToastQueue<ReactNode>()
@@ -86,7 +90,7 @@ function mount(host: Host) {
  * Draws the toasts where it stands. A React Native `Modal` is a window above the app, so each open panel has a host of its own, and only the
  * one mounted last draws. Without a root host, which is the toaster, nothing is drawn.
  */
-export function ToastHost({ root = false, position }: { root?: boolean; position?: ToastPosition }) {
+export function ToastHost({ root = false, position, insets: free }: { root?: boolean; position?: ToastPosition; insets?: ToastInsets }) {
   const [host, setHost] = useState<Host | null>(null)
   useEffect(() => {
     const own = { root, position }
@@ -108,8 +112,8 @@ export function ToastHost({ root = false, position }: { root?: boolean; position
           alignItems: 'center',
           justifyContent: top ? 'flex-start' : 'flex-end',
           gap: 8,
-          paddingTop: insets.top + 12,
-          paddingBottom: insets.bottom + 12,
+          paddingTop: insets.top + (free?.top ?? 0) + 12,
+          paddingBottom: insets.bottom + (free?.bottom ?? 0) + 12,
           paddingStart: 12,
           paddingEnd: 12,
         }}

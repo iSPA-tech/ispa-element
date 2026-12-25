@@ -47,22 +47,42 @@ IButton(
 )
 ```
 
-Nothing has to be set up. Three things go around the app when you need them:
+Nothing has to be set up. Two widgets go around the app when you need them:
 
 ```dart
 WidgetsApp( // or MaterialApp, or CupertinoApp
   builder: (context, navigator) => IspaTheme(
     light: IspaThemeData.light(primary: const Color(0xFF7C3AED)),
     dark: IspaThemeData.dark(primary: const Color(0xFFA78BFA)),
-    t: (key, fallback) => texts[key], // null keeps the English text
-    child: IToaster(child: navigator!), // for IToast
+    child: IToaster(
+      insets: const EdgeInsets.only(bottom: 60), // a tab bar that the messages must not cover
+      child: navigator!, // for IToast
+    ),
   ),
 )
 ```
 
-- **Theme.** The components follow the light or dark setting of the system. Pass `brightness` when the app has a switch of its own. From a primary colour the package makes the text on it, the text in it and its soft fill, each readable on the theme.
-- **Texts.** Every text that a component brings has a key, such as `ispa.input.clear`, listed in the [contracts](../contracts/components). Numbers and dates follow the locale of the app.
+- **Theme.** The components follow the light or dark setting of the system. Pass `brightness` when the app has a switch of its own or only one theme. From a primary colour the package makes the text on it, the text in it and its soft fill, each readable on the theme.
+- **Texts.** The components speak Vietnamese in an app whose locale is Vietnamese and English in any other, and numbers and dates follow the same locale. For another language, or another wording, every text has a key, such as `ispa.input.clear`, listed in the [contracts](../contracts/components): pass `t: (key, fallback) => texts[key]`, where null keeps the text of the component.
 - **Movement.** `IspaMotion.expressive` has longer movements and a selection that springs. Nothing moves when the system asks for less motion.
+
+## Forms
+
+With a `validator` a form item is a field of the `Form` around it, whatever the control inside is. The message shows after `validate()` and leaves as soon as the value is right:
+
+```dart
+Form(
+  key: form,
+  child: IFormItem(
+    label: 'Kind',
+    required: true,
+    validator: () => kind == null ? 'Choose a kind' : null,
+    child: ISelect(options: kinds, value: kind, onChanged: (value) => setState(() => kind = value)),
+  ),
+)
+
+if (form.currentState!.validate()) save();
+```
 
 ## Dialogs, sheets and messages
 
@@ -79,6 +99,16 @@ final sure = await IModal.confirm(
 await IDrawer.show(context, title: 'Filters', child: const Filters());
 
 IToast.of(context).success('Saved');
+```
+
+A dialog with a state of its own is an `IModal` in a widget of yours. Open it with `showIspaPanel`, not with `showDialog`:
+
+```dart
+final name = await showIspaPanel<String>(
+  context,
+  side: IspaSide.center,
+  builder: (context) => const RenameDialog(), // its build gives the IModal
+);
 ```
 
 ## Made for fingers

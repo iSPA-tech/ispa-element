@@ -1,8 +1,9 @@
 import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNode } from 'react'
 import { AccessibilityInfo, useColorScheme } from 'react-native'
+import { textsVi } from './theme/texts-vi.g'
 import { createTheme, type IspaTheme, type IspaThemeOptions } from './theme/theme'
 
-/** Gives the text for a key of the contracts (`ispa.input.clear`). `fallback` is the English text. */
+/** Gives the text for a key of the contracts (`ispa.input.clear`). `fallback` is the text of the component. */
 export type IspaTranslate = (key: string, fallback: string, params?: Record<string, unknown>) => string
 
 export interface IspaConfig {
@@ -21,7 +22,7 @@ export interface IspaProviderProps {
   /** Keep the object outside the component, or in a `useMemo`. */
   theme?: IspaThemeOptions
   t?: IspaTranslate
-  /** Such as `vi-VN`. Left out, it is the one of the device. */
+  /** Such as `vi-VN`, with which the components have Vietnamese texts of their own. Left out, it is the one of the device, for numbers and dates only. */
   locale?: string
   children?: ReactNode
 }
@@ -73,15 +74,18 @@ const isReduced = () => reduced
 export function useIspaConfig(): IspaConfig {
   const system = useColorScheme()
   const theme = useContext(Theme) ?? (system === 'dark' ? defaultDark : defaultLight)
-  const { t: translate, locale = deviceLocale } = useContext(Given)
+  const { t: translate, locale } = useContext(Given)
   const reducedMotion = useSyncExternalStore(watch, isReduced, isReduced)
   return useMemo(
     () => ({
       theme,
-      locale,
+      locale: locale ?? deviceLocale,
       reducedMotion,
-      t: (key, fallback, params) =>
-        (translate?.(key, fallback, params) ?? fallback).replace(/\{(\w+)\}/g, (place, name: string) => (params && name in params ? String(params[name]) : place)),
+      t: (key, english, params) => {
+        // The language of the device says nothing about the texts of the app, so only a given locale counts.
+        const own = (/^vi\b/i.test(locale ?? '') && textsVi[key]) || english
+        return (translate?.(key, own, params) ?? own).replace(/\{(\w+)\}/g, (place, name: string) => (params && name in params ? String(params[name]) : place))
+      },
     }),
     [theme, translate, locale, reducedMotion],
   )

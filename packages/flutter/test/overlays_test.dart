@@ -604,6 +604,40 @@ void main() {
       ),
     );
 
+    testWidgets('keeps the insets free, and only the keyboard when it is open', (tester) async {
+      addTearDown(tester.view.reset);
+      Widget app(double keyboard) => MediaQuery(
+        data: MediaQueryData(
+          size: const Size(390, 844),
+          viewPadding: const EdgeInsets.only(bottom: 34),
+          viewInsets: EdgeInsets.only(bottom: keyboard),
+        ),
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: IToaster(
+            insets: const EdgeInsets.only(bottom: 60),
+            child: Builder(
+              builder: (context) {
+                toast = IToast.of(context);
+                return const SizedBox.expand();
+              },
+            ),
+          ),
+        ),
+      );
+      tester.view
+        ..physicalSize = const Size(390, 844)
+        ..devicePixelRatio = 1;
+      double free() => 844 - tester.getBottomLeft(find.ancestor(of: find.text('Saved'), matching: find.byType(DecoratedBox)).last).dy;
+      await tester.pumpWidget(app(0));
+      toast.success('Saved', duration: 0);
+      await tester.pumpAndSettle();
+      expect(free(), 34 + 60 + 12);
+      await tester.pumpWidget(app(300));
+      await tester.pumpAndSettle();
+      expect(free(), 300 + 12);
+    });
+
     testWidgets('leaves by itself, waits under a finger, and goes by button, swipe or action', (tester) async {
       final semantics = tester.ensureSemantics();
       await pumpIspa(tester, build());

@@ -6,6 +6,8 @@ import '../theme/theme.dart';
 
 /// A label, its control, and the lines under it. The control inside takes its name, its message and its error state from here.
 ///
+/// With a [validator] it is a field of the [Form] around it, whatever the control inside is.
+///
 /// Contract: packages/contracts/components/form-item.md
 class IFormItem extends StatefulWidget {
   const IFormItem({
@@ -18,6 +20,7 @@ class IFormItem extends StatefulWidget {
     this.status,
     this.horizontal = false,
     this.labelWidth = 128,
+    this.validator,
     required this.child,
   });
 
@@ -41,6 +44,10 @@ class IFormItem extends StatefulWidget {
   /// The label beside the control where the item is at least 480 wide. Narrower, it stays above.
   final bool horizontal;
   final double labelWidth;
+
+  /// Gives the message for the value that the page holds, or null when it is right. It runs with [FormState.validate] of the [Form] around the
+  /// item, and its message shows until the value is right. An [error] goes before it.
+  final String? Function()? validator;
   final Widget child;
 
   @override
@@ -64,9 +71,21 @@ class _IFormItemState extends State<IFormItem> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.validator == null) return _item(context, _given(widget.error));
+    return FormField<void>(
+      validator: (_) => _given(widget.validator?.call()),
+      // The field keeps the message of the last check. The value can be right since then, so the message is asked for again.
+      builder: (field) => _item(
+        context,
+        _given(widget.error) ?? (field.hasError ? _given(widget.validator?.call()) : null),
+        onChanged: () => field.didChange(null),
+      ),
+    );
+  }
+
+  Widget _item(BuildContext context, String? error, {VoidCallback? onChanged}) {
     final theme = IspaTheme.of(context);
     final colors = theme.colors;
-    final error = _given(widget.error);
     final help = _given(widget.help);
     final extra = _given(widget.extra);
     final status = widget.status ?? (error == null ? null : IspaStatus.error);
@@ -101,6 +120,7 @@ class _IFormItemState extends State<IFormItem> {
           status: status,
           required: widget.required,
           claim: _claim,
+          changed: onChanged,
           child: widget.child,
         ),
         if (message != null)

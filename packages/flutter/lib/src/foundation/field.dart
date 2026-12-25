@@ -9,7 +9,16 @@ import 'size.dart';
 
 /// What a form item tells the control inside it: its label, its message and its state.
 class IspaFieldScope extends InheritedWidget {
-  const IspaFieldScope({super.key, this.label, this.message, this.status, this.required = false, this.claim, required super.child});
+  const IspaFieldScope({
+    super.key,
+    this.label,
+    this.message,
+    this.status,
+    this.required = false,
+    this.claim,
+    this.changed,
+    required super.child,
+  });
 
   final String? label;
 
@@ -20,6 +29,9 @@ class IspaFieldScope extends InheritedWidget {
 
   /// A control calls it to say that it reads the label itself, so that a screen reader does not say it twice.
   final VoidCallback? claim;
+
+  /// A text field calls it when its text changed: a page that holds the text in a controller does not build the item again for it.
+  final VoidCallback? changed;
 
   /// Shields what is inside a component (the search field of a list) from the item around it.
   static Widget none({required Widget child}) => IspaFieldScope(child: child);
@@ -32,7 +44,7 @@ class IspaFieldScope extends InheritedWidget {
 /// The state and the semantics of a field: its own values first, then those of the form item around it.
 @immutable
 class IspaField {
-  const IspaField._({this.label, this.message, this.status, this.required = false});
+  const IspaField._({this.label, this.message, this.status, this.required = false, this.changed});
 
   /// Call it in `build`.
   factory IspaField.of(BuildContext context, {String? label, IspaStatus? status, bool? required}) {
@@ -43,6 +55,7 @@ class IspaField {
       message: item?.message,
       status: status ?? item?.status,
       required: required ?? item?.required ?? false,
+      changed: item?.changed,
     );
   }
 
@@ -50,6 +63,7 @@ class IspaField {
   final String? message;
   final IspaStatus? status;
   final bool required;
+  final VoidCallback? changed;
 
   bool get invalid => status == IspaStatus.error;
   SemanticsValidationResult get validation => invalid ? SemanticsValidationResult.invalid : SemanticsValidationResult.none;
