@@ -1,4 +1,4 @@
-import { IButton, icons, IIcon, IspaProvider, useIspaConfig } from '@ispa-tech/element-react-native'
+import { IButton, icons, IIcon, IspaProvider, IToaster, useIspaConfig } from '@ispa-tech/element-react-native'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect, useState, type ReactNode } from 'react'
 import { BackHandler, KeyboardAvoidingView, Platform, ScrollView, Text, useColorScheme, View } from 'react-native'
@@ -44,6 +44,7 @@ export function App() {
             <GalleryList entries={pages[page]!} />
           </Page>
         )}
+        <IToaster />
       </IspaProvider>
     </SafeAreaProvider>
   )

@@ -1,19 +1,16 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Animated, I18nManager, KeyboardAvoidingView, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, type PanResponderInstance } from 'react-native'
-import { initialWindowMetrics, SafeAreaInsetsContext, type EdgeInsets } from 'react-native-safe-area-context'
 import { useIspaConfig } from '../config'
 import { floating, SCRIM, textStyle } from '../theme/theme'
 import { icons } from './icons'
+import { useInsets } from './insets'
 import { curveOf } from './motion'
 import { MAX_SHEET_WIDTH } from './size'
+import { ToastHost } from './toast-host'
 import { IconButton } from './touch'
 
 /** Where a panel comes from. `center` is a dialog. */
 export type IspaSide = 'center' | 'bottom' | 'top' | 'left' | 'right'
-
-const NONE: EdgeInsets = { top: 0, bottom: 0, left: 0, right: 0 }
-/** The space of the notch and of the home bar, also in an app without a `SafeAreaProvider`. */
-export const useInsets = (): EdgeInsets => useContext(SafeAreaInsetsContext) ?? initialWindowMetrics?.insets ?? NONE
 
 export interface PanelProps {
   open: boolean
@@ -118,6 +115,7 @@ export function Panel({ open, onClose, onClosed, side = 'bottom', dismissible = 
           <Drag.Provider value={draggable && vertical ? pan.panHandlers : undefined}>{children}</Drag.Provider>
         </Animated.View>
       </KeyboardAvoidingView>
+      <ToastHost />
     </Modal>
   )
 }

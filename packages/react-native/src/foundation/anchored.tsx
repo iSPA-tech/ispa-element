@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Animated, I18nManager, Modal, Pressable, StyleSheet, useWindowDimensions } from 'react-native'
 import { useIspaConfig } from '../config'
+import { useInsets } from './insets'
 import { curveOf } from './motion'
-import { useInsets } from './panel'
 import type { ViewRef } from './touch'
 
 /** Where a floating panel stands beside its control. It changes to the other side when there is no room. */
