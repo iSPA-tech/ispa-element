@@ -632,6 +632,51 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('a quick flick turns the page and closes, a pinch zooms', (tester) async {
+      await decode(tester);
+      await pumpIspa(tester, build());
+      await tapOpen(tester);
+      // A quick finger goes far between two events of the screen, unlike a fling here, which takes many small steps.
+      Future<void> flick(Offset step) async {
+        final finger = await tester.startGesture(tester.getCenter(find.byType(PageView)));
+        for (var i = 1; i <= 4; i++) {
+          await finger.moveBy(step, timeStamp: Duration(milliseconds: 16 * i));
+        }
+        await finger.up(timeStamp: const Duration(milliseconds: 64));
+        await tester.pumpAndSettle();
+      }
+
+      await flick(const Offset(-60, 0));
+      expect(find.text('2 of 3'), findsOneWidget);
+      await flick(const Offset(60, 0));
+      expect(find.text('1 of 3'), findsOneWidget);
+
+      final middle = tester.getCenter(find.byType(PageView));
+      final one = await tester.startGesture(middle - const Offset(20, 0));
+      final two = await tester.startGesture(middle + const Offset(20, 0));
+      await tester.pump();
+      for (var i = 0; i < 4; i++) {
+        await one.moveBy(const Offset(-15, 0));
+        await two.moveBy(const Offset(15, 0));
+      }
+      await one.up();
+      await two.up();
+      await tester.pumpAndSettle();
+      InteractiveViewer viewer() => tester.widget(find.byType(InteractiveViewer));
+      expect(viewer().panEnabled, isTrue, reason: 'zoomed');
+      final before = viewer().transformationController!.value.getTranslation().x;
+      await flick(const Offset(20, 0));
+      expect(find.text('1 of 3'), findsOneWidget);
+      expect(viewer().transformationController!.value.getTranslation().x, isNot(before), reason: 'one finger moves a zoomed picture');
+
+      await tester.tapAt(middle);
+      await tester.pump(const Duration(milliseconds: 80));
+      await tester.tapAt(middle);
+      await tester.pumpAndSettle();
+      await flick(const Offset(0, 60));
+      expect(find.byType(ILightbox), findsNothing);
+    });
+
     testWidgets(
       'the clock of the phone is light on the black, and gets its colour back',
       (tester) async {

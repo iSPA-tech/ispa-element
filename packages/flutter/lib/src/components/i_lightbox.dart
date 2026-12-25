@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart' show DeviceGestureSettings;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -155,9 +156,10 @@ class _ILightboxState extends State<ILightbox> with SingleTickerProviderStateMix
             excludeFromSemantics: true,
             onDoubleTapDown: (d) => _tapped = d.localPosition,
             onDoubleTap: () => _toggleZoom(_tapped),
-            onVerticalDragUpdate: still ? null : (d) => setState(() => _drag += d.delta.dy),
-            onVerticalDragCancel: still ? null : () => setState(() => _drag = 0),
-            onVerticalDragEnd: still
+            // Only a zoomed picture is without them. Taking them away when a second finger lands would end a gesture in the middle of a build.
+            onVerticalDragUpdate: _zoomed ? null : (d) => _fingers > 1 ? null : setState(() => _drag += d.delta.dy),
+            onVerticalDragCancel: _zoomed ? null : () => setState(() => _drag = 0),
+            onVerticalDragEnd: _zoomed
                 ? null
                 : (d) {
                     if (_drag > 100 || (_drag > 0 && d.primaryVelocity! > 700)) {
@@ -179,25 +181,32 @@ class _ILightboxState extends State<ILightbox> with SingleTickerProviderStateMix
                 },
                 itemBuilder: (context, page) {
                   final picture = widget.images[wrapIndex(page, total)];
-                  return InteractiveViewer(
-                    transformationController: page == _page ? _zoom : null,
-                    panEnabled: _zoomed,
-                    maxScale: 4,
-                    child: SizedBox.expand(
-                      child: Image(
-                        image: picture.image,
-                        fit: BoxFit.contain,
-                        semanticLabel: picture.alt,
-                        frameBuilder: (_, child, frame, atOnce) => atOnce || frame != null
-                            ? child
-                            : const Center(
-                                child: ISpin(
-                                  size: IspaSize.lg,
-                                  indicator: IspaRing(size: 32, color: _white),
+                  // The viewer takes a finger that moves more than twice this in one step, before the pages see it, so that a quick flick would
+                  // do nothing. With one finger there is nothing to move until the picture is zoomed; two fingers still zoom.
+                  const never = DeviceGestureSettings(touchSlop: 1e6);
+                  final media = MediaQuery.of(context);
+                  return MediaQuery(
+                    data: _zoomed ? media : media.copyWith(gestureSettings: never),
+                    child: InteractiveViewer(
+                      transformationController: page == _page ? _zoom : null,
+                      panEnabled: _zoomed,
+                      maxScale: 4,
+                      child: SizedBox.expand(
+                        child: Image(
+                          image: picture.image,
+                          fit: BoxFit.contain,
+                          semanticLabel: picture.alt,
+                          frameBuilder: (_, child, frame, atOnce) => atOnce || frame != null
+                              ? child
+                              : const Center(
+                                  child: ISpin(
+                                    size: IspaSize.lg,
+                                    indicator: IspaRing(size: 32, color: _white),
+                                  ),
                                 ),
-                              ),
-                        errorBuilder: (context, _, _) => Center(
-                          child: IIcon(IspaIcons.image, size: 48, color: _white, label: picture.alt),
+                          errorBuilder: (context, _, _) => Center(
+                            child: IIcon(IspaIcons.image, size: 48, color: _white, label: picture.alt),
+                          ),
                         ),
                       ),
                     ),
