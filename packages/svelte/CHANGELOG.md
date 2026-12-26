@@ -1,5 +1,15 @@
 # @ispa-tech/element-svelte
 
+## 2026.12.13
+
+### Patch Changes
+
+- 61cd48d: `IFormItem`: the label keeps the id that the script gives it. A select or a date picker in the item lost its accessible name as soon as the item changed, for example when a server answered with an error.
+- Updated dependencies [d2480d8]
+  - @ispa-tech/element-core@2026.12.13
+  - @ispa-tech/element-css@2026.12.13
+  - @ispa-tech/element-html@2026.12.13
+
 ## 2026.12.12
 
 ### Minor Changes
