@@ -148,6 +148,68 @@ describe('ispaPopconfirm', () => {
     expect(part(host, 'ok').hasAttribute('aria-busy')).toBe(false)
   })
 
+  describe('on a submit button, with a listener that waits on a promise', () => {
+    /** Opens the popconfirm and presses OK; the test then settles the promise. */
+    async function pressOk() {
+      const host = await mount(`<form id="f">${popconfirm(1, {}, '<button type="submit" id="t1">Delete</button>')}</form>`)
+      const submits: Array<string | undefined> = []
+      host.querySelector('#f')!.addEventListener('submit', (e) => {
+        e.preventDefault()
+        submits.push((e as SubmitEvent).submitter?.id)
+      })
+      const settle = { resolve: () => {}, reject: () => {} }
+      host.querySelector('[data-root]')!.addEventListener('confirm', (e) =>
+        (e as CustomEvent).detail.wait(new Promise<void>((resolve, reject) => Object.assign(settle, { resolve, reject }))),
+      )
+      host.querySelector<HTMLElement>('#t1')!.click()
+      await flush()
+      part(host, 'ok').click()
+      await flush()
+      return { host, submits, settle }
+    }
+
+    it('sends the form when the promise fulfils', async () => {
+      const { host, submits, settle } = await pressOk()
+      expect(submits).toEqual([])
+      settle.resolve()
+      await flush()
+      expect(submits).toEqual(['t1'])
+      expect(panelOf(host).hidden).toBe(true)
+    })
+
+    it('does not send the form when the promise rejects, and closes', async () => {
+      const { host, submits, settle } = await pressOk()
+      settle.reject()
+      await flush()
+      expect(submits).toEqual([])
+      expect(panelOf(host).hidden).toBe(true)
+      expect(part(host, 'ok').hasAttribute('aria-busy')).toBe(false)
+    })
+
+    it('does not send the form when the panel was dismissed while it waited', async () => {
+      const { host, submits, settle } = await pressOk()
+      press(document.body, 'Escape')
+      await flush()
+      expect(panelOf(host).hidden).toBe(true)
+      settle.resolve()
+      await flush()
+      expect(submits).toEqual([])
+    })
+
+    it('leaves a panel that was dismissed and opened again open, and does not send the form', async () => {
+      const { host, submits, settle } = await pressOk()
+      press(document.body, 'Escape')
+      await flush()
+      host.querySelector<HTMLElement>('#t1')!.click()
+      await flush()
+      settle.resolve()
+      await flush()
+      expect(submits).toEqual([])
+      expect(panelOf(host).hidden).toBe(false)
+      expect(part(host, 'ok').hasAttribute('disabled')).toBe(false)
+    })
+  })
+
   it('a disabled popconfirm opens nothing', async () => {
     const host = await mount(popconfirm(1, { disabled: true }))
     host.querySelector<HTMLElement>('#t1')!.click()
