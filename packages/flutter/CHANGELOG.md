@@ -2,4 +2,4 @@
 
 ## Unreleased
 
-The components of iSPA Element as Flutter widgets, a light and a dark theme, and an example app with every component.
+The first release: over 60 components of iSPA Element as Flutter widgets, a light and a dark theme, texts in English and Vietnamese, and an example app with every component.

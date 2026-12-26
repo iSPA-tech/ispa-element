@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-iSPA Element là thư viện component mã nguồn mở cho nhiều nền tảng: Vue 3, Laravel Blade, React, Astro, Svelte, HTML thuần, Shopify và Mendix. Mọi package dùng chung một bộ design token và contract mô tả hành vi, gồm trạng thái, thao tác bàn phím, ARIA và chuyển động. Nhờ vậy, một component trông và hoạt động giống nhau ở mọi nơi.
+iSPA Element là thư viện component mã nguồn mở cho nhiều nền tảng: Vue 3, Laravel Blade, React, Astro, Svelte, HTML thuần, Shopify, Mendix, React Native và Flutter. Mọi package dùng chung một bộ design token và contract mô tả hành vi, gồm trạng thái, thao tác bàn phím, ARIA và chuyển động. Nhờ vậy, một component trông và hoạt động giống nhau ở mọi nơi.
 
 **Tài liệu:** [element.ispa.tech](https://element.ispa.tech/vi), có tiếng Việt và [tiếng Anh](https://element.ispa.tech/en). Trang của từng component có ví dụ chạy trực tiếp, props, bảng phím và ARIA.
 
@@ -21,7 +21,14 @@ iSPA Element là thư viện component mã nguồn mở cho nhiều nền tảng
 
 Chỉ component Vue và Blade cần Tailwind CSS. Các package còn lại có sẵn CSS đã dựng.
 
-**Ứng dụng di động.** Bộ component native cho [Flutter](packages/flutter/README.md) và [React Native](packages/react-native/README.md) đang được phát triển, có cùng danh sách component với bản React; sheet, hộp thoại và vùng chạm được làm riêng cho điện thoại. Hai package này chưa có trên pub.dev và npm. Ứng dụng Ionic hoặc Capacitor dùng các package web ở trên.
+### Ứng dụng di động
+
+| Dự án của bạn | Cài đặt | Component | Hướng dẫn |
+| --- | --- | --- | --- |
+| React Native, Expo | `npm install @ispa-tech/element-react-native react-native-svg react-native-safe-area-context` | Hơn 60, cùng danh sách với bản React | [React Native](packages/react-native/README.md) |
+| Flutter | `flutter pub add ispa_element` | Hơn 60, cùng danh sách với bản React | [Flutter](packages/flutter/README.md) |
+
+Đây là component native; sheet, hộp thoại và vùng chạm được làm riêng cho điện thoại. Ứng dụng Ionic hoặc Capacitor dùng các package web ở trên.
 
 Mọi package có cùng số phiên bản dạng `YYYY.M.N`, gồm năm, tháng và thứ tự bản phát hành trong tháng. Hãy cập nhật chúng cùng lúc.
 

@@ -1,7 +1,6 @@
 {
   "name": "@ispa-tech/element-react-native",
   "version": "0.0.0",
-  "private": true,
   "description": "iSPA Element for React Native: native components with the look, the names and the behaviour of the web ones.",
   "keywords": [
     "react-native",

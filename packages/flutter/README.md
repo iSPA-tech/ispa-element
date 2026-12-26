@@ -2,21 +2,15 @@
 
 The components of [iSPA Element](https://element.ispa.tech) as native Flutter widgets: buttons, fields, pickers, sheets, dialogs, tables and toasts, for light and dark themes. The colours, the durations and the names are those of the web packages.
 
-**In development. Not on pub.dev yet.**
-
 The package uses `package:flutter/widgets.dart` only, so it fits in a Material app, a Cupertino app and an app with neither. It needs Flutter 3.44 or later.
 
-## Try it
+## Install
 
-```yaml
-dependencies:
-  ispa_element:
-    git:
-      url: https://github.com/iSPA-tech/ispa-element.git
-      path: packages/flutter
+```bash
+flutter pub add ispa_element
 ```
 
-The example app shows the components:
+The example app shows every component. In a clone of the [repository](https://github.com/iSPA-tech/ispa-element):
 
 ```bash
 cd packages/flutter/example

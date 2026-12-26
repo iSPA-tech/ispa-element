@@ -2,8 +2,6 @@
 
 The components of [iSPA Element](https://element.ispa.tech) for React Native: buttons, fields, pickers, sheets, dialogs, tables and toasts, for light and dark themes. The names of the components and their props are those of `@ispa-tech/element-react`; the colours and the durations come from the same tokens.
 
-**In development. Not on npm yet.**
-
 The components are plain React Native views with `StyleSheet` styles. They need no Tailwind engine, no Reanimated and no gesture library, and they work in Expo Go.
 
 | Peer | Version |
@@ -13,12 +11,25 @@ The components are plain React Native views with `StyleSheet` styles. They need 
 | `react-native-svg` | 15 or later |
 | `react-native-safe-area-context` | 5 or later |
 
-## Try it
-
-The example app, an Expo project of its own, shows the components:
+## Install
 
 ```bash
-pnpm install                          # in the root of the repository
+npx expo install react-native-svg react-native-safe-area-context
+npm install @ispa-tech/element-react-native
+```
+
+In an app without Expo, install the two peers with `npm install` and run `pod install`.
+
+Jest leaves the packages of `node_modules` as they are, and this one is made of ES modules. Name it beside React Native in the Jest configuration:
+
+```js
+transformIgnorePatterns: ['node_modules/(?!((jest-)?react-native|@react-native|@ispa-tech)/)'],
+```
+
+The [example app](https://github.com/iSPA-tech/ispa-element/tree/main/packages/react-native/example), an Expo project of its own, shows every component:
+
+```bash
+pnpm install                          # in the root of a clone of the repository
 cd packages/react-native/example
 npm install
 npx expo start

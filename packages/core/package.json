@@ -21,7 +21,7 @@
       },
       "./*": {
         "types": "./dist/*.d.ts",
-        "import": "./dist/*.js"
+        "default": "./dist/*.js"
       }
     }
   },
