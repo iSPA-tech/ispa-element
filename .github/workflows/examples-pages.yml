@@ -1,6 +1,6 @@
 name: Examples site
 
-# Publishes the example harness (apps/docs: every Vue example and the rendered Blade examples) to GitHub Pages at
+# Publishes the example harness (apps/docs: every Vue example and the rendered Blade examples) and the admin list demo to GitHub Pages at
 # examples-element.ispa.tech. The documentation site (element.ispa.tech) embeds these pages in its component pages.
 
 on:
@@ -39,6 +39,10 @@ jobs:
       - run: php packages/blade/bin/render-examples.php
       # Again, now with the rendered Blade pages in public/, which the build copies and points at the built assets.
       - run: pnpm --filter @ispa-tech/element-docs build
+      # The stand-alone admin list, built from the published packages it pins, at /demo/admin-list/.
+      - run: npm ci && npx vite build --base=/demo/admin-list/
+        working-directory: examples/vue-admin-list
+      - run: mkdir -p apps/docs/dist/demo && cp -R examples/vue-admin-list/dist apps/docs/dist/demo/admin-list
       - run: echo 'examples-element.ispa.tech' > apps/docs/dist/CNAME
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
