@@ -1,4 +1,5 @@
 import { act, fireEvent, screen } from '@testing-library/react-native'
+import { useState } from 'react'
 import { Platform, StyleSheet } from 'react-native'
 import { IEditableText } from '../src/components/i-editable-text'
 import { IFormItem } from '../src/components/i-form-item'
@@ -162,6 +163,20 @@ describe('ISelect', () => {
     expect(screen.getByRole('button', { name: 'City' })).toHaveAccessibilityValue({ text: 'Đà Nẵng' })
     await fireEvent.press(screen.getAllByRole('button', { name: 'Clear' })[0]!)
     expect(change).toHaveBeenLastCalledWith(undefined, undefined)
+  })
+
+  it('is empty after Clear when the app keeps the value and stores the undefined it is given', async () => {
+    function City() {
+      const [city, setCity] = useState<string>()
+      return <ISelect options={cities} allowClear value={city} onChange={setCity} placeholder="Choose" label="City" />
+    }
+    await show(<City />)
+    await fireEvent.press(screen.getByRole('button', { name: 'City' }))
+    await fireEvent.press(screen.getByRole('radio', { name: 'Hanoi' }))
+    expect(screen.getByRole('button', { name: 'City' })).toHaveAccessibilityValue({ text: 'Hanoi' })
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Clear' })[0]!)
+    expect(screen.queryByText('Hanoi')).toBeNull()
+    expect(screen.getByText('Choose')).toBeOnTheScreen()
   })
 
   it('keeps the list open for several values, and their labels when the options change', async () => {

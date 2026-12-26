@@ -155,6 +155,13 @@ export function PickerField({ onPress, children, value, empty, label, expanded =
 /** The value of a control: the app's when it passes one, else kept here. */
 export function useValue<T>(value: T | undefined, first: T, onChange?: (value: T) => void): [T, (next: T) => void] {
   const [own, setOwn] = useState(first)
+  // An app that clears its value stores undefined. What was chosen here before the app had a value must not come back then.
+  const given = value !== undefined
+  const [wasGiven, setWasGiven] = useState(given)
+  if (wasGiven !== given) {
+    setWasGiven(given)
+    if (!given) setOwn(first)
+  }
   return [
     value === undefined ? own : value,
     (next) => {

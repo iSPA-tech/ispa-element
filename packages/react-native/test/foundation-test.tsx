@@ -136,6 +136,14 @@ describe('IInput', () => {
     expect(screen.getByLabelText('Name')).toHaveDisplayValue('fixed')
   })
 
+  it('is empty again when the app takes its text back with undefined, as a form does that is reset', async () => {
+    const view = await show(<IInput label="Name" value={undefined} />)
+    await fireEvent.changeText(screen.getByLabelText('Name'), 'An')
+    await view.rerender(<IInput label="Name" value="An" />)
+    await view.rerender(<IInput label="Name" value={undefined} />)
+    expect(screen.getByLabelText('Name')).toHaveDisplayValue('')
+  })
+
   it('clears, counts and searches', async () => {
     const search = jest.fn()
     await show(<IInput label="Find" type="search" allowClear showCount maxLength={9} defaultValue="Vương" onSearch={search} />)

@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { createRef, StrictMode } from 'react'
+import { createRef, StrictMode, useState } from 'react'
 import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
@@ -119,6 +119,22 @@ describe('ISelect', () => {
     fireEvent.keyDown(box, { key: 'Escape' })
     expect(box.getAttribute('aria-expanded')).toBe('false')
     expect(outside).not.toHaveBeenCalled()
+  })
+
+  it('is empty after Clear when the page keeps the value and stores the undefined it is given', () => {
+    function Fruit() {
+      const [fruit, setFruit] = useState<string>()
+      return <ISelect aria-label="Fruit" options={FRUIT} allowClear value={fruit} onChange={setFruit} placeholder="Choose" />
+    }
+    render(<Fruit />)
+    const box = screen.getByRole('combobox')
+    const field = box.closest('[data-part="field"]')!
+    fireEvent.keyDown(box, { key: 'ArrowDown' })
+    fireEvent.keyDown(box, { key: 'Enter' })
+    expect(field.textContent).toContain('Apple')
+    fireEvent.keyDown(box, { key: 'Backspace' })
+    expect(field.textContent).not.toContain('Apple')
+    expect(field.textContent).toContain('Choose')
   })
 
   it('writes one hidden input for each chosen value', () => {

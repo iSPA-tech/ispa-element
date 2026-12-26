@@ -67,6 +67,13 @@ function Select<V extends ISelectValue>(props: ISelectProps<V>, ref: Ref<HTMLInp
   const box = useRef<HTMLSpanElement>(null)
   const list = useRef<HTMLDivElement>(null)
   const [own, setOwn] = useState(() => listOf<V>(defaultValue))
+  // A page that clears its value stores undefined. What was chosen here before the page had a value must not come back then.
+  const given = value !== undefined
+  const [wasGiven, setWasGiven] = useState(given)
+  if (wasGiven !== given) {
+    setWasGiven(given)
+    if (!given) setOwn(listOf<V>(defaultValue))
+  }
   const chosen = value === undefined ? own : listOf<V>(value)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
