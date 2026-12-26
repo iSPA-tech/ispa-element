@@ -76,8 +76,9 @@ class _ITabsState<T> extends State<ITabs<T>> with SingleTickerProviderStateMixin
   final _nodes = <FocusNode>[];
   final _built = <T>{};
 
-  /// The place of the chosen tab in the row, measured after a frame.
-  ({double left, double width})? _ink;
+  /// The place of the chosen tab in the row, measured after a frame. Only the line listens to it: the frame after a choice also builds what
+  /// the choice shows, and must not build the bar a second time.
+  final _ink = ValueNotifier<({double left, double width})?>(null);
   int? _shown;
   bool _stopped = false;
   bool _touched = false;
@@ -111,6 +112,7 @@ class _ITabsState<T> extends State<ITabs<T>> with SingleTickerProviderStateMixin
   void dispose() {
     _lifecycle.dispose();
     _timer.dispose();
+    _ink.dispose();
     _scroll.dispose();
     for (final node in _nodes) {
       node.dispose();
@@ -168,8 +170,7 @@ class _ITabsState<T> extends State<ITabs<T>> with SingleTickerProviderStateMixin
     final row = _row.currentContext?.findRenderObject() as RenderBox?;
     final tab = active < 0 ? null : _keys[active].currentContext?.findRenderObject() as RenderBox?;
     if (row == null || tab == null) return;
-    final ink = (left: tab.localToGlobal(Offset.zero, ancestor: row).dx, width: tab.size.width);
-    if (ink != _ink) setState(() => _ink = ink);
+    _ink.value = (left: tab.localToGlobal(Offset.zero, ancestor: row).dx, width: tab.size.width);
     if (_shown == active) return;
     // Only the bar scrolls, never the page around it. The first time it jumps.
     final duration = _shown == null ? Duration.zero : IspaTheme.durationOf(context, (m) => m.base);
@@ -276,7 +277,9 @@ class _ITabsState<T> extends State<ITabs<T>> with SingleTickerProviderStateMixin
       );
     }
 
-    final ink = _ink;
+    Widget atInk(Widget Function(({double left, double width}) ink) build) =>
+        ValueListenableBuilder(valueListenable: _ink, builder: (context, ink, _) => ink == null ? const SizedBox.shrink() : build(ink));
+
     final bar = SingleChildScrollView(
       controller: _scroll,
       scrollDirection: Axis.horizontal,
@@ -294,29 +297,33 @@ class _ITabsState<T> extends State<ITabs<T>> with SingleTickerProviderStateMixin
               children: [for (var i = 0; i < items.length; i++) tab(i)],
             ),
           ),
-          if (ink != null && !card)
-            AnimatedPositioned(
-              duration: duration,
-              curve: theme.motion.selectionCurve,
-              left: ink.left,
-              width: ink.width,
-              bottom: 0,
-              height: 2,
-              child: ColoredBox(color: colors.primary),
+          if (!card)
+            atInk(
+              (ink) => AnimatedPositioned(
+                duration: duration,
+                curve: theme.motion.selectionCurve,
+                left: ink.left,
+                width: ink.width,
+                bottom: 0,
+                height: 2,
+                child: ColoredBox(color: colors.primary),
+              ),
             ),
-          if (ink != null && _plays && !_stopped)
-            Positioned(
-              left: ink.left,
-              width: ink.width,
-              bottom: card ? 1 : 0,
-              height: 3,
-              child: IgnorePointer(
-                child: AnimatedBuilder(
-                  animation: _timer,
-                  builder: (context, _) => FractionallySizedBox(
-                    alignment: AlignmentDirectional.centerStart,
-                    widthFactor: _timer.value,
-                    child: ColoredBox(color: colors.focus),
+          if (_plays && !_stopped)
+            atInk(
+              (ink) => Positioned(
+                left: ink.left,
+                width: ink.width,
+                bottom: card ? 1 : 0,
+                height: 3,
+                child: IgnorePointer(
+                  child: AnimatedBuilder(
+                    animation: _timer,
+                    builder: (context, _) => FractionallySizedBox(
+                      alignment: AlignmentDirectional.centerStart,
+                      widthFactor: _timer.value,
+                      child: ColoredBox(color: colors.focus),
+                    ),
                   ),
                 ),
               ),

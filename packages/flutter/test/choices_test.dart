@@ -578,6 +578,28 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('only the line moves after a choice', (tester) async {
+      await pumpIspa(tester, ITabs<String>(items: items));
+      await tester.pumpAndSettle();
+      final line = find.descendant(of: find.byType(ITabs<String>), matching: find.byType(AnimatedPositioned));
+      expect(tester.getCenter(line).dx, moreOrLessEquals(tester.getCenter(find.text('Profile')).dx));
+
+      await tester.tap(find.text('Billing'));
+      await tester.pump();
+      // The frame after the choice is the one that builds what the choice shows: the bar must not build itself again in it.
+      final built = <String?>[];
+      debugOnRebuildDirtyWidget = (element, _) {
+        if (element.widget case final Text text) built.add(text.data);
+      };
+      try {
+        await tester.pumpAndSettle();
+      } finally {
+        debugOnRebuildDirtyWidget = null;
+      }
+      expect(built, isEmpty);
+      expect(tester.getCenter(line).dx, moreOrLessEquals(tester.getCenter(find.text('Billing')).dx));
+    });
+
     testWidgets('autoplay goes on by itself and stops at a press on the bar', (tester) async {
       final changes = <String>[];
       await pumpIspa(tester, ITabs<String>(items: items, autoplay: true, interval: const Duration(seconds: 1), onChanged: changes.add));
