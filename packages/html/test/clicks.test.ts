@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { busySubmitCases } from '../../core/test/busy-submit-cases.ts'
 import '../src/index.ts'
 
 const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!
@@ -62,6 +63,8 @@ describe('an inactive button', () => {
     expect(sent).toHaveBeenCalledOnce()
   })
 })
+
+describe('the form of a loading submit button', () => busySubmitCases(() => {}))
 
 describe('the buttons in a field', () => {
   const field = (attrs: string, rest: string) => (document.body.innerHTML = `<span class="ispa-input"><span class="ispa-input__field"><input class="ispa-input__input" ${attrs}>${rest}</span></span>`)

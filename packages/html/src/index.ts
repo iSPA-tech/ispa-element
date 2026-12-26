@@ -1,3 +1,4 @@
+import { guardBusySubmit } from '@ispa-tech/element-core'
 import { blockInactive, countCharacters, growTextarea, keepFocus, onAvatarError, onDismiss, onFieldButton, onStep, onToggle } from './clicks.ts'
 import { hasCommands, onCommand } from './commands.ts'
 import { IspaCopyButton } from './copy-button.ts'
@@ -47,6 +48,7 @@ const TAGS = {
 // The file starts by itself, once: a page may load it twice (two sections of a theme, a page transition). On a server it does nothing.
 if (typeof customElements !== 'undefined' && !customElements.get('ispa-dialog')) {
   document.addEventListener('click', blockInactive, true)
+  guardBusySubmit(document)
   document.addEventListener('click', onDismiss)
   document.addEventListener('mousedown', keepFocus)
   document.addEventListener('click', onFieldButton)

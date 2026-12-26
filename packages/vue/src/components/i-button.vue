@@ -6,7 +6,7 @@
   Docs: https://element.ispa.tech/components/button
 -->
 <script setup lang="ts">
-import { BUTTON_BUSY, BUTTON_DEPTH, BUTTON_DISABLED, BUTTON_LOOK, BUTTON_LOOK_DANGER, BUTTON_LOOK_OFF, BUTTON_PRESS, BUTTON_SIZE, withoutHover } from '@ispa-tech/element-core'
+import { BUTTON_BUSY, BUTTON_DEPTH, BUTTON_DISABLED, BUTTON_LOOK, BUTTON_LOOK_DANGER, BUTTON_LOOK_OFF, BUTTON_PRESS, BUTTON_SIZE, guardBusySubmit, withoutHover } from '@ispa-tech/element-core'
 import { computed, h, isVNode, onBeforeUnmount, ref, useAttrs, useSlots, watch, watchPostEffect, type Component, type PropType, type VNode } from 'vue'
 import { useIspaConfig } from '../config'
 import { useRouterLink } from '../composables/router-link'
@@ -291,30 +291,12 @@ function blockInactive(event: MouseEvent) {
 }
 
 // The blocked click covers this button. Its form can still be sent through another submit button (also by Enter in a
-// field) or `requestSubmit()`, so a loading submit button stops the `submit` event too, before the page's handlers.
+// field) or `requestSubmit()`, so while it is loading the `submit` event is stopped too, before the page's handlers.
 const root = ref<unknown>(null)
 watchPostEffect((onCleanup) => {
   const button = root.value
   if (!(button instanceof HTMLButtonElement) || props.nativeType === 'button' || props.nativeType === 'reset') return
-  const host = button.getRootNode()
-  // What `loading` was when a click began: the page's handler of that very click may switch it on before the form is
-  // sent, and that first send has to pass.
-  let atClick: boolean | null = null
-  const onClickStart = () => {
-    atClick = props.loading
-    setTimeout(() => (atClick = null))
-  }
-  const onFormSubmit = (event: Event) => {
-    if (event.target !== button.form || !(atClick ?? props.loading)) return
-    event.preventDefault()
-    event.stopImmediatePropagation()
-  }
-  host.addEventListener('click', onClickStart, true)
-  host.addEventListener('submit', onFormSubmit, true)
-  onCleanup(() => {
-    host.removeEventListener('click', onClickStart, true)
-    host.removeEventListener('submit', onFormSubmit, true)
-  })
+  onCleanup(guardBusySubmit(button))
 })
 </script>
 

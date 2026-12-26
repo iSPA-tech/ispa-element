@@ -158,6 +158,52 @@ describe('i-button', () => {
     w.unmount()
   })
 
+  it('sends the form once on a double click', async () => {
+    const onSubmit = vi.fn((event: Event) => event.preventDefault())
+    const loading = ref(false)
+    const w = mount(
+      { components: { IButton }, setup: () => ({ onSubmit, loading }), template: '<form @submit="onSubmit"><IButton native-type="submit" :loading="loading" @click="loading = true">Save</IButton></form>' },
+      { attachTo: document.body },
+    )
+    const button = w.get('button').element
+    await new Promise((resolve) => setTimeout(resolve, 2))
+    button.click()
+    await nextTick()
+    button.click()
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+    w.unmount()
+  })
+
+  it('a loading button with the form attribute stops only the form it names, not the one around it', () => {
+    const onProfile = vi.fn((event: Event) => event.preventDefault())
+    const onAround = vi.fn((event: Event) => event.preventDefault())
+    const w = mount(
+      { components: { IButton }, setup: () => ({ onProfile, onAround }), template: '<div><form id="profile" @submit="onProfile" /><form data-around @submit="onAround"><button type="submit">Find</button><IButton native-type="submit" form="profile" loading>Save</IButton></form></div>' },
+      { attachTo: document.body },
+    )
+    w.get<HTMLFormElement>('#profile').element.requestSubmit()
+    w.get<HTMLButtonElement>('[data-around] button').element.click()
+    expect(onProfile).not.toHaveBeenCalled()
+    expect(onAround).toHaveBeenCalledTimes(1)
+    w.unmount()
+  })
+
+  it('lets the form be sent again as soon as the loading button is gone', async () => {
+    const onSubmit = vi.fn((event: Event) => event.preventDefault())
+    const shown = ref(true)
+    const w = mount(
+      { components: { IButton }, setup: () => ({ onSubmit, shown }), template: '<form @submit="onSubmit"><IButton v-if="shown" native-type="submit" loading>Save</IButton></form>' },
+      { attachTo: document.body },
+    )
+    w.get('form').element.requestSubmit()
+    expect(onSubmit).not.toHaveBeenCalled()
+    shown.value = false
+    await nextTick()
+    w.get('form').element.requestSubmit()
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+    w.unmount()
+  })
+
   it('lets the click that switches loading on submit the form', async () => {
     const onSubmit = vi.fn((event: Event) => event.preventDefault())
     const loading = ref(false)

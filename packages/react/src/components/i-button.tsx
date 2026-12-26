@@ -5,9 +5,10 @@
  * Needs: @ispa-tech/element-css/button.css, and once per page @ispa-tech/element-css/tokens.css.
  * Docs: https://element.ispa.tech/components/button
  */
-import { bemClasses, buttonRecipe } from '@ispa-tech/element-core'
-import { forwardRef, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type MouseEvent, type ReactNode, type Ref } from 'react'
+import { bemClasses, buttonRecipe, guardBusySubmit } from '@ispa-tech/element-core'
+import { forwardRef, useEffect, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type MouseEvent, type ReactNode, type Ref } from 'react'
 import { cx } from '../cx'
+import { useForwarded } from '../field'
 
 export interface IButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'onClick'>, Pick<AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | 'target' | 'rel' | 'download'> {
   /** `default`, `primary`, `ghost`, `success`, `warning`, `danger`, `info`, `link`, `text` or `dashed`. */
@@ -39,6 +40,10 @@ export const IButton = forwardRef(function IButton(
   const look = danger && Object.hasOwn(buttonRecipe.variants.look!, `${named}-danger`) ? `${named}-danger` : named
   const { root, parts } = bemClasses(buttonRecipe, { look, size, square: shape === 'flat', round: shape === 'circle', block })
   const inactive = disabled || loading
+  const [button, setButton] = useForwarded<HTMLButtonElement>(ref)
+  const submits = type === 'submit' && href === undefined
+  // The blocked press covers this button; while it is loading its form is not sent another way either.
+  useEffect(() => (submits && button.current ? guardBusySubmit(button.current) : undefined), [submits, button])
   const shared = {
     className: cx(root, className),
     'aria-busy': loading || undefined,
@@ -60,12 +65,12 @@ export const IButton = forwardRef(function IButton(
   if (href !== undefined)
     return (
       // A disabled link is out of the tab order; a busy one keeps the focus.
-      <a {...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)} {...shared} ref={ref as unknown as Ref<HTMLAnchorElement>} href={href} tabIndex={disabled ? -1 : rest.tabIndex}>
+      <a {...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)} {...shared} ref={setButton as unknown as Ref<HTMLAnchorElement>} href={href} tabIndex={disabled ? -1 : rest.tabIndex}>
         {content}
       </a>
     )
   return (
-    <button {...rest} {...shared} ref={ref} type={type} disabled={disabled}>
+    <button {...rest} {...shared} ref={setButton} type={type} disabled={disabled}>
       {content}
     </button>
   )
