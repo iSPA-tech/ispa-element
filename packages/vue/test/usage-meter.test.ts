@@ -51,13 +51,13 @@ describe('IUsageMeter', () => {
     expect(w.findAll('[data-part="legend-value"]').map((i) => i.text())).toEqual(['20 GB', '10 GB'])
   })
 
-  it('segments take their colour; one without follows the status', () => {
+  it('segments keep their colour near and over the limit', () => {
     const w = mountIt()
     const segs = w.findAll('[data-part="segment"]')
-    expect(segs[0]!.classes()).toContain('bg-primary')
-    expect(segs[1]!.classes()).toContain('bg-info')
-    expect(mountIt({ segments: [{ label: 'A', value: 90 }] }).get('[data-part="segment"]').classes()).toContain('bg-warning')
-    expect(mountIt({ segments: [{ label: 'A', value: 100 }] }).get('[data-part="segment"]').classes()).toContain('bg-danger')
+    expect(segs[0]!.classes()).toContain('bg-primary-mark')
+    expect(segs[1]!.classes()).toContain('bg-info-mark')
+    for (const value of [90, 100]) expect(mountIt({ segments: [{ label: 'A', value }] }).get('[data-part="segment"]').classes()).toContain('bg-primary-mark')
+    expect(mountIt({ segments: [{ label: 'A', value: 100 }] }).get('[data-part="used"]').classes()).toContain('text-danger-ink')
   })
 
   it('stays normal below warnAt with no status line', () => {

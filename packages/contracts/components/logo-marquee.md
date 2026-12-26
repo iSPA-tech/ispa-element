@@ -35,9 +35,9 @@ Customer and partner logos in one row. The default is calm: a centred grid that 
 
 - The pause button swaps its name (pause or play); it has no `aria-pressed`.
 - `autoplay` turns on the loop. It is off by default; when it is on, a pause button is always shown, and the loop also
-  stops while the pointer is over it (`pauseOnHover`, default on) or focus is inside it.
-- The track is written twice so the loop needs no measuring and causes no layout shift. The second copy is
-  `aria-hidden` and `inert`, so a screen reader and the Tab key meet each logo once.
+  stops while the pointer is over it (`pauseOnHover`, default on) or a control inside it has the visible focus.
+- The track is written twice so the loop causes no layout shift; in each copy the logos repeat until the set is at
+  least as wide as the track. The second copy and the repeats are `aria-hidden` and `inert`, so a screen reader and the Tab key meet each logo once.
 - `duration` is the seconds one full loop takes (default 40, slow on purpose). `direction` is `left` or `right`.
 - `label` names the region for assistive technology. Give each logo real alternative text in the slot.
 - Under reduced motion the loop is off, the second copy is hidden and the pause button is not shown: the visitor sees

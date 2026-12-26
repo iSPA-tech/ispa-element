@@ -8,7 +8,8 @@ export const BUTTON_SIZE = {
   // 32px, the height of a `base` input (the middle size of 0.x). The others get their height from the padding.
   base: 'h-8 px-3 text-sm',
   md: 'px-3 py-2 text-sm',
-  lg: 'px-3.5 py-2.5 text-sm',
+  // The text size of an `lg` field; 40px high like it.
+  lg: 'px-3.5 py-2 text-base',
 }
 
 // `link` is text in the brand colour, `text` the full text colour with a soft fill on hover, `ghost` the muted one. `dashed` is a neutral
@@ -28,7 +29,7 @@ export const BUTTON_LOOK = {
 
 /** A destructive action, in the style of the look it is on. */
 export const BUTTON_LOOK_DANGER = {
-  primary: 'bg-danger text-white hover:opacity-90 inset-ring-transparent',
+  primary: 'bg-danger text-white hover:bg-danger-hover inset-ring-transparent',
   neutral: 'bg-surface text-danger-ink inset-ring-danger hover:bg-danger-soft',
   dashed: 'bg-surface text-danger-ink inset-ring-transparent outline-1 -outline-offset-1 outline-dashed outline-danger hover:bg-danger-soft',
   ghost: 'bg-transparent text-danger-ink hover:bg-danger-soft inset-ring-transparent',
@@ -50,9 +51,11 @@ export const BUTTON_LOOK_OFF = {
   'tone-info': 'bg-info-soft text-info-ink inset-ring-transparent',
 }
 
-export const BUTTON_DISABLED = 'pointer-events-none select-none opacity-40 cursor-not-allowed!'
+export const BUTTON_DISABLED = 'pointer-events-none select-none opacity-50 cursor-not-allowed!'
 // Without `pointer-events-none`, so a tooltip on it still opens.
-export const BUTTON_BUSY = 'select-none opacity-40 cursor-not-allowed!'
+export const BUTTON_BUSY = 'select-none cursor-not-allowed!'
+/** A look without what answers the pointer, for a busy button: it keeps its colour, the spinner says it is busy. */
+export const withoutHover = (look: string) => look.split(' ').filter((utility) => !/(?:hover|active):/.test(utility)).join(' ')
 // The expressive layer: a press and a 1px lift on enabled buttons that are not a link or text, a soft shadow on filled ones.
 export const BUTTON_PRESS = 'expressive:active:scale-[.97] expressive:active:duration-120 expressive:hover:-translate-y-px'
 export const BUTTON_DEPTH = 'depth:shadow-soft depth:hover:shadow-lift'
@@ -103,6 +106,6 @@ export const buttonRecipe: Recipe = {
       selector: ':is(:disabled, [aria-disabled="true"]):not([aria-busy="true"])',
       styles: off((look) => compose(BUTTON_LOOK_OFF[look === 'primary' ? 'neutral' : look], BUTTON_DISABLED)),
     },
-    { selector: '[aria-busy="true"]', styles: off((look) => compose(BUTTON_LOOK_OFF[look], BUTTON_BUSY)) },
+    { selector: '[aria-busy="true"]', styles: Object.fromEntries(Object.entries(looks).map(([name, look]) => [name, compose(withoutHover(look), BUTTON_BUSY)])) },
   ],
 }

@@ -64,3 +64,13 @@ export function writeDate(date: Date | null, current: unknown, valueFormat: stri
 
 /** A `Date` handed to a page's callback (`disabledDate`): a dayjs when dayjs is loaded, else the `Date`. */
 export const forCallback = (date: Date): unknown => (make ? make(date) : date)
+
+/** The time moved back to the steps of the columns, so "Now" gives a value the panel also offers. */
+export function toStep(date: Date, step: { hourStep?: number; minuteStep?: number; secondStep?: number }, twelve = false): Date {
+  const down = (n: number, by = 1) => n - (n % Math.max(1, by))
+  // The 12-hour column counts 1 to 12, so its steps start at 1.
+  const h = date.getHours()
+  const half = h % 12 || 12
+  const hours = twelve ? ((down(half - 1, step.hourStep) + 1) % 12) + (h >= 12 ? 12 : 0) : down(h, step.hourStep)
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate(), hours, down(date.getMinutes(), step.minuteStep), down(date.getSeconds(), step.secondStep))
+}

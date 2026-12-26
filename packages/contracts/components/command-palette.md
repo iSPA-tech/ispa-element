@@ -40,7 +40,8 @@ runs the active result.
 
 - `items` are `{ id, label, group?, hint?, icon?, href?, keywords? }`. Results with a `group` appear under that
   group's name, groups in the order they first appear. A result with an `href` is also opened as a link when it is
-  chosen; every chosen result raises `select` with the item. An `href` that runs code (`javascript:`, `vbscript:`, `data:`)
+  chosen; every chosen result raises `select` with the item. With the plugin option `router` on, a result whose `href` is a path of this application is a router link.
+  Keys typed while an input method composes are left to it. An `href` that runs code (`javascript:`, `vbscript:`, `data:`)
   is not followed.
 - Search ignores case and accents, and treats `đ` as `d`, so `dao` finds "Đào tạo". Every word you type must match.
   Order: a label that starts with the word, then a word inside the label, then anywhere in the label, then a keyword.

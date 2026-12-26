@@ -48,7 +48,9 @@ describe('ITicker', () => {
     const copies = w.findAll('[data-part="copy"]')
     expect(copies).toHaveLength(2)
     expect(copies[1]!.attributes('aria-hidden')).toBe('true')
-    expect(copies[1]!.attributes('inert')).toBeDefined()
+    // The copy is on screen too: its links take a press but not the Tab key.
+    expect(copies[1]!.attributes('inert')).toBeUndefined()
+    expect(copies[1]!.findAll('a').map((a) => a.attributes('tabindex'))).toEqual(['-1', '-1'])
     expect(w.attributes('data-loop')).toBe('true')
     expect(w.get('[data-part="track"]').classes().join(' ')).toContain('animate-marquee')
     // jsdom measures every box as 0 wide, so no pace is written until a width is known.

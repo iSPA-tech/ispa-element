@@ -58,7 +58,8 @@ watch(
 
 const size = computed(() => controlSize(props.size))
 const state = computed(() => props.status || field.status())
-const tone = computed(() => (props.disabled ? FIELD_TONE.default! : (FIELD_TONE[state.value] ?? FIELD_TONE.default!)))
+const off = computed(() => props.disabled || field.disabled())
+const tone = computed(() => (off.value ? FIELD_TONE.default! : (FIELD_TONE[state.value] ?? FIELD_TONE.default!)))
 const entries = computed(() => entriesFromData(props.options, {}))
 const visible = computed<SelectEntry[]>(() => {
   const typed = text.value
@@ -67,7 +68,7 @@ const visible = computed<SelectEntry[]>(() => {
   return entries.value.filter((entry) => String(entry.value).toLowerCase().includes(typed.toLowerCase()))
 })
 // The list shows only while there is something to suggest.
-const isOpen = computed(() => wanted.value && visible.value.length > 0 && !props.disabled)
+const isOpen = computed(() => wanted.value && visible.value.length > 0 && !off.value)
 
 const listbox = createListbox({
   count: () => visible.value.length,
@@ -173,11 +174,11 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
   <span
     ref="root"
     class="i-auto-complete relative inline-flex min-w-0 align-middle"
-    :class="[CONTROL_HEIGHT[size], FIELD_TEXT[size], fieldWidth(rootAttrs.class, 'w-full'), rootAttrs.class]"
+    :class="[CONTROL_HEIGHT[size], FIELD_TEXT[size], fieldWidth(rootAttrs.class, 'w-full'), 'pointer-coarse:text-base', rootAttrs.class]"
     :style="rootAttrs.style"
     :data-size="size"
   >
-    <span class="flex min-w-0 flex-1 items-center gap-1.5" :class="[FIELD_BOX, FIELD_RADIUS[size], FIELD_PADDING[size], tone, disabled ? FIELD_DISABLED : null]" data-part="field" data-focus-ring>
+    <span class="flex min-w-0 flex-1 items-center gap-1.5" :class="[FIELD_BOX, FIELD_RADIUS[size], FIELD_PADDING[size], tone, off ? FIELD_DISABLED : null]" data-part="field" data-focus-ring>
       <input
         :id="field.id()"
         ref="input"
@@ -196,17 +197,17 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
         :aria-describedby="field.describedBy(attrs['aria-describedby'])"
         :value="text"
         :placeholder="placeholder || undefined"
-        :disabled="disabled"
+        :disabled="off"
         @input="onInput"
         @keydown="onKeydown"
         @focus="onFocus"
         @blur="onBlur"
       />
       <button
-        v-if="allowClear && text !== '' && !disabled"
+        v-if="allowClear && text !== '' && !off"
         type="button"
         tabindex="-1"
-        class="relative flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-faint before:absolute before:-inset-1 hover:text-ink-muted"
+        class="relative flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-faint before:absolute before:-inset-1 pointer-coarse:before:-inset-3.5 hover:text-ink-muted"
         :aria-label="config.t('ispa.select.clear', 'Clear')"
         data-part="clear"
         @mousedown.prevent
@@ -220,7 +221,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
         v-if="isOpen"
         :id="`${id}-list`"
         ref="panel"
-        class="i-select-list fixed top-0 left-0 z-2100 max-h-64 animate-fade-in overflow-y-auto not-data-placement:invisible rounded-lg bg-surface p-1 text-sm text-ink shadow-lg inset-ring inset-ring-border"
+        class="i-select-list fixed top-0 left-0 z-(--z-tip) max-h-64 animate-fade-in overflow-y-auto not-data-placement:invisible rounded-lg bg-surface p-1 text-sm text-ink shadow-lg inset-ring inset-ring-border"
         :class="[PANEL_POP, GLASS]"
         role="listbox"
         :aria-label="(attrs['aria-label'] as string | undefined) ?? (placeholder || undefined)"
@@ -231,7 +232,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
           :id="optionId(index)"
           :key="String(entry.value)"
           class="flex h-8 cursor-pointer items-center rounded-md px-3"
-          :class="[entry.disabled ? 'cursor-not-allowed text-ink-faint' : null, index === active && !entry.disabled ? 'bg-surface-sunken' : null, index < STAGGER_LIMIT ? OPTION_STAGGER : null]"
+          :class="[entry.disabled ? 'cursor-not-allowed text-ink-faint' : null, index === active && !entry.disabled ? 'bg-surface-sunken inset-ring-2 inset-ring-focus' : null, index < STAGGER_LIMIT ? OPTION_STAGGER : null]"
           :style="index < STAGGER_LIMIT ? { '--i': index } : undefined"
           role="option"
           :aria-selected="index === active ? 'true' : 'false'"

@@ -331,9 +331,9 @@ describe('ICollapse', () => {
     const region = w.get(`[id="${button.attributes('aria-controls')}"]`)
     expect(region.attributes('role')).toBe('region')
     expect(region.attributes('aria-labelledby')).toBe(button.attributes('id'))
-    // A click on the extra toggles the panel.
+    // A click on the extra is the extra's: the panel stays as it is.
     await headers()[1]!.get('#xb').trigger('click')
-    expect(button.attributes('aria-expanded')).toBe('false')
+    expect(button.attributes('aria-expanded')).toBe('true')
   })
 
   it('builds content on first open and keeps it hidden afterwards', async () => {
@@ -397,8 +397,7 @@ function stubScreens(initial: number) {
     listeners,
   }
 }
-const cells = (w: ReturnType<typeof mountTemplate>) => w.findAll('tr').map((tr) => tr.findAll('td, th').length)
-const rowsOf = (w: ReturnType<typeof mountTemplate>) => w.findAll('tr').length
+const columnsOf = (w: ReturnType<typeof mountTemplate>) => Number(w.get('dl').attributes('data-columns'))
 
 const ITEMS = (n: number) => Array.from({ length: n }, (_, i) => `<IDescriptionsItem label="L${i + 1}">V${i + 1}</IDescriptionsItem>`).join('')
 
@@ -407,40 +406,40 @@ describe('IDescriptions', () => {
     const screens = stubScreens(500)
     const w = mountTemplate(`<IDescriptions :column="{ xs: 1, sm: 2, md: 3 }">${ITEMS(6)}</IDescriptions>`)
     // 500px is xs: one item a row.
-    expect(rowsOf(w)).toBe(6)
+    expect(columnsOf(w)).toBe(1)
     await screens.resize(600)
-    expect(rowsOf(w)).toBe(3)
+    expect(columnsOf(w)).toBe(2)
     await screens.resize(800)
-    expect(rowsOf(w)).toBe(2)
+    expect(columnsOf(w)).toBe(3)
     // Wider than every entry: the largest entry that matches, here md.
     await screens.resize(1700)
-    expect(rowsOf(w)).toBe(2)
+    expect(columnsOf(w)).toBe(3)
     // The listeners are removed with the component.
     w.unmount()
     wrappers.pop()
     expect(screens.listeners.size).toBe(0)
   })
 
-  it('uses a number as it is, and the default object when column is not given', async () => {
+  it('caps a number at one column under 576px, and the default object when column is not given', async () => {
     const screens = stubScreens(1300)
     const fixed = mountTemplate(`<IDescriptions :column="2">${ITEMS(4)}</IDescriptions>`)
-    expect(rowsOf(fixed)).toBe(2)
-    await screens.resize(300)
-    expect(rowsOf(fixed)).toBe(2)
+    expect(columnsOf(fixed)).toBe(2)
+    await screens.resize(320)
+    expect(columnsOf(fixed)).toBe(1)
     const dflt = mountTemplate(`<IDescriptions>${ITEMS(6)}</IDescriptions>`)
-    // 300px: one column. The default is { md: 3, sm: 2, xs: 1 }.
-    expect(rowsOf(dflt)).toBe(6)
+    // The default is { md: 3, sm: 2, xs: 1 }.
+    expect(columnsOf(dflt)).toBe(1)
     await screens.resize(700)
-    expect(rowsOf(dflt)).toBe(3)
+    expect(columnsOf(dflt)).toBe(2)
     await screens.resize(1300)
-    expect(rowsOf(dflt)).toBe(2)
+    expect(columnsOf(dflt)).toBe(3)
   })
 
   it('works without matchMedia', () => {
     vi.stubGlobal('matchMedia', undefined)
     const w = mountTemplate(`<IDescriptions :column="{ xs: 1 }">${ITEMS(3)}</IDescriptions>`)
     // No screen is known: three columns, the fallback.
-    expect(rowsOf(w)).toBe(1)
+    expect(columnsOf(w)).toBe(3)
   })
 
   it('spans items over columns and stretches the last item of a row', () => {
@@ -452,14 +451,12 @@ describe('IDescriptions', () => {
         <IDescriptionsItem label="C">c</IDescriptionsItem>
         <IDescriptionsItem label="D">d</IDescriptionsItem>
       </IDescriptions>`)
-    const rows = w.findAll('tr')
-    expect(rows).toHaveLength(2)
-    expect(rows[0]!.findAll('td').map((td) => td.attributes('colspan'))).toEqual(['1', '2'])
+    const spans = (of: typeof w) => of.findAll('dl > div').map((d) => (d.element as HTMLElement).style.gridColumn)
     // The last item has span 1 and 2 columns left: it takes them.
-    expect(rows[1]!.findAll('td').map((td) => td.attributes('colspan'))).toEqual(['1', '2'])
-    // A span wider than the table is cut to the table.
+    expect(spans(w)).toEqual(['span 1', 'span 2', 'span 1', 'span 2'])
+    // A span wider than the list is cut to the list.
     const wide = mountTemplate(`<IDescriptions :column="2"><IDescriptionsItem label="A" :span="5">a</IDescriptionsItem><IDescriptionsItem label="B">b</IDescriptionsItem></IDescriptions>`)
-    expect(wide.findAll('td').map((td) => td.attributes('colspan'))).toEqual(['2', '2'])
+    expect(spans(wide)).toEqual(['span 2', 'span 2'])
   })
 
   it('bordered draws a real table with a row header and a cell for each pair', () => {
@@ -492,23 +489,22 @@ describe('IDescriptions', () => {
     expect(small.get('th').classes()).toEqual(expect.arrayContaining(['px-4', 'py-2']))
   })
 
-  it('without a border each pair is one cell with a colon after the label', () => {
+  it('without a border draws a definition list', () => {
     stubScreens(1300)
     const w = mountTemplate(`<IDescriptions :column="2">${ITEMS(2)}<IDescriptionsItem>No label</IDescriptionsItem></IDescriptions>`)
-    expect(w.find('th').exists()).toBe(false)
-    const first = w.get('td')
-    expect(first.get('[data-part="label"]').text()).toBe('L1')
-    expect(first.get('[data-part="label"]').classes()).toContain("after:content-[':']")
-    expect(first.get('[data-part="content"]').text()).toBe('V1')
+    expect(w.find('table').exists()).toBe(false)
+    const first = w.get('dl > div')
+    expect(first.get('dt').text()).toBe('L1')
+    expect(first.get('dt').classes()).toContain('text-ink-muted')
+    expect(first.get('dd').text()).toBe('V1')
+    expect(first.get('dd').classes()).toContain('font-medium')
     // 16px under each item, 12px middle, 8px small.
     expect(first.classes()).toContain('pb-4')
-    // An item without a label has no colon.
-    const bare = w.findAll('td')[2]!
-    expect(bare.find('[data-part="label"]').exists()).toBe(false)
+    expect(w.findAll('dl > div')[2]!.find('dt').exists()).toBe(false)
     const middle = mountTemplate(`<IDescriptions size="middle" :column="1">${ITEMS(1)}</IDescriptions>`)
-    expect(middle.get('td').classes()).toContain('pb-3')
+    expect(middle.get('dl > div').classes()).toContain('pb-3')
     const small = mountTemplate(`<IDescriptions size="small" :column="1">${ITEMS(1)}</IDescriptions>`)
-    expect(small.get('td').classes()).toContain('pb-2')
+    expect(small.get('dl > div').classes()).toContain('pb-2')
   })
 
   it('reads items inside v-for and v-if, and updates when the list changes', async () => {
@@ -518,10 +514,10 @@ describe('IDescriptions', () => {
       `<IDescriptions :column="1"><IDescriptionsItem v-for="x in list" :key="x" :label="x">{{ x }}</IDescriptionsItem><IDescriptionsItem v-if="false" label="no">no</IDescriptionsItem></IDescriptions>`,
       () => ({ list }),
     )
-    expect(rowsOf(w)).toBe(2)
+    expect(w.findAll('dt').map((d) => d.text())).toEqual(['a', 'b'])
     list.value = ['a', 'b', 'c']
     await nextTick()
-    expect(cells(w)).toEqual([1, 1, 1])
+    expect(w.findAll('dd').map((d) => d.text())).toEqual(['a', 'b', 'c'])
   })
 
   it('forceRender builds the content of a closed panel, hidden', () => {

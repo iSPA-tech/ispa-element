@@ -10,7 +10,7 @@ const icon = (copy: string, check: string, cross: string): RecipeStyle => ({ par
 
 export const copyButtonRecipe: Recipe = {
   block: 'ispa-copy-button',
-  root: 'inline-flex',
+  root: 'inline-flex flex-wrap items-center gap-2',
   parts: {
     // `button`, `look` and `size` are React only: in Vue the button is an `i-button`.
     button: { base: 'inline-flex items-center justify-center gap-1.5 font-normal rounded-md', reset: 'button' },
@@ -19,6 +19,15 @@ export const copyButtonRecipe: Recipe = {
     'check-icon': { base: 'absolute size-4 expressive:transition-[scale,opacity] expressive:duration-fast expressive:ease-spring' },
     'cross-icon': { base: 'absolute size-4 text-danger-ink' },
     live: { base: 'sr-only' },
+    // The idle and the copied words are stacked in one cell, so the button keeps its width.
+    label: { base: 'inline-grid justify-items-center' },
+    'label-text': { base: 'col-start-1 row-start-1' },
+    sizer: { base: 'invisible col-start-1 row-start-1 before:content-[attr(data-text)]' },
+    // What is left to copy by hand when the browser refused and there is no element to select.
+    field: {
+      base: 'w-64 max-w-full resize-none rounded-md border-0 bg-surface px-2 py-1 font-mono text-sm text-ink outline-focus/20 inset-ring inset-ring-border-strong focus:inset-ring-focus focus:outline-3 focus:outline-offset-0',
+      reset: 'input',
+    },
   },
   variants: {
     look: {

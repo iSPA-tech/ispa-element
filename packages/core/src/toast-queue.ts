@@ -113,13 +113,15 @@ export function createToastQueue<C = string>(opts: { max?: number } = {}): Toast
       const at = list.findIndex((t) => t.id === id)
       if (at >= 0) list = list.map((t, i) => (i === at ? toast : t))
       else list = [...list, toast]
-      // Over the limit: the oldest go first.
+      // Over the limit: the oldest timed message goes first, then the oldest sticky one; an error goes last. The new one stays.
       const pushedOut: Toast<C>[] = []
       while (list.length > max) {
-        forget(list[0]!.id)
-        holds.delete(list[0]!.id)
-        pushedOut.push(list[0]!)
-        list = list.slice(1)
+        const old = list.filter((t) => t.id !== id)
+        const out = old.find((t) => t.variant !== 'danger' && t.duration > 0) ?? old.find((t) => t.variant !== 'danger') ?? old[0] ?? list[0]!
+        forget(out.id)
+        holds.delete(out.id)
+        pushedOut.push(out)
+        list = list.filter((t) => t !== out)
       }
       start(id)
       notify()

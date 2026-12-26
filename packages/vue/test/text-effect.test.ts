@@ -38,7 +38,7 @@ describe('ITextEffect annotate', () => {
   it('draws the underline in the primary colour by default, with a non-scaling stroke', () => {
     const w = annotate()
     expect(w.get('[data-mark]').attributes('data-mark')).toBe('underline')
-    expect(w.get('svg').classes()).toContain('text-primary')
+    expect(w.get('svg').classes()).toContain('text-primary-mark')
     const path = w.get('path')
     expect(path.attributes('d')).toBe(ANNOTATE_PATHS.underline)
     expect(path.attributes('vector-effect')).toBe('non-scaling-stroke')
@@ -46,9 +46,9 @@ describe('ITextEffect annotate', () => {
 
   it('draws each mark and each colour', () => {
     for (const mark of ['underline', 'circle', 'box', 'highlight']) expect(annotate({ mark }).get('path').attributes('d')).toBe((ANNOTATE_PATHS as Record<string, string>)[mark])
-    expect(annotate({ color: 'warning' }).get('svg').classes()).toContain('text-warning')
-    expect(annotate({ color: 'danger' }).get('svg').classes()).toContain('text-danger')
-    expect(annotate({ color: 'nope' }).get('svg').classes()).toContain('text-primary')
+    expect(annotate({ color: 'warning' }).get('svg').classes()).toContain('text-warning-mark')
+    expect(annotate({ color: 'danger' }).get('svg').classes()).toContain('text-danger-mark')
+    expect(annotate({ color: 'nope' }).get('svg').classes()).toContain('text-primary-mark')
     expect(annotate({ mark: 'nope' }).get('[data-mark]').attributes('data-mark')).toBe('underline')
   })
 
@@ -199,5 +199,13 @@ describe('ITextEffect: guards', () => {
     expect(one.find('[data-part="control"]').exists()).toBe(false)
     expect(one.get('[data-part="rotating-word"]').attributes('aria-hidden')).toBeUndefined()
     expect(mount(ITextEffect, { props: { as: 'script', text: 'x' }, global: { plugins: [IspaElement] } }).element.tagName).toBe('SPAN')
+  })
+
+  it('reserves the width of the longest rotating word without adding text to the sentence', () => {
+    const w = mountEffect({ effect: 'rotate', text: 'We {word}', words: ['ship', 'celebrate'], autoplay: true })
+    const sizers = w.findAll('[data-part="sizer"]')
+    expect(sizers.map((s) => s.attributes('data-word'))).toEqual(['ship', 'celebrate'])
+    expect(sizers.every((s) => s.text() === '' && s.classes().includes('invisible'))).toBe(true)
+    expect(w.get('[data-part="rotating-word"]').text()).toBe('ship')
   })
 })

@@ -26,7 +26,7 @@ const props = defineProps({
   footer: { type: null as unknown as PropType<string | boolean | null | undefined>, default: undefined },
   okText: { type: String, default: '' },
   cancelText: { type: String, default: '' },
-  /** `danger` is the red default button (not filled); `default` is a plain OK. */
+  /** `danger` is the filled red button; `default` is a plain OK. */
   okType: { type: String, default: 'primary' },
   okButtonProps: { type: Object as PropType<{ danger?: boolean; disabled?: boolean }>, default: undefined },
   confirmLoading: { type: Boolean, default: false },
@@ -63,6 +63,8 @@ watch(
 const hasTitle = computed(() => Boolean(props.title) || Boolean(slots.title))
 
 function cancel(event: Event | null) {
+  // While the OK is being saved the outcome is not known: closing now would look like a cancel that did not happen.
+  if (props.confirmLoading) return
   emit('cancel', event)
   emit('update:modelValue', false)
 }
@@ -108,8 +110,13 @@ watchPostEffect(() => {
 const look = computed(() => recipeClasses(modalRecipe, { placement: props.fullscreen ? 'fullscreen' : props.centered ? 'centered' : 'top' }))
 const showFooter = computed(() => props.footer !== null && props.footer !== false)
 const danger = computed(() => props.okType === 'danger' || props.okButtonProps?.danger === true)
-// okType danger is the default button in red; a primary one is red only through okButtonProps.
-const okVariant = computed(() => (props.okType === 'primary' ? 'primary' : 'default'))
+// A destructive OK is the dialog's primary action, so it is filled; only `okType="default"` stays outlined.
+const okVariant = computed(() => (props.okType === 'primary' || props.okType === 'danger' ? 'primary' : 'default'))
+// A name given without a title belongs to the dialog, not to the panel inside it.
+const panelAttrs = computed(() => {
+  const { 'aria-label': _label, 'aria-labelledby': _labelledby, ...rest } = attrs
+  return rest
+})
 </script>
 
 <template>
@@ -121,7 +128,8 @@ const okVariant = computed(() => (props.okType === 'primary' ? 'primary' : 'defa
       class="i-modal"
       :class="[look.root, wrapClassName]"
       data-part="root"
-      :aria-labelledby="hasTitle ? titleId : undefined"
+      :aria-labelledby="hasTitle ? titleId : (attrs['aria-labelledby'] as string | undefined)"
+      :aria-label="attrs['aria-label'] as string | undefined"
       @cancel="onCancel"
       @mousedown="onMousedown"
       @click="onClick"
@@ -129,7 +137,7 @@ const okVariant = computed(() => (props.okType === 'primary' ? 'primary' : 'defa
       <div :class="look.parts.wrap" data-mask data-part="wrap">
         <div :class="look.parts.layout" data-mask data-part="layout">
           <div
-            v-bind="attrs"
+            v-bind="panelAttrs"
             :ref="setPanel"
             class="i-modal__panel"
             :class="look.parts.panel"
@@ -140,12 +148,12 @@ const okVariant = computed(() => (props.okType === 'primary' ? 'primary' : 'defa
                 <slot name="title">{{ title }}</slot>
               </h2>
             </div>
-            <div v-if="bodyOn" :ref="setBody" :class="look.parts.body" data-part="body"><slot /></div>
+            <div v-if="bodyOn" :ref="setBody" :class="[look.parts.body, !hasTitle && closable ? 'pe-8' : '']" data-part="body"><slot /></div>
             <div v-if="showFooter" :class="look.parts.footer" data-part="footer">
               <slot name="footer">
                 <template v-if="typeof footer === 'string' && footer">{{ footer }}</template>
                 <template v-else>
-                  <IButton size="base" data-part="cancel" @click="cancel($event)">{{ cancelText || config.t('ispa.modal.cancel', 'Cancel') }}</IButton>
+                  <IButton size="base" :disabled="confirmLoading" data-part="cancel" @click="cancel($event)">{{ cancelText || config.t('ispa.modal.cancel', 'Cancel') }}</IButton>
                   <IButton
                     size="base"
                     :variant="okVariant"
@@ -164,6 +172,7 @@ const okVariant = computed(() => (props.okType === 'primary' ? 'primary' : 'defa
             <button
               v-if="closable"
               type="button"
+              :disabled="confirmLoading"
               :class="look.parts.close"
               :aria-label="config.t('ispa.modal.close', 'Close')"
               data-part="close"

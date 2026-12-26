@@ -1,7 +1,7 @@
 <!--
   What it does: A list whose items the visitor reorders with a handle, from the keyboard or with a pointer, with each step announced to screen readers.
   How to use it: props modelValue, itemKey, itemLabel, disabled, name; slots item; events update:modelValue, change.
-  Footprint: fluid, height one row for each item; nothing is added while an item is held or dragged.
+  Footprint: fluid, height one row for each item; a line of help is added under the list while an item is held.
   Needs: none.
   Docs: https://element.ispa.tech/components/sortable-list
 -->
@@ -159,7 +159,7 @@ function onPointerdown(event: PointerEvent, index: number) {
         :key="keyOf(item)"
         :data-key="keyOf(item)"
         :data-held="isHeld(index) || undefined"
-        class="relative flex items-center gap-2 rounded-lg bg-surface p-1 pe-3 text-sm text-ink inset-ring inset-ring-border transition-[translate] duration-fast ease-smooth motion-reduce:transition-none data-[dragging=true]:z-10 data-[dragging=true]:shadow-lg data-[dragging=true]:transition-none data-[held=true]:z-10 data-[held=true]:shadow-lg data-[held=true]:inset-ring-2 data-[held=true]:inset-ring-primary"
+        class="relative flex items-center gap-2 rounded-lg bg-surface p-1 pe-3 text-sm text-ink inset-ring inset-ring-border transition-[translate] duration-fast ease-smooth motion-reduce:transition-none data-[dragging=true]:z-10 data-[dragging=true]:shadow-lg data-[dragging=true]:transition-none data-[held=true]:z-10 data-[held=true]:shadow-lg data-[held=true]:inset-ring-2 data-[held=true]:inset-ring-primary-mark"
       >
         <button
           type="button"
@@ -181,6 +181,8 @@ function onPointerdown(event: PointerEvent, index: number) {
         </div>
       </li>
     </ul>
+    <!-- Seen by those who tap: the full instructions are for screen readers. -->
+    <p v-if="state.held" class="mt-2 mb-0 text-sm text-ink-muted" aria-hidden="true" data-part="hint">{{ text('hint', 'Press another handle to move the item there, or press Escape to cancel.') }}</p>
     <span :id="`${uid}-help`" class="sr-only">{{ text('instructions', 'Press Space to pick up. Use the arrow keys to move, Space to drop, Escape to cancel. Or press one handle, then another, to move the item there.') }}</span>
     <div class="sr-only" aria-live="assertive" aria-atomic="true" data-part="live">{{ live }}</div>
   </div>

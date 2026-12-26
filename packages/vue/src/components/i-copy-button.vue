@@ -6,7 +6,7 @@
   Docs: https://element.ispa.tech/components/copy-button
 -->
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 import { copyButtonRecipe, copyText, recipeClasses } from '@ispa-tech/element-core'
 import { useIspaConfig } from '../config'
 import { CLOSE_ICON } from '../icons'
@@ -38,6 +38,9 @@ const emit = defineEmits<{ (e: 'copy', text: string): void; (e: 'error'): void }
 const config = useIspaConfig()
 const state = ref<'idle' | 'copied' | 'failed'>('idle')
 let timer: ReturnType<typeof setTimeout> | null = null
+// The text to copy by hand, when the browser refused and nothing on the page holds it.
+const manual = ref('')
+const field = ref<HTMLTextAreaElement | null>(null)
 
 const labels = computed(() => ({
   idle: props.label || config.t('ispa.copy-button.copy', 'Copy'),
@@ -63,6 +66,7 @@ async function run() {
   const text = props.value || (props.target ? (document.querySelector(props.target)?.textContent ?? '') : '')
   const ok = await copyText(text)
   if (timer) clearTimeout(timer)
+  manual.value = ok || props.target ? '' : text
   if (ok) {
     state.value = 'copied'
     emit('copy', text)
@@ -71,7 +75,16 @@ async function run() {
     selectTarget()
     emit('error')
   }
-  timer = setTimeout(() => (state.value = 'idle'), props.timeout)
+  // The field stays until the visitor leaves it: a timer would take it away in the middle of a copy.
+  if (manual.value) {
+    await nextTick()
+    field.value?.focus()
+    field.value?.select()
+  } else timer = setTimeout(() => (state.value = 'idle'), props.timeout)
+}
+function leaveField() {
+  manual.value = ''
+  state.value = 'idle'
 }
 onBeforeUnmount(() => timer && clearTimeout(timer))
 </script>
@@ -86,8 +99,14 @@ onBeforeUnmount(() => timer && clearTimeout(timer))
           <svg :class="classes.parts['cross-icon']" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" :d="CLOSE_ICON" /></svg>
         </span>
       </template>
-      <slot>{{ current }}</slot>
+      <slot>
+        <span :class="classes.parts.label">
+          <span :class="classes.parts['label-text']">{{ current }}</span>
+          <span v-for="other in [labels.idle, labels.copied]" :key="other" :class="classes.parts.sizer" :data-text="other" aria-hidden="true" data-part="sizer" />
+        </span>
+      </slot>
     </IButton>
+    <textarea v-if="manual" ref="field" :class="classes.parts.field" :value="manual" :rows="Math.min(4, manual.split('\n').length)" :aria-label="labels.failed" readonly data-part="field" @blur="leaveField" />
     <span :class="classes.parts.live" role="status" aria-live="polite" data-part="live-region">{{ announcement }}</span>
   </span>
 </template>

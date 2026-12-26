@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { badgeRecipe, recipeClasses, recipeValue } from '@ispa-tech/element-core'
-import { computed } from 'vue'
+import { computed, useId } from 'vue'
 import { useIspaConfig } from '../config'
 
 defineOptions({ name: 'IBadge' })
@@ -30,6 +30,8 @@ const props = defineProps({
 const emit = defineEmits(['click', 'dismiss'])
 
 const config = useIspaConfig()
+const removeId = useId()
+const labelId = useId()
 
 // The new prop wins; the 0.x alias applies while `variant` is not given. Unknown values render as default (see `recipeValue`).
 const large = computed(() => recipeValue(badgeRecipe, 'size', props.size) === 'lg')
@@ -61,12 +63,16 @@ function remove(event: MouseEvent) {
     >
       <circle cx="4" cy="4" r="3" />
     </svg>
-    <slot />
+    <!-- `contents` changes no layout; it only gives the remove button the text to name. -->
+    <span v-if="canDismiss" :id="labelId" class="contents"><slot /></span>
+    <slot v-else />
     <button
       v-if="canDismiss"
+      :id="removeId"
       type="button"
       :class="classes.parts.remove"
       :aria-label="config.t('ispa.badge.remove', 'Remove')"
+      :aria-labelledby="`${removeId} ${labelId}`"
       @click="remove"
     >
       <svg :class="classes.parts['remove-icon']" stroke="currentColor" fill="none" viewBox="0 0 8 8" aria-hidden="true">

@@ -10,7 +10,7 @@ import { addDays, datePickerRecipe, formatDate, parseDate, pickerRecipe, recipeC
 import { computed, nextTick, ref, watch, type PropType } from 'vue'
 import { NATIVE_CONTROL_RESET } from '../control-size'
 import CalendarPanel from '../pickers/calendar-panel.vue'
-import { readDate, writeDate } from '../pickers/date-value'
+import { readDate, toStep, writeDate } from '../pickers/date-value'
 import PickerShell from '../pickers/picker-shell.vue'
 import { usePickerBase } from '../pickers/use-date-field'
 import TimePanel from '../pickers/time-panel.vue'
@@ -37,7 +37,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['update:modelValue', 'change', 'openChange', 'ok', 'focus', 'blur'])
 
-const { field, locale, weekStart, t, ready, rootAttrs, inputAttrs, blocked } = usePickerBase(() => props.disabledDate)
+const { field, locale, weekStart, t, ready, rootAttrs, inputAttrs, blocked, rejected } = usePickerBase(() => props.disabledDate)
 
 const timeConfig = computed(() => (props.showTime && props.picker === 'date' ? { format: 'HH:mm:ss', use12Hours: false, hourStep: 1, minuteStep: 1, secondStep: 1, ...(typeof props.showTime === 'object' ? props.showTime : {}) } : null))
 const DEFAULT_FORMAT: Record<string, string> = { date: 'YYYY-MM-DD', week: 'GGGG-[W]WW', month: 'YYYY-MM', quarter: 'YYYY-[Q]Q', year: 'YYYY' }
@@ -50,10 +50,20 @@ const isOpen = ref(false)
 const text = ref('')
 const draft = ref<Date | null>(null)
 const viewDate = ref(startOfDay(new Date()))
-watch([committed, displayFormat, locale], () => (text.value = committed.value ? formatDate(committed.value, displayFormat.value, locale.value) : ''), { immediate: true })
+// Typed text that was not taken stays in the field, with the reason, until it is edited or the value changes.
+const problem = ref('')
+const off = computed(() => props.disabled || field.disabled())
+watch(
+  [committed, displayFormat, locale],
+  ([now], [before]) => {
+    if (now?.getTime() !== before?.getTime()) problem.value = ''
+    if (!problem.value) text.value = now ? formatDate(now, displayFormat.value, locale.value) : ''
+  },
+  { immediate: true },
+)
 
 function setOpen(next: boolean) {
-  if (next === isOpen.value || (next && props.disabled)) return
+  if (next === isOpen.value || (next && off.value)) return
   isOpen.value = next
   if (next) {
     draft.value = committed.value
@@ -65,12 +75,20 @@ const close = () => {
   setOpen(false)
   void nextTick(() => input.value?.focus())
 }
-const leave = () => {
+// A press outside or Tab keeps a time that was chosen and not yet confirmed. Escape drops it.
+function dismiss() {
+  const date = draft.value
+  const untyped = text.value === (committed.value ? formatDate(committed.value, displayFormat.value, locale.value) : '')
+  if (isOpen.value && timeConfig.value && untyped && date && date.getTime() !== committed.value?.getTime() && !blocked(date)) commit(date)
   setOpen(false)
+}
+const leave = () => {
+  dismiss()
   input.value?.focus()
 }
 
 function commit(date: Date | null) {
+  problem.value = ''
   draft.value = date // text read while the panel is open: OK must not bring the old draft back
   const value = writeDate(date, props.modelValue, props.valueFormat, displayFormat.value, locale.value)
   emit('update:modelValue', value)
@@ -97,9 +115,10 @@ function confirm() {
   close()
 }
 function now() {
-  const date = new Date()
+  const time = timeConfig.value
+  const date = time ? toStep(new Date(), time, time.use12Hours || /a/i.test(time.format)) : new Date()
   if (blocked(date)) return
-  if (timeConfig.value) draft.value = date
+  if (time) draft.value = date
   else pick(date)
 }
 function usePreset(preset: Preset) {
@@ -109,19 +128,21 @@ function usePreset(preset: Preset) {
   close()
 }
 
-// Typing: Enter and leaving the field read the text; anything that does not fit goes back to the value.
+// Typing: Enter and leaving the field read the text; what does not fit stays, marked as invalid.
 function readText() {
   const raw = text.value.trim()
   // Emptied text clears the value (the keyboard and touch way to clear); without allowClear it goes back.
   if (raw === '' && props.allowClear) return commit(null)
   const date = raw === '' ? null : parseDate(raw, displayFormat.value)
-  if (date && !blocked(date) && (!committed.value || date.getTime() !== committed.value.getTime())) commit(date)
+  if (raw !== '' && (!date || blocked(date))) return void (problem.value = rejected(date, displayFormat.value))
+  problem.value = ''
+  if (date && (!committed.value || date.getTime() !== committed.value.getTime())) commit(date)
   text.value = committed.value ? formatDate(committed.value, displayFormat.value, locale.value) : ''
   // A controlled value that did not change leaves the text as typed: show the value again on the next tick.
   void nextTick(() => (text.value = committed.value ? formatDate(committed.value, displayFormat.value, locale.value) : ''))
 }
 function onKeydown(event: KeyboardEvent) {
-  if (props.disabled || event.isComposing) return
+  if (off.value || event.isComposing) return
   if (event.key === 'ArrowDown' && !event.altKey) {
     event.preventDefault()
     setOpen(true)
@@ -159,20 +180,21 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
   <PickerShell
     :open="isOpen"
     :size="size"
-    :status="state"
-    :disabled="disabled"
+    :status="problem ? 'error' : state"
+    :error-text="problem"
+    :disabled="off"
     :page-class="rootAttrs.class"
     :class="rootAttrs.class"
     :style="rootAttrs.style"
     :width="width"
-    :can-clear="allowClear && committed !== null && !disabled"
+    :can-clear="allowClear && committed !== null && !off"
     :clear-label="t('ispa.datepicker.clear', 'Clear')"
-    @update:open="setOpen"
+    @update:open="dismiss"
     @clear="clear"
     @escape="close"
     @leave="leave"
   >
-    <template #default="{ panelId }">
+    <template #default="{ panelId, errorId }">
       <input
         :id="field.id()"
         ref="input"
@@ -185,10 +207,12 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
         aria-haspopup="dialog"
         :aria-expanded="isOpen ? 'true' : 'false'"
         :aria-controls="panelId"
-        :aria-invalid="state === 'error' ? 'true' : undefined"
+        :aria-invalid="problem || state === 'error' ? 'true' : undefined"
+        :aria-describedby="problem ? field.describedBy($attrs['aria-describedby'], errorId) : inputAttrs['aria-describedby']"
         :placeholder="placeholder"
-        :disabled="disabled"
+        :disabled="off"
         data-part="input"
+        @input="problem = ''"
         @click="setOpen(true)"
         @keydown="onKeydown"
         @focus="emit('focus', $event)"

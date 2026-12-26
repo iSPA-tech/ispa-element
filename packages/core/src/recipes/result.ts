@@ -5,7 +5,8 @@ export const resultRecipe: Recipe = {
   root: 'flex flex-col items-center px-6 py-10 text-center',
   parts: {
     icon: { base: 'mb-4' },
-    'icon-svg': { base: 'block size-16' },
+    // A 24px icon at its intended weight, in a tinted circle.
+    'icon-svg': { base: 'block size-14 rounded-full p-4' },
     title: { base: 'm-0 text-2xl font-semibold text-ink', reset: 'text' },
     subtitle: { base: 'mt-2 max-w-prose text-sm text-ink-muted', reset: 'text' },
     extra: { base: 'mt-6 flex flex-wrap justify-center gap-2' },
@@ -14,10 +15,10 @@ export const resultRecipe: Recipe = {
   },
   variants: {
     status: {
-      success: { parts: { icon: 'text-success' } },
-      error: { parts: { icon: 'text-danger' } },
-      warning: { parts: { icon: 'text-warning' } },
-      info: { parts: { icon: 'text-info' } },
+      success: { parts: { icon: 'text-success-mark', 'icon-svg': 'bg-success-soft' } },
+      error: { parts: { icon: 'text-danger-mark', 'icon-svg': 'bg-danger-soft' } },
+      warning: { parts: { icon: 'text-warning-mark', 'icon-svg': 'bg-warning-soft' } },
+      info: { parts: { icon: 'text-info-mark', 'icon-svg': 'bg-info-soft' } },
     },
   },
   defaults: { status: 'info' },

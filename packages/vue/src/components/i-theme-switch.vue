@@ -85,9 +85,9 @@ onMounted(() => {
 onBeforeUnmount(() => stop.forEach((off) => off()))
 
 const RADIO =
-  'grid size-7 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-ink-muted transition-colors duration-fast ease-standard hover:text-ink aria-checked:bg-surface aria-checked:text-primary-ink aria-checked:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus motion-reduce:transition-none'
+  'grid size-7 pointer-coarse:size-9 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-ink-muted transition-colors duration-fast ease-standard hover:text-ink aria-checked:bg-surface aria-checked:text-primary-ink aria-checked:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus motion-reduce:transition-none'
 const TOGGLE =
-  'grid size-9 cursor-pointer place-items-center rounded-full border border-border bg-surface text-ink transition-colors duration-fast ease-standard hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none'
+  'grid size-9 pointer-coarse:size-11 cursor-pointer place-items-center rounded-full border border-border bg-surface text-ink transition-colors duration-fast ease-standard hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none'
 </script>
 
 <template>
@@ -103,7 +103,7 @@ const TOGGLE =
   >
     <svg class="size-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-part="icon"><path :d="ICONS[shown]" /></svg>
   </button>
-  <div v-else ref="root" role="radiogroup" :aria-label="label" class="i-theme-switch inline-flex h-9 items-center rounded-full bg-surface-sunken p-1 inset-ring inset-ring-border">
+  <div v-else ref="root" role="radiogroup" :aria-label="label" class="i-theme-switch inline-flex h-9 pointer-coarse:h-11 items-center rounded-full bg-surface-sunken p-1 inset-ring inset-ring-border">
     <button
       v-for="(option, index) in OPTIONS"
       :key="option.value"

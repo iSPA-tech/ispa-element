@@ -111,7 +111,7 @@ export type PointerSortOptions = {
 /**
  * Drag one item with a pointer. The handle captures the pointer, the item follows it through `translate`, the others
  * slide aside, and the drop happens on `pointerup`. Nothing is reordered here: `onEnd` reports where the item landed and
- * the caller moves the data or the element. There is no auto-scroll. Returns a function that cancels the drag, or null
+ * the caller moves the data or the element. Near the top or bottom edge of what scrolls the list, that box scrolls. Returns a function that cancels the drag, or null
  * when the press is not a drag start (a secondary mouse button).
  */
 export function startPointerSort(options: PointerSortOptions): (() => void) | null {
@@ -135,6 +135,27 @@ export function startPointerSort(options: PointerSortOptions): (() => void) | nu
   }
   item.dataset.dragging = 'true'
 
+  // The box that scrolls the list: the nearest scrolling ancestor, else the page.
+  let scroller: Element | null = list.parentElement
+  while (scroller && !(scroller.scrollHeight > scroller.clientHeight && /auto|scroll/.test(getComputedStyle(scroller).overflowY))) scroller = scroller.parentElement
+  const page = document.scrollingElement ?? document.documentElement
+  if (scroller === document.body || scroller === page) scroller = null
+  const box = scroller ?? page
+  const startScroll = box.scrollTop
+  let pointerY = startY
+  let frame = 0
+  const follow = () => apply(pointerY - startY + box.scrollTop - startScroll)
+  const autoScroll = () => {
+    const rect = scroller?.getBoundingClientRect()
+    const top = Math.max(rect?.top ?? 0, 0)
+    const bottom = Math.min(rect?.bottom ?? window.innerHeight, window.innerHeight)
+    const over = pointerY < top + 48 ? pointerY - (top + 48) : pointerY > bottom - 48 ? pointerY - (bottom - 48) : 0
+    const before = box.scrollTop
+    if (moved && over) box.scrollTop = before + Math.sign(over) * Math.min(Math.ceil(Math.abs(over) / 4), 12)
+    if (box.scrollTop !== startScroll) follow()
+    frame = requestAnimationFrame(autoScroll)
+  }
+
   const apply = (dy: number) => {
     item.style.translate = `0 ${dy}px`
     to = pointerTarget(from, mids[from]! + dy, mids)
@@ -147,11 +168,13 @@ export function startPointerSort(options: PointerSortOptions): (() => void) | nu
   const move = (e: PointerEvent) => {
     if (e.pointerId !== event.pointerId) return
     if (Math.abs(e.clientY - startY) > 4) moved = true
-    apply(e.clientY - startY)
+    pointerY = e.clientY
+    follow()
   }
   const finish = (commit: boolean) => {
     if (done) return
     done = true
+    cancelAnimationFrame(frame)
     handle.removeEventListener('pointercancel', cancel)
     handle.removeEventListener('lostpointercapture', cancel)
     document.removeEventListener('pointermove', move)
@@ -188,5 +211,6 @@ export function startPointerSort(options: PointerSortOptions): (() => void) | nu
   document.addEventListener('pointermove', move)
   document.addEventListener('pointerup', up)
   document.addEventListener('keydown', key, true)
+  frame = requestAnimationFrame(autoScroll)
   return cancel
 }

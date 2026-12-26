@@ -20,6 +20,10 @@ export type FormFieldContext = {
   labelId?: { value: string | undefined } | string
   /** The id of the message the item shows now. */
   messageId?: { value: string | undefined } | string
+  /** The id of the item's extra line. */
+  extraId?: { value: string | undefined } | string
+  /** The item is marked required. */
+  required?: { value: boolean } | boolean
 }
 
 export type FormField = {
@@ -33,7 +37,9 @@ export type FormField = {
   disabled(): boolean
   /** `aria-labelledby` of a control no `<label>` can name: the page's own name (`aria-label`, `aria-labelledby`) wins, else the item's label. */
   labelledBy(attrs?: Record<string, unknown>): string | undefined
-  /** `aria-describedby`: what is given (the page's own, a line of the control), then the item's message. */
+  /** The item is required: the control sets `aria-required`. */
+  required(): 'true' | undefined
+  /** `aria-describedby`: what is given (the page's own, a line of the control), then the item's message and extra line. */
   describedBy(...own: unknown[]): string | undefined
   /** For `@focusout` on the root: reports a blur when the focus leaves the whole control. */
   onFocusout(event: FocusEvent): void
@@ -58,7 +64,11 @@ export function useFormField(): FormField {
     invalid: () => (read(context?.status) === 'error' ? 'true' : undefined),
     disabled: () => form?.disabled.value === true,
     labelledBy: (attrs = {}) => (attrs['aria-labelledby'] as string | undefined) ?? (attrs['aria-label'] ? undefined : read(context?.labelId)),
-    describedBy: (...own) => [...own, read(context?.messageId)].filter(Boolean).join(' ') || undefined,
+    required: () => {
+      const value = context?.required
+      return (typeof value === 'object' ? value.value : value) ? 'true' : undefined
+    },
+    describedBy: (...own) => [...own, read(context?.messageId), read(context?.extraId)].filter(Boolean).join(' ') || undefined,
     onFocusout: (event) => {
       if (!(event.currentTarget as Element).contains(event.relatedTarget as Node | null)) context?.onFieldBlur()
     },

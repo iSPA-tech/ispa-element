@@ -53,7 +53,7 @@ word below it.
 - A target that is now, in the past or invalid shows the ended state at once, never a negative number or `NaN`: the boxes
   are replaced by the string `ispa.countdown.ended` in the same space, and `data-state` is `ended`.
 - `finish` fires once, when the time runs out while the page is open. The Blade view raises `ispa-countdown-finish` on
-  the root.
+  the root. In Vue the string `ispa.countdown.ended` is also said once in a polite status.
 - The server renders `--` in every box, so the boxes already have their final size and nothing moves when the script
   fills them. The numbers use `tabular-nums`.
 - The boxes are hidden from assistive technology (`aria-hidden`). A text only for screen readers says the time left in

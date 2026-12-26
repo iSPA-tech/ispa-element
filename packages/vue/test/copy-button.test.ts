@@ -99,3 +99,22 @@ describe('ICopyButton', () => {
     expectContract(ICopyButton, 'copy-button')
   })
 })
+
+describe('ICopyButton without a target', () => {
+  it('shows the value in a selected field when the browser refuses, until the field is left', async () => {
+    writeText.mockRejectedValue(new Error('denied'))
+    Object.defineProperty(document, 'execCommand', { value: vi.fn().mockReturnValue(false), configurable: true })
+    const w = mountCopy({ timeout: 100 })
+    await w.get('button').trigger('click')
+    await vi.advanceTimersByTimeAsync(500)
+    const field = w.get<HTMLTextAreaElement>('[data-part="field"]')
+    expect(field.element.value).toBe('sk_live_123')
+    expect(document.activeElement).toBe(field.element)
+    await field.trigger('blur')
+    expect(w.find('[data-part="field"]').exists()).toBe(false)
+  })
+
+  it('holds the width of the idle and copied words', () => {
+    expect(mountCopy().findAll('[data-part="sizer"]').map((s) => s.attributes('data-text'))).toEqual(['Copy', 'Copied'])
+  })
+})

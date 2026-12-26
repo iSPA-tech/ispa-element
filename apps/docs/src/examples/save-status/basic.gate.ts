@@ -14,7 +14,7 @@ export const gateActions: Array<(page: Page) => Promise<void>> = [
     await expect(row(page, 'saving').getByText('Saving…')).toBeVisible()
     await expect(row(page, 'saving').getByText('Saving…')).toHaveAttribute('aria-hidden', 'true')
     await expect(row(page, 'saving').getByRole('status')).toHaveText('')
-    await expect(row(page, 'saved').getByRole('status')).toHaveText('Saved 2 minutes ago')
+    await expect(row(page, 'saved').getByRole('status')).toHaveText('Saved')
     await expect(row(page, 'error').getByRole('status')).toHaveText('Could not save')
   },
   async (page) => {

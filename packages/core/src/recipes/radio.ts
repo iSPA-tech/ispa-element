@@ -5,19 +5,19 @@ import type { Recipe, RecipeState } from './types.ts'
 // width and the colour, because the compiled CSS cannot take one of them from another state.
 const DOT =
   'size-4 shrink-0 cursor-[inherit] appearance-none rounded-full bg-surface inset-ring inset-ring-border-strong transition-[box-shadow] duration-fast ease-standard ' +
-  'checked:inset-ring-[5px] checked:inset-ring-primary disabled:bg-surface-sunken disabled:checked:inset-ring-[5px] disabled:checked:inset-ring-border-strong motion-reduce:transition-none ' +
+  'checked:bg-white checked:inset-ring-[5px] checked:inset-ring-primary-mark disabled:bg-surface-sunken disabled:checked:inset-ring-[5px] disabled:checked:inset-ring-border-strong motion-reduce:transition-none ' +
   CHOICE_RESET
 // Said again for the focus, where many host themes give an input a shadow.
 const FOCUS_RING: RecipeState[] = [
   { part: 'input', selector: ':focus', styles: { '': 'inset-ring inset-ring-border-strong' } },
-  { part: 'input', selector: ':checked:focus', styles: { '': 'inset-ring-[5px] inset-ring-primary' } },
+  { part: 'input', selector: ':checked:focus', styles: { '': 'inset-ring-[5px] inset-ring-primary-mark' } },
 ]
 
 export const radioRecipe: Recipe = {
   block: 'ispa-radio',
   root: CHOICE_ROW,
   parts: {
-    input: { base: `${DOT} enabled:hover:inset-ring-primary enabled:checked:hover:inset-ring-[5px] enabled:checked:hover:inset-ring-primary expressive:ease-spring expressive:duration-base ${CHOICE_FOCUS}`, reset: 'input' },
+    input: { base: `${DOT} enabled:not-checked:hover:inset-ring-ink-faint/60 expressive:ease-spring expressive:duration-base ${CHOICE_FOCUS}`, reset: 'input' },
     label: { base: '' },
   },
   variants: {},
@@ -45,7 +45,7 @@ export const radioCardRecipe: Recipe = {
   block: 'ispa-radio-card',
   root:
     'flex cursor-pointer items-start gap-3 rounded-lg border border-border-strong bg-surface p-4 text-sm text-ink transition-[box-shadow,border-color] duration-fast ease-standard ' +
-    'hover:border-primary has-checked:border-primary has-checked:ring-2 has-checked:ring-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus ' +
+    'hover:border-ink-faint/60 has-checked:border-primary-mark has-checked:ring-2 has-checked:ring-primary-mark has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus ' +
     'has-disabled:cursor-not-allowed has-disabled:border-border-strong has-disabled:bg-surface-sunken has-disabled:text-ink-faint motion-reduce:transition-none',
   parts: {
     // The card shows the focus.
@@ -57,5 +57,7 @@ export const radioCardRecipe: Recipe = {
   },
   variants: {},
   defaults: {},
+  // A disabled card dims its description too, or it reads brighter than the title.
+  nested: [{ parent: ':has(:disabled)', part: 'description', apply: 'text-ink-faint', utility: '[:has(:disabled)>*>&]:text-ink-faint', deep: true }],
   states: FOCUS_RING,
 }

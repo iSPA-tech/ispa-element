@@ -34,7 +34,7 @@ const props = defineProps({
   filename: { type: String, default: 'event.ics' },
   /** Passed to the button. */
   variant: { type: String, default: 'default' },
-  size: { type: String, default: 'sm' },
+  size: { type: String, default: 'md' },
 })
 
 const config = useIspaConfig()
@@ -80,7 +80,7 @@ const afterLink = () => void setTimeout(() => (open.value = false))
             :key="link.id"
             role="menuitem"
             tabindex="-1"
-            class="flex min-h-11 items-center rounded px-3 hover:bg-surface-hover focus:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+            class="flex min-h-11 w-full items-center rounded-md px-3 hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus focus:bg-surface-hover"
             :href="link.href"
             :target="link.external ? '_blank' : undefined"
             :rel="link.external ? 'noopener' : undefined"

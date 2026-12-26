@@ -39,6 +39,8 @@ const total = ref(0)
 const playing = ref(false)
 const positions = ref(0)
 const status = ref('')
+// Arrows lie over the slides only when every slide is a picture with no text; over text they would hide it.
+const overlay = ref(false)
 // The visitor's pause outlives a rebuild (a slide added, a prop changed).
 let userPaused = false
 const endReached = ref(false)
@@ -62,6 +64,7 @@ function syncSlides() {
   if (!el) return
   const list = [...el.children] as HTMLElement[]
   list.forEach((slide, i) => slide.setAttribute('aria-label', text('slide', 'Slide {n} of {total}', { n: i + 1, total: list.length })))
+  overlay.value = list.length > 0 && list.every((slide) => !slide.textContent?.trim() && !!slide.querySelector('img, picture, video'))
   if (list.length !== total.value) {
     total.value = list.length
     build()
@@ -137,16 +140,20 @@ function togglePlay() {
 const paused = computed(() => !playing.value)
 
 const arrow =
-  'absolute top-1/2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-surface/90 text-ink inset-ring inset-ring-border-strong hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-40'
+  'grid size-9 shrink-0 place-items-center rounded-full bg-surface/90 text-ink inset-ring inset-ring-border-strong hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-40'
+const PREV = 'M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z'
+const NEXT = 'M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z'
+// Over a picture the arrow shares the grid cell of the strip, so it centres on the slide and not on the dots too.
+const over = 'relative self-center [grid-area:1/1] mx-2'
 </script>
 
 <template>
-  <div class="i-carousel relative" role="region" aria-roledescription="carousel" :aria-label="label || undefined">
+  <div class="i-carousel relative grid grid-cols-[minmax(0,1fr)]" role="region" aria-roledescription="carousel" :aria-label="label || undefined">
     <div
       ref="viewport"
       data-part="viewport"
       tabindex="0"
-      class="relative flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus [&::-webkit-scrollbar]:hidden"
+      class="relative flex snap-x snap-mandatory overflow-x-auto [grid-area:1/1] [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus [&::-webkit-scrollbar]:hidden"
       :class="widths"
       :style="aspect ? { '--carousel-aspect': aspect } : undefined"
       @keydown="onKey"
@@ -155,28 +162,40 @@ const arrow =
     </div>
     <span class="sr-only" :aria-live="autoplay && playing ? 'off' : 'polite'" aria-atomic="true" data-part="status">{{ status }}</span>
     <template v-if="hasControls">
-      <template v-if="arrows">
-        <button type="button" data-part="previous" :class="[arrow, 'left-2']" :aria-label="text('prev', 'Previous slide')" :disabled="atStart" @click="carousel?.prev()">
-          <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z" clip-rule="evenodd" /></svg>
+      <template v-if="arrows && overlay">
+        <button type="button" data-part="previous" :class="[arrow, over, 'justify-self-start']" :aria-label="text('prev', 'Previous slide')" :disabled="atStart" @click="carousel?.prev()">
+          <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" :d="PREV" clip-rule="evenodd" /></svg>
         </button>
-        <button type="button" data-part="next" :class="[arrow, 'right-2']" :aria-label="text('next', 'Next slide')" :disabled="atEnd" @click="carousel?.next()">
-          <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" /></svg>
+        <button type="button" data-part="next" :class="[arrow, over, 'justify-self-end']" :aria-label="text('next', 'Next slide')" :disabled="atEnd" @click="carousel?.next()">
+          <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" :d="NEXT" clip-rule="evenodd" /></svg>
         </button>
       </template>
-      <div v-if="dots || autoplay" class="mt-3 flex items-center justify-center gap-3">
-        <div v-if="dots" class="flex items-center gap-2">
+      <div v-if="dots || autoplay || (arrows && !overlay)" class="mt-3 flex flex-wrap items-center justify-center gap-3" data-part="controls">
+        <button v-if="arrows && !overlay" type="button" data-part="previous" :class="arrow" :aria-label="text('prev', 'Previous slide')" :disabled="atStart" @click="carousel?.prev()">
+          <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" :d="PREV" clip-rule="evenodd" /></svg>
+        </button>
+        <div v-if="dots" class="flex flex-wrap items-center justify-center">
           <button
             v-for="n in positions"
             :key="n"
             type="button"
             data-part="dot"
-            class="size-2.5 rounded-full bg-border-strong hover:bg-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus expressive:transition-transform expressive:duration-fast expressive:ease-spring"
-            :class="n - 1 === active ? 'scale-125 bg-primary hover:bg-primary' : ''"
+            class="group grid size-6 place-items-center rounded-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
             :aria-label="text('go', 'Go to slide {n}', { n })"
             :aria-current="n - 1 === active ? 'true' : undefined"
             @click="carousel?.goTo(n - 1)"
-          />
+          >
+            <!-- The active dot is a pill as well as coloured, so it does not rest on colour alone. -->
+            <span
+              class="h-2.5 rounded-full expressive:transition-[width] expressive:duration-fast expressive:ease-spring"
+              :class="n - 1 === active ? 'w-5 bg-primary-mark' : 'w-2.5 bg-border-strong group-hover:bg-ink-muted'"
+              aria-hidden="true"
+            />
+          </button>
         </div>
+        <button v-if="arrows && !overlay" type="button" data-part="next" :class="arrow" :aria-label="text('next', 'Next slide')" :disabled="atEnd" @click="carousel?.next()">
+          <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" :d="NEXT" clip-rule="evenodd" /></svg>
+        </button>
         <button
           v-if="autoplay"
           type="button"

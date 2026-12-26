@@ -67,6 +67,7 @@ const fmt = (key: string, fallback: string, vars: Record<string, string | number
   Object.entries(vars).reduce((text, [name, value]) => text.replace(`{${name}}`, String(value)), config.t(key, fallback))
 const liveText = ref('')
 const alertText = ref('')
+const rejectText = ref('')
 const announce = (kind: 'uploading' | 'done', file: UploadFile) => {
   liveText.value = kind === 'done' ? fmt('ispa.upload.done', '{name}: uploaded', { name: file.name }) : fmt('ispa.upload.uploading', '{name}: uploading', { name: file.name })
 }
@@ -131,17 +132,18 @@ function start(uid: string, name: string, blob: File) {
 
 async function addFiles(picked: File[]) {
   if (isDisabled.value) return
-  let incoming = picked.filter((f) => acceptsFile(f, props.accept))
-  // Files that `accept` turned away are never listed: the page hears of them to tell the person why.
+  const accepted = picked.filter((f) => acceptsFile(f, props.accept))
+  const room = props.maxCount === 1 ? 1 : props.maxCount ? Math.max(0, props.maxCount - files.value.length) : accepted.length
+  const incoming = accepted.slice(0, room)
+  // Refused files are never listed: the person reads why here, and the page hears of them with a reason for each.
   const rejected = picked.filter((f) => !incoming.includes(f))
-  if (rejected.length) emit('reject', rejected)
-  if (props.maxCount === 1) {
-    incoming = incoming.slice(0, 1)
-    if (incoming.length) {
-      for (const f of files.value) aborts.get(f.uid)?.()
-      setFiles([])
-    }
-  } else if (props.maxCount) incoming = incoming.slice(0, Math.max(0, props.maxCount - files.value.length))
+  const reasons = rejected.map((f) => (accepted.includes(f) ? 'count' : 'type'))
+  rejectText.value = rejected
+    .map((f, i) => (reasons[i] === 'type'
+      ? fmt('ispa.upload.rejected_type', '{name}: this file type is not accepted', { name: f.name })
+      : fmt('ispa.upload.rejected_count', '{name}: not added, the file limit is {max}', { name: f.name, max: props.maxCount! })))
+    .join('. ')
+  if (rejected.length) emit('reject', rejected, reasons)
   for (const file of incoming) {
     let blob = file
     let send = props.action !== ''
@@ -153,6 +155,11 @@ async function addFiles(picked: File[]) {
       } catch {
         continue // a rejected promise drops the file
       }
+    }
+    // The current file of a one-file upload goes only now, when the new one has passed its check.
+    if (props.maxCount === 1) {
+      for (const f of files.value) aborts.get(f.uid)?.()
+      setFiles([])
     }
     const item: UploadFile = { uid: newUid(), name: file.name, size: file.size, type: file.type, originFileObj: file, ...(send ? { status: 'uploading', percent: 0 } : {}) }
     const next = [...files.value, item]
@@ -238,8 +245,8 @@ defineExpose({ open })
     <div
       v-if="dragger"
       role="button"
-      class="flex w-full cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-border-strong bg-surface-sunken px-6 py-8 text-center text-sm text-ink outline-0 transition-colors duration-fast hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none data-[dragging=true]:border-primary data-[dragging=true]:bg-primary-soft"
-      :class="isDisabled ? 'cursor-not-allowed opacity-60 hover:border-border-strong' : null"
+      class="flex w-full cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-border-strong bg-surface-sunken px-6 py-8 text-center text-sm text-ink outline-0 transition-colors duration-fast hover:border-ink-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none data-[dragging=true]:border-primary data-[dragging=true]:bg-primary-soft"
+      :class="[isDisabled ? 'cursor-not-allowed opacity-50 hover:border-border-strong' : null, field.invalid() ? 'border-danger hover:border-danger' : null]"
       :tabindex="isDisabled ? undefined : 0"
       :aria-disabled="isDisabled ? 'true' : undefined"
       :data-dragging="dragging ? 'true' : undefined"
@@ -254,7 +261,7 @@ defineExpose({ open })
       @dragleave="dragging = false"
       @drop.prevent="onDrop"
     ><slot /></div>
-    <span v-else class="inline-block" data-part="trigger" @click="open"><slot /></span>
+    <span v-else class="inline-block rounded-md" :class="field.invalid() ? 'ring-1 ring-danger' : null" data-part="trigger" @click="open"><slot /></span>
 
     <ul v-if="showUploadList && files.length" class="m-0 mt-2 list-none space-y-1 p-0" :aria-label="config.t('ispa.upload.files', 'Files')" data-part="list">
       <li
@@ -274,7 +281,7 @@ defineExpose({ open })
           <span v-else class="block truncate" :class="file.status === 'error' ? 'text-danger-ink' : 'text-ink'" data-part="name">{{ file.name }}</span>
           <div
             v-if="file.status === 'uploading'"
-            class="mt-1 h-1 overflow-hidden rounded-full bg-border"
+            class="mt-1 h-1 overflow-hidden rounded-full bg-track"
             role="progressbar"
             :aria-label="file.name"
             aria-valuemin="0"
@@ -282,11 +289,11 @@ defineExpose({ open })
             :aria-valuenow="file.percent ?? 0"
             data-part="progress"
           >
-            <div class="h-full w-full -translate-x-(--upload-gap) rtl:translate-x-(--upload-gap) rounded-full bg-primary transition-[translate] duration-base motion-reduce:transition-none" :style="{ '--upload-gap': `${100 - Math.min(100, Math.max(0, file.percent ?? 0))}%` }" />
+            <div class="h-full w-full -translate-x-(--upload-gap) rtl:translate-x-(--upload-gap) rounded-full bg-primary-mark transition-[translate] duration-base motion-reduce:transition-none" :style="{ '--upload-gap': `${100 - Math.min(100, Math.max(0, file.percent ?? 0))}%` }" />
           </div>
           <div v-else-if="file.status === 'error'" class="text-xs text-danger-ink" data-part="status">{{ reason(file) }}</div>
         </div>
-        <svg v-if="file.status === 'done'" class="size-4 shrink-0 text-success" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9" /></svg>
+        <svg v-if="file.status === 'done'" class="size-4 shrink-0 text-success-mark" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9" /></svg>
         <button
           type="button"
           class="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-faint outline-0 hover:text-ink-muted focus-visible:outline-2 focus-visible:outline-focus"
@@ -298,6 +305,8 @@ defineExpose({ open })
         </button>
       </li>
     </ul>
+
+    <p v-if="rejectText" class="mt-1 text-xs text-danger-ink" role="alert" data-part="rejected">{{ rejectText }}</p>
 
     <!-- What happens to the files is told here, whether the list is shown or not. -->
     <div class="sr-only" role="status" aria-live="polite" data-part="live">{{ liveText }}</div>

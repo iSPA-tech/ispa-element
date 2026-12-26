@@ -46,7 +46,7 @@ ink text. An unknown variant renders as `default`. `accent` adds a left border i
 
 ## Visibility
 
-`modelValue` shows or hides the alert (`v-model`). The dismiss button hides it, then emits `update:modelValue`
+`modelValue` shows or hides the alert (`v-model`). The dismiss button hides it (the focus goes back to where it came from), then emits `update:modelValue`
 with `false` and `close` with the click event. The alert also hides itself when no `v-model` is bound.
 
 ## Content

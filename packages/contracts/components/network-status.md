@@ -29,7 +29,8 @@ Put it once in the layout of a page that saves data, such as an admin or a form.
 `offline` events and reads `navigator.onLine` when the page loads.
 
 - `placement`: `bottom` (default) or `top`. The bar is fixed, one line wide on a wide screen and the full width minus
-  16px on a narrow one. At the bottom it keeps clear of the device's safe area.
+  16px on a narrow one. At the bottom it keeps clear of the device's safe area,
+  a bottom banner and an action bar. While a modal dialog is open the notice lives inside it.
 - Online at load: nothing is visible and nothing is announced. The `role="status"` element is already in the page, so
   the first change is spoken.
 - Offline: the bar shows `ispa.network-status.offline` and `data-state` is `offline`. It stays until the connection

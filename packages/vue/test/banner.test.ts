@@ -123,4 +123,27 @@ describe('IBanner', () => {
   it('matches its contract', () => {
     expectContract(IBanner, 'banner')
   })
+
+  it('a consent notice has no close button unless the page asks for one', async () => {
+    expect((await mountBanner({ variant: 'consent' })).find('[data-part="close"]').exists()).toBe(false)
+    expect((await mountBanner({ variant: 'consent', dismissible: true })).find('[data-part="close"]').exists()).toBe(true)
+    expect((await mountBanner()).find('[data-part="close"]').exists()).toBe(true)
+  })
+
+  it('publishes its height for its edge and takes it back when dismissed', async () => {
+    const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.isConnected && !this.hidden ? 52 : 0
+    })
+    const style = document.documentElement.style
+    const w = await mountBanner()
+    expect(style.getPropertyValue('--ispa-banner-top')).toBe('52px')
+    await w.get('[data-part="close"]').trigger('click')
+    await Promise.resolve()
+    expect(style.getPropertyValue('--ispa-banner-top')).toBe('')
+    w.unmount()
+    const bottom = await mountBanner({ variant: 'consent' })
+    expect(style.getPropertyValue('--ispa-banner-bottom')).toBe('52px')
+    bottom.unmount()
+    height.mockRestore()
+  })
 })

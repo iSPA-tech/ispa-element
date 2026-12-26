@@ -1,6 +1,6 @@
 <!--
   What it does: A number with a title, formatted for the locale, with an optional prefix and suffix.
-  How to use it: props title, value, precision, prefix, suffix, valueStyle; slots title, prefix, suffix; events none.
+  How to use it: props title, value, precision, prefix, suffix, valueStyle, compact; slots title, prefix, suffix; events none.
   Footprint: fluid.
   Needs: count.
   Docs: https://element.ispa.tech/components/statistic
@@ -21,6 +21,8 @@ const props = defineProps({
   precision: { type: Number, default: undefined },
   prefix: { type: String, default: '' },
   suffix: { type: String, default: '' },
+  /** Shorten a number from one million up (see `count`). */
+  compact: { type: Boolean, default: false },
   /** Style of the value. */
   valueStyle: { type: Object as PropType<CSSProperties>, default: undefined },
 })
@@ -42,7 +44,7 @@ const format = computed<Intl.NumberFormatOptions>(() => (props.precision === und
     <div :class="classes.parts.value" :style="valueStyle" data-part="value">
       <span v-if="prefix || $slots.prefix" :class="classes.parts.prefix || undefined" data-part="prefix"><slot name="prefix">{{ prefix }}</slot></span>
       <!-- Counts to a new value when it changes; never on first render, and not under reduced motion. -->
-      <ICount v-if="numeric !== null" :value="numeric" :format="format" />
+      <ICount v-if="numeric !== null" :value="numeric" :format="format" :compact="compact" />
       <span v-else :class="classes.parts.text || undefined">{{ value }}</span>
       <span v-if="suffix || $slots.suffix" :class="classes.parts.suffix" data-part="suffix"><slot name="suffix">{{ suffix }}</slot></span>
     </div>

@@ -124,3 +124,21 @@ describe('IReadMore', () => {
     expectContract(IReadMore, 'read-more')
   })
 })
+
+describe('IReadMore focus', () => {
+  it('opens when the focus goes to a link below the cut', async () => {
+    layout(200, 60)
+    const w = mount(IReadMore, { slots: { default: '<a href="#a">shown</a><a href="#b">hidden</a>' }, attachTo: document.body, global: { plugins: [IspaElement] } })
+    await nextTick()
+    const rect = (bottom: number) => () => ({ bottom }) as DOMRect
+    const [shown, hidden] = w.findAll('a')
+    w.get('[data-part="body"]').element.getBoundingClientRect = rect(60)
+    shown!.element.getBoundingClientRect = rect(20)
+    hidden!.element.getBoundingClientRect = rect(120)
+    await shown!.trigger('focusin')
+    expect(w.attributes('data-state')).toBe('collapsed')
+    await hidden!.trigger('focusin')
+    expect(w.attributes('data-state')).toBe('expanded')
+    w.unmount()
+  })
+})

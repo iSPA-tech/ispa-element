@@ -10,7 +10,7 @@
     </section>
 
     <section class="space-y-2" aria-labelledby="band-four">
-      <h2 id="band-four" class="text-sm font-semibold">Four columns, three tiles</h2>
+      <h2 id="band-four" class="text-sm font-semibold">Four columns asked, three tiles: three are drawn</h2>
       <i-stat-strip :cols="4">
         <i-stat-tile label="Refund rate (lower is better)" :value="1.8" format="percent" :delta="-0.6" reverse />
         <i-stat-tile label="Email quota" :value="940" suffix="/ 1,000" :meter="94" tone="warning" />
@@ -30,7 +30,7 @@
     </section>
 
     <section class="space-y-2" aria-labelledby="band-six">
-      <h2 id="band-six" class="text-sm font-semibold">Six columns, five tiles</h2>
+      <h2 id="band-six" class="text-sm font-semibold">Six columns asked, five tiles: five are drawn</h2>
       <i-stat-strip :cols="6">
         <i-stat-tile label="Posts" :value="318" />
         <i-stat-tile label="Pages" :value="42" />

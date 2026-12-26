@@ -19,7 +19,7 @@ api:
 states: [closed, open, loading]
 keyboard:
   - { keys: [Enter, Space], action: 'on the trigger, open the confirmation' }
-  - { keys: [Enter], action: 'confirm, with the focus on OK when it opens' }
+  - { keys: [Enter], action: 'press the focused button; the focus starts on OK, or on Cancel when the action is destructive' }
   - { keys: [Escape], action: close and return the focus to the trigger }
   - { keys: [Tab], action: move between Cancel and OK; the focus stays inside }
 aria:
@@ -55,10 +55,11 @@ the trigger opens nothing. Use `confirm()` (the modal dialog) when the question 
 ## Behavior
 
 - The trigger keeps its place: no element is added around it.
-- When it opens, the focus moves to OK, so Enter confirms. Tab moves between Cancel and OK.
+- When it opens, the focus moves to OK, so Enter confirms; a destructive action (`okType` or `okButtonProps.danger`)
+  starts on Cancel. Tab moves between Cancel and OK.
 - Escape, Cancel and a click outside close it. Cancel emits `cancel`; Escape and a click outside only close.
 - OK emits `confirm`. When the listener returns a promise, OK shows a spinner until it settles, then the
-  popconfirm closes; a rejection is handled and it closes too.
+  popconfirm closes; when it rejects, the rejection is handled, the spinner stops and the popconfirm stays open.
 - When it closes, the focus returns to the trigger, unless it was closed by a press outside while the promise was pending:
   the person has moved on, and the focus stays where it is.
 - Inside a dialog Escape closes the popconfirm only, not the dialog.

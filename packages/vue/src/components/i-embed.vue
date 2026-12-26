@@ -1,13 +1,13 @@
 <!--
-  What it does: A video, a map or any page in a frame that keeps its box, with a poster and one button first for a video or a map, so nothing of a third party loads before the visitor asks.
-  How to use it: props src, title, ratio, height, facade, poster; slots none; events none.
+  What it does: A video, a map or any page in a frame that keeps its box, with a poster and one button first for a video or a map, so nothing of a third party loads before the visitor asks (unless the page sets a remote poster or youtubePoster).
+  How to use it: props src, title, ratio, height, facade, poster, youtubePoster; slots none; events none.
   Footprint: fluid, height set by ratio, or by height with ratio auto; the frame replaces the facade in the same box, so nothing shifts.
   Needs: none.
   Docs: https://element.ispa.tech/components/embed
 -->
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
-import { embedFrameSrc, mapSearchLink, parseEmbed, youtubePoster } from '@ispa-tech/element-core'
+import { embedFrameSrc, mapSearchLink, parseEmbed, youtubePoster as youtubeImage } from '@ispa-tech/element-core'
 import { useIspaConfig } from '../config'
 
 defineOptions({ name: 'IEmbed' })
@@ -23,8 +23,10 @@ const props = defineProps({
   height: { type: Number, default: 360 },
   /** Show a poster and one button first. On for a video and a map, off for any other page. */
   facade: { type: Boolean, default: undefined },
-  /** The image of the facade. A YouTube video has its own by default. */
+  /** The image of the facade. Without one the facade is a neutral panel. */
   poster: { type: String, default: '' },
+  /** Show the YouTube video's own picture when there is no `poster`. It is fetched from i.ytimg.com as soon as the facade is in view. */
+  youtubePoster: { type: Boolean, default: false },
 })
 
 const config = useIspaConfig()
@@ -57,7 +59,7 @@ const buttonLabel = computed(() => {
   return config.t(`ispa.embed.${key}`, fallback).replace('{title}', name.value)
 })
 const frameSrc = computed(() => embedFrameSrc(parsed.value, withFacade.value))
-const posterSrc = computed(() => props.poster || (kind.value === 'youtube' && parsed.value.id ? youtubePoster(parsed.value.id) : ''))
+const posterSrc = computed(() => props.poster || (props.youtubePoster && kind.value === 'youtube' && parsed.value.id ? youtubeImage(parsed.value.id) : ''))
 // The address the facade link opens without a script: the page of a map search when there is one, else the address given.
 const original = computed(() => (kind.value === 'map' ? mapSearchLink(parsed.value.src) || props.src : props.src.trim()))
 const mapLink = computed(() => (kind.value === 'map' ? mapSearchLink(parsed.value.src) : ''))
@@ -81,7 +83,7 @@ function onKeydown(event: KeyboardEvent) {
 
 <template>
   <div v-if="parsed.src" class="i-embed">
-    <div class="relative w-full overflow-hidden rounded-lg bg-surface-sunken" :class="boxClass" :style="boxStyle" data-part="box" :data-state="showFrame ? 'loaded' : 'facade'">
+    <div class="relative w-full overflow-hidden rounded-lg bg-surface-sunken inset-ring inset-ring-border" :class="boxClass" :style="boxStyle" data-part="box" :data-state="showFrame ? 'loaded' : 'facade'">
       <iframe
         v-if="showFrame"
         ref="frame"
@@ -106,7 +108,9 @@ function onKeydown(event: KeyboardEvent) {
         <img v-if="posterSrc" class="absolute inset-0 size-full object-cover" :src="posterSrc" alt="" loading="lazy" data-part="poster" />
         <span class="relative flex size-14 items-center justify-center rounded-full bg-ink/70 text-surface transition-transform duration-fast ease-standard motion-reduce:transition-none expressive:group-hover:scale-110" data-part="play-icon" aria-hidden="true">
           <svg v-if="kind === 'map'" class="size-7" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9.69 18.933l.003.001C9.89 19.02 10 19 10 19s.11.02.308-.066l.002-.001.006-.003.018-.008a5.741 5.741 0 00.281-.14c.186-.096.446-.24.757-.433.62-.384 1.445-.966 2.274-1.765C15.302 14.988 17 12.493 17 9A7 7 0 103 9c0 3.492 1.698 5.988 3.355 7.584a13.731 13.731 0 002.273 1.765 11.842 11.842 0 00.976.544l.062.029.018.008.006.003zM10 11.25a2.25 2.25 0 100-4.5 2.25 2.25 0 000 4.5z" clip-rule="evenodd" /></svg>
-          <svg v-else class="size-7" viewBox="0 0 20 20" fill="currentColor"><path d="M6.3 2.84A1.5 1.5 0 004 4.11v11.78a1.5 1.5 0 002.3 1.27l9.34-5.89a1.5 1.5 0 000-2.54L6.3 2.84z" /></svg>
+          <svg v-else-if="video" class="size-7" viewBox="0 0 20 20" fill="currentColor"><path d="M6.3 2.84A1.5 1.5 0 004 4.11v11.78a1.5 1.5 0 002.3 1.27l9.34-5.89a1.5 1.5 0 000-2.54L6.3 2.84z" /></svg>
+          <!-- A page is opened, not played. -->
+          <svg v-else class="size-7" viewBox="0 0 20 20" fill="currentColor" data-part="open-icon"><path d="M4.25 5.5a.75.75 0 00-.75.75v8.5c0 .414.336.75.75.75h8.5a.75.75 0 00.75-.75v-4a.75.75 0 011.5 0v4A2.25 2.25 0 0112.75 17h-8.5A2.25 2.25 0 012 14.75v-8.5A2.25 2.25 0 014.25 4h5a.75.75 0 010 1.5h-5z" /><path d="M6.194 12.753a.75.75 0 001.06.053L16.5 4.44v2.81a.75.75 0 001.5 0v-4.5a.75.75 0 00-.75-.75h-4.5a.75.75 0 000 1.5h2.553l-9.056 8.194a.75.75 0 00-.053 1.06z" /></svg>
         </span>
         <span class="relative max-w-full rounded-md bg-surface/90 px-2.5 py-1 text-center text-sm font-medium text-ink" data-part="label">{{ buttonLabel }}</span>
       </a>

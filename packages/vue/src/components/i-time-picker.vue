@@ -9,7 +9,7 @@
 import { formatDate, parseDate, pickerRecipe, recipeClasses, timePickerRecipe } from '@ispa-tech/element-core'
 import { computed, nextTick, ref, watch, type PropType } from 'vue'
 import { NATIVE_CONTROL_RESET } from '../control-size'
-import { readDate, writeDate } from '../pickers/date-value'
+import { readDate, toStep, writeDate } from '../pickers/date-value'
 import PickerShell from '../pickers/picker-shell.vue'
 import TimePanel from '../pickers/time-panel.vue'
 import { usePickerBase } from '../pickers/use-date-field'
@@ -33,7 +33,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['update:modelValue', 'change', 'openChange', 'ok', 'focus', 'blur'])
 
-const { field, locale, t, ready, rootAttrs, inputAttrs } = usePickerBase(() => null)
+const { field, locale, t, ready, rootAttrs, inputAttrs, rejected } = usePickerBase(() => null)
 
 const committed = computed(() => readDate(props.modelValue, props.valueFormat, props.format))
 const input = ref<HTMLInputElement | null>(null)
@@ -42,10 +42,20 @@ const isOpen = ref(false)
 const text = ref('')
 const draft = ref<Date | null>(null)
 const show = (d: Date | null) => (d ? formatDate(d, props.format, locale.value) : '')
-watch([committed, () => props.format, locale], () => (text.value = show(committed.value)), { immediate: true })
+// Typed text that was not taken stays in the field, with the reason, until it is edited or the value changes.
+const problem = ref('')
+const off = computed(() => props.disabled || field.disabled())
+watch(
+  [committed, () => props.format, locale],
+  ([now], [before]) => {
+    if (now?.getTime() !== before?.getTime()) problem.value = ''
+    if (!problem.value) text.value = show(now)
+  },
+  { immediate: true },
+)
 
 function setOpen(next: boolean) {
-  if (next === isOpen.value || (next && props.disabled)) return
+  if (next === isOpen.value || (next && off.value)) return
   isOpen.value = next
   if (next) draft.value = committed.value
   emit('openChange', next)
@@ -54,11 +64,18 @@ const close = () => {
   setOpen(false)
   void nextTick(() => input.value?.focus())
 }
-const leave = () => {
+// A press outside or Tab keeps a time that was chosen and not yet confirmed. Escape drops it.
+function dismiss() {
+  const date = draft.value
+  if (isOpen.value && !changedText() && date && date.getTime() !== committed.value?.getTime()) commit(date)
   setOpen(false)
+}
+const leave = () => {
+  dismiss()
   input.value?.focus()
 }
 function commit(date: Date | null) {
+  problem.value = ''
   draft.value = date // text read while the panel is open: OK must not bring the old draft back
   const value = writeDate(date, props.modelValue, props.valueFormat, props.format, locale.value)
   emit('update:modelValue', value)
@@ -79,13 +96,16 @@ function readText() {
     if (props.allowClear) commit(null)
   } else {
     const date = parseDate(raw, props.format)
-    if (date && date.getTime() !== committed.value?.getTime()) commit(date)
+    if (!date) return void (problem.value = rejected(null, props.format, 'timepicker'))
+    problem.value = ''
+    if (date.getTime() !== committed.value?.getTime()) commit(date)
   }
   void nextTick(() => (text.value = show(committed.value)))
 }
+const now = () => (draft.value = toStep(new Date(), props, props.use12Hours || /a/i.test(props.format)))
 const changedText = () => text.value.trim() !== show(committed.value)
 function onKeydown(event: KeyboardEvent) {
-  if (props.disabled || event.isComposing) return
+  if (off.value || event.isComposing) return
   if (event.key === 'ArrowDown' && !event.altKey) {
     event.preventDefault()
     setOpen(true)
@@ -119,22 +139,23 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
   <PickerShell
     :open="isOpen"
     :size="size"
-    :status="state"
-    :disabled="disabled"
+    :status="problem ? 'error' : state"
+    :error-text="problem"
+    :disabled="off"
     :page-class="rootAttrs.class"
     :class="rootAttrs.class"
     :style="rootAttrs.style"
     :width="WIDTH"
     icon="clock"
-    :can-clear="allowClear && committed !== null && !disabled"
+    :can-clear="allowClear && committed !== null && !off"
     :clear-label="t('ispa.timepicker.clear', 'Clear')"
     :panel-label="t('ispa.timepicker.panel', 'Time')"
-    @update:open="setOpen"
+    @update:open="dismiss"
     @clear="clear"
     @escape="close"
     @leave="leave"
   >
-    <template #default="{ panelId }">
+    <template #default="{ panelId, errorId }">
       <input
         :id="field.id()"
         ref="input"
@@ -147,10 +168,12 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
         aria-haspopup="dialog"
         :aria-expanded="isOpen ? 'true' : 'false'"
         :aria-controls="panelId"
-        :aria-invalid="state === 'error' ? 'true' : undefined"
+        :aria-invalid="problem || state === 'error' ? 'true' : undefined"
+        :aria-describedby="problem ? field.describedBy($attrs['aria-describedby'], errorId) : inputAttrs['aria-describedby']"
         :placeholder="placeholder"
-        :disabled="disabled"
+        :disabled="off"
         data-part="input"
+        @input="problem = ''"
         @click="setOpen(true)"
         @keydown="onKeydown"
         @focus="emit('focus', $event)"
@@ -162,7 +185,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
       <div v-if="ready" :class="look.body">
         <TimePanel ref="panel" :value="draft" :format="format" :use12-hours="use12Hours" :hour-step="hourStep" :minute-step="minuteStep" :second-step="secondStep" @change="draft = $event" />
         <div :class="look.footer" data-part="footer">
-          <button type="button" :class="look.now" data-part="now" @click="draft = new Date()">{{ t('ispa.timepicker.now', 'Now') }}</button>
+          <button type="button" :class="look.now" data-part="now" @click="now">{{ t('ispa.timepicker.now', 'Now') }}</button>
           <button type="button" :class="look.ok" :disabled="!draft" data-part="ok" @click="confirm">{{ t('ispa.datepicker.ok', 'OK') }}</button>
         </div>
       </div>

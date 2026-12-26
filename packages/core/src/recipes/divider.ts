@@ -17,8 +17,8 @@ export const dividerRecipe: Recipe = {
       upright: 'mx-2 inline-block h-[0.9em] border-0 border-l border-solid border-border align-middle',
       'upright-dashed': 'mx-2 inline-block h-[0.9em] border-0 border-l border-border align-middle border-dashed',
       // With text, the two lines are the pseudo-elements beside it.
-      labelled: 'my-4 flex items-center gap-4 text-base font-medium text-ink before:border-0 before:border-t before:border-solid before:border-border after:border-0 after:border-t after:border-solid after:border-border',
-      'labelled-dashed': 'my-4 flex items-center gap-4 text-base font-medium text-ink before:border-0 before:border-t before:border-border after:border-0 after:border-t after:border-border before:border-dashed after:border-dashed',
+      labelled: 'my-4 flex items-center gap-4 text-sm text-ink-muted before:border-0 before:border-t before:border-solid before:border-border after:border-0 after:border-t after:border-solid after:border-border',
+      'labelled-dashed': 'my-4 flex items-center gap-4 text-sm text-ink-muted before:border-0 before:border-t before:border-border after:border-0 after:border-t after:border-border before:border-dashed after:border-dashed',
     },
     // Where the text sits: the side next to it is short, the other takes the rest.
     orientation: {

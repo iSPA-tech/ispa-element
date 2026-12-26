@@ -311,7 +311,7 @@ describe('IDropdown', () => {
     const w = mountView(dropdown(), () => ({ onClick: vi.fn(), onOpen: vi.fn() }))
     await w.get('#t').trigger('click')
     await flushPromises()
-    for (const c of ['p-1', 'rounded-lg', 'shadow-lg', 'bg-surface']) expect(root().className, c).toContain(c)
+    for (const c of ['p-1', 'rounded-lg', 'shadow-md', 'bg-surface']) expect(root().className, c).toContain(c)
     items()[0]!.click()
     await flushPromises()
     expect(document.body.querySelector('[aria-current="true"]')).toBeNull()

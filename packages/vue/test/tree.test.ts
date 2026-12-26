@@ -246,4 +246,39 @@ describe('ITree', () => {
     await flip()
     expect(loadData).toHaveBeenCalledTimes(2)
   })
+
+  it('says a failed load on the node, and retry loads again', async () => {
+    let calls = 0
+    const data = reactive([{ key: 'p', title: 'Province', isLeaf: false }]) as Array<Record<string, unknown>>
+    const loadData = vi.fn(async () => {
+      if (++calls === 1) throw new Error('no')
+      data[0]!.children = [{ key: 'p1', title: 'District' }]
+    })
+    mountWith('<ITree :tree-data="data" :load-data="loadData" />', { data, loadData })
+    await click(item('p')!.querySelector('[data-part="switcher"]'))
+    expect(item('p')!.querySelector('[data-part="load-error"]')!.textContent).toContain('Could not load')
+    await click(item('p')!.querySelector('[data-part="retry"]'))
+    expect(loadData).toHaveBeenCalledTimes(2)
+    expect(keys()).toEqual(['p', 'p1'])
+    expect(item('p')!.querySelector('[data-part="load-error"]')).toBeNull()
+  })
+
+  it('says when it is empty, or shows the empty slot', () => {
+    mountWith('<ITree :tree-data="[]" />')
+    expect(document.body.querySelector('[data-part="empty"]')!.textContent!.trim()).toBe('No data')
+    mountWith('<ITree :tree-data="[]"><template #empty><b id="none">None</b></template></ITree>')
+    expect(document.getElementById('none')).not.toBeNull()
+  })
+
+  it('checks on the title when the tree is checkable and not selectable', async () => {
+    const w = mountWith('<ITree :tree-data="data" checkable :selectable="false" />')
+    await click(item('b')!.querySelector('[data-part="title"]'))
+    expect(item('b')!.getAttribute('aria-checked')).toBe('true')
+    expect(item('b')!.hasAttribute('aria-selected')).toBe(false)
+    expect(emitted(w, 'select')).toHaveLength(0)
+    await focus('b')
+    await press('Enter')
+    expect(item('b')!.getAttribute('aria-checked')).toBe('false')
+  })
 })
+

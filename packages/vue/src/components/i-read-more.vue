@@ -56,6 +56,17 @@ watch(() => props.lines, async () => {
   watcher?.check()
 })
 onBeforeUnmount(() => watcher?.stop())
+
+// A link below the cut must not take the focus out of sight: open the text when the focus goes there.
+function reveal(event: FocusEvent) {
+  const box = body.value
+  if (!box || expanded.value || !clamped.value) return
+  // The browser may have scrolled the hidden box to the link already.
+  if (box.scrollTop > 0 || (event.target as HTMLElement).getBoundingClientRect().bottom > box.getBoundingClientRect().bottom + 1) {
+    box.scrollTop = 0
+    expanded.value = true
+  }
+}
 </script>
 
 <template>
@@ -66,6 +77,7 @@ onBeforeUnmount(() => watcher?.stop())
       :class="classes.parts.body"
       :style="{ '--lines': String(lines) }"
       data-part="body"
+      @focusin="reveal"
     ><slot /></div>
     <div :class="classes.parts.row" :data-measured="measured" data-part="row">
       <button

@@ -46,7 +46,7 @@ export function readMenuItems(nodes: VNode[], isItem: (type: unknown) => boolean
 
 // Literal class names, so the Tailwind scanner finds them.
 export const MENU_ROOT: Record<MenuContext['look'], string> = {
-  dropdown: 'm-0 list-none rounded-lg bg-surface p-1 text-sm text-ink shadow-lg inset-ring inset-ring-border outline-none ' + GLASS,
+  dropdown: 'm-0 list-none rounded-lg bg-surface p-1 text-sm text-ink shadow-md inset-ring inset-ring-border outline-none ' + GLASS,
   standalone: 'm-0 list-none p-0 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
   inline: 'm-0 list-none p-0 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
 }

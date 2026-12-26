@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { safeHref } from '@ispa-tech/element-core'
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useIspaConfig } from '../config'
 
 defineOptions({ name: 'IPlanCompare' })
@@ -68,6 +68,17 @@ const rows = computed(() => {
   return out
 })
 
+// Below `sm` one plan is compared at a time, chosen here. Only once the script runs: without it every column stays
+// and the table scrolls sideways.
+const ready = ref(false)
+onMounted(() => (ready.value = true))
+const picked = ref<Plan['id'] | null>(null)
+const shownId = computed(() => (planList.value.find((plan) => plan.id === picked.value) ?? planList.value.find((plan) => plan.highlight) ?? planList.value[0])?.id)
+const column = (plan: Plan) => [plan.highlight ? 'bg-primary-soft' : '', ready.value && plan.id !== shownId.value ? 'max-sm:hidden' : '']
+function pick(event: Event) {
+  picked.value = planList.value[(event.target as HTMLSelectElement).selectedIndex]?.id ?? null
+}
+
 const tag = computed(() => props.locale || config.locale())
 const money = (value: number) => {
   try {
@@ -82,7 +93,11 @@ const money = (value: number) => {
 const isNumber = (n: unknown) => (typeof n === 'number' || (typeof n === 'string' && n.trim() !== '')) && Number.isFinite(Number(n))
 const finite = (n: unknown) => (isNumber(n) ? Number(n) : 0)
 const priceText = (plan: Plan) => (isNumber(plan.price) ? money(finite(plan.price)) : (plan.priceLabel ?? ''))
-const total = (plan: Plan) => (isNumber(plan.price) ? money(finite(plan.price) + finite(plan.seatPrice) * Math.max(1, finite(count.value))) : (plan.priceLabel ?? ''))
+const total = (plan: Plan) => (isNumber(plan.price) ? money(finite(plan.price) + finite(plan.seatPrice) * seatCount.value) : (plan.priceLabel ?? ''))
+const seatCount = computed(() => Math.max(1, finite(count.value)))
+const perSeat = (plan: Plan) =>
+  count.value !== null && isNumber(plan.price) && finite(plan.seatPrice) > 0 ? text('per-seat', '+ {price} per seat').replace('{price}', money(finite(plan.seatPrice))) : ''
+const forSeats = computed(() => (seatCount.value === 1 ? text('for-one-seat', 'for 1 seat') : text('for-seats', 'for {n} seats').replace('{n}', String(seatCount.value))))
 const isText = (value: Cell) => typeof value === 'string' || typeof value === 'number'
 
 function toggle(event: Event) {
@@ -97,32 +112,42 @@ function setSeats(event: Event) {
 }
 
 const name = computed(() => props.label || text('label', 'Compare plans'))
-const sticky = 'sticky left-0 z-1 bg-surface'
+const sticky = 'sticky left-0 z-(--z-sticky) bg-surface'
+// The look of a text field: a thin ring, neutral on hover, the focus colour with a soft halo on focus.
+const field = 'h-9 rounded-md bg-surface px-2 text-sm text-ink inset-ring inset-ring-border-strong outline-0 ring-focus/20 hover:inset-ring-ink-faint/60 focus-visible:inset-ring-focus focus-visible:ring-3'
+const cta = 'mt-3 inline-flex min-h-10 items-center rounded-md px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
 </script>
 
 <template>
   <div class="i-plan-compare grid grid-cols-[minmax(0,1fr)] gap-4 text-ink">
     <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-sm">
       <label class="inline-flex cursor-pointer items-center gap-2">
-        <input type="checkbox" class="size-4 rounded accent-primary" :checked="differences" @change="toggle" />
+        <input type="checkbox" class="size-4 rounded accent-primary-mark" :checked="differences" @change="toggle" />
         {{ text('differences', 'Show differences only') }}
       </label>
       <label v-if="count !== null" class="inline-flex items-center gap-2">
         {{ text('seats', 'Seats') }}
-        <input type="number" min="1" step="1" inputmode="numeric" class="h-9 w-24 rounded-md bg-surface px-2 text-sm text-ink inset-ring inset-ring-border-strong focus-visible:outline-2 focus-visible:outline-focus" :value="count" @input="setSeats" />
+        <input type="number" min="1" step="1" inputmode="numeric" :class="[field, 'w-24']" :value="count" @input="setSeats" />
+      </label>
+      <label v-if="planList.length > 1" class="flex w-full items-center gap-2 sm:hidden" data-part="picker">
+        {{ text('plan', 'Plan') }}
+        <select :class="[field, 'min-w-0 flex-1']" @change="pick">
+          <option v-for="plan in planList" :key="plan.id" :selected="plan.id === shownId">{{ plan.name }}</option>
+        </select>
       </label>
     </div>
-    <div role="region" tabindex="0" :aria-label="name" class="relative overflow-x-auto rounded-xl inset-ring inset-ring-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-      <table class="w-full min-w-[40rem] border-separate border-spacing-0 text-start text-sm">
+    <div role="region" tabindex="0" :aria-label="name" class="relative isolate overflow-x-auto rounded-xl bg-surface inset-ring inset-ring-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+      <table class="w-full sm:min-w-[40rem] border-separate border-spacing-0 text-start text-sm" :class="ready ? '' : 'min-w-[40rem]'">
         <thead>
           <tr>
-            <td :class="[sticky, 'w-48 min-w-40 border-b border-border p-4']"></td>
-            <th v-for="plan in planList" :key="plan.id" scope="col" class="min-w-36 border-b border-border p-4 text-start align-top font-normal" :class="plan.highlight ? 'bg-surface-sunken' : 'bg-surface'" :data-highlight="plan.highlight ? 'true' : undefined">
+            <td :class="[sticky, 'w-28 border-b border-border p-4 sm:w-48 sm:min-w-40']"></td>
+            <th v-for="plan in planList" :key="plan.id" scope="col" class="min-w-36 border-b border-border p-4 text-start align-top font-normal" :class="column(plan)" :data-highlight="plan.highlight ? 'true' : undefined">
               <p v-if="plan.highlight" class="m-0 mb-1 inline-block rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-on-primary" data-part="badge">{{ text('recommended', 'Recommended') }}</p>
               <p class="m-0 text-base font-semibold">{{ plan.name }}</p>
               <p class="m-0 mt-1" data-part="price"><span class="text-xl font-semibold tabular-nums">{{ priceText(plan) }}</span><span v-if="plan.period && isNumber(plan.price)" class="text-ink-muted">{{ plan.period }}</span></p>
+              <p v-if="perSeat(plan)" class="m-0 text-ink-muted" data-part="per-seat">{{ perSeat(plan) }}</p>
               <p v-if="plan.description" class="m-0 mt-1 text-ink-muted">{{ plan.description }}</p>
-              <a v-if="plan.ctaLabel && safeHref(plan.ctaHref)" :href="safeHref(plan.ctaHref)" class="mt-3 inline-block rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-on-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">{{ plan.ctaLabel }}</a>
+              <a v-if="plan.ctaLabel && safeHref(plan.ctaHref)" :href="safeHref(plan.ctaHref)" :class="[cta, plan.highlight ? 'bg-primary text-on-primary hover:bg-primary-hover' : 'bg-surface text-ink inset-ring inset-ring-border-strong hover:bg-surface-hover']">{{ plan.ctaLabel }}</a>
             </th>
           </tr>
         </thead>
@@ -133,14 +158,14 @@ const sticky = 'sticky left-0 z-1 bg-surface'
             </tr>
             <tr v-else data-part="row">
               <th scope="row" :class="[sticky, 'border-b border-border px-4 py-3 text-start font-normal text-ink']">{{ row.feature.label }}</th>
-              <td v-for="plan in planList" :key="plan.id" class="border-b border-border px-4 py-3" :class="plan.highlight ? 'bg-surface-sunken' : ''">
+              <td v-for="plan in planList" :key="plan.id" class="border-b border-border px-4 py-3" :class="column(plan)">
                 <template v-if="isText(cell(row.feature, plan))">{{ cell(row.feature, plan) }}</template>
                 <template v-else-if="cell(row.feature, plan) === true">
-                  <svg class="size-5 text-success" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" /></svg>
+                  <svg class="size-5 text-success-mark" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" /></svg>
                   <span class="sr-only">{{ text('included', 'Included') }}</span>
                 </template>
                 <template v-else>
-                  <span class="text-ink-faint" aria-hidden="true">—</span>
+                  <span :class="plan.highlight ? 'text-ink-muted' : 'text-ink-faint'" aria-hidden="true">—</span>
                   <span class="sr-only">{{ text('not-included', 'Not included') }}</span>
                 </template>
               </td>
@@ -149,8 +174,11 @@ const sticky = 'sticky left-0 z-1 bg-surface'
         </tbody>
         <tfoot v-if="count !== null">
           <tr>
-            <th scope="row" :class="[sticky, 'px-4 py-3 text-start font-semibold']">{{ text('total', 'Total') }}</th>
-            <td v-for="plan in planList" :key="plan.id" class="px-4 py-3 font-semibold tabular-nums" :class="plan.highlight ? 'bg-surface-sunken' : ''" data-part="total">{{ total(plan) }}</td>
+            <th scope="row" :class="[sticky, 'px-4 py-3 text-start font-semibold']">
+              {{ text('total', 'Total') }}
+              <span class="block font-normal text-ink-muted" data-part="for-seats">{{ forSeats }}</span>
+            </th>
+            <td v-for="plan in planList" :key="plan.id" class="px-4 py-3 font-semibold tabular-nums" :class="column(plan)" data-part="total">{{ total(plan) }}</td>
           </tr>
         </tfoot>
       </table>

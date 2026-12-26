@@ -42,10 +42,14 @@ describe('ISaveStatus', () => {
 
   it('saved with a time says how long ago, and refreshes once a minute', async () => {
     const w = mountIt({ state: 'saved', savedAt: new Date(NOW - 2 * 60_000).toISOString(), locale: 'en' })
-    expect(status(w).text()).toBe('Saved 2 minutes ago')
+    const time = () => w.get('[data-part="time"]').text()
+    expect(time()).toBe('Saved 2 minutes ago')
+    // The live region says "Saved" once; the ticking time is outside it.
+    expect(status(w).text()).toBe('Saved')
     vi.advanceTimersByTime(60_000)
     await nextTick()
-    expect(status(w).text()).toBe('Saved 3 minutes ago')
+    expect(time()).toBe('Saved 3 minutes ago')
+    expect(status(w).text()).toBe('Saved')
   })
 
   it('stops refreshing when it is no longer saved', async () => {

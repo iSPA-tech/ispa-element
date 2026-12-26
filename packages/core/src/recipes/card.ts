@@ -5,7 +5,7 @@ export const cardRecipe: Recipe = {
   root: 'rounded-lg bg-surface text-ink expressive:transition-transform expressive:duration-fast expressive:ease-smooth expressive:hover:-translate-y-0.5 depth:rounded-(--radius-card-x) depth:shadow-soft',
   parts: {
     head: { base: 'flex items-center border-b border-border' },
-    title: { base: 'min-w-0 flex-1 truncate font-semibold' },
+    title: { base: 'line-clamp-2 min-w-0 flex-1 py-1 font-semibold wrap-break-word' },
     extra: { base: 'ms-auto ps-4 text-sm font-normal' },
     body: { base: '' },
   },

@@ -54,7 +54,7 @@ notification.destroy()
 |---|---|
 | `message` | The title: a string or a VNode |
 | `description` | Text under the title: a string or a VNode (optional) |
-| `duration` | Seconds on screen, default 4.5; `0` or `null` keeps it until it is closed |
+| `duration` | Seconds on screen, default 4.5 (an error stays); `0` or `null` keeps it until it is closed |
 | `key` | A second call with the same key replaces the notification in place |
 | `placement` | `topRight` (default), `topLeft`, `top`, `bottomRight`, `bottomLeft`, `bottom` |
 | `btn` | An action under the description: a VNode, or a function that returns one |
@@ -64,7 +64,8 @@ notification.destroy()
 
 ## Behavior
 
-- At most eight show; a ninth removes the oldest.
+- At most eight show. A ninth removes the oldest timed one first, then the oldest one that stays; an error goes last.
+- On a touch screen a swipe to the right dismisses.
 - The timer stops while the pointer is over a notification or the focus is inside it, each on its own.
 - While a modal dialog is open the host lives inside the dialog on top (as a manual popover, so the dialog's box neither moves
   nor cuts it) and goes back when it closes. Everything outside an open modal dialog is covered and inert, so this is what

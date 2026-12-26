@@ -28,12 +28,12 @@ aria:
 motion:
   - { part: field, property: [box-shadow, background-color], duration: fast, curve: standard, reduced: changes state at once }
   - { part: preset, property: [box-shadow], duration: fast, curve: standard, reduced: changes state at once }
-footprint: { width: fluid, height: 'the control height of the size (28px sm, 32px base, 36px md), plus one row of 32px presets when given, plus one text line for the contrast' }
+footprint: { width: fluid, height: 'the control height of the size (24px xs, 28px sm, 32px base, 36px md, 40px lg), plus one row of 32px presets when given, plus one text line for the contrast' }
 strings:
   ispa.color-input.choose: Choose a color
   ispa.color-input.hex: Hex color code
   ispa.color-input.presets: Preset colors
-  ispa.color-input.invalid: Enter a color like #1a2b3c
+  ispa.color-input.invalid: 'Enter a color like #1a2b3c'
   ispa.color-input.contrast: Contrast {ratio}:1
   ispa.color-input.pass: Passes AA
   ispa.color-input.fail: Fails AA
@@ -71,7 +71,7 @@ For a setting that is a colour: a brand colour, a menu colour, a category colour
   "Contrast 8.88:1 · Passes AA". The line has an icon and words, so it never relies on colour alone, and it is a polite live
   region, so a screen reader hears it change. The ratio is rounded down to 2 decimals and the pass or fail is read from
   that number, so a colour just under a threshold (4.499:1) shows 4.49:1 and fails.
-- Sizes follow the control heights: `sm` 28px, `base` 32px, `md` 36px.
+- Sizes follow the control heights: `xs` 24px, `sm` 28px, `base` 32px, `md` 36px, `lg` 40px.
 
 ## Without script (Blade)
 

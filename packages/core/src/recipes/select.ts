@@ -16,7 +16,7 @@ const tone = (name: string): RecipeStyle => ({ parts: { field: `inset-ring ${FIE
 /** The field of a select. Either a native `select` lies in it (`native`), or a text input that filters a list of our own. */
 export const selectRecipe: Recipe = {
   block: 'ispa-select',
-  root: 'relative inline-flex min-w-[120px] items-stretch align-middle',
+  root: 'relative inline-flex min-w-[120px] items-stretch align-middle pointer-coarse:text-base',
   parts: {
     field: { base: `relative flex min-w-0 flex-1 cursor-pointer items-center gap-1 ${FIELD_FILL} ${FIELD_MOVE}` },
     native: {
@@ -31,19 +31,19 @@ export const selectRecipe: Recipe = {
       reset: 'input',
     },
     tag: { base: 'inline-flex h-6 max-w-full items-center gap-1 rounded-sm bg-surface-sunken pl-2 pr-1 text-xs text-ink' },
-    'tag-remove': { base: 'flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-ink-faint hover:text-ink', reset: 'button' },
+    'tag-remove': { base: 'flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-ink-muted hover:text-ink relative before:absolute before:-inset-1 pointer-coarse:before:-inset-3.5', reset: 'button' },
     'tag-icon': { base: 'size-3' },
     suffix: { base: 'pointer-events-none ml-auto flex size-4 shrink-0 items-center justify-center text-ink-faint' },
     arrow: { base: 'size-3.5 transition-transform duration-fast motion-reduce:transition-none' },
     spinner: { base: 'size-3 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none' },
     clear: {
-      base: 'pointer-events-auto relative hidden size-4 cursor-pointer items-center justify-center rounded-full text-ink-faint before:absolute before:-inset-1 hover:text-ink-muted [@media(hover:none)]:flex',
+      base: 'pointer-events-auto relative hidden size-4 cursor-pointer items-center justify-center rounded-full text-ink-faint before:absolute before:-inset-1 pointer-coarse:before:-inset-3.5 hover:text-ink-muted [@media(hover:none)]:flex',
       reset: 'button',
     },
     'clear-icon': { base: 'size-3.5' },
     list: {
       base:
-        'fixed top-0 left-0 z-2100 m-0 max-h-64 animate-fade-in overflow-y-auto not-data-placement:invisible rounded-lg border-0 bg-surface p-1 text-sm text-ink shadow-lg inset-ring inset-ring-border ' +
+        'fixed top-0 left-0 z-(--z-tip) m-0 max-h-64 animate-fade-in overflow-y-auto not-data-placement:invisible rounded-lg border-0 bg-surface p-1 text-sm text-ink shadow-lg inset-ring inset-ring-border ' +
         `${PANEL_POP} ${GLASS}`,
     },
     group: { base: 'flex h-8 items-center px-3 text-xs text-ink-faint' },
@@ -63,7 +63,8 @@ export const selectRecipe: Recipe = {
     many: { parts: { field: 'flex-wrap py-[3px]', control: 'min-h-6 min-w-10' } },
     faint: { parts: { value: 'text-ink-faint' } },
     fixed: { parts: { input: 'caret-transparent' } },
-    active: { parts: { option: 'bg-surface-sunken' } },
+    // The ring marks the row the keyboard is on: the fill alone is nearly invisible on the list.
+    active: { parts: { option: 'bg-surface-sunken inset-ring-2 inset-ring-focus' } },
     chosen: { parts: { option: 'bg-primary-soft font-semibold' } },
     off: { parts: { option: 'cursor-not-allowed text-ink-faint' } },
     child: { parts: { option: 'pl-6' } },

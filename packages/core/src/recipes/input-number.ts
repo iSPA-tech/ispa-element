@@ -11,15 +11,13 @@ const tone = (field: string): RecipeStyle => ({ parts: { field } })
 
 export const inputNumberRecipe: Recipe = {
   block: 'ispa-input-number',
-  root: 'inline-flex min-w-0 items-stretch align-middle',
+  root: 'inline-flex min-w-0 items-stretch align-middle pointer-coarse:text-base',
   parts: {
     'addon-before': { base: `-mr-px rounded-l-lg ${FIELD_ADDON}` },
     'addon-after': { base: `-ml-px rounded-r-lg ${FIELD_ADDON}` },
     field: {
       base:
-        'relative flex min-w-0 flex-1 items-center overflow-hidden transition-[box-shadow,background-color] duration-fast ease-standard motion-reduce:transition-none ' +
-        'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus ' +
-        'expressive:transition-[box-shadow,background-color,outline-width,outline-offset] expressive:duration-fast',
+        'relative flex min-w-0 flex-1 items-center overflow-hidden transition-[box-shadow,background-color] duration-fast ease-standard motion-reduce:transition-none has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-0',
     },
     input: {
       base: 'h-full min-w-0 flex-1 bg-transparent py-0 text-inherit outline-none placeholder:text-ink-faint disabled:cursor-not-allowed',
@@ -50,9 +48,9 @@ export const inputNumberRecipe: Recipe = {
     },
     // Ring, surface and text of the field. `disabled` is a tone of its own, so that no hover ring is left on it.
     tone: {
-      default: tone('bg-surface text-ink inset-ring inset-ring-border-strong hover:inset-ring-primary has-[:focus-visible]:inset-ring-primary'),
-      error: tone('bg-surface text-ink inset-ring inset-ring-danger'),
-      warning: tone('bg-surface text-ink inset-ring inset-ring-warning'),
+      default: tone('bg-surface text-ink inset-ring inset-ring-border-strong hover:inset-ring-ink-faint/60 has-[:focus-visible]:inset-ring-focus has-[:focus-visible]:outline-focus/20'),
+      error: tone('bg-surface text-ink inset-ring inset-ring-danger has-[:focus-visible]:inset-ring-danger has-[:focus-visible]:outline-danger/20'),
+      warning: tone('bg-surface text-ink inset-ring inset-ring-warning has-[:focus-visible]:inset-ring-warning has-[:focus-visible]:outline-warning/20'),
       disabled: tone('bg-surface-sunken text-ink-faint cursor-not-allowed inset-ring inset-ring-border-strong'),
     },
     look: {
@@ -77,6 +75,7 @@ export const inputNumberRecipe: Recipe = {
     // The browser's own arrows of `type="number"`.
     { part: 'input', selector: '[type="number"]', styles: { '': '[appearance:textfield]' } },
     { part: 'input', selector: '::-webkit-inner-spin-button', styles: { '': 'm-0 appearance-none' } },
+    { part: 'field', selector: ':has(> input[readonly])', styles: { '': 'bg-surface-sunken' } },
     { part: 'field', selector: ':has([aria-invalid="true"])', styles: { '': 'inset-ring inset-ring-danger' } },
     { part: 'field', selector: ':has(> input:disabled)', styles: { '': 'bg-surface-sunken text-ink-faint cursor-not-allowed inset-ring inset-ring-border-strong' } },
     { part: 'field', selector: ':has(> input:disabled) > .ispa-input-number__controls', styles: { '': 'hidden' } },

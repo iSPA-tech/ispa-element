@@ -1,7 +1,7 @@
 <!--
   What it does: One line of short news items that scrolls slowly and always has a pause button, or a strip that scrolls by hand when the visitor asks for less motion.
   How to use it: props items, title, autoplay, speed, duration, pauseOnHover; slots none; events none.
-  Footprint: fluid, height one text line; the loop never changes it.
+  Footprint: fluid, height one text line (below sm a title takes its own line above it); the loop never changes it.
   Needs: none.
   Docs: https://element.ispa.tech/components/ticker
 -->
@@ -89,14 +89,14 @@ const linkClass = 'rounded-sm text-ink hover:underline focus-visible:outline-2 f
 
 <template>
   <div
-    class="i-ticker group flex min-h-10 items-center gap-3 text-sm"
+    class="i-ticker group grid min-h-10 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 text-sm sm:flex"
     role="region"
     :aria-label="name"
     :data-loop="looping ? 'true' : 'false'"
     :data-paused="paused ? 'true' : 'false'"
     :data-hidden="hidden ? 'true' : 'false'"
   >
-    <span v-if="title" class="shrink-0 rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary-ink" data-part="title">{{ title }}</span>
+    <span v-if="title" class="col-span-full shrink-0 justify-self-start rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary-ink" data-part="title">{{ title }}</span>
     <div
       class="min-w-0 flex-1 overflow-x-auto [scrollbar-width:thin] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
       :class="autoplay ? 'motion-safe:group-data-[loop=true]:overflow-hidden' : ''"
@@ -111,10 +111,11 @@ const linkClass = 'rounded-sm text-ink hover:underline focus-visible:outline-2 f
             <span v-else class="text-ink">{{ item.label }}</span>
           </li>
         </ul>
-        <ul v-if="looping" data-part="copy" class="flex shrink-0 items-center motion-reduce:hidden" aria-hidden="true" inert>
+        <!-- Not inert: a headline of the copy is on screen too, so a press on its link has to work. -->
+        <ul v-if="looping" data-part="copy" class="flex shrink-0 items-center motion-reduce:hidden" aria-hidden="true">
           <li v-for="(item, index) in items" :key="index" :class="itemClass">
             <span v-if="item.meta" class="tabular-nums text-ink-muted">{{ item.meta }}</span>
-            <a v-if="safeHref(item.href)" :href="safeHref(item.href)" :class="linkClass">{{ item.label }}</a>
+            <a v-if="safeHref(item.href)" :href="safeHref(item.href)" :class="linkClass" tabindex="-1">{{ item.label }}</a>
             <span v-else class="text-ink">{{ item.label }}</span>
           </li>
         </ul>

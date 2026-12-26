@@ -13,7 +13,7 @@ export const editableTextRecipe: Recipe = {
     edit: { base: QUIET, reset: 'button' },
     row: { base: 'flex w-full items-center gap-1' },
     input: {
-      base: `min-h-9 w-0 min-w-0 flex-1 rounded-md bg-surface px-2 text-ink inset-ring inset-ring-border-strong ${FOCUS} read-only:bg-surface-sunken aria-invalid:inset-ring-danger`,
+      base: `min-h-9 w-0 min-w-0 flex-1 rounded-lg bg-surface px-2 text-ink inset-ring inset-ring-border-strong outline-focus/20 focus-visible:inset-ring-focus focus-visible:outline-3 focus-visible:outline-offset-0 read-only:bg-surface-sunken aria-invalid:inset-ring-danger aria-invalid:ring-danger/20 pointer-coarse:text-base`,
       reset: 'input',
     },
     save: { base: `${BUTTON} bg-primary text-on-primary hover:bg-primary-hover aria-disabled:cursor-default aria-disabled:hover:bg-primary`, reset: 'button' },

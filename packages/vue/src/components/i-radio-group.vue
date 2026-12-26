@@ -39,6 +39,7 @@ const { root: CARD, parts: CARD_PART } = recipeClasses(radioCardRecipe)
 
 const field = useFormField()
 const root = ref<HTMLElement | null>(null)
+const CARD_ERROR = 'not-has-checked:border-danger not-has-checked:hover:border-danger'
 const generated = useId()
 const items = computed(() => props.options.map(normalizeOption))
 const asButtons = computed(() => props.optionType === 'button')
@@ -58,6 +59,7 @@ provide(RADIO_GROUP, {
   value: () => props.modelValue,
   select,
   disabled: () => props.disabled,
+  invalid: () => field.invalid() === 'true',
   name: () => radioName.value,
   size: () => props.size,
   solid: () => props.buttonStyle === 'solid',
@@ -94,6 +96,7 @@ function onKeydown(event: KeyboardEvent) {
     role="radiogroup"
     :data-option-type="optionType"
     :aria-invalid="field.invalid()"
+    :aria-required="field.required()"
     v-bind="$attrs"
     :aria-labelledby="field.labelledBy($attrs)"
     :aria-describedby="field.describedBy($attrs['aria-describedby'])"
@@ -107,11 +110,11 @@ function onKeydown(event: KeyboardEvent) {
           v-for="item in items"
           :key="String(item.value)"
           class="i-radio-card"
-          :class="CARD"
+          :class="[CARD, field.invalid() ? CARD_ERROR : null]"
           data-part="card"
         >
           <input
-            :class="[CARD_PART.input, NATIVE_CONTROL_RESET]"
+            :class="[CARD_PART.input, NATIVE_CONTROL_RESET, field.invalid() ? 'not-checked:inset-ring-danger' : null]"
             type="radio"
             :name="radioName"
             :value="item.value"

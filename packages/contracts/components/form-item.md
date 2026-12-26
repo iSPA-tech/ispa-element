@@ -27,7 +27,7 @@ keyboard:
   - { keys: [Click], action: 'clicking the label focuses the control' }
 aria:
   role: group
-  attributes: [for, role=alert, aria-invalid, aria-labelledby, aria-describedby]
+  attributes: [for, aria-live, aria-invalid, aria-required, aria-labelledby, aria-describedby]
 motion: []
 footprint: { width: fluid, height: '62px vertical (22px label, 8px gap, 32px control), 32px horizontal; 24px bottom margin, which the message takes when there is one' }
 strings: {}
@@ -54,7 +54,8 @@ when the value changes, a blur when the focus leaves the whole control. A switch
 ## Name and message of the control
 
 - The label and the message each have an id. While a message shows, the control points at it with `aria-describedby`, after the
-  page's own `aria-describedby` and the control's own help line. A group (radio, checkbox, chip) carries it on its root.
+  page's own `aria-describedby` and the control's own help line. The `extra` line is described the same way. A required
+  item sets `aria-required` on the control (in a checkbox group, not on each box). A group (radio, checkbox, chip) carries it on its root.
 - A text control takes its name from the label's `for`. A control that a `<label>` cannot name takes the label with
   `aria-labelledby`: radio group, checkbox group, slider, rate, a checkbox with an empty slot, a switch without a `title`, the drop
   zone of an upload (the label, then the words in the zone) and the root of an upload with a button (`role="group"`). An
@@ -64,6 +65,11 @@ when the value changes, a blur when the focus leaves the whole control. A switch
 - In Blade an item cannot tell a rendered control its label. When the slot has no field with an id, the label is a `<span>` and the
   control column is `role="group"` with `aria-labelledby`; a click on that label does nothing. A switch without a name of its own
   gets a real `<label for>`. The root carries `data-field` with the dot name for the error summary.
+
+## Validation
+
+Without a `validateTrigger`, the rules run on blur, so no error shows at the first letter; once the item has shown a
+message they also run on change. A changed error text is said once through a polite live region.
 
 ## Options
 
@@ -77,4 +83,5 @@ when the value changes, a blur when the focus leaves the whole control. A switch
 
 The look: 14px label with a red `*` before it, a colon after it in the
 horizontal and inline layouts; the control row is at least 32px; the message is 12px/16px in a 24px line that
-takes the place of the item's 24px bottom margin, so fields below do not move; the extra line is 14px grey.
+takes the place of the item's 24px bottom margin, so fields below do not move; the extra line is 12px grey. A
+horizontal item stacks below 640px.

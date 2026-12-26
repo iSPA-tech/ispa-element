@@ -6,11 +6,11 @@ const tone = (name: string): RecipeStyle => ({ parts: { field: `inset-ring ${FIE
 /** `field` is the box with the native `textarea` in it; the count stands under it. */
 export const textareaRecipe: Recipe = {
   block: 'ispa-textarea',
-  root: 'relative block w-full min-w-0 text-sm',
+  root: 'relative block w-full min-w-0 text-sm pointer-coarse:text-base',
   parts: {
     field: { base: `block rounded-lg ${FIELD_FILL} ${FIELD_MOVE}` },
     input: {
-      base: `block w-full min-w-0 bg-transparent px-[11px] py-[5px] leading-[22px] text-inherit outline-none placeholder:text-ink-faint disabled:cursor-not-allowed ${NATIVE_CONTROL_RESET}`,
+      base: `block w-full min-w-0 bg-transparent px-[11px] py-[5px] leading-[22px] text-inherit outline-none placeholder:text-ink-faint disabled:cursor-not-allowed disabled:resize-none ${NATIVE_CONTROL_RESET}`,
       reset: 'input',
     },
     count: { base: 'mt-0.5 block text-right text-xs text-ink-faint tabular-nums' },
@@ -22,6 +22,7 @@ export const textareaRecipe: Recipe = {
   },
   defaults: { tone: 'default', height: 'drag' },
   states: [
+    { part: 'field', selector: ':has(> textarea[readonly])', styles: { '': 'bg-surface-sunken' } },
     { part: 'field', selector: ':has(> [aria-invalid="true"])', styles: { '': 'inset-ring inset-ring-danger' } },
     { part: 'field', selector: ':has(> :disabled)', styles: { '': 'bg-surface-sunken text-ink-faint cursor-not-allowed inset-ring inset-ring-border-strong' } },
   ],

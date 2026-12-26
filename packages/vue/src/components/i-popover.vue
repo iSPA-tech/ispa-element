@@ -20,8 +20,11 @@ const props = defineProps({
   /** The heading. The `title` slot overrides it. */
   title: { type: String, default: '' },
   placement: { type: String as PropType<Placement>, default: 'top' },
-  /** What opens it: `hover`, `click`, `focus`, one name or a list. */
-  trigger: { type: [String, Array] as PropType<string | string[]>, default: 'hover' },
+  /**
+   * What opens it: `hover`, `click`, `focus`, one name or a list. The default is `click`, which the keyboard and a finger
+   * can reach; opened by a click, the focus moves to the first control of the panel and returns when it closes.
+   */
+  trigger: { type: [String, Array] as PropType<string | string[]>, default: 'click' },
   /** Class for the floating panel. */
   overlayClassName: { type: String, default: '' },
   /** Styles for the panel, set with `important`. The outer and inner styles are one panel here. */
@@ -36,7 +39,7 @@ const classes = recipeClasses(popoverRecipe)
 const hasTitle = computed(() => Boolean(props.title || slots.title))
 
 // Footprint: padding 12px, radius 8px, a 600 title 8px above the content, 177px wide at least.
-const { shown, TriggerSlot, setPanel: floatPanel, stay, onPanelFocusout, closeSoon, floatTarget: target } = useFloatingPanel({
+const { shown, set, trigger, TriggerSlot, setPanel: floatPanel, stay, onPanelFocusout, closeSoon, floatTarget: target } = useFloatingPanel({
   props: {
     get modelValue() {
       return props.modelValue
@@ -46,7 +49,7 @@ const { shown, TriggerSlot, setPanel: floatPanel, stay, onPanelFocusout, closeSo
     },
   },
   triggers: () => triggerNames(props.trigger),
-  enterDelay: 0.1,
+  enterDelay: 0.15,
   leaveDelay: 0.1,
   offset: 8,
   haspopup: 'dialog',
@@ -54,7 +57,22 @@ const { shown, TriggerSlot, setPanel: floatPanel, stay, onPanelFocusout, closeSo
     emit('update:modelValue', open)
     emit('openChange', open)
   },
+  // The panel is at the end of the page, so Tab from the trigger would not reach it.
+  afterOpen: (how, panel) => {
+    if (how === 'click') panel.querySelector<HTMLElement>(TABBABLE)?.focus({ preventScroll: true })
+  },
 })
+
+const TABBABLE = 'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
+// Tab past either end goes back to the trigger and closes; going forward, the browser then moves on from the trigger.
+function onPanelKeydown(event: KeyboardEvent) {
+  if (event.key !== 'Tab' || !triggerNames(props.trigger).includes('click')) return
+  const stops = [...(panelEl.value?.querySelectorAll<HTMLElement>(TABBABLE) ?? [])]
+  if (document.activeElement !== stops[event.shiftKey ? 0 : stops.length - 1]) return
+  if (event.shiftKey) event.preventDefault()
+  trigger()?.focus()
+  set(false)
+}
 
 // The page's styles go on the panel with `important`; the outer and the inner style are one panel here.
 const panelEl = shallowRef<HTMLElement | null>(null)
@@ -83,6 +101,7 @@ watchPostEffect(() => {
       @mouseleave="closeSoon"
       @focusin="stay"
       @focusout="onPanelFocusout"
+      @keydown="onPanelKeydown"
     >
       <div v-if="hasTitle" :id="titleId" :class="classes.parts.title" data-part="title"><slot name="title">{{ title }}</slot></div>
       <div data-part="content"><slot name="content" /></div>

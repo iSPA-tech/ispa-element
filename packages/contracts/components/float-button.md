@@ -41,7 +41,8 @@ For the call, chat and email buttons that follow a visitor down the page. Put it
 - `group`: the buttons sit behind one main button named by `label` (`ispa.float-button.label`, or `ispa.float-button.close`
   while open) that has `aria-expanded` and `aria-controls`. Closed, the buttons are `inert`: out of the tab order and
   hidden from assistive technology. Escape closes the stack and returns the focus to the main button; so do a press outside
-  and the choice of a button. Use a group for more than three buttons.
+  and the choice of a button.
+  In an open group each button also shows its label beside it. Use a group for more than three buttons.
 - The stack is fixed at 16px from the edge and keeps clear of the device's safe area at the bottom
   (`env(safe-area-inset-bottom)`).
 - Together with `back-to-top`: the script sets `--ispa-float-offset-end` (or `-start`) on the page's root element to the

@@ -13,14 +13,14 @@ describe('IResult', () => {
       props: { status: 'success', title: 'Payment received', subTitle: 'Order 2041 is on its way.' },
       slots: { extra: '<button>Back to orders</button>', default: '<p>Receipt sent to you@example.com</p>' },
     })
-    expect(w.get('[data-part="icon"]').classes()).toContain('text-success')
+    expect(w.get('[data-part="icon"]').classes()).toContain('text-success-mark')
     expect(w.get('h2').text()).toBe('Payment received')
     expect(w.get('[data-part="subtitle"]').text()).toBe('Order 2041 is on its way.')
     expect(w.get('[data-part="extra"] button').text()).toBe('Back to orders')
     expect(w.get('[data-part="content"]').text()).toContain('Receipt sent')
     const tone = (status: string) => mount(IResult, { props: { status } }).get('[data-part="icon"]').classes().find((c) => c.startsWith('text-'))
     expect([tone('error'), tone('500'), tone('warning'), tone('404'), tone('403'), tone('info'), tone('unknown')]).toEqual([
-      'text-danger', 'text-danger', 'text-warning', 'text-warning', 'text-warning', 'text-info', 'text-info',
+      'text-danger-mark', 'text-danger-mark', 'text-warning-mark', 'text-warning-mark', 'text-warning-mark', 'text-info-mark', 'text-info-mark',
     ])
   })
 })
@@ -55,13 +55,13 @@ describe('IProgress', () => {
 
   it('takes its colour from the status, or from a token name', () => {
     const bar = (props: Record<string, unknown>) => mount(IProgress, { props, ...plugin }).get('[data-part="bar"]').classes().find((c) => c.startsWith('bg-'))
-    expect(bar({ percent: 30 })).toBe('bg-primary')
-    expect(bar({ percent: 100 })).toBe('bg-success')
-    expect(bar({ percent: 30, status: 'exception' })).toBe('bg-danger')
-    expect(bar({ percent: 30, status: 'success' })).toBe('bg-success')
-    expect(bar({ percent: 30, strokeColor: 'warning' })).toBe('bg-warning')
+    expect(bar({ percent: 30 })).toBe('bg-primary-mark')
+    expect(bar({ percent: 100 })).toBe('bg-success-mark')
+    expect(bar({ percent: 30, status: 'exception' })).toBe('bg-danger-mark')
+    expect(bar({ percent: 30, status: 'success' })).toBe('bg-success-mark')
+    expect(bar({ percent: 30, strokeColor: 'warning' })).toBe('bg-warning-mark')
     // A raw colour is not a token: the default colour is used.
-    expect(bar({ percent: 30, strokeColor: '#ff0000' })).toBe('bg-primary')
+    expect(bar({ percent: 30, strokeColor: '#ff0000' })).toBe('bg-primary-mark')
   })
 
   it('draws a circle with the same semantics', () => {
@@ -140,5 +140,14 @@ describe('0.x props on the phase 1 components', () => {
     await flushPromises()
     expect(w.find('[data-part="spinner"]').exists()).toBe(false)
     expect(w.get('[role="switch"]').attributes('aria-busy')).toBeUndefined()
+  })
+
+  describe('a failed progress', () => {
+    it('is told by an icon and in words, not by colour only', () => {
+      const w = mount(IProgress, { props: { percent: 40, status: 'exception' }, ...plugin })
+      expect(w.find('[data-part="failed"]').exists()).toBe(true)
+      expect(w.attributes('aria-valuetext')).toBe('40%, failed')
+      expect(mount(IProgress, { props: { percent: 40, strokeColor: 'danger' }, ...plugin }).attributes('aria-valuetext')).toBeUndefined()
+    })
   })
 })

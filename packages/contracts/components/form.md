@@ -112,8 +112,8 @@ visible field of that name, else the focusable part of the element with `data-fi
 
 Rules follow async-validator: `required`, `message`, `type`, `min`, `max`, `len`, `pattern`,
 `whitespace`, `enum`, `transform`, `validator(rule, value, callback)`, `warningOnly`
-and `trigger` (`change` or `blur`). A rule without `trigger` runs on the form's `validateTrigger`, `change` by
-default. `${label}` in a message is the item's label. A required rule without a message says
+and `trigger` (`change` or `blur`). A rule without `trigger` runs on the form's `validateTrigger`; by default
+on blur, and also on change once the item shows a message. `${label}` in a message is the item's label. A required rule without a message says
 `ispa.form.required` ("Please enter ${label}").
 
 A `validator` answers in one of three ways: it calls the callback (with nothing, a string or an Error), it returns a promise (the
@@ -128,7 +128,8 @@ Outside a form item, `validateValue` of the core takes the texts in `messages` a
 `labelSpacing` sets the space under the labels of the vertical layout: `default` 8px, `tight`
 4px (the admin's `.cms-form`), `none`. An item's own `labelSpacing` wins.
 
-`disabled` disables every native control inside through a `<fieldset>` with `display: contents`. A slider, a rate and the drop zone
+`disabled` disables every native control inside through a `<fieldset>` with `display: contents`; a field with its own
+box also takes the disabled look. A slider, a rate and the drop zone
 of an upload are not native controls: they read the state from the form.
 
 `Form.useForm(model, rules)` is exported for pages that keep a state object outside a form: `resetFields()` puts

@@ -12,6 +12,7 @@ api:
     title: { type: boolean, default: true }
     rows: { type: number }
     active: { type: boolean, default: true }
+    silent: { type: boolean, default: false }
   slots: [default]
   events: []
 states: [loading, loaded]
@@ -52,7 +53,8 @@ for, so the page does not jump when the content arrives. A button that is workin
 ## Accessibility
 
 The skeleton is a status region marked `aria-busy`, with the hidden text `ispa.skeleton.loading` ("Loading").
-The blocks are decorative.
+The blocks are decorative. With `silent` there is no status,
+no text and the whole skeleton is `aria-hidden`: for one of many skeletons whose parent announces the loading once.
 
 ## Reduced motion
 

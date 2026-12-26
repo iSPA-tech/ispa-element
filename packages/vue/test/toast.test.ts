@@ -30,13 +30,30 @@ describe('message and IToast', () => {
     const w = mountHost()
     await flushPromises()
     expect(texts(w)).toEqual(['Session expired'])
-    // Its three seconds start now.
-    vi.advanceTimersByTime(2999)
+    // An error stays until it is dismissed.
+    vi.advanceTimersByTime(60_000)
     await flushPromises()
     expect(texts(w)).toEqual(['Session expired'])
-    vi.advanceTimersByTime(1)
+  })
+
+  it('over the limit a timed message leaves before a sticky error', async () => {
+    const w = mountHost()
+    message.error('Failed')
+    for (let n = 1; n <= 5; n++) message.success(`Saved ${n}`)
     await flushPromises()
-    expect(toasts(w)).toHaveLength(0)
+    expect(texts(w)).toEqual(['Failed', 'Saved 2', 'Saved 3', 'Saved 4', 'Saved 5'])
+  })
+
+  it('publishes the height of the messages for the notification stacks', async () => {
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(80)
+    mountHost()
+    message.success('Saved')
+    await flushPromises()
+    expect(document.documentElement.style.getPropertyValue('--ispa-toast-block')).toBe('64px')
+    message.destroy()
+    await flushPromises()
+    expect(document.documentElement.style.getPropertyValue('--ispa-toast-block')).toBe('')
+    vi.restoreAllMocks()
   })
 
   it('message signature matches the 0.x one', async () => {
@@ -90,7 +107,7 @@ describe('message and IToast', () => {
     const third = vi.fn()
     const second = vi.fn()
     message.warning('Third', 1, third)
-    message.error('Second', second)
+    message.info('Second', second)
     vi.advanceTimersByTime(3000)
     await flushPromises()
     expect(third).toHaveBeenCalledOnce()

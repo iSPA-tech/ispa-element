@@ -85,3 +85,30 @@ export function scrollChipIntoStrip(strip: HTMLElement, chip: HTMLElement, behav
   const left = chipStripTarget(strip, chip)
   if (left !== null) strip.scrollTo({ left, behavior })
 }
+
+/**
+ * Keep `data-more` on a horizontal strip: `left`, `right` or `both` for the sides that hide content, absent when all of
+ * it shows. Call the returned `update` after the content changes; `stop` removes the listeners.
+ */
+export function watchStripFade(strip: HTMLElement): { update: () => void; stop: () => void } {
+  const update = () => {
+    const max = strip.scrollWidth - strip.clientWidth
+    // In a right-to-left strip `scrollLeft` runs from -max to 0.
+    const from = getComputedStyle(strip).direction === 'rtl' ? max + strip.scrollLeft : strip.scrollLeft
+    const left = max > 1 && from > 1
+    const right = max > 1 && max - from > 1
+    if (left || right) strip.setAttribute('data-more', left && right ? 'both' : left ? 'left' : 'right')
+    else strip.removeAttribute('data-more')
+  }
+  const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update)
+  resize?.observe(strip)
+  strip.addEventListener('scroll', update, { passive: true })
+  update()
+  return {
+    update,
+    stop: () => {
+      resize?.disconnect()
+      strip.removeEventListener('scroll', update)
+    },
+  }
+}

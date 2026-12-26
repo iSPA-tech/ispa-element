@@ -61,8 +61,9 @@ describe('confirm and IConfirm', () => {
     const ok = w.get('[data-part="ok"]')
     expect(ok.text()).toBe('Delete')
     expect(w.get('[data-part="cancel"]').text()).toBe('Keep')
-    // The focus starts on OK, so Enter confirms.
-    expect(document.activeElement).toBe(ok.element)
+    // A destructive action starts on Cancel, so a second Enter does not delete.
+    expect(document.activeElement).toBe(w.get('[data-part="cancel"]').element)
+    expect(document.body.style.overflow).toBe('hidden')
 
     await ok.trigger('click')
     expect(onOk).toHaveBeenCalledOnce()
@@ -198,7 +199,7 @@ describe('confirm and IConfirm', () => {
     expect(isOpen(w)).toBe(false)
 
     // Each kind has its own icon colour; Escape still closes and calls onCancel.
-    for (const [kind, tone] of [['info', 'text-info'], ['success', 'text-success'], ['error', 'text-danger'], ['warning', 'text-warning']] as const) {
+    for (const [kind, tone] of [['info', 'text-info-mark'], ['success', 'text-success-mark'], ['error', 'text-danger-mark'], ['warning', 'text-warning-mark']] as const) {
       const handle = Modal[kind]({ title: kind, onCancel })
       handles.push(handle)
       await flushPromises()

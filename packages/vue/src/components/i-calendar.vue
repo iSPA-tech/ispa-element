@@ -186,7 +186,7 @@ async function onKeydown(event: KeyboardEvent, date: string) {
                 :aria-label="dayLabel(date)"
                 :aria-pressed="chosen === date ? 'true' : 'false'"
                 :aria-current="date === todayDate ? 'date' : undefined"
-                class="inline-flex size-7 shrink-0 items-center justify-center self-center rounded-full text-sm text-ink after:absolute after:inset-0 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-pressed:inset-ring-2 aria-pressed:inset-ring-primary aria-pressed:font-semibold data-[today=true]:bg-primary data-[today=true]:font-semibold data-[today=true]:text-on-primary md:self-start"
+                class="inline-flex size-7 shrink-0 items-center justify-center self-center rounded-full text-sm text-ink after:absolute after:inset-0 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-pressed:inset-ring-2 aria-pressed:inset-ring-primary-mark aria-pressed:font-semibold aria-pressed:data-[today=true]:ring-2 aria-pressed:data-[today=true]:ring-primary-mark aria-pressed:data-[today=true]:ring-offset-2 aria-pressed:data-[today=true]:ring-offset-surface data-[today=true]:bg-primary data-[today=true]:font-semibold data-[today=true]:text-on-primary md:self-start"
                 :class="inMonth(date) ? '' : 'text-ink-muted'"
                 @click="pick(date)"
                 @keydown="onKeydown($event, date)"
@@ -205,7 +205,7 @@ async function onKeydown(event: KeyboardEvent, date: string) {
 
               <slot name="day" :date="date" :events="byDay[date] ?? []" :in-month="inMonth(date)" :is-today="date === todayDate">
                 <div v-if="byDay[date]" class="flex gap-0.5 md:hidden" aria-hidden="true" data-part="dots">
-                  <span v-for="(event, i) in (byDay[date] ?? []).slice(0, 3)" :key="i" class="size-1.5 rounded-full" :class="validHex(event.color) ? '' : 'bg-primary'" :style="dotStyle(event)" />
+                  <span v-for="(event, i) in (byDay[date] ?? []).slice(0, 3)" :key="i" class="size-1.5 rounded-full" :class="validHex(event.color) ? '' : 'bg-primary-mark'" :style="dotStyle(event)" />
                 </div>
                 <ul v-if="byDay[date]" class="relative z-10 m-0 hidden min-w-0 list-none gap-0.5 p-0 md:grid" data-part="events">
                   <li v-for="(event, i) in items(date)" :key="i" class="min-w-0">
@@ -227,9 +227,9 @@ async function onKeydown(event: KeyboardEvent, date: string) {
                       :class="hrefOf(event) || listening ? 'hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus' : ''"
                       @click="(hrefOf(event) || listening) && emit('event-click', event)"
                     >
-                      <span data-part="dot" class="size-2 shrink-0 rounded-full" :class="validHex(event.color) ? '' : 'bg-primary'" :style="dotStyle(event)" aria-hidden="true" />
-                      <time v-if="eventTime(event)" class="shrink-0 text-ink-muted">{{ eventTime(event) }}</time>
-                      <span data-part="event-title" class="min-w-0 truncate text-ink" :title="event.title">{{ event.title }}</span>
+                      <span data-part="dot" class="size-2 shrink-0 rounded-full" :class="validHex(event.color) ? '' : 'bg-primary-mark'" :style="dotStyle(event)" aria-hidden="true" />
+                      <span data-part="event-title" class="min-w-0 flex-1 truncate text-ink" :title="event.title">{{ event.title }}</span>
+                      <time v-if="eventTime(event)" class="min-w-0 shrink-[4] truncate text-ink-muted">{{ eventTime(event) }}</time>
                     </component>
                   </li>
                 </ul>
@@ -256,8 +256,8 @@ async function onKeydown(event: KeyboardEvent, date: string) {
                 :class="hrefOf(event) || listening ? 'hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus' : ''"
                 @click="(hrefOf(event) || listening) && emit('event-click', event)"
               >
-                <span data-part="dot" class="size-2 shrink-0 rounded-full" :class="validHex(event.color) ? '' : 'bg-primary'" :style="dotStyle(event)" aria-hidden="true" />
-                <time v-if="eventTime(event)" class="shrink-0 text-ink-muted">{{ eventTime(event) }}</time>
+                <span data-part="dot" class="size-2 shrink-0 rounded-full" :class="validHex(event.color) ? '' : 'bg-primary-mark'" :style="dotStyle(event)" aria-hidden="true" />
+                <time v-if="eventTime(event)" class="min-w-0 shrink-[4] truncate text-ink-muted">{{ eventTime(event) }}</time>
                 <span data-part="event-title" class="min-w-0 text-ink">{{ event.title }}</span>
               </component>
             </li>

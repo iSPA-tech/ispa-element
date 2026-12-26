@@ -22,7 +22,7 @@ describe('IRatingSummary', () => {
   it('draws five rows from 5 to 1 with pct custom properties', () => {
     const w = mountS()
     expect(rows(w)).toHaveLength(5)
-    expect(rows(w).map((r) => r.get('[data-part="label"]').text())).toEqual(['5 stars', '4 stars', '3 stars', '2 stars', '1 stars'])
+    expect(rows(w).map((r) => r.get('[data-part="label"]').text())).toEqual(['5 stars', '4 stars', '3 stars', '2 stars', '1 star'])
     expect(pct(w)[0]).toContain('--pct: 0.7')
     expect(pct(w)[1]).toContain('--pct: 0.2')
     expect(rows(w)[0]!.get('[data-part="row-count"]').text()).toBe('70')
@@ -30,9 +30,10 @@ describe('IRatingSummary', () => {
 
   it('count 0 gives pct 0 and no NaN', () => {
     const w = mountS({ average: 0, count: 0, distribution: {} })
-    expect(pct(w).every((s) => s.includes('--pct: 0'))).toBe(true)
     expect(w.html()).not.toContain('NaN')
-    expect(w.get('[data-part="average"]').text()).toBe('0.0')
+    expect(w.find('[data-part="average"]').exists()).toBe(false)
+    expect(rows(w)).toHaveLength(0)
+    expect(w.get('[data-part="empty"]').text()).toBe('No reviews yet')
   })
 
   it('a distribution above count clamps to 1', () => {
@@ -92,5 +93,18 @@ describe('IRatingSummary', () => {
   it('reads numeric text as its number', () => {
     const w = mountS({ distribution: { 5: '70', 4: 'x' } })
     expect(rows(w).slice(0, 2).map((r) => r.get('[data-part="row-count"]').text())).toEqual(['70', '0'])
+  })
+})
+
+describe('IRatingSummary rows and filter', () => {
+  it('has one row for each star of max', () => {
+    expect(rows(mountS({ max: 3 })).map((r) => r.get('[data-part="label"]').text())).toEqual(['3 stars', '2 stars', '1 star'])
+  })
+
+  it('marks the chosen filter row with a check', () => {
+    const w = mountS({ filterable: true, modelValue: 4 })
+    expect(w.findAll('[data-part="check"]')).toHaveLength(1)
+    expect(rows(w)[1]!.find('[data-part="check"]').exists()).toBe(true)
+    expect(rows(w)[1]!.classes()).toContain('aria-pressed:bg-primary-soft')
   })
 })

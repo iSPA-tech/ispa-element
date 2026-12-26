@@ -10,20 +10,19 @@ const FOCUS_CELL = 'outline-0 focus-visible:outline-2 focus-visible:outline-offs
 
 export const pickerRecipe: Recipe = {
   block: 'ispa-picker',
-  root: 'relative inline-flex min-w-0 items-center align-middle',
+  root: 'relative inline-flex min-w-0 items-center align-middle pointer-coarse:text-base',
   parts: {
     field: {
       base:
         `flex min-w-0 flex-1 items-center gap-1 bg-surface text-ink ${RING} transition-[box-shadow,background-color] duration-fast ease-standard motion-reduce:transition-none ` +
-        'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus ' +
-        'expressive:transition-[box-shadow,background-color,outline-width,outline-offset] expressive:duration-fast',
+        'has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-0',
     },
     input: {
       base: 'h-full min-w-0 flex-1 bg-transparent p-0 text-inherit outline-none placeholder:text-ink-faint disabled:cursor-not-allowed',
       reset: 'input',
     },
     suffix: { base: 'ml-auto flex size-4 shrink-0 items-center justify-center text-ink-faint' },
-    clear: { base: 'hidden size-4 cursor-pointer items-center justify-center rounded-full hover:text-ink-muted', reset: 'button' },
+    clear: { base: 'relative before:absolute before:-inset-1 pointer-coarse:before:-inset-3.5 hidden size-4 cursor-pointer items-center justify-center rounded-full hover:text-ink-muted [@media(hover:none)]:flex', reset: 'button' },
     'clear-icon': { base: 'size-3.5' },
     icon: { base: 'size-4' },
   },
@@ -44,9 +43,10 @@ export const pickerRecipe: Recipe = {
       'h-lg': { root: 'h-10', parts: { field: 'h-full' } },
     },
     tone: {
-      default: { parts: { field: '[--field-ring:var(--color-border-strong)] hover:[--field-ring:var(--color-primary)] has-[:focus-visible]:[--field-ring:var(--color-primary)]' } },
-      error: { parts: { field: '[--field-ring:var(--color-danger)]' } },
-      warning: { parts: { field: '[--field-ring:var(--color-warning)]' } },
+      // The same edge as `FIELD_TONE`: neutral on hover, the focus colour and its halo on focus.
+      default: { parts: { field: '[--field-ring:var(--color-border-strong)] has-[:focus-visible]:outline-focus/20 hover:[--field-ring:color-mix(in_oklab,var(--color-ink-faint)_60%,transparent)] has-[:focus-visible]:[--field-ring:var(--color-focus)]' } },
+      error: { parts: { field: '[--field-ring:var(--color-danger)] has-[:focus-visible]:outline-danger/20' } },
+      warning: { parts: { field: '[--field-ring:var(--color-warning)] has-[:focus-visible]:outline-warning/20' } },
     },
   },
   defaults: { size: 'base', height: 'h-base', tone: 'default' },
@@ -54,7 +54,8 @@ export const pickerRecipe: Recipe = {
     disabled: { parts: { field: 'bg-surface-sunken text-ink-faint cursor-not-allowed hover:[--field-ring:var(--color-border-strong)]' } },
     capped: 'max-w-full',
     // The clear button can be used: it takes the icon's place while the pointer is over the field (see `nested`).
-    clearable: '',
+    // A screen without hover shows the button all the time, so the icon steps aside.
+    clearable: { parts: { icon: '[@media(hover:none)]:hidden' } },
   },
   nested: [
     { parent: ':hover', part: 'clear', apply: '[@media(hover:hover)]:flex', utility: 'group-hover/picker:flex', deep: true },
@@ -70,7 +71,7 @@ export const pickerRecipe: Recipe = {
 export const pickerPanelRecipe: Recipe = {
   block: 'ispa-picker-panel',
   root:
-    'fixed top-0 left-0 z-2100 max-w-[calc(100vw-1rem)] animate-fade-in overflow-x-auto not-data-placement:invisible rounded-lg bg-surface text-sm text-ink shadow-lg ' +
+    'fixed top-0 left-0 z-(--z-tip) max-w-[calc(100vw-1rem)] animate-fade-in overflow-x-auto not-data-placement:invisible rounded-lg bg-surface text-sm text-ink shadow-lg ' +
     'inset-ring inset-ring-(--panel-ring) [--panel-ring:var(--color-border)] ' +
     `${PANEL_POP} ` +
     // The frosted surface, with the ring colour as a variable (see above).
@@ -81,7 +82,7 @@ export const pickerPanelRecipe: Recipe = {
   flags: { padded: 'p-3' },
 }
 
-const HEAD = 'flex size-8 cursor-pointer items-center justify-center rounded-md text-ink-muted outline-0 hover:bg-surface-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-focus'
+const HEAD = 'flex size-8 cursor-pointer items-center justify-center rounded-md text-ink-muted outline-0 hover:bg-surface-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
 
 export const pickerCalendarRecipe: Recipe = {
   block: 'ispa-picker-calendar',
@@ -95,7 +96,7 @@ export const pickerCalendarRecipe: Recipe = {
     chevron: { base: 'size-4' },
     title: { base: 'flex min-w-0 flex-1 basis-32 items-center justify-center @max-[16rem]:order-last @max-[16rem]:basis-full' },
     label: {
-      base: 'cursor-pointer rounded-md px-2 py-1 text-sm font-semibold text-ink outline-0 hover:text-primary-ink focus-visible:outline-2 focus-visible:outline-focus',
+      base: 'cursor-pointer rounded-md px-2 py-1 text-sm font-semibold text-ink outline-0 hover:text-primary-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
       reset: 'button',
     },
     decade: { base: 'px-2 py-1 text-sm font-semibold text-ink' },
@@ -131,7 +132,7 @@ export const pickerCellRecipe: Recipe = {
     disabled: 'cursor-not-allowed text-ink-faint opacity-50 hover:bg-transparent',
     'in-range': 'bg-primary-soft',
     selected: 'bg-primary text-on-primary hover:bg-primary-hover',
-    today: 'inset-ring inset-ring-primary',
+    today: 'inset-ring inset-ring-primary-mark',
   },
 }
 
@@ -152,7 +153,7 @@ export const pickerOptionRecipe: Recipe = {
   flags: { selected: 'bg-primary-soft font-semibold text-primary-ink' },
 }
 
-const BUTTON = 'min-h-7 cursor-pointer rounded-md px-2 text-sm outline-0 focus-visible:outline-2 focus-visible:outline-focus'
+const BUTTON = 'min-h-7 cursor-pointer rounded-md px-2 text-sm outline-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
 
 // What the date picker puts around the calendar: presets on the side and the footer under it.
 export const datePickerRecipe: Recipe = {

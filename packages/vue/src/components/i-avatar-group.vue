@@ -2,7 +2,7 @@
   What it does: A row of overlapping avatars for the people on a task, a team or a thread, with one "+N" chip for the rest.
   How to use it: props items, max, size, label; slots none; events none.
   Footprint: fluid, height the height of the chosen avatar size: 32px default, 24px small, 40px large.
-  Needs: avatar.
+  Needs: avatar, popover.
   Docs: https://element.ispa.tech/components/avatar-group
 -->
 <script setup lang="ts">
@@ -10,6 +10,7 @@ import { avatarGroupRecipe, recipeClasses } from '@ispa-tech/element-core'
 import { computed, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import IAvatar from './i-avatar.vue'
+import IPopover from './i-popover.vue'
 
 defineOptions({ name: 'IAvatarGroup' })
 
@@ -52,6 +53,16 @@ const initials = (name: string) =>
 <template>
   <div class="i-avatar-group" :class="classes.root" role="group" :aria-label="groupName">
     <IAvatar v-for="(person, index) in shown" :key="index" :src="person.src || ''" :alt="person.name" :size="size">{{ initials(person.name) }}</IAvatar>
-    <IAvatar v-if="hidden.length" :alt="moreName" :title="names" :size="size" data-part="more">+{{ hidden.length }}</IAvatar>
+    <!-- A button, so the other names can be read with the keyboard and by touch. -->
+    <IPopover v-if="hidden.length" trigger="click">
+      <button type="button" class="inline-flex shrink-0 cursor-pointer rounded-full border-0 bg-transparent p-0 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" :aria-label="moreName" :title="names" data-part="more">
+        <IAvatar :size="size" aria-hidden="true">+{{ hidden.length }}</IAvatar>
+      </button>
+      <template #content>
+        <ul class="m-0 list-none p-0" data-part="more-list">
+          <li v-for="(person, index) in hidden" :key="index">{{ person.name }}</li>
+        </ul>
+      </template>
+    </IPopover>
   </div>
 </template>

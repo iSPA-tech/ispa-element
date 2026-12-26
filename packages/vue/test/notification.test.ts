@@ -29,13 +29,10 @@ describe('notification and INotification', () => {
     const w = mountHost()
     await flushPromises()
     expect(titles(w)).toEqual(['Session expired'])
-    // Its 4.5 seconds start now.
-    vi.advanceTimersByTime(4499)
+    // An error stays until it is dismissed.
+    vi.advanceTimersByTime(60_000)
     await flushPromises()
-    expect(items(w)).toHaveLength(1)
-    vi.advanceTimersByTime(1)
-    await flushPromises()
-    expect(items(w)).toHaveLength(0)
+    expect(titles(w)).toEqual(['Session expired'])
   })
 
   it('key replaces in place', async () => {

@@ -120,7 +120,8 @@ describe('expressive floating layers', () => {
     expect(panel.className).toContain('expressive:animate-pop-in')
     expect(panel.className).toContain('expressive:[animation-duration:220ms]')
     expect(only(panel, /^animate-/)).toEqual([])
-    expect(document.querySelector('dialog.i-modal')!.className).toContain('expressive:open:[animation-duration:200ms]')
+    // The dark area fades with a transition, in and out, in both motion presets.
+    expect(document.querySelector('dialog.i-modal')!.className).toContain('starting:open:opacity-0')
   })
 
   it('drawer slides in from its side with or without the switch', async () => {

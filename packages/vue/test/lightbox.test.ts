@@ -168,4 +168,29 @@ describe('ILightbox', () => {
     // A picture in the address keeps its link, so the keyboard reaches it.
     expect(thumbs(w)[2]!.attributes('href')).toBe('data:image/png;base64,AA')
   })
+
+  it('a drag on a zoomed picture pans it and does not change it', async () => {
+    const w = mountBox({ modelValue: 0 })
+    await flushPromises()
+    await w.get('[data-part="zoom"]').trigger('click')
+    const stage = w.get('[data-part="stage"]')
+    stage.element.getBoundingClientRect = () => ({ left: 0, top: 0, width: 400, height: 300 }) as DOMRect
+    const fire = (type: string, clientX: number) => stage.element.dispatchEvent(new MouseEvent(type, { clientX, clientY: 0, bubbles: true }))
+    fire('pointerdown', 200)
+    fire('pointermove', 100)
+    fire('pointerup', 100)
+    await flushPromises()
+    const image = w.get('dialog img')
+    expect(image.attributes('src')).toBe('/a-full.jpg')
+    expect(image.attributes('style')).toContain('transform-origin: 75% 50%')
+  })
+
+  it('says that a picture could not be loaded', async () => {
+    const w = mountBox({ modelValue: 0 })
+    await flushPromises()
+    expect(w.find('[data-part="spinner"]').exists()).toBe(true)
+    await w.get('dialog img').trigger('error')
+    expect(w.find('[data-part="spinner"]').exists()).toBe(false)
+    expect(w.get('[data-part="error"]').text()).toBe('The picture could not be loaded')
+  })
 })

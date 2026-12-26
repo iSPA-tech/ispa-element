@@ -10,7 +10,7 @@ export type NotificationConfig = {
   /** The title. */
   message: ToastContent
   description?: ToastContent
-  /** Seconds on screen, default 4.5; 0 or null keeps the notification until it is closed. */
+  /** Seconds on screen, default 4.5 (an error stays); 0 or null keeps the notification until it is closed. */
   duration?: number | null
   /** A second call with the same key replaces the notification in place. */
   key?: string
@@ -59,7 +59,7 @@ const open =
       content: { type, title: config.message, description: config.description, placement: config.placement ?? 'topRight', btn: config.btn },
       // The queue's own variant only decides how the host announces it.
       variant: type === 'default' ? 'info' : type,
-      duration: config.duration === null ? 0 : (config.duration ?? DEFAULT_DURATION),
+      duration: config.duration === null ? 0 : (config.duration ?? (type === 'danger' ? 0 : DEFAULT_DURATION)),
       key: config.key,
       onClose: config.onClose,
     })

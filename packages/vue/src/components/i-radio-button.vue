@@ -33,10 +33,10 @@ const size = computed(() => controlSize(group?.size() ?? 'base'))
 const PADDING: Record<string, string> = { xs: 'px-2', sm: 'px-2.5', base: 'px-[15px]', md: 'px-4', lg: 'px-4' }
 const tone = computed(() => {
   if (isDisabled.value) return isChecked.value ? 'bg-surface-sunken text-ink-muted inset-ring-border-strong' : 'bg-surface-sunken text-ink-faint inset-ring-border-strong'
-  if (!isChecked.value) return 'bg-surface text-ink inset-ring-border-strong hover:text-primary-ink'
+  if (!isChecked.value) return `bg-surface text-ink ${group?.invalid() ? 'inset-ring-danger' : 'inset-ring-border-strong'} hover:text-primary-ink`
   // Solid fills the chosen segment; outline (the default) colours its edge and text. The chosen one sits on top,
   // so its edge is whole where the segments overlap by a pixel.
-  return group?.solid() ? 'z-10 bg-primary text-on-primary inset-ring-primary' : 'z-10 bg-surface text-primary-ink inset-ring-primary'
+  return group?.solid() ? 'z-10 bg-primary text-on-primary inset-ring-primary' : 'z-10 bg-surface text-primary-ink inset-ring-primary-mark'
 })
 
 function onChange(event: Event) {

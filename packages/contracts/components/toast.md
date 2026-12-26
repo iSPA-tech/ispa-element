@@ -49,14 +49,14 @@ Put one `<i-toast />` near the application root. It renders nothing until a mess
 ```ts
 import { message } from '@ispa-tech/element-vue'   // or: const message = useToast()
 
-message.success('Saved')                 // 3 seconds
+message.success('Saved')                 // 3 seconds; an error stays by default
 message.error('Could not save', 8)       // 8 seconds
 const close = message.loading('Uploading', 0)   // 0 keeps it until closed
 close()
 ```
 
-`message` has `success`, `error`, `warning`, `info` and `loading`, each `(content, duration = 3, onClose?)` with
-the duration in seconds, and each returns a function that closes that message. `onClose` is called when the
+`message` has `success`, `error`, `warning`, `info` and `loading`, each `(content, duration, onClose?)` with
+the duration in seconds (3 by default, 0 for `error`, which stays until dismissed), and each returns a function that closes that message. `onClose` is called when the
 message leaves; it may also be the second argument, or `onClose` in the object form. The object form works too:
 
 ```ts
@@ -88,7 +88,8 @@ when the host appears.
 
 ## Behaviour
 
-- At most five show; a sixth removes the oldest.
+- At most five show. A sixth removes the oldest timed message first, then the oldest one that stays; an error goes
+  last, and the new one stays.
 - The timer of a message stops while the pointer is over it or the focus is inside it, and continues with the
   time that was left. The two are independent (the pointer leaving does not restart it while the focus is inside), and a
   message replaced by key keeps them.

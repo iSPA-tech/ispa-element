@@ -13,7 +13,7 @@ aria:
   role: listitem
   attributes: []
 motion: []
-footprint: { width: fluid, min_width: 'rows have 12px of space above and below' }
+footprint: { width: fluid, min_width: 'rows have 12px of space above and below; under 640px the actions sit below the content' }
 strings: {}
 depends_on: []
 gate: [light, dark, 375px, reduced-motion, axe, no-console-errors]

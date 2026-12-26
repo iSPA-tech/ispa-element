@@ -131,8 +131,8 @@ describe('i-stat-tile', () => {
 
   it('stays neutral by default and marks only warning/danger with a dot', () => {
     expect(mountTile({ tone: 'success' }).find('[data-testid="stat-tile-dot"]').exists()).toBe(false)
-    expect(mountTile({ tone: 'warning' }).find('[data-testid="stat-tile-dot"]').classes()).toContain('bg-warning')
-    expect(mountTile({ tone: 'danger' }).find('[data-testid="stat-tile-dot"]').classes()).toContain('bg-danger')
+    expect(mountTile({ tone: 'warning' }).find('[data-testid="stat-tile-dot"]').classes()).toContain('bg-warning-mark')
+    expect(mountTile({ tone: 'danger' }).find('[data-testid="stat-tile-dot"]').classes()).toContain('bg-danger-mark')
     expect(mountTile({}).classes().join(' ')).not.toMatch(/border-l-/)
   })
 
@@ -254,7 +254,8 @@ describe('i-stat-tile', () => {
       expect(w.get('[data-testid="stat-tile-value-final"]').text()).toBe('₫192.9M')
       raf.step(160)
       await w.vm.$nextTick()
-      expect(value.findAll('span').map((x) => x.text())).toEqual(['192.9M', '₫'])
+      // en-US writes the symbol in front of the figure.
+      expect(value.findAll('span').slice(0, 2).map((x) => x.text())).toEqual(['₫', '192.9M'])
     })
 
     it('does not count under reduced motion, for text values or while loading', async () => {
@@ -322,15 +323,15 @@ describe('i-stat-tile', () => {
 })
 
 describe('i-stat-strip', () => {
-  const mountStrip = (props: Record<string, unknown> = {}) =>
+  const mountStrip = (props: Record<string, unknown> = {}, tiles = 6) =>
     mount(IStatStrip, {
       props,
-      slots: { default: () => [h(IStatTile, { label: 'A', value: 1 }), h(IStatTile, { label: 'B', value: 2 })] },
+      slots: { default: () => Array.from({ length: tiles }, (_, i) => h(IStatTile, { label: `T${i}`, value: i + 1 })) },
       global: { stubs: { IIcon: true } },
     })
 
   it('renders its tiles borderless, with hairlines', () => {
-    const w = mountStrip()
+    const w = mountStrip({}, 2)
     expect(w.attributes('data-testid')).toBe('stat-strip')
     const tiles = w.findAll('[data-testid="stat-tile"]')
     expect(tiles).toHaveLength(2)
@@ -370,5 +371,46 @@ describe('i-stat-strip', () => {
     const w = mount(IStatTile, { props: { label: 'x', value: 1, to: 'javascript:alert(1)' }, global: { plugins: [IspaElement] } })
     expect(w.element.tagName).toBe('A')
     expect(w.attributes('href')).toBeUndefined()
+  })
+})
+
+describe('i-stat-tile figures', () => {
+  it('draws the currency symbol on the side the locale writes it', () => {
+    const value = (locale: string, currency: string) => mountTile({ value: 1234, format: 'currency', currency }, locale).get('[data-testid="stat-tile-value"]').text()
+    expect(value('en-US', 'USD')).toBe('$1,234')
+    expect(value('vi-VN', 'VND').replace(/\s/g, '')).toBe('1.234₫')
+  })
+
+  it('reads the full number out and shows it on focus, not only in the title', () => {
+    const w = mountTile({ value: 192900000 })
+    expect(w.get('[data-testid="stat-tile-value-full"]').text()).toBe('192,900,000')
+    expect(w.get('[data-testid="stat-tile-value-exact"]').text()).toBe('192,900,000')
+    expect(w.get('[data-testid="stat-tile-value"]').attributes('tabindex')).toBe('0')
+    // A tile that is a button holds no second tab stop.
+    expect(mountTile({ value: 192900000, as: 'button' }).get('[data-testid="stat-tile-value"]').attributes('tabindex')).toBeUndefined()
+  })
+
+  it('shows at rest that a button or link tile can be pressed', () => {
+    expect(mountTile({ as: 'button' }).find('[data-testid="stat-tile-go"]').exists()).toBe(true)
+    expect(mountTile({ to: '/x' }).find('[data-testid="stat-tile-go"]').exists()).toBe(true)
+    expect(mountTile().find('[data-testid="stat-tile-go"]').exists()).toBe(false)
+  })
+
+  it('reserves a block for each part the props ask for while loading', () => {
+    const parts = ['delta', 'spark', 'meter', 'badge']
+    const found = (w: ReturnType<typeof mountTile>) => parts.filter((p) => w.find(`[data-testid="stat-tile-skeleton-${p}"]`).exists())
+    expect(found(mountTile({ loading: true, previous: 1, spark: [], meter: 40, badge: 'New' }))).toEqual(parts)
+    expect(found(mountTile({ loading: true }))).toEqual([])
+  })
+
+  it('reads error and processing as danger and info', () => {
+    expect(mountTile({ tone: 'error' }).find('[data-testid="stat-tile-dot"]').classes()).toContain('bg-danger-mark')
+    expect(mountTile({ tone: 'processing', badge: 'Sync' }).get('[data-testid="stat-tile-badge"]').classes()).toContain('bg-info-soft')
+  })
+
+  it('has as many columns as tiles when there are fewer tiles than asked', () => {
+    const mountFew = (tiles: number) => mount(IStatStrip, { props: { cols: 6 }, slots: { default: () => Array.from({ length: tiles }, (_, i) => h(IStatTile, { label: `T${i}`, value: i })) }, global: { stubs: { IIcon: true } } })
+    expect(mountFew(3).classes()).toContain('sm:grid-cols-3')
+    expect(mountFew(4).classes()).toContain('lg:grid-cols-4')
   })
 })

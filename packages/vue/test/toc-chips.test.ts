@@ -75,7 +75,7 @@ describe('IToc chips', () => {
   })
 
   it('sticky sticks the row to the top, only with chips', () => {
-    expect(mountToc({ sticky: true }).get('nav').classes()).toEqual(expect.arrayContaining(['sticky', 'top-0', 'bg-surface']))
+    expect(mountToc({ sticky: true }).get('nav').classes()).toEqual(expect.arrayContaining(['sticky', 'top-[calc(var(--ispa-banner-top,0px)+var(--ispa-header-offset,0px))]', 'bg-surface']))
     expect(mountToc({ sticky: false }).get('nav').classes()).not.toContain('sticky')
     expect(mountToc({ sticky: true, layout: 'list' }).get('nav').classes()).not.toContain('sticky')
   })
@@ -119,5 +119,19 @@ describe('IToc chips', () => {
 
   it('draws nothing with no items', () => {
     expect(mountToc({ items: [] }).find('nav').exists()).toBe(false)
+  })
+
+  it('says on which side of the row more chips are', async () => {
+    const w = mountToc()
+    await nextTick()
+    const row = w.get('[data-part="list"]').element as HTMLElement
+    Object.defineProperty(row, 'scrollWidth', { value: 600, configurable: true })
+    Object.defineProperty(row, 'clientWidth', { value: 300, configurable: true })
+    row.scrollLeft = 0
+    row.dispatchEvent(new Event('scroll'))
+    expect(row.getAttribute('data-more')).toBe('right')
+    row.scrollLeft = 300
+    row.dispatchEvent(new Event('scroll'))
+    expect(row.getAttribute('data-more')).toBe('left')
   })
 })

@@ -79,4 +79,10 @@ describe('IAppDownload', () => {
   it('matches its contract', () => {
     expectContract(IAppDownload, 'app-download')
   })
+
+  it('marks each store with a glyph and leads with the QR code on a wide screen', () => {
+    const w = mountIt({ qr: 'https://example.com/app' })
+    expect(w.findAll('a [data-part="glyph"]')).toHaveLength(2)
+    expect(w.get('[data-part="qr"]').classes()).toContain('md:order-first')
+  })
 })

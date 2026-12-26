@@ -425,7 +425,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
   <span
     ref="root"
     class="i-select group/select relative inline-flex min-w-0 align-middle in-[.ant-form-item]:w-full in-[.i-form-item]:w-full"
-    :class="[multiple ? MIN_HEIGHT[size] : CONTROL_HEIGHT[size], FIELD_TEXT[size], fieldWidth(rootAttrs.class, 'min-w-[120px] in-[.ant-form-item]:min-w-0 in-[.i-form-item]:min-w-0'), rootAttrs.class]"
+    :class="[multiple ? MIN_HEIGHT[size] : CONTROL_HEIGHT[size], FIELD_TEXT[size], fieldWidth(rootAttrs.class, 'min-w-[120px] in-[.ant-form-item]:min-w-0 in-[.i-form-item]:min-w-0'), 'pointer-coarse:text-base', rootAttrs.class]"
     :style="rootAttrs.style"
     :data-size="size"
     :data-open="isOpen ? '' : undefined"
@@ -450,7 +450,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
               v-if="!off"
               type="button"
               tabindex="-1"
-              class="flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-ink-faint hover:text-ink"
+              class="relative before:absolute before:-inset-1 pointer-coarse:before:-inset-3.5 flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-ink-muted hover:text-ink"
               :aria-label="config.t('ispa.select.remove', 'Remove')"
               data-part="tag-remove"
               @mousedown.prevent
@@ -508,7 +508,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
           v-else-if="canClear"
           type="button"
           tabindex="-1"
-          class="relative hidden size-4 cursor-pointer items-center justify-center rounded-full group-hover/select:flex before:absolute before:-inset-1 hover:text-ink-muted [@media(hover:none)]:flex"
+          class="relative hidden size-4 cursor-pointer items-center justify-center rounded-full group-hover/select:flex before:absolute before:-inset-1 pointer-coarse:before:-inset-3.5 hover:text-ink-muted [@media(hover:none)]:flex"
           :aria-label="config.t('ispa.select.clear', 'Clear')"
           data-part="clear"
           @mousedown.prevent
@@ -527,7 +527,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
         v-if="showPanel"
         :id="`${id}-list`"
         ref="panel"
-        class="i-select-list fixed top-0 left-0 z-2100 max-h-64 animate-fade-in overflow-y-auto not-data-placement:invisible rounded-lg bg-surface p-1 text-sm text-ink shadow-lg inset-ring inset-ring-border"
+        class="i-select-list fixed top-0 left-0 z-(--z-tip) max-h-64 animate-fade-in overflow-y-auto not-data-placement:invisible rounded-lg bg-surface p-1 text-sm text-ink shadow-lg inset-ring inset-ring-border"
         :class="[PANEL_POP, GLASS]"
         role="listbox"
         :aria-multiselectable="multiple ? 'true' : undefined"
@@ -552,7 +552,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
               :class="[
                 rich ? 'h-12' : 'h-8',
                 row.entry.disabled ? 'cursor-not-allowed text-ink-faint' : null,
-                row.index === active && !row.entry.disabled ? 'bg-surface-sunken' : null,
+                row.index === active && !row.entry.disabled ? 'bg-surface-sunken inset-ring-2 inset-ring-focus' : null,
                 isChosen(row.entry) ? 'bg-primary-soft font-semibold' : null,
                 row.entry.group ? 'pl-6' : null,
                 row.index < STAGGER_LIMIT ? OPTION_STAGGER : null,

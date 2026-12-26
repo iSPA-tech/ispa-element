@@ -22,7 +22,7 @@ aria:
   attributes: [aria-label, aria-hidden]
 motion:
   - { part: track, property: [translate], duration: 'var(--marquee-duration): one copy width at `speed` (60px a second) by default, or `duration` seconds', curve: linear, reduced: 'no loop; the line scrolls sideways by hand' }
-footprint: { width: fluid, height: 'one text line; the loop never changes it' }
+footprint: { width: fluid, height: 'one text line (below sm a title takes its own line above it); the loop never changes it' }
 strings:
   ispa.ticker.label: Latest news
   ispa.ticker.pause: Pause
@@ -45,7 +45,7 @@ The news line of a top bar: a dated headline or two on one row, replacing the ob
   twenty items moves no faster than a line of three. `duration` (seconds one loop takes) replaces that measure when it
   is above 0.
 - The track is written twice, as in `logo-marquee`. The second copy is added by the script, is `aria-hidden` and
-  `inert`, so a screen reader and the Tab key meet each item once. The server HTML holds the first copy only, on one
+  its links leave the tab order (a press on them still works), so a screen reader and the Tab key meet each item once. The server HTML holds the first copy only, on one
   line that scrolls by hand and takes focus; it is clipped and leaves the tab order when the loop starts.
 - Items may arrive after mount: the loop starts when the first one does. Whenever the line does not loop it scrolls by
   hand.

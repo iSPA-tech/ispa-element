@@ -48,8 +48,10 @@ the page for search engines. Put a `carousel-item` around each slide.
   from the large one (half in between). Under the small breakpoint one slide shows.
 - `modelValue` (the active slide, 0-based) works with `v-model`; `change` fires with the new index.
 - `loop` wraps the arrows and Home/End at the ends. `arrows` and `dots` hide those controls.
+- Arrows lie over the slides only when every slide is a picture with no text; otherwise they sit with the dots under
+  the strip. The current dot is wider as well as coloured.
 - `autoplay` is off by default. When on, a pause button is always shown. The carousel stops while the pointer or
-  focus is inside it and while the tab is hidden. It never starts under reduced motion, and when reduced motion is
+  focus is inside it (not on the pause button) and while the tab is hidden. It never starts under reduced motion, and when reduced motion is
   turned on after the start it holds the slide still until the setting is turned off. `interval` is in
   milliseconds, 500 at least. A visitor's pause stays when slides or these props change.
 - A change of slide is said as "Slide n of N" by a visually hidden polite line, and not while autoplay runs. The pause

@@ -7,7 +7,7 @@ export type ToastContent = string | VNode
 /** A text button on a message: `onClick` runs in code, `event` is dispatched on `window`. See the toast contract. */
 export type MessageAction = ToastAction
 export type MessageConfig = { content: ToastContent; duration?: number; key?: string; onClose?: () => void; action?: MessageAction }
-/** `(content, duration = 3, onClose?)`; `onClose` may also be the second argument, as in 0.x. */
+/** `(content, duration = 3 (0 for `error`), onClose?)`; `onClose` may also be the second argument, as in 0.x. */
 export type MessageMethod = (content: ToastContent | MessageConfig, duration?: number | (() => void), onClose?: () => void) => () => void
 export type MessageApi = {
   success: MessageMethod
@@ -38,15 +38,16 @@ const open =
   (content, duration, onClose) => {
     // `message.success(content, onClose)`: the second argument is the callback and the duration is the default.
     const callback = typeof duration === 'function' ? duration : onClose
-    const seconds = typeof duration === 'number' ? duration : 3
+    // An error stays until it is dismissed: it must not be gone before it is read.
+    const seconds = typeof duration === 'number' ? duration : variant === 'danger' ? 0 : 3
     const config: MessageConfig = isConfig(content) ? content : { content }
     const id = toastQueue().push({ content: config.content, variant, duration: config.duration ?? seconds, key: config.key, onClose: config.onClose ?? callback, action: config.action })
     return () => toastQueue().dismiss(id)
   }
 
 /**
- * Raise a toast from anywhere. Same call signatures as the 0.x `message`: `(content, duration = 3, onClose?)`
- * with the duration in seconds (0 keeps the message), or `({ content, duration, key, onClose })`. Each call returns a
+ * Raise a toast from anywhere. Same call signatures as the 0.x `message`: `(content, duration, onClose?)`
+ * with the duration in seconds (0 keeps the message; the default is 3, and 0 for `error`), or `({ content, duration, key, onClose })`. Each call returns a
  * function that closes its message. Needs one `<i-toast />` in the application.
  */
 export const message: MessageApi = {

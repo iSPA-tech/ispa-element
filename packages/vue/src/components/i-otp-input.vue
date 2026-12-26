@@ -36,6 +36,8 @@ const emit = defineEmits<{ (e: 'update:modelValue', value: string): void; (e: 'c
 
 const config = useIspaConfig()
 const field = useFormField()
+const off = computed(() => props.disabled || field.disabled())
+const bad = computed(() => props.invalid || field.status() === 'error')
 const input = ref<HTMLInputElement | null>(null)
 const focused = ref(false)
 const mode = computed(() => (props.kind === 'alphanumeric' ? 'alphanumeric' : 'numeric'))
@@ -53,7 +55,7 @@ watch(() => props.modelValue, (next) => {
 })
 
 const cells = computed(() => Array.from({ length: size.value }, (_, i) => value.value[i] ?? ''))
-const active = computed(() => (focused.value && !props.disabled ? activeCell(value.value, size.value) : -1))
+const active = computed(() => (focused.value && !off.value ? activeCell(value.value, size.value) : -1))
 const name = computed(() => props.label || config.t('ispa.otp-input.label', 'Verification code'))
 
 function commit(raw: string) {
@@ -62,6 +64,7 @@ function commit(raw: string) {
   if (next !== value.value) {
     value.value = next
     emit('update:modelValue', next)
+    field.onFieldChange()
   }
   if (size.value > 0 && next.length === size.value) {
     if (completed !== next) {
@@ -74,6 +77,10 @@ function commit(raw: string) {
 function placeCaret() {
   const el = input.value
   if (el && document.activeElement === el) el.setSelectionRange(el.value.length, el.value.length)
+}
+function onBlur() {
+  focused.value = false
+  field.onFieldBlur()
 }
 function onInput(event: Event) {
   commit((event.target as HTMLInputElement).value)
@@ -95,23 +102,24 @@ watch(value, (next) => {
 </script>
 
 <template>
-  <div class="i-otp-input group relative inline-flex gap-2" :data-invalid="invalid ? 'true' : undefined" :data-disabled="disabled ? 'true' : undefined" v-bind="{ ...$attrs, 'aria-describedby': undefined }" @click="input?.focus()">
+  <div class="i-otp-input group relative inline-flex max-w-full gap-2 max-[360px]:gap-1.5" :data-invalid="bad ? 'true' : undefined" :data-disabled="off ? 'true' : undefined" v-bind="{ ...$attrs, 'aria-describedby': undefined }" @click="input?.focus()">
     <div
       v-for="(char, index) in cells"
       :key="index"
       data-part="cell"
       aria-hidden="true"
-      class="grid size-11 place-items-center rounded-lg bg-surface text-lg font-semibold text-ink tabular-nums inset-ring inset-ring-border-strong data-[active=true]:inset-ring-2 data-[active=true]:inset-ring-focus max-[360px]:size-10 expressive:transition-shadow expressive:duration-fast"
+      class="grid size-11 min-w-0 place-items-center rounded-lg bg-surface text-lg font-semibold text-ink tabular-nums inset-ring inset-ring-border-strong data-[active=true]:inset-ring-focus data-[active=true]:ring-3 data-[active=true]:ring-focus/20 max-[360px]:size-10 expressive:transition-shadow expressive:duration-fast"
       :class="[
-        invalid ? 'inset-ring-danger' : '',
-        disabled ? 'bg-surface-sunken text-ink-faint' : '',
+        bad ? 'inset-ring-danger' : '',
+        off ? 'bg-surface-sunken text-ink-faint' : '',
       ]"
       :data-active="active === index ? 'true' : undefined"
     >{{ char && masked ? '•' : char }}</div>
     <input
+      :id="field.id()"
       ref="input"
       type="text"
-      class="absolute inset-0 size-full bg-transparent rounded-lg text-transparent caret-transparent outline-0 selection:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus disabled:cursor-not-allowed"
+      class="absolute inset-0 size-full bg-transparent rounded-lg text-transparent caret-transparent outline-focus/20 selection:bg-transparent focus-visible:outline-3 focus-visible:outline-offset-2 disabled:cursor-not-allowed"
       autocomplete="one-time-code"
       autocapitalize="off"
       spellcheck="false"
@@ -119,13 +127,13 @@ watch(value, (next) => {
       :maxlength="size"
       :name="props.name || undefined"
       :aria-label="name"
-      :aria-invalid="invalid ? 'true' : undefined"
+      :aria-invalid="bad ? 'true' : undefined"
       :aria-describedby="field.describedBy($attrs['aria-describedby'])"
-      :disabled="disabled"
+      :disabled="off"
       @input="onInput"
       @paste="onPaste"
       @focus="focused = true; placeCaret()"
-      @blur="focused = false"
+      @blur="onBlur"
       @click.stop="placeCaret()"
       @select="placeCaret()"
     />

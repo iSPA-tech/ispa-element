@@ -20,11 +20,11 @@ afterEach(() => {
 })
 
 describe('IPopover', () => {
-  it('popover opens on hover after 0.1s', async () => {
+  it('popover with a hover trigger opens after 0.15s', async () => {
     vi.useFakeTimers()
-    const w = mountView(`<IPopover title="Columns"><template #content><p>Body</p></template><button id="t" type="button">Columns</button></IPopover>`)
+    const w = mountView(`<IPopover trigger="hover" title="Columns"><template #content><p>Body</p></template><button id="t" type="button">Columns</button></IPopover>`)
     await w.get('#t').trigger('mouseenter')
-    vi.advanceTimersByTime(99)
+    vi.advanceTimersByTime(149)
     await flushPromises()
     expect(panel()).toBeNull()
     vi.advanceTimersByTime(1)
@@ -64,6 +64,19 @@ describe('IPopover', () => {
     expect(panel()).toBeNull()
   })
 
+  it('popover opens on click by default, moves the focus into its content and gives it back', async () => {
+    const w = mountView(`<IPopover title="T"><template #content><button type="button" id="in">Apply</button></template><button id="t" type="button">Open</button></IPopover>`)
+    const t = w.get<HTMLElement>('#t')
+    await t.trigger('click')
+    await flushPromises()
+    expect(document.activeElement!.id).toBe('in')
+    // Tab past the last control goes on from the trigger.
+    document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }))
+    await flushPromises()
+    expect(panel()).toBeNull()
+    expect(document.activeElement).toBe(t.element)
+  })
+
   it('popover focus trigger opens on focus', async () => {
     const w = mountView(`<IPopover trigger="focus"><template #content>Body</template><input id="t" /></IPopover>`)
     await w.get('#t').trigger('focusin')
@@ -82,7 +95,7 @@ describe('IPopover', () => {
     const title = panel()!.querySelector<HTMLElement>('[data-part="title"]')!
     expect(title.textContent).toBe('Prop title')
     expect(panel()!.getAttribute('aria-labelledby')).toBe(title.id)
-    for (const c of ['p-3', 'rounded-lg', 'shadow-lg']) expect(panel()!.className, c).toContain(c)
+    for (const c of ['p-3', 'rounded-lg', 'shadow-md']) expect(panel()!.className, c).toContain(c)
     for (const c of ['font-semibold', 'mb-2', 'min-w-[177px]', 'text-sm']) expect(title.className, c).toContain(c)
     open.value = false
     await flushPromises()

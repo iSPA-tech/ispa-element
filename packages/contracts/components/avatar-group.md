@@ -12,7 +12,8 @@ api:
   slots: []
   events: []
 states: []
-keyboard: []
+keyboard:
+  - { keys: [Enter, Space], action: 'on the "+N" button: open or close the list of the other names' }
 aria:
   role: group
   attributes: [aria-label]
@@ -21,7 +22,7 @@ footprint: { width: fluid, height: 'the height of the chosen avatar size: 32px d
 strings:
   ispa.avatar-group.label: Members
   ispa.avatar-group.more: '{count} more: {names}'
-depends_on: [avatar]
+depends_on: [avatar, popover]
 gate: [light, dark, 375px, reduced-motion, axe, no-console-errors]
 ---
 
@@ -35,9 +36,10 @@ For the people who work on a task or take part in a thread: a few faces in one r
 - The avatars overlap by 4px, or 2px when `small`, and by a share of the size when it is a number of pixels. Each has a
   2px ring in the surface colour, so the edges stay clear on any background. The initials are a little smaller than in an
   `avatar` alone, so the next avatar does not cover the second letter.
-- `max` (default 4) is the number of avatars shown. When there are more items, one "+N" chip ends the row, with N the
+- `max` (default 4) is the number of avatars shown. When there are more items, one "+N" button ends the row, with N the
   number of items left out. The chip is named by the string `ispa.avatar-group.more` ("3 more: Linh, Minh, An") and
-  its `title` lists the same names, so a pointer shows them too.
+  its `title` lists the same names, so a pointer shows them too. A press opens a popover with those names as a list, so the
+  keyboard and touch reach them.
 - `size` is an `avatar` size, for the avatars and the chip alike.
 - The row is a `group` named by `label`, or by the string `ispa.avatar-group.label` when there is none.
 

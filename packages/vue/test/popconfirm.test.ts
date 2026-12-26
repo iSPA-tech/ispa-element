@@ -18,7 +18,7 @@ afterEach(() => {
 })
 
 describe('IPopconfirm', () => {
-  it('opens beside the trigger on click, with the focus on OK', async () => {
+  it('opens beside the trigger on click, with the focus on Cancel when destructive', async () => {
     const w = mountPop(`<IPopconfirm title="Delete this tag?" description="Posts keep their other tags." ok-text="Delete" cancel-text="Keep" ok-type="danger"><button type="button" id="t">Delete</button></IPopconfirm>`)
     const trigger = w.get('#t')
     // No element is added around the trigger.
@@ -35,7 +35,18 @@ describe('IPopconfirm', () => {
     expect(part('description').textContent).toBe('Posts keep their other tags.')
     expect(part('ok').textContent!.trim()).toBe('Delete')
     expect(part('cancel').textContent!.trim()).toBe('Keep')
-    expect(document.activeElement).toBe(part('ok'))
+    expect(document.activeElement).toBe(part('cancel'))
+  })
+
+  it('a rejected confirm keeps the panel open', async () => {
+    const onConfirm = vi.fn(() => Promise.reject(new Error('no')))
+    const w = mountPop(`<IPopconfirm title="Sure?" @confirm="onConfirm"><button type="button" id="t">Go</button></IPopconfirm>`, () => ({ onConfirm }))
+    await w.get('#t').trigger('click')
+    await flushPromises()
+    part('ok').click()
+    await flushPromises()
+    expect(panel()).not.toBeNull()
+    expect(part('ok').getAttribute('aria-busy')).not.toBe('true')
   })
 
   it('popconfirm Enter confirms', async () => {

@@ -35,7 +35,7 @@ export type Carousel = {
  * 60% visible (an IntersectionObserver), so a swipe, a wheel, the keyboard and the buttons all agree. Moves use
  * `scrollTo` and are instant under reduced motion. A move stops at the last slide that can lead the view, and the
  * slides passed on the way are not reported until it arrives or the visitor takes the strip over. Autoplay waits while the pointer or focus is inside the carousel
- * (the viewport's parent), while the document is hidden and while reduced motion is on (read again at every step, so
+ * (the viewport's parent; the pause button, `data-part="pause"`, does not count), while the document is hidden and while reduced motion is on (read again at every step, so
  * turning it on after the start holds the slide still); it wraps at the end and never starts under reduced motion.
  */
 export function createCarousel(viewport: HTMLElement, opts: CarouselOptions): Carousel {
@@ -128,9 +128,13 @@ export function createCarousel(viewport: HTMLElement, opts: CarouselOptions): Ca
     scroll(index, true)
   }
 
+  // The pause button does not hold autoplay: after Play is pressed the pointer and the focus are still on it.
+  const control = (el: Element | null) => !!el && !viewport.contains(el) && !!el.closest('[data-part="pause"]')
+
   const tick = () => {
     const count = slides().length
-    if (!playing || hovered || focused || document.hidden || count < 2 || prefersReducedMotion()) return
+    const onControl = control(host.querySelector('[data-part="pause"]:hover'))
+    if (!playing || (hovered && !onControl) || focused || document.hidden || count < 2 || prefersReducedMotion()) return
     // With several slides in view the end comes before the last index: wrap once the last slide is in view.
     goTo(visible.has(count - 1) || index >= last() ? 0 : index + 1)
   }
@@ -144,7 +148,7 @@ export function createCarousel(viewport: HTMLElement, opts: CarouselOptions): Ca
 
   const onEnter = () => (hovered = true)
   const onLeave = () => (hovered = false)
-  const onFocusIn = () => (focused = true)
+  const onFocusIn = (event: Event) => (focused = !control(event.target as Element))
   const onFocusOut = () => (focused = false)
   host.addEventListener('mouseenter', onEnter)
   host.addEventListener('mouseleave', onLeave)

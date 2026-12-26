@@ -143,20 +143,22 @@ describe('IDrawer', () => {
     expect(panel().className).toContain('w-full')
   })
 
-  it('has the old admin header, body and footer paddings, with the close button before the title', async () => {
+  it('has the old admin header, body and footer paddings, with the close button at the end of the header', async () => {
     mountDrawer(`<IDrawer :model-value="true" title="Edit"><template #extra><b id="extra">More</b></template><template #footer><b id="foot">F</b></template>body</IDrawer>`)
     await flushPromises()
     expect(part('header')!.className).toEqual(expect.stringContaining('px-6'))
     expect(part('header')!.className).toEqual(expect.stringContaining('py-4'))
     expect(part('header')!.className).toContain('border-b')
     expect(part('body')!.className).toContain('p-6')
-    expect(part('footer')!.className).toContain('px-4')
-    expect(part('footer')!.className).toContain('py-2')
+    expect(part('footer')!.className).toContain('px-6')
+    expect(part('footer')!.className).toContain('py-3')
     expect(part('footer')!.className).toContain('border-t')
     expect(part('footer')!.querySelector('#foot')).not.toBeNull()
     const header = part('header')!
     const order = [...header.children].map((c) => c.getAttribute('data-part'))
-    expect(order).toEqual(['close', 'title', 'extra'])
+    expect(order).toEqual(['title', 'extra'])
+    // Close is last in the DOM, so the first focus goes into the body; it is drawn in the header.
+    expect(part('panel')!.lastElementChild).toBe(part('close'))
     expect(part('extra')!.querySelector('#extra')).not.toBeNull()
     expect(part('extra')!.className).toContain('ms-auto')
   })

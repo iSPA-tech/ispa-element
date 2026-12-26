@@ -23,7 +23,7 @@ aria:
   attributes: [aria-pressed, aria-describedby, aria-live, aria-label]
 motion:
   - { part: item, property: [translate], duration: fast, curve: --ease-smooth, reduced: the other items jump at once }
-footprint: { width: fluid, height: 'one row for each item; nothing is added while an item is held or dragged' }
+footprint: { width: fluid, height: 'one row for each item; a line of help is added under the list while an item is held' }
 strings:
   ispa.sortable-list.move: 'Move {label}'
   ispa.sortable-list.instructions: 'Press Space to pick up. Use the arrow keys to move, Space to drop, Escape to cancel. Or press one handle, then another, to move the item there.'
@@ -31,6 +31,7 @@ strings:
   ispa.sortable-list.moved: '{label}, position {position} of {total}.'
   ispa.sortable-list.dropped: '{label} dropped at position {position} of {total}.'
   ispa.sortable-list.cancelled: 'Move cancelled. {label} is back at position {position}.'
+  ispa.sortable-list.hint: 'Press another handle to move the item there, or press Escape to cancel.'
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 ---
@@ -63,15 +64,16 @@ item started fire nothing.
 
 A handle activated without movement (a tap, a click, a screen reader's double tap, voice control, a switch) picks the item
 up. While an item is held, pressing a handle moves it to that handle's place and drops it; pressing its own handle drops
-it where it is. So reordering needs neither the keyboard nor a drag.
+it where it is. So reordering needs neither the keyboard nor a drag. While an item is held, the line
+`ispa.sortable-list.hint` shows under the list.
 
 While an item is held, a pointer press does not start a drag, so a move in progress is never thrown away.
 
 ## Pointer
 
 A press on the handle captures the pointer; the item follows it, the others slide aside, and the drop happens when the
-pointer is released. Pressing Escape while dragging cancels. The list does not scroll by itself near its edge: for a
-long list, use the keyboard or a short scrolling area.
+pointer is released. Pressing Escape while dragging cancels. Near the top or bottom edge, the page or the box
+that scrolls the list scrolls by itself.
 
 ## Blade
 

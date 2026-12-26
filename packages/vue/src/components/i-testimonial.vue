@@ -7,6 +7,7 @@
 -->
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useIspaConfig } from '../config'
 import IImage from './i-image.vue'
 import IRate from './i-rate.vue'
 
@@ -30,6 +31,8 @@ const props = defineProps({
 })
 
 const stars = computed(() => Math.min(5, Math.max(0, Number(props.rating) || 0)))
+const config = useIspaConfig()
+const score = computed(() => new Intl.NumberFormat(config.locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(stars.value))
 // `<` is escaped so no quote can close the script element.
 const json = computed(() => {
   if (!props.jsonLd || !props.itemReviewed?.name || stars.value <= 0) return ''
@@ -45,13 +48,20 @@ const json = computed(() => {
 </script>
 
 <template>
-  <figure class="i-testimonial m-0 flex flex-col gap-4 rounded-xl bg-surface p-6 text-ink inset-ring inset-ring-border">
-    <div v-if="stars > 0" data-part="rating"><IRate :model-value="stars" :allow-half="true" disabled /></div>
+  <figure class="i-testimonial m-0 flex h-full flex-col gap-4 rounded-xl bg-surface p-6 text-ink inset-ring inset-ring-border">
+    <!-- The number is printed because a star's shape alone reads poorly; the stars already carry the accessible name. -->
+    <div v-if="stars > 0" class="flex items-center gap-2" data-part="rating">
+      <IRate :model-value="stars" :allow-half="true" disabled />
+      <span class="text-sm font-semibold tabular-nums" aria-hidden="true" data-part="score">{{ score }}</span>
+    </div>
     <blockquote class="m-0 text-base/7">
       <p class="m-0"><slot>{{ quote }}</slot></p>
     </blockquote>
     <figcaption class="mt-auto flex items-center gap-3">
-      <IImage v-if="avatar" :src="avatar" alt="" ratio="1/1" :width="40" :height="40" class="size-10 shrink-0 overflow-hidden rounded-full" />
+      <!-- The wrapper holds the size: the image root is w-full. -->
+      <span v-if="avatar" class="size-10 shrink-0 overflow-hidden rounded-full" data-part="avatar">
+        <IImage :src="avatar" alt="" ratio="1/1" :width="40" :height="40" />
+      </span>
       <div class="min-w-0">
         <div class="truncate text-sm font-semibold" data-part="author">{{ author }}</div>
         <div v-if="role" class="truncate text-sm text-ink-muted" data-part="role">{{ role }}</div>

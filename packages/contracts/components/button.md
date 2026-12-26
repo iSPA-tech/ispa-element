@@ -122,7 +122,7 @@ submit no form, also not through the Enter key in a field of the form. They diff
 
 - `disabled`: it ignores the pointer. A native button also gets `disabled`, and a link gets `tabindex="-1"`, so neither takes the focus.
 - `loading`: no `disabled` and no `tabindex`. The person who pressed the button keeps the focus while the action runs, a
-  screen reader can say that it is busy, and a tooltip on it still opens. The button sets `aria-busy="true"`, and a spinner replaces the `icon` slot.
+  screen reader can say that it is busy, and a tooltip on it still opens. The button sets `aria-busy="true"`, and a spinner replaces the `icon` slot. A loading button keeps its colour and only stops answering the pointer.
 
 With both, `disabled` decides the focus. An adapter has to stop the click itself, before any other listener on the button. In
 Blade the Alpine plugin does that for the whole page.

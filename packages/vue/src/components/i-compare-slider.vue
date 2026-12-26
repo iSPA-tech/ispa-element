@@ -49,6 +49,11 @@ const beforeText = computed(() => props.beforeLabel || config.t('ispa.compare-sl
 const afterText = computed(() => props.afterLabel || config.t('ispa.compare-slider.after', 'After'))
 const name = computed(() => props.label || config.t('ispa.compare-slider.label', 'Comparison position'))
 
+// A chip fades when its side is (almost) fully covered.
+const chip = 'pointer-events-none absolute top-2 rounded-full bg-black/60 px-2 py-0.5 text-xs font-medium text-white transition-opacity duration-fast motion-reduce:transition-none'
+// "50% Before": the share of the before picture, in words.
+const valueText = computed(() => config.t('ispa.compare-slider.value', '{value}% {label}').replace('{value}', String(pos.value)).replace('{label}', beforeText.value))
+
 function onInput(event: Event) {
   pos.value = clampPercent((event.target as HTMLInputElement).value, pos.value)
   emit('update:modelValue', pos.value)
@@ -72,8 +77,8 @@ function onInput(event: Event) {
       draggable="false"
       style="clip-path: inset(0 calc(100% - var(--pos)) 0 0)"
     />
-    <span class="pointer-events-none absolute start-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-xs font-medium text-white" data-part="chip">{{ beforeText }}</span>
-    <span class="pointer-events-none absolute end-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-xs font-medium text-white" data-part="chip">{{ afterText }}</span>
+    <span :class="[chip, 'start-2', pos <= 10 ? 'opacity-0' : '']" data-part="chip">{{ beforeText }}</span>
+    <span :class="[chip, 'end-2', pos >= 90 ? 'opacity-0' : '']" data-part="chip">{{ afterText }}</span>
     <input
       type="range"
       min="0"
@@ -82,7 +87,7 @@ function onInput(event: Event) {
       class="peer absolute inset-0 size-full cursor-ew-resize touch-pan-y appearance-none bg-transparent opacity-0 [&::-moz-range-thumb]:size-0 [&::-moz-range-thumb]:border-0 [&::-webkit-slider-thumb]:size-0 [&::-webkit-slider-thumb]:appearance-none"
       :value="pos"
       :aria-label="name"
-      :aria-valuetext="`${pos}%`"
+      :aria-valuetext="valueText"
       @input="onInput"
       @change="emit('change', pos)"
     />

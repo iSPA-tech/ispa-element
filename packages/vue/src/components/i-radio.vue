@@ -32,6 +32,7 @@ const input = ref<HTMLInputElement | null>(null)
 
 const isChecked = computed(() => (group ? group.value() === props.value : props.checked))
 const isDisabled = computed(() => props.disabled || (group?.disabled() ?? false))
+const ERROR = 'not-checked:inset-ring-danger enabled:not-checked:hover:inset-ring-danger'
 
 function onChange(event: Event) {
   if (group && props.value !== null) group.select(props.value, event)
@@ -51,7 +52,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
     <!-- The dot is an inset ring that grows: 1px of border when off, 5px of the primary colour around a white centre when on. -->
     <input
       ref="input"
-      :class="[PART.input, NATIVE_CONTROL_RESET]"
+      :class="[PART.input, NATIVE_CONTROL_RESET, group?.invalid() ? ERROR : null]"
       v-bind="inputAttrs"
       type="radio"
       :name="group?.name()"

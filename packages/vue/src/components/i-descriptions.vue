@@ -29,6 +29,8 @@ export default defineComponent({
   setup(props, { slots }) {
     const screens = useScreens()
     const columns = computed(() => {
+      // Under 576px one column, whatever the number; only a `column.xs` of the page's asks for more.
+      if (screens.value.xs) return (typeof props.column === 'object' && props.column.xs) || 1
       if (typeof props.column === 'number') return Math.max(1, Math.trunc(props.column) || 1)
       for (const name of SCREEN_ORDER) {
         const value = (props.column as Partial<Record<Screen, number>>)[name]
@@ -44,34 +46,34 @@ export default defineComponent({
       const labelOf = (node: PanelNode): VNodeChild => (node.slots.label ? node.slots.label() : node.props.label === undefined || node.props.label === '' ? null : String(node.props.label))
       const contentOf = (node: PanelNode) => node.slots.default?.() ?? []
 
+      const frame = (children: VNodeChild) => h('div', { class: ['i-descriptions', root] }, [children])
+      if (!props.bordered) {
+        // Label and value pairs are a definition list; the columns are a grid.
+        return frame(
+          h(
+            'dl',
+            { class: parts.list, 'data-columns': columns.value, style: { gridTemplateColumns: `repeat(${columns.value}, minmax(0, 1fr))` } },
+            rows.flat().map(({ item: node, span }, i) => {
+              const label = labelOf(node)
+              return h('div', { key: i, class: [parts.item, parts.pair], style: { gridColumn: `span ${span}` } }, [
+                label !== null ? h('dt', { class: parts.label, 'data-part': 'label' }, [label]) : null,
+                h('dd', { class: parts.value, 'data-part': 'content' }, contentOf(node)),
+              ])
+            }),
+          ),
+        )
+      }
       const body = rows.map((row, r) =>
         h(
           'tr',
           { key: r, class: parts.row },
-          row.flatMap(({ item: node, span }) => {
-            const label = labelOf(node)
-            if (props.bordered) {
-              return [
-                h('th', { scope: 'row', class: parts.head, 'data-part': 'label' }, [label]),
-                h('td', { colspan: span * 2 - 1, class: parts.cell, 'data-part': 'content' }, contentOf(node)),
-              ]
-            }
-            return [
-              h('td', { colspan: span, class: parts.item }, [
-                h('div', { class: parts.pair }, [
-                  label !== null ? h('span', { class: parts.label, 'data-part': 'label' }, [label]) : null,
-                  h('span', { class: parts.value, 'data-part': 'content' }, contentOf(node)),
-                ]),
-              ]),
-            ]
-          }),
+          row.flatMap(({ item: node, span }) => [
+            h('th', { scope: 'row', class: parts.head, 'data-part': 'label' }, [labelOf(node)]),
+            h('td', { colspan: span * 2 - 1, class: parts.cell, 'data-part': 'content' }, contentOf(node)),
+          ]),
         ),
       )
-      return h(
-        'div',
-        { class: ['i-descriptions', root] },
-        [h('table', { class: parts.table }, [h('tbody', body)])],
-      )
+      return frame(h('table', { class: parts.table }, [h('tbody', body)]))
     }
   },
 })

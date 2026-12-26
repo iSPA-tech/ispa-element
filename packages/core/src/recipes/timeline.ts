@@ -8,7 +8,7 @@ export const timelineRecipe: Recipe = {
   defaults: {},
 }
 
-const dot = (utilities: string) => ({ parts: { dot: utilities } })
+const dot = (utilities: string, ink = '') => ({ parts: { dot: utilities, ...(ink && { icon: ink }) } })
 
 export const timelineItemRecipe: Recipe = {
   block: 'ispa-timeline-item',
@@ -17,19 +17,25 @@ export const timelineItemRecipe: Recipe = {
     // The line runs from the dot to the next item, and is left out after the last (see `nested`).
     line: { base: 'absolute top-4 -bottom-1.5 left-1 w-0.5 bg-border' },
     // Set from the scroll through --fill; full by default, so a page without the switch or without JS shows the whole line.
-    'line-fill': { base: 'absolute inset-0 origin-top scale-y-(--fill) bg-primary [--fill:1]' },
+    'line-fill': { base: 'absolute inset-0 origin-top scale-y-(--fill) bg-primary-mark [--fill:1]' },
     dot: { base: 'absolute top-1.5 left-0 size-2.5 rounded-full ring-2 ring-surface' },
+    // Covers the dot, so a state has a shape as well as a colour.
+    icon: { base: 'absolute top-0.5 -left-[3px] grid size-4 place-items-center rounded-full bg-surface *:size-4' },
+    label: { base: 'sr-only' },
   },
   variants: {
     color: {
-      blue: dot('bg-blue-500'),
-      green: dot('bg-green-500'),
-      red: dot('bg-red-500'),
-      gray: dot('bg-base-400'),
-      processing: dot('bg-info'),
-      success: dot('bg-success'),
-      warning: dot('bg-warning'),
-      error: dot('bg-danger'),
+      // Named colours stay the colour they name; the status names below follow the tokens.
+      blue: dot('bg-blue-500', 'text-blue-500'),
+      green: dot('bg-green-500', 'text-green-500'),
+      red: dot('bg-red-500', 'text-red-500'),
+      gray: dot('bg-ink-faint', 'text-ink-faint'),
+      processing: dot('bg-info-mark', 'text-info-mark'),
+      success: dot('bg-success-mark', 'text-success-mark'),
+      warning: dot('bg-warning-mark', 'text-warning-mark'),
+      error: dot('bg-danger-mark', 'text-danger-mark'),
+      info: dot('bg-info-mark', 'text-info-mark'),
+      danger: dot('bg-danger-mark', 'text-danger-mark'),
     },
   },
   defaults: { color: 'blue' },
@@ -38,6 +44,6 @@ export const timelineItemRecipe: Recipe = {
   // Both look at the parent only, so a timeline inside an item keeps its own lines and states.
   nested: [
     { parent: ':last-child', part: 'line', apply: 'hidden', utility: '[:last-child>&]:hidden' },
-    { parent: '[data-state=lit]', part: 'dot', apply: 'bg-primary', utility: '[[data-state=lit]>&]:bg-primary', flag: 'progress' },
+    { parent: '[data-state=lit]', part: 'dot', apply: 'bg-primary-mark', utility: '[[data-state=lit]>&]:bg-primary-mark', flag: 'progress' },
   ],
 }

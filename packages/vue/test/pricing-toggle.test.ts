@@ -121,4 +121,13 @@ describe('IPricingToggle', () => {
     await w.setProps({ plan: 0 })
     expect(lists()).toEqual([true, false])
   })
+
+  it('shows the cents of a price that has them, and none for a whole price', () => {
+    const w = mount(IPricingToggle, {
+      props: { currency: 'USD', cycle: 'yearly', plans: [{ name: 'A', monthly: 9.99, yearly: 8.33 }, { name: 'B', monthly: 15, yearly: 12 }] },
+      global: { plugins: [[IspaElement, { locale: () => 'en-US', icons: { check: 'M0 0' } }]] },
+    })
+    expect(w.findAll('[data-part="final-text"]').map((el) => el.text())).toEqual(['$8.33', '$12'])
+    expect(w.findAll('[data-part="per-year"]').map((el) => el.text())).toEqual(['$99.96 per year', '$144 per year'])
+  })
 })

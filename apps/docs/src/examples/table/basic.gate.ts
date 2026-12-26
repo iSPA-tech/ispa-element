@@ -15,7 +15,7 @@ export const gateActions = [
   },
   async (page: Page) => {
     const header = table(page).getByRole('columnheader', { name: 'Members' })
-    await header.focus()
+    await header.getByRole('button').focus()
     await page.keyboard.press('Enter')
     await expect(header).toHaveAttribute('aria-sort', 'ascending')
     await expect(page.getByTestId('log')).toContainText('order ascend')

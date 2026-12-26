@@ -21,5 +21,8 @@ export function usePickerBase(disabledDate: () => ((current: any) => boolean) | 
     return { ...rest, 'aria-describedby': field.describedBy(rest['aria-describedby']) }
   })
   const blocked = (d: Date) => disabledDate()?.(forCallback(d)) === true
-  return { config, field, locale, weekStart, t, ready, rootAttrs, inputAttrs, blocked }
+  /** Why typed text was not taken: a blocked date, or text that does not fit the format. */
+  const rejected = (date: Date | null, format: string, key: 'datepicker' | 'timepicker' = 'datepicker') =>
+    date ? t('ispa.datepicker.blocked', 'This date is not available') : t(`ispa.${key}.invalid`, 'Use the format {format}').replace('{format}', format)
+  return { rejected, config, field, locale, weekStart, t, ready, rootAttrs, inputAttrs, blocked }
 }

@@ -30,7 +30,7 @@ const list = recipeClasses(stepsRecipe)
 const steps = computed(() =>
   props.items.map((item, index) => {
     const status = statusOf(item, index)
-    return { item, status, classes: recipeClasses(stepRecipe, { status, size: props.size }) }
+    return { item, status, classes: recipeClasses(stepRecipe, { status, size: props.size, under: props.items.length >= 4 }) }
   }),
 )
 const announce = (status: string) => (status === 'finish' ? config.t('ispa.steps.finish', 'Completed') : status === 'error' ? config.t('ispa.steps.error', 'Error') : '')

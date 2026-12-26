@@ -3,12 +3,12 @@ import { expect, type Page } from '@playwright/test'
 const panel = (page: Page) => page.getByRole('dialog')
 
 export const gateActions: Array<(page: Page) => Promise<void>> = [
-  // Opens beside its trigger with the focus on OK; Escape closes and returns the focus.
+  // Opens beside its trigger with the focus on Cancel for a destructive action; Escape closes and returns the focus.
   async (page) => {
     const trigger = page.getByRole('button', { name: 'Delete Featured' })
     await trigger.click()
     await expect(panel(page)).toHaveAccessibleName('Delete the tag “Featured”?')
-    await expect(panel(page).getByRole('button', { name: 'Delete', exact: true })).toBeFocused()
+    await expect(panel(page).getByRole('button', { name: 'Keep' })).toBeFocused()
     await expect(trigger).toHaveAttribute('aria-expanded', 'true')
     await page.keyboard.press('Escape')
     await expect(panel(page)).toHaveCount(0)
@@ -19,6 +19,8 @@ export const gateActions: Array<(page: Page) => Promise<void>> = [
   async (page) => {
     await page.getByRole('button', { name: 'Delete Featured' }).click()
     await page.keyboard.press('Tab')
+    await expect(panel(page).getByRole('button', { name: 'Delete', exact: true })).toBeFocused()
+    await page.keyboard.press('Tab')
     await expect(panel(page).getByRole('button', { name: 'Keep' })).toBeFocused()
     await page.keyboard.press('Enter')
     await expect(panel(page)).toHaveCount(0)
@@ -27,6 +29,7 @@ export const gateActions: Array<(page: Page) => Promise<void>> = [
   // Enter on OK confirms.
   async (page) => {
     await page.getByRole('button', { name: 'Delete Liturgy' }).click()
+    await page.keyboard.press('Tab')
     await page.keyboard.press('Enter')
     await expect(panel(page)).toHaveCount(0)
     await expect(page.getByTestId('log')).toHaveText('Last answer: Deleted Liturgy')

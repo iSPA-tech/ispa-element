@@ -177,3 +177,15 @@ describe('ICount', () => {
     for (const value of [Number.NaN, Number.POSITIVE_INFINITY]) expect(mountCount({ value }).text()).toBe('—')
   })
 })
+
+describe('ICount compact', () => {
+  it('shortens from one million up and keeps the full number for screen readers and focus', () => {
+    const w = mountCount({ value: 48500000, compact: true })
+    expect(visible(w).text()).toBe('48.5M')
+    expect(visible(w).attributes('aria-hidden')).toBe('true')
+    expect(w.get('[data-part="final-text"]').text()).toBe('48,500,000')
+    expect(w.get('[data-part="exact"]').text()).toBe('48,500,000')
+    expect(w.attributes('tabindex')).toBe('0')
+    expect(mountCount({ value: 1280, compact: true }).attributes('tabindex')).toBeUndefined()
+  })
+})

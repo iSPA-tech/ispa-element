@@ -52,7 +52,8 @@ long text, use a select or a radio list.
 ```
 
 Two to five options; a development build warns outside that range. Labels do not wrap. When the group is wider
-than its container it scrolls sideways inside itself, so the page never overflows.
+than its container it scrolls sideways inside itself, so the page never overflows; a cut side fades and the chosen
+option is scrolled into view.
 
 ## Value
 

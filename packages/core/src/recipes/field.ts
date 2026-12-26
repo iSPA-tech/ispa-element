@@ -13,15 +13,19 @@ export const FIELD_FILL = 'bg-surface text-ink'
 /** The movement and the focus outline of the box. */
 export const FIELD_MOVE =
   'transition-[box-shadow,background-color] duration-fast ease-standard motion-reduce:transition-none ' +
-  'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus ' +
-  // Expressive layer: the focus outline grows in from 0 instead of appearing at once.
-  'expressive:transition-[box-shadow,background-color,outline-width,outline-offset] expressive:duration-fast'
+  'has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-0'
 /** The box in one string. The ring is inset, so the box is exactly the height of its size. */
 export const FIELD_BOX = `${FIELD_FILL} inset-ring ${FIELD_MOVE}`
+/**
+ * Focus of a field box: the 1px ring takes the colour and a soft 3px halo of it hugs the box. No offset outline:
+ * a field is thin at rest and stays thin when focused (owner 2026-12-26). The halo is an outline, not a second
+ * box-shadow: the compiled CSS writes one box-shadow per rule and cannot join two from different rules.
+ */
+export const fieldFocus = (colour: 'focus' | 'danger' | 'warning') => `has-[:focus-visible]:inset-ring-${colour} has-[:focus-visible]:outline-${colour}/20`
 export const FIELD_TONE: Record<string, string> = {
-  default: 'inset-ring-border-strong hover:inset-ring-primary has-[:focus-visible]:inset-ring-primary',
-  error: 'inset-ring-danger',
-  warning: 'inset-ring-warning',
+  default: `inset-ring-border-strong hover:inset-ring-ink-faint/60 ${fieldFocus('focus')}`,
+  error: `inset-ring-danger ${fieldFocus('danger')}`,
+  warning: `inset-ring-warning ${fieldFocus('warning')}`,
 }
 export const FIELD_DISABLED = 'bg-surface-sunken text-ink-faint cursor-not-allowed hover:inset-ring-border-strong'
 /**

@@ -45,7 +45,7 @@ describe('IFloatButton', () => {
 
   it('is fixed in the bottom corner above the safe area, on the end side or the start side', () => {
     const w = mountIt()
-    expect(w.classes()).toEqual(expect.arrayContaining(['fixed', 'bottom-[calc(1rem+env(safe-area-inset-bottom))]', 'end-4']))
+    expect(w.classes()).toEqual(expect.arrayContaining(['fixed', 'bottom-[calc(1rem+env(safe-area-inset-bottom)+var(--ispa-banner-bottom,0px)+var(--ispa-action-bar-offset,0px)+var(--ispa-network-offset,0px))]', 'end-4']))
     expect(mountIt({ position: 'start' }).classes()).toContain('start-4')
   })
 
@@ -123,5 +123,10 @@ describe('IFloatButton', () => {
 
   it('matches its contract', () => {
     expectContract(IFloatButton, 'float-button')
+  })
+
+  it('an opened group shows the name of each button beside it', () => {
+    const w = mountIt({ group: true })
+    expect(w.findAll('[data-part="label"]').map((l) => l.text())).toEqual(w.findAll('[data-part="item"]').map((b) => b.attributes('aria-label')))
   })
 })

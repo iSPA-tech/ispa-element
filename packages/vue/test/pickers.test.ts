@@ -141,7 +141,7 @@ describe('IDatePicker', () => {
     expect(emitted(w)).toHaveLength(1)
   })
 
-  it('types a date and commits it on Enter; an invalid text goes back on blur', async () => {
+  it('types a date and commits it on Enter; an invalid text stays, marked, with the value kept', async () => {
     const v = ref<unknown>(dayjs('2026-12-14'))
     const w = mountWith('<IDatePicker v-model="v" />', { v })
     const el = input(w)
@@ -151,7 +151,14 @@ describe('IDatePicker', () => {
     await el.setValue('nonsense')
     await el.trigger('blur')
     await flushPromises()
-    expect(el.element.value).toBe('2027-01-05')
+    expect(el.element.value).toBe('nonsense')
+    expect(el.attributes('aria-invalid')).toBe('true')
+    const message = w.get('[data-part="error"]')
+    expect(message.text()).toBe('Use the format YYYY-MM-DD')
+    expect(el.attributes('aria-describedby')).toContain(message.attributes('id'))
+    expect((v.value as dayjs.Dayjs).format('YYYY-MM-DD')).toBe('2027-01-05')
+    await el.setValue('2027-01-06')
+    expect(el.attributes('aria-invalid')).toBeUndefined()
   })
 
   it('clears with allowClear and emits null', async () => {
@@ -268,7 +275,7 @@ describe('picker panel', () => {
     await open(w)
     const classes = [...panel()!.classList]
     // Same placement classes as the select's list: fixed, the top layer's z-index, the pop-in and the frosted surface.
-    for (const c of ['fixed', 'z-2100', 'expressive:animate-pop-in', 'depth:bg-glass', 'depth:backdrop-blur-md']) expect(classes, c).toContain(c)
+    for (const c of ['fixed', 'z-(--z-tip)', 'expressive:animate-pop-in', 'depth:bg-glass', 'depth:backdrop-blur-md']) expect(classes, c).toContain(c)
     // Every expressive class sits behind a variant: with the switches off nothing of it applies.
     expect(classes.filter((c) => /pop-in|glass|backdrop|lift/.test(c)).every((c) => /^(expressive|depth):/.test(c))).toBe(true)
     expect(panel()!.querySelector('style')).toBeNull()
@@ -507,7 +514,8 @@ describe('the keyboard through the panel, and typed text', () => {
     const w = mountWith('<ITimePicker model-value="10:00" format="HH:mm" value-format="HH:mm" />')
     await input(w).setValue('10:99')
     await leave(w, 0)
-    expect(input(w).element.value).toBe('10:00')
+    expect(input(w).element.value).toBe('10:99')
+    expect(input(w).attributes('aria-invalid')).toBe('true')
     expect(w.findComponent(ITimePicker).emitted('update:modelValue')).toBeUndefined()
   })
 

@@ -28,9 +28,9 @@ describe('IAnnouncementPill', () => {
     expect(neutral.classes()).not.toContain('bg-primary-soft')
   })
 
-  it('the text stays on one line and is cut with an ellipsis', () => {
+  it('the text is cut with an ellipsis: one line, two on a phone', () => {
     const text = mountIt().get('[data-part="text"]').classes()
-    expect(text).toEqual(expect.arrayContaining(['truncate', 'min-w-0']))
+    expect(text).toEqual(expect.arrayContaining(['max-sm:line-clamp-2', 'sm:truncate', 'min-w-0']))
     expect(mountIt().classes()).toContain('max-w-full')
   })
 
@@ -55,5 +55,9 @@ describe('IAnnouncementPill', () => {
 
   it('matches its contract', () => {
     expectContract(IAnnouncementPill, 'announcement-pill')
+  })
+
+  it('may grow to two lines on a phone', () => {
+    expect(mountIt().classes()).toEqual(expect.arrayContaining(['min-h-8', 'sm:h-8']))
   })
 })

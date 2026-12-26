@@ -67,6 +67,8 @@ strings:
   ispa.timepicker.second: Second
   ispa.timepicker.period: AM or PM
   ispa.timepicker.now: Now
+  ispa.datepicker.blocked: This date is not available
+  ispa.datepicker.invalid: 'Use the format {format}'
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 ---
@@ -97,13 +99,13 @@ same floating layer as a select, so it flips and shifts inside the viewport and 
   The value is committed with **OK**; without `showTime` choosing a day commits and closes.
 - `presets`: `[{ label, value }]`; a click sets the value. A **Today** button follows the grid.
 - Typing: Enter or leaving the field reads the text with `format`; text that does not fit, a time that does not exist (`10:75`)
-  or a disabled day goes back to the value. Text typed while the panel is open is read the same way when Tab or a press outside closes the panel; Escape does not commit it.
+  or a disabled day stays in the field, marked invalid, with the reason under it. Text typed while the panel is open is read the same way when Tab or a press outside closes the panel; Escape does not commit it.
 
 ## Focus in the panel
 
 The grid is one stop and each time column is one stop: the arrow keys move inside them. Tab and Shift+Tab move between the stops, so a value
 that needs **OK** can be chosen and committed with the keyboard only. The panel is not a focus trap: Tab past the last stop closes it and goes on
-from the field, and a draft that was not confirmed is dropped.
+from the field. A time chosen but not confirmed is kept on Tab or a press outside; Escape drops it.
 
 ## Blade
 

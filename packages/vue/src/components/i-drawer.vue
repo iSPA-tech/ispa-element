@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { drawerRecipe, recipeClasses, recipeValue } from '@ispa-tech/element-core'
-import { computed, onUpdated, ref, shallowRef, useId, useSlots, watch, watchPostEffect, type PropType } from 'vue'
+import { computed, onUpdated, ref, shallowRef, useAttrs, useId, useSlots, watch, watchPostEffect, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { applyImportant, cssLength, useModalDialog } from '../composables/modal-dialog'
 import { CLOSE_ICON } from '../icons'
@@ -41,6 +41,7 @@ const props = defineProps({
 const emit = defineEmits(['close', 'afterOpenChange', 'update:modelValue'])
 
 const config = useIspaConfig()
+const attrs = useAttrs()
 const slots = useSlots()
 const id = useId()
 const titleId = `${id}-title`
@@ -138,7 +139,8 @@ const hasFooter = computed(() => Boolean(props.footer) || Boolean(slots.footer))
       class="i-drawer"
       :class="[classes.root, rootClassName]"
       data-part="root"
-      :aria-labelledby="hasTitle ? titleId : undefined"
+      :aria-labelledby="hasTitle ? titleId : (attrs['aria-labelledby'] as string | undefined)"
+      :aria-label="attrs['aria-label'] as string | undefined"
       @cancel="onCancel"
       @mousedown="onMousedown"
       @click="onClick"
@@ -150,17 +152,7 @@ const hasFooter = computed(() => Boolean(props.footer) || Boolean(slots.footer))
           :class="classes.parts.panel"
           data-part="panel"
         >
-          <div v-if="hasHeader" :ref="setHeader" :class="classes.parts.header" data-part="header">
-            <button
-              v-if="closable"
-              type="button"
-              :class="classes.parts.close"
-              :aria-label="config.t('ispa.drawer.close', 'Close')"
-              data-part="close"
-              @click="close($event)"
-            >
-              <svg :class="classes.parts['close-icon']" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" :d="CLOSE_ICON" /></svg>
-            </button>
+          <div v-if="hasHeader" :ref="setHeader" :class="[classes.parts.header, closable ? 'pe-16' : '']" data-part="header">
             <h2 v-if="hasTitle" :id="titleId" :class="classes.parts.title" data-part="title">
               <slot name="title">{{ title }}</slot>
             </h2>
@@ -168,6 +160,17 @@ const hasFooter = computed(() => Boolean(props.footer) || Boolean(slots.footer))
           </div>
           <div v-if="bodyOn" :ref="setBody" :class="classes.parts.body" data-part="body"><slot /></div>
           <div v-if="hasFooter" :class="classes.parts.footer" data-part="footer"><slot name="footer">{{ footer }}</slot></div>
+          <!-- Last in the DOM, so the browser's first focus goes to the first control of the drawer; drawn at the end of the header. -->
+          <button
+            v-if="closable"
+            type="button"
+            :class="classes.parts.close"
+            :aria-label="config.t('ispa.drawer.close', 'Close')"
+            data-part="close"
+            @click="close($event)"
+          >
+            <svg :class="classes.parts['close-icon']" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" :d="CLOSE_ICON" /></svg>
+          </button>
         </div>
       </div>
     </dialog>

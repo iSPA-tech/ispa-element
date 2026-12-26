@@ -15,6 +15,7 @@ api:
     allowClear: { type: boolean, default: true }
     placeholder: { type: array, default: [] }
     separator: { type: string, default: '' }
+    allowOvernight: { type: boolean, default: false }
     disabled: { type: boolean | array, default: false }
     size: { type: string, default: base, values: [xs, sm, base, md, lg] }
     status: { type: string, default: '', values: ['', error, warning] }
@@ -49,6 +50,11 @@ strings:
   ispa.timepicker.second: Second
   ispa.timepicker.period: AM or PM
   ispa.datepicker.ok: OK
+  ispa.timepicker.panel: Time
+  ispa.timepicker.next_day: Next day
+  ispa.timepicker.swapped: Swapped
+  ispa.datepicker.next: Next
+  ispa.timepicker.invalid: 'Use the format {format}'
 depends_on: [time-picker]
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 ---
@@ -58,9 +64,11 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 It is the time picker twice.
 
 - The value is `[start, end]` in the same types as the time picker.
-- **OK** commits the start and moves to the end; **OK** on the end commits the pair. By keyboard, **OK** on the start moves the focus to the columns of the end. If the end is before the start, the two swap.
+- **OK** commits the start and moves to the end; **OK** on the end commits the pair. By keyboard, **OK** on the start moves the focus to the columns of the end. On the start the button reads **Next**. If the end is before the start, the two swap and the line after the end field says "Swapped". With `allowOvernight` they are kept as entered and the line says "Next day".
 - Each field can be typed in. The text is read by Enter and when the field is left, also while the panel is open. One end typed while the
   other is still missing stays in its field and is not a value yet: nothing is emitted and nothing is posted until the other end is known. Escape does not commit.
+- Text that does not fit the format stays in its field, marked invalid, with `ispa.timepicker.invalid` under it.
+- A press outside or Tab keeps a chosen time that was not confirmed, when both ends are there.
 
 ## Expressive
 

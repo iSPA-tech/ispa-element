@@ -1,5 +1,9 @@
 import type { Recipe, RecipeStyle } from './types.ts'
 
+/** The fade on the side of a strip where more is out of sight; `watchStripFade` (toc.ts) sets `data-more`. */
+export const STRIP_FADE =
+  'data-[more=right]:[mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] data-[more=left]:[mask-image:linear-gradient(to_left,#000_calc(100%-2rem),transparent)] data-[more=both]:[mask-image:linear-gradient(to_right,transparent,#000_2rem,#000_calc(100%-2rem),transparent)]'
+
 const line = (size: string): RecipeStyle => ({ parts: { tab: size } })
 
 /** The bar with its tabs, and the panels. `indicator` is the line that slides to the chosen tab, only in the expressive layer (`sliding`). */
@@ -9,12 +13,12 @@ export const tabsRecipe: Recipe = {
   parts: {
     list: { base: 'relative mb-4 flex overflow-x-auto border-b border-border' },
     tab: {
-      base: 'relative inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap transition-colors duration-fast ease-standard motion-reduce:transition-none',
+      base: 'relative inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap transition-colors duration-fast ease-standard motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus',
       reset: 'button',
     },
     indicator: {
       base:
-        'pointer-events-none absolute bottom-0 left-0 h-0.5 w-(--w) origin-left translate-x-(--x) scale-x-(--sx) bg-primary duration-base ease-selection data-ready:transition-[translate,scale]',
+        'pointer-events-none absolute bottom-0 left-0 h-0.5 w-(--w) origin-left translate-x-(--x) scale-x-(--sx) bg-primary-mark duration-base ease-selection data-ready:transition-[translate,scale]',
     },
     panel: { base: 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus' },
   },
@@ -25,7 +29,7 @@ export const tabsRecipe: Recipe = {
           list: 'gap-8',
           tab:
             'text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-transparent hover:text-primary-ink ' +
-            'aria-selected:text-primary-ink aria-selected:after:bg-primary',
+            'aria-selected:text-primary-ink aria-selected:after:bg-primary-mark',
         },
       },
       card: {

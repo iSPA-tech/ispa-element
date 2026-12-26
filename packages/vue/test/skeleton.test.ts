@@ -68,4 +68,11 @@ describe('ISkeleton', () => {
   it('skeleton matches its contract', () => {
     expectContract(ISkeleton, 'skeleton')
   })
+
+  it('silent says nothing, so a parent can announce a whole list once', () => {
+    const w = mount(ISkeleton, { props: { silent: true }, global: { plugins: [IspaElement] } })
+    expect(w.attributes('role')).toBeUndefined()
+    expect(w.attributes('aria-hidden')).toBe('true')
+    expect(w.text()).toBe('')
+  })
 })

@@ -2,7 +2,7 @@
 import { anchorTo, movePanelFocus, pickerPanelRecipe, pickerRecipe, recipeClasses } from '@ispa-tech/element-core'
 import { computed, nextTick, normalizeClass, onBeforeUnmount, ref, useId, watch } from 'vue'
 import { useIspaConfig } from '../config'
-import { controlSize, fieldWidth } from '../control-size'
+import { CONTROL_HEIGHT, controlSize, fieldWidth } from '../control-size'
 import { CLOSE_ICON } from '../icons'
 import { floatTarget } from '../overlays-float'
 
@@ -26,6 +26,8 @@ const props = defineProps({
   panelClass: { type: String, default: pickerPanelRecipe.flags!.padded as string },
   /** The field grows with its content (tags) instead of keeping the height of its size. */
   multiline: { type: Boolean, default: false },
+  /** Why the typed text was not taken; shown under the field. */
+  errorText: { type: String, default: '' },
   /** For `aria-multiselectable` on the panel. */
   multiselectable: { type: Boolean, default: false },
 })
@@ -37,6 +39,7 @@ const config = useIspaConfig()
 const root = ref<HTMLElement | null>(null)
 const panel = ref<HTMLElement | null>(null)
 const panelId = useId()
+const errorId = useId()
 const size = computed(() => controlSize(props.size))
 // A width the page sets (w-64) must not push the page sideways on a small screen or with large text.
 const capped = computed(() => !/(?:^|\s)!?(?:[\w-]+:)*max-w-/.test(normalizeClass(props.pageClass)))
@@ -44,7 +47,8 @@ const MIN_HEIGHT: Record<string, string> = { xs: 'min-h-6', sm: 'min-h-7', base:
 const look = computed(() =>
   recipeClasses(pickerRecipe, {
     size: size.value,
-    height: props.multiline ? false : `h-${size.value}`,
+    // With a message under it, the field keeps the height and the root grows.
+    height: props.multiline || props.errorText ? false : `h-${size.value}`,
     tone: props.disabled ? 'default' : props.status,
     disabled: props.disabled,
     capped: capped.value,
@@ -104,17 +108,17 @@ defineExpose({ root, panel, panelId })
   <span
     ref="root"
     class="i-picker group/picker"
-    :class="[look.root, multiline ? MIN_HEIGHT[size] : null, fieldWidth(pageClass, `${width} in-[.ant-form-item]:w-full`)]"
+    :class="[look.root, multiline ? MIN_HEIGHT[size] : null, errorText ? 'flex-wrap' : null, fieldWidth(pageClass, `${width} in-[.ant-form-item]:w-full`)]"
     :data-size="size"
     :data-open="open ? '' : undefined"
   >
     <span
-      :class="[look.parts.field, multiline ? 'flex-wrap py-[3px]' : null]"
+      :class="[look.parts.field, multiline ? 'flex-wrap self-stretch py-[3px]' : null, errorText && !multiline ? CONTROL_HEIGHT[size] : null]"
       data-part="field"
       data-focus-ring
       :aria-disabled="disabled ? 'true' : undefined"
     >
-      <slot :panel-id="panelId" />
+      <slot :panel-id="panelId" :error-id="errorId" />
       <span :class="look.parts.suffix" data-part="suffix">
         <!-- The clear button takes the icon's place while the pointer is over the field, as in the select. -->
         <button
@@ -137,6 +141,7 @@ defineExpose({ root, panel, panelId })
         </slot>
       </span>
     </span>
+    <span :id="errorId" :class="errorText ? 'basis-full pt-1 text-xs text-danger-ink' : 'sr-only'" aria-live="polite" data-part="error">{{ errorText }}</span>
     <Teleport :to="floatTarget(root)">
       <div
         v-if="open && !disabled"

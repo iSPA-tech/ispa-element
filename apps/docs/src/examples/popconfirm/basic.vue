@@ -15,7 +15,7 @@ async function rotate() {
   <div class="space-y-6 p-6">
     <section class="space-y-2" aria-labelledby="popconfirm-basic">
       <h2 id="popconfirm-basic" class="text-sm font-semibold">Confirm beside the button</h2>
-      <p class="text-sm text-ink-muted">The focus moves to OK, so Enter confirms. Escape closes and returns the focus.</p>
+      <p class="text-sm text-ink-muted">The focus moves to OK, or to Cancel when the action is destructive. Escape closes and returns the focus.</p>
       <ul class="space-y-2 pt-16">
         <li v-for="tag in tags" :key="tag" class="flex items-center gap-3">
           <i-badge variant="primary">{{ tag }}</i-badge>

@@ -47,6 +47,16 @@ describe('anchorTo', () => {
     stop()
   })
 
+  it('with fitHeight, gives the height left beside the trigger, for a long menu to scroll in', async () => {
+    const { t, f } = layout({ top: 500, left: 400 }, { width: 120, height: 900 })
+    const stop = anchorTo(t, f, { placement: 'bottom', offset: 4, fitHeight: true })
+    await settled()
+    const height = parseFloat(f.style.getPropertyValue('--ispa-available-height'))
+    expect(height).toBeGreaterThan(0)
+    expect(height).toBeLessThan(600)
+    stop()
+  })
+
   it('flips placement at viewport edge', async () => {
     // 5px from the top: a 40px tooltip does not fit above, so it goes below.
     const { t, f } = layout({ top: 5, left: 400 }, { width: 120, height: 40 })

@@ -7,8 +7,8 @@
   :root:not(.light):not([data-theme="light"]) {
     --color-bg:             var(--color-base-900);
     --color-surface:        var(--color-base-800);
-    --color-surface-hover:  var(--color-base-700);
-    --color-surface-sunken: var(--color-base-900);
+    --color-surface-hover:  #283548;
+    --color-surface-sunken: #172135;
     --color-avatar:         var(--color-base-600);
     --color-border:         var(--color-base-700);
     --color-border-strong:  var(--color-base-600);
@@ -19,11 +19,17 @@
     --color-primary-ink:    var(--color-brand-300);
     --color-primary-soft:   rgb(23 162 184 / 0.18);
     --color-focus:          var(--color-brand-400);
+    --color-primary-mark:   var(--color-brand-500);
+    --color-track:          var(--color-base-600);
 
     --color-success-soft:   rgb(74 222 128 / 0.14);   --color-success-ink: #4ade80;
     --color-warning-soft:   rgb(251 191 36 / 0.14);   --color-warning-ink: #fbbf24;
     --color-danger-soft:    rgb(248 113 113 / 0.14);  --color-danger-ink:  #f98080;
     --color-info-soft:      rgb(165 180 252 / 0.16);  --color-info-ink:    #a5b4fc;
+    --color-success-mark:   #4ade80;
+    --color-warning-mark:   #fbbf24;
+    --color-danger-mark:    #f98080;
+    --color-info-mark:      #a5b4fc;
 
     --color-chart-3: #8b5cf6;
     --color-chart-5: #d946ef;
@@ -34,6 +40,9 @@
     --color-glass-line:     rgb(255 255 255 / .10);
     --color-shade:          rgb(0 0 0 / .45);
     --color-shade-strong:   rgb(0 0 0 / .72);
+    /* Expressive shadows are black here, because a slate tint does not read on a dark surface. */
+    --shadow-soft: 0 1px 2px rgb(0 0 0 / .4), 0 4px 12px rgb(0 0 0 / .4);
+    --shadow-lift: 0 4px 8px rgb(0 0 0 / .45), 0 12px 28px rgb(0 0 0 / .55);
     color-scheme: dark;
   }
 }

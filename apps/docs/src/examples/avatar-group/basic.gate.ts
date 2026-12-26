@@ -2,10 +2,10 @@ import { expect, type Page } from '@playwright/test'
 
 export const gateActions: Array<(page: Page) => Promise<void>> = [
   async (page) => {
-    // Six people and max 4: four avatars and a "+2" chip that names the two left out.
+    // Six people and max 4: four avatars and a "+2" button that names the two left out.
     const group = page.getByRole('group', { name: 'Assignees' })
-    await expect(group.getByRole('img')).toHaveCount(5)
-    const chip = group.getByRole('img', { name: '2 more: Chi Pham, Dung Hoang' })
+    await expect(group.getByRole('img')).toHaveCount(4)
+    const chip = group.getByRole('button', { name: '2 more: Chi Pham, Dung Hoang' })
     await expect(chip).toHaveText('+2')
     // The pointer reads the same names from the title.
     await expect(group.locator('[title]')).toHaveAttribute('title', 'Chi Pham, Dung Hoang')

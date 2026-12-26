@@ -20,7 +20,7 @@ const props = defineProps({
   color: { type: String, default: 'primary' },
 })
 
-const COLORS: Record<string, string> = { primary: 'bg-primary', info: 'bg-info', success: 'bg-success', warning: 'bg-warning', danger: 'bg-danger' }
+const COLORS: Record<string, string> = { primary: 'bg-primary-mark', info: 'bg-info-mark', success: 'bg-success-mark', warning: 'bg-warning-mark', danger: 'bg-danger-mark' }
 const read = ref(0)
 const bar = computed(() => COLORS[props.color] ?? COLORS.primary)
 let stop: (() => void) | null = null
@@ -36,7 +36,7 @@ onBeforeUnmount(() => stop?.())
 </script>
 
 <template>
-  <div class="i-reading-progress pointer-events-none fixed inset-x-0 z-50 h-1" :class="position === 'bottom' ? 'bottom-0' : 'top-0'" aria-hidden="true">
+  <div class="i-reading-progress pointer-events-none fixed inset-x-0 z-(--z-float) h-1" :class="position === 'bottom' ? 'bottom-[var(--ispa-banner-bottom,0px)]' : 'top-[var(--ispa-banner-top,0px)]'" aria-hidden="true">
     <div data-part="bar" class="h-full origin-left rtl:origin-right" :class="bar" :style="{ transform: `scaleX(${Math.round(read * 10000) / 10000})` }" />
   </div>
 </template>

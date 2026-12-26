@@ -56,7 +56,13 @@ describe('ISteps', () => {
 
   it('a connector after a finished step takes the primary colour', () => {
     const lines = make({ current: 2 }).findAll('[data-part="connector"]')
-    expect(lines[0]!.classes()).toContain('bg-primary')
+    expect(lines[0]!.classes()).toContain('bg-primary-mark')
     expect(lines[2]!.classes()).toContain('bg-border')
+  })
+
+  it('puts the titles under the icons from four steps on', () => {
+    const head = (n: number) => mount(ISteps, { props: { items: Array.from({ length: n }, (_, i) => ({ title: `Step ${i}` })) }, global: { plugins: [IspaElement] } }).get('[data-part="title-row"]').classes()
+    expect(head(3)).not.toContain('@min-[28rem]:basis-full')
+    expect(head(5)).toContain('@min-[28rem]:basis-full')
   })
 })

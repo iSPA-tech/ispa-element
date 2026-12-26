@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ref } from 'vue'
-import { ISegmented } from '../src/index.ts'
+import { defineComponent, reactive, ref } from 'vue'
+import { IForm, IFormItem, ISegmented } from '../src/index.ts'
 import { expectContract } from './contract.ts'
 
 const OPTIONS = [
@@ -227,5 +227,30 @@ describe('ISegmented', () => {
 
   it('segmented matches its contract', () => {
     expectContract(ISegmented, 'segmented')
+  })
+})
+
+describe('ISegmented in a form item', () => {
+  it('takes its name from the label, validates on blur and then on change', async () => {
+    const model = reactive({ plan: null as string | null })
+    const options = [{ label: 'A', value: 'a' }, { label: 'B', value: 'b' }]
+    const w = mount(
+      defineComponent({
+        components: { IForm, IFormItem, ISegmented },
+        setup: () => ({ model, options }),
+        template: `<IForm :model="model"><IFormItem label="Plan" name="plan" required><ISegmented v-model="model.plan" :options="options" /></IFormItem></IForm>`,
+      }),
+      { attachTo: document.body },
+    )
+    const group = w.get('[role="radiogroup"]')
+    expect(group.attributes('aria-labelledby')).toBe(w.get('[data-part="label"]').attributes('id'))
+    await group.trigger('focusout')
+    for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r))
+    expect(group.attributes('aria-invalid')).toBe('true')
+    expect(group.classes()).toContain('ring-danger')
+    await w.findAll('[role="radio"]')[1]!.trigger('click')
+    for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r))
+    expect(group.attributes('aria-invalid')).toBeUndefined()
+    w.unmount()
   })
 })

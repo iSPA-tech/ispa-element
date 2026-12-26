@@ -49,6 +49,8 @@ strings:
   ispa.timepicker.period: AM or PM
   ispa.timepicker.now: Now
   ispa.datepicker.ok: OK
+  ispa.timepicker.panel: Time
+  ispa.timepicker.invalid: 'Use the format {format}'
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 ---
@@ -63,7 +65,8 @@ adds seconds, and `use12Hours` (or an `A` or `a` token) adds an AM and PM column
 - A dayjs value comes back as dayjs, a string with `valueFormat` as a string (`'18:30'`), a `Date` as a `Date`. With no
   value, `valueFormat` set gives a string and otherwise a dayjs value of today at that time.
 - A string value with no `valueFormat` is read and written with `format`.
-- Choosing in a column changes the draft; **OK** commits it and closes the panel. **Now** sets the current time.
+- Choosing in a column changes the draft; **OK** commits it and closes the panel. **Now** sets the current time, moved back to the steps.
+  A press outside or Tab keeps a chosen time that was not confirmed.
 - `hourStep`, `minuteStep` and `secondStep` hide the options between the steps.
 
 ## Keyboard
@@ -75,8 +78,8 @@ Escape closes the panel, drops the draft and returns to the field.
 
 ## Typing
 
-Enter or leaving the field reads the text with `format`; text that does not fit or a time that does not exist (`10:75`) goes back to the
-value. Text typed while the panel is open is read the same way when Tab or a press outside closes the panel; Escape does not commit it.
+Enter or leaving the field reads the text with `format`; text that does not fit or a time that does not exist (`10:75`) stays in the field,
+marked invalid, with `ispa.timepicker.invalid` under it. Text typed while the panel is open is read the same way when Tab or a press outside closes the panel; Escape does not commit it.
 
 ## Expressive
 

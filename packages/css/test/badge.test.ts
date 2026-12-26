@@ -34,7 +34,7 @@ describe('buildRecipeCss', () => {
       ...Object.keys(badgeRecipe.flags ?? {}).map((flag) => `--${flag}`),
       ...Object.keys(badgeRecipe.parts).map((part) => `__${part}`),
     ]
-    for (const name of names) expect(css).toMatch(new RegExp(`\\.ispa-badge${name}[ {:)]`))
+    for (const name of names) expect(css).toMatch(new RegExp(`\\.ispa-badge${name}[ {:),]`))
   })
 
   it('touches nothing outside the component', () => {

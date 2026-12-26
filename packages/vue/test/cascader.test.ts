@@ -204,7 +204,7 @@ describe('ICascader', () => {
     const w = mountWith('<ICascader :options="options" :field-names="names" />')
     await open(w)
     const classes = [...panel()!.classList]
-    for (const c of ['fixed', 'z-2100', 'expressive:animate-pop-in', 'depth:bg-glass']) expect(classes, c).toContain(c)
+    for (const c of ['fixed', 'z-(--z-tip)', 'expressive:animate-pop-in', 'depth:bg-glass']) expect(classes, c).toContain(c)
   })
 
   it('an empty list shows the not-found text', async () => {

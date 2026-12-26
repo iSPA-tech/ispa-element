@@ -1,6 +1,6 @@
 <!--
   What it does: Grey lines that stand in for text while it loads, replaced by the real content when it is ready.
-  How to use it: props lines, avatar, loading, paragraph, title, rows, active; slots default; events none.
+  How to use it: props lines, avatar, loading, paragraph, title, rows, active, silent; slots default; events none.
   Footprint: fluid.
   Needs: none.
   Docs: https://element.ispa.tech/components/skeleton
@@ -28,6 +28,8 @@ const props = defineProps({
   rows: { type: Number, default: undefined },
   /** Accepted for pages from 0.x; the sweep always runs, except under reduced motion. */
   active: { type: Boolean, default: true },
+  /** Say nothing to a screen reader: for one of many skeletons whose parent announces the loading once. */
+  silent: { type: Boolean, default: false },
 })
 
 const config = useIspaConfig()
@@ -42,8 +44,8 @@ const { root, parts } = recipeClasses(skeletonRecipe)
 </script>
 
 <template>
-  <div v-if="loading" class="i-skeleton" :class="root" role="status" aria-busy="true" v-bind="$attrs">
-    <span :class="parts.label" data-part="label">{{ config.t('ispa.skeleton.loading', 'Loading') }}</span>
+  <div v-if="loading" class="i-skeleton" :class="root" :role="silent ? undefined : 'status'" :aria-busy="silent ? undefined : 'true'" :aria-hidden="silent ? 'true' : undefined" v-bind="$attrs">
+    <span v-if="!silent" :class="parts.label" data-part="label">{{ config.t('ispa.skeleton.loading', 'Loading') }}</span>
     <span v-if="avatar" :class="parts.avatar" aria-hidden="true" data-part="avatar" />
     <span :class="parts.blocks" aria-hidden="true" data-part="blocks">
       <span

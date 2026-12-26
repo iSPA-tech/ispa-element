@@ -31,6 +31,10 @@ strings:
   ispa.plan-compare.not-included: Not included
   ispa.plan-compare.seats: Seats
   ispa.plan-compare.total: Total
+  ispa.plan-compare.per-seat: '+ {price} per seat'
+  ispa.plan-compare.for-one-seat: for 1 seat
+  ispa.plan-compare.for-seats: 'for {n} seats'
+  ispa.plan-compare.plan: Plan
   ispa.plan-compare.recommended: Recommended
   ispa.plan-compare.label: Compare plans
 depends_on: []
@@ -56,5 +60,7 @@ each plan includes.
 - `seats`: `null` hides the calculator. A number shows a seat field and a total row: `price + seatPrice × seats` for
   each plan, formatted with `currency` and `locale` (default: the app locale). A plan with no `price` shows its
   `priceLabel`; a plan with no `seatPrice` adds nothing for seats. A seat count below 1 is raised to 1.
+- While seats are counted, a plan header shows its price per seat and the total row says for how many seats.
+- Below the `sm` breakpoint, once the script runs, one plan is compared at a time, chosen in a "Plan" select.
 - The table is inside a labelled region that scrolls sideways on its own and can take the focus, so a narrow screen
   never scrolls the page. The first column stays in view while the plans scroll.

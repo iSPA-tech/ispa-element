@@ -28,6 +28,7 @@ strings:
   ispa.compare-slider.before: Before
   ispa.compare-slider.after: After
   ispa.compare-slider.label: Comparison position
+  ispa.compare-slider.value: '{value}% {label}'
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 ---
@@ -45,7 +46,8 @@ For a retouched photo, a redesign or a repair. Both pictures must have the same 
   that is not a number is 50. Works with `v-model` in Vue; `change` is emitted when the visitor lets go.
 - The divider position is the native range input laid over the whole box, invisible: dragging anywhere or using the
   keys comes from the browser, and a screen reader announces it as a slider named by `label` (default string
-  `ispa.compare-slider.label`) with the value read as a percentage.
-- The "Before" and "After" chips come from `beforeLabel` and `afterLabel` (default strings).
+  `ispa.compare-slider.label`) with the value read as the share of the before picture ("50% Before").
+- The "Before" and "After" chips come from `beforeLabel` and `afterLabel` (default strings). A chip fades when its
+  side is almost covered.
 - The box keeps left-to-right order in right-to-left pages: the before picture is always on the left.
 - Without JavaScript the box is a static 50/50 split, and the range input is not shown.

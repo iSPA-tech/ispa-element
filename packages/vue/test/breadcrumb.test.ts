@@ -80,4 +80,9 @@ describe('IBreadcrumb', () => {
   it('breadcrumb matches its contract', () => {
     expectContract(IBreadcrumb, 'breadcrumb')
   })
+
+  it('opens each crumb after the first with its separator, so no line ends with one', () => {
+    const w = mount(IBreadcrumb, { props: { items: [{ label: 'Home', href: '/' }, { label: 'Docs', href: '/d' }, { label: 'Page' }] }, global: { plugins: [IspaElement] } })
+    expect(w.findAll('li').map((li) => li.element.firstElementChild?.getAttribute('data-part') === 'separator')).toEqual([false, true, true])
+  })
 })

@@ -2,7 +2,7 @@
 id: attention-strip
 status: beta
 summary: Panel that lists what needs the operator, one row per item with a count, a label and a link to where it is handled.
-anatomy: [root, header, title, total, row, count, label, description, action]
+anatomy: [root, header, title, total, row, count, label, description, action, more]
 api:
   props:
     items: { type: array, default: [] }
@@ -12,7 +12,7 @@ api:
 states: [idle, hover, focus-visible, empty]
 keyboard:
   - { keys: [Tab], action: move to the next row's action link }
-  - { keys: [Enter], action: follow the action link }
+  - { keys: [Enter], action: 'follow the action link; on "Show N more": show the other rows' }
 aria:
   role: list
   item_role: listitem
@@ -22,6 +22,7 @@ footprint: { width: fluid }
 strings:
   text.dashboard.attention.title: Needs attention
   text.dashboard.attention.open: Handle
+  text.dashboard.attention.more: 'Show {count} more'
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 ---
@@ -50,7 +51,7 @@ The first thing on a dashboard. It renders nothing when no row needs the operato
 
 - Rows with a count of zero (or `false`) are left out.
 - Danger rows come first, then higher counts; rows with the same weight keep their order. A flag weighs one.
-- At most `max` rows show. The number in the header is the number of rows shown.
+- At most `max` rows show at first; a "Show N more" button shows the rest. The number in the header counts all rows.
 
 ## Strings
 
@@ -60,6 +61,7 @@ Strings go through the plugin's `t(key, fallback)`.
 |---|---|
 | `text.dashboard.attention.title` | Needs attention |
 | `text.dashboard.attention.open` | Handle |
+| `text.dashboard.attention.more` | Show {count} more |
 | `text.dashboard.attention.<item.key>` | the item key in words, e.g. `posts_pending` gives "Posts pending" |
 
 An item's own `label` and `action` win over `t`. Row labels belong to the module that reports the row, so the

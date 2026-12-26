@@ -20,7 +20,7 @@ export const paginationRecipe: Recipe = {
   variants: { size: { base: size('base'), xs: size('xs') } },
   defaults: { size: 'base' },
   states: [
-    { part: 'item', selector: '[aria-current="page"]', styles: { '': 'bg-surface text-primary-ink inset-ring inset-ring-primary hover:bg-surface' } },
+    { part: 'item', selector: '[aria-current="page"]', styles: { '': 'bg-surface text-primary-ink inset-ring inset-ring-primary-mark hover:bg-surface' } },
     { part: 'item', selector: ':is(:disabled, [aria-disabled="true"])', styles: { '': 'cursor-not-allowed bg-transparent text-ink-faint hover:bg-transparent' } },
   ],
 }

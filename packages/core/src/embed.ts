@@ -59,7 +59,7 @@ export function embedFrameSrc(embed: ParsedEmbed, play: boolean): string {
   return embed.src
 }
 
-/** The poster of a YouTube video: a plain image, with no script and no cookie. */
+/** The poster of a YouTube video: a plain image, with no script and no cookie. It is still a request to Google, so a facade shows it only when asked. */
 export const youtubePoster = (id: string): string => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`
 
 /** "Open in Google Maps" for an embed address that has a `q` parameter; an empty string when it has none. */

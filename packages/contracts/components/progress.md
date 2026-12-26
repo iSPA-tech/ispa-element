@@ -17,7 +17,7 @@ states: [idle, success, exception]
 keyboard: []
 aria:
   role: progressbar
-  attributes: [aria-valuenow, aria-valuemin, aria-valuemax, aria-label]
+  attributes: [aria-valuenow, aria-valuemin, aria-valuemax, aria-valuetext, aria-label]
 motion:
   - part: bar
     property: [translate, stroke-dashoffset]
@@ -27,6 +27,7 @@ motion:
 footprint: { width: fluid, height: '8px line, 6px small line, 120px circle, 80px small circle' }
 strings:
   ispa.progress.label: Progress
+  ispa.progress.failed: '{percent}, failed'
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 ---
@@ -36,7 +37,7 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 A progress bar, as a line or a circle.
 
 - `percent` is clamped to 0..100. At 100 the bar turns to the success colour.
-- `status`: `exception` uses the danger colour; `success` the success colour; `active` and `normal` the primary.
+- `status`: `exception` uses the danger colour, adds an icon and says "failed" in the value text; `success` the success colour; `active` and `normal` the primary.
 - `strokeColor` takes a token name only (`primary`, `success`, `warning`, `danger`, `info`): colours come from
   the tokens. A hex colour is not accepted.
 - `showInfo` shows the percentage: after the line, or in the middle of the circle.

@@ -45,7 +45,8 @@ let sized = false
 const overflow = ref<string | undefined>(undefined)
 
 const state = computed(() => props.status || field.status())
-const parts = computed(() => recipeClasses(textareaRecipe, { tone: props.disabled ? 'default' : state.value, height: props.autoSize ? false : 'drag' }).parts)
+const off = computed(() => props.disabled || field.disabled())
+const parts = computed(() => recipeClasses(textareaRecipe, { tone: off.value ? 'default' : state.value, height: props.autoSize ? false : 'drag' }).parts)
 const count = computed(() => {
   const n = countGraphemes(text.value)
   return props.maxlength === null || props.maxlength === '' ? String(n) : `${n} / ${props.maxlength}`
@@ -124,18 +125,18 @@ defineExpose({ focus: () => textarea.value?.focus(), blur: () => textarea.value?
 </script>
 
 <template>
-  <span class="i-textarea relative block min-w-0 text-sm" :class="[fieldWidth(rootAttrs.class, 'w-full'), rootAttrs.class]" :style="rootAttrs.style">
-    <span :class="[parts.field, disabled ? FIELD_DISABLED : null]" data-part="field" data-focus-ring>
+  <span class="i-textarea relative block min-w-0 text-sm pointer-coarse:text-base" :class="[fieldWidth(rootAttrs.class, 'w-full'), rootAttrs.class]" :style="rootAttrs.style">
+    <span :class="[parts.field, off ? FIELD_DISABLED : readonly ? 'bg-surface-sunken' : null]" data-part="field" data-focus-ring>
       <textarea
         :id="field.id()"
         ref="textarea"
-        :class="[parts.input, autoSize ? 'resize-none' : null]"
+        :class="[parts.input, autoSize || off ? 'resize-none' : null]"
         :style="{ overflowY: overflow as never }"
         v-bind="areaAttrs"
         :rows="autoSize ? (typeof autoSize === 'object' && autoSize.minRows) || 1 : rows"
         :value="text"
         :placeholder="placeholder || undefined"
-        :disabled="disabled"
+        :disabled="off"
         :readonly="readonly"
         :maxlength="maxlength ?? undefined"
         :aria-invalid="state === 'error' ? 'true' : undefined"

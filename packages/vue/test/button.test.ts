@@ -225,12 +225,12 @@ describe('IButton old admin parity for the admin colour buttons', () => {
 
   it('has the solid and outline colours of the admin buttons it replaces', () => {
     const classes = (variant: string) => mount(IButton, { props: { variant } }).classes()
-    expect(classes('solid-green')).toEqual(expect.arrayContaining(['bg-green-500', 'text-white']))
-    expect(classes('solid-cyan')).toEqual(expect.arrayContaining(['bg-cyan-500', 'text-white']))
-    expect(classes('solid-yellow')).toEqual(expect.arrayContaining(['bg-yellow-500', 'text-white']))
-    expect(classes('solid-indigo')).toEqual(expect.arrayContaining(['bg-indigo-500', 'text-white']))
-    expect(classes('outline-green')).toEqual(expect.arrayContaining(['bg-surface', 'text-green-600', 'inset-ring-green-400']))
-    expect(classes('outline-cyan')).toEqual(expect.arrayContaining(['bg-surface', 'text-cyan-600', 'inset-ring-cyan-400']))
+    expect(classes('solid-green')).toEqual(expect.arrayContaining(['bg-green-700', 'text-white']))
+    expect(classes('solid-cyan')).toEqual(expect.arrayContaining(['bg-cyan-700', 'text-white']))
+    expect(classes('solid-yellow')).toEqual(expect.arrayContaining(['bg-yellow-400', 'text-gray-900']))
+    expect(classes('solid-indigo')).toEqual(expect.arrayContaining(['bg-indigo-600', 'text-white']))
+    expect(classes('outline-green')).toEqual(expect.arrayContaining(['bg-surface', 'text-green-700', 'inset-ring-green-400']))
+    expect(classes('outline-cyan')).toEqual(expect.arrayContaining(['bg-surface', 'text-cyan-700', 'inset-ring-cyan-400']))
     // Disabled, they look like any disabled button.
     expect(mount(IButton, { props: { variant: 'solid-green', disabled: true } }).classes()).toContain('bg-surface')
   })

@@ -149,3 +149,14 @@ describe('ICountdown', () => {
     expect(w.attributes('data-look')).toBe('default')
   })
 })
+
+describe('ICountdown end', () => {
+  it('announces the end once, and not for a date already past', async () => {
+    const w = await mountIt({ to: NOW + 2000 })
+    const said = () => w.get('[data-part="finished"]').text()
+    expect(said()).toBe('')
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(said()).toBe('Ended')
+    expect((await mountIt({ to: NOW - 1000 })).get('[data-part="finished"]').text()).toBe('')
+  })
+})

@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
 import { ILogoMarquee, IspaElement } from '../src/index.ts'
 import { expectContract } from './contract.ts'
 
@@ -72,5 +73,26 @@ describe('ILogoMarquee', () => {
 
   it('matches its contract', () => {
     expectContract(ILogoMarquee, 'logo-marquee')
+  })
+
+  it('pauses for focus inside the track only, so Play on the focused button starts it again', () => {
+    const classes = mountMarquee({ autoplay: true }).get('[data-part="track"]').classes()
+    expect(classes).toContain('has-[:focus-visible]:[animation-play-state:paused]')
+    expect(classes.join(' ')).not.toContain('group-focus-within')
+  })
+
+  it('repeats the logos until one copy fills the track, at the same speed', async () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      return { width: this.dataset.part === 'set' ? 252 : 1000 } as DOMRect
+    })
+    const w = mountMarquee({ autoplay: true, duration: 20 })
+    await nextTick()
+    const copies = w.findAll('[data-part="copy"]')
+    expect(copies[0]!.findAll('img')).toHaveLength(8)
+    expect(copies[1]!.findAll('img')).toHaveLength(8)
+    // The repeats are not read out again.
+    expect(copies[0]!.findAll('[data-part="set"][aria-hidden="true"]')).toHaveLength(3)
+    expect(w.get('[data-part="track"]').attributes('style')).toContain('--marquee-duration: 80s')
+    vi.restoreAllMocks()
   })
 })

@@ -186,4 +186,29 @@ describe('ICommandPalette', () => {
     expect(assign).toHaveBeenCalledWith('/posts')
     vi.unstubAllGlobals()
   })
+
+  it('leaves Enter to the input method while it composes, and filters as it composes', async () => {
+    const w = mountP()
+    await nextTick()
+    const el = input(w).element as HTMLInputElement
+    el.value = 'dao'
+    el.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }))
+    el.dispatchEvent(new Event('input', { bubbles: true }))
+    await nextTick()
+    expect(options(w)).toHaveLength(1)
+    await input(w).trigger('keydown', { key: 'Enter', isComposing: true })
+    expect(w.emitted('select')).toBeUndefined()
+    await input(w).trigger('keydown', { key: 'Enter' })
+    expect(w.emitted('select')).toHaveLength(1)
+  })
+
+  it('draws the icon of an item', async () => {
+    const w = mount(ICommandPalette, {
+      props: { modelValue: true, items: [{ id: 'a', label: 'A', icon: 'home' }] },
+      attachTo: document.body,
+      global: { plugins: [[IspaElement, { icons: { home: 'M0 0h24v24H0z' } }]] },
+    })
+    await nextTick()
+    expect(options(w)[0]!.find('[data-part="icon"]').exists()).toBe(true)
+  })
 })

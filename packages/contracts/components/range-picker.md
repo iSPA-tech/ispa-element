@@ -67,6 +67,8 @@ strings:
   ispa.timepicker.minute: Minute
   ispa.timepicker.second: Second
   ispa.timepicker.period: AM or PM
+  ispa.datepicker.blocked: This date is not available
+  ispa.datepicker.invalid: 'Use the format {format}'
 depends_on: [date-picker]
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 ---
@@ -83,7 +85,9 @@ It shares the calendar of the date picker, with these differences.
   Quick ranges are set with `presets`.
 - Each field can be typed in; focusing the other field switches which end the next day sets. The text is read by Enter and when the field is left, also while the panel is open. One end typed while the
   other is still missing stays in its field and is not a value yet: nothing is emitted and nothing is posted until the other end is known. Escape does not commit.
-- With `showTime` the range commits with **OK** once both ends have a day and a time.
+- Text that does not fit the format or is a disabled day stays in its field, marked invalid, with the reason under it.
+- With `showTime` the range commits with **OK** once both ends have a day and a time; a press outside or Tab keeps a
+  chosen pair that was not confirmed.
 
 ## Expressive
 

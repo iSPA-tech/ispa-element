@@ -6,13 +6,13 @@
   Docs: https://element.ispa.tech/components/banner
 -->
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch, type PropType } from 'vue'
-import { createRotator, dismissBanner, isDismissed, prefersReducedMotion, type Rotator } from '@ispa-tech/element-core'
+import { computed, getCurrentInstance, onBeforeUnmount, onMounted, ref, watch, type PropType } from 'vue'
+import { createRotator, dismissBanner, isDismissed, prefersReducedMotion, releaseFocus, watchEdgeOffset, type Rotator } from '@ispa-tech/element-core'
 import { useIspaConfig } from '../config'
 
 defineOptions({ name: 'IBanner' })
 
-const ROTATE_BUTTON = 'grid size-8 shrink-0 place-items-center rounded-md opacity-80 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
+const ROTATE_BUTTON = 'grid size-8 shrink-0 place-items-center rounded-md opacity-80 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2'
 
 const props = defineProps({
   /** `announcement`, `consent` or `popup`. */
@@ -21,7 +21,7 @@ const props = defineProps({
   placement: { type: String, default: '' },
   /** Remember a dismissal in `localStorage` under this key; empty stores nothing. */
   storageKey: { type: String, default: '' },
-  /** Show a close button. */
+  /** Show a close button. A consent notice has none unless this is set: closing it records no choice. */
   dismissible: { type: Boolean, default: true },
   /** Days to stay away after a dismissal; 0 means a year. */
   dismissFor: { type: Number, default: 0 },
@@ -40,6 +40,9 @@ const config = useIspaConfig()
 // Hidden until mounted: the server markup is the same for every visitor, so a cached page stays cacheable.
 const visible = ref(false)
 const kind = computed(() => (props.variant === 'consent' || props.variant === 'popup' ? props.variant : 'announcement'))
+const instance = getCurrentInstance()
+// For a consent notice only a `dismissible` the page wrote counts.
+const canDismiss = () => props.dismissible && (kind.value !== 'consent' || 'dismissible' in (instance?.vnode.props ?? {}))
 const place = computed(() => {
   if (['top', 'bottom', 'bottom-start', 'bottom-end'].includes(props.placement)) return props.placement
   return kind.value === 'announcement' ? 'top' : kind.value === 'consent' ? 'bottom' : 'bottom-end'
@@ -56,6 +59,20 @@ const placeClass = computed(
 const frame = computed(() =>
   kind.value === 'announcement' ? 'bg-primary text-on-primary' : 'rounded-xl bg-surface text-ink shadow-lg inset-ring inset-ring-border-strong m-4 sm:m-0',
 )
+
+// The focus ring of the filled band takes its text colour: the focus colour is nearly the band itself.
+const ring = computed(() => (kind.value === 'announcement' ? 'focus-visible:outline-current' : 'focus-visible:outline-focus'))
+
+// Its height, for what sits on the same edge: the sticky header and the reading bar below a top banner, the action bar,
+// the offline bar and the float buttons above a bottom one.
+const root = ref<HTMLElement | null>(null)
+let stopOffset: (() => void) | null = null
+function watchOffset() {
+  stopOffset?.()
+  const top = place.value === 'top'
+  stopOffset = root.value ? watchEdgeOffset(root.value, top ? '--ispa-banner-top' : '--ispa-banner-bottom', place.value.startsWith('bottom-') ? 16 : 0) : null
+}
+watch(place, watchOffset, { flush: 'post' })
 
 // Rotation. Messages are all in the first render and the first one is current; the script only moves `index`.
 const index = ref(0)
@@ -100,7 +117,10 @@ const onLeave = () => {
   hovering = false
   begin()
 }
-const onFocusIn = () => {
+let returnTo: HTMLElement | null = null
+const onFocusIn = (event: FocusEvent) => {
+  const from = event.relatedTarget
+  if (from instanceof HTMLElement && !root.value?.contains(from)) returnTo = from
   focused = true
   halt()
 }
@@ -124,6 +144,7 @@ function refresh() {
 }
 function close() {
   if (!visible.value) return
+  if (root.value) releaseFocus(root.value, returnTo)
   visible.value = false
   halt()
   if (props.storageKey) dismissBanner(props.storageKey, props.dismissFor)
@@ -139,16 +160,19 @@ function onEscape(event: KeyboardEvent) {
 onMounted(() => {
   canPlay.value = !prefersReducedMotion()
   refresh()
+  watchOffset()
 })
 onBeforeUnmount(() => {
   halt()
+  stopOffset?.()
 })
 watch(() => props.modelValue, refresh)
 </script>
 
 <template>
   <div
-    class="i-banner fixed z-1000 expressive:animate-pop-in"
+    ref="root"
+    class="i-banner fixed z-(--z-bar) expressive:animate-pop-in"
     :class="placeClass"
     :hidden="!visible"
     :role="kind === 'announcement' ? 'region' : 'dialog'"
@@ -161,8 +185,8 @@ watch(() => props.modelValue, refresh)
     @focusout="onFocusOut"
     @keydown.esc="onEscape"
   >
-    <div class="flex items-start gap-3 p-4 text-sm" :class="frame">
-      <div class="min-w-0 flex-1" data-part="content">
+    <div class="flex items-start gap-3 p-4 text-sm" :class="[frame, $slots.actions ? 'flex-wrap' : '']">
+      <div class="min-w-0" :class="$slots.actions ? ['grow basis-48', canDismiss() ? 'max-sm:basis-[calc(100%-3rem)]' : 'max-sm:basis-full'] : 'flex-1'" data-part="content">
         <template v-if="total">
           <!-- Every message sits in the same cell, so the box is as tall as the longest and nothing moves; only the current one is seen or read. -->
           <div class="grid" data-part="messages">
@@ -179,23 +203,24 @@ watch(() => props.modelValue, refresh)
         <slot v-else />
       </div>
       <div v-if="rotates" class="flex shrink-0 items-center" data-part="rotate">
-        <button type="button" data-part="previous" :class="ROTATE_BUTTON" :aria-label="text('previous', 'Previous message')" @click="go(-1)">
+        <button type="button" data-part="previous" :class="[ROTATE_BUTTON, ring]" :aria-label="text('previous', 'Previous message')" @click="go(-1)">
           <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M11.78 5.22a.75.75 0 010 1.06L8.06 10l3.72 3.72a.75.75 0 11-1.06 1.06l-4.25-4.25a.75.75 0 010-1.06l4.25-4.25a.75.75 0 011.06 0z" clip-rule="evenodd" /></svg>
         </button>
-        <button v-if="canPlay" type="button" data-part="toggle" :class="ROTATE_BUTTON" :aria-label="manual ? text('play', 'Play') : text('pause', 'Pause')" @click="toggle">
+        <button v-if="canPlay" type="button" data-part="toggle" :class="[ROTATE_BUTTON, ring]" :aria-label="manual ? text('play', 'Play') : text('pause', 'Pause')" @click="toggle">
           <svg v-if="manual" class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.3 2.84A1.5 1.5 0 004 4.11v11.78a1.5 1.5 0 002.3 1.27l9.34-5.89a1.5 1.5 0 000-2.54L6.3 2.84z" /></svg>
           <svg v-else class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z" /></svg>
         </button>
-        <button type="button" data-part="next" :class="ROTATE_BUTTON" :aria-label="text('next', 'Next message')" @click="go(1)">
+        <button type="button" data-part="next" :class="[ROTATE_BUTTON, ring]" :aria-label="text('next', 'Next message')" @click="go(1)">
           <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.22 5.22a.75.75 0 011.06 0l4.25 4.25a.75.75 0 010 1.06l-4.25 4.25a.75.75 0 01-1.06-1.06L11.94 10 8.22 6.28a.75.75 0 010-1.06z" clip-rule="evenodd" /></svg>
         </button>
       </div>
-      <div v-if="$slots.actions" class="flex shrink-0 flex-wrap items-center gap-2" data-part="actions"><slot name="actions" :close="close" /></div>
+      <div v-if="$slots.actions" class="flex shrink-0 flex-wrap items-center gap-2 max-sm:order-1 max-sm:w-full max-sm:*:flex-1" data-part="actions"><slot name="actions" :close="close" /></div>
       <button
-        v-if="dismissible"
+        v-if="canDismiss()"
         type="button"
         data-part="close"
-        class="-m-1 grid size-8 shrink-0 place-items-center rounded-md opacity-80 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        class="-m-1 grid size-8 shrink-0 place-items-center rounded-md opacity-80 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2"
+        :class="ring"
         :aria-label="config.t('ispa.banner.close', 'Close')"
         @click="close"
       >

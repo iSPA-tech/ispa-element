@@ -1,3 +1,4 @@
+import { nextTick } from 'vue'
 import { pageWindow } from '@ispa-tech/element-core'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -85,7 +86,7 @@ describe('IPagination', () => {
     expect(w.get('[data-page="4"]').attributes('aria-current')).toBe('page')
   })
 
-  it('page size change keeps the page, clamped to the new last page, and emits in order', async () => {
+  it('page size change keeps the first visible item on screen, and emits in order', async () => {
     const order: string[] = []
     const w = mountPg({
       modelValue: 9,
@@ -108,7 +109,8 @@ describe('IPagination', () => {
     const w2 = mountPg({ modelValue: 2, total: 95, pageSize: 10, showSizeChanger: true, 'onUpdate:modelValue': (p: number) => order.push(`page ${p}`), onChange: (p: number, s: number) => order.push(`change ${p} ${s}`) })
     w2.findComponent({ name: 'ISelect' }).vm.$emit('update:modelValue', 20)
     await flushPromises()
-    expect(order).toEqual(['change 2 20'])
+    // Page 2 of 10 starts at item 11, which is on page 1 of 20.
+    expect(order).toEqual(['page 1', 'change 1 20'])
   })
 
   it('size changer is shown above 50 items by default, and by showSizeChanger', () => {
@@ -197,5 +199,27 @@ describe('IPagination', () => {
     expect(await type('99')).toBe('3')
     expect(await type('99')).toBe('3')
     expect(await type('x')).toBe('3')
+  })
+
+  it('takes the simple form when the page buttons do not fit their place', async () => {
+    let resized = () => {}
+    vi.stubGlobal('ResizeObserver', class { constructor(fn: () => void) { resized = fn } observe() {} disconnect() {} })
+    const parent = document.createElement('div')
+    let width = 288
+    Object.defineProperty(parent, 'clientWidth', { get: () => width })
+    document.body.append(parent)
+    const w = mount(IPagination, { props: { total: 500, modelValue: 5 }, attachTo: parent.appendChild(document.createElement('div')).parentElement!, global: { plugins: [IspaElement] } })
+    const host = w.element.parentElement as HTMLElement
+    if (host !== parent) Object.defineProperty(host, 'clientWidth', { get: () => width })
+    resized()
+    await nextTick()
+    expect(w.find('[data-part="simple"]').exists()).toBe(true)
+    width = 700
+    resized()
+    await nextTick()
+    expect(w.find('[data-part="simple"]').exists()).toBe(false)
+    w.unmount()
+    parent.remove()
+    vi.unstubAllGlobals()
   })
 })

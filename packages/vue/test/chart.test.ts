@@ -183,14 +183,14 @@ describe('IChart', () => {
     const w = await mountChart({ categories: ['a', 'b', 'c'] })
     expect(apex.instances).toHaveLength(1)
     const chart = last()
-    expect(chart.el).toBe(w.get('[data-testid="i-chart"]').element)
+    expect(chart.el).toBe(w.get('[data-part="plot"]').element)
     expect(chart.render).toHaveBeenCalledOnce()
     expect(chart.options.series).toEqual([{ name: 'Views', data: [1, 2, 3] }])
     expect(chart.options.colors).toEqual(['#111', '#222', '#333', '#444', '#555'])
     expect(chart.options.grid.borderColor).toBe('#eee')
     expect(chart.options.xaxis.categories).toEqual(['a', 'b', 'c'])
     expect(w.attributes('class')).toBe('i-chart min-w-0')
-    expect(w.attributes('style')).toContain('min-height: 260px')
+    expect(w.get('.relative').attributes('style')).toContain('min-height: 260px')
   })
 
   it('formats numbers with the configured locale', async () => {
@@ -291,6 +291,63 @@ describe('IChart', () => {
     expect(trend.attributes('aria-hidden')).toBeUndefined()
     expect(trend.attributes('role')).toBeUndefined()
     expect(last().options.chart.accessibility).toEqual({ description: 'Views per day' })
+  })
+
+  it('shows an empty state for series without points, and draws once points arrive', async () => {
+    const w = await mountChart({ series: [{ name: 'Views', data: [] }] })
+    expect(w.get('[data-part="empty"]').text()).toBe('No data')
+    expect(apex.instances).toHaveLength(0)
+    await w.setProps({ series: [{ name: 'Views', data: [1] }] })
+    await settle()
+    expect(apex.instances).toHaveLength(1)
+    expect(w.find('[data-part="empty"]').exists()).toBe(false)
+  })
+
+  it('shows loading, then the page error with a retry that asks the page', async () => {
+    const w = await mountChart({ loading: true })
+    expect(w.find('[data-part="loading"]').exists()).toBe(true)
+    await w.setProps({ loading: false, error: 'Server is down' })
+    const error = w.get('[data-part="error"]')
+    expect(error.text()).toContain('Server is down')
+    await error.get('button').trigger('click')
+    expect(w.emitted('retry')).toHaveLength(1)
+  })
+
+  it('says it could not load when drawing fails, and retry draws again', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const w = await mountChart()
+    last().render.mockImplementation(async () => {})
+    const broken = vi.spyOn(apex.instances, 'push').mockImplementationOnce(() => {
+      throw new Error('boom')
+    })
+    await w.setProps({ type: 'bars' })
+    await settle()
+    broken.mockRestore()
+    await w.get('[data-part="error"] button').trigger('click')
+    await settle()
+    expect(w.find('[data-part="error"]').exists()).toBe(false)
+    expect(last().options.chart.type).toBe('bar')
+  })
+
+  it('takes the number of axis labels from the measured width', async () => {
+    let measure = (_width: number) => {}
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(callback: (entries: unknown[]) => void) {
+        measure = (width) => callback([{ contentRect: { width } }])
+      }
+      observe() {}
+      disconnect() {}
+    })
+    const categories = Array.from({ length: 14 }, (_, i) => `${i + 1}/11`)
+    await mountChart({ categories })
+    measure(280)
+    await settle()
+    expect(last().updateOptions.mock.calls.at(-1)![0].xaxis.tickAmount).toBe(5)
+  })
+
+  it('gives a donut a legend with the name and value of each slice', async () => {
+    const w = await mountChart({ type: 'donut', series: [4820, 2310], options: { labels: ['Search', 'Direct'] } })
+    expect(w.findAll('[data-part="legend"] li').map((li) => li.text().replace(/\s+/g, ''))).toEqual(['Search4,820', 'Direct2,310'])
   })
 
   it('chart matches its contract', () => {

@@ -34,8 +34,8 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 For a plan limit such as storage, seats or monthly emails. One track holds the parts side by side (photos, documents,
 backups), the legend names each part with its value, and the title row says how much is used.
 
-- `segments`: `[{ label, value, color? }]`, `color` one of `primary`, `info`, `success`, `warning`, `danger` and
-  `neutral`. A segment without a colour follows the status: primary, then warning, then danger. A value that is not a
+- `segments`: `[{ label, value, color? }]`, `color` one of `primary`, `info`, `success`, `warning`, `danger`,
+  `neutral`, `processing` and `error`. A segment without a colour is primary, near and over the limit too. A value that is not a
   positive number counts as 0.
 - `max`: the limit. Each segment is as wide as its share of `max`. When the parts add up to more than `max`, or `max` is
   0, the bar is full and the widths are shares of the total, so it never runs past 100%.

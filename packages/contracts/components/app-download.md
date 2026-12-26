@@ -20,7 +20,7 @@ aria:
   role: group
   attributes: [aria-label]
 motion: []
-footprint: { width: fluid, min_width: 'the longest store text on one line at 320px, or the links stack', height: 'one row of 44px, 48px or 56px links; the QR block (120px plus caption) shows from md and sits beside the links' }
+footprint: { width: fluid, min_width: 'the longest store text on one line at 320px, or the links stack', height: 'one row of 44px, 48px or 56px links; the QR block (120px plus caption) shows from md and sits before the links' }
 strings:
   ispa.app-download.app-store: Download on the App Store
   ispa.app-download.google-play: Get it on Google Play
@@ -39,8 +39,8 @@ For a site that has a mobile app: one place with the two store links, and a code
 - `appName` is used in the accessible names: a link is named "Download on the App Store, Parish Companion". The group is
   named by the string `ispa.app-download.label` ("Download {app}"); without `appName` it is named by
   `ispa.app-download.label-default` ("Download the app").
-- The links carry no Apple or Google artwork. Each is a text button. The site may put its own badge in the slot `ios` or
-  `android`; it replaces the text inside the same link, and the badge's own text or image `alt` names the link. In Blade the slots are named
+- The links carry no Apple or Google artwork. Each is a button with a small decorative glyph and the store text. The site may put its own badge in the slot `ios` or
+  `android`; it replaces the glyph and the text inside the same link, and the badge's own text or image `alt` names the link. In Blade the slots are named
   `ios-badge` and `android-badge`, because `ios` and `android` are the address attributes there.
 - Before script runs, both links have the same neutral look. Once script has read the visitor's platform, the link for
   that platform takes the primary look. Only the colours swap: order, size and position never change, so nothing

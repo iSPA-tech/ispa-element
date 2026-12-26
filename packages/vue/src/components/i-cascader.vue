@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { buildNodes, checkState, findNode, pathOf, searchNodes, toggleChecked, type CascaderFieldNames, type CascaderNode } from '@ispa-tech/element-core'
-import { computed, nextTick, ref, useAttrs, type PropType } from 'vue'
+import { computed, nextTick, ref, useAttrs, useId, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { NATIVE_CONTROL_RESET } from '../control-size'
 import { useFormField } from '../form-field'
@@ -39,6 +39,8 @@ const emit = defineEmits(['update:modelValue', 'change', 'search', 'dropdownVisi
 const attrs = useAttrs()
 const config = useIspaConfig()
 const field = useFormField()
+const off = computed(() => props.disabled || field.disabled())
+const valueId = useId()
 
 const tree = computed(() => buildNodes(props.options, props.fieldNames))
 const input = ref<HTMLInputElement | null>(null)
@@ -78,7 +80,7 @@ const highlight = computed(() => (searching.value ? (results.value[searchIndex.v
 const enabled = (list: CascaderNode[]) => list.filter((n) => !n.disabled)
 
 function setOpen(next: boolean) {
-  if (next === isOpen.value || (next && props.disabled)) return
+  if (next === isOpen.value || (next && off.value)) return
   isOpen.value = next
   emit('dropdownVisibleChange', next)
   if (next) {
@@ -156,7 +158,7 @@ function sibling(step: number | 'first' | 'last') {
   if (target) focusPath.value = [...focusPath.value.slice(0, Math.max(0, depth)), target.value]
 }
 function onKeydown(event: KeyboardEvent) {
-  if (props.disabled || event.isComposing) return
+  if (off.value || event.isComposing) return
   const key = event.key
   if (key === 'Backspace' && props.multiple && query.value === '' && chosen.value.length) {
     remove(chosen.value[chosen.value.length - 1]!)
@@ -206,7 +208,7 @@ function onInput(event: Event) {
   setQuery((event.target as HTMLInputElement).value)
 }
 function onFieldClick() {
-  if (props.disabled) return
+  if (off.value) return
   input.value?.focus()
   setOpen(!isOpen.value || searchable.value ? true : false)
 }
@@ -226,6 +228,19 @@ const activeId = computed(() => {
   const at = (columns.value[depth] ?? []).findIndex((n) => n.value === focusPath.value[depth])
   return at >= 0 ? idOf(depth, at) : undefined
 })
+// The highlight moves without the focus, so its row and column are scrolled into view here.
+watch(
+  [activeId, () => columns.value.length],
+  async ([id]) => {
+    await nextTick()
+    const row = id ? document.getElementById(id) : null
+    if (!row) return
+    // A column that just opened beside it first, then the row itself, which wins on a narrow screen.
+    row.parentElement?.parentElement?.lastElementChild?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+    row.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+  },
+  { flush: 'post' },
+)
 const isOnPath = (depth: number, node: CascaderNode) => focusPath.value[depth] === node.value
 const isChosenLeaf = (node: CascaderNode) => !props.multiple && chosen.value[0] === node
 const emptyText = computed(() => props.notFoundContent || config.t('ispa.cascader.empty', 'No data'))
@@ -246,7 +261,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
     :open="isOpen"
     :size="size"
     :status="state"
-    :disabled="disabled"
+    :disabled="off"
     :page-class="rootAttrs.class"
     :class="rootAttrs.class"
     :style="rootAttrs.style"
@@ -257,7 +272,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
     :panel-role="searching ? 'listbox' : 'tree'"
     panel-class="p-0"
     :panel-label="inputAttrs['aria-label'] as string | undefined ?? placeholder"
-    :can-clear="allowClear && hasValue && !disabled"
+    :can-clear="allowClear && hasValue && !off"
     :clear-label="config.t('ispa.cascader.clear', 'Clear')"
     @update:open="setOpen"
     @clear="clear"
@@ -268,16 +283,17 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
         <span
           v-for="node in multiple ? chosen : []"
           :key="labelOf(node)"
-          class="inline-flex max-w-full items-center gap-1 rounded-md bg-surface-sunken px-2 text-ink"
+          class="inline-flex max-w-full items-center gap-1 rounded-md bg-surface-sunken px-2"
+          :class="off ? null : 'text-ink'"
           data-part="tag"
         >
           <span class="truncate">{{ labelOf(node) }}</span>
-          <button type="button" tabindex="-1" class="flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-faint hover:text-ink-muted" :aria-label="config.t('ispa.cascader.remove', 'Remove')" data-part="tag-remove" @mousedown.prevent @click.stop="remove(node)">
+          <button type="button" tabindex="-1" class="relative before:absolute before:-inset-1 pointer-coarse:before:-inset-3.5 flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-muted hover:text-ink" :aria-label="config.t('ispa.cascader.remove', 'Remove')" data-part="tag-remove" @mousedown.prevent @click.stop="remove(node)">
             <svg class="size-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path :d="CLOSE_ICON" /></svg>
           </button>
         </span>
         <span class="relative flex min-w-10 flex-1 items-center self-stretch" :class="multiple ? 'min-h-6' : 'h-full'">
-          <span v-if="query === '' && !(multiple && hasValue)" class="pointer-events-none absolute inset-0 flex items-center truncate" :class="hasValue ? 'text-ink' : 'text-ink-faint'" data-part="value">{{ hasValue ? display : placeholder }}</span>
+          <span v-if="query === '' && !(multiple && hasValue)" class="pointer-events-none absolute inset-0 flex items-center truncate" :class="off ? null : hasValue ? 'text-ink' : 'text-ink-faint'" data-part="value">{{ hasValue ? display : placeholder }}</span>
           <input
             :id="field.id()"
             ref="input"
@@ -294,19 +310,21 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
             :aria-activedescendant="activeId"
             :aria-autocomplete="searchable ? 'list' : undefined"
             :aria-invalid="state === 'error' ? 'true' : undefined"
-            :aria-describedby="field.describedBy(attrs['aria-describedby'])"
+            :aria-describedby="field.describedBy(attrs['aria-describedby'], valueId)"
             :readonly="!searchable"
-            :disabled="disabled"
+            :disabled="off"
             @input="onInput"
             @keydown="onKeydown"
             @focus="emit('focus', $event)"
             @blur="onBlur"
           />
+          <!-- The input holds the search text, so its description carries the chosen path to assistive technology. -->
+          <span :id="valueId" hidden data-part="value-text">{{ chosen.map(labelOf).join(', ') }}</span>
         </span>
       </div>
     </template>
     <template #suffix>
-      <svg class="size-3.5 transition-transform duration-fast motion-reduce:transition-none" :class="[isOpen ? 'rotate-180' : null, hasValue && allowClear && !disabled ? 'group-hover/picker:hidden' : null]" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-part="arrow">
+      <svg class="size-3.5 transition-transform duration-fast motion-reduce:transition-none" :class="[isOpen ? 'rotate-180' : null, hasValue && allowClear && !off ? 'group-hover/picker:hidden [@media(hover:none)]:hidden' : null]" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-part="arrow">
         <path d="M5 8l5 5 5-5" />
       </svg>
     </template>
@@ -318,7 +336,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
           :key="labelOf(node)"
           :id="`${panelId}-s-${i}`"
           role="option"
-          :class="[ITEM, i === searchIndex ? 'bg-surface-hover' : null, node.disabled ? 'cursor-not-allowed text-ink-faint' : null]"
+          :class="[ITEM, i === searchIndex ? 'bg-surface-hover inset-ring-2 inset-ring-focus' : null, node.disabled ? 'cursor-not-allowed text-ink-faint' : null]"
           :aria-selected="multiple ? (checkState(tree, paths, node) === 'checked' ? 'true' : 'false') : (isChosenLeaf(node) ? 'true' : 'false')"
           :aria-disabled="node.disabled ? 'true' : undefined"
           @click="activate(node)"
@@ -346,6 +364,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
             :class="[
               ITEM,
               isOnPath(depth, node) ? 'bg-surface-hover' : null,
+              highlight === node ? 'inset-ring-2 inset-ring-focus' : null,
               !multiple && chosen[0] && pathOf(chosen[0])[depth] === node ? 'font-semibold text-primary-ink' : null,
               node.disabled ? 'cursor-not-allowed text-ink-faint' : 'hover:bg-surface-hover',
             ]"
@@ -354,7 +373,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
             <span
               v-if="multiple"
               class="flex size-4 shrink-0 items-center justify-center rounded-sm inset-ring"
-              :class="checkState(tree, paths, node) === 'none' ? 'inset-ring-border-strong' : 'bg-primary text-on-primary inset-ring-primary'"
+              :class="checkState(tree, paths, node) === 'none' ? 'inset-ring-border-strong' : 'bg-primary-mark text-on-primary inset-ring-primary-mark'"
               data-part="checkbox"
               @click.stop="choose(node)"
             >

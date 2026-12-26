@@ -9,9 +9,9 @@ export const badgeCountRecipe: Recipe = {
   parts: {
     status: { base: 'size-1.5 shrink-0 rounded-full' },
     text: { base: 'text-sm text-ink' },
-    dot: { base: 'size-1.5 rounded-full bg-danger' },
+    dot: { base: 'size-1.5 rounded-full bg-danger-mark' },
     count: { base: 'inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-xs font-medium text-white tabular-nums' },
-    // React only: what a screen reader hears in place of the number or the dot.
+    // What a screen reader hears in place of the number or the dot.
     label: { base: 'sr-only' },
   },
   variants: {
@@ -21,10 +21,12 @@ export const badgeCountRecipe: Recipe = {
     },
     status: {
       default: { parts: { status: 'bg-ink-faint' } },
-      success: { parts: { status: 'bg-success' } },
-      processing: { parts: { status: 'bg-info' } },
-      error: { parts: { status: 'bg-danger' } },
-      warning: { parts: { status: 'bg-warning' } },
+      success: { parts: { status: 'bg-success-mark' } },
+      processing: { parts: { status: 'bg-info-mark' } },
+      error: { parts: { status: 'bg-danger-mark' } },
+      warning: { parts: { status: 'bg-warning-mark' } },
+      info: { parts: { status: 'bg-info-mark' } },
+      danger: { parts: { status: 'bg-danger-mark' } },
     },
   },
   defaults: { kind: 'corner', status: 'default' },

@@ -48,7 +48,8 @@ describe('IAvatarGroup', () => {
 
   it('names the chip with the count and the hidden names and lists them in its title', () => {
     const chip = mountIt().get('[data-part="more"]')
-    expect(chip.get('[role="img"]').attributes('aria-label')).toBe('2 more: Chi Le, Dung Pham')
+    expect(chip.element.tagName).toBe('BUTTON')
+    expect(chip.attributes('aria-label')).toBe('2 more: Chi Le, Dung Pham')
     expect(chip.attributes('title')).toBe('Chi Le, Dung Pham')
   })
 
@@ -84,5 +85,15 @@ describe('IAvatarGroup', () => {
 
   it('matches its contract', () => {
     expectContract(IAvatarGroup, 'avatar-group')
+  })
+})
+
+describe('IAvatarGroup chip', () => {
+  it('opens a list of the other names on click', async () => {
+    const w = mount(IAvatarGroup, { props: { items: [{ name: 'An' }, { name: 'Binh' }, { name: 'Chi' }], max: 1 }, attachTo: document.body, global: { plugins: [IspaElement] } })
+    await w.get('[data-part="more"]').trigger('click')
+    await new Promise((done) => setTimeout(done, 150))
+    expect([...document.querySelectorAll('[data-part="more-list"] li')].map((li) => li.textContent)).toEqual(['Binh', 'Chi'])
+    w.unmount()
   })
 })

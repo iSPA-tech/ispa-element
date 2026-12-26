@@ -56,7 +56,7 @@ const MARK_PLACE = {
   box: 'left-[-0.2em] top-[-0.1em] h-[calc(100%+0.2em)] w-[calc(100%+0.4em)]',
   highlight: '-z-10 left-0 bottom-0 h-[0.75em] w-full',
 } as const
-const INK = { primary: 'text-primary', warning: 'text-warning', danger: 'text-danger' } as const
+const INK = { primary: 'text-primary-mark', warning: 'text-warning-mark', danger: 'text-danger-mark' } as const
 const SOFT = { primary: 'fill-primary-soft', warning: 'fill-warning-soft', danger: 'fill-danger-soft' } as const
 // The mark is drawn left to right by opening a clip; a clip changes no layout.
 const DRAW = 'expressive:[clip-path:inset(-1em)] expressive:transition-[clip-path] expressive:duration-600 expressive:ease-smooth expressive:group-data-[reveal=pending]:[clip-path:inset(-1em_100%_-1em_-1em)]'
@@ -95,12 +95,21 @@ onBeforeUnmount(() => rotator?.stop())
 
 <template>
   <component :is="tag" ref="root" class="i-text-effect group" :data-effect="effect">
-    <template v-if="effect === 'rotate'">{{ parts.before }}<span
+    <!-- All the words share one grid cell, so the cell is as wide as the longest and nothing after it moves. The hidden
+         ones are drawn by CSS from `data-word`, so the sentence holds no repeated text. -->
+    <template v-if="effect === 'rotate'">{{ parts.before }}<span :class="rotates ? 'inline-grid' : undefined" data-part="word-box"><template v-if="rotates"><span
+          v-for="(word, i) in words"
+          :key="i"
+          class="invisible [grid-area:1/1] before:content-[attr(data-word)] motion-reduce:hidden"
+          :data-word="word"
+          aria-hidden="true"
+          data-part="sizer"
+        /></template><span
         :key="index"
-        class="relative expressive:inline-block expressive:animate-count"
+        class="relative [grid-area:1/1] expressive:inline-block expressive:animate-count"
         data-part="rotating-word"
         :aria-hidden="rotates ? 'true' : undefined"
-      >{{ current }}</span><span v-if="rotates" class="sr-only" data-part="list">{{ words.join(', ') }}</span>{{ parts.after }}<button
+      >{{ current }}</span></span><span v-if="rotates" class="sr-only" data-part="list">{{ words.join(', ') }}</span>{{ parts.after }}<button
         v-if="rotates"
         type="button"
         class="ml-2 inline-grid size-6 place-items-center rounded-full align-middle text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:hidden"
@@ -153,7 +162,7 @@ onBeforeUnmount(() => rotator?.stop())
     </template>
     <mark
       v-else-if="effect === 'highlight'"
-      class="relative isolate bg-transparent text-inherit [box-decoration-break:clone] before:absolute before:inset-0 before:-z-10 before:origin-left before:rounded-sm before:bg-primary-soft expressive:before:transition-[scale] expressive:before:duration-slower expressive:before:ease-smooth expressive:group-data-[reveal=pending]:before:scale-x-0"
+      class="box-decoration-clone rounded-sm bg-transparent bg-linear-to-r from-primary-soft to-primary-soft bg-size-[100%_100%] bg-no-repeat text-inherit expressive:transition-[background-size] expressive:duration-slower expressive:ease-smooth expressive:group-data-[reveal=pending]:bg-size-[0%_100%]"
     >{{ text }}</mark>
     <template v-else>
       <template v-for="(word, i) in tokens" :key="i">{{ i ? ' ' : '' }}<span

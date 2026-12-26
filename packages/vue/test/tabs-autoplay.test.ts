@@ -1,5 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { h } from 'vue'
+import { IspaElement } from '../src/index.ts'
 import ITabPanel from '../src/components/i-tab-panel.vue'
 import ITabs from '../src/components/i-tabs.vue'
 
@@ -188,5 +190,22 @@ describe('tabs autoplay', () => {
     w.unmount()
     wrappers.pop()
     expect(vi.getTimerCount()).toBe(0)
+  })
+})
+
+describe('ITabs in a narrow place', () => {
+  it('brings a tab chosen from outside into view', async () => {
+    const scrollTo = vi.fn()
+    const w = mount(ITabs, { props: { modelValue: 'a' }, slots: { default: () => [h(ITabPanel, { key: 'a', tab: 'A' }), h(ITabPanel, { key: 'b', tab: 'B' })] }, attachTo: document.body, global: { plugins: [IspaElement] } })
+    const list = w.get('[role="tablist"]').element as HTMLElement
+    const tab = w.findAll('[role="tab"]')[1]!.element
+    list.scrollTo = scrollTo
+    Object.defineProperty(list, 'clientWidth', { value: 100 })
+    Object.defineProperty(list, 'scrollWidth', { value: 300 })
+    Object.defineProperty(tab, 'offsetLeft', { value: 200 })
+    Object.defineProperty(tab, 'offsetWidth', { value: 60 })
+    await w.setProps({ modelValue: 'b' })
+    expect(scrollTo).toHaveBeenCalledWith({ left: 168, behavior: 'auto' })
+    w.unmount()
   })
 })

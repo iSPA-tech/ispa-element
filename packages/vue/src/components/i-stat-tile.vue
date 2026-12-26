@@ -21,7 +21,7 @@ import IIcon from './i-icon.vue'
 
 defineOptions({ name: 'IStatTile' })
 
-type Tone = 'default' | 'success' | 'warning' | 'danger' | 'info'
+type Tone = 'default' | 'success' | 'warning' | 'danger' | 'info' | 'processing' | 'error'
 
 const props = defineProps({
   /** Tile caption, sentence case, up to two lines (clamped, with a tooltip). */
@@ -58,11 +58,11 @@ const props = defineProps({
   meter: { type: Number as PropType<number | null>, default: null },
   /** Short status chip under the value, coloured by `tone`. */
   badge: { type: String, default: '' },
-  /** Meaning of the figure: warning/danger add a dot and colour the badge and meter; others stay neutral. */
+  /** Meaning of the figure: warning/danger add a dot and colour the badge and meter; others stay neutral. `error` and `processing` are read as `danger` and `info`. */
   tone: {
     type: String as PropType<Tone>,
     default: 'default',
-    validator: (v: string) => ['default', 'success', 'warning', 'danger', 'info'].includes(v),
+    validator: (v: string) => ['default', 'success', 'warning', 'danger', 'info', 'processing', 'error'].includes(v),
   },
   /** Show a skeleton instead of the value. */
   loading: { type: Boolean, default: false },
@@ -161,6 +161,9 @@ const fullValue = computed(() => {
   return finalValue.value === full ? undefined : full
 })
 
+// The short figure is for the eyes: a screen reader hears the final or the full number.
+const hideShort = computed(() => animating.value || fullValue.value !== undefined)
+
 /** Effective change in percent: the `delta` prop, else derived from `previous`, else null. */
 const effectiveDelta = computed(() => statDelta(numeric.value, props.delta, props.previous))
 
@@ -178,13 +181,16 @@ const deltaText = computed(() => statDeltaText(effectiveDelta.value ?? 0, locale
 
 // Attention dot beside the label: only for figures that need someone. A zero count is never a warning: pages often
 // derive the tone from a threshold that a 0 also matches.
-const hasDot = computed(() => !isZero.value && (props.tone === 'warning' || props.tone === 'danger'))
+const tone = computed(() => (props.tone === 'error' ? 'danger' : props.tone === 'processing' ? 'info' : props.tone))
+const hasDot = computed(() => !isZero.value && (tone.value === 'warning' || tone.value === 'danger'))
+const interactive = computed(() => !!props.to || isButton.value)
+const hasDelta = computed(() => props.delta !== null || props.previous !== null)
 
 const classes = computed(() =>
   recipeClasses(statTileRecipe, {
     frame: inStrip ? 'cell' : 'card',
     element: props.to ? 'link' : isButton.value ? 'button' : 'static',
-    tone: props.tone,
+    tone: tone.value,
     value: !props.valueTone || isZero.value ? 'ink' : `value-${props.valueTone}`,
     delta: deltaKind.value,
   }),
@@ -205,27 +211,44 @@ const classes = computed(() =>
     <div :class="classes.parts.head">
       <span v-if="hasDot" :class="classes.parts.dot" data-testid="stat-tile-dot" />
       <span :class="classes.parts.label" :title="label">{{ label }}</span>
+      <svg v-if="interactive" :class="classes.parts.go" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-testid="stat-tile-go"><path fill-rule="evenodd" clip-rule="evenodd" d="M8.22 5.22a.75.75 0 011.06 0l4.25 4.25a.75.75 0 010 1.06l-4.25 4.25a.75.75 0 01-1.06-1.06L11.94 10 8.22 6.28a.75.75 0 010-1.06z" /></svg>
     </div>
     <div v-if="loading" :class="classes.parts.skeleton || undefined" data-testid="stat-tile-skeleton" aria-busy="true">
       <!-- motion-reduce: an endless pulse never settles under the tokens clamp; the block is static there. -->
       <div :class="classes.parts['skeleton-block']" />
     </div>
+    <template v-if="loading">
+      <div v-if="hasDelta" :class="classes.parts['skeleton-delta']" data-testid="stat-tile-skeleton-delta" />
+      <div v-if="spark" :class="classes.parts['skeleton-spark']" data-testid="stat-tile-skeleton-spark" />
+      <div v-if="meter !== null" :class="classes.parts['skeleton-meter']" data-testid="stat-tile-skeleton-meter" />
+      <div v-if="badge" :class="classes.parts['skeleton-badge']" data-testid="stat-tile-skeleton-badge" />
+    </template>
     <template v-else>
       <div :class="classes.parts.row">
         <!-- While a count runs, the visible parts are hidden from assistive technology and the last span holds the final text. -->
-        <span ref="valueEl" :class="classes.parts.value" :title="fullValue" data-testid="stat-tile-value">
+        <span ref="valueEl" :class="classes.parts.value" :title="fullValue" :tabindex="fullValue && !interactive ? 0 : undefined" data-testid="stat-tile-value">
+          <span
+            v-if="valueParts.unit && valueParts.before"
+            :class="classes.parts['unit-before']"
+            :aria-hidden="hideShort ? 'true' : undefined"
+            >{{ valueParts.unit }}</span
+          >
           <span
             :class="classes.parts.figure"
-            :aria-hidden="animating ? 'true' : undefined"
+            :aria-hidden="hideShort ? 'true' : undefined"
             >{{ valueParts.main }}</span
           >
           <span
-            v-if="valueParts.unit"
+            v-if="valueParts.unit && !valueParts.before"
             :class="classes.parts.unit"
-            :aria-hidden="animating ? 'true' : undefined"
+            :aria-hidden="hideShort ? 'true' : undefined"
             >{{ valueParts.unit }}</span
           >
           <span v-if="animating" :class="classes.parts.final" data-testid="stat-tile-value-final">{{ finalValue }}</span>
+          <template v-else-if="fullValue">
+            <span :class="classes.parts.final" data-testid="stat-tile-value-full">{{ fullValue }}</span>
+            <span :class="classes.parts.exact" aria-hidden="true" data-testid="stat-tile-value-exact">{{ fullValue }}</span>
+          </template>
         </span>
         <span v-if="suffix" :class="classes.parts.suffix" data-testid="stat-tile-suffix">{{ suffix }}</span>
         <span
