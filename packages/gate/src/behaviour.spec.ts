@@ -1,0 +1,160 @@
+import { expect, test, type Page } from '@playwright/test'
+
+// What jsdom cannot show: Enter in a field sends a form, a framework renders between the listeners of a real click, and a dialog tells of its
+// closing later. The pages are in apps/docs/src/behaviour.
+
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+
+/** A real press of the mouse. `click()` of Playwright waits for a button that is `aria-disabled`. */
+async function press(page: Page, name: string): Promise<void> {
+  const box = (await button(page, name).boundingBox())!
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+}
+
+/** Opens the form of an adapter. `sent` gives the `submit` events that reached the page, and the requests that left the browser. */
+async function openForm(page: Page, adapter: string) {
+  let requests = 0
+  await page.route('**/behaviour-sent*', (route) => {
+    requests++
+    return route.fulfill({ status: 204 })
+  })
+  await page.goto(`/behaviour.html?page=${adapter}`)
+  await expect(button(page, 'Publish')).toBeVisible()
+  await page.evaluate(() => {
+    const counter = Object.assign(window, { submits: 0 })
+    document.querySelector('form')!.addEventListener('submit', () => counter.submits++)
+  })
+  const sent = async () => {
+    // Longer than the browser takes to start a request to its own server, so that one too many is seen.
+    await page.waitForTimeout(150)
+    return { submits: await page.evaluate(() => (window as unknown as { submits: number }).submits), requests }
+  }
+  return { sent, field: page.getByRole('textbox', { name: 'Title' }), busy: () => expect(button(page, 'Publish')).toHaveAttribute('aria-busy', 'true') }
+}
+const times = (count: number) => ({ submits: count, requests: count })
+
+for (const adapter of ['vue', 'react', 'html', 'alpine']) {
+  test.describe(`${adapter} form`, () => {
+    test(`${adapter}: Enter in a field does not send the form while the second submit button is loading`, async ({ page }) => {
+      const { sent, field, busy } = await openForm(page, adapter)
+      // Enter sends this form when nothing is loading.
+      await field.press('Enter')
+      expect(await sent()).toEqual(times(1))
+      await press(page, 'Start loading')
+      await busy()
+      await field.press('Enter')
+      await field.press('Enter')
+      expect(await sent()).toEqual(times(1))
+      await press(page, 'Stop loading')
+      await field.press('Enter')
+      expect(await sent()).toEqual(times(2))
+    })
+
+    test(`${adapter}: the click that turns loading on sends the form once, and nothing sends it again while loading`, async ({ page }) => {
+      const { sent, field, busy } = await openForm(page, adapter)
+      await press(page, 'Publish')
+      await busy()
+      expect(await sent(), 'the first click').toEqual(times(1))
+      await press(page, 'Publish')
+      expect(await sent(), 'a second click').toEqual(times(1))
+      await field.press('Enter')
+      expect(await sent(), 'Enter in the field').toEqual(times(1))
+      await press(page, 'Draft')
+      expect(await sent(), 'the other submit button').toEqual(times(1))
+      await page.evaluate(() => document.querySelector('form')!.requestSubmit())
+      expect(await sent(), 'requestSubmit()').toEqual(times(1))
+      await press(page, 'Stop loading')
+      await press(page, 'Draft')
+      expect(await sent(), 'after loading').toEqual(times(2))
+    })
+
+    test(`${adapter}: a double click sends the form once`, async ({ page }) => {
+      const { sent, busy } = await openForm(page, adapter)
+      await button(page, 'Publish').dblclick()
+      await busy()
+      expect(await sent()).toEqual(times(1))
+    })
+
+    for (const key of ['Enter', 'Space'])
+      test(`${adapter}: ${key} on the button that turns loading on sends the form once`, async ({ page }) => {
+        const { sent, busy } = await openForm(page, adapter)
+        await button(page, 'Publish').focus()
+        await page.keyboard.press(key)
+        await busy()
+        await page.keyboard.press(key)
+        expect(await sent()).toEqual(times(1))
+      })
+  })
+}
+
+test.describe('svelte modal', () => {
+  type ModalWindow = Window & { answerOk: () => void; setOpen: (open: boolean) => void }
+  const answerOk = (page: Page) => page.evaluate(() => (window as unknown as ModalWindow).answerOk())
+  const dialog = (page: Page) => page.locator('dialog')
+  const ways: Record<string, (page: Page) => Promise<void>> = {
+    Escape: (page) => page.keyboard.press('Escape'),
+    Cancel: (page) => press(page, 'Cancel'),
+  }
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/behaviour.html?page=svelte-modal')
+    await press(page, 'Open')
+    await expect(dialog(page)).toHaveJSProperty('open', true)
+    await press(page, 'OK')
+    await expect(page.locator('output')).toHaveText('1')
+  })
+
+  /** The dialog is still open after everything that was on its way has arrived, and its next OK closes it. */
+  async function expectStaysOpen(page: Page) {
+    await page.waitForTimeout(150)
+    await expect(dialog(page)).toHaveJSProperty('open', true)
+    await expect(page.getByTestId('bound')).toHaveText('true')
+    await press(page, 'OK')
+    await expect(page.locator('output')).toHaveText('2')
+    await answerOk(page)
+    await expect(dialog(page)).toHaveJSProperty('open', false)
+  }
+
+  test('svelte modal: OK closes the dialog when its promise fulfils', async ({ page }) => {
+    await page.waitForTimeout(150)
+    await expect(dialog(page)).toHaveJSProperty('open', true)
+    await answerOk(page)
+    await expect(dialog(page)).toHaveJSProperty('open', false)
+    await expect(page.getByTestId('bound')).toHaveText('false')
+  })
+
+  for (const [way, close] of Object.entries(ways))
+    test(`svelte modal: a late OK does not close a dialog that was closed with ${way} and opened again`, async ({ page }) => {
+      await close(page)
+      // The browser sends `close` a few milliseconds after the dialog is gone, and only then is the bound value false. No person is faster.
+      await expect(page.getByTestId('bound')).toHaveText('false')
+      await expect(dialog(page)).toHaveJSProperty('open', false)
+      await press(page, 'Open')
+      await expect(dialog(page)).toHaveJSProperty('open', true)
+      await answerOk(page)
+      await expectStaysOpen(page)
+    })
+
+  // Known defect, so these two are expected to fail; Playwright reports them once they pass, and then `test.fail` has to go.
+  // The `close` event of the first dialog arrives when the second one is open already, and closes it, with or without an OK that waits.
+  for (const answered of [false, true])
+    test(`svelte modal: a script closes and opens the dialog again before the close event, ${answered ? 'and the late OK fulfils' : 'no OK fulfils'}`, async ({ page }) => {
+      const closedBefore = await page.evaluate(async (answered) => {
+        const { setOpen, answerOk } = window as unknown as ModalWindow
+        const dialog = document.querySelector('dialog')!
+        let closed = false
+        dialog.addEventListener('close', () => (closed = true), { once: true })
+        // Svelte writes to the page in a microtask, so both changes are done before the browser sends `close`.
+        setOpen(false)
+        while (dialog.open) await Promise.resolve()
+        setOpen(true)
+        while (!dialog.open) await Promise.resolve()
+        if (answered) answerOk()
+        return closed
+      }, answered)
+      expect(closedBefore, 'the close event came too early for this test').toBe(false)
+      await page.waitForTimeout(150)
+      test.fail()
+      expect(await dialog(page).evaluate((el: HTMLDialogElement) => el.open)).toBe(true)
+    })
+})
