@@ -26,10 +26,13 @@ Components carry their classes as Tailwind utilities, so your Tailwind must scan
 ```css
 @import "tailwindcss";
 @import "@ispa-tech/element-tokens";
+@import "@ispa-tech/element-tokens/dark-variant.css";
 @source "../node_modules/@ispa-tech/element-vue/dist";
 ```
 
 The `@source` line covers both `dist/index.js` and `dist/classes.txt`. `classes.txt` lists every Tailwind candidate found in the component sources (static `class`, `:class` bindings and class maps in script), extracted with Tailwind's own scanner. Adjust the relative path to where your CSS file lives.
+
+The `dark-variant.css` line makes `dark:` follow `.dark` and `data-theme="dark"`. Without it, table lines and tags keep their light colours on a dark page when the operating system is light. Leave it out if your project declares a `dark` variant of its own.
 
 ## Auto-import
 
@@ -40,12 +43,4 @@ import Components from 'unplugin-vue-components/vite'
 import { IspaElementResolver } from '@ispa-tech/element-vue/resolver'
 
 Components({ resolvers: [IspaElementResolver()] }) // <i-button> and <IButton>
-```
-
-## Unit tests with Vitest
-
-Let Vite process the package and the icon component it uses (which ships a `.vue` file), so the tests share one copy of Vue:
-
-```ts
-test: { server: { deps: { inline: [/@ispa-tech\/element-/, '@jamescoyle/vue-icon'] } } }
 ```

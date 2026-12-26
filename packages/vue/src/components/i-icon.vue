@@ -11,7 +11,6 @@ const warned = new Set<string>()
 </script>
 
 <script setup lang="ts">
-import SvgIcon from '@jamescoyle/vue-icon'
 import { computed, watchEffect } from 'vue'
 import { useIspaConfig } from '../config'
 
@@ -44,5 +43,7 @@ if (process.env.NODE_ENV !== 'production') {
 </script>
 
 <template>
-  <SvgIcon v-if="resolved" :path="resolved" :size="size" class="cms-icon" type="mdi" />
+  <svg v-if="resolved" class="cms-icon" :width="size || 24" :height="size || 24" viewBox="0 0 24 24">
+    <path :d="resolved" fill="currentColor" />
+  </svg>
 </template>

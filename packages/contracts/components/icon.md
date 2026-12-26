@@ -23,8 +23,7 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 # Icon
 
-Renders `SvgIcon` from `@jamescoyle/vue-icon` (an optional peer, required once this component is used) with
-type `mdi` and the class `cms-icon`. The icon takes the current text colour.
+Renders an `svg` with one path and the class `cms-icon`. The icon takes the current text colour.
 
 ## Resolving the path
 

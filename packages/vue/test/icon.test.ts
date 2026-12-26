@@ -33,6 +33,10 @@ describe('IIcon', () => {
     expect(w.find('svg').attributes('height')).toBe('16')
   })
 
+  it('icon takes the current text colour', () => {
+    expect(mountIcon({ icon: 'home' }).find('path').attributes('fill')).toBe('currentColor')
+  })
+
   it('unknown icon renders nothing', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const w = mountIcon({ icon: 'no-such-icon' })

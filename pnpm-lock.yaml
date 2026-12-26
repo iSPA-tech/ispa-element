@@ -449,9 +449,6 @@ importers:
       '@ispa-tech/element-contracts':
         specifier: workspace:*
         version: link:../contracts
-      '@jamescoyle/vue-icon':
-        specifier: ^0.1.2
-        version: 0.1.2
       '@tailwindcss/oxide':
         specifier: ^4.3.5
         version: 4.3.5
@@ -1420,9 +1417,6 @@ packages:
   '@istanbuljs/schema@0.1.6':
     resolution: {integrity: sha512-+Sg6GCR/wy1oSmQDFq4LQDAhm3ETKnorxN+y5nbLULOR3P0c14f2Wurzj3/xqPXtasLFfHd5iRFQ7AJt4KH2cw==}
     engines: {node: '>=8'}
-
-  '@jamescoyle/vue-icon@0.1.2':
-    resolution: {integrity: sha512-KFrImXx5TKIi6iQXlnyLEBl4rNosNKbTeRnr70ucTdUaciVmd9qK9d/pZAaKt1Ob/8xNnX2GMp8LisyHdKtEgw==}
 
   '@jest/console@29.7.0':
     resolution: {integrity: sha512-5Ni4CU7XHQi32IJ398EEP4RrB8eV09sXP2ROqD4bksHrnTree52PsxvX8tpL8LvTZ3pFzXyPbNQReSN41CAhOg==}
@@ -6187,8 +6181,6 @@ snapshots:
       resolve-from: 5.0.0
 
   '@istanbuljs/schema@0.1.6': {}
-
-  '@jamescoyle/vue-icon@0.1.2': {}
 
   '@jest/console@29.7.0':
     dependencies:

@@ -9,7 +9,7 @@ const src = path.resolve(import.meta.dirname, 'src')
 // The looks that components read from the core as data. The core stays external, so classes.txt is where a consumer's Tailwind finds them.
 const recipes = path.resolve(import.meta.dirname, '../core/src/recipes')
 // Peers and the core package stay external: consumers resolve them (core is a dependency, never bundled).
-const external = [/^vue($|\/)/, /^vue-router($|\/)/, /^apexcharts($|\/)/, /^dayjs($|\/)/,/^@jamescoyle\/vue-icon($|\/)/, /^@ispa-tech\/element-core($|\/)/]
+const external = [/^vue($|\/)/, /^vue-router($|\/)/, /^apexcharts($|\/)/, /^dayjs($|\/)/, /^@ispa-tech\/element-core($|\/)/]
 
 // The package is ESM. Only the resolver also ships as CommonJS, because a vite.config.js in a project without
 // "type": "module" is loaded with require. Every other CommonJS file of that build is dropped.
@@ -22,7 +22,7 @@ const resolverOnlyCjs: Plugin = {
 }
 
 export default defineConfig({
-  plugins: [resolverOnlyCjs, vue(), dts({ include: ['src/**/*.ts', 'src/**/*.vue', 'vue-icon.d.ts'], tsconfigPath: './tsconfig.json', entryRoot: 'src' }), classesPlugin(src, recipes)],
+  plugins: [resolverOnlyCjs, vue(), dts({ include: ['src/**/*.ts', 'src/**/*.vue'], tsconfigPath: './tsconfig.json', entryRoot: 'src' }), classesPlugin(src, recipes)],
   build: {
     lib: { entry: { index: path.resolve(src, 'index.ts'), resolver: path.resolve(src, 'resolver.ts') }, formats: ['es', 'cjs'], fileName: (format, name) => `${name}.${format === 'cjs' ? 'cjs' : 'js'}` },
     rollupOptions: { external, output: { exports: 'named' } },

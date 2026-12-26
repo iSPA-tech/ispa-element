@@ -103,7 +103,7 @@ const EXAMPLES = {
     ssr: false,
     setup: [
       withoutReact,
-      ['npm', ['install', 'vue', '@inertiajs/vue3', '@vitejs/plugin-vue', '@jamescoyle/vue-icon', 'dayjs', 'apexcharts', '@mdi/js']],
+      ['npm', ['install', 'vue', '@inertiajs/vue3', '@vitejs/plugin-vue', 'dayjs', 'apexcharts', '@mdi/js']],
       ['npm', ['install', '--save-dev', 'vue-tsc']],
       ['npm', ['pkg', 'set', 'scripts.types:check=vue-tsc --noEmit']],
     ],
