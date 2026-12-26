@@ -10,7 +10,7 @@ import { RULE_MESSAGES, cloneValue, focusTarget, getValue, rulesForTrigger, setV
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, provide, ref, useId, useSlots, watch, watchEffect, type PropType } from 'vue'
 import { applyImportant } from '../composables/modal-dialog'
 import { useIspaConfig } from '../config'
-import { FORM, FORM_ITEM, type FormCol, type FormFieldEntry, type LabelSpacing } from '../form-context'
+import { FORM, FORM_ITEM, claimFieldId, releaseFieldId, type FormCol, type FormFieldEntry, type LabelSpacing } from '../form-context'
 import type { FormFieldContext } from '../form-field'
 
 defineOptions({ name: 'IFormItem', inheritAttrs: false })
@@ -56,12 +56,24 @@ const config = useIspaConfig()
 const form = inject(FORM, null)
 
 const namePath = computed(() => toNamePath(props.name))
-const fieldId = computed(() => {
+const uid = useId()
+const plainId = computed(() => {
   if (!namePath.value.length) return undefined
   const joined = namePath.value.join('_')
   // The 0.x ids, which pages and tests select by: `<form name>_<path>` or `form_item_<path>`.
   return form?.name.value ? `${form.name.value}_${joined}` : `form_item_${joined}`
 })
+// Two forms on a page can have a field of the same name (a list filter and an edit dialog). The first item keeps the
+// plain id; a later one adds its own suffix, so a label never points into the other form.
+const claim = Symbol()
+const shared = ref(false)
+function claimId(id: string | undefined, before?: string) {
+  if (before) releaseFieldId(before, claim)
+  shared.value = !!id && !claimFieldId(id, claim)
+}
+onMounted(() => watch(plainId, claimId, { immediate: true }))
+onBeforeUnmount(() => plainId.value && releaseFieldId(plainId.value, claim))
+const fieldId = computed(() => (shared.value && plainId.value ? `${plainId.value}_${uid}` : plainId.value))
 const pathText = computed(() => namePath.value.join('-'))
 const labelFor = computed(() => props.htmlFor ?? fieldId.value)
 const value = computed(() => getValue(form?.model.value, namePath.value))
@@ -132,7 +144,6 @@ function reset() {
 const status = computed(() => props.validateStatus ?? (errors.value.length ? 'error' : warnings.value.length ? 'warning' : state.value) ?? '')
 const statusRef = computed(() => status.value)
 
-const uid = useId()
 const labelId = computed(() => (hasLabel.value && !props.noStyle ? `${uid}-label` : undefined))
 const messageId = computed(() => (withHelp.value && !props.noStyle ? `${uid}-message` : undefined))
 

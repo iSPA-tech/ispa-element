@@ -56,3 +56,19 @@ export const FORM_ITEM: InjectionKey<FormFieldContext | null> = Symbol('ispa-for
 export const useFormContext = () => inject(FORM, null)
 
 export type { FormRule, NamePath }
+
+// The plain field ids that mounted form items hold, each with the item that holds it.
+const fieldIds = new Map<string, symbol>()
+
+/** Takes `id` for `owner`. False when another mounted form item already holds it. */
+export function claimFieldId(id: string, owner: symbol): boolean {
+  const holder = fieldIds.get(id)
+  if (holder && holder !== owner) return false
+  fieldIds.set(id, owner)
+  return true
+}
+
+/** Gives `id` back, if `owner` holds it. */
+export function releaseFieldId(id: string, owner: symbol): void {
+  if (fieldIds.get(id) === owner) fieldIds.delete(id)
+}

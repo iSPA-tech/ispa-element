@@ -41,6 +41,10 @@ Inside an `i-form`. The item reads its value at `name` in the form's model, take
 the form unless it has its own `rules`, and gives the control inside an id (`form_item_<name>`, or
 `<form name>_<name>`) that its label points at.
 
+When two forms on a page have a field of the same name and neither form has a `name`, the first item keeps the plain id
+and a later one gets a suffix of its own, so a label never points into the other form. Give each form a `name` when a
+page or a test selects a field by its id.
+
 ```vue
 <i-form-item label="Email" name="email" :rules="[{ required: true }, { type: 'email', message: 'Not an email' }]" extra="We never share it.">
   <i-input v-model="form.email" />
