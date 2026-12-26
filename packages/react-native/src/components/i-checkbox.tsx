@@ -1,4 +1,4 @@
-import { useRef, type ReactNode, type Ref } from 'react'
+import { memo, useRef, type ReactNode, type Ref } from 'react'
 import { Text, View, type StyleProp, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
 import { announce } from '../foundation/announce'
@@ -32,7 +32,7 @@ export interface ICheckboxProps {
  *
  * Contract: packages/contracts/components/checkbox.md
  */
-export function ICheckbox({ ref, value, defaultValue = false, onChange, indeterminate = false, children, label, status, disabled = false, style, testID }: ICheckboxProps) {
+export const ICheckbox = memo(function ICheckbox({ ref, value, defaultValue = false, onChange, indeterminate = false, children, label, status, disabled = false, style, testID }: ICheckboxProps) {
   const { theme } = useIspaConfig()
   const field = useField({ label, status })
   const [checked, setChecked] = useValue(value, defaultValue, onChange)
@@ -62,7 +62,7 @@ export function ICheckbox({ ref, value, defaultValue = false, onChange, indeterm
       )}
     </Touch>
   )
-}
+})
 
 export interface ICheckboxOption<V extends string | number = string | number> {
   value: V

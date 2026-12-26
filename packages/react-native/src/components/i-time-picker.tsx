@@ -1,5 +1,5 @@
 import { formatDate } from '@ispa-tech/element-core/calendar'
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import { View, type StyleProp, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
 import { atTime, PickerSheet, snapTime, TimeWheels, useSheet, validDate } from '../foundation/calendar-panel'
@@ -41,7 +41,7 @@ export interface ITimePickerProps {
  *
  * Contract: packages/contracts/components/time-picker.md
  */
-export function ITimePicker({
+export const ITimePicker = memo(function ITimePicker({
   value, defaultValue = null, onChange, format = 'HH:mm:ss', use12Hours = false, hourStep = 1, minuteStep = 1, secondStep = 1, allowClear = true, placeholder,
   disabled = false, readOnly = false, size = 'base', status, label, locale: ownLocale, onOpenChange, onOk, style,
 }: ITimePickerProps) {
@@ -106,4 +106,4 @@ export function ITimePicker({
       </PickerSheet>
     </View>
   )
-}
+})

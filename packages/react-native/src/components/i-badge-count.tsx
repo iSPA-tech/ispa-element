@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from 'react'
+import { memo, type ReactNode, type Ref } from 'react'
 import { I18nManager, Text, View, type StyleProp, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
 import { Content } from '../foundation/text'
@@ -31,7 +31,7 @@ export interface IBadgeCountProps {
  *
  * Contract: packages/contracts/components/badge-count.md
  */
-export function IBadgeCount({ ref, children, count = null, dot, overflowCount = 99, showZero, status, text, offset, label, style, testID }: IBadgeCountProps) {
+export const IBadgeCount = memo(function IBadgeCount({ ref, children, count = null, dot, overflowCount = 99, showZero, status, text, offset, label, style, testID }: IBadgeCountProps) {
   const { theme } = useIspaConfig()
   const c = theme.colors
 
@@ -79,4 +79,4 @@ export function IBadgeCount({ ref, children, count = null, dot, overflowCount = 
       </View>
     </View>
   )
-}
+})

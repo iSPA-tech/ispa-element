@@ -1,4 +1,4 @@
-import type { Ref } from 'react'
+import { memo, type Ref } from 'react'
 import { Text, useWindowDimensions, View, type GestureResponderEvent, type StyleProp, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
 import { useValue } from '../foundation/field'
@@ -38,7 +38,7 @@ const PATHS = {
  *
  * Contract: packages/contracts/components/toggle-button.md
  */
-export function IToggleButton({
+export const IToggleButton = memo(function IToggleButton({
   ref, pressed, defaultPressed = false, onChange, label = '', icon = 'heart', count = null, loading = false, size = 'sm', disabled = false, onPress, style, testID,
 }: IToggleButtonProps) {
   const { theme, t } = useIspaConfig()
@@ -97,4 +97,4 @@ export function IToggleButton({
       )}
     </Touch>
   )
-}
+})

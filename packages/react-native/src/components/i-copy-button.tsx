@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { memo, useEffect, useRef, useState, type ReactNode } from 'react'
 import { View, type StyleProp, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
 import { announce } from '../foundation/announce'
@@ -36,7 +36,7 @@ export interface ICopyButtonProps {
  *
  * Contract: packages/contracts/components/copy-button.md
  */
-export function ICopyButton({ value = '', onCopy, onError, variant = 'default', size = 'sm', label, copiedLabel, failedLabel, timeout = 2000, disabled, children, style, testID }: ICopyButtonProps) {
+export const ICopyButton = memo(function ICopyButton({ value = '', onCopy, onError, variant = 'default', size = 'sm', label, copiedLabel, failedLabel, timeout = 2000, disabled, children, style, testID }: ICopyButtonProps) {
   const { theme, t } = useIspaConfig()
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -90,4 +90,4 @@ export function ICopyButton({ value = '', onCopy, onError, variant = 'default', 
       </IButton>
     </View>
   )
-}
+})

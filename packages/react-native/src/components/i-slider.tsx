@@ -1,5 +1,5 @@
 import { ratioOf, sliderKey, valueAtRatio } from '@ispa-tech/element-core/slider'
-import { useRef, useState, type Ref } from 'react'
+import { memo, useRef, useState, type Ref } from 'react'
 import { I18nManager, Text, View, type AccessibilityActionEvent, type StyleProp, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
 import { useField, useValue } from '../foundation/field'
@@ -36,7 +36,7 @@ const HANDLE = 24
  *
  * Contract: packages/contracts/components/slider.md
  */
-export function ISlider({ ref, value, defaultValue = 0, onChange, onChangeEnd, min = 0, max = 100, step = 1, disabled = false, label, format, status, style, testID }: ISliderProps) {
+export const ISlider = memo(function ISlider({ ref, value, defaultValue = 0, onChange, onChangeEnd, min = 0, max = 100, step = 1, disabled = false, label, format, status, style, testID }: ISliderProps) {
   const { theme, locale } = useIspaConfig()
   const c = theme.colors
   const field = useField({ label, status })
@@ -132,4 +132,4 @@ export function ISlider({ ref, value, defaultValue = 0, onChange, onChangeEnd, m
       </View>
     </View>
   )
-}
+})

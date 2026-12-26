@@ -1,4 +1,4 @@
-import { useState, type Ref } from 'react'
+import { memo, useState, type Ref } from 'react'
 import { Animated, Text, View, type StyleProp, type ViewStyle } from 'react-native'
 import Svg, { Circle } from 'react-native-svg'
 import { useIspaConfig } from '../config'
@@ -35,7 +35,7 @@ const Arc = Animated.createAnimatedComponent(Circle)
  *
  * Contract: packages/contracts/components/progress.md
  */
-export function IProgress({ ref, percent = 0, type = 'line', status = 'normal', showInfo = true, size = 'default', strokeColor, label, style, testID }: IProgressProps) {
+export const IProgress = memo(function IProgress({ ref, percent = 0, type = 'line', status = 'normal', showInfo = true, size = 'default', strokeColor, label, style, testID }: IProgressProps) {
   const { theme, t } = useIspaConfig()
   const c = theme.colors
   const value = Math.min(100, Math.max(0, Number.isFinite(percent) ? percent : 0))
@@ -103,4 +103,4 @@ export function IProgress({ ref, percent = 0, type = 'line', status = 'normal', 
       )}
     </View>
   )
-}
+})

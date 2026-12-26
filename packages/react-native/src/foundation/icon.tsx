@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react'
+import { createContext, memo, useContext } from 'react'
 import Svg, { Path } from 'react-native-svg'
 import { useIspaConfig } from '../config'
 import type { IspaIconData } from './icons'
@@ -17,7 +17,7 @@ export interface IIconProps {
 }
 
 /** Draws an icon in the size and colour of the component around it, like an icon of a font. */
-export function IIcon({ icon, size, color, label }: IIconProps) {
+export const IIcon = memo(function IIcon({ icon, size, color, label }: IIconProps) {
   const around = useContext(IconContext)
   const { theme } = useIspaConfig()
   const side = size ?? around.size ?? 20
@@ -40,4 +40,4 @@ export function IIcon({ icon, size, color, label }: IIconProps) {
       )}
     </Svg>
   )
-}
+})

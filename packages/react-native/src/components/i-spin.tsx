@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from 'react'
+import { memo, type ReactNode, type Ref } from 'react'
 import { Animated, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
 import { useAnnounce } from '../foundation/announce'
@@ -32,7 +32,7 @@ const DIAMETERS = { xs: 16, sm: 16, small: 16, base: 20, md: 20, default: 20, lg
  *
  * Contract: packages/contracts/components/spin.md
  */
-export function ISpin({ ref, spinning = true, tip, size = 'base', indicator, children, style, testID }: ISpinProps) {
+export const ISpin = memo(function ISpin({ ref, spinning = true, tip, size = 'base', indicator, children, style, testID }: ISpinProps) {
   const { theme, t } = useIspaConfig()
   const around = children !== undefined
   const opacity = useAnimatedTo(spinning ? 0.5 : 1, { duration: 'base' })
@@ -68,4 +68,4 @@ export function ISpin({ ref, spinning = true, tip, size = 'base', indicator, chi
       {spinning && <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>{ring}</View>}
     </View>
   )
-}
+})

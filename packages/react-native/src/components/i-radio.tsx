@@ -1,4 +1,4 @@
-import { useState, type ReactNode, type Ref } from 'react'
+import { memo, useState, type ReactNode, type Ref } from 'react'
 import { ScrollView, Text, View, type StyleProp, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
 import { useGroupField } from '../foundation/choice'
@@ -47,7 +47,7 @@ function Dot({ checked, disabled, active, focused = false }: { checked: boolean;
  *
  * Contract: packages/contracts/components/radio.md
  */
-export function IRadio({ ref, checked, defaultChecked = false, onChange, children, label, disabled = false, style, testID }: IRadioProps) {
+export const IRadio = memo(function IRadio({ ref, checked, defaultChecked = false, onChange, children, label, disabled = false, style, testID }: IRadioProps) {
   const { theme } = useIspaConfig()
   const field = useField({ label })
   const [on, setOn] = useValue(checked, defaultChecked, onChange)
@@ -76,7 +76,7 @@ export function IRadio({ ref, checked, defaultChecked = false, onChange, childre
       )}
     </Touch>
   )
-}
+})
 
 export interface IRadioOption<V extends string | number = string | number> {
   value: V

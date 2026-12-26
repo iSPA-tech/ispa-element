@@ -1,5 +1,5 @@
 import { odometerDigits } from '@ispa-tech/element-core/count'
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import { Animated, I18nManager, StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native'
 import { useIspaConfig } from '../config'
 import { useCountUp } from '../foundation/figures'
@@ -27,7 +27,7 @@ export interface ICountProps {
  *
  * Contract: packages/contracts/components/count.md
  */
-export function ICount({ value = null, mode = 'countup', format, placeholder = '—', duration = 'base', locale, style, testID }: ICountProps) {
+export const ICount = memo(function ICount({ value = null, mode = 'countup', format, placeholder = '—', duration = 'base', locale, style, testID }: ICountProps) {
   const config = useIspaConfig()
   const { theme, reducedMotion } = config
   const formatter = new Intl.NumberFormat(locale ?? config.locale, format)
@@ -68,7 +68,7 @@ export function ICount({ value = null, mode = 'countup', format, placeholder = '
       </View>
     </View>
   )
-}
+})
 
 const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 

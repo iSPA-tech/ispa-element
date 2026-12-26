@@ -1,5 +1,5 @@
 import { countdownParts, countdownTarget, startCountdown, type CountdownResult, type CountdownUnit } from '@ispa-tech/element-core/countdown'
-import { useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { Text, View, type StyleProp, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
 import { textStyle } from '../theme/theme'
@@ -32,7 +32,7 @@ export interface ICountdownProps {
  *
  * Contract: packages/contracts/components/countdown.md
  */
-export function ICountdown({ to, units = ORDER, label, showDate = true, locale, look = 'default', onFinish, style, testID }: ICountdownProps) {
+export const ICountdown = memo(function ICountdown({ to, units = ORDER, label, showDate = true, locale, look = 'default', onFinish, style, testID }: ICountdownProps) {
   const config = useIspaConfig()
   const { theme, t } = config
   const { colors } = theme
@@ -127,4 +127,4 @@ export function ICountdown({ to, units = ORDER, label, showDate = true, locale, 
       {showDate && date !== null && <Text style={textStyle(theme, 15, { color: 'inkMuted' })}>{date}</Text>}
     </View>
   )
-}
+})

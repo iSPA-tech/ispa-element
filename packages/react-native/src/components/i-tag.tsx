@@ -1,5 +1,5 @@
 import { tagFill } from '@ispa-tech/element-core/tag-fill'
-import { useState, type ReactNode, type Ref } from 'react'
+import { memo, useState, type ReactNode, type Ref } from 'react'
 import type { GestureResponderEvent, StyleProp, ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
 import { Pill } from '../foundation/pill'
@@ -41,7 +41,7 @@ function lookOf({ colors: c, dark }: IspaTheme, color: string): readonly [fill: 
  *
  * Contract: packages/contracts/components/tag.md
  */
-export function ITag({ ref, children, color = 'default', closable, bordered = true, icon, onClose, style, testID }: ITagProps) {
+export const ITag = memo(function ITag({ ref, children, color = 'default', closable, bordered = true, icon, onClose, style, testID }: ITagProps) {
   const { theme, t } = useIspaConfig()
   const [visible, setVisible] = useState(true)
   if (!visible) return null
@@ -68,4 +68,4 @@ export function ITag({ ref, children, color = 'default', closable, bordered = tr
       {children}
     </Pill>
   )
-}
+})

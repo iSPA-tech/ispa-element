@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from 'react'
+import { memo, type ReactNode, type Ref } from 'react'
 import { View, type GestureResponderEvent, type StyleProp, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
 import { Pill } from '../foundation/pill'
@@ -45,7 +45,7 @@ const SIZES = { xs: [26, 13, 8], sm: [26, 13, 8], base: [28, 14, 12], md: [28, 1
  *
  * Contract: packages/contracts/components/badge.md
  */
-export function IBadge({ ref, children, variant = 'default', size = 'md', dot, dismissible, onDismiss, style, testID }: IBadgeProps) {
+export const IBadge = memo(function IBadge({ ref, children, variant = 'default', size = 'md', dot, dismissible, onDismiss, style, testID }: IBadgeProps) {
   const { theme, t } = useIspaConfig()
   const [fill, ink, edge] = lookOf(theme, variant)
   const [minHeight, fontSize, padding] = SIZES[size] ?? SIZES.md
@@ -69,4 +69,4 @@ export function IBadge({ ref, children, variant = 'default', size = 'md', dot, d
       {children}
     </Pill>
   )
-}
+})

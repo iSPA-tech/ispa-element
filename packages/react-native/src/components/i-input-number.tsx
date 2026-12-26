@@ -1,5 +1,5 @@
 import { parseNumberText, plainNumber, settledNumber, stepNumber, toNumberValue, typedNumber } from '@ispa-tech/element-core/input-number'
-import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react'
+import { memo, useEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import { TextInput, useWindowDimensions, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
 import { caretColors, FieldBox, useField } from '../foundation/field'
@@ -54,7 +54,7 @@ const comma = (text: string) => text.replace(/^(\s*-?\d*),(\d*\s*)$/, '$1.$2')
  *
  * Contract: packages/contracts/components/input-number.md
  */
-export function IInputNumber({
+export const IInputNumber = memo(function IInputNumber({
   ref, value, defaultValue = null, onChange, min = -Infinity, max = Infinity, step = 1, precision = null, formatter, parser, label, size = 'base', status,
   disabled = false, readOnly = false, controls = true, addonBefore, addonAfter, onPressEnter, onStep, onFocus, onBlur, onSubmitEditing, style, ...rest
 }: IInputNumberProps) {
@@ -224,4 +224,4 @@ export function IInputNumber({
       </View>
     </View>
   )
-}
+})

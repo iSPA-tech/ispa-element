@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from 'react'
+import { memo, type ReactNode, type Ref } from 'react'
 import { useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native'
 import Svg, { Line } from 'react-native-svg'
 import { useIspaConfig } from '../config'
@@ -23,7 +23,7 @@ export interface IDividerProps {
  *
  * Contract: packages/contracts/components/divider.md
  */
-export function IDivider({ ref, type = 'horizontal', orientation = 'center', dashed, children, style, testID }: IDividerProps) {
+export const IDivider = memo(function IDivider({ ref, type = 'horizontal', orientation = 'center', dashed, children, style, testID }: IDividerProps) {
   const { theme } = useIspaConfig()
   const { fontScale } = useWindowDimensions()
   const color = theme.colors.border
@@ -62,4 +62,4 @@ export function IDivider({ ref, type = 'horizontal', orientation = 'center', das
       {side('right')}
     </View>
   )
-}
+})

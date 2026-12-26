@@ -1,5 +1,5 @@
 import { sliderKey } from '@ispa-tech/element-core/slider'
-import { useState, type Ref } from 'react'
+import { memo, useState, type Ref } from 'react'
 import { I18nManager, View, type AccessibilityActionEvent, type StyleProp, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
 import { useField, useValue } from '../foundation/field'
@@ -36,7 +36,7 @@ const STAR: Record<IspaSize, number> = { xs: 16, sm: 20, base: 28, md: 32, lg: 3
  *
  * Contract: packages/contracts/components/rate.md
  */
-export function IRate({ ref, value, defaultValue = 0, onChange, count = 5, allowHalf = false, allowClear = true, disabled = false, size = 'base', label, status, style, testID }: IRateProps) {
+export const IRate = memo(function IRate({ ref, value, defaultValue = 0, onChange, count = 5, allowHalf = false, allowClear = true, disabled = false, size = 'base', label, status, style, testID }: IRateProps) {
   const { theme, t, locale } = useIspaConfig()
   const field = useField({ label, status })
   const [score, setScore] = useValue(value, defaultValue, onChange)
@@ -105,4 +105,4 @@ export function IRate({ ref, value, defaultValue = 0, onChange, count = 5, allow
       ))}
     </View>
   )
-}
+})

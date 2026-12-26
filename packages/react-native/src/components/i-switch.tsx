@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from 'react'
+import { memo, type ReactNode, type Ref } from 'react'
 import { Animated, I18nManager, View, type GestureResponderEvent, type StyleProp, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
 import { useField, useValue } from '../foundation/field'
@@ -52,7 +52,7 @@ const SHAPES = { small: [40, 20, 20], default: [44, 24, 20], big: [48, 28, 24] }
  *
  * Contract: packages/contracts/components/switch.md
  */
-export function ISwitch({
+export const ISwitch = memo(function ISwitch({
   ref, value, defaultValue = false, onChange, textOn, textOff, title, desc, size = 'default', disabled = false, loading = false, colorOn = 'success', colorOff = 'default',
   showIcon = false, float = 'left', label, status, style, testID,
 }: ISwitchProps) {
@@ -129,4 +129,4 @@ export function ISwitch({
       )}
     </Touch>
   )
-}
+})

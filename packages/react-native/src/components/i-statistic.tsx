@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { memo, type ReactNode } from 'react'
 import { Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
 import { IconContext } from '../foundation/icon'
@@ -28,7 +28,7 @@ export interface IStatisticProps {
  *
  * Contract: packages/contracts/components/statistic.md
  */
-export function IStatistic({ title, value = 0, precision, prefix, suffix, valueStyle, locale, style, testID }: IStatisticProps) {
+export const IStatistic = memo(function IStatistic({ title, value = 0, precision, prefix, suffix, valueStyle, locale, style, testID }: IStatisticProps) {
   const { theme } = useIspaConfig()
   const n = value === null || value === '' ? NaN : Number(value)
   const figure = textStyle(theme, 26, { weight: '600', height: 1.3, tabular: true })
@@ -49,4 +49,4 @@ export function IStatistic({ title, value = 0, precision, prefix, suffix, valueS
       </View>
     </View>
   )
-}
+})

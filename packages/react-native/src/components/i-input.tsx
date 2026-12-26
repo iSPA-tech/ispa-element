@@ -1,4 +1,4 @@
-import { useImperativeHandle, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react'
+import { memo, useImperativeHandle, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react'
 import { Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
 import { caretColors, FieldBox, useField, useValue } from '../foundation/field'
@@ -51,7 +51,7 @@ export interface IInputProps extends Omit<TextInputProps, 'ref' | 'onChange' | '
  *
  * Contract: packages/contracts/components/input.md
  */
-export function IInput({
+export const IInput = memo(function IInput({
   ref, value, defaultValue = '', onChange, type = 'text', label, size = 'base', status, disabled = false, readOnly = false, prefix, suffix, addonBefore, addonAfter,
   allowClear, showCount, visibilityToggle = true, onSearch, onPressEnter, maxLength, onFocus, onBlur, onSubmitEditing, style, ...rest
 }: IInputProps) {
@@ -183,4 +183,4 @@ export function IInput({
       )}
     </View>
   )
-}
+})

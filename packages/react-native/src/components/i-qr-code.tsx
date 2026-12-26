@@ -1,5 +1,5 @@
 import { qrMatrix, qrPath, type QrLevel } from '@ispa-tech/element-core/qr'
-import { useMemo, type ReactElement } from 'react'
+import { memo, useMemo, type ReactElement } from 'react'
 import { Image, Text, View, type StyleProp, type ViewStyle } from 'react-native'
 import Svg, { Path, Rect } from 'react-native-svg'
 import { useIspaConfig } from '../config'
@@ -28,7 +28,7 @@ export interface IQrCodeProps {
  *
  * Contract: packages/contracts/components/qr-code.md
  */
-export function IQrCode({ value, size = 160, ecc = 'M', icon, label, color = 'ink', style, testID }: IQrCodeProps) {
+export const IQrCode = memo(function IQrCode({ value, size = 160, ecc = 'M', icon, label, color = 'ink', style, testID }: IQrCodeProps) {
   const { theme, t } = useIspaConfig()
   const level = icon ? 'H' : ecc
   const code = useMemo(() => {
@@ -66,4 +66,4 @@ export function IQrCode({ value, size = 160, ecc = 'M', icon, label, color = 'in
       ) : null}
     </View>
   )
-}
+})

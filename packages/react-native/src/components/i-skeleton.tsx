@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode, type Ref } from 'react'
+import { memo, useEffect, useId, useState, type ReactNode, type Ref } from 'react'
 import { Animated, Easing, View, type DimensionValue, type StyleProp, type ViewStyle } from 'react-native'
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
 import { useIspaConfig } from '../config'
@@ -50,7 +50,7 @@ function Block({ sweep, width, height, radius }: { sweep?: Animated.Value; width
  *
  * Contract: packages/contracts/components/skeleton.md
  */
-export function ISkeleton({ ref, lines = 3, avatar, loading = true, active = true, children, style, testID }: ISkeletonProps) {
+export const ISkeleton = memo(function ISkeleton({ ref, lines = 3, avatar, loading = true, active = true, children, style, testID }: ISkeletonProps) {
   const { t, reducedMotion } = useIspaConfig()
   const [sweep] = useState(() => new Animated.Value(0))
   const moves = loading && active && !reducedMotion
@@ -84,4 +84,4 @@ export function ISkeleton({ ref, lines = 3, avatar, loading = true, active = tru
       </View>
     </View>
   )
-}
+})

@@ -1,5 +1,5 @@
 import { pageCount, pageRange, pageWindow } from '@ispa-tech/element-core/pagination'
-import { useState, type ReactNode, type Ref } from 'react'
+import { memo, useState, type ReactNode, type Ref } from 'react'
 import { I18nManager, Text, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
 import { FieldContext, useValue } from '../foundation/field'
@@ -46,7 +46,7 @@ export interface IPaginationProps {
  *
  * Contract: packages/contracts/components/pagination.md
  */
-export function IPagination({
+export const IPagination = memo(function IPagination({
   ref, current, defaultCurrent = 1, pageSize, defaultPageSize = 10, total = 0, onChange, showTotal, showSizeChanger, pageSizeOptions = [10, 20, 50, 100],
   simple, showLessItems = false, size = 'base', disabled = false, style, testID,
 }: IPaginationProps) {
@@ -229,4 +229,4 @@ export function IPagination({
       )}
     </View>
   )
-}
+})

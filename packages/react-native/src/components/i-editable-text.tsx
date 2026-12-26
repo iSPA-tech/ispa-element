@@ -1,5 +1,5 @@
 import { editOutcome } from '@ispa-tech/element-core/editable'
-import { useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { AccessibilityInfo, AppState, Text, TextInput, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
 import { announce } from '../foundation/announce'
@@ -45,7 +45,7 @@ type Phase = 'display' | 'editing' | 'saving'
  *
  * Contract: packages/contracts/components/editable-text.md
  */
-export function IEditableText({
+export const IEditableText = memo(function IEditableText({
   value, defaultValue = '', onChange, label, placeholder = '', maxLength = 0, required = true, readOnly = false, error, onSave, onCancel, textStyle: given, style, testID,
 }: IEditableTextProps) {
   const { theme, t } = useIspaConfig()
@@ -239,4 +239,4 @@ export function IEditableText({
       ) : null}
     </View>
   )
-}
+})

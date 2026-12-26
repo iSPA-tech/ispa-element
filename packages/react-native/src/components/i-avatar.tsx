@@ -1,4 +1,4 @@
-import { useState, type ReactNode, type Ref } from 'react'
+import { memo, useState, type ReactNode, type Ref } from 'react'
 import { Image, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
 import { IconContext, IIcon } from '../foundation/icon'
@@ -32,7 +32,7 @@ const PERSON = { path: 'M10 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm-7 7c0-3.3 3
  *
  * Contract: packages/contracts/components/avatar.md
  */
-export function IAvatar({ ref, src, alt, size = 'base', shape = 'circle', children, onError, style, testID }: IAvatarProps) {
+export const IAvatar = memo(function IAvatar({ ref, src, alt, size = 'base', shape = 'circle', children, onError, style, testID }: IAvatarProps) {
   const { theme } = useIspaConfig()
   // A picture that fails to load gives way to the children; a new `src` tries again.
   const [failed, setFailed] = useState<typeof src>(undefined)
@@ -85,4 +85,4 @@ export function IAvatar({ ref, src, alt, size = 'base', shape = 'circle', childr
       )}
     </View>
   )
-}
+})

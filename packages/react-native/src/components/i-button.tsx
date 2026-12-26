@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from 'react'
+import { memo, type ReactNode, type Ref } from 'react'
 import { Animated, type GestureResponderEvent, type StyleProp, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
 import { IIcon, IconContext } from '../foundation/icon'
@@ -85,7 +85,7 @@ function lookOf({ colors: c, dark }: IspaTheme, variant: IButtonVariant, danger:
  *
  * Contract: packages/contracts/components/button.md
  */
-export function IButton({
+export const IButton = memo(function IButton({
   ref, children, variant = 'default', size = 'base', shape = 'default', loading = false, done = false, disabled = false, block, danger = false, icon, trailing,
   onPress, onLongPress, accessibilityLabel, accessibilityHint, selected, style, testID,
 }: IButtonProps) {
@@ -137,4 +137,4 @@ export function IButton({
       )}
     </Touch>
   )
-}
+})

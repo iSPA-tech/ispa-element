@@ -1,4 +1,4 @@
-import { useState, type Ref } from 'react'
+import { memo, useState, type Ref } from 'react'
 import { Text, TextInput, useWindowDimensions, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
 import { caretColors, FieldBox, useField, useValue } from '../foundation/field'
@@ -34,7 +34,7 @@ export interface ITextareaProps extends Omit<TextInputProps, 'ref' | 'onChange' 
  *
  * Contract: packages/contracts/components/textarea.md
  */
-export function ITextarea({
+export const ITextarea = memo(function ITextarea({
   ref, value, defaultValue = '', onChange, rows = 2, autoSize, showCount, label, size = 'base', status, disabled = false, readOnly = false, maxLength,
   onPressEnter, onKeyPress, onFocus, onBlur, style, ...rest
 }: ITextareaProps) {
@@ -81,4 +81,4 @@ export function ITextarea({
       )}
     </View>
   )
-}
+})

@@ -1,5 +1,5 @@
 import { addDays, formatDate, startOfDay, type Picker } from '@ispa-tech/element-core/calendar'
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import { View, type StyleProp, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
 import { atTime, CalendarPanel, DATE_FORMATS, PickerSheet, Presets, snapTime, TimeWheels, useSheet, validDate } from '../foundation/calendar-panel'
@@ -57,7 +57,7 @@ export interface IDatePickerProps {
  *
  * Contract: packages/contracts/components/date-picker.md
  */
-export function IDatePicker({
+export const IDatePicker = memo(function IDatePicker({
   value, defaultValue = null, onChange, format, picker = 'date', showTime = false, allowClear = true, placeholder, presets = [], disabledDate, disabled = false, readOnly = false,
   size = 'base', status, label, locale: ownLocale, weekStart, onOpenChange, onOk, style,
 }: IDatePickerProps) {
@@ -165,4 +165,4 @@ export function IDatePicker({
       </PickerSheet>
     </View>
   )
-}
+})
