@@ -175,7 +175,8 @@ describe('ISelect', () => {
     await fireEvent.press(screen.getByRole('radio', { name: 'Hanoi' }))
     expect(screen.getByRole('button', { name: 'City' })).toHaveAccessibilityValue({ text: 'Hanoi' })
     await fireEvent.press(screen.getAllByRole('button', { name: 'Clear' })[0]!)
-    expect(screen.queryByText('Hanoi')).toBeNull()
+    // The list may still be on its way out, so the field says it and not the texts on the screen.
+    expect(screen.getByRole('button', { name: 'City' })).toHaveAccessibilityValue({ text: 'Choose' })
     expect(screen.getByText('Choose')).toBeOnTheScreen()
   })
 
