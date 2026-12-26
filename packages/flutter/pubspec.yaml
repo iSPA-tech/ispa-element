@@ -2,6 +2,7 @@ name: ispa_element
 description: iSPA Element for Flutter. Over 60 native widgets on shared design tokens, for light and dark themes, without Material or Cupertino.
 version: 2026.12.13
 homepage: https://element.ispa.tech
+documentation: https://element.ispa.tech/getting-started/flutter
 repository: https://github.com/iSPA-tech/ispa-element/tree/main/packages/flutter
 topics: [ui, widgets, components, design-system]
 
