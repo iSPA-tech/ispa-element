@@ -25,8 +25,13 @@ export const defaultConfig: Required<IspaElementOptions> = {
   formField: () => undefined,
 }
 
-export const ISPA_ELEMENT_CONFIG: InjectionKey<Required<IspaElementOptions>> = Symbol('ISPA_ELEMENT_CONFIG')
+/**
+ * The key the plugin provides its options under. An application that imports components one by one, without the plugin, provides
+ * its options under this key itself; the options it leaves out keep their defaults.
+ */
+export const ISPA_ELEMENT_CONFIG: InjectionKey<IspaElementOptions> = Symbol('ISPA_ELEMENT_CONFIG')
 
 export function useIspaConfig(): Required<IspaElementOptions> {
-  return inject(ISPA_ELEMENT_CONFIG, defaultConfig)
+  const given = inject(ISPA_ELEMENT_CONFIG, defaultConfig)
+  return given === defaultConfig ? defaultConfig : { ...defaultConfig, ...given }
 }

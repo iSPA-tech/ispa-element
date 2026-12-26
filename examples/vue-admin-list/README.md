@@ -105,4 +105,4 @@ Reload list sends the current query again, which is the way to see the list's lo
 - Nothing was checked in a real browser: layout at 360px, the look in light and dark, long Vietnamese labels, keyboard use and screen readers. The tests run in jsdom, which has no layout.
 - Focus return in Safari and Firefox.
 - The Vietnamese text has not been reviewed by a second reader.
-- The bundle size. All components are registered by the plugin, so the JavaScript is about 810 kB (250 kB gzip) and Vite warns about the chunk size.
+- The bundle size. All components are registered by the plugin, so the JavaScript is about 812 kB (246 kB gzip) and Vite warns about the chunk size. Importing the 13 components this example uses by name brings it to 319 kB (102 kB gzip); see "Bundle size" in the README of `@ispa-tech/element-vue`. The example keeps the plugin until the release after 2026.12.17, which lets an application give only some of the options without it.

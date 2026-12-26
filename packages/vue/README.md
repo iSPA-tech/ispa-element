@@ -44,3 +44,26 @@ import { IspaElementResolver } from '@ispa-tech/element-vue/resolver'
 
 Components({ resolvers: [IspaElementResolver()] }) // <i-button> and <IButton>
 ```
+
+## Bundle size
+
+`app.use(IspaElement)` registers every component, so all of them end up in the bundle. An application that uses a few components imports them by name, or lets the resolver above do it, and leaves the plugin out:
+
+```ts
+import { createApp } from 'vue'
+import { IButton, IInput, ISPA_ELEMENT_CONFIG } from '@ispa-tech/element-vue'
+
+const app = createApp(App)
+// The options the plugin would take. Leave this line out to keep every default.
+app.provide(ISPA_ELEMENT_CONFIG, { locale: () => 'vi-VN', icons })
+app.component('IButton', IButton).component('IInput', IInput) // not needed with the resolver or with imports in each component
+```
+
+Measured on the production build of `examples/vue-admin-list` (13 components, package 2026.12.17, Vite 8); the figures are the whole JavaScript of the application, Vue included:
+
+| | Raw | Gzip | Brotli |
+| --- | --- | --- | --- |
+| Plugin, every component | 812 kB | 246 kB | 196 kB |
+| The 13 components by name | 319 kB | 102 kB | 89 kB |
+
+The CSS does not change with this choice: Tailwind writes the classes listed in `classes.txt` (184 kB raw, 29 kB gzip in the same build).
