@@ -8,6 +8,9 @@ export const REGISTRY_COMPONENTS = ['button', 'input', 'select', 'table', 'form'
 
 const ROOT = path.resolve(DEFAULT_DIR, '../../..')
 const abs = (file: string) => path.join(ROOT, file)
+
+/** Whether the sibling packages are there: the published package is installed without them. */
+export const inWorkspace = () => existsSync(abs('packages/vue/src/index.ts'))
 const read = (file: string) => readFileSync(abs(file), 'utf8')
 const find = (pattern: string) => globSync(pattern, { cwd: ROOT }).map((file) => file.split(path.sep).join('/')).sort()
 const pascal = (name: string) => name.split('-').map((part) => part[0]!.toUpperCase() + part.slice(1)).join('')

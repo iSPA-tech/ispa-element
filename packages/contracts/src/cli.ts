@@ -3,7 +3,7 @@
 import { globSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { ContractError, DEFAULT_DIR, listContracts, loadContract, renderHeader } from './index.ts'
-import { buildRegistry } from './registry.ts'
+import { buildRegistry, inWorkspace } from './registry.ts'
 
 const USAGE = `Usage:
   contracts check [dir]                      validate every contract
@@ -61,6 +61,10 @@ function headers(mode: '--check' | '--write', pattern: string): number {
 }
 
 function registry(out?: string): number {
+  if (!inWorkspace()) {
+    console.error('contracts registry reads the adapter sources and runs in the iSPA Element repository only.')
+    return 1
+  }
   const json = `${JSON.stringify(buildRegistry(), null, 2)}\n`
   if (out) writeFileSync(out, json)
   else process.stdout.write(json)
