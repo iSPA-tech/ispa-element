@@ -28,6 +28,8 @@ api:
     doneFor: { type: number, default: 0 }
   slots: [icon, left, default, right]
   events: [click, update:done]
+deprecated:
+  - { prop: variant, value: danger, replacement: danger, since: '2026.12.17' }
 states: [idle, hover, focus-visible, disabled, loading, done]
 keyboard:
   - { keys: [Enter, Space], action: 'activate the button; nothing while loading' }

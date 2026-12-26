@@ -21,6 +21,7 @@ export type Contract = {
   footprint: { width: 'fluid' | 'fixed'; min_width?: string; height?: string }
   strings: Record<string, string>
   depends_on: string[]
+  deprecated?: { prop: string; value?: unknown; replacement: string; since?: string }[]
   gate: ('light' | 'dark' | '375px' | 'keyboard' | 'reduced-motion' | 'axe' | 'no-console-errors')[]
 }
 

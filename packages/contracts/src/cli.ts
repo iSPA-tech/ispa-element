@@ -3,12 +3,14 @@
 import { globSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { ContractError, DEFAULT_DIR, listContracts, loadContract, renderHeader } from './index.ts'
+import { buildRegistry } from './registry.ts'
 
 const USAGE = `Usage:
   contracts check [dir]                      validate every contract
   contracts headers --check|--write <glob>   compare or write each component file's first comment
                                              (component id = kebab-case file name without the "i-" tag prefix,
-                                              e.g. i-stat-tile.vue or StatTile.vue -> stat-tile)`
+                                              e.g. i-stat-tile.vue or StatTile.vue -> stat-tile)
+  contracts registry [--out <file>]          print or write the component registry as JSON (needs the workspace)`
 
 const kebab = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase().replace(/^i-/, '')
 const FIRST_COMMENT = /^\s*<!--[\s\S]*?-->/
@@ -58,12 +60,21 @@ function headers(mode: '--check' | '--write', pattern: string): number {
   return bad ? 1 : 0
 }
 
+function registry(out?: string): number {
+  const json = `${JSON.stringify(buildRegistry(), null, 2)}\n`
+  if (out) writeFileSync(out, json)
+  else process.stdout.write(json)
+  return 0
+}
+
 const [cmd, ...rest] = process.argv.slice(2)
 let code: number
 if (cmd === 'check') code = check(rest[0] ?? DEFAULT_DIR)
 else if (cmd === 'headers' && (rest[0] === '--check' || rest[0] === '--write') && rest[1]) code = headers(rest[0], rest[1])
+else if (cmd === 'registry' && (!rest.length || (rest.length === 2 && rest[0] === '--out'))) code = registry(rest[1])
 else {
   console.error(USAGE)
   code = 2
 }
-process.exit(code)
+// Not process.exit: it cuts a long output to a pipe.
+process.exitCode = code
