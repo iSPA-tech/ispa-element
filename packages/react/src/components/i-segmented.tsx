@@ -8,6 +8,7 @@
 import { bemClasses, measureIndicator, moveIndicator, observeIndicator, rovingKeys, segmentedRecipe, type IndicatorBox } from '@ispa-tech/element-core'
 import { useCallback, useEffect, useLayoutEffect, useRef, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'
 import { cx } from '../cx'
+import { useGroupField } from '../field'
 
 export interface ISegmentedOption {
   label: ReactNode
@@ -32,6 +33,7 @@ export interface ISegmentedProps extends Omit<HTMLAttributes<HTMLDivElement>, 'o
 const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 export function ISegmented({ value = null, onChange, options = [], size, disabled = false, name, tabIndex = 0, className, ...rest }: ISegmentedProps) {
+  const field = useGroupField(rest)
   const { root, parts } = bemClasses(segmentedRecipe, { size })
   const track = useRef<HTMLDivElement>(null)
   const indicator = useRef<HTMLSpanElement>(null)
@@ -92,7 +94,7 @@ export function ISegmented({ value = null, onChange, options = [], size, disable
   }
 
   return (
-    <div role="radiogroup" aria-disabled={disabled || undefined} {...rest} ref={track} className={cx(root, className)}>
+    <div role="radiogroup" aria-disabled={disabled || undefined} aria-invalid={field.invalid} aria-required={field.required} {...rest} {...field.aria} ref={track} className={cx(root, className)}>
       <span ref={indicator} className={parts.indicator} aria-hidden="true" hidden data-part="indicator" />
       {options.map((option, index) => (
         <button

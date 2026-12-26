@@ -1,0 +1,5 @@
+# Changelog
+
+## 2026.12.13
+
+The first release: over 60 components of iSPA Element as Flutter widgets, a light and a dark theme, texts in English and Vietnamese, and an example app with every component.

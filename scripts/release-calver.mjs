@@ -9,8 +9,11 @@
  *   3. sets `version` of every public package to the CalVer number and renames the changelog heading Changesets
  *      wrote to it; a package without changes gets a short entry, because all packages share one number.
  *
+ * The Shopify extension and the Flutter package, which are not on npm, get the number too.
+ *
  * Usage: node scripts/release-calver.mjs 2026.12.0
  * Then commit the result as "Version Packages (YYYY.M.N)" and push; the release workflow publishes on dist-tag latest.
+ * The Flutter package goes to pub.dev by hand afterwards: `flutter pub publish` in packages/flutter.
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -75,3 +78,17 @@ for (const { dir, json } of all.filter(({ json }) => json.name === '@ispa-tech/e
   writeFileSync(path.join(dir, 'package.json'), `${JSON.stringify({ ...json, version }, null, 2)}\n`)
   console.log(`${json.name}: ${json.version} -> ${version}`)
 }
+
+// The Flutter package is on pub.dev. What stands under "Unreleased" in its changelog, which is written by hand, belongs to this release.
+const flutter = path.join(root, 'packages/flutter')
+const pubspec = readFileSync(path.join(flutter, 'pubspec.yaml'), 'utf8')
+const last = /^version: (.+)$/m.exec(pubspec)[1]
+writeFileSync(path.join(flutter, 'pubspec.yaml'), pubspec.replace(/^version: .+$/m, `version: ${version}`))
+const notes = readFileSync(path.join(flutter, 'CHANGELOG.md'), 'utf8')
+writeFileSync(
+  path.join(flutter, 'CHANGELOG.md'),
+  notes.includes('## Unreleased\n')
+    ? notes.replace('## Unreleased\n', `## ${version}\n`)
+    : notes.replace('# Changelog\n', `# Changelog\n\n## ${version}\n\nNo change since ${last}.\n`),
+)
+console.log(`ispa_element: ${last} -> ${version}`)

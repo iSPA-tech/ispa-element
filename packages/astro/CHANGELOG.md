@@ -1,5 +1,14 @@
 # @ispa-tech/element-astro
 
+## 2026.12.13
+
+### Patch Changes
+
+- Updated dependencies [d2480d8]
+  - @ispa-tech/element-core@2026.12.13
+  - @ispa-tech/element-css@2026.12.13
+  - @ispa-tech/element-html@2026.12.13
+
 ## 2026.12.12
 
 ### Minor Changes

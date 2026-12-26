@@ -1,6 +1,6 @@
 {
   "name": "@ispa-tech/element-vue",
-  "version": "2026.12.12",
+  "version": "2026.12.13",
   "description": "iSPA Element for Vue 3: plugin, config injection, resolver and components.",
   "license": "MIT",
   "type": "module",
@@ -41,16 +41,12 @@
     "@ispa-tech/element-core": "workspace:*"
   },
   "peerDependencies": {
-    "@jamescoyle/vue-icon": "*",
     "apexcharts": "*",
     "dayjs": "^1.11.0",
     "vue": ">=3.5",
     "vue-router": "*"
   },
   "peerDependenciesMeta": {
-    "@jamescoyle/vue-icon": {
-      "optional": true
-    },
     "apexcharts": {
       "optional": true
     },
@@ -63,7 +59,6 @@
   },
   "devDependencies": {
     "@ispa-tech/element-contracts": "workspace:*",
-    "@jamescoyle/vue-icon": "^0.1.2",
     "@tailwindcss/oxide": "^4.3.5",
     "@types/node": "^24.0.0",
     "@vitejs/plugin-vue": "^6.1.1",

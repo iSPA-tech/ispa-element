@@ -33,6 +33,7 @@ export function useField(own: OwnAria) {
   const status = own.status || item?.status
   return {
     status,
+    labelId: item?.labelId,
     aria: {
       id: own.id ?? item?.id,
       'aria-describedby': ids(own['aria-describedby'], item?.describedBy),
@@ -42,8 +43,8 @@ export function useField(own: OwnAria) {
   }
 }
 
-/** The same for a group of boxes or radios, which the item's label names. */
-export function useGroupField(own: OwnAria & { 'aria-labelledby'?: string }) {
+/** The same for a group, or another element a `<label for>` cannot name: the page's own name wins, else the item's label names it. */
+export function useGroupField(own: OwnAria & { 'aria-label'?: string; 'aria-labelledby'?: string }) {
   const item = useContext(FieldContext)
   const group = item?.group
   useEffect(() => group?.(), [group])
@@ -53,7 +54,7 @@ export function useGroupField(own: OwnAria & { 'aria-labelledby'?: string }) {
     required: item?.required || undefined,
     aria: {
       id: own.id ?? item?.id,
-      'aria-labelledby': own['aria-labelledby'] ?? item?.labelId,
+      'aria-labelledby': own['aria-labelledby'] ?? (own['aria-label'] ? undefined : item?.labelId),
       'aria-describedby': ids(own['aria-describedby'], item?.describedBy),
     },
   }

@@ -9,6 +9,7 @@
 import { bemClasses, formatDate, parseDate, pickerRecipe, timePickerRecipe } from '@ispa-tech/element-core'
 import { useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent } from 'react'
 import { useIspaConfig } from '../config'
+import { useField } from '../field'
 import { PickerShell, setsWidth } from '../pickers/picker-shell'
 import { TimePanel } from '../pickers/time-panel'
 
@@ -49,6 +50,7 @@ export function ITimePicker({
 }: ITimePickerProps) {
   const { t } = useIspaConfig()
   const panelId = useId()
+  const field = useField({ ...rest, status })
   const input = useRef<HTMLInputElement>(null)
   const committed = valid(value)
   const show = (date: Date | null) => (date ? formatDate(date, format, locale) : '')
@@ -126,7 +128,7 @@ export function ITimePicker({
     <PickerShell
       open={isOpen && !disabled && !readOnly}
       size={size}
-      status={status}
+      status={field.status}
       disabled={disabled}
       extraClass={bemClasses(timePickerRecipe, { sized: !setsWidth(className) }).root}
       className={className}
@@ -168,6 +170,7 @@ export function ITimePicker({
     >
       <input
         {...rest}
+        {...field.aria}
         ref={input}
         className={bemClasses(pickerRecipe).parts.input}
         value={text}
@@ -177,7 +180,6 @@ export function ITimePicker({
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         aria-controls={panelId}
-        aria-invalid={status === 'error' ? true : rest['aria-invalid']}
         placeholder={placeholder || t('ispa.timepicker.placeholder', 'Select time')}
         disabled={disabled}
         readOnly={readOnly}

@@ -1,0 +1,9 @@
+# The example stands alone and shows how the package works with the newest versions, so its lockfile stays out.
+node_modules/
+.expo/
+ios/
+android/
+build/
+package-lock.json
+pnpm-lock.yaml
+expo-env.d.ts

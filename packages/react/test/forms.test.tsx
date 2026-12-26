@@ -2,7 +2,10 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { createRef, StrictMode } from 'react'
 import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { IButton, ICheckbox, ICheckboxGroup, IFormItem, IInput, IModal, IPagination, IRadioGroup, ISelect, ITable, ITabs, ITextarea } from '../src'
+import {
+  IButton, ICheckbox, ICheckboxGroup, IChipGroup, IDatePicker, IFormItem, IInput, IInputNumber, IModal, IPagination, IRadioGroup, IRangePicker, IRate, ISegmented, ISelect,
+  ISlider, ISwitch, ITable, ITabs, ITextarea, ITimePicker, ITimeRangePicker,
+} from '../src'
 
 HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', '') }
 HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); this.dispatchEvent(new Event('close')) }
@@ -138,6 +141,55 @@ describe('IFormItem', () => {
     expect(screen.getByRole('group', { name: 'Fruit' })).toBeTruthy()
     expect(screen.getByRole('checkbox', { name: 'Apple' }).getAttribute('aria-describedby')).toBeNull()
     expect(document.querySelector('label[for]:not(:has(input))')).toBeNull()
+  })
+
+  const text = (ids: string | null) => (ids ?? '').split(' ').map((id) => document.getElementById(id)?.textContent).join(' ')
+  const own = { 'aria-describedby': 'hint' }
+  const CONTROLS = [
+    ['date picker', <IDatePicker {...own} />, 'combobox'],
+    ['time picker', <ITimePicker {...own} />, 'combobox'],
+    ['range picker', <IRangePicker {...own} />, 'combobox'],
+    ['time range picker', <ITimeRangePicker {...own} />, 'combobox'],
+    ['input number', <IInputNumber {...own} />, 'spinbutton'],
+    ['slider', <ISlider {...own} />, 'slider'],
+    ['rate', <IRate {...own} />, 'slider'],
+    ['switch', <ISwitch textOn="On" textOff="Off" {...own} />, 'switch'],
+    ['chip group', <IChipGroup label="Topics" options={FRUIT} {...own} />, 'group'],
+    ['segmented', <ISegmented options={FRUIT} {...own} />, 'radiogroup'],
+  ] as const
+
+  it.each(CONTROLS)('%s keeps the description of the page and adds the message of its item', (_, control, role) => {
+    render(<><IFormItem label="Field" error="Not good">{control}</IFormItem><p id="hint">Short</p></>)
+    const [first, second] = screen.getAllByRole(role)
+    expect(text(first!.getAttribute('aria-describedby'))).toBe('Short Not good')
+    // The other end of a range has the message too.
+    if (second) expect(text(second.getAttribute('aria-describedby'))).toBe('Not good')
+    // The label points at the control, or names it when it is no native control.
+    const label = document.querySelector<HTMLLabelElement>('label[data-part="label"]')!
+    if (label.htmlFor) expect(document.getElementById(label.htmlFor)).toBe(first)
+  })
+
+  it.each(CONTROLS)('%s outside an item has only the description of the page', (_, control, role) => {
+    render(control)
+    const [first, second] = screen.getAllByRole(role)
+    expect(first!.getAttribute('aria-describedby')).toBe('hint')
+    expect(first!.hasAttribute('aria-invalid')).toBe(false)
+    expect(second?.hasAttribute('aria-describedby') ?? false).toBe(false)
+  })
+
+  it('names a slider, a rate, a segmented control and a switch, and a name of the page wins', () => {
+    render(
+      <>
+        <IFormItem label="Volume"><ISlider /></IFormItem>
+        <IFormItem label="Score"><IRate /></IFormItem>
+        <IFormItem label="View"><ISegmented options={FRUIT} /></IFormItem>
+        <IFormItem label="Notify"><ISwitch textOn="On" textOff="Off" /></IFormItem>
+        <IFormItem label="Topic"><IChipGroup label="Topics" options={FRUIT} /></IFormItem>
+        <IFormItem label="Level"><ISlider aria-label="Own name" /></IFormItem>
+      </>,
+    )
+    for (const [role, name] of [['slider', 'Volume'], ['slider', 'Score'], ['radiogroup', 'View'], ['switch', 'Notify Off'], ['group', 'Topics'], ['slider', 'Own name']] as const)
+      expect(screen.getByRole(role, { name })).toBeTruthy()
   })
 })
 

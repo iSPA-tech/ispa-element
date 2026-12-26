@@ -7,12 +7,13 @@
 -->
 <script setup lang="ts">
 import { contrastRatio, parseHex, passesAA } from '@ispa-tech/element-core'
-import { computed, ref, useId, watch, type PropType } from 'vue'
+import { computed, ref, useAttrs, useId, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { FIELD_BOX, FIELD_DISABLED, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, NATIVE_CONTROL_RESET } from '../control-size'
 import { useFormField } from '../form-field'
 
-defineOptions({ name: 'IColorInput' })
+// Page attributes go to the root, bound by hand: `aria-describedby` belongs to the hex box.
+defineOptions({ name: 'IColorInput', inheritAttrs: false })
 
 const props = defineProps({
   /** The colour as `#rrggbb`, or an empty string for no colour. Works with `v-model`. */
@@ -32,6 +33,7 @@ const props = defineProps({
 })
 const emit = defineEmits<{ (e: 'update:modelValue', value: string): void; (e: 'change', value: string): void }>()
 
+const attrs = useAttrs()
 const config = useIspaConfig()
 const field = useFormField()
 const uid = useId()
@@ -129,11 +131,11 @@ const tone = computed(() => (props.disabled ? FIELD_TONE.default! : (FIELD_TONE[
 const hexId = computed(() => field.id() ?? `${uid}-hex`)
 const errorId = `${uid}-error`
 const contrastId = `${uid}-contrast`
-const describedby = computed(() => [background.value !== null ? contrastId : '', errorId].filter(Boolean).join(' '))
+const describedby = computed(() => field.describedBy(attrs['aria-describedby'], background.value !== null && contrastId, errorId))
 </script>
 
 <template>
-  <div class="i-color-input flex min-w-0 flex-col gap-2" :data-size="sizeName" :data-disabled="disabled ? 'true' : undefined">
+  <div class="i-color-input flex min-w-0 flex-col gap-2" :data-size="sizeName" :data-disabled="disabled ? 'true' : undefined" v-bind="{ ...attrs, 'aria-describedby': undefined }">
     <div class="flex items-stretch gap-2">
       <input
         type="color"

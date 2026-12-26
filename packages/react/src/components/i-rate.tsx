@@ -9,6 +9,7 @@ import { bemClasses, rateRecipe } from '@ispa-tech/element-core'
 import { useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent } from 'react'
 import { useIspaConfig } from '../config'
 import { cx } from '../cx'
+import { useGroupField } from '../field'
 
 export interface IRateProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'onChange'> {
   value?: number
@@ -29,6 +30,7 @@ const STAR = 'M10 1.5l2.6 5.6 6 .7-4.5 4.1 1.2 6L10 14.9 4.7 17.9l1.2-6L1.4 7.8l
 
 export function IRate({ value = 0, onChange, onHoverChange, count = 5, allowHalf = false, allowClear = true, disabled = false, name, tabIndex = 0, className, onKeyDown, onMouseLeave, ...rest }: IRateProps) {
   const { t } = useIspaConfig()
+  const field = useGroupField(rest)
   // The pointer previews the score under it; leaving puts the real score back.
   const [hover, setHover] = useState<number>()
   const shown = hover ?? value
@@ -63,8 +65,11 @@ export function IRate({ value = 0, onChange, onHoverChange, count = 5, allowHalf
     <span
       {...(disabled
         ? { role: 'img', 'aria-label': label }
-        : { role: 'slider', tabIndex, 'aria-valuemin': 0, 'aria-valuemax': count, 'aria-valuenow': value, 'aria-valuetext': label })}
+        : { role: 'slider', tabIndex, 'aria-valuemin': 0, 'aria-valuemax': count, 'aria-valuenow': value, 'aria-valuetext': label, 'aria-invalid': field.invalid })}
       {...rest}
+      {...field.aria}
+      // A disabled rate is an image named by its score.
+      aria-labelledby={disabled ? rest['aria-labelledby'] : field.aria['aria-labelledby']}
       className={cx(look.root, className)}
       onKeyDown={keyDown}
       onMouseLeave={(event) => {

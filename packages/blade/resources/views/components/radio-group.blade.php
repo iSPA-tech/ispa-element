@@ -27,6 +27,7 @@
         ? ['label' => (string) data_get($option, 'label', data_get($option, 'value')), 'value' => data_get($option, 'value'), 'disabled' => (bool) data_get($option, 'disabled', false), 'description' => (string) data_get($option, 'description', ''), 'extra' => (string) data_get($option, 'extra', '')]
         : ['label' => (string) $option, 'value' => $option, 'disabled' => false, 'description' => '', 'extra' => ''], is_iterable($options) ? [...$options] : []));
     $field = Support::field($name === '' ? null : $name);
+    $describedby = collect([$attributes->get('aria-describedby'), $field['describedby']])->filter()->implode(' ') ?: null;
     $shared = $name !== '' ? $name : Support::id('radio');
     $asButtons = $optionType === 'button';
     $pageClass = (string) $attributes->get('class');
@@ -44,12 +45,12 @@
     }
     $display = preg_match('/(?:^|\s)!?(?:flex|grid|block|inline-block|inline-grid|inline|contents|hidden|table)(?=\s|$)/', $pageClass) ? '' : 'inline-flex';
 @endphp
-<div {{ $attributes->class($asCards ? ['i-radio-group grid grid-cols-1 gap-3 sm:[grid-template-columns:repeat(var(--cols),minmax(0,1fr))]'] : ['i-radio-group flex-wrap items-center gap-y-2 [&.flex-col]:items-start', $display])->merge(array_filter([
+<div {{ $attributes->except('aria-describedby')->class($asCards ? ['i-radio-group grid grid-cols-1 gap-3 sm:[grid-template-columns:repeat(var(--cols),minmax(0,1fr))]'] : ['i-radio-group flex-wrap items-center gap-y-2 [&.flex-col]:items-start', $display])->merge(array_filter([
     'style' => $asCards ? '--cols: '.$columns : null,
     'role' => 'radiogroup',
     'data-option-type' => $optionType,
     'aria-invalid' => $field['invalid'] ? 'true' : null,
-    'aria-describedby' => $field['describedby'],
+    'aria-describedby' => $describedby,
 ])) }}>
     @if (isset($slot) && filled($slot))
         {{ $slot }}

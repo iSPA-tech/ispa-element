@@ -10,6 +10,7 @@ import { addDays, bemClasses, formatDate, parseDate, pickerRecipe, rangePickerRe
 import { useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'
 import { useIspaConfig } from '../config'
 import { cx } from '../cx'
+import { useField } from '../field'
 import { CalendarPanel } from '../pickers/calendar-panel'
 import { PickerShell, setsWidth } from '../pickers/picker-shell'
 import { TimePanel } from '../pickers/time-panel'
@@ -73,6 +74,9 @@ export function IRangePicker({
 }: IRangePickerProps) {
   const { t } = useIspaConfig()
   const panelId = useId()
+  const field = useField({ ...rest, status })
+  // The id and the page's own attributes belong to the first field; the state and the message of the item to both.
+  const second = { ...useField({ status }).aria, id: undefined }
   const inputs = useRef<Array<HTMLInputElement | null>>([null, null])
   const firstDay = weekStart ?? weekStartOf(locale)
   const time = showTime && picker === 'date' ? { format: 'HH:mm:ss', ...(typeof showTime === 'object' ? showTime : {}) } : null
@@ -233,7 +237,7 @@ export function IRangePicker({
     <PickerShell
       open={open}
       size={size}
-      status={status}
+      status={field.status}
       disabled={allOff}
       extraClass={bemClasses(rangePickerRecipe, { sized: !setsWidth(className) }).root}
       className={className}
@@ -305,7 +309,7 @@ export function IRangePicker({
         ),
         <input
           key={end}
-          {...(end === 0 ? rest : {})}
+          {...(end === 0 ? { ...rest, ...field.aria } : second)}
           ref={(el) => void (inputs.current[end] = el)}
           className={cx(inputClass, isOpen && active === end && look.current)}
           value={texts[end]}
@@ -316,7 +320,6 @@ export function IRangePicker({
           aria-expanded={isOpen}
           aria-controls={panelId}
           aria-label={names[end]}
-          aria-invalid={status === 'error' ? true : end === 0 ? rest['aria-invalid'] : undefined}
           placeholder={names[end]}
           disabled={off(end)}
           readOnly={readOnly}

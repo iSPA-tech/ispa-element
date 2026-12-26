@@ -99,6 +99,7 @@
     };
 
     $field = Support::field($name, $value ?? $modelValue);
+    $describedby = collect([$attributes->get('aria-describedby'), $field['describedby']])->filter()->implode(' ') ?: null;
     $given = $field['value'];
     if ($multiple) {
         $paths = array_values(array_filter(array_map($resolve, is_array($given) ? array_values($given) : [])));
@@ -174,10 +175,10 @@
     {{-- Without JavaScript: a native select of the paths. Alpine switches it off and shows the field below. --}}
     <span class="{{ $boxClass }}" data-part="native" data-focus-ring>
         <select
-            {{ $attributes->except(['class', 'style'])->filter(fn ($v, $k) => ! (str_starts_with($k, 'x-') || str_starts_with($k, '@')))->class(['h-full w-full min-w-0 flex-1 appearance-none bg-transparent p-0 outline-none disabled:cursor-not-allowed', Support::NATIVE_CONTROL_RESET, 'cursor-pointer' => ! $disabled, 'text-inherit' => $hasValue, 'text-ink-faint [&>option]:text-ink' => ! $hasValue && ! $multiple])->merge([
+            {{ $attributes->except(['class', 'style', 'aria-describedby'])->filter(fn ($v, $k) => ! (str_starts_with($k, 'x-') || str_starts_with($k, '@')))->class(['h-full w-full min-w-0 flex-1 appearance-none bg-transparent p-0 outline-none disabled:cursor-not-allowed', Support::NATIVE_CONTROL_RESET, 'cursor-pointer' => ! $disabled, 'text-inherit' => $hasValue, 'text-ink-faint [&>option]:text-ink' => ! $hasValue && ! $multiple])->merge([
                 'name' => $selectName,
                 'aria-invalid' => $state === 'error' ? 'true' : null,
-                'aria-describedby' => $field['describedby'],
+                'aria-describedby' => $describedby,
             ]) }}
             @if ($multiple) multiple @endif
             @disabled($disabled)
@@ -206,7 +207,7 @@
             <span class="pointer-events-none absolute inset-0 flex items-center truncate" data-part="value" hidden></span>
             <span class="pointer-events-none absolute inset-0 flex items-center truncate text-ink-faint" data-part="placeholder" @if ($placeholder === '') hidden @endif>{{ $placeholder }}</span>
             <input
-                {{ $attributes->except(['class', 'style'])->filter(fn ($v, $k) => ! (str_starts_with($k, 'x-') || str_starts_with($k, '@')))->class(['h-full w-0 min-w-0 flex-1 bg-transparent p-0 text-inherit outline-none disabled:cursor-not-allowed', Support::NATIVE_CONTROL_RESET, 'cursor-pointer caret-transparent' => ! $searchable])->merge([
+                {{ $attributes->except(['class', 'style', 'aria-describedby'])->filter(fn ($v, $k) => ! (str_starts_with($k, 'x-') || str_starts_with($k, '@')))->class(['h-full w-0 min-w-0 flex-1 bg-transparent p-0 text-inherit outline-none disabled:cursor-not-allowed', Support::NATIVE_CONTROL_RESET, 'cursor-pointer caret-transparent' => ! $searchable])->merge([
                     'type' => 'text',
                     'role' => 'combobox',
                     'autocomplete' => 'off',
@@ -215,7 +216,7 @@
                     'aria-controls' => $panelId,
                     'aria-autocomplete' => $searchable ? 'list' : null,
                     'aria-invalid' => $state === 'error' ? 'true' : null,
-                    'aria-describedby' => $field['describedby'],
+                    'aria-describedby' => $describedby,
                     'aria-label' => $label,
                     'value' => '',
                 ]) }}

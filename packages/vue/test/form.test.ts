@@ -371,6 +371,29 @@ describe('choice controls in a form item', () => {
     expect(described('form_item_day')).toBe('Not good')
   })
 
+  it.each([
+    ['cascader', '<ICascader aria-describedby="hint" :options="[]" />', '[role="combobox"]'],
+    ['color input', '<IColorInput aria-describedby="hint" />', '[data-part="field"] input'],
+    ['one-time code', '<IOtpInput aria-describedby="hint" />', '.i-otp-input input'],
+    ['segmented', '<ISegmented aria-describedby="hint" :options="[]" />', '[role="radiogroup"]'],
+    ['range picker', '<IRangePicker aria-describedby="hint" />', '[data-part="start"]'],
+    ['time range picker', '<ITimeRangePicker aria-describedby="hint" />', '[data-part="start"]'],
+  ])('%s keeps the description of the page and adds the message of its item', async (_, control, selector) => {
+    const { ICascader, IColorInput, IOtpInput, IRangePicker, ISegmented, ITimeRangePicker } = await import('../src/index.ts')
+    const w = mount({ components: { ...components, ICascader, IColorInput, IOtpInput, IRangePicker, ISegmented, ITimeRangePicker }, setup: () => ({ model: reactive({ a: null }), fail: [never('Not good')] }), template: `<IForm :model="model">
+      <IFormItem name="a" :rules="fail">${control}</IFormItem>
+    </IForm><p id="hint">Short</p>` }, { attachTo: document.body, global: { plugins: [IspaElement] } })
+    wrappers.push(w)
+    const described = (el: Element) => text(el.getAttribute('aria-describedby')).trim()
+    expect(described(document.querySelector(selector)!)).toBe('Short')
+    await submit()
+    expect(described(document.querySelector(selector)!)).toMatch(/^Short\b.*Not good$/)
+    // The description is on the control alone, and both ends of a range have the message.
+    expect(document.querySelectorAll('[aria-describedby~="hint"]')).toHaveLength(1)
+    const end = document.querySelector('[data-part="end"]')
+    if (end) expect(described(end)).toBe('Not good')
+  })
+
   it('a change of a switch, slider, rate, chip group or upload runs the change rules, so a fixed field loses its message', async () => {
     const model = reactive({ on: false, volume: 0, score: 0, chip: null as string | null, files: [] as unknown[] })
     const rule = (ok: (v: never) => boolean) => ({ validator: (_: unknown, v: never) => ok(v) || new Error('Fix it') })

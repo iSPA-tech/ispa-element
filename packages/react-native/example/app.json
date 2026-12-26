@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "iSPA Element",
+    "slug": "ispa-element-example",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "ios": { "supportsTablet": true, "bundleIdentifier": "tech.ispa.elementexample" },
+    "android": { "package": "tech.ispa.elementexample" }
+  }
+}

@@ -2,7 +2,7 @@
 
 [Tiếng Việt](README.vn.md)
 
-Open-source, multi-framework component library under the npm scope `@ispa-tech/element-*`. Design tokens, behavior contracts (states, keyboard, ARIA, motion), a framework-free core and thin framework adapters, for Vue 3, Laravel Blade, React, Astro, Svelte, plain HTML and Shopify.
+Open-source, multi-framework component library under the npm scope `@ispa-tech/element-*`. Design tokens, behavior contracts (states, keyboard, ARIA, motion), a framework-free core and thin framework adapters, for Vue 3, Laravel Blade, React, Astro, Svelte, plain HTML and Shopify, and native components for React Native and Flutter.
 
 **Documentation:** [element.ispa.tech](https://element.ispa.tech), in [English](https://element.ispa.tech/en) and [Vietnamese](https://element.ispa.tech/vi), with live examples, props, keyboard maps and ARIA for every component.
 
@@ -20,6 +20,15 @@ Open-source, multi-framework component library under the npm scope `@ispa-tech/e
 | Mendix | Widgets from [element-mendix-widget](https://github.com/iSPA-tech/element-mendix-widget) | 47 widgets | [Mendix](https://element.ispa.tech/getting-started/mendix) |
 
 Only the Vue and the Blade components need Tailwind CSS. The others bring compiled CSS.
+
+### Mobile apps
+
+| Your project | Install | Components | Guide |
+| --- | --- | --- | --- |
+| React Native, Expo | `npm install @ispa-tech/element-react-native react-native-svg react-native-safe-area-context` | Over 60, the same set as React | [React Native](packages/react-native/README.md) |
+| Flutter | `flutter pub add ispa_element` | Over 60, the same set as React | [Flutter](packages/flutter/README.md) |
+
+They are native, with sheets, dialogs and touch targets made for phones. An Ionic or Capacitor app uses the web packages above.
 
 ## Packages
 
@@ -39,6 +48,8 @@ All packages have the same version number, `YYYY.M.N`: the year, the month and t
 | `@ispa-tech/element-astro` | The components for Astro, as plain HTML from the server |
 | `@ispa-tech/element-svelte` | The components for Svelte 5 and SvelteKit |
 | `packages/shopify` | The theme app extension for Shopify. It is not on npm. |
+| `@ispa-tech/element-react-native` | The components for React Native |
+| `ispa_element` (pub.dev, `packages/flutter`) | The components as Flutter widgets |
 | `@ispa-tech/element-codemod` | Inventory of Ant Design Vue usage and rewrite to element components, driven by the contracts |
 
 Peer dependencies: `tailwindcss >= 4.2` and `vue >= 3.5` (Vue adapter), `alpinejs >= 3.13` (Alpine adapter), `react >= 18`, `astro >= 5` and `svelte >= 5.57`. See `CONTRIBUTING.md` for development.

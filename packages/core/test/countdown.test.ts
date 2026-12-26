@@ -138,6 +138,16 @@ describe('countdownWords', () => {
   it('follows the locale', () => {
     expect(countdownWords({ days: 3 }, 'vi')).toMatch(/3 ngày/)
   })
+
+  it('reads the same in an engine without Intl.ListFormat', () => {
+    const own = Intl.ListFormat
+    Reflect.deleteProperty(Intl, 'ListFormat')
+    try {
+      expect(countdownWords({ days: 2, hours: 3 }, 'en')).toBe('2 days, 3 hours')
+    } finally {
+      Object.defineProperty(Intl, 'ListFormat', { value: own, configurable: true, writable: true })
+    }
+  })
 })
 
 describe('countdownTarget with a string of digits', () => {

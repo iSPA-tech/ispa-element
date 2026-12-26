@@ -8,6 +8,7 @@
 import { bemClasses, ratioOf, sliderKey, sliderRecipe, valueAtRatio } from '@ispa-tech/element-core'
 import { useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent } from 'react'
 import { cx } from '../cx'
+import { useGroupField } from '../field'
 
 /** `className` and `style` go to the root; every other attribute goes to the handle, which is the slider. */
 export interface ISliderProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'onChange'> {
@@ -25,6 +26,7 @@ export interface ISliderProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'onC
 }
 
 export function ISlider({ value = 0, onChange, onChangeEnd, min = 0, max = 100, step = 1, disabled = false, name, tabIndex = 0, className, style, onKeyDown, onKeyUp, onBlur, ...rest }: ISliderProps) {
+  const field = useGroupField(rest)
   const root = useRef<HTMLDivElement>(null)
   const thumb = useRef<HTMLSpanElement>(null)
   const [dragging, setDragging] = useState(false)
@@ -103,7 +105,9 @@ export function ISlider({ value = 0, onChange, onChangeEnd, min = 0, max = 100, 
         aria-valuenow={shown}
         aria-orientation="horizontal"
         aria-disabled={disabled || undefined}
+        aria-invalid={field.invalid}
         {...rest}
+        {...field.aria}
         ref={thumb}
         className={parts.handle}
         style={position}

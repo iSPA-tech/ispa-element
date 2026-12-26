@@ -30,6 +30,7 @@
     $size = Support::controlSize((string) $size);
     $entries = Options::fromArray(is_iterable($options) ? $options : []);
     $field = Support::field($name, $value ?? $modelValue);
+    $describedby = collect([$attributes->get('aria-describedby'), $field['describedby']])->filter()->implode(' ') ?: null;
     $text = is_scalar($field['value']) ? (string) $field['value'] : '';
     $state = (string) $status !== '' ? (string) $status : ($field['invalid'] ? 'error' : '');
     $tone = $disabled ? Support::FIELD_TONE['default'] : (Support::FIELD_TONE[$state] ?? Support::FIELD_TONE['default']);
@@ -45,7 +46,7 @@
 ]) }} data-size="{{ $size }}">
     <span class="flex min-w-0 flex-1 items-center gap-1.5 {{ Support::FIELD_BOX }} {{ Support::FIELD_RADIUS[$size] }} {{ Support::FIELD_PADDING[$size] }} {{ $tone }} {{ $disabled ? Support::FIELD_DISABLED : '' }}" data-part="field" data-focus-ring>
         <input
-            {{ $attributes->filter(fn ($v, $k) => $k !== 'class' && $k !== 'style' && ! str_starts_with($k, 'x-') && ! str_starts_with($k, '@'))->class(['h-full min-w-0 flex-1 bg-transparent p-0 text-inherit outline-none placeholder:text-ink-faint disabled:cursor-not-allowed', Support::NATIVE_CONTROL_RESET])->merge([
+            {{ $attributes->except('aria-describedby')->filter(fn ($v, $k) => $k !== 'class' && $k !== 'style' && ! str_starts_with($k, 'x-') && ! str_starts_with($k, '@'))->class(['h-full min-w-0 flex-1 bg-transparent p-0 text-inherit outline-none placeholder:text-ink-faint disabled:cursor-not-allowed', Support::NATIVE_CONTROL_RESET])->merge([
                 'name' => $name,
                 'type' => 'text',
                 'role' => 'combobox',
@@ -55,7 +56,7 @@
                 'aria-expanded' => 'false',
                 'aria-controls' => $listId,
                 'aria-invalid' => $state === 'error' ? 'true' : null,
-                'aria-describedby' => $field['describedby'],
+                'aria-describedby' => $describedby,
                 'value' => $text,
                 'placeholder' => $placeholder !== '' ? $placeholder : null,
             ]) }}

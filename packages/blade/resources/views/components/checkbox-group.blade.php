@@ -28,13 +28,14 @@
         : ['label' => (string) $option, 'value' => $option, 'disabled' => false], is_iterable($options) ? [...$options] : []));
     $selected = is_array($modelValue) ? $modelValue : [];
     $field = Support::field($name === '' ? null : rtrim($name, '[]'));
+    $describedby = collect([$attributes->get('aria-describedby'), $field['describedby']])->filter()->implode(' ') ?: null;
     $pageClass = (string) $attributes->get('class');
     $chip = $look === 'chip';
     $limit = max(0, (int) $max);
     $maxConfig = \Illuminate\Support\Js::from(['max' => $limit, 'text' => str_replace('{max}', (string) $limit, __('ispa-element::element.checkbox_group.max'))]);
     $display = preg_match('/(?:^|\s)!?(?:flex|grid|block|inline-block|inline-grid|inline|contents|hidden|table)(?=\s|$)/', $pageClass) ? '' : 'inline-flex';
 @endphp
-<div {{ $attributes->class(['i-checkbox-group flex-wrap', $chip ? 'gap-2' : 'gap-x-4 gap-y-2', $display])->merge(['role' => 'group', 'data-look' => $look, 'aria-describedby' => $field['describedby']]) }} @if ($limit > 0) x-data="ispaCheckboxGroup({{ $maxConfig }})" @endif>
+<div {{ $attributes->except('aria-describedby')->class(['i-checkbox-group flex-wrap', $chip ? 'gap-2' : 'gap-x-4 gap-y-2', $display])->merge(['role' => 'group', 'data-look' => $look, 'aria-describedby' => $describedby]) }} @if ($limit > 0) x-data="ispaCheckboxGroup({{ $maxConfig }})" @endif>
     @if (isset($slot) && filled($slot))
         {{ $slot }}
     @else

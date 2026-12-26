@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "types": ["jest"], "allowImportingTsExtensions": true, "jsx": "react-jsx", "paths": { "@ispa-tech/element-react-native": ["./src/index.ts"] } },
+  "include": ["src", "test", "example/src"],
+  "exclude": ["example/src/app.tsx"]
+}

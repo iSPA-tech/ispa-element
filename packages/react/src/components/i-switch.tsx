@@ -8,6 +8,7 @@
 import { bemClasses, switchRecipe } from '@ispa-tech/element-core'
 import { useId, type ButtonHTMLAttributes, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react'
 import { cx } from '../cx'
+import { useField } from '../field'
 
 /** `id`, `tabIndex`, `aria-*`, `onFocus` and `onBlur` go to the switch button; every other attribute goes to the root. */
 export interface ISwitchProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'onChange'> {
@@ -40,7 +41,8 @@ export function ISwitch({
   float = 'left', name, id, tabIndex, onFocus, onBlur, className, ...rest
 }: ISwitchProps) {
   const auto = useId()
-  const ids = { control: id ?? `${auto}-control`, title: `${auto}-title`, desc: `${auto}-desc`, label: `${auto}-label` }
+  const field = useField({ ...rest, id, 'aria-describedby': rest['aria-describedby'] ?? (desc ? `${auto}-desc` : undefined) })
+  const ids = { control: field.aria.id ?? `${auto}-control`, title: `${auto}-title`, desc: `${auto}-desc`, label: `${auto}-label` }
   const hasText = Boolean(title || desc)
   const label = value ? textOn : textOff || textOn
   const blocked = disabled || loading
@@ -59,13 +61,13 @@ export function ISwitch({
     blocked,
     clickable: !blocked,
   })
-  const labelledBy = [title ? ids.title : null, label ? ids.label : null].filter(Boolean).join(' ') || undefined
+  const labelledBy = [title ? ids.title : label && !rest['aria-label'] ? field.labelId : null, label ? ids.label : null].filter(Boolean).join(' ') || undefined
   const control: ButtonHTMLAttributes<HTMLButtonElement> = {
-    id: ids.control,
     tabIndex,
     'aria-labelledby': labelledBy,
-    'aria-describedby': desc ? ids.desc : undefined,
     ...aria,
+    ...field.aria,
+    id: ids.control,
     onFocus: onFocus as ButtonHTMLAttributes<HTMLButtonElement>['onFocus'],
     onBlur: onBlur as ButtonHTMLAttributes<HTMLButtonElement>['onBlur'],
   }

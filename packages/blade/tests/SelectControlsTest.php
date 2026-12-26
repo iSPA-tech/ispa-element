@@ -125,6 +125,35 @@ class SelectControlsTest extends TestCase
         $this->assertFalse($input->hasAttribute('aria-describedby'));
     }
 
+    /** The description of the page stays, and the message of the field comes after it. */
+    #[\PHPUnit\Framework\Attributes\DataProvider('described')]
+    public function test_the_page_description_and_the_error_are_both_kept(string $blade, string $xpath): void
+    {
+        $this->errors('x');
+        $dom = $this->dom($this->render($blade));
+        $controls = $dom->query($xpath);
+        $this->assertGreaterThan(0, $controls->length);
+        foreach ($controls as $el) {
+            $ids = explode(' ', $el->getAttribute('aria-describedby'));
+            $this->assertSame('hint', $ids[0]);
+            $this->assertSame(Support::errorId('x'), end($ids));
+        }
+        $this->assertSame($controls->length, $dom->query('//*[contains(@aria-describedby, "hint")]')->length);
+    }
+
+    public static function described(): array
+    {
+        return [
+            'cascader' => ['<x-ispa::cascader name="x" aria-describedby="hint" :options="[]" />', '//select|//*[@role="combobox"]'],
+            'select' => ['<x-ispa::select name="x" aria-describedby="hint" :options="[]" />', '//select'],
+            'auto-complete' => ['<x-ispa::auto-complete name="x" aria-describedby="hint" :options="[]" />', '//input[@role="combobox"]'],
+            'radio-group' => ['<x-ispa::radio-group name="x" aria-describedby="hint" :options="[\'a\']" />', '//*[@role="radiogroup"]'],
+            'checkbox-group' => ['<x-ispa::checkbox-group name="x" aria-describedby="hint" :options="[]" />', '//*[@role="group"]'],
+            'color-input' => ['<x-ispa::color-input name="x" aria-describedby="hint" />', '//*[@data-part="field"]//input'],
+            'otp-input' => ['<x-ispa::otp-input name="x" aria-describedby="hint" />', '//input[@name="x"]'],
+        ];
+    }
+
     public function test_two_instances_have_distinct_ids(): void
     {
         $samples = [
