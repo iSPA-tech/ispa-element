@@ -10,7 +10,7 @@ const blade = readFileSync(new URL('../../blade/resources/views/components/check
 
 const tickClasses = {
   core: checkboxRecipe.parts!['tick-path']!.base!,
-  blade: blade.match(/data-part="tick">\s*<path class="([^"]*)"/)![1],
+  blade: blade.match(/data-part="tick">\s*<path class="([^"]*)"/)![1]!,
 }
 
 describe('checkbox tick under Tailwind important mode', () => {
