@@ -36,6 +36,20 @@ const categories = [
   { key: 'gifts', title: 'Gift cards' },
 ]
 
+type Order = { id: string; customer: string; total: string }
+const customers = ['Lan Tran', 'Minh Vo', 'An Phan', 'Binh Le', 'Hoa Do']
+const orders: Order[] = Array.from({ length: 500 }, (_, i) => ({ id: `A-${1000 + i}`, customer: customers[i % customers.length]!, total: (((i * 37) % 900) + 12.5).toFixed(2) }))
+const orderColumns: ITableColumn<Order>[] = [
+  { title: 'Order', dataIndex: 'id', width: 110, fixed: true, sorter: (a, b) => (a.id < b.id ? -1 : 1) },
+  { title: 'Customer', dataIndex: 'customer', width: 150 },
+  { title: 'Total', dataIndex: 'total', width: 100, align: 'right' },
+]
+const warehouses = Array.from({ length: 40 }, (_, i) => ({
+  key: `${i}`,
+  title: `Warehouse ${i + 1}`,
+  children: Array.from({ length: 12 }, (_, j) => ({ key: `${i}-${j}`, title: `Shelf ${j + 1}` })),
+}))
+
 function Folders() {
   const [files, setFiles] = useState<Record<string, object[]>>({})
   const load = async ({ key }: { key: string | number }) => {
@@ -88,3 +102,11 @@ export const entries: GalleryEntry[] = [
   },
   { name: 'Folders that load when they open', render: () => <Folders /> },
 ]
+
+// What scrolls by itself stands alone on its page, because React Native has no list in a page that scrolls the same way.
+export const longTable: GalleryEntry = {
+  name: 'Five hundred orders',
+  fills: true,
+  render: () => <ITable scrolls layout="table" pagination={false} rowSelection={{}} dataSource={orders} columns={orderColumns} rowKey="id" />,
+}
+export const longTree: GalleryEntry = { name: 'Forty warehouses with their shelves', fills: true, render: () => <ITree scrolls blockNode treeData={warehouses} /> }

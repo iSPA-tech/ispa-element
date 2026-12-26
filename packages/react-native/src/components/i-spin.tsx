@@ -57,11 +57,11 @@ export const ISpin = memo(function ISpin({ ref, spinning = true, tip, size = 'ba
 
   return (
     <View ref={ref} testID={testID} style={[{ alignSelf: 'stretch' }, style]}>
-      {/* The same views with and without the ring, so that the content keeps its state. */}
+      {/* The same views with and without the ring, so that the content keeps its state. In a block with a height of its own the content can fill it. */}
       <Animated.View
         accessibilityElementsHidden={spinning}
         importantForAccessibility={spinning ? 'no-hide-descendants' : 'auto'}
-        style={{ opacity, pointerEvents: spinning ? 'none' : 'auto' }}
+        style={{ flexGrow: 1, flexShrink: 1, opacity, pointerEvents: spinning ? 'none' : 'auto' }}
       >
         {children}
       </Animated.View>

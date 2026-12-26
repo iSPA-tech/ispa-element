@@ -1,8 +1,8 @@
 import { cellValue, nextSortOrder, pageRecords, rowKeyOf, sortRecords, type RowKey, type SortOrder } from '@ispa-tech/element-core/table'
 import type { NamePath } from '@ispa-tech/element-core/validate'
-import { useState, type ReactNode } from 'react'
-import { Animated, I18nManager, Text, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native'
-import { useIspaConfig } from '../config'
+import { memo, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { Animated, FlatList, I18nManager, Text, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native'
+import { useIspaConfig, type IspaConfig } from '../config'
 import { CheckMark } from '../foundation/check-mark'
 import { FieldContext } from '../foundation/field'
 import { IIcon } from '../foundation/icon'
@@ -40,7 +40,9 @@ export interface ITableSorter {
 }
 
 export interface ITableProps<Row> {
+  /** Keep the array outside the component, or in a `useMemo`: a new one draws every row again. */
   columns: Array<ITableColumn<Row>>
+  /** A row is drawn again when its record is a new object. */
   dataSource?: Row[]
   /** A field of the record, or a function. */
   rowKey?: RowKey<Row>
@@ -63,6 +65,11 @@ export interface ITableProps<Row> {
   layout?: 'auto' | 'table' | 'cards'
   /** A press on a row or a card, outside its checkbox. Its cells are then one stop for a screen reader. */
   onRowPress?: (record: Row, index: number) => void
+  /**
+   * The rows scroll by themselves in the height that the parent gives, under the header and above the pages, and only those near the ones in
+   * sight are drawn. For long data, in a parent with a height of its own and not in a `ScrollView` that goes up and down.
+   */
+  scrolls?: boolean
   style?: StyleProp<ViewStyle>
   testID?: string
 }
@@ -80,16 +87,206 @@ const SIDES = { left: 'flex-start', center: 'center', right: 'flex-end' } as con
 const keyOf = <Row,>(column: ITableColumn<Row>, index: number) => column.key ?? (column.dataIndex === undefined ? String(index) : String(column.dataIndex))
 const textOf = (value: unknown) => (value === null || value === undefined || typeof value === 'object' ? null : String(value))
 
+/** The width that is there, and that of the columns. */
+interface Shape {
+  widths: number[]
+  /** All columns together. */
+  wide: number
+  /** Whether the first column stays while the others scroll. */
+  sticky: boolean
+}
+
+interface PartProps {
+  config: IspaConfig
+  width: number
+  fill: string
+  /** Moves along with the scrolling and so stays where it was. */
+  stays?: boolean
+  /** The line beside the part that stays, while there is something under it. */
+  edge?: boolean
+  scrollX: Animated.Value
+  style?: ViewStyle
+  children: ReactNode
+}
+
+/** A cell of the first columns, which can stay in place. */
+const FirstPart = ({ config, width, fill, stays, edge, scrollX, style, children }: PartProps) => (
+  <Animated.View style={[{ width, justifyContent: 'center' }, style, stays && { backgroundColor: fill, zIndex: 1, transform: [{ translateX: scrollX }] }]}>
+    {children}
+    {stays && edge && (
+      <Animated.View
+        style={{ position: 'absolute', top: 0, bottom: 0, end: 0, width: 1, backgroundColor: config.theme.colors.borderStrong, opacity: scrollX.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: 'clamp' }) }}
+      />
+    )}
+  </Animated.View>
+)
+
+interface ChoiceProps {
+  checked: boolean | 'mixed'
+  label: string
+  value?: string
+  disabled?: boolean
+  onPress: () => void
+}
+
+function Choice({ checked, label, value, disabled, onPress }: ChoiceProps) {
+  return (
+    <Touch
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="checkbox"
+      accessibilityLabel={label}
+      accessibilityValue={value ? { text: value } : undefined}
+      accessibilityState={{ checked, disabled: disabled || undefined }}
+    >
+      {({ active, focused }) => (
+        <View style={{ alignItems: 'center' }}>
+          <CheckMark checked={checked} disabled={disabled} active={active} focused={focused} />
+        </View>
+      )}
+    </Touch>
+  )
+}
+
+/** What a row of the table and a card are drawn from. A press draws again only the rows for which one of these is another one than before. */
+interface RowProps<Row> {
+  row: Row
+  index: number
+  id: string | number
+  columns: Array<ITableColumn<Row>>
+  /** Undefined in a table without a selection. */
+  selected: boolean | undefined
+  presses: boolean
+  /** What a press does now. The row reads it when it is pressed, so that a new callback of the app does not draw it again. */
+  on: RefObject<{ choose: (id: string | number, selected: boolean) => void; onRowPress: ITableProps<Row>['onRowPress'] }>
+}
+
+/** The parts of a row get its config, so that a row reads it once. */
+type Drawn<Props> = Props & { config: IspaConfig }
+
+function RowChoice<Row>({ config: { t }, row, id, columns, selected = false, on }: Drawn<RowProps<Row>>) {
+  const first = columns[0] && textOf(cellValue(row, columns[0].dataIndex))
+  return <Choice checked={selected} label={t('ispa.table.selectRow', 'Select row')} value={first ?? undefined} onPress={() => on.current.choose(id, !selected)} />
+}
+
+/** What opens its record when there is `onRowPress`: the cells of a row or the values of a card. */
+function RowPress<Row>({ config: { theme }, row, index, selected, presses, on, fill, children }: Drawn<RowProps<Row>> & { fill: string; children: (shown: string) => ReactNode }) {
+  if (!presses) return children(fill)
+  return (
+    <Touch
+      onPress={() => on.current.onRowPress?.(row, index)}
+      style={{ flexGrow: 1, flexShrink: 1, justifyContent: 'flex-start' }}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+    >
+      {({ active, focused }) => {
+        const shown = active ? over(fade(theme.colors.ink, 0.05), fill) : fill
+        return (
+          <View style={{ flexGrow: 1, flexDirection: 'row', alignItems: 'stretch', backgroundColor: shown }}>
+            {children(shown)}
+            <FocusRing visible={focused} radius={6} gap={-4} />
+          </View>
+        )
+      }}
+    </Touch>
+  )
+}
+
+function Value<Row>({ config: { theme }, column, row, index, align }: Drawn<{ column: ITableColumn<Row>; row: Row; index: number; align?: ITableColumn<Row>['align'] }>) {
+  const value = cellValue(row, column.dataIndex)
+  return (
+    <Content numberOfLines={column.ellipsis ? 1 : undefined} style={{ ...textStyle(theme, 15, { tabular: column.align === 'right' }), textAlign: align, flexShrink: 1 }}>
+      {column.render ? column.render(value, row, index) : textOf(value)}
+    </Content>
+  )
+}
+
+const Card = memo(function Card<Row>(props: RowProps<Row>) {
+  const { row, index, columns, selected, presses } = props
+  const config = useIspaConfig()
+  const { theme } = config
+  const c = theme.colors
+  const fill = selected ? over(c.primarySoft, c.surface) : c.surface
+  return (
+    <View
+      style={{ flexDirection: 'row', alignItems: 'flex-start', overflow: 'hidden', backgroundColor: fill, borderWidth: 1, borderColor: selected ? c.primary : c.border, borderRadius: theme.cardRadius }}
+    >
+      {selected !== undefined && (
+        <View style={{ width: theme.tapTarget }}>
+          <RowChoice {...props} config={config} />
+        </View>
+      )}
+      <View style={{ flex: 1, alignSelf: 'stretch' }}>
+        <RowPress {...props} config={config} fill={fill}>
+          {() => (
+            <View style={{ flex: 1, minHeight: 48, gap: 6, paddingVertical: 12, paddingStart: selected === undefined ? 12 : 4, paddingEnd: 12 }}>
+              {columns.map((column, i) => (
+                // A label and its value are read together. What the app draws itself may hold controls, which have to stay reachable.
+                <View key={keyOf(column, i)} accessible={!presses && !column.render} style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 12 }}>
+                  <Content style={{ ...textStyle(theme, 14, { color: 'inkMuted', height: 1.5 }), flexShrink: 1 }}>{column.title}</Content>
+                  <Value config={config} column={column} row={row} index={index} />
+                </View>
+              ))}
+            </View>
+          )}
+        </RowPress>
+      </View>
+    </View>
+  )
+}) as <Row>(props: RowProps<Row>) => ReactNode
+
+const TableRow = memo(function TableRow<Row>({ shape, padding, scrollX, ...props }: RowProps<Row> & { shape: Shape; padding: ViewStyle; scrollX: Animated.Value }) {
+  const { row, index, columns, selected, presses } = props
+  const config = useIspaConfig()
+  const c = config.theme.colors
+  const fill = selected ? over(c.primarySoft, c.surface) : c.surface
+  return (
+    <View
+      style={{ flexDirection: 'row', alignItems: 'stretch', minHeight: selected !== undefined || presses ? 48 : 0, backgroundColor: fill, borderBottomWidth: 1, borderColor: c.border }}
+    >
+      {selected !== undefined && (
+        <FirstPart config={config} width={CHOICE} fill={fill} stays={shape.sticky} scrollX={scrollX}>
+          <RowChoice {...props} config={config} />
+        </FirstPart>
+      )}
+      <RowPress {...props} config={config} fill={fill}>
+        {(shown) =>
+          columns.map((column, i) => {
+            const cell: ViewStyle = { ...padding, alignItems: SIDES[column.align ?? 'left'] }
+            const value = <Value config={config} column={column} row={row} index={index} align={column.align} />
+            return i === 0 ? (
+              <FirstPart key={keyOf(column, i)} config={config} width={shape.widths[i]!} fill={shown} stays={shape.sticky} edge scrollX={scrollX} style={cell}>
+                {value}
+              </FirstPart>
+            ) : (
+              <View key={keyOf(column, i)} style={[{ width: shape.widths[i]!, justifyContent: 'center' }, cell]}>
+                {value}
+              </View>
+            )
+          })
+        }
+      </RowPress>
+    </View>
+  )
+}) as <Row>(props: RowProps<Row> & { shape: Shape; padding: ViewStyle; scrollX: Animated.Value }) => ReactNode
+
+const NO_ROWS: never[] = []
+const Gap = () => <View style={{ height: 8 }} />
+// Takes the height that the parent gives, and with a parent that gives none, that of the content.
+const FILL: ViewStyle = { flexGrow: 1, flexShrink: 1 }
+
 /**
  * Table of records from a list of columns, with sorting by a press on a header, row selection, pages, a loading ring and an empty state.
- * Below 600 wide the rows are cards; as a table, columns that are wider together than the page scroll sideways. It draws every row of one page, so long data belongs in pages.
+ * Below 600 wide the rows are cards; as a table, columns that are wider together than the page scroll sideways. It is as high as the rows of one page, so long data belongs in pages
+ * or in a table that `scrolls`.
  *
  * Contract: packages/contracts/components/table.md
  */
 export function ITable<Row>({
-  columns, dataSource = [], rowKey = 'key', size = 'middle', loading = false, rowSelection, pagination, onChange, emptyText, layout = 'auto', onRowPress, style, testID,
+  columns, dataSource = NO_ROWS, rowKey = 'key', size = 'middle', loading = false, rowSelection, pagination, onChange, emptyText, layout = 'auto', onRowPress, scrolls = false, style, testID,
 }: ITableProps<Row>) {
-  const { theme, t } = useIspaConfig()
+  const config = useIspaConfig()
+  const { theme, t } = config
   const c = theme.colors
   const { fontScale, width: screen } = useWindowDimensions()
   const [available, setAvailable] = useState(0)
@@ -109,17 +306,26 @@ export function ITable<Row>({
   const before = pagination !== false && total > dataSource.length ? (current - 1) * pageSize : 0
   const keys = new Map(dataSource.map((record, i) => [record, rowKeyOf(record, i, rowKey, before + i)]))
   const sorter = columns.find((column, i) => keyOf(column, i) === sort.key)?.sorter
-  const sorted = sortRecords(dataSource, typeof sorter === 'function' ? sorter : undefined, sort.order)
+  const sorted = useMemo(() => sortRecords(dataSource, typeof sorter === 'function' ? sorter : undefined, sort.order), [dataSource, sorter, sort.order])
   const rows = pageRecords(sorted, pagination === false ? false : { current, pageSize, total: given.total })
 
   const chosen = rowSelection?.selectedRowKeys ?? ownChosen
+  const picked = new Set(chosen)
   const pageKeys = rows.map((record) => keys.get(record)!)
-  const marked = pageKeys.filter((key) => chosen.includes(key)).length
+  const marked = pageKeys.filter((key) => picked.has(key)).length
   const all = marked === 0 ? false : marked === pageKeys.length ? true : ('mixed' as const)
   function select(next: Array<string | number>) {
+    const now = new Set(next)
     setOwnChosen(next)
-    rowSelection?.onChange?.(next, dataSource.filter((record) => next.includes(keys.get(record)!)))
+    rowSelection?.onChange?.(next, dataSource.filter((record) => now.has(keys.get(record)!)))
   }
+  function selectPage() {
+    const page = new Set(pageKeys)
+    select(all === true ? chosen.filter((key) => !page.has(key)) : [...new Set([...chosen, ...pageKeys])])
+  }
+  const choose = (id: string | number, selected: boolean) => select(selected ? [...chosen, id] : chosen.filter((own) => own !== id))
+  const latest = useRef({ choose, onRowPress })
+  useEffect(() => void (latest.current = { choose, onRowPress }))
 
   function report(page: number, per: number, next = sort) {
     const at = columns.findIndex((column, i) => keyOf(column, i) === next.key)
@@ -134,128 +340,33 @@ export function ITable<Row>({
   // Large text makes the columns wider, not only taller.
   const scale = Math.max(1, fontScale)
   const box = rowSelection ? CHOICE : 0
-  const asked = columns.map(({ width }) => {
-    if (width === undefined) return undefined
-    if (typeof width === 'number') return width * scale
-    const n = parseFloat(width)
-    if (Number.isNaN(n)) return undefined
-    return width.endsWith('%') ? (available * n) / 100 : n * scale
-  })
-  const shares = asked.filter((width) => width === undefined).length
-  const share = shares ? Math.max(SHARE * scale, (available - box - asked.reduce<number>((sum, width) => sum + (width ?? 0), 0)) / shares) : 0
-  const widths = asked.map((width) => width ?? share)
-  const wide = Math.max(available, widths.reduce((sum, width) => sum + width, box))
-  // A fixed part that takes most of the page would leave nothing to scroll.
-  const sticky = !I18nManager.isRTL && Boolean(columns[0]?.fixed) && wide > available && box + widths[0]! <= available * 0.7
+  const shape = useMemo((): Shape => {
+    const asked = columns.map(({ width }) => {
+      if (width === undefined) return undefined
+      if (typeof width === 'number') return width * scale
+      const n = parseFloat(width)
+      if (Number.isNaN(n)) return undefined
+      return width.endsWith('%') ? (available * n) / 100 : n * scale
+    })
+    const shares = asked.filter((width) => width === undefined).length
+    const share = shares ? Math.max(SHARE * scale, (available - box - asked.reduce<number>((sum, width) => sum + (width ?? 0), 0)) / shares) : 0
+    const widths = asked.map((width) => width ?? share)
+    const wide = Math.max(available, widths.reduce((sum, width) => sum + width, box))
+    // A fixed part that takes most of the page would leave nothing to scroll.
+    const sticky = !I18nManager.isRTL && Boolean(columns[0]?.fixed) && wide > available && box + widths[0]! <= available * 0.7
+    return { widths, wide, sticky }
+  }, [columns, available, scale, box])
 
   const padding = PADDING[size] ?? PADDING.middle!
   const headFill = over(fade(c.ink, 0.03), c.surface)
-  const line = { borderBottomWidth: 1, borderColor: c.border }
-  /** A cell of a fixed width. A fixed one moves along with the scrolling and so stays where it was. */
-  const part = (width: number, fill: string, fixed: boolean, edge: boolean, content: ReactNode, cell?: ViewStyle, key?: string) => {
-    const stays = sticky && fixed
-    return (
-      <Animated.View key={key} style={[{ width, justifyContent: 'center' }, cell, stays && { backgroundColor: fill, zIndex: 1, transform: [{ translateX: scrollX }] }]}>
-        {content}
-        {stays && edge && (
-          <Animated.View
-            style={{ position: 'absolute', top: 0, bottom: 0, end: 0, width: 1, backgroundColor: c.borderStrong, opacity: scrollX.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: 'clamp' }) }}
-          />
-        )}
-      </Animated.View>
-    )
-  }
-
-  const check = (checked: boolean | 'mixed', label: string, onPress: () => void, value?: string, disabled?: boolean) => (
-    <Touch
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="checkbox"
-      accessibilityLabel={label}
-      accessibilityValue={value ? { text: value } : undefined}
-      accessibilityState={{ checked, disabled: disabled || undefined }}
-    >
-      {({ active, focused }) => (
-        <View style={{ alignItems: 'center' }}>
-          <CheckMark checked={checked} disabled={disabled} active={active} focused={focused} />
-        </View>
-      )}
-    </Touch>
-  )
-
-  // What is shared by a row of the table and a card.
-  const content = (column: ITableColumn<Row>, row: Row, index: number, align = column.align) => {
-    const value = cellValue(row, column.dataIndex)
-    return (
-      <Content numberOfLines={column.ellipsis ? 1 : undefined} style={{ ...textStyle(theme, 15, { tabular: column.align === 'right' }), textAlign: align, flexShrink: 1 }}>
-        {column.render ? column.render(value, row, index) : textOf(value)}
-      </Content>
-    )
-  }
-  const selectAll = check(
-    all,
-    t('ispa.table.selectAll', 'Select all'),
-    () => select(all === true ? chosen.filter((key) => !pageKeys.includes(key)) : [...new Set([...chosen, ...pageKeys])]),
-    undefined,
-    !pageKeys.length,
-  )
-  const rowCheck = (row: Row, key: string | number, selected: boolean) => {
-    const first = columns[0] && textOf(cellValue(row, columns[0].dataIndex))
-    return check(selected, t('ispa.table.selectRow', 'Select row'), () => select(selected ? chosen.filter((own) => own !== key) : [...chosen, key]), first ?? undefined)
-  }
-  /** What opens its record when there is `onRowPress`: the cells of a row or the values of a card. */
-  const pressable = (row: Row, index: number, selected: boolean, fill: string, draw: (shown: string) => ReactNode) =>
-    onRowPress ? (
-      <Touch
-        onPress={() => onRowPress(row, index)}
-        style={{ flexGrow: 1, flexShrink: 1, justifyContent: 'flex-start' }}
-        accessibilityRole="button"
-        accessibilityState={{ selected: rowSelection ? selected : undefined }}
-      >
-        {({ active, focused }) => {
-          const shown = active ? over(fade(c.ink, 0.05), fill) : fill
-          return (
-            <View style={{ flexGrow: 1, flexDirection: 'row', alignItems: 'stretch', backgroundColor: shown }}>
-              {draw(shown)}
-              <FocusRing visible={focused} radius={6} gap={-4} />
-            </View>
-          )
-        }}
-      </Touch>
-    ) : (
-      draw(fill)
-    )
-
-  const card = (row: Row, index: number) => {
-    const key = keys.get(row)!
-    const selected = Boolean(rowSelection) && chosen.includes(key)
-    const fill = selected ? over(c.primarySoft, c.surface) : c.surface
-    return (
-      <View
-        key={key}
-        style={{ flexDirection: 'row', alignItems: 'flex-start', overflow: 'hidden', backgroundColor: fill, borderWidth: 1, borderColor: selected ? c.primary : c.border, borderRadius: theme.cardRadius }}
-      >
-        {rowSelection && <View style={{ width: theme.tapTarget }}>{rowCheck(row, key, selected)}</View>}
-        <View style={{ flex: 1, alignSelf: 'stretch' }}>
-          {pressable(row, index, selected, fill, () => (
-            <View style={{ flex: 1, minHeight: 48, gap: 6, paddingVertical: 12, paddingStart: rowSelection ? 4 : 12, paddingEnd: 12 }}>
-              {columns.map((column, i) => (
-                // A label and its value are read together. What the app draws itself may hold controls, which have to stay reachable.
-                <View key={keyOf(column, i)} accessible={!onRowPress && !column.render} style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 12 }}>
-                  <Content style={{ ...textStyle(theme, 14, { color: 'inkMuted', height: 1.5 }), flexShrink: 1 }}>{column.title}</Content>
-                  {content(column, row, index, undefined)}
-                </View>
-              ))}
-            </View>
-          ))}
-        </View>
-      </View>
-    )
-  }
-
+  const selectAll = <Choice checked={all} label={t('ispa.table.selectAll', 'Select all')} disabled={!pageKeys.length} onPress={selectPage} />
   const header = (
-    <View style={[{ flexDirection: 'row', alignItems: 'stretch', backgroundColor: headFill }, line]}>
-      {rowSelection && part(CHOICE, headFill, true, false, selectAll)}
+    <View style={{ flexDirection: 'row', alignItems: 'stretch', backgroundColor: headFill, borderBottomWidth: 1, borderColor: c.border }}>
+      {rowSelection && (
+        <FirstPart config={config} width={CHOICE} fill={headFill} stays={shape.sticky} scrollX={scrollX}>
+          {selectAll}
+        </FirstPart>
+      )}
       {columns.map((column, i) => {
         const key = keyOf(column, i)
         const order = sort.key === key ? sort.order : null
@@ -263,13 +374,16 @@ export function ITable<Row>({
         const title = (
           <Content style={{ ...textStyle(theme, 14, { weight: '600' }), textAlign: column.align, flexShrink: 1 }}>{column.title}</Content>
         )
+        const part = (content: ReactNode) => (
+          <FirstPart key={key} config={config} width={shape.widths[i]!} fill={headFill} stays={i === 0 && shape.sticky} edge scrollX={scrollX}>
+            {content}
+          </FirstPart>
+        )
         if (!column.sorter)
           return part(
-            widths[i]!, headFill, i === 0, true,
             <View accessible accessibilityRole="header" style={[padding, { minHeight: 48, justifyContent: 'center', alignItems: side }]}>
               {title}
             </View>,
-            undefined, key,
           )
         // What the next press does also tells how the column is sorted now.
         const next = nextSortOrder(order)
@@ -280,7 +394,6 @@ export function ITable<Row>({
               ? t('ispa.table.sortDesc', 'Click to sort descending')
               : t('ispa.table.cancelSort', 'Click to cancel sorting')
         return part(
-          widths[i]!, headFill, i === 0, true,
           <Touch onPress={() => toggleSort(key)} style={{ flexGrow: 1 }} accessibilityRole="button" accessibilityHint={hint} accessibilityState={{ selected: order !== null }}>
             {({ active, focused }) => (
               <View style={[padding, { flexGrow: 1, minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: side, gap: 4 }]}>
@@ -293,27 +406,30 @@ export function ITable<Row>({
               </View>
             )}
           </Touch>,
-          undefined, key,
         )
       })}
     </View>
   )
 
-  const record = (row: Row, index: number) => {
-    const key = keys.get(row)!
-    const selected = Boolean(rowSelection) && chosen.includes(key)
-    const fill = selected ? over(c.primarySoft, c.surface) : c.surface
-    const cells = (shown: string) =>
-      columns.map((column, i) =>
-        part(widths[i]!, shown, i === 0, true, content(column, row, index), { ...padding, alignItems: SIDES[column.align ?? 'left'] }, keyOf(column, i)),
-      )
-    return (
-      <View key={key} style={[{ flexDirection: 'row', alignItems: 'stretch', minHeight: rowSelection || onRowPress ? 48 : 0, backgroundColor: fill }, line]}>
-        {rowSelection && part(CHOICE, fill, true, false, rowCheck(row, key, selected))}
-        {pressable(row, index, selected, fill, cells)}
-      </View>
-    )
+  const draw = (row: Row, index: number) => {
+    const id = keys.get(row)!
+    const props = { row, index, id, columns, selected: rowSelection && picked.has(id), presses: onRowPress !== undefined, on: latest }
+    return cards ? <Card key={id} {...props} /> : <TableRow key={id} {...props} shape={shape} padding={padding} scrollX={scrollX} />
   }
+  const body = !scrolls ? (
+    rows.map(draw)
+  ) : rows.length ? (
+    <FlatList
+      // Another page begins at the top.
+      key={current}
+      keyboardShouldPersistTaps="handled"
+      data={rows}
+      keyExtractor={(row) => String(keys.get(row))}
+      renderItem={({ item, index }) => draw(item, index)}
+      ItemSeparatorComponent={cards ? Gap : undefined}
+      initialNumToRender={cards ? 10 : 20}
+    />
+  ) : null
 
   // While the first records load there is nothing to say yet.
   const empty = !rows.length && (
@@ -324,11 +440,11 @@ export function ITable<Row>({
 
   return (
     <FieldContext.Provider value={null}>
-      <View testID={testID} style={[{ alignSelf: 'stretch' }, style]}>
-        <ISpin spinning={loading}>
-          <View onLayout={(event) => setAvailable(event.nativeEvent.layout.width)} style={!cards && { backgroundColor: c.surface }}>
+      <View testID={testID} style={[{ alignSelf: 'stretch' }, scrolls && FILL, style]}>
+        <ISpin spinning={loading} style={scrolls && FILL}>
+          <View onLayout={(event) => setAvailable(event.nativeEvent.layout.width)} style={[scrolls && FILL, !cards && { backgroundColor: c.surface }]}>
             {cards ? (
-              <View style={{ gap: 8 }}>
+              <View style={[{ gap: 8 }, scrolls && rows.length > 0 && FILL]}>
                 {rowSelection && rows.length > 0 && (
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <View style={{ width: theme.tapTarget }}>{selectAll}</View>
@@ -338,19 +454,21 @@ export function ITable<Row>({
                     </Text>
                   </View>
                 )}
-                {rows.map(card)}
+                {body}
               </View>
             ) : (
               <Animated.ScrollView
                 horizontal
+                keyboardShouldPersistTaps="handled"
+                style={!rows.length && { flexGrow: 0 }}
                 bounces={false}
                 overScrollMode="never"
                 scrollEventThrottle={16}
                 onScroll={Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], { useNativeDriver: true })}
               >
-                <View style={{ width: wide || undefined }}>
+                <View style={{ width: shape.wide || undefined }}>
                   {header}
-                  {rows.map(record)}
+                  {body}
                 </View>
               </Animated.ScrollView>
             )}

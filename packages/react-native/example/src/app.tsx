@@ -40,7 +40,7 @@ export function App() {
             </View>
           </Page>
         ) : (
-          <Page key={page} title={page} onBack={() => setPage(null)}>
+          <Page key={page} title={page} onBack={() => setPage(null)} fills={pages[page]!.some((entry) => entry.fills)}>
             <GalleryList entries={pages[page]!} />
           </Page>
         )}
@@ -50,7 +50,7 @@ export function App() {
   )
 }
 
-function Page({ title, onBack, children }: { title: string; onBack?: () => void; children: ReactNode }) {
+function Page({ title, onBack, fills, children }: { title: string; onBack?: () => void; fills?: boolean; children: ReactNode }) {
   const { theme } = useIspaConfig()
   const insets = useSafeAreaInsets()
   return (
@@ -61,9 +61,13 @@ function Page({ title, onBack, children }: { title: string; onBack?: () => void;
           {title}
         </Text>
       </View>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, paddingTop: 8, paddingBottom: 24 + insets.bottom }}>
-        {children}
-      </ScrollView>
+      {fills ? (
+        <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 8, paddingBottom: insets.bottom }}>{children}</View>
+      ) : (
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, paddingTop: 8, paddingBottom: 24 + insets.bottom }}>
+          {children}
+        </ScrollView>
+      )}
     </KeyboardAvoidingView>
   )
 }

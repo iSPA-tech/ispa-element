@@ -1,7 +1,7 @@
 import type { GalleryEntry } from './gallery'
 import { entries as buttons } from './pages/buttons'
 import { entries as choices } from './pages/choices'
-import { entries as data } from './pages/data'
+import { entries as data, longTable, longTree } from './pages/data'
 import { entries as dates } from './pages/dates'
 import { entries as display } from './pages/display'
 import { entries as fields } from './pages/fields'
@@ -18,4 +18,6 @@ export const pages: Record<string, GalleryEntry[]> = {
   'Dates and times': dates,
   'Dialogs and messages': overlays,
   'Table and tree': data,
+  'Long table': [longTable],
+  'Long tree': [longTree],
 }

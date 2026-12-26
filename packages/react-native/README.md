@@ -60,7 +60,7 @@ export function App() {
 
 - **Theme.** The components follow the light or dark setting of the system. Pass `colorScheme` when the app has a switch of its own. From a primary colour the package makes the text on it, the text in it and its soft fill, each readable on the theme.
 - **Texts.** The components speak Vietnamese when `locale` is Vietnamese and English otherwise. Numbers and dates follow `locale`, or the language of the device. For another language, or another wording, every text has a key, such as `ispa.input.clear`, listed in the [contracts](../contracts/components): pass `t={(key, fallback) => texts[key] ?? fallback}`, with the function outside the component.
-- **Speed.** A button, a field or another control that takes plain values is not drawn again while it is given the same. A handler written in place is a new one at every render, so keep it in a `useCallback`, or let the React Compiler do that.
+- **Speed.** A button, a field or another control that takes plain values is not drawn again while it is given the same. A handler written in place is a new one at every render, so keep it in a `useCallback`, or let the React Compiler do that. In an `ITable` and an `ITree` a press draws again only the rows that it changes. Keep the `columns` and the `renderTitle` outside the component too: a new one draws every row. A changed record or node shows when it is a new object.
 - **Movement.** `theme={{ expressive: true }}` has longer movements and a selection that springs. Nothing moves when the system asks for less motion.
 
 ## Dialogs, sheets and messages
@@ -108,7 +108,14 @@ The app opens and closes a dialog with `open`. While the promise of `onOk` runs,
 - A press is `onPress`, and there is `style` instead of `className`. `value`, `defaultValue` and `onChange` work as in the React package, with the value first.
 - React Native has no clipboard of its own. `ICopyButton` takes an `onCopy` that writes the text, for example with `expo-clipboard`.
 - `IPopover`, `ITooltip` and `IPopconfirm` take one element as their child.
-- `ITable` has no expandable rows, only its first column can stay in place, and it sorts only in the table layout. A page of a table draws all its rows, so long data belongs in pages.
+- `ITable` has no expandable rows, only its first column can stay in place, and it sorts only in the table layout. A page of a table draws all its rows, so long data belongs in pages or in a table that `scrolls`.
+- `ITable` and `ITree` are as high as their rows. With `scrolls` the rows scroll by themselves, under the header of a table, and only those near the ones in sight are drawn. Such a table or tree fills a parent with a height of its own, such as a screen with `flex: 1`. As with every `FlatList`, that parent is not a `ScrollView` that goes up and down.
+
+  ```tsx
+  <View style={{ flex: 1 }}>
+    <ITable scrolls pagination={false} dataSource={orders} columns={columns} rowKey="id" /> {/* all records without pages */}
+  </View>
+  ```
 - `ISelect` has no free tags. Dates and times are chosen and not typed.
 - `IActionBar` stands where the app puts it.
 - `ISlider` takes a `format` for the value over its handle, which a screen reader reads too, such as ``(value) => `${value} km` ``.

@@ -3,7 +3,7 @@ import { useState, type ReactElement } from 'react'
 import { View } from 'react-native'
 import {
   IAvatar, IBadge, IBadgeCount, IButton, ICheckbox, ICopyButton, ICount, ICountdown, IDatePicker, IDivider, IEditableText, IIcon, IInput, IInputNumber, IPagination,
-  IProgress, IQrCode, IRadio, IRate, ISkeleton, ISlider, ISpin, IStatistic, ISwitch, ITag, ITextarea, ITimePicker, IToggleButton, icons,
+  IProgress, IQrCode, IRadio, IRate, ISkeleton, ISlider, ISpin, IStatistic, ISwitch, ITable, ITag, ITextarea, ITimePicker, IToggleButton, icons,
 } from '../src'
 
 // Every component reads the theme and the texts when it is drawn, so the reads tell whether it was drawn.
@@ -77,5 +77,18 @@ describe('drawing the page again', () => {
   it('still draws what is given something else', async () => {
     let n = 0
     expect((await readsAgain(() => <IBadge>{n++}</IBadge>)).reads).toBeGreaterThan(0)
+  })
+})
+
+describe('drawing a table', () => {
+  beforeEach(() => void (mockReads = 0))
+
+  it('reads the config once for a row, however many columns it has', async () => {
+    const columns = Array.from({ length: 6 }, (_, i) => ({ key: `${i}`, title: `Column ${i}`, dataIndex: 'name' }))
+    const rows = Array.from({ length: 50 }, (_, i) => ({ name: `Row ${i}` }))
+    const view = await render(<ITable layout="table" columns={columns} dataSource={rows} rowKey="name" pagination={false} />)
+    // The table itself and the block that shows the loading ring read it too.
+    expect(mockReads).toBeLessThan(rows.length + 10)
+    await view.unmount()
   })
 })
