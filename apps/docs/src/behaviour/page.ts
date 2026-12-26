@@ -1,9 +1,15 @@
 // Pages for packages/gate/src/behaviour.spec.ts, not examples: /behaviour.html?page=vue
-// `vue`, `react`, `html` and `alpine` are the same form in each adapter: a field, the submit buttons "Draft" and "Publish", and a press of
+// `vue`, `react`, `html`, `html-build` (the built script), `alpine` and `svelte` are the same form in each adapter: a field, the submit buttons "Draft" and "Publish", and a press of
 // "Publish" turns its loading on. The two buttons outside the form turn loading on and off without a press of a submit button.
 import '../style.css'
 
 const target = document.querySelector('main')!
+// Through a glob, as TypeScript does not know the type of a Svelte file here.
+const svelteFiles = import.meta.glob<{ default: import('svelte').Component }>('./*.svelte')
+async function mountSvelte(file: string) {
+  const { mount } = await import('svelte')
+  mount((await svelteFiles[file]!()).default, { target })
+}
 const pages: Record<string, () => Promise<unknown>> = {
   async vue() {
     const [{ createApp }, page] = await Promise.all([import('vue'), import('./form.vue')])
@@ -13,13 +19,25 @@ const pages: Record<string, () => Promise<unknown>> = {
     const [{ createElement, StrictMode }, { createRoot }, page] = await Promise.all([import('react'), import('react-dom/client'), import('./form.tsx')])
     createRoot(target).render(createElement(StrictMode, null, createElement(page.default)))
   },
-  html: () => import('./form-html.ts').then((page) => page.default(target)),
-  alpine: () => import('./form-alpine.ts').then((page) => page.default(target)),
-  async 'svelte-modal'() {
-    const { mount } = await import('svelte')
-    // Through a glob, as TypeScript does not know the type of a Svelte file here.
-    const load = import.meta.glob<{ default: import('svelte').Component }>('./modal.svelte')['./modal.svelte']!
-    mount((await load()).default, { target })
+  async html() {
+    await import('@ispa-tech/element-html')
+    ;(await import('./form-html.ts')).default(target)
   },
+  async 'html-build'() {
+    // The file as it is published, run as a plain script. Through a glob, so that the other pages work without a build.
+    const load = import.meta.glob<string>('../../../../packages/html/dist/element.iife.js', { query: '?raw', import: 'default' })
+    const script = document.createElement('script')
+    script.textContent = await Object.values(load)[0]!()
+    document.head.append(script)
+    ;(await import('./form-html.ts')).default(target)
+  },
+  alpine: () => import('./form-alpine.ts').then((page) => page.default(target)),
+  async svelte() {
+    await mountSvelte('./form.svelte')
+    // A Svelte button brings the script that guards the form after it is on the page: the test waits for this mark.
+    await customElements.whenDefined('ispa-tree')
+    document.documentElement.dataset.ready = ''
+  },
+  'svelte-modal': () => mountSvelte('./modal.svelte'),
 }
 await pages[new URLSearchParams(location.search).get('page') ?? '']?.()

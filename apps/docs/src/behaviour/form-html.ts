@@ -1,4 +1,3 @@
-import '@ispa-tech/element-html'
 import '@ispa-tech/element-css/button.css'
 
 export default function mount(target: HTMLElement): void {

@@ -20,6 +20,7 @@ async function openForm(page: Page, adapter: string) {
   })
   await page.goto(`/behaviour.html?page=${adapter}`)
   await expect(button(page, 'Publish')).toBeVisible()
+  if (adapter === 'svelte') await expect(page.locator('html[data-ready]')).toBeAttached()
   await page.evaluate(() => {
     const counter = Object.assign(window, { submits: 0 })
     document.querySelector('form')!.addEventListener('submit', () => counter.submits++)
@@ -33,7 +34,7 @@ async function openForm(page: Page, adapter: string) {
 }
 const times = (count: number) => ({ submits: count, requests: count })
 
-for (const adapter of ['vue', 'react', 'html', 'alpine']) {
+for (const adapter of ['vue', 'react', 'html', 'alpine', 'html-build', 'svelte']) {
   test.describe(`${adapter} form`, () => {
     test(`${adapter}: Enter in a field does not send the form while the second submit button is loading`, async ({ page }) => {
       const { sent, field, busy } = await openForm(page, adapter)
