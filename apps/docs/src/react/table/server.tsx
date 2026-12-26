@@ -9,10 +9,10 @@ import { ITable, ITag, type ITableColumn } from '@ispa-tech/element-react'
 import { useState } from 'react'
 
 type Parish = { uuid: string; name: string; deanery: string; members: number; status: string }
-const deaneries = ['Phú Cam', 'Thuận Hóa', 'Kim Long', 'Vỹ Dạ']
+const deaneries = ['Northgate', 'Riverside', 'Eastside', 'Westfield']
 const all: Parish[] = Array.from({ length: 23 }, (_, i) => ({
   uuid: `p${i + 1}`,
-  name: `Giáo xứ ${i + 1}`,
+  name: `Parish ${i + 1}`,
   deanery: deaneries[i % 4]!,
   members: 120 + ((i * 37) % 400),
   status: i % 5 === 0 ? 'draft' : 'active',

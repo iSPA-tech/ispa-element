@@ -25,8 +25,6 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 # Sticky header
 
-Inspired by Lucian UX/UI Prompt #212 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#212
-
 The frame for the site's own header content (logo, menu, buttons). It is `sticky top-0`, so without JavaScript it is a
 plain sticky header and nothing jumps. The header keeps its place in the page flow in every state, so the content
 below never moves.

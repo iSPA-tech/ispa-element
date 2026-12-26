@@ -48,8 +48,6 @@ be shared.
 
 ## Chips
 
-Inspired by Lucian UX/UI Prompt #242 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#242
-
 `layout="chips"` draws the same links as one horizontal row of chips, for a short page or a strip above an article.
 
 - The row scrolls sideways (`overflow-x-auto`) with its scrollbar hidden. The links are still reached with Tab, and a

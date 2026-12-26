@@ -31,8 +31,6 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 # Usage meter
 
-Inspired by Lucian UX/UI Prompt #299 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#299
-
 For a plan limit such as storage, seats or monthly emails. One track holds the parts side by side (photos, documents,
 backups), the legend names each part with its value, and the title row says how much is used.
 

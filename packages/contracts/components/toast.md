@@ -83,8 +83,6 @@ function, so there the action is `{ label, event }` and the page listens for the
 </div>
 ```
 
-Inspired by Lucian UX/UI Prompt #470 and #071 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#470
-
 Messages raised before the host is mounted (a router guard that fails early) wait for it: their timers start
 when the host appears.
 

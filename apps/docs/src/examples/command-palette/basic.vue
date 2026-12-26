@@ -4,18 +4,18 @@ import { ref } from 'vue'
 const open = ref(false)
 const chosen = ref('')
 const items = [
-  { id: 'home', label: 'Trang chủ', group: 'Điều hướng' },
-  { id: 'courses', label: 'Khóa học', group: 'Điều hướng' },
-  { id: 'train', label: 'Đào tạo nhân viên', group: 'Điều hướng', hint: 'Nhân sự' },
-  { id: 'reports', label: 'Báo cáo doanh thu', group: 'Điều hướng' },
-  { id: 'new-post', label: 'Viết bài mới', group: 'Thao tác' },
-  { id: 'upload', label: 'Tải tệp lên', group: 'Thao tác' },
-  { id: 'invite', label: 'Mời đồng nghiệp', group: 'Thao tác' },
-  { id: 'export', label: 'Xuất dữ liệu', group: 'Thao tác' },
-  { id: 'profile', label: 'Hồ sơ của tôi', group: 'Tài khoản' },
-  { id: 'billing', label: 'Thanh toán và hóa đơn', group: 'Tài khoản' },
-  { id: 'lang', label: 'Đổi ngôn ngữ', group: 'Tài khoản' },
-  { id: 'logout', label: 'Đăng xuất', group: 'Tài khoản' }
+  { id: 'home', label: 'Home', group: 'Go to' },
+  { id: 'courses', label: 'Courses', group: 'Go to' },
+  { id: 'resumes', label: 'Résumés', group: 'Go to', hint: 'Hiring' },
+  { id: 'reports', label: 'Revenue report', group: 'Go to' },
+  { id: 'new-post', label: 'Write a post', group: 'Actions' },
+  { id: 'upload', label: 'Upload a file', group: 'Actions' },
+  { id: 'invite', label: 'Invite a colleague', group: 'Actions' },
+  { id: 'export', label: 'Export data', group: 'Actions' },
+  { id: 'profile', label: 'My profile', group: 'Account' },
+  { id: 'billing', label: 'Billing and invoices', group: 'Account' },
+  { id: 'lang', label: 'Change language', group: 'Account' },
+  { id: 'logout', label: 'Sign out', group: 'Account' }
 ]
 </script>
 

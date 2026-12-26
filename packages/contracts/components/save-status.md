@@ -32,8 +32,6 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 # Save status
 
-Inspired by Lucian UX/UI Prompt #355 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#355
-
 For an autosaving form or editor. It sits next to the title or the actions and always takes one line.
 
 - `idle`: nothing is visible, but the element stays in the page, so its live region exists before the first change.

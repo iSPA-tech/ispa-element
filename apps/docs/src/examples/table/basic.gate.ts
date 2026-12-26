@@ -9,7 +9,7 @@ export const gateActions = [
     await expect(page.getByTestId('chosen')).toHaveText('1 selected')
     await table(page).getByRole('button', { name: '2', exact: true }).click()
     await expect(page.getByTestId('log')).toHaveText('change page 2 order none')
-    await expect(table(page).locator('[data-part="row"]').first()).toContainText('Giáo xứ 11')
+    await expect(table(page).locator('[data-part="row"]').first()).toContainText('Parish 11')
     await table(page).locator('[data-part="row"]').nth(1).getByRole('checkbox').check()
     await expect(page.getByTestId('chosen')).toHaveText('2 selected')
   },

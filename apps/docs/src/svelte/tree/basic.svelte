@@ -14,14 +14,14 @@
   async function load(node: ITreeItem) {
     loads++
     await new Promise((resolve) => setTimeout(resolve, 400))
-    const children = [{ key: `${node.key}-1`, title: 'Quận 1' }, { key: `${node.key}-2`, title: 'Quận 2' }]
+    const children = [{ key: `${node.key}-1`, title: 'District 1' }, { key: `${node.key}-2`, title: 'District 2' }]
     provinces = provinces.map((one) => (one.key === node.key ? { ...one, children } : one))
   }
 </script>
 
 {#snippet province(name: string)}<span class="flex items-center gap-2">{name} <ITag>province</ITag></span>{/snippet}
-{#snippet hanoi()}{@render province('Hà Nội')}{/snippet}
-{#snippet danang()}{@render province('Đà Nẵng')}{/snippet}
+{#snippet hanoi()}{@render province('Hanoi')}{/snippet}
+{#snippet danang()}{@render province('Da Nang')}{/snippet}
 
 <div class="max-w-xl space-y-6 p-6">
   <section class="space-y-2" aria-labelledby="tree-select">

@@ -8,7 +8,7 @@ export default function FormItemBasic() {
       <h2 className="mb-4 text-sm font-semibold">Item states</h2>
       <form>
         <IFormItem data-gate-target label="Success" status="success">
-          <IInput name="a" defaultValue="Huế" />
+          <IInput name="a" defaultValue="Paris" />
         </IFormItem>
         <IFormItem data-gate-target label="Warning" status="warning" help="This name is close to another parish.">
           <IInput name="b" />

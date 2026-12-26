@@ -24,7 +24,7 @@ export default function AvatarBasic() {
       <section className="space-y-2" aria-labelledby="av-fallback">
         <h2 id="av-fallback" className="text-sm font-semibold">Without a picture, or when it fails</h2>
         <div className="flex items-center gap-3" data-testid="fallbacks">
-          <IAvatar data-gate-target alt="Minh Vương">MV</IAvatar>
+          <IAvatar data-gate-target alt="Minh Vuong">MV</IAvatar>
           <IAvatar data-gate-target src={broken} alt="Broken picture">BP</IAvatar>
           <IAvatar data-gate-target />
           <IAvatar data-gate-target shape="square" size={48}>SQ</IAvatar>

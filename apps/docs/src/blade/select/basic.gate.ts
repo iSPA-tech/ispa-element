@@ -19,7 +19,7 @@ export const gateActions = [
   },
   async (page: Page) => {
     const city = page.getByTestId('city')
-    await city.fill('sài')
+    await city.fill('são')
     await expect(page.getByRole('listbox').getByRole('option')).toHaveCount(1)
     await page.keyboard.press('Enter')
     await expect(page.getByTestId('city-value')).toHaveText('City: 4')
@@ -38,9 +38,9 @@ export const gateActions = [
     await keywords.fill('giáo xứ')
     await page.keyboard.press('Enter')
     await keywords.pressSequentially('lễ,')
-    await expect(page.getByTestId('keywords-value')).toHaveText('Keywords: tin tức | giáo xứ | lễ')
+    await expect(page.getByTestId('keywords-value')).toHaveText('Keywords: news | giáo xứ | lễ')
     await page.keyboard.press('Backspace')
-    await expect(page.getByTestId('keywords-value')).toHaveText('Keywords: tin tức | giáo xứ')
+    await expect(page.getByTestId('keywords-value')).toHaveText('Keywords: news | giáo xứ')
     await page.keyboard.press('Escape')
   },
   // Every chosen value is one hidden input, so a plain form posts it.

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
-const note = ref('Ghi chú cho biên tập viên.')
-const grows = ref('Dòng một')
+const note = ref('A note for the editor.')
+const grows = ref('Line one')
 const limited = ref('')
 </script>
 

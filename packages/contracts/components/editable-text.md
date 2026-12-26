@@ -34,8 +34,6 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 # Editable text
 
-Inspired by Lucian UX/UI Prompt #033 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#033
-
 For a title, a name or a short label that a signed-in visitor changes in place. For long text or several fields use a
 form.
 

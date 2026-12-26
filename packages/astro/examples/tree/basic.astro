@@ -6,7 +6,7 @@ const items = [
   { key: 'docs', title: 'Documents', children: [{ key: 'docs/a', title: 'Contract.pdf' }, archive, { key: 'docs/c', title: 'Locked.pdf', disabled: true }] },
   { key: 'pics', title: 'Pictures' },
 ]
-const provinces = [{ key: 'p1', title: 'Hà Nội' }, { key: 'p2', title: 'Đà Nẵng' }]
+const provinces = [{ key: 'p1', title: 'Hanoi' }, { key: 'p2', title: 'Da Nang' }]
 ---
 <div class="max-w-xl space-y-6 p-6">
   <section class="space-y-2" aria-labelledby="tree-select">
@@ -45,7 +45,7 @@ const provinces = [{ key: 'p1', title: 'Hà Nội' }, { key: 'p2', title: 'Đà 
     const { detail } = event as Detail
     by('load-calls').textContent = `Loads: ${++loads}`
     setTimeout(() => {
-      detail.item.insertAdjacentHTML('beforeend', `<ul><li data-key="${detail.key}-1">Quận 1</li><li data-key="${detail.key}-2">Quận 2</li></ul>`)
+      detail.item.insertAdjacentHTML('beforeend', `<ul><li data-key="${detail.key}-1">District 1</li><li data-key="${detail.key}-2">District 2</li></ul>`)
       ;(by('load') as HTMLElement & { refresh(): void }).refresh()
     }, 400)
   })

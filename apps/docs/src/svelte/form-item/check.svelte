@@ -1,7 +1,7 @@
 <script lang="ts">
   import { IButton, IForm, IFormItem, IInput, IRadioGroup, ISelect, ITextarea } from '@ispa-tech/element-svelte'
 
-  const cities = [{ value: '', label: 'Choose a city' }, { value: 'hue', label: 'Huế' }, { value: 'hanoi', label: 'Hà Nội' }]
+  const cities = [{ value: '', label: 'Choose a city' }, { value: 'paris', label: 'Paris' }, { value: 'tokyo', label: 'Tokyo' }]
   let sent = $state('Not sent')
 
   function send(event: SubmitEvent) {

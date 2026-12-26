@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 
 // 2,000 options: only the rows near the scroll position are in the document.
-const parishes = Array.from({ length: 2000 }, (_, i) => ({ label: `Giáo xứ ${String(i + 1).padStart(4, '0')}`, value: i + 1 }))
+const parishes = Array.from({ length: 2000 }, (_, i) => ({ label: `Parish ${String(i + 1).padStart(4, '0')}`, value: i + 1 }))
 const parish = ref<number | undefined>(1200)
 </script>
 

@@ -58,7 +58,7 @@ export const gateActions: Array<(page: Page) => Promise<void>> = [
     expect((await gridHeights(page))[0]).toBe(december)
     await expect(calendar(page).locator('td[data-date="2026-11-30"] [data-part="event"]')).toHaveCount(1)
     // The multi-day event is on each day it covers.
-    for (const d of ['2026-12-28', '2026-12-29', '2026-12-30']) await expect(calendar(page).locator(`td[data-date="${d}"] [data-part="event-title"]`, { hasText: 'Tĩnh tâm' })).toHaveCount(1)
+    for (const d of ['2026-12-28', '2026-12-29', '2026-12-30']) await expect(calendar(page).locator(`td[data-date="${d}"] [data-part="event-title"]`, { hasText: 'Parish retreat' })).toHaveCount(1)
   },
   async (page) => {
     // A static page cannot load another month, so the links are checked, and the keyboard asks the page for the month.

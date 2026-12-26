@@ -5,13 +5,13 @@
 <div class="max-w-xl space-y-6 p-6">
   <section class="space-y-2" aria-labelledby="textarea-rows">
     <h2 id="textarea-rows" class="text-sm font-semibold">Rows</h2>
-    <ITextarea rows={3} aria-label="Note" value="Ghi chú cho biên tập viên." />
+    <ITextarea rows={3} aria-label="Note" value="A note for the editor." />
     <ITextarea rows={1} aria-label="One row" data-testid="one-row" value="One row is as tall as an input" />
   </section>
 
   <section class="space-y-2" aria-labelledby="textarea-auto">
     <h2 id="textarea-auto" class="text-sm font-semibold">Grows with the text, two to five rows</h2>
-    <ITextarea autoSize={{ minRows: 2, maxRows: 5 }} aria-label="Description" data-testid="grows" value="Dòng một" />
+    <ITextarea autoSize={{ minRows: 2, maxRows: 5 }} aria-label="Description" data-testid="grows" value="Line one" />
   </section>
 
   <section class="space-y-2" aria-labelledby="textarea-count">

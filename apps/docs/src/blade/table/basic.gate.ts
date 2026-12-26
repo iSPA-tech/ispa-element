@@ -23,6 +23,6 @@ export const gateActions: Array<(page: Page) => Promise<void>> = [
     const header = table(page).getByRole('columnheader', { name: 'Members' })
     await expect(header.getByRole('link')).toHaveAttribute('href', /sort=members&order=ascend/)
     await expect(table(page).getByRole('link', { name: 'Page 2', exact: true })).toHaveAttribute('href', /page=2/)
-    await expect(table(page).locator('[data-part="row"]').first()).toContainText('Giáo xứ 1')
+    await expect(table(page).locator('[data-part="row"]').first()).toContainText('Parish 1')
   },
 ]

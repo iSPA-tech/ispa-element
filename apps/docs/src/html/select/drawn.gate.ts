@@ -8,7 +8,7 @@ export const gateActions = [
   async (page: Page) => {
     const status = box(page, 'status')
     await expect(status).toHaveAccessibleName('Status')
-    await expect(status).toHaveAccessibleDescription('Chờ duyệt')
+    await expect(status).toHaveAccessibleDescription('In review')
     await status.focus()
     await page.keyboard.press('ArrowDown')
     await expect(status).toHaveAttribute('aria-expanded', 'true')
@@ -33,11 +33,11 @@ export const gateActions = [
     await field(page, 'status').hover()
     await clear.click()
     await expect(page.getByTestId('status-value')).toHaveText('Status:')
-    await expect(field(page, 'status').locator('.ispa-select__value')).toHaveText('Trạng thái')
+    await expect(field(page, 'status').locator('.ispa-select__value')).toHaveText('Status')
   },
   async (page: Page) => {
     const city = box(page, 'city')
-    await city.fill('sai')
+    await city.fill('sao')
     await expect(page.getByRole('option')).toHaveCount(1)
     await page.keyboard.press('Enter')
     await expect(page.getByTestId('city-value')).toHaveText('City: 4')
@@ -53,14 +53,14 @@ export const gateActions = [
   async (page: Page) => {
     const days = box(page, 'days')
     await days.click()
-    await page.getByRole('option', { name: 'Thứ tư' }).click()
+    await page.getByRole('option', { name: 'Wednesday' }).click()
     await expect(page.getByTestId('days-value')).toHaveText('Days: mon, wed')
     // The list stays open for the next one, and Backspace takes the last one away.
     await expect(page.getByRole('listbox')).toBeVisible()
     await page.keyboard.press('Backspace')
     await expect(page.getByTestId('days-value')).toHaveText('Days: mon')
     await page.keyboard.press('Escape')
-    await field(page, 'days').getByRole('button', { name: 'Remove Thứ hai' }).click()
+    await field(page, 'days').getByRole('button', { name: 'Remove Monday' }).click()
     await expect(page.getByTestId('days-value')).toHaveText('Days:')
   },
 ]

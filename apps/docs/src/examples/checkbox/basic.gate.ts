@@ -18,7 +18,7 @@ export const gateActions = [
     await expect(page.getByTestId('days')).toHaveText('Days:')
   },
   async (page: Page) => {
-    await page.getByLabel('Thứ ba').check()
+    await page.getByLabel('Tuesday').check()
     await expect(page.getByTestId('days')).toHaveText('Days: tue')
     await expect(page.getByTestId('all')).toHaveAttribute('aria-checked', 'mixed')
     // The box is 16px.

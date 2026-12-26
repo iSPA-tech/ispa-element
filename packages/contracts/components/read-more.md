@@ -26,8 +26,6 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 # Read more
 
-Inspired by Lucian UX/UI Prompt #235 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#235
-
 For a description, a review or a biography that can be long. Put plain text in the default slot.
 
 - `lines`: how many lines show while collapsed (default 3). The cut is made with `line-clamp`, so it ends in an

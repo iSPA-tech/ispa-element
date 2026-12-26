@@ -37,8 +37,6 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 # Sortable list
 
-Inspired by Lucian UX/UI Prompt #144 and #255 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#144
-
 For an ordered set the visitor arranges: the rows of a repeater, the steps of a form, a menu, a ranking. Every move
 works from the keyboard, so drag and drop is never the only way.
 

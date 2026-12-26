@@ -16,11 +16,11 @@ const views = [
   { label: 'Board', value: 'board' },
 ]
 
-// Vietnamese runs longer than English: the indicator is measured, so any label length works.
+// The indicator is measured, so labels of any length work.
 const cycle = ref('monthly')
 const cycles = [
-  { label: 'Theo tháng', value: 'monthly' },
-  { label: 'Theo năm (tiết kiệm 20%)', value: 'yearly' },
+  { label: 'Monthly', value: 'monthly' },
+  { label: 'Yearly (save 20%)', value: 'yearly' },
 ]
 </script>
 
@@ -39,7 +39,7 @@ const cycles = [
 
     <section class="space-y-2" aria-labelledby="segmented-long">
       <h2 id="segmented-long" class="text-sm font-semibold">Long labels</h2>
-      <i-segmented v-model="cycle" :options="cycles" aria-label="Chu kỳ thanh toán" />
+      <i-segmented v-model="cycle" :options="cycles" aria-label="Billing cycle" />
     </section>
   </div>
 </template>

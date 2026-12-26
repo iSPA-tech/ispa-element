@@ -32,8 +32,6 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 # QR code
 
-Inspired by Lucian UX/UI Prompt #478 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#478
-
 For a link to open on a phone: a ticket, a pay-by-phone page, a Wi-Fi or contact card.
 
 - `value` is required. It is stored as UTF-8, so text with Vietnamese diacritics scans back unchanged.

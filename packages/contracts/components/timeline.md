@@ -42,8 +42,6 @@ A timeline may sit inside an item of another one; each keeps its own lines, colo
 
 ## Progress
 
-Inspired by Lucian UX/UI Prompt #370 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#370
-
 With `progress` the line fills as the page is read. A fill in the brand colour grows down each line (`scale`, set
 directly from the scroll position, with no transition), and an item is `lit` once its dot has passed the middle of the
 viewport and `idle` before that (over the last half-screen of the page the line moves down to the bottom of the viewport, so the last item always lights). Inside a panel that scrolls (the main area of an admin page), the visible part of that

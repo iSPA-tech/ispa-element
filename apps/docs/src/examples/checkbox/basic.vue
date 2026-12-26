@@ -4,10 +4,10 @@ import { computed, ref } from 'vue'
 const agree = ref(false)
 const days = ref<string[]>(['mon', 'wed'])
 const dayOptions = [
-  { label: 'Thứ hai', value: 'mon' },
-  { label: 'Thứ ba', value: 'tue' },
-  { label: 'Thứ tư', value: 'wed' },
-  { label: 'Chủ nhật', value: 'sun', disabled: true },
+  { label: 'Monday', value: 'mon' },
+  { label: 'Tuesday', value: 'tue' },
+  { label: 'Wednesday', value: 'wed' },
+  { label: 'Sunday', value: 'sun', disabled: true },
 ]
 const enabled = dayOptions.filter((day) => !day.disabled).map((day) => day.value)
 const all = computed(() => enabled.every((day) => days.value.includes(day)))

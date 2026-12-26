@@ -4,19 +4,19 @@ import { ICount, ISegmented } from '@ispa-tech/element-react'
 import { mdiCheck } from '@mdi/js'
 import { useState, type CSSProperties } from 'react'
 
-// This example is Vietnamese, so numbers are formatted for vi-VN. Prices are for illustration only.
+// Prices are for illustration only.
 const cycles = [
-  { label: 'Theo tháng', value: 'monthly' },
-  { label: 'Theo năm (tiết kiệm 20%)', value: 'yearly' },
+  { label: 'Monthly', value: 'monthly' },
+  { label: 'Yearly (save 20%)', value: 'yearly' },
 ]
 const plans = [
-  { name: 'Cơ bản', hint: 'Một không gian làm việc', monthly: 199000, yearly: 166000, features: ['3 dự án', '40 mẫu cơ bản', 'Lưu lịch sử 7 ngày'] },
+  { name: 'Basic', hint: 'One workspace', monthly: 10, yearly: 8, features: ['3 projects', '40 basic templates', '7 days of history'] },
   {
     name: 'Pro',
-    hint: 'Làm việc nhóm, lưu lịch sử không giới hạn',
-    monthly: 399000,
-    yearly: 333000,
-    features: ['Không giới hạn dự án', 'Mời tối đa 10 người', 'Lưu lịch sử không giới hạn', 'Hỗ trợ ưu tiên'],
+    hint: 'For teams, with unlimited history',
+    monthly: 25,
+    yearly: 20,
+    features: ['Unlimited projects', 'Up to 10 members', 'Unlimited history', 'Priority support'],
   },
 ]
 
@@ -27,10 +27,10 @@ export default function SegmentedPricing() {
   return (
     <div className="p-4 sm:p-6">
       <div className="mx-auto flex w-[340px] max-w-full flex-col gap-3.5">
-        <ISegmented value={cycle} onChange={setCycle} options={cycles} aria-label="Chu kỳ thanh toán" className="self-center" />
+        <ISegmented value={cycle} onChange={setCycle} options={cycles} aria-label="Billing cycle" className="self-center" />
 
         <fieldset className="m-0 flex min-w-0 flex-col gap-2.5 border-0 p-0">
-          <legend className="sr-only">Gói</legend>
+          <legend className="sr-only">Plan</legend>
           {plans.map((p, i) => (
             <label
               key={p.name}
@@ -46,19 +46,19 @@ export default function SegmentedPricing() {
               <span className="min-w-0 flex-1">
                 <b className="flex items-center gap-1.5 text-base font-bold">
                   <span>{p.name}</span>
-                  {i === 1 && <em className="inline-flex h-5 shrink-0 items-center rounded-md bg-primary-soft px-2 text-xs font-bold whitespace-nowrap text-primary-ink not-italic">Nên chọn</em>}
+                  {i === 1 && <em className="inline-flex h-5 shrink-0 items-center rounded-md bg-primary-soft px-2 text-xs font-bold whitespace-nowrap text-primary-ink not-italic">Recommended</em>}
                 </b>
                 <small className="mt-0.5 block text-xs font-medium text-ink-muted">{p.hint}</small>
               </span>
               <span className="shrink-0 text-right">
                 <span className="flex items-baseline justify-end text-2xl font-bold">
-                  <ICount value={yearly ? p.yearly : p.monthly} mode="odometer" duration="slow" locale="vi-VN" />
-                  <span className="ml-0.5">₫</span>
+                  <span className="mr-0.5">$</span>
+                  <ICount value={yearly ? p.yearly : p.monthly} mode="odometer" duration="slow" />
                 </span>
-                <small className="block text-xs font-medium text-ink-muted">mỗi tháng</small>
+                <small className="block text-xs font-medium text-ink-muted">per month</small>
                 {yearly && (
                   <small className="block text-xs font-medium whitespace-nowrap text-ink-muted" data-testid="per-year">
-                    {(p.yearly * 12).toLocaleString('vi-VN')} ₫ / năm
+                    ${p.yearly * 12} per year
                   </small>
                 )}
               </span>
@@ -88,7 +88,7 @@ export default function SegmentedPricing() {
           className="inline-flex items-center justify-center gap-1.5 font-normal inset-ring transition-all bg-primary text-on-primary hover:bg-primary-hover inset-ring-transparent px-3.5 py-2.5 text-sm rounded-md w-full expressive:active:scale-[.97] expressive:active:duration-120 expressive:hover:-translate-y-px depth:shadow-soft depth:hover:shadow-lift"
           data-testid="start"
         >
-          Bắt đầu với gói {plans[plan]!.name}
+          Start with {plans[plan]!.name}
         </button>
       </div>
     </div>

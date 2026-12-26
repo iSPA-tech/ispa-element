@@ -33,13 +33,11 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 # Ticker
 
-Inspired by Lucian UX/UI Prompt #322 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#322
-
 The news line of a top bar: a dated headline or two on one row, replacing the obsolete `<marquee>` element.
 
 - `items`: `{ label, href?, meta? }`. `meta` is a short muted prefix such as a date. An item with `href` is a link. Blade also
   takes the items as the default slot: one element for each item, a link or a `<span>`.
-- `title`: a chip at the start, for example "Tin mới". It also names the region. With no `title` the region is named by
+- `title`: a chip at the start, for example "News". It also names the region. With no `title` the region is named by
   the string `ispa.ticker.label`.
 - `autoplay` (default on) starts the loop. Items are separated by a small dot.
 - `speed` is the pixels a second the line moves (default 60, about the pace of the old `<marquee>`). The script measures

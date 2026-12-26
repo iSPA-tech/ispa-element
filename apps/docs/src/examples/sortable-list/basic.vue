@@ -3,7 +3,7 @@ import { ref } from 'vue'
 
 const sections = ref([
   { id: 'mass', label: 'Mass times' },
-  { id: 'feasts', label: 'Lễ Giáng Sinh' },
+  { id: 'feasts', label: 'Christmas services' },
   { id: 'contact', label: 'Contact' },
   { id: 'map', label: 'Map and directions' },
 ])

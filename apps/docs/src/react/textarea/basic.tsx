@@ -13,13 +13,13 @@ export default function TextareaBasic() {
     <div className="max-w-xl space-y-6 p-6">
       <section className="space-y-2" aria-labelledby="textarea-rows">
         <h2 id="textarea-rows" className="text-sm font-semibold">Rows</h2>
-        <ITextarea defaultValue="Ghi chú cho biên tập viên." rows={3} aria-label="Note" />
+        <ITextarea defaultValue="A note for the editor." rows={3} aria-label="Note" />
         <ITextarea defaultValue="One row is as tall as an input" rows={1} aria-label="One row" data-testid="one-row" />
       </section>
 
       <section className="space-y-2" aria-labelledby="textarea-auto">
         <h2 id="textarea-auto" className="text-sm font-semibold">Grows with the text, two to five rows</h2>
-        <ITextarea defaultValue="Dòng một" autoSize={{ minRows: 2, maxRows: 5 }} aria-label="Description" data-testid="grows" />
+        <ITextarea defaultValue="Line one" autoSize={{ minRows: 2, maxRows: 5 }} aria-label="Description" data-testid="grows" />
       </section>
 
       <section className="space-y-2" aria-labelledby="textarea-count">

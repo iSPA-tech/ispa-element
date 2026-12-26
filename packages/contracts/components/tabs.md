@@ -90,8 +90,6 @@ Give the bar a name with `aria-label` or `aria-labelledby` on the root when more
 
 ## Autoplay
 
-Inspired by Lucian UX/UI Prompt #213 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#213
-
 With `autoplay` the tabs choose the next enabled tab by themselves every `interval` milliseconds (default `6000`),
 and wrap from the last tab to the first. A pause button sits at the end of the tab bar, and a thin bar under the chosen
 tab fills while the tab waits for its turn. The button reads "Pause" while the tabs run and "Play" while they do not, and

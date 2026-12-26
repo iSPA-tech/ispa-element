@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const items = [
-  { code: 'vi', label: 'Tiếng Việt', href: '#vi', current: true },
-  { code: 'en', label: 'English', href: '#en' },
+  { code: 'en', label: 'English', href: '#en', current: true },
+  { code: 'vi', label: 'Tiếng Việt', href: '#vi' },
   { code: 'fr', label: 'Français', href: '#fr' },
 ]
 </script>

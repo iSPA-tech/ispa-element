@@ -2,9 +2,9 @@
   import { IRadioGroup } from '@ispa-tech/element-svelte'
 
   const plans = [
-    { value: 'starter', label: 'Khởi đầu', description: 'Một website, hỗ trợ qua email.', extra: '99.000đ' },
-    { value: 'pro', label: 'Chuyên nghiệp', description: 'Nhiều website và đội nhóm cùng làm việc.', extra: '299.000đ' },
-    { value: 'agency', label: 'Đại lý', description: 'Đang tạm ngừng nhận đăng ký.', extra: '899.000đ', disabled: true },
+    { value: 'starter', label: 'Starter', description: 'One website, support by email.', extra: '$9' },
+    { value: 'pro', label: 'Professional', description: 'Several websites and a whole team.', extra: '$29' },
+    { value: 'agency', label: 'Agency', description: 'Closed to new customers for now.', extra: '$89', disabled: true },
   ]
   let plan = $state('pro')
 </script>

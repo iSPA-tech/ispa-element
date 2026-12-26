@@ -27,8 +27,6 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 # Back to top
 
-Inspired by Lucian UX/UI Prompt #343 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#343
-
 A convenience for long pages (articles, policies, product lists). It is fixed to the bottom corner, and the page works
 the same without it.
 

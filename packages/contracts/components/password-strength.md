@@ -38,8 +38,6 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 # Password strength
 
-Inspired by Lucian UX/UI Prompt #036 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#036
-
 Put it under a password field. It only informs: it never disables the button and never rejects a value, so the server
 stays the one that enforces the password policy.
 

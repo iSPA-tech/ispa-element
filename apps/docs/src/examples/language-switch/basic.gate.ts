@@ -4,10 +4,10 @@ export const gateActions: Array<(page: Page) => Promise<void>> = [
   async (page) => {
     // Each language is a link with its own name, hreflang and lang; the current one is bold text, not a link.
     const nav = page.getByRole('navigation', { name: 'Site language' })
-    await expect(nav.getByRole('link')).toHaveText(['English', 'Français'])
-    await expect(nav.getByRole('link', { name: 'English' })).toHaveAttribute('hreflang', 'en')
+    await expect(nav.getByRole('link')).toHaveText(['Tiếng Việt', 'Français'])
+    await expect(nav.getByRole('link', { name: 'Tiếng Việt' })).toHaveAttribute('hreflang', 'vi')
     await expect(nav.getByRole('link', { name: 'Français' })).toHaveAttribute('lang', 'fr')
-    await expect(nav.locator('[aria-current="true"]')).toHaveText('Tiếng Việt')
+    await expect(nav.locator('[aria-current="true"]')).toHaveText('English')
     await expect(nav.locator('a[aria-current]')).toHaveCount(0)
   },
   async (page) => {

@@ -4,11 +4,11 @@
     <ispa-select class="ispa-select ispa-select--base ispa-select--default" data-gate-target style="width: 224px" clearable>
       <span class="ispa-select__field ispa-select__field--base ispa-select__field--default">
         <select class="ispa-select__native ispa-select__native--base" name="status" aria-label="Status" data-testid="status">
-          <option value="">Trạng thái</option>
-          <option value="draft">Bản nháp</option>
-          <option value="review" selected>Chờ duyệt</option>
-          <option value="published">Đã đăng</option>
-          <option value="archived" disabled>Lưu trữ</option>
+          <option value="">Status</option>
+          <option value="draft">Draft</option>
+          <option value="review" selected>In review</option>
+          <option value="published">Published</option>
+          <option value="archived" disabled>Archived</option>
         </select>
         <span class="ispa-select__suffix"><svg class="ispa-select__arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></span>
       </span>
@@ -18,17 +18,17 @@
 
   <section class="space-y-2" aria-labelledby="select-search">
     <h2 id="select-search" class="text-sm font-semibold">Search, with options in groups</h2>
-    <ispa-select class="ispa-select ispa-select--base ispa-select--default" data-gate-target style="width: 224px" searchable placeholder="Chọn thành phố">
+    <ispa-select class="ispa-select ispa-select--base ispa-select--default" data-gate-target style="width: 224px" searchable placeholder="Choose a city">
       <span class="ispa-select__field ispa-select__field--base ispa-select__field--default">
         <select class="ispa-select__native ispa-select__native--base" name="city" aria-label="City" data-testid="city">
           <option value=""></option>
-          <optgroup label="Miền Bắc">
-            <option value="1">Hà Nội</option>
-            <option value="2">Hải Phòng</option>
+          <optgroup label="Europe">
+            <option value="1">Lisbon</option>
+            <option value="2">Paris</option>
           </optgroup>
-          <optgroup label="Miền Nam">
-            <option value="3">Cần Thơ</option>
-            <option value="4">Sài Gòn</option>
+          <optgroup label="South America">
+            <option value="3">Lima</option>
+            <option value="4">São Paulo</option>
           </optgroup>
         </select>
         <span class="ispa-select__suffix"><svg class="ispa-select__arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></span>
@@ -39,13 +39,13 @@
 
   <section class="space-y-2" aria-labelledby="select-multiple">
     <h2 id="select-multiple" class="text-sm font-semibold">Several values</h2>
-    <ispa-select class="ispa-select ispa-select--base ispa-select--default" data-gate-target style="width: 320px" searchable placeholder="Ngày">
+    <ispa-select class="ispa-select ispa-select--base ispa-select--default" data-gate-target style="width: 320px" searchable placeholder="Days">
       <span class="ispa-select__field ispa-select__field--base ispa-select__field--default">
         <select class="ispa-select__native ispa-select__native--base" name="days" multiple aria-label="Days" data-testid="days">
-          <option value="mon" selected>Thứ hai</option>
-          <option value="tue">Thứ ba</option>
-          <option value="wed">Thứ tư</option>
-          <option value="thu">Thứ năm</option>
+          <option value="mon" selected>Monday</option>
+          <option value="tue">Tuesday</option>
+          <option value="wed">Wednesday</option>
+          <option value="thu">Thursday</option>
         </select>
         <span class="ispa-select__suffix"><svg class="ispa-select__arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></span>
       </span>
@@ -59,10 +59,10 @@
       <ispa-select class="ispa-select ispa-select--base ispa-select--default" data-gate-target style="width: 160px">
         <span class="ispa-select__field ispa-select__field--base ispa-select__field--default">
           <select class="ispa-select__native ispa-select__native--base" disabled aria-label="Disabled">
-            <option value="draft" selected>Bản nháp</option>
-            <option value="review">Chờ duyệt</option>
-            <option value="published">Đã đăng</option>
-            <option value="archived" disabled>Lưu trữ</option>
+            <option value="draft" selected>Draft</option>
+            <option value="review">In review</option>
+            <option value="published">Published</option>
+            <option value="archived" disabled>Archived</option>
           </select>
           <span class="ispa-select__suffix"><svg class="ispa-select__arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></span>
         </span>
@@ -70,10 +70,10 @@
       <ispa-select class="ispa-select ispa-select--base ispa-select--default" data-gate-target style="width: 160px">
         <span class="ispa-select__field ispa-select__field--base ispa-select__field--default">
           <select class="ispa-select__native ispa-select__native--base" aria-invalid="true" aria-label="With an error">
-            <option value="draft" selected>Bản nháp</option>
-            <option value="review">Chờ duyệt</option>
-            <option value="published">Đã đăng</option>
-            <option value="archived" disabled>Lưu trữ</option>
+            <option value="draft" selected>Draft</option>
+            <option value="review">In review</option>
+            <option value="published">Published</option>
+            <option value="archived" disabled>Archived</option>
           </select>
           <span class="ispa-select__suffix"><svg class="ispa-select__arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></span>
         </span>

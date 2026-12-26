@@ -18,15 +18,15 @@ export default function TreeBasic() {
 
   // Provinces load their districts when they are opened, after a short wait.
   const [provinces, setProvinces] = useState<Province[]>([
-    { uuid: 'p1', name: 'Hà Nội', type: 'province' },
-    { uuid: 'p2', name: 'Đà Nẵng', type: 'province' },
+    { uuid: 'p1', name: 'Hanoi', type: 'province' },
+    { uuid: 'p2', name: 'Da Nang', type: 'province' },
   ])
   const [loadCalls, setLoadCalls] = useState(0)
   async function load(node: ITreeNodeInfo) {
     setLoadCalls((n) => n + 1)
     await new Promise((r) => setTimeout(r, 400))
     const uuid = node.key as string
-    const children = [{ uuid: `${uuid}-1`, name: 'Quận 1', isLeaf: true }, { uuid: `${uuid}-2`, name: 'Quận 2', isLeaf: true }]
+    const children = [{ uuid: `${uuid}-1`, name: 'District 1', isLeaf: true }, { uuid: `${uuid}-2`, name: 'District 2', isLeaf: true }]
     setProvinces((list) => list.map((p) => (p.uuid === uuid ? { ...p, children } : p)))
   }
 

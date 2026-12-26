@@ -25,8 +25,6 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 # Announcement pill
 
-Inspired by Lucian UX/UI Prompt #414 and #252 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#414
-
 Put it above a hero headline: `<i-announcement-pill href="/releases/2026-12" badge="New">Element 2026.12 is out</i-announcement-pill>`.
 
 - `href` is required; the pill is one `<a>`.

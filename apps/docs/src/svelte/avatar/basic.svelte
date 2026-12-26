@@ -18,7 +18,7 @@
   <section class="space-y-2" aria-labelledby="av-fallback">
     <h2 id="av-fallback" class="text-sm font-semibold">Without a picture, or when it fails</h2>
     <div class="flex items-center gap-3" data-testid="fallbacks">
-      <IAvatar alt="Minh Vương">MV</IAvatar>
+      <IAvatar alt="Minh Vuong">MV</IAvatar>
       <IAvatar alt="Broken picture">BP</IAvatar>
       <IAvatar />
       <IAvatar size={48} shape="square">SQ</IAvatar>

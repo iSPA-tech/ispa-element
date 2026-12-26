@@ -8,8 +8,8 @@
         ['key' => 'pics', 'title' => 'Pictures'],
     ];
     $provinces = [
-        ['uuid' => 'p1', 'name' => 'Hà Nội'],
-        ['uuid' => 'p2', 'name' => 'Đà Nẵng'],
+        ['uuid' => 'p1', 'name' => 'Hanoi'],
+        ['uuid' => 'p2', 'name' => 'Da Nang'],
     ];
 @endphp
 {{-- The docs page is static, so the districts come from a stand-in for the server: fetch() answers `/docs-api/districts` after a short wait. --}}
@@ -26,7 +26,7 @@
                 this.loads++
                 await new Promise((resolve) => setTimeout(resolve, 400))
                 const key = new URL(String(url), location.href).searchParams.get('key')
-                return new Response(JSON.stringify([{ uuid: key + '-1', name: 'Quận 1', isLeaf: true }, { uuid: key + '-2', name: 'Quận 2', isLeaf: true }]), { headers: { 'Content-Type': 'application/json' } })
+                return new Response(JSON.stringify([{ uuid: key + '-1', name: 'District 1', isLeaf: true }, { uuid: key + '-2', name: 'District 2', isLeaf: true }]), { headers: { 'Content-Type': 'application/json' } })
             }
         },
     }"

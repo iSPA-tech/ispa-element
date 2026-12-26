@@ -58,6 +58,10 @@ Peer dependencies: `tailwindcss >= 4.2` and `vue >= 3.5` (Vue adapter), `alpinej
 
 The previous Vue 3 `ispa-element` 0.x library is kept on branch `legacy/0.x`.
 
+## Credits
+
+The projects this library takes ideas or code from are in [CREDITS.md](CREDITS.md).
+
 ## License
 
 MIT

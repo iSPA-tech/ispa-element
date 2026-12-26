@@ -5,12 +5,12 @@ const tick = (page: Page, name: string) => page.locator('label', { has: page.get
 /** Scripted actions for the gate: the form reads the chips, the chosen one has a tick, and the long row scrolls inside itself. */
 export const gateActions = [
   async (page: Page) => {
-    await page.getByText('Đài Đức Mẹ').click()
-    await page.getByText('Tên A-Z').click()
+    await page.getByText('Shrine').click()
+    await page.getByText('Name A-Z').click()
     await expect(page.getByTestId('out')).toHaveText('church,shrine | name')
-    await expect(tick(page, 'Đài Đức Mẹ')).toBeVisible()
-    await expect(tick(page, 'Nhà nguyện')).toBeHidden()
-    await expect(page.getByRole('checkbox', { name: 'Nhà thờ chính tòa' })).toBeDisabled()
+    await expect(tick(page, 'Shrine')).toBeVisible()
+    await expect(tick(page, 'Chapel')).toBeHidden()
+    await expect(page.getByRole('checkbox', { name: 'Cathedral' })).toBeDisabled()
   },
   async (page: Page) => {
     await page.setViewportSize({ width: 375, height: 800 })

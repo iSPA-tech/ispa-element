@@ -23,12 +23,12 @@ export const gateActions = [
     await expect(head(page, 'Members')).toHaveAttribute('aria-sort', 'ascending')
     await page.keyboard.press('Enter')
     await expect(page.getByTestId('log')).toHaveText('column 3 descending')
-    await expect(first(page)).toContainText('Giáo xứ 6')
+    await expect(first(page)).toContainText('Parish 6')
     // The third press gives the order of the page back.
     await page.keyboard.press('Enter')
-    await expect(first(page)).toContainText('Giáo xứ 1')
+    await expect(first(page)).toContainText('Parish 1')
     await head(page, 'Deanery').getByRole('button').click()
     await expect(head(page, 'Members')).toHaveAttribute('aria-sort', 'none')
-    await expect(first(page)).toContainText('Kim Long')
+    await expect(first(page)).toContainText('Eastside')
   },
 ]

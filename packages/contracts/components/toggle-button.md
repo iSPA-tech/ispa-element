@@ -29,12 +29,10 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 # Toggle button
 
-Inspired by Lucian UX/UI Prompt #022 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#022
-
 For a like, a save or a favourite: one press switches it on, the next press switches it off.
 
-- `label` is the name of the button and never changes ("Thích", "Lưu bài"). The state is carried by `aria-pressed`, not
-  by a new name, so a screen reader says "Thích, toggle button, pressed".
+- `label` is the name of the button and never changes ("Like", "Save"). The state is carried by `aria-pressed`, not
+  by a new name, so a screen reader says "Like, toggle button, pressed".
 - `icon` is `heart` (default), `bookmark` or `star`. Off, it is an outline; pressed, it is filled and takes the colour
   of the action (red for the heart, the brand colour for the others).
 - `count` is shown after the label with `tabular-nums` and room for three digits, so the width does not jump when it

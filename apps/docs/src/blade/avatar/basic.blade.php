@@ -18,7 +18,7 @@
     <section class="space-y-2" aria-labelledby="av-fallback">
         <h2 id="av-fallback" class="text-sm font-semibold">Without a picture, or when it fails</h2>
         <div class="flex items-center gap-3" data-testid="fallbacks">
-            <x-ispa::avatar alt="Minh Vương">MV</x-ispa::avatar>
+            <x-ispa::avatar alt="Minh Vuong">MV</x-ispa::avatar>
             <x-ispa::avatar :src="$broken" alt="Broken picture">BP</x-ispa::avatar>
             <x-ispa::avatar />
             <x-ispa::avatar shape="square" :size="48">SQ</x-ispa::avatar>

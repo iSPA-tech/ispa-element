@@ -7,7 +7,7 @@ export default function QrCodeBasic() {
   return (
     <div className="flex flex-wrap items-start gap-8 p-6">
       <IQrCode value="https://element.ispa.tech/components/qr-code" label="Link to the docs" download data-gate-target />
-      <IQrCode value="Xin chào Việt Nam" color="primary" icon={icon} size={200} label="Greeting" data-gate-target />
+      <IQrCode value="Hello from the café" color="primary" icon={icon} size={200} label="Greeting" data-gate-target />
     </div>
   )
 }

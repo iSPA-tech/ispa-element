@@ -11,7 +11,7 @@
       aria-labelledby="radio-options"
       name="status"
       bind:value={status}
-      options={[{ value: 'draft', label: 'Bản nháp', 'data-testid': 'draft' }, { value: 'review', label: 'Chờ duyệt', disabled: true }, { value: 'published', label: 'Đã đăng' }]}
+      options={[{ value: 'draft', label: 'Draft', 'data-testid': 'draft' }, { value: 'review', label: 'In review', disabled: true }, { value: 'published', label: 'Published' }]}
     />
     <p class="text-sm text-ink-muted" data-testid="status">Status: {status}</p>
   </section>

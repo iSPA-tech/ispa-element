@@ -28,8 +28,6 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 # Float button
 
-Inspired by Lucian UX/UI Prompt #450 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#450
-
 For the call, chat and email buttons that follow a visitor down the page. Put it once in the layout.
 
 - `items`: a list of `{ label, href?, icon?, path?, tone? }`. `label` is the name of the button. `icon` is a name from the

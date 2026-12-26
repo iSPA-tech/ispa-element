@@ -33,12 +33,10 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 # App download
 
-Inspired by Lucian UX/UI Prompt #393 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#393
-
 For a site that has a mobile app: one place with the two store links, and a code to scan from a desktop.
 
 - `ios` is the App Store address and `android` the Google Play address. An empty one is not drawn.
-- `appName` is used in the accessible names: a link is named "Download on the App Store, Sổ Tay Công Giáo". The group is
+- `appName` is used in the accessible names: a link is named "Download on the App Store, Parish Companion". The group is
   named by the string `ispa.app-download.label` ("Download {app}"); without `appName` it is named by
   `ispa.app-download.label-default` ("Download the app").
 - The links carry no Apple or Google artwork. Each is a text button. The site may put its own badge in the slot `ios` or

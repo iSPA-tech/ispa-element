@@ -9,7 +9,7 @@
     <section class="space-y-2" aria-labelledby="number-format">
         <h2 id="number-format" class="text-sm font-semibold">Precision and addon</h2>
         <x-ispa::input-number name="ratio" :model-value="0.5" :min="0" :max="1" :step="0.05" :precision="2" aria-label="Ratio" data-testid="ratio" />
-        <x-ispa::input-number name="price" :model-value="1250000" :min="0" :step="1000" addon-after="đ" class="w-48" aria-label="Price" />
+        <x-ispa::input-number name="price" :model-value="1250000" :min="0" :step="1000" addon-after="USD" class="w-48" aria-label="Price" />
         <x-ispa::input-number name="weight" :model-value="12" addon-after="kg" class="w-36" aria-label="Weight" />
     </section>
 

@@ -91,8 +91,6 @@ as an input does.
 
 ## Error summary
 
-Inspired by Lucian UX/UI Prompt #244 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#244
-
 With `errorSummary`, a failed submit puts a box at the top of the form. Its heading (`ispa.form.error-summary`,
 `tabindex="-1"`) takes the focus, so a screen reader reads it first. Under it each field in error is a link: the label
 of its item, then the first message. A link focuses the control of its field. It also shows the field first: the control

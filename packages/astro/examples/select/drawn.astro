@@ -2,34 +2,34 @@
 import { ISelect } from '../../src/index.ts'
 
 const statuses = [
-  { value: 'draft', label: 'Bản nháp' },
-  { value: 'review', label: 'Chờ duyệt' },
-  { value: 'published', label: 'Đã đăng' },
-  { value: 'archived', label: 'Lưu trữ', disabled: true },
+  { value: 'draft', label: 'Draft' },
+  { value: 'review', label: 'In review' },
+  { value: 'published', label: 'Published' },
+  { value: 'archived', label: 'Archived', disabled: true },
 ]
 const cities = [
   { value: '', label: '' },
-  { label: 'Miền Bắc', options: [{ value: 1, label: 'Hà Nội' }, { value: 2, label: 'Hải Phòng' }] },
-  { label: 'Miền Nam', options: [{ value: 3, label: 'Cần Thơ' }, { value: 4, label: 'Sài Gòn' }] },
+  { label: 'Europe', options: [{ value: 1, label: 'Lisbon' }, { value: 2, label: 'Paris' }] },
+  { label: 'South America', options: [{ value: 3, label: 'Lima' }, { value: 4, label: 'São Paulo' }] },
 ]
-const days = [{ value: 'mon', label: 'Thứ hai' }, { value: 'tue', label: 'Thứ ba' }, { value: 'wed', label: 'Thứ tư' }, { value: 'thu', label: 'Thứ năm' }]
+const days = [{ value: 'mon', label: 'Monday' }, { value: 'tue', label: 'Tuesday' }, { value: 'wed', label: 'Wednesday' }, { value: 'thu', label: 'Thursday' }]
 ---
 <div class="max-w-xl space-y-6 p-6">
   <section class="space-y-2" aria-labelledby="select-single">
     <h2 id="select-single" class="text-sm font-semibold">One value, with clear</h2>
-    <ISelect allowClear style="width: 224px" name="status" aria-label="Status" data-testid="status" options={[{ value: '', label: 'Trạng thái' }, ...statuses]} value="review" />
+    <ISelect allowClear style="width: 224px" name="status" aria-label="Status" data-testid="status" options={[{ value: '', label: 'Status' }, ...statuses]} value="review" />
     <p class="text-sm text-ink-muted" data-testid="status-value">Status: review</p>
   </section>
 
   <section class="space-y-2" aria-labelledby="select-search">
     <h2 id="select-search" class="text-sm font-semibold">Search, with options in groups</h2>
-    <ISelect showSearch placeholder="Chọn thành phố" style="width: 224px" name="city" aria-label="City" data-testid="city" options={cities} />
+    <ISelect showSearch placeholder="Choose a city" style="width: 224px" name="city" aria-label="City" data-testid="city" options={cities} />
     <p class="text-sm text-ink-muted" data-testid="city-value">City:</p>
   </section>
 
   <section class="space-y-2" aria-labelledby="select-multiple">
     <h2 id="select-multiple" class="text-sm font-semibold">Several values</h2>
-    <ISelect showSearch placeholder="Ngày" style="width: 320px" name="days" multiple aria-label="Days" data-testid="days" options={days} value={['mon']} />
+    <ISelect showSearch placeholder="Days" style="width: 320px" name="days" multiple aria-label="Days" data-testid="days" options={days} value={['mon']} />
     <p class="text-sm text-ink-muted" data-testid="days-value">Days: mon</p>
   </section>
 

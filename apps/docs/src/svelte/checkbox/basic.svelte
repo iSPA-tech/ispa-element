@@ -3,10 +3,10 @@
   import { ICheckbox, ICheckboxGroup } from '@ispa-tech/element-svelte'
 
   const days = [
-    { value: 'mon', label: 'Thứ hai' },
-    { value: 'tue', label: 'Thứ ba' },
-    { value: 'wed', label: 'Thứ tư' },
-    { value: 'sun', label: 'Chủ nhật', disabled: true },
+    { value: 'mon', label: 'Monday' },
+    { value: 'tue', label: 'Tuesday' },
+    { value: 'wed', label: 'Wednesday' },
+    { value: 'sun', label: 'Sunday', disabled: true },
   ]
   const enabled = days.filter((day) => !day.disabled).map((day) => day.value)
   let agreed = $state(false)

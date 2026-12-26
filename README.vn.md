@@ -40,6 +40,10 @@ Package `ispa-element` 0.x dành cho Vue 3 là thế hệ trước của thư vi
 
 Cách cài đặt và quy tắc phát triển nằm trong [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Ghi công
+
+Các dự án mà thư viện này lấy ý tưởng hoặc sử dụng mã nguồn được liệt kê trong [CREDITS.md](CREDITS.md).
+
 ## Giấy phép
 
 MIT

@@ -45,8 +45,8 @@
     <h2 id="tree-load" class="text-sm font-semibold">Children load when a node opens</h2>
     <ispa-tree class="ispa-tree" aria-labelledby="tree-load" data-testid="load">
       <ul>
-        <li data-key="p1" data-lazy><span class="flex items-center gap-2">Hà Nội <span class="ispa-tag ispa-tag--default">province</span></span></li>
-        <li data-key="p2" data-lazy><span class="flex items-center gap-2">Đà Nẵng <span class="ispa-tag ispa-tag--default">province</span></span></li>
+        <li data-key="p1" data-lazy><span class="flex items-center gap-2">Hanoi <span class="ispa-tag ispa-tag--default">province</span></span></li>
+        <li data-key="p2" data-lazy><span class="flex items-center gap-2">Da Nang <span class="ispa-tag ispa-tag--default">province</span></span></li>
       </ul>
     </ispa-tree>
     <p class="text-sm text-ink-muted" data-testid="load-calls">Loads: 0</p>
@@ -61,7 +61,7 @@
   by('load').addEventListener('ispa:load', ({ detail }) => {
     by('load-calls').textContent = `Loads: ${++loads}`
     setTimeout(() => {
-      detail.item.insertAdjacentHTML('beforeend', `<ul><li data-key="${detail.key}-1">Quận 1</li><li data-key="${detail.key}-2">Quận 2</li></ul>`)
+      detail.item.insertAdjacentHTML('beforeend', `<ul><li data-key="${detail.key}-1">District 1</li><li data-key="${detail.key}-2">District 2</li></ul>`)
       by('load').refresh()
     }, 400)
   })

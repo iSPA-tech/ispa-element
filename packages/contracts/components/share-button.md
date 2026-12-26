@@ -35,8 +35,6 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 # Share button
 
-Inspired by Lucian UX/UI Prompt #254 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#254
-
 For an article, a product or an event page. The share links are plain links to each service's public share address.
 No script, SDK or tracking of a service is loaded.
 

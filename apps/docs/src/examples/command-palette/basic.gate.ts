@@ -8,10 +8,10 @@ export const gateActions: Array<(page: Page) => Promise<void>> = [
     await page.keyboard.press('Control+k')
     await expect(input).toBeFocused()
     await expect(page.getByRole('option')).toHaveCount(12)
-    await page.keyboard.type('dao')
+    await page.keyboard.type('resume')
     await expect(page.getByRole('option')).toHaveCount(1)
     await page.keyboard.press('Enter')
     await expect(input).toBeHidden()
-    await expect(page.getByTestId('chosen')).toHaveText('Chosen: Đào tạo nhân viên')
+    await expect(page.getByTestId('chosen')).toHaveText('Chosen: Résumés')
   },
 ]

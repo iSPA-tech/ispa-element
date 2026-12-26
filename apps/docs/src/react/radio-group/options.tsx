@@ -4,9 +4,9 @@ import { IRadioGroup } from '@ispa-tech/element-react'
 import { useState } from 'react'
 
 const statuses = [
-  { label: 'Bản nháp', value: 'draft' },
-  { label: 'Chờ duyệt', value: 'review', disabled: true },
-  { label: 'Đã đăng', value: 'published' },
+  { label: 'Draft', value: 'draft' },
+  { label: 'In review', value: 'review', disabled: true },
+  { label: 'Published', value: 'published' },
 ]
 
 export default function RadioGroupOptions() {

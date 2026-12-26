@@ -2,9 +2,9 @@
 import { ref } from 'vue'
 
 const places = [
-  { id: 1, name: 'Hà Nội', children: [{ id: 11, name: 'Ba Đình' }, { id: 12, name: 'Cầu Giấy', disabled: true }, { id: 13, name: 'Đống Đa' }] },
-  { id: 2, name: 'Đà Nẵng', children: [{ id: 21, name: 'Hải Châu' }, { id: 22, name: 'Sơn Trà' }] },
-  { id: 3, name: 'Huế' },
+  { id: 1, name: 'France', children: [{ id: 11, name: 'Lyon' }, { id: 12, name: 'Nice', disabled: true }, { id: 13, name: 'Paris' }] },
+  { id: 2, name: 'Japan', children: [{ id: 21, name: 'Kyoto' }, { id: 22, name: 'Osaka' }] },
+  { id: 3, name: 'Singapore' },
 ]
 const names = { label: 'name', value: 'id' }
 const city = ref<number[] | undefined>([2, 22])
@@ -18,19 +18,19 @@ const path = (value: unknown[] | undefined) => (value ? value.join(' > ') : '')
   <div class="max-w-xl space-y-6 p-6">
     <section class="space-y-2" aria-labelledby="cas-single">
       <h2 id="cas-single" class="text-sm font-semibold">One path, a branch can be chosen too</h2>
-      <i-cascader v-model="city" :options="places" :field-names="names" change-on-select placeholder="Chọn khu vực" aria-label="Area" class="w-64" data-testid="city" />
+      <i-cascader v-model="city" :options="places" :field-names="names" change-on-select placeholder="Choose an area" aria-label="Area" class="w-64" data-testid="city" />
       <p class="text-sm text-ink-muted" data-testid="city-value">Area: {{ path(city) }}</p>
     </section>
 
     <section class="space-y-2" aria-labelledby="cas-search">
       <h2 id="cas-search" class="text-sm font-semibold">With search</h2>
-      <i-cascader v-model="searched" :options="places" :field-names="names" show-search placeholder="Tìm khu vực" aria-label="Search area" class="w-64" data-testid="search" />
+      <i-cascader v-model="searched" :options="places" :field-names="names" show-search placeholder="Search for an area" aria-label="Search area" class="w-64" data-testid="search" />
       <p class="text-sm text-ink-muted" data-testid="search-value">Found: {{ path(searched) }}</p>
     </section>
 
     <section class="space-y-2" aria-labelledby="cas-multi">
       <h2 id="cas-multi" class="text-sm font-semibold">Several paths</h2>
-      <i-cascader v-model="many" multiple :options="places" :field-names="names" placeholder="Chọn nhiều" aria-label="Areas" class="w-80" data-testid="many" />
+      <i-cascader v-model="many" multiple :options="places" :field-names="names" placeholder="Choose several" aria-label="Areas" class="w-80" data-testid="many" />
       <p class="text-sm text-ink-muted" data-testid="many-value">Areas: {{ many.map((p) => p.join('>')).join(' | ') }}</p>
     </section>
 

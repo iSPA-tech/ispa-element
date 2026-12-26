@@ -19,6 +19,6 @@
 
   <section class="space-y-2" aria-labelledby="segmented-long">
     <h2 id="segmented-long" class="text-sm font-semibold">Long labels</h2>
-    <ISegmented aria-label="Chu kỳ thanh toán" name="cycle" options={[{ label: 'Theo tháng', value: 'monthly' }, { label: 'Theo năm (tiết kiệm 20%)', value: 'yearly' }]} value="monthly" />
+    <ISegmented aria-label="Billing cycle" name="cycle" options={[{ label: 'Monthly', value: 'monthly' }, { label: 'Yearly (save 20%)', value: 'yearly' }]} value="monthly" />
   </section>
 </div>

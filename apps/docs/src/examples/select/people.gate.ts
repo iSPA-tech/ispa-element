@@ -7,12 +7,12 @@ export const gateActions = [
     await owner.fill('binh.tr')
     const option = page.getByRole('option')
     await expect(option).toHaveCount(1)
-    await expect(option).toHaveAccessibleName('Trần Thị Bình, binh.tran')
+    await expect(option).toHaveAccessibleName('Binh Tran, binh.tran')
     await expect(owner).toHaveAttribute('aria-activedescendant', /.+/)
     await page.keyboard.press('Enter')
     await expect(page.getByTestId('owner-value')).toHaveText('Owner: binh')
     const field = page.locator('.i-select', { has: owner })
-    await expect(field.locator('[data-part="value"]')).toHaveText('Trần Thị Bình')
+    await expect(field.locator('[data-part="value"]')).toHaveText('Binh Tran')
     await expect(field.locator('[data-part="value"] [data-part="option-description"]')).toHaveCount(0)
   },
   async (page: Page) => {
