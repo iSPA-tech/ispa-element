@@ -77,7 +77,7 @@
         ], fn ($v) => $v !== null && $v !== false)) }} @if ($indeterminate) x-data x-init="$el.indeterminate = true" @if (! $managed) x-on:change="$el.indeterminate = false; $el.removeAttribute('aria-checked')" @endif @endif />
         {{-- The mark is drawn over the box: a tick when checked, a bar when indeterminate. --}}
         <svg class="pointer-events-none absolute inset-0 hidden size-4 text-on-primary peer-checked:block peer-aria-[checked=mixed]:hidden" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-part="tick">
-            <path class="expressive:animate-draw expressive:[stroke-dasharray:12] expressive:[stroke-dashoffset:12]" d="M4 8.5l2.5 2.5L12 5.5" />
+            <path class="expressive:animate-draw expressive:[stroke-dasharray:12]" d="M4 8.5l2.5 2.5L12 5.5" />
         </svg>
         <svg class="pointer-events-none absolute inset-0 hidden size-4 text-on-primary peer-aria-[checked=mixed]:block" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" data-part="bar">
             <path d="M4.5 8h7" />
