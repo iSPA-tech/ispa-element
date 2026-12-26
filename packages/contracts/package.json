@@ -1,6 +1,6 @@
 {
   "name": "@ispa-tech/element-contracts",
-  "version": "2026.12.15",
+  "version": "2026.12.16",
   "description": "iSPA Element behavior contracts: schema, loader, header renderer and CLI.",
   "license": "MIT",
   "type": "module",

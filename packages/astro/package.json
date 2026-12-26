@@ -1,6 +1,6 @@
 {
   "name": "@ispa-tech/element-astro",
-  "version": "2026.12.15",
+  "version": "2026.12.16",
   "description": "iSPA Element for Astro: components that write plain HTML, with one stylesheet and one small script.",
   "keywords": [
     "astro",

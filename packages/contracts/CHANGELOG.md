@@ -1,5 +1,12 @@
 # @ispa-tech/element-contracts
 
+## 2026.12.16
+
+### Patch Changes
+
+- 14421fd: A button that uses `done` or `doneFor` and has no icon is as wide as its label, like every other button. It grows smoothly when the spinner or the check appears, and shrinks again afterwards. Before, it kept an empty place for the icon, so the label stood off centre. A button with an icon of its own keeps one width in every state, as before. The same change is in the Blade package.
+- f266767: A drawer slides in from the edge it is on, on every platform. On the right and at the bottom the slide was missing: opening moves the focus into the panel while that is still off the screen, and the browser scrolled the dark area to it, so the panel stood in its place from the start. The slide is now also there without `data-motion="expressive"`, and the panel stays solid while only the dark area fades in. The same change is in the Blade package.
+
 ## 2026.12.15
 
 ### Patch Changes
