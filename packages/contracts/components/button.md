@@ -139,6 +139,22 @@ switches `loading` on still submits. `form.submit()` raises no event and is not 
 With both, `disabled` decides the focus. An adapter has to stop the click itself, before any other listener on the button. In
 Blade the Alpine plugin does that for the whole page.
 
+The button can only stop what happens once `loading` is on. Two `requestSubmit()` calls in the same task, before the page
+has turned `loading` on, both reach the submit handler, so a handler that must run once keeps its own flag:
+
+```ts
+let saving = false
+async function onSubmit() {
+  if (saving) return
+  saving = true
+  try {
+    await save()
+  } finally {
+    saving = false
+  }
+}
+```
+
 ## Focus
 
 The button adds no focus classes. The focus indicator is the outline from the tokens base rule
