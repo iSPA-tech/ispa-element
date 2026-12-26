@@ -1,5 +1,6 @@
 import { act, fireEvent, screen } from '@testing-library/react-native'
 import { useState } from 'react'
+import { StyleSheet } from 'react-native'
 import { ITable, type ITableColumn } from '../src/components/i-table'
 import { ITree } from '../src/components/i-tree'
 import { expectAccessible, show } from './harness'
@@ -19,6 +20,7 @@ const names = () => screen.getAllByText(/^(Mug|Apron|Tote)$/).map((node) => node
 const many: Row[] = Array.from({ length: 500 }, (_, i) => ({ name: `Row ${i}`, stock: 1000 + i }))
 const long = Array.from({ length: 500 }, (_, i) => ({ key: i, title: `Node ${i}` }))
 
+type Json = string | { props: Record<string, any>; children: Json[] | null }
 type Drawn = ReturnType<typeof screen.getByText>
 const upTo = (text: Drawn, found: (node: Drawn) => boolean) => {
   let node = text
@@ -99,6 +101,24 @@ describe('ITable', () => {
     expect(screen.queryByRole('button', { name: 'Stock' })).toBeNull()
     await measure(700)
     expect(screen.getByRole('button', { name: 'Stock' })).toBeTruthy()
+  })
+
+  it.each([
+    ['only show', undefined],
+    ['open a record', () => {}],
+  ])('keeps the height of cards that %s in a page that does not scroll', async (_, onRowPress) => {
+    const view = await show(<ITable layout="cards" columns={columns} dataSource={rows} rowKey="name" rowSelection={{}} onRowPress={onRowPress} />)
+    // In a column whose parent is only as high as its content, `flex: 1` starts from a height of 0, and the card is cut off after its first line.
+    const flat: string[] = []
+    const walk = (node: Json, parent?: Json) => {
+      if (typeof node === 'string') return
+      const style = StyleSheet.flatten(node.props.style) ?? {}
+      const around = typeof parent === 'object' && (StyleSheet.flatten(parent.props.style) ?? {})
+      if (around && (style.flex > 0 || style.flexBasis === 0) && around.flexDirection !== 'row') flat.push(JSON.stringify(style))
+      node.children?.forEach((child) => walk(child, node))
+    }
+    walk(view.toJSON() as unknown as Json)
+    expect(flat).toEqual([])
   })
 
   it.each(['table', 'cards'] as const)('draws only the row that a press changes, as %s', async (layout) => {

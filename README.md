@@ -25,8 +25,8 @@ Only the Vue and the Blade components need Tailwind CSS. The others bring compil
 
 | Your project | Install | Components | Guide |
 | --- | --- | --- | --- |
-| React Native, Expo | `npm install @ispa-tech/element-react-native react-native-svg react-native-safe-area-context` | Over 60, the same set as React | [React Native](packages/react-native/README.md) |
-| Flutter | `flutter pub add ispa_element` | Over 60, the same set as React | [Flutter](packages/flutter/README.md) |
+| React Native, Expo | `npm install @ispa-tech/element-react-native react-native-svg react-native-safe-area-context` | Over 60, the same set as React | [React Native](https://element.ispa.tech/getting-started/react-native) |
+| Flutter | `flutter pub add ispa_element` | Over 60, the same set as React | [Flutter](https://element.ispa.tech/getting-started/flutter) |
 
 They are native, with sheets, dialogs and touch targets made for phones. An Ionic or Capacitor app uses the web packages above.
 

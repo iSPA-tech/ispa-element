@@ -219,7 +219,8 @@ const Card = memo(function Card<Row>(props: RowProps<Row>) {
       <View style={{ flex: 1, alignSelf: 'stretch' }}>
         <RowPress {...props} config={config} fill={fill}>
           {() => (
-            <View style={{ flex: 1, minHeight: 48, gap: 6, paddingVertical: 12, paddingStart: selected === undefined ? 12 : 4, paddingEnd: 12 }}>
+            // The width in the row of a pressed card. In the column of the others `flex: 1` would start from a height of 0 where the page does not scroll.
+            <View style={{ ...(presses ? { flex: 1 } : { flexGrow: 1 }), minHeight: 48, gap: 6, paddingVertical: 12, paddingStart: selected === undefined ? 12 : 4, paddingEnd: 12 }}>
               {columns.map((column, i) => (
                 // A label and its value are read together. What the app draws itself may hold controls, which have to stay reachable.
                 <View key={keyOf(column, i)} accessible={!presses && !column.render} style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 12 }}>

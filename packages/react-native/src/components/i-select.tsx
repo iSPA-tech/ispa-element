@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactElement, type ReactNode } from '
 import { Animated, FlatList, Text, View, type StyleProp, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
 import { announce } from '../foundation/announce'
-import { FieldContext, PickerField, useField } from '../foundation/field'
+import { FieldContext, PickerField, useField, useValue } from '../foundation/field'
 import { IconContext, IIcon } from '../foundation/icon'
 import { icons } from '../foundation/icons'
 import { useAnimatedTo } from '../foundation/motion'
@@ -77,8 +77,7 @@ export function ISelect<V extends ISelectValue = string>(props: ISelectProps<V>)
   } = props
   const { theme, t } = useIspaConfig()
   const field = useField({ label, status })
-  const [own, setOwn] = useState(() => listOf<V>(defaultValue))
-  const chosen = value === undefined ? own : listOf<V>(value)
+  const [chosen, setChosen] = useValue(value === undefined ? undefined : listOf<V>(value), listOf<V>(defaultValue))
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const visible = open && !disabled
@@ -109,7 +108,7 @@ export function ISelect<V extends ISelectValue = string>(props: ISelectProps<V>)
     onOpenChange?.(next)
   }
   function commit(next: V[]) {
-    if (value === undefined) setOwn(next)
+    setChosen(next)
     if (props.multiple) props.onChange?.(next, next.map(entry))
     else props.onChange?.(next[0], next[0] === undefined ? undefined : entry(next[0]))
   }

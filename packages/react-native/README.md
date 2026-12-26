@@ -4,6 +4,8 @@ The components of [iSPA Element](https://element.ispa.tech) for React Native: bu
 
 The components are plain React Native views with `StyleSheet` styles. They need no Tailwind engine, no Reanimated and no gesture library, and they work in Expo Go.
 
+The [guide](https://element.ispa.tech/getting-started/react-native) covers the setup in more detail, and the page of each component shows a picture and the code of an example.
+
 | Peer | Version |
 |---|---|
 | `react` | 19 |

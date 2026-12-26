@@ -4,6 +4,8 @@ The components of [iSPA Element](https://element.ispa.tech) as native Flutter wi
 
 The package uses `package:flutter/widgets.dart` only, so it fits in a Material app, a Cupertino app and an app with neither. It needs Flutter 3.44 or later.
 
+The [guide](https://element.ispa.tech/getting-started/flutter) covers the setup in more detail, and the page of each component shows a picture and the code of an example.
+
 ## Install
 
 ```bash
