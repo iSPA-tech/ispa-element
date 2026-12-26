@@ -27,6 +27,8 @@ export type RadioGroupContext = {
   value(): ChoiceValue | null
   select(value: ChoiceValue, event: Event): void
   disabled(): boolean
+  /** The group's form item shows an error. */
+  invalid(): boolean
   name(): string
   size(): string
   solid(): boolean

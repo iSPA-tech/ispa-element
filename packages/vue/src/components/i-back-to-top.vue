@@ -42,8 +42,8 @@ onBeforeUnmount(() => stop?.())
 <template>
   <button
     type="button"
-    class="i-back-to-top fixed z-40 grid size-11 place-items-center rounded-full bg-surface text-ink shadow-lg inset-ring inset-ring-border-strong transition-[opacity,translate] duration-base ease-standard hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-[state=hidden]:pointer-events-none data-[state=hidden]:translate-y-2 data-[state=hidden]:opacity-0"
-    :class="position === 'start' ? 'start-4 bottom-[calc(1rem+var(--ispa-float-offset-start,0px))]' : 'end-4 bottom-[calc(1rem+var(--ispa-float-offset-end,0px))]'"
+    class="i-back-to-top fixed z-(--z-float) grid size-11 place-items-center rounded-full bg-surface text-ink shadow-lg inset-ring inset-ring-border-strong transition-[opacity,translate] duration-base ease-standard hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-[state=hidden]:pointer-events-none data-[state=hidden]:translate-y-2 data-[state=hidden]:opacity-0"
+    :class="position === 'start' ? 'start-4 bottom-[calc(1rem+var(--ispa-float-offset-start,0px)+var(--ispa-banner-bottom,0px)+var(--ispa-action-bar-offset,0px)+var(--ispa-network-offset,0px))]' : 'end-4 bottom-[calc(1rem+var(--ispa-float-offset-end,0px)+var(--ispa-banner-bottom,0px)+var(--ispa-action-bar-offset,0px)+var(--ispa-network-offset,0px))]'"
     :data-state="shown ? 'shown' : 'hidden'"
     :tabindex="shown ? undefined : -1"
     :aria-hidden="shown ? undefined : 'true'"
@@ -51,7 +51,7 @@ onBeforeUnmount(() => stop?.())
     @click="scrollToTop"
   >
     <svg v-if="progress" data-part="ring" class="pointer-events-none absolute inset-0 size-full -rotate-90 rtl:rotate-90 rtl:-scale-x-100" viewBox="0 0 44 44" fill="none" aria-hidden="true">
-      <circle cx="22" cy="22" r="20" pathLength="100" class="stroke-primary" stroke-width="2" stroke-linecap="round" stroke-dasharray="100" data-part="ring-bar" :style="{ strokeDashoffset: dashoffset }" />
+      <circle cx="22" cy="22" r="20" pathLength="100" class="stroke-primary-mark" stroke-width="2" stroke-linecap="round" stroke-dasharray="100" data-part="ring-bar" :style="{ strokeDashoffset: dashoffset }" />
     </svg>
     <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 17a.75.75 0 01-.75-.75V5.612L5.29 9.77a.75.75 0 01-1.08-1.04l5.25-5.5a.75.75 0 011.08 0l5.25 5.5a.75.75 0 11-1.08 1.04l-3.96-4.158V16.25A.75.75 0 0110 17z" clip-rule="evenodd" /></svg>
   </button>

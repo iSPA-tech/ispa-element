@@ -10,6 +10,7 @@ const periods = [
   { label: 'Year', value: 'year' },
 ]
 
+const sizes = ['xs', 'sm', 'base', 'md', 'lg'] as const
 const view = ref('list')
 const views = [
   { label: 'List', value: 'list' },
@@ -33,8 +34,10 @@ const cycles = [
     </section>
 
     <section class="space-y-2" aria-labelledby="segmented-small">
-      <h2 id="segmented-small" class="text-sm font-semibold">Small</h2>
-      <i-segmented v-model="view" :options="views" size="sm" aria-label="View" />
+      <h2 id="segmented-small" class="text-sm font-semibold">Sizes</h2>
+      <div class="flex flex-wrap items-center gap-3">
+        <i-segmented v-for="size in sizes" :key="size" v-model="view" :options="views" :size="size" :aria-label="size === 'xs' ? 'View' : `Layout, ${size}`" />
+      </div>
     </section>
 
     <section class="space-y-2" aria-labelledby="segmented-long">

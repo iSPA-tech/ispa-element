@@ -141,7 +141,7 @@ describe('IDatePicker', () => {
     expect(emitted(w)).toHaveLength(1)
   })
 
-  it('types a date and commits it on Enter; an invalid text goes back on blur', async () => {
+  it('types a date and commits it on Enter; an invalid text stays, marked, with the value kept', async () => {
     const v = ref<unknown>(dayjs('2026-12-14'))
     const w = mountWith('<IDatePicker v-model="v" />', { v })
     const el = input(w)
@@ -151,7 +151,14 @@ describe('IDatePicker', () => {
     await el.setValue('nonsense')
     await el.trigger('blur')
     await flushPromises()
-    expect(el.element.value).toBe('2027-01-05')
+    expect(el.element.value).toBe('nonsense')
+    expect(el.attributes('aria-invalid')).toBe('true')
+    const message = w.get('[data-part="error"]')
+    expect(message.text()).toBe('Use the format YYYY-MM-DD')
+    expect(el.attributes('aria-describedby')).toContain(message.attributes('id'))
+    expect((v.value as dayjs.Dayjs).format('YYYY-MM-DD')).toBe('2027-01-05')
+    await el.setValue('2027-01-06')
+    expect(el.attributes('aria-invalid')).toBeUndefined()
   })
 
   it('clears with allowClear and emits null', async () => {
@@ -268,7 +275,7 @@ describe('picker panel', () => {
     await open(w)
     const classes = [...panel()!.classList]
     // Same placement classes as the select's list: fixed, the top layer's z-index, the pop-in and the frosted surface.
-    for (const c of ['fixed', 'z-2100', 'expressive:animate-pop-in', 'depth:bg-glass', 'depth:backdrop-blur-md']) expect(classes, c).toContain(c)
+    for (const c of ['fixed', 'z-(--z-tip)', 'expressive:animate-pop-in', 'depth:bg-glass', 'depth:backdrop-blur-md']) expect(classes, c).toContain(c)
     // Every expressive class sits behind a variant: with the switches off nothing of it applies.
     expect(classes.filter((c) => /pop-in|glass|backdrop|lift/.test(c)).every((c) => /^(expressive|depth):/.test(c))).toBe(true)
     expect(panel()!.querySelector('style')).toBeNull()
@@ -351,9 +358,9 @@ describe('ITimePicker', () => {
 })
 
 describe('ITimeRangePicker', () => {
-  it('keeps start before end', async () => {
+  it('auto-swap keeps start before end and says so', async () => {
     const v = ref<unknown>(null)
-    const w = mountWith('<ITimeRangePicker v-model="v" format="HH:mm" />', { v })
+    const w = mountWith('<ITimeRangePicker v-model="v" format="HH:mm" auto-swap />', { v })
     await open(w, 0)
     await click(document.body.querySelector('[data-column="hour"] [data-value="18"]'))
     await click(document.body.querySelector('[data-part="ok"]'))
@@ -363,6 +370,47 @@ describe('ITimeRangePicker', () => {
     const [start, end] = v.value as dayjs.Dayjs[]
     expect(start!.format('HH:mm')).toBe('09:00')
     expect(end!.format('HH:mm')).toBe('18:00')
+    expect(w.get('[data-part="hint"]').text()).toBe('Swapped')
+  })
+
+  it('by default refuses an end before the start: kept, marked, OK off, nothing emitted', async () => {
+    const w = mountWith('<ITimeRangePicker v-model="v" format="HH:mm" value-format="HH:mm" />', { v: ref(['08:00', '17:00']) })
+    const events = () => w.findComponent(ITimeRangePicker).emitted('update:modelValue') ?? []
+    await open(w, 1)
+    await click(document.body.querySelector('[data-column="hour"] [data-value="7"]'))
+    expect(w.get('[data-part="error"]').text()).toBe('The end is before the start')
+    expect(input(w, 1).element.value).toBe('07:00')
+    expect(input(w, 1).attributes('aria-invalid')).toBe('true')
+    expect(input(w, 1).attributes('aria-describedby')).toContain(w.get('[data-part="error"]').attributes('id'))
+    expect(input(w, 0).attributes('aria-invalid')).toBeUndefined()
+    expect(document.body.querySelector<HTMLButtonElement>('[data-part="ok"]')!.disabled).toBe(true)
+    expect(events()).toHaveLength(0)
+    await click(document.body.querySelector('[data-column="hour"] [data-value="18"]'))
+    await click(document.body.querySelector('[data-part="ok"]'))
+    expect(events()).toEqual([[['08:00', '18:00']]])
+  })
+
+  it('a typed end before the start is not emitted; allow-overnight wins over auto-swap', async () => {
+    const v = ref<unknown>(['08:00', '17:00'])
+    const w = mountWith('<ITimeRangePicker v-model="v" format="HH:mm" value-format="HH:mm" />', { v })
+    await input(w, 1).setValue('06:00')
+    await keyOn(input(w, 1).element, 'Enter')
+    input(w, 1).element.dispatchEvent(new FocusEvent('blur'))
+    await flushPromises()
+    expect(v.value).toEqual(['08:00', '17:00'])
+    expect(input(w, 1).element.value).toBe('06:00')
+    expect(input(w, 1).attributes('aria-invalid')).toBe('true')
+    await input(w, 1).setValue('09:00')
+    await keyOn(input(w, 1).element, 'Enter')
+    expect(v.value).toEqual(['08:00', '09:00'])
+    const night = ref<unknown>(null)
+    const w2 = mountWith('<ITimeRangePicker v-model="v" format="HH:mm" value-format="HH:mm" allow-overnight auto-swap />', { v: night })
+    await input(w2, 0).setValue('22:00')
+    input(w2, 0).element.dispatchEvent(new FocusEvent('blur', { relatedTarget: input(w2, 1).element }))
+    await flushPromises()
+    await input(w2, 1).setValue('06:00')
+    await keyOn(input(w2, 1).element, 'Enter')
+    expect(night.value).toEqual(['22:00', '06:00'])
   })
 })
 
@@ -472,19 +520,6 @@ describe('the keyboard through the panel, and typed text', () => {
     }
   })
 
-  it('range: both ends typed while the panel is open, and a press outside, commit the pair', async () => {
-    const v = ref<unknown>(['2026-12-01', '2026-12-05'])
-    const w = mountWith('<IRangePicker v-model="v" value-format="YYYY-MM-DD" />', { v })
-    await open(w)
-    await input(w).setValue('2026-12-02')
-    await leave(w, 0, 1)
-    await input(w, 1).setValue('2026-12-08')
-    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
-    await flushPromises()
-    expect(v.value).toEqual(['2026-12-02', '2026-12-08'])
-    expect(panel()).toBeNull()
-  })
-
   it('range: the end chosen first is kept when the start follows', async () => {
     const v = ref<unknown>(null)
     const w = mountWith('<IRangePicker v-model="v" value-format="YYYY-MM-DD" />', { v })
@@ -507,12 +542,125 @@ describe('the keyboard through the panel, and typed text', () => {
     const w = mountWith('<ITimePicker model-value="10:00" format="HH:mm" value-format="HH:mm" />')
     await input(w).setValue('10:99')
     await leave(w, 0)
-    expect(input(w).element.value).toBe('10:00')
+    expect(input(w).element.value).toBe('10:99')
+    expect(input(w).attributes('aria-invalid')).toBe('true')
     expect(w.findComponent(ITimePicker).emitted('update:modelValue')).toBeUndefined()
   })
 
   it('a week shows the year it belongs to', () => {
     const w = mountWith('<IDatePicker picker="week" model-value="2025-12-29" value-format="YYYY-MM-DD" />')
     expect(input(w).element.value).toBe('2026-W01')
+  })
+})
+
+describe('draft, commit and cancel', () => {
+  const outside = async () => {
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    await flushPromises()
+  }
+  const blurTo = async (w: W, i: number, to: Element | null = null) => {
+    input(w, i).element.dispatchEvent(new FocusEvent('blur', { relatedTarget: to }))
+    await flushPromises()
+  }
+  const hour = (n: number) => click(document.body.querySelector(`[data-column="hour"] [data-value="${n}"]`))
+  const ok = () => click(document.body.querySelector('[data-part="ok"]'))
+  const mounted = (tag: string, attrs: string, value: unknown) => {
+    const v = ref<unknown>(value)
+    const changes = vi.fn()
+    const w = mountWith(`<${tag} v-model="v" ${attrs} @change="changes" />`, { v, changes })
+    return { w, v, changes }
+  }
+  const cases = [
+    {
+      tag: 'IDatePicker', attrs: 'show-time value-format="YYYY-MM-DD HH:mm"  format="YYYY-MM-DD HH:mm"', value: '2026-12-14 08:00' as unknown,
+      choose: () => hour(9), done: '2026-12-14 09:00' as unknown,
+    },
+    { tag: 'ITimePicker', attrs: 'value-format="HH:mm" format="HH:mm"', value: '08:00', choose: () => hour(9), done: '09:00' },
+    {
+      tag: 'IRangePicker', attrs: 'show-time value-format="YYYY-MM-DD HH:mm" format="YYYY-MM-DD HH:mm"', value: ['2026-12-10 08:00', '2026-12-14 08:00'],
+      choose: () => hour(7), done: ['2026-12-10 07:00', '2026-12-14 08:00'],
+    },
+    { tag: 'ITimeRangePicker', attrs: 'value-format="HH:mm" format="HH:mm"', value: ['08:00', '17:00'], choose: () => hour(9), done: ['09:00', '17:00'] },
+  ]
+  const fields = (w: W) => w.findAll<HTMLInputElement>('input[role="combobox"]').map((i) => i.element.value)
+
+  describe.each(cases)('$tag', ({ tag, attrs, value, choose, done }) => {
+    it.each(['Escape', 'a press outside'])('%s drops the draft: nothing is emitted and the field is restored', async (how) => {
+      const { w, v, changes } = mounted(tag, attrs, value)
+      await flushPromises()
+      const before = fields(w)
+      await open(w)
+      await choose()
+      expect(changes).not.toHaveBeenCalled()
+      if (how === 'Escape') await keyOn(input(w).element, 'Escape')
+      else await outside()
+      await blurTo(w, 0)
+      expect(panel()).toBeNull()
+      expect(fields(w)).toEqual(before)
+      expect(v.value).toEqual(value)
+      expect(changes).not.toHaveBeenCalled()
+    })
+
+    it.each(['Escape', 'a press outside'])('%s drops typed text', async (how) => {
+      const { w, changes } = mounted(tag, attrs, value)
+      await flushPromises()
+      const before = fields(w)
+      await open(w)
+      await input(w).setValue('nonsense')
+      if (how === 'Escape') await keyOn(input(w).element, 'Escape')
+      else await outside()
+      await blurTo(w, 0)
+      expect(fields(w)).toEqual(before)
+      expect(input(w).attributes('aria-invalid')).toBeUndefined()
+      expect(changes).not.toHaveBeenCalled()
+    })
+
+    it('OK commits once; Tab out commits a complete draft once', async () => {
+      const first = mounted(tag, attrs, value)
+      await open(first.w)
+      await choose()
+      await ok()
+      if (tag === 'ITimeRangePicker') await ok()
+      expect(first.v.value).toEqual(done)
+      expect(first.changes).toHaveBeenCalledTimes(1)
+      first.w.unmount()
+      const second = mounted(tag, attrs, value)
+      await open(second.w)
+      await choose()
+      input(second.w).element.focus()
+      await keyOn(input(second.w).element, 'Tab', { shiftKey: true })
+      await blurTo(second.w, 0)
+      expect(second.v.value).toEqual(done)
+      expect(second.changes).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  it('date: the click on a day commits once; Escape and a press outside emit nothing', async () => {
+    const { w, v, changes } = mounted('IDatePicker', 'value-format="YYYY-MM-DD"', '2026-12-14')
+    await open(w)
+    await keyOn(input(w).element, 'Escape')
+    await open(w)
+    await outside()
+    expect(changes).not.toHaveBeenCalled()
+    await open(w)
+    await click(cell('2026-12-15'))
+    expect(v.value).toBe('2026-12-15')
+    expect(changes).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([
+    ['IRangePicker', 'YYYY-MM-DD', ['2026-12-01', '2026-12-05'], ['2026-12-02', '2026-12-08']],
+    ['ITimeRangePicker', 'HH:mm', ['08:00', '17:00'], ['09:00', '18:00']],
+  ])('%s: typing both ends commits once, when the focus leaves the control', async (tag, format, value, next) => {
+    const { w, v, changes } = mounted(tag, `value-format="${format}" format="${format}"`, value)
+    await open(w)
+    await input(w).setValue(next[0])
+    await keyOn(input(w).element, 'Tab')
+    await blurTo(w, 0, input(w, 1).element)
+    expect(changes).not.toHaveBeenCalled()
+    await input(w, 1).setValue(next[1])
+    await blurTo(w, 1)
+    expect(v.value).toEqual(next)
+    expect(changes).toHaveBeenCalledTimes(1)
   })
 })

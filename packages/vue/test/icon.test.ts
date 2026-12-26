@@ -62,3 +62,19 @@ describe('IIcon', () => {
     expectContract(IIcon, 'icon')
   })
 })
+
+describe('IIcon for assistive technology', () => {
+  it('is hidden by default and an image when it has a label', () => {
+    expect(mountIcon({ icon: 'home' }).get('svg').attributes('aria-hidden')).toBe('true')
+    const named = mountIcon({ icon: 'home', label: 'Home' }).get('svg')
+    expect(named.attributes('aria-hidden')).toBeUndefined()
+    expect(named.attributes('role')).toBe('img')
+    expect(named.attributes('aria-label')).toBe('Home')
+  })
+
+  it('draws nothing for an unknown name in production', () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    expect(mountIcon({ icon: 'nope' }, { 'reload-alert': FALLBACK }).find('svg').exists()).toBe(false)
+    vi.unstubAllEnvs()
+  })
+})

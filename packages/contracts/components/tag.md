@@ -30,7 +30,7 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 # Tag
 
-It is drawn with the element tokens. It keeps the 8px gap after itself that pages rely on.
+It is drawn with the element tokens. It has no margin of its own: the container sets the space between tags with `gap`.
 
 ## Colour
 

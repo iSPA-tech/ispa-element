@@ -15,7 +15,7 @@ export const stepRecipe: Recipe = {
   block: 'ispa-step',
   root: 'relative m-0 flex min-w-0 flex-1 list-none flex-col p-0 last:flex-none',
   parts: {
-    head: { base: 'flex items-center gap-2' },
+    head: { base: 'flex items-start gap-2' },
     icon: { base: 'flex shrink-0 items-center justify-center rounded-full font-semibold tabular-nums' },
     mark: { base: 'size-4' },
     title: { base: 'min-w-0 text-sm @max-[28rem]:flex-1' },
@@ -31,15 +31,22 @@ export const stepRecipe: Recipe = {
     status: {
       wait: { parts: { icon: 'bg-surface text-ink-faint inset-ring-1 inset-ring-border-strong', title: 'text-ink-muted', connector: 'bg-border', description: '@max-[28rem]:border-border' } },
       process: { parts: { icon: 'bg-primary text-on-primary inset-ring-1 inset-ring-primary', title: 'font-semibold text-ink', connector: 'bg-border', description: '@max-[28rem]:border-border' } },
-      finish: { parts: { icon: 'bg-surface text-primary-ink inset-ring-1 inset-ring-primary', title: 'text-ink', connector: 'bg-primary', description: '@max-[28rem]:border-primary' } },
-      error: { parts: { icon: 'bg-surface text-danger-ink inset-ring-1 inset-ring-danger', title: 'text-danger-ink', connector: 'bg-border', description: '@max-[28rem]:border-border' } },
+      finish: { parts: { icon: 'bg-surface text-primary-ink inset-ring-1 inset-ring-primary-mark', title: 'text-ink', connector: 'bg-primary-mark', description: '@max-[28rem]:border-primary-mark' } },
+      error: { parts: { icon: 'bg-surface text-danger-ink inset-ring-1 inset-ring-danger-mark', title: 'text-danger-ink', connector: 'bg-border', description: '@max-[28rem]:border-border' } },
     },
     size: {
-      default: { parts: { icon: 'size-8 text-sm', description: `ml-10 ${STACKED}` } },
-      small: { parts: { icon: 'size-6 text-xs', description: `ml-8 ${STACKED}` } },
+      default: { parts: { icon: 'size-8 text-sm', title: 'pt-1.5', connector: 'mt-4', description: `ml-10 ${STACKED}` } },
+      small: { parts: { icon: 'size-6 text-xs', title: 'pt-0.5', connector: 'mt-3', description: `ml-8 ${STACKED}` } },
     },
   },
   defaults: { status: 'wait', size: 'default' },
+  // Many steps: the titles go under the icons, so they have the whole column and the icons stay level.
+  flags: {
+    under: {
+      root: '@min-[28rem]:last:flex-1',
+      parts: { head: '@min-[28rem]:flex-wrap', title: '@min-[28rem]:order-1 @min-[28rem]:basis-full @min-[28rem]:pt-0 @min-[28rem]:pr-3', description: '@min-[28rem]:ml-0 @min-[28rem]:pr-3' },
+    },
+  },
   // A step holds text only, so no other step is inside it.
   nested: [
     { parent: ':last-child', part: 'connector', apply: 'hidden', utility: 'group-last/step:hidden', deep: true },

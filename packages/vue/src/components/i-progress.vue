@@ -9,6 +9,7 @@
 import { progressRecipe, progressRingRecipe, recipeClasses } from '@ispa-tech/element-core'
 import { computed, useAttrs } from 'vue'
 import { useIspaConfig } from '../config'
+import { STATUS_ICONS } from '../icons'
 
 defineOptions({ name: 'IProgress' })
 
@@ -33,8 +34,11 @@ const tone = computed(() => {
   if (props.status === 'success' || value.value >= 100) return 'success'
   return 'primary'
 })
-const classes = computed(() => recipeClasses(props.type === 'circle' ? progressRingRecipe : progressRecipe, { tone: tone.value, size: props.size }))
+// A failure is told by an icon and in words, not by the red fill alone.
+const failed = computed(() => props.status === 'exception')
+const classes = computed(() => recipeClasses(props.type === 'circle' ? progressRingRecipe : progressRecipe, { tone: tone.value, size: props.size, failed: failed.value }))
 const label = computed(() => `${Math.round(value.value)}%`)
+const valueText = computed(() => (failed.value ? config.t('ispa.progress.failed', '{percent}, failed').replace('{percent}', label.value) : undefined))
 // The line's fill is as wide as the track and slides back by the part not done, so a change animates `translate`,
 // never `width` (expressive layer rule). The track clips it; RTL slides the other way.
 const gap = computed(() => `${100 - value.value}%`)
@@ -53,6 +57,7 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS
     :class="classes.root"
     role="progressbar"
     :aria-valuenow="Math.round(value)"
+    :aria-valuetext="valueText"
     aria-valuemin="0"
     aria-valuemax="100"
     :aria-label="name"
@@ -71,7 +76,7 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS
         data-part="bar"
       />
     </svg>
-    <span v-if="showInfo" :class="classes.parts.info" data-part="info">{{ label }}</span>
+    <span v-if="showInfo" :class="classes.parts.info" data-part="info"><svg v-if="failed" class="size-4 shrink-0 text-danger-mark" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-part="failed"><path fill-rule="evenodd" clip-rule="evenodd" :d="STATUS_ICONS.danger" /></svg>{{ label }}</span>
   </div>
   <div
     v-else
@@ -79,6 +84,7 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS
     :class="classes.root"
     role="progressbar"
     :aria-valuenow="Math.round(value)"
+    :aria-valuetext="valueText"
     aria-valuemin="0"
     aria-valuemax="100"
     :aria-label="name"
@@ -90,6 +96,6 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS
         data-part="bar"
       />
     </div>
-    <span v-if="showInfo" :class="classes.parts.info" data-part="info">{{ label }}</span>
+    <span v-if="showInfo" :class="classes.parts.info" data-part="info"><svg v-if="failed" class="size-4 shrink-0 text-danger-mark" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-part="failed"><path fill-rule="evenodd" clip-rule="evenodd" :d="STATUS_ICONS.danger" /></svg>{{ label }}</span>
   </div>
 </template>

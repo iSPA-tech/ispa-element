@@ -33,7 +33,8 @@ role are real text that search engines and screen readers read.
 - `quote`: the text. The default slot replaces it when the quote needs markup.
 - `author` and `role`: who said it, for example "Linh Tran" and "Head of operations, Acme".
 - `avatar`: a photo URL, drawn with `image` as a decorative circle (the name next to it already says who it is).
-- `rating`: 0 to 5, half steps allowed. It is drawn as read-only stars; at 0 nothing is drawn.
+- `rating`: 0 to 5, half steps allowed. It is drawn as read-only stars; at 0 nothing is drawn. The score is printed beside the stars
+  with one decimal.
 - `jsonLd`: adds `Review` structured data. It is written only when `jsonLd` is on **and** `itemReviewed` is set
   (`{ name, type }`, `type` defaults to `Organization`) **and** `rating` is above 0, because Google needs all three;
   with any of them missing nothing is written. Do not mark up a quote the visitor cannot see on the page.

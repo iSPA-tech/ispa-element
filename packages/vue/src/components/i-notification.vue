@@ -12,8 +12,10 @@ import { useTopDialog } from '../composables/message-host'
 import { useIspaConfig } from '../config'
 import { EDGE_SLIDE, GLASS } from '../expressive-classes'
 import { CLOSE_ICON, STATUS_ICONS } from '../icons'
-import { notificationQueue, type NotificationContent, type NotificationPlacement } from '../notification'
-import type { ToastContent } from '../toast'
+import { NOTIFICATION_MAX, NOTIFICATION_MAX_NARROW, notificationQueue, type NotificationContent, type NotificationPlacement } from '../notification'
+import { MESSAGE_CLOSE } from '../overlays-close'
+import { useSwipeDismiss } from '../overlays-swipe'
+import { followScreenLimit, type ToastContent } from '../toast'
 
 // The root is a `<Teleport>`, so the attributes go to the host by hand.
 defineOptions({ name: 'INotification', inheritAttrs: false })
@@ -36,15 +38,16 @@ const PLACEMENTS: Record<NotificationPlacement, string> = {
   top: 'inset-x-0 top-0 sm:left-1/2 sm:right-auto sm:-translate-x-1/2',
   topLeft: 'inset-x-0 top-0 sm:right-auto',
   topRight: 'inset-x-0 top-0 sm:left-auto',
-  bottom: 'inset-x-0 bottom-0 sm:left-1/2 sm:right-auto sm:-translate-x-1/2',
-  bottomLeft: 'inset-x-0 bottom-0 sm:right-auto',
-  bottomRight: 'inset-x-0 bottom-0 sm:left-auto',
+  // A toast uses the bottom (the whole width on a phone, the right corner from 640px): these stacks sit above it.
+  bottom: 'inset-x-0 bottom-0 mb-(--ispa-toast-block,0px) sm:left-1/2 sm:right-auto sm:mb-0 sm:-translate-x-1/2',
+  bottomLeft: 'inset-x-0 bottom-0 mb-(--ispa-toast-block,0px) sm:right-auto sm:mb-0',
+  bottomRight: 'inset-x-0 bottom-0 mb-(--ispa-toast-block,0px) sm:left-auto',
 }
 const ICON_TONES: Record<string, string> = {
-  info: 'text-info',
-  success: 'text-success',
-  warning: 'text-warning',
-  danger: 'text-danger',
+  info: 'text-info-mark',
+  success: 'text-success-mark',
+  warning: 'text-warning-mark',
+  danger: 'text-danger-mark',
 }
 
 /** The stacks that have something to show, in a fixed order. */
@@ -63,8 +66,10 @@ const setHost = (el: unknown) => {
   host = el as HTMLElement | null
 }
 let unsubscribe: (() => void) | null = null
-// What has been announced, by id, so a notification is announced once and again only when it is replaced.
-const announced = new Map<string, NotificationContent>()
+let stopLimit: (() => void) | null = null
+// What has been announced, by id: a notification is announced once, and again when it is replaced or counted again.
+const announced = new Map<string, { content: NotificationContent; count?: number }>()
+const countText = (count: number) => config.t('ispa.notification.count', '{count} times').replace('{count}', String(count))
 const elements = () => Array.from(host?.querySelectorAll<HTMLElement>('[data-part="notification"]') ?? [])
 const elementOf = (id: string) => elements().find((el) => el.dataset.id === id)
 
@@ -74,6 +79,7 @@ async function announce(item: Item) {
   const el = elementOf(item.id)
   const text = ['title', 'description']
     .map((part) => el?.querySelector(`[data-part="${part}"]`)?.textContent?.trim() ?? '')
+    .concat(item.count ? countText(item.count) : '')
     .filter(Boolean)
     .join('. ')
   ;(item.variant === 'danger' ? sayAssertive : sayPolite).say(text)
@@ -114,6 +120,8 @@ const dialog = useTopDialog(
   },
 )
 onMounted(() => {
+  // Before subscribing: the first list is already cut to this screen.
+  stopLimit = followScreenLimit(queue, NOTIFICATION_MAX, NOTIFICATION_MAX_NARROW)
   unsubscribe = queue.subscribe((next) => {
     // Read before the list changes: the notification that holds the focus.
     const focused = list.value.findIndex((item) => holdsFocus(item.id))
@@ -123,8 +131,9 @@ onMounted(() => {
     const ids = new Set(next.map((item) => item.id))
     for (const id of announced.keys()) if (!ids.has(id)) announced.delete(id)
     for (const item of next) {
-      if (announced.get(item.id) === item.content) continue
-      announced.set(item.id, item.content)
+      const said = announced.get(item.id)
+      if (said && said.content === item.content && said.count === item.count) continue
+      announced.set(item.id, { content: item.content, count: item.count })
       void announce(item)
     }
   })
@@ -132,25 +141,28 @@ onMounted(() => {
 onBeforeUnmount(() => {
   unsubscribe?.()
   unsubscribe = null
+  stopLimit?.()
+  stopLimit = null
   sayPolite.stop()
   sayAssertive.stop()
   host = null
   returnTo = null
 })
 
+const { onPointerDown, onPointerMove, onPointerEnd } = useSwipeDismiss((id) => queue.dismiss(id))
 const isText = (content: unknown): content is string => typeof content === 'string'
 const hasContent = (content: unknown) => isText(content) || isVNode(content) || typeof content === 'function'
 </script>
 
 <template>
   <Teleport :to="dialog ?? 'body'" :disabled="!dialog">
-    <div :ref="setHost" class="i-notification pointer-events-none fixed inset-0 z-2000 m-0 h-auto w-auto border-0 bg-transparent overflow-visible p-0" v-bind="$attrs" @focusin="onFocusIn">
+    <div :ref="setHost" class="i-notification pointer-events-none fixed inset-0 z-(--z-toast) m-0 h-auto w-auto border-0 bg-transparent overflow-visible p-0" v-bind="$attrs" @focusin="onFocusIn">
       <div class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-part="announcer">{{ polite }}</div>
       <div class="sr-only" role="alert" aria-live="assertive" aria-atomic="true" data-part="announcer">{{ assertive }}</div>
       <div
         v-for="stack in stacks"
         :key="stack.placement"
-        class="absolute flex flex-col gap-2 p-4 sm:w-104 sm:max-w-full"
+        class="absolute flex max-h-full flex-col gap-2 overflow-y-auto overscroll-contain p-4 *:shrink-0 sm:w-104 sm:max-w-full"
         :class="PLACEMENTS[stack.placement]"
         :data-placement="stack.placement"
         data-part="stack"
@@ -158,7 +170,7 @@ const hasContent = (content: unknown) => isText(content) || isVNode(content) || 
         <div
           v-for="item in stack.items"
           :key="item.id"
-          class="pointer-events-auto flex animate-slide-in items-start gap-3 rounded-lg bg-surface p-4 text-sm text-ink shadow-lg inset-ring inset-ring-border"
+          class="pointer-events-auto flex translate-x-(--dx) touch-pan-y animate-slide-in items-start gap-3 rounded-lg bg-surface p-4 text-sm text-ink shadow-lg inset-ring inset-ring-border"
           :class="[EDGE_SLIDE, GLASS]"
           :data-id="item.id"
           :data-type="item.content.type"
@@ -168,6 +180,10 @@ const hasContent = (content: unknown) => isText(content) || isVNode(content) || 
           @focusin="queue.pause(item.id, 'focus')"
           @focusout="queue.resume(item.id, 'focus')"
           @keydown.esc.prevent="queue.dismiss(item.id)"
+          @pointerdown="onPointerDown"
+          @pointermove="onPointerMove"
+          @pointerup="onPointerEnd($event, item.id)"
+          @pointercancel="onPointerEnd($event, item.id)"
         >
           <svg
             v-if="item.content.type !== 'default'"
@@ -194,9 +210,12 @@ const hasContent = (content: unknown) => isText(content) || isVNode(content) || 
               <Content v-else :content="item.content.btn!" />
             </div>
           </div>
+          <span v-if="item.count" class="shrink-0 text-ink-muted tabular-nums" data-part="count">
+            <span aria-hidden="true">×{{ item.count }}</span><span class="sr-only">{{ countText(item.count) }}</span>
+          </span>
           <button
             type="button"
-            class="-m-1 inline-flex shrink-0 cursor-pointer rounded-md p-1 text-ink-muted hover:bg-surface-hover hover:text-ink"
+            :class="[MESSAGE_CLOSE, '-my-1.5 -me-1.5']"
             :aria-label="config.t('ispa.notification.dismiss', 'Dismiss')"
             data-part="dismiss"
             @click="queue.dismiss(item.id)"

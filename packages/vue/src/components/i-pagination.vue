@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { PAGE_BOX as BOX, PAGE_SIZE, pageCount, pageRange, pageWindow } from '@ispa-tech/element-core'
-import { computed, getCurrentInstance, nextTick, onMounted, onUpdated, ref, watch, type PropType } from 'vue'
+import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, watch, type PropType } from 'vue'
 import { useExpressiveMotion } from '../composables/expressive'
 import { useIspaConfig } from '../config'
 import { NATIVE_CONTROL_RESET } from '../control-size'
@@ -75,9 +75,8 @@ function go(page: number) {
 function changeSize(next: number) {
   if (props.disabled || !Number.isFinite(next)) return
   const before = current.value
-  const last = pageCount(props.total, next)
-  // The page stays when it still exists; with fewer pages it moves to the last one.
-  const page = last > 0 && before > last ? last : before
+  // The first item on screen stays on screen.
+  const page = Math.min(Math.floor(((before - 1) * size.value) / next) + 1, Math.max(1, pageCount(props.total, next)))
   if (!sizeIsGiven()) innerSize.value = next
   if (props.modelValue === undefined) innerPage.value = page
   emit('update:pageSize', next)
@@ -98,6 +97,22 @@ function commit() {
 // Expressive layer: a ring that slides to the current page. Not rendered without the switch (the page's own ring is
 // drawn instead), so the default render is unchanged.
 const nav = ref<HTMLElement | null>(null)
+// Too narrow for the page buttons on one line: the simple form, so Previous and Next stay together. The room is that of
+// the parent, because the nav itself shrinks with the simple form and would never grow back.
+const room = ref(0)
+let resize: ResizeObserver | null = null
+onMounted(() => {
+  const parent = nav.value?.parentElement
+  if (!parent || typeof ResizeObserver === 'undefined') return
+  resize = new ResizeObserver(() => {
+    const style = getComputedStyle(parent)
+    room.value = parent.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0)
+  })
+  resize.observe(parent)
+})
+onBeforeUnmount(() => resize?.disconnect())
+// Each button is 32px (24px `xs`) with 8px between; two more for previous and next.
+const compact = computed(() => props.simple || (room.value > 0 && (slots.value.length + 2) * (props.size === 'xs' ? 32 : 40) - 8 > room.value))
 const sliding = useExpressiveMotion(() => nav.value)
 const marker = ref({ x: 0, y: 0, width: 0, height: 0 })
 const ready = ref(false)
@@ -115,7 +130,7 @@ onUpdated(place)
 watch(sliding, () => void nextTick(place))
 
 const ITEM = computed(() => PAGE_SIZE[props.size === 'xs' ? 'xs' : 'base'])
-const itemClass = (active: boolean) => [BOX, ITEM.value, active ? ['bg-surface text-primary-ink inset-ring', sliding.value ? 'inset-ring-transparent' : 'inset-ring-primary'] : 'text-ink hover:bg-surface-hover', props.disabled ? 'cursor-not-allowed' : 'cursor-pointer']
+const itemClass = (active: boolean) => [BOX, ITEM.value, active ? ['bg-surface text-primary-ink inset-ring', sliding.value ? 'inset-ring-transparent' : 'inset-ring-primary-mark'] : 'text-ink hover:bg-surface-hover', props.disabled ? 'cursor-not-allowed' : 'cursor-pointer']
 const stepClass = (enabled: boolean) => [BOX, ITEM.value, enabled ? 'cursor-pointer text-ink hover:bg-surface-hover' : 'cursor-not-allowed text-ink-faint']
 </script>
 
@@ -123,14 +138,14 @@ const stepClass = (enabled: boolean) => [BOX, ITEM.value, enabled ? 'cursor-poin
   <nav ref="nav" :aria-label="t('label', 'Pagination')" class="text-sm text-ink">
     <!-- `relative` is always on: the indicator is measured against this list, and a frame without it would measure against a far ancestor. -->
     <ul class="relative m-0 flex list-none flex-wrap items-center gap-2 p-0">
-      <li v-if="sliding && !simple" class="pointer-events-none absolute left-0 top-0 h-(--h) w-(--w) translate-x-(--x) translate-y-(--y) rounded-md inset-ring inset-ring-primary duration-base ease-selection" :class="ready ? 'transition-[translate]' : null" :style="{ '--x': `${marker.x}px`, '--y': `${marker.y}px`, '--w': `${marker.width}px`, '--h': `${marker.height}px` }" aria-hidden="true" data-part="indicator" />
+      <li v-if="sliding && !compact" class="pointer-events-none absolute left-0 top-0 h-(--h) w-(--w) translate-x-(--x) translate-y-(--y) rounded-md inset-ring inset-ring-primary-mark duration-base ease-selection" :class="ready ? 'transition-[translate]' : null" :style="{ '--x': `${marker.x}px`, '--y': `${marker.y}px`, '--w': `${marker.width}px`, '--h': `${marker.height}px` }" aria-hidden="true" data-part="indicator" />
       <li v-if="totalText !== undefined" data-part="total">{{ totalText }}</li>
       <li>
         <button type="button" data-part="prev" :class="stepClass(hasPrev)" :disabled="!hasPrev" :title="t('prev', 'Previous Page')" :aria-label="t('prev', 'Previous Page')" @click="go(current - 1)">
           <svg class="size-3" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" /></svg>
         </button>
       </li>
-      <template v-if="simple">
+      <template v-if="compact">
         <li class="inline-flex items-center gap-2" data-part="simple">
           <input
             v-model="draft"

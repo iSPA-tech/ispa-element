@@ -34,6 +34,7 @@ motion:
 footprint: { width: fixed, min_width: 'full width up to 640px, 384px from 640px' }
 strings:
   ispa.toast.dismiss: Dismiss
+  ispa.toast.count: '{count} times'
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 ---
@@ -49,14 +50,14 @@ Put one `<i-toast />` near the application root. It renders nothing until a mess
 ```ts
 import { message } from '@ispa-tech/element-vue'   // or: const message = useToast()
 
-message.success('Saved')                 // 3 seconds
+message.success('Saved')                 // 3 seconds; an error stays by default
 message.error('Could not save', 8)       // 8 seconds
 const close = message.loading('Uploading', 0)   // 0 keeps it until closed
 close()
 ```
 
-`message` has `success`, `error`, `warning`, `info` and `loading`, each `(content, duration = 3, onClose?)` with
-the duration in seconds, and each returns a function that closes that message. `onClose` is called when the
+`message` has `success`, `error`, `warning`, `info` and `loading`, each `(content, duration, onClose?)` with
+the duration in seconds (3 by default, 0 for `error`, which stays until dismissed), and each returns a function that closes that message. `onClose` is called when the
 message leaves; it may also be the second argument, or `onClose` in the object form. The object form works too:
 
 ```ts
@@ -88,7 +89,16 @@ when the host appears.
 
 ## Behaviour
 
-- At most five show; a sixth removes the oldest.
+- At most three show, two below 640px; the limit follows the window as it crosses that width. The others are not
+  lost: they wait and show oldest first as places free up, and the timer of a message starts when it shows. An error
+  that stays counts like any other. When the window narrows, the newest messages go back to wait with the time they
+  had left (one under the pointer or holding the focus stays).
+- The close function, `message.destroy(key)` and a replace by key work on a waiting message too. Closing it calls
+  its `onClose` although it never showed.
+- A message with the same type and the same text as one shown or waiting is not added again: the first shows `×2`
+  (read out as "2 times") and its timer starts over. Its close function closes the one message, and every
+  `onClose` is called. A message with a `key`, a VNode as content, an `action` or the `loading` type is never counted
+  onto another, and `merge: false` in the object form keeps a message on its own.
 - The timer of a message stops while the pointer is over it or the focus is inside it, and continues with the
   time that was left. The two are independent (the pointer leaving does not restart it while the focus is inside), and a
   message replaced by key keeps them.

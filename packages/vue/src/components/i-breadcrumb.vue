@@ -54,12 +54,12 @@ const json = computed(() => {
   <nav class="i-breadcrumb" :class="classes.root" :aria-label="name">
     <ol :class="classes.parts.list">
       <li v-for="(crumb, index) in items" :key="index" :class="classes.parts.item">
-        <span v-if="isText(crumb, index)" :class="classes.parts.current" :aria-current="isLast(index) ? 'page' : undefined" :title="crumb.label">{{ crumb.label }}</span>
-        <component :is="crumb.to && routerLink ? routerLink : 'a'" v-else v-bind="crumb.to && routerLink ? { to: crumb.to } : { href: target(crumb) }" :class="classes.parts.link" :title="crumb.label">{{ crumb.label }}</component>
-        <span v-if="index < items.length - 1" :class="classes.parts.separator" data-part="separator" aria-hidden="true">
+        <span v-if="index > 0" :class="classes.parts.separator" data-part="separator" aria-hidden="true">
           <template v-if="separator === 'slash'">/</template>
           <svg v-else :class="classes.parts.chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" /></svg>
         </span>
+        <span v-if="isText(crumb, index)" :class="classes.parts.current" :aria-current="isLast(index) ? 'page' : undefined" :title="crumb.label">{{ crumb.label }}</span>
+        <component :is="crumb.to && routerLink ? routerLink : 'a'" v-if="!isText(crumb, index)" v-bind="crumb.to && routerLink ? { to: crumb.to } : { href: target(crumb) }" :class="classes.parts.link" :title="crumb.label">{{ crumb.label }}</component>
       </li>
     </ol>
     <component :is="'script'" v-if="jsonLd" type="application/ld+json" v-html="json" />

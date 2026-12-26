@@ -75,6 +75,8 @@ const setPanel = (el: unknown) => {
   panel = el as HTMLElement | null
 }
 const button = (part: 'ok' | 'cancel') => panel?.querySelector<HTMLElement>(`[data-part="${part}"]`) ?? null
+// A destructive action starts on Cancel, so a second Enter does not delete; a neutral question starts on OK.
+const focusAnswer = () => button(danger.value ? 'cancel' : 'ok')?.focus()
 
 // A press outside the panel and the trigger closes it. It is not a cancel: nothing was answered.
 const onOutside = (event: Event) => {
@@ -94,9 +96,8 @@ watch(
       document.addEventListener('pointerdown', onOutside, true)
       await nextTick()
       if (el && panel) stopAnchor = anchorTo(el, panel, { placement: props.placement, offset: 8 })
-      // The focus starts on OK, so Enter confirms.
-      button('ok')?.focus()
-      // OK is disabled: the panel takes the focus, so Escape and Tab still reach it.
+      focusAnswer()
+      // The button is disabled: the panel takes the focus, so Escape and Tab still reach it.
       if (panel && !panel.contains(document.activeElement)) panel.focus()
     } else {
       document.removeEventListener('pointerdown', onOutside, true)
@@ -154,7 +155,11 @@ async function ok(event: MouseEvent) {
       await Promise.all(pending)
     }
   } catch {
-    // The page reports its own error. The question was answered, so the popconfirm closes either way.
+    // The page reports its own error. The panel stays open, as a confirm dialog does, so a failure does not look like success.
+    loading.value = false
+    await nextTick()
+    if (shown.value) focusAnswer()
+    return
   }
   // Closed while it waited: the person has moved on, and so has the focus.
   if (!shown.value) return
@@ -188,8 +193,8 @@ async function ok(event: MouseEvent) {
         </div>
       </div>
       <div :class="look.parts.actions" data-part="actions">
-        <IButton size="xs" :disabled="loading" data-part="cancel" @click="cancel">{{ cancelText || config.t('ispa.popconfirm.cancel', 'Cancel') }}</IButton>
-        <IButton size="xs" :variant="danger ? 'danger' : 'primary'" :loading="loading" :disabled="okButtonProps?.disabled === true" data-part="ok" @click="ok">
+        <IButton size="base" :disabled="loading" data-part="cancel" @click="cancel">{{ cancelText || config.t('ispa.popconfirm.cancel', 'Cancel') }}</IButton>
+        <IButton size="base" variant="primary" :danger="danger" :loading="loading" :disabled="okButtonProps?.disabled === true" data-part="ok" @click="ok">
           {{ okText || config.t('ispa.popconfirm.ok', 'OK') }}
         </IButton>
       </div>

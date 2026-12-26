@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch, type FunctionalComponent, type VNode } from 'vue'
-import { onDialogEscape } from '../composables/modal-dialog'
+import { lockBodyScroll, onDialogEscape } from '../composables/modal-dialog'
 import { useIspaConfig } from '../config'
 import { CONFIRM_POP, GLASS } from '../expressive-classes'
 import { confirmStore, type ConfirmEntry } from '../confirm'
@@ -30,11 +30,11 @@ const loading = computed(() => current.value !== null && pending.value.has(curre
 const danger = computed(() => current.value?.config.okType === 'danger' || current.value?.config.okButtonProps?.danger === true)
 // Literal class names so the Tailwind scanner finds them. A question keeps the warning mark.
 const ICONS: Record<string, { path: string; tone: string }> = {
-  info: { path: STATUS_ICONS.info!, tone: 'text-info' },
-  success: { path: STATUS_ICONS.success!, tone: 'text-success' },
-  error: { path: STATUS_ICONS.danger!, tone: 'text-danger' },
+  info: { path: STATUS_ICONS.info!, tone: 'text-info-mark' },
+  success: { path: STATUS_ICONS.success!, tone: 'text-success-mark' },
+  error: { path: STATUS_ICONS.danger!, tone: 'text-danger-mark' },
 }
-const icon = computed(() => ICONS[current.value?.config.type ?? ''] ?? { path: STATUS_ICONS.warning!, tone: danger.value ? 'text-danger' : 'text-warning' })
+const icon = computed(() => ICONS[current.value?.config.type ?? ''] ?? { path: STATUS_ICONS.warning!, tone: danger.value ? 'text-danger-mark' : 'text-warning-mark' })
 
 // Renders a VNode passed as title or content.
 const Content: FunctionalComponent<{ content: VNode }> = (props) => props.content
@@ -48,9 +48,16 @@ const setDialog = (el: unknown) => {
 let returnTo: HTMLElement | null = null
 let unsubscribe: (() => void) | null = null
 let stopEscape: (() => void) | null = null
-const focusOk = () => dialog?.querySelector<HTMLElement>('[data-part="ok"]')?.focus()
-// With a text to type, the focus starts in the field; otherwise on OK.
-const focusStart = () => (dialog?.querySelector<HTMLElement>('[data-part="field"]') ?? dialog?.querySelector<HTMLElement>('[data-part="ok"]'))?.focus()
+let unlock: (() => void) | null = null
+const part = (name: string) => dialog?.querySelector<HTMLElement>(`[data-part="${name}"]`) ?? null
+// A destructive action starts on Cancel, so a second Enter does not delete; a neutral question starts on OK.
+const focusAnswer = () => ((danger.value ? part('cancel') : null) ?? part('ok'))?.focus()
+// With a text to type, the focus starts in the field.
+const focusStart = () => {
+  const field = part('field')
+  if (field) field.focus()
+  else focusAnswer()
+}
 
 // The text the person must type, trimmed; empty means the dialog asks for nothing.
 const expected = computed(() => (current.value?.config.confirmText ?? '').trim())
@@ -72,15 +79,18 @@ watch(
       if (!dialog.open) {
         returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null
         dialog.showModal()
+        unlock = lockBodyScroll()
         stopEscape = onDialogEscape(dialog, cancel)
       }
       await nextTick()
-      // The focus starts on OK, so Enter confirms (or in the field, when there is a text to type). A dialog that comes back from under another one gets it again.
+      // The focus starts in the field, on Cancel (destructive) or on OK. A dialog that comes back from under another one gets it again.
       if (now !== before) typed.value = ''
       focusStart()
     } else if (before !== null) {
       stopEscape?.()
       stopEscape = null
+      unlock?.()
+      unlock = null
       if (dialog.open) dialog.close()
       const back = returnTo
       returnTo = null
@@ -100,6 +110,8 @@ onBeforeUnmount(() => {
   unsubscribe = null
   stopEscape?.()
   stopEscape = null
+  unlock?.()
+  unlock = null
   if (dialog?.open) dialog.close()
   dialog = null
   returnTo = null
@@ -127,12 +139,10 @@ async function ok() {
   } catch {
     // A rejected or throwing onOk keeps the dialog open: the page shows its own error, and the person can retry
     // or cancel. The rejection is handled here, so nothing is reported as unhandled.
-    await nextTick()
-    if (current.value?.id === entry.id) focusOk()
   } finally {
     pending.value.delete(entry.id)
     await nextTick()
-    if (current.value?.id === entry.id) focusOk()
+    if (current.value?.id === entry.id) focusAnswer()
   }
 }
 
@@ -177,7 +187,7 @@ function cancel() {
               :id="ids.field"
               v-model="typed"
               type="text"
-              class="mt-2 block w-full rounded-md border-0 bg-surface px-3 py-2 text-sm text-ink inset-ring inset-ring-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              class="mt-2 block w-full rounded-md border-0 bg-surface px-3 py-2 text-sm text-ink inset-ring inset-ring-border-strong ring-focus/20 hover:inset-ring-ink-faint/60 focus:ring-3 focus:inset-ring-focus focus:outline-none"
               autocomplete="off"
               autocapitalize="off"
               spellcheck="false"
@@ -188,10 +198,11 @@ function cancel() {
         </div>
       </div>
       <div class="mt-6 flex flex-wrap justify-end gap-2" data-part="actions">
-        <IButton v-if="current.config.okCancel !== false" size="md" :disabled="loading" data-part="cancel" @click="cancel">{{ current.config.cancelText || config.t('ispa.confirm.cancel', 'Cancel') }}</IButton>
+        <IButton v-if="current.config.okCancel !== false" size="base" :disabled="loading" data-part="cancel" @click="cancel">{{ current.config.cancelText || config.t('ispa.confirm.cancel', 'Cancel') }}</IButton>
         <IButton
-          size="md"
-          :variant="danger ? 'danger' : 'primary'"
+          size="base"
+          variant="primary"
+          :danger="danger"
           :loading="loading"
           :disabled="current.config.okButtonProps?.disabled === true || !matches"
           data-part="ok"

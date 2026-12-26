@@ -24,7 +24,7 @@ states: [closed, open, hover, focus, disabled, error, warning]
 keyboard:
   - { keys: [ArrowDown], action: 'in the field: open the panel and move into it, to the chosen day or the first enabled one' }
   - { keys: [Enter], action: 'in the field: commit the typed text, or open the panel' }
-  - { keys: [Escape], action: 'close the panel, keep the value and return to the field' }
+  - { keys: [Escape], action: 'close the panel, drop the draft and return to the field' }
   - { keys: [Tab, Shift+Tab], action: 'in the field: close the panel and move on. In the panel: go to the next or previous stop (the presets, the header buttons, the grid, each time column, the footer buttons); past the last or the first one the panel closes and the focus goes on from the field' }
   - { keys: [ArrowLeft, ArrowRight], action: 'move one day' }
   - { keys: [ArrowUp, ArrowDown], action: 'move one week' }
@@ -67,6 +67,8 @@ strings:
   ispa.timepicker.minute: Minute
   ispa.timepicker.second: Second
   ispa.timepicker.period: AM or PM
+  ispa.datepicker.blocked: This date is not available
+  ispa.datepicker.invalid: 'Use the format {format}'
 depends_on: [date-picker]
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 ---
@@ -82,8 +84,18 @@ It shares the calendar of the date picker, with these differences.
 - One calendar is shown, not two side by side: it fits a phone, and the month and year buttons reach any month.
   Quick ranges are set with `presets`.
 - Each field can be typed in; focusing the other field switches which end the next day sets. The text is read by Enter and when the field is left, also while the panel is open. One end typed while the
-  other is still missing stays in its field and is not a value yet: nothing is emitted and nothing is posted until the other end is known. Escape does not commit.
+  other is still missing stays in its field and is not a value yet: nothing is emitted and nothing is posted until the other end is known.
+- Text that does not fit the format or is a disabled day stays in its field, marked invalid, with the reason under it.
 - With `showTime` the range commits with **OK** once both ends have a day and a time.
+
+## Draft, commit and cancel
+
+The panel works on a draft: nothing is emitted while the choice is being made.
+
+- **Commit.** Without an **OK** button, the click that completes the choice (a day, or the second day of a range) commits and closes. With an **OK** button, **OK** commits, and so does Enter in the field with a valid typed value. A preset is a complete choice and commits at once. A range commits once, with both ends.
+- **Cancel.** Escape and a press outside close the panel and drop the draft and the typed text; the field shows the committed value again, and Escape returns the focus to the field.
+- **Leaving.** Tab out of the control, or leaving its field, commits a complete and valid draft. Moving between the two fields of a range keeps the draft.
+- **Clear** commits an empty value at once. `change` fires once for each commit and never for a cancelled draft.
 
 ## Expressive
 

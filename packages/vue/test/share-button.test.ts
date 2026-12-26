@@ -170,4 +170,10 @@ describe('IShareButton', () => {
   it('matches its contract', () => {
     expectContract(IShareButton, 'share-button')
   })
+
+  it('gives every menu row one height and hover, the copy row included', () => {
+    const w = mount(IShareButton, { props: { url: 'https://example.com', title: 'T' }, global: { plugins: [IspaElement] } })
+    for (const link of w.findAll('[data-part="menu"] a')) expect(link.classes()).toEqual(expect.arrayContaining(['min-h-11', 'w-full', 'rounded-md', 'hover:bg-surface-hover']))
+    expect(w.get('[data-part="menu"] li:last-child').classes()).toEqual(expect.arrayContaining(['[&_button]:min-h-11', '[&_button]:w-full', '[&_button:hover]:bg-surface-hover']))
+  })
 })

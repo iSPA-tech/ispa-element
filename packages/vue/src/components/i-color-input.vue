@@ -1,7 +1,7 @@
 <!--
   What it does: A colour field with a native colour swatch, a hex text box, optional preset swatches and an optional contrast check against a background.
   How to use it: props modelValue, presets, contrastWith, name, disabled, size, placeholder, status; slots none; events update:modelValue, change.
-  Footprint: fluid, height the control height of the size (28px sm, 32px base, 36px md), plus one row of 32px presets when given, plus one text line for the contrast.
+  Footprint: fluid, height the control height of the size (24px xs, 28px sm, 32px base, 36px md, 40px lg), plus one row of 32px presets when given, plus one text line for the contrast.
   Needs: none.
   Docs: https://element.ispa.tech/components/color-input
 -->
@@ -25,7 +25,7 @@ const props = defineProps({
   /** The name of the hex box, so a plain form posts the value. */
   name: { type: String, default: '' },
   disabled: { type: Boolean, default: false },
-  /** `sm`, `base` or `md`. */
+  /** `xs`, `sm`, `base`, `md` or `lg`. */
   size: { type: String, default: 'base' },
   placeholder: { type: String, default: '#000000' },
   /** `error`. Inside a form item, the item's state applies when this is empty. */
@@ -40,9 +40,11 @@ const uid = useId()
 
 // Literal class names so the Tailwind scanner finds them.
 const SIZES = {
-  sm: { box: 'h-7', swatch: 'size-7', pad: 'px-2' },
-  base: { box: 'h-8', swatch: 'size-8', pad: 'px-[11px]' },
-  md: { box: 'h-9', swatch: 'size-9', pad: 'px-3' },
+  xs: { box: 'h-(--control-h-xs)', swatch: 'size-6', pad: 'px-2' },
+  sm: { box: 'h-(--control-h-sm)', swatch: 'size-7', pad: 'px-2' },
+  base: { box: 'h-(--control-h)', swatch: 'size-8', pad: 'px-[11px]' },
+  md: { box: 'h-(--control-h-md)', swatch: 'size-9', pad: 'px-3' },
+  lg: { box: 'h-(--control-h-lg)', swatch: 'size-10', pad: 'px-3' },
 } as const
 const sizeName = computed(() => (props.size in SIZES ? (props.size as keyof typeof SIZES) : 'base'))
 const dims = computed(() => SIZES[sizeName.value])
@@ -70,6 +72,7 @@ function setValue(hex: string, changed: boolean) {
   invalid.value = false
   if (moved) emit('update:modelValue', hex)
   if (changed && moved) emit('change', hex)
+  if (moved) field.onFieldChange()
 }
 
 /** Blur or Enter in the hex box: take the text when it is a colour, keep the last colour and say so when it is not. */
@@ -127,7 +130,8 @@ const contrastText = computed(() => {
 })
 
 const state = computed(() => props.status || (invalid.value ? 'error' : field.status()))
-const tone = computed(() => (props.disabled ? FIELD_TONE.default! : (FIELD_TONE[state.value] ?? FIELD_TONE.default!)))
+const off = computed(() => props.disabled || field.disabled())
+const tone = computed(() => (off.value ? FIELD_TONE.default! : (FIELD_TONE[state.value] ?? FIELD_TONE.default!)))
 const hexId = computed(() => field.id() ?? `${uid}-hex`)
 const errorId = `${uid}-error`
 const contrastId = `${uid}-contrast`
@@ -135,14 +139,14 @@ const describedby = computed(() => field.describedBy(attrs['aria-describedby'], 
 </script>
 
 <template>
-  <div class="i-color-input flex min-w-0 flex-col gap-2" :data-size="sizeName" :data-disabled="disabled ? 'true' : undefined" v-bind="{ ...attrs, 'aria-describedby': undefined }">
+  <div class="i-color-input flex min-w-0 flex-col gap-2 pointer-coarse:text-base" :data-size="sizeName" :data-disabled="off ? 'true' : undefined" v-bind="{ ...attrs, 'aria-describedby': undefined }">
     <div class="flex items-stretch gap-2">
       <input
         type="color"
         class="shrink-0 cursor-pointer appearance-none overflow-hidden border-0 bg-transparent p-0 inset-ring inset-ring-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50 [&::-moz-color-swatch]:border-0 [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0"
         :class="[dims.swatch, FIELD_RADIUS[sizeName]]"
         :value="value || '#000000'"
-        :disabled="disabled"
+        :disabled="off"
         :aria-label="config.t('ispa.color-input.choose', 'Choose a color')"
         data-part="swatch"
         @input="onSwatchInput"
@@ -150,7 +154,7 @@ const describedby = computed(() => field.describedBy(attrs['aria-describedby'], 
       />
       <span
         class="flex min-w-0 flex-1 items-center"
-        :class="[FIELD_BOX, FIELD_TEXT[sizeName], dims.box, dims.pad, FIELD_RADIUS[sizeName], tone, disabled ? FIELD_DISABLED : null]"
+        :class="[FIELD_BOX, FIELD_TEXT[sizeName], dims.box, dims.pad, FIELD_RADIUS[sizeName], tone, off ? FIELD_DISABLED : null]"
         data-part="field"
         data-focus-ring
       >
@@ -166,7 +170,7 @@ const describedby = computed(() => field.describedBy(attrs['aria-describedby'], 
           spellcheck="false"
           :name="name || undefined"
           :placeholder="placeholder || undefined"
-          :disabled="disabled"
+          :disabled="off"
           :aria-label="config.t('ispa.color-input.hex', 'Hex color code')"
           :aria-invalid="invalid || state === 'error' ? 'true' : undefined"
           :aria-describedby="describedby"
@@ -188,7 +192,7 @@ const describedby = computed(() => field.describedBy(attrs['aria-describedby'], 
         :aria-checked="hex === value ? 'true' : 'false'"
         :aria-label="hex"
         :tabindex="index === stop ? 0 : -1"
-        :disabled="disabled"
+        :disabled="off"
         data-part="preset"
         @click="setValue(hex, true)"
         @keydown="onPresetKey($event, index)"

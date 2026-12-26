@@ -23,7 +23,7 @@ states: [closed, open, hover, focus, disabled, error, warning]
 keyboard:
   - { keys: [ArrowDown], action: 'in the field: open the panel and move into it, to the chosen day or the first enabled one' }
   - { keys: [Enter], action: 'in the field: commit the typed text, or open the panel' }
-  - { keys: [Escape], action: 'close the panel, keep the value and return to the field' }
+  - { keys: [Escape], action: 'close the panel, drop the draft and return to the field' }
   - { keys: [Tab, Shift+Tab], action: 'in the field: close the panel and move on. In the panel: go to the next or previous stop (each column, Now, OK); past the last or the first one the panel closes and the focus goes on from the field' }
   - { keys: [ArrowUp, ArrowDown], action: 'in a column: move to the previous or next option', wraps: false }
   - { keys: [ArrowLeft, ArrowRight], action: 'move to the previous or next column' }
@@ -49,6 +49,8 @@ strings:
   ispa.timepicker.period: AM or PM
   ispa.timepicker.now: Now
   ispa.datepicker.ok: OK
+  ispa.timepicker.panel: Time
+  ispa.timepicker.invalid: 'Use the format {format}'
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 ---
@@ -58,12 +60,21 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 The columns that show come from `format`: `HH:mm` has hours and minutes, `HH:mm:ss`
 adds seconds, and `use12Hours` (or an `A` or `a` token) adds an AM and PM column.
 
+## Draft, commit and cancel
+
+The panel works on a draft: nothing is emitted while the choice is being made.
+
+- **Commit.** Without an **OK** button, the click that completes the choice (a day, or the second day of a range) commits and closes. With an **OK** button, **OK** commits, and so does Enter in the field with a valid typed value. A preset is a complete choice and commits at once. A range commits once, with both ends.
+- **Cancel.** Escape and a press outside close the panel and drop the draft and the typed text; the field shows the committed value again, and Escape returns the focus to the field.
+- **Leaving.** Tab out of the control, or leaving its field, commits a complete and valid draft. Moving between the two fields of a range keeps the draft.
+- **Clear** commits an empty value at once. `change` fires once for each commit and never for a cancelled draft.
+
 ## Value
 
 - A dayjs value comes back as dayjs, a string with `valueFormat` as a string (`'18:30'`), a `Date` as a `Date`. With no
   value, `valueFormat` set gives a string and otherwise a dayjs value of today at that time.
 - A string value with no `valueFormat` is read and written with `format`.
-- Choosing in a column changes the draft; **OK** commits it and closes the panel. **Now** sets the current time.
+- Choosing in a column changes the draft; **OK** commits it and closes the panel. **Now** sets the current time, moved back to the steps.
 - `hourStep`, `minuteStep` and `secondStep` hide the options between the steps.
 
 ## Keyboard
@@ -71,12 +82,11 @@ adds seconds, and `use12Hours` (or an `A` or `a` token) adds an AM and PM column
 The field moves into the columns with ArrowDown; ArrowLeft and ArrowRight change column and the arrows up and down move inside it.
 Tab and Shift+Tab go from column to column and on to **Now** and **OK**, so a time can be committed with the keyboard only; Tab past the last
 stop closes the panel and goes on from the field. A value between the steps selects nothing in its column, and the first option is the stop.
-Escape closes the panel, drops the draft and returns to the field.
 
 ## Typing
 
-Enter or leaving the field reads the text with `format`; text that does not fit or a time that does not exist (`10:75`) goes back to the
-value. Text typed while the panel is open is read the same way when Tab or a press outside closes the panel; Escape does not commit it.
+Enter or leaving the field reads the text with `format`; text that does not fit or a time that does not exist (`10:75`) stays in the field,
+marked invalid, with `ispa.timepicker.invalid` under it. Text typed while the panel is open is read the same way when Tab closes the panel.
 
 ## Expressive
 

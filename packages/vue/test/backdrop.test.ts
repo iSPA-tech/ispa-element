@@ -75,4 +75,8 @@ describe('IBackdrop', () => {
     expect(cls(w, 'layer')).toContain('ellipse_at_center')
     expect(cls(w, 'pattern')).toContain('--color-border')
   })
+
+  it('keeps the centre clear by default, where the text is', () => {
+    expect(cls(mountIt(), 'layer')).toContain('transparent_25%,#000_80%')
+  })
 })

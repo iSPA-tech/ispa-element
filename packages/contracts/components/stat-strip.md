@@ -26,7 +26,8 @@ outer ones. Tiles inside drop their own border and radius.
 
 ## Columns
 
-`cols` is the number of columns at the widest breakpoint. Match it to the number of tiles so no empty cell shows.
+`cols` is the most columns at the widest breakpoint. With fewer tiles there are as many columns as tiles (two at
+least), so no empty cell shows.
 An unknown value behaves as 6.
 
 | `cols` | Phone | From `sm` | From `lg` | From `xl` |

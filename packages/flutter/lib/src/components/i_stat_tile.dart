@@ -111,7 +111,7 @@ class IStatTile extends StatelessWidget {
     final percent = meter != null && meter!.isFinite ? (meter!.clamp(0, 100) / 100).toDouble() : null;
 
     Widget figure(BuildContext context, String text) {
-      final (:main, :unit) = splitStatUnit(text);
+      final (:main, :unit, before: _) = splitStatUnit(text);
       // A long figure in a narrow cell gets smaller, it does not break.
       return FittedBox(
         fit: BoxFit.scaleDown,

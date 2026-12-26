@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
-import { goToHeading, observeHeadings, prefersReducedMotion, scrollChipIntoStrip } from '@ispa-tech/element-core'
+import { goToHeading, observeHeadings, prefersReducedMotion, scrollChipIntoStrip, STRIP_FADE, watchStripFade } from '@ispa-tech/element-core'
 import { useIspaConfig } from '../config'
 
 defineOptions({ name: 'IToc' })
@@ -48,6 +48,20 @@ function watchHeadings() {
   stop = list.value.length ? observeHeadings(list.value.map((item) => item.id), set) : null
 }
 onMounted(watchHeadings)
+// The row has no scrollbar: the fade says there is more.
+let fade: ReturnType<typeof watchStripFade> | null = null
+watch(
+  [strip, list],
+  ([row], [before]) => {
+    if (row !== before) {
+      fade?.stop()
+      fade = row ? watchStripFade(row) : null
+    }
+    fade?.update()
+  },
+  { flush: 'post' },
+)
+onBeforeUnmount(() => fade?.stop())
 watch(() => list.value.map((item) => item.id).join('\n'), watchHeadings)
 watch(
   () => props.modelValue,
@@ -73,14 +87,14 @@ function go(event: MouseEvent, id: string) {
 </script>
 
 <template>
-  <nav v-if="list.length" class="i-toc text-sm" :class="chips && sticky ? 'sticky top-0 z-10 border-b border-border bg-surface py-2' : undefined" :aria-label="name" :data-layout="layout === 'chips' ? 'chips' : undefined">
-    <div v-if="chips" ref="strip" data-part="list" class="relative overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      <ol class="m-0 flex list-none gap-2 p-0">
+  <nav v-if="list.length" class="i-toc text-sm" :class="chips && sticky ? 'sticky top-[calc(var(--ispa-banner-top,0px)+var(--ispa-header-offset,0px))] z-(--z-sticky) border-b border-border bg-surface py-2' : undefined" :aria-label="name" :data-layout="layout === 'chips' ? 'chips' : undefined">
+    <div v-if="chips" ref="strip" data-part="list" class="relative overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" :class="STRIP_FADE">
+      <ol class="m-0 flex list-none gap-2 p-0 sm:pointer-fine:flex-wrap">
         <li v-for="item in list" :key="item.id" class="shrink-0">
           <a
             :href="`#${item.id}`"
             data-part="link"
-            class="inline-flex items-center rounded-full px-3 py-1.5 whitespace-nowrap text-ink-muted inset-ring inset-ring-border hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus aria-[current=location]:bg-primary-soft aria-[current=location]:font-medium aria-[current=location]:text-primary-ink aria-[current=location]:inset-ring-primary transition-none expressive:transition-colors expressive:duration-fast"
+            class="inline-flex items-center rounded-full px-3 py-1.5 whitespace-nowrap text-ink-muted inset-ring inset-ring-border hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus aria-[current=location]:bg-primary-soft aria-[current=location]:font-medium aria-[current=location]:text-primary-ink aria-[current=location]:inset-ring-primary-mark transition-none expressive:transition-colors expressive:duration-fast"
             :aria-current="active === item.id ? 'location' : undefined"
             @click="go($event, item.id)"
           >{{ item.label }}</a>
@@ -95,7 +109,7 @@ function go(event: MouseEvent, id: string) {
       :aria-controls="listId"
       @click="open = !open"
     >
-      {{ config.t('ispa.toc.toggle', 'Show contents') }}
+      {{ name }}
       <svg class="size-4 transition-transform" :class="open ? 'rotate-180' : ''" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 011.06 0L10 11.94l3.72-3.72a.75.75 0 111.06 1.06l-4.25 4.25a.75.75 0 01-1.06 0L5.22 9.28a.75.75 0 010-1.06z" clip-rule="evenodd" /></svg>
     </button>
     <div :id="listId" data-part="list" class="mt-3 lg:mt-0" :class="open ? 'block' : 'hidden lg:block'">
@@ -105,7 +119,7 @@ function go(event: MouseEvent, id: string) {
           <a
             :href="`#${item.id}`"
             data-part="link"
-            class="-ml-px block border-l-2 border-transparent py-1 text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-[current=location]:border-primary aria-[current=location]:font-medium aria-[current=location]:text-ink expressive:transition-colors expressive:duration-fast"
+            class="-ml-px block border-l-2 border-transparent py-1 text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-[current=location]:border-primary-mark aria-[current=location]:font-medium aria-[current=location]:text-ink expressive:transition-colors expressive:duration-fast"
             :class="item.level === 3 ? 'pl-6' : 'pl-3'"
             :aria-current="active === item.id ? 'location' : undefined"
             @click="go($event, item.id)"

@@ -40,4 +40,4 @@ For a description, a review or a biography that can be long. Put plain text in t
   height until the script has measured, so the button appears without moving the text below it. Without JavaScript the
   Blade view shows the whole text, because it never has a button to open it with.
 - The height jumps; it is not animated.
-- Keep links and buttons out of the text: while it is cut, a link on a hidden line is still in the tab order.
+- While the text is cut, a link on a hidden line is still in the tab order: in Vue, focus on it opens the text.

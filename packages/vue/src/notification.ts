@@ -10,7 +10,7 @@ export type NotificationConfig = {
   /** The title. */
   message: ToastContent
   description?: ToastContent
-  /** Seconds on screen, default 4.5; 0 or null keeps the notification until it is closed. */
+  /** Seconds on screen, default 4.5 (an error stays); 0 or null keeps the notification until it is closed. */
   duration?: number | null
   /** A second call with the same key replaces the notification in place. */
   key?: string
@@ -18,6 +18,8 @@ export type NotificationConfig = {
   /** An action under the description. */
   btn?: ToastContent | (() => VNode)
   onClose?: () => void
+  /** `false` keeps a repeated notification as its own instead of counting it on the first. */
+  merge?: boolean
 }
 export type NotificationMethod = (config: NotificationConfig) => void
 export type NotificationApi = {
@@ -42,6 +44,14 @@ export type NotificationContent = {
 }
 
 const DEFAULT_DURATION = 4.5
+/** Notifications on screen at once, from 640px up and below it. */
+export const NOTIFICATION_MAX = 5
+export const NOTIFICATION_MAX_NARROW = 3
+
+// Only plain text is compared; one with an action stands for its own task.
+function mergeKeyOf(type: NotificationType, { message, description = '', btn, merge }: NotificationConfig) {
+  return merge !== false && !btn && typeof message === 'string' && typeof description === 'string' ? JSON.stringify([type, message, description]) : undefined
+}
 // One queue per page, on globalThis under a registered symbol: it survives hot module replacement and is shared
 // if the package is ever loaded twice (see toast.ts).
 const QUEUE = Symbol.for('ispa-element.notification-queue')
@@ -49,7 +59,7 @@ const QUEUE = Symbol.for('ispa-element.notification-queue')
 /** The page's notification queue. `i-notification` subscribes to it; `notification` pushes to it. */
 export function notificationQueue(): ToastQueue<NotificationContent> {
   const store = globalThis as { [QUEUE]?: ToastQueue<NotificationContent> }
-  return (store[QUEUE] ??= createToastQueue<NotificationContent>({ max: 8 }))
+  return (store[QUEUE] ??= createToastQueue<NotificationContent>({ max: NOTIFICATION_MAX, wait: true }))
 }
 
 const open =
@@ -59,8 +69,9 @@ const open =
       content: { type, title: config.message, description: config.description, placement: config.placement ?? 'topRight', btn: config.btn },
       // The queue's own variant only decides how the host announces it.
       variant: type === 'default' ? 'info' : type,
-      duration: config.duration === null ? 0 : (config.duration ?? DEFAULT_DURATION),
+      duration: config.duration === null ? 0 : (config.duration ?? (type === 'danger' ? 0 : DEFAULT_DURATION)),
       key: config.key,
+      mergeKey: mergeKeyOf(type, config),
       onClose: config.onClose,
     })
   }

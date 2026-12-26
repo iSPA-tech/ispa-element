@@ -29,6 +29,9 @@ const props = defineProps({
 })
 
 const config = useIspaConfig()
+// A shade at the right edge while there is more to scroll to: the cover scrolls with the code and hides it at the end.
+const END_CUE =
+  'bg-no-repeat bg-[linear-gradient(to_left,var(--color-surface-sunken)_50%,transparent),linear-gradient(to_left,color-mix(in_srgb,var(--color-ink)_14%,transparent),transparent)] bg-[length:2.5rem_100%,1rem_100%] bg-[position:right,right] [background-attachment:local,scroll]'
 const uid = useId()
 const self = {}
 const chosen = ref(0)
@@ -78,7 +81,7 @@ onBeforeUnmount(() => stop?.())
 
 <template>
   <div class="i-code-block overflow-hidden rounded-lg border border-border bg-surface-sunken text-sm">
-    <div v-if="header" class="flex items-center gap-2 border-b border-border px-2" data-part="header">
+    <div v-if="header" class="flex items-center gap-2 border-b border-border ps-1 pe-2" data-part="header">
       <div v-if="tabbed" ref="bar" role="tablist" aria-orientation="horizontal" :aria-label="barName" class="flex min-w-0 flex-1 overflow-x-auto" data-part="tablist">
         <button
           v-for="(item, index) in items"
@@ -95,7 +98,7 @@ onBeforeUnmount(() => stop?.())
           @keydown="onKeydown($event, index)"
         >{{ item.label }}</button>
       </div>
-      <span v-else-if="language" class="min-w-0 flex-1 truncate px-1 py-2.5 text-xs font-medium text-ink-muted" data-part="language">{{ language }}</span>
+      <span v-else-if="language" class="min-w-0 flex-1 truncate ps-3 pe-1 py-2.5 text-xs font-medium text-ink-muted" data-part="language">{{ language }}</span>
       <span v-else class="flex-1" />
       <ICopyButton v-if="copy" variant="ghost" size="xs" :value="shown" class="shrink-0" />
     </div>
@@ -114,7 +117,7 @@ onBeforeUnmount(() => stop?.())
       >
         <pre
           class="m-0 p-4 font-mono text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
-          :class="wrap ? 'whitespace-pre-wrap break-words' : 'overflow-x-auto whitespace-pre'"
+          :class="wrap ? 'whitespace-pre-wrap break-words' : ['overflow-x-auto whitespace-pre', END_CUE]"
           tabindex="0"
         ><code data-part="code"><slot :name="`panel-${index}`">{{ panel.code }}</slot></code></pre>
       </div>

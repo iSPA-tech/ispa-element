@@ -8,16 +8,17 @@
 @props([
     'modelValue' => null,
     'options' => [],
-    'size' => 'md',
+    'size' => 'base',
     'ariaLabel' => '',
 ])
 @php
-    // The track padding plus the option height give the footprint: 28px sm and 36px md, as the buttons beside it.
+    // The track padding plus the option height give the footprint: 28px sm, 32px base (the default) and 36px md, as the buttons beside it.
     $sizes = [
         'sm' => ['track' => 'p-0.5', 'indicator' => 'inset-y-0.5', 'option' => 'h-6 px-2.5 text-xs'],
+        'base' => ['track' => 'p-1', 'indicator' => 'inset-y-1', 'option' => 'h-6 px-3 text-sm'],
         'md' => ['track' => 'p-1', 'indicator' => 'inset-y-1', 'option' => 'h-7 px-3 text-sm'],
     ];
-    $sizeClass = $sizes[$size] ?? $sizes['md'];
+    $sizeClass = $sizes[$size] ?? $sizes['base'];
     $options = array_values(array_map(fn ($option) => [
         'label' => (string) data_get($option, 'label', ''),
         'value' => data_get($option, 'value'),

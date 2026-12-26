@@ -9,7 +9,7 @@ const size = (control: string, track: string, knob: string): RecipeStyle => ({ p
 const ON: Record<string, [track: string, icon: string]> = {
   '': ['bg-success', 'text-success'],
   secondary: ['bg-ink-faint', 'text-base-500'],
-  primary: ['bg-primary', 'text-primary'],
+  primary: ['bg-primary-mark', 'text-primary-mark'],
   success: ['bg-success', 'text-success'],
   warning: ['bg-warning', 'text-warning'],
   danger: ['bg-danger', 'text-danger'],
@@ -57,7 +57,7 @@ export const switchRecipe: Recipe = {
     tone: {
       default: tone('bg-border-strong', 'text-base-500'),
       secondary: tone('bg-ink-faint', 'text-base-500'),
-      primary: tone('bg-primary', 'text-primary'),
+      primary: tone('bg-primary-mark', 'text-primary-mark'),
       success: tone('bg-success', 'text-success'),
       warning: tone('bg-warning', 'text-warning'),
       danger: tone('bg-danger', 'text-danger'),

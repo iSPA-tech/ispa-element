@@ -31,14 +31,12 @@ describe('IReadingProgress', () => {
     const w = mountIt()
     expect(w.attributes('aria-hidden')).toBe('true')
     expect(w.classes()).toContain('fixed')
-    expect(w.classes()).toContain('top-0')
-    expect(w.classes()).not.toContain('bottom-0')
+    expect(w.classes()).toContain('top-[var(--ispa-banner-top,0px)]')
   })
 
   it('bottom position fixes it to the bottom', () => {
     const w = mountIt({ position: 'bottom' })
-    expect(w.classes()).toContain('bottom-0')
-    expect(w.classes()).not.toContain('top-0')
+    expect(w.classes()).toContain('bottom-[var(--ispa-banner-bottom,0px)]')
   })
 
   it('fills with the page progress', async () => {
@@ -81,9 +79,9 @@ describe('IReadingProgress', () => {
   })
 
   it('takes the colour, and falls back to primary for an unknown one', () => {
-    expect(mountIt().get('[data-part="bar"]').classes()).toContain('bg-primary')
-    expect(mountIt({ color: 'success' }).get('[data-part="bar"]').classes()).toContain('bg-success')
-    expect(mountIt({ color: 'pink' }).get('[data-part="bar"]').classes()).toContain('bg-primary')
+    expect(mountIt().get('[data-part="bar"]').classes()).toContain('bg-primary-mark')
+    expect(mountIt({ color: 'success' }).get('[data-part="bar"]').classes()).toContain('bg-success-mark')
+    expect(mountIt({ color: 'pink' }).get('[data-part="bar"]').classes()).toContain('bg-primary-mark')
   })
 
   it('matches its contract', () => {

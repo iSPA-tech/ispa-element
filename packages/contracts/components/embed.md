@@ -1,7 +1,7 @@
 ---
 id: embed
 status: beta
-summary: A video, a map or any page in a frame that keeps its box, with a poster and one button first for a video or a map, so nothing of a third party loads before the visitor asks.
+summary: A video, a map or any page in a frame that keeps its box, with a poster and one button first for a video or a map, so nothing of a third party loads before the visitor asks (unless the page sets a remote poster or youtubePoster).
 anatomy: [root, box, facade, poster, play-icon, frame, map-link]
 api:
   props:
@@ -11,6 +11,7 @@ api:
     height: { type: number, default: 360 }
     facade: { type: boolean }
     poster: { type: string, default: '' }
+    youtubePoster: { type: boolean, default: false }
   slots: []
   events: []
 states: [facade, loaded]
@@ -54,8 +55,9 @@ and with a facade it is not created until the visitor presses the button.
   box, moves the focus into the frame and, for a video, asks the player to start. The button is a link to the original
   address, so without JavaScript the content still opens.
 - Without a facade the frame is written at once with `loading="lazy"`.
-- `poster`: an image address. A YouTube video has one by default (`i.ytimg.com`, a plain image with no script or cookie);
-  a map and any page with no poster show a neutral panel.
+- `poster`: an image address. Without one the facade is a neutral panel. `youtubePoster` shows a YouTube video's own
+  picture instead (`i.ytimg.com`, a plain image with no script or cookie, but still a request to Google).
+- The button shows a play icon for a video and an open icon for any other page.
 - The frame always has `title`, `allowfullscreen` and `referrerpolicy="strict-origin-when-cross-origin"`.
 - A map shows a link, `ispa.embed.open-map`, under the box when its address has a `q` parameter.
 

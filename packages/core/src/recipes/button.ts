@@ -3,12 +3,12 @@ import type { Recipe, RecipeStyle } from './types.ts'
 // The class tables of a button. The Vue button builds its class list from them, and the recipe below composes them for the compiled CSS.
 
 export const BUTTON_SIZE = {
-  xs: 'px-2 py-1 text-xs',
-  sm: 'px-2.5 py-1.5 text-xs',
-  // 32px, the height of a `base` input (the middle size of 0.x). The others get their height from the padding.
-  base: 'h-8 px-3 text-sm',
-  md: 'px-3 py-2 text-sm',
-  lg: 'px-3.5 py-2.5 text-sm',
+  // The height of a field of the same size, from the same tokens: 24, 28 (compact), 32 (the default), 36 and 40px.
+  xs: 'h-(--control-h-xs) px-2 text-xs',
+  sm: 'h-(--control-h-sm) px-2.5 text-xs',
+  base: 'h-(--control-h) px-3 text-sm',
+  md: 'h-(--control-h-md) px-3 text-sm',
+  lg: 'h-(--control-h-lg) px-3.5 text-base',
 }
 
 // `link` is text in the brand colour, `text` the full text colour with a soft fill on hover, `ghost` the muted one. `dashed` is a neutral
@@ -28,7 +28,7 @@ export const BUTTON_LOOK = {
 
 /** A destructive action, in the style of the look it is on. */
 export const BUTTON_LOOK_DANGER = {
-  primary: 'bg-danger text-white hover:opacity-90 inset-ring-transparent',
+  primary: 'bg-danger text-white hover:bg-danger-hover inset-ring-transparent',
   neutral: 'bg-surface text-danger-ink inset-ring-danger hover:bg-danger-soft',
   dashed: 'bg-surface text-danger-ink inset-ring-transparent outline-1 -outline-offset-1 outline-dashed outline-danger hover:bg-danger-soft',
   ghost: 'bg-transparent text-danger-ink hover:bg-danger-soft inset-ring-transparent',
@@ -50,9 +50,11 @@ export const BUTTON_LOOK_OFF = {
   'tone-info': 'bg-info-soft text-info-ink inset-ring-transparent',
 }
 
-export const BUTTON_DISABLED = 'pointer-events-none select-none opacity-40 cursor-not-allowed!'
+export const BUTTON_DISABLED = 'pointer-events-none select-none opacity-50 cursor-not-allowed!'
 // Without `pointer-events-none`, so a tooltip on it still opens.
-export const BUTTON_BUSY = 'select-none opacity-40 cursor-not-allowed!'
+export const BUTTON_BUSY = 'select-none cursor-not-allowed!'
+/** A look without what answers the pointer, for a busy button: it keeps its colour, the spinner says it is busy. */
+export const withoutHover = (look: string) => look.split(' ').filter((utility) => !/(?:hover|active):/.test(utility)).join(' ')
 // The expressive layer: a press and a 1px lift on enabled buttons that are not a link or text, a soft shadow on filled ones.
 export const BUTTON_PRESS = 'expressive:active:scale-[.97] expressive:active:duration-120 expressive:hover:-translate-y-px'
 export const BUTTON_DEPTH = 'depth:shadow-soft depth:hover:shadow-lift'
@@ -94,7 +96,7 @@ export const buttonRecipe: Recipe = {
     look: looks,
     size: { ...BUTTON_SIZE, md: { root: BUTTON_SIZE.md, parts: { spinner: 'size-4' } }, lg: { root: BUTTON_SIZE.lg, parts: { spinner: 'size-4' } } } satisfies Record<string, RecipeStyle>,
   },
-  defaults: { look: 'default', size: 'sm' },
+  defaults: { look: 'default', size: 'base' },
   flags: { square: 'rounded-none', round: 'rounded-full', block: 'w-full' },
   states: [
     { selector: ':any-link', styles: Object.fromEntries(Object.entries(looks).map(([name, look]) => [name, linkText(look)])) },
@@ -103,6 +105,6 @@ export const buttonRecipe: Recipe = {
       selector: ':is(:disabled, [aria-disabled="true"]):not([aria-busy="true"])',
       styles: off((look) => compose(BUTTON_LOOK_OFF[look === 'primary' ? 'neutral' : look], BUTTON_DISABLED)),
     },
-    { selector: '[aria-busy="true"]', styles: off((look) => compose(BUTTON_LOOK_OFF[look], BUTTON_BUSY)) },
+    { selector: '[aria-busy="true"]', styles: Object.fromEntries(Object.entries(looks).map(([name, look]) => [name, compose(withoutHover(look), BUTTON_BUSY)])) },
   ],
 }

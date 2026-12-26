@@ -52,13 +52,17 @@ notice is only as compliant as the copy and the buttons you put in it.
 - `storageKey` remembers the choice in `localStorage`; empty means nothing is stored. `dismissFor` is the number of
   days to stay away (0 remembers for a year). Storage that is blocked or full is ignored and the banner simply shows
   again on the next visit.
-- `dismissible` adds a close button. The `actions` slot is for the site's own buttons; in Vue it receives
+- `dismissible` adds a close button. A `consent` notice has none unless the page sets `dismissible` itself. The `actions` slot is for the site's own buttons; in Vue it receives
   `close()`, in Blade the markup can call `close()`.
 - `announcement` is a labelled region. `consent` and `popup` are non-modal dialogs: they never trap or steal focus.
   Escape closes an announcement or a popup when the focus is inside it. Elsewhere on the page the key is for something
   else (a dialog, a list) and must not store a dismissal. It does not close a consent notice, because the visitor must choose with
   the buttons.
 - `modelValue` is whether it is open (`v-model`). In Blade `:model-value="false"` keeps it closed.
+
+While it shows, its height is set on the root element (`--ispa-banner-top` or `--ispa-banner-bottom`), so the other
+fixed and sticky elements of that edge stack after it. When it closes with the focus inside, the focus goes back to
+where it came from.
 
 ## Rotating messages
 

@@ -6,7 +6,7 @@
   Docs: https://element.ispa.tech/components/tabs
 -->
 <script lang="ts">
-import { createRotator, moveIndicator, panelIndexOf, prefersReducedMotion, rovingKeys, type IndicatorBox, type Rotator } from '@ispa-tech/element-core'
+import { createRotator, moveIndicator, panelIndexOf, prefersReducedMotion, rovingKeys, scrollChipIntoStrip, STRIP_FADE, watchStripFade, type IndicatorBox, type Rotator } from '@ispa-tech/element-core'
 import { defineComponent, h, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, useId, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { useExpressiveMotion } from '../composables/expressive'
@@ -18,12 +18,12 @@ type Key = string | number
 // Literal class names so the Tailwind scanner finds them. A tab is 12px above and below the label
 // (16px large, 8px small) with 32px between tabs.
 const SIZES: Record<string, string> = { xs: 'py-2 text-sm', base: 'py-3 text-sm', lg: 'py-4 text-base' }
-const TAB = 'relative inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap transition-colors duration-fast ease-standard motion-reduce:transition-none'
+const TAB = 'relative inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap transition-colors duration-fast ease-standard motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus'
 const LINE_TAB = 'border-0 bg-transparent after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-transparent'
-const LINE_TONE = 'text-ink hover:text-primary-ink aria-selected:text-primary-ink aria-selected:after:bg-primary'
+const LINE_TONE = 'text-ink hover:text-primary-ink aria-selected:text-primary-ink aria-selected:after:bg-primary-mark'
 // With the expressive layer on, the sliding indicator draws the line under the chosen tab instead of the tab itself.
 const LINE_TONE_SLIDING = 'text-ink hover:text-primary-ink aria-selected:text-primary-ink'
-const INDICATOR = 'pointer-events-none absolute bottom-0 left-0 h-0.5 w-(--w) origin-left translate-x-(--x) scale-x-(--sx) bg-primary data-ready:transition-[translate,scale] duration-base ease-selection'
+const INDICATOR = 'pointer-events-none absolute bottom-0 left-0 h-0.5 w-(--w) origin-left translate-x-(--x) scale-x-(--sx) bg-primary-mark data-ready:transition-[translate,scale] duration-base ease-selection'
 const CARD_TAB = 'rounded-t-lg border border-border bg-surface-sunken px-4 py-2 text-sm text-ink hover:text-primary-ink aria-selected:border-b-surface aria-selected:bg-surface aria-selected:text-primary-ink'
 // Autoplay: the timer bar sits on the 2px line under the chosen tab; the button is outside the tab bar, which holds only tabs.
 const TIMER = 'pointer-events-none absolute bottom-0 left-0 h-0.5 w-full origin-left animate-tab-timer bg-primary-ink'
@@ -87,9 +87,31 @@ export default defineComponent({
       }
       last = next
     }
-    onMounted(place)
-    onUpdated(place)
-    onBeforeUnmount(() => cancelAnimationFrame(frame))
+    // A bar wider than its place fades at the cut side, and a tab chosen from outside is brought into view. Only a
+    // change of the choice scrolls, so the person's own scrolling is left alone.
+    let fade: ReturnType<typeof watchStripFade> | null = null
+    let faded: HTMLElement | null = null
+    let revealed = -1
+    function reveal() {
+      if (list !== faded) {
+        fade?.stop()
+        faded = list
+        revealed = -1
+        fade = list ? watchStripFade(list) : null
+      }
+      fade?.update()
+      if (activePosition === revealed || !list) return
+      const tab = list.querySelectorAll<HTMLElement>('[role="tab"]')[activePosition]
+      if (!tab) return
+      revealed = activePosition
+      scrollChipIntoStrip(list, tab, 'auto')
+    }
+    onMounted(() => (place(), reveal()))
+    onUpdated(() => (place(), reveal()))
+    onBeforeUnmount(() => {
+      cancelAnimationFrame(frame)
+      fade?.stop()
+    })
 
     const text = (key: Key) => String(key)
 
@@ -269,7 +291,7 @@ export default defineComponent({
           'aria-label': label,
           'aria-labelledby': labelledby,
           // `relative` is always on: the indicator is measured against the bar, and a frame without it would measure against a far ancestor.
-          class: [playing ? 'relative flex min-w-0 flex-1 overflow-x-auto' : 'relative mb-4 flex overflow-x-auto border-b border-border', card ? 'gap-0.5' : 'gap-8'],
+          class: [playing ? 'relative flex min-w-0 flex-1 overflow-x-auto' : 'relative mb-4 flex overflow-x-auto border-b border-border', card ? 'gap-0.5' : 'gap-8', STRIP_FADE],
           'data-part': 'tablist',
           onKeydown: playing ? stopForGood : undefined,
           onFocusout: (event: FocusEvent) => {

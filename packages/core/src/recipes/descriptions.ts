@@ -8,14 +8,17 @@ export const descriptionsRecipe: Recipe = {
   root: 'overflow-x-auto text-sm text-ink',
   parts: {
     table: { base: 'w-full', reset: 'table' },
+    // Without borders Vue draws a `dl` grid instead of the table.
+    list: { base: 'm-0 grid' },
     row: { base: '' },
     // With borders: a header cell and a value cell. Without: one cell with the pair in it.
-    head: { base: 'border-e border-border bg-surface-sunken text-start font-normal text-ink', reset: 'cell' },
-    cell: { base: 'border-e border-border break-words last:border-e-0', reset: 'cell' },
+    // A label column is as wide as its labels, so a short value is not stranded far from them.
+    head: { base: 'w-1/3 border-e border-border bg-surface-sunken text-start font-normal text-ink-muted sm:w-px sm:whitespace-nowrap', reset: 'cell' },
+    cell: { base: 'border-e border-border font-medium break-words last:border-e-0', reset: 'cell' },
     item: { base: 'align-top', reset: 'cell' },
     pair: { base: 'flex' },
-    label: { base: "shrink-0 text-ink after:relative after:ms-0.5 after:me-2 after:content-[':']" },
-    value: { base: 'min-w-0 flex-1 break-words' },
+    label: { base: 'me-3 shrink-0 text-ink-muted' },
+    value: { base: 'm-0 min-w-0 flex-1 font-medium break-words' },
   },
   variants: {
     frame: {

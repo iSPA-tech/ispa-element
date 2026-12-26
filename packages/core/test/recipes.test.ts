@@ -29,7 +29,7 @@ describe('timelineItemRecipe', () => {
 
   it('has no colour with `false`, and the progress colours only with the flag', () => {
     expect(dot({ color: false }).filter((c) => c.includes('bg-'))).toEqual([])
-    expect(dot({ color: false, progress: true })).toEqual(expect.arrayContaining(['bg-base-300', '[[data-state=lit]>&]:bg-primary']))
+    expect(dot({ color: false, progress: true })).toEqual(expect.arrayContaining(['bg-base-300', '[[data-state=lit]>&]:bg-primary-mark']))
     expect(dot({ color: 'blue' }).join(' ')).not.toContain('data-state')
   })
 

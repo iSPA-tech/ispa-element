@@ -8,21 +8,29 @@ export type StatFormat = {
   currency: string
 }
 
+/** The one compact rule of the tile, `count` and `statistic`: a number is shortened from one million up, to one decimal. */
+export function compactNumber(n: number): Intl.NumberFormatOptions {
+  return Math.abs(n) >= 1_000_000 ? { notation: 'compact', minimumFractionDigits: 0, maximumFractionDigits: 1 } : {}
+}
+
 /** Text of a number; `compact` shortens a number from one million up. */
 export function formatStat(n: number, { locale, format, fractionDigits, currency }: StatFormat, compact: boolean): string {
   if (format === 'percent') return new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(n) + '%'
-  const options: Intl.NumberFormatOptions =
-    compact && Math.abs(n) >= 1_000_000
-      ? { notation: 'compact', maximumFractionDigits: 1 }
-      : { maximumFractionDigits: format === 'number' ? fractionDigits : 0 }
+  const short = compact ? compactNumber(n) : {}
+  const options: Intl.NumberFormatOptions = short.notation ? short : { maximumFractionDigits: format === 'number' ? fractionDigits : 0 }
   return new Intl.NumberFormat(locale, format === 'currency' ? { style: 'currency', currency, ...options } : options).format(n)
 }
 
-/** A formatted value split into the figure and its unit (currency symbol or %), which is drawn muted. */
-export function splitStatUnit(text: string): { main: string; unit: string } {
-  const match = text.match(/^(.*?)\s*(₫|%|VND|đ)$/u) || text.match(/^(₫|\$|€)\s*(.*)$/u)
-  if (!match) return { main: text, unit: '' }
-  return /^(₫|\$|€)$/u.test(match[1]!) ? { main: match[2]!, unit: match[1]! } : { main: match[1]!, unit: match[2]! }
+/**
+ * A formatted value split into the figure and its unit (currency symbol or %), which is drawn muted.
+ * `before` says the locale writes the unit in front of the figure, so it is drawn there.
+ */
+export function splitStatUnit(text: string): { main: string; unit: string; before: boolean } {
+  const after = text.match(/^(.*?)\s*(₫|\$|€|%|VND|đ)$/u)
+  if (after) return { main: after[1]!, unit: after[2]!, before: false }
+  const front = text.match(/^(-?)(₫|\$|€)\s*(.*)$/u)
+  if (front) return { main: front[1]! + front[3]!, unit: front[2]!, before: true }
+  return { main: text, unit: '', before: false }
 }
 
 /** The change in percent: `delta`, else derived from `previous` when that is above 0, else null. */

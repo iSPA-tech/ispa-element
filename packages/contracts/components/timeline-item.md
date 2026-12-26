@@ -6,6 +6,8 @@ anatomy: [root, dot, line, line-fill, content]
 api:
   props:
     color: { type: string, default: blue }
+    label: { type: string, default: '' }
+    icon: { type: string, default: '' }
   slots: [default]
   events: []
 states: [idle, lit]
@@ -16,7 +18,7 @@ aria:
 motion: []
 footprint: { width: fluid, min_width: 'the dot and 24px of space for the line' }
 strings: {}
-depends_on: []
+depends_on: [icon]
 gate: [light, dark, 375px, reduced-motion, axe, no-console-errors]
 ---
 

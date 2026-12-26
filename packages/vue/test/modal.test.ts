@@ -264,8 +264,8 @@ describe('IModal', () => {
     expect(buttons[0]!.getAttribute('data-part')).toBe('cancel')
     expect(buttons[1]!.getAttribute('data-part')).toBe('ok')
     // Both are the 32px button; OK is the primary one.
-    expect(buttons[0]!.className).toContain('h-8')
-    expect(buttons[1]!.className).toContain('h-8')
+    expect(buttons[0]!.className).toContain('h-(--control-h)')
+    expect(buttons[1]!.className).toContain('h-(--control-h)')
     expect(buttons[1]!.className).not.toBe(buttons[0]!.className)
   })
 
@@ -331,7 +331,7 @@ describe('IModal', () => {
     await flushPromises()
     expect((part('ok')!) as HTMLButtonElement).toHaveProperty('disabled', true)
 
-    // okType danger is the red default button, {danger: true} on the primary one is filled red.
+    // A destructive OK is filled red, however it is asked for; only okType default stays outlined.
     reset()
     mountModal(`<IModal :model-value="true" title="T">x</IModal>`)
     await flushPromises()
@@ -343,8 +343,55 @@ describe('IModal', () => {
     reset()
     mountModal(`<IModal :model-value="true" title="T" :ok-button-props="{ danger: true }">x</IModal>`)
     await flushPromises()
-    const filledDanger = part('ok')!.className
-    expect(new Set([primary, danger, filledDanger]).size).toBe(3)
+    expect(part('ok')!.className).toBe(danger)
+    expect(danger).toContain('bg-danger ')
+    expect(danger).not.toBe(primary)
+  })
+
+  it('while confirmLoading, Cancel, X, Escape and the mask close nothing', async () => {
+    const onCancel = vi.fn()
+    mountModal(`<IModal :model-value="true" title="T" confirm-loading @cancel="onCancel">x</IModal>`, () => ({ onCancel }))
+    await flushPromises()
+    expect((part('cancel') as HTMLButtonElement).disabled).toBe(true)
+    expect((part('close') as HTMLButtonElement).disabled).toBe(true)
+    dialog().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    dialog().dispatchEvent(new Event('cancel', { cancelable: true }))
+    dialog().dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await flushPromises()
+    expect(onCancel).not.toHaveBeenCalled()
+  })
+
+  it('after a failed save every way to close works again, and OK can be pressed again', async () => {
+    const loading = ref(true)
+    const onCancel = vi.fn()
+    const onOk = vi.fn()
+    mountModal(`<IModal :model-value="true" title="T" :confirm-loading="loading" @cancel="onCancel" @ok="onOk">x</IModal>`, () => ({ loading, onCancel, onOk }))
+    await flushPromises()
+    part('ok')!.focus()
+    loading.value = false
+    await flushPromises()
+    expect(document.activeElement).toBe(part('ok'))
+    part('ok')!.click()
+    expect(onOk).toHaveBeenCalledTimes(1)
+    expect((part('cancel') as HTMLButtonElement).disabled).toBe(false)
+    expect((part('close') as HTMLButtonElement).disabled).toBe(false)
+    const ways = [
+      () => part('cancel')!.click(),
+      () => part('close')!.click(),
+      () => dialog().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })),
+      () => dialog().dispatchEvent(new MouseEvent('click', { bubbles: true })),
+    ]
+    for (const [index, close] of ways.entries()) {
+      close()
+      expect(onCancel).toHaveBeenCalledTimes(index + 1)
+    }
+  })
+
+  it('a name given without a title is the name of the dialog', async () => {
+    mountModal(`<IModal :model-value="true" aria-label="Preview">x</IModal>`)
+    await flushPromises()
+    expect(dialog().getAttribute('aria-label')).toBe('Preview')
+    expect(part('panel')!.hasAttribute('aria-label')).toBe(false)
   })
 
   it('afterClose is emitted after it has closed', async () => {
@@ -368,10 +415,9 @@ describe('IModal', () => {
     await flushPromises()
     const close = part('close')!
     expect(close.getAttribute('aria-label')).toBe('Close')
-    // 22px at 17px from the top and the end edge.
-    expect(close.className).toContain('size-[22px]')
-    expect(close.className).toContain('top-[17px]')
-    expect(close.className).toContain('end-[17px]')
+    // A 32px box at the end edge.
+    expect(close.className).toContain('size-8')
+    expect(close.className).toContain('end-4')
     close.click()
     expect(onCancel).toHaveBeenCalledTimes(1)
     expect(open.value).toBe(false)
@@ -385,9 +431,8 @@ describe('IModal', () => {
     const centered = ref(false)
     mountModal(`<IModal :model-value="true" title="Rename" :centered="centered" wrap-class-name="page-wrap">x</IModal>`, () => ({ centered }))
     await flushPromises()
-    expect(part('panel')!.className).toEqual(expect.stringContaining('px-6'))
-    expect(part('panel')!.className).toEqual(expect.stringContaining('py-5'))
-    expect(part('panel')!.className).toEqual(expect.stringContaining('rounded-lg'))
+    expect(part('panel')!.className).toEqual(expect.stringContaining('p-6'))
+    expect(part('panel')!.className).toEqual(expect.stringContaining('rounded-xl'))
     expect(part('header')!.className).toContain('mb-2')
     expect(part('title')!.className).toContain('text-base')
     expect(part('title')!.className).toContain('font-semibold')
@@ -429,7 +474,7 @@ describe('IModal', () => {
     expect(panel.classList.contains('h-full')).toBe(true)
     expect(panel.classList.contains('flex-col')).toBe(true)
     expect(panel.classList.contains('rounded-none')).toBe(true)
-    expect(panel.classList.contains('rounded-lg')).toBe(false)
+    expect(panel.classList.contains('rounded-xl')).toBe(false)
     expect(panel.style.getPropertyValue('width')).toBe('')
     expect(part('layout')!.className).not.toContain('pt-[100px]')
     expect(part('layout')!.className).not.toContain('px-4')

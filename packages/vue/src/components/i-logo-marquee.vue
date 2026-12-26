@@ -6,7 +6,7 @@
   Docs: https://element.ispa.tech/components/logo-marquee
 -->
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useIspaConfig } from '../config'
 
 defineOptions({ name: 'ILogoMarquee' })
@@ -36,14 +36,40 @@ const buttonLabel = computed(() =>
     : props.pauseLabel || config.t('ispa.logo-marquee.pause', 'Pause'),
 )
 
+// A row of few logos is narrower than a wide page, so each copy repeats them until it is at least as wide as the track.
+const viewport = useTemplateRef<HTMLElement>('viewport')
+const set = useTemplateRef<HTMLElement[]>('set')
+const repeats = ref(1)
+let resize: ResizeObserver | null = null
+function fill() {
+  const one = set.value?.[0]?.getBoundingClientRect().width ?? 0
+  const room = viewport.value?.getBoundingClientRect().width ?? 0
+  // 48px is the gap after each set (gap-x-12). Capped, so a logo of almost no width cannot fill the page with nodes.
+  repeats.value = one > 0 ? Math.min(20, Math.max(1, Math.ceil(room / (one + 48)))) : 1
+}
+function watchSize() {
+  resize?.disconnect()
+  if (!viewport.value) return
+  fill()
+  if (typeof ResizeObserver === 'undefined') return
+  resize = new ResizeObserver(fill)
+  resize.observe(viewport.value)
+  // Pictures that arrive change the width of a set.
+  if (set.value?.[0]) resize.observe(set.value[0])
+}
+onMounted(watchSize)
+watch(() => props.autoplay, watchSize, { flush: 'post' })
+onBeforeUnmount(() => resize?.disconnect())
+
 // The track holds two equal copies, so moving it by half its width loops without a jump.
 const trackClass = computed(() => [
   'flex w-max items-center motion-safe:animate-marquee motion-reduce:w-full motion-reduce:flex-wrap motion-reduce:justify-center',
-  'group-data-[paused=true]:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]',
+  'group-data-[paused=true]:[animation-play-state:paused] has-[:focus-visible]:[animation-play-state:paused]',
   props.pauseOnHover ? 'hover:[animation-play-state:paused]' : '',
   props.direction === 'right' ? '[animation-direction:reverse]' : '',
 ])
 const copyClass = 'flex shrink-0 items-center gap-x-12 pr-12 motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-6 motion-reduce:pr-0'
+const setClass = 'flex shrink-0 items-center gap-x-12 motion-reduce:shrink motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-6'
 </script>
 
 <template>
@@ -57,10 +83,22 @@ const copyClass = 'flex shrink-0 items-center gap-x-12 pr-12 motion-reduce:flex-
       <slot />
     </div>
     <template v-else>
-      <div class="overflow-hidden">
-        <div data-part="track" :class="trackClass" :style="{ '--marquee-duration': `${duration}s` }">
-          <div data-part="copy" :class="copyClass"><slot /></div>
-          <div data-part="copy" :class="[copyClass, 'motion-reduce:hidden']" aria-hidden="true" inert><slot /></div>
+      <div ref="viewport" class="overflow-hidden">
+        <div data-part="track" :class="trackClass" :style="{ '--marquee-duration': `${duration * repeats}s` }">
+          <div data-part="copy" :class="copyClass">
+            <div
+              v-for="n in repeats"
+              :key="n"
+              ref="set"
+              :class="[setClass, n > 1 ? 'motion-reduce:hidden' : '']"
+              :aria-hidden="n > 1 ? 'true' : undefined"
+              :inert="n > 1 ? true : undefined"
+              data-part="set"
+            ><slot /></div>
+          </div>
+          <div data-part="copy" :class="[copyClass, 'motion-reduce:hidden']" aria-hidden="true" inert>
+            <div v-for="n in repeats" :key="n" :class="setClass"><slot /></div>
+          </div>
         </div>
       </div>
       <button

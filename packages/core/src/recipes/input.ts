@@ -7,15 +7,15 @@ const size = (name: Size): RecipeStyle => ({
   parts: { field: `${FIELD_RADIUS[name]} ${FIELD_PADDING[name]}`, 'addon-before': FIELD_PADDING[name], 'addon-after': FIELD_PADDING[name] },
 })
 const tone = (name: string): RecipeStyle => ({ parts: { field: `inset-ring ${FIELD_TONE[name]}` } })
-const ACTION = 'relative flex size-4 shrink-0 cursor-pointer items-center justify-center text-ink-faint before:absolute before:-inset-1 hover:text-ink-muted'
+const ACTION = 'relative flex size-4 shrink-0 cursor-pointer items-center justify-center text-ink-faint before:absolute before:-inset-1 pointer-coarse:before:-inset-3.5 hover:text-ink-muted'
 
 /** The block holds the box and what is attached to it; `field` is the box with the native `input` in it. */
 export const inputRecipe: Recipe = {
   block: 'ispa-input',
-  root: 'inline-flex min-w-0 items-stretch align-middle',
+  root: 'inline-flex min-w-0 items-stretch align-middle pointer-coarse:text-base',
   parts: {
-    'addon-before': { base: `-mr-px rounded-l-lg ${FIELD_ADDON}` },
-    'addon-after': { base: `-ml-px rounded-r-lg ${FIELD_ADDON}` },
+    'addon-before': { base: `-mr-px rounded-l-md ${FIELD_ADDON}` },
+    'addon-after': { base: `-ml-px rounded-r-md ${FIELD_ADDON}` },
     field: { base: `relative flex min-w-0 flex-1 items-center gap-1.5 ${FIELD_FILL} ${FIELD_MOVE}` },
     prefix: { base: 'flex shrink-0 items-center text-ink-muted' },
     suffix: { base: 'flex shrink-0 items-center text-ink-muted' },
@@ -33,8 +33,8 @@ export const inputRecipe: Recipe = {
     'visibility-icon': { base: 'size-4' },
     search: {
       base:
-        '-ml-px flex aspect-square h-full shrink-0 cursor-pointer items-center justify-center rounded-r-lg bg-surface text-ink-muted inset-ring inset-ring-border-strong ' +
-        'hover:text-primary-ink hover:inset-ring-primary disabled:cursor-not-allowed disabled:bg-surface-sunken disabled:text-ink-faint',
+        '-ml-px flex aspect-square h-full shrink-0 cursor-pointer items-center justify-center rounded-r-md bg-surface text-ink-muted inset-ring inset-ring-border-strong ' +
+        'hover:text-primary-ink hover:inset-ring-ink-faint/60 disabled:cursor-not-allowed disabled:bg-surface-sunken disabled:text-ink-faint',
       reset: 'button',
     },
     'search-icon': { base: 'size-4' },
@@ -47,6 +47,7 @@ export const inputRecipe: Recipe = {
   // The side that touches an addon is square, so the two read as one box.
   flags: { full: 'w-full', 'joined-start': { parts: { field: 'rounded-l-none' } }, 'joined-end': { parts: { field: 'rounded-r-none' } } },
   states: [
+    { part: 'field', selector: ':has(> input[readonly])', styles: { '': 'bg-surface-sunken' } },
     { part: 'field', selector: ':has(> [aria-invalid="true"])', styles: { '': 'inset-ring inset-ring-danger' } },
     { part: 'field', selector: ':has(> :disabled)', styles: { '': 'bg-surface-sunken text-ink-faint cursor-not-allowed inset-ring inset-ring-border-strong' } },
   ],

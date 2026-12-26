@@ -68,14 +68,17 @@ const value = computed(() => getValue(form?.model.value, namePath.value))
 // The value the item started with: resetFields() puts it back.
 const initial = cloneValue(value.value)
 
-const trigger = computed(() => props.validateTrigger ?? form?.validateTrigger.value ?? 'change')
+// Without a `validateTrigger`, rules wait for the blur, so nobody reads an error at the first letter; once the
+// item has shown a message it also checks on change, so the message goes as soon as the value is right.
+const failed = ref(false)
+const trigger = computed<string | string[]>(() => props.validateTrigger ?? form?.validateTrigger.value ?? (failed.value ? ['blur', 'change'] : 'blur'))
 const mergedRules = computed<FormRule[]>(() => {
   const own = props.rules
   const formRules = form?.rules.value
   const fromForm = formRules && namePath.value.length ? (formRules[namePath.value.join('.')] ?? getValue(formRules, namePath.value)) : undefined
   const list = ([] as FormRule[]).concat((own ?? fromForm ?? []) as FormRule | FormRule[])
   if (list.some((rule) => rule.required) || props.required === undefined) return list
-  return [...list, { required: props.required, trigger: trigger.value }]
+  return [...list, { required: props.required }]
 })
 const isRequired = computed(() => props.required ?? mergedRules.value.some((rule) => rule.required))
 
@@ -104,6 +107,7 @@ async function validate(triggerName?: string): Promise<RuleResult & { name: type
     errors.value = result.errors
     warnings.value = result.warnings
     state.value = result.errors.length ? 'error' : 'success'
+    if (result.errors.length || result.warnings.length) failed.value = true
   }
   return { name, ...result }
 }
@@ -113,6 +117,7 @@ function clear() {
   errors.value = []
   warnings.value = []
   state.value = undefined
+  failed.value = false
   resetting = false
 }
 
@@ -131,6 +136,8 @@ const uid = useId()
 const labelId = computed(() => (hasLabel.value && !props.noStyle ? `${uid}-label` : undefined))
 const messageId = computed(() => (withHelp.value && !props.noStyle ? `${uid}-message` : undefined))
 
+const extraId = computed(() => (hasExtra.value && !props.noStyle ? `${uid}-extra` : undefined))
+
 const context: FormFieldContext = {
   onFieldChange: () => {
     if (resetting) return void (resetting = false)
@@ -141,6 +148,8 @@ const context: FormFieldContext = {
   status: statusRef,
   labelId,
   messageId,
+  extraId,
+  required: isRequired,
 }
 provide(FORM_ITEM, context)
 
@@ -162,7 +171,14 @@ watch(() => namePath.value.length > 0, (named) => (named ? form?.register(key, e
 onBeforeUnmount(() => form?.unregister(key))
 
 const layout = computed(() => form?.layout.value ?? 'horizontal')
-const vertical = computed(() => layout.value === 'vertical')
+// A horizontal item stacks below 640px: a label column of a few 24ths has no room there.
+const narrow = ref(false)
+const query = typeof window !== 'undefined' ? window.matchMedia?.('(max-width: 639.9px)') : undefined
+const onQuery = () => (narrow.value = query?.matches === true)
+onQuery()
+query?.addEventListener?.('change', onQuery)
+onBeforeUnmount(() => query?.removeEventListener?.('change', onQuery))
+const vertical = computed(() => layout.value === 'vertical' || (layout.value === 'horizontal' && narrow.value))
 const labelCol = computed(() => props.labelCol ?? form?.labelCol.value)
 const wrapperCol = computed(() => props.wrapperCol ?? form?.wrapperCol.value)
 // Literal classes for the Tailwind scanner.
@@ -173,9 +189,15 @@ const hasLabel = computed(() => !!props.label || !!slots.label)
 const helpText = computed(() => (props.help !== undefined ? [props.help] : errors.value.length ? errors.value : warnings.value))
 const withHelp = computed(() => !!slots.help || helpText.value.length > 0)
 const helpTone = computed(() =>
-  status.value === 'error' ? 'text-danger dark:text-danger-ink' : status.value === 'warning' ? 'text-warning dark:text-warning-ink' : status.value === 'success' ? 'text-success dark:text-success-ink' : 'text-ink-faint',
+  status.value === 'error' ? 'text-danger-ink' : status.value === 'warning' ? 'text-warning dark:text-warning-ink' : status.value === 'success' ? 'text-success dark:text-success-ink' : 'text-ink-faint',
 )
 const hasExtra = computed(() => props.extra !== undefined || !!slots.extra)
+
+// One polite region that stays in the page: it speaks when the error text changes, not each time the rules run.
+const announced = ref('')
+watch([status, helpText], () => {
+  if (status.value !== 'validating') announced.value = status.value === 'error' ? helpText.value.join(' ') : ''
+}, { immediate: true })
 
 // A column of 24: `span` is the width, `offset` the space before it. Inline styles carry `important` (the admin
 // builds Tailwind in important mode).
@@ -225,7 +247,7 @@ function focusControl(event: MouseEvent) {
         ref="labelColEl"
         data-part="label-col"
         :class="[
-          vertical ? `${labelPad} text-start leading-[22px] whitespace-normal` : 'grow-0 overflow-hidden align-middle whitespace-nowrap',
+          vertical ? `${labelPad} text-start leading-[22px] whitespace-normal` : 'grow-0 align-middle break-words whitespace-normal',
           !vertical && (labelCol?.class ?? ''),
           !vertical && (props.labelCol ? '' : form?.labelAlign.value === 'left' ? 'text-start' : 'text-end'),
         ]"
@@ -235,7 +257,7 @@ function focusControl(event: MouseEvent) {
           :for="labelFor"
           data-part="label"
           class="relative max-w-full items-center text-sm text-ink/88"
-          :class="vertical ? 'flex h-[22px]' : 'inline-flex h-8'"
+          :class="vertical ? 'flex min-h-[22px]' : 'inline-flex min-h-8'"
           @click="focusControl"
         >
           <span v-if="isRequired" aria-hidden="true" class="me-1 inline-block font-[SimSun,sans-serif] text-sm leading-none text-danger dark:text-danger-ink" data-part="required">*</span>
@@ -247,12 +269,13 @@ function focusControl(event: MouseEvent) {
         <div class="relative flex min-h-8 items-center" data-part="control-input">
           <div class="max-w-full flex-auto"><slot /></div>
         </div>
-        <div v-if="withHelp" :id="messageId" class="min-h-6 text-xs/4" :class="helpTone" data-part="help">
+        <div v-if="withHelp" :id="messageId" class="min-h-6 pt-1 text-xs/4" :class="helpTone" data-part="help">
           <slot name="help">
-            <div v-for="(message, i) in helpText" :key="i" :role="status === 'error' ? 'alert' : undefined">{{ message }}</div>
+            <div v-for="(message, i) in helpText" :key="i">{{ message }}</div>
           </slot>
         </div>
-        <div v-if="hasExtra" class="min-h-6 text-sm/[22px] text-ink-faint" data-part="extra"><slot name="extra">{{ extra }}</slot></div>
+        <div v-if="hasExtra" :id="extraId" class="min-h-6 pt-1 text-xs/4 text-ink-faint" data-part="extra"><slot name="extra">{{ extra }}</slot></div>
+        <div class="sr-only" aria-live="polite" data-part="live">{{ announced }}</div>
       </div>
     </div>
   </div>

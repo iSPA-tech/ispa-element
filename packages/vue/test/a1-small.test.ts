@@ -25,8 +25,8 @@ describe('ITag', () => {
     expect(cls('blue')).toEqual(expect.arrayContaining(['bg-blue-50', 'text-blue-700']))
     expect(cls('geekblue')).toContain('bg-indigo-50')
     expect(cls()).toEqual(expect.arrayContaining(['bg-surface-sunken', 'text-ink']))
-    // The 8px gap after the tag that 0.x pages rely on.
-    expect(cls()).toContain('me-2')
+    // No margin of its own: the container spaces tags with gap.
+    expect(cls().join(' ')).not.toMatch(/\bm[es]?-\d/)
     expect(mount(ITag, { props: { bordered: false } }).classes()).toContain('border-transparent')
   })
 
@@ -78,9 +78,9 @@ describe('IBadgeCount', () => {
   it('shows a dot, a status with text, an offset and a number style', () => {
     expect(mount(IBadgeCount, { props: { dot: true }, slots: { default: '<i />' } }).get('[data-part="dot"]').classes()).toContain('absolute')
     const status = mount(IBadgeCount, { props: { status: 'success', text: 'Enabled' } })
-    expect(status.get('[data-part="status"]').classes()).toContain('bg-success')
+    expect(status.get('[data-part="status"]').classes()).toContain('bg-success-mark')
     expect(status.get('[data-part="text"]').text()).toBe('Enabled')
-    expect(mount(IBadgeCount, { props: { status: 'processing', text: 'Running' } }).get('[data-part="status"]').classes()).toContain('bg-info')
+    expect(mount(IBadgeCount, { props: { status: 'processing', text: 'Running' } }).get('[data-part="status"]').classes()).toContain('bg-info-mark')
 
     const styled = mount(IBadgeCount, { props: { count: 5, offset: [-4, 2], numberStyle: { backgroundColor: 'rgb(0, 128, 0)' } }, slots: { default: '<i />' } })
     const el = styled.get<HTMLElement>('[data-part="count"]').element
@@ -176,5 +176,24 @@ describe('ISpin', () => {
     expect(custom.find('.animate-spin').exists()).toBe(false)
     expect(mount(ISpin, { props: { spinning: false } }).find('[data-part="indicator"]').exists()).toBe(false)
     expect(vi.isMockFunction(h)).toBe(false)
+  })
+})
+
+describe('state names and accessible names', () => {
+  const plugins = { global: { plugins: [IspaElement] } }
+
+  it('badge count speaks the label in place of the dot or the number', () => {
+    const w = mount(IBadgeCount, { props: { count: 3, label: '3 unread' }, ...plugins })
+    expect(w.get('[data-part="label"]').text()).toBe('3 unread')
+    expect(w.get('[data-part="count"]').attributes('aria-hidden')).toBe('true')
+  })
+
+  it('tag names the close button after the tag and accepts info and danger', () => {
+    const w = mount(ITag, { props: { closable: true, color: 'danger' }, slots: { default: 'Hanoi' }, ...plugins })
+    const button = w.get('[data-part="close"]')
+    const [self, text] = button.attributes('aria-labelledby')!.split(' ')
+    expect(self).toBe(button.attributes('id'))
+    expect(text).toBe(w.get('[data-part="label"]').attributes('id'))
+    expect(w.classes()).toContain('bg-danger-soft')
   })
 })

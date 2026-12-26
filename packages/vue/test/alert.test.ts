@@ -134,4 +134,14 @@ describe('IAlert', () => {
     expect(rich.get('[data-part="title"]').classes()).toEqual(expect.arrayContaining(['text-base', 'leading-6']))
     expect(rich.get('[data-part="message"]').classes()).toEqual(expect.arrayContaining(['mt-2', 'leading-[22px]']))
   })
+
+  it('dismissing with the focus on the button does not drop the focus', async () => {
+    document.body.innerHTML = '<main></main>'
+    const w = mount(IAlert, { props: { dismissible: true }, attachTo: document.body.querySelector('main')!, global: { plugins: [IspaElement] } })
+    const button = w.get('button').element as HTMLButtonElement
+    button.focus()
+    button.click()
+    expect(document.activeElement).toBe(document.querySelector('main'))
+    w.unmount()
+  })
 })

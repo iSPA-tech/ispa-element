@@ -72,4 +72,13 @@ describe('ITestimonial', () => {
   it('matches its contract', () => {
     expectContract(ITestimonial, 'testimonial')
   })
+
+  it('keeps the author beside a 40px avatar: the wrapper holds the size, not the full-width image root', () => {
+    const w = mountT({ avatar: '/linh.jpg', rating: 4.5 })
+    expect(w.get('[data-part="author"]').text()).toBe('Linh Trần')
+    const box = w.get('[data-part="avatar"]')
+    expect(box.classes()).toEqual(expect.arrayContaining(['size-10', 'shrink-0', 'overflow-hidden']))
+    expect(box.get('.i-image').classes()).not.toContain('size-10')
+    expect(w.get('[data-part="score"]').text()).toBe('4.5')
+  })
 })

@@ -1,7 +1,7 @@
 <!--
   What it does: Switch between two to five options, with an indicator that slides to the chosen one.
   How to use it: props modelValue, options, size, ariaLabel; slots none; events update:modelValue, change.
-  Footprint: fixed, height 28px sm, 36px md.
+  Footprint: fixed, height 24px xs, 28px sm (compact), 32px base (default), 36px md, 40px lg, from the --control-h tokens.
   Needs: none.
   Docs: https://element.ispa.tech/components/segmented
 -->
@@ -20,7 +20,8 @@ const props = defineProps({
   modelValue: { type: [String, Number] as PropType<Value | null>, default: null },
   /** Two to five options. */
   options: { type: Array as PropType<Option[]>, default: () => [] },
-  size: { type: String, default: 'md' },
+  /** `xs`, `sm`, `base`, `md` or `lg`. */
+  size: { type: String, default: 'base' },
   /** Name of the group for assistive technology. */
   ariaLabel: { type: String, default: '' },
 })
@@ -67,7 +68,28 @@ function apply(measure: IndicatorMeasure | null) {
   moveIndicator(indicator, last, next, { offset: '--x', size: '--w', scale: '--sx' })
   last = next
 }
+// A side with more options behind it fades out, so a cut option reads as "scroll for more".
+const FADE =
+  'data-[fade=end]:[mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] ' +
+  'data-[fade=start]:[mask-image:linear-gradient(to_left,#000_calc(100%-2rem),transparent)] ' +
+  'data-[fade=both]:[mask-image:linear-gradient(to_right,transparent,#000_2rem,#000_calc(100%-2rem),transparent)]'
+function fade() {
+  if (!track) return
+  const start = track.scrollLeft > 1
+  const end = track.scrollLeft + track.clientWidth < track.scrollWidth - 1
+  if (start || end) track.setAttribute('data-fade', start && end ? 'both' : start ? 'start' : 'end')
+  else track.removeAttribute('data-fade')
+}
+/** Scroll the row, never the page, until the chosen option is whole. */
+function reveal() {
+  const active = track && activeOption()
+  if (!track || !active) return
+  const right = active.offsetLeft + active.offsetWidth
+  if (active.offsetLeft < track.scrollLeft) track.scrollLeft = active.offsetLeft
+  else if (right > track.scrollLeft + track.clientWidth) track.scrollLeft = right - track.clientWidth
+}
 function place() {
+  fade()
   const active = track && activeOption()
   if (!track || !active) return apply(null)
   // The indicator scrolls with the options, so the group's own sideways scroll is added back.
@@ -79,6 +101,8 @@ onMounted(() => {
   if (!track) return
   // The observer tells us when to measure; place() does the measuring, because it also knows the scroll offset.
   stopObserving = observeIndicator(track, activeOption, place)
+  reveal()
+  fade()
   // The first placement has no transition; later moves do.
   frame = requestAnimationFrame(() => indicator?.setAttribute('data-ready', ''))
 })
@@ -90,7 +114,10 @@ onBeforeUnmount(() => {
   indicator = null
 })
 // After the DOM has the new selection or the new labels.
-watch([selected, () => props.options], place, { flush: 'post' })
+watch([selected, () => props.options], () => {
+  reveal()
+  place()
+}, { flush: 'post' })
 
 if (process.env.NODE_ENV !== 'production') {
   watchEffect(() => {
@@ -105,6 +132,7 @@ function select(index: number, focus = false) {
   if (index !== selected.value) {
     emit('update:modelValue', option.value)
     emit('change', option.value)
+    field.onFieldChange()
   }
   if (focus) void nextTick(() => radios()[index]?.focus())
 }
@@ -125,11 +153,16 @@ function onKeydown(event: KeyboardEvent, index: number) {
   <div
     :ref="setTrack"
     class="i-segmented"
-    :class="classes.root"
+    :class="[classes.root, FADE, field.invalid() ? 'ring-1 ring-danger' : null]"
     role="radiogroup"
     :aria-label="ariaLabel || undefined"
+    :aria-invalid="field.invalid()"
+    :aria-required="field.required()"
     v-bind="$attrs"
+    :aria-labelledby="field.labelledBy(ariaLabel ? { ...$attrs, 'aria-label': ariaLabel } : $attrs)"
     :aria-describedby="field.describedBy($attrs['aria-describedby'])"
+    @focusout="field.onFocusout"
+    @scroll.passive="fade"
   >
     <span
       :ref="setIndicator"

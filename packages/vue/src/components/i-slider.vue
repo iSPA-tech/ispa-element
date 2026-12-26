@@ -98,7 +98,7 @@ const thumbAttrs = computed(() => {
       :aria-describedby="field.describedBy(attrs['aria-describedby'])"
       :aria-invalid="field.invalid()"
       role="slider"
-      :class="classes.parts.handle"
+      :class="[classes.parts.handle, field.invalid() ? 'ring-1 ring-danger' : null]"
       :style="{ '--slider-pos': position }"
       :tabindex="isDisabled ? undefined : 0"
       :aria-valuemin="min"

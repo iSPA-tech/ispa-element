@@ -7,21 +7,20 @@
 -->
 <script setup lang="ts">
 import { addDays, compareDay, formatDate, parseDate, pickerRecipe, rangePickerRecipe, recipeClasses, startOfDay, type Picker } from '@ispa-tech/element-core'
-import { computed, nextTick, ref, watch, type PropType } from 'vue'
+import { computed, nextTick, ref, useAttrs, watch, type PropType } from 'vue'
 import { NATIVE_CONTROL_RESET } from '../control-size'
 import CalendarPanel from '../pickers/calendar-panel.vue'
 import { readDate, writeDate } from '../pickers/date-value'
 import PickerShell from '../pickers/picker-shell.vue'
 import TimePanel from '../pickers/time-panel.vue'
 import { usePickerBase } from '../pickers/use-date-field'
+import { useRangeDraft, type Pair } from '../pickers/use-range-draft'
 
 // class and style go to the root; every other attribute goes to the first input.
 defineOptions({ name: 'IRangePicker', inheritAttrs: false })
 
 type TimeConfig = { format?: string; use12Hours?: boolean; hourStep?: number; minuteStep?: number; secondStep?: number }
 type Preset = { label: string; value: unknown }
-type Pair = [Date | null, Date | null]
-
 const props = defineProps({
   modelValue: { type: Array as PropType<unknown[] | null>, default: null },
   valueFormat: { type: String, default: '' },
@@ -39,14 +38,15 @@ const props = defineProps({
 })
 const emit = defineEmits(['update:modelValue', 'change', 'openChange', 'ok', 'focus', 'blur'])
 
-const { field, locale, weekStart, t, ready, rootAttrs, inputAttrs, blocked } = usePickerBase(() => props.disabledDate)
+const attrs = useAttrs()
+const { field, locale, weekStart, t, ready, rootAttrs, inputAttrs, blocked, rejected } = usePickerBase(() => props.disabledDate)
 
 const timeConfig = computed(() => (props.showTime && props.picker === 'date' ? { format: 'HH:mm:ss', use12Hours: false, hourStep: 1, minuteStep: 1, secondStep: 1, ...(typeof props.showTime === 'object' ? props.showTime : {}) } : null))
 const DEFAULT_FORMAT: Record<string, string> = { date: 'YYYY-MM-DD', week: 'GGGG-[W]WW', month: 'YYYY-MM', quarter: 'YYYY-[Q]Q', year: 'YYYY' }
 const displayFormat = computed(() => props.format || (timeConfig.value ? `YYYY-MM-DD ${timeConfig.value.format}` : (DEFAULT_FORMAT[props.picker] ?? DEFAULT_FORMAT.date!)))
 const committed = computed<Pair>(() => [0, 1].map((i) => readDate(props.modelValue?.[i], props.valueFormat, displayFormat.value)) as Pair)
 const hasValue = computed(() => committed.value[0] !== null || committed.value[1] !== null)
-const isDisabled = (i: number) => (Array.isArray(props.disabled) ? props.disabled[i] === true : props.disabled)
+const isDisabled = (i: number) => field.disabled() || (Array.isArray(props.disabled) ? props.disabled[i] === true : props.disabled)
 const allDisabled = computed(() => isDisabled(0) && isDisabled(1))
 
 const inputs = ref<HTMLInputElement[]>([])
@@ -54,16 +54,21 @@ const calendar = ref<InstanceType<typeof CalendarPanel> | null>(null)
 const isOpen = ref(false)
 const active = ref<0 | 1>(0)
 const pending = ref<Pair>([null, null])
-const texts = ref<[string, string]>(['', ''])
 const viewDate = ref(startOfDay(new Date()))
 const hover = ref<Date | null>(null)
 const show = (d: Date | null) => (d ? formatDate(d, displayFormat.value, locale.value) : '')
-// One end typed while the other is still missing: it stays in its field, with no value yet, until the other end is known.
-const typed = ref<Pair | null>(null)
-watch(() => committed.value.map((d) => d?.getTime()).join(), () => (typed.value = null))
-// The fields show the pair being chosen while the panel is open, and the value (or the half that was typed) otherwise.
-const shown = computed<Pair>(() => (isOpen.value ? pending.value : (typed.value ?? committed.value)))
-watch([shown, displayFormat, locale], () => (texts.value = [show(shown.value[0]), show(shown.value[1])]), { immediate: true })
+const { texts, typed, problem, shown, changedText, cancel, keep, blur } = useRangeDraft({
+  committed,
+  isOpen,
+  pending,
+  inputs,
+  show,
+  formatting: () => [displayFormat.value, locale.value].join(),
+  readText: (i, hold) => readText(i, hold),
+  commit: (pair) => commit(pair),
+  confirmable: () => !!timeConfig.value,
+})
+const problemText = computed(() => problem.value[0] || problem.value[1])
 
 function setOpen(next: boolean, which: 0 | 1 = active.value) {
   if (next && allDisabled.value) return
@@ -86,6 +91,7 @@ const close = () => {
 
 function commit(pair: Pair | null) {
   typed.value = null
+  problem.value = ['', '']
   if (!pair) {
     pending.value = [null, null]
     emit('update:modelValue', null)
@@ -139,7 +145,7 @@ function usePreset(preset: Preset) {
 }
 
 // Typing: Enter and leaving a field read its text; text that does not fit goes back to what the field showed.
-function readText(i: 0 | 1) {
+function readText(i: 0 | 1, hold = false) {
   const raw = texts.value[i].trim()
   const date = raw ? parseDate(raw, displayFormat.value) : null
   // Emptying both fields clears the value; emptying one goes back.
@@ -147,25 +153,31 @@ function readText(i: 0 | 1) {
     commit(null)
     return
   }
-  if (!date || blocked(date)) {
+  if (raw && (!date || blocked(date))) return void (problem.value[i] = rejected(date, displayFormat.value))
+  if (!date) {
     texts.value = [show(shown.value[0]), show(shown.value[1])]
     return
   }
+  problem.value[i] = ''
   const next: Pair = [...shown.value]
   next[i] = date
-  if (next[0] && next[1]) {
+  if (next[0] && next[1] && !hold) {
     commit(next)
   } else typed.value = pending.value = next
   void nextTick(() => (texts.value = [show(shown.value[0]), show(shown.value[1])]))
 }
-const changedText = (i: 0 | 1) => texts.value[i].trim() !== show(shown.value[i])
-// Closing shows the value again, so the text typed so far is read first.
-function dismiss() {
-  for (const i of [0, 1] as const) if (changedText(i)) readText(i)
+// Escape and a press outside cancel. Tab keeps the draft; it is committed by the blur, if the focus leaves the control.
+function dismiss(reason?: 'outside' | 'tab') {
+  if (reason === 'outside') cancel()
+  else keep()
   setOpen(false)
 }
+const escape = () => {
+  cancel()
+  close()
+}
 const leave = () => {
-  dismiss()
+  dismiss('tab')
   inputs.value[active.value]?.focus()
 }
 function onKeydown(event: KeyboardEvent, i: 0 | 1) {
@@ -182,7 +194,7 @@ function onKeydown(event: KeyboardEvent, i: 0 | 1) {
 }
 function onBlur(event: FocusEvent, i: 0 | 1) {
   if ((event.relatedTarget as HTMLElement | null)?.closest('.i-picker-panel')) return
-  if (changedText(i)) readText(i)
+  blur(event, i)
   emit('blur', event)
   field.onFieldBlur()
 }
@@ -194,6 +206,7 @@ const clear = () => {
 const state = computed(() => props.status || field.status())
 const placeholderOf = (i: 0 | 1) => props.placeholder[i] || t(i === 0 ? 'ispa.rangepicker.start' : 'ispa.rangepicker.end', i === 0 ? 'Start date' : 'End date')
 const timeValue = computed(() => pending.value[active.value])
+const describedBy = (i: number, errorId: string) => field.describedBy(i === 0 ? attrs['aria-describedby'] : undefined, problem.value[i] && errorId)
 const look = recipeClasses(rangePickerRecipe).parts
 const inputClass = recipeClasses(pickerRecipe).parts.input
 const WIDTH = recipeClasses(rangePickerRecipe, { sized: true }).root
@@ -204,7 +217,8 @@ defineExpose({ focus: () => inputs.value[0]?.focus(), blur: () => inputs.value.f
   <PickerShell
     :open="isOpen"
     :size="size"
-    :status="state"
+    :status="problemText ? 'error' : state"
+    :error-text="problemText"
     :disabled="allDisabled"
     :page-class="rootAttrs.class"
     :class="rootAttrs.class"
@@ -212,12 +226,12 @@ defineExpose({ focus: () => inputs.value[0]?.focus(), blur: () => inputs.value.f
     :width="WIDTH"
     :can-clear="allowClear && hasValue && !allDisabled"
     :clear-label="t('ispa.datepicker.clear', 'Clear')"
-    @update:open="dismiss"
+    @update:open="(_, reason) => dismiss(reason)"
     @clear="clear"
-    @escape="close"
+    @escape="escape"
     @leave="leave"
   >
-    <template #default="{ panelId }">
+    <template #default="{ panelId, errorId }">
       <template v-for="i in [0, 1] as const" :key="i">
         <span v-if="i === 1" :class="look.separator" aria-hidden="true" data-part="separator">
           <template v-if="separator">{{ separator }}</template>
@@ -236,10 +250,12 @@ defineExpose({ focus: () => inputs.value[0]?.focus(), blur: () => inputs.value.f
           :aria-expanded="isOpen ? 'true' : 'false'"
           :aria-controls="panelId"
           :aria-label="placeholderOf(i)"
-          :aria-invalid="state === 'error' ? 'true' : undefined"
+          :aria-invalid="problem[i] || state === 'error' ? 'true' : undefined"
+          :aria-describedby="describedBy(i, errorId)"
           :placeholder="placeholderOf(i)"
           :disabled="isDisabled(i)"
           :data-part="i === 0 ? 'start' : 'end'"
+          @input="problem[i] = ''"
           @click="setOpen(true, i)"
           @keydown="onKeydown($event, i)"
           @focus="emit('focus', $event)"

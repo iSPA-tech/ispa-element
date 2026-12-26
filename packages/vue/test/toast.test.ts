@@ -30,13 +30,30 @@ describe('message and IToast', () => {
     const w = mountHost()
     await flushPromises()
     expect(texts(w)).toEqual(['Session expired'])
-    // Its three seconds start now.
-    vi.advanceTimersByTime(2999)
+    // An error stays until it is dismissed.
+    vi.advanceTimersByTime(60_000)
     await flushPromises()
     expect(texts(w)).toEqual(['Session expired'])
-    vi.advanceTimersByTime(1)
+  })
+
+  it('a sticky error counts toward the limit and the others wait for a place', async () => {
+    const w = mountHost()
+    message.error('Failed')
+    for (let n = 1; n <= 3; n++) message.success(`Saved ${n}`)
     await flushPromises()
-    expect(toasts(w)).toHaveLength(0)
+    expect(texts(w)).toEqual(['Failed', 'Saved 1', 'Saved 2'])
+  })
+
+  it('publishes the height of the messages for the notification stacks', async () => {
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(80)
+    mountHost()
+    message.success('Saved')
+    await flushPromises()
+    expect(document.documentElement.style.getPropertyValue('--ispa-toast-block')).toBe('64px')
+    message.destroy()
+    await flushPromises()
+    expect(document.documentElement.style.getPropertyValue('--ispa-toast-block')).toBe('')
+    vi.restoreAllMocks()
   })
 
   it('message signature matches the 0.x one', async () => {
@@ -60,14 +77,18 @@ describe('message and IToast', () => {
     await flushPromises()
     expect(toasts(w)).toHaveLength(0)
 
-    // Every method exists and marks its variant.
+    // Every method exists and marks its variant (three at once, then the two that waited).
     message.success('s', 0)
     message.error('e', 0)
     message.warning('w', 0)
     message.info('i', 0)
     message.loading('l', 0)
     await flushPromises()
-    expect(toasts(w).map((t) => t.attributes('data-variant'))).toEqual(['success', 'danger', 'warning', 'info', 'loading'])
+    const variants = () => toasts(w).map((t) => t.attributes('data-variant'))
+    expect(variants()).toEqual(['success', 'danger', 'warning'])
+    for (const dismiss of w.findAll('[data-part="dismiss"]').slice(0, 2)) await dismiss.trigger('click')
+    await flushPromises()
+    expect(variants()).toEqual(['warning', 'info', 'loading'])
   })
 
   it('key replaces in place, and onClose is called when a message leaves', async () => {
@@ -90,7 +111,7 @@ describe('message and IToast', () => {
     const third = vi.fn()
     const second = vi.fn()
     message.warning('Third', 1, third)
-    message.error('Second', second)
+    message.info('Second', second)
     vi.advanceTimersByTime(3000)
     await flushPromises()
     expect(third).toHaveBeenCalledOnce()
@@ -231,11 +252,95 @@ describe('message and IToast', () => {
     expect(success!.classes()).toContain('animate-slide-in')
   })
 
-  it('keeps at most five messages', async () => {
+  it('shows three at once; the others wait, oldest first, and their timers start when they show', async () => {
     const w = mountHost()
-    for (let i = 1; i <= 7; i++) message.info(`m${i}`, 0)
+    const closes = [1, 2, 3, 4, 5].map((i) => message.info(`m${i}`, i < 4 ? 0 : 2))
     await flushPromises()
-    expect(texts(w)).toEqual(['m3', 'm4', 'm5', 'm6', 'm7'])
+    expect(texts(w)).toEqual(['m1', 'm2', 'm3'])
+    vi.advanceTimersByTime(60_000)
+    closes[0]!()
+    await flushPromises()
+    expect(texts(w)).toEqual(['m2', 'm3', 'm4'])
+    vi.advanceTimersByTime(1999)
+    await flushPromises()
+    expect(texts(w)).toContain('m4')
+    vi.advanceTimersByTime(1)
+    await flushPromises()
+    expect(texts(w)).toEqual(['m2', 'm3', 'm5'])
+  })
+
+  it('closes a waiting message with its own function, and calls its onClose', async () => {
+    const w = mountHost()
+    for (let i = 1; i <= 3; i++) message.info(`m${i}`, 0)
+    const onClose = vi.fn()
+    const close = message.info('m4', 0, onClose)
+    message.info('m5', 0)
+    close()
+    expect(onClose).toHaveBeenCalledOnce()
+    message.destroy()
+    await flushPromises()
+    expect(toasts(w)).toHaveLength(0)
+  })
+
+  it('shows two on a narrow screen and follows the width as it changes', async () => {
+    let change = () => {}
+    const query = { matches: true, addEventListener: (_: string, fn: () => void) => (change = fn), removeEventListener: () => {} }
+    vi.stubGlobal('matchMedia', () => query)
+    const w = mountHost()
+    for (let i = 1; i <= 4; i++) message.info(`m${i}`, 0)
+    await flushPromises()
+    expect(texts(w)).toEqual(['m1', 'm2'])
+    query.matches = false
+    change()
+    await flushPromises()
+    expect(texts(w)).toEqual(['m1', 'm2', 'm3'])
+    query.matches = true
+    change()
+    await flushPromises()
+    expect(texts(w)).toEqual(['m1', 'm2'])
+    vi.unstubAllGlobals()
+  })
+
+  it('counts a repeated message, says the count and starts its time again', async () => {
+    const w = mountHost()
+    message.success('Saved', 2)
+    vi.advanceTimersByTime(1500)
+    message.success('Saved', 2)
+    await flushPromises()
+    expect(texts(w)).toEqual(['Saved'])
+    expect(w.get('[data-part="count"] [aria-hidden="true"]').text()).toBe('×2')
+    expect(w.get('[data-part="count"] .sr-only').text()).toBe('2 times')
+    vi.advanceTimersByTime(200)
+    await flushPromises()
+    expect(w.get('[role="status"]').text()).toBe('Saved, 2 times')
+    vi.advanceTimersByTime(1700)
+    await flushPromises()
+    expect(texts(w)).toEqual(['Saved'])
+    vi.advanceTimersByTime(100)
+    await flushPromises()
+    expect(toasts(w)).toHaveLength(0)
+  })
+
+  it('does not count across types, on VNodes, loading, actions or merge: false', async () => {
+    const w = mountHost()
+    message.success('Same', 0)
+    message.info('Same', 0)
+    message.success({ content: 'Same', duration: 0, merge: false })
+    await flushPromises()
+    expect(toasts(w)).toHaveLength(3)
+    message.destroy()
+    message.success(h('span', 'Node'), 0)
+    message.success(h('span', 'Node'), 0)
+    message.loading('Uploading', 0)
+    await flushPromises()
+    expect(toasts(w)).toHaveLength(3)
+    message.destroy()
+    message.loading('Uploading', 0)
+    message.loading('Uploading', 0)
+    message.success({ content: 'Deleted', duration: 0, action: { label: 'Undo' } })
+    await flushPromises()
+    expect(toasts(w)).toHaveLength(3)
+    expect(w.find('[data-part="count"]').exists()).toBe(false)
   })
 
   it('useToast returns the same API on the same queue, kept on globalThis for hot reload', async () => {

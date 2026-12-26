@@ -68,8 +68,9 @@ The component never closes itself: the close button, a click on the dark area an
 
 - Placement `right` (default) and `left` use `width` (378px) and the full height; `top` and `bottom` use `height`
   (378px) and the full width. A number is pixels; a string is any CSS length. Never wider than the viewport.
-- The header is 16px and 24px of padding with a bottom border: the close button first, then the title, then the
-  `extra` slot at the far end. The body has 24px of padding and scrolls. The footer has 8px and 16px of padding and
+- The header is 16px and 24px of padding with a bottom border: the title, then the
+  `extra` slot, then the close button at the end. The close button is last in the DOM, so the first focus goes to the
+  first control of the drawer. The body has 24px of padding and scrolls. The footer has 8px and 16px of padding and
   a top border. With `closable` false the close button is not drawn; with no title and no extra the header is not drawn
   unless the close button is.
 - The body is rendered the first time the drawer opens and kept afterwards; with `destroyOnClose` it is removed on close.

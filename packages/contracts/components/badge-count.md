@@ -13,6 +13,7 @@ api:
     text: { type: string, default: '' }
     numberStyle: { type: object }
     offset: { type: array }
+    label: { type: string, default: '' }
   slots: [default]
   events: []
 states: [idle, hidden]
@@ -39,4 +40,5 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 - `count` as text that is a number (`"12"`) counts as that number; any other text is shown as it is.
 
 The count is part of the text of the page, so a screen reader reads it after the element it sits on. Give the
-element a name that makes the number meaningful ("Inbox", then "12").
+element a name that makes the number meaningful ("Inbox", then "12"), or set `label` ("3 unread messages"): it is
+then read in place of the number or the dot.

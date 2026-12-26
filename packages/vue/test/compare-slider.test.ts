@@ -58,7 +58,7 @@ describe('ICompareSlider', () => {
     expect(r.attributes('max')).toBe('100')
     expect(r.attributes('step')).toBe('1')
     expect(r.attributes('aria-label')).toBe('Comparison position')
-    expect(r.attributes('aria-valuetext')).toBe('50%')
+    expect(r.attributes('aria-valuetext')).toBe('50% Before')
     expect(r.classes()).toContain('opacity-0')
     expect(r.classes()).toContain('cursor-ew-resize')
     expect(mountIt({ label: 'Compare' }).get('input').attributes('aria-label')).toBe('Compare')
@@ -76,7 +76,7 @@ describe('ICompareSlider', () => {
     const w = mountIt()
     await range(w).setValue(70)
     expect(pos(w)).toBe('70%')
-    expect(range(w).attributes('aria-valuetext')).toBe('70%')
+    expect(range(w).attributes('aria-valuetext')).toBe('70% Before')
     expect(w.emitted('update:modelValue')?.at(-1)).toEqual([70])
     await range(w).trigger('change')
     expect(w.emitted('change')?.at(-1)).toEqual([70])
@@ -108,5 +108,12 @@ describe('ICompareSlider', () => {
 
   it('matches its contract', () => {
     expectContract(ICompareSlider, 'compare-slider')
+  })
+
+  it('hides the chip of the side that is covered', () => {
+    const hidden = (value: number) => mountIt({ modelValue: value }).findAll('[data-part="chip"]').map((c) => c.classes().includes('opacity-0'))
+    expect(hidden(0)).toEqual([true, false])
+    expect(hidden(50)).toEqual([false, false])
+    expect(hidden(100)).toEqual([false, true])
   })
 })

@@ -6,9 +6,11 @@ export const spinRecipe: Recipe = {
   root: '',
   parts: {
     content: { base: '' },
-    overlay: { base: 'absolute inset-0 flex flex-col items-center justify-center gap-2 text-primary' },
+    overlay: { base: 'absolute inset-0 flex flex-col items-center justify-center gap-2 text-primary-mark' },
     // motion-reduce: an endless turn never settles under the tokens clamp; the ring stands still there.
     indicator: { base: 'animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none' },
+    // Over content, the ring and its text get a surface of their own, so the two texts do not collide.
+    box: { base: 'flex flex-col items-center gap-2 rounded-lg bg-surface px-4 py-3 shadow-md inset-ring inset-ring-border' },
     tip: { base: 'text-sm text-ink-muted' },
     label: { base: 'sr-only' },
   },
@@ -19,7 +21,7 @@ export const spinRecipe: Recipe = {
       large: { parts: { indicator: 'size-8' } },
     },
     layout: {
-      alone: 'inline-flex flex-col items-center gap-2 align-middle text-primary',
+      alone: 'inline-flex flex-col items-center gap-2 align-middle text-primary-mark',
       around: 'relative',
     },
   },

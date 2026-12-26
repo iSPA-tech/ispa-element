@@ -16,7 +16,7 @@ export const checkboxRecipe: Recipe = {
     input: {
       base:
         'size-4 cursor-[inherit] appearance-none rounded-sm bg-surface inset-ring inset-ring-border-strong transition-colors duration-fast ease-standard ' +
-        'checked:bg-primary checked:inset-ring-primary indeterminate:bg-primary indeterminate:inset-ring-primary enabled:hover:inset-ring-primary ' +
+        'checked:bg-primary-mark checked:inset-ring-primary-mark indeterminate:bg-primary-mark indeterminate:inset-ring-primary-mark enabled:not-checked:not-indeterminate:hover:inset-ring-ink-faint/60 ' +
         'disabled:bg-surface-sunken disabled:checked:bg-border-strong disabled:checked:inset-ring-border-strong ' +
         `disabled:indeterminate:bg-border-strong disabled:indeterminate:inset-ring-border-strong motion-reduce:transition-none ${CHOICE_FOCUS} ${CHOICE_RESET}`,
       reset: 'input',
@@ -35,7 +35,7 @@ export const checkboxRecipe: Recipe = {
   states: [
     // Said again for the focus, where many host themes give an input a shadow.
     { part: 'input', selector: ':focus', styles: { '': 'inset-ring inset-ring-border-strong' } },
-    { part: 'input', selector: ':is(:checked, :indeterminate):focus', styles: { '': 'inset-ring inset-ring-primary' } },
+    { part: 'input', selector: ':is(:checked, :indeterminate):focus', styles: { '': 'inset-ring inset-ring-primary-mark' } },
     { part: 'input', selector: '[aria-invalid="true"]:not(:checked)', styles: { '': 'inset-ring inset-ring-danger' } },
   ],
 }

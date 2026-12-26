@@ -33,12 +33,14 @@ String formatStat(
   return formatNumber(n, locale: locale, maximumFractionDigits: format == 'number' ? fractionDigits : 0);
 }
 
-/// A formatted value split into the figure and its unit (currency symbol or %).
-({String main, String unit}) splitStatUnit(String text) {
-  final match =
-      RegExp(r'^(.*?)\s*(₫|%|VND|đ)$', unicode: true).firstMatch(text) ?? RegExp(r'^(₫|\$|€)\s*(.*)$', unicode: true).firstMatch(text);
-  if (match == null) return (main: text, unit: '');
-  return const ['₫', r'$', '€'].contains(match[1]) ? (main: match[2]!, unit: match[1]!) : (main: match[1]!, unit: match[2]!);
+/// A formatted value split into the figure and its unit (currency symbol or %). `before` says the locale writes the unit in
+/// front of the figure.
+({String main, String unit, bool before}) splitStatUnit(String text) {
+  final after = RegExp(r'^(.*?)\s*(₫|\$|€|%|VND|đ)$', unicode: true).firstMatch(text);
+  if (after != null) return (main: after[1]!, unit: after[2]!, before: false);
+  final front = RegExp(r'^(-?)(₫|\$|€)\s*(.*)$', unicode: true).firstMatch(text);
+  if (front != null) return (main: front[1]! + front[3]!, unit: front[2]!, before: true);
+  return (main: text, unit: '', before: false);
 }
 
 /// The change in percent: [delta], else derived from [previous] when that is above 0, else null.

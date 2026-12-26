@@ -1,6 +1,6 @@
 <!--
   What it does: Expandable list of nested nodes, with selection, optional checkboxes, connecting lines and children that load when a node opens.
-  How to use it: props treeData, fieldNames, blockNode, showLine, defaultExpandAll, expandedKeys, selectedKeys, checkedKeys, checkable, loadData; slots title; events update:expandedKeys, update:selectedKeys, update:checkedKeys, expand, select, check.
+  How to use it: props treeData, fieldNames, blockNode, showLine, defaultExpandAll, expandedKeys, selectedKeys, checkedKeys, checkable, selectable, loadData; slots title, empty; events update:expandedKeys, update:selectedKeys, update:checkedKeys, expand, select, check.
   Footprint: fluid, height rows of 24px, 32px with block nodes.
   Needs: none.
   Docs: https://element.ispa.tech/components/tree
@@ -25,6 +25,8 @@ const props = defineProps({
   selectedKeys: { type: Array as PropType<TreeKey[] | null>, default: null },
   checkedKeys: { type: Array as PropType<TreeKey[] | null>, default: null },
   checkable: { type: Boolean, default: false },
+  /** `false`: nothing is selected, and in a checkable tree a click on a row checks it. */
+  selectable: { type: Boolean, default: true },
   loadData: { type: Function as PropType<((node: DataNode) => Promise<unknown> | void) | null>, default: null },
 })
 const emit = defineEmits(['update:expandedKeys', 'update:selectedKeys', 'update:checkedKeys', 'expand', 'select', 'check'])
@@ -78,6 +80,7 @@ const nodesOf = (list: readonly TreeKey[]) => list.map((k) => byKey.value.get(St
 // --- expanding and loading
 const loadingKeys = ref<TreeKey[]>([])
 const loadedKeys = new Set<TreeKey>()
+const failedKeys = ref<TreeKey[]>([])
 watch(byKey, (map) => loadedKeys.forEach((key) => map.get(String(key))?.children.length && loadedKeys.delete(key)))
 function setExpanded(next: TreeKey[], node: TreeNode, expanded: boolean) {
   expandedInner.value = next
@@ -88,12 +91,14 @@ async function open(node: TreeNode) {
   setExpanded([...expandedList.value, node.key], node, true)
   if (!props.loadData || node.isLeaf || node.children.length || loadedKeys.has(node.key)) return
   loadingKeys.value = [...loadingKeys.value, node.key]
+  failedKeys.value = failedKeys.value.filter((k) => k !== node.key)
   try {
     await props.loadData(nodeInfo(node))
     // Only a node that came back empty is remembered: one that loses its children in a later refresh loads again.
     if (!byKey.value.get(String(node.key))?.children.length) loadedKeys.add(node.key)
   } catch {
-    // A node that could not load closes again, so a second click tries again.
+    // A node that could not load closes again, says so on its row, and a second try loads again.
+    failedKeys.value = [...failedKeys.value, node.key]
     setExpanded(expandedList.value.filter((k) => k !== node.key), node, false)
   } finally {
     loadingKeys.value = loadingKeys.value.filter((k) => k !== node.key)
@@ -108,7 +113,7 @@ function toggle(node: TreeNode) {
 
 // --- selecting and checking
 function select(node: TreeNode, event: Event) {
-  if (node.disabled) return
+  if (node.disabled || !props.selectable) return
   const selected = !selectedSet.value.has(node.key)
   const next = selected ? [node.key] : []
   selectedInner.value = next
@@ -121,6 +126,11 @@ function check(node: TreeNode, event: Event) {
   checkedInner.value = next
   emit('update:checkedKeys', next)
   emit('check', next, { checked: next.includes(node.key), node: nodeInfo(node), checkedNodes: nodesOf(next), event })
+}
+
+function press(node: TreeNode, event: Event) {
+  if (props.checkable && !props.selectable) check(node, event)
+  else select(node, event)
 }
 
 // --- the keyboard: one tab stop that follows the focus
@@ -144,7 +154,7 @@ function onKeydown(event: KeyboardEvent) {
   if (event.key === 'Enter' || event.key === ' ') {
     event.preventDefault()
     if (event.key === ' ' && props.checkable) check(node, event)
-    else select(node, event)
+    else press(node, event)
     return
   }
   const move = treeNavigate(rows.value, node.key, event.key, expandedSet.value, canExpand)
@@ -168,7 +178,8 @@ const views = computed(() =>
 </script>
 
 <template>
-  <div ref="root" class="i-tree" role="tree" :data-block="blockNode ? 'true' : undefined" @keydown="onKeydown">
+  <div v-if="!views.length" class="i-tree px-1 py-2 text-sm text-ink-muted" data-part="empty"><slot name="empty">{{ config.t('ispa.tree.empty', 'No data') }}</slot></div>
+  <div v-else ref="root" class="i-tree" role="tree" :data-block="blockNode ? 'true' : undefined" @keydown="onKeydown">
     <div
       v-for="row in views"
       :key="String(row.node.key)"
@@ -179,13 +190,13 @@ const views = computed(() =>
       :aria-setsize="row.setSize"
       :aria-posinset="row.posInSet"
       :aria-expanded="canExpand(row.node) ? expandedSet.has(row.node.key) : undefined"
-      :aria-selected="selectedSet.has(row.node.key) ? 'true' : 'false'"
+      :aria-selected="selectable ? (selectedSet.has(row.node.key) ? 'true' : 'false') : undefined"
       :aria-checked="checkable ? ariaChecked(row.node) : undefined"
       :aria-busy="loadingKeys.includes(row.node.key) ? 'true' : undefined"
       :aria-disabled="row.node.disabled ? 'true' : undefined"
       :tabindex="tabKey === row.node.key ? 0 : -1"
       @focusin="focusKey = row.node.key"
-      @click="select(row.node, $event)"
+      @click="press(row.node, $event)"
     >
       <span v-for="n in row.level" :key="n" :class="row.look.parts.indent" data-part="indent" aria-hidden="true" />
       <span :class="row.look.parts.switcher" :data-leaf="canExpand(row.node) ? undefined : 'true'" data-part="switcher" @click.stop="toggle(row.node)">
@@ -202,6 +213,10 @@ const views = computed(() =>
         <svg v-else-if="ariaChecked(row.node) === 'mixed'" :class="row.look.parts.mark" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 10h10" /></svg>
       </span>
       <span :class="row.look.parts.title" data-part="title"><slot name="title" v-bind="nodeInfo(row.node)">{{ row.node.title }}</slot></span>
+      <span v-if="failedKeys.includes(row.node.key) && !loadingKeys.includes(row.node.key)" :class="row.look.parts['load-error']" role="status" data-part="load-error">
+        {{ config.t('ispa.tree.loadFailed', 'Could not load') }}
+        <button type="button" :class="row.look.parts.retry" data-part="retry" @click.stop="toggle(row.node)">{{ config.t('ispa.tree.retry', 'Retry') }}</button>
+      </span>
     </div>
   </div>
 </template>

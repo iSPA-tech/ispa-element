@@ -35,6 +35,7 @@ const { shown, set, TriggerSlot, setPanel, stay, closeSoon, floatTarget: target 
   offset: 4,
   haspopup: 'menu',
   matchWidth: true,
+  fitHeight: true,
   closeOnTab: true,
   keyboardOpen: true,
   emit: (open) => {
@@ -53,7 +54,7 @@ provide(DROPDOWN_KEY, { close: () => set(false) })
 <template>
   <TriggerSlot><slot /></TriggerSlot>
   <Teleport :to="target()">
-    <div v-if="shown" :ref="setPanel" class="i-dropdown fixed top-0 left-0 z-2100 w-max animate-fade-in" :class="PANEL_POP" v-bind="$attrs" @mouseenter="stay" @mouseleave="closeSoon">
+    <div v-if="shown" :ref="setPanel" class="i-dropdown fixed top-0 left-0 z-(--z-tip) w-max animate-fade-in *:max-h-(--ispa-available-height) *:overflow-y-auto *:overscroll-contain" :class="PANEL_POP" v-bind="$attrs" @mouseenter="stay" @mouseleave="closeSoon">
       <slot name="overlay" />
     </div>
   </Teleport>

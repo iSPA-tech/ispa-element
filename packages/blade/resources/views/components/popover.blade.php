@@ -15,7 +15,7 @@
     'modelValue' => null,
     'title' => '',
     'placement' => 'top',
-    'trigger' => 'hover',
+    'trigger' => 'click',
     'overlayClassName' => '',
     'overlayStyle' => null,
     'overlayInnerStyle' => null,

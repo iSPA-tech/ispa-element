@@ -72,10 +72,12 @@ const visible = ref(false)
 // A search field is a text field with a button: the native search type adds a clear button of its own.
 const nativeType = computed(() => (isPassword.value ? (visible.value ? 'text' : 'password') : isSearch.value ? 'text' : props.type))
 const state = computed(() => props.status || field.status())
-const tone = computed(() => (props.disabled ? FIELD_TONE.default! : (FIELD_TONE[state.value] ?? FIELD_TONE.default!)))
+// A disabled form disables the input natively, but the box around it is not a native control.
+const off = computed(() => props.disabled || field.disabled())
+const tone = computed(() => (off.value ? FIELD_TONE.default! : (FIELD_TONE[state.value] ?? FIELD_TONE.default!)))
 const hasBefore = computed(() => Boolean(slots.addonBefore || props.addonBefore))
 const hasAfter = computed(() => Boolean(slots.addonAfter || props.addonAfter || isSearch.value))
-const canClear = computed(() => props.allowClear && text.value !== '' && !props.disabled && !props.readonly)
+const canClear = computed(() => props.allowClear && text.value !== '' && !off.value && !props.readonly)
 const count = computed(() => {
   const n = countGraphemes(text.value)
   return props.maxlength === null || props.maxlength === '' ? String(n) : `${n} / ${props.maxlength}`
@@ -187,12 +189,12 @@ defineExpose({
 </script>
 
 <template>
-  <span class="i-input" :class="[ROOT, suggesting ? SUGGEST_ROW[size] : CONTROL_HEIGHT[size], FIELD_TEXT[size], fieldWidth(rootAttrs.class, 'w-full'), rootAttrs.class]" :style="rootAttrs.style" :data-size="size">
+  <span class="i-input" :class="[ROOT, suggesting ? SUGGEST_ROW[size] : CONTROL_HEIGHT[size], FIELD_TEXT[size], fieldWidth(rootAttrs.class, 'w-full'), 'pointer-coarse:text-base', rootAttrs.class]" :style="rootAttrs.style" :data-size="size">
     <span v-if="hasBefore" :class="[PART['addon-before'], FIELD_PADDING[size]]" data-part="addon-before">
       <slot name="addonBefore">{{ addonBefore }}</slot>
     </span>
     <span
-      :class="[PART.field, 'inset-ring', FIELD_PADDING[size], radius, tone, disabled ? FIELD_DISABLED : null]"
+      :class="[PART.field, 'inset-ring', FIELD_PADDING[size], radius, tone, off ? FIELD_DISABLED : readonly ? 'bg-surface-sunken' : null]"
       data-part="field"
       data-focus-ring
     >
@@ -205,7 +207,7 @@ defineExpose({
         :type="nativeType"
         :value="text"
         :placeholder="placeholder || undefined"
-        :disabled="disabled"
+        :disabled="off"
         :readonly="readonly"
         :maxlength="maxlength ?? undefined"
         :aria-invalid="state === 'error' ? 'true' : undefined"
@@ -230,13 +232,13 @@ defineExpose({
       >
         <svg :class="PART['clear-icon']" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path :d="CLOSE_ICON" /></svg>
       </button>
-      <span v-if="showCount" :class="PART.count" data-part="count">{{ count }}</span>
+      <span v-if="showCount" :class="[PART.count, readonly ? 'text-ink-muted' : null]" data-part="count">{{ count }}</span>
       <span v-if="$slots.suffix" :class="PART.suffix" data-part="suffix"><slot name="suffix" /></span>
       <button
         v-if="isPassword && visibilityToggle"
         type="button"
         :class="PART.visibility"
-        :disabled="disabled"
+        :disabled="off"
         :aria-label="config.t('ispa.input.show_password', 'Show password')"
         :aria-pressed="visible ? 'true' : 'false'"
         data-part="visibility"
@@ -258,7 +260,7 @@ defineExpose({
       type="button"
       tabindex="-1"
       :class="PART.search"
-      :disabled="disabled"
+      :disabled="off"
       :aria-label="config.t('ispa.input.search', 'Search')"
       data-part="search"
       @mousedown.prevent

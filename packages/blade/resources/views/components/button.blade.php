@@ -7,7 +7,7 @@
 @props([
     'variant' => 'default',
     'shape' => 'default',
-    'size' => 'sm',
+    'size' => 'base',
     'loading' => false,
     'disabled' => false,
     'block' => false,

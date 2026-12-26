@@ -1,5 +1,5 @@
 <!--
-  What it does: A decorative pattern behind a section, either a line grid, a dot grid or soft aurora colour, with an optional fade at the edges.
+  What it does: A decorative pattern behind a section, either a line grid, a dot grid or soft aurora colour, with an optional fade.
   How to use it: props variant, fade, color; slots none; events none.
   Footprint: fluid, height fills the positioned parent; adds no height of its own.
   Needs: none.
@@ -13,7 +13,7 @@ defineOptions({ name: 'IBackdrop' })
 const props = defineProps({
   /** `grid`, `dots` or `aurora`. */
   variant: { type: String, default: 'grid' },
-  /** `none`, `bottom` or `radial`: how the pattern fades out toward the edges. */
+  /** `none`, `bottom` (fades toward the bottom edge) or `radial` (clear in the centre, so text there stays clean). */
   fade: { type: String, default: 'radial' },
   /** `primary` or `neutral`. */
   color: { type: String, default: 'neutral' },
@@ -23,7 +23,7 @@ const props = defineProps({
 const FADES: Record<string, string> = {
   none: '',
   bottom: '[mask-image:linear-gradient(to_bottom,#000_40%,transparent)]',
-  radial: '[mask-image:radial-gradient(ellipse_at_center,#000_30%,transparent_75%)]',
+  radial: '[mask-image:radial-gradient(ellipse_at_center,transparent_25%,#000_80%)]',
 }
 const PATTERNS: Record<string, Record<string, string>> = {
   grid: {

@@ -88,7 +88,7 @@ const button = 'group/item relative grid size-12 place-items-center rounded-full
 <template>
   <div
     ref="root"
-    class="i-float-button group/float fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 flex flex-col-reverse items-center gap-3"
+    class="i-float-button group/float fixed bottom-[calc(1rem+env(safe-area-inset-bottom)+var(--ispa-banner-bottom,0px)+var(--ispa-action-bar-offset,0px)+var(--ispa-network-offset,0px))] z-(--z-float) flex flex-col-reverse items-center gap-3"
     :class="side === 'start' ? 'start-4' : 'end-4'"
     :data-state="open ? 'open' : 'closed'"
     @keydown="onKeydown"
@@ -126,6 +126,14 @@ const button = 'group/item relative grid size-12 place-items-center rounded-full
           @click="choose(index, item, href)"
         >
           <IIcon :icon="item.icon" :path="item.path" :size="24" />
+          <!-- An opened group has room to say what each button does; a touch screen never shows `title`. -->
+          <span
+            v-if="group"
+            class="absolute top-1/2 -translate-y-1/2 rounded-md bg-surface px-2 py-1 text-sm font-medium whitespace-nowrap text-ink shadow-md inset-ring inset-ring-border"
+            :class="side === 'start' ? 'start-full ms-3' : 'end-full me-3'"
+            aria-hidden="true"
+            data-part="label"
+          >{{ item.label }}</span>
         </component>
       </li>
     </ul>

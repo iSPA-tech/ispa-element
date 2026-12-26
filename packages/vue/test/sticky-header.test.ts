@@ -31,7 +31,7 @@ describe('IStickyHeader', () => {
     const w = mountIt()
     expect(w.element.tagName).toBe('HEADER')
     expect(w.classes()).toContain('sticky')
-    expect(w.classes()).toContain('top-0')
+    expect(w.classes()).toContain('top-[var(--ispa-banner-top,0px)]')
     expect(w.text()).toContain('Home')
     expect(state(w)).toBe('top')
   })
@@ -103,5 +103,20 @@ describe('IStickyHeader', () => {
 
   it('matches its contract', () => {
     expectContract(IStickyHeader, 'sticky-header')
+  })
+
+  it('publishes its height while shown, and nothing while it has slid away', async () => {
+    const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.isConnected && !this.hidden ? 56 : 0
+    })
+    const w = mountIt()
+    const offset = () => document.documentElement.style.getPropertyValue('--ispa-header-offset')
+    expect(offset()).toBe('56px')
+    setScroll(300)
+    await w.vm.$nextTick()
+    await Promise.resolve()
+    expect(offset()).toBe('')
+    w.unmount()
+    height.mockRestore()
   })
 })

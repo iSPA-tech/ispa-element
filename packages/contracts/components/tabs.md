@@ -81,8 +81,8 @@ buttons) is not supported.
 The tabs activate on Enter or Space and follow the pattern from the WAI-ARIA authoring guide: the bar is
 one tab stop (on the chosen tab), arrow keys move the focus and wrap, and Home and End go to the ends. Arrow keys
 move the focus only; Enter or Space chooses (manual activation), so moving along the bar does not load every panel
-on the way. Disabled tabs are skipped. The tab bar scrolls sideways inside itself when the tabs do not fit; there is
-no overflow menu.
+on the way. Disabled tabs are skipped. The tab bar scrolls sideways inside itself when the tabs do not fit, fades at
+the cut side and brings a newly chosen tab into view; there is no overflow menu.
 
 ## Naming
 

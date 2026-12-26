@@ -83,6 +83,7 @@ watch([() => props.precision, () => props.formatter], () => {
 
 const size = computed(() => controlSize(props.size))
 const state = computed(() => props.status || field.status())
+const off = computed(() => props.disabled || field.disabled())
 const hasBefore = computed(() => Boolean(slots.addonBefore || props.addonBefore))
 const hasAfter = computed(() => Boolean(slots.addonAfter || props.addonAfter))
 const stepper = computed(() => props.look === 'stepper')
@@ -90,7 +91,7 @@ const classes = computed(() => {
   const sized = fieldWidth(attrs.class, 'w') !== null
   return recipeClasses(inputNumberRecipe, {
     size: size.value,
-    tone: props.disabled ? 'disabled' : state.value,
+    tone: off.value ? 'disabled' : state.value,
     look: props.look,
     sized: sized && !stepper.value,
     'sized-stepper': sized && stepper.value,
@@ -100,7 +101,7 @@ const classes = computed(() => {
 })
 const atMin = computed(() => current.value !== null && current.value <= props.min)
 const atMax = computed(() => current.value !== null && current.value >= props.max)
-const editable = computed(() => !props.disabled && !props.readonly)
+const editable = computed(() => !off.value && !props.readonly)
 const rootAttrs = computed(() => ({ class: attrs.class, style: attrs.style as never }))
 const inputAttrs = computed(() => {
   const { class: _class, style: _style, ...rest } = attrs
@@ -175,7 +176,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
     <span v-if="hasBefore" :class="classes.parts['addon-before']" data-part="addon-before">
       <slot name="addonBefore">{{ addonBefore }}</slot>
     </span>
-    <span :class="classes.parts.field" data-part="field" data-focus-ring>
+    <span :class="[classes.parts.field, readonly && !off ? 'bg-surface-sunken' : null]" data-part="field" data-focus-ring>
       <button
         v-if="stepper && controls"
         type="button"
@@ -205,7 +206,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
         :aria-describedby="field.describedBy(attrs['aria-describedby'])"
         :value="text"
         :placeholder="placeholder || undefined"
-        :disabled="disabled"
+        :disabled="off"
         :readonly="readonly"
         @input="onInput"
         @keydown="onKeydown"

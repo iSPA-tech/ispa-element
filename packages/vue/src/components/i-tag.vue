@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { recipeClasses, tagFill, tagRecipe } from '@ispa-tech/element-core'
-import { computed, ref } from 'vue'
+import { computed, ref, useId } from 'vue'
 import { useIspaConfig } from '../config'
 import { CLOSE_ICON } from '../icons'
 
@@ -24,6 +24,8 @@ const props = defineProps({
 const emit = defineEmits(['close'])
 
 const config = useIspaConfig()
+const closeId = useId()
+const labelId = useId()
 
 const custom = computed(() => (Object.hasOwn(tagRecipe.variants.tone!, props.color) ? null : tagFill(props.color)))
 const look = computed(() => recipeClasses(tagRecipe, { tone: custom.value ? false : props.color, borderless: !props.bordered }))
@@ -52,12 +54,14 @@ function close(event: MouseEvent) {
     :style="custom ?? undefined"
   >
     <slot name="icon" />
-    <slot />
+    <span :id="labelId" :class="look.parts.label" data-part="label"><slot /></span>
     <button
       v-if="closable"
+      :id="closeId"
       type="button"
       :class="look.parts.close"
       :aria-label="config.t('ispa.tag.close', 'Close')"
+      :aria-labelledby="`${closeId} ${labelId}`"
       data-part="close"
       @click="close"
     >

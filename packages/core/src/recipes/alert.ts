@@ -30,7 +30,7 @@ export const alertRecipe: Recipe = {
     // A title makes the large box: 24px icon, 16px heading.
     layout: {
       plain: { root: 'px-[13px] py-[9px]', parts: { row: 'items-center', icon: 'size-4' } },
-      rich: { root: 'px-[25px] py-[17px]', parts: { row: 'items-start', icon: 'size-6', message: 'mt-2' } },
+      rich: { root: 'px-[25px] py-[17px]', parts: { row: 'items-start', icon: 'mt-0.5 size-5', message: 'mt-2' } },
     },
   },
   defaults: { tone: 'default', layout: 'plain' },
@@ -39,6 +39,8 @@ export const alertRecipe: Recipe = {
     // The body stands off the icon, when there is one.
     beside: { parts: { body: 'ml-2' } },
     'beside-rich': { parts: { body: 'ml-3' } },
+    // With an action the text keeps 12rem and the action wraps under it instead of squeezing it.
+    acting: { parts: { row: 'flex-wrap gap-y-2', body: 'grow basis-48' } },
     // Without an action the dismiss button takes the free space before it.
     pushed: { parts: { end: 'ml-auto' } },
   },

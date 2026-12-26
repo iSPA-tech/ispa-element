@@ -39,8 +39,10 @@ type FloatOptions = {
   /** Enter, Space and ArrowDown on the trigger (menus). */
   keyboardOpen?: boolean
   emit: (open: boolean) => void
-  /** The panel is placed. `how` says whether the keyboard opened it. */
-  afterOpen?: (how: 'keyboard' | 'pointer', panel: HTMLElement) => void
+  /** Tell the panel the height that is left beside the trigger, as `--ispa-available-height`. */
+  fitHeight?: boolean
+  /** The panel is placed. `how` says what opened it: the keyboard, a click on the trigger, or anything else. */
+  afterOpen?: (how: 'keyboard' | 'click' | 'pointer', panel: HTMLElement) => void
 }
 
 /**
@@ -52,7 +54,7 @@ export function useFloatingPanel(options: FloatOptions) {
   const { props } = options
   const inner = ref(false)
   const shown: ComputedRef<boolean> = computed(() => (props.modelValue ?? inner.value) && props.disabled !== true)
-  let how: 'keyboard' | 'pointer' = 'pointer'
+  let how: 'keyboard' | 'click' | 'pointer' = 'pointer'
   let enterTimer: ReturnType<typeof setTimeout> | undefined
   let leaveTimer: ReturnType<typeof setTimeout> | undefined
   const clearTimers = () => {
@@ -68,7 +70,7 @@ export function useFloatingPanel(options: FloatOptions) {
     panel = el as HTMLElement | null
   }
 
-  function set(next: boolean, by: 'keyboard' | 'pointer' = 'pointer', focusTrigger = false) {
+  function set(next: boolean, by: 'keyboard' | 'click' | 'pointer' = 'pointer', focusTrigger = false) {
     clearTimers()
     if (next === shown.value) return
     if (!next) returnFocus = focusTrigger || (!!panel && panel.contains(document.activeElement))
@@ -99,7 +101,7 @@ export function useFloatingPanel(options: FloatOptions) {
   }
   const onClick = () => {
     if (!has('click') || props.disabled) return
-    set(!shown.value)
+    set(!shown.value, 'click')
   }
   const onFocusin = () => {
     if (has('focus') && !props.disabled) {
@@ -197,8 +199,10 @@ export function useFloatingPanel(options: FloatOptions) {
         const anchor = point ?? el
         if (anchor && panel) {
           if (options.matchWidth && el) panel.style.setProperty('min-width', `${el.getBoundingClientRect().width}px`, 'important')
-          stopAnchor = anchorTo(anchor, panel, { placement: props.placement, offset: options.offset })
+          stopAnchor = anchorTo(anchor, panel, { placement: props.placement, offset: options.offset, fitHeight: options.fitHeight })
           options.afterOpen?.(how, panel)
+          // A later open by `modelValue` is nobody's click.
+          how = 'pointer'
         }
       } else {
         document.removeEventListener('pointerdown', onOutside, true)
@@ -216,7 +220,7 @@ export function useFloatingPanel(options: FloatOptions) {
     if (!shown.value) return
     stopAnchor?.()
     const anchor = point ?? trigger()
-    if (anchor && panel) stopAnchor = anchorTo(anchor, panel, { placement: props.placement, offset: options.offset })
+    if (anchor && panel) stopAnchor = anchorTo(anchor, panel, { placement: props.placement, offset: options.offset, fitHeight: options.fitHeight })
   })
 
   onBeforeUnmount(() => {

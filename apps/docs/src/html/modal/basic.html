@@ -3,7 +3,7 @@
     <h2 id="modal-basic" class="text-sm font-semibold">Rename with OK and Cancel</h2>
     <p class="text-sm text-ink-muted">OK keeps a spinner while the save runs. Escape, Cancel, the close button and the dark area all cancel.</p>
     <div class="flex flex-wrap items-center gap-3">
-      <button type="button" class="ispa-button ispa-button--default ispa-button--sm" commandfor="rename" command="show-modal">Rename tag</button>
+      <button type="button" class="ispa-button ispa-button--default ispa-button--base" commandfor="rename" command="show-modal">Rename tag</button>
       <span class="text-sm text-ink-muted" data-testid="saved">Last result: Nothing yet</span>
     </div>
   </section>
@@ -11,14 +11,14 @@
   <section class="space-y-2" aria-labelledby="modal-options">
     <h2 id="modal-options" class="text-sm font-semibold">Centered, no footer, mask that does not close</h2>
     <div class="flex flex-wrap gap-3">
-      <button type="button" class="ispa-button ispa-button--default ispa-button--sm" commandfor="info" command="show-modal">Centered notice</button>
-      <button type="button" class="ispa-button ispa-button--default ispa-button--sm" commandfor="list" command="show-modal">Pinned dialog</button>
+      <button type="button" class="ispa-button ispa-button--default ispa-button--base" commandfor="info" command="show-modal">Centered notice</button>
+      <button type="button" class="ispa-button ispa-button--default ispa-button--base" commandfor="list" command="show-modal">Pinned dialog</button>
     </div>
   </section>
 
   <section class="space-y-2" aria-labelledby="modal-nested">
     <h2 id="modal-nested" class="text-sm font-semibold">A modal opened from a modal</h2>
-    <button type="button" class="ispa-button ispa-button--default ispa-button--sm" commandfor="outer" command="show-modal">Open first</button>
+    <button type="button" class="ispa-button ispa-button--default ispa-button--base" commandfor="outer" command="show-modal">Open first</button>
     <p class="text-sm text-ink-muted" data-testid="log">Last event: Nothing yet</p>
   </section>
 </div>
@@ -113,7 +113,7 @@
           </div>
           <div class="ispa-modal__body">
             <p class="mb-3">The second dialog stacks on top; Escape closes it first.</p>
-            <button type="button" class="ispa-button ispa-button--default ispa-button--sm" commandfor="inner" command="show-modal">Open second</button>
+            <button type="button" class="ispa-button ispa-button--default ispa-button--base" commandfor="inner" command="show-modal">Open second</button>
             <ispa-dialog>
               <dialog id="inner" class="ispa-modal ispa-modal--top" aria-labelledby="inner-title">
                 <div class="ispa-modal__wrap">

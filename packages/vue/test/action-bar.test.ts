@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { IActionBar, IspaElement } from '../src/index.ts'
 import { expectContract } from './contract.ts'
 
@@ -58,5 +58,24 @@ describe('IActionBar', () => {
 
   it('matches its contract', () => {
     expectContract(IActionBar, 'action-bar')
+  })
+
+  it('publishes the height it takes and hands the focus back when it closes', async () => {
+    const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.isConnected && !this.hidden ? 60 : 0
+    })
+    document.body.innerHTML = ''
+    const outside = document.createElement('button')
+    document.body.append(outside)
+    const w = mountBar({ modelValue: true }, { actions: '<button type="button">Save</button>' })
+    expect(document.documentElement.style.getPropertyValue('--ispa-action-bar-offset')).toBe('72px')
+    outside.focus()
+    w.get<HTMLButtonElement>('[data-part="actions"] button').element.focus()
+    await w.setProps({ modelValue: false })
+    expect(document.activeElement).toBe(outside)
+    w.unmount()
+    expect(document.documentElement.style.getPropertyValue('--ispa-action-bar-offset')).toBe('')
+    height.mockRestore()
+    outside.remove()
   })
 })

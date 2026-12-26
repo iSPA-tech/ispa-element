@@ -91,8 +91,8 @@ describe('IBackToTop', () => {
   })
 
   it('sits above a float button on its own side through the offset variable', () => {
-    expect(mountIt().get('button').classes()).toContain('bottom-[calc(1rem+var(--ispa-float-offset-end,0px))]')
-    expect(mountIt({ position: 'start' }).get('button').classes()).toContain('bottom-[calc(1rem+var(--ispa-float-offset-start,0px))]')
+    expect(mountIt().get('button').classes()).toContain('bottom-[calc(1rem+var(--ispa-float-offset-end,0px)+var(--ispa-banner-bottom,0px)+var(--ispa-action-bar-offset,0px)+var(--ispa-network-offset,0px))]')
+    expect(mountIt({ position: 'start' }).get('button').classes()).toContain('bottom-[calc(1rem+var(--ispa-float-offset-start,0px)+var(--ispa-banner-bottom,0px)+var(--ispa-action-bar-offset,0px)+var(--ispa-network-offset,0px))]')
   })
 
   it('matches its contract', () => {

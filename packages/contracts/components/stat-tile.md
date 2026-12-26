@@ -20,7 +20,7 @@ api:
     suffix: { type: string, default: '' }
     meter: { type: number, default: null }
     badge: { type: string, default: '' }
-    tone: { type: string, default: default, values: [default, success, warning, danger, info] }
+    tone: { type: string, default: default, values: [default, success, warning, danger, info, processing, error] }
     loading: { type: boolean, default: false }
     spark: { type: array, default: null }
     sparkSlot: { type: number, default: 1, values: [1, 2, 3, 4, 5] }
@@ -76,7 +76,8 @@ dot or the value colour.
 - `format="currency"` uses `currency`; `format="percent"` shows at most one decimal and a `%` unit.
 - `fractionDigits` applies to plain numbers only.
 - With `compact`, values from one million up use compact notation, and the `title` holds the full value.
-- A currency symbol or `%` is split off as a muted unit.
+- A currency symbol or `%` is split off as a muted unit, in front of the figure when the locale writes it there.
+- `tone` `error` is read as `danger` and `processing` as `info`. A tile that is a link or a button shows a chevron.
 - A non-numeric string is shown as it is.
 
 ## Count-up

@@ -26,7 +26,7 @@ api:
   events: [ok, cancel, afterClose, 'update:modelValue']
 states: [closed, open, loading]
 keyboard:
-  - { keys: [Escape], action: 'emit cancel and ask to close, unless keyboard is false' }
+  - { keys: [Escape], action: 'emit cancel and ask to close, unless keyboard is false or confirmLoading is true' }
   - { keys: [Tab, Shift+Tab], action: 'move between the controls of the dialog; the page behind is inert' }
   - { keys: [Enter, Space], action: 'press the focused button, including the close button' }
 aria:
@@ -66,6 +66,10 @@ the modal works.
 ## Behavior
 
 - The body is rendered the first time the modal opens and kept afterwards. With `destroyOnClose` it is removed on close.
+- While `confirmLoading` is true the outcome is not known: close requests are ignored and Cancel and the close button
+  are disabled.
+- Recovery: the modal keeps no state about the request. When it fails, the page sets `confirmLoading` to false and shows
+  its own error; the dialog is still open, and OK, Cancel, the close button, Escape and the mask work again at once.
 - Escape and a click on the dark area cancel, unless `keyboard` or `maskClosable` is false. A press that starts inside
   the dialog and ends on the dark area (a drag over text) does not cancel.
 - The page decides, not the browser. Escape is used up on key down, also with `keyboard` false: a browser lets a page
@@ -79,7 +83,7 @@ the modal works.
 - `afterClose` is emitted once the dialog has closed.
 - `footer`: omitted, the footer is Cancel (default button) and OK (primary, spinning while `confirmLoading`), 8px apart,
   right aligned. `null` or `false` hides it (in Blade only `false`: `null` counts as left out); the `footer` slot replaces it.
-- `okType="danger"` is a red default button; for a filled red OK use `:ok-button-props="{ danger: true }"`.
+- `okType="danger"` is a filled red button; `okType="default"` is a plain one.
 - `width` is a number in pixels or any CSS length, `100%` included. It never exceeds the viewport width minus 32px.
 - `wrapClassName` is added to the root `<dialog>`; `class` and `style` on the component go to the panel.
 - `fullscreen` makes the panel fill the viewport: no width, top offset, margin or radius, a flex column whose body takes

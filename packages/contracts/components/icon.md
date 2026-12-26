@@ -8,12 +8,13 @@ api:
     icon: { type: string, default: reload-alert }
     path: { type: string, since: 2.0.0 }
     size: { type: string | number, since: 2.0.0 }
+    label: { type: string, default: '' }
   slots: []
   events: []
 states: [idle]
 keyboard: []
 aria:
-  attributes: []
+  attributes: [aria-hidden, aria-label]
 motion: []
 footprint: { width: fixed, min_width: 24px, height: 24px }
 strings: {}
@@ -31,7 +32,8 @@ Renders an `svg` with one path and the class `cms-icon`. The icon takes the curr
 2. Otherwise `icon` is looked up in the registry passed to the plugin: `app.use(IspaElement, { icons })`.
    The package ships no icon map.
 3. An unknown name falls back to the registry entry `reload-alert` when the application registered one.
-   With no fallback registered, nothing is rendered. Development builds warn once per unknown name.
+   With no fallback registered, nothing is rendered. Development builds warn once per unknown name. A production build
+   renders nothing for an unknown name.
 4. An empty `icon` with no `path` renders nothing.
 
 ## Size
@@ -40,5 +42,6 @@ Renders an `svg` with one path and the class `cms-icon`. The icon takes the curr
 
 ## Accessibility
 
-The icon is decorative and has no name of its own. Give the control around it a visible label or an `aria-label`.
-Attributes such as `aria-hidden` fall through to the `svg`.
+The icon is decorative and hidden from assistive technology (`aria-hidden`). Give the control around it a visible label
+or an `aria-label`. When no text beside the icon says what it means, set `label`: the `svg` then has `role="img"` and
+that name.

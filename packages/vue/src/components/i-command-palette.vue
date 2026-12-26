@@ -10,6 +10,8 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } fro
 import { createListbox, filterCommands, matchesHotkey, safeHref } from '@ispa-tech/element-core'
 import { useIspaConfig } from '../config'
 import { useModalDialog } from '../composables/modal-dialog'
+import { useRouterLink } from '../composables/router-link'
+import IIcon from './i-icon.vue'
 
 defineOptions({ name: 'ICommandPalette' })
 
@@ -64,7 +66,7 @@ const flat = computed(() => sections.value.flatMap((section) => section.rows.map
 
 const optionId = (index: number) => `${id}-opt-${index}`
 const active = ref(-1)
-const box = createListbox({ count: () => flat.value.length, onSelect: (index) => choose(flat.value[index]!) })
+const box = createListbox({ count: () => flat.value.length, onSelect: (index) => activate(index) })
 box.subscribe((index) => {
   active.value = index
   // The focus stays in the search box, so the browser does not scroll the list: keep the active result in view.
@@ -75,15 +77,29 @@ watch(flat, (rows) => {
   if (rows.length > 0) box.setActive(0)
 })
 
+// A path of this application goes through its router, so the page is not loaded again.
+const routerLink = useRouterLink()
+const routed = (item: Item) => !!routerLink && /^\/(?!\/)/.test(safeHref(item.href) ?? '')
 function choose(item: Item) {
   emit('select', item)
   setOpen(false)
   const href = safeHref(item.href)
-  if (href) window.location.assign(href)
+  // A routed row is a RouterLink, which navigates on the same click.
+  if (href && !routed(item)) window.location.assign(href)
+}
+/** Enter runs the row as a click does. */
+function activate(index: number) {
+  const row = document.getElementById(optionId(index))
+  if (row) row.click()
+  else choose(flat.value[index]!)
 }
 function onInputKey(event: KeyboardEvent) {
+  // While an input method composes, Enter and the arrows belong to it (229 is Safari's key code for that).
+  if (event.isComposing || event.keyCode === 229) return
   box.onKeydown(event)
 }
+// `v-model` would wait for the composition to end, and the list would lag behind the text.
+const onType = (event: Event) => (query.value = (event.target as HTMLInputElement).value)
 
 const { setDialog, onCancel, onMousedown, onClick } = useModalDialog({
   open: () => open.value,
@@ -122,7 +138,7 @@ const hint = computed(() => props.placeholder || config.t('ispa.command-palette.
 <template>
   <dialog
     :ref="setDialog"
-    class="i-command-palette fixed inset-x-4 top-[12vh] m-0 mx-auto w-auto max-w-xl overflow-hidden rounded-xl bg-surface p-0 text-ink shadow-lg inset-ring inset-ring-border-strong backdrop:bg-black/40 expressive:animate-pop-in"
+    class="i-command-palette fixed inset-x-4 top-[12vh] m-0 mx-auto w-auto max-w-xl overflow-hidden rounded-xl bg-surface p-0 text-ink shadow-lg inset-ring inset-ring-border-strong backdrop:bg-shade-strong transition-[opacity,overlay,display] duration-fast transition-discrete not-open:pointer-events-none not-open:opacity-0 motion-reduce:transition-none expressive:animate-pop-in"
     :aria-label="name"
     @cancel="onCancel"
     @mousedown="onMousedown"
@@ -132,7 +148,8 @@ const hint = computed(() => props.placeholder || config.t('ispa.command-palette.
       <svg class="size-5 shrink-0 text-ink-faint" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd" /></svg>
       <input
         ref="input"
-        v-model="query"
+        :value="query"
+        @input="onType"
         type="text"
         role="combobox"
         autocomplete="off"
@@ -153,20 +170,24 @@ const hint = computed(() => props.placeholder || config.t('ispa.command-palette.
       <div v-show="flat.length > 0" :id="listId" role="listbox" :aria-label="name">
         <div v-for="section in sections" :key="section.group" :role="section.group ? 'group' : 'presentation'" :aria-label="section.group || undefined">
           <p v-if="section.group" class="m-0 px-3 pt-2 pb-1 text-xs font-semibold text-ink-muted" data-part="group-label" aria-hidden="true">{{ section.group }}</p>
-          <div
+          <component
+            :is="routed(row.item) ? routerLink : 'div'"
             v-for="row in section.rows"
             :id="optionId(row.index)"
             :key="row.item.id"
+            v-bind="routed(row.item) ? { to: row.item.href, tabindex: -1 } : {}"
             role="option"
             :aria-selected="active === row.index ? 'true' : 'false'"
-            class="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm aria-selected:bg-surface-sunken"
+            class="group flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink no-underline aria-selected:bg-primary-soft aria-selected:text-primary-ink"
             data-part="option"
             @mousemove="box.setActive(row.index)"
             @click="choose(row.item)"
           >
-            <span class="min-w-0 truncate">{{ row.item.label }}</span>
-            <span v-if="row.item.hint" class="shrink-0 text-xs text-ink-muted" data-part="hint">{{ row.item.hint }}</span>
-          </div>
+            <IIcon v-if="row.item.icon" :icon="row.item.icon" :size="16" class="shrink-0" data-part="icon" />
+            <span class="min-w-0 flex-1 truncate">{{ row.item.label }}</span>
+            <span v-if="row.item.hint" class="shrink-0 text-xs text-ink-muted group-aria-selected:text-primary-ink" data-part="hint">{{ row.item.hint }}</span>
+            <kbd class="invisible shrink-0 font-sans text-xs group-aria-selected:visible" aria-hidden="true" data-part="enter">&crarr;</kbd>
+          </component>
         </div>
       </div>
     </div>

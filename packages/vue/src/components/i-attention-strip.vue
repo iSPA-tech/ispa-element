@@ -9,10 +9,10 @@
 /**
  * The "needs attention" panel: one row per thing that needs the operator, with what it is, an optional one-line
  * consequence, and a link to where it is handled. Rows with a count of zero are not shown; the panel hides when
- * nothing is left. Danger rows come first, then by count (stable), capped at `max`.
+ * nothing is left. Danger rows come first, then by count (stable). `max` rows show; a button shows the rest.
  */
 import { attentionStripRecipe, recipeClasses, safeHref } from '@ispa-tech/element-core'
-import { computed, useId, type PropType } from 'vue'
+import { computed, ref, useId, type PropType } from 'vue'
 import { useRouterLink } from '../composables/router-link'
 import { useIspaConfig } from '../config'
 
@@ -37,7 +37,7 @@ type AttentionItem = {
 const props = defineProps({
   /** Rows that may need attention. */
   items: { type: Array as PropType<AttentionItem[]>, default: () => [] },
-  /** Maximum number of rows shown. */
+  /** Rows shown before the "Show N more" button. */
   max: { type: Number, default: 6 },
 })
 
@@ -75,7 +75,7 @@ const rootClass = recipeClasses(attentionStripRecipe, { tone: false, look: false
 const rowClasses = (item: AttentionItem) => recipeClasses(attentionStripRecipe, { tone: toneOf(item), look: item.primary ? 'primary' : 'secondary' }).parts
 
 /** Rows that need an operator: danger first, then by count (descending, stable), capped; zero counts are not shown. */
-const visibleItems = computed(() =>
+const sortedItems = computed(() =>
   (props.items || [])
     .filter((item) => weight(item) > 0)
     .map((item, index) => ({ item, index }))
@@ -85,14 +85,18 @@ const visibleItems = computed(() =>
         weight(b.item) - weight(a.item) ||
         a.index - b.index,
     )
-    .slice(0, props.max)
     .map(({ item }) => item),
 )
+const expanded = ref(false)
+const visibleItems = computed(() => (expanded.value ? sortedItems.value : sortedItems.value.slice(0, props.max)))
+const hiddenCount = computed(() => sortedItems.value.length - visibleItems.value.length)
+const labelOf = (item: AttentionItem) => item.label || config.t(KEY + item.key, inWords(item.key))
+const actionOf = (item: AttentionItem) => item.action || config.t(KEY + 'open', 'Handle')
 </script>
 
 <template>
   <section
-    v-if="visibleItems.length"
+    v-if="sortedItems.length"
     :class="rootClass"
     :aria-labelledby="titleId"
     data-testid="attention-panel"
@@ -100,7 +104,7 @@ const visibleItems = computed(() =>
     <header :class="classes.header">
       <span :id="titleId" :class="classes.title || undefined">{{ config.t(KEY + 'title', 'Needs attention') }}</span>
       <span :class="classes.total">
-        {{ visibleItems.length }}
+        {{ sortedItems.length }}
       </span>
     </header>
     <div role="list" :class="classes.list">
@@ -119,7 +123,7 @@ const visibleItems = computed(() =>
         </span>
         <div :class="classes.body">
           <div :class="classes.label">
-            {{ item.label || config.t(KEY + item.key, inWords(item.key)) }}
+            {{ labelOf(item) }}
           </div>
           <div v-if="item.description" :class="classes.description">{{ item.description }}</div>
         </div>
@@ -127,11 +131,15 @@ const visibleItems = computed(() =>
           :is="routerLink ?? 'a'"
           v-bind="linkBindings(item)"
           :class="rowClasses(item).action"
+          :aria-label="`${actionOf(item)}: ${labelOf(item)}`"
           data-testid="attention-action"
         >
-          {{ item.action || config.t(KEY + 'open', 'Handle') }}
+          {{ actionOf(item) }}
         </component>
       </div>
     </div>
+    <button v-if="hiddenCount > 0" type="button" :class="classes.more" data-testid="attention-more" @click="expanded = true">
+      {{ config.t(KEY + 'more', 'Show {count} more').replace('{count}', String(hiddenCount)) }}
+    </button>
   </section>
 </template>

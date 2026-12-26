@@ -143,7 +143,7 @@ describe('ISwitch', () => {
     expect(track(mountSwitch())).toContain('bg-border-strong')
     expect(track(mountSwitch({ colorOff: 'secondary' }))).toContain('bg-ink-faint')
     for (const tone of ['primary', 'danger', 'warning', 'info']) {
-      expect(track(mountSwitch({ modelValue: true, colorOn: tone }))).toContain(`bg-${tone}`)
+      expect(track(mountSwitch({ modelValue: true, colorOn: tone }))).toContain(tone === 'primary' ? 'bg-primary-mark' : `bg-${tone}`)
     }
     expect(track(mountSwitch({ modelValue: true, colorOn: 'violet' }))).toContain('bg-success')
     expect(track(mountSwitch({ colorOff: 'pink' }))).toContain('bg-border-strong')

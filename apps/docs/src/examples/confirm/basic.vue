@@ -46,7 +46,7 @@ function publish() {
 <template>
   <div class="space-y-4 p-6">
     <p class="max-w-prose text-sm text-ink-muted">
-      A confirmation is a modal dialog: the focus starts on OK, Enter confirms, Escape cancels, and the focus returns to the button that opened it.
+      A confirmation is a modal dialog: the focus starts on OK (on Cancel when the action is destructive), Enter presses it, Escape cancels, and the focus returns to the button that opened it.
     </p>
     <div class="flex flex-wrap gap-2">
       <i-button variant="danger" @click="remove">Delete a post</i-button>

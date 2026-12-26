@@ -7,7 +7,7 @@ api:
   props:
     modelValue: { type: string | number | null, default: null }
     options: { type: array, default: [] }
-    size: { type: string, default: md, values: [sm, md] }
+    size: { type: string, default: base, values: [xs, sm, base, md, lg] }
     ariaLabel: { type: string, default: '' }
   slots: []
   events: [update:modelValue, change]
@@ -34,7 +34,7 @@ motion:
     duration: base
     curve: standard
     reduced: changes at once
-footprint: { width: fixed, height: '28px sm, 36px md' }
+footprint: { width: fixed, height: '24px xs, 28px sm (compact), 32px base (default), 36px md, 40px lg, from the --control-h tokens' }
 strings: {}
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
@@ -52,7 +52,13 @@ long text, use a select or a radio list.
 ```
 
 Two to five options; a development build warns outside that range. Labels do not wrap. When the group is wider
-than its container it scrolls sideways inside itself, so the page never overflows.
+than its container it scrolls sideways inside itself, so the page never overflows; a cut side fades and the chosen
+option is scrolled into view.
+
+## Size
+
+`size` is `xs`, `sm`, `base` (default), `md` or `lg`: 24, 28, 32, 36 and 40px, the heights of the other controls. The
+height is the track padding (2px on `xs` and `sm`, 4px on the others) plus the option. An unknown size is `base`.
 
 ## Value
 

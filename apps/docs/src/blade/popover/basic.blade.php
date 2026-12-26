@@ -2,7 +2,7 @@
     <section class="space-y-2" aria-labelledby="popover-basic">
         <h2 id="popover-basic" class="text-sm font-semibold">Hover, click and focus</h2>
         <div class="flex flex-wrap items-center gap-3 pt-16">
-            <x-ispa::popover title="Columns" placement="bottomLeft">
+            <x-ispa::popover trigger="hover" title="Columns" placement="bottomLeft">
                 <x-slot:content>
                     <p>Choose which columns the table shows.</p>
                 </x-slot:content>

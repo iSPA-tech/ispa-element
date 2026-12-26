@@ -168,10 +168,18 @@ describe('IColorInput', () => {
     const w = mountIt({ status: 'error', size: 'md' })
     expect(w.get('[data-part="field"]').classes()).toContain('inset-ring-danger')
     expect(w.get('[data-part="field"]').classes().join(' ')).not.toContain('inset-ring-border-strong')
-    expect(w.get('[data-part="field"]').classes()).toContain('h-9')
+    expect(w.get('[data-part="field"]').classes()).toContain('h-(--control-h-md)')
     expect(w.get('[data-part="swatch"]').classes()).toContain('size-9')
-    expect(mountIt({ size: 'sm' }).get('[data-part="field"]').classes()).toContain('h-7')
-    expect(mountIt({ size: 'xl' }).get('[data-part="field"]').classes()).toContain('h-8')
+    expect(mountIt({ size: 'sm' }).get('[data-part="field"]').classes()).toContain('h-(--control-h-sm)')
+    expect(mountIt({ size: 'xl' }).get('[data-part="field"]').classes()).toContain('h-(--control-h)')
+  })
+
+  it('has all five control sizes on the box and the swatch', () => {
+    for (const [size, height, swatch] of [['xs', 'h-(--control-h-xs)', 'size-6'], ['base', 'h-(--control-h)', 'size-8'], ['lg', 'h-(--control-h-lg)', 'size-10']] as const) {
+      const w = mountIt({ size })
+      expect(w.get('[data-part="field"]').classes()).toContain(height)
+      expect(w.get('[data-part="swatch"]').classes()).toContain(swatch)
+    }
   })
 
   it('matches its contract', () => expectContract(IColorInput, 'color-input'))

@@ -50,6 +50,8 @@ strings:
   ispa.upload.error: '{name}: upload failed'
   ispa.upload.error_detail: '{name}: upload failed, {message}'
   ispa.upload.failed: Upload failed
+  ispa.upload.rejected_type: '{name}: this file type is not accepted'
+  ispa.upload.rejected_count: '{name}: not added, the file limit is {max}'
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 ---
@@ -66,11 +68,12 @@ The default slot is what opens the file dialog: a button, or, with `dragger`, th
   A file read as `error` carries `response` (the answer of the server, parsed as JSON when it is) and `error`.
 - `beforeUpload(file, fileList)` returns `false` to keep the file in the list without sending it (the page sends it
   itself), or a promise of that. A promise that rejects drops the file.
-- `maxCount` of 1 replaces the file in the list; a larger number takes files until it is full.
+- `maxCount` of 1 replaces the file in the list, only after the new file is accepted and has passed `beforeUpload`; a
+  larger number takes files until it is full.
 - A drop follows the dialog: without `multiple` (or a `maxCount` above 1) it takes the first file only.
 - `beforeUpload` may resolve with a Blob to send in place of the file; it is sent under the name of the chosen file.
-- `accept` filters dropped files as well as the ones the dialog chooses. `*` takes every file. The files it turns away are
-  never listed: `reject(files)` hands them to the page, which tells the person why.
+- `accept` filters dropped files as well as the ones the dialog chooses. `*` takes every file. Refused files are never listed: a line under
+  the control says why, and `reject(files, reasons)` hands them to the page, with `type` or `count` for each.
 - `data` is an object, or a function of the file that returns one. The file is sent as multipart form data under `name`,
   with `headers`, and `withCredentials` for cookies.
 - `remove` fires before a file leaves the list. A file that is still uploading is aborted.

@@ -22,12 +22,13 @@ api:
     defaultExpandedRowKeys: { type: array }
     defaultExpandAllRows: { type: boolean, default: false }
     rowExpandable: { type: function }
+    rowLabel: { type: string | function }
   slots: [bodyCell, headerCell, emptyText, expandedRowRender]
   events: [change, expand, expandedRowsChange, 'update:expandedRowKeys']
 states: [loading, empty, row-hover, row-selected, column-sorted]
 keyboard:
-  - { keys: [Tab], action: 'reaches each sortable header, then the checkboxes and buttons of the rows' }
-  - { keys: [Enter, Space], action: 'on a sortable header, sorts ascending, then descending, then not at all' }
+  - { keys: [Tab], action: 'reaches the sort button of each sortable header, then the checkboxes and buttons of the rows' }
+  - { keys: [Enter, Space], action: 'on a sort button, sorts ascending, then descending, then not at all' }
   - { keys: [Space], action: 'on a row checkbox, selects the row' }
 aria:
   role: table
@@ -72,9 +73,11 @@ Columns, data and events are plain objects and arrays.
 
 `title`, `dataIndex` (a key or a path array), `key`, `width`, `fixed` (`left`, `right`, `true`), `align`,
 `ellipsis`, `sorter` (`true` for a server sort, or a compare function), `sortOrder` (controlled), `defaultSortOrder`,
-`sortDirections`, `customRender({ text, record, index, column })`, `responsive` (screens the column shows on) and
-`className`. A column with `children` is a header group: it spans its columns, which can be groups again, and the
-body draws the leaves (sorting reads top-level columns only). A cell shows the `bodyCell` slot when the slot renders something for that column, otherwise
+`sortDirections`, `customRender({ text, record, index, column })`, `responsive` (screens the column shows on),
+`className` and `numeric`. `numeric: true` marks a column of numbers: its header and body cells are aligned to the
+end of the line and its body cells use digits of one width; an `align` on the column wins over that alignment. The
+sort carets of an end-aligned header sit before the label, so the label stays on the edge. A column with `children` is a header group: it spans its columns, which can be groups again, and the
+body draws the leaves (a leaf inside a group can sort too). A cell shows the `bodyCell` slot when the slot renders something for that column, otherwise
 `customRender`, otherwise the value at `dataIndex`.
 
 ## Behaviour
@@ -85,15 +88,17 @@ body draws the leaves (sorting reads top-level columns only). A cell shows the `
 - **Change event.** `change(pagination, filters, sorter, { action, currentDataSource })` on a page, page size or
   sort change, with `sorter = { column, columnKey, field, order }`. `pagination.onChange(page, pageSize)` is called
   too.
-- **Sorting.** A click or Enter/Space on a sortable header cycles ascend, descend, none. `sorter: true` does not sort
-  the records: the server does.
+- **Sorting.** A click on a sortable header, or Enter/Space on its sort button, cycles ascend, descend, none.
+  `sorter: true` does not sort the records: the server does. A sort from a later page goes back to page 1.
 - **Selection.** `rowSelection.selectedRowKeys` keeps keys of other pages, so a selection survives a page change;
   `onChange(keys, rows)` reports rows from every page seen. The header box selects the enabled rows of the page.
 - **Row key.** `rowKey` names the field (or, in Vue, is a function) that identifies a record. Set it whenever rows can be
   selected, expanded, sorted or paged: without it the position over all pages is the key (`0-1` for a child in a tree), and
   a position belongs to another record after a sort or a reload.
-- **Header keys.** Enter and Space sort only while the header itself has the focus; a field in the `headerCell` slot keeps
-  its keys.
+- **Header keys.** The sort button sits beside the header text, so a field in the `headerCell` slot keeps its keys.
+- **Row names.** `rowLabel` (a field or a function) names a row on its checkbox and expander; without it the text of
+  the first column is used.
+- **Cut cells.** A cell of an `ellipsis` column that is cut can take the focus; it then wraps to show its whole text.
 - **Expansion.** The `expandedRowRender` slot adds a 48px expand column. Records with `children` are tree rows,
   indented 15px a level, with the expand button in the first column.
 - **Fixed columns** are sticky; a shadow shows on the edge while the table is scrolled.

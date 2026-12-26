@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ISortableList, IspaElement } from '../src/index.ts'
 import { expectContract } from './contract.ts'
 
@@ -175,5 +175,29 @@ describe('ISortableList', () => {
     const first = region.textContent
     await handles(other)[0]!.trigger('keydown', { key: 'ArrowUp' })
     expect(region.textContent).not.toBe(first)
+  })
+})
+
+describe('ISortableList help and scrolling', () => {
+  it('shows a hint only while an item is held', async () => {
+    const w = mountIt()
+    expect(w.find('[data-part="hint"]').exists()).toBe(false)
+    await handles(w)[0]!.trigger('keydown', { key: ' ' })
+    expect(w.get('[data-part="hint"]').text()).toContain('another handle')
+  })
+
+  it('scrolls the page while an item is dragged near the bottom edge', async () => {
+    const frames: FrameRequestCallback[] = []
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => frames.push(cb))
+    vi.stubGlobal('cancelAnimationFrame', () => {})
+    const w = mountIt()
+    const page = document.documentElement
+    page.scrollTop = 0
+    await handles(w)[0]!.trigger('pointerdown', { button: 0, pointerId: 1, clientY: 100, pointerType: 'touch' })
+    document.dispatchEvent(Object.assign(new Event('pointermove'), { pointerId: 1, clientY: window.innerHeight - 4 }))
+    frames.at(-1)!(0)
+    expect(page.scrollTop).toBeGreaterThan(0)
+    document.dispatchEvent(Object.assign(new Event('pointerup'), { pointerId: 1 }))
+    vi.unstubAllGlobals()
   })
 })

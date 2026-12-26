@@ -1,13 +1,13 @@
 <!--
   What it does: Action button that also renders as a link, with colour variants, five sizes and a loading state.
   How to use it: props variant, shape, size, loading, disabled, block, as, to, href, nativeType, ariaLabel, title, danger, ghost, icon, glow, done, doneFor; slots icon, left, default, right; events click, update:done.
-  Footprint: fluid, height 24px xs, 28px sm, 32px base, 36px md, 40px lg.
+  Footprint: fluid, height 24px xs, 28px sm (compact), 32px base (default), 36px md, 40px lg, from the --control-h tokens.
   Needs: none.
   Docs: https://element.ispa.tech/components/button
 -->
 <script setup lang="ts">
-import { BUTTON_BUSY, BUTTON_DEPTH, BUTTON_DISABLED, BUTTON_LOOK, BUTTON_LOOK_DANGER, BUTTON_LOOK_OFF, BUTTON_PRESS, BUTTON_SIZE } from '@ispa-tech/element-core'
-import { computed, h, isVNode, onBeforeUnmount, useAttrs, useSlots, watch, type Component, type PropType, type VNode } from 'vue'
+import { BUTTON_BUSY, BUTTON_DEPTH, BUTTON_DISABLED, BUTTON_LOOK, BUTTON_LOOK_DANGER, BUTTON_LOOK_OFF, BUTTON_PRESS, BUTTON_SIZE, withoutHover } from '@ispa-tech/element-core'
+import { computed, h, isVNode, onBeforeUnmount, ref, useAttrs, useSlots, watch, watchPostEffect, type Component, type PropType, type VNode } from 'vue'
 import { useIspaConfig } from '../config'
 import { useRouterLink } from '../composables/router-link'
 
@@ -17,9 +17,13 @@ defineOptions({ name: 'IButton', inheritAttrs: false })
 const emit = defineEmits(['click', 'update:done'])
 
 const props = defineProps({
+  /**
+   * The look of the button. `danger` as a value is deprecated: mark a destructive action with the `danger` prop
+   * (`<IButton danger>`). The value keeps working and keeps its soft fill.
+   */
   variant: { type: String, default: 'default' },
   shape: { type: String, default: 'default' },
-  size: { type: String, default: 'sm' },
+  size: { type: String, default: 'base' },
   loading: { type: Boolean, default: false },
   disabled: { type: Boolean, default: false },
   block: { type: Boolean, default: false },
@@ -106,12 +110,13 @@ const variantEnabledClasses: Record<string, string> = {
     'dark:bg-purple-400/10 dark:text-purple-400 dark:inset-ring-purple-400/30 dark:hover:bg-purple-400/20',
   // The admin's old colour buttons (the base styles plus app.css btn-success, btn-info, btn-warning, btn-help): filled with white
   // text, or white with a coloured edge that fills on hover.
-  'solid-green': 'bg-green-500 text-white hover:bg-green-600 inset-ring-transparent',
-  'solid-cyan': 'bg-cyan-500 text-white hover:bg-cyan-600 inset-ring-transparent',
-  'solid-yellow': 'bg-yellow-500 text-white hover:bg-yellow-600 inset-ring-transparent',
-  'solid-indigo': 'bg-indigo-500 text-white hover:bg-indigo-600 inset-ring-transparent',
-  'outline-green': 'bg-surface text-green-600 inset-ring-green-400 hover:bg-green-600 hover:text-white hover:inset-ring-transparent',
-  'outline-cyan': 'bg-surface text-cyan-600 inset-ring-cyan-400 hover:bg-cyan-600 hover:text-white hover:inset-ring-transparent',
+  // Fills dark enough for white text; yellow takes dark text instead.
+  'solid-green': 'bg-green-700 text-white hover:bg-green-800 inset-ring-transparent',
+  'solid-cyan': 'bg-cyan-700 text-white hover:bg-cyan-800 inset-ring-transparent',
+  'solid-yellow': 'bg-yellow-400 text-gray-900 hover:bg-yellow-500 inset-ring-transparent',
+  'solid-indigo': 'bg-indigo-600 text-white hover:bg-indigo-700 inset-ring-transparent',
+  'outline-green': 'bg-surface text-green-700 dark:text-green-400 inset-ring-green-400 hover:bg-green-700 hover:text-white dark:hover:text-white hover:inset-ring-transparent',
+  'outline-cyan': 'bg-surface text-cyan-700 dark:text-cyan-400 inset-ring-cyan-400 hover:bg-cyan-700 hover:text-white dark:hover:text-white hover:inset-ring-transparent',
   pink:
     'bg-pink-50 text-pink-700 inset-ring-pink-700/10 hover:bg-pink-100 ' +
     'dark:bg-pink-400/10 dark:text-pink-400 dark:inset-ring-pink-400/20 dark:hover:bg-pink-400/20',
@@ -211,16 +216,18 @@ const glowing = computed(() => props.glow && !isDisabled.value && variantKey.val
 const resolvedClass = computed(() => {
   const key = variantKey.value
   const doneLook = isDone.value && !props.disabled ? (key.startsWith('solid-') ? doneClasses.primary : doneClasses[key] || doneFallback) : null
-  const variants = isDisabled.value ? variantDisabledClasses : variantEnabledClasses
+  const variants = props.disabled ? variantDisabledClasses : variantEnabledClasses
   // The modifiers apply to an enabled button of a variant that has that style; a disabled one looks disabled.
   // A disabled button looks like the old admin one: one grey look for the filled and the colour variants (a loading one keeps its colour).
   const greyed = props.disabled && !props.loading && (key === 'primary' || key.startsWith('solid-') || key.startsWith('outline-'))
   let look = greyed ? variantDisabledClasses.neutral : variants[key] || variants.gray
-  if (!isDisabled.value) {
+  if (!props.disabled) {
     if (props.danger && props.ghost && (key === 'primary' || key === 'neutral')) look = dangerGhostClasses
     else if (props.danger && dangerClasses[key]) look = dangerClasses[key]
     else if (props.ghost && ghostFillClasses[key]) look = ghostFillClasses[key]
   }
+  // A loading button keeps its colour and only stops answering the pointer.
+  if (props.loading && !props.disabled) look = withoutHover(look!)
   // Expressive layer (data-motion / data-look): a press and a 1px lift on enabled buttons, a soft shadow on filled ones.
   // Link and text buttons stay flat, and disabled or loading ones do nothing.
   const lively = !isDisabled.value && key !== 'link' && key !== 'text'
@@ -228,7 +235,7 @@ const resolvedClass = computed(() => {
   return [
     baseClass,
     doneLook ?? look,
-    sizeClasses[props.size] || sizeClasses.sm,
+    sizeClasses[props.size] || sizeClasses.base,
     shapeClasses[props.shape] || shapeClasses.default,
     props.block ? 'w-full' : null,
     props.disabled ? BUTTON_DISABLED : null,
@@ -282,11 +289,39 @@ function blockInactive(event: MouseEvent) {
   event.preventDefault()
   event.stopImmediatePropagation()
 }
+
+// The blocked click covers this button. Its form can still be sent through another submit button (also by Enter in a
+// field) or `requestSubmit()`, so a loading submit button stops the `submit` event too, before the page's handlers.
+const root = ref<unknown>(null)
+watchPostEffect((onCleanup) => {
+  const button = root.value
+  if (!(button instanceof HTMLButtonElement) || props.nativeType === 'button' || props.nativeType === 'reset') return
+  const host = button.getRootNode()
+  // What `loading` was when a click began: the page's handler of that very click may switch it on before the form is
+  // sent, and that first send has to pass.
+  let atClick: boolean | null = null
+  const onClickStart = () => {
+    atClick = props.loading
+    setTimeout(() => (atClick = null))
+  }
+  const onFormSubmit = (event: Event) => {
+    if (event.target !== button.form || !(atClick ?? props.loading)) return
+    event.preventDefault()
+    event.stopImmediatePropagation()
+  }
+  host.addEventListener('click', onClickStart, true)
+  host.addEventListener('submit', onFormSubmit, true)
+  onCleanup(() => {
+    host.removeEventListener('click', onClickStart, true)
+    host.removeEventListener('submit', onFormSubmit, true)
+  })
+})
 </script>
 
 <template>
   <component
     :is="resolvedTag"
+    ref="root"
     :aria-busy="loading ? 'true' : undefined"
     :aria-disabled="isDisabled ? 'true' : undefined"
     :aria-label="ariaLabel || undefined"

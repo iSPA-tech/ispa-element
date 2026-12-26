@@ -61,8 +61,9 @@ describe('confirm and IConfirm', () => {
     const ok = w.get('[data-part="ok"]')
     expect(ok.text()).toBe('Delete')
     expect(w.get('[data-part="cancel"]').text()).toBe('Keep')
-    // The focus starts on OK, so Enter confirms.
-    expect(document.activeElement).toBe(ok.element)
+    // A destructive action starts on Cancel, so a second Enter does not delete.
+    expect(document.activeElement).toBe(w.get('[data-part="cancel"]').element)
+    expect(document.body.style.overflow).toBe('hidden')
 
     await ok.trigger('click')
     expect(onOk).toHaveBeenCalledOnce()
@@ -126,6 +127,33 @@ describe('confirm and IConfirm', () => {
     await w.get('[data-part="ok"]').trigger('click')
     await flushPromises()
     expect(isOpen(w)).toBe(true)
+  })
+
+  it('after a rejected onOk the person can retry, and Escape or Cancel work again', async () => {
+    const w = mountHost()
+    let fail: (error: Error) => void = () => {}
+    const onOk = vi.fn(() => new Promise<void>((_, reject) => (fail = reject)))
+    const onCancel = vi.fn()
+    for (const [index, close] of [
+      () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true })),
+      () => (w.get('[data-part="cancel"]').element as HTMLElement).click(),
+    ].entries()) {
+      ask({ title: 'Delete?', okType: 'danger', onOk, onCancel })
+      await flushPromises()
+      for (let tries = 0; tries < 2; tries++) {
+        await w.get('[data-part="ok"]').trigger('click')
+        fail(new Error('Server said no'))
+        await flushPromises()
+        expect(w.get('[data-part="ok"]').attributes('aria-busy')).toBeUndefined()
+        expect(w.get('[data-part="cancel"]').attributes('disabled')).toBeUndefined()
+        expect(dialog(w).element.contains(document.activeElement)).toBe(true)
+      }
+      close()
+      await flushPromises()
+      expect(onCancel).toHaveBeenCalledTimes(index + 1)
+      expect(isOpen(w)).toBe(false)
+    }
+    expect(onOk).toHaveBeenCalledTimes(4)
   })
 
   it('Esc cancels and restores focus', async () => {
@@ -198,7 +226,7 @@ describe('confirm and IConfirm', () => {
     expect(isOpen(w)).toBe(false)
 
     // Each kind has its own icon colour; Escape still closes and calls onCancel.
-    for (const [kind, tone] of [['info', 'text-info'], ['success', 'text-success'], ['error', 'text-danger'], ['warning', 'text-warning']] as const) {
+    for (const [kind, tone] of [['info', 'text-info-mark'], ['success', 'text-success-mark'], ['error', 'text-danger-mark'], ['warning', 'text-warning-mark']] as const) {
       const handle = Modal[kind]({ title: kind, onCancel })
       handles.push(handle)
       await flushPromises()

@@ -108,7 +108,8 @@ describe('i-attention-strip (Cần xử lý panel)', () => {
     const items = [item('a', 5), item('b', 4), item('c', 3), item('d', 2)]
     const w = mountPanel(items, { t: (k) => k }, { max: 2 })
     expect(rowLabels(w)).toEqual(['a', 'b'])
-    expect(w.find('header').text()).toContain('2')
+    // The badge counts every row that needs attention, not only those shown.
+    expect(w.find('header').text()).toContain('4')
   })
 
   it('marks the row tone and colours the count chip', () => {
@@ -142,15 +143,15 @@ describe('i-attention-strip (Cần xử lý panel)', () => {
     const w = mountPanel([item('a', 1), item('b', 1, { primary: true })])
     expect(w.get('section').attributes('class')).toBe('overflow-hidden rounded-xl border border-border bg-surface')
     expect(w.get('[role="listitem"]').attributes('class')).toBe(
-      'grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3',
+      'grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 px-4 py-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]',
     )
     const [plain, primary] = w.findAll('[data-testid="attention-action"]')
     expect(plain!.attributes('class')).toBe(
-      'inline-flex h-7 items-center whitespace-nowrap rounded-md px-2.5 text-xs font-semibold no-underline ' +
+      'inline-flex h-7 items-center whitespace-nowrap rounded-md px-2.5 text-xs font-semibold no-underline max-sm:col-start-2 max-sm:h-10 max-sm:justify-self-start ' +
         'border border-border-strong bg-surface text-ink hover:bg-surface-hover',
     )
     expect(primary!.attributes('class')).toBe(
-      'inline-flex h-7 items-center whitespace-nowrap rounded-md px-2.5 text-xs font-semibold no-underline ' +
+      'inline-flex h-7 items-center whitespace-nowrap rounded-md px-2.5 text-xs font-semibold no-underline max-sm:col-start-2 max-sm:h-10 max-sm:justify-self-start ' +
         'bg-primary text-on-primary hover:bg-primary-hover',
     )
   })
@@ -162,5 +163,19 @@ describe('i-attention-strip (Cần xử lý panel)', () => {
   it('drops an address that would run code', () => {
     const w = mountPanel([item('a', 1, { route: 'javascript:alert(1)' })], { router: false })
     expect(w.get('[data-testid="attention-action"]').attributes('href')).toBeUndefined()
+  })
+
+  it('offers the rows over `max` behind a "Show N more" button', async () => {
+    const w = mountPanel([item('a', 5), item('b', 4), item('c', 3), item('d', 2), item('e', 1)], {}, { max: 2 })
+    const more = w.get('[data-testid="attention-more"]')
+    expect(more.text()).toBe('Show 3 more')
+    await more.trigger('click')
+    expect(rowLabels(w)).toEqual(['a', 'b', 'c', 'd', 'e'])
+    expect(w.find('[data-testid="attention-more"]').exists()).toBe(false)
+  })
+
+  it('names each link by its row, so two "Handle" links differ', () => {
+    const w = mountPanel([item('a', 2), item('b', 1)], {})
+    expect(w.findAll('[data-testid="attention-action"]').map((a) => a.attributes('aria-label'))).toEqual(['Handle: a', 'Handle: b'])
   })
 })

@@ -150,7 +150,7 @@ describe('IInputNumber', () => {
 
   it('has the control heights of its contract and addons', () => {
     for (const size of ['xs', 'sm', 'base', 'md', 'lg'] as const) expect(mountNumber({ size }).classes(), size).toContain(CONTROL_HEIGHT[size])
-    expect(mountNumber().classes()).toContain('h-8')
+    expect(mountNumber().classes()).toContain('h-(--control-h)')
     expect(mountNumber({ addonAfter: 'kg' }).get('[data-part="addon-after"]').text()).toBe('kg')
     // 90px wide, unless the page sets a width.
     expect(mountNumber().classes()).toContain('w-[90px]')

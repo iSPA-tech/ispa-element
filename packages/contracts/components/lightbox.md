@@ -31,6 +31,7 @@ strings:
   ispa.lightbox.next: Next image
   ispa.lightbox.zoom: Zoom
   ispa.lightbox.counter: '{n} of {total}'
+  ispa.lightbox.error: The picture could not be loaded
 depends_on: [image]
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 ---
@@ -49,7 +50,9 @@ it the keyboard could not reach the thumbnail, and browsers never open such an a
 - The dialog is a native `<dialog>`: the page behind is inert, Escape closes it and focus goes back to the thumbnail
   that opened it. Opened from inside a modal, Escape closes the lightbox only. The full image file is requested only when it opens; thumbnails load lazily.
 - Left and Right (or a swipe) change the image and wrap at the ends. A press on the image, or `+` and `-`, toggles
-  zoom (2x), and the image follows the pointer while zoomed.
+  zoom (2x), and the image follows the pointer while zoomed; on a touch screen a drag pans it.
+- A loading picture shows a spinner; a broken one shows `ispa.lightbox.error`. The counter and the caption are a polite
+  live region.
 - The dialog is named by the caption of the current image, or its alt text. A counter shows "2 of 6".
 
 ## Expressive

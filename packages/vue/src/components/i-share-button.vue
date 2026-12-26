@@ -117,11 +117,11 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPress))
       <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M13 4.5a2.5 2.5 0 11.702 1.737L6.97 9.604a2.518 2.518 0 010 .792l6.733 3.367a2.5 2.5 0 11-.671 1.341l-6.733-3.367a2.5 2.5 0 110-3.475l6.733-3.366A2.52 2.52 0 0113 4.5z" /></svg>
       {{ name }}
     </summary>
-    <div class="absolute start-0 [[data-side=end]>&]:start-auto [[data-side=end]>&]:end-0 top-full z-20 mt-1 w-max min-w-48 max-w-[calc(100vw-2rem)] animate-fade-in rounded-lg bg-surface p-1 text-sm text-ink shadow-lg inset-ring inset-ring-border" data-part="menu">
+    <div class="absolute start-0 [[data-side=end]>&]:start-auto [[data-side=end]>&]:end-0 top-full z-(--z-float) mt-1 w-max min-w-48 max-w-[calc(100vw-2rem)] animate-fade-in rounded-lg bg-surface p-1 text-sm text-ink shadow-lg inset-ring inset-ring-border" data-part="menu">
       <ul class="grid">
         <li v-for="link in links" :key="link.id">
           <a
-            class="flex min-h-9 items-center rounded-md px-3 hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-focus"
+            class="flex min-h-11 w-full items-center rounded-md px-3 hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
             :href="link.href"
             :target="link.id === 'email' ? undefined : '_blank'"
             :rel="link.id === 'email' ? undefined : 'noopener noreferrer'"
@@ -129,7 +129,8 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPress))
             @click="afterLink"
           >{{ link.text }}</a>
         </li>
-        <li v-if="copy" class="flex">
+        <!-- The copy row looks like the link rows above it (and like the menu of add-to-calendar). -->
+        <li v-if="copy" class="flex [&_.i-copy-button]:w-full [&_button]:min-h-11 [&_button]:w-full [&_button]:justify-start [&_button]:rounded-md [&_button]:px-3 [&_button:hover]:bg-surface-hover">
           <ICopyButton :value="pageUrl" variant="text" size="md" :label="config.t('ispa.share-button.copy', 'Copy link')" :copied-label="config.t('ispa.share-button.copied', 'Link copied')" />
         </li>
       </ul>

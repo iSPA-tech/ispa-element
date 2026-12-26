@@ -9,7 +9,7 @@ const PRESS = 'expressive:active:scale-[.97] expressive:active:duration-120 expr
 const OFF = 'pointer-events-none select-none opacity-40 cursor-not-allowed!'
 const BUSY = 'select-none opacity-40 cursor-not-allowed!'
 const PRIMARY = 'bg-primary text-on-primary inset-ring-transparent'
-const DANGER = 'bg-danger-soft text-danger-ink inset-ring-transparent'
+const DANGER = 'bg-danger text-white inset-ring-transparent'
 const NEUTRAL_OFF = 'bg-surface text-ink-faint inset-ring-border'
 const ok = (icon: string, look: string): RecipeStyle => ({ parts: { icon, ok: `${BASE} ${look}` } })
 const cancel = (look: string): RecipeStyle => ({ parts: { cancel: `${BASE} ${look}` } })
@@ -17,7 +17,7 @@ const cancel = (look: string): RecipeStyle => ({ parts: { cancel: `${BASE} ${loo
 /** The block is the floating panel. */
 export const popconfirmRecipe: Recipe = {
   block: 'ispa-popconfirm',
-  root: `fixed top-0 left-0 z-2100 w-max max-w-xs animate-fade-in rounded-lg bg-surface p-3 text-sm text-ink shadow-lg inset-ring inset-ring-border outline-none ${PANEL_POP} ${GLASS}`,
+  root: `fixed top-0 left-0 z-(--z-tip) w-max max-w-[min(20rem,calc(100vw-1rem))] animate-fade-in rounded-lg bg-surface p-3 text-sm text-ink shadow-md inset-ring inset-ring-border outline-none ${PANEL_POP} ${GLASS}`,
   parts: {
     trigger: { base: 'contents' },
     body: { base: 'flex items-start gap-2' },
@@ -32,13 +32,13 @@ export const popconfirmRecipe: Recipe = {
   },
   variants: {
     ok: {
-      primary: ok('text-warning', `${PRIMARY} hover:bg-primary-hover ${PRESS} depth:shadow-soft depth:hover:shadow-lift`),
-      danger: ok('text-danger', `${DANGER} hover:opacity-90 ${PRESS}`),
+      primary: ok('text-warning-mark', `${PRIMARY} hover:bg-primary-hover ${PRESS} depth:shadow-soft depth:hover:shadow-lift`),
+      danger: ok('text-danger-mark', `${DANGER} hover:bg-danger-hover ${PRESS}`),
       // A disabled filled button has the one grey look; a busy one keeps its colour.
-      'primary-off': ok('text-warning', `${NEUTRAL_OFF} ${OFF}`),
-      'danger-off': ok('text-danger', `${DANGER} ${OFF}`),
-      'primary-busy': ok('text-warning', `${PRIMARY} ${BUSY}`),
-      'danger-busy': ok('text-danger', `${DANGER} ${BUSY}`),
+      'primary-off': ok('text-warning-mark', `${NEUTRAL_OFF} ${OFF}`),
+      'danger-off': ok('text-danger-mark', `${DANGER} ${OFF}`),
+      'primary-busy': ok('text-warning-mark', `${PRIMARY} ${BUSY}`),
+      'danger-busy': ok('text-danger-mark', `${DANGER} ${BUSY}`),
     },
     cancel: {
       ready: cancel(`bg-surface text-ink inset-ring-border-strong hover:bg-surface-hover ${PRESS}`),

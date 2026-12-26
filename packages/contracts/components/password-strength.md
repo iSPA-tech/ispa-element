@@ -49,7 +49,7 @@ stays the one that enforces the password policy.
   level is always judged by all five rules, whichever rows are shown.
 - Level: empty value shows no level and four empty segments. Otherwise the level is the number of rules met minus one,
   from 1 (Weak) to 4 (Strong), and never above Weak while the length rule is not met. The segments fill up to the
-  level, in danger, warning, warning and success colour.
+  level, in danger, warning, info and success colour.
 - The level word sits in a polite live region and is empty while the value is empty, so a screen reader hears it when
   the level changes. Each rule has an icon and a visually hidden word, "met" or "not met"; colour is never the only
   signal.

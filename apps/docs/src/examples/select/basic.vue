@@ -45,8 +45,8 @@ const sizes = ['xs', 'sm', 'base', 'md', 'lg'] as const
 
     <section class="space-y-2" aria-labelledby="select-multiple">
       <h2 id="select-multiple" class="text-sm font-semibold">Several values, and tags</h2>
-      <i-select v-model="days" mode="multiple" :options="dayOptions" placeholder="Days" aria-label="Days" class="w-80" data-testid="days" />
-      <i-select v-model="keywords" mode="tags" :options="[]" :token-separators="[',']" placeholder="Keywords" aria-label="Keywords" class="w-80" data-testid="keywords" />
+      <i-select v-model="days" mode="multiple" :options="dayOptions" placeholder="Days" aria-label="Days" class="w-80 max-w-full" data-testid="days" />
+      <i-select v-model="keywords" mode="tags" :options="[]" :token-separators="[',']" placeholder="Keywords" aria-label="Keywords" class="w-80 max-w-full" data-testid="keywords" />
       <p class="text-sm text-ink-muted" data-testid="keywords-value">Keywords: {{ keywords.join(' | ') }}</p>
     </section>
 

@@ -2,9 +2,10 @@ import type { Recipe } from './types.ts'
 
 export const sliderRecipe: Recipe = {
   block: 'ispa-slider',
-  root: 'relative mx-2 flex h-4 touch-none items-center select-none',
+  // 16px to the eye; the pointer gets 24px, and 44px with a finger.
+  root: 'relative mx-2 flex h-4 touch-none items-center select-none before:absolute before:inset-x-0 before:-inset-y-1 pointer-coarse:before:-inset-y-3.5',
   parts: {
-    rail: { base: 'absolute inset-x-0 h-1 rounded-full bg-border' },
+    rail: { base: 'absolute inset-x-0 h-1 rounded-full bg-track' },
     track: { base: 'absolute left-0 h-1 w-(--slider-pos) rounded-full' },
     handle: {
       base: 'absolute left-(--slider-pos) size-4 -translate-x-1/2 rounded-full bg-surface outline-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus expressive:transition-transform expressive:duration-fast',
@@ -17,7 +18,7 @@ export const sliderRecipe: Recipe = {
   },
   variants: {
     state: {
-      enabled: { root: 'cursor-pointer', parts: { track: 'bg-primary', handle: 'inset-ring-2 inset-ring-primary' } },
+      enabled: { root: 'cursor-pointer', parts: { track: 'bg-primary-mark', handle: 'inset-ring-2 inset-ring-primary-mark' } },
       disabled: { root: 'cursor-not-allowed', parts: { track: 'bg-border-strong', handle: 'inset-ring-2 inset-ring-border-strong', tooltip: 'hidden' } },
     },
   },

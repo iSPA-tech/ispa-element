@@ -37,8 +37,9 @@ export const chipGroupItemRecipe: Recipe = {
   },
   variants: {
     size: {
-      base: { parts: { face: 'min-h-11 px-4' } },
-      sm: { root: 'py-1', parts: { face: 'min-h-9 px-3' } },
+      // 32px with a pointer, 44px under a finger.
+      base: { parts: { face: 'min-h-(--control-h) px-3 pointer-coarse:min-h-11 pointer-coarse:px-4' } },
+      sm: { root: 'py-1', parts: { face: 'min-h-(--control-h-sm) px-2.5 pointer-coarse:min-h-9 pointer-coarse:px-3' } },
     },
   },
   defaults: { size: 'base' },
@@ -56,8 +57,8 @@ export const chipGroupItemRecipe: Recipe = {
       apply: 'outline-2 outline-offset-2 outline-focus',
       utility: 'peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus',
     },
-    { parent: ':has(:enabled)', part: 'face', apply: 'hover:[--chip-ring:var(--color-primary)]', utility: 'peer-enabled:hover:[--chip-ring:var(--color-primary)]' },
-    { parent: ':has(:disabled)', part: 'face', apply: 'opacity-60', utility: 'peer-disabled:opacity-60' },
+    { parent: ':has(:enabled:not(:checked))', part: 'face', apply: 'hover:[--chip-ring:var(--color-ink-faint)]', utility: 'peer-enabled:peer-not-checked:hover:[--chip-ring:var(--color-ink-faint)]' },
+    { parent: ':has(:disabled)', part: 'face', apply: 'opacity-50', utility: 'peer-disabled:opacity-50' },
     { parent: ':has(:checked)', part: 'tick', apply: 'block', utility: 'group-has-checked/chip:block', deep: true },
     { parent: ':has(:checked)', part: 'count', apply: 'text-on-primary', utility: 'group-has-checked/chip:text-on-primary', deep: true },
   ],

@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ref } from 'vue'
-import { ISegmented } from '../src/index.ts'
+import { defineComponent, reactive, ref } from 'vue'
+import { IForm, IFormItem, ISegmented } from '../src/index.ts'
 import { expectContract } from './contract.ts'
 
 const OPTIONS = [
@@ -209,13 +209,16 @@ describe('ISegmented', () => {
 
   it('sizes the options and warns in development outside two to five options', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    // Footprint 36px md and 28px sm, the heights of i-button md and sm: the track padding plus the option height.
-    const md = mountGroup({ options: OPTIONS })
-    expect(md.radios()[0]!.classes()).toEqual(expect.arrayContaining(['h-7', 'text-sm']))
+    // Footprint 32px by default, 36px md and 28px sm, the heights of i-button: the track padding plus the option height.
+    const base = mountGroup({ options: OPTIONS })
+    expect(base.radios()[0]!.classes()).toEqual(expect.arrayContaining(['h-[calc(var(--control-h)-8px)]', 'text-sm']))
+    expect(base.w.get('[role="radiogroup"]').classes()).toContain('p-1')
+    const md = mountGroup({ options: OPTIONS, size: 'md' })
+    expect(md.radios()[0]!.classes()).toEqual(expect.arrayContaining(['h-[calc(var(--control-h-md)-8px)]', 'text-sm']))
     expect(md.w.get('[role="radiogroup"]').classes()).toContain('p-1')
     expect(md.w.get('[data-part="indicator"]').classes()).toContain('inset-y-1')
     const sm = mountGroup({ options: OPTIONS, size: 'sm' })
-    expect(sm.radios()[0]!.classes()).toEqual(expect.arrayContaining(['h-6', 'text-xs']))
+    expect(sm.radios()[0]!.classes()).toEqual(expect.arrayContaining(['h-[calc(var(--control-h-sm)-4px)]', 'text-xs']))
     expect(sm.w.get('[role="radiogroup"]').classes()).toContain('p-0.5')
     expect(sm.w.get('[data-part="indicator"]').classes()).toContain('inset-y-0.5')
     expect(warn).not.toHaveBeenCalled()
@@ -225,7 +228,42 @@ describe('ISegmented', () => {
     expect(String(warn.mock.calls[0]![0])).toContain('2 to 5 options')
   })
 
+  it('has the five control sizes, and an unknown one is base', () => {
+    const classes = (size: string) => {
+      const { w, radios } = mountGroup({ options: OPTIONS, size })
+      return [w.get('[role="radiogroup"]').classes().find((c) => /^p-/.test(c)), radios()[0]!.classes().find((c) => c.startsWith('h-'))]
+    }
+    expect(classes('xs')).toEqual(['p-0.5', 'h-[calc(var(--control-h-xs)-4px)]'])
+    expect(classes('lg')).toEqual(['p-1', 'h-[calc(var(--control-h-lg)-8px)]'])
+    expect(classes('huge')).toEqual(classes('base'))
+  })
+
   it('segmented matches its contract', () => {
     expectContract(ISegmented, 'segmented')
+  })
+})
+
+describe('ISegmented in a form item', () => {
+  it('takes its name from the label, validates on blur and then on change', async () => {
+    const model = reactive({ plan: null as string | null })
+    const options = [{ label: 'A', value: 'a' }, { label: 'B', value: 'b' }]
+    const w = mount(
+      defineComponent({
+        components: { IForm, IFormItem, ISegmented },
+        setup: () => ({ model, options }),
+        template: `<IForm :model="model"><IFormItem label="Plan" name="plan" required><ISegmented v-model="model.plan" :options="options" /></IFormItem></IForm>`,
+      }),
+      { attachTo: document.body },
+    )
+    const group = w.get('[role="radiogroup"]')
+    expect(group.attributes('aria-labelledby')).toBe(w.get('[data-part="label"]').attributes('id'))
+    await group.trigger('focusout')
+    for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r))
+    expect(group.attributes('aria-invalid')).toBe('true')
+    expect(group.classes()).toContain('ring-danger')
+    await w.findAll('[role="radio"]')[1]!.trigger('click')
+    for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r))
+    expect(group.attributes('aria-invalid')).toBeUndefined()
+    w.unmount()
   })
 })

@@ -32,7 +32,7 @@ describe('ITimeline', () => {
     const dots = w.findAll('[data-part="dot"]')
     expect(dots[0]!.classes()).toContain('bg-green-500')
     expect(dots[1]!.classes()).toContain('bg-red-500')
-    expect(dots[2]!.classes()).toContain('bg-base-400')
+    expect(dots[2]!.classes()).toContain('bg-ink-faint')
     expect(dots[3]!.classes()).toContain('bg-blue-500')
     expect(dots[4]!.attributes('style')).toContain('background-color: rgb(30, 58, 138)')
     expect(dots[5]!.classes()).toContain('bg-blue-500')
@@ -55,5 +55,13 @@ describe('ITimeline', () => {
   it('the dot is decoration', () => {
     const w = make('<ITimeline><ITimelineItem>a</ITimelineItem></ITimeline>')
     expect(w.get('[data-part="dot"]').attributes('aria-hidden')).toBe('true')
+  })
+})
+
+describe('ITimelineItem state', () => {
+  it('says the state in words and draws an icon in place of the dot', () => {
+    const w = make('<ITimeline><ITimelineItem color="red" label="Failed" icon="close">Payment</ITimelineItem></ITimeline>')
+    expect(w.get('[data-part="content"]').text()).toBe('Failed: Payment')
+    expect(w.get('[data-part="icon"]').classes()).toContain('text-red-500')
   })
 })

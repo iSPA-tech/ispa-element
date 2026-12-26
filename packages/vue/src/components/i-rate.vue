@@ -70,7 +70,7 @@ function onKeydown(event: KeyboardEvent) {
 <template>
   <span
     class="i-rate"
-    :class="look.root"
+    :class="[look.root, field.invalid() && !isDisabled ? 'ring-1 ring-danger' : null]"
     :role="isDisabled ? 'img' : 'slider'"
     :tabindex="isDisabled ? undefined : 0"
     :aria-label="isDisabled ? label : undefined"

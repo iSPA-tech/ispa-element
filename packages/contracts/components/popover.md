@@ -8,7 +8,7 @@ api:
     modelValue: { type: boolean }
     title: { type: string, default: '' }
     placement: { type: string, default: top, values: [top, topLeft, topRight, bottom, bottomLeft, bottomRight, left, leftTop, leftBottom, right, rightTop, rightBottom] }
-    trigger: { type: string | array, default: hover, values: [hover, click, focus] }
+    trigger: { type: string | array, default: click, values: [hover, click, focus] }
     overlayClassName: { type: string, default: '' }
     overlayStyle: { type: object }
     overlayInnerStyle: { type: object }
@@ -17,7 +17,7 @@ api:
 states: [closed, open]
 keyboard:
   - { keys: [Escape], action: 'close the panel and return the focus to the trigger, unless the focus is in another field' }
-  - { keys: [Tab], action: 'with trigger focus, focusing the trigger opens the panel and moving away closes it' }
+  - { keys: [Tab], action: 'with trigger focus, focusing the trigger opens the panel and moving away closes it; with trigger click, Tab past either end of the panel closes it and goes back to the trigger' }
 aria:
   role: dialog
   attributes: [aria-labelledby, aria-expanded]
@@ -49,8 +49,9 @@ The padding is 12px, the radius 8px, the title 14px semibold with 8px under it, 
 
 ## Behavior
 
-- `hover` (the default) opens 0.1 s after the pointer enters and closes 0.1 s after it leaves; the pointer may
-  rest on the panel. `click` toggles and closes on a click outside or Escape. `focus` opens on focus.
+- `click` is the default: it toggles and closes on a click outside or Escape, and the focus moves to the first control of
+  the panel. `hover` opens 0.15 s after the pointer enters and closes 0.1 s after it leaves; the pointer may
+  rest on the panel. `focus` opens on focus.
 - `overlayClassName` is added to the panel. `overlayStyle` and `overlayInnerStyle` are objects of CSS properties set on
   the panel with `important`; the outer and inner layers are one panel, and the inner style wins.
   `zIndex` is not supported: the panel lives in the top layer or in the dialog.

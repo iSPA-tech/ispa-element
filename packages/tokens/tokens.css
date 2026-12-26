@@ -71,9 +71,9 @@
   /* ---------- 2. SEMANTIC (light) ---------- */
   --color-bg:             var(--color-base-50);
   --color-surface:        #ffffff;
-  --color-surface-hover:  var(--color-base-50);
+  --color-surface-hover:  var(--color-base-100);  /* differs from the page (base-50), so a hovered row shows on it */
   --color-surface-sunken: var(--color-base-100);
-  --color-avatar:         var(--color-surface-sunken);
+  --color-avatar:         var(--color-base-200);  /* a fallback circle must show on the page and on a card */
   --color-border:         var(--color-base-200);
   --color-border-strong:  var(--color-base-300);
   --color-ink:            var(--color-base-900);
@@ -86,11 +86,21 @@
   --color-primary-soft:   var(--color-brand-50);
   --color-on-primary:     #ffffff;
   --color-focus:          var(--color-brand-600);
+  /* Mark: a non-text fill, stroke or icon in the primary colour (checked box, slider, spinner). Lighter in dark. */
+  --color-primary-mark:   var(--color-brand-700);
+  /* Track: the empty part of a meter, progress bar or rating row. Shows on the page and on a card. */
+  --color-track:          var(--color-base-200);
 
   --color-success:        #15803d;  --color-success-soft: #dcfce7;  --color-success-ink: #166534;
   --color-warning:        #b45309;  --color-warning-soft: #fef3c7;  --color-warning-ink: #92400e;
   --color-danger:         #dc2626;  --color-danger-soft:  #fee2e2;  --color-danger-ink:  #991b1b;
   --color-info:           #4f46e5;  --color-info-soft:    #e0e7ff;  --color-info-ink:    #3730a3;
+  --color-danger-hover:   #b91c1c;  /* white text 6.47:1 */
+  /* Status marks: icons, rings and fills without text on them. The status colour on light, its ink on dark. */
+  --color-success-mark:   var(--color-success);
+  --color-warning-mark:   var(--color-warning);
+  --color-danger-mark:    var(--color-danger);
+  --color-info-mark:      var(--color-info);
 
   --color-chart-grid:     var(--color-base-200);
   --color-chart-axis:     var(--color-base-500);
@@ -102,20 +112,12 @@
   --color-shade-strong:   rgb(15 23 42 / .3);
 
   /* ---------- 3. COMPONENT ---------- */
-  --tile-radius:   0.5rem;
-  --tile-stripe:   3px;
-  --tile-padding:  1rem;
-  --tile-shadow:   var(--shadow-xs);
-
-  --chip-radius:   0.25rem;
-
-  --card-radius:   0.75rem;
-  --card-padding:  1rem;
-  --card-shadow:   var(--shadow-xs);
-
-  --button-radius: 0.5rem;
-  --button-h-sm:   2rem;
-  --button-h-md:   2.5rem;
+  /* Height of a form control (button, field, select, picker, segmented, chip): 32px by default, 28px compact. */
+  --control-h-xs:  1.5rem;
+  --control-h-sm:  1.75rem;
+  --control-h:     2rem;
+  --control-h-md:  2.25rem;
+  --control-h-lg:  2.5rem;
 
   --chart-h-trend: 260px;
   --chart-h-donut: 280px;
@@ -126,7 +128,14 @@
   --color-band-ok:   #4ade80;
   --color-band-wait: #fbbf24;
 
-  --focus-ring: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-focus);
+
+  /* Layers, lowest first. Used as `z-(--z-bar)`. Dialogs are in the browser's top layer and need none. */
+  --z-sticky: 30;   /* sticky header, sticky table of contents */
+  --z-float: 40;    /* float button, back to top */
+  --z-bar: 1000;    /* action bar, banner */
+  --z-status: 1010; /* network status: above a bar, it says why saving may fail */
+  --z-toast: 2000;  /* toasts and notifications */
+  --z-tip: 2100;    /* tooltip, popover, menu */
 
   /* Animations (keyframes live inside @theme so Tailwind emits them with the utilities). */
   --animate-fade-in: fade-in var(--transition-duration-base) var(--ease-standard) both;
@@ -148,7 +157,7 @@
   --animate-count: count 240ms var(--ease-smooth) both;
   --animate-flip: flip 300ms var(--ease-smooth) both;
   --animate-caret-turn: caret-turn 240ms var(--ease-spring) both;
-  --animate-drawer-in: drawer-in 280ms var(--ease-smooth) both;
+  --animate-drawer-in: drawer-in var(--transition-duration-slow) var(--ease-smooth) both;
   @keyframes pop-in { from { opacity: 0; scale: .96; } to { opacity: 1; scale: 1; } }
   @keyframes draw { from { stroke-dashoffset: 12; } to { stroke-dashoffset: 0; } }
   @keyframes drawer-in { from { translate: var(--drawer-x, 100%) var(--drawer-y, 0px); } to { translate: 0 0; } }
@@ -223,8 +232,8 @@
 [data-theme="dark"] {
   --color-bg:             var(--color-base-900);
   --color-surface:        var(--color-base-800);
-  --color-surface-hover:  var(--color-base-700);
-  --color-surface-sunken: var(--color-base-900);
+  --color-surface-hover:  #283548;
+  --color-surface-sunken: #172135;
   --color-avatar:         var(--color-base-600);  /* seen on the page, a card and a hovered row */
   --color-border:         var(--color-base-700);
   --color-border-strong:  var(--color-base-600);
@@ -235,11 +244,17 @@
   --color-primary-ink:    var(--color-brand-300);
   --color-primary-soft:   rgb(23 162 184 / 0.18);
   --color-focus:          var(--color-brand-400);
+  --color-primary-mark:   var(--color-brand-500);
+  --color-track:          var(--color-base-600);
 
   --color-success-soft:   rgb(74 222 128 / 0.14);   --color-success-ink: #4ade80;
   --color-warning-soft:   rgb(251 191 36 / 0.14);   --color-warning-ink: #fbbf24;
   --color-danger-soft:    rgb(248 113 113 / 0.14);  --color-danger-ink:  #f98080;
   --color-info-soft:      rgb(165 180 252 / 0.16);  --color-info-ink:    #a5b4fc;
+  --color-success-mark:   #4ade80;
+  --color-warning-mark:   #fbbf24;
+  --color-danger-mark:    #f98080;
+  --color-info-mark:      #a5b4fc;
 
   --color-chart-3: #8b5cf6;
   --color-chart-5: #d946ef;
@@ -250,6 +265,9 @@
   --color-glass-line:     rgb(255 255 255 / .10);
   --color-shade:          rgb(0 0 0 / .45);
   --color-shade-strong:   rgb(0 0 0 / .72);
+  /* Expressive shadows are black here, because a slate tint does not read on a dark surface. */
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / .4), 0 4px 12px rgb(0 0 0 / .4);
+  --shadow-lift: 0 4px 8px rgb(0 0 0 / .45), 0 12px 28px rgb(0 0 0 / .55);
   color-scheme: dark;
 }
 

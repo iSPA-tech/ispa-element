@@ -244,21 +244,23 @@ describe('ITable', () => {
       () => ({ data: records(1, 5), onChange }),
     )
     const [qty, name] = [...document.querySelectorAll<HTMLElement>('[data-part="th"]')]
-    expect(qty!.tabIndex).toBe(0)
-    expect(name!.hasAttribute('tabindex')).toBe(false)
-    const press = async (key: string) => {
-      qty!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+    // A real button sorts; the header says it can sort before it does.
+    const button = qty!.querySelector<HTMLButtonElement>('button[type="button"]')!
+    expect(qty!.getAttribute('aria-sort')).toBe('none')
+    expect(document.getElementById(button.getAttribute('aria-labelledby')!)!.textContent).toBe('Qty')
+    expect(name!.querySelector('button')).toBeNull()
+    expect(name!.hasAttribute('aria-sort')).toBe(false)
+    const press = async () => {
+      button.click()
       await nextTick()
     }
-    await press('Enter')
+    await press()
     expect(qty!.getAttribute('aria-sort')).toBe('ascending')
-    await press(' ')
+    await press()
     expect(qty!.getAttribute('aria-sort')).toBe('descending')
     expect(cellTexts(0).map(Number)).toEqual([...cellTexts(0).map(Number)].sort((a, b) => b - a))
-    await press('Enter')
-    expect(qty!.hasAttribute('aria-sort')).toBe(false)
-    await press('Tab')
-    expect(onChange).toHaveBeenCalledTimes(3)
+    await press()
+    expect(qty!.getAttribute('aria-sort')).toBe('none')
     expect(onChange.mock.calls.map((c) => c[2].order)).toEqual(['ascend', 'descend', undefined])
   })
 
@@ -323,5 +325,80 @@ describe('ITable', () => {
     document.getElementById('filter')!.dispatchEvent(event)
     expect(event.defaultPrevented).toBe(false)
     expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('sorts by a child column of a grouped header', async () => {
+    const grouped = [{ key: 'use', title: 'Use', children: [{ key: 'qty', title: 'Qty', dataIndex: 'qty', sorter: (a: Rec, b: Rec) => a.qty - b.qty }] }]
+    mountTable(`<ITable :columns="grouped" :data-source="data" row-key="uuid" :pagination="false" />`, () => ({ grouped, data: records(1, 5) }))
+    document.querySelector<HTMLButtonElement>('[data-part="sorter"]')!.click()
+    await nextTick()
+    expect(cellTexts(0).map(Number)).toEqual(records(1, 5).map((r) => r.qty).sort((a, b) => a - b))
+  })
+
+  it('returns to page 1 on a sort and says so', async () => {
+    const onChange = vi.fn()
+    const onPage = vi.fn()
+    mountTable(
+      `<ITable :columns="columns" :data-source="data" row-key="uuid" :pagination="{ defaultCurrent: 3, pageSize: 2, onChange: onPage }" @change="onChange" />`,
+      () => ({ columns, data: records(1, 6), onChange, onPage }),
+    )
+    expect(cellTexts(0)[0]).toBe('Item 5')
+    document.querySelector<HTMLButtonElement>('[data-part="sorter"]')!.click()
+    await nextTick()
+    expect(onChange.mock.calls[0]![0].current).toBe(1)
+    expect(onPage).toHaveBeenCalledWith(1, 2)
+    expect(document.querySelector('[aria-current="page"]')!.textContent!.trim()).toBe('1')
+  })
+
+  it('names the row on its checkbox and expander', () => {
+    mountTable(
+      `<ITable :columns="columns" :data-source="data" row-key="uuid" :row-selection="{}" :expandable="{ expandedRowRender: () => 'x' }" />`,
+      () => ({ columns, data: records(1, 1) }),
+    )
+    expect(document.querySelector('[data-part="row"] input')!.getAttribute('aria-label')).toBe('Select row: Item 1')
+    expect(document.querySelector('[data-part="expand"]')!.getAttribute('aria-label')).toBe('Expand row: Item 1')
+    wrappers.splice(0).forEach((w) => w.unmount())
+    mountTable(`<ITable :columns="columns" :data-source="data" row-key="uuid" row-label="uuid" :row-selection="{}" />`, () => ({ columns, data: records(1, 1) }))
+    expect(document.querySelector('[data-part="row"] input')!.getAttribute('aria-label')).toBe('Select row: u1')
+  })
+
+  it('lets a cut cell be focused to read it', async () => {
+    vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(300)
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(100)
+    mountTable(`<ITable :columns="[{ title: 'Name', dataIndex: 'name', key: 'name', ellipsis: true }]" :data-source="data" row-key="uuid" />`, () => ({ data: records(1, 1) }))
+    await nextTick()
+    const cell = document.querySelector<HTMLElement>('[data-part="td"]')!
+    expect(cell.getAttribute('tabindex')).toBe('0')
+    expect(cell.title).toBe('Item 1')
+    vi.restoreAllMocks()
+  })
+
+  it('can always scroll sideways', () => {
+    mountTable(`<ITable :columns="columns" :data-source="[]" />`, () => ({ columns }))
+    expect(document.querySelector('[data-part="scroll"]')!.className).toContain('overflow-x-auto')
+  })
+
+  it('a numeric column is end aligned with tabular digits, and its sort carets sit before the label', () => {
+    mountTable(`<ITable :columns="columns" :data-source="data" row-key="uuid" />`, () => ({
+      data: records(1, 2),
+      columns: [
+        { title: 'Name', dataIndex: 'name', key: 'name', sorter: true },
+        { title: 'Totals', key: 'totals', numeric: true, children: [{ title: 'Qty', dataIndex: 'qty', key: 'qty', numeric: true, sorter: true }] },
+        { title: 'Code', dataIndex: 'uuid', key: 'code', numeric: true, align: 'center' },
+      ],
+    }))
+    const cells = [...bodyRows()[0]!.querySelectorAll('[data-part="td"]')]
+    expect(cells[1]!.classList).toContain('text-end')
+    expect(cells[1]!.classList).toContain('tabular-nums')
+    expect(cells[2]!.classList).toContain('text-center')
+    expect(cells[2]!.classList).not.toContain('text-end')
+    expect(document.querySelector('[data-part="th-group"]')!.classList).toContain('text-end')
+    const [name, qty] = [...document.querySelectorAll('[data-part="sorters"]')]
+    expect(qty!.closest('th')!.classList).toContain('text-end')
+    expect(qty!.classList).toContain('flex-row-reverse')
+    expect(qty!.querySelector('button')!.classList).toContain('me-1')
+    expect(qty!.querySelector('span')!.classList).not.toContain('flex-1')
+    expect(name!.classList).not.toContain('flex-row-reverse')
+    expect(name!.querySelector('button')!.classList).toContain('ms-1')
   })
 })

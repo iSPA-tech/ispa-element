@@ -11,12 +11,12 @@
  * Tiles inside drop their own border and radius.
  */
 import { recipeClasses, statStripRecipe } from '@ispa-tech/element-core'
-import { computed, provide } from 'vue'
+import { Comment, Fragment, provide, Text, type VNode } from 'vue'
 
 defineOptions({ name: 'IStatStrip' })
 
 const props = defineProps({
-  /** Columns at the widest breakpoint (2-6); match the number of tiles so no empty cell shows. */
+  /** Most columns at the widest breakpoint (2-6); with fewer tiles there are as many columns as tiles, so no empty cell shows. */
   cols: { type: Number, default: 6 },
 })
 
@@ -31,14 +31,24 @@ const ODD: Record<number, string> = {
   5: `${ODD_LAST} sm:[&>:last-child:nth-child(odd)]:col-span-1`,
   6: `${ODD_LAST} sm:[&>:last-child:nth-child(odd)]:col-span-1`,
 }
-const classes = computed(() => {
-  const cols = [2, 3, 4, 5, 6].includes(props.cols) ? props.cols : 6
+// The nodes of a `v-for` sit in a fragment; a `v-if` that is off leaves a comment.
+const count = (nodes: VNode[]): number =>
+  nodes.reduce((sum, node) => {
+    if (node.type === Comment || node.type === Text) return sum
+    return sum + (node.type === Fragment ? count(node.children as VNode[]) : 1)
+  }, 0)
+
+// Called from the template, so a change in the tiles is seen.
+function classes(nodes: VNode[] = []) {
+  const asked = [2, 3, 4, 5, 6].includes(props.cols) ? props.cols : 6
+  const tiles = count(nodes)
+  const cols = tiles ? Math.min(asked, Math.max(2, tiles)) : asked
   return [recipeClasses(statStripRecipe, { cols: `cols-${cols}` }).root, ODD[cols]]
-})
+}
 </script>
 
 <template>
-  <div class="i-stat-strip" :class="classes" data-testid="stat-strip">
+  <div class="i-stat-strip" :class="classes($slots.default?.())" data-testid="stat-strip">
     <slot />
   </div>
 </template>

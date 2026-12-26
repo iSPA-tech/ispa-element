@@ -37,6 +37,8 @@ selected (`bulk`). The page decides when it is open and supplies the buttons in 
   cannot be reached with the keyboard.
 - The message is a polite live region. `unsaved` says "You have unsaved changes"; `bulk` says "{n} selected" from
   `count` (`0` reads "0 selected"). `message` or the default slot replaces the text.
+- While it shows it sets `--ispa-action-bar-offset`, so the offline bar, the float buttons and the messages stack above
+  it. When it closes with the focus inside, the focus goes back to where it came from.
 - It never takes focus and does not react to Escape: the page decides how to leave the state, with its own buttons.
 - It is fixed to the bottom of the window, so it never moves the page. Add bottom padding to the page while it is
   open, so the bar does not cover the last lines or the primary action.

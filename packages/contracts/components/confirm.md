@@ -10,7 +10,7 @@ api:
 states: [closed, open, loading]
 keyboard:
   - { keys: [Escape], action: cancel and close the dialog }
-  - { keys: [Enter], action: 'confirm, with the focus on OK when the dialog opens' }
+  - { keys: [Enter], action: 'press the focused button; the focus starts on OK, or on Cancel when the action is destructive' }
   - { keys: [Enter], action: 'in the field of a dialog with confirmText: confirm only when the text matches, otherwise nothing' }
   - { keys: [Tab], action: 'move between Cancel and OK; the focus stays inside the dialog' }
 aria:
@@ -95,11 +95,15 @@ empty after trimming asks for nothing. Each dialog starts with an empty field. I
 ## Behavior
 
 - It is a native `<dialog>` opened as a modal: the page behind cannot be used, and the focus stays inside.
-- The focus starts on OK (in the field with `confirmText`). Enter confirms, Escape cancels. A click outside does nothing.
+- The focus starts on OK, on Cancel when the action is destructive (in the field with `confirmText`). Enter presses
+  the focused button, Escape cancels. A click outside does nothing.
 - When the promise from `onOk` resolves, the dialog closes. When it rejects, the dialog stays open, the spinner
   stops, and the rejection is handled: nothing is thrown.
+- Recovery: after a failure the person can press OK again or cancel (Cancel or Escape), and the focus is on one of the
+  two buttons. The dialog shows no error of its own; the page does. A synchronous throw from `onOk` is the same.
 - While `onOk` is pending, Cancel and Escape do nothing, however often Escape is pressed. Each dialog has its own pending
   state: one that waits under a second dialog is still busy when it comes back.
+- The page does not scroll behind the dialog.
 - When the dialog closes, the focus returns to the element that had it before.
 
 ## Expressive

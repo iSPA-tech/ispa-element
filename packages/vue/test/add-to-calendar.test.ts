@@ -76,4 +76,8 @@ describe('IAddToCalendar', () => {
   it('matches its contract', () => {
     expectContract(IAddToCalendar, 'add-to-calendar')
   })
+
+  it('has a 36px trigger by default', () => {
+    expect((IAddToCalendar as unknown as { props: { size: { default: string } } }).props.size.default).toBe('md')
+  })
 })

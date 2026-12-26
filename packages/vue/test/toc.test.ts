@@ -96,4 +96,8 @@ describe('IToc', () => {
   it('matches its contract', () => {
     expectContract(IToc, 'toc')
   })
+
+  it('the narrow-screen toggle is named for what it holds, open or closed', () => {
+    expect(mount(IToc, { props: { items }, global: { plugins: [IspaElement] } }).get('button').text()).toBe('On this page')
+  })
 })

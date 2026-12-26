@@ -4,6 +4,7 @@ import { ref } from 'vue'
 
 const hours = ref<string[] | undefined>(['08:00', '17:30'])
 const shift = ref<Dayjs[] | null>(null)
+const swap = ref<string[] | undefined>(['09:00', '12:00'])
 </script>
 
 <template>
@@ -18,6 +19,13 @@ const shift = ref<Dayjs[] | null>(null)
       <h2 id="trp-dayjs" class="text-sm font-semibold">Dayjs values, from empty</h2>
       <i-time-range-picker v-model="shift" format="HH:mm" aria-label="Shift starts" data-testid="shift" />
       <p class="text-sm text-ink-muted" data-testid="shift-value">Shift: {{ shift ? shift.map((d) => dayjs(d).format('HH:mm')).join(' to ') : '' }}</p>
+    </section>
+
+    <section class="space-y-2" aria-labelledby="trp-swap">
+      <h2 id="trp-swap" class="text-sm font-semibold">Swap instead of refusing</h2>
+      <p class="text-sm text-ink-muted">An end before the start is refused above. With auto-swap the two times change places.</p>
+      <i-time-range-picker v-model="swap" auto-swap format="HH:mm" value-format="HH:mm" aria-label="Break starts" data-testid="swap" />
+      <p class="text-sm text-ink-muted" data-testid="swap-value">Break: {{ swap?.join(' to ') }}</p>
     </section>
 
     <section class="space-y-2" aria-labelledby="trp-states">

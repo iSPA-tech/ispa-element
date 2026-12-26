@@ -16,7 +16,7 @@ api:
     label: { type: string, default: '' }
     filename: { type: string, default: event.ics }
     variant: { type: string, default: default }
-    size: { type: string, default: sm, values: [xs, sm, base, md, lg] }
+    size: { type: string, default: md, values: [xs, sm, base, md, lg] }
   slots: []
   events: []
 states: [closed, open]

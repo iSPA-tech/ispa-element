@@ -48,7 +48,8 @@ For API keys, share links, install commands and code blocks: one press puts the 
 
 Clipboard access needs a secure context (HTTPS or localhost). Where `navigator.clipboard` is missing or refused, the
 button tries the old `execCommand('copy')` route. When both fail, the button shows `failedLabel` ("Copy failed, select
-the text"), its icon turns into a red cross, also when the default slot replaces the label, and, when there is a `target`, selects its text so the visitor can copy it by hand.
+the text"), its icon turns into a red cross, also when the default slot replaces the label, and, when there is a `target`, selects its text so the visitor can copy it by hand. Without a `target`, a read-only field
+with the text shows, focused and selected, until the visitor leaves it.
 
 ## Expressive
 

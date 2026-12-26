@@ -59,9 +59,15 @@ watch(() => props.plan, (value) => (chosen.value = value))
 watch(() => props.cycle, (value) => (billing.value = value))
 const yearly = computed(() => billing.value === 'yearly')
 const selected = computed(() => props.plans[chosen.value] ?? null)
-const priceFormat = computed<Intl.NumberFormatOptions>(() => ({ style: 'currency', currency: props.currency, maximumFractionDigits: 0 }))
+// A whole price has no decimals, any other price has both (the rule of plan-compare). Two fixed objects, so i-count
+// sees the same format until the kind of price changes.
+const formats = computed(() => {
+  const base = { style: 'currency' as const, currency: props.currency }
+  return { whole: { ...base, minimumFractionDigits: 0, maximumFractionDigits: 0 }, cents: { ...base, minimumFractionDigits: 2, maximumFractionDigits: 2 } }
+})
+const priceFormat = (value: number): Intl.NumberFormatOptions => (Number.isInteger(Math.round(value * 100) / 100) ? formats.value.whole : formats.value.cents)
 const price = (plan: Plan) => (yearly.value ? plan.yearly : plan.monthly)
-const perYear = (plan: Plan) => new Intl.NumberFormat(config.locale(), priceFormat.value).format(plan.yearly * 12)
+const perYear = (plan: Plan) => new Intl.NumberFormat(config.locale(), priceFormat(plan.yearly * 12)).format(plan.yearly * 12)
 
 // True after the first plan change: the feature lines enter then, never on first render.
 const moved = ref(false)
@@ -154,7 +160,7 @@ watch(() => props.plans, place, { flush: 'post' })
       <!-- motion-reduce: the tokens clamp would still run the keyframes in one step; the tag simply stays still. -->
       <span
         v-if="yearlyNote"
-        class="inline-flex h-[22px] origin-[20%_50%] items-center rounded-full bg-warning-soft px-2 text-xs font-bold whitespace-nowrap text-warning-ink motion-reduce:animate-none"
+        class="inline-flex h-[22px] origin-[20%_50%] items-center rounded-full bg-success-soft px-2 text-xs font-bold whitespace-nowrap text-success-ink motion-reduce:animate-none"
         :class="wiggle ? 'animate-wiggle' : null"
         data-part="note"
         @animationend="wiggle = false"
@@ -176,15 +182,15 @@ watch(() => props.plans, place, { flush: 'post' })
       <label
         v-for="(p, i) in plans"
         :key="i"
-        class="group relative flex min-h-[108px] cursor-pointer items-center gap-3 rounded-xl bg-surface px-[18px] py-4 text-left inset-ring inset-ring-border transition-shadow duration-base ease-standard has-checked:inset-ring-2 has-checked:inset-ring-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus motion-reduce:transition-none"
+        class="group relative flex min-h-[108px] cursor-pointer items-center gap-3 rounded-xl bg-surface px-[18px] py-4 text-left inset-ring inset-ring-border transition-shadow duration-base ease-standard has-checked:inset-ring-2 has-checked:inset-ring-primary-mark has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus motion-reduce:transition-none"
         data-part="plan"
       >
         <input type="radio" class="pointer-events-none absolute opacity-0" :name="name || id" :value="i" :checked="i === chosen" @change="setPlan(i)" />
         <span
-          class="grid size-[22px] flex-none place-items-center rounded-full inset-ring-2 inset-ring-border-strong transition-shadow duration-base group-has-checked:inset-ring-primary motion-reduce:transition-none"
+          class="grid size-[22px] flex-none place-items-center rounded-full inset-ring-2 inset-ring-border-strong transition-shadow duration-base group-has-checked:inset-ring-primary-mark motion-reduce:transition-none"
           aria-hidden="true"
         >
-          <span class="size-2.5 scale-0 rounded-full bg-primary transition-transform duration-base ease-spring group-has-checked:scale-100 motion-reduce:transition-none" />
+          <span class="size-2.5 scale-0 rounded-full bg-primary-mark transition-transform duration-base ease-spring group-has-checked:scale-100 motion-reduce:transition-none" />
         </span>
         <span class="min-w-0 flex-1">
           <b class="flex flex-wrap items-center gap-1.5 text-base font-bold">
@@ -193,14 +199,14 @@ watch(() => props.plans, place, { flush: 'post' })
               config.t('ispa.pricing.recommended', 'Recommended')
             }}</em>
           </b>
-          <small v-if="p.hint" class="mt-0.5 block text-xs font-medium text-ink-muted">{{ p.hint }}</small>
+          <small v-if="p.hint" class="mt-0.5 block text-xs text-ink-muted">{{ p.hint }}</small>
         </span>
         <span class="shrink-0 text-right" data-part="price">
           <span class="flex items-baseline justify-end text-2xl font-bold">
-            <ICount :value="price(p)" mode="odometer" duration="slow" :format="priceFormat" />
+            <ICount :value="price(p)" mode="odometer" duration="slow" :format="priceFormat(price(p))" />
           </span>
-          <small class="block text-xs font-medium text-ink-muted">{{ config.t('ispa.pricing.per_month', 'per month') }}</small>
-          <small v-show="yearly" class="block text-xs font-medium whitespace-nowrap text-ink-muted" data-part="per-year"
+          <small class="block text-xs text-ink-muted">{{ config.t('ispa.pricing.per_month', 'per month') }}</small>
+          <small v-show="yearly" class="block text-xs whitespace-nowrap text-ink-muted" data-part="per-year"
             >{{ perYear(p) }} {{ config.t('ispa.pricing.per_year', 'per year') }}</small
           >
         </span>
@@ -213,10 +219,10 @@ watch(() => props.plans, place, { flush: 'post' })
         <li
           v-for="(feature, k) in p.features ?? []"
           :key="k"
-          class="flex min-h-[30px] items-center gap-2.5 text-sm font-medium text-ink-muted [animation-delay:calc(var(--i)*50ms)] group-data-moved/features:animate-slide-in motion-reduce:animate-none"
+          class="flex min-h-[30px] items-center gap-2.5 text-sm text-ink-muted [animation-delay:calc(var(--i)*50ms)] group-data-moved/features:animate-slide-in motion-reduce:animate-none"
           :style="{ '--i': k }"
         >
-          <IIcon icon="check" :size="18" class="flex-none text-success" aria-hidden="true" />
+          <IIcon icon="check" :size="18" class="flex-none text-success-mark" aria-hidden="true" />
           <span>{{ feature }}</span>
         </li>
       </ul>

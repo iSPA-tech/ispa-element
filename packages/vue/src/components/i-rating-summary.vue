@@ -51,7 +51,8 @@ const fmt = (n: number, digits?: number) =>
   new Intl.NumberFormat(tag.value, digits === undefined ? {} : { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n)
 
 const rows = computed(() =>
-  [5, 4, 3, 2, 1].map((star) => {
+  // One row for each star of `max`; the cap keeps a score out of 1000 from drawing 1000 rows.
+  Array.from({ length: Math.min(100, Math.floor(best.value)) }, (_, i) => Math.floor(Math.min(100, best.value)) - i).map((star) => {
     const n = Math.max(0, finite(props.distribution?.[star]))
     const share = total.value > 0 ? Math.min(1, Math.max(0, n / total.value)) : 0
     return { star, n, pct: Math.round(share * 10000) / 10000 }
@@ -80,13 +81,14 @@ const json = computed(() => {
 <template>
   <div class="i-rating-summary" :class="classes.root">
     <div :class="classes.parts.head">
-      <p :class="classes.parts.average" data-part="average">{{ fmt(average, 1) }}</p>
+      <p v-if="total > 0" :class="classes.parts.average" data-part="average">{{ fmt(average, 1) }}</p>
       <div :class="classes.parts.side">
-        <div data-part="stars"><IRate :model-value="average" :count="best" :allow-half="true" disabled /></div>
-        <p :class="classes.parts.count" data-part="count">{{ text('reviews', '{count} reviews', { count: fmt(total) }) }}</p>
+        <div data-part="stars" class="[&_[data-star]>span]:text-amber-600 dark:[&_[data-star]>span]:text-amber-400"><IRate :model-value="total > 0 ? average : 0" :count="best" :allow-half="true" disabled /></div>
+        <p v-if="total > 0" :class="classes.parts.count" data-part="count">{{ total === 1 ? text('review', '{count} review', { count: fmt(total) }) : text('reviews', '{count} reviews', { count: fmt(total) }) }}</p>
+        <p v-else :class="classes.parts.empty" data-part="empty">{{ text('empty', 'No reviews yet') }}</p>
       </div>
     </div>
-    <ul :class="classes.parts.rows">
+    <ul v-if="total > 0" :class="classes.parts.rows">
       <li v-for="row in rows" :key="row.star" :class="classes.parts.item || undefined">
         <component
           :is="filterable ? 'button' : 'div'"
@@ -96,7 +98,10 @@ const json = computed(() => {
           data-part="row"
           @click="filterable ? pick(row.star) : undefined"
         >
-          <span :class="classes.parts.label" data-part="label">{{ text('stars', '{n} stars', { n: fmt(row.star) }) }}</span>
+          <span :class="classes.parts.label" data-part="label">
+            {{ row.star === 1 ? text('star', '{n} star', { n: fmt(row.star) }) : text('stars', '{n} stars', { n: fmt(row.star) }) }}
+            <svg v-if="filterable && selected === row.star" :class="classes.parts.check" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-part="check"><path fill-rule="evenodd" clip-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" /></svg>
+          </span>
           <span :class="classes.parts.track" data-part="track" aria-hidden="true">
             <span :class="classes.parts.fill" :style="{ '--pct': String(row.pct) }" data-part="fill" />
           </span>

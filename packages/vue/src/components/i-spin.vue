@@ -64,12 +64,14 @@ Custom.props = ['node']
       <slot />
     </div>
     <div v-if="spinning" :class="around.parts.overlay" role="status" data-part="overlay">
-      <slot name="indicator">
-        <Custom v-if="indicator" :node="indicator" />
-        <span v-else :class="around.parts.indicator" aria-hidden="true" data-part="indicator" />
-      </slot>
-      <span v-if="tip" :class="around.parts.tip" data-part="tip">{{ tip }}</span>
-      <span v-else :class="around.parts.label">{{ config.t('ispa.spin.loading', 'Loading') }}</span>
+      <div :class="tip ? around.parts.box : 'contents'">
+        <slot name="indicator">
+          <Custom v-if="indicator" :node="indicator" />
+          <span v-else :class="around.parts.indicator" aria-hidden="true" data-part="indicator" />
+        </slot>
+        <span v-if="tip" :class="around.parts.tip" data-part="tip">{{ tip }}</span>
+        <span v-else :class="around.parts.label">{{ config.t('ispa.spin.loading', 'Loading') }}</span>
+      </div>
     </div>
   </div>
   <span v-else-if="spinning" class="i-spin" :class="alone.root" role="status">

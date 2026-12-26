@@ -1,3 +1,4 @@
+import { nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { IPlanCompare, IspaElement } from '../src/index.ts'
@@ -133,5 +134,28 @@ describe('IPlanCompare', () => {
   it('drops an address that would run code', () => {
     const w = mountC({ plans: [{ id: 'a', name: 'A', price: 1, ctaLabel: 'Buy', ctaHref: 'java\nscript:alert(1)' }] })
     expect(w.find('thead a').exists()).toBe(false)
+  })
+
+  it('says where a seat total comes from', async () => {
+    const w = mountC({ seats: 5 })
+    expect(w.findAll('[data-part="per-seat"]').map((p) => p.text())).toEqual(['+ $5 per seat'])
+    expect(w.get('[data-part="for-seats"]').text()).toBe('for 5 seats')
+    await w.get('input[type="number"]').setValue('1')
+    expect(w.get('[data-part="for-seats"]').text()).toBe('for 1 seat')
+    expect(mountC().find('[data-part="per-seat"]').exists()).toBe(false)
+  })
+
+  it('on a phone shows one plan, the highlighted one first, and a picker changes it', async () => {
+    const w = mountC()
+    await nextTick()
+    const shown = () => w.findAll('thead th[scope="col"]').map((th) => !th.classes().includes('max-sm:hidden'))
+    expect(shown()).toEqual([false, true, false])
+    await w.get('[data-part="picker"] select').setValue('Enterprise')
+    expect(shown()).toEqual([false, false, true])
+  })
+
+  it('fills only the button of the highlighted plan', () => {
+    const w = mountC({ plans: plans.map((plan) => ({ ...plan, ctaLabel: 'Buy', ctaHref: '/buy' })) })
+    expect(w.findAll('thead a').map((a) => a.classes().includes('bg-primary'))).toEqual([false, true, false])
   })
 })

@@ -10,6 +10,7 @@ api:
     format: { type: object, default: {} }
     placeholder: { type: string, default: — }
     duration: { type: string, default: base, values: [instant, fast, base, slow, slower, slowest] }
+    compact: { type: boolean, default: false }
   slots: []
   events: []
 states: [idle, animating, empty]
@@ -58,6 +59,9 @@ in `format`. A value that is not a finite number (`null`, `NaN`) shows `placehol
 `[data-motion="expressive"]` gives 320ms.
 
 ## Accessibility
+
+With `compact`, a number from one million up is shortened; the full number is read to assistive technology and
+shown in the `title` and on focus or tap.
 
 Assistive technology always gets the final formatted value, never the numbers in between and never the digit
 columns. While a count-up runs, and always in `odometer` mode, the visible text is `aria-hidden` and a visually

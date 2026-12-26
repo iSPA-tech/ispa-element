@@ -120,7 +120,8 @@ describe('expressive floating layers', () => {
     expect(panel.className).toContain('expressive:animate-pop-in')
     expect(panel.className).toContain('expressive:[animation-duration:220ms]')
     expect(only(panel, /^animate-/)).toEqual([])
-    expect(document.querySelector('dialog.i-modal')!.className).toContain('expressive:open:[animation-duration:200ms]')
+    // The dark area fades with a transition, in and out, in both motion presets.
+    expect(document.querySelector('dialog.i-modal')!.className).toContain('starting:open:opacity-0')
   })
 
   it('drawer slides in from its side with or without the switch', async () => {
@@ -130,6 +131,8 @@ describe('expressive floating layers', () => {
     await flushPromises()
     const panel = document.querySelector<HTMLElement>('.i-drawer__panel')!
     expect(only(panel, /^animate-/)).toEqual(['animate-drawer-in'])
+    // The slide takes its time from the motion tokens and is off when the system asks for less motion.
+    expect(panel.className).toContain('motion-reduce:animate-none')
     expect(panel.className).toContain('[--drawer-x:-100%]')
     // `overflow-hidden` can still be scrolled by the focus, which took the slide away on the right and at the bottom.
     const root = document.querySelector('dialog.i-drawer')!

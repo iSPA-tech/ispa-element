@@ -40,11 +40,14 @@ const origin = ref('50% 50%')
 const item = computed(() => (current.value === null ? null : (list.value[current.value] ?? null)))
 const dialogName = computed(() => item.value?.caption || item.value?.alt || '')
 const ratio = computed(() => (/^[0-9.]+\s*\/\s*[0-9.]+$/.test(props.ratio) ? props.ratio : '4/3'))
+/** Where the open picture stands: a slow or broken file says so. */
+const status = ref<'loading' | 'ready' | 'error'>('loading')
 const look = computed(() => recipeClasses(lightboxRecipe, { columns: `cols-${props.columns}`, zoom: zoom.value > 1 ? 'zoomed' : 'fit' }))
 
 function show(index: number | null) {
   const next = valid(index)
   if (next !== null) built.value = true
+  if (next !== current.value) status.value = 'loading'
   current.value = next
   zoom.value = 1
   origin.value = '50% 50%'
@@ -109,15 +112,24 @@ function onKey(event: KeyboardEvent) {
 // Swipe on the picture; a press that did not move is a tap, which toggles the zoom.
 let start: { x: number; y: number } | null = null
 let swiped = false
+// The zoom point when a zoomed picture was pressed, in percent: a drag moves the picture from there.
+let grab: { x: number; y: number } | null = null
 function onDown(event: PointerEvent) {
   start = { x: event.clientX, y: event.clientY }
   swiped = false
+  const [x = 50, y = 50] = origin.value.split(' ').map(parseFloat)
+  grab = zoom.value > 1 ? { x, y } : null
 }
 function onUp(event: PointerEvent) {
   if (!start) return
-  const direction = swipeDirection(event.clientX - start.x, event.clientY - start.y)
+  const [dx, dy] = [event.clientX - start.x, event.clientY - start.y]
+  const direction = swipeDirection(dx, dy)
   start = null
-  if (direction !== 0) {
+  // Zoomed, a drag pans: it neither changes the picture nor counts as a tap.
+  if (grab) {
+    grab = null
+    swiped = Math.hypot(dx, dy) > 8
+  } else if (direction !== 0) {
     swiped = true
     move(direction)
   }
@@ -134,6 +146,12 @@ function onMove(event: PointerEvent) {
   if (zoom.value === 1) return
   const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
   if (!rect.width || !rect.height) return
+  if (grab && start) {
+    // The picture follows the finger, so the zoom point goes the other way.
+    const at = (from: number, by: number, size: number) => Math.round(Math.min(100, Math.max(0, from - (by / size) * 100)))
+    origin.value = `${at(grab.x, event.clientX - start.x, rect.width)}% ${at(grab.y, event.clientY - start.y, rect.height)}%`
+    return
+  }
   origin.value = `${Math.round(((event.clientX - rect.left) / rect.width) * 100)}% ${Math.round(((event.clientY - rect.top) / rect.height) * 100)}%`
 }
 
@@ -182,8 +200,11 @@ const fileHref = (src: string) => safeHref(src) ?? (/^\s*data:image\//i.test(src
             <svg :class="look.parts.icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" /></svg>
           </button>
         </template>
-        <div v-if="item" data-part="stage" :class="look.parts.stage" @pointerdown="onDown" @pointerup="onUp" @pointermove="onMove">
+        <div v-if="item" data-part="stage" :class="look.parts.stage" @pointerdown="onDown" @pointerup="onUp" @pointercancel="start = grab = null" @pointermove="onMove">
+          <span v-if="status === 'loading'" :class="look.parts.spinner" aria-hidden="true" data-part="spinner" />
+          <p v-if="status === 'error'" :class="look.parts.error" role="alert" data-part="error">{{ text('error', 'The picture could not be loaded') }}</p>
           <img
+            v-show="status !== 'error'"
             :key="current ?? 0"
             :src="item.src"
             :alt="item.alt"
@@ -192,10 +213,15 @@ const fileHref = (src: string) => safeHref(src) ?? (/^\s*data:image\//i.test(src
             :style="{ scale: String(zoom), transformOrigin: origin }"
             draggable="false"
             @click="onImageClick"
+            @load="status = 'ready'"
+            @error="status = 'error'"
           />
         </div>
-        <p v-if="item?.caption" data-part="caption" :class="look.parts.caption">{{ item.caption }}</p>
-        <p v-if="current !== null" data-part="counter" :class="look.parts.counter">{{ text('counter', '{n} of {total}', { n: current + 1, total: list.length }) }}</p>
+        <!-- A picture change is said: the counter and the caption are one polite region. -->
+        <div aria-live="polite" aria-atomic="true" :class="look.parts.info" data-part="info">
+          <p v-if="item?.caption" data-part="caption" :class="look.parts.caption">{{ item.caption }}</p>
+          <p v-if="current !== null" data-part="counter" :class="look.parts.counter">{{ text('counter', '{n} of {total}', { n: current + 1, total: list.length }) }}</p>
+        </div>
       </div>
     </dialog>
   </div>

@@ -41,6 +41,8 @@ const WORD: Record<CountdownUnit, string> = { days: 'Days', hours: 'Hours', minu
 const result = ref<CountdownResult | null>(null)
 const ended = computed(() => result.value?.done === true)
 const spoken = ref('')
+// Said once, when the count reaches zero while the page is open.
+const finished = ref('')
 let spokenAt = 0
 let spokenWords = ''
 let stop: (() => void) | null = null
@@ -76,6 +78,7 @@ function speak(r: CountdownResult) {
 function start() {
   stop?.()
   spoken.value = ''
+  finished.value = ''
   spokenWords = ''
   if (!Number.isFinite(target.value) && process.env.NODE_ENV !== 'production') {
     console.warn('[ispa-element] i-countdown needs `to` to be an ISO 8601 date with an offset, epoch ms or a Date; it shows the ended state.')
@@ -88,7 +91,10 @@ function start() {
       const was = result.value ?? before
       result.value = r
       speak(r)
-      if (r.done && was && !was.done) emit('finish')
+      if (r.done && was && !was.done) {
+        finished.value = text('ended', 'Ended')
+        emit('finish')
+      }
     },
     listed.value,
   )
@@ -120,6 +126,7 @@ onBeforeUnmount(() => stop?.())
       <p v-if="ended" :class="parts.ended" data-part="ended">{{ text('ended', 'Ended') }}</p>
     </div>
     <span v-if="!ended" :class="parts.summary" data-part="summary">{{ spoken }}</span>
+    <span :class="parts.summary" role="status" data-part="finished">{{ finished }}</span>
     <p v-if="showDate && iso" :class="parts.date" data-part="date"><time :datetime="iso">{{ dateText }}</time></p>
   </div>
 </template>

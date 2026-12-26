@@ -12,7 +12,7 @@ import { useIspaConfig } from '../config'
 
 defineOptions({ name: 'IUsageMeter' })
 
-type Segment = { label: string; value: number; color?: 'primary' | 'info' | 'success' | 'warning' | 'danger' | 'neutral' }
+type Segment = { label: string; value: number; color?: 'primary' | 'info' | 'success' | 'warning' | 'danger' | 'neutral' | 'processing' | 'error' }
 
 const props = defineProps({
   /** The parts of the bar: `{ label, value, color? }`. */
@@ -53,7 +53,6 @@ const state = computed<'normal' | 'warning' | 'danger'>(() => {
   if (limit.value <= 0 || total.value >= limit.value) return 'danger'
   return total.value / limit.value >= warnAt.value ? 'warning' : 'normal'
 })
-const fallbackColor = computed(() => (state.value === 'danger' ? 'danger' : state.value === 'warning' ? 'warning' : 'primary'))
 
 const tag = computed(() => props.locale || config.locale())
 const fmt = (n: number) => `${new Intl.NumberFormat(tag.value).format(n)}${props.unit ? ` ${props.unit}` : ''}`
@@ -63,7 +62,7 @@ const bars = computed(() =>
   parts.value.map((part) => ({
     ...part,
     width: `${base.value > 0 ? Math.round((part.value / base.value) * 10000) / 100 : 0}%`,
-    classes: recipeClasses(usageMeterRecipe, { color: part.color || fallbackColor.value, state: false }).parts,
+    classes: recipeClasses(usageMeterRecipe, { color: part.color || 'primary', state: false }).parts,
     shown: fmt(part.value),
   })),
 )

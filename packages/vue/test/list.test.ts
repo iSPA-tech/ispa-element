@@ -57,4 +57,17 @@ describe('IList', () => {
     expect(w.findAll('li').map((li) => li.text())).toEqual(['Manual'])
     expect(w.find('[data-part="empty"]').exists()).toBe(false)
   })
+
+  it('shows placeholder rows while loading, not the empty text', () => {
+    const w = make('<IList :data-source="[]" loading />')
+    expect(w.get('[data-part="loading"]').attributes('aria-busy')).toBe('true')
+    expect(w.find('[data-part="empty"]').exists()).toBe(false)
+  })
+
+  it('stacks the actions under the content on a phone', () => {
+    const w = make('<IList><IListItem>A<template #actions><button>Edit</button></template></IListItem></IList>')
+    expect(w.get('li').classes()).toEqual(expect.arrayContaining(['flex-col', 'sm:flex-row']))
+    expect(w.get('[data-part="actions"]').classes()).toContain('flex-wrap')
+  })
 })
+

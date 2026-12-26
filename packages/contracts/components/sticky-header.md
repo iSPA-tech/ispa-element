@@ -31,6 +31,7 @@ below never moves.
 
 - `hide`: slide the header away while the visitor scrolls down and bring it back on the way up (default `true`). With
   `false` it simply stays.
+- While it shows, its height is set as `--ispa-header-offset` on the root element, for a sticky element under it.
 - `offset`: pixels from the top before hiding is allowed (default 64), so a short scroll never hides it.
 - `elevate`: a bottom border and a soft shadow once the page has scrolled (default `true`). The border space is always
   reserved, so nothing shifts when it appears.

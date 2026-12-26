@@ -58,7 +58,7 @@ describe('ITimeline progress', () => {
     expect(fills(w)).toEqual(['', '', '', ''])
     // The dots take the brand colour when lit, and the line fill is there to be full.
     const dot = w.get('[data-part="dot"]')
-    expect(dot.classes()).toContain('[[data-state=lit]>&]:bg-primary')
+    expect(dot.classes()).toContain('[[data-state=lit]>&]:bg-primary-mark')
     expect(dot.classes()).not.toContain('bg-green-500')
     expect(w.get('[data-part="line-fill"]').classes()).toContain('[--fill:1]')
   })

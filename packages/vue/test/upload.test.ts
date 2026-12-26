@@ -1,4 +1,4 @@
-import { flushPromises, mount } from '@vue/test-utils'
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 import { IUpload, IspaElement } from '../src/index.ts'
@@ -324,5 +324,31 @@ describe('IUpload', () => {
     const w = mountWith(`<IUpload :file-list="[{ uid: '1', name: 'x.pdf', url: 'javascript:alert(1)' }]" />`)
     expect(w.find('a').exists()).toBe(false)
     expect(w.get('[data-part="name"]').text()).toBe('x.pdf')
+  })
+})
+
+describe('IUpload refused files', () => {
+  const pick = async (w: VueWrapper, files: File[]) => {
+    const input = w.get('input[type="file"]')
+    Object.defineProperty(input.element, 'files', { value: files, configurable: true })
+    await input.trigger('change')
+    for (let i = 0; i < 4; i++) await new Promise((r) => setTimeout(r))
+  }
+  const file = (name: string, type = 'text/plain') => new File(['x'], name, { type })
+
+  it('keeps the current file when beforeUpload rejects its replacement', async () => {
+    const w = mount(IUpload, { props: { maxCount: 1, beforeUpload: (f: File) => (f.name === 'bad.txt' ? Promise.reject(new Error('no')) : false) } })
+    await pick(w, [file('good.txt')])
+    await pick(w, [file('bad.txt')])
+    expect(w.findAll('[data-part="name"]').map((n) => n.text())).toEqual(['good.txt'])
+  })
+
+  it('reports a wrong type and a file over the limit, each with its reason', async () => {
+    const w = mount(IUpload, { props: { accept: '.txt', multiple: true, maxCount: 2, beforeUpload: () => false } })
+    await pick(w, [file('a.txt'), file('b.txt'), file('c.txt'), file('d.pdf', 'application/pdf')])
+    const [files, reasons] = w.emitted('reject')![0] as [File[], string[]]
+    expect(files.map((f) => f.name)).toEqual(['c.txt', 'd.pdf'])
+    expect(reasons).toEqual(['count', 'type'])
+    expect(w.get('[data-part="rejected"]').text()).toContain('d.pdf: this file type is not accepted')
   })
 })

@@ -54,9 +54,9 @@ class IspaColors {
   static const light = IspaColors(
     bg: Color(0xFFF8FAFC),
     surface: Color(0xFFFFFFFF),
-    surfaceHover: Color(0xFFF8FAFC),
+    surfaceHover: Color(0xFFF1F5F9),
     surfaceSunken: Color(0xFFF1F5F9),
-    avatar: Color(0xFFF1F5F9),
+    avatar: Color(0xFFE2E8F0),
     border: Color(0xFFE2E8F0),
     borderStrong: Color(0xFFCBD5E1),
     ink: Color(0xFF0F172A),
@@ -98,8 +98,8 @@ class IspaColors {
   static const dark = IspaColors(
     bg: Color(0xFF0F172A),
     surface: Color(0xFF1E293B),
-    surfaceHover: Color(0xFF334155),
-    surfaceSunken: Color(0xFF0F172A),
+    surfaceHover: Color(0xFF283548),
+    surfaceSunken: Color(0xFF172135),
     avatar: Color(0xFF475569),
     border: Color(0xFF334155),
     borderStrong: Color(0xFF475569),

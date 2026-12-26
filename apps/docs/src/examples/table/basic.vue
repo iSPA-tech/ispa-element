@@ -13,7 +13,7 @@ const all: Parish[] = Array.from({ length: 23 }, (_, i) => ({
 const columns = [
   { title: 'Parish', dataIndex: 'name', key: 'name', width: 180, fixed: 'left' },
   { title: 'Deanery', dataIndex: 'deanery', key: 'deanery', width: 160 },
-  { title: 'Members', dataIndex: 'members', key: 'members', width: 120, align: 'right', sorter: true },
+  { title: 'Members', dataIndex: 'members', key: 'members', width: 120, numeric: true, sorter: true },
   { title: 'Status', dataIndex: 'status', key: 'status', width: 120 },
 ]
 // A server page: the example cuts it, as an API would.

@@ -1,13 +1,13 @@
 <!--
   What it does: A data table with a column API for sorting, row selection, expandable and tree rows, fixed columns, pagination.
-  How to use it: props columns, dataSource, rowKey, pagination, loading, size, scroll, rowSelection, rowClassName, customRow, locale, showHeader, expandable, expandedRowKeys, defaultExpandedRowKeys, defaultExpandAllRows, rowExpandable; slots bodyCell, headerCell, emptyText, expandedRowRender; events change, expand, expandedRowsChange, update:expandedRowKeys.
+  How to use it: props columns, dataSource, rowKey, pagination, loading, size, scroll, rowSelection, rowClassName, customRow, locale, showHeader, expandable, expandedRowKeys, defaultExpandedRowKeys, defaultExpandAllRows, rowExpandable, rowLabel; slots bodyCell, headerCell, emptyText, expandedRowRender; events change, expand, expandedRowsChange, update:expandedRowKeys.
   Footprint: fluid, height header and rows 39px small (8px padding), 47px middle (12px 8px), 55px large (16px); 32px selection column, 48px expand column; empty body 151px small (simple empty, 32px margins).
   Needs: checkbox, radio, empty, pagination, spin.
   Docs: https://element.ispa.tech/components/table
 -->
 <script setup lang="ts">
 import { cellValue, nextSortOrder, pageRecords, rowKeyOf, sortRecords, TABLE_HEADER as HEADER_BG, TABLE_HEADER_SORTED as SORTED_HEADER_BG, TABLE_LINE as LINE, TABLE_PADDING as PADDING, type SortOrder } from '@ispa-tech/element-core'
-import { Comment, computed, Fragment, nextTick, onBeforeUnmount, onMounted, onUpdated, provide, ref, Text, useSlots, watch, type PropType, type VNode, type VNodeChild } from 'vue'
+import { Comment, computed, Fragment, nextTick, onBeforeUnmount, onMounted, onUpdated, provide, ref, Text, useId, useSlots, watch, type PropType, type VNode, type VNodeChild } from 'vue'
 import { applyImportant, cssLength } from '../composables/modal-dialog'
 import { useIspaConfig } from '../config'
 import { useExpressiveMotion } from '../composables/expressive'
@@ -31,6 +31,8 @@ export type TableColumn = {
   width?: number | string
   fixed?: boolean | 'left' | 'right'
   align?: 'left' | 'center' | 'right'
+  /** A column of numbers: right aligned (an `align` wins) with digits of one width. */
+  numeric?: boolean
   ellipsis?: boolean
   sorter?: boolean | ((a: Row, b: Row) => number)
   sortOrder?: SortOrder
@@ -105,6 +107,8 @@ const props = defineProps({
   defaultExpandedRowKeys: { type: Array as PropType<Key[]>, default: undefined },
   defaultExpandAllRows: { type: Boolean, default: false },
   rowExpandable: { type: Function as PropType<(record: Row) => boolean>, default: undefined },
+  /** What names a row to a screen reader, on its checkbox and expander: a field or a function. Left out, the first column's text. */
+  rowLabel: { type: [String, Function] as PropType<string | ((record: Row, index: number) => unknown)>, default: undefined },
 })
 
 const emit = defineEmits(['change', 'expand', 'expandedRowsChange', 'update:expandedRowKeys'])
@@ -157,19 +161,23 @@ const anyFixedLeft = computed(() => visibleColumns.value.some((c) => fixedSide(c
 const anyFixed = computed(() => visibleColumns.value.some((c) => fixedSide(c)))
 
 // ---------------------------------------------------------------- sorting
+// The columns that can sort are the leaves, so a child of a grouped header is found too. A column without a key or a
+// field is named by its place among them.
+const leafColumns = computed(() => leavesOf(props.columns))
+const sortKeyOf = (column: TableColumn): Key => columnKey(column, leafColumns.value.indexOf(column))
 type SortState = { key: Key | undefined; order: SortOrder }
-const controlledSort = computed(() => props.columns.some((c) => 'sortOrder' in c && c.sorter))
+const controlledSort = computed(() => leafColumns.value.some((c) => 'sortOrder' in c && c.sorter))
 const innerSort = ref<SortState>((() => {
-  const index = props.columns.findIndex((c) => c.sorter && c.defaultSortOrder)
-  return index < 0 ? { key: undefined, order: null } : { key: columnKey(props.columns[index]!, index), order: props.columns[index]!.defaultSortOrder ?? null }
+  const column = leafColumns.value.find((c) => c.sorter && c.defaultSortOrder)
+  return column ? { key: sortKeyOf(column), order: column.defaultSortOrder ?? null } : { key: undefined, order: null }
 })())
 const sortState = computed<SortState>(() => {
   if (!controlledSort.value) return innerSort.value
-  const index = props.columns.findIndex((c) => c.sorter && c.sortOrder)
-  return index < 0 ? { key: undefined, order: null } : { key: columnKey(props.columns[index]!, index), order: props.columns[index]!.sortOrder ?? null }
+  const column = leafColumns.value.find((c) => c.sorter && c.sortOrder)
+  return column ? { key: sortKeyOf(column), order: column.sortOrder ?? null } : { key: undefined, order: null }
 })
-const orderOf = (column: TableColumn, index: number): SortOrder => (sortState.value.key === columnKey(column, index) ? sortState.value.order : null)
-const sortedColumn = computed(() => props.columns.find((c, i) => columnKey(c, i) === sortState.value.key && sortState.value.order))
+const orderOf = (column: TableColumn): SortOrder => (sortState.value.key === sortKeyOf(column) ? sortState.value.order : null)
+const sortedColumn = computed(() => leafColumns.value.find((c) => sortKeyOf(c) === sortState.value.key && sortState.value.order))
 
 // ---------------------------------------------------------------- data, tree rows and pages
 const childrenName = computed(() => props.expandable?.childrenColumnName ?? 'children')
@@ -289,8 +297,7 @@ function selectAll(checked: boolean) {
 
 // ---------------------------------------------------------------- events
 function sorterInfo(state: SortState) {
-  const index = props.columns.findIndex((c, i) => columnKey(c, i) === state.key)
-  const column = index < 0 ? undefined : props.columns[index]
+  const column = leafColumns.value.find((c) => sortKeyOf(c) === state.key)
   return { column: state.order ? column : undefined, columnKey: state.key, field: column?.dataIndex, order: state.order ?? undefined }
 }
 type PageView = Exclude<typeof pageState.value, false>
@@ -306,18 +313,29 @@ function changePage(page: number, pageSize: number) {
   if (pageSize !== before.pageSize) before.onShowSizeChange?.(page, pageSize)
   emitChange('paginate', { ...before, current: page, pageSize })
 }
-function toggleSort(column: TableColumn, index: number) {
+function toggleSort(column: TableColumn) {
   if (!column.sorter) return
-  const key = columnKey(column, index)
-  const next: SortState = { key, order: nextSortOrder(orderOf(column, index), column.sortDirections) }
+  const next: SortState = { key: sortKeyOf(column), order: nextSortOrder(orderOf(column), column.sortDirections) }
   if (!controlledSort.value) innerSort.value = next
-  emitChange('sort', pageState.value, next)
+  const page = pageState.value
+  // A new order is read from its top: a sort from a later page goes back to page 1 and says so.
+  if (page && page.current > 1) {
+    innerPage.value = 1
+    page.onChange?.(1, page.pageSize)
+    emitChange('sort', { ...page, current: 1 }, next)
+  } else emitChange('sort', page, next)
 }
-function onHeaderKey(event: KeyboardEvent, column: TableColumn, index: number) {
-  // Keys typed in a control inside the header (a filter field in the `headerCell` slot) are that control's.
-  if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return
-  event.preventDefault()
-  toggleSort(column, index)
+const uid = useId()
+const titleId = (leaf: number) => `${uid}-th-${leaf}`
+
+// ---------------------------------------------------------------- row names
+function nameOfRow(key: string, fallback: string, record: Row, index: number) {
+  const given = props.rowLabel
+  const value = typeof given === 'function'
+    ? given(record, index)
+    : cellValue(record, (given ?? visibleColumns.value.find((c) => c.dataIndex !== undefined)?.dataIndex) as never)
+  const named = typeof value === 'string' || typeof value === 'number' ? String(value).trim() : ''
+  return named ? `${t(key, fallback)}: ${named}` : t(key, fallback)
 }
 
 // ---------------------------------------------------------------- pagination view
@@ -348,7 +366,8 @@ const tableFixedLayout = computed(
   () => scrollX.value !== 'max-content' && (scrollY.value !== undefined || anyFixed.value || visibleColumns.value.some((c) => c.ellipsis)),
 )
 const ALIGN = { left: 'text-start', center: 'text-center', right: 'text-end' } as const
-const alignClass = (column: TableColumn) => (column.align ? ALIGN[column.align] : 'text-start')
+const alignClass = (column: TableColumn) => (column.align ? ALIGN[column.align] : column.numeric ? 'text-end' : 'text-start')
+const endAligned = (column: TableColumn) => alignClass(column) === 'text-end'
 const columnClass = (column: TableColumn) => [column.className, column.class].filter(Boolean)
 const spinning = computed(() => (typeof props.loading === 'object' ? props.loading.spinning !== false : props.loading))
 // Under the expressive layer, loading shows skeleton rows (one page, at most ten) in place of the spinner overlay.
@@ -359,8 +378,7 @@ const skeletonRows = computed(() => Math.max(1, Math.min(10, pageState.value ? p
 const hasExpandColumn = computed(() => !!expandedRender.value)
 const totalColumns = computed(() => visibleColumns.value.length + (selection.value ? 1 : 0) + (hasExpandColumn.value ? 1 : 0))
 
-// Header and body colours: the old admin values (2% ink header, #f0f0f0 lines on light, 6% ink for a sorted
-// header), as opaque mixes so sticky cells hide what scrolls under them.
+// Header and body colours are opaque, so sticky cells hide what scrolls under them.
 // Tree rows indent 15px a level (`indentSize`), as literal classes for the Tailwind scanner.
 const INDENT = ['w-0', 'w-[15px]', 'w-[30px]', 'w-[45px]', 'w-[60px]', 'w-[75px]', 'w-[90px]', 'w-[105px]']
 
@@ -404,9 +422,25 @@ let tableStyleNames: string[] = []
 let bodyStyleNames: string[] = []
 const colStyleNames = new WeakMap<HTMLElement, string[]>()
 
+// A cut cell can be focused or tapped, and then wraps to show its whole text.
+function markCut(table: HTMLTableElement) {
+  for (const cell of table.querySelectorAll<HTMLElement>('td[data-ellipsis]')) {
+    // The focused cell is unwrapped, so it no longer measures as cut.
+    if (cell === document.activeElement) continue
+    if (cell.scrollWidth > cell.clientWidth) {
+      cell.tabIndex = 0
+      cell.title = cell.textContent?.trim() ?? ''
+    } else {
+      cell.removeAttribute('tabindex')
+      cell.removeAttribute('title')
+    }
+  }
+}
+
 function layout() {
   const table = tableEl.value
   if (!table) return
+  markCut(table)
   const x = scrollX.value
   const style: Record<string, string> = {}
   // A sideways-scrolling table is never narrower than its box (`true` keeps the natural width).
@@ -484,7 +518,7 @@ const fixedClass = (column: TableColumn, index: number) => {
 }
 const sortLabel = (order: SortOrder) =>
   order === 'ascend' ? t('sortDesc', 'Click to sort descending') : order === 'descend' ? t('cancelSort', 'Click to cancel sorting') : t('sortAsc', 'Click to sort ascending')
-const ariaSort = (order: SortOrder) => (order === 'ascend' ? 'ascending' : order === 'descend' ? 'descending' : undefined)
+const ariaSort = (order: SortOrder) => (order === 'ascend' ? 'ascending' : order === 'descend' ? 'descending' : 'none')
 
 defineExpose({ selectedRowKeys: selectedKeys })
 </script>
@@ -493,7 +527,7 @@ defineExpose({ selectedRowKeys: selectedKeys })
   <div ref="rootEl" class="i-table clear-both max-w-full" :data-size="size" :aria-busy="skeletonOn ? 'true' : undefined">
     <ISpin :spinning="spinning && !skeletonOn">
       <div class="relative rounded-t-[10px] bg-surface text-sm/[1.5714285714285714] text-ink/88" data-part="container">
-        <div ref="scrollEl" :class="scrollX !== undefined && scrollX !== false ? 'overflow-x-auto' : ''" data-part="scroll" @scroll.passive="onScroll">
+        <div ref="scrollEl" class="overflow-x-auto" data-part="scroll" @scroll.passive="onScroll">
           <table ref="tableEl" class="w-full border-separate border-spacing-0 text-start">
             <colgroup>
               <col v-if="hasExpandColumn" data-width="48px" />
@@ -518,6 +552,7 @@ defineExpose({ selectedRowKeys: selectedKeys })
                   data-part="selection"
                 >
                   <ICheckbox
+                    class="align-middle"
                     v-if="selection.type !== 'radio' && !selection.hideSelectAll"
                     :model-value="allChecked"
                     :indeterminate="someChecked"
@@ -535,12 +570,12 @@ defineExpose({ selectedRowKeys: selectedKeys })
                     HEADER_BG,
                     LINE,
                     cellPadding,
-                    cell.column.align ? alignClass(cell.column) : 'text-center',
+                    cell.column.align || cell.column.numeric ? alignClass(cell.column) : 'text-center',
                     columnClass(cell.column),
                     'relative border-b font-semibold break-words text-ink/88',
                     r === 0 ? 'first:rounded-ss-[10px] last:rounded-se-[10px]' : '',
                     c < cells.length - 1
-                      ? 'before:absolute before:end-0 before:top-1/2 before:h-[1.6em] before:w-px before:-translate-y-1/2 before:bg-[#f0f0f0] dark:before:bg-border'
+                      ? 'before:absolute before:end-0 before:top-1/2 before:h-[1.6em] before:w-px before:-translate-y-1/2 before:bg-border'
                       : '',
                   ]"
                   data-part="th-group"
@@ -552,7 +587,7 @@ defineExpose({ selectedRowKeys: selectedKeys })
                   scope="col"
                   :rowspan="cell.rowSpan > 1 ? cell.rowSpan : undefined"
                   :class="[
-                    orderOf(cell.column, cell.leaf) ? SORTED_HEADER_BG : HEADER_BG,
+                    orderOf(cell.column) ? SORTED_HEADER_BG : HEADER_BG,
                     LINE,
                     cellPadding,
                     alignClass(cell.column),
@@ -560,37 +595,44 @@ defineExpose({ selectedRowKeys: selectedKeys })
                     fixedClass(cell.column, cell.leaf),
                     'relative border-b font-semibold break-words text-ink/88',
                     r === 0 ? 'first:rounded-ss-[10px] last:rounded-se-[10px]' : '',
-                    c < cells.length - 1 && !orderOf(cell.column, cell.leaf)
-                      ? 'before:absolute before:end-0 before:top-1/2 before:h-[1.6em] before:w-px before:-translate-y-1/2 before:bg-[#f0f0f0] dark:before:bg-border'
+                    c < cells.length - 1 && !orderOf(cell.column)
+                      ? 'before:absolute before:end-0 before:top-1/2 before:h-[1.6em] before:w-px before:-translate-y-1/2 before:bg-border'
                       : '',
-                    cell.column.sorter ? 'cursor-pointer hover:bg-[color-mix(in_srgb,var(--color-ink)_6%,var(--color-surface))] hover:before:bg-transparent focus-visible:text-primary-ink' : '',
+                    cell.column.sorter ? 'cursor-pointer hover:bg-[color-mix(in_srgb,var(--color-ink)_6%,var(--color-surface))] hover:before:bg-transparent' : '',
                     cell.column.ellipsis ? 'truncate' : '',
                   ]"
                   :data-fixed="fixedSide(cell.column)"
-                  :aria-sort="cell.column.sorter ? ariaSort(orderOf(cell.column, cell.leaf)) : undefined"
-                  :tabindex="cell.column.sorter ? 0 : undefined"
-                  :title="cell.column.sorter ? sortLabel(orderOf(cell.column, cell.leaf)) : undefined"
+                  :aria-sort="cell.column.sorter ? ariaSort(orderOf(cell.column)) : undefined"
+                  :aria-labelledby="cell.column.sorter ? titleId(cell.leaf) : undefined"
                   data-part="th"
-                  @click="toggleSort(cell.column, cell.leaf)"
-                  @keydown="onHeaderKey($event, cell.column, cell.leaf)"
+                  @click="toggleSort(cell.column)"
                 >
-                  <div v-if="cell.column.sorter" class="flex flex-auto items-center justify-between" data-part="sorters">
-                    <span class="relative z-[1] min-w-0 flex-1"><HeaderCell :column="cell.column" :index="cell.leaf" /></span>
-                    <span class="ms-1 inline-flex flex-col items-center text-ink/30" aria-hidden="true" data-part="sorter">
-                      <svg viewBox="0 0 1024 1024" class="size-3" :class="orderOf(cell.column, cell.leaf) === 'ascend' ? 'text-primary expressive:animate-caret-turn' : ''" fill="currentColor">
+                  <!-- At the end of a column the row is reversed, so the label stays on the edge and the carets sit before it. -->
+                  <div v-if="cell.column.sorter" class="flex flex-auto items-center" :class="endAligned(cell.column) ? 'flex-row-reverse' : 'justify-between'" data-part="sorters">
+                    <!-- Beside the button, not inside it: a `headerCell` slot may hold controls of its own. -->
+                    <span :id="titleId(cell.leaf)" class="relative z-[1] min-w-0" :class="endAligned(cell.column) ? '' : 'flex-1'"><HeaderCell :column="cell.column" :index="cell.leaf" /></span>
+                    <button
+                      type="button"
+                      :class="endAligned(cell.column) ? 'me-1' : 'ms-1'"
+                      class="inline-flex cursor-pointer flex-col items-center border-0 bg-transparent p-0 rounded-sm text-ink/45 after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                      :aria-labelledby="titleId(cell.leaf)"
+                      :title="sortLabel(orderOf(cell.column))"
+                      data-part="sorter"
+                    >
+                      <svg viewBox="0 0 1024 1024" class="size-3" :class="orderOf(cell.column) === 'ascend' ? 'text-primary-mark expressive:animate-caret-turn' : ''" fill="currentColor" aria-hidden="true">
                         <path d="M858.9 689L530.5 308.2c-9.4-10.9-27.5-10.9-37 0L165.1 689c-12.2 14.2-1.2 35 18.5 35h656.8c19.7 0 30.7-20.8 18.5-35z" />
                       </svg>
-                      <svg viewBox="0 0 1024 1024" class="-mt-[0.3em] size-3" :class="orderOf(cell.column, cell.leaf) === 'descend' ? 'text-primary expressive:animate-caret-turn' : ''" fill="currentColor">
+                      <svg viewBox="0 0 1024 1024" class="-mt-[0.3em] size-3" :class="orderOf(cell.column) === 'descend' ? 'text-primary-mark expressive:animate-caret-turn' : ''" fill="currentColor" aria-hidden="true">
                         <path d="M840.4 300H183.6c-19.7 0-30.7 20.8-18.5 35l328.4 380.8c9.4 10.9 27.5 10.9 37 0L858.9 335c12.2-14.2 1.2-35-18.5-35z" />
                       </svg>
-                    </span>
+                    </button>
                   </div>
                   <HeaderCell v-else :column="cell.column" :index="cell.leaf" />
                 </th>
                 </template>
               </tr>
             </thead>
-            <tbody data-part="tbody">
+            <tbody class="tabular-nums" data-part="tbody">
               <template v-if="skeletonOn">
                 <tr v-for="n in skeletonRows" :key="`skeleton-${n}`" aria-hidden="true" data-part="skeleton-row">
                   <td v-for="c in totalColumns" :key="c" :class="[LINE, cellPadding, 'border-b']"><ISkeleton :lines="1" /></td>
@@ -603,7 +645,8 @@ defineExpose({ selectedRowKeys: selectedKeys })
                     rowClass(row.record, row.index),
                     'group/row expressive:[&>td]:transition-colors expressive:[&>td]:duration-100',
                     selectedSet.has(row.key)
-                      ? '[&>td]:bg-primary-soft hover:[&>td]:bg-[color-mix(in_srgb,var(--color-primary)_14%,var(--color-surface))] expressive:[&>td]:duration-fast'
+                      // Dark `primary-soft` is see-through, which would show the columns under a fixed cell.
+                      ? '[&>td]:bg-primary-soft hover:[&>td]:bg-[color-mix(in_srgb,var(--color-primary)_14%,var(--color-surface))] dark:[&>td]:bg-[color-mix(in_srgb,var(--color-primary)_18%,var(--color-surface))] dark:hover:[&>td]:bg-[color-mix(in_srgb,var(--color-primary)_24%,var(--color-surface))] expressive:[&>td]:duration-fast'
                       : 'hover:[&>td]:bg-[color-mix(in_srgb,var(--color-ink)_2%,var(--color-surface))]',
                   ]"
                   :data-row-key="row.key"
@@ -614,9 +657,9 @@ defineExpose({ selectedRowKeys: selectedKeys })
                     <button
                       v-if="row.level === 0 && canExpand(row.record)"
                       type="button"
-                      class="relative inline-flex size-[17px] scale-[0.94] items-center justify-center rounded-sm border border-[#f0f0f0] bg-surface align-[-3px] text-ink/88 hover:border-current focus-visible:border-current dark:border-border"
+                      class="relative inline-flex size-[17px] scale-[0.94] items-center justify-center rounded-sm border border-border-strong bg-surface align-[-3px] text-ink/88 after:absolute after:-inset-1.5 hover:border-current focus-visible:border-current"
                       :aria-expanded="expandedKeys.includes(row.key)"
-                      :aria-label="expandedKeys.includes(row.key) ? t('collapse', 'Collapse row') : t('expand', 'Expand row')"
+                      :aria-label="expandedKeys.includes(row.key) ? nameOfRow('collapse', 'Collapse row', row.record, row.index) : nameOfRow('expand', 'Expand row', row.record, row.index)"
                       data-part="expand"
                       @click.stop="toggleExpand(row.record, row.key)"
                     >
@@ -630,17 +673,19 @@ defineExpose({ selectedRowKeys: selectedKeys })
                     data-part="selection-cell"
                   >
                     <IRadio
+                      class="align-middle"
                       v-if="selection.type === 'radio'"
                       :checked="selectedSet.has(row.key)"
                       :disabled="disabledRow(row.record)"
-                      :aria-label="t('selectRow', 'Select row')"
+                      :aria-label="nameOfRow('selectRow', 'Select row', row.record, row.index)"
                       @change="(event: Event) => selectRow(row.record, row.key, true, event)"
                     />
                     <ICheckbox
+                      class="align-middle"
                       v-else
                       :model-value="selectedSet.has(row.key)"
                       :disabled="disabledRow(row.record)"
-                      :aria-label="t('selectRow', 'Select row')"
+                      :aria-label="nameOfRow('selectRow', 'Select row', row.record, row.index)"
                       @change="(event: Event) => selectRow(row.record, row.key, (event.target as HTMLInputElement).checked, event)"
                     />
                   </td>
@@ -654,9 +699,11 @@ defineExpose({ selectedRowKeys: selectedKeys })
                       columnClass(column),
                       fixedClass(column, i),
                       'border-b break-words transition-colors duration-fast motion-reduce:transition-none',
-                      fixedSide(column) ? 'bg-surface' : orderOf(column, i) ? HEADER_BG : '',
-                      column.ellipsis ? 'truncate' : '',
+                      fixedSide(column) ? 'bg-surface' : orderOf(column) ? HEADER_BG : '',
+                      column.numeric ? 'tabular-nums' : '',
+                      column.ellipsis ? 'truncate focus:overflow-visible focus:whitespace-normal' : '',
                     ]"
+                    :data-ellipsis="column.ellipsis ? '' : undefined"
                     data-part="td"
                   >
                     <template v-if="i === 0 && isTree">
@@ -665,9 +712,9 @@ defineExpose({ selectedRowKeys: selectedKeys })
                       <button
                         v-if="row.hasChildren"
                         type="button"
-                        class="relative float-start me-2 mt-[2.5px] flex size-[17px] scale-[0.94] items-center justify-center rounded-sm border border-[#f0f0f0] bg-surface hover:border-current dark:border-border"
+                        class="relative float-start me-2 mt-[2.5px] flex size-[17px] scale-[0.94] items-center justify-center rounded-sm border border-border-strong bg-surface after:absolute after:-inset-1.5 hover:border-current"
                         :aria-expanded="expandedKeys.includes(row.key)"
-                        :aria-label="expandedKeys.includes(row.key) ? t('collapse', 'Collapse row') : t('expand', 'Expand row')"
+                        :aria-label="expandedKeys.includes(row.key) ? nameOfRow('collapse', 'Collapse row', row.record, row.index) : nameOfRow('expand', 'Expand row', row.record, row.index)"
                         data-part="tree-expand"
                         @click.stop="toggleExpand(row.record, row.key)"
                       >

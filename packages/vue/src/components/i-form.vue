@@ -28,7 +28,7 @@ const props = defineProps({
   labelSpacing: { type: String as PropType<LabelSpacing>, default: 'default' },
   /** Disables every native control inside. */
   disabled: { type: Boolean, default: false },
-  /** When a rule without its own `trigger` runs: `change` (default) or `blur`. */
+  /** When a rule without its own `trigger` runs: `change` or `blur`. By default on blur, and on change once the item shows a message. */
   validateTrigger: { type: [String, Array] as PropType<string | string[]>, default: undefined },
   /** Prefix of the ids the items give their controls. */
   name: { type: String, default: undefined },

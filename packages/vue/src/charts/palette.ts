@@ -25,10 +25,11 @@ export function readPalette(root: Element = document.documentElement): ChartPale
     categorical: [1, 2, 3, 4, 5].map((n) => read(`--color-chart-${n}`)),
     other: read('--color-chart-other'),
     status: {
-      success: read('--color-success'),
-      warning: read('--color-warning'),
-      danger: read('--color-danger'),
-      info: read('--color-info'),
+      // The `-mark` tokens are the fills without text on them; they stay readable on a dark card.
+      success: read('--color-success-mark') || read('--color-success'),
+      warning: read('--color-warning-mark') || read('--color-warning'),
+      danger: read('--color-danger-mark') || read('--color-danger'),
+      info: read('--color-info-mark') || read('--color-info'),
     },
     surface: read('--color-surface'),
     grid: read('--color-chart-grid'),

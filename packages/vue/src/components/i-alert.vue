@@ -6,7 +6,7 @@
   Docs: https://element.ispa.tech/components/alert
 -->
 <script setup lang="ts">
-import { alertRecipe, recipeClasses, recipeValue } from '@ispa-tech/element-core'
+import { alertRecipe, recipeClasses, recipeValue, releaseFocus } from '@ispa-tech/element-core'
 import { computed, ref, useSlots, watch } from 'vue'
 import { useIspaConfig } from '../config'
 import { CLOSE_ICON, STATUS_ICONS } from '../icons'
@@ -61,6 +61,7 @@ const classes = computed(() =>
     accent: props.accent,
     beside: props.showIcon && !rich.value,
     'beside-rich': props.showIcon && rich.value,
+    acting: Boolean(slots.action),
     pushed: !slots.action,
   }),
 )
@@ -76,7 +77,16 @@ watch(
   },
 )
 
+// The dismiss button goes away with the alert: the focus returns to where it came from.
+const root = ref<HTMLElement | null>(null)
+let returnTo: HTMLElement | null = null
+function onFocusIn(event: FocusEvent) {
+  const from = event.relatedTarget
+  if (from instanceof HTMLElement && !root.value?.contains(from)) returnTo = from
+}
+
 function close(event: MouseEvent) {
+  if (root.value) releaseFocus(root.value, returnTo)
   visible.value = false
   emit('update:modelValue', false)
   emit('close', event)
@@ -86,6 +96,8 @@ function close(event: MouseEvent) {
 <template>
   <div
     v-if="visible"
+    ref="root"
+    @focusin="onFocusIn"
     class="i-alert"
     :class="classes.root"
     :role="role"

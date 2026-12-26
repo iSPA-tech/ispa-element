@@ -62,9 +62,15 @@ const inputAttrs = computed(() => {
   return {
     ...rest,
     'aria-invalid': (rest['aria-invalid'] as 'true' | undefined) ?? field.invalid(),
+    // In a group the whole group is what is required, not each box.
+    'aria-required': group ? undefined : field.required(),
     ...(group ? {} : { 'aria-describedby': field.describedBy(rest['aria-describedby']), ...(slots.default ? {} : { 'aria-labelledby': field.labelledBy(rest) }) }),
   }
 })
+
+// The hover variant is said too, or the neutral hover would win over the red ring.
+const BOX_ERROR = 'not-checked:not-indeterminate:inset-ring-danger enabled:not-checked:not-indeterminate:hover:inset-ring-danger'
+const CHIP_ERROR = 'not-has-checked:inset-ring-danger not-has-disabled:not-has-checked:hover:inset-ring-danger'
 
 defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(), input })
 </script>
@@ -73,8 +79,8 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
   <!-- Chip look (from the group): a pill around a native checkbox that is hidden from the eye, not from the keyboard or a form. -->
   <label
     v-if="chip"
-    class="i-checkbox i-checkbox-chip relative inline-flex min-h-10 items-center gap-1.5 rounded-full bg-surface px-4 py-1.5 text-sm text-ink inset-ring inset-ring-border-strong transition-colors duration-fast ease-standard has-checked:bg-primary has-checked:text-on-primary has-checked:inset-ring-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus has-disabled:cursor-not-allowed has-disabled:opacity-60 not-has-disabled:cursor-pointer not-has-disabled:hover:inset-ring-primary motion-reduce:transition-none"
-    :class="attrs.class"
+    class="i-checkbox i-checkbox-chip relative inline-flex min-h-(--control-h) items-center gap-1.5 rounded-full bg-surface px-3 pointer-coarse:min-h-11 pointer-coarse:px-4 py-1.5 text-sm text-ink inset-ring inset-ring-border-strong transition-colors duration-fast ease-standard has-checked:bg-primary has-checked:text-on-primary has-checked:inset-ring-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus has-disabled:cursor-not-allowed has-disabled:opacity-50 not-has-disabled:cursor-pointer not-has-disabled:not-has-checked:hover:inset-ring-ink-faint/60 motion-reduce:transition-none"
+    :class="[field.invalid() ? CHIP_ERROR : null, attrs.class]"
     :style="attrs.style as never"
     data-part="chip"
   >
@@ -99,7 +105,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
       <input
         ref="input"
         class="peer"
-        :class="[PART.input, NATIVE_CONTROL_RESET]"
+        :class="[PART.input, NATIVE_CONTROL_RESET, field.invalid() ? BOX_ERROR : null]"
         v-bind="inputAttrs"
         type="checkbox"
         :name="name || group?.name() || undefined"

@@ -84,9 +84,9 @@ describe('IChipGroup', () => {
   })
 
   it('sm pads the hit area to 44px', () => {
-    expect(mountIt().get('[data-part="face"]').classes()).toContain('min-h-11')
+    expect(mountIt().get('[data-part="face"]').classes()).toEqual(expect.arrayContaining(['min-h-(--control-h)', 'pointer-coarse:min-h-11']))
     const sm = mountIt({ size: 'sm' })
-    expect(sm.get('[data-part="face"]').classes()).toContain('min-h-9')
+    expect(sm.get('[data-part="face"]').classes()).toEqual(expect.arrayContaining(['min-h-(--control-h-sm)', 'pointer-coarse:min-h-9']))
     // 36px chip + 4px above and below, in the clickable label.
     expect(sm.get('[data-part="chip"]').classes()).toContain('py-1')
   })

@@ -53,7 +53,7 @@ const FALLBACKS: Record<string, string> = {
 const checked = computed(() => checkPassword(typed.value, defaultPasswordRules(props.minLength)))
 const level = computed(() => passwordLevel(typed.value, checked.value.score))
 const word = computed(() => (level.value === 0 ? '' : text(['weak', 'fair', 'good', 'strong'][level.value - 1]!, ['Weak', 'Fair', 'Good', 'Strong'][level.value - 1]!)))
-const tone = computed(() => (['off', 'danger', 'warning', 'warning', 'success'] as const)[level.value])
+const tone = computed(() => (['off', 'danger', 'warning', 'info', 'success'] as const)[level.value])
 const shown = computed(() =>
   (props.rules ?? []).filter((id) => id in FALLBACKS).map((id) => ({ id, met: checked.value.passed.includes(id), label: text(id, FALLBACKS[id]!, { n: String(props.minLength) }) })),
 )
@@ -66,9 +66,9 @@ const shown = computed(() =>
       <span class="font-medium text-ink" aria-live="polite" data-part="level">{{ word }}</span>
     </div>
     <div class="grid h-1.5 grid-cols-4 gap-1" aria-hidden="true" data-part="meter">
-      <span v-for="i in 4" :key="i" class="overflow-hidden rounded-full bg-surface-sunken" data-part="segment">
+      <span v-for="i in 4" :key="i" class="overflow-hidden rounded-full bg-track" data-part="segment">
         <span
-          class="block size-full rounded-full opacity-0 transition-opacity duration-fast ease-standard motion-reduce:transition-none data-[tone=danger]:bg-danger data-[tone=danger]:opacity-100 data-[tone=success]:bg-success data-[tone=success]:opacity-100 data-[tone=warning]:bg-warning data-[tone=warning]:opacity-100"
+          class="block size-full rounded-full opacity-0 transition-opacity duration-fast ease-standard motion-reduce:transition-none data-[tone=danger]:bg-danger-mark data-[tone=danger]:opacity-100 data-[tone=info]:bg-info-mark data-[tone=info]:opacity-100 data-[tone=success]:bg-success-mark data-[tone=success]:opacity-100 data-[tone=warning]:bg-warning-mark data-[tone=warning]:opacity-100"
           :data-tone="i <= level ? tone : 'off'"
           data-part="fill"
         />
@@ -77,7 +77,7 @@ const shown = computed(() =>
     <ul class="m-0 grid list-none gap-1 p-0" data-part="rules">
       <li v-for="rule in shown" :key="rule.id" class="group/rule flex items-center gap-2 text-ink-muted data-[met=true]:text-ink" :data-rule="rule.id" :data-met="rule.met ? 'true' : 'false'" data-part="rule">
         <svg class="size-4 shrink-0 text-ink-faint group-data-[met=true]/rule:hidden" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-part="rule-icon"><circle cx="8" cy="8" r="2" /></svg>
-        <svg class="hidden size-4 shrink-0 text-success group-data-[met=true]/rule:block" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-part="rule-icon"><path d="M3.5 8.5l3 3 6-7" /></svg>
+        <svg class="hidden size-4 shrink-0 text-success-mark group-data-[met=true]/rule:block" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-part="rule-icon"><path d="M3.5 8.5l3 3 6-7" /></svg>
         <span>{{ rule.label }}</span>
         <span class="sr-only group-data-[met=true]/rule:hidden">{{ text('unmet', 'not met') }}</span>
         <span class="sr-only hidden group-data-[met=true]/rule:inline">{{ text('met', 'met') }}</span>

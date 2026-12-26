@@ -13,7 +13,7 @@ const rule = (selector: string) => {
 }
 
 it('puts a colour on the dot of the item itself, not on a timeline inside it', () => {
-  expect(rule('.ispa-timeline-item__dot--success')['background-color']).toBe('var(--color-success)')
+  expect(rule('.ispa-timeline-item__dot--success')['background-color']).toBe('var(--color-success-mark)')
   // A colour of Tailwind that the tokens do not have is written out.
   expect(rule('.ispa-timeline-item__dot--blue')['background-color']).not.toContain('var(')
   for (const selector of css.match(/^\.[^{]*/gm)!) expect(selector).not.toMatch(/item\S* \.ispa/)
@@ -21,7 +21,7 @@ it('puts a colour on the dot of the item itself, not on a timeline inside it', (
 
 it('leaves the line out after the last item and lights the dot from the state', () => {
   expect(rule('.ispa-timeline-item:last-child > .ispa-timeline-item__line').display).toBe('none')
-  expect(css).toMatch(/\.ispa-timeline-item--progress\[data-state="?lit"?\] > \.ispa-timeline-item__dot \{\s+background-color: var\(--color-primary\)/)
+  expect(css).toMatch(/\.ispa-timeline-item--progress\[data-state="?lit"?\] > \.ispa-timeline-item__dot \{\s+background-color: var\(--color-primary-mark\)/)
 })
 
 it('scales the fill with --fill, full by default', () => {

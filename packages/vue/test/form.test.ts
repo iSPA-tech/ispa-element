@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
-import { nextTick, reactive, ref } from 'vue'
+import { defineComponent, nextTick, reactive, ref } from 'vue'
 import { ICheckbox, ICheckboxGroup, IChipGroup, IForm, IFormItem, IInput, IRadioGroup, IRate, ISlider, ISwitch, IUpload, IspaElement, Form } from '../src/index.ts'
 import { expectContract } from './contract.ts'
 
@@ -75,7 +75,7 @@ describe('IForm', () => {
       outOfDate: false,
     })
     await nextTick()
-    const help = [...document.querySelectorAll('[data-part="help"] [role="alert"]')].map((el) => el.textContent)
+    const help = [...document.querySelectorAll('[data-part="help"] > div')].map((el) => el.textContent)
     expect(help).toEqual(['Please enter Title', 'Starts with a capital'])
   })
 
@@ -125,15 +125,16 @@ describe('IForm', () => {
     const input = document.getElementById('form_item_title') as HTMLInputElement
     input.value = ''
     input.dispatchEvent(new Event('input'))
+    input.dispatchEvent(new Event('blur'))
     await settle()
-    expect(document.querySelector('[role="alert"]')?.textContent).toBe('Please enter Title')
+    expect(document.querySelector('[data-part="help"] > div')?.textContent).toBe('Please enter Title')
     model.tags.push('b')
     model.address.city = 'Huế'
     formRef.value!.resetFields()
     await settle()
     expect(model).toEqual({ title: 'Start', tags: ['a'], address: { city: 'Hà Nội' } })
     // The reset does not validate the values it writes, and the message is gone.
-    expect(document.querySelector('[role="alert"]')).toBeNull()
+    expect(document.querySelector('[data-part="help"] > div')).toBeNull()
     expect(input.value).toBe('Start')
   })
 
@@ -148,7 +149,7 @@ describe('IForm', () => {
       () => ({ model }),
     )
     const input = document.getElementById('form_item_email') as HTMLInputElement
-    const messages = () => [...document.querySelectorAll('[role="alert"]')].map((el) => el.textContent)
+    const messages = () => [...document.querySelectorAll('[data-part="help"] > div')].map((el) => el.textContent)
     input.value = 'abc'
     input.dispatchEvent(new Event('input'))
     await settle()
@@ -433,7 +434,7 @@ describe('choice controls in a form item', () => {
       { model, rules },
     )
     const radios = document.querySelectorAll<HTMLInputElement>('input[type="radio"]')
-    const messages = () => [...document.querySelectorAll('[role="alert"]')].map((el) => el.textContent)
+    const messages = () => [...document.querySelectorAll('[data-part="help"] > div')].map((el) => el.textContent)
     radios[0]!.focus()
     radios[1]!.focus()
     await settle()
@@ -476,7 +477,7 @@ describe('choice controls in a form item', () => {
     const template = `<IForm :model="model"><IFormItem label="Phone" name="phone" :rules="[{ min: 3 }, { type: 'email' }]"><IInput v-model="model.phone" /></IFormItem></IForm>`
     mountControls(template, { model }, { t })
     await submit()
-    expect([...document.querySelectorAll('[role="alert"]')].map((el) => el.textContent)).toEqual(['Phone cần ít nhất 3 ký tự', 'Phone is not a valid email'])
+    expect([...document.querySelectorAll('[data-part="help"] > div')].map((el) => el.textContent)).toEqual(['Phone cần ít nhất 3 ký tự', 'Phone is not a valid email'])
   })
 
   it('every built-in message is a string of the contract', async () => {
@@ -484,5 +485,65 @@ describe('choice controls in a form item', () => {
     const { loadContract } = await import('@ispa-tech/element-contracts')
     const strings = loadContract('form').strings
     for (const [key, message] of Object.entries(RULE_MESSAGES)) expect(strings[`ispa.form.${key}`], key).toBe(message)
+  })
+})
+
+describe('form item: validation timing, required and the live region', () => {
+  const settle = async () => {
+    for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r))
+  }
+
+  it('waits for the blur, then checks on change, and speaks through one polite region', async () => {
+    const model = reactive({ email: '' })
+    const w = mount(
+      defineComponent({
+        components: { IForm, IFormItem, IInput },
+        setup: () => ({ model }),
+        template: `<IForm :model="model"><IFormItem label="Email" name="email" extra="Work address" required :rules="[{ type: 'email', message: 'Not an email' }]"><IInput v-model="model.email" /></IFormItem></IForm>`,
+      }),
+      { attachTo: document.body },
+    )
+    const input = w.get('input')
+    const live = w.get('[data-part="live"]')
+    await input.setValue('a')
+    await settle()
+    expect(w.find('[data-part="help"]').exists()).toBe(false)
+    await input.trigger('blur')
+    await settle()
+    expect(live.attributes('aria-live')).toBe('polite')
+    expect(live.text()).toBe('Not an email')
+    expect(w.find('[role="alert"]').exists()).toBe(false)
+    await input.setValue('a@b.co')
+    await settle()
+    expect(w.find('[data-part="help"]').exists()).toBe(false)
+    expect(live.text()).toBe('')
+    w.unmount()
+  })
+
+  it('tells a control it is required and adds the extra line to its description', async () => {
+    const model = reactive({ agree: false })
+    const w = mount(
+      defineComponent({
+        components: { IForm, IFormItem, ISwitch },
+        setup: () => ({ model }),
+        template: `<IForm :model="model"><IFormItem label="Agree" name="agree" required extra="Read the terms"><ISwitch v-model="model.agree" /></IFormItem></IForm>`,
+      }),
+      { attachTo: document.body },
+    )
+    const control = w.get('[role="switch"]')
+    expect(control.attributes('aria-required')).toBe('true')
+    expect(control.attributes('aria-describedby')).toBe(w.get('[data-part="extra"]').attributes('id'))
+    w.unmount()
+  })
+
+  it('stacks a horizontal item below 640px', () => {
+    const matchMedia = window.matchMedia
+    window.matchMedia = ((query: string) => ({ matches: query.includes('max-width: 639'), addEventListener() {}, removeEventListener() {} })) as never
+    const w = mount(
+      defineComponent({ components: { IForm, IFormItem }, template: `<IForm><IFormItem label="Name" :label-col="{ span: 6 }"><span /></IFormItem></IForm>` }),
+    )
+    expect(w.get('[data-part="row"]').classes()).toContain('flex-col')
+    window.matchMedia = matchMedia
+    w.unmount()
   })
 })

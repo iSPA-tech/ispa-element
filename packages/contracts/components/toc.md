@@ -42,7 +42,8 @@ be shared.
 - A click scrolls to the heading (instantly under reduced motion), puts it in the address bar (the router's
   `history.state` is kept) and moves the focus to the heading, as the browser's own link does, so the next Tab goes on inside
   the section. The heading gets `tabindex="-1"` for that when it cannot take the focus by itself.
-- On screens under 1024px the list sits behind a button (`aria-expanded`, `aria-controls`), closed at first; from
+- On screens under 1024px the list sits behind a button (`aria-expanded`, `aria-controls`), closed at first (its text is
+  the name of the list in Vue, `ispa.toc.toggle` in Blade); from
   1024px it is always shown. Making it stick to the side is the page's job: pass `class="sticky top-4"`.
 - With no items nothing is drawn.
 

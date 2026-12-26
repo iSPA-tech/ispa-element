@@ -86,7 +86,7 @@ describe('expressive controls', () => {
     wrappers.push(w)
     await flushPromises()
     expect(w.find('[data-part="indicator"]').exists()).toBe(false)
-    expect(w.find('[role="tab"]').classes()).toContain('aria-selected:after:bg-primary')
+    expect(w.find('[role="tab"]').classes()).toContain('aria-selected:after:bg-primary-mark')
   })
 
   it('pagination indicator absent without the switch', async () => {
@@ -94,7 +94,7 @@ describe('expressive controls', () => {
     wrappers.push(w)
     await flushPromises()
     expect(w.find('[data-part="indicator"]').exists()).toBe(false)
-    expect(w.find('[aria-current="page"]').classes()).toContain('inset-ring-primary')
+    expect(w.find('[aria-current="page"]').classes()).toContain('inset-ring-primary-mark')
   })
 
   it('pagination indicator sits on the current page under the switch', async () => {

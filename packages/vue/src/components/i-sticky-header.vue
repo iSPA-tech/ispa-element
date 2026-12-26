@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { watchStickyHeader, type HeaderState } from '@ispa-tech/element-core'
+import { watchEdgeOffset, watchStickyHeader, type HeaderState } from '@ispa-tech/element-core'
 
 defineOptions({ name: 'IStickyHeader' })
 
@@ -30,16 +30,24 @@ function start() {
   stop?.()
   stop = root.value ? watchStickyHeader(root.value, { hide: props.hide, offset: props.offset }, (next) => (state.value = next)) : null
 }
-onMounted(start)
+// Its height while it shows, for a sticky element under it such as the chips of a table of contents.
+let stopOffset: (() => void) | null = null
+onMounted(() => {
+  start()
+  if (root.value) stopOffset = watchEdgeOffset(root.value, '--ispa-header-offset')
+})
 watch(() => [props.hide, props.offset], start)
-onBeforeUnmount(() => stop?.())
+onBeforeUnmount(() => {
+  stop?.()
+  stopOffset?.()
+})
 </script>
 
 <template>
   <component
     :is="as"
     ref="root"
-    class="i-sticky-header sticky top-0 z-30 bg-surface transition-[translate] duration-base ease-standard data-[state=hidden]:-translate-y-full data-[state=hidden]:focus-within:translate-y-0"
+    class="i-sticky-header sticky top-[var(--ispa-banner-top,0px)] z-(--z-sticky) bg-surface transition-[translate] duration-base ease-standard data-[state=hidden]:-translate-y-full data-[state=hidden]:focus-within:translate-y-0"
     :class="elevate ? 'border-b border-transparent not-data-[state=top]:border-border not-data-[state=top]:shadow-md' : ''"
     :data-state="state"
   >

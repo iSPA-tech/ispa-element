@@ -11,6 +11,7 @@ api:
     prefix: { type: string, default: '' }
     suffix: { type: string, default: '' }
     valueStyle: { type: object }
+    compact: { type: boolean, default: false }
   slots: [title, prefix, suffix]
   events: []
 states: [idle, animating]

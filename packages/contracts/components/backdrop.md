@@ -1,7 +1,7 @@
 ---
 id: backdrop
 status: beta
-summary: A decorative pattern behind a section, either a line grid, a dot grid or soft aurora colour, with an optional fade at the edges.
+summary: A decorative pattern behind a section, either a line grid, a dot grid or soft aurora colour, with an optional fade.
 anatomy: [root, layer, pattern, beam, blob]
 api:
   props:
@@ -37,7 +37,7 @@ the pointer and is hidden from assistive technology (`aria-hidden="true"`). The 
 
 - `variant`: `grid` draws thin lines every 48px, `dots` draws a dot every 20px, `aurora` draws three blurred blobs of
   colour. An unknown value is `grid`.
-- `fade`: `radial` fades the pattern out toward the edges, `bottom` fades it out toward the bottom edge, `none` leaves
+- `fade`: `radial` keeps the centre clear, so text there stays clean, `bottom` fades it out toward the bottom edge, `none` leaves
   it at full strength. An unknown value is `radial`.
 - `color`: `neutral` uses the border colour, `primary` the brand colour. An unknown value is `neutral`.
 

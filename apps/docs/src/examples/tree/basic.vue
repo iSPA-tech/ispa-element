@@ -41,7 +41,7 @@ async function load(node: { dataRef: { uuid: string; children?: unknown[] } }) {
       <h2 id="tree-load" class="text-sm font-semibold">Children load when a node opens</h2>
       <i-tree :tree-data="provinces" :field-names="{ key: 'uuid', title: 'name' }" :load-data="load" aria-labelledby="tree-load" data-testid="load">
         <template #title="node">
-          <span class="flex items-center gap-2">{{ node.name }} <i-tag v-if="node.type" class="m-0">{{ node.type }}</i-tag></span>
+          <span class="flex items-center gap-2">{{ node.name }} <i-tag v-if="node.type">{{ node.type }}</i-tag></span>
         </template>
       </i-tree>
       <p class="text-sm text-ink-muted" data-testid="load-calls">Loads: {{ loadCalls }}</p>

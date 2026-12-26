@@ -115,7 +115,8 @@ export default defineComponent({
                   h('span', { class: parts['header-text'], 'data-part': 'header-text' }, [title]),
                 ],
               ),
-              extra ? h('div', { class: parts.extra, 'data-part': 'extra' }, extra) : null,
+              // A click on a control in the header's end must not also open or close the panel.
+              extra ? h('div', { class: parts.extra, 'data-part': 'extra', onClick: (event: Event) => event.stopPropagation() }, extra) : null,
             ],
           ),
           h(

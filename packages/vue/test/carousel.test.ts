@@ -172,4 +172,32 @@ describe('ICarousel', () => {
     expectContract(ICarousel, 'carousel')
     expectContract(ICarouselItem, 'carousel-item')
   })
+
+  it('puts the arrows in the dots row over text slides, and on the picture over image slides', async () => {
+    const text = await mountCarousel(3)
+    expect(text.find('[data-part="controls"] [data-part="next"]').exists()).toBe(true)
+    const pictures = mount(ICarousel, { slots: { default: () => [1, 2].map((i) => h(ICarouselItem, null, () => h('img', { src: `/${i}.jpg`, alt: '' }))) }, attachTo: document.body, global: { plugins: [IspaElement] } })
+    await nextTick()
+    expect(pictures.find('[data-part="next"]').exists()).toBe(true)
+    expect(pictures.find('[data-part="controls"] [data-part="next"]').exists()).toBe(false)
+  })
+
+  it('the pause button does not hold autoplay by having the focus or the pointer', async () => {
+    vi.useFakeTimers()
+    const w = await mountCarousel(3, { autoplay: true, interval: 1000 })
+    const button = w.get('[data-part="pause"]')
+    await button.trigger('click')
+    await button.trigger('click')
+    ;(button.element as HTMLElement).focus()
+    w.element.dispatchEvent(new MouseEvent('mouseenter'))
+    const matches = vi.spyOn(w.element, 'querySelector')
+    matches.mockImplementation(((selector: string) => (selector.endsWith(':hover') ? button.element : null)) as never)
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(w.emitted('change')?.[0]).toEqual([1])
+    // Focus on another control still holds it.
+    ;(w.get('[data-part="dot"]').element as HTMLElement).focus()
+    matches.mockRestore()
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(w.emitted('change')).toHaveLength(1)
+  })
 })

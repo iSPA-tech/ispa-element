@@ -382,9 +382,9 @@ describe('ISelect', () => {
 
   it('has the control heights of its contract and takes a width from the page', () => {
     for (const size of ['xs', 'sm', 'base', 'md', 'lg'] as const) expect(mountWith(`<ISelect size="${size}" :options="[]" />`).get('.i-select').classes(), size).toContain(CONTROL_HEIGHT[size])
-    expect(mountWith('<ISelect :options="[]" />').get('.i-select').classes()).toContain('h-8')
+    expect(mountWith('<ISelect :options="[]" />').get('.i-select').classes()).toContain('h-(--control-h)')
     // A multiple select grows with its tags: the height is a minimum there.
-    expect(mountWith('<ISelect mode="multiple" :options="[]" />').get('.i-select').classes()).toContain('min-h-8')
+    expect(mountWith('<ISelect mode="multiple" :options="[]" />').get('.i-select').classes()).toContain('min-h-(--control-h)')
     const wide = mountWith('<ISelect class="w-64" :options="[]" />').get('.i-select').classes()
     expect(wide).toContain('w-64')
   })

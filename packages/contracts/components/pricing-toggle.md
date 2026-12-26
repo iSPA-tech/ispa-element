@@ -73,7 +73,7 @@ The first expressive component. It is made for site pages: use it under `data-mo
 | `recommended` | `true` shows the "Recommended" tag beside the name (optional) |
 
 `plan` is the index of the chosen plan, `cycle` is `monthly` or `yearly`. Prices are formatted as `currency`
-(ISO 4217) for the active locale, without decimals. `yearlyNote` is a short tag beside the billing switch, for
+(ISO 4217) for the active locale; a whole price has no decimals, any other price has two. `yearlyNote` is a short tag beside the billing switch, for
 example "2 months free"; empty hides it. `name` is the name of the plan radio buttons in a form; empty gives a
 generated one.
 

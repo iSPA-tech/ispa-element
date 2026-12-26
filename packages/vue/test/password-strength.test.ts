@@ -48,7 +48,7 @@ describe('IPasswordStrength', () => {
     expect(w.get('[data-rule="length"]').text()).toContain('At least 4 characters')
   })
 
-  it('weak, fair, good and strong fill the segments in danger, warning, warning and success', async () => {
+  it('weak, fair, good and strong fill the segments in danger, warning, info and success', async () => {
     const w = mountIt({ value: 'aaaaaaaa' })
     expect(level(w).text()).toBe('Weak')
     expect(tones(w)).toEqual(['danger', 'off', 'off', 'off'])
@@ -57,7 +57,7 @@ describe('IPasswordStrength', () => {
     expect(tones(w)).toEqual(['warning', 'warning', 'off', 'off'])
     await w.setProps({ value: 'Aaaaaaa1' })
     expect(level(w).text()).toBe('Good')
-    expect(tones(w)).toEqual(['warning', 'warning', 'warning', 'off'])
+    expect(tones(w)).toEqual(['info', 'info', 'info', 'off'])
     await w.setProps({ value: 'Aaaaaa1!' })
     expect(level(w).text()).toBe('Strong')
     expect(tones(w)).toEqual(['success', 'success', 'success', 'success'])

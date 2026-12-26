@@ -36,12 +36,12 @@ For an autosaving form or editor. It sits next to the title or the actions and a
 
 - `idle`: nothing is visible, but the element stays in the page, so its live region exists before the first change.
 - `saving`: a small spinning icon and "Saving…".
-- `saved`: a check icon and "Saved". With `savedAt` (an ISO string or a Date) the text is "Saved 2 minutes ago", the time
+- `saved`: a check icon and "Saved". With `savedAt` (an ISO string or a Date) the visible text is "Saved 2 minutes ago", the time
   from `Intl.RelativeTimeFormat` with `locale` (empty takes the app locale; `vi_VN` counts as `vi-VN`), refreshed once a
   minute while shown.
 - `error`: an icon in the danger colour, "Could not save" and a Retry text button. Pressing it fires `retry`; the Blade
   view raises `ispa-save-status-retry` on the root.
-- One `role="status"` element holds the text of `saved` and `error` only. The `saving` text is visible but hidden from
+- One `role="status"` element holds the text of `saved` ("Saved", without the time) and `error` only. The `saving` text is visible but hidden from
   assistive technology (`aria-hidden`), so a screen reader does not say "Saving…" on every autosave.
 - The Blade view also listens for the window event `ispa-save-status` with `detail: { id, state, savedAt? }`, so a page
   script can drive it. The root needs an `id` for that; an event for another `id` is ignored.

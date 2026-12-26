@@ -7,12 +7,14 @@
 -->
 <script setup lang="ts">
 import { createAnnouncer, runToastAction, type Toast } from '@ispa-tech/element-core'
-import { nextTick, onBeforeUnmount, onMounted, ref, shallowRef, type FunctionalComponent } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch, type FunctionalComponent } from 'vue'
 import { useTopDialog } from '../composables/message-host'
 import { useIspaConfig } from '../config'
 import { EDGE_SLIDE, GLASS, STACK_MOVE } from '../expressive-classes'
 import { CLOSE_ICON, STATUS_ICONS } from '../icons'
-import { toastQueue, type ToastContent } from '../toast'
+import { MESSAGE_CLOSE } from '../overlays-close'
+import { useSwipeDismiss } from '../overlays-swipe'
+import { followScreenLimit, TOAST_MAX, TOAST_MAX_NARROW, toastQueue, type ToastContent } from '../toast'
 
 // The root is a `<Teleport>`, so the attributes go to the host by hand.
 defineOptions({ name: 'IToast', inheritAttrs: false })
@@ -30,10 +32,10 @@ const sayAssertive = createAnnouncer((text) => (assertive.value = text))
 
 // Literal class names so the Tailwind scanner finds them.
 const ICON_TONES: Record<string, string> = {
-  info: 'text-info',
-  success: 'text-success',
-  warning: 'text-warning',
-  danger: 'text-danger',
+  info: 'text-info-mark',
+  success: 'text-success-mark',
+  warning: 'text-warning-mark',
+  danger: 'text-danger-mark',
 }
 
 // Renders a VNode passed as content (a link, an Undo button).
@@ -47,8 +49,10 @@ const setHost = (el: unknown) => {
   host = el as HTMLElement | null
 }
 let unsubscribe: (() => void) | null = null
-// What has been announced, by toast id, so a message is announced once and again only when it is replaced.
-const announced = new Map<string, ToastContent>()
+let stopLimit: (() => void) | null = null
+// What has been announced, by toast id: a message is announced once, and again when it is replaced or counted again.
+const announced = new Map<string, { content: ToastContent; count?: number }>()
+const countText = (count: number) => config.t('ispa.toast.count', '{count} times').replace('{count}', String(count))
 
 async function announce(toast: Toast<ToastContent>) {
   let text = typeof toast.content === 'string' ? toast.content : ''
@@ -59,6 +63,7 @@ async function announce(toast: Toast<ToastContent>) {
     const el = Array.from(host?.querySelectorAll<HTMLElement>('[data-part="toast"]') ?? []).find((t) => t.dataset.id === toast.id)
     text = el?.querySelector('[data-part="content"]')?.textContent?.trim() ?? ''
   }
+  if (toast.count) text = `${text}, ${countText(toast.count)}`
   ;(toast.variant === 'danger' ? sayAssertive : sayPolite).say(text)
 }
 
@@ -101,6 +106,8 @@ const dialog = useTopDialog(
   },
 )
 onMounted(() => {
+  // Before subscribing: the first list is already cut to this screen.
+  stopLimit = followScreenLimit(queue, TOAST_MAX, TOAST_MAX_NARROW)
   unsubscribe = queue.subscribe((next) => {
     // Read before the list changes: the message that holds the focus.
     const focused = list.value.findIndex((t) => holdsFocus(t.id))
@@ -110,8 +117,9 @@ onMounted(() => {
     const ids = new Set(next.map((t) => t.id))
     for (const id of announced.keys()) if (!ids.has(id)) announced.delete(id)
     for (const toast of next) {
-      if (announced.get(toast.id) === toast.content) continue
-      announced.set(toast.id, toast.content)
+      const said = announced.get(toast.id)
+      if (said && said.content === toast.content && said.count === toast.count) continue
+      announced.set(toast.id, { content: toast.content, count: toast.count })
       void announce(toast)
     }
   })
@@ -119,6 +127,8 @@ onMounted(() => {
 onBeforeUnmount(() => {
   unsubscribe?.()
   unsubscribe = null
+  stopLimit?.()
+  stopLimit = null
   sayPolite.stop()
   sayAssertive.stop()
   host = null
@@ -131,35 +141,34 @@ function act(toast: Toast<ToastContent>) {
   queue.dismiss(toast.id)
 }
 
-// Swipe right to dismiss, touch only. The drag is written straight to the element; nothing here is reactive.
-const SWIPE_DISMISS = 80
-const drags = new WeakMap<EventTarget, { start: number; dx: number }>()
+const { onPointerDown, onPointerMove, onPointerEnd } = useSwipeDismiss((id) => queue.dismiss(id))
 
-function onPointerDown(event: PointerEvent) {
-  if (event.pointerType !== 'touch' || !event.currentTarget) return
-  drags.set(event.currentTarget, { start: event.clientX, dx: 0 })
+// How much of the bottom edge the messages take, so a notification stack in the same corner sits above them.
+const BLOCK = '--ispa-toast-block'
+let observer: ResizeObserver | null = null
+function measure() {
+  const style = document.documentElement.style
+  // The host's own 16px of padding at the bottom is shared with the stack above.
+  if (list.value.length && host) style.setProperty(BLOCK, `${Math.max(0, host.offsetHeight - 16)}px`)
+  else style.removeProperty(BLOCK)
 }
-function onPointerMove(event: PointerEvent) {
-  const drag = event.currentTarget && drags.get(event.currentTarget)
-  if (!drag) return
-  drag.dx = Math.max(0, event.clientX - drag.start)
-  ;(event.currentTarget as HTMLElement).style.setProperty('--dx', `${drag.dx}px`)
-}
-function onPointerEnd(event: PointerEvent, id: string) {
-  const el = event.currentTarget as HTMLElement | null
-  const drag = el && drags.get(el)
-  if (!el || !drag) return
-  drags.delete(el)
-  if (event.type === 'pointerup' && drag.dx > SWIPE_DISMISS) queue.dismiss(id)
-  else el.style.setProperty('--dx', '0px')
-}
+watch(list, measure, { flush: 'post' })
+onMounted(() => {
+  if (typeof ResizeObserver === 'undefined' || !host) return
+  observer = new ResizeObserver(measure)
+  observer.observe(host)
+})
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  document.documentElement.style.removeProperty(BLOCK)
+})
 </script>
 
 <template>
   <Teleport :to="dialog ?? 'body'" :disabled="!dialog">
     <div
       :ref="setHost"
-      class="i-toast pointer-events-none fixed inset-x-0 top-auto bottom-0 z-2000 m-0 h-auto w-auto border-0 bg-transparent overflow-visible p-4 sm:left-auto sm:w-104 sm:max-w-full"
+      class="i-toast pointer-events-none fixed inset-x-0 top-auto bottom-(--ispa-action-bar-offset,0px) z-(--z-toast) m-0 h-auto w-auto border-0 bg-transparent overflow-visible p-4 sm:left-auto sm:w-104 sm:max-w-full"
       v-bind="$attrs"
       @focusin="onFocusIn"
     >
@@ -205,10 +214,13 @@ function onPointerEnd(event: PointerEvent, id: string) {
             <template v-if="typeof toast.content === 'string'">{{ toast.content }}</template>
             <Content v-else :content="toast.content" />
           </div>
+          <span v-if="toast.count" class="shrink-0 text-ink-muted tabular-nums" data-part="count">
+            <span aria-hidden="true">×{{ toast.count }}</span><span class="sr-only">{{ countText(toast.count) }}</span>
+          </span>
           <button
             v-if="toast.action"
             type="button"
-            class="-my-1 inline-flex max-w-1/2 shrink-0 cursor-pointer rounded-md px-2 py-1 text-left font-medium text-primary hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            class="-my-1 inline-flex max-w-1/2 shrink-0 cursor-pointer rounded-md px-2 py-1 text-left font-medium text-primary-ink hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             data-part="action"
             @click="act(toast)"
           >
@@ -216,7 +228,7 @@ function onPointerEnd(event: PointerEvent, id: string) {
           </button>
           <button
             type="button"
-            class="-m-1 inline-flex shrink-0 cursor-pointer rounded-md p-1 text-ink-muted hover:bg-surface-hover hover:text-ink"
+            :class="[MESSAGE_CLOSE, '-my-1.5 -me-1.5']"
             :aria-label="config.t('ispa.toast.dismiss', 'Dismiss')"
             data-part="dismiss"
             @click="queue.dismiss(toast.id)"

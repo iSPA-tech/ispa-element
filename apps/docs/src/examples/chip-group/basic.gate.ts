@@ -22,8 +22,8 @@ export const gateActions: Array<(page: Page) => Promise<void>> = [
     const bar = page.locator('[data-part="list"]').last()
     expect(await bar.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
-    // Every chip is at least 44px high.
+    // With a mouse every chip is as high as a control, 32px; a touch screen makes it 44px.
     const heights = await page.locator('[data-part="face"]').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))
-    for (const h of heights.slice(0, 4)) expect(h).toBeGreaterThanOrEqual(44)
+    for (const h of heights.slice(0, 4)) expect(h).toBeGreaterThanOrEqual(32)
   },
 ]

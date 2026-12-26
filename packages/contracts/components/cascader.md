@@ -63,7 +63,7 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 - `options`: `{ label, value, disabled, children }`. `fieldNames` renames the fields (`{ label: 'name', value: 'id', children: 'kids' }`).
 - `change(value, selectedOptions)` reports the options as the page wrote them, one per level of each path.
-- The field shows the chosen path with ` / ` between the labels.
+- The field shows the chosen path with ` / ` between the labels; a hidden copy describes the input with it.
 
 ## Choosing
 

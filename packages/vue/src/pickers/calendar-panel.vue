@@ -62,6 +62,12 @@ const bounds = computed<[Date, Date] | null>(() => {
 })
 const inRange = (d: Date) => !!bounds.value && compareDay(d, bounds.value[0]) >= 0 && compareDay(d, bounds.value[1]) <= 0
 const isEdge = (d: Date) => !!bounds.value && (isSameDay(d, bounds.value[0]) || isSameDay(d, bounds.value[1]))
+// What is chosen, for assistive technology. A hover preview is not a choice.
+const isSelected = (d: Date) => {
+  const { selected, rangeStart: from, rangeEnd: to } = props
+  if ([selected, from, to].some((chosen) => chosen && isSameDay(d, chosen))) return true
+  return !!from && !!to && compareDay(d, from) * compareDay(d, to) <= 0
+}
 
 function dayKeydown(event: KeyboardEvent) {
   if (event.key === 'Enter' || event.key === ' ') {
@@ -194,7 +200,7 @@ const cellClass = (c: { date: Date; outside: boolean }) => recipeClasses(pickerC
       </span>
     </div>
 
-    <div v-if="mode === 'date'" role="grid" :aria-labelledby="headId" :class="look.parts.days" data-part="grid" @keydown="dayKeydown" @mouseleave="emit('hover', null)">
+    <div v-if="mode === 'date'" role="grid" :aria-labelledby="headId" :aria-multiselectable="rangeStart || rangeEnd ? 'true' : undefined" :class="look.parts.days" data-part="grid" @keydown="dayKeydown" @mouseleave="emit('hover', null)">
       <div role="row" :class="look.parts.weekdays">
         <!-- Large text in a narrow panel shows the one-letter name: the short names would run into each other. -->
         <span v-for="(name, i) in weekdays" :key="i" role="columnheader" :aria-label="weekdaysLong[i]" :class="look.parts.weekday">
@@ -213,7 +219,7 @@ const cellClass = (c: { date: Date; outside: boolean }) => recipeClasses(pickerC
           :data-in-range="inRange(d) ? 'true' : undefined"
           :data-range-edge="isEdge(d) ? 'true' : undefined"
           :tabindex="isSameDay(d, viewDate) ? 0 : -1"
-          :aria-selected="selected && isSameDay(d, selected) ? 'true' : 'false'"
+          :aria-selected="isSelected(d) ? 'true' : 'false'"
           :aria-disabled="blocked(d) ? 'true' : undefined"
           :aria-current="isSameDay(d, today) ? 'date' : undefined"
           :aria-label="fullDate.format(d)"

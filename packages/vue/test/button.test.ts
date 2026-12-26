@@ -122,6 +122,85 @@ describe('i-button', () => {
     expect(mount(IButton, { props: { loading: true, disabled: true } }).get('button').attributes('disabled')).toBeDefined()
   })
 
+  it('stops its form from being sent another way while loading', async () => {
+    const onSubmit = vi.fn((event: Event) => event.preventDefault())
+    const loading = ref(true)
+    // jsdom has no implicit submission: the browser clicks the first submit button on Enter in a field, as here.
+    const w = mount(
+      { components: { IButton }, setup: () => ({ onSubmit, loading }), template: '<form @submit="onSubmit"><input name="q"><button type="submit" data-other>Draft</button><IButton native-type="submit" :loading="loading">Publish</IButton></form>' },
+      { attachTo: document.body },
+    )
+    const form = w.get('form').element
+    w.get<HTMLButtonElement>('[data-other]').element.click()
+    form.requestSubmit()
+    expect(onSubmit).not.toHaveBeenCalled()
+    loading.value = false
+    await nextTick()
+    w.get<HTMLButtonElement>('[data-other]').element.click()
+    form.requestSubmit()
+    expect(onSubmit).toHaveBeenCalledTimes(2)
+    w.unmount()
+  })
+
+  it('stops a loading submit button that stands outside its form, and leaves other forms alone', () => {
+    const onSubmit = vi.fn((event: Event) => event.preventDefault())
+    const onOther = vi.fn((event: Event) => event.preventDefault())
+    const w = mount(
+      { components: { IButton }, setup: () => ({ onSubmit, onOther }), template: '<div><form id="profile" @submit="onSubmit" /><form @submit="onOther" data-other /><IButton native-type="submit" form="profile" loading>Save</IButton></div>' },
+      { attachTo: document.body },
+    )
+    const [mine, other] = w.findAll<HTMLFormElement>('form')
+    w.get('button').element.click()
+    mine!.element.requestSubmit()
+    other!.element.requestSubmit()
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(onOther).toHaveBeenCalledTimes(1)
+    w.unmount()
+  })
+
+  it('lets the click that switches loading on submit the form', async () => {
+    const onSubmit = vi.fn((event: Event) => event.preventDefault())
+    const loading = ref(false)
+    const w = mount(
+      { components: { IButton }, setup: () => ({ onSubmit, loading }), template: '<form @submit="onSubmit"><IButton native-type="submit" :loading="loading" @click.prevent="loading = true">Save</IButton></form>' },
+      { attachTo: document.body },
+    )
+    const button = w.get('button').element
+    // Vue skips a listener that was attached in the same millisecond as the event, so the click waits for the next one.
+    await new Promise((resolve) => setTimeout(resolve, 2))
+    button.click()
+    // A real browser renders the new `loading` between the page's click handler and the submit.
+    await nextTick()
+    w.get('form').element.requestSubmit(button)
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+    button.click()
+    w.get('form').element.requestSubmit(button)
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+    w.unmount()
+  })
+
+  it('a loading link neither navigates nor emits click, and stays focusable', () => {
+    const w = mount(IButton, { props: { as: 'a', href: '/x', loading: true }, attachTo: document.body })
+    const link = w.get('a').element
+    link.focus()
+    expect(document.activeElement).toBe(link)
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true })
+    link.dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(true)
+    expect(w.emitted('click')).toBeUndefined()
+    w.unmount()
+  })
+
+  it('the danger prop is the destructive mark; the deprecated danger variant keeps its soft look', () => {
+    const classes = (props: Record<string, unknown>) => mount(IButton, { props }).classes()
+    expect(classes({ variant: 'danger' })).toEqual(expect.arrayContaining(['bg-danger-soft', 'text-danger-ink']))
+    expect(classes({ danger: true })).toEqual(expect.arrayContaining(['inset-ring-danger', 'text-danger-ink']))
+  })
+
+  it('an unknown size is base', () => {
+    expect(mount(IButton, { props: { size: 'huge' } }).classes()).toEqual(mount(IButton).classes())
+  })
+
   it('marks loading as busy and inactive, and shows the spinner instead of the icon slot', () => {
     const w = mount(IButton, { props: { loading: true }, slots: { icon: '<i data-testid="icon" />' } })
     const button = w.get('button')
@@ -160,7 +239,7 @@ describe('i-button', () => {
     const w = mount(IButton, { attrs: { class: 'ml-2' } })
     expect(w.get('button').attributes('class')).toBe(
       'inline-flex items-center justify-center gap-1.5 font-normal inset-ring transition-all ' +
-        'bg-surface text-ink inset-ring-border-strong hover:bg-surface-hover px-2.5 py-1.5 text-xs rounded-md ' +
+        'bg-surface text-ink inset-ring-border-strong hover:bg-surface-hover h-(--control-h) px-3 text-sm rounded-md ' +
         'expressive:active:scale-[.97] expressive:active:duration-120 expressive:hover:-translate-y-px ml-2',
     )
   })
@@ -199,7 +278,7 @@ describe('i-button', () => {
   })
 
   it('base is 32px, between sm and md', () => {
-    expect(mount(IButton, { props: { size: 'base' } }).classes()).toEqual(expect.arrayContaining(['h-8', 'text-sm']))
+    expect(mount(IButton, { props: { size: 'base' } }).classes()).toEqual(expect.arrayContaining(['h-(--control-h)', 'text-sm']))
   })
 
   it('renders an unknown variant as gray and forwards attributes', () => {
@@ -225,12 +304,12 @@ describe('IButton old admin parity for the admin colour buttons', () => {
 
   it('has the solid and outline colours of the admin buttons it replaces', () => {
     const classes = (variant: string) => mount(IButton, { props: { variant } }).classes()
-    expect(classes('solid-green')).toEqual(expect.arrayContaining(['bg-green-500', 'text-white']))
-    expect(classes('solid-cyan')).toEqual(expect.arrayContaining(['bg-cyan-500', 'text-white']))
-    expect(classes('solid-yellow')).toEqual(expect.arrayContaining(['bg-yellow-500', 'text-white']))
-    expect(classes('solid-indigo')).toEqual(expect.arrayContaining(['bg-indigo-500', 'text-white']))
-    expect(classes('outline-green')).toEqual(expect.arrayContaining(['bg-surface', 'text-green-600', 'inset-ring-green-400']))
-    expect(classes('outline-cyan')).toEqual(expect.arrayContaining(['bg-surface', 'text-cyan-600', 'inset-ring-cyan-400']))
+    expect(classes('solid-green')).toEqual(expect.arrayContaining(['bg-green-700', 'text-white']))
+    expect(classes('solid-cyan')).toEqual(expect.arrayContaining(['bg-cyan-700', 'text-white']))
+    expect(classes('solid-yellow')).toEqual(expect.arrayContaining(['bg-yellow-400', 'text-gray-900']))
+    expect(classes('solid-indigo')).toEqual(expect.arrayContaining(['bg-indigo-600', 'text-white']))
+    expect(classes('outline-green')).toEqual(expect.arrayContaining(['bg-surface', 'text-green-700', 'inset-ring-green-400']))
+    expect(classes('outline-cyan')).toEqual(expect.arrayContaining(['bg-surface', 'text-cyan-700', 'inset-ring-cyan-400']))
     // Disabled, they look like any disabled button.
     expect(mount(IButton, { props: { variant: 'solid-green', disabled: true } }).classes()).toContain('bg-surface')
   })

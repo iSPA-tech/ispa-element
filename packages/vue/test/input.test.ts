@@ -186,8 +186,8 @@ describe('IInput', () => {
       expect(w.attributes('data-size')).toBe(size)
     }
     // The default, and an unknown size such as the 0.x "middle", are base: 32px.
-    expect(mountInput().classes()).toContain('h-8')
-    expect(mountInput({ size: 'middle' }).classes()).toContain('h-8')
+    expect(mountInput().classes()).toContain('h-(--control-h)')
+    expect(mountInput({ size: 'middle' }).classes()).toContain('h-(--control-h)')
     const button = mount(IButton, { props: { size: 'base' } })
     expect(button.classes()).toContain(CONTROL_HEIGHT.base)
   })

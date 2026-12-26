@@ -20,7 +20,7 @@ afterEach(() => {
 
 describe('IEmbed: video', () => {
   it('shows a poster and one button first and loads nothing from the player', () => {
-    const w = mountEmbed()
+    const w = mountEmbed({ youtubePoster: true })
     expect(w.find('iframe').exists()).toBe(false)
     expect(w.get('[data-part="poster"]').attributes('src')).toBe('https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg')
     expect(w.get('[data-part="poster"]').attributes('alt')).toBe('')
@@ -181,5 +181,18 @@ describe('IEmbed: a new address', () => {
     expect(w.find('iframe').exists()).toBe(false)
     await w.get('[data-part="facade"]').trigger('click')
     expect(w.get('iframe').attributes('allow')).toContain('autoplay')
+  })
+})
+
+describe('IEmbed: privacy and glyph', () => {
+  it('fetches no YouTube picture unless asked', () => {
+    const w = mountEmbed()
+    expect(w.find('[data-part="poster"]').exists()).toBe(false)
+    expect(w.html()).not.toContain('ytimg')
+  })
+
+  it('a page that is not a video gets an "open" glyph, not a play triangle', () => {
+    expect(mountEmbed({ src: 'https://example.com/page', facade: true }).find('[data-part="open-icon"]').exists()).toBe(true)
+    expect(mountEmbed().find('[data-part="open-icon"]').exists()).toBe(false)
   })
 })

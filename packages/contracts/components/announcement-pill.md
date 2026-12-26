@@ -17,7 +17,7 @@ aria:
 motion:
   - { part: arrow, property: [translate], duration: fast, curve: --ease-standard, reduced: changes at once }
   - { part: sheen, property: [translate], duration: 1.2s, curve: --ease-smooth, reduced: not shown }
-footprint: { width: fluid, height: '32px, one line; as wide as its content and never wider than the container' }
+footprint: { width: fluid, height: '32px and one line (below sm up to two lines); as wide as its content and never wider than the container' }
 strings: {}
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
@@ -30,7 +30,7 @@ Put it above a hero headline: `<i-announcement-pill href="/releases/2026-12" bad
 - `href` is required; the pill is one `<a>`.
 - `badge` is a short chip such as "New". Without it the pill is the text and the arrow.
 - `tone`: `primary` (tinted brand colour) or `neutral` (surface and border).
-- The text stays on one line and is cut with an ellipsis when the container is narrow (320px). The full text is put in `title`
+- The text stays on one line, up to two below the `sm` breakpoint, and is cut with an ellipsis when it does not fit. The full text is put in `title`
   only while it is cut.
 - On hover and keyboard focus the arrow moves 2px forward; in right-to-left pages the arrow points the other way and moves
   the other way.
