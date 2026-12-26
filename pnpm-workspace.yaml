@@ -11,6 +11,9 @@ overrides:
   # and css-what 7. css-select 7 brings the fixed domutils. Take the two lines out when svgo asks for these versions itself.
   svgo>css-select: ^7.0.0
   svgo>css-what: ^8.1.0
+  # The same alerts through react-native-svg 15, a development dependency of the React Native package. Only its entry "react-native-svg/css"
+  # loads css-select, and the package does not use that entry.
+  react-native-svg>css-select: ^7.0.0
   # One compiler for the whole repository. Without this line a package that only asks for some TypeScript as a peer gets 7, which vue-tsc and
   # vite-plugin-dts cannot use yet.
   typescript: ^5.9.3
