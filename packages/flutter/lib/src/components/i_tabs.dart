@@ -317,12 +317,15 @@ class _ITabsState<T> extends State<ITabs<T>> with SingleTickerProviderStateMixin
                 bottom: card ? 1 : 0,
                 height: 3,
                 child: IgnorePointer(
-                  child: AnimatedBuilder(
-                    animation: _timer,
-                    builder: (context, _) => FractionallySizedBox(
-                      alignment: AlignmentDirectional.centerStart,
-                      widthFactor: _timer.value,
-                      child: ColoredBox(color: colors.focus),
+                  // It fills all the time, so it paints by itself.
+                  child: RepaintBoundary(
+                    child: AnimatedBuilder(
+                      animation: _timer,
+                      builder: (context, _) => FractionallySizedBox(
+                        alignment: AlignmentDirectional.centerStart,
+                        widthFactor: _timer.value,
+                        child: ColoredBox(color: colors.focus),
+                      ),
                     ),
                   ),
                 ),

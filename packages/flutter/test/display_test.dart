@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:ispa_element/src/components/i_action_bar.dart';
 import 'package:ispa_element/src/components/i_alert.dart';
 import 'package:ispa_element/src/components/i_attention_strip.dart';
@@ -13,11 +15,21 @@ import 'package:ispa_element/src/components/i_progress.dart';
 import 'package:ispa_element/src/components/i_result.dart';
 import 'package:ispa_element/src/components/i_skeleton.dart';
 import 'package:ispa_element/src/components/i_spin.dart';
+import 'package:ispa_element/src/components/i_tabs.dart';
 import 'package:ispa_element/src/components/i_tag.dart';
 
 import 'harness.dart';
 
 Widget _list(List<Widget> children) => Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 8, children: children);
+
+/// Counts how often the page is painted.
+class _Counted extends CustomPainter {
+  int paints = 0;
+  @override
+  void paint(Canvas canvas, Size size) => paints++;
+  @override
+  bool shouldRepaint(_Counted old) => false;
+}
 
 void main() {
   group('badge', () {
@@ -127,6 +139,32 @@ void main() {
       expect(failed, 1);
       expect(find.bySemanticsLabel('Lan Tran'), findsOneWidget);
       semantics.dispose();
+    });
+
+    testWidgets('a large photo is decoded for the size of the avatar, never too small and never larger than it is', (tester) async {
+      Future<Size> decoded(int width, int height, [ImageProvider Function(ImageProvider photo)? by]) async {
+        final photo = await tester.runAsync(() async {
+          final recorder = ui.PictureRecorder();
+          Canvas(recorder).drawPaint(Paint()..color = const Color(0xFF006F83));
+          final image = await recorder.endRecording().toImage(width, height);
+          return MemoryImage((await image.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List());
+        });
+        await tester.runAsync(() async {
+          await pumpIspa(tester, IAvatar(image: by?.call(photo!) ?? photo!, alt: 'Lan Tran', size: IspaSize.lg));
+          await precacheImage(tester.widget<Image>(find.byType(Image)).image, tester.element(find.byType(Image)));
+        });
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        final image = tester.widget<RawImage>(find.byType(RawImage)).image!;
+        return Size(image.width.toDouble(), image.height.toDouble());
+      }
+
+      // 40 wide on a screen of one pixel each: a photo of 16 by 9 still covers the circle.
+      expect(await decoded(1600, 900), const Size(80, 45));
+      expect(await decoded(900, 1600), const Size(45, 80));
+      expect(await decoded(30, 30), const Size(30, 30));
+      // A size of the app's own stays.
+      expect(await decoded(1600, 900, (photo) => ResizeImage(photo, width: 160)), const Size(160, 90));
     });
 
     testWidgets('group counts the rest', (tester) async {
@@ -284,6 +322,40 @@ void main() {
     testWidgets('the shimmer stands still with less movement', (tester) async {
       await pumpIspa(tester, const ISkeleton(), reducedMotion: true);
       expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('what moves without an end does not paint the page around it', (tester) async {
+      for (final moving in <Widget>[
+        const ISkeleton(),
+        const ISpin(),
+        ITabs<int>(
+          autoplay: true,
+          interval: const Duration(minutes: 1),
+          items: const [
+            ITabItem(value: 1, label: 'One'),
+            ITabItem(value: 2, label: 'Two'),
+          ],
+        ),
+      ]) {
+        final page = _Counted();
+        await pumpIspa(
+          tester,
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              moving,
+              CustomPaint(size: const Size.square(20), painter: page),
+            ],
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 16));
+        final before = page.paints;
+        for (var i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        expect(tester.hasRunningAnimations, isTrue, reason: '${moving.runtimeType} moves');
+        expect(page.paints - before, 0, reason: '${moving.runtimeType}');
+      }
     });
 
     testWidgets('spin blocks the content and says Loading', (tester) async {

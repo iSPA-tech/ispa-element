@@ -62,41 +62,44 @@ class _ISkeletonState extends State<ISkeleton> with SingleTickerProviderStateMix
       container: true,
       liveRegion: true,
       label: IspaTheme.textsOf(context)('ispa.skeleton.loading', 'Loading'),
-      child: AnimatedBuilder(
-        animation: _sweep,
-        builder: (context, _) {
-          BoxDecoration look({BoxShape shape = BoxShape.rectangle}) => BoxDecoration(
-            shape: shape,
-            borderRadius: shape == BoxShape.circle ? null : BorderRadius.circular(4),
-            color: _moves ? null : colors.border,
-            gradient: _moves
-                ? LinearGradient(colors: [colors.border, colors.surfaceSunken, colors.border], transform: _Slide(_sweep.value * 2 - 1))
-                : null,
-          );
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 12,
-            children: [
-              if (widget.avatar) Container(width: 40, height: 40, decoration: look(shape: BoxShape.circle)),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 10,
-                    children: [
-                      for (var i = 0; i < count; i++)
-                        FractionallySizedBox(
-                          widthFactor: count > 1 && i == count - 1 ? 0.6 : 1,
-                          child: Container(height: 12, decoration: look()),
-                        ),
-                    ],
+      // The band moves without an end, so it paints by itself and leaves the page around it alone.
+      child: RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: _sweep,
+          builder: (context, _) {
+            BoxDecoration look({BoxShape shape = BoxShape.rectangle}) => BoxDecoration(
+              shape: shape,
+              borderRadius: shape == BoxShape.circle ? null : BorderRadius.circular(4),
+              color: _moves ? null : colors.border,
+              gradient: _moves
+                  ? LinearGradient(colors: [colors.border, colors.surfaceSunken, colors.border], transform: _Slide(_sweep.value * 2 - 1))
+                  : null,
+            );
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 12,
+              children: [
+                if (widget.avatar) Container(width: 40, height: 40, decoration: look(shape: BoxShape.circle)),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 10,
+                      children: [
+                        for (var i = 0; i < count; i++)
+                          FractionallySizedBox(
+                            widthFactor: count > 1 && i == count - 1 ? 0.6 : 1,
+                            child: Container(height: 12, decoration: look()),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }

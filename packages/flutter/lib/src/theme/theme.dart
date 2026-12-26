@@ -171,6 +171,7 @@ class IspaTheme extends StatelessWidget {
   final Brightness? brightness;
 
   /// The texts of the components, by their key. Null keeps the text of the component.
+  /// Keep the function outside `build`: a new one at every build makes every component below build again.
   final IspaTranslate? t;
   final Widget child;
 

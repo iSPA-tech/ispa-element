@@ -21,6 +21,8 @@ class IAvatar extends StatefulWidget {
     this.child,
   });
 
+  /// A photo is decoded for the size of the avatar and not for its own. Pass a [ResizeImage] to choose the size, for example to precache or
+  /// evict the same picture.
   final ImageProvider? image;
 
   /// Who or what it shows. A screen reader says it in place of the initials.
@@ -89,6 +91,13 @@ class _IAvatarState extends State<IAvatar> {
         ),
       ),
     );
+    // Twice the avatar in the longer side, so that a photo of up to 2 by 1 still covers it. A longer one gets a little soft.
+    final pixels = (extent * 2 * (MediaQuery.maybeDevicePixelRatioOf(context) ?? 1)).ceil();
+    final image = switch (widget.image) {
+      null => null,
+      final ResizeImage own => own,
+      final photo => ResizeImage(photo, width: pixels, height: pixels, policy: ResizeImagePolicy.fit),
+    };
     final box = Container(
       width: extent,
       height: extent,
@@ -97,10 +106,10 @@ class _IAvatarState extends State<IAvatar> {
         color: colors.avatar,
         borderRadius: BorderRadius.circular(widget.shape == IAvatarShape.circle ? extent / 2 : theme.radius),
       ),
-      child: widget.image == null
+      child: image == null
           ? fallback
           : Image(
-              image: widget.image!,
+              image: image,
               width: extent,
               height: extent,
               fit: BoxFit.cover,

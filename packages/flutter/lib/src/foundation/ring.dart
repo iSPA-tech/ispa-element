@@ -35,12 +35,15 @@ class _IspaRingState extends State<IspaRing> with SingleTickerProviderStateMixin
     super.dispose();
   }
 
+  // It turns without an end, so it paints by itself and leaves the page around it alone.
   @override
-  Widget build(BuildContext context) => RotationTransition(
-    turns: _turn,
-    child: CustomPaint(
-      size: Size.square(widget.size),
-      painter: _RingPainter(widget.color ?? IconTheme.of(context).color ?? IspaTheme.of(context).colors.primaryInk),
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: RotationTransition(
+      turns: _turn,
+      child: CustomPaint(
+        size: Size.square(widget.size),
+        painter: _RingPainter(widget.color ?? IconTheme.of(context).color ?? IspaTheme.of(context).colors.primaryInk),
+      ),
     ),
   );
 }

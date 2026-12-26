@@ -63,7 +63,7 @@ WidgetsApp( // or MaterialApp, or CupertinoApp
 ```
 
 - **Theme.** The components follow the light or dark setting of the system. Pass `brightness` when the app has a switch of its own or only one theme. From a primary colour the package makes the text on it, the text in it and its soft fill, each readable on the theme.
-- **Texts.** The components speak Vietnamese in an app whose locale is Vietnamese and English in any other, and numbers and dates follow the same locale. For another language, or another wording, every text has a key, such as `ispa.input.clear`, listed in the [contracts](../contracts/components): pass `t: (key, fallback) => texts[key]`, where null keeps the text of the component.
+- **Texts.** The components speak Vietnamese in an app whose locale is Vietnamese and English in any other, and numbers and dates follow the same locale. For another language, or another wording, every text has a key, such as `ispa.input.clear`, listed in the [contracts](../contracts/components): pass `t: (key, fallback) => texts[key]`, where null keeps the text of the component. Keep that function outside `build`, as a method or a top-level function, because a new one at every build makes every component build again.
 - **Movement.** `IspaMotion.expressive` has longer movements and a selection that springs. Nothing moves when the system asks for less motion.
 
 ## Forms
