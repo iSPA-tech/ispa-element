@@ -104,6 +104,9 @@ body draws the leaves (a leaf inside a group can sort too). A cell shows the `bo
 - **Fixed columns** are sticky; a shadow shows on the edge while the table is scrolled.
 - **Empty.** `i-empty` in its simple look with 32px margins, the
   `locale.emptyText` text, or the `emptyText` slot.
+- **Loading.** While `loading` shows the spinner, the table stays in place, dimmed and `inert`: nothing in it takes a
+  click or the focus, and the focus leaves a row that had it. A page that returns the focus to a row after a reload does
+  so once `loading` is off again.
 
 Not supported (no admin page used them): column filters, `bordered`, `summary`, `title` and `footer`.
 Column elements in the slot are not supported; write `columns`.
