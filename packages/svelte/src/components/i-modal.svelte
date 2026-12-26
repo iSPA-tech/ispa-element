@@ -49,7 +49,11 @@
   $effect(() => {
     if (!dialog || open === dialog.open) return
     if (open) dialog.showModal()
-    else dialog.close()
+    else {
+      // Counted here too: the `close` event comes later, and the page may have opened the dialog again by then.
+      closes++
+      dialog.close()
+    }
   })
   async function confirm() {
     if (busy) return
@@ -77,7 +81,8 @@
     }}
     onclose={(event) => {
       closes++
-      open = false
+      // The event of an earlier close can arrive after the page has opened the dialog again.
+      open = event.currentTarget.open
       onclose?.(event)
     }}
   >

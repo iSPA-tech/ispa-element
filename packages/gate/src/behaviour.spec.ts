@@ -135,8 +135,7 @@ test.describe('svelte modal', () => {
       await expectStaysOpen(page)
     })
 
-  // Known defect, so these two are expected to fail; Playwright reports them once they pass, and then `test.fail` has to go.
-  // The `close` event of the first dialog arrives when the second one is open already, and closes it, with or without an OK that waits.
+  // The `close` event of the first dialog arrives when the second one is open already; it must not close it, with or without an OK that waits.
   for (const answered of [false, true])
     test(`svelte modal: a script closes and opens the dialog again before the close event, ${answered ? 'and the late OK fulfils' : 'no OK fulfils'}`, async ({ page }) => {
       const closedBefore = await page.evaluate(async (answered) => {
@@ -154,7 +153,6 @@ test.describe('svelte modal', () => {
       }, answered)
       expect(closedBefore, 'the close event came too early for this test').toBe(false)
       await page.waitForTimeout(150)
-      test.fail()
       expect(await dialog(page).evaluate((el: HTMLDialogElement) => el.open)).toBe(true)
     })
 })
