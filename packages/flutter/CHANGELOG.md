@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2026.12.14
 
 - `IQrCode` makes its code itself, so the package no longer depends on `qr`. It can be installed beside packages that ask for any version of `qr`.
 

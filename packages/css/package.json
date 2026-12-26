@@ -1,6 +1,6 @@
 {
   "name": "@ispa-tech/element-css",
-  "version": "2026.12.13",
+  "version": "2026.12.14",
   "description": "iSPA Element styles as plain compiled CSS with BEM class names: no Tailwind and no reset needed on the page.",
   "license": "MIT",
   "type": "module",
