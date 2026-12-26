@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:qr/qr.dart';
 
+import '../foundation/qr.dart';
 import '../theme/theme.dart';
 
 /// How much of the code may be hidden and still be read.
@@ -30,27 +30,12 @@ class IQrCode extends StatelessWidget {
   final String? label;
   final IQrColor color;
 
-  QrImage? _code() {
-    final level = switch (icon == null ? ecc : IQrEcc.h) {
-      IQrEcc.l => QrErrorCorrectLevel.L,
-      IQrEcc.m => QrErrorCorrectLevel.M,
-      IQrEcc.q => QrErrorCorrectLevel.Q,
-      IQrEcc.h => QrErrorCorrectLevel.H,
-    };
-    try {
-      return QrImage(QrCode.fromData(data: value, errorCorrectLevel: level));
-    } on Exception {
-      // The package throws for a text that no code can hold.
-      return null;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = IspaTheme.of(context);
     final colors = theme.colors;
     final texts = IspaTheme.textsOf(context);
-    final code = _code();
+    final code = IspaQr.encode(value, IspaQrLevel.values[(icon == null ? ecc : IQrEcc.h).index]);
     // The squares are always those of the light theme: a phone reads dark on light best.
     final dark = switch (color) {
       IQrColor.ink => IspaColors.light.ink,
@@ -115,7 +100,7 @@ class IQrCode extends StatelessWidget {
 class _Squares extends CustomPainter {
   const _Squares(this.code, this.color, this.value, this.ecc);
 
-  final QrImage code;
+  final IspaQr code;
   final Color color;
   final String value;
   final IQrEcc ecc;
@@ -123,10 +108,10 @@ class _Squares extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     // Four empty squares on every side.
-    final cell = size.width / (code.moduleCount + 8);
+    final cell = size.width / (code.size + 8);
     final path = Path();
-    for (var row = 0; row < code.moduleCount; row++) {
-      for (var column = 0; column < code.moduleCount; column++) {
+    for (var row = 0; row < code.size; row++) {
+      for (var column = 0; column < code.size; column++) {
         if (code.isDark(row, column)) path.addRect(Rect.fromLTWH((column + 4) * cell, (row + 4) * cell, cell, cell));
       }
     }
@@ -140,6 +125,5 @@ class _Squares extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Squares old) =>
-      old.value != value || old.color != color || old.ecc != ecc || old.code.moduleCount != code.moduleCount;
+  bool shouldRepaint(_Squares old) => old.value != value || old.color != color || old.ecc != ecc || old.code.size != code.size;
 }

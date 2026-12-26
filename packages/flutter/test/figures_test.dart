@@ -16,7 +16,7 @@ import 'package:ispa_element/src/components/i_statistic.dart';
 import 'package:ispa_element/src/components/i_steps.dart';
 import 'package:ispa_element/src/components/i_timeline.dart';
 import 'package:ispa_element/src/components/i_usage_meter.dart';
-import 'package:qr/qr.dart';
+import 'package:ispa_element/src/foundation/qr.dart';
 
 import 'harness.dart';
 
@@ -280,9 +280,9 @@ void main() {
 
   testWidgets('qr code: the painted squares are those of the text, on white with a quiet zone', (tester) async {
     const text = 'https://ispa.tech';
-    final code = QrImage(QrCode.fromData(data: text, errorCorrectLevel: QrErrorCorrectLevel.M));
+    final code = IspaQr.encode(text, IspaQrLevel.m)!;
     const cell = 5;
-    final side = (code.moduleCount + 8) * cell;
+    final side = (code.size + 8) * cell;
     for (final dark in [false, true]) {
       await pumpIspa(
         tester,
@@ -299,8 +299,8 @@ void main() {
         return image.toByteData(format: ui.ImageByteFormat.rawRgba);
       }))!;
       bool black(int x, int y) => bytes.getUint8((y * side + x) * 4) < 128;
-      for (var row = 0; row < code.moduleCount; row++) {
-        for (var column = 0; column < code.moduleCount; column++) {
+      for (var row = 0; row < code.size; row++) {
+        for (var column = 0; column < code.size; column++) {
           expect(black((column + 4) * cell + 2, (row + 4) * cell + 2), code.isDark(row, column), reason: '$row,$column');
         }
       }
