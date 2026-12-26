@@ -45,4 +45,34 @@ export const gateActions: Array<(page: Page) => Promise<void>> = [
     await bottom.getByRole('button', { name: 'Close' }).click()
     await expect(bottom).toBeHidden()
   },
+  // It slides in from the edge it is on, in both presets (with reduced motion it is there at once): held at its first moment, the panel is outside the screen. The
+  // focus goes to a control in the panel, and that must not scroll the dark area sideways.
+  async (page) => {
+    if (await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)) return
+    for (const [opener, side] of [['Edit post', 'right'], ['Navigation', 'left'], ['Activity', 'bottom']] as const) {
+      await page.getByRole('button', { name: opener }).click()
+      const drawer = dialog(page, opener)
+      await expect(drawer).toBeVisible()
+      const slide = await drawer.evaluate((el) => {
+        const slides = el.getAnimations({ subtree: true }).filter((a) => /drawer-in$/.test((a as CSSAnimation).animationName))
+        const panel = (slides[0]?.effect as KeyframeEffect | undefined)?.target
+        const at = (time: number) => {
+          slides[0]!.currentTime = time
+          const box = panel!.getBoundingClientRect()
+          return { left: box.left - innerWidth, right: box.right, top: box.top - innerHeight, opacity: getComputedStyle(panel!).opacity }
+        }
+        if (!panel) return null
+        slides[0]!.pause()
+        const start = at(0)
+        slides[0]!.finish()
+        return { start, scroll: [el.scrollLeft, el.scrollTop], count: slides.length }
+      })
+      expect(slide, opener).not.toBeNull()
+      expect(Math.abs({ right: slide!.start.left, left: slide!.start.right, bottom: slide!.start.top }[side]), opener).toBeLessThan(1)
+      expect(slide!.start.opacity).toBe('1')
+      expect(slide!.scroll).toEqual([0, 0])
+      await drawer.getByRole('button', { name: 'Close' }).click()
+      await expect(drawer).toBeHidden()
+    }
+  },
 ]

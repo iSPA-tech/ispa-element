@@ -123,14 +123,17 @@ describe('expressive floating layers', () => {
     expect(document.querySelector('dialog.i-modal')!.className).toContain('expressive:open:[animation-duration:200ms]')
   })
 
-  it('drawer slides in from its side only under the switch', async () => {
+  it('drawer slides in from its side with or without the switch', async () => {
     const open = ref(true)
     const w = mount({ components: { IDrawer }, setup: () => ({ open }), template: '<IDrawer v-model="open" title="T" placement="left"><p>Body</p></IDrawer>' }, { attachTo: document.body })
     wrappers.push(w)
     await flushPromises()
     const panel = document.querySelector<HTMLElement>('.i-drawer__panel')!
-    expect(panel.className).toContain('expressive:animate-drawer-in')
+    expect(only(panel, /^animate-/)).toEqual(['animate-drawer-in'])
     expect(panel.className).toContain('[--drawer-x:-100%]')
-    expect(only(panel, /^animate-/)).toEqual([])
+    // `overflow-hidden` can still be scrolled by the focus, which took the slide away on the right and at the bottom.
+    const root = document.querySelector('dialog.i-drawer')!
+    expect(root.classList).toContain('overflow-clip')
+    expect(root.classList).not.toContain('overflow-hidden')
   })
 })
