@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 
 const step = ref(1)
-const items = [{ title: 'Hiểu góp ý' }, { title: 'Đối chiếu dữ liệu' }, { title: 'Xác minh nguồn' }, { title: 'Soạn và áp dụng' }, { title: 'Đóng góp ý' }]
+const items = [{ title: 'Read the feedback' }, { title: 'Check the data' }, { title: 'Verify the sources' }, { title: 'Write and apply' }, { title: 'Close the feedback' }]
 const detailed = [
   { title: 'Draft', description: 'Write the text' },
   { title: 'Review', subTitle: '2 days', description: 'A second pair of eyes' },

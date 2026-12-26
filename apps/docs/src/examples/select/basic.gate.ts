@@ -32,11 +32,11 @@ export const gateActions = [
     await expect(field.locator('[data-part="arrow"]')).toBeHidden()
     await field.locator('[data-part="clear"]').click()
     await expect(page.getByTestId('status-value')).toHaveText('Status:')
-    await expect(field.locator('[data-part="placeholder"]')).toHaveText('Trạng thái')
+    await expect(field.locator('[data-part="placeholder"]')).toHaveText('Status')
   },
   async (page: Page) => {
     const city = page.getByTestId('city')
-    await city.fill('sài')
+    await city.fill('são')
     await expect(page.getByRole('option')).toHaveCount(1)
     await page.keyboard.press('Enter')
     await expect(page.getByTestId('city-value')).toHaveText('City: 4')
@@ -57,9 +57,9 @@ export const gateActions = [
     await keywords.fill('giáo xứ')
     await page.keyboard.press('Enter')
     await keywords.pressSequentially('lễ,')
-    await expect(page.getByTestId('keywords-value')).toHaveText('Keywords: tin tức | giáo xứ | lễ')
+    await expect(page.getByTestId('keywords-value')).toHaveText('Keywords: news | giáo xứ | lễ')
     await page.keyboard.press('Backspace')
-    await expect(page.getByTestId('keywords-value')).toHaveText('Keywords: tin tức | giáo xứ')
+    await expect(page.getByTestId('keywords-value')).toHaveText('Keywords: news | giáo xứ')
     await page.keyboard.press('Escape')
   },
   // Footprint: a select is as tall as the input and the button of the same size.

@@ -4,12 +4,12 @@ import { expect, type Page } from '@playwright/test'
 export const gateActions = [
   async (page: Page) => {
     const name = page.getByTestId('name')
-    await name.fill('ngu')
+    await name.fill('ann')
     await expect(page.getByRole('option')).toHaveCount(2)
     await page.keyboard.press('ArrowDown')
     await page.keyboard.press('ArrowDown')
     await page.keyboard.press('Enter')
-    await expect(page.getByTestId('name-value')).toHaveText('Name: Nguyễn Thị Bình')
+    await expect(page.getByTestId('name-value')).toHaveText('Name: Anna Clark')
     await expect(page.getByRole('listbox')).toHaveCount(0)
   },
   async (page: Page) => {

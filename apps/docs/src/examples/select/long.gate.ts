@@ -6,7 +6,7 @@ export const gateActions = [
     const parish = page.getByTestId('parish')
     await parish.click()
     // Opens at the chosen option, with only a window of rows rendered.
-    await expect(page.getByRole('option', { name: 'Giáo xứ 1200' })).toBeVisible()
+    await expect(page.getByRole('option', { name: 'Parish 1200' })).toBeVisible()
     expect(await page.getByRole('option').count()).toBeLessThanOrEqual(40)
     // The scroll height stands for every row: 2,000 rows of 32px plus the padding of the list.
     expect(await page.getByRole('listbox').evaluate((el) => el.scrollHeight)).toBe(2000 * 32 + 8)
@@ -24,7 +24,7 @@ export const gateActions = [
     const parish = page.getByTestId('parish')
     await parish.press('ArrowDown')
     await page.keyboard.press('End')
-    await expect(page.getByRole('option', { name: 'Giáo xứ 2000' })).toBeVisible()
+    await expect(page.getByRole('option', { name: 'Parish 2000' })).toBeVisible()
     await page.keyboard.press('Enter')
     await expect(page.getByTestId('parish-value')).toHaveText('Parish: 2000')
   },

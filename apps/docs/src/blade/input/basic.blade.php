@@ -1,7 +1,7 @@
 <div class="max-w-xl space-y-6 p-6" x-data="{ searched: '' }">
     <section class="space-y-2" aria-labelledby="input-basic">
         <h2 id="input-basic" class="text-sm font-semibold">Text, with clear and count</h2>
-        <x-ispa::input name="name" value="Nguyễn Văn An" aria-label="Full name" allow-clear show-count :maxlength="60" data-testid="name" />
+        <x-ispa::input name="name" value="Amelia Carter" aria-label="Full name" allow-clear show-count :maxlength="60" data-testid="name" />
         <x-ispa::input type="email" name="email" placeholder="name@example.com" aria-label="Email" autocomplete="off" />
     </section>
 
@@ -14,8 +14,8 @@
 
     <section class="space-y-2" aria-labelledby="input-addons">
         <h2 id="input-addons" class="text-sm font-semibold">Prefix, suffix and addons</h2>
-        <x-ispa::input name="site" value="truongmoi" addon-before="https://" addon-after=".vn" aria-label="Site address" />
-        <x-ispa::input name="bio" value="Xin chào 👋" aria-label="Short bio" show-count>
+        <x-ispa::input name="site" value="newschool" addon-before="https://" addon-after=".org" aria-label="Site address" />
+        <x-ispa::input name="bio" value="Hi there 👋" aria-label="Short bio" show-count>
             <x-slot:prefix><x-ispa::icon icon="account-group" :size="16" aria-hidden="true" /></x-slot:prefix>
             <x-slot:suffix><span class="text-xs">optional</span></x-slot:suffix>
         </x-ispa::input>

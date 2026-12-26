@@ -22,7 +22,7 @@ export default function InputBasic() {
     <div className="max-w-xl space-y-6 p-6">
       <section className="space-y-2" aria-labelledby="input-basic">
         <h2 id="input-basic" className="text-sm font-semibold">Text, with clear and count</h2>
-        <IInput defaultValue="Nguyễn Văn An" aria-label="Full name" allowClear showCount maxLength={60} data-testid="name" />
+        <IInput defaultValue="Amelia Carter" aria-label="Full name" allowClear showCount maxLength={60} data-testid="name" />
         <IInput type="email" placeholder="name@example.com" aria-label="Email" autoComplete="off" />
       </section>
 
@@ -36,9 +36,9 @@ export default function InputBasic() {
       <section className="space-y-2" aria-labelledby="input-addons">
         <h2 id="input-addons" className="text-sm font-semibold">Prefix, suffix and addons</h2>
         <Target>
-          <IInput defaultValue="truongmoi" addonBefore="https://" addonAfter=".vn" aria-label="Site address" />
+          <IInput defaultValue="newschool" addonBefore="https://" addonAfter=".org" aria-label="Site address" />
         </Target>
-        <IInput defaultValue="Xin chào 👋" aria-label="Short bio" showCount prefix={people} suffix={<span className="text-xs">optional</span>} />
+        <IInput defaultValue="Hi there 👋" aria-label="Short bio" showCount prefix={people} suffix={<span className="text-xs">optional</span>} />
       </section>
 
       <section className="space-y-2" aria-labelledby="input-states">

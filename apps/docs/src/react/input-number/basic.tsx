@@ -22,7 +22,7 @@ export default function InputNumberBasic() {
       <section className="space-y-2" aria-labelledby="number-format">
         <h2 id="number-format" className="text-sm font-semibold">Precision, formatter and addon</h2>
         <IInputNumber value={ratio} onChange={setRatio} min={0} max={1} step={0.05} precision={2} aria-label="Ratio" data-testid="ratio" />
-        <IInputNumber value={price} onChange={setPrice} min={0} step={1000} formatter={money} parser={digits} addonAfter="đ" className="w-48" aria-label="Price" />
+        <IInputNumber value={price} onChange={setPrice} min={0} step={1000} formatter={money} parser={digits} addonAfter="USD" className="w-48" aria-label="Price" />
         <IInputNumber value={weight} onChange={setWeight} addonAfter="kg" className="w-36" aria-label="Weight" />
       </section>
 

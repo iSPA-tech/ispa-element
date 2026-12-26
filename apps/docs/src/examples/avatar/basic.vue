@@ -22,7 +22,7 @@ const broken = 'data:image/png;base64,AAAA'
     <section class="space-y-2" aria-labelledby="av-fallback">
       <h2 id="av-fallback" class="text-sm font-semibold">Without a picture, or when it fails</h2>
       <div class="flex items-center gap-3" data-testid="fallbacks">
-        <i-avatar alt="Minh Vương">MV</i-avatar>
+        <i-avatar alt="Minh Vuong">MV</i-avatar>
         <i-avatar :src="broken" alt="Broken picture">BP</i-avatar>
         <i-avatar />
         <i-avatar shape="square" :size="48">SQ</i-avatar>

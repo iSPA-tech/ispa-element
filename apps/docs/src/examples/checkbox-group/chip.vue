@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
-const topics = ['Tin tức', 'Mẹo hay', 'Ưu đãi', 'Sự kiện', 'Tuyển dụng']
-const chosen = ref(['Mẹo hay'])
-const pair = ref(['Tin tức'])
+const topics = ['News', 'Tips', 'Offers', 'Events', 'Jobs']
+const chosen = ref(['Tips'])
+const pair = ref(['News'])
 </script>
 
 <template>

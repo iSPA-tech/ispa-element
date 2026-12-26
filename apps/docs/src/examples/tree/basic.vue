@@ -11,14 +11,14 @@ const checked = ref<string[]>([])
 
 // Provinces load their districts when they are opened, after a short wait.
 const provinces = ref<Array<Record<string, unknown>>>([
-  { uuid: 'p1', name: 'Hà Nội', type: 'province' },
-  { uuid: 'p2', name: 'Đà Nẵng', type: 'province' },
+  { uuid: 'p1', name: 'Hanoi', type: 'province' },
+  { uuid: 'p2', name: 'Da Nang', type: 'province' },
 ])
 const loadCalls = ref(0)
 async function load(node: { dataRef: { uuid: string; children?: unknown[] } }) {
   loadCalls.value++
   await new Promise((r) => setTimeout(r, 400))
-  node.dataRef.children = [{ uuid: `${node.dataRef.uuid}-1`, name: 'Quận 1', isLeaf: true }, { uuid: `${node.dataRef.uuid}-2`, name: 'Quận 2', isLeaf: true }]
+  node.dataRef.children = [{ uuid: `${node.dataRef.uuid}-1`, name: 'District 1', isLeaf: true }, { uuid: `${node.dataRef.uuid}-2`, name: 'District 2', isLeaf: true }]
   provinces.value = [...provinces.value]
 }
 </script>

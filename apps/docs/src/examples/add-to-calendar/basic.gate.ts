@@ -29,7 +29,7 @@ export const gateActions: Array<(page: Page) => Promise<void>> = [
     await expect(google).toHaveAttribute('target', '_blank')
     await expect(google).toHaveAttribute('rel', 'noopener')
     await expect(links(page).nth(1)).toHaveAttribute('href', /startdt=2026-12-24T16%3A30%3A00Z/)
-    await expect(links(page).nth(2)).toHaveAttribute('download', 'giang-sinh.ics')
+    await expect(links(page).nth(2)).toHaveAttribute('download', 'christmas-mass.ics')
     await expect(links(page).nth(2)).toHaveAttribute('href', /^data:text\/calendar;charset=utf-8,BEGIN%3AVCALENDAR%0D%0A/)
     // Axe is clean with the menu open, in the light and in the dark theme.
     expect(await axeViolations(page)).toEqual([])

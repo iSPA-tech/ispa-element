@@ -6,9 +6,9 @@ export const gateActions: Array<(page: Page) => Promise<void>> = [
     await page.setViewportSize({ width: 1280, height: 800 })
     const full = page.getByTestId('full')
     await expect(full.locator('[data-part="qr"]')).toBeVisible()
-    await expect(full.getByRole('group', { name: 'Download Sổ Tay Công Giáo' })).toBeVisible()
-    await expect(full.getByRole('link', { name: 'Download on the App Store, Sổ Tay Công Giáo' })).toBeVisible()
-    await expect(full.getByRole('link', { name: 'Get it on Google Play, Sổ Tay Công Giáo' })).toBeVisible()
+    await expect(full.getByRole('group', { name: 'Download Parish Companion' })).toBeVisible()
+    await expect(full.getByRole('link', { name: 'Download on the App Store, Parish Companion' })).toBeVisible()
+    await expect(full.getByRole('link', { name: 'Get it on Google Play, Parish Companion' })).toBeVisible()
     await expect(page.getByTestId('android-only').getByRole('link')).toHaveCount(1)
     await expect(page.getByTestId('badge').getByText('Badge from the site')).toBeVisible()
   },

@@ -1,9 +1,9 @@
 @php
     $dayOptions = [
-        ['label' => 'Thứ hai', 'value' => 'mon'],
-        ['label' => 'Thứ ba', 'value' => 'tue'],
-        ['label' => 'Thứ tư', 'value' => 'wed'],
-        ['label' => 'Chủ nhật', 'value' => 'sun', 'disabled' => true],
+        ['label' => 'Monday', 'value' => 'mon'],
+        ['label' => 'Tuesday', 'value' => 'tue'],
+        ['label' => 'Wednesday', 'value' => 'wed'],
+        ['label' => 'Sunday', 'value' => 'sun', 'disabled' => true],
     ];
 @endphp
 {{--

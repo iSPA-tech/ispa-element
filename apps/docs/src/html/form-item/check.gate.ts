@@ -23,13 +23,13 @@ export const gateActions = [
     await page.getByLabel('Email').fill('lan@example.com')
     await expect(page.locator('#check-mail-help')).toHaveText('')
     await page.getByRole('combobox', { name: 'City' }).click()
-    await page.getByRole('option', { name: 'Huế' }).click()
+    await page.getByRole('option', { name: 'Paris' }).click()
     await expect(page.locator('#check-city-help')).toHaveText('')
     await page.getByText('Yearly').click()
     await expect(page.locator('#plan-help')).toHaveText('')
     await expect(page.getByRole('radio', { name: 'Monthly' })).not.toHaveAttribute('aria-invalid')
     await page.getByRole('button', { name: 'Send' }).click()
-    await expect(page.getByTestId('sent')).toHaveText('Sent: Lan | lan@example.com | hue | year |')
+    await expect(page.getByTestId('sent')).toHaveText('Sent: Lan | lan@example.com | paris | year |')
   },
   async (page: Page) => {
     await page.getByLabel('Name').fill('')

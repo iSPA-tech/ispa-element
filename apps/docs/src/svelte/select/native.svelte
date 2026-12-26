@@ -2,10 +2,10 @@
   import { IButton, IInput, ISelect } from '@ispa-tech/element-svelte'
 
   const statuses = [
-    { value: 'draft', label: 'Bản nháp' },
-    { value: 'review', label: 'Chờ duyệt' },
-    { value: 'published', label: 'Đã đăng' },
-    { value: 'archived', label: 'Lưu trữ', disabled: true },
+    { value: 'draft', label: 'Draft' },
+    { value: 'review', label: 'In review' },
+    { value: 'published', label: 'Published' },
+    { value: 'archived', label: 'Archived', disabled: true },
   ]
   const sizes = ['xs', 'sm', 'base', 'md', 'lg']
 </script>

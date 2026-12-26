@@ -13,10 +13,10 @@ const views = [
   { label: 'List', value: 'list' },
   { label: 'Board', value: 'board' },
 ]
-// Vietnamese runs longer than English: the indicator is measured, so any label length works.
+// The indicator is measured, so labels of any length work.
 const cycles = [
-  { label: 'Theo tháng', value: 'monthly' },
-  { label: 'Theo năm (tiết kiệm 20%)', value: 'yearly' },
+  { label: 'Monthly', value: 'monthly' },
+  { label: 'Yearly (save 20%)', value: 'yearly' },
 ]
 
 export default function SegmentedBasic() {
@@ -38,7 +38,7 @@ export default function SegmentedBasic() {
 
       <section className="space-y-2" aria-labelledby="segmented-long">
         <h2 id="segmented-long" className="text-sm font-semibold">Long labels</h2>
-        <ISegmented value={cycle} onChange={setCycle} options={cycles} aria-label="Chu kỳ thanh toán" />
+        <ISegmented value={cycle} onChange={setCycle} options={cycles} aria-label="Billing cycle" />
       </section>
     </div>
   )

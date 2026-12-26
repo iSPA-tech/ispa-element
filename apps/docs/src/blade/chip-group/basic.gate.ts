@@ -11,19 +11,19 @@ export const gateActions: Array<(page: Page) => Promise<void>> = [
       return route.fulfill({ status: 200, contentType: 'text/html', body: '<p>ok</p>' })
     })
     await plain.goto(page.url())
-    await plain.getByText('Đài Đức Mẹ').click()
-    await plain.getByText('Tên A-Z').click()
-    await plain.getByRole('button', { name: 'Lọc' }).click()
+    await plain.getByText('Shrine').click()
+    await plain.getByText('Name A-Z').click()
+    await plain.getByRole('button', { name: 'Filter' }).click()
     await expect.poll(() => sent).toBe('?type%5B%5D=church&type%5B%5D=shrine&sort=name')
     await bare.close()
   },
   async (page) => {
-    await page.getByText('Đài Đức Mẹ').click()
+    await page.getByText('Shrine').click()
     const query = await page.locator('form').evaluate((form) => new URLSearchParams(new FormData(form as HTMLFormElement) as unknown as Record<string, string>).toString())
     expect(query).toBe('type%5B%5D=church&type%5B%5D=shrine&sort=near')
-    await expect(page.getByText('Đài Đức Mẹ').locator('xpath=ancestor::label').locator('[data-part="tick"]')).toBeVisible()
-    await expect(page.getByText('Nhà nguyện').locator('xpath=ancestor::label').locator('[data-part="tick"]')).toBeHidden()
-    await expect(page.getByRole('checkbox', { name: 'Nhà thờ chính tòa' })).toBeDisabled()
+    await expect(page.getByText('Shrine').locator('xpath=ancestor::label').locator('[data-part="tick"]')).toBeVisible()
+    await expect(page.getByText('Chapel').locator('xpath=ancestor::label').locator('[data-part="tick"]')).toBeHidden()
+    await expect(page.getByRole('checkbox', { name: 'Cathedral' })).toBeDisabled()
   },
   async (page) => {
     await page.setViewportSize({ width: 375, height: 800 })

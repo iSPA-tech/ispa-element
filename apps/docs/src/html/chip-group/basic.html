@@ -1,13 +1,13 @@
 <div class="max-w-xl space-y-6 p-6">
   <form method="get" action="/search" class="space-y-4" onsubmit="return false">
     <fieldset class="ispa-chip-group ispa-chip-group--base ispa-chip-group--wrap" data-gate-target>
-      <legend class="ispa-chip-group__legend">Loại địa điểm</legend>
+      <legend class="ispa-chip-group__legend">Type of place</legend>
       <div class="ispa-chip-group__list ispa-chip-group__list--base ispa-chip-group__list--wrap">
         <label class="ispa-chip-group-item ispa-chip-group-item--base">
           <input type="checkbox" class="ispa-chip-group-item__input" name="type[]" value="church" checked>
           <span class="ispa-chip-group-item__face ispa-chip-group-item__face--base">
             <svg class="ispa-chip-group-item__tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
-            <span class="ispa-chip-group-item__label">Nhà thờ</span>
+            <span class="ispa-chip-group-item__label">Church</span>
             <span class="ispa-chip-group-item__count">(12)</span>
           </span>
         </label>
@@ -15,7 +15,7 @@
           <input type="checkbox" class="ispa-chip-group-item__input" name="type[]" value="shrine">
           <span class="ispa-chip-group-item__face ispa-chip-group-item__face--base">
             <svg class="ispa-chip-group-item__tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
-            <span class="ispa-chip-group-item__label">Đài Đức Mẹ</span>
+            <span class="ispa-chip-group-item__label">Shrine</span>
             <span class="ispa-chip-group-item__count">(4)</span>
           </span>
         </label>
@@ -23,110 +23,110 @@
           <input type="checkbox" class="ispa-chip-group-item__input" name="type[]" value="chapel">
           <span class="ispa-chip-group-item__face ispa-chip-group-item__face--base">
             <svg class="ispa-chip-group-item__tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
-            <span class="ispa-chip-group-item__label">Nhà nguyện</span>
+            <span class="ispa-chip-group-item__label">Chapel</span>
           </span>
         </label>
         <label class="ispa-chip-group-item ispa-chip-group-item--base">
           <input type="checkbox" class="ispa-chip-group-item__input" name="type[]" value="cathedral" disabled>
           <span class="ispa-chip-group-item__face ispa-chip-group-item__face--base">
             <svg class="ispa-chip-group-item__tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
-            <span class="ispa-chip-group-item__label">Nhà thờ chính tòa</span>
+            <span class="ispa-chip-group-item__label">Cathedral</span>
           </span>
         </label>
       </div>
     </fieldset>
     <fieldset class="ispa-chip-group ispa-chip-group--sm ispa-chip-group--wrap" data-gate-target>
-      <legend class="ispa-chip-group__legend">Sắp xếp</legend>
+      <legend class="ispa-chip-group__legend">Sort by</legend>
       <div class="ispa-chip-group__list ispa-chip-group__list--sm ispa-chip-group__list--wrap">
         <label class="ispa-chip-group-item ispa-chip-group-item--sm">
           <input type="radio" class="ispa-chip-group-item__input" name="sort" value="near" checked>
           <span class="ispa-chip-group-item__face ispa-chip-group-item__face--sm">
             <svg class="ispa-chip-group-item__tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
-            <span class="ispa-chip-group-item__label">Gần tôi</span>
+            <span class="ispa-chip-group-item__label">Near me</span>
           </span>
         </label>
         <label class="ispa-chip-group-item ispa-chip-group-item--sm">
           <input type="radio" class="ispa-chip-group-item__input" name="sort" value="name">
           <span class="ispa-chip-group-item__face ispa-chip-group-item__face--sm">
             <svg class="ispa-chip-group-item__tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
-            <span class="ispa-chip-group-item__label">Tên A-Z</span>
+            <span class="ispa-chip-group-item__label">Name A-Z</span>
           </span>
         </label>
       </div>
     </fieldset>
-    <button type="submit" class="min-h-11 rounded-md bg-primary px-4 text-sm text-on-primary">Lọc</button>
+    <button type="submit" class="min-h-11 rounded-md bg-primary px-4 text-sm text-on-primary">Filter</button>
   </form>
   <fieldset class="ispa-chip-group ispa-chip-group--base ispa-chip-group--scroll ispa-chip-group--label-hidden" data-gate-target>
-    <legend class="ispa-chip-group__legend ispa-chip-group__legend--label-hidden">Giáo hạt</legend>
+    <legend class="ispa-chip-group__legend ispa-chip-group__legend--label-hidden">Deanery</legend>
     <div class="ispa-chip-group__list ispa-chip-group__list--base ispa-chip-group__list--scroll">
       <label class="ispa-chip-group-item ispa-chip-group-item--base">
         <input type="radio" class="ispa-chip-group-item__input" name="deanery" value="0" checked>
         <span class="ispa-chip-group-item__face ispa-chip-group-item__face--base">
           <svg class="ispa-chip-group-item__tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
-          <span class="ispa-chip-group-item__label">Giáo hạt 1</span>
+          <span class="ispa-chip-group-item__label">Deanery 1</span>
         </span>
       </label>
       <label class="ispa-chip-group-item ispa-chip-group-item--base">
         <input type="radio" class="ispa-chip-group-item__input" name="deanery" value="1">
         <span class="ispa-chip-group-item__face ispa-chip-group-item__face--base">
           <svg class="ispa-chip-group-item__tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
-          <span class="ispa-chip-group-item__label">Giáo hạt 2</span>
+          <span class="ispa-chip-group-item__label">Deanery 2</span>
         </span>
       </label>
       <label class="ispa-chip-group-item ispa-chip-group-item--base">
         <input type="radio" class="ispa-chip-group-item__input" name="deanery" value="2">
         <span class="ispa-chip-group-item__face ispa-chip-group-item__face--base">
           <svg class="ispa-chip-group-item__tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
-          <span class="ispa-chip-group-item__label">Giáo hạt 3</span>
+          <span class="ispa-chip-group-item__label">Deanery 3</span>
         </span>
       </label>
       <label class="ispa-chip-group-item ispa-chip-group-item--base">
         <input type="radio" class="ispa-chip-group-item__input" name="deanery" value="3">
         <span class="ispa-chip-group-item__face ispa-chip-group-item__face--base">
           <svg class="ispa-chip-group-item__tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
-          <span class="ispa-chip-group-item__label">Giáo hạt 4</span>
+          <span class="ispa-chip-group-item__label">Deanery 4</span>
         </span>
       </label>
       <label class="ispa-chip-group-item ispa-chip-group-item--base">
         <input type="radio" class="ispa-chip-group-item__input" name="deanery" value="4">
         <span class="ispa-chip-group-item__face ispa-chip-group-item__face--base">
           <svg class="ispa-chip-group-item__tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
-          <span class="ispa-chip-group-item__label">Giáo hạt 5</span>
+          <span class="ispa-chip-group-item__label">Deanery 5</span>
         </span>
       </label>
       <label class="ispa-chip-group-item ispa-chip-group-item--base">
         <input type="radio" class="ispa-chip-group-item__input" name="deanery" value="5">
         <span class="ispa-chip-group-item__face ispa-chip-group-item__face--base">
           <svg class="ispa-chip-group-item__tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
-          <span class="ispa-chip-group-item__label">Giáo hạt 6</span>
+          <span class="ispa-chip-group-item__label">Deanery 6</span>
         </span>
       </label>
       <label class="ispa-chip-group-item ispa-chip-group-item--base">
         <input type="radio" class="ispa-chip-group-item__input" name="deanery" value="6">
         <span class="ispa-chip-group-item__face ispa-chip-group-item__face--base">
           <svg class="ispa-chip-group-item__tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
-          <span class="ispa-chip-group-item__label">Giáo hạt 7</span>
+          <span class="ispa-chip-group-item__label">Deanery 7</span>
         </span>
       </label>
       <label class="ispa-chip-group-item ispa-chip-group-item--base">
         <input type="radio" class="ispa-chip-group-item__input" name="deanery" value="7">
         <span class="ispa-chip-group-item__face ispa-chip-group-item__face--base">
           <svg class="ispa-chip-group-item__tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
-          <span class="ispa-chip-group-item__label">Giáo hạt 8</span>
+          <span class="ispa-chip-group-item__label">Deanery 8</span>
         </span>
       </label>
       <label class="ispa-chip-group-item ispa-chip-group-item--base">
         <input type="radio" class="ispa-chip-group-item__input" name="deanery" value="8">
         <span class="ispa-chip-group-item__face ispa-chip-group-item__face--base">
           <svg class="ispa-chip-group-item__tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
-          <span class="ispa-chip-group-item__label">Giáo hạt 9</span>
+          <span class="ispa-chip-group-item__label">Deanery 9</span>
         </span>
       </label>
       <label class="ispa-chip-group-item ispa-chip-group-item--base">
         <input type="radio" class="ispa-chip-group-item__input" name="deanery" value="9">
         <span class="ispa-chip-group-item__face ispa-chip-group-item__face--base">
           <svg class="ispa-chip-group-item__tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
-          <span class="ispa-chip-group-item__label">Giáo hạt 10</span>
+          <span class="ispa-chip-group-item__label">Deanery 10</span>
         </span>
       </label>
     </div>

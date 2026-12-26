@@ -1,13 +1,13 @@
 <div class="max-w-xl space-y-6 p-6">
     <section class="space-y-2" aria-labelledby="textarea-rows">
         <h2 id="textarea-rows" class="text-sm font-semibold">Rows</h2>
-        <x-ispa::textarea name="note" value="Ghi chú cho biên tập viên." :rows="3" aria-label="Note" />
+        <x-ispa::textarea name="note" value="A note for the editor." :rows="3" aria-label="Note" />
         <x-ispa::textarea value="One row is as tall as an input" :rows="1" aria-label="One row" data-testid="one-row" />
     </section>
 
     <section class="space-y-2" aria-labelledby="textarea-auto">
         <h2 id="textarea-auto" class="text-sm font-semibold">Grows with the text, two to five rows</h2>
-        <x-ispa::textarea name="description" value="Dòng một" :auto-size="['minRows' => 2, 'maxRows' => 5]" aria-label="Description" data-testid="grows" />
+        <x-ispa::textarea name="description" value="Line one" :auto-size="['minRows' => 2, 'maxRows' => 5]" aria-label="Description" data-testid="grows" />
     </section>
 
     <section class="space-y-2" aria-labelledby="textarea-count">

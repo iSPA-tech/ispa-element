@@ -1,5 +1,5 @@
 @php
-    $messages = ['Giao hàng miễn phí trong tuần này', 'Bộ sưu tập mới đã có tại cửa hàng', 'Đặt lịch hẹn để được tư vấn riêng'];
+    $messages = ['Free delivery all week', 'The new collection is in store', 'Book a visit for personal advice'];
 @endphp
 {{-- The fast demo starts only when asked, so the page is still while it is looked at. The first banner turns over once a minute. --}}
 <div class="min-h-80 max-w-xl space-y-4 p-6 pt-20" x-data="{ started: false }">

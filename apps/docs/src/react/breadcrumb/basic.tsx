@@ -3,9 +3,9 @@ import { IBreadcrumb } from '@ispa-tech/element-react'
 
 const trail = [
   { label: 'Home', href: '/' },
-  { label: 'Đào tạo', href: '/dao-tao' },
-  { label: 'Khóa học nền tảng', href: '/dao-tao/nen-tang' },
-  { label: 'Bài 1: A long lesson title that must be cut with an ellipsis instead of pushing the page sideways' },
+  { label: 'Training', href: '/training' },
+  { label: 'Foundation course', href: '/training/foundation' },
+  { label: 'Lesson 1: A long lesson title that must be cut with an ellipsis instead of pushing the page sideways' },
 ]
 
 export default function BreadcrumbBasic() {
@@ -13,7 +13,7 @@ export default function BreadcrumbBasic() {
     <div className="grid max-w-3xl gap-6 p-6">
       <IBreadcrumb data-gate-target items={trail} />
       <IBreadcrumb data-gate-target items={trail} separator="slash" />
-      <IBreadcrumb items={trail} label="Đường dẫn trang" />
+      <IBreadcrumb items={trail} label="You are here" />
     </div>
   )
 }

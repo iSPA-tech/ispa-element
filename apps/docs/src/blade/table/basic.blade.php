@@ -1,10 +1,10 @@
 @php
     use Illuminate\Support\HtmlString;
 
-    $deaneries = ['Phú Cam', 'Thuận Hóa', 'Kim Long', 'Vỹ Dạ'];
+    $deaneries = ['Northgate', 'Riverside', 'Eastside', 'Westfield'];
     $all = array_map(fn (int $i) => [
         'uuid' => 'p'.$i,
-        'name' => 'Giáo xứ '.$i,
+        'name' => 'Parish '.$i,
         'deanery' => $deaneries[($i - 1) % 4],
         'members' => 120 + ((($i - 1) * 37) % 400),
         'status' => ($i - 1) % 5 === 0 ? 'draft' : 'active',

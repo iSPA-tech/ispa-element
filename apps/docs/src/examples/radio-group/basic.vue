@@ -3,9 +3,9 @@ import { ref } from 'vue'
 
 const status = ref('draft')
 const statuses = [
-  { label: 'Bản nháp', value: 'draft' },
-  { label: 'Chờ duyệt', value: 'review', disabled: true },
-  { label: 'Đã đăng', value: 'published' },
+  { label: 'Draft', value: 'draft' },
+  { label: 'In review', value: 'review', disabled: true },
+  { label: 'Published', value: 'published' },
 ]
 const view = ref('list')
 const range = ref(7)

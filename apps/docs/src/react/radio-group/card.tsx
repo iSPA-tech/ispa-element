@@ -5,9 +5,9 @@ import { IRadioGroup } from '@ispa-tech/element-react'
 import { useState } from 'react'
 
 const plans = [
-  { label: 'Khởi đầu', value: 'starter', description: 'Một website, hỗ trợ qua email.', extra: '99.000đ' },
-  { label: 'Chuyên nghiệp', value: 'pro', description: 'Nhiều website và đội nhóm cùng làm việc.', extra: '299.000đ' },
-  { label: 'Đại lý', value: 'agency', description: 'Đang tạm ngừng nhận đăng ký.', extra: '899.000đ', disabled: true },
+  { label: 'Starter', value: 'starter', description: 'One website, support by email.', extra: '$9' },
+  { label: 'Professional', value: 'pro', description: 'Several websites and a whole team.', extra: '$29' },
+  { label: 'Agency', value: 'agency', description: 'Closed to new customers for now.', extra: '$89', disabled: true },
 ]
 
 export default function RadioGroupCard() {

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { IButton, ISteps } from '@ispa-tech/element-svelte'
 
-  const wide = ['Hiểu góp ý', 'Đối chiếu dữ liệu', 'Xác minh nguồn', 'Soạn và áp dụng', 'Đóng góp ý'].map((title) => ({ title }))
+  const wide = ['Read the feedback', 'Check the data', 'Verify the sources', 'Write and apply', 'Close the feedback'].map((title) => ({ title }))
   const release = [
     { title: 'Draft', description: 'Write the text' },
     { title: 'Review', subTitle: '2 days', description: 'A second pair of eyes' },

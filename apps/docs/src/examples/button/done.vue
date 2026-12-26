@@ -9,9 +9,9 @@ const saved = ref(false)
     <section class="space-y-2" aria-labelledby="done-states">
       <h2 id="done-states" class="text-sm font-semibold">Idle, loading and done are the same width</h2>
       <div class="flex flex-wrap items-center gap-3" data-testid="states">
-        <i-button variant="primary" :done="false" data-state-name="idle">Lưu thay đổi</i-button>
-        <i-button variant="primary" :done="false" loading data-state-name="loading">Lưu thay đổi</i-button>
-        <i-button variant="primary" done data-state-name="done">Lưu thay đổi</i-button>
+        <i-button variant="primary" :done="false" data-state-name="idle">Save changes</i-button>
+        <i-button variant="primary" :done="false" loading data-state-name="loading">Save changes</i-button>
+        <i-button variant="primary" done data-state-name="done">Save changes</i-button>
       </div>
     </section>
 
@@ -30,7 +30,7 @@ const saved = ref(false)
 
     <section class="space-y-2" aria-labelledby="done-flash">
       <h2 id="done-flash" class="text-sm font-semibold">A flash of confirmation</h2>
-      <i-button v-model:done="saved" variant="primary" :done-for="1500" data-testid="flash" @click="saved = true">Lưu</i-button>
+      <i-button v-model:done="saved" variant="primary" :done-for="1500" data-testid="flash" @click="saved = true">Save</i-button>
     </section>
   </div>
 </template>

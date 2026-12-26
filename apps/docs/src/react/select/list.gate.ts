@@ -8,7 +8,7 @@ export const gateActions = [
   async (page: Page) => {
     const status = page.getByTestId('status')
     await expect(status).toHaveAccessibleName('Status')
-    await expect(status).toHaveAccessibleDescription('Chờ duyệt')
+    await expect(status).toHaveAccessibleDescription('In review')
     await status.focus()
     await page.keyboard.press('ArrowDown')
     await expect(status).toHaveAttribute('aria-expanded', 'true')
@@ -30,11 +30,11 @@ export const gateActions = [
     await root(page, 'status').hover()
     await clear.click()
     await expect(page.getByTestId('status-value')).toHaveText('Status:')
-    await expect(root(page, 'status').locator('[data-part="value"]')).toHaveText('Trạng thái')
+    await expect(root(page, 'status').locator('[data-part="value"]')).toHaveText('Status')
   },
   async (page: Page) => {
     const city = page.getByTestId('city')
-    await city.fill('sai')
+    await city.fill('sao')
     await expect(page.getByRole('option')).toHaveCount(1)
     await page.keyboard.press('Enter')
     await expect(page.getByTestId('city-value')).toHaveText('City: 4')
@@ -48,13 +48,13 @@ export const gateActions = [
   },
   async (page: Page) => {
     await page.getByTestId('days').click()
-    await page.getByRole('option', { name: 'Thứ tư' }).click()
+    await page.getByRole('option', { name: 'Wednesday' }).click()
     await expect(page.getByTestId('days-value')).toHaveText('Days: mon, wed')
     await expect(page.getByRole('listbox')).toBeVisible()
     await page.keyboard.press('Backspace')
     await expect(page.getByTestId('days-value')).toHaveText('Days: mon')
     await page.keyboard.press('Escape')
-    await root(page, 'days').getByRole('button', { name: 'Remove Thứ hai' }).click()
+    await root(page, 'days').getByRole('button', { name: 'Remove Monday' }).click()
     await expect(page.getByTestId('days-value')).toHaveText('Days:')
   },
   async (page: Page) => {

@@ -7,8 +7,8 @@
         ['label' => 'Year', 'value' => 'year'],
     ];
     $views = [['label' => 'List', 'value' => 'list'], ['label' => 'Board', 'value' => 'board']];
-    // Vietnamese runs longer than English: the indicator is measured, so any label length works.
-    $cycles = [['label' => 'Theo tháng', 'value' => 'monthly'], ['label' => 'Theo năm (tiết kiệm 20%)', 'value' => 'yearly']];
+    // The indicator is measured, so labels of any length work.
+    $cycles = [['label' => 'Monthly', 'value' => 'monthly'], ['label' => 'Yearly (save 20%)', 'value' => 'yearly']];
 @endphp
 <div class="space-y-6 p-6" x-data="{ period: 'week', view: 'list' }">
     <section class="space-y-2" aria-labelledby="segmented-period">
@@ -24,6 +24,6 @@
 
     <section class="space-y-2" aria-labelledby="segmented-long">
         <h2 id="segmented-long" class="text-sm font-semibold">Long labels</h2>
-        <x-ispa::segmented model-value="monthly" :options="$cycles" aria-label="Chu kỳ thanh toán" />
+        <x-ispa::segmented model-value="monthly" :options="$cycles" aria-label="Billing cycle" />
     </section>
 </div>

@@ -21,8 +21,8 @@ export const gateActions: Array<(page: Page) => Promise<void>> = [
     await expect(state(page, 'done')).toHaveAttribute('data-state', 'done')
     await expect(state(page, 'done').locator('[data-part="done-icon"]')).toBeVisible()
     await expect(state(page, 'idle').locator('[data-part="done-icon"]')).toBeHidden()
-    await expect(state(page, 'done')).toContainText('Lưu thay đổi')
-    await expect(page.getByRole('button', { name: 'Lưu thay đổi Done' })).toHaveCount(1)
+    await expect(state(page, 'done')).toContainText('Save changes')
+    await expect(page.getByRole('button', { name: 'Save changes Done' })).toHaveCount(1)
   },
   // A click flashes the confirmation and the button goes back by itself, at the same width throughout.
   async (page) => {

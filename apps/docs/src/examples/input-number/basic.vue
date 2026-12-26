@@ -21,7 +21,7 @@ const sizes = ['xs', 'sm', 'base', 'md', 'lg'] as const
     <section class="space-y-2" aria-labelledby="number-format">
       <h2 id="number-format" class="text-sm font-semibold">Precision, formatter and addon</h2>
       <i-input-number v-model="ratio" :min="0" :max="1" :step="0.05" :precision="2" aria-label="Ratio" data-testid="ratio" />
-      <i-input-number v-model="price" :min="0" :step="1000" :formatter="money" :parser="digits" addon-after="đ" class="w-48" aria-label="Price" />
+      <i-input-number v-model="price" :min="0" :step="1000" :formatter="money" :parser="digits" addon-after="USD" class="w-48" aria-label="Price" />
       <i-input-number v-model="weight" addon-after="kg" class="w-36" aria-label="Weight" />
     </section>
 

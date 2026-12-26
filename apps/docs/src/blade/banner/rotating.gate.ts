@@ -9,17 +9,17 @@ export const gateActions: Array<(page: Page) => Promise<void>> = [
   async (page) => {
     await expect(page.getByRole('region', { name: 'News' })).toBeVisible()
     await page.getByRole('button', { name: 'Start the demo' }).click()
-    await expect(message(page, 'Giao hàng miễn phí trong tuần này')).toBeVisible()
-    await expect(message(page, 'Bộ sưu tập mới đã có tại cửa hàng')).toBeHidden()
+    await expect(message(page, 'Free delivery all week')).toBeVisible()
+    await expect(message(page, 'The new collection is in store')).toBeHidden()
     const live = await page.evaluate(() => !matchMedia('(prefers-reduced-motion: reduce)').matches)
     if (!live) {
       await expect(demo(page).getByRole('button', { name: 'Pause' })).toHaveCount(0)
       await page.waitForTimeout(1800)
-      await expect(message(page, 'Giao hàng miễn phí trong tuần này')).toBeVisible()
+      await expect(message(page, 'Free delivery all week')).toBeVisible()
       return
     }
-    await expect(message(page, 'Bộ sưu tập mới đã có tại cửa hàng')).toBeVisible()
-    await expect(message(page, 'Giao hàng miễn phí trong tuần này')).toBeHidden()
+    await expect(message(page, 'The new collection is in store')).toBeVisible()
+    await expect(message(page, 'Free delivery all week')).toBeHidden()
   },
   // The pointer over the banner pauses it.
   async (page) => {

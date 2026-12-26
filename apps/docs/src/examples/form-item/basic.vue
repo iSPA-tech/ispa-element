@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { reactive } from 'vue'
 
-const model = reactive({ a: 'Huế', b: '', c: '', d: 'Checking' })
+const model = reactive({ a: 'Paris', b: '', c: '', d: 'Checking' })
 </script>
 
 <template>

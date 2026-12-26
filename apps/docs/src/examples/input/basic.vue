@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
-const name = ref('Nguyễn Văn An')
+const name = ref('Amelia Carter')
 const email = ref('')
 const password = ref('correct horse')
 const keyword = ref('')
 const searched = ref('')
-const site = ref('truongmoi')
-const bio = ref('Xin chào 👋')
+const site = ref('newschool')
+const bio = ref('Hi there 👋')
 const sizes = ['xs', 'sm', 'base', 'md', 'lg'] as const
 </script>
 
@@ -28,7 +28,7 @@ const sizes = ['xs', 'sm', 'base', 'md', 'lg'] as const
 
     <section class="space-y-2" aria-labelledby="input-addons">
       <h2 id="input-addons" class="text-sm font-semibold">Prefix, suffix and addons</h2>
-      <i-input v-model="site" addon-before="https://" addon-after=".vn" aria-label="Site address" />
+      <i-input v-model="site" addon-before="https://" addon-after=".org" aria-label="Site address" />
       <i-input v-model="bio" aria-label="Short bio" show-count>
         <template #prefix><i-icon icon="account-group" :size="16" aria-hidden="true" /></template>
         <template #suffix><span class="text-xs">optional</span></template>

@@ -1,8 +1,8 @@
 @php
     $places = [
-        ['id' => 1, 'name' => 'Hà Nội', 'children' => [['id' => 11, 'name' => 'Ba Đình'], ['id' => 12, 'name' => 'Cầu Giấy', 'disabled' => true], ['id' => 13, 'name' => 'Đống Đa']]],
-        ['id' => 2, 'name' => 'Đà Nẵng', 'children' => [['id' => 21, 'name' => 'Hải Châu'], ['id' => 22, 'name' => 'Sơn Trà']]],
-        ['id' => 3, 'name' => 'Huế'],
+        ['id' => 1, 'name' => 'France', 'children' => [['id' => 11, 'name' => 'Lyon'], ['id' => 12, 'name' => 'Nice', 'disabled' => true], ['id' => 13, 'name' => 'Paris']]],
+        ['id' => 2, 'name' => 'Japan', 'children' => [['id' => 21, 'name' => 'Kyoto'], ['id' => 22, 'name' => 'Osaka']]],
+        ['id' => 3, 'name' => 'Singapore'],
     ];
     $names = ['label' => 'name', 'value' => 'id'];
     $sizes = ['xs', 'sm', 'base', 'md', 'lg'];
@@ -11,19 +11,19 @@
 <div class="max-w-xl space-y-6 p-6" x-data="{ city: [2, 22], searched: [], many: [] }">
     <section class="space-y-2" aria-labelledby="cas-single">
         <h2 id="cas-single" class="text-sm font-semibold">One path, a branch can be chosen too</h2>
-        <x-ispa::cascader name="city" :value="[2, 22]" :options="$places" :field-names="$names" change-on-select placeholder="Chọn khu vực" aria-label="Area" class="w-64" data-testid="city" @change="city = $event.detail.value ?? []" />
+        <x-ispa::cascader name="city" :value="[2, 22]" :options="$places" :field-names="$names" change-on-select placeholder="Choose an area" aria-label="Area" class="w-64" data-testid="city" @change="city = $event.detail.value ?? []" />
         <p class="text-sm text-ink-muted" data-testid="city-value" x-text="'Area: ' + city.join(' > ')">Area: 2 &gt; 22</p>
     </section>
 
     <section class="space-y-2" aria-labelledby="cas-search">
         <h2 id="cas-search" class="text-sm font-semibold">With search</h2>
-        <x-ispa::cascader name="searched" :options="$places" :field-names="$names" show-search placeholder="Tìm khu vực" aria-label="Search area" class="w-64" data-testid="search" @change="searched = $event.detail.value ?? []" />
+        <x-ispa::cascader name="searched" :options="$places" :field-names="$names" show-search placeholder="Search for an area" aria-label="Search area" class="w-64" data-testid="search" @change="searched = $event.detail.value ?? []" />
         <p class="text-sm text-ink-muted" data-testid="search-value" x-text="'Found: ' + searched.join(' > ')">Found: </p>
     </section>
 
     <section class="space-y-2" aria-labelledby="cas-multi">
         <h2 id="cas-multi" class="text-sm font-semibold">Several paths</h2>
-        <x-ispa::cascader name="many" multiple :options="$places" :field-names="$names" placeholder="Chọn nhiều" aria-label="Areas" class="w-80" data-testid="many" @change="many = $event.detail.value" />
+        <x-ispa::cascader name="many" multiple :options="$places" :field-names="$names" placeholder="Choose several" aria-label="Areas" class="w-80" data-testid="many" @change="many = $event.detail.value" />
         <p class="text-sm text-ink-muted" data-testid="many-value" x-text="'Areas: ' + many.map((p) => p.join('>')).join(' | ')">Areas: </p>
     </section>
 

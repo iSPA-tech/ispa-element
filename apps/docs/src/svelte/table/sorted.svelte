@@ -7,8 +7,8 @@
     { key: 'members', title: 'Members', dataIndex: 'members', align: 'right', sorter: (a, b) => a.members - b.members },
     { key: 'status', title: 'Status', dataIndex: 'status' },
   ]
-  const deaneries = ['Phú Cam', 'Thuận Hóa', 'Kim Long', 'Vỹ Dạ', 'Phú Cam', 'Thuận Hóa']
-  const rows = deaneries.map((deanery, i) => ({ key: i + 1, parish: `Giáo xứ ${i + 1}`, deanery, members: 120 + i * 37, status: i % 5 ? 'active' : 'draft' }))
+  const deaneries = ['Northgate', 'Riverside', 'Eastside', 'Westfield', 'Northgate', 'Riverside']
+  const rows = deaneries.map((deanery, i) => ({ key: i + 1, parish: `Parish ${i + 1}`, deanery, members: 120 + i * 37, status: i % 5 ? 'active' : 'draft' }))
   let chosen = $state<Array<string | number>>([])
   let log = $state('Nothing yet')
 </script>

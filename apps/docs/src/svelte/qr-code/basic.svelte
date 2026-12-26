@@ -7,5 +7,5 @@
 
 <div class="flex flex-wrap items-start gap-8 p-6">
   <IQrCode value={docs} label="Link to the docs" download><a href={docs}>Link to the docs</a></IQrCode>
-  <IQrCode value="Xin chào Việt Nam" color="primary" {icon} size={200} label="Greeting">Xin chào Việt Nam</IQrCode>
+  <IQrCode value="Hello from the café" color="primary" {icon} size={200} label="Greeting">Hello from the café</IQrCode>
 </div>

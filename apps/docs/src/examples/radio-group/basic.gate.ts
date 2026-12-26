@@ -5,11 +5,11 @@ const HEIGHTS = { xs: 24, sm: 28, base: 32, md: 36, lg: 40 }
 /** Scripted actions for the gate: arrow keys move and choose, segments switch, and each size is measured. */
 export const gateActions = [
   async (page: Page) => {
-    await page.getByLabel('Bản nháp').focus()
+    await page.getByLabel('Draft').focus()
     // The disabled option is skipped.
     await page.keyboard.press('ArrowDown')
     await expect(page.getByTestId('status')).toHaveText('Status: published')
-    await expect(page.getByLabel('Đã đăng')).toBeFocused()
+    await expect(page.getByLabel('Published')).toBeFocused()
     await page.keyboard.press('ArrowDown')
     await expect(page.getByTestId('status')).toHaveText('Status: draft')
   },
