@@ -36,8 +36,6 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 # Theme switch
 
-Inspired by Lucian UX/UI Prompt #447 and #219 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#447
-
 For the header or footer of a public site.
 
 - `variant="segmented"` (default): three icon buttons in a `radiogroup` named by `label` ("Theme"): Light, Dark, System. Each

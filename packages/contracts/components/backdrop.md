@@ -25,8 +25,6 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 # Backdrop
 
-Inspired by Lucian UX/UI Prompt #226 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#226
-
 For the background of a hero or a section. The backdrop fills its parent, sits behind the content (`-z-10`), ignores
 the pointer and is hidden from assistive technology (`aria-hidden="true"`). The parent supplies `relative isolate`:
 

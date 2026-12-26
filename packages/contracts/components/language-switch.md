@@ -29,8 +29,6 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 # Language switch
 
-Inspired by Lucian UX/UI Prompt #448 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#448
-
 For the header or the footer of a site that has more than one language. It shows each language's own name (`Tiếng Việt`,
 `English`) and never a flag.
 
@@ -41,8 +39,8 @@ For the header or the footer of a site that has more than one language. It shows
 - The current language is not a link: it is a bold `<span aria-current="true">`.
 - `look="list"` (default): the languages in a row, separated by a thin divider, wrapping on a narrow screen. It needs no
   JavaScript.
-- `look="menu"`: one button that shows the code of the current language (`VI`). Its accessible name is the label, a colon, the
-  current language's name and the code ("VI, Language: Tiếng Việt"), so the visible code is part of the name. It opens a `dropdown` panel with the languages, with the menu
+- `look="menu"`: one button that shows the code of the current language (`EN`). Its accessible name is the label, a colon, the
+  current language's name and the code ("EN, Language: English"), so the visible code is part of the name. It opens a `dropdown` panel with the languages, with the menu
   keyboard of `menu`: the arrow keys move between the links, Escape closes the panel and returns the focus to the button.
 
 ## Expressive

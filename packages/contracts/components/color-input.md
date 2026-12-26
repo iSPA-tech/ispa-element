@@ -43,9 +43,6 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 # Color input
 
-Inspired by Lucian UX/UI Prompt #020 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#020
-Inspired by Lucian UX/UI Prompt #124 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#124
-
 For a setting that is a colour: a brand colour, a menu colour, a category colour. One value, kept as `#rrggbb`.
 
 ## Value

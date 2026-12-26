@@ -80,8 +80,6 @@ Effects:
   to a badge beside the content and do not put information in it that the page does not also carry. An empty text
   draws nothing.
 
-Inspired by Lucian UX/UI Prompt #392 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#392
-
 Scrambled or glitching text is not offered: it is unreadable to screen readers and to search engines.
 
 ## Expressive

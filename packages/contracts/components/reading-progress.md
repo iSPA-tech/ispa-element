@@ -23,8 +23,6 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 # Reading progress
 
-Inspired by Lucian UX/UI Prompt #058 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#058
-
 For long articles and documents. The bar is decorative and hidden from assistive technology (`aria-hidden="true"`):
 the scrollbar already tells the position, and a live progress bar would only add noise.
 

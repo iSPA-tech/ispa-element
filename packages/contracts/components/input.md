@@ -79,8 +79,6 @@ and deleting it, and searches with Enter. The password button is a tab stop, bec
 
 ## Email suggestion
 
-Inspired by Lucian UX/UI Prompt #264 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#264
-
 With `type="email"` and `suggest`, the field checks what was typed when it loses the focus. If the part after the last
 `@` is one or two edits away from a known mail domain (letters swapped, missing, doubled or wrong; `gmial.com` for
 `gmail.com`), a line under the field says `ispa.input.email-suggest`, with `{email}` as a button holding the whole

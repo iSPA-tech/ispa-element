@@ -35,8 +35,6 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 # Code block
 
-Inspired by Lucian UX/UI Prompt #272 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#272
-
 For install commands and short samples on a public page.
 
 - `code`: one block. `items`: a list of `{ label, code }`, shown as tabs; when `items` is set it wins over `code`.

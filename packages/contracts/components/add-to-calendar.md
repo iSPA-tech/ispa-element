@@ -42,8 +42,6 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 # Add to calendar
 
-Inspired by Lucian UX/UI Prompt #059 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#059
-
 For the time of a Mass, a meeting or an event. The component only builds links: no script or SDK of a calendar service
 is loaded, and nothing is sent to one until the visitor opens a link.
 

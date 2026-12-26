@@ -27,8 +27,6 @@ gate: [light, dark, 375px, reduced-motion, axe, no-console-errors]
 
 # Avatar group
 
-Inspired by Lucian UX/UI Prompt #054 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#054
-
 For the people who work on a task or take part in a thread: a few faces in one row instead of a long list.
 
 - `items`: `{ name, src? }`. An item with a `src` shows the picture; without one it shows the initials of `name`, as

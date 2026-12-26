@@ -34,8 +34,6 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 # Chip group
 
-Inspired by Lucian UX/UI Prompt #019 and #242 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#019
-
 For a filter bar or a short pick-list: categories, tags, a type of place, a time of day.
 
 - `options` is a list of `{ value, label, count?, disabled? }`. `count` is shown after the label in muted text, as `(12)`.

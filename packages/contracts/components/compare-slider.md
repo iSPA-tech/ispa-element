@@ -34,8 +34,6 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 # Compare slider
 
-Inspired by Lucian UX/UI Prompt #060 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#060
-
 For a retouched photo, a redesign or a repair. Both pictures must have the same framing; each is drawn to fill the box.
 
 - `before` and `after`: `{ src, alt }`. Give each its own `alt`, so a screen reader user knows what the two pictures

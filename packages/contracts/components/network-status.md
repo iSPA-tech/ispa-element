@@ -25,8 +25,6 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 # Network status
 
-Inspired by Lucian UX/UI Prompt #091 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#091
-
 Put it once in the layout of a page that saves data, such as an admin or a form. It uses the browser's `online` and
 `offline` events and reads `navigator.onLine` when the page loads.
 

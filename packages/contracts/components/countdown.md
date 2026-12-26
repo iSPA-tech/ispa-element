@@ -36,8 +36,6 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 # Countdown
 
-Inspired by Lucian UX/UI Prompt #265 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#265
-
 For a sale that ends, an event that starts or a deadline. One box per unit, each with a two-digit number and the unit
 word below it.
 

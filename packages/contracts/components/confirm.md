@@ -74,8 +74,6 @@ appears. A second dialog raised while one is open shows on top; the first comes 
 
 ## Type to confirm
 
-Inspired by Lucian UX/UI Prompt #269 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#269
-
 ```ts
 confirm({
   title: 'Delete the site "my-site"?',
