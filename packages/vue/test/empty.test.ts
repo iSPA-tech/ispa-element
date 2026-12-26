@@ -64,3 +64,20 @@ describe('IEmpty', () => {
     expect(w.get('[data-part="title"]').classes()).toContain('leading-[22px]')
   })
 })
+
+describe('IEmpty default icon', () => {
+  it('draws the built-in inbox when the application registers no icons', () => {
+    const w = mount(IEmpty)
+    expect(w.get('svg path').attributes('d')).toMatch(/^M19 3H5/)
+  })
+
+  it('uses the icon the application registered under the default name', () => {
+    const w = mount(IEmpty, { global: { plugins: [[IspaElement, { icons: { 'inbox-outline': 'M0 0h24v24H0z' } }]] } })
+    expect(w.get('svg path').attributes('d')).toBe('M0 0h24v24H0z')
+  })
+
+  it('leaves every other name to the registry', () => {
+    const w = mount(IEmpty, { props: { icon: 'magnify' }, global: { plugins: [[IspaElement, { icons: { magnify: 'M1 1h2v2H1z' } }]] } })
+    expect(w.get('svg path').attributes('d')).toBe('M1 1h2v2H1z')
+  })
+})
