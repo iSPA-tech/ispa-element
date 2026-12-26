@@ -1,5 +1,11 @@
 # @ispa-tech/element-contracts
 
+## 2026.12.15
+
+### Patch Changes
+
+- 2ac660b: The contracts carry no credit lines any more. `CREDITS.md` in the repository names the projects the library takes ideas or code from, and https://element.ispa.tech/en/credits is the page for readers. The examples in the prose are in English.
+
 ## 2026.12.14
 
 First stable release under the shared CalVer number; no change since 2026.12.13.

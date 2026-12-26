@@ -1,5 +1,14 @@
 # @ispa-tech/element-svelte
 
+## 2026.12.15
+
+### Patch Changes
+
+- Updated dependencies [0876b42]
+  - @ispa-tech/element-core@2026.12.15
+  - @ispa-tech/element-css@2026.12.15
+  - @ispa-tech/element-html@2026.12.15
+
 ## 2026.12.14
 
 First stable release under the shared CalVer number; no change since 2026.12.13.

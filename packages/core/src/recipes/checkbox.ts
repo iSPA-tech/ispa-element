@@ -22,7 +22,7 @@ export const checkboxRecipe: Recipe = {
       reset: 'input',
     },
     tick: { base: MARK },
-    'tick-path': { base: 'expressive:animate-draw expressive:[stroke-dasharray:12] expressive:[stroke-dashoffset:12]' },
+    'tick-path': { base: 'expressive:animate-draw expressive:[stroke-dasharray:12]' },
     bar: { base: MARK },
     label: { base: '' },
   },
