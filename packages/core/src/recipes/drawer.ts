@@ -2,12 +2,15 @@ import type { Recipe } from './types.ts'
 
 // Header padding 16px 24px with a bottom border, title 16px/600 line height 1.5, the close button before the title with 12px after it, body
 // padding 24px, footer padding 8px 16px with a top border. The dark area is black at 45%, in both themes.
+// `overflow-clip` and not `hidden`: opening moves the focus into the panel while that is still off the screen, and a hidden
+// overflow is scrolled to it, which takes the slide away. The dark area fades by its colour, so the panel itself stays solid;
+// it is a transition because an animation cannot override a background that an app makes `!important`.
 export const drawerRecipe: Recipe = {
   block: 'ispa-drawer',
-  root: 'fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden border-0 bg-black/45 p-0 text-ink open:animate-fade-in expressive:open:[animation-duration:200ms]',
+  root: 'fixed inset-0 m-0 size-full max-h-none max-w-none overflow-clip border-0 bg-black/45 p-0 text-ink transition-[background-color] duration-base ease-standard starting:open:bg-transparent',
   parts: {
     wrap: { base: 'flex size-full' },
-    panel: { base: 'flex max-h-full max-w-full min-h-0 min-w-0 flex-col bg-surface text-sm leading-[1.5715] text-ink shadow-lg expressive:animate-drawer-in' },
+    panel: { base: 'flex max-h-full max-w-full min-h-0 min-w-0 flex-col bg-surface text-sm leading-[1.5715] text-ink shadow-lg animate-drawer-in' },
     header: { base: 'flex shrink-0 items-center border-b border-border px-6 py-4' },
     close: {
       base: 'me-3 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-ink-muted transition-colors duration-fast ease-standard hover:bg-surface-sunken hover:text-ink motion-reduce:transition-none',

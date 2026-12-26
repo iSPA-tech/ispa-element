@@ -32,9 +32,14 @@ aria:
   attributes: [aria-modal, aria-labelledby, aria-label]
 motion:
   - part: root
-    property: [opacity]
+    property: [background-color]
     duration: base
     curve: standard
+    reduced: appears at once
+  - part: panel
+    property: [translate]
+    duration: 280ms
+    curve: smooth
     reduced: appears at once
 footprint: { width: fixed, min_width: '378px wide on the left and right, at most the viewport width', height: 'the full height on the left and right; 378px on the top and bottom' }
 strings:
@@ -80,6 +85,9 @@ The component never closes itself: the close button, a click on the dark area an
   `contentWrapperStyle` (the panel) work the same way on their parts, all with `important`; `headerStyle` of
   `{ display: 'none' }` hides the header. `rootClassName` is added to the root `<dialog>`.
 
-## Expressive
+## Motion
 
-Under `data-motion="expressive"` the panel slides in from its edge (`animate-drawer-in`, 280ms, `ease-smooth`; a spring would overshoot past the screen edge) and the dark area fades in over 200ms. There is no exit animation.
+The panel slides in from the edge it is on: from the right edge to the left for `right`, from the left edge to the right for
+`left`, and in the same way from the top and the bottom (`animate-drawer-in`, 280ms, `ease-smooth`; a spring would overshoot past
+the screen edge). It is solid from the first moment, and only the dark area behind it fades in. This is the same with and without
+`data-motion="expressive"`. With reduced motion the drawer is there at once. There is no exit animation.

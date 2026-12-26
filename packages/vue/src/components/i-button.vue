@@ -37,7 +37,7 @@ const props = defineProps({
   icon: { type: [Object, Function] as PropType<VNode | Component | null>, default: null },
   /** A ring of light that turns around an enabled button (not `link` or `text`). Only with the look and motion switches. */
   glow: { type: Boolean, default: false },
-  /** The action is finished: a check icon takes the icon's place and the button turns the success tone of its variant. Works with `v-model:done`. Passing it, even as `false`, reserves the icon slot so the width never changes. */
+  /** The action is finished: a check icon takes the icon's place and the button turns the success tone of its variant. Works with `v-model:done`. Passing it, even as `false`, lets a button without an icon grow smoothly for the spinner and the check. */
   done: { type: Boolean, default: undefined },
   /** Milliseconds `done` stays on before the button asks to clear it with `update:done`; 0 leaves it to the page. */
   doneFor: { type: Number, default: 0 },
@@ -166,8 +166,15 @@ const variantKeyMap: Record<string, string> = {
 
 // `done`: the check and the success tone. The look of a disabled button wins; a loading one shows the check.
 const isDone = computed(() => props.done === true)
-// The icon slot is a fixed box whenever the page uses `done`, so idle, loading and done are the same width.
-const reservesSlot = computed(() => props.done !== undefined || props.doneFor > 0)
+// A page that uses `done` gets a slot for the icon. An icon of the page keeps its 16px in every state. Without one the
+// button is as wide as its label (the negative margin takes the gap back), and the slot grows for the spinner and the check.
+const hasStateSlot = computed(() => props.done !== undefined || props.doneFor > 0)
+const slotClass = computed(() => [
+  'inline-grid shrink-0 place-items-center',
+  hasIconSlot.value
+    ? 'size-4'
+    : ['h-4 overflow-hidden transition-[width,margin] duration-base ease-smooth', isDone.value || props.loading ? 'w-4' : 'w-0 -me-1.5'],
+])
 const doneClasses: Record<string, string> = {
   primary: 'bg-success text-white hover:opacity-90 inset-ring-transparent',
   neutral: 'bg-surface text-success-ink inset-ring-success hover:bg-success-soft',
@@ -292,7 +299,7 @@ function blockInactive(event: MouseEvent) {
     @click="emit('click', $event)"
   >
     <span v-if="glowing" data-part="glow" :class="GLOW_RING" aria-hidden="true"><span data-part="glow-sweep" :class="GLOW_SWEEP" /></span>
-    <span v-if="reservesSlot" class="inline-grid size-4 shrink-0 place-items-center" data-part="icon-slot">
+    <span v-if="hasStateSlot" :class="slotClass" data-part="icon-slot">
       <svg v-if="isDone" :class="DONE_ICON" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-part="done-icon"><path d="M3.5 8.5l3 3 6-6.5" /></svg>
       <span v-else-if="loading" :class="[iconClass, spinnerClass]" aria-hidden="true" />
       <slot v-else-if="hasIconSlot" name="icon"><IconNode /></slot>

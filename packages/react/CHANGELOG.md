@@ -1,5 +1,13 @@
 # @ispa-tech/element-react
 
+## 2026.12.16
+
+### Patch Changes
+
+- Updated dependencies [f266767]
+  - @ispa-tech/element-core@2026.12.16
+  - @ispa-tech/element-css@2026.12.16
+
 ## 2026.12.15
 
 ### Patch Changes

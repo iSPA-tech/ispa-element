@@ -31,10 +31,10 @@
     $hasHeader = $hasTitle || $hasExtra || $closable;
     // Literal class names so the Tailwind scanner finds them. An unknown placement is the right edge.
     $places = [
-        'right' => 'ml-auto h-full expressive:animate-drawer-in expressive:[--drawer-x:100%] expressive:[--drawer-y:0px]',
-        'left' => 'mr-auto h-full expressive:animate-drawer-in expressive:[--drawer-x:-100%] expressive:[--drawer-y:0px]',
-        'top' => 'mb-auto w-full expressive:animate-drawer-in expressive:[--drawer-x:0px] expressive:[--drawer-y:-100%]',
-        'bottom' => 'mt-auto w-full expressive:animate-drawer-in expressive:[--drawer-x:0px] expressive:[--drawer-y:100%]',
+        'right' => 'ml-auto h-full animate-drawer-in [--drawer-x:100%] [--drawer-y:0px]',
+        'left' => 'mr-auto h-full animate-drawer-in [--drawer-x:-100%] [--drawer-y:0px]',
+        'top' => 'mb-auto w-full animate-drawer-in [--drawer-x:0px] [--drawer-y:-100%]',
+        'bottom' => 'mt-auto w-full animate-drawer-in [--drawer-x:0px] [--drawer-y:100%]',
     ];
     $known = isset($places[$placement]);
     $placeClass = $places[$known ? $placement : 'right'];
@@ -44,7 +44,7 @@
 @endphp
 {{-- `cancel` is the browser's event for Escape: the dialog component prevents it and asks the page (see dialog.ts). --}}
 <dialog
-    {{ $attributes->class(['i-drawer fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden bg-black/45 p-0 text-ink open:animate-fade-in expressive:open:[animation-duration:200ms]', $rootClassName])->merge([
+    {{ $attributes->class(['i-drawer fixed inset-0 m-0 size-full max-h-none max-w-none overflow-clip bg-black/45 p-0 text-ink transition-[background-color] duration-base ease-standard starting:open:bg-transparent', $rootClassName])->merge([
         'id' => $id,
         'x-data' => "ispaDialog({$config})",
         'x-on:cancel' => 'onCancel($event)',

@@ -1,6 +1,6 @@
 {
   "name": "@ispa-tech/element-react",
-  "version": "2026.12.15",
+  "version": "2026.12.16",
   "description": "iSPA Element for React: components with compiled CSS, no Tailwind needed on the page.",
   "license": "MIT",
   "type": "module",

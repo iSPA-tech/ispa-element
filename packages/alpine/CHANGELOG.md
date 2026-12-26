@@ -1,5 +1,12 @@
 # @ispa-tech/element-alpine
 
+## 2026.12.16
+
+### Patch Changes
+
+- Updated dependencies [f266767]
+  - @ispa-tech/element-core@2026.12.16
+
 ## 2026.12.15
 
 ### Patch Changes
