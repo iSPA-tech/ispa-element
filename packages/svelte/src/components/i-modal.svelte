@@ -42,6 +42,8 @@
   const parts = $derived(look.parts)
   let dialog = $state<HTMLDialogElement>()
   let busy = $state(false)
+  // How often the dialog has closed: an OK of before that does not close the dialog that was opened again.
+  let closes = 0
   behave()
 
   $effect(() => {
@@ -52,8 +54,9 @@
   async function confirm() {
     if (busy) return
     busy = true
+    const before = closes
     try {
-      if ((await onok?.()) !== false) dialog?.close('ok')
+      if ((await onok?.()) !== false && closes === before) dialog?.close('ok')
     } finally {
       busy = false
     }
@@ -73,6 +76,7 @@
       ontoggle?.(event)
     }}
     onclose={(event) => {
+      closes++
       open = false
       onclose?.(event)
     }}
