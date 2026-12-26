@@ -1,5 +1,9 @@
 # @ispa-tech/element-css
 
+## 2026.12.15
+
+First stable release under the shared CalVer number; no change since 2026.12.14.
+
 ## 2026.12.14
 
 First stable release under the shared CalVer number; no change since 2026.12.13.

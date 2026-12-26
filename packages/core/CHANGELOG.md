@@ -1,5 +1,11 @@
 # @ispa-tech/element-core
 
+## 2026.12.15
+
+### Patch Changes
+
+- 0876b42: The checkbox tick shows in an app that imports Tailwind as `important`: the draw animation now starts the stroke itself, and no utility holds the tick hidden.
+
 ## 2026.12.14
 
 First stable release under the shared CalVer number; no change since 2026.12.13.
