@@ -119,7 +119,14 @@ final name = await showIspaPanel<String>(
 - Heights are minimums. With large text a control grows and does not cut its text.
 - Selects, dates and times open a sheet from the bottom. A tooltip opens on a long press.
 - `ITable` shows its rows as cards below a width of 600. Pass `layout: ITableLayout.table` to keep the columns and scroll sideways.
-- `ITable`, `IDescriptions`, `ISteps`, `IStatStrip`, `IAttentionStrip`, `IPagination`, `IReadMore`, the cards of an `IRadioGroup` and an `IFormItem` with `horizontal` lay themselves out by the width they get. Flutter cannot tell the natural size of such a widget, so they cannot stand inside an `IntrinsicWidth` or `IntrinsicHeight`, which an `AlertDialog` and a `MenuAnchor` of Material use too. In an `IModal` they can. Every other component stands in both.
+- `ITable` and `ITree` are as high as their rows and stand in the scrolling page around them. For long data set `scrolls: true`: the rows then scroll by themselves, under the header of a table, and only those in sight are built. Such a table or tree takes the height of its parent, so give it an `Expanded` or a `SizedBox`:
+
+  ```dart
+  Expanded(
+    child: ITable<Order>(scrolls: true, pageSize: 0, data: orders, columns: columns), // 0 is all records without pages
+  )
+  ```
+- `ITable`, `IDescriptions`, `ISteps`, `IStatStrip`, `IAttentionStrip`, `IPagination`, `IReadMore`, the cards of an `IRadioGroup` and an `IFormItem` with `horizontal` lay themselves out by the width they get. Flutter cannot tell the natural size of such a widget, so they cannot stand inside an `IntrinsicWidth` or `IntrinsicHeight`, which an `AlertDialog` and a `MenuAnchor` of Material use too. The same goes for an `ITree` with `scrolls`. In an `IModal` they can. Every other component stands in both.
 
 ## Components
 
@@ -139,7 +146,7 @@ final name = await showIspaPanel<String>(
 ## What differs from the web
 
 - Form controls are controlled, like those of Flutter: give a `value` and an `onChanged`. Without `onChanged` a control is disabled. Text fields take a `TextEditingController`.
-- `ITable` has no expandable rows, and it sorts only in the table layout. A page of a table draws all its rows, so long data belongs in pages.
+- `ITable` has no expandable rows, and it sorts only in the table layout. A page of a table draws all its rows, so long data belongs in pages or in a table that `scrolls`.
 - `ISelect` has no free tags. Dates and times are chosen and not typed.
 - `IReadMore` takes a `String`.
 - `ISlider` takes a `format` for the value over its handle, which a screen reader reads too, such as `(value) => '${value.round()} km'`.

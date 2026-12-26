@@ -65,14 +65,8 @@ final fieldsEntries = <GalleryEntry>[
         const SizedBox(height: 12),
         Holds<num?>(
           12.5,
-          (context, value, set) => IInputNumber(
-            label: 'Weight',
-            value: value,
-            onChanged: set,
-            step: 0.5,
-            precision: 1,
-            addonAfter: const Text('kg'),
-          ),
+          (context, value, set) =>
+              IInputNumber(label: 'Weight', value: value, onChanged: set, step: 0.5, precision: 1, addonAfter: const Text('kg')),
         ),
         const SizedBox(height: 12),
         const IInputNumber(label: 'Stock', value: 48, onChanged: null),

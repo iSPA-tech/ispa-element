@@ -67,8 +67,9 @@ typedef ITableSort = ({String column, SortOrder order});
 
 /// Table of records from a list of columns, with sorting by a press on a header, row selection, pages, a loading ring and an empty state.
 ///
-/// It draws every row of one page inside the scrolling page around it, so long data belongs in pages. Below 600 wide the rows are cards
-/// of labels and values; these have no headers and so no sorting. Use [ITableLayout.table] where sorting matters on a phone.
+/// It draws every row of one page inside the scrolling page around it, so long data belongs in pages, or in a table that [scrolls]. Below
+/// 600 wide the rows are cards of labels and values; these have no headers and so no sorting. Use [ITableLayout.table] where sorting
+/// matters on a phone.
 ///
 /// Contract: packages/contracts/components/table.md
 class ITable<T> extends StatefulWidget {
@@ -81,6 +82,7 @@ class ITable<T> extends StatefulWidget {
     this.size = IspaSize.base,
     this.loading = false,
     this.fixedFirst = false,
+    this.scrolls = false,
     this.selectable = false,
     this.selectedKeys,
     this.initialSelectedKeys = const [],
@@ -106,6 +108,10 @@ class ITable<T> extends StatefulWidget {
   final IspaSize size;
   final bool loading;
   final bool fixedFirst;
+
+  /// The rows scroll by themselves under a header that stays, and only those in sight are built. The table takes the height that its parent
+  /// gives it, so it stands in an [Expanded] or a [SizedBox], not in another list. For all records in one list, set [pageSize] to 0 too.
+  final bool scrolls;
 
   /// A checkbox on every row and one for the page.
   final bool selectable;
@@ -213,33 +219,36 @@ class _ITableState<T> extends State<ITable<T>> {
       builder: (context, constraints) {
         final cards = widget.layout == ITableLayout.cards || (widget.layout == ITableLayout.auto && constraints.maxWidth < 600);
         return cards
-            ? _cards(context, rows, chosen, all, pageKeys.isEmpty ? null : selectAll)
-            : _table(context, constraints.maxWidth, rows, chosen, all, pageKeys.isEmpty ? null : selectAll);
+            ? _cards(context, current, rows, chosen, all, pageKeys.isEmpty ? null : selectAll)
+            : _table(context, current, constraints.maxWidth, rows, chosen, all, pageKeys.isEmpty ? null : selectAll);
       },
     );
 
     return Column(
-      mainAxisSize: MainAxisSize.min,
+      mainAxisSize: widget.scrolls ? MainAxisSize.max : MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Stack(
-          children: [
-            body,
-            if (widget.loading)
-              Positioned.fill(
-                child: ColoredBox(
-                  color: colors.surface.withValues(alpha: 0.6),
-                  child: Center(
-                    child: Semantics(
-                      container: true,
-                      liveRegion: true,
-                      label: texts('ispa.spin.loading', 'Loading'),
-                      child: IspaRing(size: 28, color: colors.primaryInk),
+        _filling(
+          Stack(
+            fit: widget.scrolls ? StackFit.expand : StackFit.loose,
+            children: [
+              body,
+              if (widget.loading)
+                Positioned.fill(
+                  child: ColoredBox(
+                    color: colors.surface.withValues(alpha: 0.6),
+                    child: Center(
+                      child: Semantics(
+                        container: true,
+                        liveRegion: true,
+                        label: texts('ispa.spin.loading', 'Loading'),
+                        child: IspaRing(size: 28, color: colors.primaryInk),
+                      ),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
         if (size > 0 && total > size)
           Padding(
@@ -261,10 +270,28 @@ class _ITableState<T> extends State<ITable<T>> {
     );
   }
 
+  /// What takes the height that is left, in a table that scrolls.
+  Widget _filling(Widget child) => widget.scrolls ? Expanded(child: child) : child;
+
+  /// The rows, in a list of their own when the table scrolls. A list belongs to one page, so that the next page begins at the top.
+  List<Widget> _list(int page, List<T> rows, Widget Function(T row) draw, {double gap = 0}) => widget.scrolls
+      ? [
+          Expanded(
+            child: ListView.separated(
+              key: ValueKey(page),
+              padding: EdgeInsets.zero,
+              itemCount: rows.length,
+              itemBuilder: (_, i) => draw(rows[i]),
+              separatorBuilder: (_, _) => SizedBox(height: gap),
+            ),
+          ),
+        ]
+      : [for (final row in rows) draw(row)];
+
   Widget _empty(BuildContext context) {
     final theme = IspaTheme.of(context);
     final texts = IspaTheme.textsOf(context);
-    return Container(
+    final empty = Container(
       constraints: const BoxConstraints(minHeight: 150),
       padding: const EdgeInsets.all(24),
       alignment: Alignment.center,
@@ -284,6 +311,7 @@ class _ITableState<T> extends State<ITable<T>> {
               ],
             ),
     );
+    return widget.scrolls ? SingleChildScrollView(child: empty) : empty;
   }
 
   Widget _cell(BuildContext context, ITableColumn<T> column, T row, TextAlign align) {
@@ -333,13 +361,69 @@ class _ITableState<T> extends State<ITable<T>> {
     );
   }
 
-  Widget _cards(BuildContext context, List<T> rows, Set<Object> chosen, bool? all, VoidCallback? selectAll) {
+  Widget _cards(BuildContext context, int page, List<T> rows, Set<Object> chosen, bool? all, VoidCallback? selectAll) {
     final theme = IspaTheme.of(context);
     final colors = theme.colors;
     final texts = IspaTheme.textsOf(context);
     if (rows.isEmpty) return _empty(context);
+    Widget card(T row) => Builder(
+      key: ValueKey(_keys[row]),
+      builder: (context) {
+        final key = _keys[row]!;
+        final selected = widget.selectable && chosen.contains(key);
+        final values = _pressable(
+          row,
+          builder: (active) => Container(
+            constraints: const BoxConstraints(minHeight: 48),
+            padding: EdgeInsetsDirectional.fromSTEB(widget.selectable ? 4 : 12, 12, 12, 12),
+            color: active ? colors.ink.withValues(alpha: 0.05) : null,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 6,
+              children: [
+                for (final column in widget.columns)
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 12,
+                    children: [
+                      Text(column.title, style: theme.text(14, height: 1.5, color: colors.inkMuted)),
+                      _cell(context, column, row, TextAlign.start),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        );
+        return Semantics(
+          container: true,
+          explicitChildNodes: widget.selectable,
+          selected: widget.selectable ? selected : null,
+          child: Container(
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: selected ? Color.alphaBlend(colors.primarySoft, colors.surface) : colors.surface,
+              borderRadius: BorderRadius.circular(theme.cardRadius),
+            ),
+            foregroundDecoration: BoxDecoration(
+              border: Border.all(color: selected ? colors.primary : colors.border),
+              borderRadius: BorderRadius.circular(theme.cardRadius),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (widget.selectable) _rowBox(key, row, selected),
+                Expanded(child: values),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
     return Column(
-      mainAxisSize: MainAxisSize.min,
+      mainAxisSize: widget.scrolls ? MainAxisSize.max : MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
       children: [
@@ -354,67 +438,12 @@ class _ITableState<T> extends State<ITable<T>> {
               ),
             ],
           ),
-        for (final row in rows)
-          Builder(
-            key: ValueKey(_keys[row]),
-            builder: (context) {
-              final key = _keys[row]!;
-              final selected = widget.selectable && chosen.contains(key);
-              final values = _pressable(
-                row,
-                builder: (active) => Container(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  padding: EdgeInsetsDirectional.fromSTEB(widget.selectable ? 4 : 12, 12, 12, 12),
-                  color: active ? colors.ink.withValues(alpha: 0.05) : null,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 6,
-                    children: [
-                      for (final column in widget.columns)
-                        Wrap(
-                          alignment: WrapAlignment.spaceBetween,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: 12,
-                          children: [
-                            Text(column.title, style: theme.text(14, height: 1.5, color: colors.inkMuted)),
-                            _cell(context, column, row, TextAlign.start),
-                          ],
-                        ),
-                    ],
-                  ),
-                ),
-              );
-              return Semantics(
-                container: true,
-                explicitChildNodes: widget.selectable,
-                selected: widget.selectable ? selected : null,
-                child: Container(
-                  clipBehavior: Clip.antiAlias,
-                  decoration: BoxDecoration(
-                    color: selected ? Color.alphaBlend(colors.primarySoft, colors.surface) : colors.surface,
-                    borderRadius: BorderRadius.circular(theme.cardRadius),
-                  ),
-                  foregroundDecoration: BoxDecoration(
-                    border: Border.all(color: selected ? colors.primary : colors.border),
-                    borderRadius: BorderRadius.circular(theme.cardRadius),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (widget.selectable) _rowBox(key, row, selected),
-                      Expanded(child: values),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
+        ..._list(page, rows, card, gap: 8),
       ],
     );
   }
 
-  Widget _table(BuildContext context, double available, List<T> rows, Set<Object> chosen, bool? all, VoidCallback? selectAll) {
+  Widget _table(BuildContext context, int page, double available, List<T> rows, Set<Object> chosen, bool? all, VoidCallback? selectAll) {
     final theme = IspaTheme.of(context);
     final colors = theme.colors;
     final texts = IspaTheme.textsOf(context);
@@ -600,26 +629,24 @@ class _ITableState<T> extends State<ITable<T>> {
       ], headFill),
     );
 
+    final across = SingleChildScrollView(
+      controller: _across,
+      scrollDirection: Axis.horizontal,
+      child: SizedBox(
+        width: width,
+        child: Column(
+          mainAxisSize: widget.scrolls && rows.isNotEmpty ? MainAxisSize.max : MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [header, if (rows.isNotEmpty) ..._list(page, rows, record)],
+        ),
+      ),
+    );
     return ColoredBox(
       color: colors.surface,
       child: Column(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: widget.scrolls ? MainAxisSize.max : MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SingleChildScrollView(
-            controller: _across,
-            scrollDirection: Axis.horizontal,
-            child: SizedBox(
-              width: width,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [header, for (final row in rows) record(row)],
-              ),
-            ),
-          ),
-          if (rows.isEmpty) _empty(context),
-        ],
+        children: rows.isEmpty ? [across, _filling(_empty(context))] : [_filling(across)],
       ),
     );
   }

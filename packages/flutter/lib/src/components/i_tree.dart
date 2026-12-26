@@ -43,6 +43,8 @@ typedef ITreeCheckInfo<K> = ({bool checked, ITreeNode<K> node, List<ITreeNode<K>
 /// A press on the arrow opens a node. A press on the rest of its row selects it, or checks it when the tree is [checkable] and there is no
 /// [onSelect].
 ///
+/// It is as high as its rows and stands inside the scrolling page around it. A long tree is lighter with [scrolls].
+///
 /// Contract: packages/contracts/components/tree.md
 class ITree<K> extends StatefulWidget {
   const ITree({
@@ -50,6 +52,7 @@ class ITree<K> extends StatefulWidget {
     required this.nodes,
     this.blockNode = false,
     this.showLine = false,
+    this.scrolls = false,
     this.defaultExpandAll = false,
     this.checkable = false,
     this.expandedKeys,
@@ -70,6 +73,10 @@ class ITree<K> extends StatefulWidget {
   /// The colour of a selected or pressed row is as wide as the tree.
   final bool blockNode;
   final bool showLine;
+
+  /// Scrolls by itself, and builds only the rows in sight. It takes the height that its parent gives it, so it stands in an [Expanded] or a
+  /// [SizedBox], not in another list. Rows then come and go without a movement.
+  final bool scrolls;
 
   /// Opens every node of the first data the tree gets.
   final bool defaultExpandAll;
@@ -108,24 +115,74 @@ class _ITreeState<K> extends State<ITree<K>> {
   // Nodes that came back from a load without children.
   final Set<K> _loaded = {};
   final Map<K, FocusNode> _focus = {};
+  final _scroll = ScrollController();
   bool _seeded = false;
   K? _focusKey;
 
-  // Of the last build, for the keyboard and for the end of a load.
+  // Of the nodes that the app gave last.
   List<IspaTreeNode<K>> _roots = [];
+  final Map<K, IspaTreeNode<K>> _byKey = {};
+  // Of the last build, for the keyboard.
   List<IspaTreeRow<K>> _rows = [];
-  Map<K, IspaTreeNode<K>> _byKey = {};
+  // The rows as they were built, each with everything that it shows. A row that shows the same is not built again.
+  final Map<K, (Record, Widget)> _built = {};
 
   List<K> get _expandedKeys => widget.expandedKeys ?? _expanded;
   List<K> get _selectedKeys => widget.selectedKeys ?? _selected;
   List<K> get _checkedKeys => widget.checkedKeys ?? _checked;
 
   @override
+  void initState() {
+    super.initState();
+    _read();
+  }
+
+  @override
+  void didUpdateWidget(ITree<K> old) {
+    super.didUpdateWidget(old);
+    // Only the app knows what its titles show.
+    if (widget.titleBuilder != null || old.titleBuilder != null) _built.clear();
+    _read();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _built.clear();
+  }
+
+  @override
   void dispose() {
     for (final node in _focus.values) {
       node.dispose();
     }
+    _scroll.dispose();
     super.dispose();
+  }
+
+  void _read() {
+    _roots = buildTree<ITreeNode<K>, K>(
+      widget.nodes,
+      keyOf: (node) => node.key,
+      childrenOf: (node) => node.children,
+      isLeafOf: (node) => node.isLeaf ?? false,
+      disabledOf: (node) => node.disabled,
+    );
+    _byKey.clear();
+    void index(List<IspaTreeNode<K>> list) {
+      for (final node in list) {
+        _byKey[node.key] = node;
+        index(node.children);
+      }
+    }
+
+    index(_roots);
+    _loaded.removeWhere((key) => _byKey[key]?.children.isNotEmpty ?? false);
+    _built.removeWhere((key, _) => !_byKey.containsKey(key));
+    if (!_seeded && _roots.isNotEmpty) {
+      _seeded = true;
+      if (widget.defaultExpandAll) _expanded = allExpandableKeys(_roots);
+    }
   }
 
   static ITreeNode<K> _given<K>(IspaTreeNode<K> node) => node.data! as ITreeNode<K>;
@@ -187,7 +244,19 @@ class _ITreeState<K> extends State<ITree<K>> {
 
   bool get _rowChecks => widget.checkable && widget.onSelect == null;
 
-  FocusNode _focusOf(K key) => _focus[key] ??= FocusNode(debugLabel: 'ITree $key', onKeyEvent: (node, event) => _onKey(key, node, event));
+  FocusNode _focusOf(K key) => _focus[key] ??= _RowFocus(() => key == _stop, (node, event) => _onKey(key, node, event));
+
+  // A node keeps the context of a row that is gone.
+  bool _isBuilt(K key) => _focus[key]?.context?.mounted ?? false;
+
+  /// The one tab stop: the row that had the focus, else the selected one, else the first. A row that is scrolled away cannot be it.
+  K? get _stop {
+    final there = [
+      for (final row in _rows)
+        if (_isBuilt(row.node.key)) row.node.key,
+    ];
+    return there.contains(_focusKey) ? _focusKey : (_selectedKeys.where(there.contains).firstOrNull ?? there.firstOrNull);
+  }
 
   KeyEventResult _onKey(K key, FocusNode focus, KeyEvent event) {
     // Keys typed in a field or a button inside a title are that control's.
@@ -204,14 +273,26 @@ class _ITreeState<K> extends State<ITree<K>> {
     void move(int to, {bool down = true}) {
       if (to < 0 || to >= _rows.length) return;
       final target = _rows[to].node.key;
+      // A row that is not there yet takes the focus when it comes.
       final next = _focusOf(target)..requestFocus();
       setState(() => _focusKey = target);
-      if (next.context case final context?) {
-        Scrollable.ensureVisible(
-          context,
-          alignmentPolicy: down ? ScrollPositionAlignmentPolicy.keepVisibleAtEnd : ScrollPositionAlignmentPolicy.keepVisibleAtStart,
-        );
+      void show() {
+        if (_isBuilt(target)) {
+          Scrollable.ensureVisible(
+            next.context!,
+            alignmentPolicy: down ? ScrollPositionAlignmentPolicy.keepVisibleAtEnd : ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+          );
+        }
       }
+
+      if (_isBuilt(target) || !_scroll.hasClients) return show();
+      // ponytail: near it by the average height of a row, which misses only where many titles far away take several lines.
+      final position = _scroll.position;
+      final height = (position.maxScrollExtent + position.viewportDimension) / _rows.length;
+      _scroll.jumpTo(
+        to == _rows.length - 1 ? position.maxScrollExtent : (height * to).clamp(position.minScrollExtent, position.maxScrollExtent),
+      );
+      WidgetsBinding.instance.addPostFrameCallback((_) => show());
     }
 
     if (pressed == LogicalKeyboardKey.arrowDown) {
@@ -243,57 +324,47 @@ class _ITreeState<K> extends State<ITree<K>> {
   @override
   Widget build(BuildContext context) {
     final theme = IspaTheme.of(context);
-    _roots = buildTree<ITreeNode<K>, K>(
-      widget.nodes,
-      keyOf: (node) => node.key,
-      childrenOf: (node) => node.children,
-      isLeafOf: (node) => node.isLeaf ?? false,
-      disabledOf: (node) => node.disabled,
-    );
-    _byKey = {};
-    void index(List<IspaTreeNode<K>> list) {
-      for (final node in list) {
-        _byKey[node.key] = node;
-        index(node.children);
-      }
-    }
-
-    index(_roots);
-    _loaded.removeWhere((key) => _byKey[key]?.children.isNotEmpty ?? false);
-    if (!_seeded && _roots.isNotEmpty) {
-      _seeded = true;
-      if (widget.defaultExpandAll) _expanded = allExpandableKeys(_roots);
-    }
     final expanded = _expandedKeys.toSet();
     final selected = _selectedKeys.toSet();
     final checks = checkInfo(_roots, _checkedKeys);
     _rows = flattenTree(_roots, expanded);
-    // One tab stop: the row that had the focus, else the selected one, else the first.
-    final visible = {for (final row in _rows) row.node.key};
-    final stop = visible.contains(_focusKey)
-        ? _focusKey
-        : (_selectedKeys.where(visible.contains).firstOrNull ?? _rows.firstOrNull?.node.key);
-    for (final row in _rows) {
-      _focusOf(row.node.key).skipTraversal = row.node.key != stop;
+    Widget rowAt(IspaTreeNode<K> node) {
+      final key = node.key;
+      final parent = _canExpand(node);
+      final open = expanded.contains(key);
+      final marked = selected.contains(key);
+      final checked = checks.checked.contains(key);
+      final half = checks.half.contains(key);
+      final loading = _loading.contains(key);
+      final shows = (
+        (_given(node).title, node.disabled, node.level, parent, open, marked, checked, half, loading),
+        (widget.blockNode, widget.showLine, widget.checkable, _rowChecks),
+      );
+      if (_built[key] case (final before, final row) when before == shows) return row;
+      final row = KeyedSubtree(
+        key: ValueKey(key),
+        child: _row(node, parent: parent, open: open, selected: marked, checked: checked, half: half, loading: loading),
+      );
+      _built[key] = (shows, row);
+      return row;
     }
 
+    if (widget.scrolls) {
+      return ListView.builder(
+        controller: _scroll,
+        padding: EdgeInsets.zero,
+        itemCount: _rows.length,
+        itemBuilder: (_, i) => rowAt(_rows[i].node),
+        findChildIndexCallback: (key) {
+          final at = _rows.indexWhere((row) => ValueKey(row.node.key) == key);
+          return at < 0 ? null : at;
+        },
+      );
+    }
     final column = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final row in _rows)
-          KeyedSubtree(
-            key: ValueKey(row.node.key),
-            child: _row(
-              context,
-              row.node,
-              open: expanded.contains(row.node.key),
-              selected: selected.contains(row.node.key),
-              checked: checks.checked.contains(row.node.key),
-              half: checks.half.contains(row.node.key),
-            ),
-          ),
-      ],
+      children: [for (final row in _rows) rowAt(row.node)],
     );
     final duration = IspaTheme.durationOf(context, (m) => m.fast);
     // AnimatedSize cannot take no time at all.
@@ -301,20 +372,21 @@ class _ITreeState<K> extends State<ITree<K>> {
     return AnimatedSize(duration: duration, curve: theme.motion.standardCurve, alignment: Alignment.topCenter, child: column);
   }
 
+  /// One row. It is kept while it shows the same, so a press looks up the [node] of the moment.
   Widget _row(
-    BuildContext context,
     IspaTreeNode<K> node, {
+    required bool parent,
     required bool open,
     required bool selected,
     required bool checked,
     required bool half,
+    required bool loading,
   }) {
     final theme = IspaTheme.of(context);
     final colors = theme.colors;
     final texts = IspaTheme.textsOf(context);
     final given = _given(node);
-    final parent = _canExpand(node);
-    final loading = _loading.contains(node.key);
+    IspaTreeNode<K> now() => _byKey[node.key] ?? node;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final ink = node.disabled ? colors.inkFaint : (selected ? colors.primaryInk : colors.ink);
     final depth = math.min(node.level, _maxIndent);
@@ -330,7 +402,7 @@ class _ITreeState<K> extends State<ITree<K>> {
                 : (open ? texts('ispa.table.collapse', 'Collapse row') : texts('ispa.table.expand', 'Expand row')),
             child: IspaPressable(
               canRequestFocus: false,
-              onPressed: () => _toggle(node),
+              onPressed: () => _toggle(now()),
               builder: (context, state) => Container(
                 width: 48,
                 height: 48,
@@ -367,7 +439,7 @@ class _ITreeState<K> extends State<ITree<K>> {
         enabled: !node.disabled,
         onPressed: () {
           setState(() => _focusKey = node.key);
-          _rowChecks ? _check(node) : _select(node);
+          _rowChecks ? _check(now()) : _select(now());
         },
         builder: (context, state) {
           // A selected block row is coloured as a whole, around the arrow too.
@@ -420,7 +492,7 @@ class _ITreeState<K> extends State<ITree<K>> {
             child: IspaPressable(
               canRequestFocus: false,
               enabled: !node.disabled,
-              onPressed: () => _check(node),
+              onPressed: () => _check(now()),
               builder: (context, state) => SizedBox(width: 48, height: 48, child: Center(child: mark())),
             ),
           ),
@@ -436,6 +508,20 @@ class _ITreeState<K> extends State<ITree<K>> {
     if (!widget.showLine || depth == 0) return row;
     return CustomPaint(painter: _Lines(depth, colors.border, rtl), child: row);
   }
+}
+
+/// The focus of a row, which Tab reaches only at the one stop of the tree.
+class _RowFocus extends FocusNode {
+  _RowFocus(this._isStop, FocusOnKeyEventCallback onKeyEvent) : super(debugLabel: 'ITree', onKeyEvent: onKeyEvent);
+
+  final bool Function() _isStop;
+
+  @override
+  bool get skipTraversal => super.skipTraversal || !_isStop();
+
+  // The widget of the focus writes back what it read when the row was made.
+  @override
+  set skipTraversal(bool value) {}
 }
 
 /// A line down every level above a row, under the arrow of that level.

@@ -78,6 +78,26 @@ final dataEntries = <GalleryEntry>[
       columns: _columns,
     ),
   ),
+  GalleryEntry(
+    'Five hundred orders that scroll by themselves',
+    (context) => SizedBox(
+      height: 360,
+      child: ITable<int>(
+        scrolls: true,
+        selectable: true,
+        pageSize: 0,
+        layout: ITableLayout.table,
+        fixedFirst: true,
+        data: _orders,
+        rowKey: (order) => order,
+        columns: [
+          ITableColumn(title: 'Order', width: 110, text: (order) => 'A-${1000 + order}', sorter: (a, b) => a - b),
+          ITableColumn(title: 'Customer', width: 150, text: (order) => _customers[order % _customers.length]),
+          ITableColumn(title: 'Total', width: 100, align: TextAlign.end, text: (order) => ((order * 37) % 900 + 12.5).toStringAsFixed(2)),
+        ],
+      ),
+    ),
+  ),
   GalleryEntry('Empty table', (context) => ITable<_Product>(layout: ITableLayout.table, data: const [], columns: _columns.sublist(0, 2))),
   GalleryEntry(
     'Categories with checkboxes',
@@ -90,6 +110,24 @@ final dataEntries = <GalleryEntry>[
     ),
   ),
   GalleryEntry('Folders that load when they open', (context) => const _Folders()),
+  GalleryEntry(
+    'A long tree that scrolls by itself',
+    (context) => SizedBox(
+      height: 300,
+      child: ITree<String>(scrolls: true, blockNode: true, nodes: _streets, initialExpandedKeys: const ['0']),
+    ),
+  ),
+];
+
+final _orders = List.generate(500, (i) => i);
+const _customers = ['Lan Tran', 'Minh Vo', 'An Phan', 'Binh Le', 'Hoa Do'];
+final _streets = [
+  for (var i = 0; i < 40; i++)
+    ITreeNode(
+      key: '$i',
+      title: 'Warehouse ${i + 1}',
+      children: [for (var j = 0; j < 12; j++) ITreeNode(key: '$i-$j', title: 'Shelf ${j + 1}')],
+    ),
 ];
 
 class _Folders extends StatefulWidget {

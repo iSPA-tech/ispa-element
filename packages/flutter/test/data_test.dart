@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:ispa_element/src/components/i_pagination.dart';
 import 'package:ispa_element/src/components/i_table.dart';
 import 'package:ispa_element/src/components/i_tree.dart';
 import 'package:ispa_element/src/foundation/check_mark.dart';
@@ -26,6 +27,7 @@ ITable<_Product> _table({
   bool selectable = false,
   bool loading = false,
   bool fixedFirst = false,
+  bool scrolls = false,
   List<_Product> data = _products,
   int pageSize = 10,
   double? width,
@@ -37,6 +39,7 @@ ITable<_Product> _table({
   selectable: selectable,
   loading: loading,
   fixedFirst: fixedFirst,
+  scrolls: scrolls,
   data: data,
   pageSize: pageSize,
   rowKey: (row) => row.name,
@@ -48,6 +51,23 @@ ITable<_Product> _table({
     ITableColumn(title: 'Stock', width: width, align: TextAlign.end, text: (row) => '${row.stock}', sorter: (a, b) => a.stock - b.stock),
   ],
 );
+
+List<ITreeNode<int>> _many(int count) => [for (var i = 0; i < count; i++) ITreeNode(key: i, title: 'Node $i')];
+
+/// The texts that are built again by what [act] does, until everything stands still.
+Future<Set<String>> _builtBy(WidgetTester tester, Future<void> Function() act) async {
+  final built = <String>{};
+  debugOnRebuildDirtyWidget = (element, _) {
+    if (element.widget case Text(:final data?)) built.add(data);
+  };
+  try {
+    await act();
+    await tester.pumpAndSettle();
+  } finally {
+    debugOnRebuildDirtyWidget = null;
+  }
+  return built;
+}
 
 double _y(WidgetTester tester, String text) => tester.getTopLeft(find.text(text)).dy;
 
@@ -173,6 +193,126 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     await tester.pumpAndSettle();
     expect(find.text('Shirts'), findsNothing);
+  });
+
+  testWidgets('tree: a press builds only the rows that it changes', (tester) async {
+    await pumpIspa(tester, ITree<int>(nodes: _many(12)));
+    expect(await _builtBy(tester, () => tester.tap(find.text('Node 3'))), {'Node 3'});
+    expect(await _builtBy(tester, () => tester.tap(find.text('Node 5'))), {'Node 3', 'Node 5'});
+
+    // The same when the app keeps the choice and makes its nodes in build.
+    var chosen = <int>[3];
+    await pumpIspa(
+      tester,
+      StatefulBuilder(
+        builder: (context, setState) =>
+            ITree<int>(nodes: _many(12), selectedKeys: chosen, onSelect: (keys, _) => setState(() => chosen = keys)),
+      ),
+    );
+    expect(await _builtBy(tester, () => tester.tap(find.text('Node 5'))), {'Node 3', 'Node 5'});
+    expect(chosen, [5]);
+  });
+
+  testWidgets('tree: a row shows what the app changes', (tester) async {
+    var word = 'Node';
+    var nodes = const [ITreeNode<int>(key: 1, title: 'One')];
+    var own = false;
+    late StateSetter change;
+    await pumpIspa(
+      tester,
+      StatefulBuilder(
+        builder: (context, setState) {
+          change = setState;
+          return ITree<int>(nodes: nodes, checkable: own, titleBuilder: own ? (context, node) => Text('$word ${node.key}') : null);
+        },
+      ),
+    );
+    change(() => nodes = const [ITreeNode<int>(key: 1, title: 'First')]);
+    await tester.pump();
+    expect(find.text('First'), findsOneWidget);
+    change(() => own = true);
+    await tester.pump();
+    expect(find.text('Node 1'), findsOneWidget);
+    expect(find.byType(IspaCheckMark), findsOneWidget);
+    change(() => word = 'Leaf');
+    await tester.pump();
+    expect(find.text('Leaf 1'), findsOneWidget);
+    // Children that came after the row was built are checked with it.
+    change(
+      () => nodes = const [
+        ITreeNode<int>(
+          key: 1,
+          title: 'First',
+          children: [ITreeNode(key: 2, title: 'Second')],
+        ),
+      ],
+    );
+    await tester.pump();
+    await tester.tap(find.byType(IspaCheckMark).first);
+    await tester.tap(find.byType(IspaPressable).first);
+    await tester.pumpAndSettle();
+    expect(tester.widget<IspaCheckMark>(find.byType(IspaCheckMark).last).checked, isTrue);
+  });
+
+  testWidgets('tree: a long one that scrolls builds what is in sight and reaches the rest', (tester) async {
+    final selected = <List<int>>[];
+    await pumpIspa(
+      tester,
+      SizedBox(
+        height: 400,
+        child: ITree<int>(scrolls: true, nodes: _many(500), onSelect: (keys, _) => selected.add(keys)),
+      ),
+    );
+    expect(tester.widgetList(find.byType(Text, skipOffstage: false)).length, lessThan(30));
+    await tester.tap(find.text('Node 2'));
+    await tester.fling(find.byType(ITree<int>), const Offset(0, -3000), 8000);
+    await tester.pumpAndSettle();
+    expect(find.text('Node 2'), findsNothing);
+    await tester.scrollUntilVisible(find.text('Node 499'), 2000, scrollable: find.byType(Scrollable).last);
+    await tester.tap(find.text('Node 499'));
+    expect(selected, [
+      [2],
+      [499],
+    ]);
+  });
+
+  testWidgets('tree: the keys go through a long one that scrolls, and Tab finds it wherever it stands', (tester) async {
+    final selected = <List<int>>[];
+    await pumpIspa(
+      tester,
+      SizedBox(
+        height: 400,
+        child: ITree<int>(scrolls: true, nodes: _many(500), onSelect: (keys, _) => selected.add(keys)),
+      ),
+    );
+    Future<void> press(LogicalKeyboardKey key) async {
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+    }
+
+    await press(LogicalKeyboardKey.tab);
+    await press(LogicalKeyboardKey.end);
+    await press(LogicalKeyboardKey.enter);
+    expect(selected.last, [499]);
+    await press(LogicalKeyboardKey.arrowUp);
+    await press(LogicalKeyboardKey.enter);
+    expect(selected.last, [498]);
+    await press(LogicalKeyboardKey.home);
+    await press(LogicalKeyboardKey.enter);
+    expect(selected.last, [0]);
+    for (var i = 0; i < 20; i++) {
+      await press(LogicalKeyboardKey.arrowDown);
+    }
+    await press(LogicalKeyboardKey.enter);
+    expect(selected.last, [20]);
+
+    // The row with the focus scrolls away.
+    await tester.fling(find.byType(ITree<int>), const Offset(0, -3000), 8000);
+    await tester.pumpAndSettle();
+    expect(find.text('Node 20'), findsNothing);
+    await press(LogicalKeyboardKey.tab);
+    await press(LogicalKeyboardKey.enter);
+    expect(selected.last.single, greaterThan(20));
   });
 
   testWidgets('tree: accessible', (tester) async {
@@ -315,6 +455,68 @@ void main() {
     expect(find.text('Nothing here yet'), findsNothing);
     expect(find.bySemanticsLabel('Loading'), findsOneWidget);
     semantics.dispose();
+  });
+
+  testWidgets('table: a long one that scrolls builds what is in sight, under a header that stays, and reaches the rest', (tester) async {
+    final many = [for (var i = 0; i < 500; i++) (name: 'Item $i', stock: i)];
+    for (final layout in [ITableLayout.table, ITableLayout.cards]) {
+      final chosen = <List<Object>>[];
+      await pumpIspa(
+        tester,
+        SizedBox(
+          key: ValueKey(layout),
+          height: 400,
+          child: _table(
+            layout: layout,
+            scrolls: true,
+            fixedFirst: true,
+            width: 300,
+            data: many,
+            pageSize: 0,
+            selectable: true,
+            onSelectionChanged: (keys, _) => chosen.add(keys),
+          ),
+        ),
+      );
+      expect(tester.getSize(find.byType(ITable<_Product>)).height, 400);
+      expect(tester.widgetList(find.byType(IspaCheckMark, skipOffstage: false)).length, lessThan(30));
+      final all = tester.getCenter(find.byType(IspaCheckMark).first);
+      await tester.tap(find.byType(IspaCheckMark).at(1));
+      await tester.pump();
+      expect(chosen.last, ['Item 0']);
+      final down = find.byWidgetPredicate((widget) => widget is Scrollable && widget.axisDirection == AxisDirection.down).last;
+      await tester.scrollUntilVisible(find.text('Item 499'), 2000, scrollable: down);
+      await tester.pump();
+      expect(find.text('Item 0'), findsNothing);
+      expect(tester.getCenter(find.byType(IspaCheckMark).first), all, reason: 'the box of the page stays');
+      await tester.tap(find.byType(IspaCheckMark).first);
+      await tester.pump();
+      expect(chosen.last, hasLength(500));
+    }
+  });
+
+  testWidgets('table: one that scrolls keeps its pages below and begins each at the top', (tester) async {
+    final many = [for (var i = 0; i < 60; i++) (name: 'Item $i', stock: i)];
+    await pumpIspa(tester, SizedBox(height: 500, child: _table(scrolls: true, data: many, pageSize: 30)));
+    expect(tester.getRect(find.byType(IPagination)).bottom, lessThanOrEqualTo(tester.getRect(find.byType(ITable<_Product>)).bottom));
+    final down = find.byWidgetPredicate((widget) => widget is Scrollable && widget.axisDirection == AxisDirection.down).last;
+    await tester.scrollUntilVisible(find.text('Item 29'), 400, scrollable: down);
+    await tester.tap(find.descendant(of: find.byType(IPagination), matching: find.text('2')));
+    await tester.pumpAndSettle();
+    expect(find.text('Item 30'), findsOneWidget);
+    // Nothing and the first load stand in the same place.
+    for (final loading in [false, true]) {
+      await pumpIspa(
+        tester,
+        SizedBox(
+          height: 300,
+          child: _table(scrolls: true, data: const [], loading: loading, layout: loading ? ITableLayout.cards : ITableLayout.table),
+        ),
+        reducedMotion: true,
+        textScale: 2,
+      );
+      expect(find.text('Nothing here yet'), loading ? findsNothing : findsOneWidget);
+    }
   });
 
   testWidgets('table: accessible', (tester) async {
