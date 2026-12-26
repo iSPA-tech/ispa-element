@@ -14,7 +14,7 @@ import { EDGE_SLIDE, GLASS, STACK_MOVE } from '../expressive-classes'
 import { CLOSE_ICON, STATUS_ICONS } from '../icons'
 import { MESSAGE_CLOSE } from '../overlays-close'
 import { useSwipeDismiss } from '../overlays-swipe'
-import { toastQueue, type ToastContent } from '../toast'
+import { followScreenLimit, TOAST_MAX, TOAST_MAX_NARROW, toastQueue, type ToastContent } from '../toast'
 
 // The root is a `<Teleport>`, so the attributes go to the host by hand.
 defineOptions({ name: 'IToast', inheritAttrs: false })
@@ -49,8 +49,10 @@ const setHost = (el: unknown) => {
   host = el as HTMLElement | null
 }
 let unsubscribe: (() => void) | null = null
-// What has been announced, by toast id, so a message is announced once and again only when it is replaced.
-const announced = new Map<string, ToastContent>()
+let stopLimit: (() => void) | null = null
+// What has been announced, by toast id: a message is announced once, and again when it is replaced or counted again.
+const announced = new Map<string, { content: ToastContent; count?: number }>()
+const countText = (count: number) => config.t('ispa.toast.count', '{count} times').replace('{count}', String(count))
 
 async function announce(toast: Toast<ToastContent>) {
   let text = typeof toast.content === 'string' ? toast.content : ''
@@ -61,6 +63,7 @@ async function announce(toast: Toast<ToastContent>) {
     const el = Array.from(host?.querySelectorAll<HTMLElement>('[data-part="toast"]') ?? []).find((t) => t.dataset.id === toast.id)
     text = el?.querySelector('[data-part="content"]')?.textContent?.trim() ?? ''
   }
+  if (toast.count) text = `${text}, ${countText(toast.count)}`
   ;(toast.variant === 'danger' ? sayAssertive : sayPolite).say(text)
 }
 
@@ -103,6 +106,8 @@ const dialog = useTopDialog(
   },
 )
 onMounted(() => {
+  // Before subscribing: the first list is already cut to this screen.
+  stopLimit = followScreenLimit(queue, TOAST_MAX, TOAST_MAX_NARROW)
   unsubscribe = queue.subscribe((next) => {
     // Read before the list changes: the message that holds the focus.
     const focused = list.value.findIndex((t) => holdsFocus(t.id))
@@ -112,8 +117,9 @@ onMounted(() => {
     const ids = new Set(next.map((t) => t.id))
     for (const id of announced.keys()) if (!ids.has(id)) announced.delete(id)
     for (const toast of next) {
-      if (announced.get(toast.id) === toast.content) continue
-      announced.set(toast.id, toast.content)
+      const said = announced.get(toast.id)
+      if (said && said.content === toast.content && said.count === toast.count) continue
+      announced.set(toast.id, { content: toast.content, count: toast.count })
       void announce(toast)
     }
   })
@@ -121,6 +127,8 @@ onMounted(() => {
 onBeforeUnmount(() => {
   unsubscribe?.()
   unsubscribe = null
+  stopLimit?.()
+  stopLimit = null
   sayPolite.stop()
   sayAssertive.stop()
   host = null
@@ -206,6 +214,9 @@ onBeforeUnmount(() => {
             <template v-if="typeof toast.content === 'string'">{{ toast.content }}</template>
             <Content v-else :content="toast.content" />
           </div>
+          <span v-if="toast.count" class="shrink-0 text-ink-muted tabular-nums" data-part="count">
+            <span aria-hidden="true">×{{ toast.count }}</span><span class="sr-only">{{ countText(toast.count) }}</span>
+          </span>
           <button
             v-if="toast.action"
             type="button"

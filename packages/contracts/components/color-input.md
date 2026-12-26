@@ -10,7 +10,7 @@ api:
     contrastWith: { type: string, default: '' }
     name: { type: string, default: '' }
     disabled: { type: boolean, default: false }
-    size: { type: string, default: base, values: [sm, base, md] }
+    size: { type: string, default: base, values: [xs, sm, base, md, lg] }
     placeholder: { type: string, default: '#000000' }
     status: { type: string, default: '', values: ['', error] }
   slots: []
@@ -71,7 +71,7 @@ For a setting that is a colour: a brand colour, a menu colour, a category colour
   "Contrast 8.88:1 · Passes AA". The line has an icon and words, so it never relies on colour alone, and it is a polite live
   region, so a screen reader hears it change. The ratio is rounded down to 2 decimals and the pass or fail is read from
   that number, so a colour just under a threshold (4.499:1) shows 4.49:1 and fails.
-- Sizes follow the control heights: `xs` 24px, `sm` 28px, `base` 32px, `md` 36px, `lg` 40px.
+- Sizes follow the control heights: `xs` 24px, `sm` 28px, `base` 32px, `md` 36px, `lg` 40px. An unknown size is `base`.
 
 ## Without script (Blade)
 

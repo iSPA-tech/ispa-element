@@ -16,6 +16,7 @@ api:
     placeholder: { type: array, default: [] }
     separator: { type: string, default: '' }
     allowOvernight: { type: boolean, default: false }
+    autoSwap: { type: boolean, default: false }
     disabled: { type: boolean | array, default: false }
     size: { type: string, default: base, values: [xs, sm, base, md, lg] }
     status: { type: string, default: '', values: ['', error, warning] }
@@ -25,7 +26,7 @@ states: [closed, open, hover, focus, disabled, error, warning]
 keyboard:
   - { keys: [ArrowDown], action: 'in the field: open the panel and move into it, to the chosen day or the first enabled one' }
   - { keys: [Enter], action: 'in the field: commit the typed text, or open the panel' }
-  - { keys: [Escape], action: 'close the panel, keep the value and return to the field' }
+  - { keys: [Escape], action: 'close the panel, drop the draft and return to the field' }
   - { keys: [Tab, Shift+Tab], action: 'in the field: close the panel and move on. In the panel: go to the next or previous stop (each column, OK); past the last or the first one the panel closes and the focus goes on from the field' }
   - { keys: [ArrowUp, ArrowDown], action: 'in a column: move to the previous or next option', wraps: false }
   - { keys: [ArrowLeft, ArrowRight], action: 'move to the previous or next column' }
@@ -53,6 +54,7 @@ strings:
   ispa.timepicker.panel: Time
   ispa.timepicker.next_day: Next day
   ispa.timepicker.swapped: Swapped
+  ispa.timepicker.end_before_start: The end is before the start
   ispa.datepicker.next: Next
   ispa.timepicker.invalid: 'Use the format {format}'
 depends_on: [time-picker]
@@ -64,11 +66,22 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 It is the time picker twice.
 
 - The value is `[start, end]` in the same types as the time picker.
-- **OK** commits the start and moves to the end; **OK** on the end commits the pair. By keyboard, **OK** on the start moves the focus to the columns of the end. On the start the button reads **Next**. If the end is before the start, the two swap and the line after the end field says "Swapped". With `allowOvernight` they are kept as entered and the line says "Next day".
+- **OK** commits the start and moves to the end; **OK** on the end commits the pair. By keyboard, **OK** on the start moves the focus to the columns of the end. On the start the button reads **Next**.
 - Each field can be typed in. The text is read by Enter and when the field is left, also while the panel is open. One end typed while the
-  other is still missing stays in its field and is not a value yet: nothing is emitted and nothing is posted until the other end is known. Escape does not commit.
+  other is still missing stays in its field and is not a value yet: nothing is emitted and nothing is posted until the other end is known.
 - Text that does not fit the format stays in its field, marked invalid, with `ispa.timepicker.invalid` under it.
-- A press outside or Tab keeps a chosen time that was not confirmed, when both ends are there.
+- An end before the start is an invalid range: both times stay as entered, the end is marked invalid with `ispa.timepicker.end_before_start` under the field, **OK** on the end is off, and nothing is emitted, typed or chosen. Equal times are valid. A bound value in that order is marked the same way.
+- `autoSwap` swaps the two instead, and the line after the end field says "Swapped".
+- `allowOvernight` keeps the two as entered and the line says "Next day". It wins over `autoSwap`.
+
+## Draft, commit and cancel
+
+The panel works on a draft: nothing is emitted while the choice is being made.
+
+- **Commit.** Without an **OK** button, the click that completes the choice (a day, or the second day of a range) commits and closes. With an **OK** button, **OK** commits, and so does Enter in the field with a valid typed value. A preset is a complete choice and commits at once. A range commits once, with both ends.
+- **Cancel.** Escape and a press outside close the panel and drop the draft and the typed text; the field shows the committed value again, and Escape returns the focus to the field.
+- **Leaving.** Tab out of the control, or leaving its field, commits a complete and valid draft. Moving between the two fields of a range keeps the draft.
+- **Clear** commits an empty value at once. `change` fires once for each commit and never for a cancelled draft.
 
 ## Expressive
 

@@ -99,6 +99,8 @@ empty after trimming asks for nothing. Each dialog starts with an empty field. I
   the focused button, Escape cancels. A click outside does nothing.
 - When the promise from `onOk` resolves, the dialog closes. When it rejects, the dialog stays open, the spinner
   stops, and the rejection is handled: nothing is thrown.
+- Recovery: after a failure the person can press OK again or cancel (Cancel or Escape), and the focus is on one of the
+  two buttons. The dialog shows no error of its own; the page does. A synchronous throw from `onOk` is the same.
 - While `onOk` is pending, Cancel and Escape do nothing, however often Escape is pressed. Each dialog has its own pending
   state: one that waits under a second dialog is still busy when it comes back.
 - The page does not scroll behind the dialog.

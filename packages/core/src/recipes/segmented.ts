@@ -1,6 +1,6 @@
 import type { Recipe } from './types.ts'
 
-// The track is as high as a button of the same size: 28px sm (compact), 32px base (the default) and 36px md.
+// The track is as high as a button of the same size: each option is the control height less the track padding on both sides.
 export const segmentedRecipe: Recipe = {
   block: 'ispa-segmented',
   root: 'relative inline-flex max-w-full overflow-x-auto rounded-md bg-surface-sunken inset-ring inset-ring-border',
@@ -17,9 +17,11 @@ export const segmentedRecipe: Recipe = {
   },
   variants: {
     size: {
-      sm: { root: 'p-0.5', parts: { indicator: 'inset-y-0.5', option: 'h-6 px-2.5 text-xs' } },
-      base: { root: 'p-1', parts: { indicator: 'inset-y-1', option: 'h-6 px-3 text-sm' } },
-      md: { root: 'p-1', parts: { indicator: 'inset-y-1', option: 'h-7 px-3 text-sm' } },
+      xs: { root: 'p-0.5', parts: { indicator: 'inset-y-0.5', option: 'h-[calc(var(--control-h-xs)-4px)] px-2 text-xs' } },
+      sm: { root: 'p-0.5', parts: { indicator: 'inset-y-0.5', option: 'h-[calc(var(--control-h-sm)-4px)] px-2.5 text-xs' } },
+      base: { root: 'p-1', parts: { indicator: 'inset-y-1', option: 'h-[calc(var(--control-h)-8px)] px-3 text-sm' } },
+      md: { root: 'p-1', parts: { indicator: 'inset-y-1', option: 'h-[calc(var(--control-h-md)-8px)] px-3 text-sm' } },
+      lg: { root: 'p-1', parts: { indicator: 'inset-y-1', option: 'h-[calc(var(--control-h-lg)-8px)] px-3.5 text-base' } },
     },
   },
   defaults: { size: 'base' },

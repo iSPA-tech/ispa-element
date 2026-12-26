@@ -1,7 +1,7 @@
 <!--
   What it does: Switch between two to five options, with an indicator that slides to the chosen one.
   How to use it: props modelValue, options, size, ariaLabel; slots none; events update:modelValue, change.
-  Footprint: fixed, height 28px sm (compact), 32px base (default), 36px md.
+  Footprint: fixed, height 24px xs, 28px sm (compact), 32px base (default), 36px md, 40px lg, from the --control-h tokens.
   Needs: none.
   Docs: https://element.ispa.tech/components/segmented
 -->
@@ -20,6 +20,7 @@ const props = defineProps({
   modelValue: { type: [String, Number] as PropType<Value | null>, default: null },
   /** Two to five options. */
   options: { type: Array as PropType<Option[]>, default: () => [] },
+  /** `xs`, `sm`, `base`, `md` or `lg`. */
   size: { type: String, default: 'base' },
   /** Name of the group for assistive technology. */
   ariaLabel: { type: String, default: '' },

@@ -75,15 +75,26 @@ const close = () => {
   setOpen(false)
   void nextTick(() => input.value?.focus())
 }
-// A press outside or Tab keeps a time that was chosen and not yet confirmed. Escape drops it.
-function dismiss() {
+// Escape and a press outside drop the draft and the typed text.
+function cancel() {
+  problem.value = ''
+  draft.value = committed.value
+  text.value = committed.value ? formatDate(committed.value, displayFormat.value, locale.value) : ''
+}
+const escape = () => {
+  cancel()
+  close()
+}
+// Tab keeps a time that was chosen and not yet confirmed.
+function dismiss(reason?: 'outside' | 'tab') {
+  if (reason === 'outside') cancel()
   const date = draft.value
   const untyped = text.value === (committed.value ? formatDate(committed.value, displayFormat.value, locale.value) : '')
   if (isOpen.value && timeConfig.value && untyped && date && date.getTime() !== committed.value?.getTime() && !blocked(date)) commit(date)
   setOpen(false)
 }
 const leave = () => {
-  dismiss()
+  dismiss('tab')
   input.value?.focus()
 }
 
@@ -189,9 +200,9 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
     :width="width"
     :can-clear="allowClear && committed !== null && !off"
     :clear-label="t('ispa.datepicker.clear', 'Clear')"
-    @update:open="dismiss"
+    @update:open="(_, reason) => dismiss(reason)"
     @clear="clear"
-    @escape="close"
+    @escape="escape"
     @leave="leave"
   >
     <template #default="{ panelId, errorId }">

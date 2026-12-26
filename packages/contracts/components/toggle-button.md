@@ -17,7 +17,7 @@ states: [off, pressed, hover, focus-visible, active, loading]
 keyboard:
   - { keys: [Enter, Space], action: toggle }
 aria:
-  attributes: [aria-pressed, aria-busy]
+  attributes: [aria-pressed, aria-busy, aria-disabled]
 motion:
   - { part: icon, property: [scale], duration: 300ms, curve: --ease-spring, reduced: no scale }
   - { part: burst, property: [translate, opacity], duration: 400ms, curve: ease-out, reduced: no burst }
@@ -40,8 +40,8 @@ For a like, a save or a favourite: one press switches it on, the next press swit
 - A press flips the state at once. Vue emits `update:pressed` (use `v-model:pressed`) and `change` with the new value;
   Blade raises `ispa-toggle-button-change` with `detail: { pressed }`. The page owns the save and any revert: when the
   server refuses, set `pressed` and `count` back.
-- While `loading` is on, presses are ignored and the button has `aria-busy="true"`. It keeps the focus, because it is
-  not disabled.
+- While `loading` is on, presses are ignored: no `click` is emitted and the press submits no form. The button has
+  `aria-busy="true"` and `aria-disabled="true"`. It keeps the focus, because it is not disabled.
 - Blade: the page can set the state of a button with the event `ispa-toggle-button-set` on it, with
   `detail: { pressed?, count?, loading? }`.
 

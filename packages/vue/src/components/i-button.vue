@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { BUTTON_BUSY, BUTTON_DEPTH, BUTTON_DISABLED, BUTTON_LOOK, BUTTON_LOOK_DANGER, BUTTON_LOOK_OFF, BUTTON_PRESS, BUTTON_SIZE, withoutHover } from '@ispa-tech/element-core'
-import { computed, h, isVNode, onBeforeUnmount, useAttrs, useSlots, watch, type Component, type PropType, type VNode } from 'vue'
+import { computed, h, isVNode, onBeforeUnmount, ref, useAttrs, useSlots, watch, watchPostEffect, type Component, type PropType, type VNode } from 'vue'
 import { useIspaConfig } from '../config'
 import { useRouterLink } from '../composables/router-link'
 
@@ -17,6 +17,10 @@ defineOptions({ name: 'IButton', inheritAttrs: false })
 const emit = defineEmits(['click', 'update:done'])
 
 const props = defineProps({
+  /**
+   * The look of the button. `danger` as a value is deprecated: mark a destructive action with the `danger` prop
+   * (`<IButton danger>`). The value keeps working and keeps its soft fill.
+   */
   variant: { type: String, default: 'default' },
   shape: { type: String, default: 'default' },
   size: { type: String, default: 'base' },
@@ -231,7 +235,7 @@ const resolvedClass = computed(() => {
   return [
     baseClass,
     doneLook ?? look,
-    sizeClasses[props.size] || sizeClasses.sm,
+    sizeClasses[props.size] || sizeClasses.base,
     shapeClasses[props.shape] || shapeClasses.default,
     props.block ? 'w-full' : null,
     props.disabled ? BUTTON_DISABLED : null,
@@ -285,11 +289,39 @@ function blockInactive(event: MouseEvent) {
   event.preventDefault()
   event.stopImmediatePropagation()
 }
+
+// The blocked click covers this button. Its form can still be sent through another submit button (also by Enter in a
+// field) or `requestSubmit()`, so a loading submit button stops the `submit` event too, before the page's handlers.
+const root = ref<unknown>(null)
+watchPostEffect((onCleanup) => {
+  const button = root.value
+  if (!(button instanceof HTMLButtonElement) || props.nativeType === 'button' || props.nativeType === 'reset') return
+  const host = button.getRootNode()
+  // What `loading` was when a click began: the page's handler of that very click may switch it on before the form is
+  // sent, and that first send has to pass.
+  let atClick: boolean | null = null
+  const onClickStart = () => {
+    atClick = props.loading
+    setTimeout(() => (atClick = null))
+  }
+  const onFormSubmit = (event: Event) => {
+    if (event.target !== button.form || !(atClick ?? props.loading)) return
+    event.preventDefault()
+    event.stopImmediatePropagation()
+  }
+  host.addEventListener('click', onClickStart, true)
+  host.addEventListener('submit', onFormSubmit, true)
+  onCleanup(() => {
+    host.removeEventListener('click', onClickStart, true)
+    host.removeEventListener('submit', onFormSubmit, true)
+  })
+})
 </script>
 
 <template>
   <component
     :is="resolvedTag"
+    ref="root"
     :aria-busy="loading ? 'true' : undefined"
     :aria-disabled="isDisabled ? 'true' : undefined"
     :aria-label="ariaLabel || undefined"

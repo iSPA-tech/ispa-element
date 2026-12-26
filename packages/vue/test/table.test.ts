@@ -377,4 +377,28 @@ describe('ITable', () => {
     mountTable(`<ITable :columns="columns" :data-source="[]" />`, () => ({ columns }))
     expect(document.querySelector('[data-part="scroll"]')!.className).toContain('overflow-x-auto')
   })
+
+  it('a numeric column is end aligned with tabular digits, and its sort carets sit before the label', () => {
+    mountTable(`<ITable :columns="columns" :data-source="data" row-key="uuid" />`, () => ({
+      data: records(1, 2),
+      columns: [
+        { title: 'Name', dataIndex: 'name', key: 'name', sorter: true },
+        { title: 'Totals', key: 'totals', numeric: true, children: [{ title: 'Qty', dataIndex: 'qty', key: 'qty', numeric: true, sorter: true }] },
+        { title: 'Code', dataIndex: 'uuid', key: 'code', numeric: true, align: 'center' },
+      ],
+    }))
+    const cells = [...bodyRows()[0]!.querySelectorAll('[data-part="td"]')]
+    expect(cells[1]!.classList).toContain('text-end')
+    expect(cells[1]!.classList).toContain('tabular-nums')
+    expect(cells[2]!.classList).toContain('text-center')
+    expect(cells[2]!.classList).not.toContain('text-end')
+    expect(document.querySelector('[data-part="th-group"]')!.classList).toContain('text-end')
+    const [name, qty] = [...document.querySelectorAll('[data-part="sorters"]')]
+    expect(qty!.closest('th')!.classList).toContain('text-end')
+    expect(qty!.classList).toContain('flex-row-reverse')
+    expect(qty!.querySelector('button')!.classList).toContain('me-1')
+    expect(qty!.querySelector('span')!.classList).not.toContain('flex-1')
+    expect(name!.classList).not.toContain('flex-row-reverse')
+    expect(name!.querySelector('button')!.classList).toContain('ms-1')
+  })
 })

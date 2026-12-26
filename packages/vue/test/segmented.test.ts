@@ -211,14 +211,14 @@ describe('ISegmented', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     // Footprint 32px by default, 36px md and 28px sm, the heights of i-button: the track padding plus the option height.
     const base = mountGroup({ options: OPTIONS })
-    expect(base.radios()[0]!.classes()).toEqual(expect.arrayContaining(['h-6', 'text-sm']))
+    expect(base.radios()[0]!.classes()).toEqual(expect.arrayContaining(['h-[calc(var(--control-h)-8px)]', 'text-sm']))
     expect(base.w.get('[role="radiogroup"]').classes()).toContain('p-1')
     const md = mountGroup({ options: OPTIONS, size: 'md' })
-    expect(md.radios()[0]!.classes()).toEqual(expect.arrayContaining(['h-7', 'text-sm']))
+    expect(md.radios()[0]!.classes()).toEqual(expect.arrayContaining(['h-[calc(var(--control-h-md)-8px)]', 'text-sm']))
     expect(md.w.get('[role="radiogroup"]').classes()).toContain('p-1')
     expect(md.w.get('[data-part="indicator"]').classes()).toContain('inset-y-1')
     const sm = mountGroup({ options: OPTIONS, size: 'sm' })
-    expect(sm.radios()[0]!.classes()).toEqual(expect.arrayContaining(['h-6', 'text-xs']))
+    expect(sm.radios()[0]!.classes()).toEqual(expect.arrayContaining(['h-[calc(var(--control-h-sm)-4px)]', 'text-xs']))
     expect(sm.w.get('[role="radiogroup"]').classes()).toContain('p-0.5')
     expect(sm.w.get('[data-part="indicator"]').classes()).toContain('inset-y-0.5')
     expect(warn).not.toHaveBeenCalled()
@@ -226,6 +226,16 @@ describe('ISegmented', () => {
     mountGroup({ options: [...OPTIONS, ...OPTIONS].map((o, i) => ({ ...o, value: i })) })
     expect(warn).toHaveBeenCalledTimes(2)
     expect(String(warn.mock.calls[0]![0])).toContain('2 to 5 options')
+  })
+
+  it('has the five control sizes, and an unknown one is base', () => {
+    const classes = (size: string) => {
+      const { w, radios } = mountGroup({ options: OPTIONS, size })
+      return [w.get('[role="radiogroup"]').classes().find((c) => /^p-/.test(c)), radios()[0]!.classes().find((c) => c.startsWith('h-'))]
+    }
+    expect(classes('xs')).toEqual(['p-0.5', 'h-[calc(var(--control-h-xs)-4px)]'])
+    expect(classes('lg')).toEqual(['p-1', 'h-[calc(var(--control-h-lg)-8px)]'])
+    expect(classes('huge')).toEqual(classes('base'))
   })
 
   it('segmented matches its contract', () => {

@@ -68,6 +68,8 @@ the modal works.
 - The body is rendered the first time the modal opens and kept afterwards. With `destroyOnClose` it is removed on close.
 - While `confirmLoading` is true the outcome is not known: close requests are ignored and Cancel and the close button
   are disabled.
+- Recovery: the modal keeps no state about the request. When it fails, the page sets `confirmLoading` to false and shows
+  its own error; the dialog is still open, and OK, Cancel, the close button, Escape and the mask work again at once.
 - Escape and a click on the dark area cancel, unless `keyboard` or `maskClosable` is false. A press that starts inside
   the dialog and ends on the dark area (a drag over text) does not cancel.
 - The page decides, not the browser. Escape is used up on key down, also with `keyboard` false: a browser lets a page

@@ -24,6 +24,7 @@ motion:
 footprint: { width: fixed, min_width: 'full width up to 640px, 384px from 640px' }
 strings:
   ispa.notification.dismiss: Dismiss
+  ispa.notification.count: '{count} times'
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 ---
@@ -59,12 +60,22 @@ notification.destroy()
 | `placement` | `topRight` (default), `topLeft`, `top`, `bottomRight`, `bottomLeft`, `bottom` |
 | `btn` | An action under the description: a VNode, or a function that returns one |
 | `onClose` | Called when the notification leaves |
+| `merge` | `false` keeps a repeated notification as its own |
 
 `close(key)` closes one; `destroy()` closes all. Notifications raised before the host is mounted wait for it.
 
 ## Behavior
 
-- At most eight show. A ninth removes the oldest timed one first, then the oldest one that stays; an error goes last.
+- At most five show, three below 640px; the limit follows the window as it crosses that width. The others are not
+  lost: they wait and show oldest first as places free up, and the timer of a notification starts when it shows. An
+  error that stays counts like any other. When the window narrows, the newest ones go back to wait with the time they
+  had left (one under the pointer or holding the focus stays).
+- `close(key)` and a replace by key work on a waiting notification too. Closing it calls its `onClose` although it
+  never showed.
+- A notification with the same type, title and description as one shown or waiting is not added again: the first
+  shows `×2` (read out as "2 times"), keeps its place and placement, and its timer starts over; every `onClose` is
+  called when it leaves. One with a `key`, a `btn`, a VNode as title or description, or `merge: false` is never
+  counted onto another.
 - On a touch screen a swipe to the right dismisses.
 - The timer stops while the pointer is over a notification or the focus is inside it, each on its own.
 - While a modal dialog is open the host lives inside the dialog on top (as a manual popover, so the dialog's box neither moves

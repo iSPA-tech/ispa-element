@@ -14,14 +14,13 @@ import { readDate, writeDate } from '../pickers/date-value'
 import PickerShell from '../pickers/picker-shell.vue'
 import TimePanel from '../pickers/time-panel.vue'
 import { usePickerBase } from '../pickers/use-date-field'
+import { useRangeDraft, type Pair } from '../pickers/use-range-draft'
 
 // class and style go to the root; every other attribute goes to the first input.
 defineOptions({ name: 'IRangePicker', inheritAttrs: false })
 
 type TimeConfig = { format?: string; use12Hours?: boolean; hourStep?: number; minuteStep?: number; secondStep?: number }
 type Preset = { label: string; value: unknown }
-type Pair = [Date | null, Date | null]
-
 const props = defineProps({
   modelValue: { type: Array as PropType<unknown[] | null>, default: null },
   valueFormat: { type: String, default: '' },
@@ -55,22 +54,21 @@ const calendar = ref<InstanceType<typeof CalendarPanel> | null>(null)
 const isOpen = ref(false)
 const active = ref<0 | 1>(0)
 const pending = ref<Pair>([null, null])
-const texts = ref<[string, string]>(['', ''])
 const viewDate = ref(startOfDay(new Date()))
 const hover = ref<Date | null>(null)
 const show = (d: Date | null) => (d ? formatDate(d, displayFormat.value, locale.value) : '')
-// One end typed while the other is still missing: it stays in its field, with no value yet, until the other end is known.
-const typed = ref<Pair | null>(null)
-// Typed text that was not taken stays in its field, with the reason, until it is edited or the value changes.
-const problem = ref<[string, string]>(['', ''])
-watch(() => committed.value.map((d) => d?.getTime()).join(), () => {
-  typed.value = null
-  problem.value = ['', '']
+const { texts, typed, problem, shown, changedText, cancel, keep, blur } = useRangeDraft({
+  committed,
+  isOpen,
+  pending,
+  inputs,
+  show,
+  formatting: () => [displayFormat.value, locale.value].join(),
+  readText: (i, hold) => readText(i, hold),
+  commit: (pair) => commit(pair),
+  confirmable: () => !!timeConfig.value,
 })
 const problemText = computed(() => problem.value[0] || problem.value[1])
-// The fields show the pair being chosen while the panel is open, and the value (or the half that was typed) otherwise.
-const shown = computed<Pair>(() => (isOpen.value ? pending.value : (typed.value ?? committed.value)))
-watch([shown, displayFormat, locale], () => (texts.value = [0, 1].map((i) => (problem.value[i] ? texts.value[i]! : show(shown.value[i]!))) as [string, string]), { immediate: true })
 
 function setOpen(next: boolean, which: 0 | 1 = active.value) {
   if (next && allDisabled.value) return
@@ -147,7 +145,7 @@ function usePreset(preset: Preset) {
 }
 
 // Typing: Enter and leaving a field read its text; text that does not fit goes back to what the field showed.
-function readText(i: 0 | 1) {
+function readText(i: 0 | 1, hold = false) {
   const raw = texts.value[i].trim()
   const date = raw ? parseDate(raw, displayFormat.value) : null
   // Emptying both fields clears the value; emptying one goes back.
@@ -163,23 +161,23 @@ function readText(i: 0 | 1) {
   problem.value[i] = ''
   const next: Pair = [...shown.value]
   next[i] = date
-  if (next[0] && next[1]) {
+  if (next[0] && next[1] && !hold) {
     commit(next)
   } else typed.value = pending.value = next
   void nextTick(() => (texts.value = [show(shown.value[0]), show(shown.value[1])]))
 }
-const changedText = (i: 0 | 1) => texts.value[i].trim() !== show(shown.value[i])
-// Closing shows the value again, so the text typed so far is read first.
-function dismiss() {
-  const edited = ([0, 1] as const).filter(changedText)
-  for (const i of edited) readText(i)
-  // A chosen, unconfirmed time is kept on a press outside or Tab, when both ends are there. Escape drops it.
-  const times = (pair: Pair) => pair.map((d) => d?.getTime()).join()
-  if (isOpen.value && timeConfig.value && !edited.length && pending.value[0] && pending.value[1] && times(pending.value) !== times(committed.value)) commit(pending.value)
+// Escape and a press outside cancel. Tab keeps the draft; it is committed by the blur, if the focus leaves the control.
+function dismiss(reason?: 'outside' | 'tab') {
+  if (reason === 'outside') cancel()
+  else keep()
   setOpen(false)
 }
+const escape = () => {
+  cancel()
+  close()
+}
 const leave = () => {
-  dismiss()
+  dismiss('tab')
   inputs.value[active.value]?.focus()
 }
 function onKeydown(event: KeyboardEvent, i: 0 | 1) {
@@ -196,7 +194,7 @@ function onKeydown(event: KeyboardEvent, i: 0 | 1) {
 }
 function onBlur(event: FocusEvent, i: 0 | 1) {
   if ((event.relatedTarget as HTMLElement | null)?.closest('.i-picker-panel')) return
-  if (changedText(i)) readText(i)
+  blur(event, i)
   emit('blur', event)
   field.onFieldBlur()
 }
@@ -228,9 +226,9 @@ defineExpose({ focus: () => inputs.value[0]?.focus(), blur: () => inputs.value.f
     :width="WIDTH"
     :can-clear="allowClear && hasValue && !allDisabled"
     :clear-label="t('ispa.datepicker.clear', 'Clear')"
-    @update:open="dismiss"
+    @update:open="(_, reason) => dismiss(reason)"
     @clear="clear"
-    @escape="close"
+    @escape="escape"
     @leave="leave"
   >
     <template #default="{ panelId, errorId }">

@@ -78,9 +78,19 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
   `dashed`: a neutral button with a dashed edge.
 - An unknown variant renders as `gray`.
 
-`danger` turns a `primary`, `default`, `dashed`, `ghost`, `text` or `link` button red in its own style: filled,
-outlined or text. `ghost` removes the fill of a `primary`, `default` or `dashed` button and keeps the edge and text, for a
+`danger` (boolean) is the way to mark a destructive action. It turns a `primary`, `default`, `dashed`, `ghost`, `text` or
+`link` button red in its own style: filled, outlined or text. `ghost` removes the fill of a `primary`, `default` or `dashed` button and keeps the edge and text, for a
 coloured background. Other variants ignore both.
+
+### Deprecated: `variant="danger"`
+
+Use the `danger` prop instead. The value keeps working and draws as before (a soft red fill with red text), with no
+console warning. No `danger` combination gives that same soft look; the closest is `danger` on the `default` variant
+(red edge and text on the surface). `tone-danger` draws the soft look too and is not deprecated.
+
+## Size
+
+`size` is `xs`, `sm`, `base` (default), `md` or `lg`. An unknown size is `base`.
 
 ## Icon
 
@@ -118,7 +128,9 @@ The package never imports vue-router. It uses the `RouterLink` component the app
 ## Disabled and loading
 
 A disabled and a loading button both set `aria-disabled="true"`, emit no `click`, follow no link and
-submit no form, also not through the Enter key in a field of the form. They differ in the focus:
+submit no form, also not through the Enter key in a field of the form. A loading submit button also stops the `submit`
+event of its own form, so the form is not sent again through another submit button or `requestSubmit()`. The click that
+switches `loading` on still submits. `form.submit()` raises no event and is not stopped. They differ in the focus:
 
 - `disabled`: it ignores the pointer. A native button also gets `disabled`, and a link gets `tabindex="-1"`, so neither takes the focus.
 - `loading`: no `disabled` and no `tabindex`. The person who pressed the button keeps the focus while the action runs, a

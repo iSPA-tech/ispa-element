@@ -31,6 +31,8 @@ export type TableColumn = {
   width?: number | string
   fixed?: boolean | 'left' | 'right'
   align?: 'left' | 'center' | 'right'
+  /** A column of numbers: right aligned (an `align` wins) with digits of one width. */
+  numeric?: boolean
   ellipsis?: boolean
   sorter?: boolean | ((a: Row, b: Row) => number)
   sortOrder?: SortOrder
@@ -364,7 +366,8 @@ const tableFixedLayout = computed(
   () => scrollX.value !== 'max-content' && (scrollY.value !== undefined || anyFixed.value || visibleColumns.value.some((c) => c.ellipsis)),
 )
 const ALIGN = { left: 'text-start', center: 'text-center', right: 'text-end' } as const
-const alignClass = (column: TableColumn) => (column.align ? ALIGN[column.align] : 'text-start')
+const alignClass = (column: TableColumn) => (column.align ? ALIGN[column.align] : column.numeric ? 'text-end' : 'text-start')
+const endAligned = (column: TableColumn) => alignClass(column) === 'text-end'
 const columnClass = (column: TableColumn) => [column.className, column.class].filter(Boolean)
 const spinning = computed(() => (typeof props.loading === 'object' ? props.loading.spinning !== false : props.loading))
 // Under the expressive layer, loading shows skeleton rows (one page, at most ten) in place of the spinner overlay.
@@ -567,7 +570,7 @@ defineExpose({ selectedRowKeys: selectedKeys })
                     HEADER_BG,
                     LINE,
                     cellPadding,
-                    cell.column.align ? alignClass(cell.column) : 'text-center',
+                    cell.column.align || cell.column.numeric ? alignClass(cell.column) : 'text-center',
                     columnClass(cell.column),
                     'relative border-b font-semibold break-words text-ink/88',
                     r === 0 ? 'first:rounded-ss-[10px] last:rounded-se-[10px]' : '',
@@ -604,12 +607,14 @@ defineExpose({ selectedRowKeys: selectedKeys })
                   data-part="th"
                   @click="toggleSort(cell.column)"
                 >
-                  <div v-if="cell.column.sorter" class="flex flex-auto items-center justify-between" data-part="sorters">
+                  <!-- At the end of a column the row is reversed, so the label stays on the edge and the carets sit before it. -->
+                  <div v-if="cell.column.sorter" class="flex flex-auto items-center" :class="endAligned(cell.column) ? 'flex-row-reverse' : 'justify-between'" data-part="sorters">
                     <!-- Beside the button, not inside it: a `headerCell` slot may hold controls of its own. -->
-                    <span :id="titleId(cell.leaf)" class="relative z-[1] min-w-0 flex-1"><HeaderCell :column="cell.column" :index="cell.leaf" /></span>
+                    <span :id="titleId(cell.leaf)" class="relative z-[1] min-w-0" :class="endAligned(cell.column) ? '' : 'flex-1'"><HeaderCell :column="cell.column" :index="cell.leaf" /></span>
                     <button
                       type="button"
-                      class="ms-1 inline-flex cursor-pointer flex-col items-center border-0 bg-transparent p-0 rounded-sm text-ink/45 after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                      :class="endAligned(cell.column) ? 'me-1' : 'ms-1'"
+                      class="inline-flex cursor-pointer flex-col items-center border-0 bg-transparent p-0 rounded-sm text-ink/45 after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                       :aria-labelledby="titleId(cell.leaf)"
                       :title="sortLabel(orderOf(cell.column))"
                       data-part="sorter"
@@ -695,6 +700,7 @@ defineExpose({ selectedRowKeys: selectedKeys })
                       fixedClass(column, i),
                       'border-b break-words transition-colors duration-fast motion-reduce:transition-none',
                       fixedSide(column) ? 'bg-surface' : orderOf(column) ? HEADER_BG : '',
+                      column.numeric ? 'tabular-nums' : '',
                       column.ellipsis ? 'truncate focus:overflow-visible focus:whitespace-normal' : '',
                     ]"
                     :data-ellipsis="column.ellipsis ? '' : undefined"

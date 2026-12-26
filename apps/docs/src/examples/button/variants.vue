@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const semantic = ['default', 'primary', 'ghost', 'success', 'warning', 'danger', 'info']
 const palette = ['gray', 'red', 'yellow', 'green', 'blue', 'indigo', 'purple', 'pink']
-const sizes = ['xs', 'sm', 'md', 'lg']
+const sizes = ['xs', 'sm', 'base', 'md', 'lg']
 </script>
 
 <template>

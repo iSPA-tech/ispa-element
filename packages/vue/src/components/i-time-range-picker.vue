@@ -1,6 +1,6 @@
 <!--
   What it does: Pair of fields that choose a start time and an end time of day, with the columns of the time picker.
-  How to use it: props modelValue, valueFormat, format, use12Hours, hourStep, minuteStep, secondStep, allowClear, placeholder, separator, allowOvernight, disabled, size, status; slots suffixIcon; events update:modelValue, change, openChange, ok, focus, blur.
+  How to use it: props modelValue, valueFormat, format, use12Hours, hourStep, minuteStep, secondStep, allowClear, placeholder, separator, allowOvernight, autoSwap, disabled, size, status; slots suffixIcon; events update:modelValue, change, openChange, ok, focus, blur.
   Footprint: fluid, min-width 240px by default; a width class on the root changes it, height 24px xs, 28px sm, 32px base, 36px md, 40px lg.
   Needs: time-picker.
   Docs: https://element.ispa.tech/components/time-range-picker
@@ -13,11 +13,10 @@ import { readDate, writeDate } from '../pickers/date-value'
 import PickerShell from '../pickers/picker-shell.vue'
 import TimePanel from '../pickers/time-panel.vue'
 import { usePickerBase } from '../pickers/use-date-field'
+import { useRangeDraft, type Pair } from '../pickers/use-range-draft'
 
 // class and style go to the root; every other attribute goes to the first input.
 defineOptions({ name: 'ITimeRangePicker', inheritAttrs: false })
-
-type Pair = [Date | null, Date | null]
 
 const props = defineProps({
   modelValue: { type: Array as PropType<unknown[] | null>, default: null },
@@ -30,8 +29,10 @@ const props = defineProps({
   allowClear: { type: Boolean, default: true },
   placeholder: { type: Array as PropType<string[]>, default: () => [] },
   separator: { type: String, default: '' },
-  /** An end before the start is kept as entered and marked "Next day", for a shift over midnight. Without it the two swap. */
+  /** An end before the start is kept as entered and marked "Next day", for a shift over midnight. Without it the range is invalid. */
   allowOvernight: { type: Boolean, default: false },
+  /** Swap an end before the start instead of refusing it. `allowOvernight` wins. */
+  autoSwap: { type: Boolean, default: false },
   disabled: { type: [Boolean, Array] as PropType<boolean | boolean[]>, default: false },
   size: { type: String, default: 'base' },
   status: { type: String, default: '' },
@@ -51,19 +52,19 @@ const panel = ref<InstanceType<typeof TimePanel> | null>(null)
 const isOpen = ref(false)
 const active = ref<0 | 1>(0)
 const pending = ref<Pair>([null, null])
-const texts = ref<[string, string]>(['', ''])
 const show = (d: Date | null) => (d ? formatDate(d, props.format, locale.value) : '')
-// One end typed while the other is still missing: it stays in its field, with no value yet, until the other end is known.
-const typed = ref<Pair | null>(null)
-// Typed text that was not taken stays in its field, with the reason, until it is edited or the value changes.
-const problem = ref<[string, string]>(['', ''])
-watch(() => committed.value.map((d) => d?.getTime()).join(), () => {
-  typed.value = null
-  problem.value = ['', '']
+const { texts, typed, problem, shown, changedText, cancel, keep, blur } = useRangeDraft({
+  committed,
+  isOpen,
+  pending,
+  inputs,
+  show,
+  formatting: () => [props.format, locale.value].join(),
+  readText: (i, hold) => readText(i, hold),
+  commit: (pair) => commit(pair),
+  confirmable: () => true,
 })
 const problemText = computed(() => problem.value[0] || problem.value[1])
-const shown = computed<Pair>(() => (isOpen.value ? pending.value : (typed.value ?? committed.value)))
-watch([shown, () => props.format, locale], () => (texts.value = [0, 1].map((i) => (problem.value[i] ? texts.value[i]! : show(shown.value[i]!))) as [string, string]), { immediate: true })
 
 function setOpen(next: boolean, which: 0 | 1 = active.value) {
   if (next && allDisabled.value) return
@@ -82,6 +83,9 @@ const close = () => {
 }
 
 const seconds = (d: Date) => d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()
+// An end before the start is refused: it stays as entered, with the reason, and is not the value.
+const backwards = ([from, to]: Pair) => !!from && !!to && !props.allowOvernight && !props.autoSwap && seconds(from) > seconds(to)
+const orderText = computed(() => (backwards(shown.value) ? t('ispa.timepicker.end_before_start', 'The end is before the start') : ''))
 // The line after the end field: the swap is said out loud, and an overnight end is named.
 const swapped = ref(false)
 const hintId = useId()
@@ -92,6 +96,11 @@ const hint = computed(() => {
   return swapped.value ? t('ispa.timepicker.swapped', 'Swapped') : ''
 })
 function commit(pair: Pair | null) {
+  if (pair && backwards(pair)) {
+    problem.value = ['', '']
+    typed.value = pending.value = pair
+    return
+  }
   typed.value = null
   problem.value = ['', '']
   if (!pair) {
@@ -101,7 +110,7 @@ function commit(pair: Pair | null) {
     field.onFieldChange()
     return
   }
-  swapped.value = !props.allowOvernight && seconds(pair[0]!) > seconds(pair[1]!)
+  swapped.value = !props.allowOvernight && props.autoSwap && seconds(pair[0]!) > seconds(pair[1]!)
   const sorted = (swapped.value ? [pair[1], pair[0]] : pair) as [Date, Date]
   pending.value = sorted
   const values = sorted.map((d, i) => writeDate(d, props.modelValue?.[i], props.valueFormat, props.format, locale.value))
@@ -123,13 +132,13 @@ function confirm() {
     if (document.activeElement?.closest('.i-picker-panel')) void panel.value?.focus()
     return
   }
-  if (!pending.value[0]) return
+  if (!pending.value[0] || backwards(pending.value)) return
   commit(pending.value)
   emit('ok', pending.value)
   close()
 }
 
-function readText(i: 0 | 1) {
+function readText(i: 0 | 1, hold = false) {
   const raw = texts.value[i].trim()
   const date = raw ? parseDate(raw, props.format) : null
   if (raw && !date) return void (problem.value[i] = rejected(null, props.format, 'timepicker'))
@@ -139,24 +148,24 @@ function readText(i: 0 | 1) {
   } else if (date) {
     const next: Pair = [...shown.value]
     next[i] = date
-    if (next[0] && next[1]) {
+    if (next[0] && next[1] && !hold) {
       commit(next)
     } else typed.value = pending.value = next
   }
   void nextTick(() => (texts.value = [show(shown.value[0]), show(shown.value[1])]))
 }
-const changedText = (i: 0 | 1) => texts.value[i].trim() !== show(shown.value[i])
-// Closing shows the value again, so the text typed so far is read first.
-function dismiss() {
-  const edited = ([0, 1] as const).filter(changedText)
-  for (const i of edited) readText(i)
-  // Chosen, unconfirmed times are kept on a press outside or Tab, when both ends are there. Escape drops them.
-  const times = (pair: Pair) => pair.map((d) => d?.getTime()).join()
-  if (isOpen.value && !edited.length && pending.value[0] && pending.value[1] && times(pending.value) !== times(committed.value)) commit(pending.value)
+// Escape and a press outside cancel. Tab keeps the draft; it is committed by the blur, if the focus leaves the control.
+function dismiss(reason?: 'outside' | 'tab') {
+  if (reason === 'outside') cancel()
+  else keep()
   setOpen(false)
 }
+const escape = () => {
+  cancel()
+  close()
+}
 const leave = () => {
-  dismiss()
+  dismiss('tab')
   inputs.value[active.value]?.focus()
 }
 function onKeydown(event: KeyboardEvent, i: 0 | 1) {
@@ -173,7 +182,7 @@ function onKeydown(event: KeyboardEvent, i: 0 | 1) {
 }
 function onBlur(event: FocusEvent, i: 0 | 1) {
   if ((event.relatedTarget as HTMLElement | null)?.closest('.i-picker-panel')) return
-  if (changedText(i)) readText(i)
+  blur(event, i)
   emit('blur', event)
   field.onFieldBlur()
 }
@@ -184,7 +193,7 @@ const clear = () => {
 
 const state = computed(() => props.status || field.status())
 const placeholderOf = (i: 0 | 1) => props.placeholder[i] || t(i === 0 ? 'ispa.timepicker.start' : 'ispa.timepicker.end', i === 0 ? 'Start time' : 'End time')
-const describedBy = (i: number, errorId: string) => field.describedBy(i === 0 ? attrs['aria-describedby'] : undefined, i === 1 && hint.value && hintId, problem.value[i] && errorId)
+const describedBy = (i: number, errorId: string) => field.describedBy(i === 0 ? attrs['aria-describedby'] : undefined, i === 1 && hint.value && hintId, (problem.value[i] || (i === 1 && orderText.value)) && errorId)
 const look = recipeClasses(timeRangePickerRecipe).parts
 const WIDTH = recipeClasses(timeRangePickerRecipe, { sized: true }).root
 const INPUT = 'h-full min-w-0 flex-1 bg-transparent p-0 text-inherit outline-none placeholder:text-ink-faint disabled:cursor-not-allowed'
@@ -195,8 +204,8 @@ defineExpose({ focus: () => inputs.value[0]?.focus(), blur: () => inputs.value.f
   <PickerShell
     :open="isOpen"
     :size="size"
-    :status="problemText ? 'error' : state"
-    :error-text="problemText"
+    :status="problemText || orderText ? 'error' : state"
+    :error-text="problemText || orderText"
     :disabled="allDisabled"
     :page-class="rootAttrs.class"
     :class="rootAttrs.class"
@@ -206,9 +215,9 @@ defineExpose({ focus: () => inputs.value[0]?.focus(), blur: () => inputs.value.f
     :can-clear="allowClear && hasValue && !allDisabled"
     :clear-label="t('ispa.timepicker.clear', 'Clear')"
     :panel-label="t('ispa.timepicker.panel', 'Time')"
-    @update:open="dismiss"
+    @update:open="(_, reason) => dismiss(reason)"
     @clear="clear"
-    @escape="close"
+    @escape="escape"
     @leave="leave"
   >
     <template #default="{ panelId, errorId }">
@@ -230,7 +239,7 @@ defineExpose({ focus: () => inputs.value[0]?.focus(), blur: () => inputs.value.f
           :aria-expanded="isOpen ? 'true' : 'false'"
           :aria-controls="panelId"
           :aria-label="placeholderOf(i)"
-          :aria-invalid="problem[i] || state === 'error' ? 'true' : undefined"
+          :aria-invalid="problem[i] || (i === 1 && orderText) || state === 'error' ? 'true' : undefined"
           :aria-describedby="describedBy(i, errorId)"
           :placeholder="placeholderOf(i)"
           :disabled="isDisabled(i)"
@@ -249,7 +258,7 @@ defineExpose({ focus: () => inputs.value[0]?.focus(), blur: () => inputs.value.f
       <div v-if="ready" :class="look.body">
         <TimePanel ref="panel" :value="pending[active]" :format="format" :use12-hours="use12Hours" :hour-step="hourStep" :minute-step="minuteStep" :second-step="secondStep" @change="changeTime" />
         <div :class="look.footer" data-part="footer">
-          <button type="button" :class="look.ok" :disabled="!pending[active]" data-part="ok" @click="confirm">{{ active === 0 ? t('ispa.datepicker.next', 'Next') : t('ispa.datepicker.ok', 'OK') }}</button>
+          <button type="button" :class="look.ok" :disabled="!pending[active] || (active === 1 && backwards(pending))" data-part="ok" @click="confirm">{{ active === 0 ? t('ispa.datepicker.next', 'Next') : t('ispa.datepicker.ok', 'OK') }}</button>
         </div>
       </div>
     </template>

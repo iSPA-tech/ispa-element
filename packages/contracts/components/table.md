@@ -73,8 +73,10 @@ Columns, data and events are plain objects and arrays.
 
 `title`, `dataIndex` (a key or a path array), `key`, `width`, `fixed` (`left`, `right`, `true`), `align`,
 `ellipsis`, `sorter` (`true` for a server sort, or a compare function), `sortOrder` (controlled), `defaultSortOrder`,
-`sortDirections`, `customRender({ text, record, index, column })`, `responsive` (screens the column shows on) and
-`className`. A column with `children` is a header group: it spans its columns, which can be groups again, and the
+`sortDirections`, `customRender({ text, record, index, column })`, `responsive` (screens the column shows on),
+`className` and `numeric`. `numeric: true` marks a column of numbers: its header and body cells are aligned to the
+end of the line and its body cells use digits of one width; an `align` on the column wins over that alignment. The
+sort carets of an end-aligned header sit before the label, so the label stays on the edge. A column with `children` is a header group: it spans its columns, which can be groups again, and the
 body draws the leaves (a leaf inside a group can sort too). A cell shows the `bodyCell` slot when the slot renders something for that column, otherwise
 `customRender`, otherwise the value at `dataIndex`.
 

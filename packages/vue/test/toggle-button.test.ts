@@ -91,4 +91,25 @@ describe('IToggleButton', () => {
   it('matches its contract', () => {
     expectContract(IToggleButton, 'toggle-button')
   })
+
+  it('while loading gives the page no click, submits no form and stays focusable', async () => {
+    const onClick = vi.fn()
+    const onSubmit = vi.fn((event: Event) => event.preventDefault())
+    const w = mount(
+      { components: { IToggleButton }, props: { loading: Boolean }, setup: () => ({ onClick, onSubmit }), template: '<form @submit="onSubmit"><IToggleButton label="Like" native-type="submit" :loading="loading" @click="onClick" /></form>' },
+      { props: { loading: true }, attachTo: document.body },
+    )
+    const button = w.get('button').element
+    button.focus()
+    button.click()
+    expect(onClick).not.toHaveBeenCalled()
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(button.getAttribute('aria-disabled')).toBe('true')
+    expect(button.disabled).toBe(false)
+    expect(document.activeElement).toBe(button)
+    await w.setProps({ loading: false })
+    expect(button.hasAttribute('aria-disabled')).toBe(false)
+    button.click()
+    expect(onClick).toHaveBeenCalledTimes(1)
+  })
 })

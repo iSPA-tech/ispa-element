@@ -58,8 +58,14 @@ onBeforeUnmount(() => timer && clearTimeout(timer))
 const path = computed(() => PATHS[props.icon] ?? PATHS.heart)
 const look = computed(() => recipeClasses(toggleButtonRecipe, { tone: props.icon === 'heart' ? 'danger' : 'primary', busy: props.loading }))
 
+// In the capture phase, so a busy button gives no `click` to the page either and submits no form.
+function blockBusy(event: MouseEvent) {
+  if (!props.loading) return
+  event.preventDefault()
+  event.stopImmediatePropagation()
+}
+
 function onClick() {
-  if (props.loading) return
   state.value = !state.value
   if (timer) clearTimeout(timer)
   burst.value = state.value
@@ -77,6 +83,8 @@ function onClick() {
     :aria-pressed="state ? 'true' : 'false'"
     :aria-busy="loading ? 'true' : undefined"
     :data-burst="burst ? 'true' : 'false'"
+    v-bind="loading ? { 'aria-disabled': 'true' } : {}"
+    @click.capture="blockBusy"
     @click="onClick"
   >
     <template #icon>

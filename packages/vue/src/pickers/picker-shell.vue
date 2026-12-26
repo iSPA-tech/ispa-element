@@ -31,9 +31,9 @@ const props = defineProps({
   /** For `aria-multiselectable` on the panel. */
   multiselectable: { type: Boolean, default: false },
 })
-// `update:open` (false): a press outside, or Tab in the field. `escape`: close and focus the field. `leave`: Tab went past the last stop of the
+// `update:open` (false): a press outside, or Tab in the field; the second argument says which, because a press outside cancels. `escape`: close and focus the field. `leave`: Tab went past the last stop of the
 // panel; close and focus the field at once (not on the next tick), so the browser's own Tab goes on from there.
-const emit = defineEmits<{ 'update:open': [boolean]; clear: []; escape: []; leave: [] }>()
+const emit = defineEmits<{ 'update:open': [boolean, ('outside' | 'tab')?]; clear: []; escape: []; leave: [] }>()
 
 const config = useIspaConfig()
 const root = ref<HTMLElement | null>(null)
@@ -65,7 +65,7 @@ const stop = () => {
 const onOutside = (event: Event) => {
   const target = event.target as Node
   if (root.value?.contains(target) || panel.value?.contains(target)) return
-  emit('update:open', false)
+  emit('update:open', false, 'outside')
 }
 const onKey = (event: KeyboardEvent) => {
   if (event.key === 'Escape') {
@@ -75,7 +75,7 @@ const onKey = (event: KeyboardEvent) => {
   } else if (event.key === 'Tab' && panel.value?.contains(document.activeElement)) {
     if (movePanelFocus(panel.value, event.shiftKey)) event.preventDefault()
     else emit('leave')
-  } else if (event.key === 'Tab' && root.value?.contains(document.activeElement)) emit('update:open', false)
+  } else if (event.key === 'Tab' && root.value?.contains(document.activeElement)) emit('update:open', false, 'tab')
 }
 
 watch(

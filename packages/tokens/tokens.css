@@ -112,13 +112,6 @@
   --color-shade-strong:   rgb(15 23 42 / .3);
 
   /* ---------- 3. COMPONENT ---------- */
-  --tile-radius:   0.5rem;
-  --tile-stripe:   3px;
-  --tile-padding:  1rem;
-  --tile-shadow:   var(--shadow-xs);
-
-  --chip-radius:   0.25rem;
-
   /* Height of a form control (button, field, select, picker, segmented, chip): 32px by default, 28px compact. */
   --control-h-xs:  1.5rem;
   --control-h-sm:  1.75rem;
@@ -135,7 +128,6 @@
   --color-band-ok:   #4ade80;
   --color-band-wait: #fbbf24;
 
-  --focus-ring: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-focus);
 
   /* Layers, lowest first. Used as `z-(--z-bar)`. Dialogs are in the browser's top layer and need none. */
   --z-sticky: 30;   /* sticky header, sticky table of contents */
@@ -165,7 +157,7 @@
   --animate-count: count 240ms var(--ease-smooth) both;
   --animate-flip: flip 300ms var(--ease-smooth) both;
   --animate-caret-turn: caret-turn 240ms var(--ease-spring) both;
-  --animate-drawer-in: drawer-in 280ms var(--ease-smooth) both;
+  --animate-drawer-in: drawer-in var(--transition-duration-slow) var(--ease-smooth) both;
   @keyframes pop-in { from { opacity: 0; scale: .96; } to { opacity: 1; scale: 1; } }
   @keyframes draw { from { stroke-dashoffset: 12; } to { stroke-dashoffset: 0; } }
   @keyframes drawer-in { from { translate: var(--drawer-x, 100%) var(--drawer-y, 0px); } to { translate: 0 0; } }

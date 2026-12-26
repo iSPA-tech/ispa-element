@@ -38,6 +38,7 @@ class ComponentsTest extends TestCase
         ],
         'time-range-picker' => [
             'allowOvernight' => 'Lets a range end on the next day. Vue only for now (design review of December 2026); the Blade port follows once the shared behaviour is settled.',
+            'autoSwap' => 'Swaps an end that is before the start instead of refusing it. Vue only for now (design review of December 2026); the Blade port follows once the shared behaviour is settled.',
         ],
         'list' => [
             'dataSource' => 'Blade lists loop over their records with @foreach and write one list-item for each, so there is no data prop.',

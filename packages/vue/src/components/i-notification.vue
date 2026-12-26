@@ -12,10 +12,10 @@ import { useTopDialog } from '../composables/message-host'
 import { useIspaConfig } from '../config'
 import { EDGE_SLIDE, GLASS } from '../expressive-classes'
 import { CLOSE_ICON, STATUS_ICONS } from '../icons'
-import { notificationQueue, type NotificationContent, type NotificationPlacement } from '../notification'
+import { NOTIFICATION_MAX, NOTIFICATION_MAX_NARROW, notificationQueue, type NotificationContent, type NotificationPlacement } from '../notification'
 import { MESSAGE_CLOSE } from '../overlays-close'
 import { useSwipeDismiss } from '../overlays-swipe'
-import type { ToastContent } from '../toast'
+import { followScreenLimit, type ToastContent } from '../toast'
 
 // The root is a `<Teleport>`, so the attributes go to the host by hand.
 defineOptions({ name: 'INotification', inheritAttrs: false })
@@ -66,8 +66,10 @@ const setHost = (el: unknown) => {
   host = el as HTMLElement | null
 }
 let unsubscribe: (() => void) | null = null
-// What has been announced, by id, so a notification is announced once and again only when it is replaced.
-const announced = new Map<string, NotificationContent>()
+let stopLimit: (() => void) | null = null
+// What has been announced, by id: a notification is announced once, and again when it is replaced or counted again.
+const announced = new Map<string, { content: NotificationContent; count?: number }>()
+const countText = (count: number) => config.t('ispa.notification.count', '{count} times').replace('{count}', String(count))
 const elements = () => Array.from(host?.querySelectorAll<HTMLElement>('[data-part="notification"]') ?? [])
 const elementOf = (id: string) => elements().find((el) => el.dataset.id === id)
 
@@ -77,6 +79,7 @@ async function announce(item: Item) {
   const el = elementOf(item.id)
   const text = ['title', 'description']
     .map((part) => el?.querySelector(`[data-part="${part}"]`)?.textContent?.trim() ?? '')
+    .concat(item.count ? countText(item.count) : '')
     .filter(Boolean)
     .join('. ')
   ;(item.variant === 'danger' ? sayAssertive : sayPolite).say(text)
@@ -117,6 +120,8 @@ const dialog = useTopDialog(
   },
 )
 onMounted(() => {
+  // Before subscribing: the first list is already cut to this screen.
+  stopLimit = followScreenLimit(queue, NOTIFICATION_MAX, NOTIFICATION_MAX_NARROW)
   unsubscribe = queue.subscribe((next) => {
     // Read before the list changes: the notification that holds the focus.
     const focused = list.value.findIndex((item) => holdsFocus(item.id))
@@ -126,8 +131,9 @@ onMounted(() => {
     const ids = new Set(next.map((item) => item.id))
     for (const id of announced.keys()) if (!ids.has(id)) announced.delete(id)
     for (const item of next) {
-      if (announced.get(item.id) === item.content) continue
-      announced.set(item.id, item.content)
+      const said = announced.get(item.id)
+      if (said && said.content === item.content && said.count === item.count) continue
+      announced.set(item.id, { content: item.content, count: item.count })
       void announce(item)
     }
   })
@@ -135,6 +141,8 @@ onMounted(() => {
 onBeforeUnmount(() => {
   unsubscribe?.()
   unsubscribe = null
+  stopLimit?.()
+  stopLimit = null
   sayPolite.stop()
   sayAssertive.stop()
   host = null
@@ -202,6 +210,9 @@ const hasContent = (content: unknown) => isText(content) || isVNode(content) || 
               <Content v-else :content="item.content.btn!" />
             </div>
           </div>
+          <span v-if="item.count" class="shrink-0 text-ink-muted tabular-nums" data-part="count">
+            <span aria-hidden="true">×{{ item.count }}</span><span class="sr-only">{{ countText(item.count) }}</span>
+          </span>
           <button
             type="button"
             :class="[MESSAGE_CLOSE, '-my-1.5 -me-1.5']"

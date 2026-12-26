@@ -174,5 +174,13 @@ describe('IColorInput', () => {
     expect(mountIt({ size: 'xl' }).get('[data-part="field"]').classes()).toContain('h-(--control-h)')
   })
 
+  it('has all five control sizes on the box and the swatch', () => {
+    for (const [size, height, swatch] of [['xs', 'h-(--control-h-xs)', 'size-6'], ['base', 'h-(--control-h)', 'size-8'], ['lg', 'h-(--control-h-lg)', 'size-10']] as const) {
+      const w = mountIt({ size })
+      expect(w.get('[data-part="field"]').classes()).toContain(height)
+      expect(w.get('[data-part="swatch"]').classes()).toContain(swatch)
+    }
+  })
+
   it('matches its contract', () => expectContract(IColorInput, 'color-input'))
 })

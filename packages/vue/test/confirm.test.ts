@@ -129,6 +129,33 @@ describe('confirm and IConfirm', () => {
     expect(isOpen(w)).toBe(true)
   })
 
+  it('after a rejected onOk the person can retry, and Escape or Cancel work again', async () => {
+    const w = mountHost()
+    let fail: (error: Error) => void = () => {}
+    const onOk = vi.fn(() => new Promise<void>((_, reject) => (fail = reject)))
+    const onCancel = vi.fn()
+    for (const [index, close] of [
+      () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true })),
+      () => (w.get('[data-part="cancel"]').element as HTMLElement).click(),
+    ].entries()) {
+      ask({ title: 'Delete?', okType: 'danger', onOk, onCancel })
+      await flushPromises()
+      for (let tries = 0; tries < 2; tries++) {
+        await w.get('[data-part="ok"]').trigger('click')
+        fail(new Error('Server said no'))
+        await flushPromises()
+        expect(w.get('[data-part="ok"]').attributes('aria-busy')).toBeUndefined()
+        expect(w.get('[data-part="cancel"]').attributes('disabled')).toBeUndefined()
+        expect(dialog(w).element.contains(document.activeElement)).toBe(true)
+      }
+      close()
+      await flushPromises()
+      expect(onCancel).toHaveBeenCalledTimes(index + 1)
+      expect(isOpen(w)).toBe(false)
+    }
+    expect(onOk).toHaveBeenCalledTimes(4)
+  })
+
   it('Esc cancels and restores focus', async () => {
     const opener = document.createElement('button')
     document.body.append(opener)

@@ -361,6 +361,32 @@ describe('IModal', () => {
     expect(onCancel).not.toHaveBeenCalled()
   })
 
+  it('after a failed save every way to close works again, and OK can be pressed again', async () => {
+    const loading = ref(true)
+    const onCancel = vi.fn()
+    const onOk = vi.fn()
+    mountModal(`<IModal :model-value="true" title="T" :confirm-loading="loading" @cancel="onCancel" @ok="onOk">x</IModal>`, () => ({ loading, onCancel, onOk }))
+    await flushPromises()
+    part('ok')!.focus()
+    loading.value = false
+    await flushPromises()
+    expect(document.activeElement).toBe(part('ok'))
+    part('ok')!.click()
+    expect(onOk).toHaveBeenCalledTimes(1)
+    expect((part('cancel') as HTMLButtonElement).disabled).toBe(false)
+    expect((part('close') as HTMLButtonElement).disabled).toBe(false)
+    const ways = [
+      () => part('cancel')!.click(),
+      () => part('close')!.click(),
+      () => dialog().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })),
+      () => dialog().dispatchEvent(new MouseEvent('click', { bubbles: true })),
+    ]
+    for (const [index, close] of ways.entries()) {
+      close()
+      expect(onCancel).toHaveBeenCalledTimes(index + 1)
+    }
+  })
+
   it('a name given without a title is the name of the dialog', async () => {
     mountModal(`<IModal :model-value="true" aria-label="Preview">x</IModal>`)
     await flushPromises()

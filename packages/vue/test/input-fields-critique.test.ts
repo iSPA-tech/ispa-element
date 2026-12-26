@@ -81,12 +81,12 @@ describe('form rules', () => {
 })
 
 describe('pickers', () => {
-  it('an overnight range keeps its order with allowOvernight, and says so when it swaps without', async () => {
+  it('an overnight range keeps its order with allowOvernight, and autoSwap says so when it swaps', async () => {
     const night = ref<unknown>(null)
     const swapped = ref<unknown>(null)
     const w = mountWith(
       `<i-time-range-picker v-model="night" allow-overnight format="HH:mm" value-format="HH:mm" />
-       <i-time-range-picker v-model="swapped" format="HH:mm" value-format="HH:mm" />`,
+       <i-time-range-picker v-model="swapped" auto-swap format="HH:mm" value-format="HH:mm" />`,
       { night, swapped },
     )
     const inputs = w.findAll('input')
@@ -109,9 +109,9 @@ describe('pickers', () => {
   })
 
   it.each([
-    ['<i-time-picker v-model="v" format="HH:mm" value-format="HH:mm" />', '10:00', '11:00'],
-    ['<i-date-picker v-model="v" show-time format="HH:mm" value-format="HH:mm" />', '10:00', '11:00'],
-  ])('%s keeps an unconfirmed time on a press outside, not on Escape', async (tag, before, after) => {
+    ['<i-time-picker v-model="v" format="HH:mm" value-format="HH:mm" />', '10:00'],
+    ['<i-date-picker v-model="v" show-time format="HH:mm" value-format="HH:mm" />', '10:00'],
+  ])('%s drops an unconfirmed time on Escape and on a press outside', async (tag, before) => {
     const v = ref(before)
     const w = mountWith(tag, { v })
     const field = w.get('input')
@@ -125,7 +125,7 @@ describe('pickers', () => {
     await flushPromises()
     await click(option('hour', 11))
     await pressOutside()
-    expect(v.value).toBe(after)
+    expect(v.value).toBe(before)
   })
 
   it('Now lands on a step of the columns', async () => {

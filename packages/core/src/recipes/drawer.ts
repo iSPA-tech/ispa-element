@@ -16,7 +16,7 @@ export const drawerRecipe: Recipe = {
   root: 'fixed inset-0 m-0 size-full max-h-none max-w-none overflow-clip border-0 bg-shade-strong p-0 text-ink transition-[background-color,opacity,overlay,display] duration-base ease-standard transition-discrete not-open:pointer-events-none not-open:opacity-0 motion-reduce:transition-none starting:open:bg-transparent',
   parts: {
     wrap: { base: 'flex size-full' },
-    panel: { base: 'relative flex max-h-full max-w-full min-h-0 min-w-0 flex-col bg-surface text-sm leading-[1.5715] text-ink shadow-lg inset-ring inset-ring-border animate-drawer-in' },
+    panel: { base: 'relative flex max-h-full max-w-full min-h-0 min-w-0 flex-col bg-surface text-sm leading-[1.5715] text-ink shadow-lg inset-ring inset-ring-border animate-drawer-in motion-reduce:animate-none' },
     header: { base: 'flex min-h-16 shrink-0 items-center border-b border-border px-6 py-4' },
     close: {
       base: `absolute end-4 top-4 ${CLOSE_BOX}`,
