@@ -54,7 +54,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
 
 <template>
   <label
-    class="i-radio-button relative -ml-px inline-flex shrink-0 items-center justify-center whitespace-nowrap inset-ring transition-colors duration-fast ease-standard first:ml-0 first:rounded-l-lg last:rounded-r-lg has-[:focus-visible]:z-20 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus motion-reduce:transition-none"
+    class="i-radio-button relative -ml-px inline-flex shrink-0 items-center justify-center whitespace-nowrap inset-ring transition-colors duration-fast ease-standard first:ml-0 first:rounded-l-md last:rounded-r-md has-[:focus-visible]:z-20 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus motion-reduce:transition-none"
     :class="[CONTROL_HEIGHT[size], FIELD_TEXT[size], PADDING[size], tone, isDisabled ? 'cursor-not-allowed' : 'cursor-pointer', attrs.class]"
     :style="attrs.style as never"
     data-part="button"

@@ -40,11 +40,11 @@ const uid = useId()
 
 // Literal class names so the Tailwind scanner finds them.
 const SIZES = {
-  xs: { box: 'h-6', swatch: 'size-6', pad: 'px-2' },
-  sm: { box: 'h-7', swatch: 'size-7', pad: 'px-2' },
-  base: { box: 'h-8', swatch: 'size-8', pad: 'px-[11px]' },
-  md: { box: 'h-9', swatch: 'size-9', pad: 'px-3' },
-  lg: { box: 'h-10', swatch: 'size-10', pad: 'px-3' },
+  xs: { box: 'h-(--control-h-xs)', swatch: 'size-6', pad: 'px-2' },
+  sm: { box: 'h-(--control-h-sm)', swatch: 'size-7', pad: 'px-2' },
+  base: { box: 'h-(--control-h)', swatch: 'size-8', pad: 'px-[11px]' },
+  md: { box: 'h-(--control-h-md)', swatch: 'size-9', pad: 'px-3' },
+  lg: { box: 'h-(--control-h-lg)', swatch: 'size-10', pad: 'px-3' },
 } as const
 const sizeName = computed(() => (props.size in SIZES ? (props.size as keyof typeof SIZES) : 'base'))
 const dims = computed(() => SIZES[sizeName.value])

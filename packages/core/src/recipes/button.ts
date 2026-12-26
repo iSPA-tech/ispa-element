@@ -3,13 +3,12 @@ import type { Recipe, RecipeStyle } from './types.ts'
 // The class tables of a button. The Vue button builds its class list from them, and the recipe below composes them for the compiled CSS.
 
 export const BUTTON_SIZE = {
-  xs: 'px-2 py-1 text-xs',
-  sm: 'px-2.5 py-1.5 text-xs',
-  // 32px, the height of a `base` input (the middle size of 0.x). The others get their height from the padding.
-  base: 'h-8 px-3 text-sm',
-  md: 'px-3 py-2 text-sm',
-  // The text size of an `lg` field; 40px high like it.
-  lg: 'px-3.5 py-2 text-base',
+  // The height of a field of the same size, from the same tokens: 24, 28 (compact), 32 (the default), 36 and 40px.
+  xs: 'h-(--control-h-xs) px-2 text-xs',
+  sm: 'h-(--control-h-sm) px-2.5 text-xs',
+  base: 'h-(--control-h) px-3 text-sm',
+  md: 'h-(--control-h-md) px-3 text-sm',
+  lg: 'h-(--control-h-lg) px-3.5 text-base',
 }
 
 // `link` is text in the brand colour, `text` the full text colour with a soft fill on hover, `ghost` the muted one. `dashed` is a neutral
@@ -97,7 +96,7 @@ export const buttonRecipe: Recipe = {
     look: looks,
     size: { ...BUTTON_SIZE, md: { root: BUTTON_SIZE.md, parts: { spinner: 'size-4' } }, lg: { root: BUTTON_SIZE.lg, parts: { spinner: 'size-4' } } } satisfies Record<string, RecipeStyle>,
   },
-  defaults: { look: 'default', size: 'sm' },
+  defaults: { look: 'default', size: 'base' },
   flags: { square: 'rounded-none', round: 'rounded-full', block: 'w-full' },
   states: [
     { selector: ':any-link', styles: Object.fromEntries(Object.entries(looks).map(([name, look]) => [name, linkText(look)])) },

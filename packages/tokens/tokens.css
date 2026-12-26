@@ -119,13 +119,12 @@
 
   --chip-radius:   0.25rem;
 
-  --card-radius:   0.75rem;
-  --card-padding:  1rem;
-  --card-shadow:   var(--shadow-xs);
-
-  --button-radius: 0.5rem;
-  --button-h-sm:   2rem;
-  --button-h-md:   2.5rem;
+  /* Height of a form control (button, field, select, picker, segmented, chip): 32px by default, 28px compact. */
+  --control-h-xs:  1.5rem;
+  --control-h-sm:  1.75rem;
+  --control-h:     2rem;
+  --control-h-md:  2.25rem;
+  --control-h-lg:  2.5rem;
 
   --chart-h-trend: 260px;
   --chart-h-donut: 280px;

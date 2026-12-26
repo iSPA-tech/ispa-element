@@ -108,7 +108,7 @@ watch(value, (next) => {
       :key="index"
       data-part="cell"
       aria-hidden="true"
-      class="grid size-11 min-w-0 place-items-center rounded-lg bg-surface text-lg font-semibold text-ink tabular-nums inset-ring inset-ring-border-strong data-[active=true]:inset-ring-focus data-[active=true]:ring-3 data-[active=true]:ring-focus/20 max-[360px]:size-10 expressive:transition-shadow expressive:duration-fast"
+      class="grid size-11 min-w-0 place-items-center rounded-md bg-surface text-lg font-semibold text-ink tabular-nums inset-ring inset-ring-border-strong data-[active=true]:inset-ring-focus data-[active=true]:ring-3 data-[active=true]:ring-focus/20 max-[360px]:size-10 expressive:transition-shadow expressive:duration-fast"
       :class="[
         bad ? 'inset-ring-danger' : '',
         off ? 'bg-surface-sunken text-ink-faint' : '',
@@ -119,7 +119,7 @@ watch(value, (next) => {
       :id="field.id()"
       ref="input"
       type="text"
-      class="absolute inset-0 size-full bg-transparent rounded-lg text-transparent caret-transparent outline-focus/20 selection:bg-transparent focus-visible:outline-3 focus-visible:outline-offset-2 disabled:cursor-not-allowed"
+      class="absolute inset-0 size-full bg-transparent rounded-md text-transparent caret-transparent outline-focus/20 selection:bg-transparent focus-visible:outline-3 focus-visible:outline-offset-2 disabled:cursor-not-allowed"
       autocomplete="one-time-code"
       autocapitalize="off"
       spellcheck="false"

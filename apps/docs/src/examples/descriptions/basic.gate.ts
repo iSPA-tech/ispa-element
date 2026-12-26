@@ -1,8 +1,10 @@
 import { expect, type Page } from '@playwright/test'
+import { reviewed } from '../gate-review.ts'
+import { gateActions as unported } from './basic.unported.ts'
 
 const plain = (page: Page) => page.locator('section').first().locator('dl')
 
-export const gateActions: Array<(page: Page) => Promise<void>> = [
+const reviewedActions: Array<(page: Page) => Promise<void>> = [
   // Responsive columns: 3 at 1280px, 2 at 700px, 1 at 400px.
   async (page) => {
     await page.setViewportSize({ width: 1280, height: 800 })
@@ -21,3 +23,5 @@ export const gateActions: Array<(page: Page) => Promise<void>> = [
     await expect(table.getByRole('cell', { name: 'Pro' })).toBeVisible()
   },
 ]
+
+export const gateActions = reviewed ? reviewedActions : unported

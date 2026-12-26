@@ -30,9 +30,9 @@ export const pickerRecipe: Recipe = {
     size: {
       xs: { root: 'text-xs', parts: { field: 'rounded-md pl-2 pr-1.5' } },
       sm: { root: 'text-xs', parts: { field: 'rounded-md pl-2 pr-1.5' } },
-      base: { root: 'text-sm', parts: { field: 'rounded-lg pl-[11px] pr-2' } },
-      md: { root: 'text-sm', parts: { field: 'rounded-lg pl-3 pr-2' } },
-      lg: { root: 'text-base', parts: { field: 'rounded-lg pl-3 pr-2.5' } },
+      base: { root: 'text-sm', parts: { field: 'rounded-md pl-[11px] pr-2' } },
+      md: { root: 'text-sm', parts: { field: 'rounded-md pl-3 pr-2' } },
+      lg: { root: 'text-base', parts: { field: 'rounded-md pl-3 pr-2.5' } },
     },
     // Apart from the size, because a field that grows with its content has none.
     height: {

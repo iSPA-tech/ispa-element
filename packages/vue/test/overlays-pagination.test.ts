@@ -142,7 +142,7 @@ describe('IPagination', () => {
   it('size classes: base is 32px and xs is 24px', () => {
     const base = mountPg({ modelValue: 1, total: 30 })
     const xs = mountPg({ modelValue: 1, total: 30, size: 'xs' })
-    expect(base.get('[data-part="item"]').classes()).toEqual(expect.arrayContaining(['h-8', 'min-w-8', 'rounded-md']))
+    expect(base.get('[data-part="item"]').classes()).toEqual(expect.arrayContaining(['h-(--control-h)', 'min-w-8', 'rounded-md']))
     expect(xs.get('[data-part="item"]').classes()).toEqual(expect.arrayContaining(['h-6', 'min-w-6']))
   })
 

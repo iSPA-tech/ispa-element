@@ -15,7 +15,7 @@ export const countRecipe: Recipe = {
     cell: { base: 'h-[1lh]' },
     final: { base: 'sr-only' },
     // Only with a shortened number: the full one, shown while the count has the focus.
-    exact: { base: 'pointer-events-none absolute bottom-full left-0 z-(--z-tip) mb-1 hidden w-max rounded-md bg-ink px-2 py-1 text-xs font-medium text-surface shadow-md group-focus/count:block' },
+    exact: { base: 'pointer-events-none absolute bottom-full left-0 z-(--z-tip) mb-1 hidden w-max rounded-md bg-ink px-2 py-1 text-xs font-medium text-surface shadow-md' },
   },
   variants: {
     duration: {
@@ -30,6 +30,7 @@ export const countRecipe: Recipe = {
   defaults: { duration: 'base' },
   flags: {
     odometer: { parts: { value: 'inline-flex' } },
-    shortened: 'group/count relative rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
+    shortened: 'relative rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
   },
+  nested: [{ parent: ':focus', part: 'exact', apply: 'block', utility: '[:focus>&]:block' }],
 }

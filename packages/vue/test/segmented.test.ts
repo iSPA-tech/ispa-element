@@ -209,8 +209,11 @@ describe('ISegmented', () => {
 
   it('sizes the options and warns in development outside two to five options', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    // Footprint 36px md and 28px sm, the heights of i-button md and sm: the track padding plus the option height.
-    const md = mountGroup({ options: OPTIONS })
+    // Footprint 32px by default, 36px md and 28px sm, the heights of i-button: the track padding plus the option height.
+    const base = mountGroup({ options: OPTIONS })
+    expect(base.radios()[0]!.classes()).toEqual(expect.arrayContaining(['h-6', 'text-sm']))
+    expect(base.w.get('[role="radiogroup"]').classes()).toContain('p-1')
+    const md = mountGroup({ options: OPTIONS, size: 'md' })
     expect(md.radios()[0]!.classes()).toEqual(expect.arrayContaining(['h-7', 'text-sm']))
     expect(md.w.get('[role="radiogroup"]').classes()).toContain('p-1')
     expect(md.w.get('[data-part="indicator"]').classes()).toContain('inset-y-1')

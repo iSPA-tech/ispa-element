@@ -10,7 +10,7 @@ api:
       default: default
       values: [default, neutral, primary, ghost, muted, secondary, link, text, dashed, success, warning, danger, info, tone-success, tone-warning, tone-danger, tone-info, gray, red, yellow, green, blue, indigo, purple, pink, solid-green, solid-cyan, solid-yellow, solid-indigo, outline-green, outline-cyan]
     shape: { type: string, default: default, values: [default, flat, circle] }
-    size: { type: string, default: sm, values: [xs, sm, base, md, lg] }
+    size: { type: string, default: base, values: [xs, sm, base, md, lg] }
     loading: { type: boolean, default: false }
     disabled: { type: boolean, default: false }
     block: { type: boolean, default: false }
@@ -56,7 +56,7 @@ motion:
     duration: 150ms
     curve: spring
     reduced: swaps at once
-footprint: { width: fluid, height: '24px xs, 28px sm, 32px base, 36px md, 40px lg' }
+footprint: { width: fluid, height: '24px xs, 28px sm (compact), 32px base (default), 36px md, 40px lg, from the --control-h tokens' }
 strings:
   ispa.button.done: Done
 depends_on: []

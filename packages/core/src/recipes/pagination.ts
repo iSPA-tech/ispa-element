@@ -2,7 +2,7 @@ import type { Recipe, RecipeStyle } from './types.ts'
 
 export const PAGE_BOX =
   'inline-flex shrink-0 items-center justify-center rounded-md px-1 text-sm leading-none transition-colors duration-fast ease-standard motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
-export const PAGE_SIZE = { base: 'h-8 min-w-8', xs: 'h-6 min-w-6' } as const
+export const PAGE_SIZE = { base: 'h-(--control-h) min-w-8', xs: 'h-6 min-w-6' } as const
 const size = (name: keyof typeof PAGE_SIZE): RecipeStyle => ({ parts: { item: PAGE_SIZE[name] } })
 
 /** The block is the `nav`; an item is a link or a button, for a page, a step or a jump. The current one has `aria-current="page"`. */

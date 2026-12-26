@@ -13,8 +13,8 @@ export const inputNumberRecipe: Recipe = {
   block: 'ispa-input-number',
   root: 'inline-flex min-w-0 items-stretch align-middle pointer-coarse:text-base',
   parts: {
-    'addon-before': { base: `-mr-px rounded-l-lg ${FIELD_ADDON}` },
-    'addon-after': { base: `-ml-px rounded-r-lg ${FIELD_ADDON}` },
+    'addon-before': { base: `-mr-px rounded-l-md ${FIELD_ADDON}` },
+    'addon-after': { base: `-ml-px rounded-r-md ${FIELD_ADDON}` },
     field: {
       base:
         'relative flex min-w-0 flex-1 items-center overflow-hidden transition-[box-shadow,background-color] duration-fast ease-standard motion-reduce:transition-none has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-0',
@@ -40,11 +40,11 @@ export const inputNumberRecipe: Recipe = {
   },
   variants: {
     size: {
-      xs: size('h-6 text-xs', 'rounded-md', 'px-2'),
-      sm: size('h-7 text-xs', 'rounded-md', 'px-2'),
-      base: size('h-8 text-sm', 'rounded-lg', 'px-[11px]'),
-      md: size('h-9 text-sm', 'rounded-lg', 'px-3'),
-      lg: size('h-10 text-base', 'rounded-lg', 'px-3'),
+      xs: size('h-(--control-h-xs) text-xs', 'rounded-md', 'px-2'),
+      sm: size('h-(--control-h-sm) text-xs', 'rounded-md', 'px-2'),
+      base: size('h-(--control-h) text-sm', 'rounded-md', 'px-[11px]'),
+      md: size('h-(--control-h-md) text-sm', 'rounded-md', 'px-3'),
+      lg: size('h-(--control-h-lg) text-base', 'rounded-md', 'px-3'),
     },
     // Ring, surface and text of the field. `disabled` is a tone of its own, so that no hover ring is left on it.
     tone: {

@@ -1,7 +1,7 @@
 <!--
   What it does: A set of pills to pick one value or several, such as a category filter, made of native radios or checkboxes so a plain form works without script.
   How to use it: props modelValue, options, multiple, name, label, hideLabel, size, wrap, autoSubmit; slots none; events update:modelValue, change.
-  Footprint: fluid, height one row of 44px chips (36px at sm, with a 44px hit area); more rows when wrap is on.
+  Footprint: fluid, height one row of chips at the control height (32px base, 28px sm); 44px and 36px on a touch screen, where sm keeps a 44px hit area; more rows when wrap is on.
   Needs: none.
   Docs: https://element.ispa.tech/components/chip-group
 -->

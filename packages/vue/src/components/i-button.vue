@@ -1,7 +1,7 @@
 <!--
   What it does: Action button that also renders as a link, with colour variants, five sizes and a loading state.
   How to use it: props variant, shape, size, loading, disabled, block, as, to, href, nativeType, ariaLabel, title, danger, ghost, icon, glow, done, doneFor; slots icon, left, default, right; events click, update:done.
-  Footprint: fluid, height 24px xs, 28px sm, 32px base, 36px md, 40px lg.
+  Footprint: fluid, height 24px xs, 28px sm (compact), 32px base (default), 36px md, 40px lg, from the --control-h tokens.
   Needs: none.
   Docs: https://element.ispa.tech/components/button
 -->
@@ -19,7 +19,7 @@ const emit = defineEmits(['click', 'update:done'])
 const props = defineProps({
   variant: { type: String, default: 'default' },
   shape: { type: String, default: 'default' },
-  size: { type: String, default: 'sm' },
+  size: { type: String, default: 'base' },
   loading: { type: Boolean, default: false },
   disabled: { type: Boolean, default: false },
   block: { type: Boolean, default: false },

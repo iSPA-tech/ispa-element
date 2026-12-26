@@ -37,8 +37,9 @@ export const chipGroupItemRecipe: Recipe = {
   },
   variants: {
     size: {
-      base: { parts: { face: 'min-h-11 px-4' } },
-      sm: { root: 'py-1', parts: { face: 'min-h-9 px-3' } },
+      // 32px with a pointer, 44px under a finger.
+      base: { parts: { face: 'min-h-(--control-h) px-3 pointer-coarse:min-h-11 pointer-coarse:px-4' } },
+      sm: { root: 'py-1', parts: { face: 'min-h-(--control-h-sm) px-2.5 pointer-coarse:min-h-9 pointer-coarse:px-3' } },
     },
   },
   defaults: { size: 'base' },

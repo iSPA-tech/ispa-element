@@ -1,8 +1,10 @@
 import { expect, type Page } from '@playwright/test'
+import { reviewed } from '../gate-review.ts'
+import { gateActions as unported } from './basic.unported.ts'
 
 const panel = (page: Page) => page.getByRole('dialog')
 
-export const gateActions: Array<(page: Page) => Promise<void>> = [
+const reviewedActions: Array<(page: Page) => Promise<void>> = [
   // Opens beside its trigger with the focus on Cancel for a destructive action; Escape closes and returns the focus.
   async (page) => {
     const trigger = page.getByRole('button', { name: 'Delete Featured' })
@@ -54,3 +56,5 @@ export const gateActions: Array<(page: Page) => Promise<void>> = [
     await expect(page.getByTestId('log')).toHaveText('Last answer: Ran without asking')
   },
 ]
+
+export const gateActions = reviewed ? reviewedActions : unported

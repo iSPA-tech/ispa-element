@@ -26,7 +26,7 @@ aria:
   attributes: [aria-label]
 motion:
   - { part: chip, property: [background-color, border-color], duration: 150ms, curve: --ease-standard, reduced: changes at once }
-footprint: { width: fluid, height: 'one row of 44px chips (36px at sm, with a 44px hit area); more rows when wrap is on' }
+footprint: { width: fluid, height: 'one row of chips at the control height (32px base, 28px sm); 44px and 36px on a touch screen, where sm keeps a 44px hit area; more rows when wrap is on' }
 strings: {}
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
@@ -44,7 +44,7 @@ For a filter bar or a short pick-list: categories, tags, a type of place, a time
 - `label` is required and names the group. It is a visible `legend` unless `hideLabel` is on, then it is for screen
   readers only.
 - A chosen chip shows a check mark before its label, so the state does not rely on colour alone.
-- `size`: `base` (44px high) or `sm` (36px high, with the hit area padded to 44px).
+- `size`: `base` (32px high, the control height; 44px on a touch screen) or `sm` (28px; 36px on a touch screen, with the hit area padded to 44px).
 - `wrap` off puts the chips on one row that scrolls sideways with scroll snap; use it for a category bar on a phone.
 - `autoSubmit` submits the closest form on every change (`requestSubmit()`). It needs script.
 - Vue emits `update:modelValue`, then `change`, with the new value. Blade raises the native `change` event from the

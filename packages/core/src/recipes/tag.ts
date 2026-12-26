@@ -1,10 +1,10 @@
 import type { Recipe } from './types.ts'
 
-// `me-2` is the 8px that 0.x tags keep after themselves, and pages rely on it. States use the status tokens; palette names are raw
+// A tag has no margin of its own: the container sets the space between tags with `gap`. States use the status tokens; palette names are raw
 // colours, as on the button, with their own dark values.
 export const tagRecipe: Recipe = {
   block: 'ispa-tag',
-  root: 'me-2 inline-flex max-w-full h-[22px] items-center gap-1 rounded-sm border px-[7px] text-xs/5 whitespace-nowrap',
+  root: 'inline-flex max-w-full h-[22px] items-center gap-1 rounded-sm border px-[7px] text-xs/5 whitespace-nowrap',
   parts: {
     label: { base: 'min-w-0 truncate *:inline-block *:align-middle' },
     // after:-inset-1 widens the pointer target to 24px without changing the 16px drawing.

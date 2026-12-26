@@ -14,8 +14,8 @@ export const inputRecipe: Recipe = {
   block: 'ispa-input',
   root: 'inline-flex min-w-0 items-stretch align-middle pointer-coarse:text-base',
   parts: {
-    'addon-before': { base: `-mr-px rounded-l-lg ${FIELD_ADDON}` },
-    'addon-after': { base: `-ml-px rounded-r-lg ${FIELD_ADDON}` },
+    'addon-before': { base: `-mr-px rounded-l-md ${FIELD_ADDON}` },
+    'addon-after': { base: `-ml-px rounded-r-md ${FIELD_ADDON}` },
     field: { base: `relative flex min-w-0 flex-1 items-center gap-1.5 ${FIELD_FILL} ${FIELD_MOVE}` },
     prefix: { base: 'flex shrink-0 items-center text-ink-muted' },
     suffix: { base: 'flex shrink-0 items-center text-ink-muted' },
@@ -33,7 +33,7 @@ export const inputRecipe: Recipe = {
     'visibility-icon': { base: 'size-4' },
     search: {
       base:
-        '-ml-px flex aspect-square h-full shrink-0 cursor-pointer items-center justify-center rounded-r-lg bg-surface text-ink-muted inset-ring inset-ring-border-strong ' +
+        '-ml-px flex aspect-square h-full shrink-0 cursor-pointer items-center justify-center rounded-r-md bg-surface text-ink-muted inset-ring inset-ring-border-strong ' +
         'hover:text-primary-ink hover:inset-ring-ink-faint/60 disabled:cursor-not-allowed disabled:bg-surface-sunken disabled:text-ink-faint',
       reset: 'button',
     },

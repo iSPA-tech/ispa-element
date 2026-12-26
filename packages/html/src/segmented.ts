@@ -4,7 +4,7 @@ import { draw, IspaElement } from './base.ts'
 /** `<ispa-segmented class="ispa-segmented …">` around labels with native radios: an indicator slides to the chosen one. */
 export class IspaSegmented extends IspaElement {
   protected start(): (() => void) | undefined {
-    const size = this.classList.contains('ispa-segmented--sm') ? 'sm' : 'md'
+    const size = (['sm', 'md'] as const).find((name) => this.classList.contains(`ispa-segmented--${name}`)) ?? 'base'
     const mark = draw(`<span class="${bemClasses(segmentedRecipe, { size }).parts.indicator}" aria-hidden="true" hidden></span>`)
     let last: IndicatorBox | null = null
     const active = () => this.querySelector<HTMLInputElement>('input:checked')?.closest('label') ?? null

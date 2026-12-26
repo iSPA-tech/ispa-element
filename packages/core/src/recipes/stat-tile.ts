@@ -12,14 +12,14 @@ export const statTileRecipe: Recipe = {
     skeleton: { base: '' },
     'skeleton-block': { base: 'h-[30px] w-20 rounded-sm bg-surface-sunken animate-pulse motion-reduce:animate-none' },
     row: { base: 'flex flex-wrap items-baseline gap-x-1.5 gap-y-1' },
-    value: { base: 'group/value relative rounded-sm tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus' },
+    value: { base: 'relative rounded-sm tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus' },
     figure: { base: 'text-2xl font-semibold leading-tight' },
     unit: { base: 'ml-0.5 text-sm font-medium text-ink-muted' },
     'unit-before': { base: 'mr-0.5 text-sm font-medium text-ink-muted' },
     final: { base: 'sr-only' },
     // The full number behind a short one: shown while the value (or the tile that is a link or a button) has the focus.
     exact: {
-      base: 'pointer-events-none absolute bottom-full left-0 z-(--z-tip) mb-1 hidden w-max rounded-md bg-ink px-2 py-1 text-xs font-medium text-surface shadow-md group-focus/value:block [a:focus-visible_&]:block [button:focus-visible_&]:block',
+      base: 'pointer-events-none absolute bottom-full left-0 z-(--z-tip) mb-1 hidden w-max rounded-md bg-ink px-2 py-1 text-xs font-medium text-surface shadow-md',
     },
     // What tells at rest that a tile can be pressed.
     go: { base: 'ms-auto mt-0.5 size-4 shrink-0 text-ink-faint' },
@@ -73,6 +73,11 @@ export const statTileRecipe: Recipe = {
     },
   },
   defaults: { frame: 'card', element: 'static', tone: 'default', value: 'ink', delta: 'delta-flat', span: 'no-span' },
+  nested: [
+    // The tile that is a link or a button has the focus, or the value of a still tile has it.
+    { parent: ':focus-visible', part: 'exact', apply: 'block', utility: '[:focus-visible_&]:block', deep: true },
+    { parent: ':has(span:focus)', part: 'exact', apply: 'block', utility: '[span:focus_&]:block', deep: true },
+  ],
   // React only. The root has no reset, so the browser's and a host theme's look of a link or a button is taken off here; Vue has its page's reset.
   flags: {
     'reset-link': `m-0 ${FOCUS}`,

@@ -47,9 +47,9 @@ export interface IspaColors {
 export const lightColors: IspaColors = {
   bg: '#f8fafc',
   surface: '#ffffff',
-  surfaceHover: '#f8fafc',
+  surfaceHover: '#f1f5f9',
   surfaceSunken: '#f1f5f9',
-  avatar: '#f1f5f9',
+  avatar: '#e2e8f0',
   border: '#e2e8f0',
   borderStrong: '#cbd5e1',
   ink: '#0f172a',
@@ -90,8 +90,8 @@ export const lightColors: IspaColors = {
 export const darkColors: IspaColors = {
   bg: '#0f172a',
   surface: '#1e293b',
-  surfaceHover: '#334155',
-  surfaceSunken: '#0f172a',
+  surfaceHover: '#283548',
+  surfaceSunken: '#172135',
   avatar: '#475569',
   border: '#334155',
   borderStrong: '#475569',

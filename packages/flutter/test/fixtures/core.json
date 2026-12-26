@@ -201,11 +201,11 @@
     {"args":[null,null,50],"result":null}
   ],
   "splitStatUnit": [
-    {"args":["1.234 ₫"],"result":{"main":"1.234","unit":"₫"}},
-    {"args":["12%"],"result":{"main":"12","unit":"%"}},
-    {"args":["$1,200"],"result":{"main":"1,200","unit":"$"}},
-    {"args":["€5"],"result":{"main":"5","unit":"€"}},
-    {"args":["42"],"result":{"main":"42","unit":""}}
+    {"args":["1.234 ₫"],"result":{"main":"1.234","unit":"₫","before":false}},
+    {"args":["12%"],"result":{"main":"12","unit":"%","before":false}},
+    {"args":["$1,200"],"result":{"main":"1,200","unit":"$","before":true}},
+    {"args":["€5"],"result":{"main":"5","unit":"€","before":true}},
+    {"args":["42"],"result":{"main":"42","unit":"","before":false}}
   ],
   "parseHex": [
     {"args":["#abc"],"result":"#aabbcc"},

@@ -264,8 +264,8 @@ describe('IModal', () => {
     expect(buttons[0]!.getAttribute('data-part')).toBe('cancel')
     expect(buttons[1]!.getAttribute('data-part')).toBe('ok')
     // Both are the 32px button; OK is the primary one.
-    expect(buttons[0]!.className).toContain('h-8')
-    expect(buttons[1]!.className).toContain('h-8')
+    expect(buttons[0]!.className).toContain('h-(--control-h)')
+    expect(buttons[1]!.className).toContain('h-(--control-h)')
     expect(buttons[1]!.className).not.toBe(buttons[0]!.className)
   })
 

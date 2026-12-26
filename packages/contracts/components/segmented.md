@@ -7,7 +7,7 @@ api:
   props:
     modelValue: { type: string | number | null, default: null }
     options: { type: array, default: [] }
-    size: { type: string, default: md, values: [sm, md] }
+    size: { type: string, default: base, values: [sm, base, md] }
     ariaLabel: { type: string, default: '' }
   slots: []
   events: [update:modelValue, change]
@@ -34,7 +34,7 @@ motion:
     duration: base
     curve: standard
     reduced: changes at once
-footprint: { width: fixed, height: '28px sm, 36px md' }
+footprint: { width: fixed, height: '28px sm (compact), 32px base (default), 36px md' }
 strings: {}
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]

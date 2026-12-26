@@ -168,7 +168,7 @@ describe('ISegmented', () => {
     const onChange = vi.fn()
     render(<StrictMode><ISegmented value="1" options={options} onChange={onChange} aria-label="Period" size="nope" /></StrictMode>)
     const group = screen.getByRole('radiogroup', { name: 'Period' })
-    expect(group.className).toBe('ispa-segmented ispa-segmented--md')
+    expect(group.className).toBe('ispa-segmented ispa-segmented--base')
     expect(screen.getAllByRole('radio').map((r) => r.tabIndex)).toEqual([0, -1, -1])
     fireEvent.keyDown(radio('Day'), { key: 'ArrowRight' })
     expect(onChange).toHaveBeenLastCalledWith(3)

@@ -416,7 +416,7 @@ const inputAttrs = computed(() => {
   return rest
 })
 // Literal class names so the Tailwind scanner finds them.
-const MIN_HEIGHT: Record<string, string> = { xs: 'min-h-6', sm: 'min-h-7', base: 'min-h-8', md: 'min-h-9', lg: 'min-h-10' }
+const MIN_HEIGHT: Record<string, string> = { xs: 'min-h-(--control-h-xs)', sm: 'min-h-(--control-h-sm)', base: 'min-h-(--control-h)', md: 'min-h-(--control-h-md)', lg: 'min-h-(--control-h-lg)' }
 
 defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(), open, close, input })
 </script>

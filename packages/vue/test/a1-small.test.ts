@@ -25,8 +25,8 @@ describe('ITag', () => {
     expect(cls('blue')).toEqual(expect.arrayContaining(['bg-blue-50', 'text-blue-700']))
     expect(cls('geekblue')).toContain('bg-indigo-50')
     expect(cls()).toEqual(expect.arrayContaining(['bg-surface-sunken', 'text-ink']))
-    // The 8px gap after the tag that 0.x pages rely on.
-    expect(cls()).toContain('me-2')
+    // No margin of its own: the container spaces tags with gap.
+    expect(cls().join(' ')).not.toMatch(/\bm[es]?-\d/)
     expect(mount(ITag, { props: { bordered: false } }).classes()).toContain('border-transparent')
   })
 

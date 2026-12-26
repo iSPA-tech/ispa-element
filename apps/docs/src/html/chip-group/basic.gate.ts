@@ -17,6 +17,6 @@ export const gateActions = [
     expect(await page.locator('.ispa-chip-group__list').last().evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
     const heights = await page.locator('.ispa-chip-group-item__face').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))
-    for (const height of heights.slice(0, 4)) expect(height).toBeGreaterThanOrEqual(44)
+    for (const height of heights.slice(0, 4)) expect(height).toBeGreaterThanOrEqual(32)
   },
 ]

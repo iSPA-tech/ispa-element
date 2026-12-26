@@ -89,7 +89,7 @@ final Map<String, Object? Function(List<dynamic> a)> _calls = {
   'statDelta': (a) => statDelta(a[0] as num?, a[1] as num?, a[2] as num?),
   'splitStatUnit': (a) {
     final r = splitStatUnit(a[0] as String);
-    return {'main': r.main, 'unit': r.unit};
+    return {'main': r.main, 'unit': r.unit, 'before': r.before};
   },
   'parseHex': (a) => parseHex(a[0] as String),
   'contrastRatio': (a) => contrastRatio(a[0] as String, a[1] as String),

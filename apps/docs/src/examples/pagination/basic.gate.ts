@@ -1,8 +1,10 @@
 import { expect, type Page } from '@playwright/test'
+import { reviewed } from '../gate-review.ts'
+import { gateActions as unported } from './basic.unported.ts'
 
 const nav = (page: Page) => page.getByRole('navigation', { name: 'Pagination' }).first()
 
-export const gateActions: Array<(page: Page) => Promise<void>> = [
+const reviewedActions: Array<(page: Page) => Promise<void>> = [
   // A page button changes the page and reports change(page, size); the current page is marked.
   async (page) => {
     await nav(page).getByRole('button', { name: '3', exact: true }).click()
@@ -22,3 +24,5 @@ export const gateActions: Array<(page: Page) => Promise<void>> = [
     await expect(page.getByTestId('log')).toHaveText('change 4 20')
   },
 ]
+
+export const gateActions = reviewed ? reviewedActions : unported

@@ -14,8 +14,34 @@ class ComponentsTest extends TestCase
      * @var array<string, array<string, string>>
      */
     private const SKIPPED_PROPS = [
+        'skeleton' => [
+            'silent' => 'Hides the loading announcement of one skeleton among many. Vue only for now (design review of December 2026); the Blade port follows once the shared behaviour is settled.',
+        ],
+        'count' => [
+            'compact' => 'Shortens a large number and shows the full one on focus. Vue only for now (design review of December 2026); the Blade port follows once the shared behaviour is settled.',
+        ],
+        'badge-count' => [
+            'label' => 'Names the count for a screen reader. Vue only for now (design review of December 2026); the Blade port follows once the shared behaviour is settled.',
+        ],
+        'icon' => [
+            'label' => 'Names an icon that carries meaning. Vue only for now (design review of December 2026); the Blade port follows once the shared behaviour is settled.',
+        ],
+        'timeline-item' => [
+            'label' => 'Names the state that the dot colour shows. Vue only for now (design review of December 2026); the Blade port follows once the shared behaviour is settled.',
+            'icon' => 'Draws an icon in the dot for a state. Vue only for now (design review of December 2026); the Blade port follows once the shared behaviour is settled.',
+        ],
+        'statistic' => [
+            'compact' => 'Shortens a large number and shows the full one on focus. Vue only for now (design review of December 2026); the Blade port follows once the shared behaviour is settled.',
+        ],
+        'embed' => [
+            'youtubePoster' => 'Shows a poster and loads the player on a click. Vue only for now (design review of December 2026); the Blade port follows once the shared behaviour is settled.',
+        ],
+        'time-range-picker' => [
+            'allowOvernight' => 'Lets a range end on the next day. Vue only for now (design review of December 2026); the Blade port follows once the shared behaviour is settled.',
+        ],
         'list' => [
             'dataSource' => 'Blade lists loop over their records with @foreach and write one list-item for each, so there is no data prop.',
+            'loading' => 'Shows skeleton rows while the records load. Vue only for now (design review of December 2026); the Blade port follows once the shared behaviour is settled.',
         ],
         'input-number' => [
             'formatter' => 'A function in Vue; Blade cannot take a function prop.',
@@ -54,6 +80,7 @@ class ComponentsTest extends TestCase
             'afterOpenChange' => 'Replaced by the ispa-after-close event and the dialog open event.',
         ],
         'table' => [
+            'rowLabel' => 'Names a row for its selection checkbox. Vue only for now (design review of December 2026); the Blade port follows once the shared behaviour is settled.',
             'rowClassName' => 'A function in Vue; Blade cannot take a function prop.',
             'customRow' => 'A function in Vue; Blade cannot take a function prop.',
             'rowExpandable' => 'A function in Vue; Blade cannot take a function prop.',
@@ -61,6 +88,7 @@ class ComponentsTest extends TestCase
             'expandable' => 'Blade takes flat props (`expanded-row-keys`, `default-expand-all-rows`) and the `cells` prop instead.',
         ],
         'tree' => [
+            'selectable' => 'Turns off selection for a tree that only opens and closes. Vue only for now (design review of December 2026); the Blade port follows once the shared behaviour is settled.',
             'loadData' => 'A function in Vue; Blade cannot take a function prop. Use `load-url` (GET, JSON children).',
         ],
         'upload' => [

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The theme tokens follow the web tokens of this release: the shared control heights and the mark, track and layer tokens.
+- `splitStatUnit` also says whether the unit stands before the figure (`before`), and takes `$` and `€` after the figure and a minus sign before a leading unit, as the web core does.
+
 ## 2026.12.16
 
 No change since 2026.12.15.

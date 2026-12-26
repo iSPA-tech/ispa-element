@@ -2,12 +2,18 @@
 
 type Size = 'xs' | 'sm' | 'base' | 'md' | 'lg'
 
-/** xs 24px, sm 28px, base 32px, md 36px, lg 40px: the same height for every control of that size. */
-export const CONTROL_HEIGHT: Record<Size, string> = { xs: 'h-6', sm: 'h-7', base: 'h-8', md: 'h-9', lg: 'h-10' }
+/** xs 24px, sm 28px (compact), base 32px (the default), md 36px, lg 40px: the same height for every control of that size, from the tokens. */
+export const CONTROL_HEIGHT: Record<Size, string> = {
+  xs: 'h-(--control-h-xs)',
+  sm: 'h-(--control-h-sm)',
+  base: 'h-(--control-h)',
+  md: 'h-(--control-h-md)',
+  lg: 'h-(--control-h-lg)',
+}
 /** Text size, side padding and radius of a field of that height. */
 export const FIELD_TEXT: Record<Size, string> = { xs: 'text-xs', sm: 'text-xs', base: 'text-sm', md: 'text-sm', lg: 'text-base' }
 export const FIELD_PADDING: Record<Size, string> = { xs: 'px-2', sm: 'px-2', base: 'px-[11px]', md: 'px-3', lg: 'px-3' }
-export const FIELD_RADIUS: Record<Size, string> = { xs: 'rounded-md', sm: 'rounded-md', base: 'rounded-lg', md: 'rounded-lg', lg: 'rounded-lg' }
+export const FIELD_RADIUS: Record<Size, string> = { xs: 'rounded-md', sm: 'rounded-md', base: 'rounded-md', md: 'rounded-md', lg: 'rounded-md' }
 
 export const FIELD_FILL = 'bg-surface text-ink'
 /** The movement and the focus outline of the box. */
