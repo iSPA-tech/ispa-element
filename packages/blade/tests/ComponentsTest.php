@@ -507,15 +507,27 @@ class ComponentsTest extends TestCase
         $this->assertStringNotContainsString('bg-success', $tone('variant="primary" disabled'));
     }
 
-    public function test_button_with_done_or_done_for_reserves_one_icon_slot_in_every_state(): void
+    public function test_button_with_done_gives_the_icon_room_only_when_there_is_one_to_show(): void
     {
-        foreach (['done' => '<x-ispa::button :done="false">Save</x-ispa::button>', 'done-for' => '<x-ispa::button :done-for="2000">Save</x-ispa::button>', 'loading' => '<x-ispa::button :done="false" loading>Save</x-ispa::button>', 'done on' => '<x-ispa::button done>Save</x-ispa::button>'] as $name => $markup) {
+        $icon = ':icon="new \Illuminate\Support\HtmlString(\'<i data-own></i>\')"';
+        $room = [
+            // Nothing to show: as wide as the label. The script marks the button as done, and the slot grows from that.
+            '<x-ispa::button :done="false">Save</x-ispa::button>' => 'w-0 -me-1.5 [[data-state=done]>&]:me-0 [[data-state=done]>&]:w-4',
+            '<x-ispa::button :done-for="2000">Save</x-ispa::button>' => 'w-0 -me-1.5 [[data-state=done]>&]:me-0 [[data-state=done]>&]:w-4',
+            '<x-ispa::button done>Save</x-ispa::button>' => 'w-0 -me-1.5 [[data-state=done]>&]:me-0 [[data-state=done]>&]:w-4',
+            '<x-ispa::button :done="false" loading>Save</x-ispa::button>' => 'w-4',
+            // An icon of the page keeps the room in every state, so the width never changes.
+            "<x-ispa::button :done=\"false\" {$icon}>Save</x-ispa::button>" => 'size-4',
+            "<x-ispa::button done {$icon}>Save</x-ispa::button>" => 'size-4',
+        ];
+        foreach ($room as $markup => $classes) {
             $dom = $this->dom($this->render($markup));
             $slot = $dom->query('//*[@data-part="icon-slot"]')->item(0);
-            $this->assertNotNull($slot, $name);
-            $this->assertStringContainsString('size-4', $slot->getAttribute('class'), $name);
-            $this->assertStringContainsString('shrink-0', $slot->getAttribute('class'), $name);
-            $this->assertSame(1, $dom->query('//*[@data-part="done-icon"]')->length, $name);
+            $this->assertNotNull($slot, $markup);
+            $has = explode(' ', $slot->getAttribute('class'));
+            $this->assertSame([], array_diff(explode(' ', $classes), $has), $markup);
+            $this->assertSame($classes === 'size-4', in_array('size-4', $has, true), $markup);
+            $this->assertSame(1, $dom->query('//*[@data-part="done-icon"]')->length, $markup);
         }
         $idle = $this->dom($this->render('<x-ispa::button :done="false">Save</x-ispa::button>'));
         $this->assertTrue($idle->query('//*[@data-part="done-icon"]')->item(0)->hasAttribute('hidden'));

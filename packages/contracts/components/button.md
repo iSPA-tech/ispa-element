@@ -97,9 +97,11 @@ disabled button keeps its disabled look.
 
 - The page sets `done`, then clears it. `doneFor` (milliseconds, `0` by default) makes the button ask for that with
   `update:done` with `false` after that time, so `v-model:done` with `done-for="2000"` is a flash of confirmation.
-- The width does not change between idle, loading and done. Passing `done` (even as `false`) or `doneFor` puts the
-  icon in a fixed 16px slot that is always there, empty when there is no icon, and the spinner, the page's icon and the
-  check all draw inside it. Without either prop the button renders exactly as before and the slot is not reserved.
+- A button without an icon is as wide as its label. For the spinner or the check it grows by the icon and the gap (22px)
+  over the base duration, and shrinks again afterwards, so what stands next to it moves by that much. A button with an
+  icon of its own keeps one width in idle, loading and done, because the spinner and the check draw in the icon's place.
+- This applies when the page passes `done` (even as `false`) or `doneFor`. Without either prop the button renders exactly
+  as before, and the spinner appears at once.
 - The check grows in from 60% over 150ms under the expressive motion preset; otherwise it appears at once.
 
 ## Rendered element

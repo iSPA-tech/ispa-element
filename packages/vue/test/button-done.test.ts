@@ -47,18 +47,26 @@ describe('IButton done', () => {
     expect(idle.find('[data-part="done-text"]').exists()).toBe(false)
   })
 
-  it('reserves one fixed icon slot in idle, loading and done, and none when the page does not use done', () => {
-    const slot = (props: Record<string, unknown>) => make(props).find('[data-part="icon-slot"]')
-    for (const props of [{ done: false }, { done: false, loading: true }, { done: true }, { doneFor: 1000 }]) {
-      const el = slot(props)
-      expect(el.exists(), JSON.stringify(props)).toBe(true)
-      expect(el.classes()).toEqual(expect.arrayContaining(['size-4', 'shrink-0']))
+  it('gives the icon room only when there is one to show, and none when the page does not use done', () => {
+    const slot = (props: Record<string, unknown>, slots?: Record<string, unknown>) => make(props, slots as never).find('[data-part="icon-slot"]')
+    // Nothing to show: the button is as wide as its label. The negative margin takes the gap of the button back.
+    for (const props of [{ done: false }, { doneFor: 1000 }]) {
+      expect(slot(props).classes(), JSON.stringify(props)).toEqual(expect.arrayContaining(['w-0', '-me-1.5', 'transition-[width,margin]']))
+    }
+    // The spinner and the check draw inside the slot, which grows to 16px.
+    for (const props of [{ done: false, loading: true }, { done: true }]) {
+      expect(slot(props).classes(), JSON.stringify(props)).toEqual(expect.arrayContaining(['w-4', 'transition-[width,margin]']))
+      expect(slot(props).classes()).not.toContain('-me-1.5')
+    }
+    expect(slot({ done: false, loading: true }).find('.animate-spin').exists()).toBe(true)
+    expect(slot({ done: true }).find('[data-part="done-icon"]').exists()).toBe(true)
+    // An icon of the page keeps the room in every state, so the width never changes.
+    const icon = { icon: () => h('i'), default: () => 'Save' }
+    for (const props of [{ done: false }, { done: false, loading: true }, { done: true }]) {
+      expect(slot(props, icon).classes(), JSON.stringify(props)).toContain('size-4')
     }
     expect(slot({}).exists()).toBe(false)
     expect(slot({ loading: true }).exists()).toBe(false)
-    // The spinner and the check draw inside the slot.
-    expect(slot({ done: false, loading: true }).find('.animate-spin').exists()).toBe(true)
-    expect(slot({ done: true }).find('[data-part="done-icon"]').exists()).toBe(true)
   })
 
   it('doneFor asks to clear done after that time, once, and not when it is 0', async () => {
