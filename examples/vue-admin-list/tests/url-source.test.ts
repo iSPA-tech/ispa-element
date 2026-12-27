@@ -57,8 +57,11 @@ const answer = (query: Query): Promise<Result> => Promise.resolve({ rows: [`${qu
 const undo: Array<() => void> = []
 afterEach(() => undo.splice(0).reverse().forEach((step) => step()))
 
+/** A new last entry, so that no forward entry of the case before is left to be cut off. */
+const enter = (start: string) => history.pushState(null, '', start)
+
 async function webRouter(start: string) {
-  history.replaceState(null, '', start)
+  enter(start)
   const web = createWebHistory()
   const page = { render: () => null }
   const router = createRouter({ history: web, routes: [{ path: '/', component: page }, { path: '/org/:id', component: page }, { path: '/other', component: page }] })
@@ -68,7 +71,7 @@ async function webRouter(start: string) {
 }
 const SOURCES: Record<string, (start: string) => Promise<UrlSource>> = {
   'History API': async (start) => {
-    history.replaceState(null, '', start)
+    enter(start)
     return historySource
   },
   'Vue Router': async (start) => vueRouterSource(await webRouter(start)),
@@ -97,8 +100,11 @@ describe.each(Object.entries(SOURCES))('the query in the address: %s', (_, open)
   }
 
   it('deep link: takes the state of the address with one request and no new entry', async () => {
+    const source = await open('/?term=a&page=2&tag=x&tag=y&keep=1#part')
     const before = history.length
-    const { url, list, load } = await start('/?term=a&page=2&tag=x&tag=y&keep=1#part')
+    const load = vi.fn(answer)
+    const { url, list } = screenOf(source, load)
+    await settle()
     expect(url.query.value).toEqual({ ...CLEARED, term: 'a', page: 2, tags: ['x', 'y'] })
     expect(load).toHaveBeenCalledTimes(1)
     expect(list.rows.value).toEqual(['a-2'])
@@ -284,6 +290,17 @@ describe('Vue Router', () => {
     expect(list.rows.value).toEqual(['a-1'])
   })
 
+  it('a screen kept alive behind another one keeps its query, sends nothing and writes nothing', async () => {
+    const { url, load, router } = await start('/?term=a')
+    await router.push('/other?term=not-mine')
+    await settle()
+    expect(url.query.value.term).toBe('a')
+    expect(load).toHaveBeenCalledTimes(1)
+    url.correctPage(2)
+    await settle()
+    expect(router.currentRoute.value.fullPath).toBe('/other?term=not-mine')
+  })
+
   it('works in a memory history, without the address of the browser', async () => {
     history.replaceState(null, '', '/?term=browser')
     const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: { render: () => null } }] })
@@ -291,7 +308,7 @@ describe('Vue Router', () => {
     const { url } = screenOf(vueRouterSource(router), answer)
     url.setPage(2)
     await settle()
-    expect(router.currentRoute.value.fullPath).toBe('/?term=memory&page=2')
+    expect(router.currentRoute.value.fullPath).toBe('/?page=2&term=memory')
     expect(location.search).toBe('?term=browser')
   })
 
