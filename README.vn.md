@@ -36,6 +36,7 @@ npm install @ispa-tech/element-vue @ispa-tech/element-tokens
 /* main.css */
 @import "tailwindcss";
 @import "@ispa-tech/element-tokens";
+@import "@ispa-tech/element-tokens/dark-variant.css";
 @source "../node_modules/@ispa-tech/element-vue/dist";
 ```
 

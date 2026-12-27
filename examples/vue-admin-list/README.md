@@ -30,7 +30,7 @@ Open the address Vite prints. Add `?lang=vi` for Vietnamese. `npm run build` typ
 
 ## Setup that a new project needs
 
-1. `app.use(IspaElement, options)` in `src/main.ts`. The options used here are `locale` (number and date formats), `t` (translates the text built into the library) and `icons`. Up to 2026.12.17 `i-empty` asks for an icon named `inbox-outline`, which the application has to register; later versions draw it themselves.
+1. Register the components. In a new project, import them by name in the component that uses them (`import { IButton, IInput } from '@ispa-tech/element-vue'`). This example uses the plugin instead, `app.use(IspaElement, options)` in `src/main.ts`, which registers every component at the cost of bundle size (see "Not verified" below); its files use the `<i-…>` tags without importing them. The options used here are `locale` (number and date formats), `t` (translates the text built into the library) and `icons`. Up to 2026.12.17 `i-empty` asks for an icon named `inbox-outline`, which the application has to register; later versions draw it themselves.
 2. In `src/style.css`, import `tailwindcss` and the tokens, and let Tailwind scan the package with `@source "../node_modules/@ispa-tech/element-vue/dist"`. Without that line the components have no styles.
 3. One `<i-toast />` near the root, for `message.success(...)`.
 4. For Vitest, inline the `@ispa-tech` packages (`test.server.deps.inline` in `vite.config.ts`). Without it, form validation throws `Schema is not a constructor`.
