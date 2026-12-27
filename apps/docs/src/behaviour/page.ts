@@ -48,6 +48,14 @@ const pages: Record<string, () => Promise<unknown>> = {
     const [{ createApp }, page] = await Promise.all([import('vue'), import('./popconfirm.vue')])
     createApp(page.default).mount(target)
   },
+  // A form with a required name and a required email. `&lang=vi` uses the Vietnamese texts, `&native=off` adds `novalidate`.
+  async 'vue-validation'() {
+    const [{ createApp }, { IspaElement, textsOf }, page] = await Promise.all([import('vue'), import('@ispa-tech/element-vue'), import('./validation.vue')])
+    const vietnamese = new URLSearchParams(location.search).get('lang') === 'vi'
+    if (vietnamese) document.documentElement.lang = 'vi'
+    const texts = vietnamese ? textsOf((await import('@ispa-tech/element-vue/locale/vi')).default) : undefined
+    createApp(page.default).use(IspaElement, texts ? { locale: () => 'vi-VN', t: texts } : {}).mount(target)
+  },
   async 'react-popconfirm'() {
     const [{ createElement, StrictMode }, { createRoot }, page] = await Promise.all([import('react'), import('react-dom/client'), import('./popconfirm.tsx')])
     createRoot(target).render(createElement(StrictMode, null, createElement(page.default)))

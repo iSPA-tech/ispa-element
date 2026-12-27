@@ -513,3 +513,47 @@ for (const adapter of ['vue', 'react', 'html', 'html-build', 'alpine', 'blade', 
       })
   })
 }
+
+// A Vue form with a required name, a required email (`type="email"`) and an optional phone. By default the browser checks the email first;
+// with `novalidate` on the form only its rules speak. Either way a wrong value is not sent and the message is tied to its field.
+for (const lang of ['en', 'vi'] as const)
+  for (const native of ['on', 'off'] as const)
+    test(`vue validation (${lang}, native ${native}): required fields say so, a wrong email is not sent and its message is tied to the field`, async ({ page }) => {
+      let requests = 0
+      await page.route('**/behaviour-sent*', (route) => {
+        requests++
+        return route.fulfill({ status: 204 })
+      })
+      await page.goto(`/behaviour.html?page=vue-validation&lang=${lang}&native=${native}`)
+      const [name, email, phone] = ['Name', 'Email', 'Phone'].map((label) => page.getByRole('textbox', { name: label }))
+      await expect(name!).toHaveAttribute('aria-required', 'true')
+      await expect(email!).toHaveAttribute('aria-required', 'true')
+      await expect(phone!).not.toHaveAttribute('aria-required')
+      const count = (id: string) => page.getByTestId(id)
+      const save = () => press(page, 'Save')
+
+      await name!.fill('Ann')
+      await email!.fill('ann@')
+      await save()
+      await expect(email!).toHaveAttribute('aria-invalid', 'true')
+      await expect(email!).toHaveAccessibleDescription(lang === 'vi' ? 'Email không phải email hợp lệ' : 'Email is not a valid email')
+      await expect(email!).toBeFocused()
+      await expect(name!).not.toHaveAttribute('aria-invalid')
+      // The browser stops the submit itself, before the form hears of it; with `novalidate` the form hears it and refuses.
+      await expect(count('submits')).toHaveText(native === 'on' ? '0' : '1')
+      await expect(count('failed')).toHaveText(native === 'on' ? '0' : '1')
+
+      await email!.fill('')
+      await save()
+      await expect(email!).toHaveAccessibleDescription(lang === 'vi' ? 'Vui lòng nhập Email' : 'Please enter Email')
+      await expect(count('finished')).toHaveText('0')
+      await page.waitForTimeout(150)
+      expect(requests, 'nothing was sent while the email was wrong').toBe(0)
+
+      await email!.fill('ann@example.com')
+      await save()
+      await expect(count('finished')).toHaveText('1')
+      await expect(email!).not.toHaveAttribute('aria-invalid')
+      await page.waitForTimeout(150)
+      expect(requests).toBe(1)
+    })
