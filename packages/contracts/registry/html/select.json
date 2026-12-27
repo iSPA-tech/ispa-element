@@ -6,6 +6,7 @@
   "package": "@ispa-tech/element-html",
   "import": "import '@ispa-tech/element-html'",
   "use": "<ispa-select>",
+  "styles": "@ispa-tech/element-css/select.css",
   "source": {
     "tag": "ispa-select",
     "class": "ispa-select",

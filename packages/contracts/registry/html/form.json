@@ -6,6 +6,7 @@
   "package": "@ispa-tech/element-html",
   "import": "import '@ispa-tech/element-html'",
   "use": "<ispa-form>",
+  "styles": null,
   "source": {
     "tag": "ispa-form",
     "class": null,

@@ -17,12 +17,15 @@ export type Status = 'available' | 'unverified' | 'missing'
 const manifestOf = (adapter: Adapter) => JSON.parse(readFileSync(path.join(ROOT, 'packages', adapter, adapter === 'blade' ? 'composer.json' : 'package.json'), 'utf8')) as { name: string; version?: string }
 const text = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`
 
-function how(adapter: Adapter, place: RegistryEntry['availability'][Adapter], pack: string): { import: string | null; use: string | null } {
+function how(adapter: Adapter, name: string, place: RegistryEntry['availability'][Adapter], pack: string): { import: string | null; use: string | null; styles?: string | null } {
   if (!place) return { import: null, use: null }
   if ('export' in place) return { import: `import { ${place.export} } from '${pack}'`, use: `<${place.export}>` }
-  // Plain HTML: a custom element when there is one, else the class on the page's own markup. Blade: the tag, nothing to import.
-  if (adapter === 'html') return { import: `import '${pack}'`, use: place.tag ? `<${place.tag}>` : `class="${(place as { class: string | null }).class}"` }
-  return { import: null, use: `<${place.tag}>` }
+  // Blade: the tag, nothing to import.
+  if (adapter !== 'html') return { import: null, use: `<${place.tag}>` }
+  // Plain HTML: the script only where a custom element exists; a class comes from the stylesheet that the css package builds from the
+  // recipe of that name, when there is one.
+  const sheet = existsSync(path.join(ROOT, 'packages/core/src/recipes', `${name}.ts`)) ? `@ispa-tech/element-css/${name}.css` : null
+  return { import: place.tag ? `import '${pack}'` : null, use: place.tag ? `<${place.tag}>` : `class="${(place as { class: string | null }).class}"`, styles: sheet }
 }
 
 /** Every file of the registry, by its path in the folder, as the exact text to store. */
@@ -43,7 +46,7 @@ export function registryFiles(registry: { components: RegistryEntry[] } = buildR
         adapter,
         status: status(component, adapter),
         package: packs[adapter],
-        ...how(adapter, place, packs[adapter]),
+        ...how(adapter, component.name, place, packs[adapter]),
         ...(api.available ? { source: place, api } : { reason: api.reason }),
         ...(adapter === 'vue' && { exports: component.exports.vue }),
         // The names of the contract are the Vue names; `api` above holds this adapter's own, and what it lacks.

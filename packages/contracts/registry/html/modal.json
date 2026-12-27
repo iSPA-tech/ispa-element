@@ -6,6 +6,7 @@
   "package": "@ispa-tech/element-html",
   "import": "import '@ispa-tech/element-html'",
   "use": "<ispa-dialog>",
+  "styles": "@ispa-tech/element-css/modal.css",
   "source": {
     "tag": "ispa-dialog",
     "class": "ispa-modal",

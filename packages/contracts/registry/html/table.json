@@ -6,6 +6,7 @@
   "package": "@ispa-tech/element-html",
   "import": "import '@ispa-tech/element-html'",
   "use": "<ispa-table>",
+  "styles": "@ispa-tech/element-css/table.css",
   "source": {
     "tag": "ispa-table",
     "class": "ispa-table",

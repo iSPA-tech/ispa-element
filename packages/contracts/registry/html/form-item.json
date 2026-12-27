@@ -4,8 +4,9 @@
   "adapter": "html",
   "status": "unverified",
   "package": "@ispa-tech/element-html",
-  "import": "import '@ispa-tech/element-html'",
+  "import": null,
   "use": "class=\"ispa-form-item\"",
+  "styles": "@ispa-tech/element-css/form-item.css",
   "source": {
     "tag": null,
     "class": "ispa-form-item",

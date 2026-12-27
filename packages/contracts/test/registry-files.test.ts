@@ -29,7 +29,10 @@ describe('the registry as files', () => {
     expect(json('index.json').adapters.blade).toEqual({ package: 'ispa-tech/element-blade', manager: 'composer', install: 'composer require ispa-tech/element-blade' })
     expect(json('vue/button.json')).toMatchObject({ status: 'available', import: "import { IButton } from '@ispa-tech/element-vue'", use: '<IButton>' })
     expect(json('react/button.json')).toMatchObject({ import: "import { IButton } from '@ispa-tech/element-react'" })
-    expect(json('html/modal.json')).toMatchObject({ import: "import '@ispa-tech/element-html'", use: '<ispa-dialog>' })
+    expect(json('html/modal.json')).toMatchObject({ import: "import '@ispa-tech/element-html'", use: '<ispa-dialog>', styles: '@ispa-tech/element-css/modal.css' })
+    // A class needs no script: it comes from the stylesheet of the css package.
+    expect(json('html/pagination.json')).toMatchObject({ import: null, use: 'class="ispa-pagination"', styles: '@ispa-tech/element-css/pagination.css' })
+    expect(json('html/form.json')).toMatchObject({ use: '<ispa-form>', styles: null })
     expect(json('blade/button.json')).toMatchObject({ import: null, use: '<x-ispa::button>' })
   })
 

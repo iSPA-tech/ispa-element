@@ -4,8 +4,9 @@
   "adapter": "html",
   "status": "unverified",
   "package": "@ispa-tech/element-html",
-  "import": "import '@ispa-tech/element-html'",
+  "import": null,
   "use": "class=\"ispa-pagination\"",
+  "styles": "@ispa-tech/element-css/pagination.css",
   "source": {
     "tag": null,
     "class": "ispa-pagination",
