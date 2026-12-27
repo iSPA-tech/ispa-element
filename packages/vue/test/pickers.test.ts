@@ -553,6 +553,91 @@ describe('the keyboard through the panel, and typed text', () => {
   })
 })
 
+describe('IRangePicker: a new range typed with Enter over an old one', () => {
+  const OLD = ['2030-03-01', '2030-03-31']
+  const setup = async (opened: boolean) => {
+    const v = ref<unknown>(OLD)
+    const changes = vi.fn()
+    const w = mountWith('<IRangePicker v-model="v" value-format="YYYY-MM-DD" @change="changes" />', { v, changes })
+    await flushPromises()
+    const enter = async (i: 0 | 1, text: string) => {
+      if (opened) await open(w, i)
+      await input(w, i).setValue(text)
+      await keyOn(input(w, i).element, 'Enter')
+    }
+    const leave = async (i: 0 | 1, to: 0 | 1 | null = null) => {
+      input(w, i).element.dispatchEvent(new FocusEvent('blur', { relatedTarget: to === null ? null : input(w, to).element }))
+      await flushPromises()
+    }
+    const shown = () => [input(w, 0).element.value, input(w, 1).element.value]
+    return { w, v, changes, enter, leave, shown }
+  }
+
+  describe.each([['closed', false], ['open', true]] as const)('with the panel %s', (_, opened) => {
+    it('a later range: the typed start is kept until the end follows', async () => {
+      const { v, changes, enter, leave, shown } = await setup(opened)
+      await enter(0, '2030-06-01')
+      expect(shown()).toEqual(['2030-06-01', '2030-03-31'])
+      expect(changes).not.toHaveBeenCalled()
+      await leave(0, 1)
+      expect(changes).not.toHaveBeenCalled()
+      await enter(1, '2030-06-30')
+      expect(v.value).toEqual(['2030-06-01', '2030-06-30'])
+      expect(changes).toHaveBeenCalledTimes(1)
+    })
+
+    it('an earlier range, the end first: the typed end is kept until the start follows', async () => {
+      const { v, changes, enter } = await setup(opened)
+      await enter(1, '2030-01-31')
+      expect(changes).not.toHaveBeenCalled()
+      await enter(0, '2030-01-01')
+      expect(v.value).toEqual(['2030-01-01', '2030-01-31'])
+      expect(changes).toHaveBeenCalledTimes(1)
+    })
+
+    it('a start that is typed twice before the end', async () => {
+      const { v, enter } = await setup(opened)
+      await enter(0, '2030-06-01')
+      await enter(0, '2030-06-02')
+      await enter(1, '2030-06-30')
+      expect(v.value).toEqual(['2030-06-02', '2030-06-30'])
+    })
+  })
+
+  it('Enter commits at once when the pair is in order', async () => {
+    const { v, changes, enter } = await setup(false)
+    await enter(0, '2030-03-10')
+    expect(v.value).toEqual(['2030-03-10', '2030-03-31'])
+    expect(changes).toHaveBeenCalledTimes(1)
+  })
+
+  it('two typed ends in the wrong order swap', async () => {
+    const { v, changes, enter } = await setup(false)
+    await enter(0, '2030-06-30')
+    await enter(1, '2030-06-01')
+    expect(v.value).toEqual(['2030-06-01', '2030-06-30'])
+    expect(changes).toHaveBeenCalledTimes(1)
+  })
+
+  it('leaving the control after one end commits the pair, in order, once', async () => {
+    const { v, changes, enter, leave } = await setup(false)
+    await enter(0, '2030-06-01')
+    await leave(0)
+    expect(v.value).toEqual(['2030-03-31', '2030-06-01'])
+    expect(changes).toHaveBeenCalledTimes(1)
+  })
+
+  it('Escape in the open panel drops the typed end', async () => {
+    const { w, v, changes, enter, leave, shown } = await setup(true)
+    await enter(0, '2030-06-01')
+    await keyOn(input(w).element, 'Escape')
+    await leave(0)
+    expect(shown()).toEqual(OLD)
+    expect(v.value).toEqual(OLD)
+    expect(changes).not.toHaveBeenCalled()
+  })
+})
+
 describe('draft, commit and cancel', () => {
   const outside = async () => {
     document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
