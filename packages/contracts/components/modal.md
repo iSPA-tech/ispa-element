@@ -86,7 +86,8 @@ the modal works.
   shows the dialog again if the page keeps it open. The scroll lock is always released with the last close.
 - Escape closes one layer at a time: a panel, a popconfirm or a tooltip inside it closes first.
 - When it opens the browser moves the focus to the first control inside; when it closes the focus returns to the
-  element that had it before.
+  element that had it before. With dialogs over one another, the focus returns to the control of the page that opened
+  the first one, in whatever order they close, and also when an open dialog leaves the page.
 - The page does not scroll behind the dialog. Nested modals lock the page once and release it when the last one closes.
 - `afterClose` is emitted once the dialog has closed.
 - `footer`: omitted, the footer is Cancel (default button) and OK (primary, spinning while `confirmLoading`), 8px apart,

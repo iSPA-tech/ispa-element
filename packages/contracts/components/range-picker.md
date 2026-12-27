@@ -85,6 +85,7 @@ It shares the calendar of the date picker, with these differences.
   Quick ranges are set with `presets`.
 - Each field can be typed in; focusing the other field switches which end the next day sets. The text is read by Enter and when the field is left, also while the panel is open. One end typed while the
   other is still missing stays in its field and is not a value yet: nothing is emitted and nothing is posted until the other end is known.
+  A typed end that is out of order with an end that was not changed waits in its field until the other end is typed or the focus leaves the control.
 - Text that does not fit the format or is a disabled day stays in its field, marked invalid, with the reason under it.
 - With `showTime` the range commits with **OK** once both ends have a day and a time.
 
