@@ -62,7 +62,7 @@
     };
     // A width the page sets on the root replaces the full-width default: two width utilities do not resolve by order.
     $width = preg_match('/(?:^|\s)!?(?:[\w-]+:)*(?:w-|size-|flex-|grow|basis-)/', (string) $attributes->get('class')) ? '' : 'w-full';
-    $addon = 'flex shrink-0 items-center bg-surface-sunken text-ink-muted inset-ring inset-ring-border-strong';
+    $addon = 'flex shrink-0 items-center bg-surface-sunken text-ink-muted inset-ring inset-ring-border-strong forced-colors:border forced-colors:border-[CanvasText]';
     $id = Support::id('input');
     $describedby = collect([$attributes->get('aria-describedby'), $field['describedby']])->filter()->implode(' ') ?: null;
 
@@ -126,7 +126,7 @@
         <span class="-ml-px rounded-r-lg {{ $addon }} {{ Support::FIELD_PADDING[$s] }}" data-part="addon-after">{{ $after }}</span>
     @elseif ($isSearch)
         {{-- A submit button: the form searches without JavaScript; Alpine also fires `search` with the text. --}}
-        <button type="submit" tabindex="-1" class="-ml-px flex aspect-square h-full shrink-0 cursor-pointer items-center justify-center rounded-r-lg bg-surface text-ink-muted inset-ring inset-ring-border-strong hover:text-primary-ink hover:inset-ring-primary disabled:cursor-not-allowed disabled:bg-surface-sunken disabled:text-ink-faint" @disabled($disabled) aria-label="{{ __('ispa-element::element.input.search') }}" data-part="search" x-on:mousedown.prevent x-on:click="send($refs.input, text)">
+        <button type="submit" tabindex="-1" class="-ml-px flex aspect-square h-full shrink-0 cursor-pointer items-center justify-center rounded-r-lg bg-surface text-ink-muted inset-ring inset-ring-border-strong hover:text-primary-ink hover:inset-ring-primary disabled:cursor-not-allowed disabled:bg-surface-sunken disabled:text-ink-faint forced-colors:border forced-colors:border-[CanvasText] forced-colors:disabled:border-[GrayText] forced-colors:disabled:text-[GrayText]" @disabled($disabled) aria-label="{{ __('ispa-element::element.input.search') }}" data-part="search" x-on:mousedown.prevent x-on:click="send($refs.input, text)">
             <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
                 <circle cx="9" cy="9" r="5.25" />
                 <path d="M13 13l4 4" />

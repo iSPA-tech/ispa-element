@@ -528,7 +528,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
         v-if="showPanel"
         :id="`${id}-list`"
         ref="panel"
-        class="i-select-list fixed top-0 left-0 z-(--z-tip) max-h-64 animate-fade-in overflow-y-auto not-data-placement:invisible rounded-lg bg-surface p-1 text-sm text-ink shadow-lg inset-ring inset-ring-border"
+        class="i-select-list fixed top-0 left-0 z-(--z-tip) max-h-64 animate-fade-in overflow-y-auto not-data-placement:invisible rounded-lg bg-surface p-1 text-sm text-ink shadow-lg inset-ring inset-ring-border forced-colors:border forced-colors:border-[CanvasText]"
         :class="[PANEL_POP, GLASS]"
         role="listbox"
         :aria-multiselectable="multiple ? 'true' : undefined"
@@ -552,8 +552,8 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
               class="flex cursor-pointer items-center gap-2 rounded-md px-3"
               :class="[
                 rich ? 'h-12' : 'h-8',
-                row.entry.disabled ? 'cursor-not-allowed text-ink-faint' : null,
-                row.index === active && !row.entry.disabled ? 'bg-surface-sunken inset-ring-2 inset-ring-focus' : null,
+                row.entry.disabled ? 'cursor-not-allowed text-ink-faint forced-colors:text-[GrayText]' : null,
+                row.index === active && !row.entry.disabled ? 'bg-surface-sunken inset-ring-2 inset-ring-focus forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]' : null,
                 isChosen(row.entry) ? 'bg-primary-soft font-semibold' : null,
                 row.entry.group ? 'pl-6' : null,
                 row.index < STAGGER_LIMIT ? OPTION_STAGGER : null,

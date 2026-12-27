@@ -67,7 +67,7 @@
     <div class="h-full overflow-y-auto" data-mask data-part="wrap">
         <div class="flex min-h-full justify-center {{ $layout }}" data-mask data-part="layout">
             <div
-                class="i-modal__panel relative min-w-0 bg-surface px-6 py-5 text-sm leading-[1.5715] text-ink shadow-lg expressive:animate-pop-in expressive:[animation-duration:220ms] {{ $fullscreen ? 'flex h-full w-screen max-w-none flex-col rounded-none' : 'max-w-[calc(100vw-32px)] rounded-lg' }}"
+                class="i-modal__panel relative min-w-0 bg-surface px-6 py-5 text-sm leading-[1.5715] text-ink shadow-lg forced-colors:border forced-colors:border-[CanvasText] expressive:animate-pop-in expressive:[animation-duration:220ms] {{ $fullscreen ? 'flex h-full w-screen max-w-none flex-col rounded-none' : 'max-w-[calc(100vw-32px)] rounded-lg' }}"
                 @unless ($fullscreen) style="width: {{ $length }}" @endunless
                 data-part="panel"
             >
@@ -84,7 +84,7 @@
                         @elseif ($textFooter)
                             {{ $footer }}
                         @else
-                            <x-ispa::button size="base" :disabled="(bool) $confirmLoading" data-part="cancel" x-bind:disabled="{{ $busy }}" x-bind:class="waiting && 'pointer-events-none select-none opacity-40 cursor-not-allowed!'" x-on:click="cancel($event)">{{ $cancelText ?: __('ispa-element::element.modal.cancel') }}</x-ispa::button>
+                            <x-ispa::button size="base" :disabled="(bool) $confirmLoading" data-part="cancel" x-bind:disabled="{{ $busy }}" x-bind:class="waiting && 'pointer-events-none select-none opacity-40 cursor-not-allowed! forced-colors:opacity-100 forced-colors:border-[GrayText] forced-colors:text-[GrayText]'" x-on:click="cancel($event)">{{ $cancelText ?: __('ispa-element::element.modal.cancel') }}</x-ispa::button>
                             <x-ispa::button
                                 size="base"
                                 :variant="$okVariant"
@@ -96,7 +96,7 @@
                                 data-part="ok"
                                 x-bind:class="waiting && 'select-none opacity-40 cursor-not-allowed!'"
                                 x-on:click="ok($event)"
-                            >@unless ($confirmLoading)<span class="i-button__icon h-3 w-3 rounded-full border-2 border-current border-r-transparent animate-spin motion-reduce:animate-none" aria-hidden="true" data-part="spinner" hidden x-bind:hidden="!waiting"></span>@endunless{{ $okText ?: __('ispa-element::element.modal.ok') }}</x-ispa::button>
+                            >@unless ($confirmLoading)<span class="i-button__icon h-3 w-3 rounded-full border-2 border-current border-r-transparent animate-spin motion-reduce:animate-none forced-colors:border-r-[ButtonFace]" aria-hidden="true" data-part="spinner" hidden x-bind:hidden="!waiting"></span>@endunless{{ $okText ?: __('ispa-element::element.modal.ok') }}</x-ispa::button>
                         @endif
                     </div>
                 @endif
