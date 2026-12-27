@@ -6,7 +6,7 @@
   Docs: https://element.ispa.tech/components/range-picker
 -->
 <script setup lang="ts">
-import { addDays, compareDay, formatDate, parseDate, pickerRecipe, rangePickerRecipe, recipeClasses, startOfDay, type Picker } from '@ispa-tech/element-core'
+import { addDays, awaitsOtherEnd, compareDay, formatDate, parseDate, pickerRecipe, rangePickerRecipe, recipeClasses, startOfDay, type Picker } from '@ispa-tech/element-core'
 import { computed, nextTick, ref, useAttrs, watch, type PropType } from 'vue'
 import { NATIVE_CONTROL_RESET } from '../control-size'
 import CalendarPanel from '../pickers/calendar-panel.vue'
@@ -161,10 +161,7 @@ function readText(i: 0 | 1, hold = false) {
   problem.value[i] = ''
   const next: Pair = [...shown.value]
   next[i] = date
-  // Out of order with the old value of the other end: a new range is being typed. Swapping now would put the old date where nobody typed it.
-  const other = i === 0 ? 1 : 0
-  const halfway = !!next[0] && !!next[1] && next[0] > next[1] && next[other]!.getTime() === committed.value[other]?.getTime()
-  if (next[0] && next[1] && !hold && !halfway) {
+  if (next[0] && next[1] && !hold && !awaitsOtherEnd(next, committed.value, i)) {
     commit(next)
   } else typed.value = pending.value = next
   void nextTick(() => (texts.value = [show(shown.value[0]), show(shown.value[1])]))

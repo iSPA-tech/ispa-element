@@ -16,7 +16,7 @@ export {
 export { pageCount, pageRange, pageWindow, type PageSlot } from './pagination.ts'
 export { cellValue, nextSortOrder, pageRecords, rowKeyOf, sortRecords, type PageState, type RowKey, type SortOrder } from './table.ts'
 export {
-  addDays, addMonths, addYears, compareDay, dayKey, focusSoon, formatDate, isoWeek, isSameDay, monthGrid, monthNames, moveDay, movePanelFocus, parseDate, quarterOf, startOfDay, weekdayNames, weekStartOf,
+  addDays, addMonths, addYears, awaitsOtherEnd, compareDay, dayKey, focusSoon, formatDate, isoWeek, isSameDay, monthGrid, monthNames, moveDay, movePanelFocus, parseDate, quarterOf, secondOfDay, startOfDay, weekdayNames, weekStartOf,
   type Picker,
 } from './calendar.ts'
 export {

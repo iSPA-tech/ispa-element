@@ -6,7 +6,7 @@
   Docs: https://element.ispa.tech/components/time-range-picker
 -->
 <script setup lang="ts">
-import { formatDate, parseDate, recipeClasses, timeRangePickerRecipe } from '@ispa-tech/element-core'
+import { awaitsOtherEnd, formatDate, parseDate, recipeClasses, secondOfDay as seconds, timeRangePickerRecipe } from '@ispa-tech/element-core'
 import { computed, nextTick, ref, useAttrs, useId, watch, type PropType } from 'vue'
 import { NATIVE_CONTROL_RESET } from '../control-size'
 import { readDate, writeDate } from '../pickers/date-value'
@@ -82,7 +82,6 @@ const close = () => {
   void nextTick(() => inputs.value[active.value]?.focus())
 }
 
-const seconds = (d: Date) => d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()
 // An end before the start is refused: it stays as entered, with the reason, and is not the value.
 const backwards = ([from, to]: Pair) => !!from && !!to && !props.allowOvernight && !props.autoSwap && seconds(from) > seconds(to)
 const orderText = computed(() => (backwards(shown.value) ? t('ispa.timepicker.end_before_start', 'The end is before the start') : ''))
@@ -148,9 +147,12 @@ function readText(i: 0 | 1, hold = false) {
   } else if (date) {
     const next: Pair = [...shown.value]
     next[i] = date
-    if (next[0] && next[1] && !hold) {
+    if (next[0] && next[1] && !hold && (props.allowOvernight || !awaitsOtherEnd(next, committed.value, i, seconds))) {
       commit(next)
-    } else typed.value = pending.value = next
+    } else {
+      swapped.value = false
+      typed.value = pending.value = next
+    }
   }
   void nextTick(() => (texts.value = [show(shown.value[0]), show(shown.value[1])]))
 }
