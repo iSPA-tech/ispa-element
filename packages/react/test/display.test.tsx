@@ -155,6 +155,13 @@ describe('IRatingSummary', () => {
     expect(screen.queryByRole('button')).toBeNull()
   })
 
+  it('writes one star and one review in the singular', () => {
+    render(<IRatingSummary average={1} count={1} distribution={{ 1: 1 }} />)
+    expect(screen.getByText('1 star')).toBeTruthy()
+    expect(screen.getByText('2 stars')).toBeTruthy()
+    expect(screen.getByText('1 review')).toBeTruthy()
+  })
+
   it('picks and releases a level by itself', () => {
     const onChange = vi.fn()
     render(<IRatingSummary filterable count={10} onChange={onChange} />)

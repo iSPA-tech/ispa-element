@@ -7,9 +7,10 @@
 - A sheet from the bottom closes when its list is dragged down from the top, not only from its handle.
 - `ISegmented` fills the width with `block`, and its options take an `icon`.
 - `showIspaDatePicker` and `showIspaTimePicker` open the calendar and the wheels from any button or row.
-- The bar of `ITabs` and `ISegmented` fade at a side while options are hidden there.
+- `ITabs` and `ISegmented` fade at a side while options are hidden there.
 - `ILightbox`: a screen reader moves to the next and the previous picture with actions of the picture, also on a phone.
 - `ISpin` over content: the tip stands on a surface of its own and can be read.
+- `IRatingSummary` says "1 star" and "1 review" in English.
 
 ## 2026.12.18
 

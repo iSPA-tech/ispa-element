@@ -40,7 +40,7 @@ return [
     'color_input' => ['choose' => 'Chọn màu', 'hex' => 'Mã màu hex', 'presets' => 'Màu gợi ý', 'invalid' => 'Nhập màu dạng #1a2b3c', 'contrast' => 'Độ tương phản {ratio}:1', 'pass' => 'Đạt AA', 'fail' => 'Chưa đạt AA'],
     'plan_compare' => ['differences' => 'Chỉ hiện điểm khác nhau', 'included' => 'Có', 'not_included' => 'Không có', 'seats' => 'Số tài khoản', 'total' => 'Tổng cộng', 'recommended' => 'Nên chọn', 'label' => 'So sánh các gói'],
     'command_palette' => ['placeholder' => 'Nhập lệnh hoặc từ khóa', 'empty' => 'Không có kết quả', 'label' => 'Bảng lệnh'],
-    'rating_summary' => ['reviews' => '{count} đánh giá', 'stars' => '{n} sao', 'clear' => 'Bỏ lọc'],
+    'rating_summary' => ['review' => '{count} đánh giá', 'reviews' => '{count} đánh giá', 'star' => '{n} sao', 'stars' => '{n} sao', 'clear' => 'Bỏ lọc'],
     'action_bar' => ['unsaved' => 'Bạn có thay đổi chưa lưu', 'selected' => 'Đã chọn {n}'],
     'checkbox_group' => ['max' => 'Chọn tối đa {max}'],
     'button' => ['done' => 'Đã xong'],

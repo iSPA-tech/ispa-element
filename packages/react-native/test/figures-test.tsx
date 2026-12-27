@@ -185,6 +185,13 @@ describe('IQrCode', () => {
 })
 
 describe('IRatingSummary', () => {
+  it('writes one star and one review in the singular', async () => {
+    await show(<IRatingSummary average={1} count={1} distribution={{ 1: 1 }} />)
+    expect(screen.getByText('1 star')).toBeTruthy()
+    expect(screen.getByText('2 stars')).toBeTruthy()
+    expect(screen.getByText('1 review')).toBeTruthy()
+  })
+
   it('picks a level and clears it', async () => {
     const change = jest.fn()
     await show(<IRatingSummary average={4} count={10} distribution={{ 5: 5, 4: 20 }} filterable onChange={change} />)

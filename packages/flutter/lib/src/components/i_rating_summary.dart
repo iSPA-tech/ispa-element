@@ -79,7 +79,9 @@ class IRatingSummary extends StatelessWidget {
           SizedBox(
             width: scaler.scale(58),
             child: Text(
-              texts('ispa.rating-summary.stars', '{n} stars', {'n': write(level)}),
+              level == 1
+                  ? texts('ispa.rating-summary.star', '{n} star', {'n': write(level)})
+                  : texts('ispa.rating-summary.stars', '{n} stars', {'n': write(level)}),
               style: theme.text(14, color: picked ? colors.ink : colors.inkMuted),
             ),
           ),
@@ -175,7 +177,9 @@ class IRatingSummary extends StatelessWidget {
                     child: Wrap(spacing: 2, children: [for (var i = 0; i < best; i++) star(i)]),
                   ),
                   Text(
-                    texts('ispa.rating-summary.reviews', '{count} reviews', {'count': write(total)}),
+                    total == 1
+                        ? texts('ispa.rating-summary.review', '{count} review', {'count': write(total)})
+                        : texts('ispa.rating-summary.reviews', '{count} reviews', {'count': write(total)}),
                     style: theme.text(15, color: colors.inkMuted),
                   ),
                 ],
