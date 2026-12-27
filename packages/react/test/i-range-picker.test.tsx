@@ -75,6 +75,53 @@ describe('IRangePicker', () => {
     expect(changes.mock.calls).toEqual([[[new Date(2027, 0, 2), new Date(2027, 0, 5)]]])
   })
 
+  it.each(['Enter', 'Tab'])('keeps both dates of a new range typed over an old one with %s', (key) => {
+    const put = (input: HTMLInputElement, text: string, next: HTMLInputElement) => {
+      act(() => input.focus())
+      if (key === 'Enter') type(input, text)
+      else fireEvent.change(input, { target: { value: text } })
+      act(() => next.focus())
+    }
+    // Later, the start first.
+    mount()
+    put(start(), '2027-06-01', end())
+    expect([start().value, end().value]).toEqual(['2027-06-01', '2026-12-14'])
+    expect(changes).not.toHaveBeenCalled()
+    put(end(), '2027-06-30', start())
+    expect(changes.mock.calls).toEqual([[[new Date(2027, 5, 1), new Date(2027, 5, 30)]]])
+    cleanup()
+    // Earlier, the end first.
+    mount()
+    put(end(), '2026-01-31', start())
+    expect(changes).not.toHaveBeenCalled()
+    put(start(), '2026-01-01', end())
+    expect(changes.mock.calls).toEqual([[[new Date(2026, 0, 1), new Date(2026, 0, 31)]]])
+    expect(errors).not.toHaveBeenCalled()
+  })
+
+  it('keeps both dates of a new range typed in the open panel', () => {
+    mount()
+    fireEvent.click(start())
+    type(start(), '2027-06-01')
+    fireEvent.click(end())
+    type(end(), '2027-06-30')
+    expect(changes.mock.calls).toEqual([[[new Date(2027, 5, 1), new Date(2027, 5, 30)]]])
+  })
+
+  it('swaps two typed ends in the wrong order, and commits one typed end when the focus leaves the control', () => {
+    mount()
+    type(start(), '2027-06-30')
+    type(end(), '2027-06-01')
+    expect(changes.mock.calls).toEqual([[[new Date(2027, 5, 1), new Date(2027, 5, 30)]]])
+    cleanup()
+    mount()
+    act(() => start().focus())
+    type(start(), '2027-06-01')
+    expect(changes).not.toHaveBeenCalled()
+    act(() => start().blur())
+    expect(changes.mock.calls).toEqual([[[new Date(2026, 11, 14), new Date(2027, 5, 1)]]])
+  })
+
   it('puts the value back for one emptied field and clears for two', () => {
     mount()
     type(start(), '')
