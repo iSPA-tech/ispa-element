@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
-// Where the focus goes when a dialog closes and the control that opened it is gone: a menu item, or a button in a panel that has closed.
-// Only a real browser refuses the focus there. The pages are apps/docs/src/behaviour/focus-return* and
+// Where the focus goes when a dialog closes and the control that opened it is gone (a menu item, a button in a panel) or cannot take the
+// focus yet (its area is loading). Only a real browser refuses the focus there. The pages are apps/docs/src/behaviour/focus-return* and
 // packages/astro/test/behaviour/src/pages/focus-return.astro. It runs with `gate:stacked-modal`.
 
 const pages: Record<string, string> = {
@@ -30,9 +30,17 @@ const button = (page: Page, name: string) => page.getByRole('button', { name, ex
 const dialog = (page: Page, name: string) => page.getByRole('dialog', { name, exact: true })
 /** Everything that was on its way (a render, the `close` event, a frame) has arrived. */
 const settle = (page: Page) => page.waitForTimeout(150)
+const load = (page: Page, on: boolean) => page.evaluate((on) => (window as unknown as { load: (on: boolean) => void }).load(on), on)
+/** Where the focus is, in words that a failure can show. */
+const focused = (page: Page) =>
+  page.evaluate(() => {
+    const el = document.activeElement
+    if (!el || el === document.body) return 'nothing'
+    return el.closest('[aria-label="Area"]') ? 'in the area' : el.outerHTML.slice(0, 80)
+  })
 
-async function open(page: Page, adapter: string) {
-  await page.goto(pages[adapter]!)
+async function open(page: Page, adapter: string, how = 'spin') {
+  await page.goto(`${pages[adapter]}&how=${how}`)
   await expect(button(page, 'Inside')).toBeVisible()
   if (adapter === 'svelte') await page.evaluate(() => customElements.whenDefined('ispa-dialog').then(() => undefined))
 }
@@ -42,6 +50,13 @@ async function closeDialog(page: Page, by: 'Escape' | 'OK' = 'Escape') {
   if (by === 'Escape') await page.keyboard.press('Escape')
   else await dialog(page, 'Dialog').getByRole('button', { name: 'OK', exact: true }).click()
   await expect(dialog(page, 'Dialog')).toBeHidden()
+  await settle(page)
+}
+/** Press OK of "Save": the dialog closes and the area starts to load, in one update. */
+async function save(page: Page) {
+  await expect(dialog(page, 'Save')).toBeVisible()
+  await dialog(page, 'Save').getByRole('button', { name: 'OK', exact: true }).click()
+  await expect(dialog(page, 'Save')).toBeHidden()
   await settle(page)
 }
 
@@ -109,5 +124,53 @@ for (const adapter of Object.keys(pages)) {
       await closeDialog(page)
       await expect(button(page, 'Question')).toBeFocused()
     })
+  })
+
+  test.describe(`${adapter}: the dialog closes as the area of its button starts to load`, () => {
+    for (const how of ['spin', 'disabled'] as const) {
+      test(`${adapter} ${how}: the focus waits in the area, and is on the button when it is back`, async ({ page }) => {
+        await open(page, adapter, how)
+        await button(page, 'Inside').click()
+        await save(page)
+        expect(await focused(page)).toBe('in the area')
+        await load(page, false)
+        await expect(button(page, 'Inside')).toBeFocused()
+        // Nothing is left of the place where it waited.
+        expect(await page.locator('main [tabindex="-1"]:not([popover]):not([role="menu"]):not([role="menuitem"]):not([role="dialog"])').count()).toBe(0)
+      })
+
+      test(`${adapter} ${how}: a person who has moved on keeps the focus`, async ({ page }) => {
+        await open(page, adapter, how)
+        await button(page, 'Inside').click()
+        await save(page)
+        await button(page, 'Elsewhere').focus()
+        await load(page, false)
+        await settle(page)
+        await expect(button(page, 'Elsewhere')).toBeFocused()
+      })
+    }
+
+    test(`${adapter} removed: the focus stays in the area, and Tab goes on from there`, async ({ page }) => {
+      await open(page, adapter, 'removed')
+      await button(page, 'Inside').click()
+      await save(page)
+      expect(await focused(page)).toBe('in the area')
+      await load(page, false)
+      await settle(page)
+      expect(await focused(page)).toBe('in the area')
+      await page.keyboard.press('Tab')
+      await expect(button(page, 'Inside')).toBeFocused()
+    })
+
+    if (MENUS.includes(adapter))
+      test(`${adapter} opened from a menu in the area: the focus waits, and is on the button of the menu when it is back`, async ({ page }) => {
+        await open(page, adapter)
+        await button(page, 'Row menu').click()
+        await page.getByRole('menuitem', { name: 'Save row' }).click()
+        await save(page)
+        expect(await focused(page)).toBe('in the area')
+        await load(page, false)
+        await expect(button(page, 'Row menu')).toBeFocused()
+      })
   })
 }

@@ -138,3 +138,83 @@ describe('keepFocus with panels that have closed (ownPanel)', () => {
     expect(focused()).toBe('page')
   })
 })
+
+describe('keepFocus when the opener cannot take the focus', () => {
+  const frame = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)))
+  /** The opener is in an area of the page. The dialog is open. */
+  function area() {
+    document.body.innerHTML = '<button id="other"></button><section id="area"><div id="content"><button id="opener"></button></div></section><dialog id="a"><button id="in-a"></button></dialog>'
+    const get = (id: string) => document.getElementById(id) as HTMLButtonElement
+    get('opener').focus()
+    const giveBack = keepFocus(get('a'))
+    get('a').setAttribute('open', '')
+    get('in-a').focus()
+    return { get, close: () => (get('a').removeAttribute('open'), giveBack()) }
+  }
+
+  for (const order of ['before', 'after'] as const) {
+    it(`inert ${order} the dialog closes: the focus waits on what is around the area, and goes to the opener when it is back`, async () => {
+      const { get, close } = area()
+      const start = () => get('content').setAttribute('inert', '')
+      if (order === 'before') start()
+      close()
+      if (order === 'after') start()
+      await frame()
+      expect(focused()).toBe('area')
+      get('content').removeAttribute('inert')
+      await frame()
+      expect(focused()).toBe('opener')
+      expect(get('area').hasAttribute('tabindex')).toBe(false)
+    })
+
+    it(`disabled ${order} the dialog closes: the same`, async () => {
+      const { get, close } = area()
+      if (order === 'before') get('opener').disabled = true
+      close()
+      if (order === 'after') get('opener').disabled = true
+      await frame()
+      expect(focused()).toBe('content')
+      get('opener').disabled = false
+      await frame()
+      expect(focused()).toBe('opener')
+    })
+  }
+
+  it('leaves a person alone who has moved on, and takes back what it added', async () => {
+    const { get, close } = area()
+    get('opener').disabled = true
+    close()
+    await frame()
+    get('other').focus()
+    expect(get('content').hasAttribute('tabindex')).toBe(false)
+    get('opener').disabled = false
+    await frame()
+    expect(focused()).toBe('other')
+  })
+
+  it('an opener that is gone leaves the focus on the nearest element around it that is still there', () => {
+    const { get, close } = area()
+    get('content').remove()
+    close()
+    expect(focused()).toBe('area')
+  })
+
+  it('moves outwards when the place where it waits is taken away', async () => {
+    const { get, close } = area()
+    get('opener').disabled = true
+    close()
+    expect(focused()).toBe('content')
+    get('content').remove()
+    await frame()
+    expect(focused()).toBe('area')
+  })
+
+  it('stops watching the opener after a frame: what the page disables later is not its business', async () => {
+    const { get, close } = area()
+    close()
+    await frame()
+    get('opener').disabled = true
+    await frame()
+    expect(get('content').hasAttribute('tabindex')).toBe(false)
+  })
+})
