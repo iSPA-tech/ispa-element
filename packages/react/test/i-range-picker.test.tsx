@@ -137,6 +137,17 @@ describe('IRangePicker', () => {
     expect(changes.mock.calls).toEqual([[[new Date(2026, 11, 14), new Date(2027, 5, 1)]]])
   })
 
+  it('drops text that was not read yet with Escape in the open panel', () => {
+    mount()
+    act(() => start().focus())
+    fireEvent.click(start())
+    fireEvent.change(start(), { target: { value: '2027-06-01' } })
+    fireEvent.keyDown(start(), { key: 'Escape' })
+    expect(start().value).toBe('2026-12-10')
+    act(() => start().blur())
+    expect(changes).not.toHaveBeenCalled()
+  })
+
   it('puts the value back for one emptied field and clears for two', () => {
     mount()
     type(start(), '')

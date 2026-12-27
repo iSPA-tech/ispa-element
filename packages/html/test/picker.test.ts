@@ -217,6 +217,37 @@ describe('<ispa-picker>', () => {
       expect(values()).toEqual(['2031-01-01', '2031-01-31'])
     })
 
+    it('two times: Escape drops the typed end, leaving commits it in order, and with no old value nothing is swapped', () => {
+      for (const read of [true, false]) {
+        const drop = setup('time', '08:00', '10:00')
+        drop.input.focus()
+        drop.input.click()
+        drop.input.value = '14:00'
+        if (read) key(drop.input, 'Enter')
+        key(drop.input, 'Escape')
+        drop.input.blur()
+        expect([drop.input.value, drop.end.value]).toEqual(['08:00', '10:00'])
+        expect(drop.values()).toEqual(['08:00', '10:00'])
+      }
+      for (const name of ['Enter', 'Tab']) {
+        const one = setup('time', '08:00', '10:00')
+        one.input.focus()
+        one.input.value = '14:00'
+        key(one.input, name)
+        one.input.blur()
+        expect(one.values()).toEqual(['10:00', '14:00'])
+        const none = setup('time', '', '')
+        none.input.focus()
+        none.input.value = '14:00'
+        key(none.input, name)
+        none.end.focus()
+        none.end.value = '16:00'
+        key(none.end, name)
+        none.end.blur()
+        expect(none.values()).toEqual(['14:00', '16:00'])
+      }
+    })
+
     it('two typed ends in the wrong order swap, and one typed end is committed when the focus leaves the control', () => {
       const both = setup('date', '2030-03-01', '2030-03-31')
       type(both.input, '2030-06-30')
