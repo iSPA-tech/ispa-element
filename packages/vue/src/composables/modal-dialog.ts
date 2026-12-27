@@ -1,7 +1,7 @@
 import { modalDialog, type ModalDialogOptions } from '@ispa-tech/element-core'
 import { nextTick, onBeforeUnmount, watch } from 'vue'
 
-export { applyImportant, cssLength, lockBodyScroll, onDialogEscape } from '@ispa-tech/element-core'
+export { applyImportant, cssLength, keepFocus, lockBodyScroll, onDialogEscape } from '@ispa-tech/element-core'
 
 /** The modal dialog of the core, kept in step with a Vue component. */
 export function useModalDialog(options: Omit<ModalDialogOptions, 'settled'>) {
