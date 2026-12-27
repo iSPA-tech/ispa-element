@@ -1,7 +1,7 @@
 ---
 /*
  * What it does: Expandable list of nested nodes, with selection, optional checkboxes, connecting lines and children that load when a node
- * opens. The slot of a node's key takes a title with markup. Docs: https://element.ispa.tech/components/tree
+ * opens. The slot of a node's key takes a title with markup, and the slot `empty` what shows while there are no nodes. Docs: https://element.ispa.tech/components/tree
  */
 // The tag draws the rows with `treeNodeRecipe`.
 import '../base.ts'
@@ -9,6 +9,7 @@ import '@ispa-tech/element-css/tree.css'
 import '@ispa-tech/element-css/tree-node.css'
 import { bemClasses, treeRecipe } from '@ispa-tech/element-core'
 import type { HTMLAttributes } from 'astro/types'
+import { textOf } from '../page.ts'
 import Script from '../script.astro'
 import TreeLevel, { type ITreeItem } from '../tree-level.astro'
 
@@ -27,7 +28,7 @@ interface Props extends HTMLAttributes<'div'> {
   block?: boolean
 }
 const { items, open = [], selected = [], checked = [], checkable = false, name, lines, block, class: className, ...rest } = Astro.props
-const { root } = bemClasses(treeRecipe)
+const { root, parts } = bemClasses(treeRecipe)
 const titles = new Map<string, string>()
 async function collect(list: ITreeItem[]) {
   for (const item of list) {
@@ -37,7 +38,11 @@ async function collect(list: ITreeItem[]) {
 }
 await collect(items)
 ---
-<ispa-tree {...rest} class:list={[root, className]} lines={lines ? '' : undefined} block={block ? '' : undefined}>
-  <TreeLevel items={items} titles={titles} open={open} selected={selected} checked={checked} checkable={checkable} name={name} />
-  <Script />
-</ispa-tree>
+{items.length ? (
+  <ispa-tree {...rest} class:list={[root, className]} lines={lines ? '' : undefined} block={block ? '' : undefined}>
+    <TreeLevel items={items} titles={titles} open={open} selected={selected} checked={checked} checkable={checkable} name={name} />
+    <Script />
+  </ispa-tree>
+) : (
+  <div {...rest} class:list={[parts.empty, className]} data-part="empty"><slot name="empty">{textOf(Astro, 'ispa.tree.empty', 'No data')}</slot></div>
+)}

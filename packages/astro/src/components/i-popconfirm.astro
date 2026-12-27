@@ -1,6 +1,7 @@
 ---
 /*
  * What it does: Small confirmation beside a button or a link, the default slot. OK lets the press through, so the button does what it does.
+ * The slots `title` and `description` take markup.
  * Docs: https://element.ispa.tech/components/popconfirm
  */
 // The tag draws the panel with `popconfirmRecipe`.
@@ -27,4 +28,4 @@ interface Props extends Omit<HTMLAttributes<'span'>, 'title'> {
 const own = (key: string) => textOf(Astro, `ispa.popconfirm.${key}`, '') || undefined
 const { title = own('question'), description, okText = own('ok'), cancelText = own('cancel'), danger, disabled, placement, ...rest } = Astro.props
 ---
-<ispa-popconfirm {...rest} question={title} description={description} ok-text={okText} cancel-text={cancelText} danger={danger ? '' : undefined} placement={placement} disabled={disabled ? '' : undefined}><slot /><Script /></ispa-popconfirm>
+<ispa-popconfirm {...rest} question={title} description={description} ok-text={okText} cancel-text={cancelText} danger={danger ? '' : undefined} placement={placement} disabled={disabled ? '' : undefined}>{Astro.slots.has('title') && <template data-part="title"><slot name="title" /></template>}{Astro.slots.has('description') && <template data-part="description"><slot name="description" /></template>}<slot /><Script /></ispa-popconfirm>

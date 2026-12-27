@@ -11,8 +11,9 @@
 
   /** `class` and `style` go to the root; every other attribute goes to the native checkbox. */
   interface Props extends Omit<HTMLInputAttributes, 'type' | 'size' | 'title'> {
-    /** The text after the switch. */
+    /** The text after the switch. With only `textOn`, it shows in both states. */
     textOn?: string | Snippet
+    textOff?: string | Snippet
     /** Heading and help line before the switch. */
     title?: string
     desc?: string
@@ -27,7 +28,7 @@
     float?: 'left' | 'right'
   }
   const id = $props.id()
-  let { checked = $bindable(), textOn, title, desc, size, colorOn, colorOff, showIcon = false, float = 'left', class: className, style, ...rest }: Props = $props()
+  let { checked = $bindable(), textOn, textOff, title, desc, size, colorOn, colorOff, showIcon = false, float = 'left', class: className, style, ...rest }: Props = $props()
   const titled = $derived(Boolean(title || desc))
   const picked = $derived({ size, tone: colorOff, 'float-right': float === 'right' })
   const root = $derived(bemClasses(switchRecipe, { ...picked, 'with-text': titled, alone: !titled }).root)
@@ -38,7 +39,9 @@
   const on = $derived(colorOn && `${parts.control!.split(' ')[0]}--${colorOn}`)
 </script>
 
-<svelte:element this={textOn ? 'label' : 'span'} class={[root, className]} {style}>
+{#snippet words(text: string | Snippet)}{#if typeof text === 'string'}{text}{:else}{@render text()}{/if}{/snippet}
+
+<svelte:element this={textOn || textOff ? 'label' : 'span'} class={[root, className]} {style}>
   {#if titled}
     <span class={parts.text}>
       {#if title}<span id={`${id}-title`} class={parts.title}>{title}</span>{/if}
@@ -55,5 +58,8 @@
     </span>
     <input aria-labelledby={title ? `${id}-title` : undefined} aria-describedby={desc ? `${id}-desc` : undefined} {...rest} type="checkbox" role="switch" class={parts.input} bind:checked />
   </span>
-  {#if textOn}<span class={label}>{#if typeof textOn === 'string'}{textOn}{:else}{@render textOn()}{/if}</span>{/if}
+  <!-- Both texts are written: the style sheet shows the one of the state. -->
+  {#if textOff}
+    <span class={label}>{#if textOn}<span class={parts['text-on']}>{@render words(textOn)}</span>{/if}<span class={parts['text-off']}>{@render words(textOff)}</span></span>
+  {:else if textOn}<span class={label}>{@render words(textOn)}</span>{/if}
 </svelte:element>
