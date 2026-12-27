@@ -61,6 +61,11 @@ The spotlight shows only under `data-motion="expressive"`, on a device with a mo
 `pointer: fine`), and never under reduced motion. On a touch screen, and without the motion switch, the card looks
 exactly as it does without the option. The pointer position is kept in `--x` and `--y` on the card.
 
+## Flutter
+
+`ICard` also takes `onPressed`, which makes the whole card one button (a button inside it keeps its own press),
+`padding` in place of the space around the content, and `color` in place of the surface.
+
 ## Expressive
 
 Under `data-motion="expressive"` the card lifts 2px on hover (`translate`, 100ms). Under `data-look="expressive"` it takes a soft shadow and a 12px radius (`--radius-card-x`). Neither applies without its switch.

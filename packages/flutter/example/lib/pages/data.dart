@@ -54,6 +54,8 @@ const _categories = [
 ];
 
 final dataEntries = <GalleryEntry>[
+  GalleryEntry('Settings: rows, a value, a switch', (context) => const _Settings()),
+  GalleryEntry('One answer of several', (context) => const _Answers()),
   GalleryEntry(
     'Product table: scroll sideways, press a header to sort',
     (context) => ITable<_Product>(
@@ -159,6 +161,54 @@ class _FoldersState extends State<_Folders> {
       for (final (key, title) in [('invoices', 'Invoices'), ('reports', 'Reports')])
         ITreeNode(key: key, title: title, children: _files[key] ?? const []),
       const ITreeNode(key: 'readme', title: 'Read me first.txt', isLeaf: true),
+    ],
+  );
+}
+
+class _Settings extends StatefulWidget {
+  const _Settings();
+
+  @override
+  State<_Settings> createState() => _SettingsState();
+}
+
+class _SettingsState extends State<_Settings> {
+  bool _sound = true;
+
+  @override
+  Widget build(BuildContext context) => IList(
+    title: 'Settings',
+    action: IButton(size: IspaSize.sm, variant: IButtonVariant.link, onPressed: () {}, child: const Text('Reset')),
+    children: [
+      IListItem(leading: const IIcon(IspaIcons.clock), title: 'Daily summary', description: 'Every day at 6:00', onPressed: () {}),
+      IListItem(title: 'Language', trailing: const Text('English'), onPressed: () {}),
+      IListItem(
+        title: 'Sound',
+        trailing: ISwitch(value: _sound, onChanged: (on) => setState(() => _sound = on), label: 'Sound'),
+      ),
+      const IListItem(title: 'Version', trailing: Text('1.4.0')),
+      IListItem(title: 'Delete the account', danger: true, onPressed: () {}),
+    ],
+  );
+}
+
+class _Answers extends StatefulWidget {
+  const _Answers();
+
+  @override
+  State<_Answers> createState() => _AnswersState();
+}
+
+class _AnswersState extends State<_Answers> {
+  String _delivery = 'Tomorrow';
+
+  @override
+  Widget build(BuildContext context) => IList(
+    label: 'Delivery',
+    children: [
+      for (final (day, price) in [('Today', '9.90'), ('Tomorrow', '4.90'), ('In three days', 'Free')])
+        IListItem(title: day, description: price, selected: _delivery == day, onPressed: () => setState(() => _delivery = day)),
+      const IListItem(title: 'Pick up', description: 'No shop near you', selected: false),
     ],
   );
 }
