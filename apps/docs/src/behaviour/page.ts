@@ -106,5 +106,19 @@ const pages: Record<string, () => Promise<unknown>> = {
     await import('@ispa-tech/element-html')
     ;(await import('./focus-return-html.ts')).default(target)
   },
+  // For packages/gate/src/dialog-stack.spec.ts: three dialogs on top of each other, and an action bar.
+  async 'vue-dialog-stack'() {
+    const [{ createApp }, page] = await Promise.all([import('vue'), import('./dialog-stack.vue')])
+    createApp(page.default).mount(target)
+  },
+  async 'react-dialog-stack'() {
+    const [{ createElement, StrictMode }, { createRoot }, page] = await Promise.all([import('react'), import('react-dom/client'), import('./dialog-stack.tsx')])
+    createRoot(target).render(createElement(StrictMode, null, createElement(page.default)))
+  },
+  'svelte-dialog-stack': () => mountSvelte('./dialog-stack.svelte'),
+  async 'html-dialog-stack'() {
+    await import('@ispa-tech/element-html')
+    ;(await import('./dialog-stack-html.ts')).default(target)
+  },
 }
 await pages[new URLSearchParams(location.search).get('page') ?? '']?.()
