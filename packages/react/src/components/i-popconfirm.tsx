@@ -49,6 +49,7 @@ export function IPopconfirm({
   const shown = open ?? inner
   const [busy, setBusy] = useState(false)
   const waiting = useRef(false)
+  const [refocus, setRefocus] = useState(0)
   // How often the panel has closed: an answer that comes late is not for a panel that was opened again.
   const closes = useRef(0)
 
@@ -94,8 +95,9 @@ export function IPopconfirm({
   useBrowserLayoutEffect(() => {
     if (host) {
       opened.current = true
-      // The focus starts on OK, so Enter confirms. With OK disabled the panel takes it, so Escape and Tab still reach it.
-      okButton.current?.focus()
+      // The focus starts on OK, so Enter confirms; a destructive question starts on Cancel, so a second Enter does not delete.
+      // With OK disabled the panel takes it, so Escape and Tab still reach it.
+      ;(danger ? cancelButton : okButton).current?.focus()
       if (!panel.current?.contains(document.activeElement)) panel.current?.focus()
     } else if (opened.current) {
       opened.current = false
@@ -107,6 +109,10 @@ export function IPopconfirm({
       if (!active || active === document.body || !active.isConnected) control()?.focus()
     }
   }, [host])
+
+  useBrowserLayoutEffect(() => {
+    if (refocus && host) (danger ? cancelButton : okButton).current?.focus()
+  }, [refocus])
 
   // A press outside the panel and the trigger closes it. It is not a cancel: nothing was answered.
   useEffect(() => {
@@ -166,7 +172,8 @@ export function IPopconfirm({
     // The panel stays open, as a confirm dialog does, so a failure does not look like success: OK can be pressed again.
     waiting.current = false
     setBusy(false)
-    okButton.current?.focus()
+    // Back to the answer the panel started on. Cancel is disabled until the next render, so the focus waits for it.
+    setRefocus((count) => count + 1)
   }
 
   const tone = danger ? 'danger' : 'primary'
