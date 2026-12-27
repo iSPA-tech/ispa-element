@@ -21,12 +21,16 @@ export const DURATIONS: Record<string, string> = {
   slowest: 'duration-slowest',
 }
 
+// Names that the script puts on the markup of the site: the check of a select option and the plus of a table row (`hidden`), the second
+// copy of a ticker (`motion-reduce:hidden`), a disabled tree row. `test/classes.test.ts` finds a name that is added and not listed.
+export const TOGGLED = 'hidden motion-reduce:hidden cursor-not-allowed text-ink-faint cursor-pointer'
+
 /** Class names of the parts that confirm and notification build from JavaScript. */
 const BUILT_IN_JS = [...Object.values(CONFIRM_CLASSES), ...Object.values(NOTIFICATION_CLASSES).flatMap((v) => (typeof v === 'string' ? [v] : Object.values(v)))]
 
 /** All of the above, one name each, sorted. */
 export const ALL_CLASSES: string[] = [
   ...new Set(
-    [SR_ONLY, INVISIBLE, ODOMETER_HOST, ODOMETER_COLUMN, ODOMETER_STRIP, ODOMETER_CELL, ODOMETER_SEPARATOR, ...Object.values(DURATIONS), ...BUILT_IN_JS].flatMap((s) => s.split(' ')),
+    [SR_ONLY, INVISIBLE, TOGGLED, ODOMETER_HOST, ODOMETER_COLUMN, ODOMETER_STRIP, ODOMETER_CELL, ODOMETER_SEPARATOR, ...Object.values(DURATIONS), ...BUILT_IN_JS].flatMap((s) => s.split(' ')),
   ),
 ].sort()
