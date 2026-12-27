@@ -4,6 +4,7 @@ import { ask, draw, escapeText, idOf, IspaElement, textOf } from './base.ts'
 /**
  * `<ispa-popconfirm question="Delete this post?">` around a button or a link: a press asks first, and OK lets the press through, so the
  * button does what it always does: send its form, follow its link, run the script of the page.
+ * `<template data-part="title">` and `<template data-part="description">` in the tag take the question and the line under it as markup.
  * Attributes: `description`, `ok-text`, `cancel-text`, `danger`, `placement` (`top` when left out), `disabled` (nothing is asked).
  * Events: `ispa:confirm`, which the page can prevent, or answer later with `event.detail.wait(promise)`: OK is busy until then, and when
  * the promise rejects the panel stays open; and `ispa:cancel`. Without the script nothing is asked: a page that cannot do without the
@@ -19,11 +20,14 @@ export class IspaPopconfirm extends IspaElement {
       const tone = this.hasAttribute('danger') ? 'danger' : 'primary'
       const look = (busy: boolean) => bemClasses(popconfirmRecipe, { ok: busy ? `${tone}-busy` : tone, cancel: busy ? 'waiting' : 'ready' })
       const { root, parts } = look(false)
-      const description = this.getAttribute('description')
+      // The markup is the page's own, from a template in the page; an attribute is always text.
+      const markup = (name: string) => this.querySelector<HTMLTemplateElement>(`:scope > template[data-part="${name}"]`)?.innerHTML
+      const own = this.getAttribute('description')
+      const description = markup('description') ?? (own && escapeText(own))
       const panel = draw(
         `<div role="dialog" tabindex="-1" popover="manual" class="${root}"><div class="${parts.body}">` +
           `<svg class="${parts.icon}" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="${STATUS_ICONS.warning}"/></svg>` +
-          `<div class="${parts.text}"><div class="${parts.title}">${text('question', 'question', 'Are you sure?')}</div>${description ? `<div class="${parts.description}">${escapeText(description)}</div>` : ''}</div></div>` +
+          `<div class="${parts.text}"><div class="${parts.title}">${markup('title') ?? text('question', 'question', 'Are you sure?')}</div>${description ? `<div class="${parts.description}">${description}</div>` : ''}</div></div>` +
           `<div class="${parts.actions}"><button type="button" class="${parts.cancel}">${text('cancel-text', 'cancel', 'Cancel')}</button><button type="button" class="${parts.ok}">${text('ok-text', 'ok', 'OK')}</button></div></div>`,
       )
       const lines = panel.querySelector(`.${parts.title}`)!
