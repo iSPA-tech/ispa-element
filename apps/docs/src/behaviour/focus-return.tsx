@@ -3,7 +3,8 @@ import '@ispa-tech/element-css/modal.css'
 import '@ispa-tech/element-css/popconfirm.css'
 import '@ispa-tech/element-css/popover.css'
 import '@ispa-tech/element-css/spin.css'
-import { IModal, IPopconfirm, IPopover, ISpin } from '@ispa-tech/element-react'
+import '@ispa-tech/element-css/switch.css'
+import { IModal, IPopconfirm, IPopover, ISpin, ISwitch } from '@ispa-tech/element-react'
 import { useEffect, useState } from 'react'
 import { expose, how } from './focus-return.ts'
 
@@ -14,7 +15,9 @@ export default function FocusReturn() {
   const [save, setSave] = useState(false)
   const [loading, setLoading] = useState(false)
   const [panel, setPanel] = useState(false)
-  useEffect(() => expose({ load: setLoading }), [])
+  const [on, setOn] = useState(false)
+  const [saving, setSaving] = useState(false)
+  useEffect(() => expose({ load: setLoading, busy: setSaving }), [])
   return (
     <>
       <button type="button">Elsewhere</button>
@@ -41,6 +44,9 @@ export default function FocusReturn() {
           )}
         </ISpin>
       </section>
+      <form>
+        <ISwitch name="notify" value={on} title="Notify" textOn="Text on" textOff="Text off" loading={saving} onChange={(value) => (setOn(value), setSaving(true))} />
+      </form>
       <IModal open={dialog} title="Dialog" onOk={() => setDialog(false)} onClose={() => setDialog(false)}>
         <input aria-label="Name" />
       </IModal>

@@ -3,6 +3,8 @@
 export type FocusWindow = {
   /** The area starts or ends loading. The OK of the dialog "Save" starts it. */
   load: (on: boolean) => void
+  /** The switch starts or ends loading. A press on it starts it. */
+  busy?: (on: boolean) => void
 }
 /** `spin`: the area is inert under a ring. `disabled`: the button has the native attribute. `removed`: the button is taken out, and a new one is drawn later. */
 export const how = () => new URLSearchParams(location.search).get('how') ?? 'spin'

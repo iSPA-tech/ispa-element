@@ -45,6 +45,11 @@
       </x-ispa::dropdown>
     </div>
   </section>
+  {{-- Loading is a state of the server in Blade: a page that saves by itself writes the two attributes, as it does on a button. --}}
+  <form x-init="window.busy = (on) => ['aria-busy', 'aria-disabled'].forEach((name) => on ? $el.querySelector('[role=switch]').setAttribute(name, 'true') : $el.querySelector('[role=switch]').removeAttribute(name))">
+    <x-ispa::switch name="notify" title="Notify" text-on="Text on" text-off="Text off" x-on:change="window.busy(true)" />
+    <x-ispa::switch name="rendered" title="Rendered" text-on="Rendered on" text-off="Rendered off" :model-value="true" :loading="true" />
+  </form>
   <x-ispa::modal id="dialog" title="Dialog"><input aria-label="Name"></x-ispa::modal>
   <x-ispa::modal id="save" title="Save" x-on:ispa-ok="loading = true"><input aria-label="Reason"></x-ispa::modal>
 </div>

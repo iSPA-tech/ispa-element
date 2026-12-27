@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 // Where the focus goes when a dialog closes and the control that opened it is gone (a menu item, a button in a panel) or cannot take the
-// focus yet (its area is loading). Only a real browser refuses the focus there. The pages are apps/docs/src/behaviour/focus-return* and
+// focus yet (its area is loading), and that a switch that saves keeps it. Only a real browser refuses the focus there. The pages are apps/docs/src/behaviour/focus-return* and
 // packages/astro/test/behaviour/src/pages/focus-return.astro. It runs with `gate:stacked-modal`.
 
 const pages: Record<string, string> = {
@@ -174,3 +174,55 @@ for (const adapter of Object.keys(pages)) {
       })
   })
 }
+
+/** What the form with the switch would send. */
+const sent = (page: Page, name: string) => page.evaluate((name) => new FormData(document.querySelector('[role=switch]')!.closest('form')!).getAll(name), name)
+/** Everything a person can press on a switch, and a reset of its form. Its state and what it sends stay. */
+async function pressAll(page: Page, title: string, name: string) {
+  const control = page.getByRole('switch', { name: title })
+  const [state, value] = [await control.getAttribute('aria-checked'), await sent(page, name)]
+  await page.keyboard.press('Space')
+  await page.keyboard.press('Enter')
+  // `click()` of Playwright waits for a control that is `aria-disabled`.
+  for (const target of [control, page.locator('label', { hasText: title === 'Notify' ? 'Text' : 'Rendered' })]) {
+    const box = (await target.boundingBox())!
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  }
+  await page.evaluate(() => document.querySelector('[role=switch]')!.closest('form')!.reset())
+  await settle(page)
+  expect(await control.getAttribute('aria-checked')).toBe(state)
+  expect(await sent(page, name)).toEqual(value)
+  await expect(control).toBeFocused()
+}
+
+// Plain HTML, Svelte and Astro have no loading switch.
+for (const adapter of ['vue', 'react', 'blade'])
+  test(`${adapter} a switch that is loading keeps the focus, says that it is busy and does not toggle`, async ({ page }) => {
+    await open(page, adapter)
+    const control = page.getByRole('switch', { name: 'Notify' })
+    const busy = (on: boolean) => page.evaluate((on) => (window as unknown as { busy: (on: boolean) => void }).busy(on), on)
+    await control.focus()
+    await page.keyboard.press('Space')
+    await expect(control).toHaveAttribute('aria-checked', 'true')
+    await expect(control).toHaveAttribute('aria-busy', 'true')
+    await settle(page)
+    await expect(control).toBeFocused()
+    await expect(control).toHaveAttribute('aria-disabled', 'true')
+    if (adapter !== 'vue') expect(await sent(page, 'notify')).toEqual([adapter === 'react' ? 'on' : '1'])
+    await pressAll(page, 'Notify', 'notify')
+    await busy(false)
+    await settle(page)
+    await expect(control).toBeFocused()
+    await expect(control).not.toHaveAttribute('aria-disabled', 'true')
+    await page.keyboard.press('Space')
+    await expect(control).toHaveAttribute('aria-checked', 'false')
+  })
+
+test('blade a switch that the server rendered as loading takes the focus, sends its value and does not toggle', async ({ page }) => {
+  await open(page, 'blade')
+  const control = page.getByRole('switch', { name: 'Rendered' })
+  await control.focus()
+  await expect(control).toBeFocused()
+  expect(await sent(page, 'rendered')).toEqual(['1'])
+  await pressAll(page, 'Rendered', 'rendered')
+})

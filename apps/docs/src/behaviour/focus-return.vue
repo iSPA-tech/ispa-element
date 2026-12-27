@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { confirm, IConfirm, IDropdown, IMenu, IMenuItem, IModal, IPopconfirm, IPopover, ISpin } from '@ispa-tech/element-vue'
+import { confirm, IConfirm, IDropdown, IMenu, IMenuItem, IModal, IPopconfirm, IPopover, ISpin, ISwitch } from '@ispa-tech/element-vue'
 import { ref } from 'vue'
 import { expose, how } from './focus-return.ts'
 
@@ -8,12 +8,14 @@ const dialog = ref(false)
 const save = ref(false)
 const loading = ref(false)
 const panel = ref(false)
+const on = ref(false)
+const saving = ref(false)
 const ask = () => confirm({ title: 'Sure?' })
 function done() {
   save.value = false
   loading.value = true
 }
-expose({ load: (on) => (loading.value = on) })
+expose({ load: (on) => (loading.value = on), busy: (on) => (saving.value = on) })
 </script>
 
 <template>
@@ -53,6 +55,7 @@ expose({ load: (on) => (loading.value = on) })
       </IDropdown>
     </ISpin>
   </section>
+  <form><ISwitch v-model="on" title="Notify" text-on="Text on" text-off="Text off" :loading="saving" @toggle="saving = true" /></form>
   <IModal v-model="dialog" title="Dialog" @ok="dialog = false"><input aria-label="Name" /></IModal>
   <IModal v-model="save" title="Save" @ok="done"><input aria-label="Reason" /></IModal>
 </template>
