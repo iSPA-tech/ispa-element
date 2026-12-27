@@ -34,16 +34,19 @@ export interface PickerShellProps {
   onClear: () => void
   children: ReactNode
   panel: ReactNode
+  /** The place of a message under the field; `noted` when it says something, and the field then keeps its height. */
+  note?: ReactNode
+  noted?: boolean
 }
 
-export function PickerShell({ open, size, status, disabled, className, extraClass, style, icon = 'calendar', canClear, clearLabel, panelId, panelLabel, onClose, onEscape, onLeave, onClear, children, panel }: PickerShellProps) {
+export function PickerShell({ open, size, status, disabled, className, extraClass, style, icon = 'calendar', canClear, clearLabel, panelId, panelLabel, onClose, onEscape, onLeave, onClear, children, panel, note, noted }: PickerShellProps) {
   const root = useRef<HTMLSpanElement>(null)
   const [host, setHost] = useState<Element | null>(null)
   const [panelEl, setPanelEl] = useState<HTMLDivElement | null>(null)
   const sizeName = recipeValue(pickerRecipe, 'size', size)
   const classes = bemClasses(pickerRecipe, {
     size: sizeName,
-    height: `h-${sizeName}`,
+    height: `${noted ? 'noted' : 'h'}-${sizeName}`,
     tone: disabled ? 'default' : status,
     disabled,
     capped: !SETS_MAX_WIDTH.test(className ?? ''),
@@ -118,6 +121,7 @@ export function PickerShell({ open, size, status, disabled, className, extraClas
           </svg>
         </span>
       </span>
+      {note}
       {open &&
         host &&
         createPortal(

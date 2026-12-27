@@ -30,6 +30,10 @@ export interface ITimeRangePickerProps extends Omit<InputHTMLAttributes<HTMLInpu
   placeholder?: [string, string]
   /** Between the two fields; an arrow when left out. */
   separator?: string
+  /** Keep an end before the start as entered, and say "Next day", for a shift over midnight. Wins over `autoSwap`. */
+  allowOvernight?: boolean
+  /** An end before the start: `true` swaps the two and says "Swapped"; `false` keeps them in the fields, marks the end and gives no value. Left out, the two swap without a word. */
+  autoSwap?: boolean
   /** Both ends, or one of them. */
   disabled?: boolean | [boolean, boolean]
   /** The values show and take the focus, but cannot be changed: the panel does not open. */
@@ -65,7 +69,7 @@ function useLive<T>(initial: T) {
 }
 
 export function ITimeRangePicker({
-  value, onChange, format = 'HH:mm:ss', use12Hours = false, hourStep = 1, minuteStep = 1, secondStep = 1, allowClear = true, placeholder, separator, disabled = false,
+  value, onChange, format = 'HH:mm:ss', use12Hours = false, hourStep = 1, minuteStep = 1, secondStep = 1, allowClear = true, placeholder, separator, allowOvernight = false, autoSwap, disabled = false,
   readOnly = false, size, status, locale = 'en-US', onOpenChange, onOk, onFocus, onBlur, className, style, onClick, onKeyDown, ...rest
 }: ITimeRangePickerProps) {
   const { t } = useIspaConfig()
@@ -98,6 +102,10 @@ export function ITimeRangePicker({
     return editNow.current?.key === keyOf(pair) ? editNow.current.texts : [show(pair[0]), show(pair[1])]
   }
   const texts = textsNow()
+  const reversed = ([from, to]: Pair) => !!from && !!to && seconds(from) > seconds(to)
+  /** An end before the start that the page does not want: it stays as entered and is not a value. */
+  const refused = (pair: Pair) => !allowOvernight && autoSwap === false && reversed(pair)
+  const [swapped, setSwapped] = useState(false)
 
   function setOpen(next: boolean, which: End = activeNow.current) {
     if (next && (allOff || readOnly)) return
@@ -106,6 +114,7 @@ export function ITimeRangePicker({
     if (next) {
       setPending([...valueNow()])
       setFocusRequest(0)
+      setSwapped(false)
     }
     setIsOpen(next)
     onOpenChange?.(next)
@@ -116,6 +125,12 @@ export function ITimeRangePicker({
   }
 
   function commit(pair: [Date, Date] | null) {
+    if (pair && refused(pair)) {
+      setEdit(null)
+      setTyped({ key: committedKey, pair })
+      setPending(pair)
+      return null
+    }
     setTyped(null)
     setEdit(null)
     if (!pair) {
@@ -123,7 +138,9 @@ export function ITimeRangePicker({
       onChange?.(null)
       return null
     }
-    const sorted: [Date, Date] = seconds(pair[0]) > seconds(pair[1]) ? [pair[1], pair[0]] : pair
+    const swap = !allowOvernight && reversed(pair)
+    setSwapped(swap)
+    const sorted: [Date, Date] = swap ? [pair[1], pair[0]] : pair
     setPending(sorted)
     onChange?.(sorted)
     return sorted
@@ -143,7 +160,7 @@ export function ITimeRangePicker({
       return
     }
     const [start, end] = pendingNow.current
-    if (!start || !end) return
+    if (!start || !end || refused([start, end])) return
     const sorted = commit([start, end])!
     onOk?.(sorted)
     close()
@@ -197,13 +214,29 @@ export function ITimeRangePicker({
   const open = isOpen && !allOff && !readOnly
   const look = bemClasses(timeRangePickerRecipe).parts
   const inputClass = bemClasses(pickerRecipe).parts.input
+  const now = shownNow()
+  const error = refused(now) ? t('ispa.timepicker.end_before_start', 'The end is before the start') : ''
+  // The line after the end and the reason are there from the start, empty, so that a screen reader hears them change.
+  const says = allowOvernight || autoSwap === true
+  const hint = allowOvernight ? (reversed(now) ? t('ispa.timepicker.next_day', 'Next day') : '') : swapped ? t('ispa.timepicker.swapped', 'Swapped') : ''
+  const ids = { hint: `${panelId}-hint`, error: `${panelId}-error` }
+  const endAria = {
+    'aria-describedby': [second['aria-describedby'], hint && says && ids.hint, error && ids.error].filter(Boolean).join(' ') || undefined,
+    ...(error && { 'aria-invalid': true as const }),
+  }
   const names = [placeholder?.[0] || t('ispa.timepicker.start', 'Start time'), placeholder?.[1] || t('ispa.timepicker.end', 'End time')] as const
 
   return (
     <PickerShell
       open={open}
       size={size}
-      status={field.status}
+      status={error ? 'error' : field.status}
+      noted={error !== ''}
+      note={autoSwap === false && (
+        <span id={ids.error} className={error ? look.error : undefined} aria-live="polite" data-part="error">
+          {error}
+        </span>
+      )}
       disabled={allOff}
       extraClass={bemClasses(timeRangePickerRecipe, { sized: !setsWidth(className) }).root}
       className={className}
@@ -236,7 +269,7 @@ export function ITimeRangePicker({
             onChange={changeTime}
           />
           <div className={look.footer} data-part="footer">
-            <button type="button" className={look.ok} disabled={!pending[active]} data-part="ok" onClick={confirm}>
+            <button type="button" className={look.ok} disabled={!pending[active] || (active === 1 && refused(pending))} data-part="ok" onClick={confirm}>
               {t('ispa.datepicker.ok', 'OK')}
             </button>
           </div>
@@ -255,7 +288,7 @@ export function ITimeRangePicker({
         ),
         <input
           key={end}
-          {...(end === 0 ? { ...rest, ...field.aria } : second)}
+          {...(end === 0 ? { ...rest, ...field.aria } : { ...second, ...endAria })}
           ref={(el) => void (inputs.current[end] = el)}
           className={cx(inputClass, isOpen && active === end && look.current)}
           value={texts[end]}
@@ -284,6 +317,11 @@ export function ITimeRangePicker({
           onBlur={(event) => blur(event, end)}
         />,
       ])}
+      {says && (
+        <span id={ids.hint} className={hint ? look.hint : undefined} aria-live="polite" data-part="hint">
+          {hint}
+        </span>
+      )}
     </PickerShell>
   )
 }

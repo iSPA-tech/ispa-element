@@ -38,6 +38,8 @@ const NATIVE: RecipeState[] = [
   { part: 'control', selector: ':has(> :checked) .ispa-switch__icon-off', styles: { '': 'opacity-0' } },
   { part: 'control', selector: ':has(> :disabled)', styles: { '': 'cursor-not-allowed opacity-50' } },
   { part: 'control', selector: ':has(> :checked) + .ispa-switch__label', styles: { '': 'text-ink' } },
+  { part: 'control', selector: ':has(> :checked) ~ .ispa-switch__label .ispa-switch__text-off', styles: { '': 'hidden' } },
+  { part: 'control', selector: ':has(> input:not(:checked)) ~ .ispa-switch__label .ispa-switch__text-on', styles: { '': 'hidden' } },
   { part: 'control', selector: ':has(> input:not(:checked)) > .ispa-switch__knob', styles: { '': FORCED_OFF.knob! } },
   { part: 'control', selector: ':has(> :checked) > .ispa-switch__track', styles: { '': FORCED_ON.track! } },
   { part: 'control', selector: ':has(> :checked) > .ispa-switch__knob', styles: { '': FORCED_ON.knob! } },
@@ -59,6 +61,9 @@ export const switchRecipe: Recipe = {
     'icon-off': { base: ICON },
     glyph: { base: 'size-3' },
     label: { base: 'ml-3 mr-auto text-sm font-medium', reset: 'text' },
+    // Plain HTML with a text for each state: both are written, and the state shows one.
+    'text-on': { base: '' },
+    'text-off': { base: '' },
     input: { base: 'absolute inset-0 size-full cursor-[inherit] rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus', reset: 'input' },
   },
   variants: {

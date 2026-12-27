@@ -11,6 +11,7 @@ import {
 } from '@ispa-tech/element-core'
 import { useEffect, useMemo, useRef, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode, type SyntheticEvent } from 'react'
 import { useIspaConfig } from '../config'
+import { cx } from '../cx'
 
 /** A node as callbacks and `renderTitle` get it: the data fields, its state and the data node itself as `dataRef`. */
 export interface ITreeNodeInfo {
@@ -59,6 +60,8 @@ export interface ITreeProps extends Omit<HTMLAttributes<HTMLDivElement>, 'childr
   onSelect?: (keys: TreeKey[], info: ITreeSelectInfo) => void
   onCheck?: (keys: TreeKey[], info: ITreeCheckInfo) => void
   renderTitle?: (node: ITreeNodeInfo) => ReactNode
+  /** Shown while there are no nodes; "No data" when left out. */
+  empty?: ReactNode
 }
 
 const NO_DATA: unknown[] = []
@@ -66,7 +69,7 @@ const NO_NAMES: TreeFieldNames = {}
 
 export function ITree({
   treeData = NO_DATA, fieldNames = NO_NAMES, blockNode = false, showLine = false, defaultExpandAll = false, expandedKeys, selectedKeys, checkedKeys,
-  checkable = false, loadData, onExpand, onSelect, onCheck, renderTitle, className, onKeyDown, ...rest
+  checkable = false, loadData, onExpand, onSelect, onCheck, renderTitle, empty, className, onKeyDown, ...rest
 }: ITreeProps) {
   const { t } = useIspaConfig()
   const root = useRef<HTMLDivElement>(null)
@@ -215,6 +218,13 @@ export function ITree({
     else if (move.collapse !== undefined) close(node)
   }
 
+  // A tree role without tree items is an error for a screen reader, so the text stands alone.
+  if (!tree.length)
+    return (
+      <div {...rest} ref={root} className={cx(bemClasses(treeRecipe).parts.empty, className)} data-part="empty">
+        {empty ?? t('ispa.tree.empty', 'No data')}
+      </div>
+    )
   return (
     <div
       role="tree"

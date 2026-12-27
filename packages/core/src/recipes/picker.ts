@@ -41,6 +41,12 @@ export const pickerRecipe: Recipe = {
       'h-base': { root: 'h-8', parts: { field: 'h-full' } },
       'h-md': { root: 'h-9', parts: { field: 'h-full' } },
       'h-lg': { root: 'h-10', parts: { field: 'h-full' } },
+      // With a message under it, the field keeps the height and the root grows.
+      'noted-xs': { root: 'flex-wrap', parts: { field: 'h-6' } },
+      'noted-sm': { root: 'flex-wrap', parts: { field: 'h-7' } },
+      'noted-base': { root: 'flex-wrap', parts: { field: 'h-8' } },
+      'noted-md': { root: 'flex-wrap', parts: { field: 'h-9' } },
+      'noted-lg': { root: 'flex-wrap', parts: { field: 'h-10' } },
     },
     tone: {
       // The same edge as `FIELD_TONE`: neutral on hover, the focus colour and its halo on focus.

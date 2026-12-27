@@ -3,7 +3,8 @@ import type { Recipe } from './types.ts'
 export const treeRecipe: Recipe = {
   block: 'ispa-tree',
   root: '',
-  parts: {},
+  // Stands in for the tree while there are no nodes.
+  parts: { empty: { base: 'px-1 py-2 text-sm text-ink-muted' } },
   variants: {},
   defaults: {},
 }
