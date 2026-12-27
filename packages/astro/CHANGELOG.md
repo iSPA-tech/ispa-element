@@ -1,5 +1,31 @@
 # @ispa-tech/element-astro
 
+## 2026.12.18
+
+### Patch Changes
+
+- 216cda7: A form is not sent twice while its submit button is loading, on every web platform.
+  
+  What changes for a page:
+  
+  - HTML, Svelte, Astro, React and Blade (Alpine): while a submit button of a form is loading (`aria-busy="true"`), the form is not sent through another submit button, the Enter key in a field or `requestSubmit()`, and the page's `submit` handlers do not run. This was so in Vue already. The whole form waits: with "Draft" and "Publish" in one form, "Draft" does not send it while "Publish" is loading. Other forms are not affected, the click that turns loading on still sends the form, and the form can be sent again as soon as loading ends or the button is gone. `form.submit()` raises no event and is not stopped.
+  - A page that turns loading on and only later calls `requestSubmit()` itself, for example after a check on the server, turns loading off before that call.
+  - Vue: the button uses the same shared code. Any busy submit button of the form now counts, also a plain `<button type="submit" aria-busy="true">` on a page with a submit `i-button`.
+  - Core: `guardBusySubmit(node)` is new. It does this for the document or shadow root of `node`, and returns the function that takes it away.
+- 1f60225: Small pagination is larger on a touch device, and its arrows no longer drop to a line of their own in Vue.
+  
+  What changes for a page:
+  
+  - `size="xs"` (the small pagination, also the one under a table): on a touch device the page buttons and step arrows are 32px instead of 24px, and the page size select and the page field of `simple` are as high. With a mouse nothing changes. This holds for Vue, Blade and the compiled CSS (HTML, React, Svelte, Astro).
+  - Vue: on a touch device the simple form is now taken earlier, because the buttons need more room.
+  - Vue: previous, the pages and next stay on one line. When the total text does not fit beside them it takes a line of its own.
+- Updated dependencies [b0442b0]
+- Updated dependencies [216cda7]
+- Updated dependencies [1f60225]
+  - @ispa-tech/element-core@2026.12.18
+  - @ispa-tech/element-html@2026.12.18
+  - @ispa-tech/element-css@2026.12.18
+
 ## 2026.12.17
 
 ### Patch Changes

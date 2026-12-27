@@ -1,5 +1,43 @@
 # @ispa-tech/element-vue
 
+## 2026.12.18
+
+### Minor Changes
+
+- f13bc3b: English and Vietnamese text packs for the built-in texts: `@ispa-tech/element-vue/locale/en` and `@ispa-tech/element-vue/locale/vi`. Pass one to the `t` option with `textsOf(pack)`. The main entry does not include them.
+
+### Patch Changes
+
+- 54f2245: Components imported one by one, without the plugin, keep the default of every option the application does not give.
+  
+  An application that provided only some options under `ISPA_ELEMENT_CONFIG` (for example `locale` and `icons`) got `config.formField is not a function` from an input outside a form item. `ISPA_ELEMENT_CONFIG` now takes a part of the options, and the README has a "Bundle size" section with the measured difference between the plugin and imports by name.
+- 65fbf59: `i-empty` draws its default inbox icon without registration.
+  
+  The Vue empty state asked the icon registry for `inbox-outline`, so an application that had not registered it got an empty circle in production and a warning in development. The inbox is now built in, as in React and Svelte; an application that registers `inbox-outline` keeps its own drawing.
+- 52f3ace: Two forms on one page no longer share a field id.
+  
+  A list filter and an edit dialog that both have a field `email` gave both controls the id `form_item_email`, so a click on the second label focused the field of the first form and a screen reader read the wrong label. The first item now keeps the plain id and a later one gets a suffix of its own. Nothing changes for a page with one form, or for forms that have a `name`: give each form a `name` when a page or a test selects a field by its id.
+- 216cda7: A form is not sent twice while its submit button is loading, on every web platform.
+  
+  What changes for a page:
+  
+  - HTML, Svelte, Astro, React and Blade (Alpine): while a submit button of a form is loading (`aria-busy="true"`), the form is not sent through another submit button, the Enter key in a field or `requestSubmit()`, and the page's `submit` handlers do not run. This was so in Vue already. The whole form waits: with "Draft" and "Publish" in one form, "Draft" does not send it while "Publish" is loading. Other forms are not affected, the click that turns loading on still sends the form, and the form can be sent again as soon as loading ends or the button is gone. `form.submit()` raises no event and is not stopped.
+  - A page that turns loading on and only later calls `requestSubmit()` itself, for example after a check on the server, turns loading off before that call.
+  - Vue: the button uses the same shared code. Any busy submit button of the form now counts, also a plain `<button type="submit" aria-busy="true">` on a page with a submit `i-button`.
+  - Core: `guardBusySubmit(node)` is new. It does this for the document or shadow root of `node`, and returns the function that takes it away.
+- 1f60225: Small pagination is larger on a touch device, and its arrows no longer drop to a line of their own in Vue.
+  
+  What changes for a page:
+  
+  - `size="xs"` (the small pagination, also the one under a table): on a touch device the page buttons and step arrows are 32px instead of 24px, and the page size select and the page field of `simple` are as high. With a mouse nothing changes. This holds for Vue, Blade and the compiled CSS (HTML, React, Svelte, Astro).
+  - Vue: on a touch device the simple form is now taken earlier, because the buttons need more room.
+  - Vue: previous, the pages and next stay on one line. When the total text does not fit beside them it takes a line of its own.
+- 3aefb8e: `i-table` takes records of any object type in `dataSource`. Rows typed with an `interface` were refused by the type check (`Order[]` is not assignable to `Row[]`).
+- Updated dependencies [b0442b0]
+- Updated dependencies [216cda7]
+- Updated dependencies [1f60225]
+  - @ispa-tech/element-core@2026.12.18
+
 ## 2026.12.17
 
 ### Patch Changes

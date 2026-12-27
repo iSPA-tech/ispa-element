@@ -1,5 +1,14 @@
 # @ispa-tech/element-react-native
 
+## 2026.12.18
+
+### Patch Changes
+
+- Updated dependencies [b0442b0]
+- Updated dependencies [216cda7]
+- Updated dependencies [1f60225]
+  - @ispa-tech/element-core@2026.12.18
+
 ## 2026.12.17
 
 ### Patch Changes

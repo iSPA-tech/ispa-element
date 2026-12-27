@@ -1,5 +1,15 @@
 # @ispa-tech/element-contracts
 
+## 2026.12.18
+
+### Patch Changes
+
+- 53c5415: Draft registry: it now lists each adapter's own prop, event and slot names, says when an adapter has no such component, and gives `Modal` and `Form` as objects with their members.
+- 313fb62: A contract can list its deprecations (`deprecated: [{ prop, value?, replacement, since? }]`); the button contract records `variant="danger"`, replaced by the `danger` prop. In the repository, `contracts registry` prints a first machine-readable registry for eight components, built from the contracts and the adapter sources. It is a draft and is not part of the published package.
+- 52f3ace: Two forms on one page no longer share a field id.
+  
+  A list filter and an edit dialog that both have a field `email` gave both controls the id `form_item_email`, so a click on the second label focused the field of the first form and a screen reader read the wrong label. The first item now keeps the plain id and a later one gets a suffix of its own. Nothing changes for a page with one form, or for forms that have a `name`: give each form a `name` when a page or a test selects a field by its id.
+
 ## 2026.12.17
 
 ### Patch Changes
