@@ -12,7 +12,7 @@
     "component": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "summary", "contract", "props", "events", "slots", "keyboard", "availability", "exports", "dependencies", "related_components", "deprecated", "verification"],
+      "required": ["name", "summary", "contract", "props", "events", "slots", "keyboard", "availability", "adapters", "exports", "dependencies", "related_components", "deprecated", "verification"],
       "properties": {
         "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
         "summary": { "type": "string", "minLength": 1 },
@@ -44,6 +44,20 @@
             }
           }
         },
+        "adapters": {
+          "description": "The names each adapter's own source uses; `props`, `events` and `slots` above are the contract's.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["vue", "react", "svelte", "html", "astro", "blade"],
+          "properties": {
+            "vue": { "$ref": "#/definitions/api" },
+            "react": { "$ref": "#/definitions/api" },
+            "svelte": { "$ref": "#/definitions/api" },
+            "html": { "$ref": "#/definitions/api" },
+            "astro": { "$ref": "#/definitions/api" },
+            "blade": { "$ref": "#/definitions/api" }
+          }
+        },
         "exports": {
           "type": "object",
           "additionalProperties": false,
@@ -55,7 +69,12 @@
                 "type": "object",
                 "additionalProperties": false,
                 "required": ["name", "kind"],
-                "properties": { "name": { "type": "string" }, "kind": { "enum": ["component", "function"] } }
+                "properties": {
+                  "name": { "type": "string" },
+                  "kind": { "enum": ["component", "function", "object"] },
+                  "members": { "$ref": "#/definitions/names" },
+                  "unverified": { "type": "boolean" }
+                }
               }
             }
           }
@@ -103,6 +122,40 @@
       }
     },
     "names": { "type": "array", "items": { "type": "string" } },
+    "api": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["available", "reason"],
+          "properties": { "available": { "type": "boolean", "const": false }, "reason": { "type": "string", "minLength": 1 } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["available", "sources", "event_model", "props", "events", "slots", "inherited", "bindable", "missing", "unverified", "notes"],
+          "properties": {
+            "available": { "type": "boolean", "const": true },
+            "sources": { "$ref": "#/definitions/names" },
+            "event_model": { "enum": ["emit", "callback", "dom"] },
+            "props": { "$ref": "#/definitions/names" },
+            "events": { "$ref": "#/definitions/names" },
+            "slots": { "$ref": "#/definitions/names" },
+            "inherited": { "description": "Contract props accepted only as native attributes of the props type.", "$ref": "#/definitions/names" },
+            "bindable": { "$ref": "#/definitions/names" },
+            "missing": {
+              "description": "Contract names with no name of the same spelling here. Events are not matched for `dom` adapters.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["props", "events", "slots"],
+              "properties": { "props": { "$ref": "#/definitions/names" }, "events": { "$ref": "#/definitions/names" }, "slots": { "$ref": "#/definitions/names" } }
+            },
+            "unverified": { "type": "boolean" },
+            "notes": { "$ref": "#/definitions/names" }
+          }
+        }
+      ]
+    },
     "export": {
       "type": ["object", "null"],
       "additionalProperties": false,

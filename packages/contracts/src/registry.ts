@@ -2,6 +2,9 @@
 // Everything is read when the list is built, so it needs the workspace (the sibling packages and apps/docs), not the published package.
 import { existsSync, globSync, readFileSync } from 'node:fs'
 import path from 'node:path'
+import { createRequire } from 'node:module'
+import type * as TS from 'typescript'
+import { adapterApis, type Adapter as ApiAdapter, type AdapterApi, type Source } from './adapters.ts'
 import { DEFAULT_DIR, loadContract, type Contract } from './index.ts'
 
 export const REGISTRY_COMPONENTS = ['button', 'input', 'select', 'table', 'form', 'form-item', 'modal', 'pagination']
@@ -34,7 +37,9 @@ export type RegistryEntry = {
     astro: Provided | null
     blade: { tag: string; file: string } | null
   }
-  exports: { vue: { name: string; kind: 'component' | 'function' }[] }
+  /** `props`, `events` and `slots` above are the contract's (Vue) names; these are each adapter's own. */
+  adapters: Record<Adapter, AdapterApi>
+  exports: { vue: VueExport[] }
   dependencies: { adapter: string | null; needs: string; source: string }[]
   related_components: string[]
   deprecated: { prop: string; value?: unknown; replacement: string; since?: string }[]
@@ -45,6 +50,7 @@ export type RegistryEntry = {
 }
 
 type Adapter = keyof RegistryEntry['availability']
+type VueExport = { name: string; kind: 'component' | 'function' | 'object'; members?: string[]; unverified?: boolean }
 
 /** The value exports of an entry module, `export * from` included. Type exports are left out. */
 function entryExports(entry: string): Export[] {
@@ -62,6 +68,25 @@ function entryExports(entry: string): Export[] {
     }
   }
   return out
+}
+
+/** A component, a function, or an object of functions with the names it holds. */
+function described({ name, file }: Export): VueExport {
+  if (file.endsWith('.vue')) return { name, kind: 'component' }
+  const ts = createRequire(import.meta.url)('typescript') as typeof TS
+  const tree = ts.createSourceFile(file, read(file), ts.ScriptTarget.ESNext, true)
+  for (const statement of tree.statements) {
+    if (ts.isFunctionDeclaration(statement) && statement.name?.text === name) return { name, kind: 'function' }
+    if (!ts.isVariableStatement(statement)) continue
+    const value = statement.declarationList.declarations.find((one) => one.name.getText(tree) === name)?.initializer
+    if (!value) continue
+    if (ts.isArrowFunction(value) || ts.isFunctionExpression(value)) return { name, kind: 'function' }
+    if (ts.isObjectLiteralExpression(value)) {
+      const members = value.properties.flatMap((one) => (one.name ? [one.name.getText(tree)] : []))
+      return { name, kind: 'object', members, ...(members.length < value.properties.length && { unverified: true }) }
+    }
+  }
+  return { name, kind: 'function', unverified: true }
 }
 
 function htmlProvider(name: string, dependsOn: string[]): RegistryEntry['availability']['html'] {
@@ -113,7 +138,7 @@ function unitTests(adapter: Adapter, name: string): RegistryEntry['verification'
   })
 }
 
-function entry(name: string): RegistryEntry {
+function entry(name: string): Omit<RegistryEntry, 'adapters'> {
   const contract = loadContract(name)
   const contractFile = `packages/contracts/components/${name}.md`
   const component = `I${pascal(name)}`
@@ -155,7 +180,7 @@ function entry(name: string): RegistryEntry {
     exports: {
       vue: vueExports
         .filter((item) => item.name === component || item.name === pascal(name))
-        .map((item) => ({ name: item.name, kind: item.file.endsWith('.vue') ? ('component' as const) : ('function' as const) }))
+        .map(described)
         .sort((a, b) => a.name.localeCompare(b.name, 'en')),
     },
     dependencies,
@@ -172,5 +197,17 @@ function entry(name: string): RegistryEntry {
 }
 
 export function buildRegistry(names: string[] = REGISTRY_COMPONENTS): { components: RegistryEntry[] } {
-  return { components: names.map(entry) }
+  const entries = names.map(entry)
+  const sources = entries.flatMap(({ name, availability }) =>
+    (Object.keys(availability) as ApiAdapter[]).map<Source>((adapter) => ({
+      adapter,
+      name,
+      file: availability[adapter]?.file ?? null,
+      tag: adapter === 'html' ? availability.html?.tag : null,
+      absent: adapter === 'html' ? 'no sample in packages/html/demo' : adapter === 'blade' ? `no packages/blade view ${name}.blade.php` : `packages/${adapter}/src/index.ts exports no I${pascal(name)}`,
+    })),
+  )
+  const apis = adapterApis(sources, new Map(names.map((name) => [name, loadContract(name)])))
+  const of = (name: string) => Object.fromEntries(sources.flatMap((source, i) => (source.name === name ? [[source.adapter, apis[i]!]] : []))) as RegistryEntry['adapters']
+  return { components: entries.map(({ exports, ...rest }) => ({ ...rest, adapters: of(rest.name), exports })) }
 }

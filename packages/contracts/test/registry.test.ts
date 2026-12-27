@@ -17,7 +17,7 @@ describe('the component registry', () => {
   it('keeps the dialog component and the imperative Modal apart', () => {
     expect(entry('modal').exports.vue).toEqual([
       { name: 'IModal', kind: 'component' },
-      { name: 'Modal', kind: 'function' },
+      { name: 'Modal', kind: 'object', members: ['confirm', 'info', 'success', 'warning', 'error'] },
     ])
   })
 
@@ -32,6 +32,51 @@ describe('the component registry', () => {
 
   it('lists the deprecated button variant', () => {
     expect(entry('button').deprecated).toEqual([{ prop: 'variant', value: 'danger', replacement: 'danger', since: '2026.12.17' }])
+  })
+
+  const api = (name: string, adapter: keyof (typeof registry.components)[number]['adapters']) => {
+    const found = entry(name).adapters[adapter]
+    if (!found.available) throw new Error(found.reason)
+    return found
+  }
+
+  it("lists each adapter's own button names", () => {
+    expect(api('button', 'vue').events).toEqual(['click', 'update:done'])
+    expect(api('button', 'react').events).toEqual(['onClick'])
+    expect(api('button', 'svelte').events).toEqual(['onclick'])
+    expect(api('button', 'react').props).toContain('type')
+    expect(api('button', 'react').props).not.toContain('nativeType')
+    expect(api('button', 'react').slots).toEqual(['children', 'icon'])
+    expect(api('button', 'react').missing.props).toContain('nativeType')
+    expect(api('button', 'blade').events).toEqual(['ispa-button-done'])
+  })
+
+  it("lists each adapter's own input names", () => {
+    expect(api('input', 'react').props).toEqual(expect.arrayContaining(['value', 'readOnly', 'maxLength']))
+    expect(api('input', 'react').events).toEqual(expect.arrayContaining(['onChange', 'onPressEnter', 'onSearch']))
+    expect(api('input', 'react').missing.props).toEqual(expect.arrayContaining(['modelValue', 'readonly', 'maxlength']))
+    expect(api('input', 'svelte').events).toContain('onsearch')
+    expect(api('input', 'svelte').bindable).toContain('value')
+    expect(api('input', 'svelte').inherited).toContain('disabled')
+    expect(api('input', 'astro').slots).toContain('addon-before')
+  })
+
+  it("lists each adapter's own modal names", () => {
+    expect(api('modal', 'react').props).toContain('open')
+    expect(api('modal', 'react').events).toEqual(expect.arrayContaining(['onOk', 'onCancel', 'onClose']))
+    expect(api('modal', 'react').missing.events).toContain('update:modelValue')
+    expect(api('modal', 'svelte').events).toEqual(expect.arrayContaining(['onok', 'oncancel']))
+    expect(api('modal', 'svelte').bindable).toEqual(['open'])
+    expect(api('modal', 'blade').events).toEqual(['ispa-after-close', 'ispa-cancel', 'ispa-close', 'ispa-ok'])
+  })
+
+  it('says that React has no form', () => {
+    expect(entry('form').adapters.react).toEqual({ available: false, reason: 'packages/react/src/index.ts exports no IForm' })
+  })
+
+  it('gives Modal and Form as objects with their members', () => {
+    expect(entry('modal').exports.vue[1]).toEqual({ name: 'Modal', kind: 'object', members: ['confirm', 'info', 'success', 'warning', 'error'] })
+    expect(entry('form').exports.vue[0]).toEqual({ name: 'Form', kind: 'object', members: ['useForm'] })
   })
 
   it('is the same on every run', () => {
