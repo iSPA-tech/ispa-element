@@ -112,6 +112,8 @@ describe('ISelect', () => {
       const { container } = render(<ISelect {...(props as object)} aria-label="Fruit" options={FRUIT} disabled={disabled} />)
       expect((screen.getByRole('combobox') as HTMLInputElement).disabled).toBe(disabled)
       const field = container.querySelector('[data-part="field"]')!
+      // The faint text is not the input itself, so the box says that it is off.
+      expect(field.getAttribute('aria-disabled')).toBe(disabled ? 'true' : null)
       return selectRecipe.states!.filter((state) => state.part === 'field' && field.matches(state.selector)).flatMap((state) => state.styles['']!.split(' '))
     }
     expect(look(true)).toEqual(expect.arrayContaining(FIELD_DISABLED.split(' ').filter((name) => !name.startsWith('hover:'))))
