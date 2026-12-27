@@ -78,5 +78,19 @@ const pages: Record<string, () => Promise<unknown>> = {
     await customElements.whenDefined('ispa-popconfirm')
     document.documentElement.dataset.ready = ''
   },
+  // For packages/gate/src/stacked-modal.spec.ts: modal A opens modal B. `&order=ba` puts B first.
+  async 'vue-stacked-modal'() {
+    const [{ createApp }, page] = await Promise.all([import('vue'), import('./stacked-modal.vue')])
+    createApp(page.default).mount(target)
+  },
+  async 'react-stacked-modal'() {
+    const [{ createElement, StrictMode }, { createRoot }, page] = await Promise.all([import('react'), import('react-dom/client'), import('./stacked-modal.tsx')])
+    createRoot(target).render(createElement(StrictMode, null, createElement(page.default)))
+  },
+  'svelte-stacked-modal': () => mountSvelte('./stacked-modal.svelte'),
+  async 'html-stacked-modal'() {
+    await import('@ispa-tech/element-html')
+    ;(await import('./stacked-modal-html.ts')).default(target)
+  },
 }
 await pages[new URLSearchParams(location.search).get('page') ?? '']?.()

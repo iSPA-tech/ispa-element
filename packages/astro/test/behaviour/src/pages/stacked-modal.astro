@@ -1,0 +1,40 @@
+---
+// Two <IModal>: modal A opens modal B, and the script of the page keeps B open until the test answers its OK.
+import { IButton, IModal } from '../../../../src/index.ts'
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>iSPA Element behaviour page (Astro stacked modals)</title>
+  </head>
+  <body>
+    <main>
+      <button type="button" commandfor="a" command="show-modal">Open A</button>
+      <button type="button" id="count">Count</button>
+      <p>Pressed: <span data-testid="presses">0</span></p>
+      <p>OK of B: <output>0</output></p>
+      <div id="dialogs">
+        <IModal id="a" title="Modal A">
+          <input aria-label="Name" />
+          <button type="button" commandfor="b" command="show-modal">Open B</button>
+          <Fragment slot="footer">
+            <IButton size="base" commandfor="a" command="request-close">Cancel</IButton>
+            <IButton size="base" variant="primary" data-ok>OK</IButton>
+          </Fragment>
+        </IModal>
+        <IModal id="b" title="Modal B">
+          <input aria-label="Reason" />
+          <Fragment slot="footer">
+            <IButton size="base" commandfor="b" command="request-close">Cancel</IButton>
+            <IButton size="base" variant="primary" data-ok>OK</IButton>
+          </Fragment>
+        </IModal>
+      </div>
+    </main>
+    <script>
+      import { bindStacked } from '../../../../../../apps/docs/src/behaviour/stacked-modal-native.ts'
+      bindStacked()
+    </script>
+  </body>
+</html>
