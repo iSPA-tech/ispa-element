@@ -1,6 +1,8 @@
+import { focusIsLost, handBack, placeOf, type Place } from './hand-back.ts'
+
 // The open modal dialogs and what can take the focus after each one: what had it before the dialog opened, then the trigger of the panel
 // that was in, and so on outwards.
-const openers = new Map<HTMLElement, HTMLElement[]>()
+const openers = new Map<HTMLElement, Place>()
 // The trigger of each floating panel that has been open.
 const triggers = new WeakMap<Element, HTMLElement>()
 // What had the focus last. A panel that is taken off the page takes the focus with it, and the page then only knows of the body.
@@ -33,12 +35,6 @@ function outwards(opener: Element | null): HTMLElement[] {
   return found
 }
 
-/** The focus is nowhere a person can see: on the body, or still on a control of a dialog that has closed. */
-function focusIsLost(): boolean {
-  const at = document.activeElement
-  return !at || at === document.body || at.closest('dialog:not([open])') !== null
-}
-
 /**
  * Remember what has the focus as a modal dialog opens (or `opener`, when the dialog is open already). The returned function hands it
  * back, once, and is called after the dialog has closed.
@@ -46,25 +42,21 @@ function focusIsLost(): boolean {
  * Dialogs stack, and they may close in any order, also in one update: while another dialog is on top, the page and the dialogs under it
  * cannot take the focus. So a dialog that was opened from inside this one gets this one's opener, and hands the focus back there when it closes.
  *
- * An opener in a floating panel that has closed meanwhile (`ownPanel`) gives way to the trigger of that panel.
+ * An opener in a floating panel that has closed meanwhile (`ownPanel`) gives way to the trigger of that panel. One that cannot take the focus
+ * at that moment gets it when it can (`handBack`).
  *
  * `onlyIfLost` leaves the focus alone where the browser or the page has put it already. Framework-free.
  */
 export function keepFocus(dialog: HTMLElement, opener: Element | null = document.activeElement): (onlyIfLost?: boolean) => void {
-  openers.set(dialog, outwards(opener))
+  openers.set(dialog, placeOf(outwards(opener)))
   let given = false
   return (onlyIfLost = false) => {
     if (given) return
     given = true
-    const back = openers.get(dialog) ?? []
+    const back = openers.get(dialog)
+    if (!back) return
     openers.delete(dialog)
-    for (const [other, from] of openers) if (from.some((el) => dialog.contains(el))) openers.set(other, back)
-    if (onlyIfLost && !focusIsLost()) return
-    for (const el of back) {
-      if (!el.isConnected) continue
-      el.focus()
-      // The browser refuses an element that is not shown.
-      if (document.activeElement === el || !focusIsLost()) return
-    }
+    for (const [other, from] of openers) if (from.around.includes(dialog)) openers.set(other, back)
+    if (!onlyIfLost || focusIsLost()) handBack(back)
   }
 }
