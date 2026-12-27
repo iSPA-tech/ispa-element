@@ -1,0 +1,232 @@
+{
+  "schema": 1,
+  "name": "button",
+  "adapter": "svelte",
+  "status": "available",
+  "package": "@ispa-tech/element-svelte",
+  "import": "import { IButton } from '@ispa-tech/element-svelte'",
+  "use": "<IButton>",
+  "source": {
+    "export": "IButton",
+    "file": "packages/svelte/src/components/i-button.svelte"
+  },
+  "api": {
+    "available": true,
+    "sources": [
+      "packages/svelte/src/components/i-button.svelte"
+    ],
+    "event_model": "callback",
+    "props": [
+      "block",
+      "children",
+      "class",
+      "danger",
+      "disabled",
+      "href",
+      "icon",
+      "loading",
+      "shape",
+      "size",
+      "type",
+      "variant"
+    ],
+    "events": [
+      "onclick"
+    ],
+    "slots": [
+      "children",
+      "icon"
+    ],
+    "inherited": [
+      "title"
+    ],
+    "bindable": [],
+    "missing": {
+      "props": [
+        "as",
+        "to",
+        "nativeType",
+        "ariaLabel",
+        "ghost",
+        "glow",
+        "done",
+        "doneFor"
+      ],
+      "events": [
+        "update:done"
+      ],
+      "slots": [
+        "left",
+        "right"
+      ]
+    },
+    "unverified": false,
+    "notes": []
+  },
+  "contract": {
+    "file": "packages/contracts/components/button.md",
+    "summary": "Action button that also renders as a link, with colour variants, five sizes and a loading state.",
+    "props": {
+      "variant": {
+        "type": "string",
+        "default": "default",
+        "values": [
+          "default",
+          "neutral",
+          "primary",
+          "ghost",
+          "muted",
+          "secondary",
+          "link",
+          "text",
+          "dashed",
+          "success",
+          "warning",
+          "danger",
+          "info",
+          "tone-success",
+          "tone-warning",
+          "tone-danger",
+          "tone-info",
+          "gray",
+          "red",
+          "yellow",
+          "green",
+          "blue",
+          "indigo",
+          "purple",
+          "pink",
+          "solid-green",
+          "solid-cyan",
+          "solid-yellow",
+          "solid-indigo",
+          "outline-green",
+          "outline-cyan"
+        ]
+      },
+      "shape": {
+        "type": "string",
+        "default": "default",
+        "values": [
+          "default",
+          "flat",
+          "circle"
+        ]
+      },
+      "size": {
+        "type": "string",
+        "default": "base",
+        "values": [
+          "xs",
+          "sm",
+          "base",
+          "md",
+          "lg"
+        ]
+      },
+      "loading": {
+        "type": "boolean",
+        "default": false
+      },
+      "disabled": {
+        "type": "boolean",
+        "default": false
+      },
+      "block": {
+        "type": "boolean",
+        "default": false
+      },
+      "as": {
+        "type": "string",
+        "default": "button",
+        "values": [
+          "button",
+          "a",
+          "router-link"
+        ]
+      },
+      "to": {
+        "type": "string | object | array",
+        "default": null
+      },
+      "href": {
+        "type": "string",
+        "default": ""
+      },
+      "nativeType": {
+        "type": "string",
+        "default": "button",
+        "values": [
+          "button",
+          "submit",
+          "reset"
+        ]
+      },
+      "ariaLabel": {
+        "type": "string",
+        "default": ""
+      },
+      "title": {
+        "type": "string",
+        "default": ""
+      },
+      "danger": {
+        "type": "boolean",
+        "default": false
+      },
+      "ghost": {
+        "type": "boolean",
+        "default": false
+      },
+      "icon": {
+        "type": "object | function",
+        "default": null
+      },
+      "glow": {
+        "type": "boolean",
+        "default": false
+      },
+      "done": {
+        "type": "boolean"
+      },
+      "doneFor": {
+        "type": "number",
+        "default": 0
+      }
+    },
+    "events": [
+      "click",
+      "update:done"
+    ],
+    "slots": [
+      "icon",
+      "left",
+      "default",
+      "right"
+    ],
+    "keyboard": [
+      {
+        "keys": [
+          "Enter",
+          "Space"
+        ],
+        "action": "activate the button; nothing while loading"
+      },
+      {
+        "keys": [
+          "Enter"
+        ],
+        "action": "follow the link when rendered as a link"
+      }
+    ]
+  },
+  "deprecated": [
+    {
+      "prop": "variant",
+      "value": "danger",
+      "replacement": "danger",
+      "since": "2026.12.17"
+    }
+  ],
+  "dependencies": []
+}

@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "name": "pagination",
+  "adapter": "html",
+  "status": "unverified",
+  "package": "@ispa-tech/element-html",
+  "import": "import '@ispa-tech/element-html'",
+  "use": "class=\"ispa-pagination\"",
+  "source": {
+    "tag": null,
+    "class": "ispa-pagination",
+    "file": "packages/html/demo/pagination.html"
+  },
+  "api": {
+    "available": true,
+    "sources": [
+      "packages/html/demo/pagination.html"
+    ],
+    "event_model": "dom",
+    "props": [],
+    "events": [],
+    "slots": [],
+    "inherited": [],
+    "bindable": [],
+    "missing": {
+      "props": [],
+      "events": [],
+      "slots": []
+    },
+    "unverified": true,
+    "notes": [
+      "styled markup without an element of its own: no prop API to read, contract names are not matched"
+    ]
+  },
+  "contract": {
+    "file": "packages/contracts/components/pagination.md",
+    "summary": "Page numbers with previous and next buttons, an optional page size select and an optional total text.",
+    "props": {
+      "modelValue": {
+        "type": "number"
+      },
+      "pageSize": {
+        "type": "number",
+        "default": 10
+      },
+      "total": {
+        "type": "number",
+        "default": 0
+      },
+      "size": {
+        "type": "string",
+        "default": "base",
+        "values": [
+          "base",
+          "xs"
+        ]
+      },
+      "showSizeChanger": {
+        "type": "boolean"
+      },
+      "pageSizeOptions": {
+        "type": "array",
+        "default": [
+          "10",
+          "20",
+          "50",
+          "100"
+        ]
+      },
+      "showLessItems": {
+        "type": "boolean",
+        "default": false
+      },
+      "simple": {
+        "type": "boolean",
+        "default": false
+      },
+      "showTotal": {
+        "type": "function"
+      },
+      "disabled": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "events": [
+      "update:modelValue",
+      "update:pageSize",
+      "change",
+      "showSizeChange"
+    ],
+    "slots": [],
+    "keyboard": [
+      {
+        "keys": [
+          "Tab"
+        ],
+        "action": "move between the page buttons"
+      },
+      {
+        "keys": [
+          "Enter",
+          "Space"
+        ],
+        "action": "go to the focused page, or jump five (three with showLessItems) pages"
+      },
+      {
+        "keys": [
+          "Enter"
+        ],
+        "action": "in simple mode, go to the typed page"
+      }
+    ]
+  },
+  "deprecated": [],
+  "dependencies": [
+    {
+      "adapter": null,
+      "needs": "select, select-option",
+      "source": "packages/contracts/components/pagination.md"
+    }
+  ]
+}

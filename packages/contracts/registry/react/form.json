@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "name": "form",
+  "adapter": "react",
+  "status": "missing",
+  "package": "@ispa-tech/element-react",
+  "import": null,
+  "use": null,
+  "reason": "packages/react/src/index.ts exports no IForm",
+  "contract": {
+    "file": "packages/contracts/components/form.md",
+    "summary": "A form that validates its i-form-item fields against rules, with horizontal, vertical and inline layouts and validation methods.",
+    "props": {
+      "model": {
+        "type": "object"
+      },
+      "rules": {
+        "type": "object"
+      },
+      "layout": {
+        "type": "string",
+        "default": "horizontal",
+        "values": [
+          "horizontal",
+          "vertical",
+          "inline"
+        ]
+      },
+      "labelCol": {
+        "type": "object"
+      },
+      "wrapperCol": {
+        "type": "object"
+      },
+      "labelAlign": {
+        "type": "string",
+        "default": "right",
+        "values": [
+          "right",
+          "left"
+        ]
+      },
+      "colon": {
+        "type": "boolean",
+        "default": true
+      },
+      "labelSpacing": {
+        "type": "string",
+        "default": "default",
+        "values": [
+          "default",
+          "tight",
+          "none"
+        ]
+      },
+      "disabled": {
+        "type": "boolean",
+        "default": false
+      },
+      "validateTrigger": {
+        "type": "string | array"
+      },
+      "name": {
+        "type": "string"
+      },
+      "errorSummary": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "events": [
+      "submit",
+      "finish",
+      "finishFailed"
+    ],
+    "slots": [
+      "default"
+    ],
+    "keyboard": [
+      {
+        "keys": [
+          "Enter"
+        ],
+        "action": "in a text field, submits the form (native form submit)"
+      },
+      {
+        "keys": [
+          "Enter"
+        ],
+        "action": "a failed submit moves the focus to the first field in error, or to the error summary heading when errorSummary is on"
+      },
+      {
+        "keys": [
+          "Enter"
+        ],
+        "action": "a link of the error summary moves the focus to its field, after opening the section or tab that holds it"
+      }
+    ]
+  },
+  "deprecated": [],
+  "dependencies": [
+    {
+      "adapter": null,
+      "needs": "form-item",
+      "source": "packages/contracts/components/form.md"
+    }
+  ]
+}

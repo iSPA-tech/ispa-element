@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "name": "form",
+  "adapter": "blade",
+  "status": "available",
+  "package": "ispa-tech/element-blade",
+  "import": null,
+  "use": "<x-ispa::form>",
+  "source": {
+    "tag": "x-ispa::form",
+    "file": "packages/blade/resources/views/components/form.blade.php"
+  },
+  "api": {
+    "available": true,
+    "sources": [
+      "packages/blade/resources/views/components/form.blade.php",
+      "packages/alpine/src/form-summary.ts"
+    ],
+    "event_model": "dom",
+    "props": [
+      "action",
+      "colon",
+      "disabled",
+      "enctype",
+      "errorSummary",
+      "labelAlign",
+      "labelCol",
+      "labelSpacing",
+      "layout",
+      "method",
+      "novalidate",
+      "wrapperCol"
+    ],
+    "events": [],
+    "slots": [
+      "default"
+    ],
+    "inherited": [],
+    "bindable": [],
+    "missing": {
+      "props": [
+        "model",
+        "rules",
+        "validateTrigger",
+        "name"
+      ],
+      "events": [],
+      "slots": []
+    },
+    "unverified": false,
+    "notes": []
+  },
+  "contract": {
+    "file": "packages/contracts/components/form.md",
+    "summary": "A form that validates its i-form-item fields against rules, with horizontal, vertical and inline layouts and validation methods.",
+    "props": {
+      "model": {
+        "type": "object"
+      },
+      "rules": {
+        "type": "object"
+      },
+      "layout": {
+        "type": "string",
+        "default": "horizontal",
+        "values": [
+          "horizontal",
+          "vertical",
+          "inline"
+        ]
+      },
+      "labelCol": {
+        "type": "object"
+      },
+      "wrapperCol": {
+        "type": "object"
+      },
+      "labelAlign": {
+        "type": "string",
+        "default": "right",
+        "values": [
+          "right",
+          "left"
+        ]
+      },
+      "colon": {
+        "type": "boolean",
+        "default": true
+      },
+      "labelSpacing": {
+        "type": "string",
+        "default": "default",
+        "values": [
+          "default",
+          "tight",
+          "none"
+        ]
+      },
+      "disabled": {
+        "type": "boolean",
+        "default": false
+      },
+      "validateTrigger": {
+        "type": "string | array"
+      },
+      "name": {
+        "type": "string"
+      },
+      "errorSummary": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "events": [
+      "submit",
+      "finish",
+      "finishFailed"
+    ],
+    "slots": [
+      "default"
+    ],
+    "keyboard": [
+      {
+        "keys": [
+          "Enter"
+        ],
+        "action": "in a text field, submits the form (native form submit)"
+      },
+      {
+        "keys": [
+          "Enter"
+        ],
+        "action": "a failed submit moves the focus to the first field in error, or to the error summary heading when errorSummary is on"
+      },
+      {
+        "keys": [
+          "Enter"
+        ],
+        "action": "a link of the error summary moves the focus to its field, after opening the section or tab that holds it"
+      }
+    ]
+  },
+  "deprecated": [],
+  "dependencies": [
+    {
+      "adapter": null,
+      "needs": "form-item",
+      "source": "packages/contracts/components/form.md"
+    }
+  ]
+}

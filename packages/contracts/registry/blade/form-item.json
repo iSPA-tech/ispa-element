@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "name": "form-item",
+  "adapter": "blade",
+  "status": "available",
+  "package": "ispa-tech/element-blade",
+  "import": null,
+  "use": "<x-ispa::form-item>",
+  "source": {
+    "tag": "x-ispa::form-item",
+    "file": "packages/blade/resources/views/components/form-item.blade.php"
+  },
+  "api": {
+    "available": true,
+    "sources": [
+      "packages/blade/resources/views/components/form-item.blade.php"
+    ],
+    "event_model": "dom",
+    "props": [
+      "colon",
+      "extra",
+      "help",
+      "htmlFor",
+      "label",
+      "labelAlign",
+      "labelCol",
+      "labelSpacing",
+      "layout",
+      "name",
+      "noStyle",
+      "required",
+      "validateStatus",
+      "wrapperCol"
+    ],
+    "events": [],
+    "slots": [
+      "default",
+      "extra",
+      "help",
+      "label"
+    ],
+    "inherited": [],
+    "bindable": [],
+    "missing": {
+      "props": [
+        "rules",
+        "validateFirst",
+        "validateTrigger"
+      ],
+      "events": [],
+      "slots": []
+    },
+    "unverified": false,
+    "notes": []
+  },
+  "contract": {
+    "file": "packages/contracts/components/form-item.md",
+    "summary": "One field of an i-form - the label, the control, its validation message and an extra line.",
+    "props": {
+      "name": {
+        "type": "string | number | array"
+      },
+      "label": {
+        "type": "string"
+      },
+      "rules": {
+        "type": "object | array"
+      },
+      "required": {
+        "type": "boolean"
+      },
+      "help": {
+        "type": "string"
+      },
+      "extra": {
+        "type": "string"
+      },
+      "validateStatus": {
+        "type": "string",
+        "values": [
+          "error",
+          "warning",
+          "success",
+          "validating"
+        ]
+      },
+      "labelCol": {
+        "type": "object"
+      },
+      "wrapperCol": {
+        "type": "object"
+      },
+      "colon": {
+        "type": "boolean"
+      },
+      "labelSpacing": {
+        "type": "string",
+        "values": [
+          "default",
+          "tight",
+          "none"
+        ]
+      },
+      "htmlFor": {
+        "type": "string"
+      },
+      "noStyle": {
+        "type": "boolean",
+        "default": false
+      },
+      "validateFirst": {
+        "type": "boolean",
+        "default": false
+      },
+      "validateTrigger": {
+        "type": "string | array"
+      }
+    },
+    "events": [],
+    "slots": [
+      "default",
+      "label",
+      "help",
+      "extra"
+    ],
+    "keyboard": [
+      {
+        "keys": [
+          "Click"
+        ],
+        "action": "clicking the label focuses the control"
+      }
+    ]
+  },
+  "deprecated": [],
+  "dependencies": [
+    {
+      "adapter": null,
+      "needs": "form",
+      "source": "packages/contracts/components/form-item.md"
+    }
+  ]
+}

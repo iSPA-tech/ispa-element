@@ -12,6 +12,8 @@
     "build": "pnpm -r --if-present build",
     "test": "vitest run",
     "lint": "pnpm -r --if-present lint",
+    "registry": "node packages/contracts/src/cli.ts registry --dir packages/contracts/registry",
+    "registry:check": "node packages/contracts/src/cli.ts registry --check packages/contracts/registry",
     "gate": "pnpm --filter @ispa-tech/element-gate --if-present gate",
     "gate:blade": "php packages/blade/bin/render-examples.php && GATE_ADAPTER=blade pnpm --filter @ispa-tech/element-gate --if-present gate",
     "gate:react": "pnpm --filter @ispa-tech/element-css build && GATE_ADAPTER=react pnpm --filter @ispa-tech/element-gate --if-present gate",

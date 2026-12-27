@@ -1,0 +1,194 @@
+{
+  "schema": 1,
+  "name": "input",
+  "adapter": "blade",
+  "status": "available",
+  "package": "ispa-tech/element-blade",
+  "import": null,
+  "use": "<x-ispa::input>",
+  "source": {
+    "tag": "x-ispa::input",
+    "file": "packages/blade/resources/views/components/input.blade.php"
+  },
+  "api": {
+    "available": true,
+    "sources": [
+      "packages/blade/resources/views/components/input.blade.php",
+      "packages/alpine/src/email-suggest.ts"
+    ],
+    "event_model": "dom",
+    "props": [
+      "addonAfter",
+      "addonBefore",
+      "allowClear",
+      "defaultValue",
+      "disabled",
+      "maxlength",
+      "modelValue",
+      "name",
+      "placeholder",
+      "readonly",
+      "showCount",
+      "size",
+      "status",
+      "suggest",
+      "suggestDomains",
+      "type",
+      "value",
+      "visibilityToggle"
+    ],
+    "events": [
+      "input"
+    ],
+    "slots": [
+      "addonAfter",
+      "addonBefore",
+      "prefix",
+      "suffix"
+    ],
+    "inherited": [],
+    "bindable": [],
+    "missing": {
+      "props": [],
+      "events": [],
+      "slots": []
+    },
+    "unverified": false,
+    "notes": []
+  },
+  "contract": {
+    "file": "packages/contracts/components/input.md",
+    "summary": "Single-line text field with an optional clear button, character count, password toggle, search button, and text attached before or after it.",
+    "props": {
+      "modelValue": {
+        "type": "string | number",
+        "default": null
+      },
+      "defaultValue": {
+        "type": "string | number",
+        "default": null
+      },
+      "type": {
+        "type": "string",
+        "default": "text",
+        "values": [
+          "text",
+          "password",
+          "search",
+          "email",
+          "url",
+          "tel",
+          "number"
+        ]
+      },
+      "size": {
+        "type": "string",
+        "default": "base",
+        "values": [
+          "xs",
+          "sm",
+          "base",
+          "md",
+          "lg"
+        ]
+      },
+      "placeholder": {
+        "type": "string",
+        "default": ""
+      },
+      "disabled": {
+        "type": "boolean",
+        "default": false
+      },
+      "readonly": {
+        "type": "boolean",
+        "default": false
+      },
+      "maxlength": {
+        "type": "number | string",
+        "default": null
+      },
+      "allowClear": {
+        "type": "boolean",
+        "default": false
+      },
+      "showCount": {
+        "type": "boolean",
+        "default": false
+      },
+      "visibilityToggle": {
+        "type": "boolean",
+        "default": true
+      },
+      "addonBefore": {
+        "type": "string",
+        "default": ""
+      },
+      "addonAfter": {
+        "type": "string",
+        "default": ""
+      },
+      "status": {
+        "type": "string",
+        "default": "",
+        "values": [
+          "",
+          "error",
+          "warning"
+        ]
+      },
+      "suggest": {
+        "type": "boolean",
+        "default": false
+      },
+      "suggestDomains": {
+        "type": "array"
+      }
+    },
+    "events": [
+      "update:modelValue",
+      "change",
+      "input",
+      "pressEnter",
+      "search",
+      "focus",
+      "blur"
+    ],
+    "slots": [
+      "prefix",
+      "suffix",
+      "addonBefore",
+      "addonAfter"
+    ],
+    "keyboard": [
+      {
+        "keys": [
+          "Enter"
+        ],
+        "action": "emit pressEnter; a search field also emits search with its text"
+      },
+      {
+        "keys": [
+          "Tab"
+        ],
+        "action": "move to the next field: the clear and search buttons are not tab stops"
+      },
+      {
+        "keys": [
+          "Enter",
+          "Space"
+        ],
+        "action": "on the show-password button: show or hide the password; the focus stays on the button"
+      },
+      {
+        "keys": [
+          "Enter",
+          "Space"
+        ],
+        "action": "with a suggestion shown, the focused address button puts it in the field"
+      }
+    ]
+  },
+  "deprecated": [],
+  "dependencies": []
+}

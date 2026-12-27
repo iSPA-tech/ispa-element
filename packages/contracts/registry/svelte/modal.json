@@ -1,0 +1,186 @@
+{
+  "schema": 1,
+  "name": "modal",
+  "adapter": "svelte",
+  "status": "available",
+  "package": "@ispa-tech/element-svelte",
+  "import": "import { IModal } from '@ispa-tech/element-svelte'",
+  "use": "<IModal>",
+  "source": {
+    "export": "IModal",
+    "file": "packages/svelte/src/components/i-modal.svelte"
+  },
+  "api": {
+    "available": true,
+    "sources": [
+      "packages/svelte/src/components/i-modal.svelte"
+    ],
+    "event_model": "callback",
+    "props": [
+      "cancelText",
+      "centered",
+      "children",
+      "class",
+      "closable",
+      "confirmLoading",
+      "footer",
+      "fullscreen",
+      "id",
+      "okText",
+      "open",
+      "title",
+      "width"
+    ],
+    "events": [
+      "oncancel",
+      "onclose",
+      "onok",
+      "ontoggle"
+    ],
+    "slots": [
+      "children",
+      "footer",
+      "title"
+    ],
+    "inherited": [],
+    "bindable": [
+      "open"
+    ],
+    "missing": {
+      "props": [
+        "modelValue",
+        "okType",
+        "okButtonProps",
+        "maskClosable",
+        "destroyOnClose",
+        "keyboard",
+        "wrapClassName",
+        "bodyStyle"
+      ],
+      "events": [
+        "afterClose",
+        "update:modelValue"
+      ],
+      "slots": []
+    },
+    "unverified": false,
+    "notes": []
+  },
+  "contract": {
+    "file": "packages/contracts/components/modal.md",
+    "summary": "Dialog over the page with a title, a body and OK and Cancel buttons, on a native modal dialog element.",
+    "props": {
+      "modelValue": {
+        "type": "boolean",
+        "default": false
+      },
+      "title": {
+        "type": "string",
+        "default": ""
+      },
+      "width": {
+        "type": "number | string",
+        "default": 520
+      },
+      "footer": {
+        "type": "string | boolean | null"
+      },
+      "okText": {
+        "type": "string",
+        "default": ""
+      },
+      "cancelText": {
+        "type": "string",
+        "default": ""
+      },
+      "okType": {
+        "type": "string",
+        "default": "primary",
+        "values": [
+          "primary",
+          "danger",
+          "default"
+        ]
+      },
+      "okButtonProps": {
+        "type": "object"
+      },
+      "confirmLoading": {
+        "type": "boolean",
+        "default": false
+      },
+      "maskClosable": {
+        "type": "boolean",
+        "default": true
+      },
+      "destroyOnClose": {
+        "type": "boolean",
+        "default": false
+      },
+      "centered": {
+        "type": "boolean",
+        "default": false
+      },
+      "fullscreen": {
+        "type": "boolean",
+        "default": false
+      },
+      "closable": {
+        "type": "boolean",
+        "default": true
+      },
+      "keyboard": {
+        "type": "boolean",
+        "default": true
+      },
+      "wrapClassName": {
+        "type": "string",
+        "default": ""
+      },
+      "bodyStyle": {
+        "type": "object"
+      }
+    },
+    "events": [
+      "ok",
+      "cancel",
+      "afterClose",
+      "update:modelValue"
+    ],
+    "slots": [
+      "default",
+      "title",
+      "footer"
+    ],
+    "keyboard": [
+      {
+        "keys": [
+          "Escape"
+        ],
+        "action": "emit cancel and ask to close, unless keyboard is false or confirmLoading is true"
+      },
+      {
+        "keys": [
+          "Tab",
+          "Shift+Tab"
+        ],
+        "action": "move between the controls of the dialog; the page behind is inert"
+      },
+      {
+        "keys": [
+          "Enter",
+          "Space"
+        ],
+        "action": "press the focused button, including the close button"
+      }
+    ]
+  },
+  "deprecated": [],
+  "dependencies": [
+    {
+      "adapter": null,
+      "needs": "button",
+      "source": "packages/contracts/components/modal.md"
+    }
+  ]
+}
