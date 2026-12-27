@@ -43,5 +43,24 @@ const pages: Record<string, () => Promise<unknown>> = {
     document.documentElement.dataset.ready = ''
   },
   'svelte-modal': () => mountSvelte('./modal.svelte'),
+  // The same question in each adapter: a popconfirm around "Delete" in a form, with an OK that waits until the test answers it.
+  async 'vue-popconfirm'() {
+    const [{ createApp }, page] = await Promise.all([import('vue'), import('./popconfirm.vue')])
+    createApp(page.default).mount(target)
+  },
+  async 'react-popconfirm'() {
+    const [{ createElement, StrictMode }, { createRoot }, page] = await Promise.all([import('react'), import('react-dom/client'), import('./popconfirm.tsx')])
+    createRoot(target).render(createElement(StrictMode, null, createElement(page.default)))
+  },
+  async 'html-popconfirm'() {
+    await import('@ispa-tech/element-html')
+    ;(await import('./popconfirm-html.ts')).default(target)
+  },
+  'alpine-popconfirm': () => import('./popconfirm-alpine.ts').then((page) => page.default(target)),
+  async 'svelte-popconfirm'() {
+    await mountSvelte('./popconfirm.svelte')
+    await customElements.whenDefined('ispa-popconfirm')
+    document.documentElement.dataset.ready = ''
+  },
 }
 await pages[new URLSearchParams(location.search).get('page') ?? '']?.()

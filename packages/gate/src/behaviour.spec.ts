@@ -319,3 +319,131 @@ test.describe('blade dialog', () => {
     await expect(dialog(page, 'plain')).toHaveJSProperty('open', false)
   })
 })
+
+type AskWindow = Window & { answerOk: () => void; rejectOk: () => void; submits: number; closes: number }
+
+// The same question in every adapter: a popconfirm around "Delete" in a form, and an OK whose promise the test fulfils or rejects.
+// Contract (popconfirm.md): a rejection is handled, the spinner stops and the popconfirm stays open, so the person can try again.
+for (const adapter of ['vue', 'react', 'html', 'alpine', 'blade', 'svelte', 'astro']) {
+  test.describe(`${adapter} popconfirm`, () => {
+    // Vue and React leave the form to the page. In the others OK lets the press of the submit button through, so the form is sent once.
+    const sends = adapter === 'vue' || adapter === 'react' ? 0 : 1
+    const panel = (page: Page) => page.getByRole('dialog')
+    const answer = (page: Page, how: 'answerOk' | 'rejectOk') => page.evaluate((how) => (window as unknown as AskWindow)[how](), how)
+    const oks = (page: Page) => page.locator('output')
+
+    /** Opens the page and the question. `sent` gives the `submit` events of the form and the requests that left the browser. */
+    async function openQuestion(page: Page) {
+      let requests = 0
+      await page.route('**/behaviour-sent*', (route) => {
+        requests++
+        return route.fulfill({ status: 204 })
+      })
+      await page.goto(adapter in rendered ? `${rendered[adapter]}/popconfirm.html` : `/behaviour.html?page=${adapter}-popconfirm`)
+      await expect(button(page, 'Delete')).toBeVisible()
+      if (adapter === 'svelte') await expect(page.locator('html[data-ready]')).toBeAttached()
+      await button(page, 'Delete').evaluate((trigger) => {
+        const counter = Object.assign(window, { submits: 0, closes: 0 })
+        document.querySelector('form')!.addEventListener('submit', () => counter.submits++)
+        // A close is the trigger going from expanded to not expanded: every adapter writes that on the trigger.
+        new MutationObserver((records) => {
+          records.forEach((record, at) => {
+            const now = at + 1 < records.length ? records[at + 1]!.oldValue : trigger.getAttribute('aria-expanded')
+            if (record.oldValue === 'true' && now === 'false') counter.closes++
+          })
+        }).observe(trigger, { attributes: true, attributeFilter: ['aria-expanded'], attributeOldValue: true })
+      })
+      await press(page, 'Delete')
+      await expect(panel(page)).toBeVisible()
+      return async () => {
+        // Longer than the browser takes to start a request to its own server, so that one too many is seen.
+        await page.waitForTimeout(150)
+        const counted = await page.evaluate(() => ({ submits: (window as unknown as AskWindow).submits, closes: (window as unknown as AskWindow).closes }))
+        return { ...counted, requests }
+      }
+    }
+    const counts = (closes: number, sent: number) => ({ submits: sent, closes, requests: sent })
+
+    /** Presses OK, and checks that the page was asked for the `count`th time and that OK is busy. */
+    async function confirm(page: Page, count: number) {
+      await press(page, 'OK')
+      await expect(oks(page)).toHaveText(String(count))
+      await expect(button(page, 'OK')).toHaveAttribute('aria-busy', 'true')
+    }
+
+    test(`${adapter} popconfirm: a busy OK takes no second press or Enter, and closes once when the promise fulfils`, async ({ page }) => {
+      const sent = await openQuestion(page)
+      await confirm(page, 1)
+      await press(page, 'OK')
+      await button(page, 'OK').focus()
+      await page.keyboard.press('Enter')
+      expect(await sent(), 'while busy').toEqual(counts(0, 0))
+      await expect(oks(page)).toHaveText('1')
+      await expect(panel(page)).toBeVisible()
+      await answer(page, 'answerOk')
+      await expect(panel(page)).toBeHidden()
+      expect(await sent(), 'after the answer').toEqual(counts(1, sends))
+      await expect(oks(page)).toHaveText('1')
+    })
+
+    test(`${adapter} popconfirm: after a rejection it stays open with the focus on OK, sends nothing, and a second OK that fulfils closes it once`, async ({ page }) => {
+      const sent = await openQuestion(page)
+      await confirm(page, 1)
+      await answer(page, 'rejectOk')
+      expect(await sent(), 'after the rejection').toEqual(counts(0, 0))
+      await expect(panel(page)).toBeVisible()
+      await expect(button(page, 'OK')).not.toHaveAttribute('aria-busy', 'true')
+      await expect(button(page, 'Cancel')).toBeEnabled()
+      await expect(button(page, 'OK')).toBeFocused()
+      await confirm(page, 2)
+      await answer(page, 'answerOk')
+      await expect(panel(page)).toBeHidden()
+      expect(await sent(), 'after the second OK').toEqual(counts(1, sends))
+      await expect(oks(page)).toHaveText('2')
+    })
+
+    for (const way of ['Cancel', 'Escape'])
+      test(`${adapter} popconfirm: after a rejection ${way} closes it and sends nothing`, async ({ page }) => {
+        const sent = await openQuestion(page)
+        await confirm(page, 1)
+        await answer(page, 'rejectOk')
+        await page.waitForTimeout(150)
+        await expect(panel(page)).toBeVisible()
+        if (way === 'Cancel') await press(page, 'Cancel')
+        else {
+          await panel(page).focus()
+          await page.keyboard.press('Escape')
+        }
+        await expect(panel(page)).toBeHidden()
+        expect(await sent()).toEqual(counts(1, 0))
+        await expect(oks(page)).toHaveText('1')
+      })
+
+    for (const [late, how] of [['fulfils', 'answerOk'], ['rejects', 'rejectOk']] as const)
+      test(`${adapter} popconfirm: a promise that ${late} after its panel was closed leaves the panel that was opened again alone`, async ({ page }) => {
+        // Known and open: the Vue component does not tell one opening from the next, so a late answer closes the new panel (fulfilled) or
+        // moves its focus (rejected). The case stays as the reproduction and turns red here when Vue is fixed.
+        test.fail(adapter === 'vue', 'Vue: an answer of a panel that was closed reaches the panel opened after it')
+        const sent = await openQuestion(page)
+        await confirm(page, 1)
+        await panel(page).focus()
+        await page.keyboard.press('Escape')
+        await page.waitForTimeout(150)
+        // An adapter may keep its panel open while OK is busy: then there is no second panel that the late answer could reach.
+        test.skip(await panel(page).isVisible(), 'Escape does not close the panel while OK is busy')
+        await press(page, 'Delete')
+        await expect(panel(page)).toBeVisible()
+        await panel(page).focus()
+        await answer(page, how)
+        expect(await sent(), 'after the late answer').toEqual(counts(1, 0))
+        await expect(panel(page)).toBeVisible()
+        await expect(panel(page)).toBeFocused()
+        await expect(oks(page)).toHaveText('1')
+        // The panel that is open now still answers.
+        await confirm(page, 2)
+        await answer(page, 'answerOk')
+        await expect(panel(page)).toBeHidden()
+        expect(await sent(), 'after OK of the second panel').toEqual(counts(2, sends))
+      })
+  })
+}

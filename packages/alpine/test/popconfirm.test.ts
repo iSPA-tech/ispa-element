@@ -177,13 +177,22 @@ describe('ispaPopconfirm', () => {
       expect(panelOf(host).hidden).toBe(true)
     })
 
-    it('does not send the form when the promise rejects, and closes', async () => {
+    it('does not send the form when the promise rejects, and stays open with OK ready and focused; the next OK sends it', async () => {
       const { host, submits, settle } = await pressOk()
       settle.reject()
       await flush()
       expect(submits).toEqual([])
-      expect(panelOf(host).hidden).toBe(true)
+      expect(panelOf(host).hidden).toBe(false)
       expect(part(host, 'ok').hasAttribute('aria-busy')).toBe(false)
+      expect([part(host, 'ok'), part(host, 'cancel')].map((el) => el.hasAttribute('disabled'))).toEqual([false, false])
+      expect(document.activeElement).toBe(part(host, 'ok'))
+      part(host, 'ok').click()
+      await flush()
+      expect(part(host, 'ok').getAttribute('aria-busy')).toBe('true')
+      settle.resolve()
+      await flush()
+      expect(submits).toEqual(['t1'])
+      expect(panelOf(host).hidden).toBe(true)
     })
 
     it('does not send the form when the panel was dismissed while it waited', async () => {
@@ -196,16 +205,18 @@ describe('ispaPopconfirm', () => {
       expect(submits).toEqual([])
     })
 
-    it('leaves a panel that was dismissed and opened again open, and does not send the form', async () => {
+    it.each(['resolve', 'reject'] as const)('leaves a panel that was dismissed and opened again open and its focus in place, and does not send the form (%s)', async (how) => {
       const { host, submits, settle } = await pressOk()
       press(document.body, 'Escape')
       await flush()
       host.querySelector<HTMLElement>('#t1')!.click()
       await flush()
-      settle.resolve()
+      host.querySelector<HTMLElement>('#t1')!.focus()
+      settle[how]()
       await flush()
       expect(submits).toEqual([])
       expect(panelOf(host).hidden).toBe(false)
+      expect(document.activeElement).toBe(host.querySelector('#t1'))
       expect(part(host, 'ok').hasAttribute('disabled')).toBe(false)
     })
   })

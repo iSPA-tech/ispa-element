@@ -64,13 +64,37 @@ describe('ispa-popconfirm', () => {
     button('Delete').click()
     expect(button('Delete').getAttribute('aria-busy')).toBe('true')
     expect(button('Cancel').disabled).toBe(true)
+    panel()!.focus()
     settle.reject()
-    await vi.waitFor(() => expect(panel()).toBeNull())
-    expect(done).not.toHaveBeenCalled()
-    button('Remove').click()
+    // A rejection is not an answer: the panel stays, OK is ready again and has the focus, and the press went nowhere.
+    await vi.waitFor(() => expect(button('Delete').getAttribute('aria-busy')).toBeNull())
+    expect(panel()).not.toBeNull()
+    expect([button('Delete').getAttribute('aria-disabled'), button('Delete').querySelector('span'), button('Cancel').disabled]).toEqual([null, null, false])
+    expect(document.activeElement).toBe(button('Delete'))
+    expect([sent, done].map((fn) => fn.mock.calls.length)).toEqual([0, 0])
     button('Delete').click()
+    expect(button('Delete').getAttribute('aria-busy')).toBe('true')
     settle.resolve()
     await vi.waitFor(() => expect(done).toHaveBeenCalledTimes(1))
+    expect(panel()).toBeNull()
+
+    // An answer that comes after the panel was closed and opened again is not for the new panel.
+    for (const how of ['resolve', 'reject'] as const) {
+      done.mockClear()
+      button('Remove').click()
+      button('Delete').click()
+      const late = settle
+      press('Escape')
+      button('Remove').click()
+      const second = panel()!
+      second.focus()
+      late[how]()
+      await new Promise((resolve) => setTimeout(resolve))
+      expect([panel(), document.activeElement]).toEqual([second, second])
+      expect(button('Delete').getAttribute('aria-busy')).toBeNull()
+      expect(done).not.toHaveBeenCalled()
+      press('Escape')
+    }
 
     const other = make()
     other.addEventListener('ispa:confirm', (event) => event.preventDefault())
