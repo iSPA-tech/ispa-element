@@ -310,6 +310,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
             :aria-activedescendant="activeId"
             :aria-autocomplete="searchable ? 'list' : undefined"
             :aria-invalid="state === 'error' ? 'true' : undefined"
+            :aria-required="($attrs['aria-required'] as 'true' | 'false' | undefined) ?? field.required()"
             :aria-describedby="field.describedBy(attrs['aria-describedby'], valueId)"
             :readonly="!searchable"
             :disabled="off"
