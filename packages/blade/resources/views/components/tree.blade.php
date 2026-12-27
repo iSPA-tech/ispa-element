@@ -1,7 +1,7 @@
 {{--
   What it does: Expandable list of nested nodes, with selection, optional checkboxes, connecting lines and children that load when a node opens.
   How to use it: props treeData, fieldNames, blockNode, showLine, defaultExpandAll, defaultExpandedKeys, expandedKeys,
-  selectedKeys, checkedKeys, checkable, name, loadUrl; no slots. `treeData` is a list of
+  selectedKeys, checkedKeys, checkable, name, loadUrl; slot empty (shown while there are no nodes; the text "No data" without it). `treeData` is a list of
   ['key' => ..., 'title' => ..., 'children' => [...], 'isLeaf' => ..., 'disabled' => ...] (`fieldNames` renames them).
   The server writes the final state: open nodes, `aria-selected`, `aria-checked` (`mixed` for a parent with some children
   checked) and, with `name`, one hidden `name[]` input per node that posts when the node is checked. Alpine (`ispaTree`)
@@ -24,6 +24,7 @@
     'checkable' => false,
     'name' => null,
     'loadUrl' => null,
+    'empty' => null,
 ])
 @php
     $names = $fieldNames + ['key' => 'key', 'title' => 'title', 'children' => 'children'];
@@ -164,6 +165,10 @@
     ]);
     $showLines = $showLine !== false;
 @endphp
+{{-- A tree role without tree items is an error for a screen reader, so the text stands alone. --}}
+@if ($nodes === [])
+<div {{ $attributes->class('i-tree px-1 py-2 text-sm text-ink-muted')->merge(['id' => $id]) }} data-part="empty">{{ filled((string) $empty) ? $empty : __('ispa-element::element.tree.empty') }}</div>
+@else
 <div {{ $attributes->class('i-tree')->merge([
     'id' => $id,
     'role' => 'tree',
@@ -235,3 +240,4 @@
 </div></div>
 @endfor
 </div>
+@endif
