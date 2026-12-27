@@ -122,6 +122,21 @@ describe('IRangePicker', () => {
     expect(changes.mock.calls).toEqual([[[new Date(2026, 11, 14), new Date(2027, 5, 1)]]])
   })
 
+  it('drops the typed end with Escape in the open panel, and commits it with a press outside', () => {
+    mount()
+    act(() => start().focus())
+    fireEvent.click(start())
+    type(start(), '2027-06-01')
+    fireEvent.keyDown(start(), { key: 'Escape' })
+    act(() => start().blur())
+    expect([start().value, end().value]).toEqual(['2026-12-10', '2026-12-14'])
+    expect(changes).not.toHaveBeenCalled()
+    fireEvent.click(start())
+    type(start(), '2027-06-01')
+    fireEvent.pointerDown(document.body) // no field has the focus, so none will blur
+    expect(changes.mock.calls).toEqual([[[new Date(2026, 11, 14), new Date(2027, 5, 1)]]])
+  })
+
   it('puts the value back for one emptied field and clears for two', () => {
     mount()
     type(start(), '')

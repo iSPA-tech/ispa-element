@@ -360,6 +360,24 @@ describe('the keyboard through the panel, and typed text', () => {
       }
     })
 
+    it('Escape in the open panel drops the typed end, a press outside commits it', async () => {
+      const { host, start, end, posted, changes } = await setup()
+      start.focus()
+      await open(host, 'input[data-part="start"]')
+      start.value = '2030-06-01'
+      key(start, 'Enter')
+      press('Escape')
+      leave(start)
+      expect([start.value, end.value]).toEqual(['2030-03-01', '2030-03-31'])
+      expect(changes).not.toHaveBeenCalled()
+      start.blur()
+      await open(host, 'input[data-part="start"]')
+      start.value = '2030-06-01'
+      key(start, 'Enter')
+      outside() // no field has the focus, so none will blur
+      expect(posted()).toEqual(['2030-03-31', '2030-06-01'])
+    })
+
     it('two typed ends in the wrong order swap, and one typed end is committed when the focus leaves the control', async () => {
       const both = await setup()
       both.start.value = '2030-06-30'

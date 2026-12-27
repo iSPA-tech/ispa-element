@@ -199,6 +199,24 @@ describe('<ispa-picker>', () => {
       }
     })
 
+    it('Escape in the open panel drops the typed end, and so does a value the page sets', () => {
+      const { el, input, end, native, last, values } = setup('date', '2030-03-01', '2030-03-31')
+      input.focus()
+      input.click()
+      type(input, '2030-06-01')
+      key(input, 'Escape')
+      input.blur()
+      expect(values()).toEqual(['2030-03-01', '2030-03-31'])
+      type(input, '2030-06-01')
+      native.value = '2031-01-01'
+      last.value = '2031-01-31'
+      el.refresh()
+      expect([input.value, end.value]).toEqual(['2031-01-01', '2031-01-31'])
+      input.focus()
+      input.blur()
+      expect(values()).toEqual(['2031-01-01', '2031-01-31'])
+    })
+
     it('two typed ends in the wrong order swap, and one typed end is committed when the focus leaves the control', () => {
       const both = setup('date', '2030-03-01', '2030-03-31')
       type(both.input, '2030-06-30')
