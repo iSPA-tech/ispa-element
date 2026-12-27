@@ -16,8 +16,10 @@ The service provider is discovered automatically. In the CSS entry, add the toke
 ```css
 @import "tailwindcss";
 @import "@ispa-tech/element-tokens";
-@source "../vendor/ispa-tech/element-blade/resources/views";
+@source "../../vendor/ispa-tech/element-blade/resources/views";
 ```
+
+The path is worked out from the folder of the CSS file that holds the `@source` line. From `resources/css/app.css`, the project root is two levels up, hence `../../`. If your CSS file is `resources/app.css`, the root is one level up, so write `../vendor/...` instead. A path that points nowhere does not fail the build. The components just come out unstyled.
 
 Put `<x-ispa::strings />` once in the layout (anywhere in the page): it writes the texts that JavaScript-built UI needs (the OK and Cancel of `$ispaConfirm`, the dismiss button of `$ispaNotify`) in the application language. Without it those texts are English.
 
