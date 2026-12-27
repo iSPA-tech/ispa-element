@@ -5,7 +5,7 @@
  * Needs: @ispa-tech/element-css/popover.css, and once per page @ispa-tech/element-css/tokens.css.
  * Docs: https://element.ispa.tech/components/popover
  */
-import { anchorTo, bemClasses, popoverRecipe, type Placement } from '@ispa-tech/element-core'
+import { anchorTo, bemClasses, ownPanel, popoverRecipe, type Placement } from '@ispa-tech/element-core'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent, type HTMLAttributes, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { cx } from '../cx'
@@ -77,7 +77,9 @@ export function IPopover({ children, title, content, placement = 'top', trigger 
   })
   useBrowserLayoutEffect(() => {
     const beside = anchor()
-    if (host && beside && panel.current) return anchorTo(beside, panel.current, { placement, offset: 8 })
+    if (!host || !beside || !panel.current) return
+    ownPanel(panel.current, control() ?? beside)
+    return anchorTo(beside, panel.current, { placement, offset: 8 })
   }, [host, placement])
 
   useEffect(() => {

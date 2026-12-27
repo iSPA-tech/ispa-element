@@ -1,4 +1,4 @@
-import { anchorTo, type Placement } from '@ispa-tech/element-core'
+import { anchorTo, ownPanel, type Placement } from '@ispa-tech/element-core'
 import { Base } from './base.ts'
 
 const DELAY = 100
@@ -60,6 +60,7 @@ export class IspaPopover extends Base {
     if (event.newState === 'closed') return this.#leave()
     const trigger = this.firstElementChild
     if (this.#unplace || !trigger || trigger === panel) return
+    ownPanel(panel, trigger)
     const unplace = anchorTo(trigger, panel, { placement: (this.getAttribute('placement') ?? 'bottom-start') as Placement, offset: 8 })
     if (panel.popover === 'manual') document.addEventListener('keydown', this.#onKey)
     this.#unplace = () => {

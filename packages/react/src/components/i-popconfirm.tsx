@@ -5,7 +5,7 @@
  * Needs: @ispa-tech/element-css/popconfirm.css, and once per page @ispa-tech/element-css/tokens.css.
  * Docs: https://element.ispa.tech/components/popconfirm
  */
-import { anchorTo, bemClasses, popconfirmRecipe, STATUS_ICONS, type Placement } from '@ispa-tech/element-core'
+import { anchorTo, bemClasses, ownPanel, popconfirmRecipe, STATUS_ICONS, type Placement } from '@ispa-tech/element-core'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useIspaConfig } from '../config'
@@ -89,7 +89,9 @@ export function IPopconfirm({
   })
   useBrowserLayoutEffect(() => {
     const beside = anchor()
-    if (host && beside && panel.current) return anchorTo(beside, panel.current, { placement, offset: 8 })
+    if (!host || !beside || !panel.current) return
+    ownPanel(panel.current, control() ?? beside)
+    return anchorTo(beside, panel.current, { placement, offset: 8 })
   }, [host, placement])
   const opened = useRef(false)
   useBrowserLayoutEffect(() => {

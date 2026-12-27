@@ -1,4 +1,4 @@
-import { anchorTo, bemClasses, popconfirmRecipe, STATUS_ICONS, type Placement } from '@ispa-tech/element-core'
+import { anchorTo, bemClasses, ownPanel, popconfirmRecipe, STATUS_ICONS, type Placement } from '@ispa-tech/element-core'
 import { ask, draw, escapeText, idOf, IspaElement, textOf } from './base.ts'
 
 /**
@@ -102,6 +102,7 @@ export class IspaPopconfirm extends IspaElement {
       close = shut
       this.append(panel)
       panel.showPopover()
+      ownPanel(panel, trigger)
       const unplace = anchorTo(trigger, panel, { placement: (this.getAttribute('placement') ?? 'top') as Placement, offset: 8 })
       document.addEventListener('pointerdown', outside, true)
       trigger.setAttribute('aria-haspopup', 'dialog')

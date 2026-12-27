@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { floatTarget } from '../overlays-float'
-import { anchorTo, popconfirmRecipe, recipeClasses, type Placement } from '@ispa-tech/element-core'
+import { anchorTo, ownPanel, popconfirmRecipe, recipeClasses, type Placement } from '@ispa-tech/element-core'
 import { computed, getCurrentInstance, nextTick, onBeforeUnmount, ref, useId, useSlots, watch, type PropType } from 'vue'
 import { useTriggerElement } from '../composables/trigger'
 import { useIspaConfig } from '../config'
@@ -95,7 +95,10 @@ watch(
     if (now) {
       document.addEventListener('pointerdown', onOutside, true)
       await nextTick()
-      if (el && panel) stopAnchor = anchorTo(el, panel, { placement: props.placement, offset: 8 })
+      if (el && panel) {
+        stopAnchor = anchorTo(el, panel, { placement: props.placement, offset: 8 })
+        ownPanel(panel, el)
+      }
       focusAnswer()
       // The button is disabled: the panel takes the focus, so Escape and Tab still reach it.
       if (panel && !panel.contains(document.activeElement)) panel.focus()
