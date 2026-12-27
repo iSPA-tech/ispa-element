@@ -197,13 +197,21 @@ export function IRangePicker({
     setEdit(null)
     if (!date || blocked(date)) return
     next[end] = date
-    if (next[0] && next[1]) commit([next[0], next[1]])
+    // Out of order with the old value of the other end: a new range is being typed. Swapping now would put the old date where nobody typed it.
+    const other = end === 0 ? 1 : 0
+    const halfway = !!next[0] && !!next[1] && next[0] > next[1] && next[other]!.getTime() === committed[other]?.getTime()
+    if (next[0] && next[1] && !halfway) commit([next[0], next[1]])
     else {
       setTyped({ key: committedKey, pair: next })
       setPending(next)
     }
   }
   const changedText = (end: End) => textsNow()[end].trim() !== show(shownNow()[end])
+  /** The focus leaves the control: a pair that waited for its other end is the value now. */
+  function commitTyped() {
+    const [from, to] = typedNow.current?.key === committedKey ? typedNow.current.pair : [null, null]
+    if (from && to) commit([from, to])
+  }
   // Closing shows the value again, so the text typed so far is read first.
   function dismiss() {
     if (!readOnly) for (const end of ENDS) if (changedText(end)) readText(end)
@@ -225,6 +233,7 @@ export function IRangePicker({
   function blur(event: FocusEvent<HTMLInputElement>, end: End) {
     if ((event.relatedTarget as HTMLElement | null)?.closest('.ispa-picker-panel')) return
     if (!readOnly && changedText(end)) readText(end)
+    if (!inputs.current.includes(event.relatedTarget as HTMLInputElement | null)) commitTyped()
     onBlur?.(event)
   }
 
@@ -246,8 +255,15 @@ export function IRangePicker({
       clearLabel={t('ispa.datepicker.clear', 'Clear')}
       panelId={panelId}
       panelLabel={t('ispa.datepicker.calendar', 'Calendar')}
-      onClose={dismiss}
-      onEscape={close}
+      onClose={() => {
+        dismiss()
+        // A press outside while the focus is in the panel: no field will blur.
+        if (!inputs.current.includes(document.activeElement as HTMLInputElement | null)) commitTyped()
+      }}
+      onEscape={() => {
+        setTyped(null)
+        close()
+      }}
       onLeave={() => {
         dismiss()
         inputs.current[activeNow.current]?.focus()

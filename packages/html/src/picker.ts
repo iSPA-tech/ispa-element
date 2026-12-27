@@ -82,7 +82,12 @@ export class IspaPicker extends IspaElement {
     // What is being chosen while the panel is open. A range shows it in its fields.
     let draft: Pair = [null, null]
     let panel: { el: HTMLElement; paint: () => void; show: (date: Date | null, focus?: boolean) => void; close: () => void } | null = null
-    const shown = (i: number) => show((panel && range ? draft : values())[i]!)
+    // One end typed past the old value of the other: it waits in its field for the other end. A value set by the page drops it.
+    let typed: { over: string; pair: Pair } | null = null
+    const written = () => natives.map((native) => native.value).join('/')
+    const waiting = () => (typed?.over === written() ? typed.pair : null)
+    const current = () => (panel && range ? draft : (waiting() ?? values()))
+    const shown = (i: number) => show(current()[i]!)
 
     const drawField = () => {
       inputs.forEach((input, i) => {
@@ -103,6 +108,7 @@ export class IspaPicker extends IspaElement {
     const commit = (pair: Pair) => {
       if (range && pair[0] && pair[1] && pair[0] > pair[1]) pair = [pair[1], pair[0]]
       draft = pair
+      typed = null
       const changed = natives.filter((native, i) => {
         if (write(pair[i]!) === write(read(native)) && (pair[i] || !native.value)) return false
         native.value = write(pair[i]!)
@@ -119,7 +125,7 @@ export class IspaPicker extends IspaElement {
       if (locked()) return
       active = which
       if (!panel) {
-        draft = values()
+        draft = waiting() ?? values()
         panel = build()
         this.setAttribute('data-open', '')
       }
@@ -138,6 +144,14 @@ export class IspaPicker extends IspaElement {
     const leave = (focus = false) => {
       inputs.forEach((_, i) => readText(i))
       close(focus)
+      // A press outside while the focus is in the panel: no field will blur.
+      if (!focus && !isField(document.activeElement)) commitTyped()
+    }
+    const isField = (target: EventTarget | null) => inputs.includes(target as HTMLInputElement)
+    /** The focus leaves the control: a pair that waited for its other end is the value now. */
+    const commitTyped = () => {
+      const pair = waiting()
+      if (pair) commit(pair)
     }
 
     const build = () => {
@@ -162,6 +176,7 @@ export class IspaPicker extends IspaElement {
               if (timed) date = new Date(date.getFullYear(), date.getMonth(), date.getDate(), from?.getHours() ?? 0, from?.getMinutes() ?? 0, from?.getSeconds() ?? 0)
               // A new start asks for a new end, unless the end was chosen first.
               if (range && active === 0 && draft[0]) draft = [null, null]
+              typed = null
               put(date)
               calendar!.show(date)
               if (range && !(draft[0] && draft[1])) return open(1 - active)
@@ -248,6 +263,7 @@ export class IspaPicker extends IspaElement {
         // Used up here, so a dialog around the field stays open.
         event.preventDefault()
         event.stopPropagation()
+        typed = null
         close(true)
       } else if (event.key === 'Tab' && inside) {
         if (movePanelFocus(panel!.el, event.shiftKey)) event.preventDefault()
@@ -262,7 +278,13 @@ export class IspaPicker extends IspaElement {
       if (raw === shown(i) || natives[i]!.readOnly) return
       const date = raw ? (format === VALUE.week ? readWeek(raw) : parseDate(raw, format)) : null
       if (raw && (!date || (dated && this.disabledDate?.(date)))) return drawField()
-      commit(withEnd(panel && range ? draft : values(), i, date))
+      const pair = withEnd(current(), i, date)
+      // Out of order with the old value of the other end: a new range is being typed. Swapping now would put the old date where nobody typed it.
+      if (range && pair[0] && pair[1] && pair[0] > pair[1] && pair[1 - i]!.getTime() === values()[1 - i]?.getTime()) {
+        draft = pair
+        typed = { over: written(), pair }
+        drawField()
+      } else commit(pair)
       panel?.show(date)
     }
 
@@ -270,7 +292,11 @@ export class IspaPicker extends IspaElement {
     const { signal } = events
     inputs.forEach((input, i) => {
       input.addEventListener('click', () => open(i), { signal })
-      input.addEventListener('blur', () => !panel && readText(i), { signal })
+      input.addEventListener('blur', (event) => {
+        if (panel) return
+        readText(i)
+        if (!isField(event.relatedTarget)) commitTyped()
+      }, { signal })
       input.addEventListener('keydown', (event) => {
         if (event.isComposing || natives[i]!.disabled) return
         if (event.key === 'ArrowDown' && !event.altKey) open(i, true)

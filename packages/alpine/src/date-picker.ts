@@ -385,7 +385,9 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
       if (date && !blocked(date) && !(count === 1 && committed[0] && date.getTime() === committed[0].getTime())) {
         const next: Pair = [...shown()]
         next[i] = date
-        if (count === 1 || (next[0] && next[1])) {
+        // Out of order with the old value of the other end: a new range is being typed. Swapping now would put the old date where nobody typed it.
+        const halfway = !!next[0] && !!next[1] && next[0] > next[1] && next[1 - i]!.getTime() === committed[1 - i]?.getTime()
+        if (count === 1 || (next[0] && next[1] && !halfway)) {
           commit(next)
         } else typed = pending = next
       }
@@ -394,6 +396,11 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
   }
   const changedText = (i: number) => shell.inputs[i]!.value.trim() !== show(shown()[i] ?? null)
   const readChanged = () => shell.inputs.forEach((_, i) => changedText(i) && readText(i))
+  /** The focus leaves the control: a pair that waited for its other end is the value now. */
+  const commitTyped = () => {
+    if (typed?.[0] && typed[1]) commit(typed)
+  }
+  const isField = (target: EventTarget | null) => shell.inputs.includes(target as HTMLInputElement)
 
   function listen(target: EventTarget, type: string, handler: (event: any) => void) {
     target.addEventListener(type, handler)
@@ -423,10 +430,20 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
       locale = pageLocale()
       weekStart = weekStartOf(locale)
       committed = toPair(this.model)
-      const created = createShell(root, { disabled, onLeave: readChanged, onToggle: onOpen, onClear: () => {
-        commit(null)
-        shell.close(true)
-      } })
+      const created = createShell(root, {
+        disabled,
+        onLeave(refocus) {
+          readChanged()
+          // A press outside while the focus is in the panel: no field will blur.
+          if (!refocus && !isField(document.activeElement)) commitTyped()
+        },
+        onEscape: () => (typed = null),
+        onToggle: onOpen,
+        onClear() {
+          commit(null)
+          shell.close(true)
+        },
+      })
       const gridEl = created?.panel.querySelector<HTMLElement>('[data-part="grid"]')
       if (!created || !gridEl) return
       shell = created
@@ -476,6 +493,7 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
         listen(input, 'blur', (event: FocusEvent) => {
           if (shell.panel.contains(event.relatedTarget as Node | null)) return
           if (changedText(i)) readText(i)
+          if (!isField(event.relatedTarget)) commitTyped()
         })
       })
 
