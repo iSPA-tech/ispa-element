@@ -12,6 +12,7 @@
 - `ISpin` over content: the tip stands on a surface of its own and can be read.
 - `IRatingSummary` says "1 star" and "1 review" in English.
 - `IspaThemeData.textScale` makes the texts of all components larger or smaller, and `IspaTheme.textScalerOf` gives a component of your own the same size.
+- The scrolling row of `IChipGroup` (`wrap: false`) brings the chosen value into view, and `clipBehavior` lets it go on to the edge of the screen.
 
 ## 2026.12.18
 

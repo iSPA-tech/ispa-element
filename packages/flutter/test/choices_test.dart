@@ -537,6 +537,37 @@ void main() {
       IChipOption(value: 3, label: 'Juice', disabled: true),
     ];
 
+    testWidgets('a row of chips brings the chosen one into view, at first and when the value changes', (tester) async {
+      var value = 7;
+      late StateSetter set;
+      await pumpIspa(
+        tester,
+        SizedBox(
+          width: 240,
+          child: StatefulBuilder(
+            builder: (context, setState) {
+              set = setState;
+              return IChipGroup<int>(
+                label: 'Drinks',
+                wrap: false,
+                clipBehavior: Clip.none,
+                options: [for (var i = 0; i < 12; i++) IChipOption(value: i, label: 'Drink $i')],
+                value: value,
+                onChanged: (_) {},
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pump();
+      final middle = tester.getCenter(find.byType(IChipGroup<int>)).dx;
+      expect(tester.getCenter(find.text('Drink 7')).dx, closeTo(middle, 16));
+      set(() => value = 3);
+      await tester.pumpAndSettle();
+      expect(tester.getCenter(find.text('Drink 3')).dx, closeTo(middle, 16));
+      expect(tester.widget<SingleChildScrollView>(find.byType(SingleChildScrollView).last).clipBehavior, Clip.none);
+    });
+
     testWidgets('the gap between two rows is the one between two chips', (tester) async {
       await pumpIspa(
         tester,
