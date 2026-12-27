@@ -34,6 +34,6 @@ npm run test:browser
 | `nested` | A dialog over a dialog, each with a form | `nested` |
 | `async-rule` | A rule that asks the server | `async-rule` |
 
-`edit-forms` fails as a whole on the releases 2026.12.11 to 2026.12.18: a rule that only says `required` refused every value that is not a string there.
+`edit-forms` fails as a whole on the releases 2026.12.11 to 2026.12.18: a rule that only says `required` refused every value that is not a string there. Its last case fails for a second reason on the releases up to 2026.12.18: the range picker swapped a new start with the old end.
 
-`known-faults` holds cases that fail on the packages of today. They are not skipped, so a full run is red while one is open. To run the rest, name the specs: `npx playwright test edit-forms list nested async-rule`.
+No case is known to fail on the packages of today. A case that does goes to its own spec, is not skipped, and moves to one of these specs when it is green.

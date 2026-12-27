@@ -29,7 +29,7 @@ const forms: Record<string, Form> = {
       await box.getByLabel('Code').fill('SUMMER')
       await number(box, 'Amount').fill('25')
       await choose(page, box.getByRole('combobox', { name: 'Category' }), 'Everything')
-      // Both ends are typed in one go. Enter after the first one is in known-faults.e2e.ts.
+      // Tab after the start here; Enter after each end is the last case of this file.
       await box.getByLabel('Start date').fill('2030-06-01')
       await page.keyboard.press('Tab')
       await box.getByLabel('End date').fill('2030-06-30')
@@ -161,3 +161,17 @@ for (const [name, form] of Object.entries(forms))
       expect(await sent(page, 'save')).toHaveLength(1)
     })
   })
+
+// The range 1 to 31 March becomes June. The new start is after the old end, and the picker must not swap the two before the new end is there.
+test('coupon: a later range typed with Enter after each end is saved as typed', async ({ page }) => {
+  await page.goto('/?case=coupon')
+  await page.getByRole('button', { name: 'Edit 1' }).click()
+  const box = dialog(page)
+  for (const [field, day] of [['Start date', '2030-06-01'], ['End date', '2030-06-30']] as const) {
+    await box.getByLabel(field).fill(day)
+    await box.getByLabel(field).press('Enter')
+  }
+  await box.getByRole('button', { name: 'Save' }).click()
+  await expect(box).toBeHidden()
+  expect(await sent(page, 'save')).toMatchObject([{ days: ['2030-06-01', '2030-06-30'] }])
+})
