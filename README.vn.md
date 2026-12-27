@@ -11,6 +11,8 @@ iSPA Element là thư viện component mã nguồn mở cho nhiều nền tảng
   <img src="examples/vue-admin-list/screenshots/edit-mobile-vi.png" alt="Form chỉnh sửa của cùng màn hình trên điện thoại rộng 360px" width="20%">
 </p>
 
+**Bản demo:** [examples-element.ispa.tech/demo/admin-list](https://examples-element.ispa.tech/demo/admin-list/?lang=vi)
+
 Màn hình trên là [`examples/vue-admin-list`](examples/vue-admin-list): bộ lọc, danh sách, form chỉnh sửa, xử lý khi yêu cầu chậm hoặc lỗi, có tiếng Anh và tiếng Việt, hiển thị tốt đến màn hình rộng 360px. Ví dụ dùng các package đã phát hành và không cần backend.
 
 ## Chạy thử
