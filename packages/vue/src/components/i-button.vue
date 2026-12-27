@@ -6,7 +6,7 @@
   Docs: https://element.ispa.tech/components/button
 -->
 <script setup lang="ts">
-import { BUTTON_BUSY, BUTTON_DEPTH, BUTTON_DISABLED, BUTTON_LOOK, BUTTON_LOOK_DANGER, BUTTON_LOOK_OFF, BUTTON_PRESS, BUTTON_SIZE, guardBusySubmit, withoutHover } from '@ispa-tech/element-core'
+import { BUTTON_BUSY, BUTTON_DEPTH, BUTTON_DISABLED, BUTTON_FORCED, BUTTON_FORCED_LINK, BUTTON_LOOK, BUTTON_LOOK_DANGER, BUTTON_LOOK_OFF, BUTTON_PRESS, BUTTON_SIZE, guardBusySubmit, withoutHover } from '@ispa-tech/element-core'
 import { computed, h, isVNode, onBeforeUnmount, ref, useAttrs, useSlots, watch, watchPostEffect, type Component, type PropType, type VNode } from 'vue'
 import { useIspaConfig } from '../config'
 import { useRouterLink } from '../composables/router-link'
@@ -245,6 +245,8 @@ const resolvedClass = computed(() => {
     lively ? BUTTON_PRESS : null,
     filled ? BUTTON_DEPTH : null,
     glowing.value ? 'depth:relative' : null,
+    // Forced colours: an edge, or the colour of a link. A disabled link is grey there, so it does not take that colour.
+    key === 'link' ? (props.disabled ? null : BUTTON_FORCED_LINK) : key === 'dashed' ? null : BUTTON_FORCED,
     attrs.class,
   ]
 })
@@ -279,7 +281,7 @@ const attrsWithoutClass = computed(() => {
 const spinnerClass = computed(() => {
   const sizeClass = props.size === 'lg' || props.size === 'md' ? 'h-4 w-4' : 'h-3 w-3'
   // motion-reduce: an infinite spin never settles under the tokens clamp and would flicker; the ring is static there.
-  return `${sizeClass} rounded-full border-2 border-current border-r-transparent animate-spin motion-reduce:animate-none`
+  return `${sizeClass} rounded-full border-2 border-current border-r-transparent animate-spin motion-reduce:animate-none forced-colors:border-r-[ButtonFace]`
 })
 
 // In the capture phase, so an inactive button also stops RouterLink's own listener, a form submit by the Enter key and any
