@@ -1,5 +1,5 @@
 export { IspaElement } from './plugin'
-export { ISPA_ELEMENT_CONFIG, useIspaConfig, type IspaElementOptions } from './config'
+export { ISPA_ELEMENT_CONFIG, useIspaConfig, textsOf, type IspaElementOptions } from './config'
 export { useFormField, type FormField, type FormFieldContext } from './form-field'
 export { FORM, FORM_ITEM, type ErrorField, type FormCol, type FormLayout, type ValidateErrorInfo } from './form-context'
 export { Form, useForm } from './use-form'

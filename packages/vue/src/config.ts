@@ -31,6 +31,14 @@ export const defaultConfig: Required<IspaElementOptions> = {
  */
 export const ISPA_ELEMENT_CONFIG: InjectionKey<IspaElementOptions> = Symbol('ISPA_ELEMENT_CONFIG')
 
+/**
+ * The `t` option for a text pack (`@ispa-tech/element-vue/locale/vi`): the pack's text, or the component's English one for a key
+ * the pack does not have.
+ */
+export function textsOf(pack: Record<string, string>): NonNullable<IspaElementOptions['t']> {
+  return (key, fallback) => (Object.hasOwn(pack, key) ? pack[key]! : fallback)
+}
+
 export function useIspaConfig(): Required<IspaElementOptions> {
   const given = inject(ISPA_ELEMENT_CONFIG, defaultConfig)
   return given === defaultConfig ? defaultConfig : { ...defaultConfig, ...given }

@@ -10,7 +10,9 @@
   ],
   "exports": {
     ".": "./src/index.ts",
-    "./resolver": "./src/resolver.ts"
+    "./resolver": "./src/resolver.ts",
+    "./locale/en": "./src/locale/en.ts",
+    "./locale/vi": "./src/locale/vi.ts"
   },
   "publishConfig": {
     "access": "public",
@@ -23,6 +25,14 @@
         "types": "./dist/resolver.d.ts",
         "import": "./dist/resolver.js",
         "require": "./dist/resolver.cjs"
+      },
+      "./locale/en": {
+        "types": "./dist/locale/en.d.ts",
+        "import": "./dist/locale/en.js"
+      },
+      "./locale/vi": {
+        "types": "./dist/locale/vi.d.ts",
+        "import": "./dist/locale/vi.js"
       },
       "./classes.txt": "./dist/classes.txt"
     }

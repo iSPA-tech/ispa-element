@@ -29,6 +29,25 @@ createApp(App).use(IspaElement, { locale: () => 'en-US' })
 
 Both ways need the [Tailwind setup](#tailwind-setup) below. To give options such as `locale` without the plugin, see [Bundle size](#bundle-size).
 
+## Texts
+
+The components' built-in texts (button names, empty states, form rule messages) are English. Text packs for English and Vietnamese are exported from their own entries, so a bundle holds only the pack it imports. Without the plugin:
+
+```ts
+import { ISPA_ELEMENT_CONFIG, textsOf } from '@ispa-tech/element-vue'
+import vi from '@ispa-tech/element-vue/locale/vi'
+
+app.provide(ISPA_ELEMENT_CONFIG, { locale: () => 'vi-VN', t: textsOf(vi) })
+```
+
+With the plugin:
+
+```ts
+app.use(IspaElement, { locale: () => 'vi-VN', t: textsOf(vi) })
+```
+
+`textsOf` returns the English text of the component for a key the pack does not have. To change some texts, spread the pack: `textsOf({ ...vi, 'ispa.modal.ok': 'Đồng ý' })`. The rows of `i-attention-strip` are named by the application, so add `text.dashboard.attention.<key>` for each of them. The packs ship with releases after 2026.12.17.
+
 ## Theme
 
 `i-theme-switch` stores the visitor's choice (`light`, `dark` or `system`) and sets `data-theme` on `<html>` when it is pressed. To apply the stored theme before the first paint, call this in the app entry, before `mount`:
