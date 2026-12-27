@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, nextTick, reactive, ref } from 'vue'
-import { ICheckbox, ICheckboxGroup, IChipGroup, IForm, IFormItem, IInput, IRadioGroup, IRate, ISlider, ISwitch, IUpload, IspaElement, Form } from '../src/index.ts'
+import { IAutoComplete, ICascader, ICheckbox, ICheckboxGroup, IChipGroup, IColorInput, IForm, IFormItem, IInput, IInputNumber, IOtpInput, IRadioGroup, IRate, ISelect, ISlider, ISwitch, ITextarea, IUpload, IspaElement, Form } from '../src/index.ts'
 import { expectContract } from './contract.ts'
 
 const wrappers: Array<{ unmount(): void }> = []
@@ -534,6 +534,61 @@ describe('form item: validation timing, required and the live region', () => {
     expect(control.attributes('aria-required')).toBe('true')
     expect(control.attributes('aria-describedby')).toBe(w.get('[data-part="extra"]').attributes('id'))
     w.unmount()
+  })
+
+  // Contract form-item.md: a required item sets `aria-required` on the control. The control is the element that takes the focus.
+  describe('aria-required on the element that takes the focus', () => {
+    const controls: Array<[string, string, string]> = [
+      ['IInput', '<IInput v-model="model.value" />', 'input'],
+      ['ITextarea', '<ITextarea v-model="model.value" />', 'textarea'],
+      ['IInputNumber', '<IInputNumber v-model="model.number" />', '[role="spinbutton"]'],
+      ['ISelect', '<ISelect v-model="model.value" :options="options" />', '[role="combobox"]'],
+      ['IAutoComplete', '<IAutoComplete v-model="model.value" :options="options" />', '[role="combobox"]'],
+      ['ICascader', '<ICascader v-model="model.path" :options="options" />', '[role="combobox"]'],
+      ['IOtpInput', '<IOtpInput v-model="model.value" />', 'input'],
+      ['IColorInput', '<IColorInput v-model="model.value" />', 'input[type="text"], input:not([type])'],
+    ]
+    const components = { IForm, IFormItem, IInput, ITextarea, IInputNumber, ISelect, IAutoComplete, ICascader, IOtpInput, IColorInput }
+    const mountField = (control: string, item: string) => {
+      const state = { model: reactive({ value: '', number: null, path: [] }), options: [{ value: 'a', label: 'A' }], needed: ref(true), rules: ref<unknown[]>([]) }
+      const w = mount(defineComponent({ components, setup: () => state, template: `<IForm :model="model"><IFormItem label="Field" name="value" ${item}>${control}</IFormItem></IForm>` }), { attachTo: document.body })
+      wrappers.push(w)
+      return { w, ...state }
+    }
+
+    it.each(controls)('%s: follows the required prop of the item, on and off', async (_name, control, selector) => {
+      const { w, needed } = mountField(control, ':required="needed"')
+      for (const el of w.findAll(selector)) expect(el.attributes('aria-required')).toBe('true')
+      expect(w.findAll(selector).length).toBeGreaterThan(0)
+      needed.value = false
+      await nextTick()
+      for (const el of w.findAll(selector)) expect(el.attributes('aria-required')).toBeUndefined()
+    })
+
+    it.each(controls)('%s: follows a required rule that comes and goes, and an optional item has none', async (_name, control, selector) => {
+      const { w, rules } = mountField(control, ':rules="rules"')
+      for (const el of w.findAll(selector)) expect(el.attributes('aria-required')).toBeUndefined()
+      rules.value = [{ required: true }]
+      await nextTick()
+      for (const el of w.findAll(selector)) expect(el.attributes('aria-required')).toBe('true')
+      rules.value = [{ max: 10 }]
+      await nextTick()
+      for (const el of w.findAll(selector)) expect(el.attributes('aria-required')).toBeUndefined()
+    })
+
+    it.each(controls)('%s: outside a form item it has none', (_name, control, selector) => {
+      const state = { model: reactive({ value: '', number: null, path: [] }), options: [{ value: 'a', label: 'A' }] }
+      const w = mount(defineComponent({ components, setup: () => state, template: `<div>${control}</div>` }), { attachTo: document.body })
+      wrappers.push(w)
+      for (const el of w.findAll(selector)) expect(el.attributes('aria-required')).toBeUndefined()
+    })
+
+    it('the value the page passes wins over the item', () => {
+      const { w } = mountField('<IInput v-model="model.value" aria-required="false" />', 'required')
+      expect(w.get('input').attributes('aria-required')).toBe('false')
+      const other = mountField('<IInput v-model="model.value" aria-required="true" />', '')
+      expect(other.w.get('input').attributes('aria-required')).toBe('true')
+    })
   })
 
   it('stacks a horizontal item below 640px', () => {
