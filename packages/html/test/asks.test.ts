@@ -24,6 +24,14 @@ describe('ispa-popconfirm', () => {
   }
   const panel = () => document.querySelector<HTMLElement>('[role="dialog"]')
 
+  it('draws the markup of `<template data-part>` for the question and the line under it, and names the panel by them', () => {
+    const tag = make('description="Unused"')
+    tag.insertAdjacentHTML('afterbegin', '<template data-part="title">Delete <b>3</b> posts?</template><template data-part="description"><em>For good.</em></template>')
+    button('Remove').click()
+    expect(document.getElementById(panel()!.getAttribute('aria-labelledby')!)!.innerHTML).toBe('Delete <b>3</b> posts?')
+    expect(document.getElementById(panel()!.getAttribute('aria-describedby')!)!.innerHTML).toBe('<em>For good.</em>')
+  })
+
   it('asks first, and OK lets the press of the button through', async () => {
     make('description="For good."')
     button('Remove').click()

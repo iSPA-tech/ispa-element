@@ -202,4 +202,25 @@ class TreeTest extends TestCase
         $this->assertSame('Expand', $switcher->getAttribute('data-label-expand'));
         $this->assertSame('Collapse', $switcher->getAttribute('data-label-collapse'));
     }
+
+    public function test_without_nodes_it_says_so_or_draws_the_empty_slot(): void
+    {
+        $dom = $this->dom($this->tree('id="files" class="mine"', []));
+        $empty = $dom->query('//*[@data-part="empty"]');
+        $this->assertSame(1, $empty->length);
+        $this->assertSame('No data', trim($empty->item(0)->textContent));
+        $this->assertSame('files', $empty->item(0)->getAttribute('id'));
+        $this->assertStringContainsString('mine', $empty->item(0)->getAttribute('class'));
+        $this->assertSame(0, $dom->query('//*[@role="tree"]')->length);
+
+        app()->setLocale('vi');
+        $this->assertSame('Không có dữ liệu', trim($this->dom($this->tree('', []))->query('//*[@data-part="empty"]')->item(0)->textContent));
+        app()->setLocale('en');
+
+        $slot = $this->dom($this->render('<x-ispa::tree :tree-data="[]"><x-slot:empty><b>Nothing here</b></x-slot:empty></x-ispa::tree>'));
+        $this->assertSame('Nothing here', $slot->query('//*[@data-part="empty"]/b')->item(0)->textContent);
+
+        $full = $this->dom($this->render('<x-ispa::tree :tree-data="$data"><x-slot:empty>Nothing</x-slot:empty></x-ispa::tree>', ['data' => self::FILES]));
+        $this->assertSame(0, $full->query('//*[@data-part="empty"]')->length);
+    }
 }

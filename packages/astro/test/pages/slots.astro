@@ -1,0 +1,12 @@
+---
+// Slots and props that the contract gives and the samples do not show.
+import { IPopconfirm, ISwitch, ITree } from '../../src/index.ts'
+---
+<ITree id="plain" items={[]} class="mine" />
+<ITree id="own" items={[]}><b slot="empty">Nothing here</b></ITree>
+<ISwitch id="both" textOn="Open" textOff="Closed" />
+<ISwitch id="markup"><i slot="text-on">Yes</i><i slot="text-off">No</i></ISwitch>
+<ISwitch id="off" textOff="Closed" />
+<ISwitch id="one" textOn="Notify me" />
+<IPopconfirm id="marked"><b slot="title">Delete <i>3</i> posts?</b><em slot="description">For good.</em><button type="button">Delete</button></IPopconfirm>
+<IPopconfirm id="text" title="Delete?"><button type="button">Delete</button></IPopconfirm>

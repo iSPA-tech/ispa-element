@@ -104,4 +104,47 @@ describe('ITimeRangePicker', () => {
     expect(start().closest('.ispa-picker')!.className).toContain('ispa-picker--base')
     expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull()
   })
+
+  // The contract: an end before the start is refused and said, unless the page asks for the swap or for an end on the next day.
+  it('with autoSwap false keeps an end before the start in the fields, marks it with the reason and gives nothing to the page', () => {
+    mount({ autoSwap: false })
+    type(end(), '07:00')
+    expect(changes).not.toHaveBeenCalled()
+    expect([start().value, end().value]).toEqual(['08:00', '07:00'])
+    expect(end().getAttribute('aria-invalid')).toBe('true')
+    expect(start().getAttribute('aria-invalid')).toBeNull()
+    expect(document.getElementById(end().getAttribute('aria-describedby')!.split(' ').at(-1)!)!.textContent).toBe('The end is before the start')
+    type(end(), '08:00')
+    expect(lastChange()).toEqual(['8:0', '8:0'])
+    expect(end().getAttribute('aria-invalid')).toBeNull()
+    expect(errors).not.toHaveBeenCalled()
+  })
+
+  it('with autoSwap false OK is off for an end before the start, and a value of the page in that order is marked too', () => {
+    mount({ autoSwap: false }, [at(18), at(9)])
+    expect(end().getAttribute('aria-invalid')).toBe('true')
+    fireEvent.click(end())
+    expect((ok() as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.click(option('hour', 19))
+    expect((ok() as HTMLButtonElement).disabled).toBe(false)
+    fireEvent.click(ok())
+    expect(lastChange()).toEqual(['18:0', '19:0'])
+  })
+
+  it('with autoSwap swaps the two and says so', () => {
+    mount({ autoSwap: true })
+    type(end(), '07:00')
+    expect(lastChange()).toEqual(['7:0', '8:0'])
+    expect(document.querySelector('[data-part="hint"]')!.textContent).toBe('Swapped')
+  })
+
+  it('with allowOvernight keeps the two as entered, says "Next day" and wins over autoSwap', () => {
+    mount({ allowOvernight: true, autoSwap: true })
+    expect(document.querySelector('[data-part="hint"]')!.textContent).toBe('')
+    type(start(), '22:00')
+    expect(lastChange()).toEqual(['22:0', '17:30'])
+    expect([start().value, end().value]).toEqual(['22:00', '17:30'])
+    expect(document.querySelector('[data-part="hint"]')!.textContent).toBe('Next day')
+    expect(end().getAttribute('aria-invalid')).toBeNull()
+  })
 })

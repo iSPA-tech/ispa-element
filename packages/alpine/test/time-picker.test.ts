@@ -184,3 +184,57 @@ it('a time range is chosen by keyboard only, and typed field by field', async ()
   expect(hidden(typed).map((h) => h.value)).toEqual(['08:00', '17:30'])
   expect(end.isConnected).toBe(false)
 })
+
+// The contract: an end before the start is refused and said, unless the page asks for the swap or for an end on the next day.
+describe('a time range with the end before the start', () => {
+  const lines = '<span data-part="hint" data-label-next-day="Next day" data-label-swapped="Swapped"></span><span id="t1-error" data-part="error" data-label-order="The end is before the start"></span>'
+  const mountPair = async (config: Record<string, unknown>) => {
+    const host = await mount(pair(config).replace(/<\/span>$/, `${lines}</span>`))
+    const [start, end] = [...host.querySelectorAll<HTMLInputElement>('input[type="text"]')] as [HTMLInputElement, HTMLInputElement]
+    const changes: unknown[] = []
+    host.addEventListener('change', (event) => event instanceof CustomEvent && changes.push(event.detail))
+    const type = async (input: HTMLInputElement, text: string) => {
+      input.value = text
+      key(input, 'Enter')
+      await flush()
+    }
+    const line = (name: string) => host.querySelector<HTMLElement>(`[data-part="${name}"]`)!.textContent
+    return { host, start, end, changes, type, line, posted: () => hidden(host).map((el) => el.value) }
+  }
+
+  it('with autoSwap false stays in the fields, is marked with the reason, and is not posted', async () => {
+    const { host, start, end, changes, type, line, posted } = await mountPair({ autoSwap: false, value: ['08:00', '17:30'] })
+    await type(end, '07:00')
+    expect(changes).toEqual([])
+    expect([start.value, end.value]).toEqual(['08:00', '07:00'])
+    expect(posted()).toEqual(['08:00', '17:30'])
+    expect([start.getAttribute('aria-invalid'), end.getAttribute('aria-invalid')]).toEqual([null, 'true'])
+    expect(line('error')).toBe('The end is before the start')
+    end.click()
+    await flush()
+    const ok = host.querySelector<HTMLButtonElement>('[data-part="ok"]')!
+    expect(ok.disabled).toBe(true)
+    await choose(host, 'hour', '9')
+    expect(ok.disabled).toBe(false)
+    ok.click()
+    await flush()
+    expect(posted()).toEqual(['08:00', '09:00'])
+    expect(end.getAttribute('aria-invalid')).toBeNull()
+    expect(line('error')).toBe('')
+  })
+
+  it('with autoSwap swaps and says so', async () => {
+    const { end, type, line, posted } = await mountPair({ autoSwap: true, value: ['08:00', '17:30'] })
+    await type(end, '07:00')
+    expect(posted()).toEqual(['07:00', '08:00'])
+    expect(line('hint')).toBe('Swapped')
+  })
+
+  it('with allowOvernight keeps the two as entered, says "Next day" and wins over autoSwap', async () => {
+    const { start, type, line, posted } = await mountPair({ allowOvernight: true, autoSwap: true, value: ['08:00', '17:30'] })
+    expect(line('hint')).toBe('')
+    await type(start, '22:00')
+    expect(posted()).toEqual(['22:00', '17:30'])
+    expect(line('hint')).toBe('Next day')
+  })
+})

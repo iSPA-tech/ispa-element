@@ -95,4 +95,17 @@ class MediaTest extends TestCase
         $this->assertSame('true', $fallback->getAttribute('aria-hidden'));
         $this->assertSame('', trim($fallback->textContent));
     }
+
+    public function test_an_icon_with_a_label_is_a_picture_with_a_name(): void
+    {
+        $icon = $this->root($this->render('<x-ispa::icon path="M0 0h24v24H0z" :label="$label" />', ['label' => 'Paid & "sent"']));
+        $this->assertSame('img', $icon->getAttribute('role'));
+        $this->assertSame('Paid & "sent"', $icon->getAttribute('aria-label'));
+        $this->assertFalse($icon->hasAttribute('aria-hidden'));
+        $this->assertFalse($icon->hasAttribute('label'));
+
+        $plain = $this->root($this->render('<x-ispa::icon path="M0 0h24v24H0z" />'));
+        $this->assertSame('true', $plain->getAttribute('aria-hidden'));
+        $this->assertFalse($plain->hasAttribute('role'));
+    }
 }

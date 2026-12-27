@@ -262,4 +262,28 @@ class PickersTest extends TestCase
 
         return json_decode(html_entity_decode($m[1]), true);
     }
+
+    public function test_the_time_range_tells_the_script_what_to_do_with_an_end_before_the_start(): void
+    {
+        $config = fn (string $attributes) => $this->root($this->render("<x-ispa::time-range-picker {$attributes} />"))->getAttribute('x-data');
+        $plain = $config('');
+        $this->assertStringNotContainsString('autoSwap', $plain);
+        $this->assertStringNotContainsString('allowOvernight', $plain);
+        $this->assertStringContainsString('"autoSwap":false', $config(':auto-swap="false"'));
+        $this->assertStringContainsString('"autoSwap":true', $config('auto-swap'));
+        $this->assertStringContainsString('"allowOvernight":true', $config('allow-overnight'));
+
+        // A value of the server in that order is marked before any script runs, and only when the swap is off.
+        $late = ':model-value="[\'18:00:00\', \'09:00:00\']"';
+        $refused = $this->dom($this->render("<x-ispa::time-range-picker {$late} :auto-swap=\"false\" />"));
+        $end = $refused->query('//*[@data-part="end"]')->item(0);
+        $error = $refused->query('//*[@data-part="error"]')->item(0);
+        $this->assertSame('true', $end->getAttribute('aria-invalid'));
+        $this->assertSame('The end is before the start', trim($error->textContent));
+        $this->assertStringContainsString($error->getAttribute('id'), $end->getAttribute('aria-describedby'));
+        $this->assertSame('', $refused->query('//*[@data-part="start"]')->item(0)->getAttribute('aria-invalid'));
+        $overnight = $this->dom($this->render("<x-ispa::time-range-picker {$late} allow-overnight />"));
+        $this->assertSame('', $overnight->query('//*[@data-part="end"]')->item(0)->getAttribute('aria-invalid'));
+        $this->assertSame('Next day', trim($overnight->query('//*[@data-part="hint"]')->item(0)->textContent));
+    }
 }
