@@ -122,6 +122,7 @@ class _ISegmentedState<T> extends State<ISegmented<T>> {
         container: true,
         inMutuallyExclusiveGroup: true,
         checked: i == chosen,
+        selected: ispaChosen(i == chosen),
         enabled: enabled[i],
         child: IspaPressable(
           onPressed: !enabled[i] ? null : (i == chosen ? () {} : () => widget.onChanged!(options[i].value)),

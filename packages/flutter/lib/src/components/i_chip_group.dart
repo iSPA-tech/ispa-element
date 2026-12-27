@@ -213,6 +213,7 @@ class _Chip extends StatelessWidget {
       container: true,
       inMutuallyExclusiveGroup: multiple ? null : true,
       checked: checked,
+      selected: multiple ? null : ispaChosen(checked),
       enabled: enabled,
       child: IspaPressable(
         onPressed: onPressed,

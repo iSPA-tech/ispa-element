@@ -197,6 +197,7 @@ class IListItem extends StatelessWidget {
       button: live && !choice ? true : null,
       inMutuallyExclusiveGroup: choice ? true : null,
       checked: selected,
+      selected: ispaChosen(selected),
       enabled: live || choice ? live : null,
       child: live
           ? IspaPressable(

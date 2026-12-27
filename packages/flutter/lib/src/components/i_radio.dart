@@ -59,6 +59,7 @@ class IRadio<T> extends StatelessWidget {
       container: true,
       inMutuallyExclusiveGroup: true,
       checked: checked,
+      selected: ispaChosen(checked),
       enabled: enabled,
       label: label,
       child: IspaPressable(
@@ -295,6 +296,7 @@ class _IRadioGroupState<T> extends State<IRadioGroup<T>> {
           container: true,
           inMutuallyExclusiveGroup: true,
           checked: checked,
+          selected: ispaChosen(checked),
           enabled: enabled[i],
           child: IspaPressable(
             onPressed: enabled[i] ? () => choose(i) : null,
@@ -348,6 +350,7 @@ class _IRadioGroupState<T> extends State<IRadioGroup<T>> {
       container: true,
       inMutuallyExclusiveGroup: true,
       checked: checked,
+      selected: ispaChosen(checked),
       enabled: enabled,
       child: IspaPressable(
         onPressed: enabled ? onPressed : null,

@@ -18,6 +18,7 @@
 - `ISegmented`: the chosen option stays readable on a dark theme with light edges.
 - `IInput` and `ITextarea`: a placeholder that repeats the name of the field is not read a second time.
 - `IToast`: the same message shown again under the same key is read again.
+- `IRadio`, `IRadioGroup`, `ISegmented`, `IChipGroup` and `IListItem`: VoiceOver says which option is chosen.
 
 ## 2026.12.18
 
