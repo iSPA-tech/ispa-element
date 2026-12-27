@@ -13,7 +13,14 @@ npm install
 npm run dev
 ```
 
-Open the address Vite prints. Add `?lang=vi` for Vietnamese. `npm run build` type-checks and builds, and `npm test` runs the tests.
+Open the address Vite prints. Add `?lang=vi` for Vietnamese. `npm run build` type-checks and builds, and `npm test` runs the tests in jsdom.
+
+The browser tests in `e2e/` run the screen in Chromium: filtering, clearing the filters, a save that fails and is retried, where the focus goes when the dialog closes, and the layout at five widths. They start their own dev server on port 4451, which has to be free.
+
+```sh
+npx playwright install chromium   # once
+npm run test:browser
+```
 
 ## Packages
 
@@ -25,6 +32,7 @@ Open the address Vite prints. Add `?lang=vi` for Vietnamese. `npm run build` typ
 | `tailwindcss`, `@tailwindcss/vite` | `^4.3` | Layout utilities |
 | `vite`, `@vitejs/plugin-vue`, `typescript`, `vue-tsc` | | Build |
 | `vitest`, `@vue/test-utils`, `jsdom` | | Tests |
+| `@playwright/test` | `^1.66` | Browser tests |
 
 `package-lock.json` pins what was verified.
 
@@ -111,6 +119,7 @@ The components are imported by name. In the production build the JavaScript is a
 
 ## Not verified
 
-- Nothing was checked in a real browser: layout at 360px, the look in light and dark, long Vietnamese labels, keyboard use and screen readers. The tests run in jsdom, which has no layout.
+- The browser tests run in Chromium only. They check widths of 360, 390, 640 (which stands for 1280px at 200% zoom), 768 and 1280px, not a real phone or the zoom setting of a browser.
+- The dark theme, screen readers, and keyboard use beyond opening and closing the edit dialog.
 - Focus return in Safari and Firefox.
 - The Vietnamese text has not been reviewed by a second reader.
