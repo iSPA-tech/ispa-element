@@ -16,7 +16,9 @@ export default defineConfig({
   reporter: [['list']],
   // One worker: the reduced-motion check has a 50ms budget and must not compete for frames.
   workers: 1,
-  use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${PORT}` },
+  // GATE_BROWSER=firefox is the optional second run of the forced-colours page (`gate:forced-colors:cross`): Firefox emulates the mode too.
+  // Playwright's WebKit only answers the media query and keeps the page's own colours, so there is no run for it.
+  use: { ...devices[process.env.GATE_BROWSER === 'firefox' ? 'Desktop Firefox' : 'Desktop Chrome'], baseURL: `http://localhost:${PORT}` },
   // The gate starts the docs app itself and stops it afterwards.
   webServer: {
     command: `pnpm --filter @ispa-tech/element-docs exec vite --port ${PORT} --strictPort`,
