@@ -161,7 +161,10 @@ function readText(i: 0 | 1, hold = false) {
   problem.value[i] = ''
   const next: Pair = [...shown.value]
   next[i] = date
-  if (next[0] && next[1] && !hold) {
+  // Out of order with the old value of the other end: a new range is being typed. Swapping now would put the old date where nobody typed it.
+  const other = i === 0 ? 1 : 0
+  const halfway = !!next[0] && !!next[1] && next[0] > next[1] && next[other]!.getTime() === committed.value[other]?.getTime()
+  if (next[0] && next[1] && !hold && !halfway) {
     commit(next)
   } else typed.value = pending.value = next
   void nextTick(() => (texts.value = [show(shown.value[0]), show(shown.value[1])]))
