@@ -55,6 +55,11 @@ it the keyboard could not reach the thumbnail, and browsers never open such an a
   live region.
 - The dialog is named by the caption of the current image, or its alt text. A counter shows "2 of 6".
 
+## Flutter
+
+The buttons to the previous and the next picture show from 600px. On a phone a finger swipes; a screen reader finds
+"Next image" and "Previous image" among the actions of the picture.
+
 ## Expressive
 
 Under `data-motion="expressive"` the dialog fades and grows from 96% in 200ms and the image fades between pictures

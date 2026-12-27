@@ -8,6 +8,7 @@
 - `ISegmented` fills the width with `block`, and its options take an `icon`.
 - `showIspaDatePicker` and `showIspaTimePicker` open the calendar and the wheels from any button or row.
 - The bar of `ITabs` and `ISegmented` fade at a side while options are hidden there.
+- `ILightbox`: a screen reader moves to the next and the previous picture with actions of the picture, also on a phone.
 
 ## 2026.12.18
 

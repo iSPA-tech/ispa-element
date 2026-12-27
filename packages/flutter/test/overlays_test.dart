@@ -554,6 +554,40 @@ void main() {
     ];
     Widget build() => opener((context) => ILightbox.show(context, images: images));
 
+    testWidgets('custom actions move between the photos', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await decode(tester);
+      await pumpIspa(tester, build());
+      await tapOpen(tester);
+      Future<void> act(String photo, String action) async {
+        final id = CustomSemanticsAction.getIdentifier(CustomSemanticsAction(label: action));
+        final found = find.semantics.byPredicate((node) {
+          final read = node.getSemanticsData();
+          return read.label == photo && (read.customSemanticsActionIds ?? const []).contains(id);
+        });
+        expect(found, findsOne, reason: '$photo has "$action"');
+        final node = found.evaluate().single;
+        node.owner!.performAction(node.id, SemanticsAction.customAction, id);
+        await tester.pumpAndSettle();
+      }
+
+      await act('One', 'Next image');
+      expect(find.text('2 of 3'), findsOneWidget);
+      await act('Two', 'Previous image');
+      await act('One', 'Previous image');
+      expect(find.text('3 of 3'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('a photo on its own has no actions to another one', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await decode(tester);
+      await pumpIspa(tester, opener((context) => ILightbox.show(context, images: images.take(1).toList())));
+      await tapOpen(tester);
+      expect(find.semantics.byPredicate((node) => node.getSemanticsData().customSemanticsActionIds?.isNotEmpty ?? false), findsNothing);
+      semantics.dispose();
+    });
+
     testWidgets('swipes and wraps, zooms without paging, closes by dragging down', (tester) async {
       await decode(tester);
       await pumpIspa(tester, build());
