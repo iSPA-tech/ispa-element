@@ -10,9 +10,9 @@ export type ConfirmDetail = {
 type ConfirmState = PanelState & { loading: boolean }
 
 /**
- * `x-data="ispaPopconfirm({ placement, disabled, open })"` on the root of a popconfirm: a child `[data-part="trigger"]`
+ * `x-data="ispaPopconfirm({ placement, disabled, open, danger })"` on the root of a popconfirm: a child `[data-part="trigger"]`
  * with the trigger, and a child `[data-part="panel"]` (`role="dialog"`) with `[data-part="cancel"]` and
- * `[data-part="ok"]` buttons. Mirrors `i-popconfirm`: a click on the trigger opens it with the focus on OK, Tab stays
+ * `[data-part="ok"]` buttons. Mirrors `i-popconfirm`: a click on the trigger opens it with the focus on OK (on Cancel with `danger`), Tab stays
  * between the two buttons, Escape, a press outside and Cancel close it and the focus goes back to the trigger.
  *
  * Events on the root (they do not bubble: `cancel` would otherwise reach the `cancel` listener of an enclosing
@@ -23,10 +23,11 @@ type ConfirmState = PanelState & { loading: boolean }
  * `form.requestSubmit(trigger)`: the same submit as the click would have made, with the button's name and value. A
  * form is never submitted on Cancel or Escape, when a promise given to `wait` rejects, or when the panel was closed while it waited.
  */
-export function ispaPopconfirm(config: PanelConfig = {}) {
+export function ispaPopconfirm(config: PanelConfig & { danger?: boolean } = {}) {
   let ctl: PanelController | null = null
   const options: PanelConfig = { trigger: ['click'], placement: 'top', offset: 8, haspopup: 'dialog', ...config }
   const part = (name: 'ok' | 'cancel') => ctl?.panel.querySelector<HTMLElement>(`[data-part="${name}"]`) ?? null
+  const first = () => part(config.danger ? 'cancel' : 'ok')
 
   return {
     open: config.open ?? false,
@@ -35,9 +36,9 @@ export function ispaPopconfirm(config: PanelConfig = {}) {
     init(this: ConfirmState) {
       const self = this
       ctl = startPanel(this, options, {
-        // The focus starts on OK, so Enter confirms.
+        // The focus starts on OK, so Enter confirms; a destructive question (`danger`) starts on Cancel, so a second Enter does not delete.
         afterOpen: (_how, panel) => {
-          part('ok')?.focus()
+          first()?.focus()
           // OK is disabled: the panel takes the focus, so Tab still reaches it.
           if (!panel.contains(document.activeElement)) panel.focus()
         },
@@ -98,7 +99,7 @@ export function ispaPopconfirm(config: PanelConfig = {}) {
           if (closes !== before || !self.open) return
           busy(false)
           // The page reports its own error. The panel stays open, so a failure does not look like success: OK can be pressed again.
-          if (results.some((result) => result.status === 'rejected')) return okButton?.focus()
+          if (results.some((result) => result.status === 'rejected')) return first()?.focus()
         }
         current.request(false, 'pointer', true)
         if (target?.form && !event.defaultPrevented) target.form.requestSubmit(target)

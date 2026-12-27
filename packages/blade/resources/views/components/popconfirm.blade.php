@@ -1,7 +1,7 @@
 {{--
   What it does: Small confirmation that opens beside the element that was clicked, with OK and Cancel.
   How to use it: props title, description, okText, cancelText, okType, okButtonProps, disabled, placement, open; slots default
-  (the trigger), title, description. Alpine (`ispaPopconfirm`) opens it on a click on the trigger with the focus on OK;
+  (the trigger), title, description. Alpine (`ispaPopconfirm`) opens it on a click on the trigger with the focus on OK (on Cancel when it is destructive);
   Tab stays between Cancel and OK; Escape, a press outside and Cancel close it with the focus back on the trigger.
   Events on the tag: `confirm` (detail.wait(promise) keeps OK busy until the promise settles; cancel the event to stop
   the form submit below) and `cancel` (Cancel only; Escape and a press outside answer nothing). They do not bubble.
@@ -32,7 +32,7 @@
     $buttonProps = is_array($okButtonProps) ? $okButtonProps : [];
     $danger = $okType === 'danger' || ($buttonProps['danger'] ?? false) === true;
     $hasDescription = filled((string) $description);
-    $config = json_encode(['open' => $shown, 'placement' => (string) $placement, 'disabled' => \IspaTech\Element\Blade\Menus::on($disabled)]);
+    $config = json_encode(['open' => $shown, 'placement' => (string) $placement, 'disabled' => \IspaTech\Element\Blade\Menus::on($disabled), 'danger' => $danger]);
 @endphp
 <div {{ $attributes->class('i-popconfirm inline-flex')->merge(['x-data' => "ispaPopconfirm({$config})", 'x-modelable' => 'open']) }}>
     <span class="contents" data-part="trigger">{{ $slot }}</span>
