@@ -218,7 +218,7 @@ class RangeTabs extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: LayoutBuilder(
-        builder: (context, constraints) => constraints.maxWidth < MediaQuery.textScalerOf(context).scale(280)
+        builder: (context, constraints) => constraints.maxWidth < IspaTheme.textScalerOf(context).scale(280)
             ? Column(spacing: 8, children: [tab(0), tab(1)])
             : Row(
                 spacing: 8,
@@ -346,7 +346,7 @@ class _CalendarPanelState extends State<CalendarPanel> {
     return LayoutBuilder(
       builder: (context, constraints) {
         // A narrow sheet or large text leaves no room for the year arrows beside the month arrows; the year button reaches any year.
-        final jumps = _mode != _Mode.days || constraints.maxWidth >= MediaQuery.textScalerOf(context).scale(330);
+        final jumps = _mode != _Mode.days || constraints.maxWidth >= IspaTheme.textScalerOf(context).scale(330);
         return Row(
           children: [
             if (jumps) arrow(back2, yearBack, () => _step(_mode == _Mode.days ? -12 : -1)),
@@ -386,7 +386,7 @@ class _CalendarPanelState extends State<CalendarPanel> {
     final to = widget.rangeEnd;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final narrow = constraints.maxWidth / 7 < MediaQuery.textScalerOf(context).scale(36);
+        final narrow = constraints.maxWidth / 7 < IspaTheme.textScalerOf(context).scale(36);
         final names = weekdayNames(locale, weekStart, narrow: narrow);
         return Column(
           children: [
@@ -448,7 +448,7 @@ class _CalendarPanelState extends State<CalendarPanel> {
         onPressed: () => widget.onPick(_pickedOf(day)),
         builder: (context, state) => ExcludeSemantics(
           child: SizedBox(
-            height: math.max(48, MediaQuery.textScalerOf(context).scale(24)),
+            height: math.max(48, IspaTheme.textScalerOf(context).scale(24)),
             child: Stack(
               alignment: Alignment.center,
               children: [
@@ -676,7 +676,7 @@ class TimeWheels extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = IspaTheme.of(context);
     final texts = IspaTheme.textsOf(context);
-    final scaler = MediaQuery.textScalerOf(context);
+    final scaler = IspaTheme.textScalerOf(context);
     final extent = math.max(44.0, scaler.scale(20) * 1.6);
     final wheels = spec._wheels(value);
     final labels = {

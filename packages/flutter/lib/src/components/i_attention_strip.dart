@@ -80,7 +80,7 @@ class IAttentionStrip extends StatelessWidget {
     final theme = IspaTheme.of(context);
     final colors = theme.colors;
     final texts = IspaTheme.textsOf(context);
-    final scale = MediaQuery.textScalerOf(context).scale(1);
+    final scale = IspaTheme.textScalerOf(context).scale(1);
     Widget chip(String text, Color fill, Color ink, {required double side, required double radius}) => Container(
       constraints: BoxConstraints(minWidth: side, minHeight: side),
       padding: const EdgeInsets.symmetric(horizontal: 8),

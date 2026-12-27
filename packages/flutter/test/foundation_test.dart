@@ -6,6 +6,7 @@ import 'package:ispa_element/src/components/i_button.dart';
 import 'package:ispa_element/src/components/i_form_item.dart';
 import 'package:ispa_element/src/components/i_input.dart';
 import 'package:ispa_element/src/components/i_input_number.dart';
+import 'package:ispa_element/src/components/i_rating_summary.dart';
 import 'package:ispa_element/src/components/i_textarea.dart';
 import 'package:ispa_element/src/foundation/editable.dart';
 
@@ -37,6 +38,22 @@ void main() {
         ),
       );
       expect(seen.isDark, isTrue);
+    });
+
+    testWidgets('textScale makes the texts larger, and what is measured by them, on top of the setting of the system', (tester) async {
+      Widget page(double scale) => IspaTheme(
+        light: IspaThemeData.light(fontFamily: 'Roboto').copyWith(textScale: scale),
+        child: const IRatingSummary(average: 4, count: 2),
+      );
+      double column() => tester.getSize(find.ancestor(of: find.text('5 stars'), matching: find.byType(SizedBox)).first).width;
+      double size() => tester.widget<Text>(find.text('5 stars')).style!.fontSize!;
+
+      await pumpIspa(tester, page(1));
+      expect((size(), column()), (14, 58));
+      await pumpIspa(tester, page(1.5));
+      expect((size(), column()), (21, 87));
+      await pumpIspa(tester, page(1.5), textScale: 2);
+      expect((size(), column()), (21, 174));
     });
 
     testWidgets('texts come from the app and keep their places', (tester) async {

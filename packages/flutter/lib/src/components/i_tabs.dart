@@ -185,7 +185,7 @@ class _ITabsState<T> extends State<ITabs<T>> with SingleTickerProviderStateMixin
     final colors = theme.colors;
     final texts = IspaTheme.textsOf(context);
     // The bar is measured again when the text grows.
-    MediaQuery.textScalerOf(context);
+    IspaTheme.textScalerOf(context);
     final items = widget.items;
     final active = _active;
     while (_nodes.length < items.length) {

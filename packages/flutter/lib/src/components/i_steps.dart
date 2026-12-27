@@ -41,7 +41,7 @@ class ISteps extends StatelessWidget {
     final theme = IspaTheme.of(context);
     final colors = theme.colors;
     final texts = IspaTheme.textsOf(context);
-    final scaler = MediaQuery.textScalerOf(context);
+    final scaler = IspaTheme.textScalerOf(context);
     final side = scaler.scale(size == IStepsSize.small ? 24 : 32).clamp(0, 56).toDouble();
     IStepStatus stateOf(int i) => items[i].status ?? (i < current ? IStepStatus.finish : (i == current ? status : IStepStatus.wait));
 

@@ -49,7 +49,7 @@ extension IspaBrandColors on IspaColors {
   }
 }
 
-/// The look of the components: colours, movement, corner radii and the size of a touch target.
+/// The look of the components: colours, movement, corner radii, the size of the texts and of a touch target.
 @immutable
 class IspaThemeData {
   const IspaThemeData({
@@ -60,6 +60,7 @@ class IspaThemeData {
     this.radius = 8,
     this.cardRadius = 12,
     this.tapTarget = 48,
+    this.textScale = 1,
   });
 
   factory IspaThemeData.light({Color? primary, IspaMotion motion = IspaMotion.standard, String? fontFamily}) => IspaThemeData(
@@ -93,16 +94,19 @@ class IspaThemeData {
   /// The least width and height that a finger gets, also when the control is drawn smaller.
   final double tapTarget;
 
+  /// Makes every text of the components larger, for an app whose readers want that. The setting of the system comes on top of it.
+  final double textScale;
+
   bool get isDark => brightness == Brightness.dark;
 
   /// A text style of the theme. It takes what it does not say from the text style around it.
   TextStyle text(double size, {FontWeight weight = FontWeight.w400, Color? color, double? height, bool tabular = false}) => TextStyle(
     fontFamily: fontFamily,
-    fontSize: size,
+    fontSize: size * textScale,
     fontWeight: weight,
     color: color ?? colors.ink,
     height: height,
-    letterSpacing: _tracking(size),
+    letterSpacing: _tracking(size * textScale),
     decoration: TextDecoration.none,
     fontFeatures: tabular ? const [FontFeature.tabularFigures()] : null,
   );
@@ -130,6 +134,7 @@ class IspaThemeData {
     double? radius,
     double? cardRadius,
     double? tapTarget,
+    double? textScale,
   }) => IspaThemeData(
     brightness: brightness ?? this.brightness,
     colors: colors ?? this.colors,
@@ -138,6 +143,7 @@ class IspaThemeData {
     radius: radius ?? this.radius,
     cardRadius: cardRadius ?? this.cardRadius,
     tapTarget: tapTarget ?? this.tapTarget,
+    textScale: textScale ?? this.textScale,
   );
 
   @override
@@ -150,10 +156,11 @@ class IspaThemeData {
           other.fontFamily == fontFamily &&
           other.radius == radius &&
           other.cardRadius == cardRadius &&
-          other.tapTarget == tapTarget;
+          other.tapTarget == tapTarget &&
+          other.textScale == textScale;
 
   @override
-  int get hashCode => Object.hash(brightness, colors, motion, fontFamily, radius, cardRadius, tapTarget);
+  int get hashCode => Object.hash(brightness, colors, motion, fontFamily, radius, cardRadius, tapTarget, textScale);
 }
 
 /// Gives the components below it their theme and their texts.
@@ -192,6 +199,12 @@ class IspaTheme extends StatelessWidget {
     };
   }
 
+  /// For what a component measures by its texts, such as the width of a column of figures: the text size of the theme and of the system.
+  static TextScaler textScalerOf(BuildContext context) {
+    final (system, own) = (MediaQuery.textScalerOf(context), of(context).textScale);
+    return own == 1 ? system : _Scaled(system, own);
+  }
+
   /// The language of the app for numbers and dates, as `vi_VN`.
   static String localeOf(BuildContext context) => Localizations.maybeLocaleOf(context)?.toString() ?? 'en_US';
 
@@ -223,4 +236,25 @@ class _IspaScope extends InheritedTheme {
 
   @override
   bool updateShouldNotify(_IspaScope old) => old.data != data || old.t != t;
+}
+
+class _Scaled extends TextScaler {
+  const _Scaled(this._system, this._own);
+
+  final TextScaler _system;
+  final double _own;
+
+  @override
+  double scale(double fontSize) => _system.scale(fontSize * _own);
+
+  @override
+  // The class cannot be made without it.
+  // ignore: deprecated_member_use
+  double get textScaleFactor => _system.textScaleFactor * _own;
+
+  @override
+  bool operator ==(Object other) => other is _Scaled && other._system == _system && other._own == _own;
+
+  @override
+  int get hashCode => Object.hash(_system, _own);
 }

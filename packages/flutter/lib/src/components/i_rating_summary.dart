@@ -45,7 +45,7 @@ class IRatingSummary extends StatelessWidget {
     final colors = theme.colors;
     final texts = IspaTheme.textsOf(context);
     final language = locale ?? IspaTheme.localeOf(context);
-    final scaler = MediaQuery.textScalerOf(context);
+    final scaler = IspaTheme.textScalerOf(context);
     final total = count.isFinite && count > 0 ? count : 0;
     final best = max > 0 ? max : 5;
     final score = average.isFinite ? average.clamp(0, best) : 0;

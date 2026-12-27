@@ -11,6 +11,7 @@
 - `ILightbox`: a screen reader moves to the next and the previous picture with actions of the picture, also on a phone.
 - `ISpin` over content: the tip stands on a surface of its own and can be read.
 - `IRatingSummary` says "1 star" and "1 review" in English.
+- `IspaThemeData.textScale` makes the texts of all components larger or smaller, and `IspaTheme.textScalerOf` gives a component of your own the same size.
 
 ## 2026.12.18
 
