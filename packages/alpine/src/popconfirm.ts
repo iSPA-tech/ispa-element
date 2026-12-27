@@ -1,7 +1,7 @@
 import { startPanel, type PanelConfig, type PanelController, type PanelState } from './popover.ts'
 
 export type ConfirmDetail = {
-  /** Keep OK busy until the promise settles; the popconfirm closes after that. A form is sent only when the promise fulfils. */
+  /** Keep OK busy until the promise settles. It closes when the promise fulfils, and a form is sent only then; when it rejects it stays open. */
   wait: (work: PromiseLike<unknown>) => void
   /** The submit button the popconfirm wraps, when it sits in a form. */
   submitter: HTMLButtonElement | HTMLInputElement | null
@@ -94,8 +94,8 @@ export function ispaPopconfirm(config: PanelConfig = {}) {
           busy(false)
           // Closed while it waited: the person has moved on, and so has the focus.
           if (closes !== before || !self.open) return
-          // The page reports its own error. The question was answered, so the popconfirm closes either way; the form is sent only when it went well.
-          if (results.some((result) => result.status === 'rejected')) return current.request(false, 'pointer', true)
+          // The page reports its own error. The panel stays open, so a failure does not look like success: OK can be pressed again.
+          if (results.some((result) => result.status === 'rejected')) return okButton?.focus()
         }
         current.request(false, 'pointer', true)
         if (target?.form && !event.defaultPrevented) target.form.requestSubmit(target)
