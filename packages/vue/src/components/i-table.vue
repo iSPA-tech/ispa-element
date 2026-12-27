@@ -87,7 +87,8 @@ type Expandable = {
 
 const props = defineProps({
   columns: { type: Array as PropType<TableColumn[]>, default: () => [] },
-  dataSource: { type: Array as PropType<Row[]>, default: () => [] },
+  /** The records. Any object type: a row typed with an `interface` has no index signature and is taken too. */
+  dataSource: { type: Array as PropType<readonly object[]>, default: () => [] },
   /** The field that identifies a record, or a function of the record and its index. */
   rowKey: { type: [String, Function] as PropType<string | ((record: Row, index: number) => Key)>, default: 'key' },
   /** The pagination object, or `false` for none. Left out, ten records a page. */
@@ -181,11 +182,12 @@ const sortedColumn = computed(() => leafColumns.value.find((c) => sortKeyOf(c) =
 
 // ---------------------------------------------------------------- data, tree rows and pages
 const childrenName = computed(() => props.expandable?.childrenColumnName ?? 'children')
+const source = computed(() => props.dataSource as Row[])
 const sortedData = computed(() => {
   const column = sortedColumn.value
   // `sorter: true` sorts on the server: the records stay in the order given.
   const compare = typeof column?.sorter === 'function' ? column.sorter : undefined
-  return sortRecords(props.dataSource, compare, sortState.value.order)
+  return sortRecords(source.value, compare, sortState.value.order)
 })
 
 const innerPage = ref<number>((props.pagination && props.pagination.defaultCurrent) || 1)
@@ -217,7 +219,7 @@ const childrenOf = (record: Row): Row[] => {
   const children = record[childrenName.value]
   return Array.isArray(children) ? (children as Row[]) : []
 }
-const isTree = computed(() => props.dataSource.some((record) => childrenOf(record).length > 0))
+const isTree = computed(() => source.value.some((record) => childrenOf(record).length > 0))
 
 // ---------------------------------------------------------------- expansion
 const expandedRender = computed(() => (slots.expandedRowRender ? 'slot' : props.expandable?.expandedRowRender ? 'prop' : undefined))
@@ -232,7 +234,7 @@ const allKeys = (records: Row[], out: Key[] = [], parent?: Key): Key[] => {
 const innerExpanded = ref<Key[]>(
   props.expandable?.defaultExpandedRowKeys ??
     props.defaultExpandedRowKeys ??
-    (props.defaultExpandAllRows || props.expandable?.defaultExpandAllRows ? allKeys(props.dataSource) : []),
+    (props.defaultExpandAllRows || props.expandable?.defaultExpandAllRows ? allKeys(source.value) : []),
 )
 const expandedKeys = computed<Key[]>(() => props.expandedRowKeys ?? props.expandable?.expandedRowKeys ?? innerExpanded.value)
 const canExpand = (record: Row) => {
