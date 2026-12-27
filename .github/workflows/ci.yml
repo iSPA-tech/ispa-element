@@ -21,6 +21,8 @@ jobs:
       - run: pnpm lint
       # The tokens and texts of the Flutter and the React Native package come from this repository.
       - run: node scripts/native.mjs --check
+      # The stored registry of packages/contracts follows the contracts and the adapters.
+      - run: pnpm registry:check
       # The browsers of Playwright, by the version in the lockfile. The install below still runs: it adds the system packages.
       - uses: actions/cache@v4
         with:
@@ -65,8 +67,16 @@ jobs:
         run: |
           cp -R packages/gate/output/results packages/gate/output/first-failure
           pnpm --filter @ispa-tech/element-gate gate --last-failed
-      # PLACEHOLDER (added by the coordinator): the stacked-modal gate goes here, with its own id and upload of its failures.
-      # PLACEHOLDER (added by the coordinator): the registry drift check goes here (`pnpm registry:check`).
+      - run: pnpm gate:stacked-modal
+        id: stacked-modal
+      - name: Run the failed stacked-modal cases again (report only)
+        if: failure() && steps.stacked-modal.outcome == 'failure'
+        continue-on-error: true
+        env:
+          GATE_ADAPTER: stacked-modal
+        run: |
+          cp -R packages/gate/output/results packages/gate/output/first-failure
+          pnpm --filter @ispa-tech/element-gate gate --last-failed
       # Traces and screenshots of failed cases, of whichever gate stopped the job.
       - uses: actions/upload-artifact@v4
         if: failure()
