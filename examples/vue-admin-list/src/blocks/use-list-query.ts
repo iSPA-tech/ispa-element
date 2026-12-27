@@ -1,4 +1,5 @@
 import { computed, onScopeDispose, readonly, ref, shallowRef, watch } from 'vue'
+import { historySource, type UrlSource } from './url-source'
 
 /** The query of a list: a page number and any filters. */
 export type PagedQuery = { page: number }
@@ -8,7 +9,7 @@ export type PagedQuery = { page: number }
  * A change made by the person adds a history entry. Loading the screen and correcting a page replace the entry,
  * and an entry restored by Back or Forward is only read.
  *
- * It writes to `history` directly. A screen with a router must write through the router instead.
+ * Without a `source` it uses the History API. A screen with a router gives a source that goes through the router.
  */
 export function useUrlQuery<Q extends PagedQuery>(options: {
   /** Reads a query from a search string such as `?q=a&page=2`. */
@@ -17,22 +18,20 @@ export function useUrlQuery<Q extends PagedQuery>(options: {
   write: (search: string, query: Q) => string
   /** The filters with nothing chosen. */
   cleared: Omit<Q, 'page'>
+  source?: UrlSource
 }) {
-  const query = shallowRef<Q>(options.read(location.search))
-  const address = (next: Q) => `${location.pathname}${options.write(location.search, next)}${location.hash}`
-  const replace = (next: Q) => history.replaceState(history.state, '', address(next))
-  replace(query.value)
+  const { read, write, cleared, source = historySource } = options
+  const query = shallowRef<Q>(read(source.read()))
+  source.write(write(source.read(), query.value), 'replace')
 
   function change(next: Q, replacing = false) {
-    const changed = address(next) !== `${location.pathname}${location.search}${location.hash}`
+    const search = write(source.read(), next)
     query.value = next
-    if (replacing) replace(next)
-    else if (changed) history.pushState(null, '', address(next))
+    if (replacing) source.write(search, 'replace')
+    else if (search !== source.read()) source.write(search, 'push')
   }
 
-  const restore = () => (query.value = options.read(location.search))
-  window.addEventListener('popstate', restore)
-  onScopeDispose(() => window.removeEventListener('popstate', restore))
+  onScopeDispose(source.subscribe(() => (query.value = read(source.read()))))
 
   /** New filters start at page 1. Use `replace` for filters that apply while the person types. */
   const apply = (filters: Omit<Q, 'page'>, how?: { replace?: boolean }) => change({ ...filters, page: 1 } as Q, how?.replace)
@@ -40,7 +39,7 @@ export function useUrlQuery<Q extends PagedQuery>(options: {
   return {
     query,
     apply,
-    clear: () => apply(options.cleared),
+    clear: () => apply(cleared),
     setPage: (page: number) => change({ ...query.value, page }),
     /** The page in the address does not exist: go to another one without a history entry. */
     correctPage: (page: number) => change({ ...query.value, page }, true),
