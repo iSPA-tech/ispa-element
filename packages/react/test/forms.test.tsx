@@ -104,6 +104,19 @@ describe('the native controls', () => {
 })
 
 describe('ISelect', () => {
+  // The look comes from the style sheet: each rule of the recipe for a disabled field is asked whether it reaches this field.
+  it.each([{}, { multiple: true as const, defaultValue: ['apple'] }, { showSearch: true }])('looks disabled as the Vue select does (%o)', (props) => {
+    const look = (disabled: boolean) => {
+      cleanup()
+      const { container } = render(<ISelect {...(props as object)} aria-label="Fruit" options={FRUIT} disabled={disabled} />)
+      expect((screen.getByRole('combobox') as HTMLInputElement).disabled).toBe(disabled)
+      const field = container.querySelector('[data-part="field"]')!
+      return selectRecipe.states!.filter((state) => state.part === 'field' && field.matches(state.selector)).flatMap((state) => state.styles['']!.split(' '))
+    }
+    expect(look(true)).toEqual(expect.arrayContaining(FIELD_DISABLED.split(' ').filter((name) => !name.startsWith('hover:'))))
+    expect(look(false)).toEqual([])
+  })
+
   it('chooses with the keys and keeps Escape to itself while open', () => {
     const onChange = vi.fn()
     const outside = vi.fn()
