@@ -28,6 +28,7 @@ With Alpine as a static script, load the IIFE file first; it registers itself wh
 | `x-ispa-reveal` | directive | Sets `data-reveal="pending"` on an element below the fold, then `data-revealed` when it scrolls into view. Style the waiting state with `not-print:data-[reveal=pending]:` utilities, so a printed page never has a hidden section. |
 | `x-ispa-count` | directive | Formats a number for `<html lang>`, counts to a new value, and counts up from zero when it first scrolls into view. `.odometer` rolls digit columns. |
 | `ispaSegmented`, `ispaSwitch`, `ispaAlert`, `ispaToast`, `ispaPricingToggle` | data | Behavior of the Blade components with the same names. |
+| `ispaDialog` | data | Behavior of the Blade modal and drawer. A listener of `ispa-ok` can call `$event.detail.wait(promise)`: OK is busy and the person cannot close the dialog until the promise settles; the dialog closes when it fulfils and stays open when it rejects. |
 | `$ispaToast` | magic | `$ispaToast.success('Saved')`. In scripts, import `toast`, or use `window.IspaElement.toast` with the IIFE file. |
 
 Every page is readable and usable before Alpine starts: markup is rendered in its final state, an element already on screen is never hidden, and under reduced motion nothing moves.

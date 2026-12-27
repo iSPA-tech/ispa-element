@@ -55,6 +55,7 @@ Every element component except `chart` (run `php bin/check-parity.php` to list e
 - Extra attributes (`class`, `wire:*`, `x-*`, `data-*`) merge onto the root element.
 - Every component renders its final state on the server. A page is readable and usable before Alpine starts.
 - `segmented`, `switch` and a dismissible `alert` bind their value with `x-model` on the tag and dispatch `change` (or `close`).
+- OK of a `modal` closes it at once. To save first, hand over the promise: `x-on:ispa-ok="$event.detail.wait(save())"`. OK is busy and the person cannot close the dialog until the promise settles; it closes when the promise fulfils and stays open when it rejects. With `ok-form` the form is sent when the promise fulfils.
 - Put one `<x-ispa::toast />` in the layout; raise a message with `$ispaToast.success('Saved')`.
 - With `x-model` on a component (they declare `x-modelable`), do not give the page variable the same name as the component's own property on the same element (`open` on dropdown, popover, popconfirm and tooltip; `value` on the form controls): the expression would bind the component to itself. Use `isOpen`, `selected`, and so on.
 - There is no router: `to` (a string) and `href` on `button` and `stat-tile` make a plain link.

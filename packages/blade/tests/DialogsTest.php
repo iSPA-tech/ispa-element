@@ -113,6 +113,30 @@ class DialogsTest extends TestCase
         $this->assertNotSame('', $dialog->getAttribute('x-on:ispa-dialog-close.window'));
     }
 
+    public function test_modal_busy_state(): void
+    {
+        $part = fn (string $html, string $name): \DOMElement => $this->dom($html)->query('//*[@data-part="'.$name.'"]')->item(0);
+
+        // Idle: everything can be pressed, and the script shows the spinner of OK while a promise given to `wait` is pending.
+        $idle = $this->render('<x-ispa::modal title="T">x</x-ispa::modal>');
+        foreach (['cancel', 'close'] as $name) {
+            $this->assertFalse($part($idle, $name)->hasAttribute('disabled'));
+            $this->assertSame('waiting', $part($idle, $name)->getAttribute('x-bind:disabled'));
+        }
+        $this->assertFalse($part($idle, 'ok')->hasAttribute('aria-busy'));
+        $this->assertTrue($part($idle, 'spinner')->hasAttribute('hidden'));
+        $this->assertSame('!waiting', $part($idle, 'spinner')->getAttribute('x-bind:hidden'));
+
+        // Rendered as loading: one spinner, and Cancel and the close button are disabled, with and without the script.
+        $busy = $this->render('<x-ispa::modal title="T" confirm-loading>x</x-ispa::modal>');
+        foreach (['cancel', 'close'] as $name) {
+            $this->assertTrue($part($busy, $name)->hasAttribute('disabled'));
+            $this->assertSame('true', $part($busy, $name)->getAttribute('x-bind:disabled'));
+        }
+        $this->assertSame('true', $part($busy, 'ok')->getAttribute('aria-busy'));
+        $this->assertSame(1, substr_count($busy, 'animate-spin'));
+    }
+
     public function test_two_instances_have_distinct_ids(): void
     {
         $dom = $this->dom($this->render('<x-ispa::modal title="One">a</x-ispa::modal><x-ispa::modal title="Two">b</x-ispa::modal><x-ispa::drawer title="Three">c</x-ispa::drawer>'));
