@@ -20,6 +20,19 @@ describe('validateValue', () => {
     expect(await errors('x', { validator: (_rule, _value, callback) => void setTimeout(() => callback('Later'), 5) })).toEqual(['Later'])
   })
 
+  it('a rule that only says required accepts a value of any type, with a label as without one', async () => {
+    const label = { label: 'Discount' }
+    for (const value of [10, 0, true, false, ['a'], new Date(0), { a: 1 }, 'x']) {
+      expect(await errors(value, { required: true }, label)).toEqual([])
+      expect(await errors(value, { required: true, message: 'Enter a discount' }, label)).toEqual([])
+      expect(await errors(value, { required: true })).toEqual([])
+    }
+    for (const value of [undefined, null, '', []]) {
+      expect(await errors(value, { required: true }, label)).toEqual(['Please enter Discount'])
+      expect(await errors(value, { required: true, message: 'Enter a discount' }, label)).toEqual(['Enter a discount'])
+    }
+  })
+
   it('built-in messages name the field by its label, and say "field" without one', async () => {
     const label = { label: 'Phone' }
     expect(await errors('ab', { min: 3 }, label)).toEqual(['Phone must be at least 3 characters'])
