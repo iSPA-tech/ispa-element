@@ -56,6 +56,17 @@ class ISpin extends StatelessWidget {
       ),
     );
     if (child == null) return spinning ? ring : const SizedBox.shrink();
+    // The ring alone can be told from the content by its movement and colour. A text over a text cannot, so it brings its own ground.
+    final over = shown == null
+        ? ring
+        : DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.surface,
+              borderRadius: BorderRadius.circular(theme.radius),
+              border: Border.all(color: colors.border),
+            ),
+            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12), child: ring),
+          );
     return Stack(
       alignment: Alignment.center,
       fit: StackFit.passthrough,
@@ -76,7 +87,7 @@ class ISpin extends StatelessWidget {
             ),
           ),
         ),
-        if (spinning) Center(widthFactor: 1, heightFactor: 1, child: ring),
+        if (spinning) Center(widthFactor: 1, heightFactor: 1, child: over),
       ],
     );
   }
