@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import type { Name, StackWindow } from '../../../apps/docs/src/behaviour/dialog-stack.ts'
 
-// Three dialogs on top of each other, closed in every order: where the focus is after each. Only a real browser has the top layer and the inert
-// page. The pages are apps/docs/src/behaviour/dialog-stack* and packages/astro/test/behaviour/src/pages/dialog-stack.astro. It runs with
+// Three dialogs on top of each other, closed in every order, and dialogs and action bars whose opener is not there to take the focus: where the
+// focus is after each. Only a real browser has the top layer and the inert page. The pages are apps/docs/src/behaviour/dialog-stack* and packages/astro/test/behaviour/src/pages/dialog-stack.astro. It runs with
 // `gate:stacked-modal`.
 
 const pages: Record<string, string> = {
@@ -91,3 +91,123 @@ for (const adapter of Object.keys(pages))
       })
     }
   })
+
+const blur = (page: Page) => page.evaluate(() => (document.activeElement as HTMLElement).blur())
+type How = 'disabled' | 'hidden' | 'removed'
+/** The button is disabled, not shown any more, or taken off the page, without the component knowing. `undo` brings it back. */
+async function take(page: Page, name: string, how: How, undo = false) {
+  await page.evaluate(
+    ([name, how, undo]) => {
+      const el = [...document.querySelectorAll('button')].find((el) => el.textContent!.trim() === name)!
+      if (how === 'disabled') el.disabled = !undo
+      else if (how === 'hidden') el.style.display = undo ? '' : 'none'
+      else el.remove()
+    },
+    [name, how, undo] as const,
+  )
+  await settle(page)
+}
+
+for (const adapter of Object.keys(pages)) {
+  test.describe(`${adapter}: a dialog that has no opener of its own, or lost it`, () => {
+    test(`${adapter} B opened by code with the focus nowhere; A closes, then B: the focus is on the button of the page`, async ({ page }) => {
+      await open(page, adapter, 'a')
+      await blur(page)
+      await run(page, ['show', 'b'])
+      await run(page, ['shut', 'a'])
+      await run(page, ['shut', 'b'])
+      expect(await focused(page)).toBe('Open A')
+    })
+
+    test(`${adapter} B opened by code with the focus nowhere; both close at once: the focus is on the button of the page`, async ({ page }) => {
+      await open(page, adapter, 'a')
+      await blur(page)
+      await run(page, ['show', 'b'])
+      await run(page, ['shut', 'a', 'b'])
+      expect(await focused(page)).toBe('Open A')
+    })
+
+    test(`${adapter} B opened by code with the focus nowhere; B closes, then A: the focus is in A, then on the button of the page`, async ({ page }) => {
+      await open(page, adapter, 'a')
+      await blur(page)
+      await run(page, ['show', 'b'])
+      await run(page, ['shut', 'b'])
+      expect(await focused(page)).toBe('in Dialog A')
+      await run(page, ['shut', 'a'])
+      expect(await focused(page)).toBe('Open A')
+    })
+
+    test(`${adapter} the button in A that opened B is gone; A closes, then B: the focus is on the button of the page`, async ({ page }) => {
+      await open(page, adapter, 'a', 'b')
+      await take(page, 'Open B', 'removed')
+      await run(page, ['shut', 'a'])
+      await run(page, ['shut', 'b'])
+      expect(await focused(page)).toBe('Open A')
+    })
+
+    for (const start of ['in A', 'nowhere'])
+      test(`${adapter} B opens and A closes in one task, with the focus ${start}; then B closes: the focus is on the button of the page`, async ({ page }) => {
+        await open(page, adapter, 'a')
+        if (start === 'nowhere') await blur(page)
+        await run(page, ['show', 'b'], ['shut', 'a'])
+        await run(page, ['shut', 'b'])
+        expect(await focused(page)).toBe('Open A')
+      })
+
+    test(`${adapter} the button of the page is loading as A and B close: the focus waits beside it, not elsewhere on the page`, async ({ page }) => {
+      await open(page, adapter, 'a', 'b')
+      await take(page, 'Open A', 'disabled')
+      await run(page, ['shut', 'a', 'b'])
+      expect(await focused(page)).toBe('Area')
+      await take(page, 'Open A', 'disabled', true)
+      expect(await focused(page)).toBe('Open A')
+    })
+
+    test(`${adapter} the button of the page is hidden as A closes: the focus waits beside it, and is on it when it shows again`, async ({ page }) => {
+      await open(page, adapter, 'a')
+      await take(page, 'Open A', 'hidden')
+      await run(page, ['shut', 'a'])
+      expect(await focused(page)).toBe('Area')
+      await take(page, 'Open A', 'hidden', true)
+      expect(await focused(page)).toBe('Open A')
+    })
+  })
+
+  // Plain HTML and Astro have no action bar that closes.
+  if (adapter === 'html' || adapter === 'astro') continue
+  test.describe(`${adapter}: an action bar whose button closes it`, () => {
+    async function openBar(page: Page) {
+      await open(page, adapter)
+      await button(page, 'Open A').focus()
+      await run(page, ['bar', true])
+      await button(page, 'Discard').focus()
+    }
+
+    test(`${adapter} action bar: the focus goes back to where it came from`, async ({ page }) => {
+      await openBar(page)
+      await page.keyboard.press('Enter')
+      await settle(page)
+      expect(await focused(page)).toBe('Open A')
+      expect(await page.locator('main [tabindex="-1"]:not(dialog *)').count()).toBe(0)
+    })
+
+    for (const how of ['disabled', 'hidden'] as const)
+      test(`${adapter} action bar: that control is ${how}, so the focus waits beside it, and is on it when it is back`, async ({ page }) => {
+        await openBar(page)
+        await take(page, 'Open A', how)
+        await page.keyboard.press('Enter')
+        await settle(page)
+        expect(await focused(page)).toBe('Area')
+        await take(page, 'Open A', how, true)
+        expect(await focused(page)).toBe('Open A')
+      })
+
+    test(`${adapter} action bar: that control is gone, so the focus is on the main part of the page`, async ({ page }) => {
+      await openBar(page)
+      await take(page, 'Open A', 'removed')
+      await page.keyboard.press('Enter')
+      await settle(page)
+      expect(await focused(page)).toBe('main')
+    })
+  })
+}

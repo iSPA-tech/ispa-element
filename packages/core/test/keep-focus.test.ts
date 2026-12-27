@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { keepFocus, ownPanel } from '../src/keep-focus.ts'
+import { releaseFocus } from '../src/scroll.ts'
 
 // jsdom has no top layer and no inert page: what a browser refuses is in packages/gate/src/stacked-modal.spec.ts.
 afterEach(() => void (document.body.innerHTML = ''))
@@ -243,5 +244,126 @@ describe('keepFocus under a dialog that stays open', () => {
     const [first, second] = [keepFocus(get('a')), keepFocus(get('a'))]
     first()
     expect(() => second()).not.toThrow()
+  })
+})
+
+describe('keepFocus for a dialog that has no opener of its own, or lost it', () => {
+  it('opened by code with the focus nowhere: the opener of the dialog under it gets the focus', () => {
+    const { get, open } = page()
+    get('page').focus()
+    const closeA = open('a', 'in-a')
+    get('in-a').blur()
+    const closeB = open('b', 'in-b')
+    closeA()
+    closeB()
+    expect(focused()).toBe('page')
+  })
+
+  it('its opener was taken out of the dialog under it: the opener of that one gets the focus', () => {
+    const { get, open } = page()
+    get('page').focus()
+    const closeA = open('a', 'in-a')
+    const closeB = open('b', 'in-b')
+    get('in-a').remove()
+    closeA()
+    closeB()
+    expect(focused()).toBe('page')
+  })
+
+  it('the dialog under it closed a moment before this one was seen to open', () => {
+    const { get, open } = page()
+    get('page').focus()
+    const closeA = open('a', 'in-a')
+    const opener = get('in-a')
+    closeA()
+    const closeB = keepFocus(get('b'), opener)
+    get('b').setAttribute('open', '')
+    get('in-b').focus()
+    get('b').removeAttribute('open')
+    closeB()
+    expect(focused()).toBe('page')
+  })
+
+  it('a dialog that closed a while ago has no say any more', async () => {
+    const { get, open } = page()
+    get('page').focus()
+    open('a', 'in-a')()
+    await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)))
+    get('page').blur()
+    open('b', 'in-b')()
+    expect(focused()).not.toBe('page')
+  })
+
+  it('waits beside the opener of the page, not beside a dialog that has closed', () => {
+    document.body.innerHTML = '<main><section id="area"><button id="page"></button></section><dialog id="a"><button id="in-a"></button></dialog><dialog id="b"><button id="in-b"></button></dialog></main>'
+    const get = (id: string) => document.getElementById(id) as HTMLButtonElement
+    get('page').focus()
+    const closers = [['a', 'in-a'], ['b', 'in-b']].map(([id, first]) => {
+      const giveBack = keepFocus(get(id!))
+      get(id!).setAttribute('open', '')
+      get(first!).focus()
+      return () => (get(id!).removeAttribute('open'), giveBack())
+    })
+    get('page').disabled = true
+    for (const close of closers) close()
+    expect(focused()).toBe('area')
+  })
+})
+
+describe('releaseFocus', () => {
+  const frame = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)))
+  function bar() {
+    document.body.innerHTML = '<main id="main"><section id="area"><button id="page"></button></section><div id="bar"><button id="in-bar"></button></div></main>'
+    const get = (id: string) => document.getElementById(id) as HTMLButtonElement
+    get('in-bar').focus()
+    return { get, close: () => (releaseFocus(get('bar'), get('page') ?? gone), void (get('bar').hidden = true)), page: get('page') }
+  }
+  let gone: HTMLElement | null = null
+
+  it('gives the focus back to where it came from', () => {
+    const { close } = bar()
+    close()
+    expect(focused()).toBe('page')
+  })
+
+  it('that control is disabled: the focus waits beside it, and is on it when it is back', async () => {
+    const { get, close } = bar()
+    get('page').disabled = true
+    close()
+    await frame()
+    expect(focused()).toBe('area')
+    get('page').disabled = false
+    await frame()
+    expect(focused()).toBe('page')
+    expect(get('area').hasAttribute('tabindex')).toBe(false)
+  })
+
+  it('that control is disabled in the same update, a moment later: the same', async () => {
+    const { get, close } = bar()
+    close()
+    get('page').disabled = true
+    await frame()
+    expect(focused()).toBe('area')
+  })
+
+  it('that control was in a menu that has closed: the focus goes to the button of the menu', () => {
+    const { get, close } = bar()
+    gone = document.createElement('button')
+    const panel = document.createElement('div')
+    panel.append(gone)
+    ownPanel(panel, get('page'))
+    get('page').id = 'trigger'
+    close()
+    expect(focused()).toBe('trigger')
+    gone = null
+  })
+
+  it('that control is gone: the main part of the page takes the focus', () => {
+    const { close, page } = bar()
+    gone = page
+    page.remove()
+    close()
+    expect(focused()).toBe('main')
+    gone = null
   })
 })
