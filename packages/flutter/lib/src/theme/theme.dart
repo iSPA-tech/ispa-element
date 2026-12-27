@@ -123,6 +123,10 @@ class IspaThemeData {
     BoxShadow(color: Color(isDark ? 0x4D000000 : 0x140F172A), blurRadius: 8, offset: const Offset(0, 4)),
   ];
 
+  /// What stands above a sunken track, such as the chosen segment. In the dark a little of the text colour lifts it; the colour of the edges
+  /// would not do, because an app may have light ones, on which the text cannot be read.
+  Color get raised => isDark ? Color.alphaBlend(colors.ink.withValues(alpha: 0.18), colors.surface) : colors.surface;
+
   /// The dark area behind a dialog or a sheet.
   Color get scrim => const Color(0x73000000);
 

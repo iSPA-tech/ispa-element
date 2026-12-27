@@ -530,6 +530,28 @@ void main() {
     });
   });
 
+  testWidgets('the chosen segment is readable on a dark theme whose edges are light', (tester) async {
+    final colors = IspaColors.dark.copyWith(borderStrong: const Color(0xFF9AAF9F));
+    await pumpIspa(
+      tester,
+      IspaTheme(
+        brightness: Brightness.dark,
+        dark: IspaThemeData.dark().copyWith(colors: colors),
+        child: ISegmented<String>(
+          options: const [
+            ISegmentedOption(value: 'd', label: 'Day'),
+            ISegmentedOption(value: 'w', label: 'Week'),
+          ],
+          value: 'd',
+          onChanged: (_) {},
+        ),
+      ),
+      dark: true,
+    );
+    final fill = tester.widget<DecoratedBox>(find.descendant(of: find.byType(FractionallySizedBox), matching: find.byType(DecoratedBox)));
+    expect(ispaContrast(colors.ink, (fill.decoration as BoxDecoration).color!), greaterThan(4.5));
+  });
+
   group('chip group', () {
     const options = [
       IChipOption(value: 1, label: 'Coffee', count: 12),

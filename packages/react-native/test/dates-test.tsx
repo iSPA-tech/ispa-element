@@ -135,6 +135,21 @@ describe('ITimePicker', () => {
     expect(screen.getByRole('button', { name: 'Opens' })).toHaveAccessibilityValue({ text: '10:25 AM' })
   })
 
+  it('keeps the other column when two come to rest before the next render', async () => {
+    const change = jest.fn()
+    await show(<ITimePicker label="Opens" format="HH:mm" defaultValue={new Date(2026, 11, 1, 9, 0)} onChange={change} />)
+    await press('Opens')
+    // A row is 64 high with the font scale of 2 that the test environment reports.
+    const rest = (name: string, row: number) =>
+      screen.getByTestId(`ispa-wheel-${name}`, { includeHiddenElements: true }).props.onMomentumScrollEnd({ nativeEvent: { contentOffset: { x: 0, y: row * 64 } } })
+    await act(async () => {
+      rest('Hour', 11)
+      rest('Minute', 25)
+    })
+    await press('OK')
+    expect(change).toHaveBeenLastCalledWith(new Date(2026, 11, 1, 11, 25))
+  })
+
   it('reports a column only when it has come to rest', async () => {
     const change = jest.fn()
     await show(<ITimePicker label="Opens" format="HH:mm" defaultValue={new Date(2026, 11, 1, 9, 0)} onChange={change} />)

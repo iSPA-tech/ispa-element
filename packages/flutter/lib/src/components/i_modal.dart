@@ -294,6 +294,7 @@ class _IModalState extends State<IModal> {
                 spacing: 8,
                 children: [
                   IButton(
+                    autofocus: widget._question && expected.isEmpty && widget.okType == IModalOkType.danger,
                     onPressed: widget._question && _busy ? null : _cancel,
                     child: Text(widget.cancelText ?? texts('ispa.modal.cancel', 'Cancel')),
                   ),
@@ -305,7 +306,7 @@ class _IModalState extends State<IModal> {
                       IModalOkType.neutral => IButtonVariant.neutral,
                     },
                     danger: widget.okType == IModalOkType.danger && !widget._question,
-                    autofocus: widget._question && expected.isEmpty,
+                    autofocus: widget._question && expected.isEmpty && widget.okType != IModalOkType.danger,
                     loading: _busy,
                     onPressed: _enabled ? _ok : null,
                     child: Text(widget.okText ?? texts('ispa.modal.ok', 'OK')),

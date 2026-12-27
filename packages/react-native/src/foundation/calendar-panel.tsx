@@ -457,6 +457,13 @@ export function TimeWheels({ value, onChange, rows = 5, ...spec }: TimeWheelsPro
   const { fontScale } = useWindowDimensions()
   const extent = Math.round(Math.max(44, 32 * fontScale))
   const shown = fontScale > 1.4 ? Math.min(rows, 3) : rows
+  // Two columns can come to rest before the next render. Each changes its own part of this and leaves the part of the other.
+  const latest = useRef(value)
+  useEffect(() => void (latest.current = value), [value])
+  const turned = (name: TimeColumn['name'], i: number) => {
+    latest.current = timeColumns(spec, latest.current).find((column) => column.name === name)!.at(i)
+    onChange(latest.current)
+  }
   const labels = {
     hour: t('ispa.timepicker.hour', 'Hour'),
     minute: t('ispa.timepicker.minute', 'Minute'),
@@ -469,7 +476,7 @@ export function TimeWheels({ value, onChange, rows = 5, ...spec }: TimeWheelsPro
       {/* A clock reads from left to right in every language. */}
       <View style={{ flexDirection: 'row', direction: 'ltr' }}>
         {timeColumns(spec, value).map((column) => (
-          <Wheel key={column.name} label={labels[column.name]} options={column.options} index={column.index} extent={extent} rows={shown} onChange={(i) => onChange(column.at(i))} />
+          <Wheel key={column.name} label={labels[column.name]} options={column.options} index={column.index} extent={extent} rows={shown} onChange={(i) => turned(column.name, i)} />
         ))}
       </View>
     </View>

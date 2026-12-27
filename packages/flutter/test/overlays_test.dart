@@ -303,6 +303,27 @@ void main() {
     });
   });
 
+  testWidgets('Enter answers a question with OK, and one that destroys with Cancel', (tester) async {
+    for (final danger in [false, true]) {
+      bool? answer;
+      await pumpIspa(
+        tester,
+        Builder(
+          key: ValueKey(danger),
+          builder: (context) => IButton(
+            onPressed: () async => answer = await IModal.confirm(context, title: 'Go on?', danger: danger),
+            child: const Text('Open'),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(answer, !danger, reason: 'danger: $danger');
+    }
+  });
+
   group('IDrawer', () {
     testWidgets('a sheet drags down to close; from the side it has a close button and gives a result', (tester) async {
       Object? answer = 'none';
@@ -903,6 +924,11 @@ void main() {
       final said = tester.takeAnnouncements();
       final heard = [for (final a in said) (a.message, a.assertiveness)];
       expect(heard, [('No connection', Assertiveness.assertive), ('Back online', Assertiveness.polite)]);
+
+      toast.info('Turn on the location', key: 'location', duration: 0);
+      toast.info('Turn on the location', key: 'location', duration: 0);
+      await tester.pumpAndSettle();
+      expect(tester.takeAnnouncements(), hasLength(2), reason: 'the same message again is news again');
       toast.close();
       await tester.pumpAndSettle();
     });

@@ -2,6 +2,7 @@ import 'package:ispa_element/src/components/i_date_picker.dart';
 import 'package:ispa_element/src/components/i_range_picker.dart';
 import 'package:ispa_element/src/components/i_time_picker.dart';
 import 'package:ispa_element/src/components/i_time_range_picker.dart';
+import 'package:ispa_element/src/foundation/calendar_panel.dart';
 
 import 'harness.dart';
 
@@ -305,6 +306,37 @@ void main() {
       await _open(tester, find.byType(ITimePicker));
       expect(tester.takeException(), isNull);
       semantics.dispose();
+    });
+  });
+
+  group('TimeWheels', () {
+    testWidgets('two wheels that turn before the next frame both keep their place', (tester) async {
+      var time = const ITime(7, 30);
+      await pumpIspa(
+        tester,
+        StatefulBuilder(
+          builder: (context, setState) => TimeWheels(
+            spec: const TimeSpec(format: 'HH:mm'),
+            value: time,
+            onChanged: (value) => setState(() => time = value),
+          ),
+        ),
+      );
+      final wheels = find.byType(ListWheelScrollView);
+      final hour = await tester.startGesture(tester.getCenter(wheels.first));
+      final minute = await tester.startGesture(tester.getCenter(wheels.last));
+      for (var i = 0; i < 5; i++) {
+        await hour.moveBy(const Offset(0, -20));
+        await minute.moveBy(const Offset(0, -20));
+      }
+      await tester.pump();
+      final both = time;
+      expect(both.hour, greaterThan(7));
+      expect(both.minute, greaterThan(30));
+      await hour.up();
+      await minute.up();
+      await tester.pumpAndSettle();
+      expect((time.hour, time.minute), (both.hour, both.minute));
     });
   });
 

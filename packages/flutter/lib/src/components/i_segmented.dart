@@ -184,7 +184,7 @@ class _ISegmentedState<T> extends State<ISegmented<T>> {
                         heightFactor: 1,
                         child: DecoratedBox(
                           decoration: BoxDecoration(
-                            color: theme.isDark ? colors.borderStrong : colors.surface,
+                            color: theme.raised,
                             borderRadius: BorderRadius.circular(theme.radius - 1),
                             boxShadow: const [BoxShadow(color: Color(0x1F000000), blurRadius: 3, offset: Offset(0, 1))],
                           ),

@@ -13,6 +13,11 @@
 - `IRatingSummary` says "1 star" and "1 review" in English.
 - `IspaThemeData.textScale` makes the texts of all components larger or smaller, and `IspaTheme.textScalerOf` gives a component of your own the same size.
 - The scrolling row of `IChipGroup` (`wrap: false`) brings the chosen value into view, and `clipBehavior` lets it go on to the edge of the screen.
+- `ITimePicker` and the other time wheels: turning two wheels at once no longer sets one of them back.
+- `IModal.confirm` with `danger`: the keyboard focus starts on Cancel, as the contract says, so Enter no longer deletes.
+- `ISegmented`: the chosen option stays readable on a dark theme with light edges.
+- `IInput` and `ITextarea`: a placeholder that repeats the name of the field is not read a second time.
+- `IToast`: the same message shown again under the same key is read again.
 
 ## 2026.12.18
 

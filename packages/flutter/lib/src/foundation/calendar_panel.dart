@@ -662,7 +662,7 @@ class TimeSpec {
 }
 
 /// Wheels for the hour, the minute, the second and AM or PM, with a band over the chosen row.
-class TimeWheels extends StatelessWidget {
+class TimeWheels extends StatefulWidget {
   const TimeWheels({super.key, required this.spec, required this.value, required this.onChanged, this.rows = 5});
 
   final TimeSpec spec;
@@ -673,12 +673,31 @@ class TimeWheels extends StatelessWidget {
   final int rows;
 
   @override
+  State<TimeWheels> createState() => _TimeWheelsState();
+}
+
+class _TimeWheelsState extends State<TimeWheels> {
+  // Two wheels can turn before the next build. Each changes its own part of this and leaves the part of the other.
+  late ITime _latest = widget.value;
+
+  @override
+  void didUpdateWidget(TimeWheels old) {
+    super.didUpdateWidget(old);
+    _latest = widget.value;
+  }
+
+  void _turned(String name, int i) {
+    _latest = widget.spec._wheels(_latest).firstWhere((wheel) => wheel.name == name).at(i);
+    widget.onChanged(_latest);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = IspaTheme.of(context);
     final texts = IspaTheme.textsOf(context);
     final scaler = IspaTheme.textScalerOf(context);
     final extent = math.max(44.0, scaler.scale(20) * 1.6);
-    final wheels = spec._wheels(value);
+    final wheels = widget.spec._wheels(widget.value);
     final labels = {
       'hour': texts('ispa.timepicker.hour', 'Hour'),
       'minute': texts('ispa.timepicker.minute', 'Minute'),
@@ -689,7 +708,7 @@ class TimeWheels extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.ltr,
       child: SizedBox(
-        height: extent * (scaler.scale(1) > 1.4 ? math.min(rows, 3) : rows),
+        height: extent * (scaler.scale(1) > 1.4 ? math.min(widget.rows, 3) : widget.rows),
         child: Stack(
           children: [
             Center(
@@ -709,7 +728,7 @@ class TimeWheels extends StatelessWidget {
                       options: wheel.options,
                       index: wheel.index,
                       extent: extent,
-                      onChanged: (i) => onChanged(wheel.at(i)),
+                      onChanged: (i) => _turned(wheel.name, i),
                     ),
                   ),
               ],
