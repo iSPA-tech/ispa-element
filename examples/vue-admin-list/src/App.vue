@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { message } from '@ispa-tech/element-vue'
+import { IButton, ISelect, IToast, message } from '@ispa-tech/element-vue'
 import { computed, ref, shallowRef, watch } from 'vue'
 import EditForm from './blocks/EditForm.vue'
 import FilterBar from './blocks/FilterBar.vue'

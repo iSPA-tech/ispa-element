@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { IAlert, IButton, IEmpty, ITable, ITag } from '@ispa-tech/element-vue'
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { EditIcon, ClearIcon, RetryIcon } from '../icons'
 import type { Messages } from '../locales/en'

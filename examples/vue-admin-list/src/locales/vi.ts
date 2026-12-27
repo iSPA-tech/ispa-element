@@ -63,17 +63,4 @@ export const vi: Messages = {
     discard: 'Bỏ thay đổi',
     keep: 'Tiếp tục sửa',
   },
-  library: {
-    'ispa.alert.dismiss': 'Đóng',
-    'ispa.empty.title': 'Chưa có dữ liệu',
-    'ispa.modal.close': 'Đóng',
-    'ispa.pagination.label': 'Phân trang',
-    'ispa.pagination.prev': 'Trang trước',
-    'ispa.pagination.next': 'Trang sau',
-    'ispa.pagination.prev5': 'Lùi 5 trang',
-    'ispa.pagination.next5': 'Tới 5 trang',
-    'ispa.select.empty': 'Không có dữ liệu',
-    'ispa.spin.loading': 'Đang tải',
-    'ispa.toast.dismiss': 'Đóng',
-  },
 }
