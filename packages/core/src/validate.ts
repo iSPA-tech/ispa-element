@@ -154,7 +154,9 @@ function wrapValidator(rule: FormRule, messages: Messages): RuleItem {
 async function runRule(value: unknown, rule: FormRule, messages: Messages, variables: Record<string, string>, label: string | undefined): Promise<string[]> {
   // The built-in messages name the field by its key, so the label is the key. A `fullField` on the rule would name it
   // too, but async-validator then no longer sees a rule that only says `required` and checks the value as a string.
-  const key = label || 'field'
+  // The label is the key async-validator names in its texts. A name every object already has (constructor, toString,
+  // __proto__) cannot be a key of its plain objects, so such a label is named "field" there.
+  const key = label && !(label in {}) ? label : 'field'
   const schema = new Schema({ [key]: wrapValidator(rule, messages) })
   schema.messages(libraryMessages(messages) as never)
   try {
