@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { keepFocus, ownPanel } from '../src/keep-focus.ts'
-import { releaseFocus } from '../src/scroll.ts'
+import { keepFocus, ownPanel, releaseFocus } from '../src/keep-focus.ts'
 
 // jsdom has no top layer and no inert page: what a browser refuses is in packages/gate/src/stacked-modal.spec.ts.
 afterEach(() => void (document.body.innerHTML = ''))

@@ -4,8 +4,16 @@ export type Place = { wanted: HTMLElement[]; around: HTMLElement[] }
 /** The place of `wanted`, as it is now: an element that leaves the page later cannot tell any more where it was. */
 export function placeOf(wanted: HTMLElement[]): Place {
   const around: HTMLElement[] = []
-  for (const el of wanted) for (let at: HTMLElement | null = el; at && at !== document.body; at = at.parentElement) around.push(at)
-  return { wanted, around }
+  // A dialog closes, and what is around it says nothing about where its opener is: the last resort.
+  const outside: HTMLElement[] = []
+  for (const el of wanted) {
+    let list = around
+    for (let at: HTMLElement | null = el; at && at !== document.body; at = at.parentElement) {
+      list.push(at)
+      if (at.matches('dialog')) list = outside
+    }
+  }
+  return { wanted, around: [...around, ...outside] }
 }
 
 /** The browser refuses the focus here, or takes it away in the next frame: gone, disabled, inert, in a closed dialog or not shown. */
@@ -20,9 +28,9 @@ export function focusIsLost(): boolean {
 /**
  * Give the focus to the first of `wanted` that takes it. When none does, because the page has started to load that area, the focus waits on the
  * nearest element around it and goes on to the control as soon as that takes it, unless the person has moved on. A control that is gone for good
- * leaves the focus where it waits, so Tab goes on from there. Framework-free.
+ * leaves the focus where it waits, so Tab goes on from there. `still` does not scroll to the control. Framework-free.
  */
-export function handBack({ wanted, around }: Place): void {
+export function handBack({ wanted, around }: Place, still = false): void {
   let waitingOn: HTMLElement | null = null
   let leave = () => {}
 
@@ -44,7 +52,7 @@ export function handBack({ wanted, around }: Place): void {
   }
   const takes = (el: HTMLElement) => {
     if (refuses(el)) return false
-    el.focus({ preventScroll: waitingOn !== null })
+    el.focus({ preventScroll: still || waitingOn !== null })
     const at = document.activeElement
     // Also when it stays in a dialog that is still open on top: that one hands it back later.
     return at === el || (at !== waitingOn && !focusIsLost())

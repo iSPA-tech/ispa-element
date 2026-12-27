@@ -62,17 +62,7 @@ export function scrollToTop(): void {
   focusMain()
 }
 
-/**
- * Call before `root` is hidden or removed. When it holds the focus, give the focus back to `previous` (where it was
- * before it came in), else to `main`, so a keyboard user is not dropped at the start of the page.
- */
-export function releaseFocus(root: Element, previous?: HTMLElement | null): void {
-  if (!root.contains(document.activeElement)) return
-  if (previous?.isConnected && !root.contains(previous) && previous !== document.body) previous.focus({ preventScroll: true })
-  else focusMain()
-}
-
-function focusMain(): void {
+export function focusMain(): void {
   const scope = document.querySelector('main') ?? document.body
   if (scope.tabIndex < 0) scope.setAttribute('tabindex', '-1')
   // The page as a whole needs no ring; the next Tab shows one on a control.
