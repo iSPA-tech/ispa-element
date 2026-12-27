@@ -1,0 +1,23 @@
+<?php
+
+namespace IspaTech\Element\Blade\Tests;
+
+/** The examples the component registry hands to a reader (tests/examples/<component>.blade.php) are rendered here, as written. */
+class RegistryExamplesTest extends TestCase
+{
+    public function test_every_example_renders(): void
+    {
+        $shows = [
+            'button' => 'Save', 'input' => 'value="Ada"', 'select' => 'Hanoi', 'table' => 'Grace', 'form' => '<form',
+            'form-item' => 'As on the card', 'modal' => 'Rename the tag', 'pagination' => 'aria-current="page"', 'tag' => 'Published',
+        ];
+        $files = array_map(fn (string $file) => basename($file, '.blade.php'), glob(__DIR__.'/examples/*.blade.php'));
+        $this->assertEqualsCanonicalizing(array_keys($shows), $files);
+
+        foreach ($shows as $name => $expected) {
+            $html = $this->render(file_get_contents(__DIR__."/examples/{$name}.blade.php"));
+            $this->assertStringContainsString($expected, $html, $name);
+            $this->assertStringNotContainsString('<x-', $html, "{$name}: a tag was not compiled");
+        }
+    }
+}

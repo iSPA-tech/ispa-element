@@ -1,0 +1,6 @@
+---
+import { ITable } from '@ispa-tech/element-astro'
+const columns = [{ key: 'name', title: 'Name', dataIndex: 'name' }]
+const rows = [{ id: 1, name: 'Ada' }, { id: 2, name: 'Grace' }]
+---
+<ITable columns={columns} dataSource={rows} rowKey="id" />
