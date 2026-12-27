@@ -1,3 +1,4 @@
+import { keepFocus } from '@ispa-tech/element-core'
 import { isTopmost, onEscape, openLayer } from './layers.ts'
 import { bringHostsHome } from './message-host.ts'
 import type { Magics } from './types.ts'
@@ -68,7 +69,7 @@ export function ispaDialog(options: DialogOptions = {}) {
   const keyboard = options.keyboard !== false
   const maskClosable = options.maskClosable !== false
   let dialog: HTMLDialogElement | null = null
-  let returnTo: HTMLElement | null = null
+  let giveBack: ReturnType<typeof keepFocus> | null = null
   let unlock: (() => void) | null = null
   let leaveLayer: (() => void) | null = null
   let stopEscape: (() => void) | null = null
@@ -125,12 +126,14 @@ export function ispaDialog(options: DialogOptions = {}) {
       if (dialog) bringHostsHome(dialog)
       if (dialog?.hasAttribute('open')) dialog.close()
       release()
-      dialog = returnTo = null
+      // A page that has moved the focus itself keeps it.
+      giveBack?.(true)
+      dialog = giveBack = null
     },
 
     show(this: State) {
       if (!dialog || this.isOpen) return
-      returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null
+      giveBack = keepFocus(dialog)
       dialog.showModal()
       leaveLayer = openLayer(dialog)
       // Escape arrives as a keydown first: the layer on top handles it, so a dropdown in a modal closes first.
@@ -149,9 +152,8 @@ export function ispaDialog(options: DialogOptions = {}) {
       endWait?.()
       release()
       if (dialog.hasAttribute('open')) dialog.close()
-      const back = returnTo
-      returnTo = null
-      if (back?.isConnected) back.focus()
+      giveBack?.()
+      giveBack = null
       dialog.dispatchEvent(new CustomEvent('ispa-after-close', { bubbles: true }))
     },
 
