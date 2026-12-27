@@ -1,4 +1,4 @@
-import { formatDate } from '@ispa-tech/element-core'
+import { awaitsOtherEnd, formatDate, secondOfDay as seconds } from '@ispa-tech/element-core'
 import { createShell, pageLocale, readFormatted, timeColumns, type Shell, type TimeColumns } from './picker-shell.ts'
 import type { Magics } from './types.ts'
 
@@ -24,8 +24,6 @@ export type TimePickerOptions = {
 
 type Pair = [Date | null, Date | null]
 type Self = Magics & { model: string | null | Array<string | null> }
-
-const seconds = (d: Date) => d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()
 
 /**
  * `x-data="ispaTimePicker({ range, format, valueFormat, value, ... })"` on the root of the time picker and the time range
@@ -152,15 +150,23 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
       if (date) {
         const next: Pair = [...shown()]
         next[i] = date
-        if (count === 1 || (next[0] && next[1])) {
+        if (count === 1 || (next[0] && next[1] && (options.allowOvernight === true || !awaitsOtherEnd(next, committed, i === 0 ? 0 : 1, seconds)))) {
           commit(next)
-        } else typed = pending = next
+        } else {
+          swapped = false
+          typed = pending = next
+        }
       }
     }
     paint()
   }
   const changedText = (i: number) => shell.inputs[i]!.value.trim() !== show(shown()[i] ?? null)
   const readChanged = () => shell.inputs.forEach((_, i) => changedText(i) && readText(i))
+  /** The focus leaves the control: a pair that waited for its other end is the value now. */
+  const commitTyped = () => {
+    if (typed?.[0] && typed[1]) commit(typed)
+  }
+  const isField = (target: EventTarget | null) => shell.inputs.includes(target as HTMLInputElement)
 
   function confirm() {
     if (!pending[active]) return
@@ -192,7 +198,12 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
       committed = toPair(this.model)
       const created = createShell(root, {
         disabled,
-        onLeave: readChanged,
+        onLeave(refocus) {
+          readChanged()
+          // A press outside while the focus is in the panel: no field will blur.
+          if (!refocus && !isField(document.activeElement)) commitTyped()
+        },
+        onEscape: () => (typed = null),
         onToggle(open) {
           if (open) {
             swapped = false
@@ -246,6 +257,7 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
         listen(input, 'blur', (event: FocusEvent) => {
           if (shell.panel.contains(event.relatedTarget as Node | null)) return
           if (changedText(i)) readText(i)
+          if (!isField(event.relatedTarget)) commitTyped()
         })
       })
       const now = shell.panel.querySelector<HTMLElement>('[data-part="now"]')

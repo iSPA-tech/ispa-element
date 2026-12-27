@@ -1,4 +1,4 @@
-import { addDays, addMonths, addYears, compareDay, dayKey, formatDate, isSameDay, monthGrid, monthNames, moveDay, quarterOf, startOfDay, weekdayNames, weekStartOf, type Picker } from '@ispa-tech/element-core'
+import { addDays, addMonths, addYears, awaitsOtherEnd, compareDay, dayKey, formatDate, isSameDay, monthGrid, monthNames, moveDay, quarterOf, startOfDay, weekdayNames, weekStartOf, type Picker } from '@ispa-tech/element-core'
 import { clsOf, createShell, focusWhenShown, make, pageLocale, readFormatted, timeColumns, toggleClasses, type Shell, type TimeColumns } from './picker-shell.ts'
 import type { Magics } from './types.ts'
 
@@ -385,9 +385,7 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
       if (date && !blocked(date) && !(count === 1 && committed[0] && date.getTime() === committed[0].getTime())) {
         const next: Pair = [...shown()]
         next[i] = date
-        // Out of order with the old value of the other end: a new range is being typed. Swapping now would put the old date where nobody typed it.
-        const halfway = !!next[0] && !!next[1] && next[0] > next[1] && next[1 - i]!.getTime() === committed[1 - i]?.getTime()
-        if (count === 1 || (next[0] && next[1] && !halfway)) {
+        if (count === 1 || (next[0] && next[1] && !awaitsOtherEnd(next, committed, i === 0 ? 0 : 1))) {
           commit(next)
         } else typed = pending = next
       }
