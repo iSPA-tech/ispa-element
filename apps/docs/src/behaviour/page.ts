@@ -19,6 +19,10 @@ const pages: Record<string, () => Promise<unknown>> = {
     const [{ createElement, StrictMode }, { createRoot }, page] = await Promise.all([import('react'), import('react-dom/client'), import('./form.tsx')])
     createRoot(target).render(createElement(StrictMode, null, createElement(page.default)))
   },
+  async 'react-modal'() {
+    const [{ createElement, StrictMode }, { createRoot }, page] = await Promise.all([import('react'), import('react-dom/client'), import('./modal.tsx')])
+    createRoot(target).render(createElement(StrictMode, null, createElement(page.default)))
+  },
   async html() {
     await import('@ispa-tech/element-html')
     ;(await import('./form-html.ts')).default(target)

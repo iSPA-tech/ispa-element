@@ -7,6 +7,15 @@ import { expect, test, type Page } from '@playwright/test'
 const rendered: Record<string, string> = { blade: '/blade/behaviour', astro: '/astro-behaviour' }
 const urlOf = (adapter: string, name = 'form') => (adapter in rendered ? `${rendered[adapter]}/${name}.html` : `/behaviour.html?page=${adapter}`)
 
+// No page of this spec may raise an error of its own: a rejected OK is an answer, not an error.
+const pageErrors = new WeakMap<Page, string[]>()
+test.beforeEach(({ page }) => {
+  const errors: string[] = []
+  pageErrors.set(page, errors)
+  page.on('pageerror', (error) => errors.push(error.message))
+})
+test.afterEach(({ page }) => expect(pageErrors.get(page)).toEqual([]))
+
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 
 /** A real press of the mouse. `click()` of Playwright waits for a button that is `aria-disabled`. */
@@ -108,6 +117,13 @@ for (const adapter of Object.keys(rendered))
     expect(await sent()).toEqual(times(1))
   })
 
+// A real Escape goes to the browser first: it may close a `<dialog>` by itself, and a second press is no longer the page's to prevent.
+const asks: Record<string, (page: Page) => Promise<void>> = {
+  Escape: (page) => page.keyboard.press('Escape'),
+  Cancel: (page) => press(page, 'Cancel'),
+  'the corner button': (page) => press(page, 'Close'),
+  'a press on the dark area': (page) => page.mouse.click(5, 5),
+}
 test.describe('svelte modal', () => {
   type ModalWindow = Window & { answerOk: () => void; rejectOk: () => void; setOpen: (open: boolean) => void }
   const answerOk = (page: Page) => page.evaluate(() => (window as unknown as ModalWindow).answerOk())
@@ -172,13 +188,6 @@ test.describe('svelte modal', () => {
       expect(await dialog(page).evaluate((el: HTMLDialogElement) => el.open)).toBe(true)
     })
 
-  // A real Escape goes to the browser first: it may close a `<dialog>` by itself, and a second press is no longer the page's to prevent.
-  const asks: Record<string, (page: Page) => Promise<void>> = {
-    Escape: (page) => page.keyboard.press('Escape'),
-    Cancel: (page) => press(page, 'Cancel'),
-    'the corner button': (page) => press(page, 'Close'),
-    'a press on the dark area': (page) => page.mouse.click(5, 5),
-  }
   for (const [way, ask] of Object.entries(asks))
     test(`svelte modal: ${way} does not close the dialog while OK is pending, and does after a rejection`, async ({ page }) => {
       for (let i = 0; i < 3; i++) await ask(page)
@@ -193,4 +202,120 @@ test.describe('svelte modal', () => {
       await expect(page.getByTestId('cancels')).toHaveText('1')
       await expect(page.getByTestId('bound')).toHaveText('false')
     })
+})
+
+type OkWindow = Window & { answerOk: () => void; rejectOk: () => void; setOpen: (open: boolean) => void }
+
+test.describe('react modal', () => {
+  const dialog = (page: Page) => page.locator('dialog')
+  const answer = (page: Page, how: 'answerOk' | 'rejectOk') => page.evaluate((how) => (window as unknown as OkWindow)[how](), how)
+  const setOpen = (page: Page, open: boolean) => page.evaluate((open) => (window as unknown as OkWindow).setOpen(open), open)
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/behaviour.html?page=react-modal')
+    await press(page, 'Open')
+    await expect(dialog(page)).toHaveJSProperty('open', true)
+    await press(page, 'OK')
+    await expect(page.locator('output')).toHaveText('1')
+    await expect(button(page, 'OK')).toHaveAttribute('aria-busy', 'true')
+  })
+
+  for (const [way, ask] of Object.entries(asks))
+    test(`react modal: ${way} does not close the dialog while OK is pending, and does after a rejection`, async ({ page }) => {
+      for (let i = 0; i < 3; i++) await ask(page)
+      await page.waitForTimeout(150)
+      await expect(dialog(page)).toHaveJSProperty('open', true)
+      await expect(page.getByTestId('cancels')).toHaveText('0')
+      await answer(page, 'rejectOk')
+      await expect(button(page, 'Cancel')).toBeEnabled()
+      await expect(dialog(page)).toHaveJSProperty('open', true)
+      await ask(page)
+      await expect(dialog(page)).toHaveJSProperty('open', false)
+      await expect(page.getByTestId('cancels')).toHaveText('1')
+      await expect(page.getByTestId('bound')).toHaveText('false')
+    })
+
+  test('react modal: the page closes the dialog when the promise of OK fulfils', async ({ page }) => {
+    await page.waitForTimeout(150)
+    await expect(dialog(page)).toHaveJSProperty('open', true)
+    await answer(page, 'answerOk')
+    await expect(dialog(page)).toHaveJSProperty('open', false)
+    await expect(page.getByTestId('cancels')).toHaveText('0')
+  })
+
+  test('react modal: a dialog that the page closed and opened again while OK is pending can be cancelled', async ({ page }) => {
+    await setOpen(page, false)
+    await expect(dialog(page)).toHaveJSProperty('open', false)
+    await setOpen(page, true)
+    await expect(dialog(page)).toHaveJSProperty('open', true)
+    await expect(button(page, 'Cancel')).toBeEnabled()
+    await press(page, 'Cancel')
+    await expect(dialog(page)).toHaveJSProperty('open', false)
+    await expect(page.getByTestId('cancels')).toHaveText('1')
+  })
+})
+
+test.describe('blade dialog', () => {
+  const dialog = (page: Page, id = 'waits') => page.locator(`dialog#${id}`)
+  const answer = (page: Page, how: 'answerOk' | 'rejectOk') => page.evaluate((how) => (window as unknown as OkWindow)[how](), how)
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto(urlOf('blade', 'dialog'))
+    await press(page, 'Open')
+    await expect(dialog(page)).toHaveJSProperty('open', true)
+  })
+
+  /** Presses OK of the dialog that waits, and checks that it is busy. */
+  async function save(page: Page) {
+    await press(page, 'OK')
+    await expect(page.locator('output')).toHaveText('1')
+    await expect(button(page, 'OK')).toHaveAttribute('aria-busy', 'true')
+  }
+
+  test('blade dialog: a busy OK takes no second press, and the dialog closes when the promise fulfils', async ({ page }) => {
+    await save(page)
+    await press(page, 'OK')
+    await page.waitForTimeout(150)
+    await expect(page.locator('output')).toHaveText('1')
+    await expect(dialog(page)).toHaveJSProperty('open', true)
+    await answer(page, 'answerOk')
+    await expect(dialog(page)).toHaveJSProperty('open', false)
+    await expect(page.getByTestId('cancels')).toHaveText('0')
+  })
+
+  test('blade dialog: after a rejection the dialog stays open and OK can be pressed again', async ({ page }) => {
+    await save(page)
+    await answer(page, 'rejectOk')
+    await expect(button(page, 'OK')).not.toHaveAttribute('aria-busy', 'true')
+    await expect(dialog(page)).toHaveJSProperty('open', true)
+    await press(page, 'OK')
+    await expect(page.locator('output')).toHaveText('2')
+    await answer(page, 'answerOk')
+    await expect(dialog(page)).toHaveJSProperty('open', false)
+  })
+
+  for (const [way, ask] of Object.entries(asks))
+    test(`blade dialog: ${way} does not close the dialog while OK is pending, and does after a rejection`, async ({ page }) => {
+      await save(page)
+      for (let i = 0; i < 3; i++) await ask(page)
+      await page.waitForTimeout(150)
+      await expect(dialog(page)).toHaveJSProperty('open', true)
+      await expect(page.getByTestId('cancels')).toHaveText('0')
+      await answer(page, 'rejectOk')
+      await expect(button(page, 'Cancel')).toBeEnabled()
+      await expect(dialog(page)).toHaveJSProperty('open', true)
+      await ask(page)
+      await expect(dialog(page)).toHaveJSProperty('open', false)
+      await expect(page.getByTestId('cancels')).toHaveText('1')
+    })
+
+  test('blade dialog: without wait, OK closes the dialog at once', async ({ page }) => {
+    await press(page, 'Cancel')
+    await expect(dialog(page)).toHaveJSProperty('open', false)
+    await press(page, 'Open plain')
+    await expect(dialog(page, 'plain')).toHaveJSProperty('open', true)
+    await press(page, 'OK')
+    await expect(page.locator('output')).toHaveText('1')
+    await expect(dialog(page, 'plain')).toHaveJSProperty('open', false)
+  })
 })
