@@ -6,7 +6,7 @@
  * time-range-picker.css, and once per page tokens.css.
  * Docs: https://element.ispa.tech/components/time-range-picker
  */
-import { bemClasses, formatDate, parseDate, pickerRecipe, timeRangePickerRecipe } from '@ispa-tech/element-core'
+import { awaitsOtherEnd, bemClasses, formatDate, parseDate, pickerRecipe, secondOfDay as seconds, timeRangePickerRecipe } from '@ispa-tech/element-core'
 import { forwardRef, useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type Ref } from 'react'
 import { useIspaConfig } from '../config'
 import { cx } from '../cx'
@@ -55,7 +55,6 @@ type End = 0 | 1
 type Pair = [Date | null, Date | null]
 const ENDS = [0, 1] as const
 const valid = (date: Date | null | undefined): Date | null => (date && !Number.isNaN(date.getTime()) ? new Date(date) : null)
-const seconds = (date: Date) => date.getHours() * 3600 + date.getMinutes() * 60 + date.getSeconds()
 
 /** State that handlers running one after another read before the next render. */
 function useLive<T>(initial: T) {
@@ -187,13 +186,19 @@ export const ITimeRangePicker = forwardRef(function ITimeRangePicker({
     setEdit(null)
     if (!date) return
     next[end] = date
-    if (next[0] && next[1]) commit([next[0], next[1]])
+    if (next[0] && next[1] && (allowOvernight || !awaitsOtherEnd(next, committed, end, seconds))) commit([next[0], next[1]])
     else {
+      setSwapped(false)
       setTyped({ key: committedKey, pair: next })
       setPending(next)
     }
   }
   const changedText = (end: End) => textsNow()[end].trim() !== show(shownNow()[end])
+  /** The focus leaves the control: a pair that waited for its other end is the value now. */
+  function commitTyped() {
+    const [from, to] = typedNow.current?.key === committedKey ? typedNow.current.pair : [null, null]
+    if (from && to) commit([from, to])
+  }
   // Closing shows the value again, so the text typed so far is read first.
   function dismiss() {
     if (!readOnly) for (const end of ENDS) if (changedText(end)) readText(end)
@@ -215,6 +220,7 @@ export const ITimeRangePicker = forwardRef(function ITimeRangePicker({
   function blur(event: FocusEvent<HTMLInputElement>, end: End) {
     if ((event.relatedTarget as HTMLElement | null)?.closest('.ispa-picker-panel')) return
     if (!readOnly && changedText(end)) readText(end)
+    if (!inputs.current.includes(event.relatedTarget as HTMLInputElement | null)) commitTyped()
     onBlur?.(event)
   }
 
@@ -253,8 +259,16 @@ export const ITimeRangePicker = forwardRef(function ITimeRangePicker({
       clearLabel={t('ispa.timepicker.clear', 'Clear')}
       panelId={panelId}
       panelLabel={t('ispa.timepicker.panel', 'Time')}
-      onClose={dismiss}
-      onEscape={close}
+      onClose={() => {
+        dismiss()
+        // A press outside while the focus is in the panel: no field will blur.
+        if (!inputs.current.includes(document.activeElement as HTMLInputElement | null)) commitTyped()
+      }}
+      onEscape={() => {
+        setTyped(null)
+        setEdit(null)
+        close()
+      }}
       onLeave={() => {
         dismiss()
         inputs.current[activeNow.current]?.focus()

@@ -6,7 +6,7 @@
  * with `showTime` also picker-time.css and picker-option.css, and once per page tokens.css.
  * Docs: https://element.ispa.tech/components/range-picker
  */
-import { addDays, bemClasses, formatDate, parseDate, pickerRecipe, rangePickerRecipe, startOfDay, weekStartOf, type Picker } from '@ispa-tech/element-core'
+import { addDays, awaitsOtherEnd, bemClasses, formatDate, parseDate, pickerRecipe, rangePickerRecipe, startOfDay, weekStartOf, type Picker } from '@ispa-tech/element-core'
 import { forwardRef, useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from 'react'
 import { useIspaConfig } from '../config'
 import { cx } from '../cx'
@@ -204,10 +204,7 @@ export const IRangePicker = forwardRef(function IRangePicker({
     setEdit(null)
     if (!date || blocked(date)) return
     next[end] = date
-    // Out of order with the old value of the other end: a new range is being typed. Swapping now would put the old date where nobody typed it.
-    const other = end === 0 ? 1 : 0
-    const halfway = !!next[0] && !!next[1] && next[0] > next[1] && next[other]!.getTime() === committed[other]?.getTime()
-    if (next[0] && next[1] && !halfway) commit([next[0], next[1]])
+    if (next[0] && next[1] && !awaitsOtherEnd(next, committed, end)) commit([next[0], next[1]])
     else {
       setTyped({ key: committedKey, pair: next })
       setPending(next)
@@ -269,6 +266,7 @@ export const IRangePicker = forwardRef(function IRangePicker({
       }}
       onEscape={() => {
         setTyped(null)
+        setEdit(null)
         close()
       }}
       onLeave={() => {
