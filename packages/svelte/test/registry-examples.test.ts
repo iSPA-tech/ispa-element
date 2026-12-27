@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
 // The examples the component registry hands to a reader (test/examples/<component>.svelte) are mounted here, as written.
 import '../../html/test/setup.ts'
+import IButton from '../src/components/i-button.svelte'
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
 import { flushSync, mount, unmount, type Component } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -35,5 +38,21 @@ describe('the examples of the registry', () => {
     check()
     expect(said.flatMap((spy) => spy.mock.calls)).toEqual([])
     await unmount(app)
+  })
+})
+
+describe('what the registry says about the button', () => {
+  const { unsupported_values } = JSON.parse(readFileSync(path.resolve(import.meta.dirname, '../../contracts/registry/svelte/button.json'), 'utf8')) as { unsupported_values: { variant: string[] } }
+  const drawn = (variant: string) => {
+    const app = mount(IButton, { target: document.body, props: { variant } })
+    const found = document.body.querySelector('button')!.className
+    void unmount(app)
+    document.body.innerHTML = ''
+    return found
+  }
+
+  it('draws a value it lists as unsupported as the default button', () => {
+    expect(unsupported_values.variant.length).toBeGreaterThan(0)
+    for (const value of unsupported_values.variant) expect(drawn(value), value).toBe(drawn('default'))
   })
 })

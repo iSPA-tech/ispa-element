@@ -2,6 +2,9 @@
 // jsdom has no open dialogs; the same stand-in as the plain HTML tests use.
 import '../../html/test/setup.ts'
 import { cleanup, render } from '@testing-library/react'
+import { IButton } from '../src'
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
 import type { ComponentType } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -35,5 +38,15 @@ describe('the examples of the registry', () => {
     render(<Example />)
     check()
     expect(said.flatMap((spy) => spy.mock.calls)).toEqual([])
+  })
+})
+
+describe('what the registry says about the button', () => {
+  const { aliases } = JSON.parse(readFileSync(path.resolve(import.meta.dirname, '../../contracts/registry/react/button.json'), 'utf8')) as { aliases: { value: string; same_as: string }[] }
+  const drawn = (variant: string) => render(<IButton variant={variant} />).container.firstElementChild!.className
+
+  it('draws each alias as the variant it names', () => {
+    expect(aliases.length).toBeGreaterThan(0)
+    for (const { value, same_as } of aliases) expect(drawn(value), value).toBe(drawn(same_as))
   })
 })
