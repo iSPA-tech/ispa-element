@@ -4,7 +4,7 @@ import { NOTIFICATION_CLASSES } from './notification.ts'
 // Every class the plugin adds from JavaScript, as literal names. A site's Tailwind build does not read this
 // package's code, so the build writes these names to `classes.txt`; the site adds that file as a source:
 //   @source "../node_modules/@ispa-tech/element-alpine/dist/classes.txt";
-// (Sites that use the Blade package need nothing: its views contain the same names.)
+// Sites that use the Blade package add it too: its views do not contain every class of the confirm dialog.
 export const SR_ONLY = 'sr-only'
 export const INVISIBLE = 'invisible'
 export const ODOMETER_HOST = 'inline-flex tabular-nums'

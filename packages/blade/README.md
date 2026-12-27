@@ -11,15 +11,18 @@ composer require ispa-tech/element-blade
 npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens
 ```
 
-The service provider is discovered automatically. In the CSS entry, add the tokens and let Tailwind read the views (the path is relative to that CSS file):
+The service provider is discovered automatically. In the CSS entry, add the tokens, and let Tailwind read the views and the class list of the Alpine plugin (the paths are relative to that CSS file):
 
 ```css
 @import "tailwindcss";
 @import "@ispa-tech/element-tokens";
 @source "../../vendor/ispa-tech/element-blade/resources/views";
+@source "../../node_modules/@ispa-tech/element-alpine/dist/classes.txt";
 ```
 
-The path is worked out from the folder of the CSS file that holds the `@source` line. From `resources/css/app.css`, the project root is two levels up, hence `../../`. If your CSS file is `resources/app.css`, the root is one level up, so write `../vendor/...` instead. A path that points nowhere does not fail the build. The components just come out unstyled.
+The second `@source` line covers the interface that the Alpine plugin builds from JavaScript. Keep it even though the Blade views contain most of the same classes: without it the dialog of `$ispaConfirm` and `x-ispa-confirm` opens in the top left corner of the page, only as wide as its text, over a much fainter backdrop.
+
+A path is worked out from the folder of the CSS file that holds the `@source` line. From `resources/css/app.css`, the project root is two levels up, hence `../../`. If your CSS file is `resources/app.css`, the root is one level up, so write `../vendor/...` and `../node_modules/...` instead. A path that points nowhere does not fail the build. The components just come out unstyled.
 
 Put `<x-ispa::strings />` once in the layout (anywhere in the page): it writes the texts that JavaScript-built UI needs (the OK and Cancel of `$ispaConfirm`, the dismiss button of `$ispaNotify`) in the application language. Without it those texts are English.
 
