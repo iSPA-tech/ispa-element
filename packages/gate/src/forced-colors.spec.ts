@@ -318,7 +318,9 @@ const systemColour = (page: Page, name: string) =>
 async function sides(page: Page, target: Locator): Promise<number[]> {
   await target.scrollIntoViewIfNeeded()
   const at = (await target.boundingBox())!
-  const clip = { x: Math.round(at.x), y: Math.round(at.y), width: Math.floor(at.width), height: Math.floor(at.height) }
+  // Every pixel the box touches: with a width that is not a whole number, the last edge lies in a pixel that is only partly the box's.
+  const [x, y] = [Math.floor(at.x), Math.floor(at.y)]
+  const clip = { x, y, width: Math.ceil(at.x + at.width) - x, height: Math.ceil(at.y + at.height) - y }
   const png = await page.screenshot({ animations: 'disabled', clip })
   return page.evaluate(
     async (url) => {
