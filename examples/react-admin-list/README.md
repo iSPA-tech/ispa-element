@@ -29,6 +29,7 @@ npm run test:browser              # starts its own dev server on port 4481
 | `@ispa-tech/element-tokens` | `^2026.12.18` | Design tokens for the Tailwind utilities of the layout |
 | `react`, `react-dom` | `^19` | |
 | `tailwindcss`, `@tailwindcss/vite` | `^4.3` | Layout utilities |
+| `react-router` | `^8.5` | Only for `routed/` and its tests |
 
 ## Setup that a new project needs
 
@@ -53,6 +54,22 @@ npm run test:browser              # starts its own dev server on port 4481
 | `name` and `email` rules | A name of spaces only is refused; an email needs `@` and a dot in the domain | Plain code, close to the Vue rules but not the same rule engine |
 
 `useRowFocus` needs rows with a button that has `data-edit-id`.
+
+## In an app with a router
+
+The query lives in a `UrlSource` (`src/blocks/url-source.ts`): `read()` gives the search string, `write(search, 'push' | 'replace')` changes it, `subscribe(changed)` tells of Back, Forward and links. Without a `source` the History API is used, and nothing has to change for a screen without a router. The list does not import a router, so an app pays for one only when it has one.
+
+With React Router, copy `routed/react-router-source.ts` and write `useUrlQuery({ ..., source: useReactRouterSource() })` in the element of the route. It works like this:
+
+- A change shows at once and the router follows. When the router refuses it, the query goes back to the address, which costs one more request.
+- A filter that is the same as the address adds no entry. Several changes in one go end at the last one.
+- Leaving for another screen sends no request for the list.
+- The scroll position belongs to the router: its scroll setting also runs when a filter or the page changes.
+- A page that no longer exists is corrected through the router. If that answer comes while the router is still loading another screen, the correction wins over the way there.
+
+`npm run dev:routed` opens the screen in a small app with two routes, and `npm run test:browser:routed` tests it in Chromium (port 5352). The router is a development dependency of this folder and is not in the normal build.
+
+Not supported: rendering the whole screen on a server. The query itself can be made without a window (`tests/no-window.test.tsx`), with an empty query, the route of a memory history, or a source that reads the request. The rows are not loaded there and passed on.
 
 ## Gaps in the React package (2026.12.18)
 

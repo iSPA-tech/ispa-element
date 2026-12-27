@@ -33,6 +33,7 @@ npm run test:browser
 | `vite`, `@vitejs/plugin-vue`, `typescript`, `vue-tsc` | | Build |
 | `vitest`, `@vue/test-utils`, `jsdom` | | Tests |
 | `@playwright/test` | `^1.66` | Browser tests |
+| `vue-router` | `^5.7` | Only for `routed/` and its tests |
 
 `package-lock.json` pins what was verified.
 
@@ -56,9 +57,25 @@ The screen's own words are in `src/locales/en.ts` and `src/locales/vi.ts`. The w
 
 The behaviour of a list, without markup and without knowing the record type or the backend.
 
-`useUrlQuery({ read, write, cleared })` keeps the applied query in the address. It returns `query`, `apply(filters, { replace })`, `clear()`, `setPage(page)` and `correctPage(page)`. A change made by the person adds a history entry when the address changes. The first load and a corrected page replace the entry. Back and Forward restore the query. It uses `history` directly, so a screen with a router has to write through the router instead.
+`useUrlQuery({ read, write, cleared })` keeps the applied query in the address. It returns `query`, `apply(filters, { replace })`, `clear()`, `setPage(page)` and `correctPage(page)`. A change made by the person adds a history entry when the address changes. The first load and a corrected page replace the entry. Back and Forward restore the query. An app with a router gives it a `source`, see below.
 
 `useListRows(() => query, { load, pageSize, isFiltered, onPageChange })` returns `rows`, `total`, `loading`, `failed`, `shown` (the query the rows belong to), `filtered`, `page` and `toPage(page)` for the pager, `reload()` and `refresh()`. It drops the answer of an older request. A failed request keeps the last good rows. `filtered` with no rows means that nothing matches; without it there are no records.
+
+### In an app with a router
+
+The query lives in a `UrlSource` (`src/blocks/url-source.ts`): `read()` gives the search string, `write(search, 'push' | 'replace')` changes it, `subscribe(changed)` tells of Back, Forward and links. Without a `source` the History API is used, and nothing has to change for a screen without a router. The list does not import a router, so an app pays for one only when it has one.
+
+With Vue Router, copy `routed/vue-router-source.ts` and write `useUrlQuery({ ..., source: vueRouterSource(useRouter()) })` in the component of the route. It works like this:
+
+- A change shows at once and the router follows. When the router refuses it, the query goes back to the address, which costs one more request.
+- A filter that is the same as the address adds no entry. Several changes in one go end at the last one.
+- Leaving for another screen sends no request for the list.
+- The scroll position belongs to the router: its scroll setting also runs when a filter or the page changes.
+- A page that no longer exists is corrected through the router. If that answer comes while the router is still loading another screen, the correction wins over the way there.
+
+`npm run dev:routed` opens the screen in a small app with two routes, and `npm run test:browser:routed` tests it in Chromium (port 5351). The router is a development dependency of this folder and is not in the normal build.
+
+Not supported: rendering the whole screen on a server. The query itself can be made without a window (`tests/no-window.test.ts`), with an empty query, the route of a memory history, or a source that reads the request. The rows are not loaded there and passed on.
 
 ### `FilterBar.vue`
 
@@ -109,7 +126,7 @@ To show an error at a field, make `save` reject with `FieldError` (`src/types.ts
 ## Copy one block into another project
 
 1. Do the setup above.
-2. Copy the block from `src/blocks/` (`RecordList.vue` needs `use-list-query.ts` and `use-row-focus.ts`, `EditForm.vue` needs `RecordDialog.vue`), plus `src/icons.ts` and the types it imports from `src/types.ts`.
+2. Copy the block from `src/blocks/` (`RecordList.vue` needs `use-list-query.ts`, `url-source.ts` and `use-row-focus.ts`, `EditForm.vue` needs `RecordDialog.vue`), plus `src/icons.ts` and the types it imports from `src/types.ts`.
 3. Copy its part of `src/locales/en.ts` for the `text` prop. The blocks import `Messages` only as a type.
 4. Replace `Person` with your record type: the columns in `RecordList.vue`, the fields and rules in `EditForm.vue`.
 

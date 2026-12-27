@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { EditForm } from './blocks/EditForm'
 import { FilterBar } from './blocks/FilterBar'
 import { RecordList, type RecordListHandle } from './blocks/RecordList'
+import { historySource, type UrlSource } from './blocks/url-source'
 import { useUrlQuery } from './blocks/use-list-query'
 import { matches, PAGE_SIZE, type FakeApi, type SimulateMode } from './fake-api'
 import { RetryIcon } from './icons'
@@ -12,8 +13,9 @@ import { readQuery, writeQuery } from './url-query'
 
 const URL_QUERY = { read: readQuery, write: writeQuery, cleared: { q: '', status: '' } as const }
 
-export function App({ api, messages }: { api: FakeApi; messages: Messages }) {
-  const { query, apply, clear, setPage, correctPage } = useUrlQuery<ListQuery>(URL_QUERY)
+/** `source` is where the query lives; an app with a router gives its own (see `routed/`). */
+export function App({ api, messages, source = historySource }: { api: FakeApi; messages: Messages; source?: UrlSource }) {
+  const { query, apply, clear, setPage, correctPage } = useUrlQuery<ListQuery>({ ...URL_QUERY, source })
   const changePage = (page: number, correction?: boolean) => (correction ? correctPage(page) : setPage(page))
 
   const [count, setCount] = useState<number | null>(null)
@@ -52,7 +54,7 @@ export function App({ api, messages }: { api: FakeApi; messages: Messages }) {
     if (next === 'empty' || wasEmpty) list.current?.reload()
   }
 
-  const otherLanguage = new URLSearchParams(writeQuery(location.search, query))
+  const otherLanguage = new URLSearchParams(writeQuery(source.read(), query))
   if (otherLanguage.get('lang') === 'vi') otherLanguage.delete('lang')
   else otherLanguage.set('lang', 'vi')
 

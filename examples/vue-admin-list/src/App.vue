@@ -5,15 +5,17 @@ import EditForm from './blocks/EditForm.vue'
 import FilterBar from './blocks/FilterBar.vue'
 import RecordList from './blocks/RecordList.vue'
 import { useUrlQuery } from './blocks/use-list-query'
+import { historySource, type UrlSource } from './blocks/url-source'
 import { matches, PAGE_SIZE, type FakeApi, type SimulateMode } from './fake-api'
 import { RetryIcon } from './icons'
 import type { Messages } from './locales/en'
 import type { ListQuery, Person } from './types'
 import { readQuery, writeQuery } from './url-query'
 
-const props = defineProps<{ api: FakeApi; messages: Messages }>()
+/** `source` is where the query lives; an app with a router gives its own (see `routed/`). */
+const { source = historySource, ...props } = defineProps<{ api: FakeApi; messages: Messages; source?: UrlSource }>()
 
-const { query, apply: applyFilters, clear: clearFilters, setPage, correctPage } = useUrlQuery<ListQuery>({ read: readQuery, write: writeQuery, cleared: { q: '', status: '' } })
+const { query, apply: applyFilters, clear: clearFilters, setPage, correctPage } = useUrlQuery<ListQuery>({ read: readQuery, write: writeQuery, cleared: { q: '', status: '' }, source })
 const changePage = (page: number, correction?: boolean) => (correction ? correctPage(page) : setPage(page))
 
 const count = ref<number | null>(null)
@@ -45,7 +47,7 @@ function setMode(next: SimulateMode) {
 }
 
 const otherLanguageHref = computed(() => {
-  const params = new URLSearchParams(writeQuery(location.search, query.value))
+  const params = new URLSearchParams(writeQuery(source.read(), query.value))
   if (params.get('lang') === 'vi') params.delete('lang')
   else params.set('lang', 'vi')
   return `?${params}`

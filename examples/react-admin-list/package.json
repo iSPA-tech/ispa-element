@@ -4,10 +4,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:routed": "vite --config vite.routed.config.ts",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "test:browser:routed": "playwright test --config playwright.routed.config.ts"
   },
   "dependencies": {
     "@ispa-tech/element-css": "2026.12.18",
