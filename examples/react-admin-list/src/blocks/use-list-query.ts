@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { historySource, type UrlSource } from './url-source'
 
 /** The query of a list: a page number and any filters. */
 export type PagedQuery = { page: number }
@@ -8,7 +9,7 @@ export type PagedQuery = { page: number }
  * A change made by the person adds a history entry. Loading the screen and correcting a page replace the entry,
  * and an entry restored by Back or Forward is only read. The options are read once.
  *
- * It writes to `history` directly. A screen with a router must write through the router instead.
+ * Without a `source` it uses the History API. A screen with a router gives a source that goes through the router.
  */
 export function useUrlQuery<Q extends PagedQuery>(options: {
   /** Reads a query from a search string such as `?q=a&page=2`. */
@@ -17,24 +18,23 @@ export function useUrlQuery<Q extends PagedQuery>(options: {
   write: (search: string, query: Q) => string
   /** The filters with nothing chosen. */
   cleared: Omit<Q, 'page'>
+  source?: UrlSource
 }) {
-  const [query, setQuery] = useState(() => options.read(location.search))
+  const [query, setQuery] = useState(() => options.read((options.source ?? historySource).read()))
   /** The query as of the last change, so that several changes in one event build on each other. */
   const current = useRef(query)
 
   const [actions] = useState(() => {
-    const { read, write, cleared } = options
-    const address = (next: Q) => `${location.pathname}${write(location.search, next)}${location.hash}`
-    const replace = (next: Q) => history.replaceState(history.state, '', address(next))
+    const { read, write, cleared, source = historySource } = options
     const show = (next: Q) => {
       current.current = next
       setQuery(() => next)
     }
     function change(next: Q, replacing = false) {
-      const changed = address(next) !== `${location.pathname}${location.search}${location.hash}`
+      const search = write(source.read(), next)
       show(next)
-      if (replacing) replace(next)
-      else if (changed) history.pushState(null, '', address(next))
+      if (replacing) source.write(search, 'replace')
+      else if (search !== source.read()) source.write(search, 'push')
     }
     /** New filters start at page 1. Use `replace` for filters that apply while the person types. */
     const apply = (filters: Omit<Q, 'page'>, how?: { replace?: boolean }) => change({ ...filters, page: 1 } as Q, how?.replace)
@@ -46,10 +46,8 @@ export function useUrlQuery<Q extends PagedQuery>(options: {
       correctPage: (page: number) => change({ ...current.current, page }, true),
       /** Takes over the address of the first load, then follows Back and Forward. Returns the undo. */
       listen() {
-        replace(current.current)
-        const restore = () => show(read(location.search))
-        window.addEventListener('popstate', restore)
-        return () => window.removeEventListener('popstate', restore)
+        source.write(write(source.read(), current.current), 'replace')
+        return source.subscribe(() => show(read(source.read())))
       },
     }
   })
