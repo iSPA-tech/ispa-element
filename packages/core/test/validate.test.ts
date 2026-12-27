@@ -44,6 +44,17 @@ describe('validateValue', () => {
     expect(await errors('ab', { min: 3 })).toEqual(['field must be at least 3 characters'])
   })
 
+  it('a label that is the name of a built-in object member is a label like any other', async () => {
+    for (const name of ['constructor', 'toString', 'valueOf', 'hasOwnProperty', '__proto__']) {
+      const label = { label: name }
+      expect(await errors('ok', { required: true }, label), name).toEqual([])
+      expect(await errors(5, { required: true }, label), name).toEqual([])
+      expect(await errors('', { required: true }, label), name).toHaveLength(1)
+      expect(await errors('', { required: true, message: 'Enter it' }, label), name).toEqual(['Enter it'])
+      expect(await errors('ab', { min: 3 }, label), name).toHaveLength(1)
+    }
+  })
+
   it('built-in messages can be translated', async () => {
     const options = { label: 'Điện thoại', messages: { 'string-min': '${label} cần ít nhất ${min} ký tự', email: '${label} không hợp lệ' } }
     expect(await errors('ab', { min: 3 }, options)).toEqual(['Điện thoại cần ít nhất 3 ký tự'])
