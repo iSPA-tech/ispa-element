@@ -41,6 +41,12 @@
       "props are the attributes <ispa-select> reads itself; contract names are not matched against the markup"
     ]
   },
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/html/test/examples/select.html",
+    "code": "<ispa-select class=\"ispa-select ispa-select--base ispa-select--default\">\n  <span class=\"ispa-select__field ispa-select__field--base ispa-select__field--default\">\n    <select class=\"ispa-select__native ispa-select__native--base\" name=\"city\" aria-label=\"City\">\n      <option value=\"hue\" selected>Hue</option>\n      <option value=\"hanoi\">Hanoi</option>\n    </select>\n  </span>\n</ispa-select>\n"
+  },
   "contract": {
     "file": "packages/contracts/components/select.md",
     "summary": "Field that chooses one or several options from a list, with search, tags, option groups and long lists.",
@@ -208,7 +214,8 @@
         ],
         "action": "without search: jump to the option that starts with the typed letters"
       }
-    ]
+    ],
+    "adapter_notes": []
   },
   "deprecated": [],
   "dependencies": [

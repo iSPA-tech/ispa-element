@@ -54,6 +54,12 @@
     "unverified": false,
     "notes": []
   },
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/react/test/examples/pagination.tsx",
+    "code": "import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/pagination.css'\nimport { IPagination } from '@ispa-tech/element-react'\nimport { useState } from 'react'\n\nexport default function Example() {\n  const [page, setPage] = useState(2)\n  return <IPagination current={page} total={50} pageSize={10} onChange={(next) => setPage(next)} />\n}\n"
+  },
   "contract": {
     "file": "packages/contracts/components/pagination.md",
     "summary": "Page numbers with previous and next buttons, an optional page size select and an optional total text.",
@@ -132,7 +138,8 @@
         ],
         "action": "in simple mode, go to the typed page"
       }
-    ]
+    ],
+    "adapter_notes": []
   },
   "deprecated": [],
   "dependencies": [

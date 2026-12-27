@@ -14,7 +14,10 @@ const registered = (tag: string) => expect(document.querySelector(tag)!.construc
 const shows: Record<string, () => void> = {
   button: () => expect(document.querySelector('button.ispa-button')!.textContent).toContain('Save'),
   input: () => expect(document.querySelector<HTMLInputElement>('input#name')!.value).toBe('Ada'),
-  select: () => expect(document.querySelector('select')!.value).toBe('hue'),
+  select: () => {
+    registered('ispa-select')
+    expect(document.querySelector('select')!.value).toBe('hue')
+  },
   table: () => {
     registered('ispa-table')
     expect([...document.querySelectorAll('tbody td')].map((cell) => cell.textContent)).toEqual(['Ada', 'Grace'])

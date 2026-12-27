@@ -64,6 +64,12 @@
       "kind": "component"
     }
   ],
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/vue/test/examples/table.vue",
+    "code": "<script setup lang=\"ts\">\nimport { ITable } from '@ispa-tech/element-vue'\nconst columns = [{ key: 'name', title: 'Name', dataIndex: 'name' }]\nconst rows = [{ id: 1, name: 'Ada' }, { id: 2, name: 'Grace' }]\n</script>\n\n<template>\n  <ITable :columns=\"columns\" :data-source=\"rows\" row-key=\"id\" :pagination=\"false\" />\n</template>\n"
+  },
   "contract": {
     "file": "packages/contracts/components/table.md",
     "summary": "A data table with a column API for sorting, row selection, expandable and tree rows, fixed columns, pagination.",
@@ -167,6 +173,9 @@
         ],
         "action": "on a row checkbox, selects the row"
       }
+    ],
+    "adapter_notes": [
+      "**Row key.** `rowKey` names the field (or, in Vue, is a function) that identifies a record. Set it whenever rows can be selected, expanded, sorted or paged: without it the position over all pages is the key (`0-1` for a child in a tree), and a position belongs to another record after a sort or a reload."
     ]
   },
   "deprecated": [],

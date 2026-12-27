@@ -63,6 +63,12 @@
     "unverified": false,
     "notes": []
   },
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/react/test/examples/table.tsx",
+    "code": "import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/table.css'\nimport { ITable } from '@ispa-tech/element-react'\n\nconst columns = [{ key: 'name', title: 'Name', dataIndex: 'name' }]\nconst rows = [{ id: 1, name: 'Ada' }, { id: 2, name: 'Grace' }]\n\nexport default function Example() {\n  return <ITable columns={columns} dataSource={rows} rowKey=\"id\" pagination={false} />\n}\n"
+  },
   "contract": {
     "file": "packages/contracts/components/table.md",
     "summary": "A data table with a column API for sorting, row selection, expandable and tree rows, fixed columns, pagination.",
@@ -166,7 +172,8 @@
         ],
         "action": "on a row checkbox, selects the row"
       }
-    ]
+    ],
+    "adapter_notes": []
   },
   "deprecated": [],
   "dependencies": [

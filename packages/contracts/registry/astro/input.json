@@ -59,6 +59,12 @@
     "unverified": false,
     "notes": []
   },
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/astro/test/examples/input.astro",
+    "code": "---\nimport { IInput } from '@ispa-tech/element-astro'\n---\n<label for=\"name\">Name</label>\n<IInput id=\"name\" value=\"Ada\" />\n"
+  },
   "contract": {
     "file": "packages/contracts/components/input.md",
     "summary": "Single-line text field with an optional clear button, character count, password toggle, search button, and text attached before or after it.",
@@ -190,7 +196,8 @@
         ],
         "action": "with a suggestion shown, the focused address button puts it in the field"
       }
-    ]
+    ],
+    "adapter_notes": []
   },
   "deprecated": [],
   "dependencies": []

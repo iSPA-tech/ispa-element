@@ -37,6 +37,12 @@
       "props are the attributes <ispa-table> reads itself; contract names are not matched against the markup"
     ]
   },
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/html/test/examples/table.html",
+    "code": "<ispa-table>\n  <div class=\"ispa-table ispa-table--large\">\n    <table class=\"ispa-table__table\">\n      <thead>\n        <tr><th class=\"ispa-table__head ispa-table__head--large\" scope=\"col\">Name</th></tr>\n      </thead>\n      <tbody>\n        <tr><td class=\"ispa-table__cell ispa-table__cell--large\">Ada</td></tr>\n        <tr><td class=\"ispa-table__cell ispa-table__cell--large\">Grace</td></tr>\n      </tbody>\n    </table>\n  </div>\n</ispa-table>\n"
+  },
   "contract": {
     "file": "packages/contracts/components/table.md",
     "summary": "A data table with a column API for sorting, row selection, expandable and tree rows, fixed columns, pagination.",
@@ -140,7 +146,8 @@
         ],
         "action": "on a row checkbox, selects the row"
       }
-    ]
+    ],
+    "adapter_notes": []
   },
   "deprecated": [],
   "dependencies": [

@@ -73,6 +73,12 @@
     "unverified": false,
     "notes": []
   },
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/svelte/test/examples/input.svelte",
+    "code": "<script lang=\"ts\">\n  import { IInput } from '@ispa-tech/element-svelte'\n  let name = $state('Ada')\n</script>\n\n<label for=\"name\">Name</label>\n<IInput id=\"name\" bind:value={name} />\n"
+  },
   "contract": {
     "file": "packages/contracts/components/input.md",
     "summary": "Single-line text field with an optional clear button, character count, password toggle, search button, and text attached before or after it.",
@@ -204,7 +210,8 @@
         ],
         "action": "with a suggestion shown, the focused address button puts it in the field"
       }
-    ]
+    ],
+    "adapter_notes": []
   },
   "deprecated": [],
   "dependencies": []

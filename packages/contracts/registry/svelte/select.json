@@ -75,6 +75,12 @@
     "unverified": false,
     "notes": []
   },
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/svelte/test/examples/select.svelte",
+    "code": "<script lang=\"ts\">\n  import { ISelect } from '@ispa-tech/element-svelte'\n  const cities = [{ value: 'hue', label: 'Hue' }, { value: 'hanoi', label: 'Hanoi' }]\n  let city = $state('hue')\n</script>\n\n<ISelect options={cities} bind:value={city} aria-label=\"City\" />\n"
+  },
   "contract": {
     "file": "packages/contracts/components/select.md",
     "summary": "Field that chooses one or several options from a list, with search, tags, option groups and long lists.",
@@ -242,7 +248,8 @@
         ],
         "action": "without search: jump to the option that starts with the typed letters"
       }
-    ]
+    ],
+    "adapter_notes": []
   },
   "deprecated": [],
   "dependencies": [

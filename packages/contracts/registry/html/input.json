@@ -33,6 +33,12 @@
       "styled markup without an element of its own: no prop API to read, contract names are not matched"
     ]
   },
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/html/test/examples/input.html",
+    "code": "<label for=\"name\">Name</label>\n<span class=\"ispa-input ispa-input--base ispa-input--default ispa-input--full\">\n  <span class=\"ispa-input__field ispa-input__field--base ispa-input__field--default\">\n    <input type=\"text\" class=\"ispa-input__input\" id=\"name\" name=\"name\" value=\"Ada\">\n  </span>\n</span>\n"
+  },
   "contract": {
     "file": "packages/contracts/components/input.md",
     "summary": "Single-line text field with an optional clear button, character count, password toggle, search button, and text attached before or after it.",
@@ -164,7 +170,8 @@
         ],
         "action": "with a suggestion shown, the focused address button puts it in the field"
       }
-    ]
+    ],
+    "adapter_notes": []
   },
   "deprecated": [],
   "dependencies": []

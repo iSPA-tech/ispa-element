@@ -73,6 +73,12 @@
       ]
     }
   ],
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/vue/test/examples/modal.vue",
+    "code": "<script setup lang=\"ts\">\nimport { IModal } from '@ispa-tech/element-vue'\nimport { ref } from 'vue'\n\nconst open = ref(true)\n</script>\n\n<template>\n  <IModal v-model=\"open\" title=\"Rename the tag\" ok-text=\"Save\" @ok=\"open = false\">\n    <p>The new name is shown at once.</p>\n  </IModal>\n</template>\n"
+  },
   "contract": {
     "file": "packages/contracts/components/modal.md",
     "summary": "Dialog over the page with a title, a body and OK and Cancel buttons, on a native modal dialog element.",
@@ -180,7 +186,8 @@
         ],
         "action": "press the focused button, including the close button"
       }
-    ]
+    ],
+    "adapter_notes": []
   },
   "deprecated": [],
   "dependencies": [

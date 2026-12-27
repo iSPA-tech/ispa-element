@@ -56,6 +56,48 @@
     "unverified": false,
     "notes": []
   },
+  "aliases": [
+    {
+      "prop": "variant",
+      "value": "default",
+      "same_as": "neutral"
+    },
+    {
+      "prop": "variant",
+      "value": "muted",
+      "same_as": "ghost"
+    },
+    {
+      "prop": "variant",
+      "value": "secondary",
+      "same_as": "ghost"
+    },
+    {
+      "prop": "variant",
+      "value": "success",
+      "same_as": "tone-success"
+    },
+    {
+      "prop": "variant",
+      "value": "warning",
+      "same_as": "tone-warning"
+    },
+    {
+      "prop": "variant",
+      "value": "danger",
+      "same_as": "tone-danger"
+    },
+    {
+      "prop": "variant",
+      "value": "info",
+      "same_as": "tone-info"
+    }
+  ],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/blade/tests/examples/button.blade.php",
+    "code": "<x-ispa::button variant=\"primary\">Save</x-ispa::button>\n"
+  },
   "contract": {
     "file": "packages/contracts/components/button.md",
     "summary": "Action button that also renders as a link, with colour variants, five sizes and a loading state.",
@@ -211,6 +253,9 @@
         ],
         "action": "follow the link when rendered as a link"
       }
+    ],
+    "adapter_notes": [
+      "With both, `disabled` decides the focus. An adapter has to stop the click itself, before any other listener on the button. In Blade the Alpine plugin does that for the whole page."
     ]
   },
   "deprecated": [

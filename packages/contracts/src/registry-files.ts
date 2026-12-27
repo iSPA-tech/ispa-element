@@ -4,6 +4,7 @@
 import { createHash } from 'node:crypto'
 import { existsSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import { adapterNotes, exampleOf, valueFacts } from './entry-facts.ts'
 import { DEFAULT_DIR } from './index.ts'
 import { buildRegistry, type RegistryEntry } from './registry.ts'
 
@@ -49,8 +50,10 @@ export function registryFiles(registry: { components: RegistryEntry[] } = buildR
         ...how(adapter, component.name, place, packs[adapter]),
         ...(api.available ? { source: place, api } : { reason: api.reason }),
         ...(adapter === 'vue' && { exports: component.exports.vue }),
+        ...valueFacts(component.name, adapter, api.available ? place!.file : undefined, component.props),
+        example: api.available ? exampleOf(component.name, adapter) : null,
         // The names of the contract are the Vue names; `api` above holds this adapter's own, and what it lacks.
-        contract: { file: component.contract, summary: component.summary, props: component.props, events: component.events, slots: component.slots, keyboard: component.keyboard },
+        contract: { file: component.contract, summary: component.summary, props: component.props, events: component.events, slots: component.slots, keyboard: component.keyboard, adapter_notes: adapterNotes(component.name, adapter) },
         deprecated: component.deprecated,
         dependencies: component.dependencies.filter((one) => one.adapter === null || one.adapter === adapter),
       })

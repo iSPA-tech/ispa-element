@@ -59,6 +59,36 @@
     "unverified": false,
     "notes": []
   },
+  "aliases": [],
+  "unsupported_values": {
+    "variant": [
+      "neutral",
+      "muted",
+      "secondary",
+      "tone-success",
+      "tone-warning",
+      "tone-danger",
+      "tone-info",
+      "gray",
+      "red",
+      "yellow",
+      "green",
+      "blue",
+      "indigo",
+      "purple",
+      "pink",
+      "solid-green",
+      "solid-cyan",
+      "solid-yellow",
+      "solid-indigo",
+      "outline-green",
+      "outline-cyan"
+    ]
+  },
+  "example": {
+    "file": "packages/astro/test/examples/button.astro",
+    "code": "---\nimport { IButton } from '@ispa-tech/element-astro'\n---\n<IButton variant=\"primary\">Save</IButton>\n"
+  },
   "contract": {
     "file": "packages/contracts/components/button.md",
     "summary": "Action button that also renders as a link, with colour variants, five sizes and a loading state.",
@@ -214,7 +244,8 @@
         ],
         "action": "follow the link when rendered as a link"
       }
-    ]
+    ],
+    "adapter_notes": []
   },
   "deprecated": [
     {

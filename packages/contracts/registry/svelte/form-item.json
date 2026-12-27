@@ -57,6 +57,12 @@
     "unverified": false,
     "notes": []
   },
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/svelte/test/examples/form-item.svelte",
+    "code": "<script lang=\"ts\">\n  import { IFormItem, IInput } from '@ispa-tech/element-svelte'\n</script>\n\n<IFormItem label=\"Name\" for=\"name\" help=\"As on the card\" required>\n  <IInput id=\"name\" />\n</IFormItem>\n"
+  },
   "contract": {
     "file": "packages/contracts/components/form-item.md",
     "summary": "One field of an i-form - the label, the control, its validation message and an extra line.",
@@ -134,7 +140,8 @@
         ],
         "action": "clicking the label focuses the control"
       }
-    ]
+    ],
+    "adapter_notes": []
   },
   "deprecated": [],
   "dependencies": [

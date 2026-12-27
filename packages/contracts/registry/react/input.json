@@ -69,6 +69,12 @@
     "unverified": false,
     "notes": []
   },
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/react/test/examples/input.tsx",
+    "code": "import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/input.css'\nimport { IInput } from '@ispa-tech/element-react'\nimport { useState } from 'react'\n\nexport default function Example() {\n  const [name, setName] = useState('Ada')\n  return (\n    <>\n      <label htmlFor=\"name\">Name</label>\n      <IInput id=\"name\" value={name} onChange={(event) => setName(event.target.value)} />\n    </>\n  )\n}\n"
+  },
   "contract": {
     "file": "packages/contracts/components/input.md",
     "summary": "Single-line text field with an optional clear button, character count, password toggle, search button, and text attached before or after it.",
@@ -200,7 +206,8 @@
         ],
         "action": "with a suggestion shown, the focused address button puts it in the field"
       }
-    ]
+    ],
+    "adapter_notes": []
   },
   "deprecated": [],
   "dependencies": [

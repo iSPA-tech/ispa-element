@@ -42,6 +42,12 @@
     "unverified": false,
     "notes": []
   },
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/blade/tests/examples/pagination.blade.php",
+    "code": "<x-ispa::pagination :model-value=\"2\" :total=\"50\" :page-size=\"10\" />\n"
+  },
   "contract": {
     "file": "packages/contracts/components/pagination.md",
     "summary": "Page numbers with previous and next buttons, an optional page size select and an optional total text.",
@@ -120,7 +126,8 @@
         ],
         "action": "in simple mode, go to the typed page"
       }
-    ]
+    ],
+    "adapter_notes": []
   },
   "deprecated": [],
   "dependencies": [

@@ -8,11 +8,14 @@
     "dist",
     "schema.json",
     "components",
-    "registry"
+    "registry",
+    "registry-manifest.json"
   ],
   "exports": {
     ".": "./src/index.ts",
-    "./schema.json": "./schema.json"
+    "./schema.json": "./schema.json",
+    "./registry/*": "./registry/*",
+    "./registry-manifest.json": "./registry-manifest.json"
   },
   "bin": {
     "contracts": "./src/cli.ts"
@@ -24,7 +27,9 @@
         "types": "./dist/index.d.ts",
         "import": "./dist/index.js"
       },
-      "./schema.json": "./schema.json"
+      "./schema.json": "./schema.json",
+      "./registry/*": "./registry/*",
+      "./registry-manifest.json": "./registry-manifest.json"
     },
     "bin": {
       "contracts": "./dist/cli.js"
@@ -38,6 +43,7 @@
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "test": "vitest run",
+    "prepack": "node src/cli.ts registry --manifest registry-manifest.json",
     "lint": "tsc --noEmit && node src/cli.ts headers --check \"../vue/src/components/*.vue\""
   },
   "dependencies": {

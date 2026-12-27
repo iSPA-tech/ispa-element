@@ -54,6 +54,12 @@
     "unverified": false,
     "notes": []
   },
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/svelte/test/examples/pagination.svelte",
+    "code": "<script lang=\"ts\">\n  import { IPagination } from '@ispa-tech/element-svelte'\n  let current = $state(2)\n</script>\n\n<IPagination bind:current total={50} pageSize={10} />\n"
+  },
   "contract": {
     "file": "packages/contracts/components/pagination.md",
     "summary": "Page numbers with previous and next buttons, an optional page size select and an optional total text.",
@@ -132,7 +138,8 @@
         ],
         "action": "in simple mode, go to the typed page"
       }
-    ]
+    ],
+    "adapter_notes": []
   },
   "deprecated": [],
   "dependencies": [

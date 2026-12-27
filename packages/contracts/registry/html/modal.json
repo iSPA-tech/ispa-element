@@ -36,6 +36,12 @@
       "props are the attributes <ispa-dialog> reads itself; contract names are not matched against the markup"
     ]
   },
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/html/test/examples/modal.html",
+    "code": "<button type=\"button\" class=\"ispa-button ispa-button--default ispa-button--base\" commandfor=\"rename\" command=\"show-modal\">Rename tag</button>\n<ispa-dialog>\n  <dialog id=\"rename\" class=\"ispa-modal ispa-modal--top\" aria-labelledby=\"rename-title\">\n    <div class=\"ispa-modal__wrap\">\n      <div class=\"ispa-modal__layout ispa-modal__layout--top\">\n        <div class=\"ispa-modal__panel ispa-modal__panel--top\" style=\"width: 520px\">\n          <div class=\"ispa-modal__header\">\n            <h2 id=\"rename-title\" class=\"ispa-modal__title\">Rename the tag</h2>\n          </div>\n          <div class=\"ispa-modal__body\">\n            <p>The new name is shown at once.</p>\n          </div>\n          <div class=\"ispa-modal__footer\">\n            <button type=\"button\" class=\"ispa-button ispa-button--default ispa-button--base\" commandfor=\"rename\" command=\"request-close\">Cancel</button>\n            <button type=\"button\" class=\"ispa-button ispa-button--primary ispa-button--base\" commandfor=\"rename\" command=\"close\" value=\"ok\">Save</button>\n          </div>\n        </div>\n      </div>\n    </div>\n  </dialog>\n</ispa-dialog>\n"
+  },
   "contract": {
     "file": "packages/contracts/components/modal.md",
     "summary": "Dialog over the page with a title, a body and OK and Cancel buttons, on a native modal dialog element.",
@@ -143,6 +149,9 @@
         ],
         "action": "press the focused button, including the close button"
       }
+    ],
+    "adapter_notes": [
+      "HTML and Astro have no waiting state: OK closes the dialog at once."
     ]
   },
   "deprecated": [],

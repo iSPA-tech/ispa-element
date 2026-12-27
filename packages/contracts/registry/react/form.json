@@ -7,6 +7,9 @@
   "import": null,
   "use": null,
   "reason": "packages/react/src/index.ts exports no IForm",
+  "aliases": [],
+  "unsupported_values": {},
+  "example": null,
   "contract": {
     "file": "packages/contracts/components/form.md",
     "summary": "A form that validates its i-form-item fields against rules, with horizontal, vertical and inline layouts and validation methods.",
@@ -95,7 +98,8 @@
         ],
         "action": "a link of the error summary moves the focus to its field, after opening the section or tab that holds it"
       }
-    ]
+    ],
+    "adapter_notes": []
   },
   "deprecated": [],
   "dependencies": [

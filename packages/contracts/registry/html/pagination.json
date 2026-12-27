@@ -33,6 +33,12 @@
       "styled markup without an element of its own: no prop API to read, contract names are not matched"
     ]
   },
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/html/test/examples/pagination.html",
+    "code": "<nav class=\"ispa-pagination ispa-pagination--base\" aria-label=\"Pagination\">\n  <ul class=\"ispa-pagination__list\">\n    <li class=\"ispa-pagination__entry\"><a class=\"ispa-pagination__item ispa-pagination__item--base\" href=\"?page=1\">1</a></li>\n    <li class=\"ispa-pagination__entry\"><a class=\"ispa-pagination__item ispa-pagination__item--base\" href=\"?page=2\" aria-current=\"page\">2</a></li>\n    <li class=\"ispa-pagination__entry\"><a class=\"ispa-pagination__item ispa-pagination__item--base\" href=\"?page=3\">3</a></li>\n  </ul>\n</nav>\n"
+  },
   "contract": {
     "file": "packages/contracts/components/pagination.md",
     "summary": "Page numbers with previous and next buttons, an optional page size select and an optional total text.",
@@ -111,7 +117,8 @@
         ],
         "action": "in simple mode, go to the typed page"
       }
-    ]
+    ],
+    "adapter_notes": []
   },
   "deprecated": [],
   "dependencies": [

@@ -47,6 +47,12 @@
     "unverified": false,
     "notes": []
   },
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/astro/test/examples/pagination.astro",
+    "code": "---\nimport { IPagination } from '@ispa-tech/element-astro'\n---\n<IPagination current={2} total={50} pageSize={10} href={(page) => `?page=${page}`} />\n"
+  },
   "contract": {
     "file": "packages/contracts/components/pagination.md",
     "summary": "Page numbers with previous and next buttons, an optional page size select and an optional total text.",
@@ -125,7 +131,8 @@
         ],
         "action": "in simple mode, go to the typed page"
       }
-    ]
+    ],
+    "adapter_notes": []
   },
   "deprecated": [],
   "dependencies": [

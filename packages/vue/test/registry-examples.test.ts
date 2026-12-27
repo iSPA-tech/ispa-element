@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 // The examples the component registry hands to a reader (test/examples/<component>.vue) are mounted here, as written.
 // jsdom has no open dialogs; the same stand-in as the plain HTML tests use.
 import '../../html/test/setup.ts'

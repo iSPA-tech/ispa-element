@@ -63,6 +63,12 @@
     "unverified": false,
     "notes": []
   },
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/blade/tests/examples/table.blade.php",
+    "code": "<x-ispa::table row-key=\"id\" :pagination=\"false\"\n    :columns=\"[['key' => 'name', 'title' => 'Name', 'dataIndex' => 'name']]\"\n    :data-source=\"[['id' => 1, 'name' => 'Ada'], ['id' => 2, 'name' => 'Grace']]\" />\n"
+  },
   "contract": {
     "file": "packages/contracts/components/table.md",
     "summary": "A data table with a column API for sorting, row selection, expandable and tree rows, fixed columns, pagination.",
@@ -166,7 +172,8 @@
         ],
         "action": "on a row checkbox, selects the row"
       }
-    ]
+    ],
+    "adapter_notes": []
   },
   "deprecated": [],
   "dependencies": [

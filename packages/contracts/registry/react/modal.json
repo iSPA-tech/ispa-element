@@ -65,6 +65,12 @@
     "unverified": false,
     "notes": []
   },
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/react/test/examples/modal.tsx",
+    "code": "import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/modal.css'\nimport { IModal } from '@ispa-tech/element-react'\nimport { useState } from 'react'\n\nexport default function Example() {\n  const [open, setOpen] = useState(true)\n  return (\n    <IModal open={open} title=\"Rename the tag\" okText=\"Save\" onOk={() => setOpen(false)} onClose={() => setOpen(false)}>\n      <p>The new name is shown at once.</p>\n    </IModal>\n  )\n}\n"
+  },
   "contract": {
     "file": "packages/contracts/components/modal.md",
     "summary": "Dialog over the page with a title, a body and OK and Cancel buttons, on a native modal dialog element.",
@@ -172,6 +178,9 @@
         ],
         "action": "press the focused button, including the close button"
       }
+    ],
+    "adapter_notes": [
+      "React and Svelte: `onOk` / `onok` may return a promise, and the same holds until it settles (in Svelte also while `confirmLoading` is true). After it settles, fulfilled or rejected, the person can close the dialog again. In Svelte the dialog closes when the promise fulfils, unless it gives `false`; in React closing is the page's work."
     ]
   },
   "deprecated": [],

@@ -62,6 +62,48 @@
       "kind": "component"
     }
   ],
+  "aliases": [
+    {
+      "prop": "variant",
+      "value": "default",
+      "same_as": "neutral"
+    },
+    {
+      "prop": "variant",
+      "value": "muted",
+      "same_as": "ghost"
+    },
+    {
+      "prop": "variant",
+      "value": "secondary",
+      "same_as": "ghost"
+    },
+    {
+      "prop": "variant",
+      "value": "success",
+      "same_as": "tone-success"
+    },
+    {
+      "prop": "variant",
+      "value": "warning",
+      "same_as": "tone-warning"
+    },
+    {
+      "prop": "variant",
+      "value": "danger",
+      "same_as": "tone-danger"
+    },
+    {
+      "prop": "variant",
+      "value": "info",
+      "same_as": "tone-info"
+    }
+  ],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/vue/test/examples/button.vue",
+    "code": "<script setup lang=\"ts\">\nimport { IButton } from '@ispa-tech/element-vue'\n</script>\n\n<template>\n  <IButton variant=\"primary\">Save</IButton>\n</template>\n"
+  },
   "contract": {
     "file": "packages/contracts/components/button.md",
     "summary": "Action button that also renders as a link, with colour variants, five sizes and a loading state.",
@@ -217,7 +259,8 @@
         ],
         "action": "follow the link when rendered as a link"
       }
-    ]
+    ],
+    "adapter_notes": []
   },
   "deprecated": [
     {

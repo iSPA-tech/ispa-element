@@ -272,6 +272,36 @@
           "detail": "blade/pagination.json"
         }
       }
+    },
+    {
+      "name": "tag",
+      "summary": "Small label for a category or a state, in a preset or a custom colour, with an optional close button.",
+      "adapters": {
+        "vue": {
+          "status": "available",
+          "detail": "vue/tag.json"
+        },
+        "react": {
+          "status": "available",
+          "detail": "react/tag.json"
+        },
+        "svelte": {
+          "status": "available",
+          "detail": "svelte/tag.json"
+        },
+        "html": {
+          "status": "unverified",
+          "detail": "html/tag.json"
+        },
+        "astro": {
+          "status": "available",
+          "detail": "astro/tag.json"
+        },
+        "blade": {
+          "status": "available",
+          "detail": "blade/tag.json"
+        }
+      }
     }
   ]
 }

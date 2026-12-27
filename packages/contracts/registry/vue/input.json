@@ -65,6 +65,12 @@
       "kind": "component"
     }
   ],
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/vue/test/examples/input.vue",
+    "code": "<script setup lang=\"ts\">\nimport { IInput } from '@ispa-tech/element-vue'\nimport { ref } from 'vue'\n\nconst name = ref('Ada')\n</script>\n\n<template>\n  <label for=\"name\">Name</label>\n  <IInput id=\"name\" v-model=\"name\" />\n</template>\n"
+  },
   "contract": {
     "file": "packages/contracts/components/input.md",
     "summary": "Single-line text field with an optional clear button, character count, password toggle, search button, and text attached before or after it.",
@@ -196,7 +202,8 @@
         ],
         "action": "with a suggestion shown, the focused address button puts it in the field"
       }
-    ]
+    ],
+    "adapter_notes": []
   },
   "deprecated": [],
   "dependencies": []

@@ -61,6 +61,12 @@
     "unverified": false,
     "notes": []
   },
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/astro/test/examples/select.astro",
+    "code": "---\nimport { ISelect } from '@ispa-tech/element-astro'\nconst cities = [{ value: 'hue', label: 'Hue' }, { value: 'hanoi', label: 'Hanoi' }]\n---\n<ISelect options={cities} value=\"hue\" aria-label=\"City\" />\n"
+  },
   "contract": {
     "file": "packages/contracts/components/select.md",
     "summary": "Field that chooses one or several options from a list, with search, tags, option groups and long lists.",
@@ -228,7 +234,8 @@
         ],
         "action": "without search: jump to the option that starts with the typed letters"
       }
-    ]
+    ],
+    "adapter_notes": []
   },
   "deprecated": [],
   "dependencies": [

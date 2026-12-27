@@ -61,6 +61,12 @@
       "kind": "component"
     }
   ],
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/vue/test/examples/form.vue",
+    "code": "<script setup lang=\"ts\">\nimport { IButton, IForm, IFormItem, IInput } from '@ispa-tech/element-vue'\nimport { reactive } from 'vue'\n\nconst model = reactive({ name: '' })\n</script>\n\n<template>\n  <IForm :model=\"model\">\n    <IFormItem label=\"Name\" name=\"name\" :rules=\"[{ required: true, message: 'Enter a name' }]\">\n      <IInput v-model=\"model.name\" />\n    </IFormItem>\n    <IButton native-type=\"submit\" variant=\"primary\">Save</IButton>\n  </IForm>\n</template>\n"
+  },
   "contract": {
     "file": "packages/contracts/components/form.md",
     "summary": "A form that validates its i-form-item fields against rules, with horizontal, vertical and inline layouts and validation methods.",
@@ -149,6 +155,9 @@
         ],
         "action": "a link of the error summary moves the focus to its field, after opening the section or tab that holds it"
       }
+    ],
+    "adapter_notes": [
+      "With `errorSummary`, a failed submit puts a box at the top of the form. Its heading (`ispa.form.error-summary`, `tabindex=\"-1\"`) takes the focus, so a screen reader reads it first. Under it each field in error is a link: the label of its item, then the first message. A link focuses the control of its field. It also shows the field first: the control raises a bubbling `ispa:reveal` event, a closed `collapse` panel and an inactive tab (`tabs`, in Vue and Alpine) that hold it open or choose themselves when they hear it, and any other container can listen for it. A field must be in the page to be listed, so a panel that holds a form item needs `forceRender`, and a tab needs to have been shown once. A control without an id gets `<form name, or ispa-form>-<path of the field>` when its link is used."
     ]
   },
   "deprecated": [],

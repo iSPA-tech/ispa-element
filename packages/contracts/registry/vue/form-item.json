@@ -56,6 +56,12 @@
       "kind": "component"
     }
   ],
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/vue/test/examples/form-item.vue",
+    "code": "<script setup lang=\"ts\">\nimport { IFormItem, IInput } from '@ispa-tech/element-vue'\n</script>\n\n<template>\n  <IFormItem label=\"Name\" help=\"As on the card\" required>\n    <IInput />\n  </IFormItem>\n</template>\n"
+  },
   "contract": {
     "file": "packages/contracts/components/form-item.md",
     "summary": "One field of an i-form - the label, the control, its validation message and an extra line.",
@@ -133,7 +139,8 @@
         ],
         "action": "clicking the label focuses the control"
       }
-    ]
+    ],
+    "adapter_notes": []
   },
   "deprecated": [],
   "dependencies": [

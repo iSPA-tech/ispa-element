@@ -56,6 +56,12 @@
     "unverified": false,
     "notes": []
   },
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/astro/test/examples/modal.astro",
+    "code": "---\nimport { IButton, IModal } from '@ispa-tech/element-astro'\n---\n<IButton commandfor=\"rename\" command=\"show-modal\">Rename tag</IButton>\n<IModal id=\"rename\" title=\"Rename the tag\" okText=\"Save\">\n  <p>The new name is shown at once.</p>\n</IModal>\n"
+  },
   "contract": {
     "file": "packages/contracts/components/modal.md",
     "summary": "Dialog over the page with a title, a body and OK and Cancel buttons, on a native modal dialog element.",
@@ -163,6 +169,9 @@
         ],
         "action": "press the focused button, including the close button"
       }
+    ],
+    "adapter_notes": [
+      "HTML and Astro have no waiting state: OK closes the dialog at once."
     ]
   },
   "deprecated": [],

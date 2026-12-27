@@ -53,6 +53,12 @@
     "unverified": false,
     "notes": []
   },
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/blade/tests/examples/form-item.blade.php",
+    "code": "<x-ispa::form-item label=\"Name\" html-for=\"name\" help=\"As on the card\" :required=\"true\">\n    <x-ispa::input id=\"name\" />\n</x-ispa::form-item>\n"
+  },
   "contract": {
     "file": "packages/contracts/components/form-item.md",
     "summary": "One field of an i-form - the label, the control, its validation message and an extra line.",
@@ -130,6 +136,9 @@
         ],
         "action": "clicking the label focuses the control"
       }
+    ],
+    "adapter_notes": [
+      "In Blade an item cannot tell a rendered control its label. When the slot has no field with an id, the label is a `<span>` and the control column is `role=\"group\"` with `aria-labelledby`; a click on that label does nothing. A switch without a name of its own gets a real `<label for>`. The root carries `data-field` with the dot name for the error summary."
     ]
   },
   "deprecated": [],

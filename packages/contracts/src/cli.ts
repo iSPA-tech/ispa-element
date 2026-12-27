@@ -68,7 +68,8 @@ function headers(mode: '--check' | '--write', pattern: string): number {
 /** The commit the working tree is at, and whether it has changes; null when git cannot say. */
 function gitSource(): { commit: string | null; dirty: boolean | null } {
   try {
-    const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+    // The repository of this package, not of the folder the command is run from.
+    const git = (...args: string[]) => execFileSync('git', ['-C', DEFAULT_DIR, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
     return { commit: git('rev-parse', 'HEAD'), dirty: git('status', '--porcelain') !== '' }
   } catch {
     return { commit: null, dirty: null }

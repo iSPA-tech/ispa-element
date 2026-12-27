@@ -68,6 +68,12 @@
       "kind": "component"
     }
   ],
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/vue/test/examples/select.vue",
+    "code": "<script setup lang=\"ts\">\nimport { ISelect } from '@ispa-tech/element-vue'\nimport { ref } from 'vue'\n\nconst city = ref('hue')\nconst cities = [{ value: 'hue', label: 'Hue' }, { value: 'hanoi', label: 'Hanoi' }]\n</script>\n\n<template>\n  <ISelect v-model=\"city\" :options=\"cities\" aria-label=\"City\" />\n</template>\n"
+  },
   "contract": {
     "file": "packages/contracts/components/select.md",
     "summary": "Field that chooses one or several options from a list, with search, tags, option groups and long lists.",
@@ -235,7 +241,8 @@
         ],
         "action": "without search: jump to the option that starts with the typed letters"
       }
-    ]
+    ],
+    "adapter_notes": []
   },
   "deprecated": [],
   "dependencies": [
