@@ -1,5 +1,5 @@
 import Ajv from 'ajv'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { buildRegistry, REGISTRY_COMPONENTS } from '../src/registry.ts'
 
@@ -77,6 +77,18 @@ describe('the component registry', () => {
   it('gives Modal and Form as objects with their members', () => {
     expect(entry('modal').exports.vue[1]).toEqual({ name: 'Modal', kind: 'object', members: ['confirm', 'info', 'success', 'warning', 'error'] })
     expect(entry('form').exports.vue[0]).toEqual({ name: 'Form', kind: 'object', members: ['useForm'] })
+  })
+
+  it('names only files that exist and exports that the index of the adapter has', () => {
+    const root = new URL('../../../', import.meta.url)
+    const indexes: Record<string, string> = { vue: 'packages/vue/src/components/index.ts', react: 'packages/react/src/index.ts', svelte: 'packages/svelte/src/index.ts', astro: 'packages/astro/src/index.ts' }
+    const exported = (adapter: string, name: string) => new RegExp(`\\b(?:as )?${name}\\b`).test(readFileSync(new URL(indexes[adapter]!, root), 'utf8'))
+    for (const component of registry.components)
+      for (const [adapter, place] of Object.entries(component.availability as Record<string, { export?: string; file: string } | null>)) {
+        if (!place) continue
+        expect(existsSync(new URL(place.file, root)), `${component.name} ${adapter}: ${place.file}`).toBe(true)
+        if (place.export) expect(exported(adapter, place.export), `${component.name} ${adapter}: ${place.export}`).toBe(true)
+      }
   })
 
   it('is the same on every run', () => {
