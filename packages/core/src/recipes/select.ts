@@ -13,6 +13,8 @@ const size = (name: Size): RecipeStyle => ({
 })
 const tone = (name: string): RecipeStyle => ({ parts: { field: `inset-ring ${FIELD_TONE[name]}` } })
 
+const DISABLED = 'bg-surface-sunken text-ink-faint cursor-not-allowed inset-ring inset-ring-border-strong forced-colors:border-[GrayText] forced-colors:text-[GrayText]'
+
 /** The field of a select. Either a native `select` lies in it (`native`), or a text input that filters a list of our own. */
 export const selectRecipe: Recipe = {
   block: 'ispa-select',
@@ -78,8 +80,8 @@ export const selectRecipe: Recipe = {
   states: [
     { part: 'field', selector: ':has(> [aria-invalid="true"])', styles: { '': 'inset-ring inset-ring-danger forced-colors:border-2' } },
     // The text input of a list of our own is one step further in, where the rule below does not reach.
-    { part: 'field', selector: ':has([role="combobox"]:disabled)', styles: { '': 'forced-colors:border-[GrayText] forced-colors:text-[GrayText]' } },
+    { part: 'field', selector: ':has([role="combobox"]:disabled)', styles: { '': DISABLED } },
     // Only the select itself: an option can be disabled too.
-    { part: 'field', selector: ':has(> :disabled)', styles: { '': 'bg-surface-sunken text-ink-faint cursor-not-allowed inset-ring inset-ring-border-strong forced-colors:border-[GrayText] forced-colors:text-[GrayText]' } },
+    { part: 'field', selector: ':has(> :disabled)', styles: { '': DISABLED } },
   ],
 }
