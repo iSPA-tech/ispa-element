@@ -57,8 +57,8 @@ class _EdgeFade extends SingleChildRenderObjectWidget {
 class _RenderEdgeFade extends RenderProxyBox {
   _RenderEdgeFade(this._hidden);
 
-  /// The length of a fade.
-  static const length = 32.0;
+  /// The length of a fade: half of that on the web, so that less of a label that can still be read is under it.
+  static const length = 16.0;
 
   final ValueNotifier<({double left, double right})> _hidden;
   bool _masked = false;

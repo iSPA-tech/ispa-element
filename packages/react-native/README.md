@@ -37,6 +37,10 @@ npm install
 npx expo start
 ```
 
+## Not here yet
+
+The Flutter package has a few parts that this one does not have yet: `IList` and `IListItem`, a card that can be pressed, a segmented control over the full width with icons, a function that opens the date and time pickers from any button, and a sheet that closes when its list is dragged down from the top.
+
 ## Use
 
 ```tsx
