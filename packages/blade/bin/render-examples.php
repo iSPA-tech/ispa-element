@@ -48,19 +48,15 @@ foreach ($scripts as $name => $file) {
     copy($file, $target.'/'.$name);
 }
 
-$count = 0;
-foreach (glob($source.'/*/*.blade.php') as $file) {
-    $id = basename(dirname($file));
-    $name = basename($file, '.blade.php');
-    $blade = file_get_contents($file);
-    $lang = preg_match('/^\{\{--\s*lang:\s*([A-Za-z-]+)\s*--\}\}$/m', $blade, $match) ? $match[1] : 'en';
+/** The page around a rendered Blade file: the docs stylesheet, the element Alpine plugin and Alpine. */
+$page = function (string $blade, string $lang, string $title) use ($app): string {
     $app->setLocale($lang);
-
     $body = trim(Blade::render($blade));
     $toast = trim(Blade::render('<x-ispa::toast />'));
     $strings = trim(Blade::render('<x-ispa::strings />'));
-    $title = htmlspecialchars("{$id}/{$name} (Blade)");
-    $page = <<<HTML
+    $title = htmlspecialchars($title);
+
+    return <<<HTML
     <!doctype html>
     <html lang="{$lang}">
       <head>
@@ -82,10 +78,25 @@ foreach (glob($source.'/*/*.blade.php') as $file) {
     </html>
 
     HTML;
+};
+
+$count = 0;
+foreach (glob($source.'/*/*.blade.php') as $file) {
+    $id = basename(dirname($file));
+    $name = basename($file, '.blade.php');
+    $blade = file_get_contents($file);
+    $lang = preg_match('/^\{\{--\s*lang:\s*([A-Za-z-]+)\s*--\}\}$/m', $blade, $match) ? $match[1] : 'en';
 
     @mkdir("{$target}/{$id}", 0777, true);
-    file_put_contents("{$target}/{$id}/{$name}.html", $page);
+    file_put_contents("{$target}/{$id}/{$name}.html", $page($blade, $lang, "{$id}/{$name} (Blade)"));
     $count++;
+}
+
+// The pages of packages/gate/src/behaviour.spec.ts (`pnpm gate:behaviour`). They are not examples, so the gate of the examples does not see them.
+@mkdir("{$target}/behaviour", 0777, true);
+foreach (glob($repository.'/apps/docs/src/behaviour/*.blade.php') as $file) {
+    $name = basename($file, '.blade.php');
+    file_put_contents("{$target}/behaviour/{$name}.html", $page(file_get_contents($file), 'en', "behaviour/{$name} (Blade)"));
 }
 
 echo "Rendered {$count} Blade examples to apps/docs/public/blade\n";

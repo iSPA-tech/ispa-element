@@ -1,7 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
 
 // What jsdom cannot show: Enter in a field sends a form, a framework renders between the listeners of a real click, and a dialog tells of its
-// closing later. The pages are in apps/docs/src/behaviour.
+// closing later. The pages are in apps/docs/src/behaviour; the Astro ones are a site of their own in packages/astro/test/behaviour.
+
+/** Blade is the page that Laravel rendered, with the built plugin and Alpine as plain scripts; Astro is the page and the script that `astro build` wrote. */
+const rendered: Record<string, string> = { blade: '/blade/behaviour', astro: '/astro-behaviour' }
+const urlOf = (adapter: string, name = 'form') => (adapter in rendered ? `${rendered[adapter]}/${name}.html` : `/behaviour.html?page=${adapter}`)
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 
@@ -12,13 +16,13 @@ async function press(page: Page, name: string): Promise<void> {
 }
 
 /** Opens the form of an adapter. `sent` gives the `submit` events that reached the page, and the requests that left the browser. */
-async function openForm(page: Page, adapter: string) {
+async function openForm(page: Page, adapter: string, name = 'form') {
   let requests = 0
   await page.route('**/behaviour-sent*', (route) => {
     requests++
     return route.fulfill({ status: 204 })
   })
-  await page.goto(`/behaviour.html?page=${adapter}`)
+  await page.goto(urlOf(adapter, name))
   await expect(button(page, 'Publish')).toBeVisible()
   if (adapter === 'svelte') await expect(page.locator('html[data-ready]')).toBeAttached()
   await page.evaluate(() => {
@@ -34,7 +38,7 @@ async function openForm(page: Page, adapter: string) {
 }
 const times = (count: number) => ({ submits: count, requests: count })
 
-for (const adapter of ['vue', 'react', 'html', 'alpine', 'html-build', 'svelte']) {
+for (const adapter of ['vue', 'react', 'html', 'alpine', 'html-build', 'svelte', 'blade', 'astro']) {
   test.describe(`${adapter} form`, () => {
     test(`${adapter}: Enter in a field does not send the form while the second submit button is loading`, async ({ page }) => {
       const { sent, field, busy } = await openForm(page, adapter)
@@ -87,6 +91,22 @@ for (const adapter of ['vue', 'react', 'html', 'alpine', 'html-build', 'svelte']
       })
   })
 }
+
+// No script of the page turns this loading on or off: the server wrote the button so.
+for (const adapter of Object.keys(rendered))
+  test(`${adapter}: a form whose submit button was rendered as loading is not sent`, async ({ page }) => {
+    const { sent, field, busy } = await openForm(page, adapter, 'loading')
+    await busy()
+    await field.press('Enter')
+    await press(page, 'Draft')
+    await press(page, 'Publish')
+    await page.evaluate(() => document.querySelector('form')!.requestSubmit())
+    expect(await sent()).toEqual(times(0))
+    // The same form is sent when the button is no longer loading, so it was the guard that held it.
+    await button(page, 'Publish').evaluate((el) => ['aria-busy', 'aria-disabled'].forEach((name) => el.removeAttribute(name)))
+    await field.press('Enter')
+    expect(await sent()).toEqual(times(1))
+  })
 
 test.describe('svelte modal', () => {
   type ModalWindow = Window & { answerOk: () => void; setOpen: (open: boolean) => void }

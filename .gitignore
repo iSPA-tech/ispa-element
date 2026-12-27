@@ -15,6 +15,7 @@ composer.lock
 .phpunit.cache/
 apps/docs/public/blade/
 apps/docs/public/shopify/
+apps/docs/public/astro-behaviour/
 .vitest/
 .astro/
 .svelte-kit/

@@ -25,7 +25,8 @@
   },
   "scripts": {
     "test": "vitest run",
-    "lint": "astro check"
+    "lint": "astro check",
+    "behaviour": "astro build --root test/behaviour"
   },
   "dependencies": {
     "@ispa-tech/element-core": "workspace:*",
