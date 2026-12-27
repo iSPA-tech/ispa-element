@@ -132,7 +132,7 @@ describe('0.x props on the phase 1 components', () => {
     const w = mount(ISwitch, { props: { modelValue: false, loading: true } })
     const control = w.get('[role="switch"]')
     expect(control.attributes('aria-busy')).toBe('true')
-    expect(control.attributes('disabled')).toBeDefined()
+    expect([control.attributes('disabled'), control.attributes('aria-disabled')]).toEqual([undefined, 'true'])
     expect(w.find('[data-part="spinner"]').exists()).toBe(true)
     await control.trigger('click')
     expect(w.emitted('update:modelValue')).toBeUndefined()
