@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { experimental_AstroContainer as AstroContainer } from 'astro/container'
+// @ts-ignore jsdom comes without types; the one value taken from it is a Document.
 import { JSDOM } from 'jsdom'
 import { describe, expect, it } from 'vitest'
 import Slots from './pages/slots.astro'

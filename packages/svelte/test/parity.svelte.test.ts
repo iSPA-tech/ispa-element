@@ -28,7 +28,7 @@ describe('ITree without nodes', () => {
 })
 
 describe('ISwitch texts', () => {
-  const draw = (props: object) => {
+  const draw = (props: Record<string, unknown>) => {
     document.body.innerHTML = ''
     mount(ISwitch, { target: document.body, props })
     flushSync()
