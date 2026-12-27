@@ -5,7 +5,7 @@
  * Needs: @ispa-tech/element-css/button.css, and once per page @ispa-tech/element-css/tokens.css.
  * Docs: https://element.ispa.tech/components/button
  */
-import { bemClasses, buttonRecipe, guardBusySubmit } from '@ispa-tech/element-core'
+import { BUTTON_SIZE, bemClasses, buttonRecipe, guardBusySubmit, warnUnknownValue } from '@ispa-tech/element-core'
 import { forwardRef, useEffect, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type MouseEvent, type ReactNode, type Ref } from 'react'
 import { cx } from '../cx'
 import { useForwarded } from '../field'
@@ -38,6 +38,17 @@ export const IButton = forwardRef(function IButton(
 ) {
   const named = Object.hasOwn(ALIASES, variant) ? ALIASES[variant]! : variant
   const look = danger && Object.hasOwn(buttonRecipe.variants.look!, `${named}-danger`) ? `${named}-danger` : named
+  // A development server says which variant or size it does not know; the names come from the recipe that draws them.
+  try {
+    if (process.env.NODE_ENV === 'development') {
+      const looks = Object.keys(buttonRecipe.variants.look!)
+      // A `-danger` entry is how the recipe draws `danger`, not a value to suggest; one that is passed still draws itself.
+      if (!looks.includes(named)) warnUnknownValue('IButton', 'variant', variant, [...new Set([...looks.filter((name) => !name.endsWith('-danger')), ...Object.keys(ALIASES)])], 'default')
+      warnUnknownValue('IButton', 'size', size, Object.keys(BUTTON_SIZE), 'base')
+    }
+  } catch {
+    // A page without a bundler has no `process`.
+  }
   const { root, parts } = bemClasses(buttonRecipe, { look, size, square: shape === 'flat', round: shape === 'circle', block })
   const inactive = disabled || loading
   const [button, setButton] = useForwarded<HTMLButtonElement>(ref)

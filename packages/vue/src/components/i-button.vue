@@ -6,8 +6,8 @@
   Docs: https://element.ispa.tech/components/button
 -->
 <script setup lang="ts">
-import { BUTTON_BUSY, BUTTON_DEPTH, BUTTON_DISABLED, BUTTON_FORCED, BUTTON_FORCED_LINK, BUTTON_LOOK, BUTTON_LOOK_DANGER, BUTTON_LOOK_OFF, BUTTON_PRESS, BUTTON_SIZE, guardBusySubmit, withoutHover } from '@ispa-tech/element-core'
-import { computed, h, isVNode, onBeforeUnmount, ref, useAttrs, useSlots, watch, watchPostEffect, type Component, type PropType, type VNode } from 'vue'
+import { BUTTON_BUSY, BUTTON_DEPTH, BUTTON_DISABLED, BUTTON_FORCED, BUTTON_FORCED_LINK, BUTTON_LOOK, BUTTON_LOOK_DANGER, BUTTON_LOOK_OFF, BUTTON_PRESS, BUTTON_SIZE, guardBusySubmit, warnUnknownValue, withoutHover } from '@ispa-tech/element-core'
+import { computed, h, isVNode, onBeforeUnmount, ref, useAttrs, useSlots, watch, watchEffect, watchPostEffect, type Component, type PropType, type VNode } from 'vue'
 import { useIspaConfig } from '../config'
 import { useRouterLink } from '../composables/router-link'
 
@@ -210,6 +210,16 @@ const variantKey = computed(() => {
   const key = (Object.hasOwn(variantKeyMap, props.variant) ? variantKeyMap[props.variant] : undefined) ?? props.variant
   return Object.hasOwn(variantEnabledClasses, key) ? key : 'gray'
 })
+// A development server says which variant or size it does not know; the names come from the tables that draw them.
+try {
+  if (process.env.NODE_ENV === 'development')
+    watchEffect(() => {
+      warnUnknownValue('IButton', 'variant', props.variant, [...new Set([...Object.keys(variantKeyMap), ...Object.keys(variantEnabledClasses)])], 'gray')
+      warnUnknownValue('IButton', 'size', props.size, Object.keys(sizeClasses), 'base')
+    })
+} catch {
+  // A page without a bundler has no `process`.
+}
 // An enabled button that is not a link or text button; the same set the press and lift apply to.
 const glowing = computed(() => props.glow && !isDisabled.value && variantKey.value !== 'link' && variantKey.value !== 'text')
 
