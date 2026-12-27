@@ -244,3 +244,249 @@ for (const adapter of ADAPTERS)
         expect(hidden).toEqual([])
       })
     })
+
+// Buttons, text fields, selects and the dialog. Forced colours removes `inset-ring` and `shadow`, which is all the edge these have, and
+// puts its own colour over a `transparent` one. The pages are `forced-colors/fields`.
+const FIELDS_PAGE = 'forced-colors/fields'
+
+const button = (look: string, label: string, attrs = '') =>
+  `<button type="button" class="ispa-button ispa-button--${look} ispa-button--base" style="margin:0"${attrs}>${label}</button>`
+const busy = (look: string) =>
+  button(look, '<span class="ispa-button__spinner ispa-button__spinner--base" data-part="spinner" aria-hidden="true"></span>Button', ' aria-busy="true" aria-disabled="true"')
+const fieldAttrs = (error: boolean, off: boolean) => `${error ? ' aria-invalid="true"' : ''}${off ? ' disabled' : ''}`
+const HTML_FIELDS: Record<string, (error: boolean, off: boolean) => string> = {
+  input: (error, off) =>
+    `<span class="ispa-input ispa-input--base ispa-input--default" style="width:160px"><span class="ispa-input__field ispa-input__field--base ispa-input__field--default" data-part="field"><input class="ispa-input__input" value="Text" aria-label="i"${fieldAttrs(error, off)}></span></span>`,
+  textarea: (error, off) =>
+    `<span class="ispa-textarea ispa-textarea--default ispa-textarea--drag" style="width:160px"><span class="ispa-textarea__field ispa-textarea__field--default" data-part="field"><textarea class="ispa-textarea__input ispa-textarea__input--drag" rows="2" aria-label="t"${fieldAttrs(error, off)}>Text</textarea></span></span>`,
+  select: (error, off) =>
+    `<span class="ispa-select ispa-select--base ispa-select--default" style="width:160px"><span class="ispa-select__field ispa-select__field--base ispa-select__field--default" data-part="field"><select class="ispa-select__native ispa-select__native--base" aria-label="s"${fieldAttrs(error, off)}><option>One</option></select></span></span>`,
+}
+const htmlFieldsPage = () =>
+  `<!doctype html><style>${readFileSync(path.resolve(import.meta.dirname, '../../css/dist/all.css'), 'utf8')}</style><body>${[
+    row('button', {
+      default: button('default', 'Button'),
+      primary: button('primary', 'Button'),
+      danger: button('default-danger', 'Button'),
+      'primary-danger': button('primary-danger', 'Button'),
+      ghost: button('ghost', 'Button'),
+      text: button('text', 'Button'),
+      link: button('link', 'Button'),
+      dashed: button('dashed', 'Button'),
+      tone: button('success', 'Button'),
+      disabled: button('default', 'Button', ' disabled'),
+      'disabled-primary': button('primary', 'Button', ' disabled'),
+      'disabled-ghost': button('ghost', 'Button', ' disabled'),
+      'disabled-link': button('link', 'Button', ' disabled'),
+      loading: busy('default'),
+      'loading-primary': busy('primary'),
+      focus: button('default', 'Button'),
+      'focus-primary': button('primary', 'Button'),
+    }),
+    ...Object.entries(HTML_FIELDS).map(([control, field]) =>
+      row(control, {
+        default: field(false, false),
+        error: field(true, false),
+        disabled: field(false, true),
+        focus: field(false, false),
+        'focus-error': field(true, false),
+      }),
+    ),
+    row('dialog', {
+      modal: '<button type="button" data-open-dialog onclick="document.querySelector(\'dialog\').showModal()">Open</button><dialog class="ispa-modal ispa-modal--top"><div class="ispa-modal__wrap"><div class="ispa-modal__layout ispa-modal__layout--top"><div class="ispa-modal__panel ispa-modal__panel--top" data-part="panel" style="width:300px"><div class="ispa-modal__body">Body</div></div></div></div></dialog>',
+    }),
+  ].join('')}</body>`
+
+const BUTTONS = ['default', 'primary', 'danger', 'primary-danger', 'ghost', 'text', 'link', 'dashed', 'tone', 'disabled', 'disabled-primary', 'disabled-ghost', 'disabled-link', 'loading', 'loading-primary']
+const FIELD_CONTROLS = ['input', 'textarea', 'select']
+const FIELD_STATES = ['default', 'error', 'disabled']
+/** The box that is drawn: the button itself, or the box around a native or a text control. */
+const boxOf = (page: Page, control: string, name: string) =>
+  page.locator(state(control, name, control === 'button' ? 'button' : ':is([data-part=field], [data-part=selector])')).first()
+
+/** The computed value of a system colour under this emulation. */
+const systemColour = (page: Page, name: string) =>
+  page.evaluate((name) => {
+    const probe = document.body.appendChild(document.createElement('span'))
+    probe.style.color = name
+    const value = getComputedStyle(probe).color
+    probe.remove()
+    return value
+  }, name)
+
+/** For each side of a box, how many of 20 pixels along its middle are unlike the inside of the box beside them. */
+async function sides(page: Page, target: Locator): Promise<number[]> {
+  await target.scrollIntoViewIfNeeded()
+  const at = (await target.boundingBox())!
+  const clip = { x: Math.round(at.x), y: Math.round(at.y), width: Math.floor(at.width), height: Math.floor(at.height) }
+  const png = await page.screenshot({ animations: 'disabled', clip })
+  return page.evaluate(
+    async (url) => {
+      const image = new Image()
+      image.src = url
+      await image.decode()
+      const { width, height } = image
+      const context = new OffscreenCanvas(width, height).getContext('2d')!
+      context.drawImage(image, 0, 0)
+      const data = context.getImageData(0, 0, width, height).data
+      const unlike = (ax: number, ay: number, bx: number, by: number) => {
+        const [a, b] = [(ay * width + ax) * 4, (by * width + bx) * 4]
+        return Math.abs(data[a]! - data[b]!) + Math.abs(data[a + 1]! - data[b + 1]!) + Math.abs(data[a + 2]! - data[b + 2]!) > 48
+      }
+      const along = (length: number, edge: (i: number) => boolean) => {
+        let count = 0
+        const from = Math.max(0, Math.floor(length / 2) - 10)
+        for (let i = from; i < from + 20 && i < length; i++) if (edge(i)) count++
+        return count
+      }
+      // The rounded position of a box can be one pixel off, so the two outer pixels count.
+      return [
+        along(width, (x) => unlike(x, 0, x, 4) || unlike(x, 1, x, 4)),
+        along(height, (y) => unlike(width - 1, y, width - 5, y) || unlike(width - 2, y, width - 5, y)),
+        along(width, (x) => unlike(x, height - 1, x, height - 5) || unlike(x, height - 2, x, height - 5)),
+        along(height, (y) => unlike(0, y, 4, y) || unlike(1, y, 4, y)),
+      ]
+    },
+    `data:image/png;base64,${png.toString('base64')}`,
+  )
+}
+
+const dialogPanel = async (page: Page) => {
+  await page.locator('[data-open-dialog]').click()
+  const panel = page.locator('dialog[open] :is([data-part=panel], .ispa-modal__panel)').first()
+  await panel.waitFor()
+  // Past the fade of the dialog.
+  await page.waitForTimeout(500)
+  await page.mouse.move(0, 0)
+  return panel
+}
+
+for (const adapter of ADAPTERS)
+  for (const scheme of adapter === 'html' ? (['light'] as const) : (['light', 'dark'] as const))
+    test.describe(`${adapter} ${scheme} fields`, () => {
+      test.beforeEach(async ({ page }) => {
+        await page.emulateMedia({ forcedColors: 'active', colorScheme: scheme, reducedMotion: 'reduce' })
+        if (adapter === 'html') await page.setContent(htmlFieldsPage())
+        else await page.goto(urlOf(adapter, scheme).replace(PAGE, FIELDS_PAGE), { waitUntil: 'networkidle' })
+        await page.locator('[data-control] [data-state]').first().waitFor()
+        await page.evaluate(() => document.fonts.ready)
+        await page.mouse.move(0, 0)
+      })
+
+      test('boxes have an edge', async ({ page }) => {
+        const lost: string[] = []
+        const check = async (name: string, target: Locator, least = 12) => {
+          const found = await sides(page, target)
+          if (found.some((count) => count < least)) lost.push(`${name} (top, right, bottom, left: ${found.join(', ')})`)
+        }
+        // A link button is text, as a link is: it has no box to draw.
+        for (const name of BUTTONS.filter((name) => !name.endsWith('link')))
+          await check(`button ${name}`, boxOf(page, 'button', name), name === 'dashed' ? 6 : 12)
+        for (const control of FIELD_CONTROLS) for (const name of FIELD_STATES) await check(`${control} ${name}`, boxOf(page, control, name))
+        await check('dialog panel', await dialogPanel(page))
+        expect(lost).toEqual([])
+      })
+
+      test('a link button has the colour of a link', async ({ page }) => {
+        const colour = await boxOf(page, 'button', 'link').evaluate((el) => getComputedStyle(el).color)
+        expect(colour).toBe(await systemColour(page, 'LinkText'))
+      })
+
+      test('disabled is GrayText', async ({ page }) => {
+        const grey = await systemColour(page, 'GrayText')
+        const look = (target: Locator, inner?: string) =>
+          target.evaluate((el, inner) => {
+            const style = getComputedStyle(el)
+            const text = getComputedStyle((inner && el.querySelector(inner)) || el).color
+            return { text, edge: style.borderTopColor, opacity: style.opacity }
+          }, inner)
+        const wrong: string[] = []
+        for (const name of ['disabled', 'disabled-primary', 'disabled-ghost', 'disabled-link']) {
+          const found = await look(boxOf(page, 'button', name))
+          if (found.text !== grey || (name !== 'disabled-link' && found.edge !== grey) || found.opacity !== '1') wrong.push(`button ${name} ${JSON.stringify(found)}`)
+        }
+        for (const control of FIELD_CONTROLS) {
+          const off = await look(boxOf(page, control, 'disabled'), 'input, textarea, select')
+          if (off.text !== grey || off.edge !== grey) wrong.push(`${control} disabled ${JSON.stringify(off)}`)
+          const on = await look(boxOf(page, control, 'default'), 'input, textarea, select')
+          if (on.text === grey || on.edge === grey) wrong.push(`${control} default is grey too ${JSON.stringify(on)}`)
+        }
+        expect((await look(boxOf(page, 'button', 'default'))).text).not.toBe(grey)
+        expect(wrong).toEqual([])
+      })
+
+      test('a busy spinner keeps its gap', async ({ page }) => {
+        for (const name of ['loading', 'loading-primary']) {
+          const spinner = boxOf(page, 'button', name).locator(':is([data-part=spinner], .i-button__icon)').first()
+          const colours = await spinner.evaluate((el) => {
+            const style = getComputedStyle(el)
+            return { left: style.borderLeftColor, right: style.borderRightColor, behind: getComputedStyle(el.parentElement!).backgroundColor }
+          })
+          // The gap is an edge that is not drawn: clear, or the colour of what is behind.
+          expect(colours.right, name).not.toBe(colours.left)
+          expect(colours.right === colours.behind || /,\s*0\)$/.test(colours.right), `${name} ${JSON.stringify(colours)}`).toBe(true)
+        }
+      })
+
+      test('invalid differs from valid', async ({ page }) => {
+        const lost: string[] = []
+        for (const control of FIELD_CONTROLS) {
+          const count = await differing(page, await shot(page, boxOf(page, control, 'default'), whole), await shot(page, boxOf(page, control, 'error'), whole))
+          console.log(`INVALID\t${adapter}\t${scheme}\t${control}\t${count}`)
+          // More than a name or a caret: a mark along the edge.
+          if (count < 100) lost.push(`${control} (${count} pixels differ)`)
+        }
+        expect(lost).toEqual([])
+      })
+
+      test('focus shows on buttons and fields', async ({ page }) => {
+        const hidden: string[] = []
+        const targets = [['button', 'focus'], ['button', 'focus-primary'], ...FIELD_CONTROLS.flatMap((control) => [[control, 'focus'], [control, 'focus-error']])] as [string, string][]
+        for (const [control, name] of targets) {
+          const holder = page.locator(`[data-control="${control}"] [data-state="${name}"]`)
+          await holder.scrollIntoViewIfNeeded()
+          const at = (await holder.boundingBox())!
+          const clip = { x: at.x - 6, y: at.y - 6, width: at.width + 12, height: at.height + 12 }
+          const before = await page.screenshot({ animations: 'disabled', clip })
+          await holder
+            .locator('button, input:not([type=hidden]), textarea, select')
+            .first()
+            .evaluate((el) => (el as HTMLElement).focus({ focusVisible: true, preventScroll: true } as FocusOptions))
+          // Past the transition of the outline.
+          await page.waitForTimeout(250)
+          const after = await page.screenshot({ animations: 'disabled', clip })
+          // An outline that is at least 1px wide and not see-through.
+          const outlined = await holder.evaluate((el) =>
+            [...el.querySelectorAll('*')].some((node) => {
+              const style = getComputedStyle(node)
+              const alpha = /^rgba\(.*,\s*([\d.]+)\)$|\/\s*([\d.]+)\)$/.exec(style.outlineColor)
+              return style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 1 && Number(alpha?.[1] ?? alpha?.[2] ?? 1) === 1
+            }),
+          )
+          const count = await differing(page, before, after)
+          console.log(`FOCUS\t${adapter}\t${scheme}\t${control}\t${name}\t${count}\t${outlined}`)
+          if (!outlined || count < 12) hidden.push(`${control}: ${name} (solid outline ${outlined}, ${count} pixels differ)`)
+          await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+          await page.waitForTimeout(250)
+        }
+        expect(hidden).toEqual([])
+      })
+
+      // The list of plain HTML is the native one, which the browser draws.
+      if (adapter !== 'html')
+        test('the open list shows its edge, the row of the keyboard and a disabled row', async ({ page }) => {
+          const combobox = page.locator('[data-state=list] [role=combobox]')
+          await combobox.click()
+          await page.keyboard.press('ArrowDown')
+          const list = page.locator('[role=listbox]:visible').first()
+          await list.waitFor()
+          await page.waitForTimeout(400)
+          const active = page.locator(`[id="${await combobox.getAttribute('aria-activedescendant')}"]`)
+          const outline = await active.evaluate((el) => `${getComputedStyle(el).outlineStyle} ${getComputedStyle(el).outlineWidth}`)
+          expect.soft(outline, 'the row of the keyboard').toBe('solid 2px')
+          const edge = await list.evaluate((el) => `${getComputedStyle(el).borderTopStyle} ${getComputedStyle(el).borderTopWidth}`)
+          expect.soft(edge, 'the edge of the list').toBe('solid 1px')
+          const off = list.locator('[role=option][aria-disabled=true]')
+          expect.soft(await off.evaluate((el) => getComputedStyle(el).color), 'a disabled row').toBe(await systemColour(page, 'GrayText'))
+        })
+    })
