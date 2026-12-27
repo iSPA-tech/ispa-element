@@ -72,16 +72,15 @@ describe('while OK is being saved', () => {
       mask.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     },
   }
-  // A rejection of `onok` is the page's to report: the browser tells of it as unhandled, and so does Node.
+  // A rejection of `onok` is an answer (stay open) and not an error of the component: nothing is left unhandled.
   const rejectOk = async () => {
-    const listeners = process.listeners('unhandledRejection')
     const seen = vi.fn()
-    process.removeAllListeners('unhandledRejection').on('unhandledRejection', seen)
+    process.on('unhandledRejection', seen)
     reject(new Error('no'))
     await tick()
-    process.removeAllListeners('unhandledRejection')
-    for (const listener of listeners) process.on('unhandledRejection', listener)
-    expect(seen).toHaveBeenCalledTimes(1)
+    await new Promise((resolve) => setTimeout(resolve))
+    process.off('unhandledRejection', seen)
+    expect(seen).not.toHaveBeenCalled()
   }
   // The script of the tags comes a moment after the component.
   beforeEach(() => vi.waitFor(() => expect(customElements.get('ispa-dialog')).toBeTruthy()))

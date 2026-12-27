@@ -291,6 +291,18 @@ describe('IModal', () => {
       expect(part('cancel').disabled || part('close').disabled).toBe(false)
     })
 
+    it('a rejected OK leaves no unhandled rejection', async () => {
+      const seen = vi.fn()
+      process.on('unhandledRejection', seen)
+      render(<Page />)
+      fireEvent.click(part('ok'))
+      await act(async () => settle.reject())
+      await new Promise((resolve) => setTimeout(resolve))
+      process.off('unhandledRejection', seen)
+      expect(seen).not.toHaveBeenCalled()
+      expect(dialog().open).toBe(true)
+    })
+
     it('a dialog the page closed and opened again is not held by the old answer', () => {
       const onClose = vi.fn()
       const view = render(<IModal open title="Rename" onOk={save} onClose={onClose}>Text</IModal>)

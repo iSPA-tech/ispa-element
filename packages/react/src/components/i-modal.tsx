@@ -97,7 +97,9 @@ export function IModal({
     if (!result) return
     const run = (saving.current = {})
     setBusy(true)
-    void result.finally(() => saving.current === run && setBusy(false))
+    // A rejection is the page's way to keep the dialog open, and the page reports its own error: it is not an error of this component.
+    const done = () => void (saving.current === run && setBusy(false))
+    result.then(done, done)
   }
 
   if (!built) return null

@@ -67,6 +67,8 @@
     const before = closes
     try {
       if ((await onok?.()) !== false && closes === before) dialog?.close('ok')
+    } catch {
+      // A rejection is the page's way to keep the dialog open, and the page reports its own error.
     } finally {
       if (closes === before) busy = false
     }
