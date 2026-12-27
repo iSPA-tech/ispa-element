@@ -9,7 +9,9 @@ it('lists every class name that the script adds as a literal', () => {
   const added = new Set<string>()
   for (const file of readdirSync(source).filter((name) => name.endsWith('.ts'))) {
     const text = readFileSync(path.join(source, file), 'utf8')
-    for (const call of text.matchAll(/classList\.(?:add|toggle)\(([^)]*)\)/g)) for (const name of call[1]!.matchAll(/'([^']+)'/g)) added.add(name[1]!)
+    // `add('a', 'b')`: every argument that is a literal. `toggle('a', condition)`: the first argument only.
+    for (const call of text.matchAll(/classList\.add\(([^()]*)\)/g)) for (const name of call[1]!.matchAll(/'([^']+)'/g)) added.add(name[1]!)
+    for (const call of text.matchAll(/classList\.toggle\('([^']+)'/g)) added.add(call[1]!)
   }
   expect(added.size).toBeGreaterThan(0)
   expect([...added].filter((name) => !ALL_CLASSES.includes(name)).sort()).toEqual([])
