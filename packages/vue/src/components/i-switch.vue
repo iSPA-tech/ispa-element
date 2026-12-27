@@ -80,8 +80,15 @@ const itemLabel = computed(() => (props.title || attrs['aria-label'] ? undefined
 const labelledBy = computed(() => [props.title ? ids.title : itemLabel.value, label.value && ids.label].filter(Boolean).join(' ') || undefined)
 const describedBy = computed(() => field.describedBy(attrs['aria-describedby'] ?? (props.desc && ids.desc)))
 
+// Loading is not `disabled`: the person who pressed the switch keeps the focus while it saves. In the capture phase, so the page gets no
+// `click` of it either, as from a loading button.
+function blockBusy(event: MouseEvent) {
+  if (!props.loading) return
+  event.preventDefault()
+  event.stopImmediatePropagation()
+}
+
 function toggle(event: MouseEvent) {
-  if (props.loading) return
   const next = checked.value ? props.valueOff : props.valueOn
   emit('update:modelValue', next)
   emit('change', event, next)
@@ -109,9 +116,11 @@ function toggle(event: MouseEvent) {
       :aria-invalid="field.invalid()"
       :aria-required="field.required()"
       :aria-busy="loading ? 'true' : undefined"
-      :disabled="disabled || loading"
+      :aria-disabled="loading && !disabled ? 'true' : undefined"
+      :disabled="disabled"
       v-bind="controlAttrs"
       :aria-describedby="describedBy"
+      @click.capture="blockBusy"
       @click="toggle"
       @blur="field.onFieldBlur()"
     >

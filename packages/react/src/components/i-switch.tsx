@@ -95,8 +95,15 @@ export function ISwitch({
         className={parts.control}
         aria-checked={value}
         aria-busy={loading || undefined}
-        disabled={blocked}
+        // Loading is not `disabled`: the person who pressed the switch keeps the focus while it saves. The page gets no click of it either.
+        aria-disabled={(loading && !disabled) || undefined}
+        disabled={disabled}
         {...control}
+        onClickCapture={(event) => {
+          if (!loading) return
+          event.preventDefault()
+          event.stopPropagation()
+        }}
         onClick={(event) => onChange?.(!value, event)}
       >
         <span className={parts.track} aria-hidden="true" data-part="track" />

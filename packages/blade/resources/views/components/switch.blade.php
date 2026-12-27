@@ -87,8 +87,9 @@
             @endif
         </span>
     @endif
-    {{-- A native button: Space and Enter toggle it, and `disabled` takes it out of the tab order. --}}
-    <button {{ $attributes->whereStartsWith('aria-')->except('aria-describedby')->class(['relative inline-flex shrink-0 cursor-pointer rounded-full disabled:cursor-not-allowed disabled:opacity-50', $dimensions['control'], 'mr-auto' => ! $hasLabel])->merge([
+    {{-- A native button: Space and Enter toggle it, and `disabled` takes it out of the tab order. Loading does not: the element plugin stops
+         the press of a button that is `aria-disabled` and `aria-busy`. --}}
+    <button {{ $attributes->whereStartsWith('aria-')->except('aria-describedby')->class(['relative inline-flex shrink-0 cursor-pointer rounded-full disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 forced-colors:aria-disabled:text-[GrayText]', $dimensions['control'], 'mr-auto' => ! $hasLabel])->merge([
         'id' => "{$id}-control",
         'type' => 'button',
         'role' => 'switch',
@@ -97,7 +98,8 @@
         'aria-describedby' => $describedby,
         'aria-invalid' => $field['invalid'] ? 'true' : null,
         'aria-busy' => $loading ? 'true' : null,
-        'disabled' => $disabled || $loading,
+        'aria-disabled' => $loading && ! $disabled ? 'true' : null,
+        'disabled' => $disabled,
     ]) }}>
         <span
             class="absolute rounded-full transition-colors duration-base ease-standard motion-reduce:transition-none forced-colors:border {{ $dimensions['track'] }} {{ $tone['track'] }}"
@@ -115,7 +117,7 @@
         >
             @if ($loading)
                 {{-- motion-reduce: an endless turn never settles under the tokens clamp; the ring stands still there. --}}
-                <span class="absolute inset-1 animate-spin rounded-full border-2 border-current border-r-transparent text-ink-faint motion-reduce:animate-none forced-colors:border-r-transparent {{ $checked ? 'forced-colors:border-[Highlight]' : 'forced-colors:border-[Canvas]' }}" aria-hidden="true" data-part="spinner" data-class-on="forced-colors:border-[Highlight]" data-class-off="forced-colors:border-[Canvas]"></span>
+                <span class="absolute inset-1 animate-spin rounded-full border-2 border-current border-r-transparent text-ink-faint motion-reduce:animate-none forced-colors:text-[GrayText] forced-colors:border-r-transparent {{ $checked ? 'forced-colors:border-[Highlight]' : 'forced-colors:border-[Canvas]' }}" aria-hidden="true" data-part="spinner" data-class-on="forced-colors:border-[Highlight]" data-class-off="forced-colors:border-[Canvas]"></span>
             @elseif ($showIcon)
                 <span
                     class="absolute inset-0 flex items-center justify-center transition-opacity duration-base ease-standard motion-reduce:transition-none {{ $tone['icon'] }} {{ $checked ? 'opacity-0' : 'opacity-100' }}"

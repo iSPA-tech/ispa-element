@@ -52,11 +52,12 @@ export const switchRecipe: Recipe = {
     text: { base: 'mr-3 flex flex-col' },
     title: { base: 'block text-sm font-medium text-ink' },
     desc: { base: 'text-sm leading-normal text-ink-muted' },
-    control: { base: 'relative inline-flex shrink-0 cursor-pointer rounded-full disabled:cursor-not-allowed disabled:opacity-50', reset: 'button' },
+    // A loading switch is `aria-disabled` and not `disabled`: it keeps the focus, and looks the same. The browser gives a disabled button its GrayText itself.
+    control: { base: 'relative inline-flex shrink-0 cursor-pointer rounded-full disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 forced-colors:aria-disabled:text-[GrayText]', reset: 'button' },
     track: { base: 'absolute rounded-full transition-colors duration-base ease-standard motion-reduce:transition-none forced-colors:border' },
     knob: { base: 'absolute rounded-full bg-white shadow transition-[translate] duration-base ease-spring motion-reduce:transition-none' },
     // motion-reduce: an endless turn never settles under the tokens clamp; the ring stands still there.
-    spinner: { base: 'absolute inset-1 animate-spin rounded-full border-2 border-current border-r-transparent text-ink-faint motion-reduce:animate-none' },
+    spinner: { base: 'absolute inset-1 animate-spin rounded-full border-2 border-current border-r-transparent text-ink-faint motion-reduce:animate-none forced-colors:text-[GrayText]' },
     'icon-on': { base: ICON },
     'icon-off': { base: ICON },
     glyph: { base: 'size-3' },
