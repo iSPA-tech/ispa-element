@@ -79,6 +79,47 @@ test('when the saved row leaves the filters, the focus moves to the next row', a
   await expect(editButton(page, 'Alder Testfield')).toBeFocused()
 })
 
+const listRequests = (page: Page) => page.evaluate(() => (window as unknown as { fakeApi: { listCalls: unknown[] } }).fakeApi.listCalls.length)
+const currentPage = (page: Page) => page.locator('[aria-current="page"]')
+
+test('back and forward restore the filters and the page with one request each', async ({ page }) => {
+  await filterName(page).fill('sample')
+  await filterName(page).press('Enter')
+  await expect(count(page)).toHaveText('8 results')
+  await page.getByRole('button', { name: 'Clear filters' }).click()
+  await expect(count(page)).toHaveText('48 results')
+  await page.getByRole('button', { name: '2', exact: true }).click()
+  await expect(editButton(page, 'Cobalt Testfield')).toBeVisible()
+  const entries = await page.evaluate(() => history.length)
+  let requests = await listRequests(page)
+
+  const restored = async (url: RegExp, results: string, current: string | null) => {
+    await expect(page).toHaveURL(url)
+    await expect(count(page)).toHaveText(results)
+    if (current) await expect(currentPage(page)).toHaveText(current)
+    expect(await listRequests(page)).toBe(++requests)
+  }
+  await page.goBack()
+  await restored(/\/$/, '48 results', '1')
+  await page.goBack()
+  await restored(/\?q=sample$/, '8 results', null)
+  await expect(filterName(page)).toHaveValue('sample')
+  await page.goForward()
+  await restored(/\/$/, '48 results', '1')
+  await page.goForward()
+  await restored(/\?page=2$/, '48 results', '2')
+  expect(await page.evaluate(() => history.length)).toBe(entries)
+})
+
+test('applying the same filters again adds no history entry and no request', async ({ page }) => {
+  await filterName(page).fill('briar')
+  await filterName(page).press('Enter')
+  await expect(count(page)).toHaveText('6 results')
+  const before = [await page.evaluate(() => history.length), await listRequests(page)]
+  await filterName(page).press('Enter')
+  expect([await page.evaluate(() => history.length), await listRequests(page)]).toEqual(before)
+})
+
 // 640px stands for a 1280px window at 200% zoom, which halves the CSS pixels.
 for (const width of [360, 390, 640, 768, 1280]) {
   test(`at ${width}px the page does not scroll sideways and the edit dialog fits`, async ({ page }) => {
