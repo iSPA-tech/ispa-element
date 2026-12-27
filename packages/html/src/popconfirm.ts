@@ -31,6 +31,8 @@ export class IspaPopconfirm extends IspaElement {
       if (lines.nextElementSibling) panel.setAttribute('aria-describedby', idOf(lines.nextElementSibling))
       const [cancel, ok] = panel.querySelectorAll('button') as unknown as [HTMLButtonElement, HTMLButtonElement]
       let waiting = false
+      // The focus starts on OK, so Enter confirms; a destructive question starts on Cancel, so a second Enter does not delete.
+      const first = this.hasAttribute('danger') ? cancel : ok
 
       const outside = (event: Event) => event.composedPath().includes(this) || close?.(false)
       const shut = (focus: boolean) => {
@@ -68,7 +70,7 @@ export class IspaPopconfirm extends IspaElement {
           if (!went) {
             // The page reports its own error. The panel stays open, so a failure does not look like success: OK can be pressed again.
             setBusy(false)
-            return ok.focus()
+            return first.focus()
           }
         }
         shut(true)
@@ -100,8 +102,7 @@ export class IspaPopconfirm extends IspaElement {
       document.addEventListener('pointerdown', outside, true)
       trigger.setAttribute('aria-haspopup', 'dialog')
       trigger.setAttribute('aria-expanded', 'true')
-      // The focus starts on OK, so Enter confirms.
-      ok.focus()
+      first.focus()
     }
 
     // On its way down, before any listener of the page on the button.
