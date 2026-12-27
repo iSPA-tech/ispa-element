@@ -52,9 +52,14 @@ export function createFakeApi(options: { delay?: number; slowDelay?: number } = 
     if (fails) throw new Error('Simulated lost connection')
   }
 
+  /** Every list request so far. The browser tests count them. */
+  const listCalls: ListQuery[] = []
+
   return {
     mode,
+    listCalls,
     async list(query: ListQuery, signal?: AbortSignal): Promise<ListResult> {
+      listCalls.push({ ...query })
       await request('read', signal)
       if (mode.value === 'empty') return { rows: [], total: 0 }
       const found = people.filter((p) => matches(p, query))

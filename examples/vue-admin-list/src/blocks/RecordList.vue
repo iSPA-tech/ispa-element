@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { IAlert, IButton, IEmpty, ITable, ITag } from '@ispa-tech/element-vue'
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { EditIcon, ClearIcon, RetryIcon } from '../icons'
 import type { Messages } from '../locales/en'
 import type { ListQuery, ListResult, Person, Status } from '../types'
+import { useListRows } from './use-list-query'
+import { useRowFocus } from './use-row-focus'
 
 const props = defineProps<{
   query: ListQuery
@@ -16,94 +18,43 @@ const props = defineProps<{
   text: Messages['list']
   load: (query: ListQuery, signal: AbortSignal) => Promise<ListResult>
   onLoaded: (total: number | null) => void
-  onPageChange: (page: number) => void
+  /** `correction` marks a page that no longer exists, so the change is not one the person asked for. */
+  onPageChange: (page: number, correction?: boolean) => void
   onClearFilters: () => void
   onEdit: (person: Person) => void
 }>()
 
-const rows = shallowRef<Person[]>([])
-const total = ref(0)
-const loading = ref(true)
-const failed = ref(false)
-/** The query the shown rows belong to. It picks the empty state. */
-const shown = shallowRef<ListQuery>({ ...props.query })
 const region = ref<HTMLElement>()
 
-const editButtons = () => Array.from(region.value?.querySelectorAll<HTMLElement>('[data-edit-id]') ?? [])
-/** The position of the row whose Edit button was last pressed. */
-let openedAt = 0
-/** The row now at this position (the next one, or the previous one at the end), else the list itself. */
-function focusPosition(index: number) {
-  const buttons = editButtons()
-  ;(buttons[Math.min(index, buttons.length - 1)] ?? region.value)?.focus()
-}
+const { rows, total, loading, failed, shown, filtered, page, toPage, reload, refresh } = useListRows(() => props.query, {
+  load: (query, signal) => props.load(query, signal),
+  pageSize: props.pageSize,
+  isFiltered: (query) => Boolean(query.q || query.status),
+  onPageChange(next, correction) {
+    // The rows are inert while the last page loads, so the focus waits on the list.
+    if (correction && region.value?.contains(document.activeElement)) region.value.focus()
+    props.onPageChange(next, correction)
+  },
+})
+watch(() => props.refreshKey, refresh)
+// `null` while loading, and after a failure with no rows to count.
+watch(
+  () => (loading.value || (failed.value && !rows.value.length) ? null : total.value),
+  (value) => props.onLoaded(value),
+  { immediate: true },
+)
+
+const { opened, focusRow } = useRowFocus(region, rows)
 function edit(person: Person) {
-  openedAt = rows.value.findIndex((row) => row.id === person.id)
+  opened(person.id)
   props.onEdit(person)
 }
 
-let latest = 0
-let controller: AbortController | undefined
-
-async function run(quiet = false) {
-  const id = ++latest
-  const query = { ...props.query }
-  controller?.abort()
-  controller = new AbortController()
-  if (!quiet) {
-    loading.value = true
-    props.onLoaded(null)
-  }
-  failed.value = false
-  try {
-    const result = await props.load(query, controller.signal)
-    // A late answer of an older request is dropped, also when `load` ignores the signal.
-    if (id !== latest) return
-    // The page no longer exists (an old link, or the last row left the filter): go to the last one.
-    if (!result.rows.length && result.total > 0) {
-      // The rows are inert while the other page loads, so the focus waits on the list.
-      if (region.value?.contains(document.activeElement)) region.value.focus()
-      return props.onPageChange(Math.ceil(result.total / props.pageSize))
-    }
-    const hadFocus = region.value?.contains(document.activeElement)
-    const focusedAt = editButtons().indexOf(document.activeElement as HTMLElement)
-    rows.value = result.rows
-    total.value = result.total
-    shown.value = query
-    loading.value = false
-    props.onLoaded(result.total)
-    if (hadFocus) {
-      await nextTick()
-      // The focused row is gone: move to its neighbour, so the keyboard user keeps their place.
-      if (!region.value?.contains(document.activeElement)) focusPosition(focusedAt < 0 ? openedAt : focusedAt)
-    }
-  } catch {
-    if (id !== latest) return
-    loading.value = false
-    failed.value = true
-    // Rows of another query would mislead. Rows of the same query stay.
-    if (!quiet) {
-      rows.value = []
-      total.value = 0
-    }
-  }
-}
-
-watch(() => [props.query.q, props.query.status, props.query.page], () => run(), { immediate: true })
-watch(() => props.refreshKey, () => run(true))
-onBeforeUnmount(() => controller?.abort())
-
 defineExpose({
-  reload: () => run(),
-  focusRow(id: string) {
-    if (loading.value) return region.value?.focus()
-    const button = editButtons().find((item) => item.dataset.editId === id)
-    if (button) button.focus()
-    else focusPosition(openedAt)
-  },
+  reload,
+  focusRow: (id: string) => (loading.value ? region.value?.focus() : focusRow(id)),
 })
 
-const filtered = computed(() => Boolean(shown.value.q || shown.value.status))
 const date = computed(() => new Intl.DateTimeFormat(props.locale, props.locale.startsWith('vi') ? { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' } : { dateStyle: 'medium', timeZone: 'UTC' }))
 const formatDate = (iso: string) => date.value.format(new Date(`${iso}T00:00:00Z`))
 
@@ -119,14 +70,14 @@ const columns = computed(() => [
   { title: props.text.actions, key: 'actions', align: 'right' as const },
 ])
 
-const pagination = computed(() => ({ current: props.query.page, pageSize: props.pageSize, total: total.value, hideOnSinglePage: true, showSizeChanger: false }))
+const pagination = computed(() => ({ current: page.value, pageSize: props.pageSize, total: total.value, hideOnSinglePage: true, showSizeChanger: false }))
 </script>
 
 <template>
   <section ref="region" :aria-label="text.label" tabindex="-1">
     <i-alert v-if="failed" variant="danger" :message="text.failed" class="mb-3">
       <template #action>
-        <i-button :icon="RetryIcon" data-test="retry" @click="run()">{{ text.retry }}</i-button>
+        <i-button :icon="RetryIcon" data-test="retry" @click="reload">{{ text.retry }}</i-button>
       </template>
     </i-alert>
 
@@ -138,7 +89,7 @@ const pagination = computed(() => ({ current: props.query.page, pageSize: props.
       size="small"
       :loading="loading"
       :pagination="pagination"
-      @change="(page: { current: number }) => onPageChange(page.current)"
+      @change="(page: { current: number }) => toPage(page.current)"
     >
       <template #bodyCell="{ column, record }">
         <template v-if="column.key === 'name'">

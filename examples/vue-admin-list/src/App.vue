@@ -1,26 +1,24 @@
 <script setup lang="ts">
 import { IButton, ISelect, IToast, message } from '@ispa-tech/element-vue'
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, ref } from 'vue'
 import EditForm from './blocks/EditForm.vue'
 import FilterBar from './blocks/FilterBar.vue'
 import RecordList from './blocks/RecordList.vue'
+import { useUrlQuery } from './blocks/use-list-query'
 import { matches, PAGE_SIZE, type FakeApi, type SimulateMode } from './fake-api'
 import { RetryIcon } from './icons'
 import type { Messages } from './locales/en'
-import type { Filters, ListQuery, Person } from './types'
+import type { ListQuery, Person } from './types'
 import { readQuery, writeQuery } from './url-query'
 
 const props = defineProps<{ api: FakeApi; messages: Messages }>()
 
-const query = shallowRef<ListQuery>(readQuery(location.search))
-watch(query, (next) => history.replaceState(history.state, '', `${location.pathname}${writeQuery(location.search, next)}${location.hash}`))
+const { query, apply: applyFilters, clear: clearFilters, setPage, correctPage } = useUrlQuery<ListQuery>({ read: readQuery, write: writeQuery, cleared: { q: '', status: '' } })
+const changePage = (page: number, correction?: boolean) => (correction ? correctPage(page) : setPage(page))
 
 const count = ref<number | null>(null)
 const refreshKey = ref(0)
 const list = ref<InstanceType<typeof RecordList>>()
-
-const applyFilters = (filters: Filters) => (query.value = { ...filters, page: 1 })
-const changePage = (page: number) => (query.value = { ...query.value, page })
 
 const editingId = ref<string | null>(null)
 /** The row to return the focus to when the dialog closes. */
@@ -84,7 +82,7 @@ const otherLanguageHref = computed(() => {
         :load="api.list"
         :on-loaded="(total) => (count = total)"
         :on-page-change="changePage"
-        :on-clear-filters="() => applyFilters({ q: '', status: '' })"
+        :on-clear-filters="clearFilters"
         :on-edit="edit"
       />
     </div>

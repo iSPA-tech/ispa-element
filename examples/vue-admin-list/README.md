@@ -52,6 +52,14 @@ The screen's own words are in `src/locales/en.ts` and `src/locales/vi.ts`. The w
 
 `src/App.vue` owns the query (`q`, `status`, `page`), keeps it in the URL, and connects the blocks. The blocks know nothing about routes, permissions or a backend.
 
+### `use-list-query.ts`
+
+The behaviour of a list, without markup and without knowing the record type or the backend.
+
+`useUrlQuery({ read, write, cleared })` keeps the applied query in the address. It returns `query`, `apply(filters, { replace })`, `clear()`, `setPage(page)` and `correctPage(page)`. A change made by the person adds a history entry when the address changes. The first load and a corrected page replace the entry. Back and Forward restore the query. It uses `history` directly, so a screen with a router has to write through the router instead.
+
+`useListRows(() => query, { load, pageSize, isFiltered, onPageChange })` returns `rows`, `total`, `loading`, `failed`, `shown` (the query the rows belong to), `filtered`, `page` and `toPage(page)` for the pager, `reload()` and `refresh()`. It drops the answer of an older request. A failed request keeps the last good rows. `filtered` with no rows means that nothing matches; without it there are no records.
+
 ### `FilterBar.vue`
 
 | Prop | Meaning |
@@ -72,9 +80,9 @@ The app goes back to page 1 on every apply.
 | `refreshKey` | Change it to fetch again without covering the rows |
 | `locale`, `roles`, `statuses`, `text` | Formats and labels |
 | `onLoaded(total)` | The total, or `null` when a load starts or fails |
-| `onPageChange(page)`, `onClearFilters()`, `onEdit(person)` | What the person asked for |
+| `onPageChange(page, correction)`, `onClearFilters()`, `onEdit(person)` | What the person asked for. `correction` marks a page that no longer exists |
 
-Through a template ref it has `reload()` and `focusRow(id)`. An answer of an older request is dropped, even when `load` ignores the signal. A page that no longer exists moves to the last page.
+Through a template ref it has `reload()` and `focusRow(id)`. An answer of an older request is dropped, even when `load` ignores the signal. A page that no longer exists moves to the last page. After a failed request the rows and the pager of the last good answer stay under the error, and Retry or the failed page number loads again.
 
 When a save makes a record stop matching the filters, the row leaves the list and a message says that the changes were saved and why the person is no longer shown. Focus moves to the Edit button now at the same position (the next row, or the previous one at the end), or to the list itself when there is no such row, so keyboard users keep their place.
 
@@ -92,10 +100,16 @@ At 360px the rows do not scroll sideways. Below 768px the email, role, status an
 
 To show an error at a field, make `save` reject with `FieldError` (`src/types.ts`), for example `{ email: 'emailTaken' }`. To see it, give a person the email of another person, such as `briar.sample@example.test`. Any other rejection shows a message with Retry and keeps what was typed.
 
+### `RecordDialog.vue` and `use-row-focus.ts`
+
+`RecordDialog` is the dialog of `EditForm` without the fields: `open`, `recordId` (`null` starts a new record from `blank()`), `load`, `save`, `rules(draft)`, `readError(error)` for field errors or a server message, `text`, `title`, `width`, and the three callbacks. The default slot gets `draft`, `saving` and `errors`.
+
+`useRowFocus(region, rows)` keeps the keyboard user's place: `opened(id)` when a row is opened or acted on, `focusRow(id)` once the dialog is gone. The rows need a button with `data-edit-id`.
+
 ## Copy one block into another project
 
 1. Do the setup above.
-2. Copy the block from `src/blocks/`, plus `src/icons.ts` and the types it imports from `src/types.ts`.
+2. Copy the block from `src/blocks/` (`RecordList.vue` needs `use-list-query.ts` and `use-row-focus.ts`, `EditForm.vue` needs `RecordDialog.vue`), plus `src/icons.ts` and the types it imports from `src/types.ts`.
 3. Copy its part of `src/locales/en.ts` for the `text` prop. The blocks import `Messages` only as a type.
 4. Replace `Person` with your record type: the columns in `RecordList.vue`, the fields and rules in `EditForm.vue`.
 
