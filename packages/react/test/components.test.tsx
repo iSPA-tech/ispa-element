@@ -50,6 +50,23 @@ describe('IActionBar', () => {
     rerender(<IActionBar open>Two drafts</IActionBar>)
     expect(screen.getByRole('status').textContent).toBe('Two drafts')
   })
+
+  it('publishes the height it takes and hands the focus back when it closes', () => {
+    const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.isConnected && !this.hidden ? 60 : 0
+    })
+    const offset = () => document.documentElement.style.getPropertyValue('--ispa-action-bar-offset')
+    const Page = ({ open }: { open: boolean }) => <><button type="button">Row</button><IActionBar open={open} actions={<button type="button">Save</button>} /></>
+    const { rerender, unmount } = render(<StrictMode><Page open /></StrictMode>)
+    expect(offset()).toBe('72px')
+    act(() => screen.getByText('Row').focus())
+    act(() => screen.getByText('Save').focus())
+    rerender(<StrictMode><Page open={false} /></StrictMode>)
+    expect(document.activeElement).toBe(screen.getByText('Row'))
+    unmount()
+    expect(offset()).toBe('')
+    height.mockRestore()
+  })
 })
 
 describe('ISteps', () => {
