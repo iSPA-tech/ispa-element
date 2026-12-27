@@ -134,6 +134,7 @@ describe('ITimeRangePicker', () => {
   it('with autoSwap swaps the two and says so', () => {
     mount({ autoSwap: true })
     type(end(), '07:00')
+    fireEvent.blur(end())
     expect(lastChange()).toEqual(['7:0', '8:0'])
     expect(document.querySelector('[data-part="hint"]')!.textContent).toBe('Swapped')
   })
@@ -146,6 +147,17 @@ describe('ITimeRangePicker', () => {
     expect([start().value, end().value]).toEqual(['22:00', '17:30'])
     expect(document.querySelector('[data-part="hint"]')!.textContent).toBe('Next day')
     expect(end().getAttribute('aria-invalid')).toBeNull()
+  })
+
+  it.each<ITimeRangePickerProps>([{}, { autoSwap: true }])('%o: Enter alone gives nothing and keeps the typed end in its field', (props) => {
+    mount(props)
+    act(() => end().focus())
+    type(end(), '07:00')
+    expect(changes).not.toHaveBeenCalled()
+    expect([start().value, end().value]).toEqual(['08:00', '07:00'])
+    act(() => end().blur())
+    expect(changes).toHaveBeenCalledTimes(1)
+    expect(lastChange()).toEqual(['7:0', '8:0'])
   })
 
   describe('a new range typed over an old one', () => {

@@ -707,6 +707,19 @@ describe('ITimeRangePicker: a new range typed over an old one', () => {
     expect(refuse.w.get('[data-part="error"]').text()).toBe('The end is before the start')
   })
 
+  it('auto-swap: Enter alone gives nothing and keeps the typed end in its field; leaving swaps and says so', async () => {
+    const { w, v, changes, leave, shown, hint } = await setup('auto-swap', false, ['08:00', '17:30'])
+    await input(w, 1).setValue('07:00')
+    await keyOn(input(w, 1).element, 'Enter')
+    expect(changes).not.toHaveBeenCalled()
+    expect(v.value).toEqual(['08:00', '17:30'])
+    expect(shown()).toEqual(['08:00', '07:00'])
+    await leave(1)
+    expect(v.value).toEqual(['07:00', '08:00'])
+    expect(changes).toHaveBeenCalledTimes(1)
+    expect(hint()).toBe('Swapped')
+  })
+
   it('auto-swap swaps two typed ends, and does not say so while a new end waits', async () => {
     const { v, put, hint } = await setup('auto-swap')
     await put('Enter', 0, '16:00', 1)

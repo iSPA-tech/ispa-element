@@ -217,6 +217,17 @@ describe('<ispa-picker>', () => {
       expect(values()).toEqual(['2031-01-01', '2031-01-31'])
     })
 
+    it('a typed end time: Enter alone changes nothing and keeps it in its field, leaving swaps', () => {
+      const { end, input, values, heard } = setup('time', '08:00', '17:30')
+      end.focus()
+      type(end, '07:00')
+      expect([input.value, end.value]).toEqual(['08:00', '07:00'])
+      expect(values()).toEqual(['08:00', '17:30'])
+      expect(heard).not.toHaveBeenCalled()
+      end.blur()
+      expect(values()).toEqual(['07:00', '08:00'])
+    })
+
     it('two times: Escape drops the typed end, leaving commits it in order, and with no old value nothing is swapped', () => {
       for (const read of [true, false]) {
         const drop = setup('time', '08:00', '10:00')

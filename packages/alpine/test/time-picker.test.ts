@@ -226,6 +226,7 @@ describe('a time range with the end before the start', () => {
   it('with autoSwap swaps and says so', async () => {
     const { end, type, line, posted } = await mountPair({ autoSwap: true, value: ['08:00', '17:30'] })
     await type(end, '07:00')
+    end.dispatchEvent(new FocusEvent('blur'))
     expect(posted()).toEqual(['07:00', '08:00'])
     expect(line('hint')).toBe('Swapped')
   })
@@ -236,6 +237,17 @@ describe('a time range with the end before the start', () => {
     await type(start, '22:00')
     expect(posted()).toEqual(['22:00', '17:30'])
     expect(line('hint')).toBe('Next day')
+  })
+
+  it.each([{}, { autoSwap: true }])('%o: Enter alone gives nothing and keeps the typed end in its field', async (config) => {
+    const { start, end, type, changes, posted } = await mountPair({ ...config, value: ['08:00', '17:30'] })
+    end.focus()
+    await type(end, '07:00')
+    expect(changes).toEqual([])
+    expect(posted()).toEqual(['08:00', '17:30'])
+    expect([start.value, end.value]).toEqual(['08:00', '07:00'])
+    end.blur()
+    expect(changes).toEqual([['07:00', '08:00']])
   })
 
   describe('a new range typed over an old one', () => {
