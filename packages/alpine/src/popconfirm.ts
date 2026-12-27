@@ -78,7 +78,10 @@ export function ispaPopconfirm(config: PanelConfig = {}) {
       // How often the panel has closed: an answer that comes late is not for a panel that was opened again.
       let closes = 0
       self.$watch('open', (open) => {
-        if (!open) closes++
+        if (open) return
+        closes++
+        // The next panel starts ready, also when the answer of this one is still to come.
+        busy(false)
       })
       const okButton = part('ok')
       const ok = async () => {
@@ -91,9 +94,9 @@ export function ispaPopconfirm(config: PanelConfig = {}) {
           busy(true)
           const before = closes
           const results = await Promise.allSettled(pending)
-          busy(false)
-          // Closed while it waited: the person has moved on, and so has the focus.
+          // Closed while it waited: the person has moved on, and so has the focus. A panel that was opened again keeps its own wait.
           if (closes !== before || !self.open) return
+          busy(false)
           // The page reports its own error. The panel stays open, so a failure does not look like success: OK can be pressed again.
           if (results.some((result) => result.status === 'rejected')) return okButton?.focus()
         }
