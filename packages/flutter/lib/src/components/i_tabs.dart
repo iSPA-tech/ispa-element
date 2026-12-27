@@ -2,6 +2,7 @@ import 'dart:ui' show SemanticsRole;
 
 import 'package:flutter/widgets.dart';
 
+import '../foundation/edge_fade.dart';
 import '../foundation/icon.dart';
 import '../foundation/pressable.dart';
 import '../foundation/size.dart';
@@ -345,7 +346,10 @@ class _ITabsState<T> extends State<ITabs<T>> with SingleTickerProviderStateMixin
             Row(
               children: [
                 Expanded(
-                  child: Align(alignment: AlignmentDirectional.centerStart, child: bar),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: IspaEdgeFade(child: bar),
+                  ),
                 ),
                 if (_plays)
                   IspaIconButton(

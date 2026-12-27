@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:ispa_element/src/components/i_checkbox.dart';
@@ -453,6 +455,20 @@ void main() {
       expect(changes, ['w']);
     });
 
+    testWidgets('a cut side fades', (tester) async {
+      Widget build(int count) => ISegmented<int>(
+        options: [for (var i = 0; i < count; i++) ISegmentedOption(value: i, label: 'Week $i')],
+        value: 0,
+        onChanged: (_) {},
+      );
+      await pumpIspa(tester, build(3));
+      await tester.pumpAndSettle();
+      expect(tester.layers.whereType<ShaderMaskLayer>(), isEmpty);
+      await pumpIspa(tester, build(12));
+      await tester.pumpAndSettle();
+      expect(tester.layers.whereType<ShaderMaskLayer>(), hasLength(1));
+    });
+
     testWidgets('block gives every option the same share of the width, and scrolls when a label does not fit', (tester) async {
       const icons = [
         ISegmentedOption(value: 'l', label: 'List', icon: IIcon(IspaIcons.list)),
@@ -624,6 +640,42 @@ void main() {
       expect(find.text('count 1'), findsOneWidget);
       expect(changes, ['b', 'a']);
       semantics.dispose();
+    });
+
+    testWidgets('a fade stands at the end only while tabs are hidden there', (tester) async {
+      final many = [for (var i = 0; i < 12; i++) ITabItem(value: '$i', label: 'Chapter $i')];
+      Widget bar(List<ITabItem<String>> items) => RepaintBoundary(
+        key: const ValueKey('bar'),
+        child: ITabs<String>(items: items, type: ITabsType.card),
+      );
+
+      /// How dark the sunken boxes are at the two ends of the bar, against the white below them: 0 is not to be seen.
+      Future<(int, int)> ends() async {
+        await tester.pumpAndSettle();
+        final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(const ValueKey('bar')));
+        final bytes = (await tester.runAsync(() async => (await boundary.toImage()).toByteData(format: ui.ImageByteFormat.rawRgba)))!;
+        final width = boundary.size.width.round();
+        int alpha(int x) => bytes.getUint8((10 * width + x) * 4 + 3);
+        return (alpha(1), alpha(width - 2));
+      }
+
+      await pumpIspa(tester, bar(many));
+      var (start, end) = await ends();
+      expect(start, greaterThan(200), reason: 'nothing is hidden before the first tab');
+      expect(end, lessThan(40), reason: 'tabs are hidden after the last one that shows');
+
+      final scroll = tester.state<ScrollableState>(find.byType(Scrollable).last).position;
+      scroll.jumpTo(scroll.maxScrollExtent / 2);
+      (start, end) = await ends();
+      expect((start < 40, end < 40), (true, true));
+
+      scroll.jumpTo(scroll.maxScrollExtent);
+      (start, end) = await ends();
+      expect((start < 40, end > 200), (true, true));
+
+      await pumpIspa(tester, bar(many.take(2).toList()));
+      await tester.pumpAndSettle();
+      expect(tester.layers.whereType<ShaderMaskLayer>(), isEmpty, reason: 'a bar that fits costs no mask');
     });
 
     testWidgets('only the line moves after a choice', (tester) async {

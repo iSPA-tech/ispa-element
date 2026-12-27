@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../foundation/edge_fade.dart';
 import '../foundation/field.dart';
 import '../foundation/pressable.dart';
 import '../foundation/size.dart';
@@ -148,53 +149,55 @@ class _ISegmentedState<T> extends State<ISegmented<T>> {
       ),
     );
 
-    Widget row(double minWidth) => SingleChildScrollView(
-      controller: _scroll,
-      scrollDirection: Axis.horizontal,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(minWidth: minWidth),
-        child: IntrinsicWidth(
-          child: Stack(
-            children: [
-              Positioned.fill(
-                top: margin,
-                bottom: margin,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: colors.surfaceSunken,
-                    borderRadius: BorderRadius.circular(theme.radius + 2),
-                    border: Border.all(color: colors.border),
+    Widget row(double minWidth) => IspaEdgeFade(
+      child: SingleChildScrollView(
+        controller: _scroll,
+        scrollDirection: Axis.horizontal,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minWidth: minWidth),
+          child: IntrinsicWidth(
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  top: margin,
+                  bottom: margin,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: colors.surfaceSunken,
+                      borderRadius: BorderRadius.circular(theme.radius + 2),
+                      border: Border.all(color: colors.border),
+                    ),
                   ),
                 ),
-              ),
-              if (chosen >= 0)
-                Positioned.fill(
-                  left: 4,
-                  right: 4,
-                  top: margin + 3,
-                  bottom: margin + 3,
-                  child: AnimatedAlign(
-                    duration: IspaTheme.durationOf(context, (m) => m.base),
-                    curve: theme.motion.selectionCurve,
-                    alignment: AlignmentDirectional(count == 1 ? 0 : -1 + 2 * chosen / (count - 1), 0),
-                    child: FractionallySizedBox(
-                      widthFactor: 1 / count,
-                      heightFactor: 1,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: theme.isDark ? colors.borderStrong : colors.surface,
-                          borderRadius: BorderRadius.circular(theme.radius - 1),
-                          boxShadow: const [BoxShadow(color: Color(0x1F000000), blurRadius: 3, offset: Offset(0, 1))],
+                if (chosen >= 0)
+                  Positioned.fill(
+                    left: 4,
+                    right: 4,
+                    top: margin + 3,
+                    bottom: margin + 3,
+                    child: AnimatedAlign(
+                      duration: IspaTheme.durationOf(context, (m) => m.base),
+                      curve: theme.motion.selectionCurve,
+                      alignment: AlignmentDirectional(count == 1 ? 0 : -1 + 2 * chosen / (count - 1), 0),
+                      child: FractionallySizedBox(
+                        widthFactor: 1 / count,
+                        heightFactor: 1,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: theme.isDark ? colors.borderStrong : colors.surface,
+                            borderRadius: BorderRadius.circular(theme.radius - 1),
+                            boxShadow: const [BoxShadow(color: Color(0x1F000000), blurRadius: 3, offset: Offset(0, 1))],
+                          ),
                         ),
                       ),
                     ),
                   ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Row(children: [for (var i = 0; i < count; i++) Expanded(child: option(i))]),
                 ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Row(children: [for (var i = 0; i < count; i++) Expanded(child: option(i))]),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
