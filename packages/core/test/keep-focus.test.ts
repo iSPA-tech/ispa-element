@@ -218,3 +218,30 @@ describe('keepFocus when the opener cannot take the focus', () => {
     expect(get('content').hasAttribute('tabindex')).toBe(false)
   })
 })
+
+describe('keepFocus under a dialog that stays open', () => {
+  it('leaves the page alone when the opener of the lower dialog is loading', () => {
+    document.body.innerHTML = '<main><section id="area"><button id="opener"></button></section></main><dialog id="a"><button id="in-a"></button></dialog><dialog id="b"><button id="in-b"></button></dialog>'
+    const get = (id: string) => document.getElementById(id) as HTMLButtonElement
+    get('opener').focus()
+    const closeA = keepFocus(get('a'))
+    get('a').setAttribute('open', '')
+    get('in-a').focus()
+    keepFocus(get('b'))
+    get('b').setAttribute('open', '')
+    get('in-b').focus()
+    get('opener').disabled = true
+    get('a').removeAttribute('open')
+    closeA()
+    expect(focused()).toBe('in-b')
+    expect(document.querySelectorAll('[tabindex]')).toHaveLength(0)
+  })
+
+  it('a dialog that opened twice before it closed does not fail', () => {
+    const { get } = page()
+    get('page').focus()
+    const [first, second] = [keepFocus(get('a')), keepFocus(get('a'))]
+    first()
+    expect(() => second()).not.toThrow()
+  })
+})
