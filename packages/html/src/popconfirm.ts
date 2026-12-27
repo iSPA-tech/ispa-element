@@ -5,8 +5,9 @@ import { ask, draw, escapeText, idOf, IspaElement, textOf } from './base.ts'
  * `<ispa-popconfirm question="Delete this post?">` around a button or a link: a press asks first, and OK lets the press through, so the
  * button does what it always does: send its form, follow its link, run the script of the page.
  * Attributes: `description`, `ok-text`, `cancel-text`, `danger`, `placement` (`top` when left out), `disabled` (nothing is asked).
- * Events: `ispa:confirm`, which the page can prevent, or answer later with `event.detail.wait(promise)`: OK is busy until then; and
- * `ispa:cancel`. Without the script nothing is asked: a page that cannot do without the question asks it on the server as well.
+ * Events: `ispa:confirm`, which the page can prevent, or answer later with `event.detail.wait(promise)`: OK is busy until then, and when
+ * the promise rejects the panel stays open; and `ispa:cancel`. Without the script nothing is asked: a page that cannot do without the
+ * question asks it on the server as well.
  */
 export class IspaPopconfirm extends IspaElement {
   protected start(): () => void {
@@ -41,24 +42,34 @@ export class IspaPopconfirm extends IspaElement {
         trigger.setAttribute('aria-expanded', 'false')
         if (focus) trigger.focus()
       }
-      const setBusy = () => {
-        waiting = true
-        const { parts } = look(true)
+      let spinner: Element | null = null
+      const setBusy = (on: boolean) => {
+        waiting = on
+        const { parts } = look(on)
         ok.className = parts.ok!
         cancel.className = parts.cancel!
-        ok.setAttribute('aria-busy', 'true')
-        ok.setAttribute('aria-disabled', 'true')
-        cancel.disabled = true
-        ok.prepend(draw(`<span class="${parts.spinner}" aria-hidden="true"></span>`))
+        for (const name of ['aria-busy', 'aria-disabled']) {
+          if (on) ok.setAttribute(name, 'true')
+          else ok.removeAttribute(name)
+        }
+        cancel.disabled = on
+        spinner?.remove()
+        spinner = on ? draw(`<span class="${parts.spinner}" aria-hidden="true"></span>`) : null
+        if (spinner) ok.prepend(spinner)
       }
       ok.addEventListener('click', async () => {
         if (waiting) return
         const answer = ask(this, 'ispa:confirm')
         if (answer) {
-          setBusy()
-          // The page reports its own error. The question was answered, so the panel closes either way; the press goes on only when it went well.
-          if (!(await answer.then(() => true, () => false))) return shut(true)
+          setBusy(true)
+          const went = await answer.then(() => true, () => false)
+          // Closed while it waited: the answer is not for a panel that was opened after this one.
           if (close !== shut) return
+          if (!went) {
+            // The page reports its own error. The panel stays open, so a failure does not look like success: OK can be pressed again.
+            setBusy(false)
+            return ok.focus()
+          }
         }
         shut(true)
         if (answer === false) return
