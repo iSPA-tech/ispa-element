@@ -18,7 +18,9 @@ export default defineConfig({
   workers: 1,
   // GATE_BROWSER=firefox is the optional second run of the forced-colours page (`gate:forced-colors:cross`): Firefox emulates the mode too.
   // Playwright's WebKit only answers the media query and keeps the page's own colours, so there is no run for it.
-  use: { ...devices[process.env.GATE_BROWSER === 'firefox' ? 'Desktop Firefox' : 'Desktop Chrome'], baseURL: `http://localhost:${PORT}` },
+  use: { ...devices[process.env.GATE_BROWSER === 'firefox' ? 'Desktop Firefox' : 'Desktop Chrome'], baseURL: `http://localhost:${PORT}`,
+    // On CI a failed case leaves its trace and a screenshot, which the workflow uploads.
+    ...(process.env.CI ? { trace: 'retain-on-failure' as const, screenshot: 'only-on-failure' as const } : {}) },
   // The gate starts the docs app itself and stops it afterwards.
   webServer: {
     command: `pnpm --filter @ispa-tech/element-docs exec vite --port ${PORT} --strictPort`,
