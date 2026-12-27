@@ -56,6 +56,14 @@ const pages: Record<string, () => Promise<unknown>> = {
     await import('@ispa-tech/element-html')
     ;(await import('./popconfirm-html.ts')).default(target)
   },
+  async 'html-build-popconfirm'() {
+    // The file as it is published, run as a plain script.
+    const load = import.meta.glob<string>('../../../../packages/html/dist/element.iife.js', { query: '?raw', import: 'default' })
+    const script = document.createElement('script')
+    script.textContent = await Object.values(load)[0]!()
+    document.head.append(script)
+    ;(await import('./popconfirm-html.ts')).default(target)
+  },
   'alpine-popconfirm': () => import('./popconfirm-alpine.ts').then((page) => page.default(target)),
   async 'svelte-popconfirm'() {
     await mountSvelte('./popconfirm.svelte')

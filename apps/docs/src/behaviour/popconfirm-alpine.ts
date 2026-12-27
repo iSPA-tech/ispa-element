@@ -24,6 +24,14 @@ export default function mount(target: HTMLElement): void {
           </div>
         </div>
       </form>
+      <div x-data="ispaPopconfirm({ open: false, placement: 'top', disabled: false, danger: true })" x-on:confirm="oks++; $event.detail.wait(hold())">
+        <span data-part="trigger"><button type="button">Remove</button></span>
+        <div data-part="panel" id="removal" role="dialog" tabindex="-1" aria-labelledby="removal-title" style="position: fixed; top: 0; left: 0" hidden>
+          <div id="removal-title" data-part="title">Remove this post?</div>
+          <button type="button" data-part="cancel">Cancel</button>
+          <button type="button" data-part="ok">OK</button>
+        </div>
+      </div>
       <p>OK answered: <output x-text="oks">0</output></p>
     </div>`
   Alpine.plugin(IspaAlpine)

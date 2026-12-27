@@ -14,6 +14,8 @@ import { IPopconfirm } from '../../../../src/index.ts'
         <input name="title" aria-label="Title" />
         <IPopconfirm title="Delete this post?"><button type="submit">Delete</button></IPopconfirm>
       </form>
+      <!-- A destructive question, outside the form. -->
+      <IPopconfirm title="Remove this post?" danger><button type="button">Remove</button></IPopconfirm>
       <p>OK answered: <output>0</output></p>
     </main>
     <!-- The form is really sent, to this frame, so that the page stays. -->
@@ -21,7 +23,8 @@ import { IPopconfirm } from '../../../../src/index.ts'
     <script>
       const output = document.querySelector('output')!
       const waiting: { fulfil: () => void; reject: (reason: Error) => void }[] = []
-      document.querySelector('ispa-popconfirm')!.addEventListener('ispa:confirm', (event) => {
+      // Both questions wait: the one in the form, and the destructive one outside it.
+      document.querySelector('main')!.addEventListener('ispa:confirm', (event) => {
         output.textContent = String(Number(output.textContent) + 1)
         ;(event as CustomEvent<{ wait: (work: Promise<unknown>) => void }>).detail.wait(new Promise<void>((fulfil, reject) => waiting.push({ fulfil, reject })))
       })

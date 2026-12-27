@@ -24,6 +24,10 @@ export default function Popconfirm() {
           <button type="button">Delete</button>
         </IPopconfirm>
       </form>
+      {/* A destructive question, outside the form. */}
+      <IPopconfirm title="Remove this post?" danger onConfirm={hold}>
+        <button type="button">Remove</button>
+      </IPopconfirm>
       <p>OK answered: <output>{oks}</output></p>
     </>
   )

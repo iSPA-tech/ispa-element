@@ -13,6 +13,10 @@
       <x-ispa::button native-type="submit">Delete</x-ispa::button>
     </x-ispa::popconfirm>
   </form>
+  {{-- A destructive question, outside the form. --}}
+  <x-ispa::popconfirm title="Remove this post?" ok-type="danger" x-on:confirm="oks++; $event.detail.wait(hold())">
+    <x-ispa::button>Remove</x-ispa::button>
+  </x-ispa::popconfirm>
   <p>OK answered: <output x-text="oks">0</output></p>
 </div>
 {{-- The form is really sent, to this frame, so that the page stays. --}}

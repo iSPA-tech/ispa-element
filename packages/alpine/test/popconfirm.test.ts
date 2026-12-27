@@ -251,6 +251,21 @@ describe('ispaPopconfirm', () => {
     expect(panelOf(host).hidden).toBe(true)
   })
 
+  it('a destructive popconfirm starts on Cancel, and goes back to Cancel after a rejection', async () => {
+    const host = await mount(popconfirm(1, { danger: true }))
+    let reject = () => {}
+    host.querySelector('[data-root]')!.addEventListener('confirm', (e) => (e as CustomEvent).detail.wait(new Promise<void>((_, no) => (reject = no))))
+    host.querySelector<HTMLElement>('#t1')!.click()
+    await flush()
+    expect(document.activeElement).toBe(part(host, 'cancel'))
+    part(host, 'ok').click()
+    await flush()
+    reject()
+    await flush()
+    expect(panelOf(host).hidden).toBe(false)
+    expect(document.activeElement).toBe(part(host, 'cancel'))
+  })
+
   it('a disabled popconfirm opens nothing', async () => {
     const host = await mount(popconfirm(1, { disabled: true }))
     host.querySelector<HTMLElement>('#t1')!.click()

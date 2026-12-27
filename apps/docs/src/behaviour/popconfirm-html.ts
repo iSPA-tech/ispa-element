@@ -7,10 +7,12 @@ export default function mount(target: HTMLElement): void {
       <input name="title" aria-label="Title">
       <ispa-popconfirm question="Delete this post?"><button type="submit">Delete</button></ispa-popconfirm>
     </form>
+    <ispa-popconfirm question="Remove this post?" danger><button type="button">Remove</button></ispa-popconfirm>
     <p>OK answered: <output>0</output></p>`
   const output = target.querySelector('output')!
   const waiting: { fulfil: () => void; reject: (reason: Error) => void }[] = []
-  target.querySelector('ispa-popconfirm')!.addEventListener('ispa:confirm', (event) => {
+  // Both questions wait: the one in the form, and the destructive one outside it.
+  target.addEventListener('ispa:confirm', (event) => {
     output.textContent = String(Number(output.textContent) + 1)
     ;(event as CustomEvent<{ wait: (work: Promise<unknown>) => void }>).detail.wait(new Promise<void>((fulfil, reject) => waiting.push({ fulfil, reject })))
   })

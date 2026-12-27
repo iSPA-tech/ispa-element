@@ -18,4 +18,8 @@
     <button type="submit">Delete</button>
   </IPopconfirm>
 </form>
+<!-- A destructive question, outside the form. -->
+<IPopconfirm title="Remove this post?" danger onconfirm={hold}>
+  <button type="button">Remove</button>
+</IPopconfirm>
 <p>OK answered: <output>{oks}</output></p>

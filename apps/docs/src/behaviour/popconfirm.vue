@@ -20,5 +20,9 @@ Object.assign(window, { answerOk: () => waiting.shift()!.fulfil(), rejectOk: () 
       <button type="button">Delete</button>
     </IPopconfirm>
   </form>
+  <!-- A destructive question, outside the form. -->
+  <IPopconfirm title="Remove this post?" ok-type="danger" @confirm="hold">
+    <button type="button">Remove</button>
+  </IPopconfirm>
   <p>OK answered: <output>{{ oks }}</output></p>
 </template>

@@ -324,7 +324,8 @@ type AskWindow = Window & { answerOk: () => void; rejectOk: () => void; submits:
 
 // The same question in every adapter: a popconfirm around "Delete" in a form, and an OK whose promise the test fulfils or rejects.
 // Contract (popconfirm.md): a rejection is handled, the spinner stops and the popconfirm stays open, so the person can try again.
-for (const adapter of ['vue', 'react', 'html', 'alpine', 'blade', 'svelte', 'astro']) {
+// `html-build` is the script of the HTML package as it is published.
+for (const adapter of ['vue', 'react', 'html', 'html-build', 'alpine', 'blade', 'svelte', 'astro']) {
   test.describe(`${adapter} popconfirm`, () => {
     // Vue and React leave the form to the page. In the others OK lets the press of the submit button through, so the form is sent once.
     const sends = adapter === 'vue' || adapter === 'react' ? 0 : 1
@@ -332,8 +333,8 @@ for (const adapter of ['vue', 'react', 'html', 'alpine', 'blade', 'svelte', 'ast
     const answer = (page: Page, how: 'answerOk' | 'rejectOk') => page.evaluate((how) => (window as unknown as AskWindow)[how](), how)
     const oks = (page: Page) => page.locator('output')
 
-    /** Opens the page and the question. `sent` gives the `submit` events of the form and the requests that left the browser. */
-    async function openQuestion(page: Page) {
+    /** Opens the page and the question of `trigger`. `sent` gives the `submit` events of the form and the requests that left the browser. */
+    async function openQuestion(page: Page, trigger = 'Delete') {
       let requests = 0
       await page.route('**/behaviour-sent*', (route) => {
         requests++
@@ -342,7 +343,7 @@ for (const adapter of ['vue', 'react', 'html', 'alpine', 'blade', 'svelte', 'ast
       await page.goto(adapter in rendered ? `${rendered[adapter]}/popconfirm.html` : `/behaviour.html?page=${adapter}-popconfirm`)
       await expect(button(page, 'Delete')).toBeVisible()
       if (adapter === 'svelte') await expect(page.locator('html[data-ready]')).toBeAttached()
-      await button(page, 'Delete').evaluate((trigger) => {
+      await button(page, trigger).evaluate((trigger) => {
         const counter = Object.assign(window, { submits: 0, closes: 0 })
         document.querySelector('form')!.addEventListener('submit', () => counter.submits++)
         // A close is the trigger going from expanded to not expanded: every adapter writes that on the trigger.
@@ -353,7 +354,7 @@ for (const adapter of ['vue', 'react', 'html', 'alpine', 'blade', 'svelte', 'ast
           })
         }).observe(trigger, { attributes: true, attributeFilter: ['aria-expanded'], attributeOldValue: true })
       })
-      await press(page, 'Delete')
+      await press(page, trigger)
       await expect(panel(page)).toBeVisible()
       return async () => {
         // Longer than the browser takes to start a request to its own server, so that one too many is seen.
@@ -466,6 +467,49 @@ for (const adapter of ['vue', 'react', 'html', 'alpine', 'blade', 'svelte', 'ast
         await answer(page, 'answerOk')
         await expect(panel(page)).toBeHidden()
         expect(await sent(), 'after the answer of the second panel').toEqual(counts(2, sends))
+      })
+
+    // Contract: when it opens, the focus moves to OK, so Enter confirms; a destructive action starts on Cancel.
+    for (const [kind, trigger, first] of [['plain', 'Delete', 'OK'], ['destructive', 'Remove', 'Cancel']] as const)
+      test(`${adapter} popconfirm: opened with the keyboard, a ${kind} question starts with the focus on ${first}`, async ({ page }) => {
+        await openQuestion(page, trigger)
+        await panel(page).focus()
+        await page.keyboard.press('Escape')
+        await expect(panel(page)).toBeHidden()
+        await button(page, trigger).focus()
+        await page.keyboard.press('Enter')
+        await expect(panel(page)).toBeVisible()
+        await expect(button(page, first)).toBeFocused()
+      })
+
+    test(`${adapter} popconfirm: after a rejection a destructive question stays open with the focus back on Cancel, and OK can be pressed again`, async ({ page }) => {
+      const sent = await openQuestion(page, 'Remove')
+      await confirm(page, 1)
+      await answer(page, 'rejectOk')
+      await page.waitForTimeout(150)
+      await expect(panel(page)).toBeVisible()
+      await expect(button(page, 'OK')).not.toHaveAttribute('aria-busy', 'true')
+      await expect(button(page, 'Cancel')).toBeFocused()
+      await confirm(page, 2)
+      await answer(page, 'answerOk')
+      await expect(panel(page)).toBeHidden()
+      expect((await sent()).closes).toBe(1)
+    })
+
+    // Contract: closed by a press outside while the promise is pending, the person has moved on, and the focus stays where it is.
+    for (const [late, how] of [['fulfils', 'answerOk'], ['rejects', 'rejectOk']] as const)
+      test(`${adapter} popconfirm: a press outside while OK is busy closes it, and the promise that ${late} later takes no focus and sends nothing`, async ({ page }) => {
+        const sent = await openQuestion(page)
+        await confirm(page, 1)
+        const field = page.getByRole('textbox', { name: 'Title' })
+        await field.click()
+        await expect(panel(page)).toBeHidden()
+        await expect(field).toBeFocused()
+        await answer(page, how)
+        expect(await sent()).toEqual(counts(1, 0))
+        await expect(panel(page)).toBeHidden()
+        await expect(field).toBeFocused()
+        await expect(oks(page)).toHaveText('1')
       })
   })
 }

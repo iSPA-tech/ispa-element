@@ -103,6 +103,18 @@ describe('IPopconfirm', () => {
     expect(panel()).toBeNull()
   })
 
+  it('starts a destructive question on Cancel, and goes back to Cancel after a rejection', async () => {
+    let reject!: (reason: Error) => void
+    page({ danger: true, onConfirm: () => new Promise<void>((_, no) => (reject = no)) })
+    open()
+    expect(document.activeElement).toBe(cancel())
+    fireEvent.click(ok())
+    panel()!.focus()
+    await act(async () => reject(new Error('no')))
+    expect(panel()).not.toBeNull()
+    expect(document.activeElement).toBe(cancel())
+  })
+
   it.each(['resolve', 'reject'] as const)('an answer that comes after the panel was closed and opened again leaves the new panel alone (%s)', async (how) => {
     let settle!: { resolve: () => void; reject: (reason: Error) => void }
     const onConfirm = vi.fn(() => new Promise<void>((resolve, reject) => (settle = { resolve, reject })))

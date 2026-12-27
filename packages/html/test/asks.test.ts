@@ -61,6 +61,8 @@ describe('ispa-popconfirm', () => {
     let settle!: { resolve: () => void; reject: () => void }
     el.addEventListener('ispa:confirm', (event) => (event as CustomEvent).detail.wait(new Promise<void>((resolve, reject) => (settle = { resolve, reject }))))
     button('Remove').click()
+    // A destructive question starts on Cancel, so a second Enter does not delete.
+    expect(document.activeElement).toBe(button('Cancel'))
     button('Delete').click()
     expect(button('Delete').getAttribute('aria-busy')).toBe('true')
     expect(button('Cancel').disabled).toBe(true)
@@ -70,7 +72,7 @@ describe('ispa-popconfirm', () => {
     await vi.waitFor(() => expect(button('Delete').getAttribute('aria-busy')).toBeNull())
     expect(panel()).not.toBeNull()
     expect([button('Delete').getAttribute('aria-disabled'), button('Delete').querySelector('span'), button('Cancel').disabled]).toEqual([null, null, false])
-    expect(document.activeElement).toBe(button('Delete'))
+    expect(document.activeElement).toBe(button('Cancel'))
     expect([sent, done].map((fn) => fn.mock.calls.length)).toEqual([0, 0])
     button('Delete').click()
     expect(button('Delete').getAttribute('aria-busy')).toBe('true')
