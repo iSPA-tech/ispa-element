@@ -1,0 +1,19 @@
+@import "tailwindcss";
+/* The variables of the component styles first, so the Tailwind tokens below win where both name one. */
+@import "@ispa-tech/element-css/tokens.css" layer(theme);
+@import "@ispa-tech/element-tokens";
+@import "@ispa-tech/element-tokens/dark-variant.css";
+/* The component styles are compiled CSS. In the `components` layer they beat the reset and lose to utilities,
+   so `mb-0` or `w-60` on a component works. */
+@import "@ispa-tech/element-css/alert.css" layer(components);
+@import "@ispa-tech/element-css/button.css" layer(components);
+@import "@ispa-tech/element-css/checkbox.css" layer(components);
+@import "@ispa-tech/element-css/empty.css" layer(components);
+@import "@ispa-tech/element-css/form-item.css" layer(components);
+@import "@ispa-tech/element-css/input.css" layer(components);
+@import "@ispa-tech/element-css/modal.css" layer(components);
+@import "@ispa-tech/element-css/pagination.css" layer(components);
+@import "@ispa-tech/element-css/select.css" layer(components);
+@import "@ispa-tech/element-css/spin.css" layer(components);
+@import "@ispa-tech/element-css/table.css" layer(components);
+@import "@ispa-tech/element-css/tag.css" layer(components);
