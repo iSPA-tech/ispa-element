@@ -19,8 +19,8 @@ Open the address Vite prints. Add `?lang=vi` for Vietnamese. `npm run build` typ
 
 | Package | Version | Purpose |
 | --- | --- | --- |
-| `@ispa-tech/element-vue` | `^2026.12.17` | The components |
-| `@ispa-tech/element-tokens` | `^2026.12.17` | Design tokens for Tailwind |
+| `@ispa-tech/element-vue` | `^2026.12.18` | The components |
+| `@ispa-tech/element-tokens` | `^2026.12.18` | Design tokens for Tailwind |
 | `vue` | `^3.5` | |
 | `tailwindcss`, `@tailwindcss/vite` | `^4.3` | Layout utilities |
 | `vite`, `@vitejs/plugin-vue`, `typescript`, `vue-tsc` | | Build |
@@ -30,10 +30,11 @@ Open the address Vite prints. Add `?lang=vi` for Vietnamese. `npm run build` typ
 
 ## Setup that a new project needs
 
-1. Register the components. In a new project, import them by name in the component that uses them (`import { IButton, IInput } from '@ispa-tech/element-vue'`). This example uses the plugin instead, `app.use(IspaElement, options)` in `src/main.ts`, which registers every component at the cost of bundle size (see "Not verified" below); its files use the `<i-…>` tags without importing them. The options used here are `locale` (number and date formats), `t` (translates the text built into the library) and `icons`. From the next release after 2026.12.17, the `library` texts can be replaced by the package's own text packs (`@ispa-tech/element-vue/locale/vi` with `textsOf`). Up to 2026.12.17 `i-empty` asks for an icon named `inbox-outline`, which the application has to register; later versions draw it themselves.
+1. Register the components. In a new project, import them by name in the component that uses them (`import { IButton, IInput } from '@ispa-tech/element-vue'`). This example uses the plugin instead, `app.use(IspaElement, options)` in `src/main.ts`, which registers every component at the cost of bundle size (see "Not verified" below); its files use the `<i-…>` tags without importing them. The options used here are `locale` (number and date formats), `t` (translates the text built into the library) and `icons`. The package also ships its own English and Vietnamese text packs (`@ispa-tech/element-vue/locale/vi` with `textsOf`), which can replace the `library` texts. Up to 2026.12.17 `i-empty` asked for an icon named `inbox-outline` that the application had to register; 2026.12.18 draws it itself.
 2. In `src/style.css`, import `tailwindcss` and the tokens, and let Tailwind scan the package with `@source "../node_modules/@ispa-tech/element-vue/dist"`. Without that line the components have no styles.
 3. One `<i-toast />` near the root, for `message.success(...)`.
-4. For Vitest, inline the `@ispa-tech` packages (`test.server.deps.inline` in `vite.config.ts`). Without it, form validation throws `Schema is not a constructor`.
+
+Vitest needs no extra setting. Up to 2026.12.17 the `@ispa-tech` packages had to be inlined (`test.server.deps.inline`), or form validation threw `Schema is not a constructor`.
 
 ## The three blocks
 
@@ -105,4 +106,4 @@ Reload list sends the current query again, which is the way to see the list's lo
 - Nothing was checked in a real browser: layout at 360px, the look in light and dark, long Vietnamese labels, keyboard use and screen readers. The tests run in jsdom, which has no layout.
 - Focus return in Safari and Firefox.
 - The Vietnamese text has not been reviewed by a second reader.
-- The bundle size. All components are registered by the plugin, so the JavaScript is about 812 kB (246 kB gzip) and Vite warns about the chunk size. Importing the 13 components this example uses by name brings it to 319 kB (102 kB gzip); see "Bundle size" in the README of `@ispa-tech/element-vue`. The example keeps the plugin until the release after 2026.12.17, which lets an application give only some of the options without it.
+- The bundle size. All components are registered by the plugin, so the JavaScript is about 814 kB (250 kB gzip) and Vite warns about the chunk size. Importing the components this example uses by name makes it much smaller; see "Bundle size" in the README of `@ispa-tech/element-vue`.
