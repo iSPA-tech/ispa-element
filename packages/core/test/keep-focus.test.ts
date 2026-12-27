@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { keepFocus } from '../src/keep-focus.ts'
+import { keepFocus, ownPanel } from '../src/keep-focus.ts'
 
 // jsdom has no top layer and no inert page: what a browser refuses is in packages/gate/src/stacked-modal.spec.ts.
 afterEach(() => void (document.body.innerHTML = ''))
@@ -69,5 +69,72 @@ describe('keepFocus', () => {
     const close = open('a', 'in-a')
     get('page').remove()
     expect(() => close()).not.toThrow()
+  })
+})
+
+describe('keepFocus with panels that have closed (ownPanel)', () => {
+  /** A menu with a trigger, and a panel around `item`, as an adapter draws it in the body. */
+  function menu(item = 'item', trigger = 'page') {
+    const { get, open } = page()
+    const panel = document.createElement('div')
+    panel.innerHTML = `<button id="${item}"></button>`
+    document.body.append(panel)
+    ownPanel(panel, get(trigger))
+    return { get, open, panel }
+  }
+
+  it('an item of a panel that closes under the dialog hands the focus on to the trigger', () => {
+    const { get, open, panel } = menu()
+    get('item').focus()
+    const close = open('a', 'in-a')
+    panel.remove()
+    close()
+    expect(focused()).toBe('page')
+  })
+
+  it('so does an item that was removed, with the focus on it, before the dialog opened', () => {
+    const { get, open, panel } = menu()
+    get('item').focus()
+    panel.remove()
+    open('a', 'in-a')()
+    expect(focused()).toBe('page')
+  })
+
+  it('an item of a panel that is still open gets the focus itself', () => {
+    const { get, open } = menu()
+    get('item').focus()
+    open('a', 'in-a')()
+    expect(focused()).toBe('item')
+  })
+
+  it('walks from a panel in a panel to the first trigger that is there', () => {
+    const { get, open, panel } = menu()
+    const inner = document.createElement('div')
+    inner.innerHTML = '<button id="deep"></button>'
+    document.body.append(inner)
+    ownPanel(inner, get('item'))
+    get('deep').focus()
+    const close = open('a', 'in-a')
+    inner.remove()
+    panel.remove()
+    close()
+    expect(focused()).toBe('page')
+  })
+
+  it('a dialog under the one from the menu that closes first passes its own opener on', () => {
+    const { get, open } = page()
+    get('page').focus()
+    const closeA = open('a', 'in-a')
+    const panel = document.createElement('div')
+    panel.innerHTML = '<button id="item"></button>'
+    get('a').append(panel)
+    ownPanel(panel, get('in-a'))
+    get('item').focus()
+    panel.remove()
+    const closeB = open('b', 'in-b')
+    closeA()
+    get('in-b').focus()
+    closeB()
+    expect(focused()).toBe('page')
   })
 })

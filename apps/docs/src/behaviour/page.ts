@@ -92,5 +92,19 @@ const pages: Record<string, () => Promise<unknown>> = {
     await import('@ispa-tech/element-html')
     ;(await import('./stacked-modal-html.ts')).default(target)
   },
+  // For packages/gate/src/focus-return.spec.ts: dialogs opened from panels that close, and one that closes as its area starts to load.
+  async 'vue-focus-return'() {
+    const [{ createApp }, page] = await Promise.all([import('vue'), import('./focus-return.vue')])
+    createApp(page.default).mount(target)
+  },
+  async 'react-focus-return'() {
+    const [{ createElement, StrictMode }, { createRoot }, page] = await Promise.all([import('react'), import('react-dom/client'), import('./focus-return.tsx')])
+    createRoot(target).render(createElement(StrictMode, null, createElement(page.default)))
+  },
+  'svelte-focus-return': () => mountSvelte('./focus-return.svelte'),
+  async 'html-focus-return'() {
+    await import('@ispa-tech/element-html')
+    ;(await import('./focus-return-html.ts')).default(target)
+  },
 }
 await pages[new URLSearchParams(location.search).get('page') ?? '']?.()
