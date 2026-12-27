@@ -29,7 +29,7 @@ export interface IPopconfirmProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   /** Open or not. Left out, the popconfirm opens and closes by itself. */
   open?: boolean
   onOpenChange?: (open: boolean) => void
-  /** A promise keeps the panel open and OK busy until it settles. */
+  /** A promise keeps the panel open and OK busy until it settles. When it rejects, the panel stays open and OK can be pressed again. */
   onConfirm?: () => unknown
   onCancel?: () => void
 }
@@ -49,6 +49,8 @@ export function IPopconfirm({
   const shown = open ?? inner
   const [busy, setBusy] = useState(false)
   const waiting = useRef(false)
+  // How often the panel has closed: an answer that comes late is not for a panel that was opened again.
+  const closes = useRef(0)
 
   const wrap = useRef<HTMLSpanElement>(null)
   const panel = useRef<HTMLDivElement>(null)
@@ -97,6 +99,7 @@ export function IPopconfirm({
       if (!panel.current?.contains(document.activeElement)) panel.current?.focus()
     } else if (opened.current) {
       opened.current = false
+      closes.current++
       waiting.current = false
       setBusy(false)
       // Back to the trigger, unless the person has already moved on to something else.
@@ -144,6 +147,8 @@ export function IPopconfirm({
   }
   const confirm = async () => {
     if (waiting.current) return
+    const before = closes.current
+    let failed = false
     try {
       const result = onConfirm?.()
       if (result && typeof (result as PromiseLike<unknown>).then === 'function') {
@@ -152,10 +157,16 @@ export function IPopconfirm({
         await result
       }
     } catch {
-      // The page reports its own error. The question was answered, so the popconfirm closes either way.
+      // The page reports its own error.
+      failed = true
     }
     // Closed or gone while it waited: the person has moved on, and so has the focus.
-    if (alive.current && latest.current.shown) close()
+    if (!alive.current || closes.current !== before || !latest.current.shown) return
+    if (!failed) return close()
+    // The panel stays open, as a confirm dialog does, so a failure does not look like success: OK can be pressed again.
+    waiting.current = false
+    setBusy(false)
+    okButton.current?.focus()
   }
 
   const tone = danger ? 'danger' : 'primary'
