@@ -1,7 +1,7 @@
 import { startPanel, type PanelConfig, type PanelController, type PanelState } from './popover.ts'
 
 export type ConfirmDetail = {
-  /** Keep OK busy until the promise settles; the popconfirm closes after that. */
+  /** Keep OK busy until the promise settles; the popconfirm closes after that. A form is sent only when the promise fulfils. */
   wait: (work: PromiseLike<unknown>) => void
   /** The submit button the popconfirm wraps, when it sits in a form. */
   submitter: HTMLButtonElement | HTMLInputElement | null
@@ -21,7 +21,7 @@ type ConfirmState = PanelState & { loading: boolean }
  *
  * When the trigger is a submit button in a form, its click asks first, and OK then submits the form with
  * `form.requestSubmit(trigger)`: the same submit as the click would have made, with the button's name and value. A
- * form is never submitted on Cancel or Escape.
+ * form is never submitted on Cancel or Escape, when a promise given to `wait` rejects, or when the panel was closed while it waited.
  */
 export function ispaPopconfirm(config: PanelConfig = {}) {
   let ctl: PanelController | null = null
@@ -75,6 +75,11 @@ export function ispaPopconfirm(config: PanelConfig = {}) {
           }
         }
       }
+      // How often the panel has closed: an answer that comes late is not for a panel that was opened again.
+      let closes = 0
+      self.$watch('open', (open) => {
+        if (!open) closes++
+      })
       const okButton = part('ok')
       const ok = async () => {
         if (self.loading) return
@@ -84,11 +89,14 @@ export function ispaPopconfirm(config: PanelConfig = {}) {
         self.$el.dispatchEvent(event)
         if (pending.length) {
           busy(true)
-          // The page reports its own error. The question was answered, so the popconfirm closes either way.
-          await Promise.allSettled(pending)
+          const before = closes
+          const results = await Promise.allSettled(pending)
           busy(false)
+          // Closed while it waited: the person has moved on, and so has the focus.
+          if (closes !== before || !self.open) return
+          // The page reports its own error. The question was answered, so the popconfirm closes either way; the form is sent only when it went well.
+          if (results.some((result) => result.status === 'rejected')) return current.request(false, 'pointer', true)
         }
-        // Does nothing when it was closed while it waited: the person has moved on, and so has the focus.
         current.request(false, 'pointer', true)
         if (target?.form && !event.defaultPrevented) target.form.requestSubmit(target)
       }

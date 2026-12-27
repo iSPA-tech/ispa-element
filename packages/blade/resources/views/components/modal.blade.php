@@ -6,7 +6,9 @@
   page's no-JS state: put a form in the body and give `ok-form` its id so OK submits it). Open it from any element with
   `$dispatch('ispa-dialog-open', { id: 'the-id' })`, close it with `ispa-dialog-close`. OK, Cancel, the close button, Escape
   and the dark area raise `ispa-ok` or `ispa-cancel` on the dialog (cancelable: `.prevent` keeps it open); without that
-  they close it. `footer` is true (Cancel and OK), a string, or false (none; `null` counts as left out in Blade); the footer slot replaces the buttons.
+  they close it. A listener of `ispa-ok` can call `$event.detail.wait(promise)`: OK is busy and the dialog cannot be closed by the
+  person until the promise settles; it closes (or the form of `ok-form` is sent) when the promise fulfils and stays open when it
+  rejects. `confirm-loading` renders that same busy state. `footer` is true (Cancel and OK), a string, or false (none; `null` counts as left out in Blade); the footer slot replaces the buttons.
   `style` and `class` go to the dialog, not the panel. Not supported: destroyOnClose, bodyStyle (the body is server
   rendered; use classes).
 --}}
@@ -44,6 +46,8 @@
     $length = preg_replace('/^(\d+(?:\.\d+)?)%$/', '$1vw', $length);
     $layout = $fullscreen ? 'h-full items-stretch' : ($centered ? 'items-center px-4 py-6' : 'items-start px-4 pt-[100px] pb-6');
     $config = json_encode(['event' => 'cancel', 'keyboard' => (bool) $keyboard, 'maskClosable' => (bool) $maskClosable], JSON_UNESCAPED_SLASHES);
+    // Rendered as loading, it stays so; otherwise the script says when.
+    $busy = $confirmLoading ? 'true' : 'waiting';
 @endphp
 {{-- `cancel` is the browser's event for Escape: the dialog component prevents it and asks the page (see dialog.ts). --}}
 <dialog
@@ -80,7 +84,7 @@
                         @elseif ($textFooter)
                             {{ $footer }}
                         @else
-                            <x-ispa::button size="base" data-part="cancel" x-on:click="cancel($event)">{{ $cancelText ?: __('ispa-element::element.modal.cancel') }}</x-ispa::button>
+                            <x-ispa::button size="base" :disabled="(bool) $confirmLoading" data-part="cancel" x-bind:disabled="{{ $busy }}" x-bind:class="waiting && 'pointer-events-none select-none opacity-40 cursor-not-allowed!'" x-on:click="cancel($event)">{{ $cancelText ?: __('ispa-element::element.modal.cancel') }}</x-ispa::button>
                             <x-ispa::button
                                 size="base"
                                 :variant="$okVariant"
@@ -90,8 +94,9 @@
                                 :native-type="$okForm ? 'submit' : 'button'"
                                 :form="$okForm ?: null"
                                 data-part="ok"
+                                x-bind:class="waiting && 'select-none opacity-40 cursor-not-allowed!'"
                                 x-on:click="ok($event)"
-                            >{{ $okText ?: __('ispa-element::element.modal.ok') }}</x-ispa::button>
+                            >@unless ($confirmLoading)<span class="i-button__icon h-3 w-3 rounded-full border-2 border-current border-r-transparent animate-spin motion-reduce:animate-none" aria-hidden="true" data-part="spinner" hidden x-bind:hidden="!waiting"></span>@endunless{{ $okText ?: __('ispa-element::element.modal.ok') }}</x-ispa::button>
                         @endif
                     </div>
                 @endif
@@ -102,6 +107,8 @@
                         class="absolute end-[17px] top-[17px] flex size-[22px] items-center justify-center rounded-sm text-ink-muted transition-colors duration-fast ease-standard hover:bg-surface-sunken hover:text-ink motion-reduce:transition-none"
                         aria-label="{{ __('ispa-element::element.modal.close') }}"
                         data-part="close"
+                        @if ($confirmLoading) disabled @endif
+                        x-bind:disabled="{{ $busy }}"
                         x-on:click="cancel($event)"
                     >
                         <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="{{ \IspaTech\Element\Blade\Support::CLOSE_ICON }}"></path></svg>

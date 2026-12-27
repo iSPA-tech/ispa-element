@@ -2,12 +2,51 @@
 
 iSPA Element components for Vue 3 (`vue >= 3.5`, `tailwindcss >= 4.2`).
 
+Import the components by name in the component that uses them:
+
+```vue
+<script setup lang="ts">
+import { IButton, IInput } from '@ispa-tech/element-vue'
+import { ref } from 'vue'
+
+const name = ref('')
+</script>
+
+<template>
+  <IInput v-model="name" placeholder="Type a name" />
+  <IButton variant="primary">Save</IButton>
+</template>
+```
+
+The other way is the plugin, which registers every component at once, at the cost of bundle size:
+
 ```ts
 import { createApp } from 'vue'
 import { IspaElement } from '@ispa-tech/element-vue'
 
 createApp(App).use(IspaElement, { locale: () => 'en-US' })
 ```
+
+Both ways need the [Tailwind setup](#tailwind-setup) below. To give options such as `locale` without the plugin, see [Bundle size](#bundle-size).
+
+## Texts
+
+The components' built-in texts (button names, empty states, form rule messages) are English. Text packs for English and Vietnamese are exported from their own entries, so a bundle holds only the pack it imports. Without the plugin:
+
+```ts
+import { ISPA_ELEMENT_CONFIG, textsOf } from '@ispa-tech/element-vue'
+import vi from '@ispa-tech/element-vue/locale/vi'
+
+app.provide(ISPA_ELEMENT_CONFIG, { locale: () => 'vi-VN', t: textsOf(vi) })
+```
+
+With the plugin:
+
+```ts
+app.use(IspaElement, { locale: () => 'vi-VN', t: textsOf(vi) })
+```
+
+`textsOf` returns the English text of the component for a key the pack does not have. To change some texts, spread the pack: `textsOf({ ...vi, 'ispa.modal.ok': 'Đồng ý' })`. The rows of `i-attention-strip` are named by the application, so add `text.dashboard.attention.<key>` for each of them. The packs ship with releases after 2026.12.17.
 
 ## Theme
 
@@ -44,3 +83,28 @@ import { IspaElementResolver } from '@ispa-tech/element-vue/resolver'
 
 Components({ resolvers: [IspaElementResolver()] }) // <i-button> and <IButton>
 ```
+
+## Bundle size
+
+`app.use(IspaElement)` registers every component, so all of them end up in the bundle. An application that imports them by name, or lets the resolver above do it, leaves the plugin out and gives its options itself:
+
+```ts
+import { createApp } from 'vue'
+import { IButton, IInput, ISPA_ELEMENT_CONFIG } from '@ispa-tech/element-vue'
+
+const app = createApp(App)
+// The options the plugin would take, all of them optional. Leave this line out to keep every default.
+app.provide(ISPA_ELEMENT_CONFIG, { locale: () => 'vi-VN' })
+app.component('IButton', IButton).component('IInput', IInput) // not needed with the resolver or with imports in each component
+```
+
+Up to 2026.12.17 the object given here must hold every option; later versions fill in the ones left out.
+
+Measured on the production build of `examples/vue-admin-list` (13 components, package 2026.12.17, Vite 8); the figures are the whole JavaScript of the application, Vue included:
+
+| | Raw | Gzip | Brotli |
+| --- | --- | --- | --- |
+| Plugin, every component | 812 kB | 246 kB | 196 kB |
+| The 13 components by name | 319 kB | 102 kB | 89 kB |
+
+The CSS does not change with this choice: Tailwind writes the classes listed in `classes.txt` (184 kB raw, 29 kB gzip in the same build).

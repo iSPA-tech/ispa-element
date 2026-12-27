@@ -1,0 +1,36 @@
+---
+// The form of the other adapters, drawn by <IButton>. "Publish" has its spinner in the markup, and the script of the page makes it busy.
+import { IButton } from '../../../../src/index.ts'
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>iSPA Element behaviour page (Astro)</title>
+  </head>
+  <body>
+    <main>
+      <form action="/behaviour-sent" target="sink">
+        <input name="title" aria-label="Title" />
+        <IButton type="submit">Draft</IButton>
+        <IButton type="submit" id="publish" spinner>Publish</IButton>
+      </form>
+      <button type="button" id="start">Start loading</button>
+      <button type="button" id="stop">Stop loading</button>
+    </main>
+    <!-- The form is really sent, to this frame, so that the page stays. -->
+    <iframe name="sink" title="Answer of the form" hidden></iframe>
+    <script>
+      const publish = document.getElementById('publish')!
+      const setLoading = (on: boolean) => {
+        for (const name of ['aria-busy', 'aria-disabled']) {
+          if (on) publish.setAttribute(name, 'true')
+          else publish.removeAttribute(name)
+        }
+      }
+      publish.addEventListener('click', () => setLoading(true))
+      document.getElementById('start')!.addEventListener('click', () => setLoading(true))
+      document.getElementById('stop')!.addEventListener('click', () => setLoading(false))
+    </script>
+  </body>
+</html>

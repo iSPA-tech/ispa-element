@@ -1,6 +1,6 @@
 {
   "name": "@ispa-tech/element-astro",
-  "version": "2026.12.17",
+  "version": "2026.12.18",
   "description": "iSPA Element for Astro: components that write plain HTML, with one stylesheet and one small script.",
   "keywords": [
     "astro",
@@ -25,7 +25,8 @@
   },
   "scripts": {
     "test": "vitest run",
-    "lint": "astro check"
+    "lint": "astro check",
+    "behaviour": "astro build --root test/behaviour"
   },
   "dependencies": {
     "@ispa-tech/element-core": "workspace:*",

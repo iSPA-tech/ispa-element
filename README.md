@@ -6,6 +6,62 @@ Open-source, multi-framework component library under the npm scope `@ispa-tech/e
 
 **Documentation:** [element.ispa.tech](https://element.ispa.tech), in [English](https://element.ispa.tech/en) and [Vietnamese](https://element.ispa.tech/vi), with live examples, props, keyboard maps and ARIA for every component.
 
+<p>
+  <img src="examples/vue-admin-list/screenshots/list-desktop-en.png" alt="An admin list built with iSPA Element: a filter bar, a table of people with status tags, and pagination" width="72%">
+  <img src="examples/vue-admin-list/screenshots/edit-mobile-en.png" alt="The edit form of the same screen on a 360px wide phone" width="20%">
+</p>
+
+The screen above is [`examples/vue-admin-list`](examples/vue-admin-list): filters, a list, an edit form, slow and failed requests, English and Vietnamese, down to a 360px wide screen. It runs on the published packages and needs no backend.
+
+## Try it
+
+Run the example without cloning the repository (Node 22.12 or newer):
+
+```sh
+npx degit iSPA-tech/ispa-element/examples/vue-admin-list my-admin
+cd my-admin
+npm install
+npm run dev
+```
+
+Or add the library to a Vue 3 project that has Tailwind CSS 4:
+
+```sh
+npm install @ispa-tech/element-vue @ispa-tech/element-tokens
+```
+
+```css
+/* main.css */
+@import "tailwindcss";
+@import "@ispa-tech/element-tokens";
+@import "@ispa-tech/element-tokens/dark-variant.css";
+@source "../node_modules/@ispa-tech/element-vue/dist";
+```
+
+```vue
+<script setup lang="ts">
+import { IButton, IInput } from '@ispa-tech/element-vue'
+import { ref } from 'vue'
+
+const name = ref('')
+</script>
+
+<template>
+  <IInput v-model="name" placeholder="Type a name" />
+  <IButton variant="primary">Save</IButton>
+</template>
+```
+
+Components imported by name keep the bundle small. `app.use(IspaElement)` registers all of them at once; the [Vue guide](packages/vue/README.md) has both ways with measured sizes. The guides for the other frameworks are in the table below.
+
+## Why iSPA Element
+
+- **One look and one behavior on every platform.** Vue, Blade, React, Svelte, Astro, plain HTML, Shopify, React Native and Flutter share the design tokens and a written contract per component: states, keyboard, ARIA and motion.
+- **Tested against those contracts.** Every web adapter runs the same browser checks for keyboard, focus, accessibility and appearance before a release.
+- **Made for admin screens first.** Tables, forms, filters, dialogs and feedback are the components that got the most work, at the sizes real back offices use.
+- **Examples that run.** Every component page in the documentation has live examples, and the examples in this repository install the published packages.
+- **English and Vietnamese documentation, MIT license.**
+
 ## Choose a package
 
 | Your project | Install | Components | Guide |

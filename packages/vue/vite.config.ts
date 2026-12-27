@@ -24,7 +24,7 @@ const resolverOnlyCjs: Plugin = {
 export default defineConfig({
   plugins: [resolverOnlyCjs, vue(), dts({ include: ['src/**/*.ts', 'src/**/*.vue'], tsconfigPath: './tsconfig.json', entryRoot: 'src' }), classesPlugin(src, recipes)],
   build: {
-    lib: { entry: { index: path.resolve(src, 'index.ts'), resolver: path.resolve(src, 'resolver.ts') }, formats: ['es', 'cjs'], fileName: (format, name) => `${name}.${format === 'cjs' ? 'cjs' : 'js'}` },
+    lib: { entry: { index: path.resolve(src, 'index.ts'), resolver: path.resolve(src, 'resolver.ts'), 'locale/en': path.resolve(src, 'locale/en.ts'), 'locale/vi': path.resolve(src, 'locale/vi.ts') }, formats: ['es', 'cjs'], fileName: (format, name) => `${name}.${format === 'cjs' ? 'cjs' : 'js'}` },
     rollupOptions: { external, output: { exports: 'named' } },
     sourcemap: true,
   },

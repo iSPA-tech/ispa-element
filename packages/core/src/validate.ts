@@ -1,4 +1,9 @@
-import Schema, { type RuleItem } from 'async-validator'
+import Imported, { type RuleItem } from 'async-validator'
+
+// async-validator ships a CommonJS build for Node and names no ESM entry Node understands. Node (a server render, a
+// test runner that does not bundle dependencies) then hands over the module object with the class under `default`;
+// a bundler hands over the class itself.
+const Schema = (Imported as unknown as { default?: typeof Imported }).default ?? Imported
 
 // async-validator prints every failed rule to the console outside production; a form error is not a bug.
 ;(Schema as unknown as { warning: () => void }).warning = () => {}

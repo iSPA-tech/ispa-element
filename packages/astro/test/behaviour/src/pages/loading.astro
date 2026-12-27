@@ -1,0 +1,21 @@
+---
+// The server rendered the submit button as loading, and no script of the page changes it.
+import { IButton } from '../../../../src/index.ts'
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>iSPA Element behaviour page (Astro, loading)</title>
+  </head>
+  <body>
+    <main>
+      <form action="/behaviour-sent" target="sink">
+        <input name="title" aria-label="Title" />
+        <IButton type="submit">Draft</IButton>
+        <IButton type="submit" loading>Publish</IButton>
+      </form>
+    </main>
+    <iframe name="sink" title="Answer of the form" hidden></iframe>
+  </body>
+</html>

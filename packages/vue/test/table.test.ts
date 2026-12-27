@@ -402,3 +402,16 @@ describe('ITable', () => {
     expect(name!.querySelector('button')!.classList).toContain('ms-1')
   })
 })
+
+describe('the type of a row', () => {
+  it('takes records typed with an interface', () => {
+    interface Order {
+      id: string
+      total: number
+    }
+    const rows: Order[] = [{ id: 'a', total: 1 }]
+    // The type check of the package (`pnpm lint`) is the test: an interface has no index signature.
+    const wrapper = mount(ITable, { props: { dataSource: rows, columns: [{ title: 'Total', dataIndex: 'total' }], rowKey: 'id', pagination: false } })
+    expect(wrapper.text()).toContain('1')
+  })
+})

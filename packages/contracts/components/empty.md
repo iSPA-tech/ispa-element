@@ -31,7 +31,7 @@ Say what is missing and what the person can do about it.
   `ispa.empty.title` ("Nothing here yet") shows.
 - `description`: one sentence on why it is empty or what to do next.
 - `action` slot: one primary action, such as "Add a post" or "Clear filters". More than one splits attention.
-- `icon`: a name from the icon registry. The application must register the default, `inbox-outline`.
+- `icon`: a name from the icon registry. The default, `inbox-outline`, is drawn without registration in Vue, React, Svelte and Astro, and an application that registers an icon under that name gets its own. Blade reads it from `config('ispa-element.icons')`, which ships with it.
 
 The icon is decorative. The title is a paragraph, not a heading: an empty state sits inside a section that
 already has one.

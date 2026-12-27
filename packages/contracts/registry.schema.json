@@ -1,0 +1,175 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ispa.io/schemas/element-registry.json",
+  "title": "iSPA Element component registry (output of `contracts registry`)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["components"],
+  "properties": {
+    "components": { "type": "array", "items": { "$ref": "#/definitions/component" } }
+  },
+  "definitions": {
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "summary", "contract", "props", "events", "slots", "keyboard", "availability", "adapters", "exports", "dependencies", "related_components", "deprecated", "verification"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "summary": { "type": "string", "minLength": 1 },
+        "contract": { "type": "string", "pattern": "^packages/contracts/components/[a-z0-9-]+\\.md$" },
+        "props": { "type": "object", "additionalProperties": { "type": "object", "required": ["type"], "properties": { "type": { "type": "string" } } } },
+        "events": { "$ref": "#/definitions/names" },
+        "slots": { "$ref": "#/definitions/names" },
+        "keyboard": { "type": "array", "items": { "type": "object", "required": ["keys", "action"], "properties": { "keys": { "$ref": "#/definitions/names" }, "action": { "type": "string" } } } },
+        "availability": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["vue", "react", "svelte", "html", "astro", "blade"],
+          "properties": {
+            "vue": { "$ref": "#/definitions/export" },
+            "react": { "$ref": "#/definitions/export" },
+            "svelte": { "$ref": "#/definitions/export" },
+            "astro": { "$ref": "#/definitions/export" },
+            "html": {
+              "type": ["object", "null"],
+              "additionalProperties": false,
+              "required": ["tag", "class", "file"],
+              "properties": { "tag": { "type": ["string", "null"] }, "class": { "type": ["string", "null"] }, "file": { "type": "string" } }
+            },
+            "blade": {
+              "type": ["object", "null"],
+              "additionalProperties": false,
+              "required": ["tag", "file"],
+              "properties": { "tag": { "type": "string" }, "file": { "type": "string" } }
+            }
+          }
+        },
+        "adapters": {
+          "description": "The names each adapter's own source uses; `props`, `events` and `slots` above are the contract's.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["vue", "react", "svelte", "html", "astro", "blade"],
+          "properties": {
+            "vue": { "$ref": "#/definitions/api" },
+            "react": { "$ref": "#/definitions/api" },
+            "svelte": { "$ref": "#/definitions/api" },
+            "html": { "$ref": "#/definitions/api" },
+            "astro": { "$ref": "#/definitions/api" },
+            "blade": { "$ref": "#/definitions/api" }
+          }
+        },
+        "exports": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["vue"],
+          "properties": {
+            "vue": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "kind"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "kind": { "enum": ["component", "function", "object"] },
+                  "members": { "$ref": "#/definitions/names" },
+                  "unverified": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["adapter", "needs", "source"],
+            "properties": { "adapter": { "type": ["string", "null"] }, "needs": { "type": "string" }, "source": { "type": "string" } }
+          }
+        },
+        "related_components": { "$ref": "#/definitions/names" },
+        "deprecated": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["prop", "replacement"],
+            "properties": { "prop": { "type": "string" }, "value": {}, "replacement": { "type": "string" }, "since": { "type": "string" } }
+          }
+        },
+        "verification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["unit_tests", "gate_examples"],
+          "properties": {
+            "unit_tests": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["vue", "react", "svelte", "html", "astro", "blade"],
+              "properties": {
+                "vue": { "$ref": "#/definitions/tests" },
+                "react": { "$ref": "#/definitions/tests" },
+                "svelte": { "$ref": "#/definitions/tests" },
+                "html": { "$ref": "#/definitions/tests" },
+                "astro": { "$ref": "#/definitions/tests" },
+                "blade": { "$ref": "#/definitions/tests" }
+              }
+            },
+            "gate_examples": { "$ref": "#/definitions/names" }
+          }
+        }
+      }
+    },
+    "names": { "type": "array", "items": { "type": "string" } },
+    "api": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["available", "reason"],
+          "properties": { "available": { "type": "boolean", "const": false }, "reason": { "type": "string", "minLength": 1 } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["available", "sources", "event_model", "props", "events", "slots", "inherited", "bindable", "missing", "unverified", "notes"],
+          "properties": {
+            "available": { "type": "boolean", "const": true },
+            "sources": { "$ref": "#/definitions/names" },
+            "event_model": { "enum": ["emit", "callback", "dom"] },
+            "props": { "$ref": "#/definitions/names" },
+            "events": { "$ref": "#/definitions/names" },
+            "slots": { "$ref": "#/definitions/names" },
+            "inherited": { "description": "Contract props accepted only as native attributes of the props type.", "$ref": "#/definitions/names" },
+            "bindable": { "$ref": "#/definitions/names" },
+            "missing": {
+              "description": "Contract names with no name of the same spelling here. Events are not matched for `dom` adapters.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["props", "events", "slots"],
+              "properties": { "props": { "$ref": "#/definitions/names" }, "events": { "$ref": "#/definitions/names" }, "slots": { "$ref": "#/definitions/names" } }
+            },
+            "unverified": { "type": "boolean" },
+            "notes": { "$ref": "#/definitions/names" }
+          }
+        }
+      ]
+    },
+    "export": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["export", "file"],
+      "properties": { "export": { "type": "string" }, "file": { "type": "string" } }
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "match"],
+        "properties": { "file": { "type": "string" }, "match": { "enum": ["name", "reference"] } }
+      }
+    }
+  }
+}

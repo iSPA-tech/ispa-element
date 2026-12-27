@@ -127,7 +127,7 @@ import '@ispa-tech/element-css/all.css'
 - What Vue takes as a slot is a prop that takes React content: `title`, `extra`, `footer`, `action`, `actions`, `content`, `icon`, `chart`, `renderTitle`. The panels of `ICollapse` are the `items` list, with `header` and `content`.
 - `value` with `onChange` replaces `v-model`. The number field, slider, rating, switch, segmented control, chips and pickers show the `value` they are given, so the page keeps it.
 - `ISlider` also has `onChangeEnd`, called once when the pointer or the key is released. Use it to save.
-- `open` of a drawer and a modal, and `value` of a date picker, belong to the page: change them in `onClose` and `onChange`. The popover and the alert keep their state themselves when `open` is left out. So do the tree with each list of keys, the popconfirm, and the lightbox when `index` is left out.
+- `open` of a drawer and a modal, and `value` of a date picker, belong to the page: change them in `onClose` and `onChange`. While a promise of `onOk` runs, a modal does not call `onClose` and `onCancel`: Cancel, the button in the corner, Escape and the dark area do nothing until it settles. The popover and the alert keep their state themselves when `open` is left out. So do the tree with each list of keys, the popconfirm, and the lightbox when `index` is left out.
 - The toggle button and the editable text show a change at once, and take the value of the page when it changes. `onSave` of the editable text can return an error text, or a promise of one.
 - `locale` of a stat strip is the one of its tiles.
 - The tree shows a change of its data only when it gets a new array.

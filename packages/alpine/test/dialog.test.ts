@@ -261,3 +261,189 @@ describe('ispaDialog', () => {
     expect(document.body.style.overflow).toBe('')
   })
 })
+
+describe('ispa-ok with wait(promise)', () => {
+  type Answer = { fulfil: () => void; reject: () => void }
+  // What the Blade modal binds to `waiting`, and its form.
+  const markup = (extra = '') =>
+    dialogMarkup('a')
+      .replace('data-part="cancel"', 'data-part="cancel" x-bind:disabled="waiting"')
+      .replace('data-part="close"', 'data-part="close" x-bind:disabled="waiting"')
+      .replace('data-part="ok"', `data-part="ok" ${extra}`)
+
+  /** An open dialog whose page answers each OK later. */
+  async function setup(html = markup()) {
+    await mount(`${opener('a')}${html}`)
+    const answers: Answer[] = []
+    const events: string[] = []
+    dialog('a').addEventListener('ispa-ok', (event) => {
+      events.push('ok')
+      ;(event as CustomEvent).detail.wait(new Promise<void>((resolve, reject) => answers.push({ fulfil: resolve, reject: () => reject(new Error('no')) })))
+    })
+    for (const name of ['cancel', 'after-close']) dialog('a').addEventListener(`ispa-${name}`, () => events.push(name))
+    click(document.getElementById('open-a'))
+    await flush()
+    return { answers, events }
+  }
+  const ok = () => part('a', 'ok')!
+  const busy = () => [ok().getAttribute('aria-busy'), ok().getAttribute('aria-disabled')]
+  const pageSays = async (what: 'open' | 'close') => {
+    window.dispatchEvent(new CustomEvent(`ispa-dialog-${what}`, { detail: { id: 'a' } }))
+    await flush()
+  }
+  const ways: Record<string, () => void> = {
+    Cancel: () => click(part('a', 'cancel')),
+    'the corner button': () => click(part('a', 'close')),
+    Escape: () => press(),
+    'the cancel event of the browser': () => void dialog('a').dispatchEvent(new Event('cancel', { cancelable: true })),
+    'a press on the dark area': () => {
+      part('a', 'layout')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+      part('a', 'layout')!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    },
+  }
+
+  it('shows OK busy, takes no second press, and closes when the promise fulfils', async () => {
+    const { answers, events } = await setup()
+    click(ok())
+    await flush()
+    expect(busy()).toEqual(['true', 'true'])
+    expect((part('a', 'cancel') as HTMLButtonElement).disabled && (part('a', 'close') as HTMLButtonElement).disabled).toBe(true)
+    click(ok())
+    await flush()
+    expect(events).toEqual(['ok'])
+    expect(isOpen('a')).toBe(true)
+    answers[0]!.fulfil()
+    await flush()
+    expect(isOpen('a')).toBe(false)
+    expect(busy()).toEqual([null, null])
+    expect(events).toEqual(['ok', 'after-close'])
+  })
+
+  it('stays open when the promise rejects, and OK can be pressed again', async () => {
+    const { answers, events } = await setup()
+    click(ok())
+    answers[0]!.reject()
+    await flush()
+    expect(isOpen('a')).toBe(true)
+    expect(busy()).toEqual([null, null])
+    click(ok())
+    answers[1]!.fulfil()
+    await flush()
+    expect(isOpen('a')).toBe(false)
+    expect(events).toEqual(['ok', 'ok', 'after-close'])
+  })
+
+  for (const [name, way] of Object.entries(ways))
+    it(`${name} does not close it while it waits, and does after a rejection`, async () => {
+      const { answers, events } = await setup()
+      click(ok())
+      await flush()
+      way()
+      await flush()
+      expect(isOpen('a')).toBe(true)
+      expect(events).toEqual(['ok'])
+      answers[0]!.reject()
+      await flush()
+      way()
+      await flush()
+      expect(isOpen('a')).toBe(false)
+      expect(events).toEqual(['ok', 'cancel', 'after-close'])
+    })
+
+  it('a dialog the browser closed while it waits is shown again', async () => {
+    const { events } = await setup()
+    click(ok())
+    dialog('a').close()
+    await flush()
+    expect(isOpen('a')).toBe(true)
+    expect(events).toEqual(['ok'])
+  })
+
+  it('the page can close it, and a late answer does not close it when it is open again', async () => {
+    const { answers } = await setup()
+    click(ok())
+    await pageSays('close')
+    expect(isOpen('a')).toBe(false)
+    await pageSays('open')
+    answers[0]!.fulfil()
+    await flush()
+    expect(isOpen('a')).toBe(true)
+    expect(busy()).toEqual([null, null])
+    click(ok())
+    answers[1]!.fulfil()
+    await flush()
+    expect(isOpen('a')).toBe(false)
+  })
+
+  it('a dialog opened again is not held by an answer that has not come', async () => {
+    const { answers, events } = await setup()
+    click(ok())
+    await pageSays('close')
+    await pageSays('open')
+    expect(busy()).toEqual([null, null])
+    click(ok())
+    expect(events.filter((name) => name === 'ok')).toHaveLength(2)
+    // The old answer ends nothing of the new wait.
+    answers[0]!.reject()
+    await flush()
+    expect(busy()).toEqual(['true', 'true'])
+    answers[1]!.fulfil()
+    await flush()
+    expect(isOpen('a')).toBe(false)
+  })
+
+  it('stays open after the promise when the page stopped the event', async () => {
+    const { answers } = await setup()
+    dialog('a').addEventListener('ispa-ok', (event) => event.preventDefault())
+    click(ok())
+    answers[0]!.fulfil()
+    await flush()
+    expect(isOpen('a')).toBe(true)
+    expect(busy()).toEqual([null, null])
+  })
+
+  it('a submit OK sends its form once, only when the promise fulfils, and leaves closing to the form', async () => {
+    const { answers } = await setup(`<form id="f"></form>${markup('form="f" name="intent" value="save"')}`)
+    ;(ok() as HTMLButtonElement).type = 'submit'
+    const sent: Array<string | null> = []
+    document.getElementById('f')!.addEventListener('submit', (event) => {
+      event.preventDefault()
+      sent.push((event as SubmitEvent).submitter!.getAttribute('data-part'))
+    })
+    click(ok())
+    await flush()
+    expect(sent).toEqual([])
+    answers[0]!.reject()
+    await flush()
+    expect(sent).toEqual([])
+    click(ok())
+    answers[1]!.fulfil()
+    await flush()
+    expect(sent).toEqual(['ok'])
+    expect(isOpen('a')).toBe(true)
+    // Closed by the page while it waits: nothing is sent.
+    click(ok())
+    await pageSays('close')
+    answers[2]!.fulfil()
+    await flush()
+    expect(sent).toEqual(['ok'])
+  })
+
+  it('does not close while the server rendered OK as loading; a busy popconfirm in the body does not count', async () => {
+    const html = dialogMarkup('a')
+      .replace('<button type="button" data-part="ok"', '<div data-part="footer"><button type="button" data-part="ok" aria-busy="true" aria-disabled="true"')
+      .replace('>OK</button>', '>OK</button></div>')
+      .replace('data-part="inner"', 'data-part="ok" aria-busy="true"')
+    await mount(`${opener('a')}${html}`)
+    click(document.getElementById('open-a'))
+    await flush()
+    press()
+    click(part('a', 'cancel'))
+    await flush()
+    expect(isOpen('a')).toBe(true)
+    dialog('a').querySelector('[data-part="footer"] > [data-part="ok"]')!.removeAttribute('aria-busy')
+    press()
+    await flush()
+    expect(isOpen('a')).toBe(false)
+  })
+})

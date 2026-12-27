@@ -28,6 +28,8 @@ api:
     doneFor: { type: number, default: 0 }
   slots: [icon, left, default, right]
   events: [click, update:done]
+deprecated:
+  - { prop: variant, value: danger, replacement: danger, since: '2026.12.17' }
 states: [idle, hover, focus-visible, disabled, loading, done]
 keyboard:
   - { keys: [Enter, Space], action: 'activate the button; nothing while loading' }
@@ -138,6 +140,22 @@ switches `loading` on still submits. `form.submit()` raises no event and is not 
 
 With both, `disabled` decides the focus. An adapter has to stop the click itself, before any other listener on the button. In
 Blade the Alpine plugin does that for the whole page.
+
+The button can only stop what happens once `loading` is on. Two `requestSubmit()` calls in the same task, before the page
+has turned `loading` on, both reach the submit handler, so a handler that must run once keeps its own flag:
+
+```ts
+let saving = false
+async function onSubmit() {
+  if (saving) return
+  saving = true
+  try {
+    await save()
+  } finally {
+    saving = false
+  }
+}
+```
 
 ## Focus
 

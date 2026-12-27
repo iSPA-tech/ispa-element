@@ -67,7 +67,15 @@ the modal works.
 
 - The body is rendered the first time the modal opens and kept afterwards. With `destroyOnClose` it is removed on close.
 - While `confirmLoading` is true the outcome is not known: close requests are ignored and Cancel and the close button
-  are disabled.
+  are disabled. The page can still close the dialog itself.
+- React and Svelte: `onOk` / `onok` may return a promise, and the same holds until it settles (in Svelte also while
+  `confirmLoading` is true). After it settles, fulfilled or rejected, the person can close the dialog again. In Svelte
+  the dialog closes when the promise fulfils, unless it gives `false`; in React closing is the page's work.
+- Blade: a listener of `ispa-ok` can call `event.detail.wait(promise)`, and the same holds until the promise settles; OK
+  raises no second `ispa-ok`. When it fulfils the dialog closes, or the form of `okForm` is sent; when it rejects the
+  dialog stays open, nothing is sent, and OK can be pressed again. A dialog that the page closed meanwhile is left alone,
+  also when it was opened again. Without `wait` the dialog closes at once, and a submit OK sends its form at once.
+- HTML and Astro have no waiting state: OK closes the dialog at once.
 - Recovery: the modal keeps no state about the request. When it fails, the page sets `confirmLoading` to false and shows
   its own error; the dialog is still open, and OK, Cancel, the close button, Escape and the mask work again at once.
 - Escape and a click on the dark area cancel, unless `keyboard` or `maskClosable` is false. A press that starts inside

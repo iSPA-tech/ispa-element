@@ -89,6 +89,29 @@
         }
       }
     },
+    "deprecated": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "prop",
+          "replacement"
+        ],
+        "properties": {
+          "prop": {
+            "type": "string"
+          },
+          "value": {},
+          "replacement": {
+            "type": "string"
+          },
+          "since": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "states": {
       "type": "array",
       "items": {

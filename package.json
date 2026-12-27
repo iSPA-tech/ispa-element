@@ -18,6 +18,7 @@
     "gate:html": "pnpm --filter @ispa-tech/element-css build && pnpm --filter @ispa-tech/element-html build && GATE_ADAPTER=html pnpm --filter @ispa-tech/element-gate --if-present gate",
     "gate:svelte": "pnpm --filter @ispa-tech/element-css build && pnpm --filter @ispa-tech/element-html build && GATE_ADAPTER=svelte pnpm --filter @ispa-tech/element-gate --if-present gate",
     "gate:shopify": "pnpm --filter @ispa-tech/element-css build && pnpm --filter @ispa-tech/element-shopify build && GATE_ADAPTER=shopify pnpm --filter @ispa-tech/element-gate --if-present gate",
+    "gate:behaviour": "pnpm --filter @ispa-tech/element-css build && pnpm --filter @ispa-tech/element-html build && pnpm --filter @ispa-tech/element-alpine build && php packages/blade/bin/render-examples.php && pnpm --filter @ispa-tech/element-astro behaviour && GATE_ADAPTER=behaviour pnpm --filter @ispa-tech/element-gate --if-present gate",
     "changeset": "changeset"
   },
   "devDependencies": {

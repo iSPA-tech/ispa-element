@@ -151,6 +151,15 @@ class DisclosureTest extends TestCase
         $this->assertStringContainsString('h-6', $html);
     }
 
+    public function test_pagination_xs_is_larger_on_a_touch_device(): void
+    {
+        $this->visit('/items');
+        $xs = $this->render('<x-ispa::pagination :total="95" size="xs" />');
+        $this->assertStringContainsString('h-6 min-w-6 pointer-coarse:h-8 pointer-coarse:min-w-8', $xs);
+        $this->assertStringContainsString('w-28 pointer-coarse:min-h-8', $xs);
+        $this->assertStringNotContainsString('pointer-coarse:min-h-8', $this->render('<x-ispa::pagination :total="95" />'));
+    }
+
     public function test_pagination_disabled_has_no_links(): void
     {
         $this->visit('/items?page=2');

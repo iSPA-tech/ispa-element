@@ -1,5 +1,26 @@
 # @ispa-tech/element-alpine
 
+## 2026.12.18
+
+### Patch Changes
+
+- 57718a0: Blade (Alpine) modal: OK can wait for a promise. A listener of `ispa-ok` calls `event.detail.wait(promise)`: OK is busy and cannot be pressed twice, and Cancel, the button in the corner, Escape and the dark area are ignored until the promise settles. When it fulfils the dialog closes, or the form of `ok-form` is sent; when it rejects the dialog stays open and OK can be pressed again. Without `wait` nothing changes.
+  
+  This changes behaviour: a modal rendered with `confirm-loading` can no longer be closed with Cancel, the button in the corner, Escape or the dark area while OK is busy, as in Vue.
+- 18ae4df: Blade (Alpine) popconfirm on a submit button: the form is not sent when a promise given to `event.detail.wait()` rejects, or when the panel was closed while it waited. It was sent in both cases.
+- 216cda7: A form is not sent twice while its submit button is loading, on every web platform.
+  
+  What changes for a page:
+  
+  - HTML, Svelte, Astro, React and Blade (Alpine): while a submit button of a form is loading (`aria-busy="true"`), the form is not sent through another submit button, the Enter key in a field or `requestSubmit()`, and the page's `submit` handlers do not run. This was so in Vue already. The whole form waits: with "Draft" and "Publish" in one form, "Draft" does not send it while "Publish" is loading. Other forms are not affected, the click that turns loading on still sends the form, and the form can be sent again as soon as loading ends or the button is gone. `form.submit()` raises no event and is not stopped.
+  - A page that turns loading on and only later calls `requestSubmit()` itself, for example after a check on the server, turns loading off before that call.
+  - Vue: the button uses the same shared code. Any busy submit button of the form now counts, also a plain `<button type="submit" aria-busy="true">` on a page with a submit `i-button`.
+  - Core: `guardBusySubmit(node)` is new. It does this for the document or shadow root of `node`, and returns the function that takes it away.
+- Updated dependencies [b0442b0]
+- Updated dependencies [216cda7]
+- Updated dependencies [1f60225]
+  - @ispa-tech/element-core@2026.12.18
+
 ## 2026.12.17
 
 ### Patch Changes

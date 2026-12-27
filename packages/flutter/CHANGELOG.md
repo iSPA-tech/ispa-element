@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.18
+
+No change since 2026.12.17.
+
 ## 2026.12.17
 
 - The theme tokens follow the web tokens of this release: the shared control heights and the mark, track and layer tokens.

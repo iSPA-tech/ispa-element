@@ -146,6 +146,14 @@ describe('IPagination', () => {
     expect(xs.get('[data-part="item"]').classes()).toEqual(expect.arrayContaining(['h-6', 'min-w-6']))
   })
 
+  it('xs is 32px on a touch device: buttons, step arrows and the page size select', () => {
+    const xs = mountPg({ modelValue: 1, total: 300, size: 'xs' })
+    for (const part of ['prev', 'item', 'next']) expect(xs.get(`[data-part="${part}"]`).classes()).toEqual(expect.arrayContaining(['pointer-coarse:h-8', 'pointer-coarse:min-w-8']))
+    expect(xs.get('[data-part="size-changer"] [data-size]').classes()).toContain('pointer-coarse:min-h-8')
+    const base = mountPg({ modelValue: 1, total: 300 })
+    expect(base.get('[data-part="size-changer"] [data-size]').classes()).not.toContain('pointer-coarse:min-h-8')
+  })
+
   it('simple mode shows the input, commits on Enter and clamps', async () => {
     const w = mountPg({ modelValue: 2, total: 50, pageSize: 10, simple: true })
     const input = w.get('input')
@@ -221,5 +229,42 @@ describe('IPagination', () => {
     w.unmount()
     parent.remove()
     vi.unstubAllGlobals()
+  })
+
+  // jsdom has no layout: the room, the width of each entry (32) and of the total text are given.
+  async function measured(props: Record<string, unknown>, width: number, { coarse = false, text = 100 } = {}) {
+    let resized = () => {}
+    vi.stubGlobal('ResizeObserver', class { constructor(fn: () => void) { resized = fn } observe() {} disconnect() {} })
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: coarse && query === '(pointer: coarse)', addEventListener() {}, removeEventListener() {} }))
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(32)
+    const range = { selectNodeContents() {}, getBoundingClientRect: () => ({ width: text }) }
+    vi.spyOn(document, 'createRange').mockReturnValue(range as unknown as Range)
+    const host = document.body.appendChild(document.createElement('div'))
+    Object.defineProperty(host, 'clientWidth', { get: () => width })
+    const w = mount(IPagination, { props, attachTo: host.appendChild(document.createElement('div')), global: { plugins: [IspaElement] } })
+    Object.defineProperty(w.element.parentElement!, 'clientWidth', { configurable: true, get: () => width })
+    resized()
+    await flushPromises()
+    const done = () => { w.unmount(); host.remove(); vi.restoreAllMocks(); vi.unstubAllGlobals() }
+    return { w, done }
+  }
+
+  it('counts 32px buttons for xs on a touch device before it takes the simple form', async () => {
+    // Nine slots and two arrows: 344px with a mouse, 432px on touch.
+    for (const [coarse, simple] of [[false, false], [true, true]] as const) {
+      const { w, done } = await measured({ total: 500, modelValue: 6, size: 'xs' }, 358, { coarse })
+      expect(w.find('[data-part="simple"]').exists()).toBe(simple)
+      done()
+    }
+  })
+
+  it('gives the total a line of its own only when it does not fit beside previous, the pages and next', async () => {
+    const showTotal = () => '1-10 of 30'
+    // Five entries of 32px and four gaps of 8px: 192px, then 8px and 100px of text.
+    for (const [width, own] of [[299, true], [300, false]] as const) {
+      const { w, done } = await measured({ total: 30, modelValue: 2, showTotal }, width)
+      expect(w.get('[data-part="total"]').classes().includes('basis-full')).toBe(own)
+      done()
+    }
   })
 })

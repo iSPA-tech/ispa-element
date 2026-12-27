@@ -25,8 +25,21 @@ export const defaultConfig: Required<IspaElementOptions> = {
   formField: () => undefined,
 }
 
-export const ISPA_ELEMENT_CONFIG: InjectionKey<Required<IspaElementOptions>> = Symbol('ISPA_ELEMENT_CONFIG')
+/**
+ * The key the plugin provides its options under. An application that imports components one by one, without the plugin, provides
+ * its options under this key itself; the options it leaves out keep their defaults.
+ */
+export const ISPA_ELEMENT_CONFIG: InjectionKey<IspaElementOptions> = Symbol('ISPA_ELEMENT_CONFIG')
+
+/**
+ * The `t` option for a text pack (`@ispa-tech/element-vue/locale/vi`): the pack's text, or the component's English one for a key
+ * the pack does not have.
+ */
+export function textsOf(pack: Record<string, string>): NonNullable<IspaElementOptions['t']> {
+  return (key, fallback) => (Object.hasOwn(pack, key) ? pack[key]! : fallback)
+}
 
 export function useIspaConfig(): Required<IspaElementOptions> {
-  return inject(ISPA_ELEMENT_CONFIG, defaultConfig)
+  const given = inject(ISPA_ELEMENT_CONFIG, defaultConfig)
+  return given === defaultConfig ? defaultConfig : { ...defaultConfig, ...given }
 }

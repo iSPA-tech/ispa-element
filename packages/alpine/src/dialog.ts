@@ -11,6 +11,13 @@ export type DialogOptions = {
   maskClosable?: boolean
 }
 
+export type DialogOkDetail = {
+  /** The click on OK. */
+  event: Event | null
+  /** Keep OK busy, and the dialog open, until the promise settles. The dialog closes, or the form of OK is sent, only when it fulfils. */
+  wait: (work: PromiseLike<unknown>) => void
+}
+
 // The page behind a dialog must not scroll. Every open dialog asks for the lock but the page is locked once: the
 // first lock saves the page's own values, the last release puts them back.
 let locks = 0
@@ -39,7 +46,7 @@ export function lockBodyScroll(): () => void {
   }
 }
 
-type State = Magics & { isOpen: boolean; show: () => void; hide: () => void; request: (name: string, source: Event | null) => void }
+type State = Magics & { isOpen: boolean; waiting: boolean; show: () => void; hide: () => void; request: (name: string, source: Event | null) => void }
 
 /**
  * `x-data="ispaDialog({ event, keyboard, maskClosable })"` on the `<dialog>` of a modal or a drawer. It opens the
@@ -51,6 +58,10 @@ type State = Magics & { isOpen: boolean; show: () => void; hide: () => void; req
  * OK, Cancel, the close button, Escape and the dark area raise `ispa-ok`, `ispa-cancel` or `ispa-close` on the dialog
  * (they bubble and can be cancelled: `.prevent` keeps the dialog open); unless stopped the dialog closes, then
  * `ispa-after-close` is raised. A submit button used as OK is left to its form: the dialog does not close for it.
+ *
+ * A listener of `ispa-ok` can call `event.detail.wait(promise)`: until the promise settles OK is busy and Cancel, the
+ * close button, Escape and the dark area do nothing (`ispa-dialog-close` still closes). When it fulfils the dialog closes,
+ * or the form of a submit OK is sent; when it rejects the dialog stays open and OK can be pressed again.
  */
 export function ispaDialog(options: DialogOptions = {}) {
   const request = options.event ?? 'cancel'
@@ -65,6 +76,14 @@ export function ispaDialog(options: DialogOptions = {}) {
   let pressed: EventTarget | null = null
   // The browser is about to close the dialog and the page has already been asked.
   let asked = false
+  // How often the dialog has closed: an answer that comes late is not for a dialog that was opened again.
+  let closes = 0
+  // Ends the wait of the OK that is busy now. A dialog that closes ends it, so one that is opened again is not held by an old answer.
+  let endWait: (() => void) | null = null
+
+  // The OK of this dialog, not one of a popconfirm or a dialog in the body.
+  const okButton = () =>
+    Array.from(dialog?.querySelectorAll<HTMLElement>('[data-part="footer"] > [data-part="ok"]') ?? []).find((el) => el.closest('dialog') === dialog)
 
   // The dark area is the dialog and the elements marked `data-mask`.
   const isMask = (target: EventTarget | null) => target === dialog || (target instanceof HTMLElement && target.hasAttribute('data-mask'))
@@ -78,6 +97,8 @@ export function ispaDialog(options: DialogOptions = {}) {
 
   return {
     isOpen: false,
+    /** A promise given to `wait` is pending. */
+    waiting: false,
 
     init(this: State) {
       dialog = this.$el as HTMLDialogElement
@@ -99,6 +120,7 @@ export function ispaDialog(options: DialogOptions = {}) {
     },
 
     destroy() {
+      closes++
       if (dialog && onNativeClose) dialog.removeEventListener('close', onNativeClose)
       if (dialog) bringHostsHome(dialog)
       if (dialog?.hasAttribute('open')) dialog.close()
@@ -123,6 +145,8 @@ export function ispaDialog(options: DialogOptions = {}) {
     hide(this: State) {
       if (!dialog || !this.isOpen) return
       this.isOpen = false
+      closes++
+      endWait?.()
       release()
       if (dialog.hasAttribute('open')) dialog.close()
       const back = returnTo
@@ -131,9 +155,9 @@ export function ispaDialog(options: DialogOptions = {}) {
       dialog.dispatchEvent(new CustomEvent('ispa-after-close', { bubbles: true }))
     },
 
-    /** Raise `ispa-<name>`; unless the page cancelled it, close. */
+    /** Raise `ispa-<name>`; unless the page cancelled it, close. Nothing happens while OK is busy, also when the server rendered it so. */
     request(this: State, name: string, source: Event | null) {
-      if (!dialog || !this.isOpen) return
+      if (!dialog || !this.isOpen || this.waiting || okButton()?.getAttribute('aria-busy') === 'true') return
       const raised = new CustomEvent(`ispa-${name}`, { bubbles: true, cancelable: true, detail: { event: source } })
       if (dialog.dispatchEvent(raised)) this.hide()
     },
@@ -145,10 +169,42 @@ export function ispaDialog(options: DialogOptions = {}) {
       this.request('close', source)
     },
     ok(this: State, source: Event | null) {
-      if (!dialog || !this.isOpen) return
-      const raised = new CustomEvent('ispa-ok', { bubbles: true, cancelable: true, detail: { event: source } })
-      const submit = (source?.currentTarget as HTMLButtonElement | null)?.type === 'submit'
-      if (dialog.dispatchEvent(raised) && !submit) this.hide()
+      if (!dialog || !this.isOpen || this.waiting) return
+      const pending: Array<PromiseLike<unknown>> = []
+      const detail: DialogOkDetail = { event: source, wait: (work) => void pending.push(work) }
+      const raised = new CustomEvent('ispa-ok', { bubbles: true, cancelable: true, detail })
+      const pressed = source?.currentTarget as HTMLButtonElement | null | undefined
+      const submit = pressed?.type === 'submit'
+      const agreed = dialog.dispatchEvent(raised)
+      if (!pending.length) {
+        if (agreed && !submit) this.hide()
+        return
+      }
+      // The form waits for the answer too.
+      if (submit) source!.preventDefault()
+      const button = pressed instanceof HTMLButtonElement ? pressed : okButton()
+      const before = closes
+      const busy = (on: boolean) => {
+        this.waiting = on
+        for (const name of ['aria-busy', 'aria-disabled']) {
+          if (on) button?.setAttribute(name, 'true')
+          else button?.removeAttribute(name)
+        }
+      }
+      busy(true)
+      endWait = () => {
+        endWait = null
+        busy(false)
+      }
+      void Promise.allSettled(pending).then((results) => {
+        // Closed meanwhile: the wait has ended already, and a later one is not this one's to end.
+        if (closes !== before) return
+        endWait?.()
+        // The page reports its own error.
+        if (!agreed || results.some((result) => result.status === 'rejected')) return
+        if (submit) pressed!.form?.requestSubmit(pressed)
+        else this.hide()
+      })
     },
 
     /** `ispa-dialog-open` and `ispa-dialog-close` on the window: they name the dialog by id. */
