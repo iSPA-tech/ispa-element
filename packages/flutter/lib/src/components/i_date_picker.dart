@@ -99,123 +99,34 @@ class _IDatePickerState extends State<IDatePicker> {
 
   String get _timeFormat => widget.timeFormat ?? 'HH:mm:ss';
 
-  TimeSpec get _spec => TimeSpec(
-    format: _timeFormat,
-    use12Hours: widget.use12Hours,
-    hourStep: widget.hourStep,
-    minuteStep: widget.minuteStep,
-    secondStep: widget.secondStep,
-  );
-
-  bool _blocked(DateTime first, DateTime last) => periodBlocked(first, last, widget.min, widget.max, widget.disabledDate);
-
-  static DateTime _at(DateTime day, ITime time) => DateTime(day.year, day.month, day.day, time.hour, time.minute, time.second);
-
   Future<void> _show(String title) async {
-    final value = widget.value;
-    final initial = value ?? openingDate(widget.min, widget.max);
-    // With a time: what OK would give. The wheels start at the time of the value, or now.
-    final draft = ValueNotifier<({DateTime? day, ITime time})>((day: value, time: _spec.snap(ITime.of(value ?? DateTime.now()))));
-    var jump = 0;
-    var view = initial;
     setState(() => _open = true);
     widget.onOpenChange?.call(true);
-    await showPickerSheet(
+    final chosen = await _pickDate(
       context,
       title: title,
-      changes: draft,
-      body: (sheet) {
-        void commit(DateTime date) {
-          Navigator.of(sheet).pop();
-          if (mounted) widget.onChanged?.call(date);
-        }
-
-        final day = _time ? draft.value.day : value;
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            PickerPresets<DateTime>(presets: widget.presets, onPick: commit),
-            CalendarPanel(
-              key: ValueKey(jump),
-              picker: widget.picker,
-              initial: view,
-              selected: day,
-              rangeStart: widget.picker == IspaPicker.week ? day : null,
-              rangeEnd: widget.picker == IspaPicker.week && day != null ? addDays(day, 6) : null,
-              blocked: _blocked,
-              weekStart: widget.weekStart,
-              onPick: (picked) {
-                if (_time) {
-                  draft.value = (day: picked, time: draft.value.time);
-                } else {
-                  // A day keeps the time of the current value.
-                  commit(widget.picker == IspaPicker.date && value != null ? _at(picked, ITime.of(value)) : picked);
-                }
-              },
-            ),
-            if (_time) ...[
-              const SizedBox(height: 8),
-              TimeWheels(
-                spec: _spec,
-                value: draft.value.time,
-                rows: 3,
-                onChanged: (time) => draft.value = (day: draft.value.day, time: time),
-              ),
-            ],
-          ],
-        );
-      },
-      footer: (sheet) {
-        if (widget.picker != IspaPicker.date) return null;
-        final texts = IspaTheme.textsOf(sheet);
-        final now = DateTime.now();
-        final today = startOfDay(now);
-        final can = !_blocked(today, today);
-        if (!_time) {
-          return pickerFooter(
-            start: IButton(
-              variant: IButtonVariant.link,
-              onPressed: !can
-                  ? null
-                  : () {
-                      Navigator.of(sheet).pop();
-                      if (mounted) widget.onChanged?.call(value == null ? today : _at(today, ITime.of(value)));
-                    },
-              child: Text(texts('ispa.datepicker.today', 'Today')),
-            ),
-          );
-        }
-        final day = draft.value.day;
-        return pickerFooter(
-          start: IButton(
-            variant: IButtonVariant.link,
-            onPressed: !can
-                ? null
-                : () {
-                    jump++;
-                    view = today;
-                    draft.value = (day: today, time: _spec.snap(ITime.of(now)));
-                  },
-            child: Text(texts('ispa.timepicker.now', 'Now')),
-          ),
-          end: IButton(
-            variant: IButtonVariant.primary,
-            onPressed: day == null
-                ? null
-                : () {
-                    final date = _at(day, draft.value.time);
-                    Navigator.of(sheet).pop();
-                    if (!mounted) return;
-                    widget.onChanged?.call(date);
-                    widget.onOk?.call(date);
-                  },
-            child: Text(texts('ispa.datepicker.ok', 'OK')),
-          ),
-        );
-      },
+      value: widget.value,
+      picker: widget.picker,
+      min: widget.min,
+      max: widget.max,
+      disabledDate: widget.disabledDate,
+      time: _time
+          ? TimeSpec(
+              format: _timeFormat,
+              use12Hours: widget.use12Hours,
+              hourStep: widget.hourStep,
+              minuteStep: widget.minuteStep,
+              secondStep: widget.secondStep,
+            )
+          : null,
+      presets: widget.presets,
+      weekStart: widget.weekStart,
     );
-    // The sheet is still moving out and reads the draft, so it is not disposed here; nothing else holds it.
     if (!mounted) return;
+    if (chosen != null) {
+      widget.onChanged?.call(chosen.date);
+      if (chosen.confirmed) widget.onOk?.call(chosen.date);
+    }
     setState(() => _open = false);
     widget.onOpenChange?.call(false);
   }
@@ -253,4 +164,137 @@ class _IDatePickerState extends State<IDatePicker> {
       child: Text(text ?? placeholder, style: text == null ? TextStyle(color: theme.colors.inkFaint) : null),
     );
   }
+}
+
+/// Opens the calendar of an [IDatePicker] from anything that can be pressed, and gives the chosen day, or null when it was closed.
+///
+/// With [showTime] the answer has a time and is given by OK; [timeFormat] is `HH:mm:ss` or, without seconds, `HH:mm`. The answer keeps the
+/// time of [value] otherwise. [title] is what stands over the calendar.
+Future<DateTime?> showIspaDatePicker(
+  BuildContext context, {
+  DateTime? value,
+  String? title,
+  IspaPicker picker = IspaPicker.date,
+  DateTime? min,
+  DateTime? max,
+  bool Function(DateTime date)? disabledDate,
+  bool showTime = false,
+  String timeFormat = 'HH:mm:ss',
+  int minuteStep = 1,
+  int? weekStart,
+}) async => (await _pickDate(
+  context,
+  title: title ?? IspaTheme.textsOf(context)('ispa.datepicker.placeholder', 'Select date'),
+  value: value,
+  picker: picker,
+  min: min,
+  max: max,
+  disabledDate: disabledDate,
+  time: showTime && picker == IspaPicker.date ? TimeSpec(format: timeFormat, minuteStep: minuteStep) : null,
+  weekStart: weekStart,
+))?.date;
+
+DateTime _at(DateTime day, ITime time) => DateTime(day.year, day.month, day.day, time.hour, time.minute, time.second);
+
+/// The sheet with the calendar. With [time] it has wheels too, and OK confirms.
+Future<({DateTime date, bool confirmed})?> _pickDate(
+  BuildContext context, {
+  required String title,
+  required DateTime? value,
+  required IspaPicker picker,
+  required DateTime? min,
+  required DateTime? max,
+  required bool Function(DateTime date)? disabledDate,
+  required TimeSpec? time,
+  List<({String label, DateTime value})> presets = const [],
+  required int? weekStart,
+}) {
+  bool blocked(DateTime first, DateTime last) => periodBlocked(first, last, min, max, disabledDate);
+
+  // With a time: what OK would give. The wheels start at the time of the value, or now. The sheet still reads it while it moves out, so it is
+  // not disposed here; nothing else holds it.
+  final start = ITime.of(value ?? DateTime.now());
+  final draft = ValueNotifier<({DateTime? day, ITime time})>((day: value, time: time?.snap(start) ?? start));
+  var jump = 0;
+  var view = value ?? openingDate(min, max);
+  return showPickerSheet(
+    context,
+    title: title,
+    changes: draft,
+    body: (sheet) {
+      void commit(DateTime date) => Navigator.of(sheet).pop((date: date, confirmed: false));
+
+      final day = time == null ? value : draft.value.day;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          PickerPresets<DateTime>(presets: presets, onPick: commit),
+          CalendarPanel(
+            key: ValueKey(jump),
+            picker: picker,
+            initial: view,
+            selected: day,
+            rangeStart: picker == IspaPicker.week ? day : null,
+            rangeEnd: picker == IspaPicker.week && day != null ? addDays(day, 6) : null,
+            blocked: blocked,
+            weekStart: weekStart,
+            onPick: (picked) {
+              if (time != null) {
+                draft.value = (day: picked, time: draft.value.time);
+              } else {
+                // A day keeps the time of the current value.
+                commit(picker == IspaPicker.date && value != null ? _at(picked, ITime.of(value)) : picked);
+              }
+            },
+          ),
+          if (time != null) ...[
+            const SizedBox(height: 8),
+            TimeWheels(
+              spec: time,
+              value: draft.value.time,
+              rows: 3,
+              onChanged: (chosen) => draft.value = (day: draft.value.day, time: chosen),
+            ),
+          ],
+        ],
+      );
+    },
+    footer: (sheet) {
+      if (picker != IspaPicker.date) return null;
+      final texts = IspaTheme.textsOf(sheet);
+      final now = DateTime.now();
+      final today = startOfDay(now);
+      final can = !blocked(today, today);
+      if (time == null) {
+        return pickerFooter(
+          start: IButton(
+            variant: IButtonVariant.link,
+            onPressed: can
+                ? () => Navigator.of(sheet).pop((date: value == null ? today : _at(today, ITime.of(value)), confirmed: false))
+                : null,
+            child: Text(texts('ispa.datepicker.today', 'Today')),
+          ),
+        );
+      }
+      final day = draft.value.day;
+      return pickerFooter(
+        start: IButton(
+          variant: IButtonVariant.link,
+          onPressed: !can
+              ? null
+              : () {
+                  jump++;
+                  view = today;
+                  draft.value = (day: today, time: time.snap(ITime.of(now)));
+                },
+          child: Text(texts('ispa.timepicker.now', 'Now')),
+        ),
+        end: IButton(
+          variant: IButtonVariant.primary,
+          onPressed: day == null ? null : () => Navigator.of(sheet).pop((date: _at(day, draft.value.time), confirmed: true)),
+          child: Text(texts('ispa.datepicker.ok', 'OK')),
+        ),
+      );
+    },
+  );
 }

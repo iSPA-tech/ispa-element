@@ -4,6 +4,9 @@
 
 - `IList` and `IListItem`: rows for settings, choices and records. A row has a mark, a title, a description and something at the end, and is one button as a whole.
 - `ICard` can be pressed with `onPressed`, and takes a `padding` and a `color`.
+- A sheet from the bottom closes when its list is dragged down from the top, not only from its handle.
+- `ISegmented` fills the width with `block`, and its options take an `icon`.
+- `showIspaDatePicker` and `showIspaTimePicker` open the calendar and the wheels from any button or row.
 
 ## 2026.12.18
 

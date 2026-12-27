@@ -9,19 +9,32 @@ import 'i_radio.dart';
 /// One choice of an [ISegmented].
 @immutable
 class ISegmentedOption<T> {
-  const ISegmentedOption({required this.value, required this.label, this.disabled = false});
+  const ISegmentedOption({required this.value, required this.label, this.icon, this.disabled = false});
 
   final T value;
   final String label;
+
+  /// Before the label. It is decoration: the label has to say the same.
+  final Widget? icon;
   final bool disabled;
 }
 
 /// A choice between a few options that are all visible, with a thumb that slides to the chosen one. The options are as wide as the widest;
 /// when they do not fit, the control scrolls sideways.
 ///
+/// With [block] it lays itself out by the width it gets, so it cannot stand inside an `IntrinsicWidth` or `IntrinsicHeight` then.
+///
 /// Contract: packages/contracts/components/segmented.md
 class ISegmented<T> extends StatefulWidget {
-  const ISegmented({super.key, required this.options, required this.value, required this.onChanged, this.size = IspaSize.base, this.label});
+  const ISegmented({
+    super.key,
+    required this.options,
+    required this.value,
+    required this.onChanged,
+    this.size = IspaSize.base,
+    this.block = false,
+    this.label,
+  });
 
   final List<ISegmentedOption<T>> options;
 
@@ -33,6 +46,9 @@ class ISegmented<T> extends StatefulWidget {
 
   /// `xs` and `sm` are the small control of the contract, the others the medium one.
   final IspaSize size;
+
+  /// Fills the width of its parent, every option the same share.
+  final bool block;
 
   /// The name of the group.
   final String? label;
@@ -118,11 +134,9 @@ class _ISegmentedState<T> extends State<ISegmented<T>> {
               constraints: BoxConstraints(minHeight: theme.tapTarget, minWidth: theme.tapTarget),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               alignment: Alignment.center,
-              child: Text(
-                options[i].label,
-                maxLines: 1,
-                softWrap: false,
-                style: theme.text(
+              child: _content(
+                options[i],
+                theme.text(
                   small ? 13 : 15,
                   weight: FontWeight.w500,
                   color: !enabled[i] ? colors.inkFaint : (i == chosen ? colors.ink : colors.inkMuted),
@@ -134,14 +148,11 @@ class _ISegmentedState<T> extends State<ISegmented<T>> {
       ),
     );
 
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      label: field.label,
-      hint: field.message,
-      child: SingleChildScrollView(
-        controller: _scroll,
-        scrollDirection: Axis.horizontal,
+    Widget row(double minWidth) => SingleChildScrollView(
+      controller: _scroll,
+      scrollDirection: Axis.horizontal,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minWidth: minWidth),
         child: IntrinsicWidth(
           child: Stack(
             children: [
@@ -187,6 +198,35 @@ class _ISegmentedState<T> extends State<ISegmented<T>> {
           ),
         ),
       ),
+    );
+
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: field.label,
+      hint: field.message,
+      child: widget.block
+          ? LayoutBuilder(builder: (context, constraints) => row(constraints.hasBoundedWidth ? constraints.maxWidth : 0))
+          : row(0),
+    );
+  }
+
+  static Widget _content(ISegmentedOption<Object?> option, TextStyle style) {
+    final label = Text(option.label, maxLines: 1, softWrap: false, style: style);
+    final icon = option.icon;
+    if (icon == null) return label;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 6,
+      children: [
+        ExcludeSemantics(
+          child: IconTheme.merge(
+            data: IconThemeData(size: 18, color: style.color),
+            child: icon,
+          ),
+        ),
+        label,
+      ],
     );
   }
 }

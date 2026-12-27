@@ -453,11 +453,59 @@ void main() {
       expect(changes, ['w']);
     });
 
+    testWidgets('block gives every option the same share of the width, and scrolls when a label does not fit', (tester) async {
+      const icons = [
+        ISegmentedOption(value: 'l', label: 'List', icon: IIcon(IspaIcons.list)),
+        ISegmentedOption(value: 'c', label: 'Calendar', icon: IIcon(IspaIcons.calendar)),
+      ];
+      Widget control() => ISegmented<String>(options: icons, value: 'l', onChanged: (_) {}, block: true);
+      double share(String label) => tester.getSize(find.ancestor(of: find.text(label), matching: find.byType(Expanded)).first).width;
+
+      await pumpIspa(tester, control());
+      expect(tester.getSize(find.byType(ISegmented<String>)).width, 390 - 32);
+      expect(share('List'), share('Calendar'));
+      expect(share('List'), closeTo((390 - 32 - 8) / 2, 0.1));
+      expect(tester.getCenter(findIcon(IspaIcons.list)).dx, lessThan(tester.getTopLeft(find.text('List')).dx));
+
+      await pumpIspa(tester, control(), textScale: 2, size: const Size(320, 640));
+      expect(tester.takeException(), isNull);
+      expect(tester.renderObject<RenderParagraph>(find.text('Calendar')).size.width, greaterThan(100));
+      expect(share('List'), share('Calendar'));
+      expect(share('List') * 2, greaterThan(320 - 32), reason: 'the labels are whole and the row scrolls');
+    });
+
+    testWidgets('without block it is as wide as its options, and an icon is not read out', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpIspa(
+        tester,
+        Align(
+          alignment: Alignment.centerLeft,
+          child: ISegmented<String>(
+            options: const [ISegmentedOption(value: 'l', label: 'List', icon: IIcon(IspaIcons.list))],
+            value: 'l',
+            onChanged: (_) {},
+          ),
+        ),
+      );
+      expect(tester.getSize(find.byType(ISegmented<String>)).width, lessThan(200));
+      expect(tester.getSemantics(find.text('List')).label, 'List');
+      semantics.dispose();
+    });
+
     testWidgets('is accessible', (tester) async {
       await expectAccessible(
         tester,
         () => Column(
           children: [
+            ISegmented<String>(
+              options: const [
+                ISegmentedOption(value: 'l', label: 'List', icon: IIcon(IspaIcons.list)),
+                ISegmentedOption(value: 'c', label: 'Calendar', icon: IIcon(IspaIcons.calendar)),
+              ],
+              value: 'c',
+              onChanged: (_) {},
+              block: true,
+            ),
             ISegmented<String>(options: options, value: 'w', onChanged: (_) {}, label: 'Range'),
             ISegmented<String>(options: options, value: 'd', onChanged: (_) {}, size: IspaSize.sm),
           ],

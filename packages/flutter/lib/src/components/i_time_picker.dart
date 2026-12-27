@@ -71,44 +71,25 @@ class _ITimePickerState extends State<ITimePicker> {
   String get _format => widget.format ?? (widget.use12Hours ? 'hh:mm:ss A' : 'HH:mm:ss');
 
   Future<void> _show(String title) async {
-    final spec = TimeSpec(
-      format: _format,
-      use12Hours: widget.use12Hours,
-      hourStep: widget.hourStep,
-      minuteStep: widget.minuteStep,
-      secondStep: widget.secondStep,
-    );
-    // It starts at the value, or now; nothing is set before OK.
-    final draft = ValueNotifier(spec.snap(widget.value ?? ITime.of(DateTime.now())));
     setState(() => _open = true);
     widget.onOpenChange?.call(true);
-    await showPickerSheet(
+    final chosen = await _pickTime(
       context,
       title: title,
-      changes: draft,
-      body: (sheet) => TimeWheels(spec: spec, value: draft.value, onChanged: (time) => draft.value = time),
-      footer: (sheet) {
-        final texts = IspaTheme.textsOf(sheet);
-        return pickerFooter(
-          start: IButton(
-            variant: IButtonVariant.link,
-            onPressed: () => draft.value = spec.snap(ITime.of(DateTime.now())),
-            child: Text(texts('ispa.timepicker.now', 'Now')),
-          ),
-          end: IButton(
-            variant: IButtonVariant.primary,
-            onPressed: () {
-              Navigator.of(sheet).pop();
-              if (!mounted) return;
-              widget.onChanged?.call(draft.value);
-              widget.onOk?.call(draft.value);
-            },
-            child: Text(texts('ispa.datepicker.ok', 'OK')),
-          ),
-        );
-      },
+      value: widget.value,
+      spec: TimeSpec(
+        format: _format,
+        use12Hours: widget.use12Hours,
+        hourStep: widget.hourStep,
+        minuteStep: widget.minuteStep,
+        secondStep: widget.secondStep,
+      ),
     );
     if (!mounted) return;
+    if (chosen != null) {
+      widget.onChanged?.call(chosen);
+      widget.onOk?.call(chosen);
+    }
     setState(() => _open = false);
     widget.onOpenChange?.call(false);
   }
@@ -139,4 +120,41 @@ class _ITimePickerState extends State<ITimePicker> {
       child: Text(text ?? placeholder, style: text == null ? TextStyle(color: theme.colors.inkFaint) : null),
     );
   }
+}
+
+/// Opens the wheels of an [ITimePicker] from anything that can be pressed, and gives the time that OK confirms, or null when it was closed.
+///
+/// [format] says which wheels there are: `HH:mm` has no seconds, and `hh:mm A` has 12 hours. [title] is what stands over the wheels.
+Future<ITime?> showIspaTimePicker(BuildContext context, {ITime? value, String? title, String format = 'HH:mm', int minuteStep = 1}) =>
+    _pickTime(
+      context,
+      title: title ?? IspaTheme.textsOf(context)('ispa.timepicker.placeholder', 'Select time'),
+      value: value,
+      spec: TimeSpec(format: format, minuteStep: minuteStep),
+    );
+
+Future<ITime?> _pickTime(BuildContext context, {required String title, required ITime? value, required TimeSpec spec}) {
+  // It starts at the value, or now; nothing is set before OK. The sheet still reads it while it moves out, so it is not disposed here.
+  final draft = ValueNotifier(spec.snap(value ?? ITime.of(DateTime.now())));
+  return showPickerSheet(
+    context,
+    title: title,
+    changes: draft,
+    body: (sheet) => TimeWheels(spec: spec, value: draft.value, onChanged: (time) => draft.value = time),
+    footer: (sheet) {
+      final texts = IspaTheme.textsOf(sheet);
+      return pickerFooter(
+        start: IButton(
+          variant: IButtonVariant.link,
+          onPressed: () => draft.value = spec.snap(ITime.of(DateTime.now())),
+          child: Text(texts('ispa.timepicker.now', 'Now')),
+        ),
+        end: IButton(
+          variant: IButtonVariant.primary,
+          onPressed: () => Navigator.of(sheet).pop(draft.value),
+          child: Text(texts('ispa.datepicker.ok', 'OK')),
+        ),
+      );
+    },
+  );
 }

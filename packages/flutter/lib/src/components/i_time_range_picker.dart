@@ -130,7 +130,7 @@ class _ITimeRangePickerState extends State<ITimeRangePicker> {
 
     setState(() => _open = true);
     widget.onOpenChange?.call(true);
-    await showPickerSheet(
+    await showPickerSheet<void>(
       context,
       title: title,
       changes: draft,

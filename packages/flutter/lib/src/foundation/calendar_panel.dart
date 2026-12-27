@@ -90,13 +90,13 @@ DateTime openingDate(DateTime? min, DateTime? max) {
 }
 
 /// Opens the sheet of a picker and completes when it is closed.
-Future<void> showPickerSheet(
+Future<T?> showPickerSheet<T>(
   BuildContext context, {
   required String? title,
   required Widget Function(BuildContext context) body,
   required Widget? Function(BuildContext context) footer,
   required Listenable changes,
-}) => showIspaPanel<void>(
+}) => showIspaPanel<T>(
   context,
   label: title,
   builder: (context) => ListenableBuilder(
