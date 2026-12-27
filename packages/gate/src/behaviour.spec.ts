@@ -421,9 +421,6 @@ for (const adapter of ['vue', 'react', 'html', 'alpine', 'blade', 'svelte', 'ast
 
     for (const [late, how] of [['fulfils', 'answerOk'], ['rejects', 'rejectOk']] as const)
       test(`${adapter} popconfirm: a promise that ${late} after its panel was closed leaves the panel that was opened again alone`, async ({ page }) => {
-        // Known and open: the Vue component does not tell one opening from the next, so a late answer closes the new panel (fulfilled) or
-        // moves its focus (rejected). The case stays as the reproduction and turns red here when Vue is fixed.
-        test.fail(adapter === 'vue', 'Vue: an answer of a panel that was closed reaches the panel opened after it')
         const sent = await openQuestion(page)
         await confirm(page, 1)
         await panel(page).focus()
@@ -444,6 +441,31 @@ for (const adapter of ['vue', 'react', 'html', 'alpine', 'blade', 'svelte', 'ast
         await answer(page, 'answerOk')
         await expect(panel(page)).toBeHidden()
         expect(await sent(), 'after OK of the second panel').toEqual(counts(2, sends))
+      })
+
+    for (const [late, how] of [['fulfils', 'answerOk'], ['rejects', 'rejectOk']] as const)
+      test(`${adapter} popconfirm: a promise that ${late} after its panel was closed does not end the wait of the panel that was opened again`, async ({ page }) => {
+        const sent = await openQuestion(page)
+        await confirm(page, 1)
+        await panel(page).focus()
+        await page.keyboard.press('Escape')
+        await page.waitForTimeout(150)
+        test.skip(await panel(page).isVisible(), 'Escape does not close the panel while OK is busy')
+        await press(page, 'Delete')
+        await expect(panel(page)).toBeVisible()
+        // The second panel waits too. The oldest promise, the one of the first panel, is answered first.
+        await confirm(page, 2)
+        await panel(page).focus()
+        await answer(page, how)
+        expect(await sent(), 'after the late answer').toEqual(counts(1, 0))
+        await expect(panel(page)).toBeVisible()
+        await expect(panel(page)).toBeFocused()
+        await expect(button(page, 'OK')).toHaveAttribute('aria-busy', 'true')
+        await press(page, 'OK')
+        await expect(oks(page)).toHaveText('2')
+        await answer(page, 'answerOk')
+        await expect(panel(page)).toBeHidden()
+        expect(await sent(), 'after the answer of the second panel').toEqual(counts(2, sends))
       })
   })
 }

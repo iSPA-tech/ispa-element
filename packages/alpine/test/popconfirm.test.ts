@@ -221,6 +221,36 @@ describe('ispaPopconfirm', () => {
     })
   })
 
+  it.each(['resolve', 'reject'] as const)('a panel that was dismissed while busy and opened again is ready, and its own wait outlasts the late answer (%s)', async (how) => {
+    const host = await mount(popconfirm())
+    const settle: Array<{ resolve: () => void; reject: () => void }> = []
+    host.querySelector('[data-root]')!.addEventListener('confirm', (e) =>
+      (e as CustomEvent).detail.wait(new Promise<void>((resolve, reject) => settle.push({ resolve, reject }))),
+    )
+    const trigger = host.querySelector<HTMLElement>('#t1')!
+    trigger.click()
+    await flush()
+    part(host, 'ok').click()
+    await flush()
+    press(document.body, 'Escape')
+    await flush()
+    trigger.click()
+    await flush()
+    // The new panel does not inherit the busy state of the one before it.
+    expect([part(host, 'ok'), part(host, 'cancel')].map((el) => el.hasAttribute('disabled'))).toEqual([false, false])
+    expect(document.activeElement).toBe(part(host, 'ok'))
+    part(host, 'ok').click()
+    await flush()
+    expect(settle.length).toBe(2)
+    settle[0]![how]()
+    await flush()
+    expect(panelOf(host).hidden).toBe(false)
+    expect(part(host, 'ok').getAttribute('aria-busy')).toBe('true')
+    settle[1]!.resolve()
+    await flush()
+    expect(panelOf(host).hidden).toBe(true)
+  })
+
   it('a disabled popconfirm opens nothing', async () => {
     const host = await mount(popconfirm(1, { disabled: true }))
     host.querySelector<HTMLElement>('#t1')!.click()

@@ -168,4 +168,71 @@ describe('IPopconfirm', () => {
     await flushPromises()
     expect(document.activeElement).toBe(other)
   })
+
+  describe('an answer that comes after the panel was closed and opened again', () => {
+    /** Presses OK, closes with Escape and opens again. `settle` holds the promise of each OK, the oldest first. */
+    async function reopened() {
+      const settle: Array<{ resolve: () => void; reject: (reason: Error) => void }> = []
+      const onConfirm = vi.fn(() => new Promise<void>((resolve, reject) => settle.push({ resolve, reject })))
+      const onOpenChange = vi.fn()
+      const w = mountPop(`<IPopconfirm title="Sure?" @confirm="onConfirm" @open-change="onOpenChange"><button type="button" id="t">Go</button></IPopconfirm>`, () => ({ onConfirm, onOpenChange }))
+      await w.get('#t').trigger('click')
+      await flushPromises()
+      part('ok').click()
+      await flushPromises()
+      panel()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+      await flushPromises()
+      expect(panel()).toBeNull()
+      await w.get('#t').trigger('click')
+      await flushPromises()
+      return { settle, onConfirm, onOpenChange }
+    }
+
+    it.each(['resolve', 'reject'] as const)('leaves the new panel open, with its focus and without an event (%s)', async (how) => {
+      const { settle, onConfirm, onOpenChange } = await reopened()
+      panel()!.focus()
+      settle[0]![how](new Error('no'))
+      await flushPromises()
+      expect(panel()).not.toBeNull()
+      expect(document.activeElement).toBe(panel())
+      expect(part('ok').getAttribute('aria-busy')).not.toBe('true')
+      expect(onOpenChange.mock.calls.map((c) => c[0])).toEqual([true, false, true])
+      expect(onConfirm).toHaveBeenCalledTimes(1)
+    })
+
+    it.each(['resolve', 'reject'] as const)('does not end the wait of the new panel (%s)', async (how) => {
+      const { settle, onOpenChange } = await reopened()
+      part('ok').click()
+      await flushPromises()
+      panel()!.focus()
+      settle[0]![how](new Error('no'))
+      await flushPromises()
+      expect(panel()).not.toBeNull()
+      expect(document.activeElement).toBe(panel())
+      expect(part('ok').getAttribute('aria-busy')).toBe('true')
+      expect(onOpenChange.mock.calls.map((c) => c[0])).toEqual([true, false, true])
+      settle[1]!.resolve()
+      await flushPromises()
+      expect(panel()).toBeNull()
+    })
+  })
+
+  it('after a rejection the next OK asks again and closes when it fulfils', async () => {
+    const settle: Array<{ resolve: () => void; reject: (reason: Error) => void }> = []
+    const onConfirm = vi.fn(() => new Promise<void>((resolve, reject) => settle.push({ resolve, reject })))
+    const w = mountPop(`<IPopconfirm title="Sure?" @confirm="onConfirm"><button type="button" id="t">Go</button></IPopconfirm>`, () => ({ onConfirm }))
+    await w.get('#t').trigger('click')
+    await flushPromises()
+    part('ok').click()
+    await flushPromises()
+    settle[0]!.reject(new Error('no'))
+    await flushPromises()
+    expect(document.activeElement).toBe(part('ok'))
+    part('ok').click()
+    await flushPromises()
+    expect(onConfirm).toHaveBeenCalledTimes(2)
+    settle[1]!.resolve()
+    await flushPromises()
+    expect(panel()).toBeNull()
+  })
 })
