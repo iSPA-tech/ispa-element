@@ -28,7 +28,7 @@ There is nothing else to set up. Each component brings its own stylesheet, and V
 - **Bindings.** Everything that a person can change can be bound: `value` of a field, `checked`, `open`, `active` of the tabs, `current` and `pageSize` of the pages, `selected` and `sort` of a table, `pressed` of a toggle button. Without a binding the component keeps the value itself.
 - **Events** are functions with the names of Svelte: `onchange`, `onselect`, `onok`, `ondismiss`. A text field, a checkbox and a button keep the events of the browser.
 - **Attributes.** `name`, `required`, `min`, `aria-label` and the like go to the native control of a field, `class` and `style` to the element around it. The other components put every attribute on their first element.
-- **Modal and drawer** also open with a button that has `commandfor="<id>"` and `command="show-modal"`. A handler of `onok` that returns `false`, or a promise that gives `false`, keeps the modal open; the button is busy until the promise is done.
+- **Modal and drawer** also open with a button that has `commandfor="<id>"` and `command="show-modal"`. A handler of `onok` that returns `false`, or a promise that gives `false`, keeps the modal open; the button is busy until the promise is done. Until then, and while `confirmLoading` is on, Cancel, the button in the corner, Escape and the dark area do not close the dialog; `open = false` of the page does.
 - **Forms.** Every field sends its value by `name`, so a form action of SvelteKit reads it from `request.formData()`.
 
 `IForm` checks its fields with the rules of the browser and writes the message under the field:

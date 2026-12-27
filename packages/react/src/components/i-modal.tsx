@@ -15,11 +15,11 @@ import { IButton } from './i-button'
 
 export interface IModalProps extends Omit<HTMLAttributes<HTMLDialogElement>, 'title'> {
   open: boolean
-  /** The person asked to close: Cancel, the close button, Escape or a press on the dark area. The page decides whether to close. */
+  /** The person asked to close: Cancel, the close button, Escape or a press on the dark area. The page decides whether to close. Not asked while OK is busy. */
   onClose?: () => void
   /** The same request, under the name of the button. */
   onCancel?: () => void
-  /** OK was pressed. While a returned promise runs, the button is busy. Closing is the page's work. */
+  /** OK was pressed. While a returned promise runs, the button is busy and the person cannot close the dialog. Closing is the page's work. */
   onOk?: () => void | Promise<unknown>
   /** The modal has opened or closed, and the focus is where it belongs. */
   onAfterOpenChange?: (open: boolean) => void
@@ -51,6 +51,8 @@ export function IModal({
   }, [open])
 
   const cancel = () => {
+    // While OK is being saved the outcome is not known: closing now would look like a cancel that did not happen.
+    if (busy) return
     onCancel?.()
     onClose?.()
   }
@@ -83,11 +85,19 @@ export function IModal({
     return () => el.removeEventListener('cancel', listener)
   }, [events])
 
+  // The save that keeps OK busy now. The page closing the dialog ends it, so a dialog that is opened again is not held by an old answer.
+  const saving = useRef<object | null>(null)
+  useEffect(() => {
+    if (open) return
+    saving.current = null
+    setBusy(false)
+  }, [open])
   function ok() {
     const result = onOk?.()
     if (!result) return
+    const run = (saving.current = {})
     setBusy(true)
-    void result.finally(() => setBusy(false))
+    void result.finally(() => saving.current === run && setBusy(false))
   }
 
   if (!built) return null
@@ -123,7 +133,7 @@ export function IModal({
                 <div className={parts.footer} data-part="footer">
                   {footer ?? (
                     <>
-                      <IButton size="base" data-part="cancel" onClick={cancel}>
+                      <IButton size="base" disabled={busy} data-part="cancel" onClick={cancel}>
                         {cancelText ?? t('ispa.modal.cancel', 'Cancel')}
                       </IButton>
                       <IButton size="base" variant="primary" loading={busy} data-part="ok" onClick={ok}>
@@ -135,7 +145,7 @@ export function IModal({
               )}
               {/* Last, so that the browser's first focus goes to the first control of the content. */}
               {closable && (
-                <button type="button" className={parts.close} aria-label={t('ispa.modal.close', 'Close')} data-part="close" onClick={cancel}>
+                <button type="button" disabled={busy} className={parts.close} aria-label={t('ispa.modal.close', 'Close')} data-part="close" onClick={cancel}>
                   <svg className={parts['close-icon']} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                     <path fillRule="evenodd" clipRule="evenodd" d={CLOSE_ICON} />
                   </svg>

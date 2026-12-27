@@ -109,13 +109,9 @@ for (const adapter of Object.keys(rendered))
   })
 
 test.describe('svelte modal', () => {
-  type ModalWindow = Window & { answerOk: () => void; setOpen: (open: boolean) => void }
+  type ModalWindow = Window & { answerOk: () => void; rejectOk: () => void; setOpen: (open: boolean) => void }
   const answerOk = (page: Page) => page.evaluate(() => (window as unknown as ModalWindow).answerOk())
   const dialog = (page: Page) => page.locator('dialog')
-  const ways: Record<string, (page: Page) => Promise<void>> = {
-    Escape: (page) => page.keyboard.press('Escape'),
-    Cancel: (page) => press(page, 'Cancel'),
-  }
 
   test.beforeEach(async ({ page }) => {
     await page.goto('/behaviour.html?page=svelte-modal')
@@ -144,17 +140,16 @@ test.describe('svelte modal', () => {
     await expect(page.getByTestId('bound')).toHaveText('false')
   })
 
-  for (const [way, close] of Object.entries(ways))
-    test(`svelte modal: a late OK does not close a dialog that was closed with ${way} and opened again`, async ({ page }) => {
-      await close(page)
-      // The browser sends `close` a few milliseconds after the dialog is gone, and only then is the bound value false. No person is faster.
-      await expect(page.getByTestId('bound')).toHaveText('false')
-      await expect(dialog(page)).toHaveJSProperty('open', false)
-      await press(page, 'Open')
-      await expect(dialog(page)).toHaveJSProperty('open', true)
-      await answerOk(page)
-      await expectStaysOpen(page)
-    })
+  // Only the page can close the dialog while OK is pending.
+  test('svelte modal: a late OK does not close a dialog that the page closed and a person opened again', async ({ page }) => {
+    await page.evaluate(() => (window as unknown as ModalWindow).setOpen(false))
+    await expect(page.getByTestId('bound')).toHaveText('false')
+    await expect(dialog(page)).toHaveJSProperty('open', false)
+    await press(page, 'Open')
+    await expect(dialog(page)).toHaveJSProperty('open', true)
+    await answerOk(page)
+    await expectStaysOpen(page)
+  })
 
   // The `close` event of the first dialog arrives when the second one is open already; it must not close it, with or without an OK that waits.
   for (const answered of [false, true])
@@ -175,5 +170,27 @@ test.describe('svelte modal', () => {
       expect(closedBefore, 'the close event came too early for this test').toBe(false)
       await page.waitForTimeout(150)
       expect(await dialog(page).evaluate((el: HTMLDialogElement) => el.open)).toBe(true)
+    })
+
+  // A real Escape goes to the browser first: it may close a `<dialog>` by itself, and a second press is no longer the page's to prevent.
+  const asks: Record<string, (page: Page) => Promise<void>> = {
+    Escape: (page) => page.keyboard.press('Escape'),
+    Cancel: (page) => press(page, 'Cancel'),
+    'the corner button': (page) => press(page, 'Close'),
+    'a press on the dark area': (page) => page.mouse.click(5, 5),
+  }
+  for (const [way, ask] of Object.entries(asks))
+    test(`svelte modal: ${way} does not close the dialog while OK is pending, and does after a rejection`, async ({ page }) => {
+      for (let i = 0; i < 3; i++) await ask(page)
+      await page.waitForTimeout(150)
+      await expect(dialog(page)).toHaveJSProperty('open', true)
+      await expect(page.getByTestId('cancels')).toHaveText('0')
+      await page.evaluate(() => (window as unknown as ModalWindow).rejectOk())
+      await expect(button(page, 'Cancel')).toBeEnabled()
+      await expect(dialog(page)).toHaveJSProperty('open', true)
+      await ask(page)
+      await expect(dialog(page)).toHaveJSProperty('open', false)
+      await expect(page.getByTestId('cancels')).toHaveText('1')
+      await expect(page.getByTestId('bound')).toHaveText('false')
     })
 })

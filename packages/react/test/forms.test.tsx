@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { createRef, StrictMode, useState } from 'react'
 import { renderToString } from 'react-dom/server'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   IButton, ICheckbox, ICheckboxGroup, IChipGroup, IDatePicker, IFormItem, IInput, IInputNumber, IModal, IPagination, IRadioGroup, IRangePicker, IRate, ISegmented, ISelect,
   ISlider, ISwitch, ITable, ITabs, ITextarea, ITimePicker, ITimeRangePicker,
@@ -222,6 +222,95 @@ describe('IModal', () => {
     await act(async () => done())
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(onCancel).toHaveBeenCalledTimes(1)
+  })
+
+  describe('while the promise of OK is pending', () => {
+    let settle: { fulfil: () => void; reject: () => void }
+    const asked: string[] = []
+    // The rejection belongs to the page: `finally` hands on a promise that is taken care of here.
+    const save = () => {
+      const work = new Promise<void>((resolve, reject) => (settle = { fulfil: resolve, reject: () => reject(new Error('no')) }))
+      const settled = work.finally.bind(work)
+      return Object.assign(work, { finally: (fn: () => void) => settled(fn).catch(() => {}) })
+    }
+    function Page() {
+      const [open, setOpen] = useState(true)
+      return (
+        <>
+          <button type="button" data-testid="page" onClick={() => setOpen(!open)}>Page</button>
+          <IModal open={open} title="Rename" onOk={() => save().then(() => setOpen(false))} onCancel={() => void asked.push('cancel')} onClose={() => { asked.push('close'); setOpen(false) }}>Text</IModal>
+        </>
+      )
+    }
+    const dialog = () => document.querySelector('dialog')!
+    const part = (name: string) => dialog().querySelector<HTMLButtonElement>(`[data-part="${name}"]`)!
+    const nativeCancel = () => {
+      const event = new Event('cancel', { cancelable: true })
+      act(() => void dialog().dispatchEvent(event))
+      return event.defaultPrevented
+    }
+    const ways: Record<string, () => void> = {
+      Cancel: () => void fireEvent.click(part('cancel')),
+      'the corner button': () => void fireEvent.click(part('close')),
+      Escape: () => void fireEvent.keyDown(dialog(), { key: 'Escape' }),
+      'the cancel event of the browser': () => void nativeCancel(),
+      'a press on the dark area': () => {
+        fireEvent.mouseDown(part('layout'))
+        fireEvent.click(part('layout'))
+      },
+    }
+    beforeEach(() => void (asked.length = 0))
+
+    for (const [name, way] of Object.entries(ways))
+      it(`${name} does not close it, and does again after a rejection`, async () => {
+        const page = vi.fn(save)
+        const onClose = vi.fn()
+        const onCancel = vi.fn()
+        render(<IModal open title="Rename" onOk={page} onCancel={onCancel} onClose={onClose}>Text</IModal>)
+        fireEvent.click(part('ok'))
+        way()
+        expect(onCancel).not.toHaveBeenCalled()
+        expect(onClose).not.toHaveBeenCalled()
+        expect(dialog().open).toBe(true)
+        await act(async () => settle.reject())
+        way()
+        expect(onCancel).toHaveBeenCalledTimes(1)
+        expect(onClose).toHaveBeenCalledTimes(1)
+      })
+
+    it('Cancel and the corner button are disabled, and the cancel event is prevented', async () => {
+      render(<Page />)
+      expect(part('cancel').disabled || part('close').disabled).toBe(false)
+      fireEvent.click(part('ok'))
+      expect(part('cancel').disabled && part('close').disabled).toBe(true)
+      expect(nativeCancel()).toBe(true)
+      await act(async () => settle.fulfil())
+      // The page closed it, as before.
+      expect(dialog().open).toBe(false)
+      expect(asked).toEqual([])
+      expect(part('cancel').disabled || part('close').disabled).toBe(false)
+    })
+
+    it('a dialog the page closed and opened again is not held by the old answer', () => {
+      const onClose = vi.fn()
+      const view = render(<IModal open title="Rename" onOk={save} onClose={onClose}>Text</IModal>)
+      fireEvent.click(part('ok'))
+      expect(part('cancel').disabled).toBe(true)
+      view.rerender(<IModal open={false} title="Rename" onOk={save} onClose={onClose}>Text</IModal>)
+      view.rerender(<IModal open title="Rename" onOk={save} onClose={onClose}>Text</IModal>)
+      expect(part('cancel').disabled).toBe(false)
+      fireEvent.click(part('cancel'))
+      expect(onClose).toHaveBeenCalledTimes(1)
+    })
+
+    it('the page can still close it', async () => {
+      render(<Page />)
+      fireEvent.click(part('ok'))
+      fireEvent.click(screen.getByTestId('page'))
+      expect(dialog().open).toBe(false)
+      await act(async () => settle.fulfil())
+      expect(dialog().open).toBe(false)
+    })
   })
 })
 
