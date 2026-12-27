@@ -11,6 +11,8 @@ Open-source, multi-framework component library under the npm scope `@ispa-tech/e
   <img src="examples/vue-admin-list/screenshots/edit-mobile-en.png" alt="The edit form of the same screen on a 360px wide phone" width="20%">
 </p>
 
+**Live demo:** [examples-element.ispa.tech/demo/admin-list](https://examples-element.ispa.tech/demo/admin-list/)
+
 The screen above is [`examples/vue-admin-list`](examples/vue-admin-list): filters, a list, an edit form, slow and failed requests, English and Vietnamese, down to a 360px wide screen. It runs on the published packages and needs no backend.
 
 ## Try it
