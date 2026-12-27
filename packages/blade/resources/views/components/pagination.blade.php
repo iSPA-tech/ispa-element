@@ -5,7 +5,7 @@
   `model-value`, else the `page` param of the request (`param` renames it); `page-size` is the size the page is cut in, and the size
   select posts a GET form under `size-param` (default `per_page`), the page and the other params riding along as hidden inputs.
   `show-total` is a closure `fn ($total, $range) => ...` or a string with `:from`, `:to` and `:total`. `simple` posts the typed page in a GET form.
-  Footprint: fluid, height 32px base, 24px xs.
+  Footprint: fluid, height 32px base, 24px xs (32px on a touch device).
   Vue twin: i-pagination.
 --}}
 @props([
@@ -52,7 +52,7 @@
     $t = fn (string $key, array $replace = []) => __('ispa-element::element.'.$key, $replace);
 
     // Literal class names, so the Tailwind scanner finds them.
-    $item = $size === 'xs' ? 'h-6 min-w-6' : 'h-8 min-w-8';
+    $item = $size === 'xs' ? 'h-6 min-w-6 pointer-coarse:h-8 pointer-coarse:min-w-8' : 'h-8 min-w-8';
     $box = 'inline-flex shrink-0 items-center justify-center rounded-md px-1 text-sm leading-none no-underline transition-colors duration-fast ease-standard motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus '.$item;
     $pageClass = fn (bool $active) => $box.' '.($active ? 'bg-surface text-primary-ink inset-ring inset-ring-primary' : 'text-ink hover:bg-surface-hover').' '.($disabled ? 'cursor-not-allowed' : 'cursor-pointer');
     $stepClass = fn (bool $enabled) => $box.' '.($enabled ? 'cursor-pointer text-ink hover:bg-surface-hover' : 'cursor-not-allowed text-ink-faint');
@@ -123,7 +123,7 @@
                     @foreach (Panels::hiddenFields([$sizeParam]) as [$name, $value])
                         <input type="hidden" name="{{ $name }}" value="{{ $value }}">
                     @endforeach
-                    <x-ispa::select class="w-28" :name="$sizeParam" :value="(string) $perPage" :options="$sizeOptions" :size="$size" :disabled="$disabled" :aria-label="$t('pagination.page_size')" />
+                    <x-ispa::select :class="$size === 'xs' ? 'w-28 pointer-coarse:min-h-8' : 'w-28'" :name="$sizeParam" :value="(string) $perPage" :options="$sizeOptions" :size="$size" :disabled="$disabled" :aria-label="$t('pagination.page_size')" />
                     <noscript><button type="submit" class="{{ $stepClass(! $disabled) }} px-2">{{ __('ispa-element::element.confirm.ok') }}</button></noscript>
                 </form>
             </li>

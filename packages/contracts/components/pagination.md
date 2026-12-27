@@ -26,7 +26,7 @@ aria:
   role: navigation
   attributes: [aria-current, aria-label, aria-disabled]
 motion: []
-footprint: { width: fluid, height: '32px base, 24px xs' }
+footprint: { width: fluid, height: '32px base, 24px xs (32px on a touch device)' }
 strings:
   ispa.pagination.label: Pagination
   ispa.pagination.prev: Previous Page
@@ -52,6 +52,9 @@ gate: [light, dark, 375px, keyboard, axe, no-console-errors]
 `change(page, pageSize)` fires when the page or the page size changes. `showSizeChange(current, size)` fires
 when the size changes. `size="small"` becomes `xs` (24px items); the default is `base` (32px).
 
+On a touch device (`pointer: coarse`) the `xs` buttons and step arrows are 32px, and the page size select and the page field
+of `simple` are as high. With a mouse they stay 24px.
+
 The size changer is shown when `showSizeChanger` is true, or when it is left out and `total` is above 50. It is an `i-select` with the `pageSizeOptions` and "N / page" labels; a page size that is not in the
 list is added to it. `showTotal(total, [from, to])` returns the text before the pages.
 
@@ -70,6 +73,9 @@ page 20 shows `1 ... 16 17 18 19 20`.
   `update:pageSize`, then `update:modelValue` if the page changed, then `showSizeChange`, then `change`.
 - Clicking the current page emits nothing. The current page has `aria-current="page"`.
 - When the page buttons do not fit on one line, the simple form is drawn.
+- Previous, the pages and next stay on one line. When the total does not fit beside them it takes a line of its own, and the
+  size select wraps as a whole. This measure and the simple form for a narrow place are in Vue; the other web adapters wrap
+  item by item.
 - `simple` shows previous, an input with the page, "/ total" and next. Enter goes to the typed page; a page that does not
   exist goes to the nearest one, and text that is no number is dropped.
 - A page past the end shows the last page. Nothing is emitted for it: the page's own value stays until the reader moves.
