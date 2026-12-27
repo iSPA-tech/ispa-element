@@ -20,17 +20,17 @@ type Key = string | number
 const SIZES: Record<string, string> = { xs: 'py-2 text-sm', base: 'py-3 text-sm', lg: 'py-4 text-base' }
 const TAB = 'relative inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap transition-colors duration-fast ease-standard motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus'
 const LINE_TAB = 'border-0 bg-transparent after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-transparent'
-const LINE_TONE = 'text-ink hover:text-primary-ink aria-selected:text-primary-ink aria-selected:after:bg-primary-mark'
+const LINE_TONE = 'text-ink hover:text-primary-ink aria-selected:text-primary-ink aria-selected:after:bg-primary-mark forced-colors:aria-selected:after:bg-[Highlight]'
 // With the expressive layer on, the sliding indicator draws the line under the chosen tab instead of the tab itself.
 const LINE_TONE_SLIDING = 'text-ink hover:text-primary-ink aria-selected:text-primary-ink'
-const INDICATOR = 'pointer-events-none absolute bottom-0 left-0 h-0.5 w-(--w) origin-left translate-x-(--x) scale-x-(--sx) bg-primary-mark data-ready:transition-[translate,scale] duration-base ease-selection'
-const CARD_TAB = 'rounded-t-lg border border-border bg-surface-sunken px-4 py-2 text-sm text-ink hover:text-primary-ink aria-selected:border-b-surface aria-selected:bg-surface aria-selected:text-primary-ink'
+const INDICATOR = 'pointer-events-none absolute bottom-0 left-0 h-0.5 w-(--w) origin-left translate-x-(--x) scale-x-(--sx) bg-primary-mark data-ready:transition-[translate,scale] duration-base ease-selection forced-colors:bg-[Highlight]'
+const CARD_TAB = 'rounded-t-lg border border-border bg-surface-sunken px-4 py-2 text-sm text-ink hover:text-primary-ink aria-selected:border-b-surface aria-selected:bg-surface aria-selected:text-primary-ink forced-colors:aria-selected:forced-color-adjust-none forced-colors:aria-selected:border-[Highlight] forced-colors:aria-selected:bg-[Highlight] forced-colors:aria-selected:text-[HighlightText] forced-colors:aria-selected:focus-visible:outline-[HighlightText]'
 // Autoplay: the timer bar sits on the 2px line under the chosen tab; the button is outside the tab bar, which holds only tabs.
 const TIMER = 'pointer-events-none absolute bottom-0 left-0 h-0.5 w-full origin-left animate-tab-timer bg-primary-ink'
 const PLAY_BUTTON = 'grid size-8 shrink-0 place-items-center rounded-full text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
 const PLAY_PATH = 'M6.3 2.84A1.5 1.5 0 004 4.11v11.78a1.5 1.5 0 002.3 1.27l9.34-5.89a1.5 1.5 0 000-2.54L6.3 2.84z'
 const PAUSE_PATH = 'M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zm7 0a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z'
-const OFF = 'cursor-not-allowed text-ink-faint hover:text-ink-faint'
+const OFF = 'cursor-not-allowed text-ink-faint hover:text-ink-faint forced-colors:text-[GrayText]'
 
 export default defineComponent({
   name: 'ITabs',

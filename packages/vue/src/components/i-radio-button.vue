@@ -31,12 +31,17 @@ const size = computed(() => controlSize(group?.size() ?? 'base'))
 
 // Literal class names so the Tailwind scanner finds them.
 const PADDING: Record<string, string> = { xs: 'px-2', sm: 'px-2.5', base: 'px-[15px]', md: 'px-4', lg: 'px-4' }
+// Forced colours removes the inset ring and the fills: a border draws the segments and the chosen one is filled with system colours.
+// `forced-color-adjust: none` keeps the browser from painting a plate behind the text of a filled segment.
+const FORCED_CHOSEN = 'forced-colors:forced-color-adjust-none forced-colors:border-[Highlight] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]'
+const FORCED_CHOSEN_OFF = 'forced-colors:forced-color-adjust-none forced-colors:border-[GrayText] forced-colors:bg-[GrayText] forced-colors:text-[Canvas]'
 const tone = computed(() => {
-  if (isDisabled.value) return isChecked.value ? 'bg-surface-sunken text-ink-muted inset-ring-border-strong' : 'bg-surface-sunken text-ink-faint inset-ring-border-strong'
+  if (isDisabled.value)
+    return isChecked.value ? `bg-surface-sunken text-ink-muted inset-ring-border-strong ${FORCED_CHOSEN_OFF}` : 'bg-surface-sunken text-ink-faint inset-ring-border-strong forced-colors:border-[GrayText] forced-colors:text-[GrayText]'
   if (!isChecked.value) return `bg-surface text-ink ${group?.invalid() ? 'inset-ring-danger' : 'inset-ring-border-strong'} hover:text-primary-ink`
   // Solid fills the chosen segment; outline (the default) colours its edge and text. The chosen one sits on top,
   // so its edge is whole where the segments overlap by a pixel.
-  return group?.solid() ? 'z-10 bg-primary text-on-primary inset-ring-primary' : 'z-10 bg-surface text-primary-ink inset-ring-primary-mark'
+  return `${group?.solid() ? 'z-10 bg-primary text-on-primary inset-ring-primary' : 'z-10 bg-surface text-primary-ink inset-ring-primary-mark'} ${FORCED_CHOSEN}`
 })
 
 function onChange(event: Event) {
@@ -54,7 +59,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
 
 <template>
   <label
-    class="i-radio-button relative -ml-px inline-flex shrink-0 items-center justify-center whitespace-nowrap inset-ring transition-colors duration-fast ease-standard first:ml-0 first:rounded-l-md last:rounded-r-md has-[:focus-visible]:z-20 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus motion-reduce:transition-none"
+    class="i-radio-button relative -ml-px inline-flex shrink-0 items-center justify-center whitespace-nowrap inset-ring transition-colors duration-fast ease-standard first:ml-0 first:rounded-l-md last:rounded-r-md has-[:focus-visible]:z-20 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus motion-reduce:transition-none forced-colors:border forced-colors:has-[:focus-visible]:outline-[CanvasText]"
     :class="[CONTROL_HEIGHT[size], FIELD_TEXT[size], PADDING[size], tone, isDisabled ? 'cursor-not-allowed' : 'cursor-pointer', attrs.class]"
     :style="attrs.style as never"
     data-part="button"

@@ -49,8 +49,8 @@
     </div>
 @else
     <div {{ $attributes->class('i-progress flex items-center gap-2')->merge($aria) }}>
-        <div class="min-w-0 flex-1 overflow-hidden rounded-full bg-border {{ $size === 'small' ? 'h-1.5' : 'h-2' }}" data-part="track">
-            <div class="h-full w-full rounded-full -translate-x-(--gap) rtl:translate-x-(--gap) transition-[translate] duration-slow ease-smooth motion-reduce:transition-none {{ $tone['bar'] }}" style="--gap: {{ $gap }}" data-part="bar"></div>
+        <div class="min-w-0 flex-1 overflow-hidden rounded-full bg-border forced-colors:border forced-colors:border-[CanvasText] {{ $size === 'small' ? 'h-1.5' : 'h-2' }}" data-part="track">
+            <div class="h-full w-full rounded-full -translate-x-(--gap) rtl:translate-x-(--gap) transition-[translate] duration-slow ease-smooth motion-reduce:transition-none forced-colors:bg-[Highlight] {{ $tone['bar'] }}" style="--gap: {{ $gap }}" data-part="bar"></div>
         </div>
         @if ($showInfo)
             <span class="w-10 shrink-0 text-right text-sm text-ink-muted tabular-nums" data-part="info">{{ $label }}</span>

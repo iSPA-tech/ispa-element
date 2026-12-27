@@ -30,16 +30,16 @@
     }
     $padding = ['xs' => 'px-2', 'sm' => 'px-2.5', 'base' => 'px-[15px]', 'md' => 'px-4', 'lg' => 'px-4'];
     $tone = match (true) {
-        $disabled && $isChecked => 'bg-surface-sunken text-ink-muted inset-ring-border-strong',
-        $disabled => 'bg-surface-sunken text-ink-faint inset-ring-border-strong',
+        $disabled && $isChecked => 'bg-surface-sunken text-ink-muted inset-ring-border-strong forced-colors:forced-color-adjust-none forced-colors:border-[GrayText] forced-colors:bg-[GrayText] forced-colors:text-[Canvas]',
+        $disabled => 'bg-surface-sunken text-ink-faint inset-ring-border-strong forced-colors:border-[GrayText] forced-colors:text-[GrayText]',
         ! $isChecked => 'bg-surface text-ink inset-ring-border-strong hover:text-primary-ink',
         // Solid fills the chosen segment; outline (the default) colours its edge and text. The chosen one sits on top,
         // so its edge is whole where the segments overlap by a pixel.
-        ($buttonStyle ?? 'outline') === 'solid' => 'z-10 bg-primary text-on-primary inset-ring-primary',
-        default => 'z-10 bg-surface text-primary-ink inset-ring-primary',
+        ($buttonStyle ?? 'outline') === 'solid' => 'z-10 bg-primary text-on-primary inset-ring-primary forced-colors:forced-color-adjust-none forced-colors:border-[Highlight] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]',
+        default => 'z-10 bg-surface text-primary-ink inset-ring-primary forced-colors:forced-color-adjust-none forced-colors:border-[Highlight] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]',
     };
 @endphp
-<label {{ $attributes->only(['class', 'style'])->class(['i-radio-button relative -ml-px inline-flex shrink-0 items-center justify-center whitespace-nowrap inset-ring transition-colors duration-fast ease-standard first:ml-0 first:rounded-l-lg last:rounded-r-lg has-[:focus-visible]:z-20 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus motion-reduce:transition-none', Support::CONTROL_HEIGHT[$s], Support::FIELD_TEXT[$s], $padding[$s], $tone, $disabled ? 'cursor-not-allowed' : 'cursor-pointer']) }} data-part="button" data-focus-ring>
+<label {{ $attributes->only(['class', 'style'])->class(['i-radio-button relative -ml-px inline-flex shrink-0 items-center justify-center whitespace-nowrap inset-ring transition-colors duration-fast ease-standard first:ml-0 first:rounded-l-lg last:rounded-r-lg has-[:focus-visible]:z-20 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus motion-reduce:transition-none forced-colors:border forced-colors:has-[:focus-visible]:outline-[CanvasText]', Support::CONTROL_HEIGHT[$s], Support::FIELD_TEXT[$s], $padding[$s], $tone, $disabled ? 'cursor-not-allowed' : 'cursor-pointer']) }} data-part="button" data-focus-ring>
     <input {{ $attributes->except(['class', 'style'])->class('sr-only')->merge(array_filter([
         'type' => 'radio',
         'name' => $name ?: null,
