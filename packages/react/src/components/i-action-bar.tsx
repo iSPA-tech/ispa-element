@@ -6,9 +6,10 @@
  * Docs: https://element.ispa.tech/components/action-bar
  */
 import { actionBarRecipe, bemClasses, releaseFocus, watchEdgeOffset } from '@ispa-tech/element-core'
-import { useEffect, useLayoutEffect, useRef, type FocusEvent, type HTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useRef, type FocusEvent, type HTMLAttributes, type ReactNode, type Ref } from 'react'
 import { useIspaConfig } from '../config'
 import { cx } from '../cx'
+import { useBrowserLayoutEffect, useForwarded } from '../field'
 
 export interface IActionBarProps extends HTMLAttributes<HTMLDivElement> {
   /** Whether the bar is shown. */
@@ -21,9 +22,6 @@ export interface IActionBarProps extends HTMLAttributes<HTMLDivElement> {
   actions?: ReactNode
 }
 
-// Effects before paint do nothing on a server, and React says so there.
-const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
-
 export function IActionBar({ open = false, variant = 'unsaved', count = 0, actions, className, children, onFocus, ...rest }: IActionBarProps) {
   const { t } = useIspaConfig()
   const { root, parts } = bemClasses(actionBarRecipe)
@@ -31,7 +29,8 @@ export function IActionBar({ open = false, variant = 'unsaved', count = 0, actio
     variant === 'bulk'
       ? t('ispa.action-bar.selected', '{n} selected').replace('{n}', String(Number.isFinite(count) ? count : 0))
       : t('ispa.action-bar.unsaved', 'You have unsaved changes')
-  const bar = useRef<HTMLDivElement>(null)
+  // React 19 gives the ref of the page as a prop.
+  const [bar, setBar] = useForwarded<HTMLDivElement>((rest as { ref?: Ref<HTMLDivElement> }).ref ?? null)
   // The height the bar takes, so that what is fixed to the bottom of the window can stack above it.
   useEffect(() => watchEdgeOffset(bar.current!, '--ispa-action-bar-offset', 12), [])
   // The button that closes the bar is inside it: the focus goes back before the browser drops it with the hidden bar.
@@ -46,7 +45,7 @@ export function IActionBar({ open = false, variant = 'unsaved', count = 0, actio
   }
   return (
     // `hidden` alone takes the bar out of the tab order too. It stays in the page, so that its message is announced when it changes.
-    <div {...rest} ref={bar} onFocus={focus} className={cx(root, className)} hidden={!open} data-variant={variant}>
+    <div {...rest} ref={setBar} onFocus={focus} className={cx(root, className)} hidden={!open} data-variant={variant}>
       <div className={parts.panel}>
         <p className={parts.message} role="status" aria-live="polite" data-part="message">
           {children ?? text}

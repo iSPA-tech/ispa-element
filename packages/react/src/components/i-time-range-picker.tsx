@@ -7,10 +7,10 @@
  * Docs: https://element.ispa.tech/components/time-range-picker
  */
 import { bemClasses, formatDate, parseDate, pickerRecipe, timeRangePickerRecipe } from '@ispa-tech/element-core'
-import { useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent } from 'react'
+import { forwardRef, useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type Ref } from 'react'
 import { useIspaConfig } from '../config'
 import { cx } from '../cx'
-import { useField } from '../field'
+import { useField, useForwarded } from '../field'
 import { PickerShell, setsWidth } from '../pickers/picker-shell'
 import { TimePanel } from '../pickers/time-panel'
 
@@ -68,16 +68,23 @@ function useLive<T>(initial: T) {
   return [state, now, set] as const
 }
 
-export function ITimeRangePicker({
+export const ITimeRangePicker = forwardRef(function ITimeRangePicker({
   value, onChange, format = 'HH:mm:ss', use12Hours = false, hourStep = 1, minuteStep = 1, secondStep = 1, allowClear = true, placeholder, separator, allowOvernight = false, autoSwap, disabled = false,
   readOnly = false, size, status, locale = 'en-US', onOpenChange, onOk, onFocus, onBlur, className, style, onClick, onKeyDown, ...rest
-}: ITimeRangePickerProps) {
+}: ITimeRangePickerProps, ref: Ref<HTMLInputElement>) {
   const { t } = useIspaConfig()
   const panelId = useId()
   const field = useField({ ...rest, status })
   // The id and the page's own attributes belong to the first field; the state and the message of the item to both.
   const second = { ...useField({ status }).aria, id: undefined }
   const inputs = useRef<Array<HTMLInputElement | null>>([null, null])
+  // Two callbacks that stay the same: a new one at each render would empty the ref of the page in between.
+  const [, setFirst] = useForwarded(ref)
+  const [setStart] = useState(() => (el: HTMLInputElement | null) => {
+    inputs.current[0] = el
+    setFirst(el)
+  })
+  const [setEnd] = useState(() => (el: HTMLInputElement | null) => void (inputs.current[1] = el))
   const show = (date: Date | null) => (date ? formatDate(date, format, locale) : '')
   const committed: Pair = [valid(value?.[0]), valid(value?.[1])]
   const off = (end: End) => (Array.isArray(disabled) ? disabled[end] === true : disabled)
@@ -289,7 +296,7 @@ export function ITimeRangePicker({
         <input
           key={end}
           {...(end === 0 ? { ...rest, ...field.aria } : { ...second, ...endAria })}
-          ref={(el) => void (inputs.current[end] = el)}
+          ref={end ? setEnd : setStart}
           className={cx(inputClass, isOpen && active === end && look.current)}
           value={texts[end]}
           type="text"
@@ -324,4 +331,4 @@ export function ITimeRangePicker({
       )}
     </PickerShell>
   )
-}
+})

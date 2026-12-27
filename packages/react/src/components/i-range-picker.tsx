@@ -7,10 +7,10 @@
  * Docs: https://element.ispa.tech/components/range-picker
  */
 import { addDays, bemClasses, formatDate, parseDate, pickerRecipe, rangePickerRecipe, startOfDay, weekStartOf, type Picker } from '@ispa-tech/element-core'
-import { useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'
+import { forwardRef, useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from 'react'
 import { useIspaConfig } from '../config'
 import { cx } from '../cx'
-import { useField } from '../field'
+import { useField, useForwarded } from '../field'
 import { CalendarPanel } from '../pickers/calendar-panel'
 import { PickerShell, setsWidth } from '../pickers/picker-shell'
 import { TimePanel } from '../pickers/time-panel'
@@ -68,16 +68,23 @@ function useLive<T>(initial: T) {
   return [state, now, set] as const
 }
 
-export function IRangePicker({
+export const IRangePicker = forwardRef(function IRangePicker({
   value, onChange, format, picker = 'date', showTime = false, allowClear = true, placeholder, separator, presets = [], disabledDate, disabled = false, readOnly = false,
   size, status, locale = 'en-US', weekStart, onOpenChange, onOk, onFocus, onBlur, className, style, onClick, onKeyDown, ...rest
-}: IRangePickerProps) {
+}: IRangePickerProps, ref: Ref<HTMLInputElement>) {
   const { t } = useIspaConfig()
   const panelId = useId()
   const field = useField({ ...rest, status })
   // The id and the page's own attributes belong to the first field; the state and the message of the item to both.
   const second = { ...useField({ status }).aria, id: undefined }
   const inputs = useRef<Array<HTMLInputElement | null>>([null, null])
+  // Two callbacks that stay the same: a new one at each render would empty the ref of the page in between.
+  const [, setFirst] = useForwarded(ref)
+  const [setStart] = useState(() => (el: HTMLInputElement | null) => {
+    inputs.current[0] = el
+    setFirst(el)
+  })
+  const [setEnd] = useState(() => (el: HTMLInputElement | null) => void (inputs.current[1] = el))
   const firstDay = weekStart ?? weekStartOf(locale)
   const time = showTime && picker === 'date' ? { format: 'HH:mm:ss', ...(typeof showTime === 'object' ? showTime : {}) } : null
   const displayFormat = format || (time ? `YYYY-MM-DD ${time.format}` : (DEFAULT_FORMAT[picker] ?? DEFAULT_FORMAT.date))
@@ -326,7 +333,7 @@ export function IRangePicker({
         <input
           key={end}
           {...(end === 0 ? { ...rest, ...field.aria } : second)}
-          ref={(el) => void (inputs.current[end] = el)}
+          ref={end ? setEnd : setStart}
           className={cx(inputClass, isOpen && active === end && look.current)}
           value={texts[end]}
           type="text"
@@ -356,4 +363,4 @@ export function IRangePicker({
       ])}
     </PickerShell>
   )
-}
+})
