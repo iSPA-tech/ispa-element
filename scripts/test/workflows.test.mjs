@@ -47,12 +47,46 @@ describe('release.yml', () => {
     expect(steps(release.jobs.publish).some(({ run }) => /pnpm|npm (ci|install)/.test(run ?? ''))).toBe(false)
   })
 
+  it('takes the actions by commit and no cache that another run filled', () => {
+    for (const job of Object.values(release.jobs))
+      for (const { uses, with: options } of steps(job).filter(({ uses }) => uses)) {
+        expect(uses).toMatch(/@[0-9a-f]{40}$/)
+        expect(options ?? {}).not.toHaveProperty('cache')
+      }
+  })
+
   it('does not write an input into a shell command', () => {
     for (const { job } of allJobs) for (const { run } of steps(job)) expect(run ?? '').not.toMatch(/\$\{\{\s*(inputs|github\.event)/)
   })
 })
 
+// The rights a job gets: its own, or those of the file.
+const rights = (flow, job) => job.permissions ?? flow.permissions
+const LEVEL = { none: 0, read: 1, write: 2 }
+
 describe('every workflow', () => {
+  // Without the key a workflow gets the default of the repository, which may write and so may start release.yml.
+  it.each(Object.entries(flows))('%s names its rights, and none to write for the whole file', (_, flow) => {
+    expect(flow.permissions).toBeTypeOf('object')
+    expect(Object.values(flow.permissions)).not.toContain('write')
+  })
+
+  it('no job that runs foreign code may write', () => {
+    for (const { file, id, job } of allJobs)
+      if (steps(job).some(({ run }) => /(pnpm|npm|composer) (ci|install)/.test(run ?? '')))
+        expect(Object.values(rights(flows[file], job)), `${file} ${id}`).not.toContain('write')
+  })
+
+  it('a called workflow asks for no more than its caller gives; GitHub refuses the whole run otherwise', () => {
+    for (const { file, id, job } of allJobs.filter(({ job }) => job.uses)) {
+      const given = rights(flows[file], job)
+      const called = flows[path.basename(job.uses)]
+      for (const inner of Object.values(called.jobs))
+        for (const [scope, level] of Object.entries(rights(called, inner)))
+          expect(LEVEL[given[scope] ?? 'none'], `${file} ${id}: ${scope}`).toBeGreaterThanOrEqual(LEVEL[level])
+    }
+  })
+
   it('only release.yml publishes packages, and Changesets never versions or publishes in one', () => {
     for (const { file, job } of allJobs)
       for (const { uses = '', run = '' } of steps(job)) {
@@ -99,8 +133,6 @@ describe('the public outputs', () => {
     expect(job.if).toBeUndefined()
     expect('workflow_call' in flows[file].on).toBe(true)
     expect(flows[file].on.push?.branches).toBeUndefined()
-    // A called workflow cannot get more rights than its caller gives; GitHub refuses the whole run then.
-    expect(job.permissions).toEqual(flows[file].permissions)
   })
 
   it('the examples site asks for the checks when a person starts it', () => {

@@ -3,7 +3,8 @@ name: Split Blade package
 # Packagist reads a package from the root of a repository, so packages/blade is mirrored to the read-only repository
 # iSPA-tech/element-blade (Composer name ispa-tech/element-blade). integrate.yml calls this file after the checks of a commit on `v2`
 # passed, which updates the main branch there (`dev-main` on Packagist, not a release). A version tag here (vYYYY.M.N) becomes the same
-# tag there, which Packagist publishes as a version; it has to name a commit whose checks passed and a version that is complete on npm.
+# tag there, which Packagist publishes as a version; it has to name the commit npm's
+# provenance names for that version, with passed checks and all packages on npm.
 # `main` does not update the mirror: it only receives what `v2` released.
 #
 # Uses the secret ELEMENT_BLADE_DEPLOY_KEY: the private half of a deploy key with write access on

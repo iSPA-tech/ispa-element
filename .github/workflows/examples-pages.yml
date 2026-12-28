@@ -13,8 +13,6 @@ on:
 permissions:
   contents: read
   actions: read
-  pages: write
-  id-token: write
 
 jobs:
   # An older commit whose checks end after those of a newer one must not put the old site back.
@@ -41,6 +39,9 @@ jobs:
     needs: allow
     if: needs.allow.outputs.newest == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read # configure-pages reads the settings of the site
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -73,6 +74,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     concurrency:
       group: examples-pages
       cancel-in-progress: false
