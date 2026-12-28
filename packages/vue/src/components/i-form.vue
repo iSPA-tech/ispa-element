@@ -81,8 +81,11 @@ function getFieldsValue(names?: NamePath[]): Record<string, unknown> {
 type FieldRun = ReturnType<FormFieldEntry['validate']>
 type RunResults = Awaited<FieldRun>[]
 let latest: Promise<RunResults> | undefined
+/** The value a field had when its run started; `run` is missing when it has no rules. */
+type Checked = { name: NameSegment[]; value: unknown; run?: FieldRun }
 // The newest run of each field since the last run of every field.
-let newest = new Map<FormFieldEntry, FieldRun>()
+let newest = new Map<FormFieldEntry, Checked>()
+const runsOf = (checked: Iterable<Checked>) => Promise.all([...checked].flatMap(({ run }) => run ?? []))
 
 const failedFields = (results: RunResults) => results.filter((r) => r.errors.length).map(({ name, errors, warnings }) => ({ name, errors, warnings }))
 
@@ -92,10 +95,13 @@ const failedFields = (results: RunResults) => results.filter((r) => r.errors.len
  */
 function validateFields(names?: NamePath[]): Promise<Record<string, unknown>> {
   if (!props.model) return Promise.reject(new Error('i-form: `model` is required to validate'))
-  const started = pick(names).filter((field) => field.hasRules()).map((field) => [field, field.validate()] as const)
-  const run = Promise.all(started.map(([, result]) => result))
+  const started = new Map(pick(names).map((field): [FormFieldEntry, Checked] => {
+    const name = field.name()
+    return [field, { name, value: cloneValue(getValue(props.model, name)), run: field.hasRules() ? field.validate() : undefined }]
+  }))
+  const run = runsOf(started.values())
   latest = run
-  newest = new Map(names === undefined ? started : [...newest, ...started])
+  newest = names === undefined ? started : new Map([...newest, ...started])
   const result = run.then((results) => {
     const values = getFieldsValue(names)
     const errorFields = failedFields(results)
@@ -170,8 +176,8 @@ function goTo(row: { entry: FormFieldEntry; href: string }, event: Event) {
 }
 
 // Experiment (VALIDATE-2), option B: a submit answers once, from the newest run of every field. When a newer
-// `validate()` overtakes its run it waits for that one too, so what it emits agrees with what the fields show and with
-// the values it hands over.
+// `validate()` overtakes its run it waits for that one too. It hands over the values that were checked, not what the
+// person or the page wrote since.
 let submits = 0
 async function submitResult(): Promise<Record<string, unknown>> {
   void validateFields()
@@ -179,10 +185,11 @@ async function submitResult(): Promise<Record<string, unknown>> {
   let seen: typeof latest
   do {
     seen = latest
-    results = await Promise.all(newest.values())
+    results = await runsOf(newest.values())
   } while (seen !== latest)
   const errorFields = failedFields(results)
-  const values = getFieldsValue()
+  const values: Record<string, unknown> = {}
+  for (const { name, value } of newest.values()) setValue(values, name, value)
   if (errorFields.length) throw { values, errorFields, outOfDate: false } satisfies ValidateErrorInfo
   return values
 }
