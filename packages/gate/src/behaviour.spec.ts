@@ -878,6 +878,11 @@ test.describe('vue: a submit that overlaps other validations', () => {
     expect(await f.events()).toEqual([['finish', { ...VALUES, title: 'checked again', note: 'checked with it' }]])
   })
 
+  /** Answers every check after the first of each field. The note has one more than the title: the focus leaves it for Password. */
+  const answerRest = async (f: Awaited<ReturnType<typeof open>>) => {
+    for (const field of ['title', 'note'] as const) for (let i = 1; i < (await f.values(field)).length; i++) await f.answer(field, i)
+  }
+
   for (const [password, answer] of [['y', 'finish'], ['weak', 'finishFailed']] as const)
     test(`9. two fields that depend on each other are typed again and one is validated: ${answer} has the pair the rules judged`, async ({ page }) => {
       const f = await open(page, '&pair')
@@ -887,6 +892,8 @@ test.describe('vue: a submit that overlaps other validations', () => {
       await f.validate(['confirm'])
       await f.answer('title', 0)
       await f.answer('note', 0)
+      expect(await f.events(), 'title and note are checked again as well').toEqual([])
+      await answerRest(f)
       const values = { ...VALUES, password, confirm: password }
       expect(await f.events()).toEqual([
         answer === 'finish' ? ['finish', values] : ['finishFailed', { values, errorFields: [{ name: ['password'], errors: ['Too weak'], warnings: [] }], outOfDate: false }],
@@ -900,8 +907,11 @@ test.describe('vue: a submit that overlaps other validations', () => {
     await f.submit()
     await page.getByRole('textbox', { name: 'Password' }).fill('y')
     await f.validate(['password'])
-    for (const i of [0, 1]) for (const field of ['title', 'note'] as const) await f.answer(field, i)
-    expect([await f.values('title'), await f.values('note')], 'every field is checked again').toEqual([['a', 'a'], ['b', 'b']])
+    await f.answer('title', 0)
+    await f.answer('note', 0)
+    expect(await f.events(), 'title and note are checked again as well').toEqual([])
+    await answerRest(f)
+    expect(await f.values('title')).toEqual(['a', 'a'])
     expect(await f.events()).toEqual([
       ['finishFailed', { values: { ...VALUES, password: 'y', confirm: 'x' }, errorFields: [{ name: ['confirm'], errors: ['Differs'], warnings: [] }], outOfDate: false }],
     ])
