@@ -123,15 +123,17 @@ export class IspaPicker extends IspaElement {
       if (el.textContent !== message) el.textContent = message
       el.className = message ? orderLook[part]! : ''
     }
-    // With the reason under it the field keeps its height and the root grows.
+    // With the reason under it the field keeps its height and the root grows. The tag and the field each have a class for the height.
     let noted = ''
+    const resize = (size: string, from: string, to: string) => {
+      this.classList.replace(`ispa-picker--${from}-${size}`, `ispa-picker--${to}-${size}`)
+      field.classList.replace(`ispa-picker__field--${from}-${size}`, `ispa-picker__field--${to}-${size}`)
+    }
     const room = (wanted: boolean) => {
       const size = wanted ? /(?:^|\s)ispa-picker--h-(\w+)/.exec(this.className)?.[1] : undefined
-      if (size) {
-        noted = size
-        this.classList.replace(`ispa-picker--h-${size}`, `ispa-picker--noted-${size}`)
-      } else if (!wanted && noted) {
-        this.classList.replace(`ispa-picker--noted-${noted}`, `ispa-picker--h-${noted}`)
+      if (size) resize((noted = size), 'h', 'noted')
+      else if (!wanted && noted) {
+        resize(noted, 'noted', 'h')
         noted = ''
       }
     }
