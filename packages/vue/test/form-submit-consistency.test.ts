@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { reactive, ref } from 'vue'
+import { afterEach, describe, expect, it } from 'vitest'
+import { customRef, reactive, ref } from 'vue'
 import { IForm, IFormItem } from '../src/index.ts'
 
 // A rule that writes a field and does not call `validate()`. `finish` only has values that every rule judged together.
@@ -15,7 +15,6 @@ const wrappers: Array<{ unmount(): void }> = []
 afterEach(() => {
   for (const w of wrappers.splice(0)) w.unmount()
   document.body.innerHTML = ''
-  vi.useRealTimers()
 })
 const settle = async () => {
   for (let i = 0; i < 3; i++) {
@@ -57,7 +56,7 @@ function setup(model: Values, validators: (tools: Tools) => Record<string, Rules
     form: () => form.value!,
     submit: async () => {
       document.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
-      if (!vi.isFakeTimers()) await settle()
+      await settle()
     },
     busy: () => document.querySelectorAll('[data-status="validating"]').length,
   }
@@ -182,23 +181,41 @@ describe('IForm: other ways a value changes while a submit is checked', () => {
     expect(f.events.map(([name]) => name)).toEqual(['finish'])
   })
 
-  it.each(['an answer', 'a reset', 'an unmount'])('%s leaves no timer behind', async (end) => {
-    vi.useFakeTimers()
+  it('a write in the turn before the answer is not taken for the rule, however soon the answer follows', async () => {
     let answer = () => {}
-    const f = setup(reactive<Values>({ city: 'Hue', kind: 1 }), () => ({ kind: () => new Promise<void>((resolve) => (answer = resolve)) }))
+    const f = setup(reactive<Values>({ city: 'Hue', kind: 1 }), () => ({ city: () => true, kind: () => new Promise<void>((resolve) => (answer = resolve)) }))
     await f.submit()
-    f.model.city = 'typed'
-    if (end === 'an answer') {
-      await vi.advanceTimersByTimeAsync(5)
-      f.model.city = 'typed again'
-      await vi.advanceTimersByTimeAsync(5)
-      answer()
-    } else if (end === 'a reset') f.form().resetFields()
+    // Two messages: turns of the event loop with nothing between them, not even a timer.
+    const { port1, port2 } = new MessageChannel()
+    port1.onmessage = ({ data }) => (data === 'write' ? (f.model.city = 'typed') : answer())
+    port2.postMessage('write')
+    port2.postMessage('answer')
+    await new Promise((r) => setTimeout(r, 20))
+    port1.close()
+    expect(f.seen.city).toEqual(['Hue'])
+    expect(f.events).toEqual([['finish', { city: 'Hue', kind: 1 }]])
+  })
+
+  it.each(['an answer', 'a reset', 'an unmount'])('after %s nobody follows the writes any more', async (end) => {
+    let answer = () => {}
+    let reads = 0
+    let city = 'Hue'
+    const counted = customRef((track, trigger) => ({ get: () => (track(), reads++, city), set: (value: string) => ((city = value), trigger()) }))
+    const f = setup(reactive<Values>({ city: counted, kind: 1 }), () => ({ kind: () => new Promise<void>((resolve) => (answer = resolve)) }))
+    /** Whether a write is read back at once. */
+    const followed = (value: string) => {
+      const before = reads
+      f.model.city = value
+      return reads > before
+    }
+    await f.submit()
+    expect(followed('typed')).toBe(true)
+    await settle()
+    if (end === 'an answer') answer()
+    else if (end === 'a reset') f.form().resetFields()
     else wrappers.pop()!.unmount()
-    await flushPromises()
-    expect(vi.getTimerCount()).toBe(0)
-    f.model.city = 'later'
-    expect(vi.getTimerCount(), 'nobody follows the writes any more').toBe(0)
+    await settle()
+    expect(followed('later')).toBe(false)
     expect(f.events).toEqual(end === 'an answer' ? [['finish', { city: 'Hue', kind: 1 }]] : [])
   })
 })

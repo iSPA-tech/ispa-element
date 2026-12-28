@@ -100,7 +100,7 @@ type Checked = { name: NameSegment[]; value: unknown; model?: unknown; reruns: n
 /**
  * One submit, from its event to its answer. `checked` holds the newest run of each field and is missing until the submit starts its own.
  * `round` marks the newest check of every field. `writes` are the fields that somebody wrote since the submit noted them, true for this
- * turn of the event loop (`turn` ends it); `watched` are the fields whose writes `scope` reports. `mixed`: a rule wrote a field, or read
+ * turn of the event loop (`turn` counts down to its end); `watched` are the fields whose writes `scope` reports. `mixed`: a rule wrote a field, or read
  * one that had changed, so the answers do not belong together and the submit checks every field again when all have come.
  */
 type Submit = {
@@ -108,7 +108,7 @@ type Submit = {
   round?: symbol
   timer?: ReturnType<typeof setTimeout>
   writes: Map<FormFieldEntry, boolean>
-  turn?: ReturnType<typeof setTimeout>
+  turn: number
   watched: Set<FormFieldEntry>
   scope: EffectScope
   mixed?: boolean
@@ -183,6 +183,15 @@ function moved({ name, model }: Checked): boolean {
   return !sameValue(model, now) && sameValue(now, getValue(props.model, name))
 }
 
+// Steps of promises: more than lie between the write of a rule and its answer. All of them run before the browser does anything else, so the
+// end of the turn does not depend on time, as it would with a timer.
+const TURN = 1000
+async function endTurn(submit: Submit) {
+  do await null
+  while (--submit.turn > 0)
+  for (const field of submit.writes.keys()) submit.writes.set(field, false)
+}
+
 /**
  * Reports each write to these fields until the submit ends. A browser cannot tell who writes after an `await`, but a rule that writes a field
  * nearly always answers in the same turn of the event loop, and a person or a page writes in a turn of its own.
@@ -194,10 +203,8 @@ function watchWrites(submit: Submit, list: FormFieldEntry[]) {
       submit.watched.add(field)
       const wrote = () => {
         submit.writes.set(field, true)
-        submit.turn ??= setTimeout(() => {
-          submit.turn = undefined
-          for (const one of submit.writes.keys()) submit.writes.set(one, false)
-        })
+        if (!submit.turn) void endTurn(submit)
+        submit.turn = TURN
       }
       // The copy reads all that `note` copies and nothing else, so an instance of a class is not walked through.
       watch(() => cloneValue(getValue(props.model, field.name())), wrote, { flush: 'sync' })
@@ -443,7 +450,6 @@ function goTo(row: { entry: FormFieldEntry; href: string }, event: Event) {
 
 function endSubmit() {
   clearTimeout(pending?.timer)
-  clearTimeout(pending?.turn)
   pending?.scope.stop()
   pending = undefined
   if (atRest()) cycle = undefined
@@ -524,7 +530,7 @@ function onSubmit(event: Event) {
   event.preventDefault()
   event.stopPropagation()
   cancelSubmit('superseded')
-  const submit: Submit = (pending = { writes: new Map(), watched: new Set(), scope: effectScope(true) })
+  const submit: Submit = (pending = { writes: new Map(), turn: 0, watched: new Set(), scope: effectScope(true) })
   emit('submit', event)
   // The handler reset the form, or submitted it again.
   if (pending !== submit) return

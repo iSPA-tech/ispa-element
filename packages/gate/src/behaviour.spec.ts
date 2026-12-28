@@ -927,6 +927,9 @@ test.describe('vue: a submit that overlaps other validations', () => {
     await expect.poll(f.events).toEqual([
       ['finishFailed', { values: { ...VALUES, password: 'weak', confirm: 'x' }, errorFields: [{ name: ['password'], errors: ['Too weak'], warnings: [] }], outOfDate: false }],
     ])
+    // The focus goes to the password, so the note is left and checked once more.
+    await f.answer('note', 2)
+    expect(await f.events()).toHaveLength(1)
     expect(await f.busy()).toBe(0)
   })
 
