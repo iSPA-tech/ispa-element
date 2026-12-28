@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import type { StackedWindow } from '../../../apps/docs/src/behaviour/stacked-modal.ts'
 
 // A modal over a modal, in every adapter with one: where the focus is, which one closes, and what is left on the page afterwards.
@@ -254,4 +254,147 @@ for (const [adapter, url] of Object.entries(pages))
           await expect(outside(page, 'Open A')).toBeFocused()
           await expectPageFree(page)
         })
+    })
+
+// The tests above press every button with the mouse, and a press with the mouse does not give a button the focus in every browser (WebKit does
+// not, as Safari on macOS). Then nothing had the focus as the dialog opened, and there is nothing to give back to. The tests below say how the
+// button got the focus, or ask only for what modal.md promises: "the focus returns to the element that had it before".
+
+/** Press a button as a person at the keyboard does. */
+async function pressKey(page: Page, target: Locator, key: 'Enter' | 'Space' = 'Enter') {
+  await target.focus()
+  await expect(target).toBeFocused()
+  await page.keyboard.press(key)
+}
+/** Where the focus is in the stack: `B OK`, `A <dialog>`, `page Count` or `nothing`. */
+const place = (page: Page) =>
+  page.evaluate(() => {
+    const el = document.activeElement
+    if (!el || el === document.body) return 'nothing'
+    const dialog = el.closest('dialog')
+    const name = el === dialog ? '<dialog>' : (el.getAttribute('aria-label') ?? el.textContent!.trim())
+    return `${dialog ? dialog.querySelector('h2')!.textContent!.trim().replace('Modal ', '') : 'page'} ${name}`
+  })
+
+for (const [adapter, url] of Object.entries(pages))
+  for (const order of ['ab', 'ba'] as const)
+    test.describe(`${adapter} ${order}, by keyboard`, () => {
+      const name = `${adapter} ${order} by keyboard:`
+      test.beforeEach(async ({ page }) => {
+        await page.goto(`${url}&order=${order}`)
+        await expect(outside(page, 'Open A')).toBeVisible()
+        if (adapter === 'svelte') await page.evaluate(() => customElements.whenDefined('ispa-dialog').then(() => undefined))
+        await page.addStyleTag({ content: 'main { min-height: 3000px }' })
+      })
+      async function openBoth(page: Page, key: 'Enter' | 'Space' = 'Enter') {
+        await pressKey(page, outside(page, 'Open A'), key)
+        await expect(modal(page, 'A')).toBeVisible()
+        await pressKey(page, inside(page, 'A', 'Open B'), key)
+        await expect(modal(page, 'B')).toBeVisible()
+        await settle(page)
+        expect(await place(page)).toBe('B Reason')
+      }
+
+      for (const key of ['Enter', 'Space'] as const)
+        test(`${name} opened with ${key}, Escape gives the focus back to the button in A, then to the button of the page`, async ({ page }) => {
+          await openBoth(page, key)
+          await page.keyboard.press('Escape')
+          await expect(modal(page, 'B')).toBeHidden()
+          await settle(page)
+          await expect(modal(page, 'A')).toBeVisible()
+          await expect(inside(page, 'A', 'Open B')).toBeFocused()
+          await page.keyboard.press('Escape')
+          await expect(modal(page, 'A')).toBeHidden()
+          await settle(page)
+          await expect(outside(page, 'Open A')).toBeFocused()
+          await expectPageFree(page)
+        })
+
+      test(`${name} Cancel gives the focus back to the button in A, then to the button of the page`, async ({ page }) => {
+        await openBoth(page)
+        await pressKey(page, inside(page, 'B', 'Cancel'))
+        await expect(modal(page, 'B')).toBeHidden()
+        await settle(page)
+        await expect(inside(page, 'A', 'Open B')).toBeFocused()
+        await pressKey(page, inside(page, 'A', 'Cancel'))
+        await expect(modal(page, 'A')).toBeHidden()
+        await settle(page)
+        await expect(outside(page, 'Open A')).toBeFocused()
+        await expectPageFree(page)
+      })
+
+      test(`${name} both closed in one update, or both taken off the page, give the focus back to the button of the page`, async ({ page }) => {
+        await openBoth(page)
+        await run(page, 'closeBoth')
+        await expect(modal(page, 'A')).toBeHidden()
+        await expect(modal(page, 'B')).toBeHidden()
+        await settle(page)
+        await expect(outside(page, 'Open A')).toBeFocused()
+        await openBoth(page)
+        await run(page, 'unmount')
+        await expect(page.getByRole('dialog')).toHaveCount(0)
+        await settle(page)
+        await expect(outside(page, 'Open A')).toBeFocused()
+        await expectPageFree(page)
+      })
+
+      test(`${name} A closed under B leaves the focus in B, and B then gives it back to the button of the page`, async ({ page }) => {
+        await openBoth(page)
+        await run(page, 'setA', false)
+        await expect(modal(page, 'A')).toBeHidden()
+        await settle(page)
+        expect(await place(page)).toBe('B Reason')
+        await page.keyboard.press('Escape')
+        await expect(modal(page, 'B')).toBeHidden()
+        await settle(page)
+        await expect(outside(page, 'Open A')).toBeFocused()
+        await expectPageFree(page)
+      })
+
+      test(`${name} an OK that is answered gives the focus back to the button in A`, async ({ page }) => {
+        await openBoth(page)
+        await pressKey(page, inside(page, 'B', 'OK'))
+        await expect(page.locator('output')).toHaveText('1')
+        await run(page, 'answerOk')
+        await expect(modal(page, 'B')).toBeHidden()
+        await settle(page)
+        await expect(inside(page, 'A', 'Open B')).toBeFocused()
+      })
+
+      test(`${name} Tab and Shift+Tab never reach a control of the page under the modals`, async ({ page }) => {
+        await openBoth(page)
+        for (const key of ['Tab', 'Shift+Tab'])
+          for (let i = 0; i < 14; i++) {
+            await page.keyboard.press(key)
+            expect(await place(page), `after ${key}`).not.toMatch(/^page /)
+          }
+      })
+
+      // The harm behind "never leaves the modal on top for A": a person at the keyboard answers the modal that lies under the one they see.
+      test(`${name} the OK of A cannot be pressed while B is over it`, async ({ page }) => {
+        await openBoth(page)
+        for (let i = 0; i < 14; i++) {
+          await page.keyboard.press('Shift+Tab')
+          if ((await place(page)) !== 'A OK') continue
+          await page.keyboard.press('Enter')
+          break
+        }
+        await settle(page)
+        await expect(modal(page, 'A'), 'A was answered under B').toBeVisible()
+        await expect(modal(page, 'B')).toBeVisible()
+      })
+
+      test(`${adapter} ${order} by mouse: the focus goes back to what had it as the modal opened, in every browser`, async ({ page }) => {
+        // What the browser made of the press: the button has the focus here, or the body does.
+        await page.evaluate(() => window.addEventListener('click', () => Object.assign(window, { had: document.activeElement }), { capture: true, once: true }))
+        await outside(page, 'Open A').click()
+        await expect(modal(page, 'A')).toBeVisible()
+        await settle(page)
+        expect(await place(page)).toBe('A Name')
+        await page.keyboard.press('Escape')
+        await expect(modal(page, 'A')).toBeHidden()
+        await settle(page)
+        expect(await page.evaluate(() => document.activeElement === (window as unknown as { had: Element }).had), await place(page)).toBe(true)
+        await expectPageFree(page)
+      })
     })
