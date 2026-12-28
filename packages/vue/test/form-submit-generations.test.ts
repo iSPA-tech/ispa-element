@@ -224,9 +224,10 @@ describe('IForm: a submit whose checks are slow', () => {
       f.form().validate(i % 2 ? ['title'] : undefined).catch(() => {})
     }
     expect(f.checks.title).toHaveLength(21)
-    expect(f.checks.note).toHaveLength(11)
+    // The title is new each time, so the note is checked again each time too, also when only the title is named.
+    expect(f.checks.note).toHaveLength(21)
     await f.answer('title', 20)
-    await f.answer('note', 10)
+    await f.answer('note', 20)
     expect(f.events).toEqual([['finish', { title: 'v20', note: 'b' }]])
     for (const field of ['title', 'note'] as const) for (const check of f.checks[field].slice(0, -1)) check.answer('Old')
     await settle()

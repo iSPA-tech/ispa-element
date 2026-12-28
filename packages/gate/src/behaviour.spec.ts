@@ -895,6 +895,21 @@ test.describe('vue: a submit that overlaps other validations', () => {
       expect(f.complaints).toEqual([])
     })
 
+  test('9. two fields that depend on each other, only one is typed again and validated: the rule of the other refuses the new pair', async ({ page }) => {
+    const f = await open(page, '&pair')
+    await f.submit()
+    await page.getByRole('textbox', { name: 'Password' }).fill('y')
+    await f.validate(['password'])
+    for (const i of [0, 1]) for (const field of ['title', 'note'] as const) await f.answer(field, i)
+    expect([await f.values('title'), await f.values('note')], 'every field is checked again').toEqual([['a', 'a'], ['b', 'b']])
+    expect(await f.events()).toEqual([
+      ['finishFailed', { values: { ...VALUES, password: 'y', confirm: 'x' }, errorFields: [{ name: ['confirm'], errors: ['Differs'], warnings: [] }], outOfDate: false }],
+    ])
+    expect(await f.outcomes()).toEqual([{ resolved: { password: 'y' } }])
+    expect(await f.busy()).toBe(0)
+    expect(f.complaints).toEqual([])
+  })
+
   test('10. submits, validations, a blur and a change in a row: every submit is answered once', async ({ page }) => {
     const f = await open(page)
     await f.submit()

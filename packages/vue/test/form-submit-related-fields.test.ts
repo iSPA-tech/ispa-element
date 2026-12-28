@@ -92,7 +92,7 @@ describe('IForm: validate() of one field while a submit waits', () => {
     ])
   })
 
-  it('a field that did not change is not checked again', async () => {
+  it('when nothing changed, the other fields are not checked again', async () => {
     const f = passwords()
     await f.submit()
     await f.form().validate(['confirm'])
@@ -101,7 +101,7 @@ describe('IForm: validate() of one field while a submit waits', () => {
     expect(f.events).toEqual([['finish', { password: 'x', confirm: 'x', slow: 's' }]])
   })
 
-  it('a list, a date and an instance that did not change are not checked again', async () => {
+  it('a list, a date and an instance that are the same start nothing; when one has changed, every field is checked again', async () => {
     const checks: string[] = []
     const values = { list: ['a', { b: 1 }], date: new Date(0), file: new File(['x'], 'x.txt'), one: 1 }
     const f = setup(values, () => Object.keys(values).map((name) => ({ name, rules: [{ validator: () => (checks.push(name), true) }] })))
@@ -111,7 +111,7 @@ describe('IForm: validate() of one field while a submit waits', () => {
     f.model.list[1].b = 2
     f.model.date = new Date(1)
     await f.form().validate(['one'])
-    expect(checks.slice(5)).toEqual(['list', 'date', 'one'])
+    expect(checks.slice(5)).toEqual(['list', 'date', 'file', 'one'])
   })
 
   it('a field without rules has its value of the same moment', async () => {
