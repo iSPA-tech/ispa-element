@@ -105,33 +105,54 @@ What overlaps a submit that waits:
   clears it in `finish` and `finishFailed` must therefore clear it itself when it resets the form. A `validate()` of the page
   that still runs when a newer submit replaces the older one answers its caller as usual, but the fields may not show what it finds.
 
-`finish` and a `finishFailed` with refused fields carry values that all rules judged together. When all checks of a submit have answered, the form compares
-the value that each field was checked with with the model. If one differs, it checks every field of the submit again, with the values of now, and
-emits nothing yet. It does not matter who wrote the value: the person who types on, the page, an async `submit` handler, a rule that writes another field,
-or a rule that corrects its own (`model.name = value.trim()`), also after an `await`. What a consumer notices:
+`finish` and a `finishFailed` with refused fields carry values that all rules judged together. A round notes the values of all fields of the form
+and starts their rules. When all have answered and a value differed from the noted one at any time in between, a rule may have read it beside
+older ones, so the form emits nothing yet and starts a new round with the values of now. That is so also when the value is back, and whoever
+wrote it: the person who types on, the page, an async `submit` handler, a rule that writes another field, or a rule that corrects its own
+(`model.name = value.trim()`). What a consumer notices:
 
-- Every rule of the form can run twice or more in one submit, also one that asks a server, and the event comes after the last round. It comes
-  when the person stops typing for as long as the checks take.
-- A rule may write a value when it differs from the one there. A rule that writes a new value each time (a counter, the time) never comes to an end:
-  after 100 such rounds the submit emits `finishFailed` with `outOfDate: true`.
-- Lists, plain objects and dates are compared and copied to their full depth, only for the fields of the submit, once for each round and not for
-  each write. A `File`, a `Map` or an instance of a class is the same as long as it is the same object, and is handed over as it is, with what was changed in it meanwhile.
-- A value that was changed and put back before the checks answered counts as unchanged. A rule that reads another field after an `await` can have read
-  the one in between, so read other fields first.
-- A field that was removed during a submit still has its value in `finish`, unless the submit checked again since. A field added meanwhile is left out.
+- Every rule of the form can run twice or more in one submit, also one that asks a server, and the event comes after the last round.
+- A new round takes the fields that the form has then. A field that appeared during a submit, that has another name, or that became
+  required causes a new round too. A field that is gone is left out: the submit does not wait for its rules, and what they refused does not count.
+  `finish` has every field of the form and no other.
+- The first two extra rounds start at once. From the third on the form first waits until no value has changed for 300 ms, so a person who types on
+  after the submit causes a few rounds and not one for each key. The rounds that such typing causes do not count towards the limit.
+- A submit always ends when its rules answer. After 100 rounds that nobody's typing caused, or when it has waited 60 seconds in all for the values
+  to rest, it emits `finishFailed` with `outOfDate: true`. So a rule may write a value when it differs from the one there, but not a new value each
+  time (a counter, the time), nor change a field for the time of its check in every round (`status = 'checking'`): keep such a state out of the fields.
+- Keep the progress of an upload out of the fields too: a submit waits until the values of its fields rest. What is only in the model is not followed.
+
+What counts as a change:
+
+- Text, numbers, lists, plain objects, dates, a `Map`, a `Set` and objects without a prototype are compared by their content, to the full depth.
+- A value of a date library (an object with `isSame()`, as of `dayjs` and `moment`) is compared by its time and by what `format()` gives.
+- An instance of another class is compared by its class and its own fields, private `#fields` excepted, when the model is reactive. Two instances
+  without fields are different.
+- An instance that Vue does not make reactive (a `File`, one marked with `markRaw`, any instance in a model that is not reactive) is the same as long as
+  it is the same object. What is changed inside it is not seen, and it is handed over as it is.
+- A value that is changed and put back before other code can run is no change.
+
+What the form cannot see:
+
+- A value that a rule reads but that is no field of the form, such as `model.limit` without a form item. When it changes during a submit, the rule does
+  not run again. Give it a form item, with `noStyle` if it has no control, or validate again.
+- In a model that is not reactive, and for a date that is changed in place (`date.setTime()`), a value that is back when all rules have answered.
+- A value that one piece of code changes and another one puts back when both, and a rule that reads it between them, were waiting for the same turn (for example
+  three rules that all go on after the same `await`). For the form this is the same as a value that one piece of code changes and puts back at once.
 
 A rule must always answer, and a page should not call `validate()` in a loop: the submit waits for both, without a time limit. A rule may
-validate another field, and any number of fields may validate the same one. Only a validation that comes back to a field because of that field,
+validate another field, any number of fields may validate the same one, and one rule may validate a field for each row of a list. Only a validation that comes back to a field because of that field,
 again and again, has no end. All that one submit or one `validate()` causes until no check waits any more is one cycle, and the form stops a cycle:
 
-- after a field was validated 100 times while no value changed. For a call that names some fields, ten more for each field it leaves out are allowed (fewer when it names many), because
-  those fields can make it without coming back;
+- after a field was validated 1000 times while no value changed, or 100 times when the calls follow from each other or name many fields (at least 20 times).
+  For each field that a call leaves out, up to ten more are allowed, because those fields can make it without coming back;
 - after 100 calls that rules make inside each other at once and that come back;
-- after 1000 calls of `validate()` in all, or more in the same way when they name few fields of a large form, and after 1000 submits or resets while older checks wait.
+- after 1000 calls of `validate()` in all, or more in the same way when they name few fields of a large form; fewer when a call names more than 50 fields
+  (100 calls from 500 fields on), which is also the limit for calls that bring a new value to a submit that waits; and after 1000 submits or resets while older checks wait.
 
-The submit then emits `finishFailed` with `outOfDate: true`, which a submit has only for a stopped cycle and for the 100 rounds above; every `validate()` that waits rejects with
+The submit then emits `finishFailed` with `outOfDate: true`, which a submit has only for a stopped cycle and for the limits of the rounds above; every `validate()` that waits rejects with
 `outOfDate: true`, and no field stays in the validating state. Until the checks of that cycle have answered, the form is submitted again or the fields that wait are reset, more calls are
-refused in the same way. So a check that never answers can, after about 1000 other calls, have the next ones refused. A development build names the fields in the console.
+refused in the same way. So a check that never answers can, after about 1000 other calls (fewer when they name many fields), have the next ones refused. A development build names the fields in the console.
 
 ### What the form does not do
 
