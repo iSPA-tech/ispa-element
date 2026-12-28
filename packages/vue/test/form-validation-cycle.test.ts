@@ -1,0 +1,372 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import vue from '@vitejs/plugin-vue'
+import path from 'node:path'
+import { build } from 'vite'
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
+import { reactive, ref } from 'vue'
+import { IForm, IFormItem } from '../src/index.ts'
+
+// Rules that call `validate()`. One submit or one `validate()` of the page causes a chain of validations, also across an `await`; the form
+// has to end a chain that would go on for ever, and must leave the ones that end by themselves alone.
+
+type Values = Record<string, any>
+type FormApi = { validate(names?: string[]): Promise<Values>; resetFields(names?: string[]): void }
+type Tools = { form: () => FormApi; model: Values; submit: () => void }
+type Validator = (rule: unknown, value: any) => unknown
+
+// A rule stops by itself after this many runs, far above what the form allows, so that a form without a limit fails and does not hang.
+const STOP = 3000
+const LIMIT = 'validation_limit'
+
+let warn: MockInstance
+beforeEach(() => void (warn = vi.spyOn(console, 'warn').mockImplementation(() => {})))
+const wrappers: Array<{ unmount(): void }> = []
+afterEach(() => {
+  for (const w of wrappers.splice(0)) w.unmount()
+  document.body.innerHTML = ''
+  warn.mockRestore()
+  vi.unstubAllEnvs()
+})
+const settle = async () => {
+  for (let i = 0; i < 3; i++) {
+    await flushPromises()
+    await new Promise((r) => setTimeout(r, 0))
+  }
+}
+const until = async (done: () => boolean) => {
+  for (let i = 0; i < 300 && !done(); i++) await settle()
+}
+
+function setup(initial: Values, validators: (tools: Tools) => Record<string, Validator>) {
+  const model = reactive<Values>({ ...initial })
+  const form = ref<FormApi>()
+  const events: Array<[string, any]> = []
+  const causes: string[] = []
+  const runs: Record<string, number> = {}
+  const submit = () => void document.querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }))
+  const own = validators({ form: () => form.value!, model, submit })
+  const fields = Object.keys(initial).map((name) => {
+    runs[name] = 0
+    const validator = own[name]
+    return { name, rules: validator && [{ validator: (rule: unknown, value: unknown) => (++runs[name]! > STOP ? true : validator(rule, value)) }] }
+  })
+  const w = mount(
+    {
+      components: { IForm, IFormItem },
+      setup: () => ({
+        model, form, fields,
+        ended: ({ cause }: { cause: string }) => causes.push(cause),
+        log: (name: string, payload: unknown) => events.push([name, JSON.parse(JSON.stringify(payload))]),
+      }),
+      template: `<IForm ref="form" :model="model" :submit-ended="ended" @finish="log('finish', $event)" @finish-failed="log('finishFailed', $event)">
+        <IFormItem v-for="field in fields" :key="field.name" :label="field.name" :name="field.name" :rules="field.rules"><span /></IFormItem>
+      </IForm>`,
+    },
+    { attachTo: document.body },
+  )
+  wrappers.push(w)
+  const total = () => Object.values(runs).reduce((sum, n) => sum + n, 0)
+  return {
+    w, model, events, causes, runs, submit, total,
+    form: () => form.value!,
+    shown: () => [...document.querySelectorAll('.i-form-item')].map((el) => [el.getAttribute('data-status'), el.querySelector('[data-part="help"]')?.textContent ?? '']),
+    busy: () => document.querySelectorAll('[data-status="validating"]').length,
+    /** Waits, and checks that no rule runs any more. */
+    async rests() {
+      await until(() => total() > STOP)
+      const before = total()
+      await settle()
+      expect(total()).toBe(before)
+    },
+  }
+}
+
+type How = 'at once' | 'after an await' | 'awaited, after an await'
+const HOWS: How[] = ['at once', 'after an await', 'awaited, after an await']
+/** A rule that validates these fields (all without names) each time it runs, and passes. */
+const calls = (form: () => FormApi, how: How, names?: string[]): Validator =>
+  how === 'at once'
+    ? () => (form().validate(names).catch(() => {}), true)
+    : async () => {
+        await null
+        const call = form().validate(names).catch(() => {})
+        if (how.startsWith('awaited')) await call
+      }
+
+const LOOPS: Array<[string, (form: () => FormApi, how: How) => Record<string, Validator>]> = [
+  ['two rules that validate the field of each other', (form, how) => ({ a: calls(form, how, ['b']), b: calls(form, how, ['a']) })],
+  ['three rules in a ring', (form, how) => ({ a: calls(form, how, ['b']), b: calls(form, how, ['c']), c: calls(form, how, ['a']) })],
+  ['a rule that validates its own field', (form, how) => ({ a: calls(form, how, ['a']) })],
+  ['a rule that validates the whole form', (form, how) => ({ a: calls(form, how), b: () => true })],
+  ['every rule validates the whole form', (form, how) => ({ a: calls(form, how), b: calls(form, how), c: calls(form, how) })],
+]
+const VALUES = { a: 1, b: 1, c: 1 }
+
+describe.each(LOOPS)('IForm: %s', (_, rules) => {
+  it.each(HOWS)('%s: the submit ends with one finishFailed that is out of date, no finish, nothing busy, and no rule runs on', async (how) => {
+    const f = setup(VALUES, ({ form }) => rules(form, how))
+    f.submit()
+    await until(() => f.events.length > 0 || f.total() > STOP)
+    await f.rests()
+    expect(f.total()).toBeLessThan(STOP)
+    expect(f.events).toEqual([['finishFailed', { values: VALUES, errorFields: [], outOfDate: true }]])
+    expect(f.causes).toEqual([LIMIT])
+    expect(f.busy()).toBe(0)
+  })
+
+  it.each(HOWS)('%s: a validate() of the page is answered, as out of date, and no rule runs on', async (how) => {
+    const f = setup(VALUES, ({ form }) => rules(form, how))
+    let answer: unknown
+    f.form().validate().then((resolved) => (answer = { resolved }), (rejected) => (answer = rejected))
+    await until(() => answer !== undefined || f.total() > STOP)
+    await f.rests()
+    expect(f.total()).toBeLessThan(STOP)
+    expect(answer).toEqual({ values: VALUES, errorFields: [], outOfDate: true })
+    expect(f.events).toEqual([])
+    expect(f.busy()).toBe(0)
+  })
+})
+
+describe('IForm: other chains without an end', () => {
+  it('a rule that submits the form again each time, after an await: one event in the end', async () => {
+    const f = setup(VALUES, ({ submit }) => ({ a: async () => (await null, submit()) }))
+    f.submit()
+    await until(() => f.events.length > 0 || f.total() > STOP)
+    await f.rests()
+    expect(f.total()).toBeLessThan(STOP)
+    expect(f.events).toEqual([['finishFailed', { values: VALUES, errorFields: [], outOfDate: true }]])
+    expect(f.causes.at(-1)).toBe(LIMIT)
+    expect(new Set(f.causes.slice(0, -1))).toEqual(new Set(['superseded']))
+    expect(f.busy()).toBe(0)
+  })
+
+  it('a rule that submits the form again each time, at once: one event', async () => {
+    const f = setup(VALUES, ({ submit }) => ({ a: () => (submit(), true) }))
+    f.submit()
+    await f.rests()
+    expect(f.total()).toBeLessThan(STOP)
+    expect(f.events).toEqual([['finishFailed', { values: VALUES, errorFields: [], outOfDate: true }]])
+  })
+
+  it('two rules that write a new value each time and validate each other, without a submit: the page is answered', async () => {
+    const f = setup(VALUES, ({ form, model }) => ({
+      a: async () => (await null, model.b++, void form().validate(['b']).catch(() => {})),
+      b: async () => (await null, model.a++, void form().validate(['a']).catch(() => {})),
+    }))
+    const call = f.form().validate()
+    await f.rests()
+    expect(f.total()).toBeLessThan(STOP)
+    await expect(call).rejects.toMatchObject({ errorFields: [], outOfDate: true })
+    expect(f.busy()).toBe(0)
+  })
+})
+
+describe('IForm: validation between fields that ends by itself', () => {
+  const differs = (model: Values) => model.password === model.confirm || new Error('Differs')
+  /** Two rules that check each other once: a call that comes from the other rule does not call back. */
+  function pair(how: How, values: Values) {
+    let inner = false
+    return setup(values, ({ form, model }) => {
+      const rule = (other: string): Validator => async () => {
+        const first = !inner
+        if (how !== 'at once') await null
+        if (first && !inner) {
+          inner = true
+          await form().validate([other]).catch(() => {})
+          inner = false
+        }
+        const answer = differs(model)
+        if (answer !== true) throw answer
+      }
+      return { password: rule('confirm'), confirm: rule('password') }
+    })
+  }
+
+  it.each(HOWS)('the rule of confirm validates password once, %s: messages and events as usual', async (how) => {
+    const f = setup({ password: 'x', confirm: 'y' }, ({ form, model }) => ({
+      password: (_, value) => value !== 'weak' || new Error('Too weak'),
+      confirm: async (rule, value) => {
+        await calls(form, how, ['password'])(rule, value)
+        if (value !== model.password) throw new Error('Differs')
+      },
+    }))
+    f.submit()
+    await settle()
+    expect(f.events).toEqual([['finishFailed', { values: { password: 'x', confirm: 'y' }, errorFields: [{ name: ['confirm'], errors: ['Differs'], warnings: [] }], outOfDate: false }]])
+    expect(f.shown()).toEqual([['success', ''], ['error', 'Differs']])
+    Object.assign(f.model, { password: 'weak', confirm: 'weak' })
+    f.submit()
+    await settle()
+    expect(f.shown()).toEqual([['error', 'Too weak'], ['success', '']])
+    Object.assign(f.model, { password: 'z', confirm: 'z' })
+    f.submit()
+    await settle()
+    expect(f.events.at(-1)).toEqual(['finish', { password: 'z', confirm: 'z' }])
+    expect(f.events).toHaveLength(3)
+    expect(f.causes).toEqual([])
+    expect(warn).not.toHaveBeenCalled()
+  })
+
+  it.each(HOWS)('a pair that checks each other once, %s: both show their message, then finish', async (how) => {
+    const f = pair(how, { password: 'x', confirm: 'y' })
+    f.submit()
+    await settle()
+    expect(f.events).toHaveLength(1)
+    expect(f.events[0]).toMatchObject(['finishFailed', { errorFields: [{ name: ['password'], errors: ['Differs'] }, { name: ['confirm'], errors: ['Differs'] }], outOfDate: false }])
+    expect(f.shown()).toEqual([['error', 'Differs'], ['error', 'Differs']])
+    f.model.confirm = 'x'
+    f.submit()
+    await settle()
+    expect(f.events[1]).toEqual(['finish', { password: 'x', confirm: 'x' }])
+    expect(f.shown()).toEqual([['success', ''], ['success', '']])
+    expect(warn).not.toHaveBeenCalled()
+  })
+
+  it('a chain through 40 fields, each validating the next one: finish', async () => {
+    const names = Array.from({ length: 40 }, (_, i) => `f${i}`)
+    for (const how of HOWS) {
+      const f = setup(Object.fromEntries(names.map((name) => [name, 1])), ({ form }) =>
+        Object.fromEntries(names.map((name, i) => [name, names[i + 1] ? calls(form, how, [names[i + 1]!]) : () => true])))
+      f.submit()
+      await until(() => f.events.length > 0)
+      expect(f.events.map(([name]) => name), how).toEqual(['finish'])
+      f.w.unmount()
+      wrappers.length = 0
+      document.body.innerHTML = ''
+    }
+    expect(warn).not.toHaveBeenCalled()
+  })
+
+  it('a page that validates the same values 40 times while a check waits is not a loop', async () => {
+    const answers: Array<() => void> = []
+    const f = setup(VALUES, () => ({ a: () => new Promise<void>((resolve) => answers.push(resolve)) }))
+    f.submit()
+    for (let i = 0; i < 40; i++) f.form().validate(i % 2 ? ['a'] : undefined).catch(() => {})
+    answers.forEach((answer) => answer())
+    await settle()
+    expect(f.events).toEqual([['finish', VALUES]])
+  })
+
+  it('a page that validates 300 times, one after the other: each call starts a new chain', async () => {
+    const f = setup(VALUES, () => ({ a: () => true }))
+    for (let i = 0; i < 300; i++) await expect(f.form().validate()).resolves.toEqual(VALUES)
+  })
+})
+
+describe('IForm: a chain that ended leaves nothing behind', () => {
+  /** Two rules that call each other while `looping`. */
+  const switchable = () => {
+    const state = { looping: true }
+    const f = setup(VALUES, ({ form }) => {
+      const to = (name: string): Validator => async () => (await null, state.looping && void form().validate([name]).catch(() => {}))
+      return { a: to('b'), b: to('a') }
+    })
+    return { ...f, state }
+  }
+
+  it('the next submit after the limit is answered as usual, and has the whole limit again', async () => {
+    const f = switchable()
+    f.submit()
+    await f.rests()
+    const first = f.total()
+    f.submit()
+    await f.rests()
+    expect(f.total()).toBe(2 * first)
+    f.state.looping = false
+    f.submit()
+    await settle()
+    expect(f.events.map(([name]) => name)).toEqual(['finishFailed', 'finishFailed', 'finish'])
+    await expect(f.form().validate()).resolves.toEqual(VALUES)
+  })
+
+  it('the next submit is answered also when a check of the ended chain never answers', async () => {
+    let held = true
+    const f = setup(VALUES, ({ form }) => ({ a: calls(form, 'after an await', ['b']), b: calls(form, 'after an await', ['a']), c: () => (held ? new Promise(() => {}) : true) }))
+    f.submit()
+    await until(() => f.events.length > 0)
+    expect(f.busy()).toBe(0)
+    held = false
+    f.submit()
+    await until(() => f.events.length > 1)
+    expect(f.events.map(([, info]) => info.outOfDate)).toEqual([true, true])
+    expect(f.busy()).toBe(0)
+  })
+
+  it.each(['reset', 'unmount'])('a %s in the middle of the chain: no event, the chain ends, nothing is busy', async (how) => {
+    const f = switchable()
+    f.submit()
+    await Promise.resolve()
+    await until(() => f.total() > 5)
+    if (how === 'reset') f.form().resetFields()
+    else f.w.unmount()
+    await f.rests()
+    expect(f.total()).toBeLessThan(STOP)
+    expect(f.events).toEqual([])
+    expect(f.causes).toEqual(['cancelled'])
+    expect(f.busy()).toBe(0)
+    if (how === 'unmount') return
+    f.state.looping = false
+    f.submit()
+    await settle()
+    expect(f.events).toEqual([['finish', VALUES]])
+  })
+
+  it.each(['a reset', 'a reset of its field', 'an unmount'])('%s answers a validate() of the page whose rule never answers: out of date', async (how) => {
+    const f = setup(VALUES, () => ({ a: () => new Promise(() => {}) }))
+    const call = f.form().validate(['a'])
+    await settle()
+    if (how === 'an unmount') f.w.unmount()
+    else f.form().resetFields(how === 'a reset' ? undefined : ['a'])
+    await expect(Promise.race([call, settle().then(() => 'still waits')])).rejects.toEqual({ values: { a: 1 }, errorFields: [], outOfDate: true })
+  })
+
+  it('a reset of another field leaves the validate() of the page alone', async () => {
+    let answer = () => {}
+    const f = setup(VALUES, () => ({ a: () => new Promise<void>((resolve) => (answer = resolve)) }))
+    const call = f.form().validate(['a'])
+    f.form().resetFields(['b'])
+    answer()
+    await expect(call).resolves.toEqual({ a: 1 })
+  })
+})
+
+describe('IForm: the development message for a chain without an end', () => {
+  const loop = () => setup({ ...VALUES, other: 1 }, ({ form }) => ({ a: calls(form, 'after an await', ['b']), b: calls(form, 'after an await', ['a']), other: () => true }))
+
+  it('names the fields of the cycle, once', async () => {
+    vi.stubEnv('NODE_ENV', 'development')
+    const f = loop()
+    f.submit()
+    await f.rests()
+    expect(warn).toHaveBeenCalledTimes(1)
+    const message = String(warn.mock.calls[0]![0])
+    expect(message).toContain('[ispa-element] IForm')
+    expect(message).toContain('"a", "b"')
+    expect(message).not.toContain('"other"')
+  })
+
+  it.each(['production', 'test'])('says nothing when NODE_ENV is %s', async (mode) => {
+    vi.stubEnv('NODE_ENV', mode)
+    const f = loop()
+    f.submit()
+    await f.rests()
+    expect(f.events).toHaveLength(1)
+    expect(warn).not.toHaveBeenCalled()
+  })
+
+  it.each([['production', false], ['development', true]])('a %s bundle of a page contains it: %s', async (mode, there) => {
+    const result = await build({
+      configFile: false, logLevel: 'silent', mode,
+      plugins: [vue()],
+      define: { 'process.env.NODE_ENV': JSON.stringify(mode) },
+      build: {
+        write: false, minify: false,
+        rollupOptions: { input: path.resolve(import.meta.dirname, '../src/components/i-form.vue'), external: [/^vue/, /^@ispa-tech/], preserveEntrySignatures: 'strict' },
+      },
+    })
+    const { output } = (Array.isArray(result) ? result[0] : result) as { output: Array<{ code?: string }> }
+    const code = output.map((chunk) => chunk.code ?? '').join('')
+    expect(code).toContain('finishFailed')
+    expect(code.includes('console.warn')).toBe(there)
+  })
+})
