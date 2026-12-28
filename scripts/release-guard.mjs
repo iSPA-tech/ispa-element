@@ -7,7 +7,7 @@
  *   node scripts/release-guard.mjs checks --sha <sha>
  *       the checks passed on this commit after it reached v2 or main (examples site, started by hand)
  *   node scripts/release-guard.mjs tag --tag vYYYY.M.N --sha <sha>
- *       the tag names a version that is complete on npm, and its commit passed the checks (Blade mirror)
+ *       the tag names a version that is complete on npm and was built from this commit, which passed the checks (Blade mirror)
  *
  * GITHUB_TOKEN with `actions: read` is used when it is there.
  */
@@ -20,6 +20,8 @@ import {
   INTEGRATION,
   MAIN,
   npmStates,
+  originProblems,
+  pendingChangesets,
   planPublish,
   publicPackages,
   refProblems,
@@ -46,12 +48,14 @@ if (positionals[0] === 'release') {
   // What the checkout answers comes first; the network is asked only about a tree that is in order.
   stopOn([
     ...commitProblems(root, sha),
-    ...(process.env.GITHUB_REF ? refProblems(process.env.GITHUB_REF, version, mode) : []),
+    ...(process.env.GITHUB_REF ? refProblems(process.env.GITHUB_REF, version) : []),
     ...sourceProblems(root, version),
   ])
   const [checks, states, flutter] = await Promise.all([checkProblems(sha), npmStates(names(), version), flutterVersions()])
-  const plan = planPublish({ version, mode, states, flutter })
+  const plan = planPublish({ version, sha, mode, states, flutter })
   stopOn([...checks, ...plan.problems])
+  const later = pendingChangesets(root)
+  if (later.length) console.log(`::warning::${later.length} changesets came after the version commit: ${later.join(', ')}. Their changes go out with ${version}, but its changelog does not name them.`)
   if (flutter.includes(version)) console.log(`Note: pub.dev already has ${version} of the Flutter package.`)
   console.log(`${version} from ${sha} may go out (${mode}). To publish, ${plan.missing.length} of ${states.length}: ${plan.missing.join(', ') || 'none'}`)
 } else if (positionals[0] === 'checks') {
@@ -63,7 +67,8 @@ if (positionals[0] === 'release') {
   stopOn([...commitProblems(root, sha, null), ...sourceProblems(root, version)], refused)
   const [checks, states] = await Promise.all([checkProblems(sha), npmStates(names(), version)])
   const missing = states.filter(({ used }) => !used).map(({ name }) => name)
-  stopOn([...checks, ...(missing.length ? [`npm does not have ${version} of: ${missing.join(', ')}. Finish that release first.`] : [])], refused)
+  const incomplete = missing.length ? [`npm does not have ${version} of: ${missing.join(', ')}. Finish that release first.`] : []
+  stopOn([...checks, ...incomplete, ...originProblems(states, sha)], refused)
   console.log(`${values.tag} is a complete release from ${sha}.`)
 } else {
   console.error('Usage: node scripts/release-guard.mjs release|checks|tag (see the comment at the top of the file)')

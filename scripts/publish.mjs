@@ -8,7 +8,7 @@
  *       publishes those files on dist-tag `latest`, dependencies first, and stops at the first one npm refuses
  *
  * `publish` stops before the first package when npm has any of them under this number. `resume` finishes a release that
- * stopped halfway: it publishes only what is missing, and only when what is there came from the same commit.
+ * stopped halfway: it publishes only what is missing, and only when npm's provenance names the same commit for what is there.
  */
 import { execFileSync, spawnSync } from 'node:child_process'
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -16,6 +16,7 @@ import path from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { parseArgs } from 'node:util'
 import {
+  closingReport,
   commitProblems,
   flutterVersions,
   integrityOf,
@@ -23,7 +24,6 @@ import {
   manifestProblems,
   npmRegistry,
   npmStates,
-  originProblems,
   planPublish,
   publicPackages,
   publishOrder,
@@ -85,11 +85,16 @@ if (positionals[0] === 'pack') {
       .filter(({ file, integrity }) => integrityOf(path.join(dir, file)) !== integrity)
       .map(({ file }) => `${file} is not the file that was packed.`),
   ])
+  // The files come from the job that ran the code of the dependencies, so their names, numbers and pins are read again here.
+  const manifests = release.packages.map(({ file }) => manifestOf(path.join(dir, file)))
+  stopOn([
+    ...manifestProblems(manifests, version),
+    ...manifests.flatMap(({ name }, index) => (name === release.packages[index].name ? [] : [`${release.packages[index].file} contains ${name}.`])),
+  ])
 
   const [states, flutter] = await Promise.all([npmStates(listed, version), flutterVersions()])
-  const plan = planPublish({ version, mode, states, flutter })
+  const plan = planPublish({ version, sha, mode, states, flutter })
   stopOn(plan.problems)
-  stopOn(await originProblems(states, sha, new Map(release.packages.map(({ name, integrity }) => [name, integrity]))))
 
   const queue = release.packages.filter(({ name }) => plan.missing.includes(name))
   console.log(`${version} from ${sha}: ${states.length - queue.length} on npm, ${queue.length} to publish.`)
@@ -100,9 +105,11 @@ if (positionals[0] === 'pack') {
     if (spawnSync('npm', args, { cwd: dir, stdio: 'inherit' }).status !== 0) {
       const left = queue.slice(index).map((entry) => entry.name)
       const text = `npm refused ${name}. Published in this run: ${index}. Not published: ${left.join(', ')}.`
-      const next = `Correct the cause, then start the Release workflow again with version ${version}, sha ${sha} and mode ${
-        states.length - left.length ? 'resume' : 'publish'
-      }. Do not raise the number.`
+      const next =
+        (left.length === states.length
+          ? `npm has nothing of ${version}. Correct the cause, then start the Release workflow again with mode publish: from ${sha}, or from a later commit of v2 that passed the checks.`
+          : `${version} is on npm in part. Correct the cause, then start the Release workflow again with sha ${sha} and mode resume. If the release files of this commit are the cause, the workflow cannot complete it and the owner decides (CONTRIBUTING.md, "When a release cannot be completed").`) +
+        ' Do not raise the number.'
       report(`### ${version} is not complete\n\n${text}\n\n${next}`)
       stopOn([text], next)
     }
@@ -115,7 +122,6 @@ if (positionals[0] === 'pack') {
     open = (await npmStates(open, version)).filter(({ used }) => !used).map(({ name }) => name)
   }
   if (open.length) console.log(`::warning::npm accepted ${version} but does not show it yet for: ${open.join(', ')}. Look again before the tag.`)
-  console.log(`${version} is complete: ${listed.length - open.length} of ${listed.length} packages answer.`)
-  report(`### ${version} is on npm\n\n${listed.length} packages from \`${sha}\`. Next, by hand: the tag, the Flutter package, \`main\`:\n\n` +
-    `\`\`\`sh\ngit tag v${version} ${sha} && git push origin v${version}\n\`\`\``)
+  else console.log(`${version} is complete: ${listed.length} of ${listed.length} packages answer.`)
+  report(closingReport(version, sha, listed, open))
 }

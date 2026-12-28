@@ -79,12 +79,17 @@ export function sourceProblems(root, version) {
   const flutter = existsSync(pubspec) && /^version: (.+)$/m.exec(readFileSync(pubspec, 'utf8'))?.[1].trim()
   if (flutter !== version) problems.push(`The Flutter package has version ${flutter || 'none'}, not ${version}.`)
 
-  const changesets = path.join(root, '.changeset')
-  const pending = existsSync(changesets) ? readdirSync(changesets).filter((file) => file.endsWith('.md') && file !== 'README.md') : []
-  if (pending.length)
-    problems.push(`${pending.length} changesets are pending. A version commit made with scripts/release-calver.mjs leaves none.`)
-  if (existsSync(path.join(changesets, 'pre.json'))) problems.push('Changesets is in pre mode.')
+  if (existsSync(path.join(root, '.changeset/pre.json'))) problems.push('Changesets is in pre mode.')
   return problems
+}
+
+/**
+ * Changesets that came in after the version commit. They do not stop a number that npm has nothing of: their change goes out with it,
+ * and the changelog names it with the next one. The number itself is safe without this list, by the rules above.
+ */
+export function pendingChangesets(root) {
+  const dir = path.join(root, '.changeset')
+  return existsSync(dir) ? readdirSync(dir).filter((file) => file.endsWith('.md') && file !== 'README.md') : []
 }
 
 /** Do the package.json files inside the packed files carry `version`, and their internal dependencies exactly that number? */
@@ -136,9 +141,10 @@ export function commitProblems(root, sha, runSha = process.env.GITHUB_SHA) {
   return problems
 }
 
-export function refProblems(ref, version, mode) {
-  const allowed = ['refs/heads/v2', ...(mode === 'resume' ? [`refs/heads/release/${version}`] : [])]
-  return allowed.includes(ref) ? [] : [`The run was started on ${ref}. A ${mode} run starts on ${allowed.join(' or ')}.`]
+/** `release/<version>` is for a commit of `v2` that is no longer its head. checkProblems still wants its push run on `v2`. */
+export function refProblems(ref, version) {
+  const allowed = ['refs/heads/v2', `refs/heads/release/${version}`]
+  return allowed.includes(ref) ? [] : [`The run was started on ${ref}. A release starts on ${allowed.join(' or ')}.`]
 }
 
 // ---- Reading GitHub and the registries
@@ -190,17 +196,18 @@ export async function checkProblems(sha, sources = [INTEGRATION]) {
   return [`The checks have not passed on ${sha}: ${seen.join('; ')}.`]
 }
 
-/** What npm knows of the version. A version that was withdrawn counts as used: npm never takes its number again. */
+/** What npm knows of the version, and which commit it came from. A withdrawn version counts as used: npm never takes its number again. */
 export async function npmState(name, version) {
   const at = `${npmRegistry().replace(/\/?$/, '/')}${name.replace('/', '%2f')}`
   // The list of versions lags behind a publish by minutes, the address of one version does not.
   const [one, all] = await Promise.all([get(`${at}/${version}`), get(at)])
+  const attestations = (one ?? all?.versions?.[version])?.dist?.attestations?.url
   return {
     name,
+    known: Boolean(all),
     latest: all?.['dist-tags']?.latest,
     used: Boolean(one || all?.versions?.[version] || all?.time?.[version] || all?.time?.unpublished?.versions?.includes(version)),
-    integrity: (one ?? all?.versions?.[version])?.dist?.integrity,
-    attestations: (one ?? all?.versions?.[version])?.dist?.attestations?.url,
+    commit: attestations ? commitOfProvenance(await get(attestations)) : null,
   }
 }
 
@@ -223,21 +230,48 @@ export function newNumberProblems(version, states, flutter) {
   return problems
 }
 
-/** Which packages a run publishes. `publish` wants none of them on npm; only `resume` accepts that some are. */
-export function planPublish({ version, mode, states, flutter }) {
+/** Which published packages did not come from `sha`, by the provenance on npm? */
+export const originProblems = (states, sha) =>
+  states
+    .filter(({ used, commit }) => used && commit !== sha)
+    .map(({ name, commit }) => `${name} on npm ${commit ? `was built from ${commit}` : 'does not prove its commit'}; this run is for ${sha}.`)
+
+/** One sentence on where a release stands of which npm has something, and what can follow. */
+function situation({ version, sha, states }) {
+  const used = states.filter((state) => state.used)
+  const commits = [...new Set(used.map(({ commit }) => commit))]
+  const part = `${version} is on npm for ${used.length} of ${states.length} packages`
+  if (commits.length > 1 || !commits[0]) return `${part}, and they do not all name one commit. The workflow cannot complete it; the owner decides.`
+  if (used.length === states.length) return `${version} is a complete release from ${commits[0]}. Nothing is left to publish.`
+  if (commits[0] === sha) return `${part}: it stopped halfway from this commit. Start it again with mode resume.`
+  return (
+    `${part}: it stopped halfway from ${commits[0]}. Only that commit can complete it, with mode resume, on v2 or on a branch release/${version}. ` +
+    'If its own release files are at fault, the workflow cannot complete it and the owner decides (CONTRIBUTING.md, "When a release cannot be completed").'
+  )
+}
+
+/**
+ * Which packages a run publishes. While npm has nothing of the version, any commit that passes the other checks may take the number, with
+ * mode publish. From the first package on, the release belongs to the commit npm names, and only mode resume adds what is missing.
+ */
+export function planPublish({ version, sha, mode, states, flutter }) {
   if (mode !== 'publish' && mode !== 'resume') return { problems: [`"${mode}" is not a mode; use publish or resume.`], missing: [] }
   const missing = states.filter((state) => !state.used).map(({ name }) => name)
-  if (mode === 'publish') {
-    const problems = newNumberProblems(version, states, flutter)
-    if (missing.length < states.length) problems.push('Only when an earlier run of this same release stopped halfway: start it with mode resume.')
-    return { problems, missing }
-  }
+  const started = missing.length < states.length
   const problems = []
-  if (missing.length === states.length) problems.push(`npm has no package of ${version}, so there is nothing to resume. Use publish.`)
-  const newer = states.filter(({ latest }) => isCalver(latest) && compareCalver(latest, version) > 0)
-  if (newer.length && missing.length)
-    problems.push(`${newer[0].name} is already at ${newer[0].latest}; resuming ${version} would move "latest" backwards.`)
-  // The Flutter package goes out by hand. In a resumed release it may be there already, under the number that belongs to it.
+  if (mode === 'publish') problems.push(...newNumberProblems(version, states, flutter))
+  else if (!started) problems.push(`npm has no package of ${version}, so there is nothing to resume. Use publish.`)
+  else {
+    // The Flutter package goes out by hand. In a resumed release it may be there already, under the number that belongs to it.
+    problems.push(...originProblems(states, sha))
+    const newer = states.find(({ latest }) => isCalver(latest) && compareCalver(latest, version) > 0)
+    if (newer && missing.length) problems.push(`${newer.name} is already at ${newer.latest}; resuming ${version} would move "latest" backwards.`)
+  }
+  if (problems.length && started) problems.push(situation({ version, sha, states }))
+
+  const unknown = states.filter(({ known, used }) => !known && !used).map(({ name }) => name)
+  if (unknown.length)
+    problems.push(`npm does not know ${unknown.join(', ')}. A new package needs its trusted publisher first (scripts/npm-trust.mjs).`)
   return { problems, missing }
 }
 
@@ -254,20 +288,12 @@ export function commitOfProvenance(attestations) {
   return null
 }
 
-/**
- * Did the part of the release that is on npm come from this commit? The provenance decides. A version without one (a registry other
- * than npm) has to be the same packed file.
- */
-export async function originProblems(states, sha, integrities) {
-  const problems = []
-  for (const state of states.filter(({ used }) => used)) {
-    if (!state.attestations && state.integrity && state.integrity === integrities.get(state.name)) continue
-    const commit = state.attestations ? commitOfProvenance(await get(state.attestations)) : null
-    if (commit !== sha)
-      problems.push(`${state.name} on npm ${commit ? `was built from ${commit}` : 'does not prove its commit'}; this run is for ${sha}.`)
-  }
-  return problems
-}
+/** What the summary of the run says after the last package. `open` are those npm accepted but does not show yet. */
+export const closingReport = (version, sha, names, open) =>
+  open.length
+    ? `### npm accepted ${version}\n\nIt does not show ${open.length} of ${names.length} packages yet: ${open.join(', ')}. Look again before the tag.`
+    : `### ${version} is on npm\n\n${names.length} packages from \`${sha}\`. Next, by hand: the tag, the Flutter package, \`main\`:\n\n` +
+      `\`\`\`sh\ngit tag v${version} ${sha} && git push origin v${version}\n\`\`\``
 
 // ---- The command line
 

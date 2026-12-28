@@ -21,7 +21,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { flutterVersions, isCalver, newNumberProblems, npmStates, sourceProblems, stopOn, workspacePackages } from './lib/release.mjs'
+import { flutterVersions, isCalver, newNumberProblems, npmStates, pendingChangesets, sourceProblems, stopOn, workspacePackages } from './lib/release.mjs'
 
 const version = process.argv[2]
 if (!isCalver(version)) {
@@ -99,4 +99,7 @@ writeFileSync(
 )
 console.log(`ispa_element: ${last} -> ${version}`)
 
-stopOn(sourceProblems(root, version), 'The version commit is not complete.')
+stopOn(
+  [...sourceProblems(root, version), ...pendingChangesets(root).map((file) => `${file} is still pending.`)],
+  'The version commit is not complete.',
+)

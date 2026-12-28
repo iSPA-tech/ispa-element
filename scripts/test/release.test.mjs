@@ -1,11 +1,12 @@
-import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { execFile, execFileSync } from 'node:child_process'
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   checkProblems,
+  closingReport,
   commitOfProvenance,
   commitProblems,
   flutterVersions,
@@ -15,8 +16,10 @@ import {
   MAIN,
   manifestProblems,
   newNumberProblems,
+  integrityOf,
   npmState,
-  originProblems,
+  npmStates,
+  pendingChangesets,
   planPublish,
   publishOrder,
   refProblems,
@@ -26,7 +29,7 @@ import {
 const V = '2026.12.21'
 const SHA = 'a'.repeat(40)
 const OTHER = 'b'.repeat(40)
-const state = (name, over = {}) => ({ name, latest: '2026.12.19', used: false, ...over })
+const state = (name, over = {}) => ({ name, known: true, latest: '2026.12.19', used: false, commit: over.used ? SHA : null, ...over })
 
 // Answers per path; what is not listed is a 404.
 let server
@@ -100,13 +103,20 @@ describe('the version commit', () => {
     ['a caret pin', (f) => (f['packages/vue/package.json'].dependencies['@ispa-tech/element-core'] = 'workspace:^'), 'not exact'],
     ['a written range', (f) => (f['packages/vue/package.json'].peerDependencies = { '@ispa-tech/element-core': `^${V}` }), 'not exact'],
     ['an exact pin to another number', (f) => (f['packages/vue/package.json'].dependencies['@ispa-tech/element-core'] = '2026.12.19'), 'not exact'],
-    ['a pending changeset, so no version of release-calver.mjs', (f) => (f['.changeset/new-thing.md'] = 'x'), '1 changesets are pending'],
     ['pre mode', (f) => (f['.changeset/pre.json'] = {}), 'pre mode'],
     ['a changelog without the number', (f) => (f['packages/core/CHANGELOG.md'] = '# core\n'), 'CHANGELOG.md'],
   ])('refuses %s', (_, change, text) => {
     const problems = sourceProblems(tree(change).root, V)
     expect(problems).toHaveLength(1)
     expect(problems[0]).toContain(text)
+  })
+})
+
+describe('a changeset merged after the version commit', () => {
+  it('is named, and does not stop the number that nobody has yet', () => {
+    const { root } = tree((f) => (f['.changeset/new-thing.md'] = 'x'))
+    expect(sourceProblems(root, V)).toEqual([])
+    expect(pendingChangesets(root)).toEqual(['new-thing.md'])
   })
 })
 
@@ -144,13 +154,12 @@ describe('the commit', () => {
     expect(commitProblems(root, sha, sha)[0]).toContain('Tracked files differ')
   })
 
-  it('comes from v2, and for a resumed release also from release/<version>', () => {
-    expect(refProblems('refs/heads/v2', V, 'publish')).toEqual([])
-    expect(refProblems('refs/heads/v2', V, 'resume')).toEqual([])
-    expect(refProblems(`refs/heads/release/${V}`, V, 'resume')).toEqual([])
-    expect(refProblems(`refs/heads/release/${V}`, V, 'publish')).toHaveLength(1)
-    expect(refProblems('refs/heads/release/2026.12.20', V, 'resume')).toHaveLength(1)
-    expect(refProblems('refs/heads/main', V, 'publish')).toHaveLength(1)
+  it('comes from v2, or from release/<version> when v2 has moved on', () => {
+    expect(refProblems('refs/heads/v2', V)).toEqual([])
+    expect(refProblems(`refs/heads/release/${V}`, V)).toEqual([])
+    expect(refProblems('refs/heads/release/2026.12.20', V)).toHaveLength(1)
+    expect(refProblems('refs/heads/main', V)).toHaveLength(1)
+    expect(refProblems('refs/tags/v2', V)).toHaveLength(1)
   })
 })
 
@@ -209,8 +218,8 @@ describe('the registries', () => {
     expect((await npmState('@s/a', '2026.12.19')).used).toBe(true)
     expect((await npmState('@s/a', '2026.12.18')).used).toBe(true)
     // The list is behind, the version itself answers already.
-    answers[`/@s%2fa/${V}`] = { dist: { integrity: 'sha512-x' } }
-    expect(await npmState('@s/a', V)).toMatchObject({ used: true, integrity: 'sha512-x' })
+    answers[`/@s%2fa/${V}`] = { dist: {} }
+    expect(await npmState('@s/a', V)).toMatchObject({ used: true, commit: null })
   })
 
   it('stops when a registry does not answer', async () => {
@@ -246,73 +255,179 @@ describe('the number', () => {
 
 describe('what a run publishes', () => {
   const plan = (mode, used, over = {}) =>
-    planPublish({ version: V, mode, flutter: ['2026.12.20'], states: ['a', 'b', 'c'].map((n) => state(n, { used: used.includes(n), ...over })) })
+    planPublish({ version: V, sha: SHA, mode, flutter: ['2026.12.20'], states: ['a', 'b', 'c'].map((n) => state(n, { used: used.includes(n), ...over })) })
+  const text = (...args) => plan(...args).problems.join('\n')
 
-  it('publish: everything or nothing', () => {
+  it('nothing on npm: publish, from whatever commit passed the checks', () => {
     expect(plan('publish', [])).toEqual({ problems: [], missing: ['a', 'b', 'c'] })
-    expect(plan('publish', ['b']).problems[0]).toContain('1 of 3 packages: b')
-    expect(plan('publish', ['a', 'b', 'c']).problems[0]).toContain('3 of 3')
+    expect(text('resume', [])).toContain('nothing to resume')
   })
 
-  it('resume: only what is missing', () => {
+  it('something on npm: only resume, only from its commit, only what is missing', () => {
+    expect(text('publish', ['b'])).toContain('1 of 3 packages: b')
     expect(plan('resume', ['b'])).toEqual({ problems: [], missing: ['a', 'c'] })
+    expect(text('resume', ['b'], { commit: OTHER })).toContain(`b on npm was built from ${OTHER}`)
+    expect(text('resume', ['b'], { commit: null })).toContain('does not prove its commit')
+  })
+
+  it('everything on npm: nothing to do from its commit, refused from another', () => {
+    expect(text('publish', ['a', 'b', 'c'])).toContain('3 of 3')
     expect(plan('resume', ['a', 'b', 'c'])).toEqual({ problems: [], missing: [] })
-    expect(plan('resume', []).problems[0]).toContain('nothing to resume')
-    expect(plan('resume', ['b'], { latest: '2026.12.22' }).problems[0]).toContain('backwards')
+    expect(plan('resume', ['a', 'b', 'c'], { commit: OTHER }).problems).not.toEqual([])
+  })
+
+  it('a refusal says which situation the release is in', () => {
+    expect(text('publish', ['b'])).toContain(`stopped halfway from this commit. Start it again with mode resume`)
+    for (const mode of ['publish', 'resume']) {
+      expect(text(mode, ['b'], { commit: OTHER })).toContain(`stopped halfway from ${OTHER}. Only that commit can complete it`)
+      expect(text(mode, ['b'], { commit: OTHER })).toContain('the owner decides')
+      expect(text(mode, ['b'], { commit: null })).toContain('do not all name one commit')
+    }
+    expect(text('publish', ['a', 'b', 'c'])).toContain(`complete release from ${SHA}`)
+  })
+
+  it('never moves latest backwards, knows its modes, and refuses a package npm has never seen', () => {
+    expect(text('resume', ['b'], { latest: '2026.12.22' })).toContain('backwards')
     expect(plan('force', []).problems).toHaveLength(1)
+    expect(text('publish', [], { known: false })).toContain('npm does not know a, b, c')
+    expect(text('resume', ['b'], { known: false })).toContain('npm does not know a, c')
   })
 
   it('pub.dev stops a first publish, not a resumed one', () => {
     const states = [state('a', { used: true }), state('b')]
-    expect(planPublish({ version: V, mode: 'resume', states, flutter: [V] }).problems).toEqual([])
-    expect(planPublish({ version: V, mode: 'publish', states: [state('a')], flutter: [V] }).problems).toHaveLength(1)
+    expect(planPublish({ version: V, sha: SHA, mode: 'resume', states, flutter: [V] }).problems).toEqual([])
+    expect(planPublish({ version: V, sha: SHA, mode: 'publish', states: [state('b')], flutter: [V] }).problems).toHaveLength(1)
   })
 })
 
-describe('where the published part of a release came from', () => {
-  // The shape npm answered for @ispa-tech/element-core 2026.12.19 on 2026-12-28.
-  const provenance = (commit, repository = 'iSPA-tech/ispa-element') => ({
+describe('the last word of a run', () => {
+  it('says complete only when every package answers', () => {
+    expect(closingReport(V, SHA, ['a', 'b'], [])).toContain(`git tag v${V} ${SHA}`)
+    const open = closingReport(V, SHA, ['a', 'b'], ['b'])
+    expect(open).toContain('does not show')
+    expect(open).toContain('b')
+    expect(open).not.toMatch(/git tag|is on npm|complete/)
+  })
+})
+
+// The shape npm answered for @ispa-tech/element-core 2026.12.19 on 2026-12-28.
+const provenance = (commit, repository = 'iSPA-tech/ispa-element') => {
+  const resolvedDependencies = [{ uri: `git+https://github.com/${repository}@refs/heads/v2`, digest: { gitCommit: commit } }]
+  const payload = Buffer.from(JSON.stringify({ predicate: { buildDefinition: { resolvedDependencies } } })).toString('base64')
+  return {
     attestations: [
       { predicateType: 'https://github.com/npm/attestation/tree/main/specs/publish/v0.1', bundle: {} },
-      {
-        predicateType: 'https://slsa.dev/provenance/v1',
-        bundle: {
-          dsseEnvelope: {
-            payload: Buffer.from(
-              JSON.stringify({
-                predicate: {
-                  buildDefinition: {
-                    resolvedDependencies: [{ uri: `git+https://github.com/${repository}@refs/heads/v2`, digest: { gitCommit: commit } }],
-                  },
-                },
-              }),
-            ).toString('base64'),
-          },
-        },
-      },
+      { predicateType: 'https://slsa.dev/provenance/v1', bundle: { dsseEnvelope: { payload } } },
     ],
-  })
-  const published = () => [
-    state('a', { used: true, integrity: 'sha512-1', attestations: `${process.env.GITHUB_API_URL}/attestations` }),
-    state('b'),
-  ]
+  }
+}
 
-  it('reads the commit from the provenance', () => {
+/** npm has `version` of the packages, built from `commit`. */
+function onNpm(names, commit, version = V) {
+  for (const name of names) {
+    const at = `/${name.replace('/', '%2f')}`
+    const entry = { dist: { attestations: { url: `${process.env.GITHUB_API_URL}/from/${commit}` } } }
+    answers[at] = { 'dist-tags': { latest: version }, versions: { [version]: entry } }
+    answers[`${at}/${version}`] = entry
+  }
+  answers[`/from/${commit}`] = provenance(commit)
+}
+
+describe('the commit of a published version', () => {
+  it('is read from the provenance', async () => {
     expect(commitOfProvenance(provenance(SHA))).toBe(SHA)
     expect(commitOfProvenance(provenance(SHA, 'someone/else'))).toBe(null)
     expect(commitOfProvenance(null)).toBe(null)
+    onNpm(['@s/a'], OTHER)
+    expect(await npmStates(['@s/a', '@s/b'], V)).toMatchObject([{ used: true, commit: OTHER }, { used: false, known: false, commit: null }])
+  })
+})
+
+// The commands themselves, in a copy of the scripts inside a small repository.
+describe('the commands', () => {
+  const NAMES = ['@ispa-tech/element-core', '@ispa-tech/element-vue']
+  function repository(change) {
+    const made = tree(change)
+    for (const file of ['lib', 'release-guard.mjs', 'publish.mjs'])
+      cpSync(path.resolve(import.meta.dirname, '..', file), path.join(made.root, 'scripts', file), { recursive: true })
+    made.git('add', '.')
+    made.git('commit', '-qm', 'scripts')
+    const command = (script, ...args) =>
+      new Promise((done) =>
+        execFile('node', [path.join(made.root, 'scripts', script), ...args], { env: { ...process.env, GITHUB_REF: 'refs/heads/v2' } }, (error, out, err) =>
+          done({ status: error?.code ?? 0, output: out + err }),
+        ),
+      )
+    return { ...made, command, head: () => made.git('rev-parse', 'HEAD') }
+  }
+  const passed = (sha) => {
+    answers['/repos/o/r/actions/workflows/integrate.yml/runs'] = {
+      workflow_runs: [{ id: 7, head_sha: sha, event: 'push', head_branch: 'v2', path: INTEGRATION.path }],
+    }
+    answers['/repos/o/r/actions/runs/7/jobs'] = { jobs: [{ name: 'verify / verify', head_sha: sha, conclusion: 'success' }] }
+  }
+  beforeEach(() => {
+    answers['/pub/packages/ispa_element'] = { versions: [{ version: '2026.12.20' }] }
+    onNpm(NAMES, OTHER, '2026.12.19')
   })
 
-  it('accepts the same commit, without provenance the same file, and nothing without proof', async () => {
-    answers['/attestations'] = provenance(SHA)
-    expect(await originProblems(published(), SHA, new Map())).toEqual([])
-    answers['/attestations'] = provenance(OTHER)
-    expect((await originProblems(published(), SHA, new Map()))[0]).toContain(`was built from ${OTHER}`)
-    // Another commit stays another commit, also when it packs to the same file.
-    expect(await originProblems(published(), SHA, new Map([['a', 'sha512-1']]))).toHaveLength(1)
-    const bare = [state('a', { used: true, integrity: 'sha512-1' })]
-    expect(await originProblems(bare, SHA, new Map([['a', 'sha512-1']]))).toEqual([])
-    expect(await originProblems(bare, SHA, new Map([['a', 'sha512-2']]))).toHaveLength(1)
-    expect((await originProblems([state('a', { used: true })], SHA, new Map()))[0]).toContain('does not prove')
+  it('tag: takes the commit npm names, and refuses a later one with other Blade code', async () => {
+    const { root, git, command, head } = repository()
+    const released = head()
+    onNpm(NAMES, released)
+    passed(released)
+    expect(await command('release-guard.mjs', 'tag', '--tag', `v${V}`, '--sha', released)).toMatchObject({ status: 0 })
+
+    mkdirSync(path.join(root, 'packages/blade'))
+    writeFileSync(path.join(root, 'packages/blade/button.php'), 'changed')
+    git('add', '.')
+    git('commit', '-qm', 'later')
+    passed(head())
+    const later = await command('release-guard.mjs', 'tag', '--tag', `v${V}`, '--sha', head())
+    expect(later.output).toContain(`was built from ${released}`)
+    expect(later.status).toBe(1)
+  })
+
+  it('release: a later commit with a new changeset may take the number while npm has nothing of it, and only then', async () => {
+    const { root, git, command, head } = repository()
+    const first = head()
+    writeFileSync(path.join(root, '.changeset/later.md'), 'x')
+    git('add', '.')
+    git('commit', '-qm', 'later')
+    passed(head())
+    const release = (mode) => command('release-guard.mjs', 'release', '--version', V, '--sha', head(), '--mode', mode)
+
+    const free = await release('publish')
+    expect(free).toMatchObject({ status: 0 })
+    expect(free.output).toContain('later.md')
+
+    onNpm(NAMES.slice(0, 1), first)
+    for (const mode of ['publish', 'resume']) {
+      const refused = await release(mode)
+      expect(refused.status).toBe(1)
+      expect(refused.output).toContain(`stopped halfway from ${first}`)
+    }
+    git('checkout', '-q', first)
+    passed(first)
+    expect(await release('resume')).toMatchObject({ status: 0 })
+  })
+
+  it('publish: looks into the packed files again', async () => {
+    const { root, command, head } = repository()
+    const dir = path.join(root, 'out')
+    const packages = NAMES.map((name, index) => {
+      const from = path.join(root, `pack-${index}`)
+      mkdirSync(path.join(from, 'package'), { recursive: true })
+      const pins = index ? { dependencies: { [NAMES[0]]: `^${V}` } } : {}
+      writeFileSync(path.join(from, 'package/package.json'), JSON.stringify({ name, version: V, ...pins }))
+      mkdirSync(dir, { recursive: true })
+      const file = `${index}.tgz`
+      execFileSync('tar', ['-czf', path.join(dir, file), '-C', from, 'package/package.json'])
+      return { name, file, integrity: integrityOf(path.join(dir, file)) }
+    })
+    writeFileSync(path.join(dir, 'release.json'), JSON.stringify({ version: V, sha: head(), packages }))
+    const { status, output } = await command('publish.mjs', 'publish', '--version', V, '--sha', head(), '--dir', dir)
+    expect(output).toContain('which is not exact')
+    expect(status).toBe(1)
   })
 })
