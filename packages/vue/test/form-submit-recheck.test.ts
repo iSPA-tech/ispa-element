@@ -92,6 +92,9 @@ describe('IForm: a value of the waiting submit changed and a validation runs', (
     await f.answer(0)
     await f.answer(1)
     await expect(call).resolves.toEqual({ zip: '1' })
+    // The country is compared when all have answered; the zip is then checked once more, with every other field.
+    expect(f.events).toEqual([])
+    await f.answer(2)
     expect(f.events).toEqual([refused({ country: 'FR', city: 'Hue', zip: '1' }, ['city', 'Not there'])])
   })
 

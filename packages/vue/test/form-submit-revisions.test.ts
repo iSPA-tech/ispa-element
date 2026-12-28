@@ -150,7 +150,7 @@ describe('IForm: a value that differs from the checked one when every check has 
   })
 
   it('the time of the submit runs out after a value changed: the refusals so far are marked as out of date', async () => {
-    const f = setup({ title: '', slow: 1 }, () => ({ title: (value) => !!value || new Error('Needed'), slow: () => new Promise(() => {}) }), { timeout: 20 })
+    const f = setup({ title: '', slow: 1 }, () => ({ title: (value) => !!value || new Error('Needed'), slow: () => new Promise(() => {}) }), { timeout: 400 })
     f.submit()
     await settle()
     f.model.title = 'typed'
@@ -194,20 +194,21 @@ describe('IForm: what a submit reads of the model', () => {
 
   it('the calls that are refused after a cycle was stopped copy no values', async () => {
     const reads = { n: 0 }
-    let atEvent = -1
+    let last: Values = {}
     const f = setup({ list: rows(5, reads), b: 1, c: 1 }, ({ form }) => {
-      const all = async () => (await sleep(1), void form().validate().catch(() => {}))
+      const all = async () => (await sleep(1), void form().validate().catch((info) => (last = info)))
       return { list: all, b: all, c: all }
     })
     f.submit()
     for (let i = 0; i < 2000 && !f.events.length; i++) await sleep(0)
-    atEvent = reads.n
+    const atEvent = reads.n
     const calls = f.runs.b!
     await sleep(50)
     expect(calls).toBeGreaterThan(50)
     expect(reads.n).toBe(atEvent)
-    // Who reads them still gets the values.
-    await expect(f.form().validate(['b'])).resolves.toEqual({ b: 1 })
+    // Who looks at the values of a refused call still gets them.
+    expect(last).toMatchObject({ values: { b: 1, c: 1 }, errorFields: [], outOfDate: true })
+    expect(last.values.list).toHaveLength(5)
   })
 })
 

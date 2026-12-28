@@ -110,8 +110,11 @@ describe('IForm: validate() of one field while a submit waits', () => {
     expect(checks).toEqual(['list', 'date', 'file', 'one', 'one'])
     f.model.list[1].b = 2
     f.model.date = new Date(1)
+    // The call checks the field it names; the submit compares the others when all have answered.
     await f.form().validate(['one'])
-    expect(checks.slice(5)).toEqual(['list', 'date', 'file', 'one'])
+    expect(checks.slice(5)).toEqual(['one'])
+    await f.answer()
+    expect(checks.slice(6)).toEqual(['list', 'date', 'file', 'one'])
   })
 
   it('a field without rules has its value of the same moment', async () => {
@@ -185,7 +188,8 @@ describe('IForm: a rule that validates another field ends', () => {
       { name: 'other', rules: [{ validator: () => true }] },
     ])
     await f.submit()
-    for (let i = 0; i < 100 && !f.events.length; i++) await settle()
+    // The submit compares the values when all have answered, so the slow field has to answer in each round.
+    for (let i = 0; i < 150 && !f.events.length; i++) await f.answer()
     expect(runs).toBeLessThan(200)
     expect(f.events).toHaveLength(1)
     expect(f.events[0]).toMatchObject(['finishFailed', { errorFields: [], outOfDate: true }])

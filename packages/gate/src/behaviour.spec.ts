@@ -600,6 +600,11 @@ test.describe('vue: a submit that overlaps other validations', () => {
         await expect.poll(async () => (await values(field)).length).toBeGreaterThan(index)
         await page.evaluate(([f, i, e]) => (window as unknown as OverlapWindow).overlap.checks[f].at(i)!.answer(e), [field, index, error] as const)
       },
+      /** Answers the newest check of both slow fields. */
+      async answerNewest(titleError?: string) {
+        await this.answer('title', -1, titleError)
+        await this.answer('note', -1)
+      },
       validate: (names?: string[]) =>
         page.evaluate((list) => {
           const w = window as unknown as OverlapWindow
@@ -684,24 +689,30 @@ test.describe('vue: a submit that overlaps other validations', () => {
       ])
     })
 
-  test('4. a value typed while the submit waits: one finish, with the values that were checked', async ({ page }) => {
+  // The owner decided on 2026-12-28 that `finish` never leaves out a value that changed during the submit: every field is checked again.
+  // Before, the tests under 4, 5, 9 and "checks on every key" expected the values of the first check.
+  test('4. a value typed while the submit waits: it is checked too, then one finish with it', async ({ page }) => {
     const f = await open(page)
     await f.submit()
-    await f.title.fill('unchecked')
+    await f.title.fill('typed')
     await f.answer('title', 0)
     await f.answer('note', 0)
-    expect(await f.values('title')).toEqual(['a'])
-    expect(await f.events()).toEqual([['finish', VALUES]])
-    await expect(f.title).toHaveValue('unchecked')
+    expect(await f.events(), 'the new value has not been answered').toEqual([])
+    await f.answerNewest()
+    expect(await f.values('title')).toEqual(['a', 'typed'])
+    expect(await f.events()).toEqual([['finish', { ...VALUES, title: 'typed' }]])
+    await expect(f.title).toHaveValue('typed')
   })
 
-  test('4. a value typed while the submit waits, refused: finishFailed names the values that were refused', async ({ page }) => {
+  test('4. a value typed while the submit waits: the refusal of the old one is no event, that of the new one is', async ({ page }) => {
     const f = await open(page)
     await f.submit()
-    await f.title.fill('unchecked')
-    await f.answer('title', 0, 'Taken')
+    await f.title.fill('typed')
+    await f.answer('title', 0, 'Old')
     await f.answer('note', 0)
-    expect(await f.events()).toEqual([refused(VALUES, ['title', 'Taken'])])
+    expect(await f.events()).toEqual([])
+    await f.answerNewest('Taken')
+    expect(await f.events()).toEqual([refused({ ...VALUES, title: 'typed' }, ['title', 'Taken'])])
     await f.shows('title', 'Taken')
   })
 
@@ -717,7 +728,7 @@ test.describe('vue: a submit that overlaps other validations', () => {
     await f.shows('note')
   })
 
-  test('5. a field that is emptied and left during a submit: the field shows it, and finish has the values that were checked', async ({ page }) => {
+  test('5. a field that is emptied and left during a submit: the field shows it, and the submit is refused for it', async ({ page }) => {
     const f = await open(page)
     await f.submit()
     await f.title.fill('')
@@ -726,7 +737,9 @@ test.describe('vue: a submit that overlaps other validations', () => {
     await f.shows('title', 'Needed')
     await f.answer('title', 0)
     await f.answer('note', 0)
-    expect(await f.events()).toEqual([['finish', VALUES]])
+    expect(await f.events()).toEqual([])
+    await f.answerNewest()
+    expect(await f.events()).toEqual([refused({ ...VALUES, title: '' }, ['title', 'Needed'])])
     await f.shows('title', 'Needed')
   })
 
@@ -750,7 +763,9 @@ test.describe('vue: a submit that overlaps other validations', () => {
     await f.shows('title', 'Needed')
     await f.answer('title', 0)
     await f.answer('note', 0)
-    expect(await f.events()).toEqual([['finish', VALUES]])
+    expect(await f.events()).toEqual([])
+    await f.answerNewest()
+    expect(await f.events()).toEqual([refused({ ...VALUES, title: '' }, ['title', 'Needed'])])
   })
 
   for (const order of [[0, 1], [1, 0]])
@@ -853,29 +868,35 @@ test.describe('vue: a submit that overlaps other validations', () => {
     expect(await f.outcomes()).toEqual([{ resolved: VALUES }])
   })
 
-  test('9. a page that writes the model while the submit waits: finish has the values that were checked', async ({ page }) => {
+  test('9. a page that writes the model while the submit waits: what it wrote is checked and refused', async ({ page }) => {
     const f = await open(page)
     await f.submit()
     await f.set({ title: '', note: '', memo: 'later' })
     await f.answer('title', 0)
     await f.answer('note', 0)
-    expect([await f.values('title'), await f.values('note')]).toEqual([['a'], ['b']])
-    expect(await f.events()).toEqual([['finish', VALUES]])
+    expect(await f.events()).toEqual([])
+    // Before the refusal: it moves the focus, and the note is then left and checked once more.
+    expect([await f.values('title'), await f.values('note')]).toEqual([['a', ''], ['b', '']])
+    await f.answerNewest()
+    expect(await f.events()).toEqual([refused({ title: '', note: '', memo: 'later' }, ['title', 'Needed'], ['note', 'Needed'])])
   })
 
-  test('9. a value written after one field was validated again: finish has the newest checked value of each field', async ({ page }) => {
+  test('9. a value written after one field was validated again: it is checked too before finish', async ({ page }) => {
     const f = await open(page)
     await f.submit()
     await f.set({ title: 'checked again', note: 'checked with it' })
     // The other field changed too, so the submit checks it again: its old value never stood beside the new title.
     await f.validate(['title'])
-    await f.set({ title: 'never checked' })
+    await f.set({ title: 'written last' })
     for (const i of [0, 1]) await f.answer('title', i)
     await f.answer('note', 0)
     expect(await f.events()).toEqual([])
     await f.answer('note', 1)
-    expect(await f.values('note')).toEqual(['b', 'checked with it'])
-    expect(await f.events()).toEqual([['finish', { ...VALUES, title: 'checked again', note: 'checked with it' }]])
+    expect(await f.events()).toEqual([])
+    await f.answerNewest()
+    expect(await f.values('title')).toEqual(['a', 'checked again', 'written last'])
+    expect(await f.values('note')).toEqual(['b', 'checked with it', 'checked with it'])
+    expect(await f.events()).toEqual([['finish', { ...VALUES, title: 'written last', note: 'checked with it' }]])
   })
 
   /** Answers every check after the first of each field. The note has one more than the title: the focus leaves it for Password. */
@@ -976,17 +997,20 @@ test.describe('vue: a submit that overlaps other validations', () => {
       return { count: events.length, fromSubmit: times.events[0]! - times.checks[0]!, fromLastCheck: times.events[0]! - times.checks.at(-1)!, checks: checks.title.length }
     })
 
-  test('wait: checks on every key do not hold the submit back', async ({ page }, info) => {
+  test('wait: a person who goes on typing holds the submit back until a round of checks finds nothing new', async ({ page }, info) => {
     const f = await open(page, '&split&delay=200')
     await f.submit()
     await f.title.pressSequentially('0123456789012345678901234', { delay: 40 })
-    await page.waitForTimeout(300)
+    await expect.poll(f.events).toHaveLength(1)
     const measured = await wait(page)
     info.annotations.push({ type: 'measured', description: JSON.stringify(measured) })
-    expect(await f.events()).toEqual([['finish', VALUES]])
+    const title = await f.title.inputValue()
+    expect(title).toHaveLength(26)
+    expect(await f.events()).toEqual([['finish', { ...VALUES, title }]])
+    expect((await f.values('title')).at(-1)).toBe(title)
     expect(measured.checks, 'the keys did start checks').toBeGreaterThan(20)
-    expect(measured.fromSubmit).toBeGreaterThanOrEqual(195)
-    expect(measured.fromSubmit, 'the typing took a second').toBeLessThan(600)
+    expect(measured.fromLastCheck).toBeGreaterThanOrEqual(195)
+    expect(measured.fromLastCheck, 'one round after the last key').toBeLessThan(600)
   })
 
   for (const names of [undefined, ['title']])

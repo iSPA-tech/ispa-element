@@ -155,21 +155,24 @@ describe('IForm: other ways a value changes while a submit is checked', () => {
     expect(f.events).toEqual([refused({ password: 'y', confirm: 'x' }, 'confirm', 'Differs')])
   })
 
-  it('a write that comes long before the answer of its rule is not taken for the rule: finish has the values that were judged, never the new one', async () => {
+  it('a write that comes long before the answer of its rule: the new value is judged before finish has it', async () => {
     let answer = () => {}
     const f = setup(reactive<Values>({ city: 'Hue', kind: 1 }), ({ model }) => ({
       city: () => true,
       kind: async () => {
         await null
-        model.city = 'unchecked'
+        model.city = 'Paris'
         await new Promise<void>((resolve) => (answer = resolve))
       },
     }))
     await f.submit()
     answer()
     await settle()
-    expect(f.seen.city).toEqual(['Hue'])
-    expect(f.events).toEqual([['finish', { city: 'Hue', kind: 1 }]])
+    expect(f.events).toEqual([])
+    answer()
+    await settle()
+    expect(f.seen.city).toEqual(['Hue', 'Paris'])
+    expect(f.events).toEqual([['finish', { city: 'Paris', kind: 1 }]])
   })
 
   it('a model that makes a new object at each read is not a change', async () => {
@@ -181,7 +184,7 @@ describe('IForm: other ways a value changes while a submit is checked', () => {
     expect(f.events.map(([name]) => name)).toEqual(['finish'])
   })
 
-  it('a write in the turn before the answer is not taken for the rule, however soon the answer follows', async () => {
+  it('a value typed in the turn before the last answer, however soon the answer follows: it is judged too', async () => {
     let answer = () => {}
     const f = setup(reactive<Values>({ city: 'Hue', kind: 1 }), () => ({ city: () => true, kind: () => new Promise<void>((resolve) => (answer = resolve)) }))
     await f.submit()
@@ -192,11 +195,14 @@ describe('IForm: other ways a value changes while a submit is checked', () => {
     port2.postMessage('answer')
     await new Promise((r) => setTimeout(r, 20))
     port1.close()
-    expect(f.seen.city).toEqual(['Hue'])
-    expect(f.events).toEqual([['finish', { city: 'Hue', kind: 1 }]])
+    expect(f.events).toEqual([])
+    answer()
+    await settle()
+    expect(f.seen.city).toEqual(['Hue', 'typed'])
+    expect(f.events).toEqual([['finish', { city: 'typed', kind: 1 }]])
   })
 
-  it.each(['an answer', 'a reset', 'an unmount'])('after %s nobody follows the writes any more', async (end) => {
+  it.each(['an answer', 'a reset', 'an unmount'])('nobody follows the writes, neither while the submit waits nor after %s', async (end) => {
     let answer = () => {}
     let reads = 0
     let city = 'Hue'
@@ -209,13 +215,17 @@ describe('IForm: other ways a value changes while a submit is checked', () => {
       return reads > before
     }
     await f.submit()
-    expect(followed('typed')).toBe(true)
+    expect(followed('typed')).toBe(false)
     await settle()
-    if (end === 'an answer') answer()
+    if (end === 'an answer') {
+      answer()
+      await settle()
+      answer()
+    }
     else if (end === 'a reset') f.form().resetFields()
     else wrappers.pop()!.unmount()
     await settle()
     expect(followed('later')).toBe(false)
-    expect(f.events).toEqual(end === 'an answer' ? [['finish', { city: 'Hue', kind: 1 }]] : [])
+    expect(f.events).toEqual(end === 'an answer' ? [['finish', { city: 'typed', kind: 1 }]] : [])
   })
 })

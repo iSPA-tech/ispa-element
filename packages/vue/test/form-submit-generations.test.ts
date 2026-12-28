@@ -185,7 +185,7 @@ describe('IForm: a submit while the older one waits', () => {
     expect(f.shown()).toEqual(PASSED)
   })
 
-  it('one that the submit handler starts is the newer one: its values are handed over, once', async () => {
+  it('one that the submit handler starts is the newer one: it answers once, with what the handler wrote last', async () => {
     let nested = false
     const f = setup(({ model, submit }) => {
       if (nested) return
@@ -199,7 +199,10 @@ describe('IForm: a submit while the older one waits', () => {
     expect(f.checks.title.map((check) => check.value)).toEqual(['inner'])
     await f.answer('title', 0)
     await f.answer('note', 0)
-    expect(f.events).toEqual([['finish', { ...VALUES, title: 'inner' }]])
+    expect(f.events).toEqual([])
+    await f.answer('title', 1)
+    await f.answer('note', 1)
+    expect(f.events).toEqual([['finish', { ...VALUES, title: 'outer, later' }]])
   })
 })
 
@@ -236,22 +239,26 @@ describe('IForm: a submit whose checks are slow', () => {
   })
 
   it.each([
-    ['passes', undefined, ['finish', VALUES]],
-    ['is refused', 'Taken', refused(VALUES, ['title', 'Taken'])],
-  ])('a value changed after the check started, which %s: the event has the value that was checked', async (_, error, event) => {
+    ['passes', undefined, ['finish', { ...VALUES, title: 'changed' }]],
+    ['is refused', 'Taken', refused({ ...VALUES, title: 'changed' }, ['title', 'Taken'])],
+  ])('a value changed after the check started, and the new one %s: no event for the old one, whatever its check said', async (_, error, event) => {
     const f = setup()
     f.submit()
     f.model.title = 'changed'
-    await f.answer('title', 0, error)
+    await f.answer('title', 0, error ? undefined : 'Old')
     await f.answer('note', 0)
-    expect(f.checks.title.map((check) => check.value)).toEqual(['a'])
+    expect(f.checks.title.map((check) => check.value)).toEqual(['a', 'changed'])
+    expect(f.events).toEqual([])
+    expect(f.shown()).toEqual(BUSY)
+    await f.answer('title', 1, error)
+    await f.answer('note', 1)
     expect(f.events).toEqual([event])
     expect(f.shown()).toEqual([error ? ['error', error] : ['success', ''], ['success', '']])
   })
 })
 
 describe('IForm: a list that is changed in place while a submit waits', () => {
-  it('every rule sees the list as it was at the submit, and finish hands over that list', async () => {
+  it('every rule of one round sees the same list; the submit then checks the changed one', async () => {
     const model = reactive({ tags: ['a'] })
     const seen: unknown[] = []
     const events: unknown[] = []
@@ -278,8 +285,12 @@ describe('IForm: a list that is changed in place while a submit waits', () => {
     answer()
     await settle()
     expect(seen).toEqual([['a']])
-    expect(events).toEqual([['finish', { tags: ['a'] }]])
-    expect(document.querySelector('.i-form-item')!.getAttribute('data-status')).toBe('success')
+    expect(events).toEqual([])
+    answer()
+    await settle()
+    expect(seen).toEqual([['a'], ['a', 'b']])
+    expect(events).toEqual([['finishFailed', { values: { tags: ['a', 'b'] }, errorFields: [{ name: ['tags'], errors: ['Too many'], warnings: [] }], outOfDate: false }]])
+    expect(document.querySelector('.i-form-item')!.getAttribute('data-status')).toBe('error')
   })
 })
 
