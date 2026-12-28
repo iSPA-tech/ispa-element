@@ -237,7 +237,8 @@ describe('auto-swap="false"', () => {
     made.el.querySelector('input[type="time"]')!.setAttribute('list', 'quick')
     made.start.click()
     ;[...document.querySelectorAll('button')].find((button) => button.textContent === 'Night')!.click()
-    check(made, { sent: OLD, shown: ['22:00', '06:00'], error: REFUSED })
+    check(made, { sent: NONE, shown: ['22:00', '06:00'], error: REFUSED })
+    expect(natives(made).map((native) => native.value)).toEqual(OLD)
   })
 
   it('a reset of the form drops the refused pair', async () => {

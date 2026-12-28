@@ -228,8 +228,9 @@ describe('a time range with the end before the start', () => {
 
   it('with autoSwap false a form sends neither end while the pair is refused, also a pair of the page', async () => {
     const json = JSON.stringify({ range: true, format: 'HH:mm', valueFormat: 'HH:mm', value: ['18:00', '09:00'], allowClear: true, autoSwap: false })
-    const form = await mount(`<form><input name="title" value="t">${pair({}).replace(/x-data='[^']*'/, `x-data='ispaTimePicker(${json})'`)}</form>`)
-    const sent = () => [...new FormData(form as unknown as HTMLFormElement)]
+    await mount(`<form><input name="title" value="t">${pair({}).replace(/x-data='[^']*'/, `x-data='ispaTimePicker(${json})'`)}</form>`)
+    const form = document.querySelector('form')!
+    const sent = () => [...new FormData(form)]
     expect(sent()).toEqual([['title', 't']])
     const end = form.querySelector<HTMLInputElement>('input[data-part="end"]')!
     end.value = '20:00'
