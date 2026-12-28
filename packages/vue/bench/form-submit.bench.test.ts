@@ -6,7 +6,8 @@ import { nextTick, reactive, ref } from 'vue'
 // What one submit of an IForm costs with 10 to 200 fields: the time from the submit to its event, and how many rules ran.
 //   cd packages/vue && npx vitest run --config bench/vite.config.ts
 // FORM_SRC measures another version, for example the source of an older commit unpacked beside `src`:
-//   mkdir old-src && git archive <commit>:./ src | tar -x --strip-components=1 -C old-src && FORM_SRC=old-src npx vitest run --config bench/vite.config.ts
+//   mkdir old-src && (cd ../.. && git archive <commit>:packages/vue src) | tar -x --strip-components=1 -C old-src
+//   FORM_SRC=old-src npx vitest run --config bench/vite.config.ts
 const { IForm, IFormItem } = await import(/* @vite-ignore */ path.resolve(import.meta.dirname, '..', process.env.FORM_SRC ?? 'src', 'index.ts'))
 
 const SIZES = [10, 50, 100, 200]
