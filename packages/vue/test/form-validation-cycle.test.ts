@@ -71,12 +71,13 @@ function setup(initial: Values, validators: (tools: Tools) => Record<string, Val
     form: () => form.value!,
     shown: () => [...document.querySelectorAll('.i-form-item')].map((el) => [el.getAttribute('data-status'), el.querySelector('[data-part="help"]')?.textContent ?? '']),
     busy: () => document.querySelectorAll('[data-status="validating"]').length,
-    /** Waits, and checks that no rule runs any more. */
+    /** Waits until no rule has started for a while. */
     async rests() {
-      await until(() => total() > STOP)
-      const before = total()
-      await settle()
-      expect(total()).toBe(before)
+      let before = -1
+      while (before !== total() && total() <= STOP) {
+        before = total()
+        for (let i = 0; i < 3; i++) await settle()
+      }
     },
   }
 }
@@ -254,11 +255,11 @@ describe('IForm: validation between fields that ends by itself', () => {
 })
 
 describe('IForm: a chain that ended leaves nothing behind', () => {
-  /** Two rules that call each other while `looping`. */
+  /** Two rules that call each other while `looping`, after a turn of the event loop. */
   const switchable = () => {
     const state = { looping: true }
     const f = setup(VALUES, ({ form }) => {
-      const to = (name: string): Validator => async () => (await null, state.looping && void form().validate([name]).catch(() => {}))
+      const to = (name: string): Validator => async () => (await new Promise((r) => setTimeout(r, 0)), state.looping && void form().validate([name]).catch(() => {}))
       return { a: to('b'), b: to('a') }
     })
     return { ...f, state }
@@ -292,19 +293,19 @@ describe('IForm: a chain that ended leaves nothing behind', () => {
     expect(f.busy()).toBe(0)
   })
 
-  it.each(['reset', 'unmount'])('a %s in the middle of the chain: no event, the chain ends, nothing is busy', async (how) => {
+  it.each(['a reset', 'an unmount'])('%s in the middle of the chain: no event, the chain ends, nothing is busy', async (how) => {
     const f = switchable()
     f.submit()
-    await Promise.resolve()
     await until(() => f.total() > 5)
-    if (how === 'reset') f.form().resetFields()
+    expect(f.busy()).toBeGreaterThan(0)
+    if (how === 'a reset') f.form().resetFields()
     else f.w.unmount()
     await f.rests()
     expect(f.total()).toBeLessThan(STOP)
     expect(f.events).toEqual([])
     expect(f.causes).toEqual(['cancelled'])
     expect(f.busy()).toBe(0)
-    if (how === 'unmount') return
+    if (how === 'an unmount') return
     f.state.looping = false
     f.submit()
     await settle()
