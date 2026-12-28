@@ -20,6 +20,10 @@
 - `IToast`: the same message shown again under the same key is read again.
 - `IRadio`, `IRadioGroup`, `ISegmented`, `IChipGroup` and `IListItem`: VoiceOver says which option is chosen.
 
+## 2026.12.19
+
+No change since 2026.12.18.
+
 ## 2026.12.18
 
 No change since 2026.12.17.
