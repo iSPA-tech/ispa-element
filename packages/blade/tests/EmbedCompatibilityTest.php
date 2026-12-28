@@ -94,16 +94,53 @@ class EmbedCompatibilityTest extends TestCase
         $this->assertPrivateFacade($this->render("<x-ispa::embed {$attributes} :youtube-poster=\"false\" />"), $name, $original);
     }
 
+    #[DataProvider('facades')]
+    public function test_opted_in_for_the_site_nothing_of_a_third_party_is_loaded_before_the_press(string $attributes, string $name, string $original): void
+    {
+        config(['ispa-element.embed.youtube_poster' => false]);
+
+        $this->assertPrivateFacade($this->render("<x-ispa::embed {$attributes} />"), $name, $original);
+    }
+
+    public function test_the_site_setting_keeps_the_picture_unless_a_site_changes_it(): void
+    {
+        $this->assertTrue(config('ispa-element.embed.youtube_poster'));
+        $shipped = require __DIR__.'/../config/ispa-element.php';
+        $this->assertTrue($shipped['embed']['youtube_poster']);
+    }
+
+    public function test_the_tag_wins_over_the_site_setting(): void
+    {
+        $picture = 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg';
+        config(['ispa-element.embed.youtube_poster' => false]);
+        foreach (['youtube-poster', ':youtube-poster="true"'] as $switch) {
+            $this->assertStringContainsString($picture, $this->render('<x-ispa::embed '.self::SHORT." {$switch} />"), $switch);
+        }
+
+        config(['ispa-element.embed.youtube_poster' => true]);
+        $this->assertStringNotContainsString('ytimg.com', $this->render('<x-ispa::embed '.self::SHORT.' :youtube-poster="false" />'));
+    }
+
+    /** A value read from the environment arrives as text. */
+    public function test_the_site_setting_reads_the_text_false_as_off(): void
+    {
+        foreach (['false', '0', '', 0] as $off) {
+            config(['ispa-element.embed.youtube_poster' => $off]);
+            $this->assertStringNotContainsString('ytimg.com', $this->render('<x-ispa::embed '.self::SHORT.' />'), var_export($off, true));
+        }
+    }
+
     /** @return array<string, array{string}> */
     public static function optIns(): array
     {
-        return ['on the tag' => ['tag']];
+        return ['on the tag' => ['tag'], 'for the site' => ['site']];
     }
 
     #[DataProvider('optIns')]
     public function test_every_earlier_attribute_still_works_with_the_opt_in(string $where): void
     {
         $switch = $where === 'tag' ? ':youtube-poster="false"' : '';
+        config(['ispa-element.embed.youtube_poster' => $where === 'tag']);
         $embed = fn (string $src, string $attributes) => $this->render("<x-ispa::embed {$src} {$attributes} {$switch} />");
         $part = fn (string $html, string $name) => $this->dom($html)->query("//*[@data-part=\"{$name}\"]")->item(0);
 
