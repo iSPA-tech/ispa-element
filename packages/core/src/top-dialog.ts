@@ -4,7 +4,7 @@
  */
 
 // Where the browser does not know `:modal`, every open dialog counts.
-const knowsModal = () => typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('selector(:modal)')
+export const knowsModal = () => typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('selector(:modal)')
 
 /**
  * Call `fn` at once and after every change with the modal dialog on top (the one opened last), or null when none is open.

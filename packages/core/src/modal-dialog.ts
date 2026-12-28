@@ -1,4 +1,5 @@
 import { keepFocus } from './keep-focus.ts'
+import { knowsModal } from './top-dialog.ts'
 
 type Saved = Array<[name: string, value: string, priority: string]>
 
@@ -77,6 +78,17 @@ export function onDialogEscape(dialog: HTMLDialogElement, close: () => void): ()
     const at = escapeStack.lastIndexOf(dialog)
     if (at !== -1) escapeStack.splice(at, 1)
   }
+}
+
+/**
+ * Whether a modal dialog lies over `layer` (a popover, a dropdown, the panel of a picker) as `event`, an Escape, arrives. The key is then
+ * for the dialog: the layer neither closes nor uses it up. A layer inside the dialog on top is over it, and closes first. The dialog the
+ * key was pressed in counts; pressed on the body, the last one that took Escape does. Framework-free.
+ */
+export function isUnderDialog(layer: Element, event: Event): boolean {
+  const at = event.target instanceof Element ? event.target.closest(knowsModal() ? 'dialog:modal' : 'dialog[open]') : null
+  const over = at ?? escapeStack[escapeStack.length - 1]
+  return !!over && !over.contains(layer)
 }
 
 export type ModalDialogOptions = {

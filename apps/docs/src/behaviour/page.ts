@@ -120,5 +120,19 @@ const pages: Record<string, () => Promise<unknown>> = {
     await import('@ispa-tech/element-html')
     ;(await import('./dialog-stack-html.ts')).default(target)
   },
+  // For packages/gate/src/escape-order.spec.ts: panels, and a dialog that opens over them.
+  async 'vue-escape-order'() {
+    const [{ createApp }, page] = await Promise.all([import('vue'), import('./escape-order.vue')])
+    createApp(page.default).mount(target)
+  },
+  async 'react-escape-order'() {
+    const [{ createElement, StrictMode }, { createRoot }, page] = await Promise.all([import('react'), import('react-dom/client'), import('./escape-order.tsx')])
+    createRoot(target).render(createElement(StrictMode, null, createElement(page.default)))
+  },
+  'svelte-escape-order': () => mountSvelte('./escape-order.svelte'),
+  async 'html-escape-order'() {
+    await import('@ispa-tech/element-html')
+    ;(await import('./escape-order-html.ts')).default(target)
+  },
 }
 await pages[new URLSearchParams(location.search).get('page') ?? '']?.()
