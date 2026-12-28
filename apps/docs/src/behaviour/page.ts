@@ -78,6 +78,11 @@ const pages: Record<string, () => Promise<unknown>> = {
     await customElements.whenDefined('ispa-popconfirm')
     document.documentElement.dataset.ready = ''
   },
+  // A form whose checks answer when the test says so, for a submit that overlaps other validations.
+  async 'vue-overlap'() {
+    const [{ createApp }, page] = await Promise.all([import('vue'), import('./overlap.vue')])
+    createApp(page.default).mount(target)
+  },
   // For packages/gate/src/stacked-modal.spec.ts: modal A opens modal B. `&order=ba` puts B first.
   async 'vue-stacked-modal'() {
     const [{ createApp }, page] = await Promise.all([import('vue'), import('./stacked-modal.vue')])

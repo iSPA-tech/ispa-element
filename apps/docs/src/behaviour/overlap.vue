@@ -1,0 +1,53 @@
+<script setup lang="ts">
+import { IForm, IFormItem, IInput } from '@ispa-tech/element-vue'
+import { reactive, ref } from 'vue'
+
+// Checks that take time, so that a submit, a `validate()` and what the person types overlap. Every check waits until the test answers it
+// (`window.overlap.answer`); with `?delay=150` it answers by itself after that time, and refuses the value "taken".
+// `?split` lets the slow check of the title run on change and its required rule on blur; else all rules run on blur, the default.
+const query = new URLSearchParams(location.search)
+const delay = Number(query.get('delay'))
+const model = reactive({ title: 'a', note: 'b', memo: 'm' })
+const form = ref<InstanceType<typeof IForm>>()
+const shown = ref(true)
+
+type Check = { value: unknown; answer: (error?: string) => void }
+const checks: Record<string, Check[]> = { title: [], note: [] }
+const events: Array<[string, unknown]> = []
+/** When each event came and when each check started, in milliseconds. */
+const times: { events: number[]; checks: number[] } = { events: [], checks: [] }
+const log = (name: string, payload: unknown) => {
+  events.push([name, JSON.parse(JSON.stringify(payload))])
+  times.events.push(performance.now())
+}
+const slow = (field: string) => ({
+  ...(field === 'title' && query.has('split') ? { trigger: 'change' } : {}),
+  validator: (_rule: unknown, value: unknown) =>
+    new Promise<void>((resolve, reject) => {
+      const answer = (error?: string) => (error ? reject(error) : resolve())
+      checks[field]!.push({ value, answer })
+      times.checks.push(performance.now())
+      if (delay) setTimeout(() => answer(value === 'taken' ? 'Taken' : undefined), delay)
+    }),
+})
+const titleRules = [{ required: true, message: 'Needed' }, slow('title')]
+const noteRules = [{ required: true, message: 'Needed' }, slow('note')]
+
+Object.assign(window, {
+  overlap: {
+    model, events, times, checks,
+    form: () => form.value,
+    unmount: () => void (shown.value = false),
+  },
+})
+</script>
+
+<template>
+  <IForm v-if="shown" ref="form" :model="model" layout="vertical" @finish="log('finish', $event)" @finish-failed="log('finishFailed', $event)">
+    <IFormItem label="Title" name="title" :rules="titleRules"><IInput v-model="model.title" /></IFormItem>
+    <IFormItem label="Note" name="note" :rules="noteRules"><IInput v-model="model.note" /></IFormItem>
+    <IFormItem label="Memo" name="memo"><IInput v-model="model.memo" /></IFormItem>
+    <button type="submit">Save</button>
+  </IForm>
+  <button type="button">Elsewhere</button>
+</template>

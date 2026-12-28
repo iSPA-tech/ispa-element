@@ -557,3 +557,306 @@ for (const lang of ['en', 'vi'] as const)
       await page.waitForTimeout(150)
       expect(requests).toBe(1)
     })
+
+// VALIDATE-2: a submit that overlaps other validations. Every check of the page waits for the test, so the order of the answers is exact.
+test.describe('vue: a submit that overlaps other validations', () => {
+  type Values = Record<string, string>
+  type Field = 'title' | 'note'
+  type Overlap = {
+    model: Values
+    events: Array<[string, unknown]>
+    times: { events: number[]; checks: number[] }
+    checks: Record<Field, Array<{ value: string; answer: (error?: string) => void }>>
+    form: () => { validate: (names?: string[]) => Promise<Values>; resetFields: () => void }
+    unmount: () => void
+  }
+  type OverlapWindow = Window & { overlap: Overlap; outcomes: Array<Promise<unknown>>; timer: number }
+  const VALUES = { title: 'a', note: 'b', memo: 'm' }
+  const refused = (values: Values, ...fields: Array<[Field, string]>) =>
+    ['finishFailed', { values, errorFields: fields.map(([name, error]) => ({ name: [name], errors: [error], warnings: [] })), outOfDate: false }]
+
+  async function open(page: Page, query = '') {
+    const complaints: string[] = []
+    page.on('console', (message) => void (['error', 'warning'].includes(message.type()) && complaints.push(message.text())))
+    await page.goto(`/behaviour.html?page=vue-overlap${query}`)
+    const box = (label: string) => page.getByRole('textbox', { name: label })
+    await expect(box('Title')).toBeVisible()
+    await page.evaluate(() => void ((window as unknown as OverlapWindow).outcomes = []))
+    const events = async () => {
+      // Longer than a chain of promises and a render take, so that one too many is seen.
+      await page.waitForTimeout(50)
+      return page.evaluate(() => (window as unknown as OverlapWindow).overlap.events)
+    }
+    const values = (field: Field) => page.evaluate((f) => (window as unknown as OverlapWindow).overlap.checks[f].map((check) => check.value), field)
+    return {
+      complaints, events, values,
+      title: box('Title'),
+      note: box('Note'),
+      memo: box('Memo'),
+      /** Enter in the note: a submit without a blur. */
+      submit: () => box('Note').press('Enter'),
+      /** Answers check number `index` of a field, which has to have started. */
+      async answer(field: Field, index: number, error?: string) {
+        await expect.poll(async () => (await values(field)).length).toBeGreaterThan(index)
+        await page.evaluate(([f, i, e]) => (window as unknown as OverlapWindow).overlap.checks[f].at(i)!.answer(e), [field, index, error] as const)
+      },
+      validate: (names?: string[]) =>
+        page.evaluate((list) => {
+          const w = window as unknown as OverlapWindow
+          w.outcomes.push(w.overlap.form().validate(list).then((resolved) => ({ resolved }), (rejected) => ({ rejected })))
+        }, names),
+      outcomes: () => page.evaluate(async () => JSON.parse(JSON.stringify(await Promise.all((window as unknown as OverlapWindow).outcomes)))),
+      set: (change: Values) => page.evaluate((c) => void Object.assign((window as unknown as OverlapWindow).overlap.model, c), change),
+      async shows(field: Field, message?: string) {
+        const control = box(field === 'title' ? 'Title' : 'Note')
+        if (!message) return expect(control).not.toHaveAttribute('aria-invalid')
+        await expect(control).toHaveAttribute('aria-invalid', 'true')
+        await expect(control).toHaveAccessibleDescription(message)
+      },
+    }
+  }
+
+  test('1. fields that answer at different times: one finish, after the last one', async ({ page }) => {
+    const f = await open(page)
+    await f.submit()
+    await f.answer('note', 0)
+    expect(await f.events(), 'the title has not answered').toEqual([])
+    await f.answer('title', 0)
+    expect(await f.events()).toEqual([['finish', VALUES]])
+    await f.shows('title')
+    await f.shows('note')
+  })
+
+  test('1. fields that answer at different times, both refused: one finishFailed with both, in the order of the form', async ({ page }) => {
+    const f = await open(page)
+    await f.submit()
+    await f.answer('note', 0, 'Bad note')
+    await f.shows('note', 'Bad note')
+    expect(await f.events(), 'the title has not answered').toEqual([])
+    await f.answer('title', 0, 'Bad title')
+    expect(await f.events()).toEqual([refused(VALUES, ['title', 'Bad title'], ['note', 'Bad note'])])
+    await f.shows('title', 'Bad title')
+    await expect(f.title).toBeFocused()
+  })
+
+  test('2. a submit while a validate() waits: one finish, and the older call is out of date', async ({ page }) => {
+    const f = await open(page)
+    await f.validate()
+    await f.submit()
+    for (const field of ['title', 'note'] as const) await f.answer(field, 0)
+    expect(await f.events(), 'only the older run has answered').toEqual([])
+    for (const field of ['title', 'note'] as const) await f.answer(field, 1)
+    expect(await f.events()).toEqual([['finish', VALUES]])
+    expect(await f.outcomes()).toEqual([{ rejected: { values: VALUES, errorFields: [], outOfDate: true } }])
+  })
+
+  test('2. a press on Save while the blur check of the field waits: the submit answers, refused', async ({ page }) => {
+    const f = await open(page)
+    await f.title.fill('taken')
+    await press(page, 'Save')
+    await f.answer('title', 1, 'Taken')
+    await f.answer('note', 0)
+    expect(await f.events()).toEqual([refused({ ...VALUES, title: 'taken' }, ['title', 'Taken'])])
+    // The check of the blur is the older one.
+    await f.answer('title', 0)
+    expect(await f.events()).toHaveLength(1)
+    await f.shows('title', 'Taken')
+  })
+
+  for (const [result, error] of [['passes', undefined], ['is refused', 'Taken']] as const)
+    test(`3. one field is validated again during a submit and ${result}: one event, with the newer result of that field`, async ({ page }) => {
+      const f = await open(page)
+      await f.submit()
+      await f.validate(['title'])
+      // The older check of the title says the opposite.
+      await f.answer('title', 0, error ? undefined : 'Taken')
+      await f.answer('note', 0)
+      expect(await f.events(), 'the newer check has not answered').toEqual([])
+      await f.answer('title', 1, error)
+      expect(await f.events()).toEqual([error ? refused(VALUES, ['title', error]) : ['finish', VALUES]])
+      await f.shows('title', error)
+      await f.shows('note')
+      expect(await f.outcomes()).toEqual([
+        error ? { rejected: { values: { title: 'a' }, errorFields: [{ name: ['title'], errors: [error], warnings: [] }], outOfDate: false } } : { resolved: { title: 'a' } },
+      ])
+    })
+
+  test('4. a value typed while the submit waits: one finish, with the values that were checked', async ({ page }) => {
+    const f = await open(page)
+    await f.submit()
+    await f.title.fill('unchecked')
+    await f.answer('title', 0)
+    await f.answer('note', 0)
+    expect(await f.values('title')).toEqual(['a'])
+    expect(await f.events()).toEqual([['finish', VALUES]])
+    await expect(f.title).toHaveValue('unchecked')
+  })
+
+  test('4. a value typed while the submit waits, refused: finishFailed names the values that were refused', async ({ page }) => {
+    const f = await open(page)
+    await f.submit()
+    await f.title.fill('unchecked')
+    await f.answer('title', 0, 'Taken')
+    await f.answer('note', 0)
+    expect(await f.events()).toEqual([refused(VALUES, ['title', 'Taken'])])
+    await f.shows('title', 'Taken')
+  })
+
+  test('5. a field that is left during a submit is checked once more, and the submit answers once', async ({ page }) => {
+    const f = await open(page)
+    await f.submit()
+    await f.title.focus()
+    await f.answer('title', 0)
+    await f.answer('note', 0)
+    expect(await f.events()).toEqual([['finish', VALUES]])
+    await f.answer('note', 1)
+    expect(await f.events()).toHaveLength(1)
+    await f.shows('note')
+  })
+
+  test('5. a field that is emptied and left during a submit: the field shows it, and finish has the values that were checked', async ({ page }) => {
+    const f = await open(page)
+    await f.submit()
+    await f.title.fill('')
+    await f.memo.focus()
+    await f.answer('title', 1)
+    await f.shows('title', 'Needed')
+    await f.answer('title', 0)
+    await f.answer('note', 0)
+    expect(await f.events()).toEqual([['finish', VALUES]])
+    await f.shows('title', 'Needed')
+  })
+
+  test('5. a blur that runs only some of the rules does not hide what the submit found', async ({ page }) => {
+    const f = await open(page, '&split')
+    await f.submit()
+    await f.title.focus()
+    await f.memo.focus()
+    const checks = (await f.values('title')).length
+    for (let i = 0; i < checks; i++) await f.answer('title', i, 'Taken')
+    await f.answer('note', 0)
+    expect(await f.events()).toEqual([refused(VALUES, ['title', 'Taken'])])
+    await f.shows('title', 'Taken')
+  })
+
+  test('5. a change that runs only some of the rules during a submit: one event, and the field shows every rule', async ({ page }) => {
+    const f = await open(page, '&split')
+    await f.submit()
+    await f.title.fill('')
+    await f.answer('title', 1)
+    await f.shows('title', 'Needed')
+    await f.answer('title', 0)
+    await f.answer('note', 0)
+    expect(await f.events()).toEqual([['finish', VALUES]])
+  })
+
+  for (const order of [[0, 1], [1, 0]])
+    test(`6. two submits, the ${order[0] ? 'second' : 'first'} answers first: one finish with the values of the second`, async ({ page }) => {
+      const f = await open(page)
+      await f.submit()
+      await f.set({ title: 'second' })
+      await f.submit()
+      for (const i of order) for (const field of ['title', 'note'] as const) await f.answer(field, i)
+      expect(await f.values('title')).toEqual(['a', 'second'])
+      expect(await f.events()).toEqual([['finish', { ...VALUES, title: 'second' }]])
+    })
+
+  test('6. two submits, the first would pass and the second is refused: one finishFailed', async ({ page }) => {
+    const f = await open(page)
+    await f.submit()
+    await f.submit()
+    for (const field of ['title', 'note'] as const) await f.answer(field, 0)
+    expect(await f.events()).toEqual([])
+    await f.answer('title', 1, 'Taken')
+    await f.answer('note', 1)
+    expect(await f.events()).toEqual([refused(VALUES, ['title', 'Taken'])])
+    await f.shows('title', 'Taken')
+  })
+
+  for (const error of [undefined, 'Taken'])
+    test(`7. a reset before the answer${error ? ', refused' : ''}: one event with the values that were sent, and the form stays clean`, async ({ page }) => {
+      const f = await open(page)
+      await f.set({ title: 'sent', memo: 'sent too' })
+      await f.submit()
+      await page.evaluate(() => (window as unknown as OverlapWindow).overlap.form().resetFields())
+      await expect(f.title).toHaveValue('a')
+      await f.answer('title', 0, error)
+      await f.answer('note', 0)
+      const sent = { title: 'sent', note: 'b', memo: 'sent too' }
+      expect(await f.events()).toEqual([error ? refused(sent, ['title', error]) : ['finish', sent]])
+      await f.shows('title')
+      await expect(f.memo).toHaveValue('m')
+    })
+
+  for (const error of [undefined, 'Taken'])
+    test(`7. the form is gone before the answer${error ? ', refused' : ''}: no event, no error, the focus stays`, async ({ page }) => {
+      const f = await open(page)
+      await f.submit()
+      await page.evaluate(() => (window as unknown as OverlapWindow).overlap.unmount())
+      await expect(f.title).toHaveCount(0)
+      await button(page, 'Elsewhere').focus()
+      await f.answer('title', 0, error)
+      await f.answer('note', 0)
+      expect(await f.events()).toEqual([])
+      expect(f.complaints).toEqual([])
+      await expect(button(page, 'Elsewhere')).toBeFocused()
+    })
+
+  test('8. an older check that answers after the newer one changes neither the event nor the field', async ({ page }) => {
+    const f = await open(page)
+    await f.submit()
+    await f.validate()
+    await f.answer('title', 1)
+    await f.answer('note', 1)
+    await f.answer('title', 0, 'Taken')
+    await f.answer('note', 0, 'Taken')
+    expect(await f.events()).toEqual([['finish', VALUES]])
+    await f.shows('title')
+    await f.shows('note')
+    expect(await f.outcomes()).toEqual([{ resolved: VALUES }])
+  })
+
+  test('9. a page that writes the model while the submit waits: finish has the values that were checked', async ({ page }) => {
+    const f = await open(page)
+    await f.submit()
+    await f.set({ title: '', note: '', memo: 'later' })
+    await f.answer('title', 0)
+    await f.answer('note', 0)
+    expect([await f.values('title'), await f.values('note')]).toEqual([['a'], ['b']])
+    expect(await f.events()).toEqual([['finish', VALUES]])
+  })
+
+  test('9. a value written after one field was validated again: finish has the newest checked value of each field', async ({ page }) => {
+    const f = await open(page)
+    await f.submit()
+    await f.set({ title: 'checked again', note: 'never checked' })
+    await f.validate(['title'])
+    await f.set({ title: 'never checked' })
+    for (const i of [0, 1]) await f.answer('title', i)
+    await f.answer('note', 0)
+    expect(await f.events()).toEqual([['finish', { ...VALUES, title: 'checked again' }]])
+  })
+
+  test('10. submits, validations, a blur and a change in a row: every submit is answered once', async ({ page }) => {
+    const f = await open(page)
+    await f.submit()
+    await f.validate(['note'])
+    await f.title.focus()
+    await f.title.fill('c')
+    await f.submit()
+    await f.validate()
+    const all = async () => {
+      for (const field of ['note', 'title'] as const) for (let i = (await f.values(field)).length - 1; i >= 0; i--) await f.answer(field, i)
+    }
+    await all()
+    const first = ['finish', { ...VALUES, title: 'c' }]
+    expect(await f.events(), 'the second submit speaks for both').toEqual([first])
+    // The next ones start from a form that has answered.
+    await f.submit()
+    await all()
+    expect(await f.events()).toEqual([first, first])
+    await f.validate()
+    await all()
+    expect(await f.events(), 'validate() without a submit').toEqual([first, first])
+  })
+})
