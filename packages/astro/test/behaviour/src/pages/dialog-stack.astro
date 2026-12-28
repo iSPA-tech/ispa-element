@@ -1,6 +1,6 @@
 ---
-// Three <IModal>: a button of the page opens A, one in A opens B, one in B opens C.
-import { IModal } from '../../../../src/index.ts'
+// Three <IModal>: a button of the page opens A, one in A opens B, one in B opens C. B also holds controls with a panel.
+import { IDatePicker, IModal, IPopover, ISelect, ITimePicker } from '../../../../src/index.ts'
 ---
 <!doctype html>
 <html lang="en">
@@ -12,7 +12,13 @@ import { IModal } from '../../../../src/index.ts'
     <main>
       <section aria-label="Area"><button type="button" commandfor="a" command="show-modal">Open A</button></section>
       <IModal id="a" title="Dialog A"><input aria-label="Name" /> <button type="button" commandfor="b" command="show-modal">Open B</button></IModal>
-      <IModal id="b" title="Dialog B"><input aria-label="Name" /> <button type="button" commandfor="c" command="show-modal">Open C</button></IModal>
+      <IModal id="b" title="Dialog B">
+        <input aria-label="Name" /> <button type="button" commandfor="c" command="show-modal">Open C</button>
+        <IPopover id="panel" trigger="click"><button type="button" popovertarget="panel">Panel</button><button slot="content" type="button">In the panel</button></IPopover>
+        <ISelect aria-label="Colour" options={[{ value: '', label: '' }, { value: 'red', label: 'Red' }, { value: 'blue', label: 'Blue' }]} />
+        <IDatePicker aria-label="Day" />
+        <ITimePicker aria-label="Hour" />
+      </IModal>
       <IModal id="c" title="Dialog C"><input aria-label="Name" /></IModal>
     </main>
     <script>

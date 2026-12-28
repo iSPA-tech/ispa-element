@@ -1,4 +1,6 @@
 import { focusIsLost, handBack, placeOf, type Place } from './hand-back.ts'
+import { invoker, standIns, usePress } from './invoker.ts'
+import { enterStack } from './modal-stack.ts'
 import { focusMain } from './scroll.ts'
 
 // The modal dialogs that are open, the one on top last, with what can take the focus after each one.
@@ -42,27 +44,37 @@ function outwards(opener: Element | null): HTMLElement[] {
 }
 
 /**
- * Remember what has the focus as a modal dialog opens (or `opener`, when the dialog is open already). The returned function hands it
- * back, once, and is called after the dialog has closed.
+ * Call it as a modal dialog opens, or just after. It remembers the control that opens it (`invoker`: what has the focus, or the button that was
+ * pressed when the browser did not focus it), and makes the dialogs under this one `inert` as long as it is on top (`enterStack`). The returned
+ * function undoes both, once, and is called after the dialog has closed.
  *
  * The rule: the focus goes to the nearest of these that takes it: the opener, the trigger of the panel it was in (`ownPanel`), then the same for
  * the dialog under this one. Dialogs may therefore close in any order, also in one update. When none takes it at that moment, it waits
- * beside the opener and moves on to it as soon as it can (`handBack`).
+ * beside the opener and moves on to it as soon as it can (`handBack`). A dialog that closes under another one leaves the focus in the one on top.
  *
- * `onlyIfLost` leaves the focus alone where the browser or the page has put it already. Framework-free.
+ * `onlyIfLost` leaves the focus alone where the browser or the page has put it already, unless that is only what had the focus in place of the
+ * opener: WebKit gives it to something around a button that is pressed with the mouse, and gives it back there. Framework-free.
  */
-export function keepFocus(dialog: HTMLElement, opener: Element | null = document.activeElement): (onlyIfLost?: boolean) => void {
+export function keepFocus(dialog: HTMLElement, opener: Element | null = invoker(dialog)): (onlyIfLost?: boolean) => void {
+  usePress()
   const place = placeOf(outwards(opener))
   // Also for one that is in the list still: it is on top now.
   openers.delete(dialog)
   openers.set(dialog, place)
+  const leave = enterStack(dialog)
   let given = false
   return (onlyIfLost = false) => {
     if (given) return
     given = true
+    const over = leave()
     // A dialog that opened in the same update may be seen only after this one has closed.
     requestAnimationFrame(() => void (openers.get(dialog) === place && openers.delete(dialog)))
-    if (!onlyIfLost || focusIsLost()) handBack(place)
+    if (over instanceof HTMLElement) {
+      if (focusIsLost()) handBack(placeOf([over]))
+      return
+    }
+    const [first] = place.wanted
+    if (!onlyIfLost || focusIsLost() || (first && standIns.get(first) === document.activeElement)) handBack(place)
   }
 }
 

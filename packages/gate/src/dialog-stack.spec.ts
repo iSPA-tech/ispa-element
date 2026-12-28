@@ -211,3 +211,72 @@ for (const adapter of Object.keys(pages)) {
     })
   })
 }
+
+// The tests above open every dialog with the mouse, and a press with the mouse does not give a button the focus in every browser (WebKit does
+// not, as Safari on macOS). Here the buttons are pressed with the keyboard, so in every browser they have the focus as the dialog opens.
+async function openByKey(page: Page, adapter: string, ...names: Name[]) {
+  await open(page, adapter)
+  for (const name of names) {
+    const opener = button(page, `Open ${name.toUpperCase()}`)
+    await opener.focus()
+    await expect(opener).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(dialog(page, name)).toBeVisible()
+    await settle(page)
+    expect(await focused(page)).toBe(`in Dialog ${name.toUpperCase()}`)
+  }
+}
+
+for (const adapter of Object.keys(pages))
+  test.describe(`${adapter}: dialogs opened with the keyboard`, () => {
+    test(`${adapter} by keyboard: B closes under C, and the focus stays in C; then it is on the button in A, then on the button of the page`, async ({ page }) => {
+      await openByKey(page, adapter, 'a', 'b', 'c')
+      await run(page, ['shut', 'b'])
+      expect(await focused(page)).toBe('in Dialog C')
+      await run(page, ['shut', 'c'])
+      expect(await focused(page)).toBe('Open B')
+      await run(page, ['shut', 'a'])
+      expect(await focused(page)).toBe('Open A')
+    })
+
+    for (const order of ORDERS) {
+      // Where the focus is in between is the test above: this one is about its last place, whatever a browser did before.
+      test(`${adapter} by keyboard, closed one by one in the order ${order.join(', ')}: the focus ends on the button of the page`, async ({ page }) => {
+        await openByKey(page, adapter, 'a', 'b', 'c')
+        for (const name of order) await run(page, ['shut', name])
+        expect(await focused(page)).toBe('Open A')
+      })
+
+      test(`${adapter} by keyboard, closed at once in the order ${order.join(', ')}: the focus is on the button of the page`, async ({ page }) => {
+        await openByKey(page, adapter, 'a', 'b', 'c')
+        await run(page, ['shut', ...order])
+        expect(await focused(page)).toBe('Open A')
+      })
+    }
+
+    test(`${adapter} by keyboard: B opened by code with the focus nowhere; A closes, then B: the focus is on the button of the page`, async ({ page }) => {
+      await openByKey(page, adapter, 'a')
+      await blur(page)
+      await run(page, ['show', 'b'])
+      await run(page, ['shut', 'a'])
+      await run(page, ['shut', 'b'])
+      expect(await focused(page)).toBe('Open A')
+    })
+
+    for (const how of ['disabled', 'hidden'] as const)
+      test(`${adapter} by keyboard: the button of the page is ${how} as A and B close, so the focus waits beside it, and is on it when it is back`, async ({ page }) => {
+        await openByKey(page, adapter, 'a', 'b')
+        await take(page, 'Open A', how)
+        await run(page, ['shut', 'a', 'b'])
+        expect(await focused(page)).toBe('Area')
+        await take(page, 'Open A', how, true)
+        expect(await focused(page)).toBe('Open A')
+      })
+
+    test(`${adapter} by keyboard: the button of the page is removed while A is open, so the focus is on what stood around it`, async ({ page }) => {
+      await openByKey(page, adapter, 'a')
+      await take(page, 'Open A', 'removed')
+      await run(page, ['shut', 'a'])
+      expect(await focused(page)).toBe('Area')
+    })
+  })

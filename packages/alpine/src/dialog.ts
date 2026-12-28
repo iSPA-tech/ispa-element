@@ -110,7 +110,11 @@ export function ispaDialog(options: DialogOptions = {}) {
         asked = false
         if (!dialog || !this.isOpen || dialog.hasAttribute('open')) return
         if (!again) this.request(request, null)
-        if (this.isOpen) dialog.showModal()
+        if (!this.isOpen) return
+        dialog.showModal()
+        // It is on top now, also when it lay under another one: Escape is for this one.
+        leaveLayer?.()
+        leaveLayer = openLayer(dialog)
       }
       dialog.addEventListener('close', onNativeClose)
       // Rendered open (the page's no-JS state): the dialog is a plain element; make it a modal one.
