@@ -103,7 +103,8 @@ the modal works.
   as it opens, leaves the focus where it is.
 - Only the modal, drawer, confirm, lightbox or command palette on top can be used. Each one under it has the `inert`
   attribute until it is on top again: Tab, Enter, a press and a screen reader do not reach it. An `inert` that the page
-  has set itself stays as it was. The panels of the dialog on top (a popover, a select, a date or time picker) are drawn
+  has set before the dialog came under another one stays as it was; one that the page sets while the dialog is already
+  under another one is taken away when the dialog is on top again. The panels of the dialog on top (a popover, a select, a date or time picker) are drawn
   inside that dialog and can be used. A `<dialog>` that the page opens without these components is not part of this.
 - The page does not scroll behind the dialog. Nested modals lock the page once and release it when the last one closes.
 - `afterClose` is emitted once the dialog has closed.
