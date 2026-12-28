@@ -7,7 +7,7 @@
  * Docs: https://element.ispa.tech/components/time-range-picker
  */
 import { awaitsOtherEnd, bemClasses, formatDate, parseDate, pickerRecipe, secondOfDay as seconds, timeRangePickerRecipe } from '@ispa-tech/element-core'
-import { forwardRef, useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type Ref } from 'react'
+import { forwardRef, useEffect, useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type Ref } from 'react'
 import { useIspaConfig } from '../config'
 import { cx } from '../cx'
 import { useField, useForwarded } from '../field'
@@ -112,6 +112,11 @@ export const ITimeRangePicker = forwardRef(function ITimeRangePicker({
   /** An end before the start that the page does not want: it stays as entered and is not a value. */
   const refused = (pair: Pair) => !allowOvernight && autoSwap === false && reversed(pair)
   const [swapped, setSwapped] = useState(false)
+  // It is said of the pair in the fields: without a value there is none, also when the page took the value away.
+  const hasPair = committed[0] !== null && committed[1] !== null
+  useEffect(() => {
+    if (!hasPair) setSwapped(false)
+  }, [hasPair])
 
   function setOpen(next: boolean, which: End = activeNow.current) {
     if (next && (allOff || readOnly)) return
@@ -140,6 +145,7 @@ export const ITimeRangePicker = forwardRef(function ITimeRangePicker({
     setTyped(null)
     setEdit(null)
     if (!pair) {
+      setSwapped(false)
       setPending([null, null])
       onChange?.(null)
       return null
