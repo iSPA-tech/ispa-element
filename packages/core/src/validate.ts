@@ -152,11 +152,26 @@ function wrapValidator(rule: FormRule, messages: Messages): RuleItem {
 }
 
 async function runRule(value: unknown, rule: FormRule, messages: Messages, variables: Record<string, string>, label: string | undefined): Promise<string[]> {
-  // `fullField` is the name the built-in messages use.
-  const schema = new Schema({ field: { ...wrapValidator(rule, messages), ...(label ? { fullField: label } : {}) } })
+  // The built-in messages name the field by its key, so the label is the key. A `fullField` on the rule would name it
+  // too, but async-validator then no longer sees a rule that only says `required` and checks the value as a string.
+  // The label is the key async-validator names in its texts. A name every object already has (constructor, toString,
+  // __proto__) cannot be a key of its plain objects, so such a label is named "field" there.
+  const key = label && !(label in {}) ? label : 'field'
+  const item = wrapValidator(rule, messages)
+  // An `asyncValidator` rule is called by async-validator itself. It keeps what it was handed while the key was always
+  // "field": `rule.field` is "field" and `source` is `{ field: value }`.
+  const { asyncValidator } = item
+  if (asyncValidator && key !== 'field') {
+    // On the rule async-validator made, not on a copy: the function may use `this` and may write a message on the rule.
+    item.asyncValidator = (inner, value, callback, _source, options) => {
+      inner.field = 'field'
+      return asyncValidator.call(inner, inner, value, callback, { field: value }, options)
+    }
+  }
+  const schema = new Schema({ [key]: item })
   schema.messages(libraryMessages(messages) as never)
   try {
-    await schema.validate({ field: value }, { suppressWarning: true } as never)
+    await schema.validate({ [key]: value }, { suppressWarning: true } as never)
     return []
   } catch (failure) {
     const errors = (failure as { errors?: Array<{ message?: string | Error }> }).errors
