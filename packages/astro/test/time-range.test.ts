@@ -49,7 +49,7 @@ describe('the markup', () => {
 describe.each([
   ['released', ['06:00', '22:00'], '', ''],
   ['swap', ['06:00', '22:00'], 'Swapped', ''],
-  ['refuse', ['08:00', '17:30'], '', 'The end is before the start'],
+  ['refuse', [], '', 'The end is before the start'],
   ['overnight', ['22:00', '06:00'], 'Next day', ''],
 ])('a pair that passes midnight, %s', (mode, sent, hint, error) => {
   it.each(['Enter', 'Tab'])('typed with %s', (key) => {
@@ -100,7 +100,7 @@ const fresh = (mode: string, [from, to]: Pair) => {
       put(start, pair[0], key, end)
       put(end, pair[1], key, null)
     },
-    expect: (sent: Pair, shown: Pair = sent) => {
+    expect: (sent: Pair | string[], shown: Pair = sent as Pair) => {
       expect([...new window.FormData(form(mode)).getAll('at')]).toEqual(sent)
       expect([start.value, end.value]).toEqual(shown)
     },
@@ -121,7 +121,7 @@ describe.each(MODES)('the rest of the matrix, %s', (mode) => {
     it('one end typed past the old other end, then leaving', () => {
       const made = fresh(mode, OLD)
       made.put(made.start, '19:00', key, null)
-      if (mode === 'refuse') made.expect(OLD, ['19:00', '17:30'])
+      if (mode === 'refuse') made.expect([], ['19:00', '17:30'])
       else made.expect(overnight ? ['19:00', '17:30'] : ['17:30', '19:00'])
     })
     it('both ends typed in order, and both the same time', () => {
@@ -134,7 +134,7 @@ describe.each(MODES)('the rest of the matrix, %s', (mode) => {
     it('a pair that passes midnight typed into an empty pair', () => {
       const made = fresh(mode, EMPTY)
       made.both(['22:00', '06:00'], key)
-      if (mode === 'refuse') made.expect(['22:00', ''], ['22:00', '06:00'])
+      if (mode === 'refuse') made.expect([], ['22:00', '06:00'])
       else made.expect(overnight ? ['22:00', '06:00'] : ['06:00', '22:00'])
     })
     it('text that is no time goes back', () => {
@@ -144,13 +144,13 @@ describe.each(MODES)('the rest of the matrix, %s', (mode) => {
     })
   })
 
-  it('a submit while the typed end waits sends the old pair, and Escape drops it', () => {
+  it('a submit while the typed end waits sends the old pair, or nothing where the shown pair is refused, and Escape drops it', () => {
     const made = fresh(mode, OLD)
     made.start.focus()
     made.start.click()
     made.start.value = '19:00'
     made.press(made.start, 'Enter')
-    made.expect(overnight ? ['19:00', '17:30'] : OLD, ['19:00', '17:30'])
+    made.expect(overnight ? ['19:00', '17:30'] : mode === 'refuse' ? [] : OLD, ['19:00', '17:30'])
     made.press(made.start, 'Escape')
     made.start.blur()
     made.expect(overnight ? ['19:00', '17:30'] : OLD)
