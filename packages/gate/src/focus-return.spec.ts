@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 
 // Where the focus goes when a dialog closes and the control that opened it is gone (a menu item, a button in a panel) or cannot take the
 // focus yet (its area is loading), and that a switch that saves keeps it. Only a real browser refuses the focus there. The pages are apps/docs/src/behaviour/focus-return* and
@@ -226,3 +226,86 @@ test('blade a switch that the server rendered as loading takes the focus, sends 
   expect(await sent(page, 'rendered')).toEqual(['1'])
   await pressAll(page, 'Rendered', 'rendered')
 })
+
+// The tests above press with the mouse, and such a press does not give a button the focus in every browser (WebKit does not, as Safari on
+// macOS): it even takes the focus away from a button that has it. Below, the keyboard presses what the focus has to come back to.
+async function pressKey(page: Page, target: Locator) {
+  await target.focus()
+  await expect(target).toBeFocused()
+  await page.keyboard.press('Enter')
+}
+
+for (const adapter of Object.keys(pages))
+  test.describe(`${adapter}: opened with the keyboard`, () => {
+    test(`${adapter} by keyboard: a button in a popover that closes gives the focus back to the button of the popover`, async ({ page }) => {
+      await open(page, adapter)
+      await pressKey(page, button(page, 'Panel'))
+      await pressKey(page, button(page, 'Close and open'))
+      await closeDialog(page)
+      await expect(button(page, 'Panel')).toBeFocused()
+    })
+
+    test(`${adapter} by keyboard: a button in a popover that nobody closes has the focus again, or the button of the popover has it`, async ({ page }) => {
+      await open(page, adapter)
+      await pressKey(page, button(page, 'Panel'))
+      const inside = button(page, 'Open over it')
+      await pressKey(page, inside)
+      await closeDialog(page)
+      await expect((await inside.isVisible()) ? inside : button(page, 'Panel')).toBeFocused()
+    })
+
+    for (const how of ['spin', 'disabled'] as const)
+      test(`${adapter} by keyboard, ${how}: the focus waits in the area, and is on the button when it is back`, async ({ page }) => {
+        await open(page, adapter, how)
+        await pressKey(page, button(page, 'Inside'))
+        await save(page)
+        expect(await focused(page)).toBe('in the area')
+        await load(page, false)
+        await expect(button(page, 'Inside')).toBeFocused()
+      })
+
+    test(`${adapter} by keyboard, removed: the focus stays in the area, and Tab goes on from there`, async ({ page }) => {
+      await open(page, adapter, 'removed')
+      await pressKey(page, button(page, 'Inside'))
+      await save(page)
+      expect(await focused(page)).toBe('in the area')
+      await load(page, false)
+      await settle(page)
+      expect(await focused(page)).toBe('in the area')
+      await page.keyboard.press('Tab')
+      await expect(button(page, 'Inside')).toBeFocused()
+    })
+  })
+
+for (const [adapter, title] of [['vue', 'Notify'], ['react', 'Notify'], ['blade', 'Notify'], ['blade', 'Rendered']] as const)
+  test(`${adapter} the loading switch "${title}" keeps the focus under the keyboard, and no press of any kind changes it`, async ({ page }) => {
+    await open(page, adapter)
+    const control = page.getByRole('switch', { name: title })
+    await control.focus()
+    // "Notify" starts to load by this press; the server rendered "Rendered" as loading.
+    if (title === 'Notify') await page.keyboard.press('Space')
+    await settle(page)
+    await expect(control).toHaveAttribute('aria-disabled', 'true')
+    const name = title.toLowerCase()
+    const [state, value] = [await control.getAttribute('aria-checked'), await sent(page, name)]
+    expect(state).toBe('true')
+    const same = async (press: string) => {
+      await settle(page)
+      expect(await control.getAttribute('aria-checked'), press).toBe(state)
+      expect(await sent(page, name), press).toEqual(value)
+    }
+    for (const key of ['Space', 'Enter']) {
+      await page.keyboard.press(key)
+      await same(key)
+      await expect(control).toBeFocused()
+    }
+    // Where a press with the mouse leaves the focus is for the browser to say.
+    for (const target of [control, page.locator('label', { hasText: title === 'Notify' ? 'Text' : 'Rendered' })]) {
+      const box = (await target.boundingBox())!
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+      await same('mouse')
+    }
+    // It can take the focus again: it is not a disabled control.
+    await control.focus()
+    await expect(control).toBeFocused()
+  })
