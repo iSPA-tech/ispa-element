@@ -131,6 +131,13 @@ async function validate(triggerName?: string): Promise<RuleResult & { name: type
   return { name, ...result }
 }
 
+/** Ends a check that has not answered: its result is not shown, and the item is not shown as being checked. */
+function cancel() {
+  run++
+  if (state.value === 'validating') state.value = undefined
+}
+onBeforeUnmount(cancel)
+
 function clear() {
   run++
   errors.value = []
@@ -180,6 +187,7 @@ const entry: FormFieldEntry = {
   validate,
   reset,
   clear,
+  cancel,
   path: () => pathText.value,
   errors: () => errors.value,
   label: () => labelText.value,

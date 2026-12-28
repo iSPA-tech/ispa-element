@@ -19,6 +19,8 @@ export type FormFieldEntry = {
   validate: (trigger?: string) => Promise<RuleResult & { name: NameSegment[] }>
   reset: () => void
   clear: () => void
+  /** Ends a check that has not answered: its result is not shown, nor that it runs. */
+  cancel?: () => void
   /** What the item shows as its error now (empty when it passes). Read in a computed, it re-runs when the errors change. */
   errors: () => string[]
   /** The name path joined with `-`. A string, so a page that writes the name as an array literal does not make a reader of it update on every render. */

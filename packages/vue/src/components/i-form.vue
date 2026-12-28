@@ -8,7 +8,7 @@
 <script setup lang="ts">
 import { cloneValue, getValue, nameKey, setValue, toNamePath, type FormRule, type NamePath, type NameSegment } from '@ispa-tech/element-core'
 import { focusTarget, requestReveal } from '@ispa-tech/element-core'
-import { computed, nextTick, normalizeClass, provide, ref, shallowReactive, useAttrs, useId, type PropType } from 'vue'
+import { computed, nextTick, normalizeClass, onBeforeUnmount, provide, ref, shallowReactive, useAttrs, useId, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { FORM, type FormCol, type FormFieldEntry, type FormLayout, type LabelSpacing, type ValidateErrorInfo } from '../form-context'
 
@@ -81,10 +81,12 @@ function getFieldsValue(names?: NamePath[]): Record<string, unknown> {
 type FieldRun = ReturnType<FormFieldEntry['validate']>
 type RunResults = Awaited<FieldRun>[]
 let latest: Promise<RunResults> | undefined
-/** The value a field had when its run started; `run` is missing when it has no rules. */
-type Checked = { name: NameSegment[]; value: unknown; run?: FieldRun }
-// The newest run of each field since the last run of every field.
-let newest = new Map<FormFieldEntry, Checked>()
+/** The value a field had when its run started. `run` is missing when it has no rules; `result` until the run has answered. */
+type Checked = { name: NameSegment[]; value: unknown; run?: FieldRun; result?: Awaited<FieldRun> }
+/** One submit, from its event to its answer. `checked` holds the newest run of each field and is missing until the submit starts its own. */
+type Submit = { checked?: Map<FormFieldEntry, Checked> }
+// The submit that waits for an answer. A newer submit, a reset and an unmount end it; what its runs find later is then ignored.
+let pending: Submit | undefined
 const runsOf = (checked: Iterable<Checked>) => Promise.all([...checked].flatMap(({ run }) => run ?? []))
 
 const failedFields = (results: RunResults) => results.filter((r) => r.errors.length).map(({ name, errors, warnings }) => ({ name, errors, warnings }))
@@ -101,12 +103,8 @@ function validateFields(names?: NamePath[]): Promise<Record<string, unknown>> {
   }))
   const run = runsOf(started.values())
   latest = run
-  newest = names === undefined ? started : new Map([...newest, ...started])
-  const checked = newest
-  runsOf(checked.values()).then(
-    (results) => newest === checked && answerSubmit(failedFields(results)),
-    (error) => newest === checked && refuseSubmit(error),
-  )
+  for (const field of started.values()) field.run?.then((result) => (field.result = result), () => {})
+  if (pending?.checked) followRuns(pending, names === undefined ? started : new Map([...pending.checked, ...started]))
   const result = run.then((results) => {
     const values = getFieldsValue(names)
     const errorFields = failedFields(results)
@@ -118,7 +116,12 @@ function validateFields(names?: NamePath[]): Promise<Record<string, unknown>> {
   return result
 }
 
-const resetFields = (names?: NamePath[]) => pick(names).forEach((field) => field.reset())
+function resetFields(names?: NamePath[]) {
+  const list = pick(names)
+  // The values that the submit checks are gone, so it ends without an event.
+  if (names === undefined || list.length) cancelSubmit()
+  list.forEach((field) => field.reset())
+}
 const clearValidate = (names?: NamePath[]) => pick(names).forEach((field) => field.clear())
 
 const fieldElement = (name?: NamePath) => {
@@ -180,23 +183,43 @@ function goTo(row: { entry: FormFieldEntry; href: string }, event: Event) {
   void nextTick(() => (focusTarget(control) ?? control).focus())
 }
 
-// Experiment (VALIDATE-2), option B: a submit answers once, as soon as the newest run of every field has answered; a
-// newer submit or `validate()` replaces the older runs. It hands over the values that were checked, not what the person
-// or the page wrote since.
-let submitting = false
-function answerSubmit(errorFields: ValidateErrorInfo['errorFields']) {
-  if (!submitting) return
+/** Ends the submit that waits, without an event. A field whose check it still waited for is no longer shown as being checked. */
+function cancelSubmit() {
+  const checked = pending?.checked
+  pending = undefined
+  checked?.forEach(({ run, result }, field) => run && !result && field.cancel?.())
+}
+onBeforeUnmount(cancelSubmit)
+
+/**
+ * The submit answers from these runs, the newest of every field, as soon as all of them have answered; a newer
+ * `validate()` replaces them, and nobody waits for the replaced ones. It hands over the values that were checked, not
+ * what the person or the page wrote since.
+ */
+function followRuns(submit: Submit, checked: Map<FormFieldEntry, Checked>) {
+  submit.checked = checked
+  const current = () => pending === submit && submit.checked === checked
+  runsOf(checked.values()).then(
+    (results) => {
+      if (!current()) return
+      const errorFields = failedFields(results)
+      if (errorFields.length) return refuseSubmit({ values: checkedValues(checked), errorFields, outOfDate: false })
+      pending = undefined
+      failed.value = false
+      emit('finish', checkedValues(checked))
+    },
+    (error) => current() && refuseSubmit(error),
+  )
+}
+
+function checkedValues(checked: Map<FormFieldEntry, Checked>) {
   const values: Record<string, unknown> = {}
-  for (const { name, value } of newest.values()) setValue(values, name, value)
-  if (errorFields.length) return refuseSubmit({ values, errorFields, outOfDate: false })
-  submitting = false
-  failed.value = false
-  emit('finish', values)
+  for (const { name, value } of checked.values()) setValue(values, name, value)
+  return values
 }
 
 function refuseSubmit(info: ValidateErrorInfo) {
-  if (!submitting) return
-  submitting = false
+  pending = undefined
   emit('finishFailed', info)
   failed.value = true
   if (props.errorSummary && info.errorFields?.length) {
@@ -211,9 +234,13 @@ function refuseSubmit(info: ValidateErrorInfo) {
 function onSubmit(event: Event) {
   event.preventDefault()
   event.stopPropagation()
+  cancelSubmit()
+  const submit: Submit = (pending = {})
   emit('submit', event)
-  if (!props.model) return
-  submitting = true
+  // The handler reset the form, or submitted it again.
+  if (pending !== submit) return
+  if (!props.model) return void (pending = undefined)
+  submit.checked = new Map()
   void validateFields()
 }
 
