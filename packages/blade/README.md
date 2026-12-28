@@ -67,6 +67,10 @@ Every element component except `chart` (run `php bin/check-parity.php` to list e
 - A cascader posts its path in two shapes (a string such as `2/22` without JavaScript, `name[]` parts with Alpine): read either with `\IspaTech\Element\Blade\Support::cascaderPath($request->input('area'))`, which returns the array of values (pass `true` as the second argument for `multiple`).
 - Not in Blade: `chart`, and the small chart of the stat tile (`spark`, `spark-slot`), which needs it. Props that take a function in Vue (`rowClassName`, `filterOption`, `disabledDate`, `loadData`, ...) have a Blade form: `cells` closures on `table`, `load-url` on `tree`, `disabled-dates` on the pickers; each component's header comment says which.
 
+## Embeds and the YouTube picture
+
+`<x-ispa::embed>` creates the player only after the visitor presses it. A YouTube embed without a `poster` still loads the picture of the video from `i.ytimg.com` with the page. To ask nothing of Google before the press, see [docs/embed-privacy-migration.md](docs/embed-privacy-migration.md).
+
 ## Language, numbers and icons
 
 Strings follow the application language (`en` and `vi` are included). Publish them to change the wording:
