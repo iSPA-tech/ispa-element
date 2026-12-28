@@ -85,24 +85,33 @@ type RunResults = Awaited<FieldRun>[]
 let latest: Promise<RunResults> | undefined
 /**
  * The value a field had when its run started. `run` is missing when it has no rules; `result` until the run has answered.
- * `model` is what the model held then, also when a rule changed `value` in place; `reruns` counts the runs `rerunChanged` started.
+ * `model` is what the model held then, also when a rule changed `value` in place. `queued`: its round has not come to it yet.
+ * `reruns` counts, in a row, the rounds that this field caused by a new value without being named by the caller.
  */
-type Checked = { name: NameSegment[]; value: unknown; model?: unknown; reruns: number; run?: FieldRun; result?: Awaited<FieldRun> }
-/** One submit, from its event to its answer. `checked` holds the newest run of each field and is missing until the submit starts its own. */
-type Submit = { checked?: Map<FormFieldEntry, Checked>; timer?: ReturnType<typeof setTimeout> }
+type Checked = { name: NameSegment[]; value: unknown; model?: unknown; reruns: number; queued?: boolean; run?: FieldRun; result?: Awaited<FieldRun> }
+/**
+ * One submit, from its event to its answer. `checked` holds the newest run of each field and is missing until the submit starts its own.
+ * `round` marks the newest check of every field, `rechecks` counts those that `recheckAll` started, and `depth` is how many are
+ * starting now, one inside the other.
+ */
+type Submit = { checked?: Map<FormFieldEntry, Checked>; round?: symbol; rechecks: number; depth: number; timer?: ReturnType<typeof setTimeout> }
 // The submit that waits for an answer. A newer submit, a reset and an unmount end it; what its runs find later is then ignored.
 let pending: Submit | undefined
 const runsOf = (checked: Iterable<Checked>) => Promise.all([...checked].flatMap(({ run }) => run ?? []))
 
 const failedFields = (results: RunResults) => results.filter((r) => r.errors.length).map(({ name, errors, warnings }) => ({ name, errors, warnings }))
 
-/** Starts the rules of one field. A submit takes the run as its newest of that field. */
-function startRun(field: FormFieldEntry, submit?: Submit, reruns = 0): Checked {
+/** What the model holds for a field now. A submit hands over what was checked, so its rules get a copy that nobody else changes; `validate()` alone checks the model. */
+function note(field: FormFieldEntry, submit?: Submit, reruns = 0): Checked {
   const name = field.name()
   const value = getValue(props.model, name)
-  // A submit hands over what was checked, so its rules get a copy that nobody else changes; `validate()` alone checks the model.
-  const started: Checked = { name, value: submit ? cloneValue(value) : value, model: submit && cloneValue(value), reruns }
-  // Before the rules start: one of them can reset the form or validate a field itself, and `rerunChanged` must then know this value.
+  return { name, value: submit ? cloneValue(value) : value, model: submit && cloneValue(value), reruns }
+}
+
+/** Starts the rules of one field. A submit takes the run as its newest of that field. */
+function startRun(field: FormFieldEntry, submit?: Submit, reruns = 0): Checked {
+  const started = note(field, submit, reruns)
+  // Before the rules start: one of them can reset the form or validate a field itself, and `recheckAll` must then know this value.
   submit?.checked?.set(field, started)
   if (field.hasRules()) {
     started.run = field.validate(undefined, started.value)
@@ -123,25 +132,44 @@ function sameValue(a: unknown, b: unknown): boolean {
   return keys.length === Object.keys(y).length && keys.every((key) => key in y && sameValue(x[key], y[key]))
 }
 
-// More runs of one field than a person or a page causes while one submit waits.
-const MAX_RERUNS = 100
 /**
- * `validate()` of some fields while a submit waits: the submit also checks the other fields whose value changed since their
- * run started, or it would hand over new values next to old ones that no rule saw together.
- *
- * This ends. A run notes the value of its field before its rules start, so a rule that calls `validate()` finds nothing
- * changed and starts nothing more. Only a rule that also writes a new value each time could go on; MAX_RERUNS ends its submit.
+ * One check of all these fields for the submit; it replaces everything the submit held. A rule that starts at once can end the submit
+ * or cause a newer round, and this one then starts nothing more.
  */
-function rerunChanged(submit: Submit, named: FormFieldEntry[]) {
-  for (const field of [...submit.checked!.keys()]) {
-    const old = submit.checked!.get(field)
-    if (!old || named.includes(field) || sameValue(old.model, getValue(props.model, old.name))) continue
-    // A field that is gone cannot be checked again; `finish` does not hand over its old value.
-    if (![...fields.values()].includes(field)) submit.checked!.delete(field)
-    else if (old.reruns >= MAX_RERUNS) giveUp({ outOfDate: true })
-    else startRun(field, submit, old.reruns + 1)
-    if (pending !== submit) return
+function startRound(submit: Submit, list: FormFieldEntry[], rerunsOf: (field: FormFieldEntry) => number = () => 0) {
+  const round = (submit.round = Symbol())
+  submit.checked = new Map(list.map((field) => [field, { ...note(field, submit, rerunsOf(field)), queued: true }]))
+  submit.depth++
+  for (const field of list) {
+    startRun(field, submit, rerunsOf(field))
+    if (pending !== submit || submit.round !== round) break
   }
+  submit.depth--
+}
+
+// More than a person or a page causes while one submit waits. MAX_RERUNS: rounds in a row that one field causes unnamed, and rounds that
+// rules start inside each other at once, which also fill the stack. MAX_RECHECKS: all rounds, which a page that validates on every key causes too.
+const MAX_RERUNS = 100
+const MAX_RECHECKS = 1000
+/**
+ * `validate()` of some fields while a submit waits: when any value of the submit changed since the submit noted it, the submit checks
+ * all its fields again, or it would hand over values that no rule saw together. True when it did.
+ *
+ * This ends. A round notes every value before its rules start, so a rule that calls `validate()` finds nothing changed and starts
+ * nothing more. Only a rule that writes a new value each time could go on; the limits then end its submit.
+ */
+function recheckAll(submit: Submit, named: FormFieldEntry[]): boolean {
+  const old = submit.checked!
+  const changed = [...old].flatMap(([field, { name, model }]) => (sameValue(model, getValue(props.model, name)) ? [] : field))
+  if (!changed.length) return false
+  const rerunsOf = (field: FormFieldEntry) => (named.includes(field) ? 0 : (old.get(field)?.reruns ?? 0) + (changed.includes(field) ? 1 : 0))
+  if (++submit.rechecks > MAX_RECHECKS || submit.depth > MAX_RERUNS || changed.some((field) => rerunsOf(field) > MAX_RERUNS)) {
+    giveUp({ outOfDate: true })
+    return false
+  }
+  // A field that is gone cannot be checked again; `finish` does not hand over its old value.
+  startRound(submit, pick().filter((field) => old.has(field) || named.includes(field)), rerunsOf)
+  return true
 }
 
 /**
@@ -152,10 +180,20 @@ function validateFields(names?: NamePath[]): Promise<Record<string, unknown>> {
   if (!props.model) return Promise.reject(new Error('i-form: `model` is required to validate'))
   const submit = pending?.checked && pending
   const chosen = pick(names)
-  if (submit && names !== undefined) rerunChanged(submit, chosen)
+  let round = false
+  if (submit && names !== undefined) round = recheckAll(submit, chosen)
   // A check of every field replaces all of the submit, also what it holds of a field that is gone.
-  else if (submit) submit.checked = new Map()
-  const run = runsOf(chosen.map((field) => startRun(field, submit)))
+  else if (submit) {
+    startRound(submit, chosen)
+    round = true
+  }
+  const run = runsOf(
+    chosen.map((field) => {
+      // The caller hears of the fields it named from the runs of the round. A round that ended early may not have come to them.
+      const own = round ? submit!.checked!.get(field) : undefined
+      return own && !own.queued ? own : startRun(field, pending === submit ? submit : undefined)
+    }),
+  )
   latest = run
   if (submit && pending === submit) void followRuns(submit)
   const result = run.then((results) => {
@@ -308,17 +346,14 @@ function onSubmit(event: Event) {
   event.preventDefault()
   event.stopPropagation()
   cancelSubmit()
-  const submit: Submit = (pending = {})
+  const submit: Submit = (pending = { rechecks: 0, depth: 0 })
   emit('submit', event)
   // The handler reset the form, or submitted it again.
   if (pending !== submit) return
   if (!props.model) return void (pending = undefined)
-  submit.checked = new Map()
-  for (const field of pick()) {
-    startRun(field, submit)
-    // A rule reset the form, or submitted it again: this submit has ended and starts nothing more, no clock either.
-    if (pending !== submit) return
-  }
+  startRound(submit, pick())
+  // A rule reset the form, or submitted it again: this submit has ended, and no clock starts.
+  if (pending !== submit) return
   latest = followRuns(submit)
   const limit = props.submitTimeout
   if (limit && limit > 0 && limit <= MAX_DELAY) submit.timer = setTimeout(() => giveUp({ reason: 'timeout' }), limit)

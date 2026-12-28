@@ -95,10 +95,10 @@ In Vue a submit is answered once, when the newest check of every field has answe
 
 What overlaps a submit that waits:
 
-- A `validate()` of every field replaces the checks of the submit. A `validate(names)` replaces those of its fields; the submit then
-  also checks the other fields whose value changed since their check started, and the caller hears only of the fields it named. A field
-  that did not change is not checked again: when a rule reads another field (a password and its confirmation), name both. A blur or a
-  change replaces nothing.
+- A `validate()` of every field replaces the checks of the submit. A `validate(names)` replaces those of its fields, and when
+  any value of the submit has changed since it was checked, the submit checks every field again, also those that did not change: a rule
+  can read another field (a password and its confirmation). The caller hears only of the fields it named. A blur or a change replaces
+  nothing.
 - A newer submit replaces the one that waits. `resetFields()`, also for some fields or in the `submit` handler, and removing the form
   end it. A submit that was replaced or ended emits nothing, and no field stays in the validating state. A `validate()` of the page
   that still runs then answers its caller as usual, but the fields may not show what it finds.
@@ -108,8 +108,9 @@ What overlaps a submit that waits:
 A rule must always answer, and a page should not call `validate()` in a loop: the submit waits for both. In Vue `submitTimeout` limits the
 wait, in milliseconds from the submit, whatever is validated meanwhile; without it there is no limit. When the time is up,
 `finishFailed` comes with `reason: 'timeout'`, and `errorFields` lists what was refused so far, which can be nothing. Any other
-`finishFailed` has no `reason`. A submit has `outOfDate: true` in one case only: a rule that validates another field and also writes
-a new value to its own each time would go on for ever, so the form gives up after about 100 checks of that field.
+`finishFailed` has no `reason`. A submit has `outOfDate: true` in one case only: a rule that validates a field and also writes a new
+value, to its own or to another one, each time would go on for ever, so the form gives up. It does after about 100 such checks in a row, or
+1000 when the new values are in the fields that `validate(names)` names, which a page that validates on every key does too.
 
 ## Error summary
 
