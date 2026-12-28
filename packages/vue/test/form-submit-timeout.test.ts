@@ -26,7 +26,18 @@ function setup(submitTimeout?: number, errorSummary = false) {
   const form = ref<FormApi>()
   const events: unknown[] = []
   const checks: Record<Field, Array<(error?: string) => void>> = { title: [], note: [] }
-  const rules = (field: Field) => [{ validator: () => new Promise<void>((resolve, reject) => checks[field].push((error) => (error ? reject(error) : resolve()))) }]
+  /** What the next check of a field does before it waits for its answer. */
+  const first: Partial<Record<Field, () => void>> = {}
+  const rules = (field: Field) => [
+    {
+      validator: () => {
+        const act = first[field]
+        delete first[field]
+        act?.()
+        return new Promise<void>((resolve, reject) => checks[field].push((error) => (error ? reject(error) : resolve())))
+      },
+    },
+  ]
   const w = mount(
     {
       components: { IForm, IFormItem, IInput },
@@ -45,7 +56,7 @@ function setup(submitTimeout?: number, errorSummary = false) {
   )
   wrappers.push(w)
   return {
-    w, model, events, checks,
+    w, model, events, checks, first,
     form: () => form.value!,
     submit: () => void document.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true })),
     shown: () => [...document.querySelectorAll('.i-form-item')].map((el) => [el.getAttribute('data-status'), el.querySelector('[data-part="help"]')?.textContent ?? '']),
@@ -157,6 +168,36 @@ describe('IForm: submitTimeout', () => {
     expect(vi.getTimerCount()).toBe(0)
     await pass(5000)
     expect(f.events).toEqual([])
+  })
+
+  it('a validator that resets the form at once: that submit leaves no clock behind, checks nothing more, and the next one has its whole time', async () => {
+    const f = setup(1000)
+    f.first.title = () => f.form().resetFields()
+    f.submit()
+    await pass(0)
+    expect(vi.getTimerCount(), 'the submit has ended').toBe(0)
+    expect(f.checks.note, 'the field after it is not checked for a submit that has ended').toHaveLength(0)
+    expect(f.shown()).toEqual([[null, ''], [null, '']])
+    await pass(600)
+    f.submit()
+    await pass(999)
+    expect(f.events).toEqual([])
+    await pass(1)
+    expect(f.events).toEqual([timedOut(VALUES)])
+  })
+
+  it('a validator that submits again at once: one clock, that of the newer submit', async () => {
+    const f = setup(1000)
+    f.first.title = f.submit
+    f.submit()
+    expect(vi.getTimerCount()).toBe(1)
+    // The check of the newer submit waits first; the one of the older submit started it and answers late.
+    await f.answer('title', 0)
+    await f.answer('note', 0)
+    await f.answer('title', 1, 'Old')
+    expect(f.events).toEqual([['finish', VALUES]])
+    expect(f.shown()).toEqual([['success', ''], ['success', '']])
+    expect(vi.getTimerCount()).toBe(0)
   })
 
   it('a submit after the time was up is answered as usual', async () => {
