@@ -874,6 +874,23 @@ test.describe('vue: a submit that overlaps other validations', () => {
     expect(await f.events()).toEqual([['finish', { ...VALUES, title: 'checked again' }]])
   })
 
+  for (const [password, answer] of [['y', 'finish'], ['weak', 'finishFailed']] as const)
+    test(`9. two fields that depend on each other are typed again and one is validated: ${answer} has the pair the rules judged`, async ({ page }) => {
+      const f = await open(page, '&pair')
+      await f.submit()
+      await page.getByRole('textbox', { name: 'Password' }).fill(password)
+      await page.getByRole('textbox', { name: 'Confirm' }).fill(password)
+      await f.validate(['confirm'])
+      await f.answer('title', 0)
+      await f.answer('note', 0)
+      const values = { ...VALUES, password, confirm: password }
+      expect(await f.events()).toEqual([
+        answer === 'finish' ? ['finish', values] : ['finishFailed', { values, errorFields: [{ name: ['password'], errors: ['Too weak'], warnings: [] }], outOfDate: false }],
+      ])
+      expect(await f.outcomes()).toEqual([{ resolved: { confirm: password } }])
+      expect(f.complaints).toEqual([])
+    })
+
   test('10. submits, validations, a blur and a change in a row: every submit is answered once', async ({ page }) => {
     const f = await open(page)
     await f.submit()

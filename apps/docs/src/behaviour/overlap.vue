@@ -5,11 +5,12 @@ import { reactive, ref } from 'vue'
 // Checks that take time, so that a submit, a `validate()` and what the person types overlap. Every check waits until the test answers it
 // (`window.overlap.answer`); with `?delay=150` it answers by itself after that time, and refuses the value "taken".
 // `?split` lets the slow check of the title run on change and its required rule on blur; else all rules run on blur, the default.
-// `?timeout=300` limits how long a submit waits.
+// `?timeout=300` limits how long a submit waits. `?pair` adds a password and its confirmation, whose rule reads the password; both answer at once.
 const query = new URLSearchParams(location.search)
 const delay = Number(query.get('delay'))
 const timeout = Number(query.get('timeout')) || undefined
-const model = reactive({ title: 'a', note: 'b', memo: 'm' })
+const pair = query.has('pair')
+const model = reactive({ title: 'a', note: 'b', memo: 'm', ...(pair ? { password: 'x', confirm: 'x' } : {}) })
 const form = ref<InstanceType<typeof IForm>>()
 const shown = ref(true)
 
@@ -34,6 +35,8 @@ const slow = (field: string) => ({
 })
 const titleRules = [{ required: true, message: 'Needed' }, slow('title')]
 const noteRules = [{ required: true, message: 'Needed' }, slow('note')]
+const confirmRules = [{ validator: (_rule: unknown, value: unknown) => value === model.password || new Error('Differs') }]
+const passwordRules = [{ validator: (_rule: unknown, value: unknown) => value !== 'weak' || new Error('Too weak') }]
 
 Object.assign(window, {
   overlap: {
@@ -49,6 +52,10 @@ Object.assign(window, {
     <IFormItem label="Title" name="title" :rules="titleRules"><IInput v-model="model.title" /></IFormItem>
     <IFormItem label="Note" name="note" :rules="noteRules"><IInput v-model="model.note" /></IFormItem>
     <IFormItem label="Memo" name="memo"><IInput v-model="model.memo" /></IFormItem>
+    <template v-if="pair">
+      <IFormItem label="Password" name="password" :rules="passwordRules"><IInput v-model="model.password" /></IFormItem>
+      <IFormItem label="Confirm" name="confirm" :rules="confirmRules"><IInput v-model="model.confirm" /></IFormItem>
+    </template>
     <button type="submit">Save</button>
   </IForm>
   <button type="button">Elsewhere</button>
