@@ -17,10 +17,10 @@ export type FormFieldEntry = {
   hasRules: () => boolean
   required: () => boolean
   /**
-   * Run the item's rules; no trigger runs them all. Checks `value`, or what the model holds. Updates what the item shows. `around` is
-   * called just before and just after the code of each validator that runs at once.
+   * Run the item's rules; no trigger runs them all. Checks `value`, or what the model holds. Updates what the item shows. `before` is
+   * called just before each validator.
    */
-  validate: (trigger?: string, value?: unknown, around?: () => void) => Promise<RuleResult & { name: NameSegment[] }>
+  validate: (trigger?: string, value?: unknown, before?: () => void) => Promise<RuleResult & { name: NameSegment[] }>
   reset: () => void
   clear: () => void
   /** Ends a check that has not answered: its result is not shown, nor that it runs. */

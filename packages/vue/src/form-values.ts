@@ -23,11 +23,10 @@ function momentOf(value: object): string | undefined {
 }
 
 /**
- * What an object holds. Nothing for one that Vue leaves alone (a `File`, one that is marked raw): its class may keep its state where nobody
+ * What an object holds. Nothing for an instance that Vue leaves alone (a `File`, one that is marked raw): its class may keep its state where nobody
  * can read it, or it is too large to walk through. That is so for every instance in a model that is not reactive.
  */
 function entriesOf(value: object): Array<[unknown, unknown]> | undefined {
-  if ((value as { __v_skip?: boolean }).__v_skip) return undefined
   // Not its other fields, which lead to everything that follows it.
   if (isRef(value)) return [['value', value.value]]
   if (value instanceof Map) return [...value]

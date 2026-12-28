@@ -722,5 +722,7 @@ describe('IForm: other findings of the review', () => {
     f.submit()
     await f.answered(2)
     expect(f.events.map(([name]) => name)).toEqual(['finishFailed', 'finish'])
+    // The check that broke does not wait for ever: these calls would be refused beside one.
+    for (let i = 0; i < 1100; i++) await f.form().validate()
   })
 })

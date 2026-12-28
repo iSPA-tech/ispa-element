@@ -114,7 +114,7 @@ type Checked = { name: NameSegment[]; value: unknown; shape: string; queued?: bo
 /**
  * One submit, from its event to its answer. `checked` holds the newest run of each field and is missing until the submit starts its own;
  * all its values are those that the model held at one moment, the start of the newest `round`, and `values` tells which of them differed
- * since. `stale`: this round cannot answer any more. `again`: how many rounds were needed after the first, but those that somebody who types
+ * since. `stale`: values of its checks differed, and the next round has not begun. `again`: how many rounds were needed after the first, but those that somebody who types
  * caused. `pause`: the timer of the next round. `waited`: how long the submit has waited for the values to rest.
  */
 type Submit = {
@@ -185,7 +185,7 @@ function startRun(field: FormFieldEntry, submit?: Submit, started = note(field, 
     }
     running.push(field)
     try {
-      // A value that a rule writes at once and a later one puts back is there for the rules between them.
+      // Before each of its rules: a value that a rule writes at once and a later one puts back is there for the rules between them.
       started.run = field.validate(undefined, started.value, submit && (() => submit.values?.look()))
     } finally {
       running.pop()
@@ -217,13 +217,13 @@ function followFields(submit: Submit) {
   submit.values.renew(pick())
 }
 
-/** The fields of the form are not those that the round checked: one came or went, or has another name, or needs a value now. */
+/** The fields of the form are not those that the round checked: one came, or has another name, or needs a value now. */
 function fieldsDiffer(checked: Map<FormFieldEntry, Checked>): boolean {
   const now = pick()
   return now.length !== checked.size || now.some((field) => checked.get(field)?.shape !== shapeOf(field))
 }
 
-/** A field of the submit is gone. Its rule may never answer, so the submit waits for the others only, and then checks what is left. */
+/** A field of the submit is gone. Its rule may never answer, so the submit waits for the others only and leaves it out. */
 function fieldLeft(submit: Submit) {
   if (submit.leaving) return
   submit.leaving = true
@@ -234,7 +234,6 @@ function fieldLeft(submit: Submit) {
     const now = new Set(pick())
     const gone = [...submit.checked!.keys()].filter((field) => !now.has(field))
     if (!gone.length) return
-    submit.stale = true
     for (const field of gone) submit.checked!.delete(field)
     void followRuns(submit)
   })
@@ -501,29 +500,26 @@ onBeforeUnmount(() => {
  * `validate()` replaces those of its fields, and nobody waits for the replaced ones.
  *
  * When a value differed since the round began, whoever wrote it, a rule may have read it beside older values, also when it is back. When
- * the fields of the form are others, one was not checked. Neither `finish` nor a refusal would be true then: the submit starts a new round.
+ * a field came or has another name, it was not checked. Neither `finish` nor a refusal would be true then: the submit starts a new round.
  */
 function followRuns(submit: Submit): Promise<RunResults> {
   const checked = (submit.checked = new Map(submit.checked))
   const current = () => pending === submit && submit.checked === checked
   const runs = runsOf(checked.values())
-  runs
-    // A field that comes or goes with a value that was just written does so when Vue has rendered.
-    .then((results) => (current() ? nextTick(() => results) : results))
-    .then(
-      (results) => {
-        // While the submit waits for the values to rest, the next round is certain.
-        if (!current() || submit.pause !== undefined) return
-        const written = submit.values!.changed()
-        if (submit.stale || written.length || fieldsDiffer(checked)) return nextRound(submit, written)
-        const errorFields = failedFields(results)
-        if (errorFields.length) return refuseSubmit({ values: checkedValues(checked), errorFields, outOfDate: false })
-        endSubmit()
-        failed.value = false
-        emit('finish', checkedValues(checked))
-      },
-      (error) => current() && refuseSubmit(error),
-    )
+  runs.then(
+    (results) => {
+      // While the submit waits for the values to rest, the next round is certain.
+      if (!current() || submit.pause !== undefined) return
+      const written = submit.values!.changed()
+      if (written.length || fieldsDiffer(checked)) return nextRound(submit, written)
+      const errorFields = failedFields(results)
+      if (errorFields.length) return refuseSubmit({ values: checkedValues(checked), errorFields, outOfDate: false })
+      endSubmit()
+      failed.value = false
+      emit('finish', checkedValues(checked))
+    },
+    (error) => current() && refuseSubmit(error),
+  )
   return runs
 }
 
