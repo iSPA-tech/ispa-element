@@ -104,7 +104,7 @@ empty after trimming asks for nothing. Each dialog starts with an empty field. I
 - While `onOk` is pending, Cancel and Escape do nothing, however often Escape is pressed. Each dialog has its own pending
   state: one that waits under a second dialog is still busy when it comes back.
 - The page does not scroll behind the dialog.
-- When the dialog closes, the focus returns to the element that had it before.
+- When the dialog closes, the focus returns to the control that opened it, by the rules of the [modal](modal.md).
 
 ## Expressive
 
