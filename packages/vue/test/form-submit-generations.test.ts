@@ -319,3 +319,46 @@ describe('IForm: what a validator receives', () => {
     expect(f.events).toEqual([{ tags: ['a'] }])
   })
 })
+
+describe('IForm: a check of one field, started by a blur', () => {
+  it.each(['a submit', 'validate()'])('during %s runs every rule of the field, so it does not hide what the other rules find', async (what) => {
+    const checks: Array<(error: string) => void> = []
+    const model = reactive({ title: 'a' })
+    const form = ref<FormApi>()
+    // The blur alone would run only the first rule, which passes.
+    const rules = [
+      { trigger: 'blur', validator: () => true },
+      { trigger: 'change', validator: () => new Promise<void>((_, reject) => checks.push(reject)) },
+    ]
+    const w = mount(
+      {
+        components: { IForm, IFormItem, IInput },
+        setup: () => ({ model, form, rules }),
+        template: '<IForm ref="form" :model="model"><IFormItem label="Title" name="title" :rules="rules"><IInput v-model="model.title" /></IFormItem></IForm>',
+      },
+      { attachTo: document.body },
+    )
+    wrappers.push(w)
+    if (what === 'a submit') document.querySelector('form')!.requestSubmit()
+    else form.value!.validate().catch(() => {})
+    await settle()
+    await w.find('input').trigger('blur')
+    await settle()
+    expect(checks).toHaveLength(2)
+    for (const refuse of checks) refuse('Taken')
+    await settle()
+    expect(document.querySelector('.i-form-item')!.getAttribute('data-status')).toBe('error')
+    expect(document.querySelector('[data-part="help"]')!.textContent).toBe('Taken')
+  })
+
+  it.each([undefined, 'Taken'])('that waits when the form is removed, without a submit: nothing is written to the item that is gone (late answer: %s)', async (error) => {
+    const f = setup()
+    await f.w.find('input').trigger('blur')
+    const item = f.w.findComponent(IFormItem).vm as unknown as { state?: string; errors: string[] }
+    expect(item.state).toBe('validating')
+    f.w.unmount()
+    expect(item.state).toBeUndefined()
+    await f.answer('title', 0, error)
+    expect([item.state, item.errors]).toEqual([undefined, []])
+  })
+})
