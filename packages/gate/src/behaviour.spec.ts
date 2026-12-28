@@ -866,12 +866,16 @@ test.describe('vue: a submit that overlaps other validations', () => {
   test('9. a value written after one field was validated again: finish has the newest checked value of each field', async ({ page }) => {
     const f = await open(page)
     await f.submit()
-    await f.set({ title: 'checked again', note: 'never checked' })
+    await f.set({ title: 'checked again', note: 'checked with it' })
+    // The other field changed too, so the submit checks it again: its old value never stood beside the new title.
     await f.validate(['title'])
     await f.set({ title: 'never checked' })
     for (const i of [0, 1]) await f.answer('title', i)
     await f.answer('note', 0)
-    expect(await f.events()).toEqual([['finish', { ...VALUES, title: 'checked again' }]])
+    expect(await f.events()).toEqual([])
+    await f.answer('note', 1)
+    expect(await f.values('note')).toEqual(['b', 'checked with it'])
+    expect(await f.events()).toEqual([['finish', { ...VALUES, title: 'checked again', note: 'checked with it' }]])
   })
 
   for (const [password, answer] of [['y', 'finish'], ['weak', 'finishFailed']] as const)
