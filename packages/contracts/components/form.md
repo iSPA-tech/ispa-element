@@ -74,7 +74,8 @@ Through a template ref:
 - `validate(names?)` and `validateFields(names?)` run the rules of the named fields, or of every field. They resolve
   with the values of those fields (`{ title, address: { city } }`) and reject with
   `{ values, errorFields: [{ name, errors, warnings }], outOfDate }`. `outOfDate` is true when a newer validation
-  started before this one ended.
+  started before this one ended. In Vue it is also true when one of the fields was reset, or the form removed, before the rules
+  answered, and when the form stopped a cycle (see Submit); the call is then answered at once. In Vue the values a call resolves with are those in the model at that moment.
 - `resetFields(names?)` puts back the value each field had when it mounted and clears its message.
 - `clearValidate(names?)` clears the messages.
 - `scrollToField(name)` scrolls the field into view.
@@ -100,14 +101,27 @@ What overlaps a submit that waits:
   nothing.
 - A newer submit replaces the one that waits. `resetFields()`, also for some fields or in the `submit` handler, and removing the form
   end it. A submit that was replaced or ended emits nothing, and no field stays in the validating state. A `validate()` of the page
-  that still runs then answers its caller as usual, but the fields may not show what it finds.
+  that still runs when a newer submit replaces the older one answers its caller as usual, but the fields may not show what it finds.
 - `finish` and `finishFailed` carry the values that were checked, not what the model holds when the answer comes, so save those. Lists,
   plain objects and dates are copied; a `File`, a `Map` or an instance of a class is handed over as it is, with what was changed in it meanwhile.
 
-A rule must always answer, and a page should not call `validate()` in a loop: the submit waits for both, without a limit. A submit has
-`outOfDate: true` in one case only: a rule that validates a field and also writes a new value each time, to its own field or to another
-one, would go on for ever, so the form gives up. It does after about 100 such checks in a row, or 1000 when the new values are in the
-fields that `validate(names)` names, because a page that validates on every key causes those too.
+A rule may write other fields. When it does so at once, or in the same turn of the event loop in which it answers, the submit checks every
+field again, so `finish` only has values that all rules judged together. The form does not see a write that a rule makes long before it
+answers, a change inside a `File`, a `Map` or an instance of a class, or, when the model is not reactive, a write after an `await`: `finish`
+then has the values that were judged, without that write. A rule that reads other fields after an `await` reads what they hold then, so read them first.
+
+A rule must always answer, and a page should not call `validate()` in a loop: the submit waits for both, without a time limit. A rule may
+validate another field, when that field does not validate it back each time. All that one submit or one `validate()` causes until no check
+waits any more is one cycle, and the form stops a cycle that has no end: after a field was validated 100 times while no value changed, after
+100 rounds in a row that new values of one field caused, after 100 calls inside each other, or after 1000 calls of `validate()` or 1000 submits in all. The submit
+then emits `finishFailed` with `outOfDate: true`, which a submit has in no other case; every `validate()` that waits rejects with
+`outOfDate: true`, and no field stays in the validating state. A development build names the fields in the console.
+
+### What the form does not do
+
+The form manages the validation and the submit until its answer. The request after `finish` belongs to the page: it sends it, shows that it
+is loading, blocks another submit until the result is known, and tries again. The form does not know of that request and accepts the next
+submit at any time. Whether a request that arrives twice is carried out once is for the server to ensure (idempotency).
 
 ## Error summary
 
