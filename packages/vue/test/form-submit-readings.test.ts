@@ -1,0 +1,529 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vitest'
+import { markRaw, reactive, ref, shallowRef } from 'vue'
+import { IForm, IFormItem } from '../src/index.ts'
+
+// The sequences of the second independent review (GOAL-v3.6-VALIDATION-REVIEW.md). `finish` never has a combination of values that was not
+// judged as a whole: a value that a rule could read while it differed makes the submit check everything again, also when it came back.
+
+type Values = Record<string, any>
+type FormApi = { validate(names?: string[]): Promise<Values>; resetFields(names?: string[]): void }
+type Tools = { model: Values; form: () => FormApi }
+type Validator = (value: any) => unknown
+type Field = { name: string | (string | number)[]; required?: boolean; rules?: unknown[] }
+
+const wrappers: Array<{ unmount(): void }> = []
+afterEach(() => {
+  for (const w of wrappers.splice(0)) w.unmount()
+  document.body.innerHTML = ''
+})
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+const settle = async () => {
+  for (let i = 0; i < 3; i++) {
+    await flushPromises()
+    await sleep(0)
+  }
+}
+
+/** A form with one field for each value but those of `loose`, which only the model has. */
+function setup(initial: Values, validators: (tools: Tools) => Record<string, Validator | Validator[]>, options: { loose?: string[]; plain?: boolean; summary?: boolean } = {}) {
+  const model: Values = options.plain ? initial : reactive<Values>(initial)
+  const form = ref<FormApi>()
+  const events: Array<[string, any]> = []
+  const causes: string[] = []
+  const runs: Record<string, number> = {}
+  const own = validators({ model, form: () => form.value! })
+  const field = (name: string): Field => {
+    runs[name] = 0
+    const rules = own[name] && ([] as Validator[]).concat(own[name]!).map((validator, i) => ({ validator: (_: unknown, value: unknown) => (i === 0 && runs[name]!++, validator(value)) }))
+    return { name, rules }
+  }
+  const fields = shallowRef<Field[]>(Object.keys(initial).filter((name) => !options.loose?.includes(name)).map(field))
+  wrappers.push(
+    mount(
+      {
+        components: { IForm, IFormItem },
+        setup: () => ({
+          model, form, fields, summary: options.summary,
+          ended: ({ cause }: { cause: string }) => causes.push(cause),
+          log: (name: string, payload: unknown) => events.push([name, payload]),
+        }),
+        template: `<IForm ref="form" :model="model" :error-summary="summary" :submit-ended="ended" @finish="log('finish', $event)" @finish-failed="log('finishFailed', $event)">
+          <IFormItem v-for="(field, i) in fields" :key="i" :label="String(field.name)" :name="field.name" :required="field.required" :rules="field.rules"><span /></IFormItem>
+        </IForm>`,
+      },
+      { attachTo: document.body },
+    ),
+  )
+  return {
+    model, events, causes, runs, fields,
+    form: () => form.value!,
+    submit: () => void document.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true })),
+    async answered(count = 1, ms = 8000) {
+      for (const end = Date.now() + ms; Date.now() < end && events.length < count; ) await sleep(2)
+      await settle()
+    },
+  }
+}
+const refused = (values: Values, name: string, error: string) => ['finishFailed', { values, errorFields: [{ name: [name], errors: [error], warnings: [] }], outOfDate: false }]
+/** The rule of `confirm`: after 20 ms it compares with what `password` is then. */
+const compares = (model: Values): Validator => async (value) => {
+  await sleep(20)
+  if (value !== model.password) throw new Error('Differs')
+}
+
+describe('IForm: a value that changes during a check and comes back', () => {
+  it('while another check waits: no finish with the pair that the rules refuse', async () => {
+    const f = setup({ password: 'old', confirm: 'new', slow: 1 }, ({ model }) => ({ password: () => true, confirm: compares(model), slow: () => sleep(60) }))
+    f.submit()
+    await sleep(5)
+    f.model.password = 'new'
+    await sleep(35)
+    f.model.password = 'old'
+    await f.answered()
+    expect(f.events).toEqual([refused({ password: 'old', confirm: 'new', slow: 1 }, 'confirm', 'Differs')])
+  })
+
+  it('the same, and the page validates the slow field after it came back', async () => {
+    const f = setup({ password: 'old', confirm: 'new', slow: 1 }, ({ model }) => ({ password: () => true, confirm: compares(model), slow: () => sleep(60) }))
+    f.submit()
+    await sleep(5)
+    f.model.password = 'new'
+    await sleep(35)
+    f.model.password = 'old'
+    f.form().validate(['slow']).catch(() => {})
+    await f.answered()
+    expect(f.events).toEqual([refused({ password: 'old', confirm: 'new', slow: 1 }, 'confirm', 'Differs')])
+  })
+
+  it('a matching pair is not refused for what it was in between', async () => {
+    const f = setup({ password: 'x', confirm: 'x', slow: 1 }, ({ model }) => ({ password: () => true, confirm: compares(model), slow: () => sleep(60) }))
+    f.submit()
+    await sleep(5)
+    f.model.password = 'xy'
+    await sleep(35)
+    f.model.password = 'x'
+    await f.answered()
+    expect(f.events).toEqual([['finish', { password: 'x', confirm: 'x', slow: 1 }]])
+  })
+
+  it('a row that is removed in place and put back', async () => {
+    const f = setup({ rows: ['a', 'b'], total: 1, slow: 1 }, ({ model }) => ({
+      rows: () => true,
+      total: async (value) => {
+        await sleep(20)
+        if (value !== model.rows.length) throw new Error('Wrong')
+      },
+      slow: () => sleep(60),
+    }))
+    f.submit()
+    await sleep(5)
+    f.model.rows.pop()
+    await sleep(35)
+    f.model.rows.push('b')
+    await f.answered()
+    expect(f.events).toEqual([refused({ rows: ['a', 'b'], total: 1, slow: 1 }, 'total', 'Wrong')])
+  })
+
+  it('a rule that writes a state for the time of its check only once: the refusal of the state in between does not count', async () => {
+    let first = true
+    const f = setup({ a: 1, status: 'ready' }, ({ model }) => ({
+      a: async () => {
+        if (!first) return
+        first = false
+        model.status = 'checking'
+        await sleep(30)
+        model.status = 'ready'
+      },
+      status: async () => {
+        await sleep(10)
+        if (model.status !== 'ready') throw new Error('Busy')
+      },
+    }))
+    f.submit()
+    await f.answered()
+    expect(f.events).toEqual([['finish', { a: 1, status: 'ready' }]])
+  })
+
+  it('across a single await', async () => {
+    const f = setup({ password: 'old', confirm: 'new', swap: 1, slow: 1 }, ({ model }) => ({
+      confirm: async (value) => {
+        await null
+        await null
+        if (value !== model.password) throw new Error('Differs')
+      },
+      swap: async () => {
+        if (f.runs.swap! > 1) return
+        model.password = 'new'
+        for (let i = 0; i < 5; i++) await null
+        model.password = 'old'
+      },
+      slow: () => sleep(20),
+    }))
+    f.submit()
+    await f.answered()
+    expect(f.events).toEqual([refused({ password: 'old', confirm: 'new', swap: 1, slow: 1 }, 'confirm', 'Differs')])
+  })
+
+  it.each(['three fields', 'three rules of one field'])('%s at once: the first writes, the second reads, the third puts back', async (where) => {
+    const f = setup({ password: 'old', a: 1, b: 1, c: 1 }, ({ model }) => {
+      const once = (act: () => void): Validator => () => (f.runs.a! < 2 && act(), true)
+      const steps = [once(() => (model.password = 'new')), () => model.password === 'new' || new Error('Differs'), once(() => (model.password = 'old'))] as const
+      return where === 'three fields' ? { a: steps[0], b: steps[1], c: steps[2] } : { a: [...steps] }
+    })
+    f.submit()
+    await f.answered()
+    expect(f.events).toEqual([refused({ password: 'old', a: 1, b: 1, c: 1 }, where === 'three fields' ? 'b' : 'a', 'Differs')])
+  })
+
+  it('the page writes, validates and puts back at once: the rule read the value in between', async () => {
+    const f = setup({ password: 'old', confirm: 'new', slow: 1 }, ({ model }) => ({ confirm: (value) => value === model.password || new Error('Differs'), slow: () => sleep(20) }))
+    f.submit()
+    f.model.password = 'new'
+    f.form().validate(['confirm']).catch(() => {})
+    f.model.password = 'old'
+    await f.answered()
+    expect(f.events).toEqual([refused({ password: 'old', confirm: 'new', slow: 1 }, 'confirm', 'Differs')])
+  })
+
+  it.each(['at once', 'after an await'])('a rule that writes and puts back before any other code runs, %s, is no change', async (when) => {
+    const f = setup({ a: 1, status: 'ready' }, ({ model }) => ({
+      a: async () => {
+        if (when === 'after an await') await sleep(1)
+        model.status = 'checking'
+        model.status = 'ready'
+      },
+      status: () => true,
+    }))
+    f.submit()
+    await f.answered()
+    expect(f.events).toEqual([['finish', { a: 1, status: 'ready' }]])
+    expect(f.runs).toEqual({ a: 1, status: 1 })
+  })
+
+  it('a rule that writes a state for the time of its check in every round: the submit ends, as out of date', async () => {
+    const f = setup({ a: 1, status: 'ready' }, ({ model }) => ({
+      a: async () => {
+        model.status = 'checking'
+        await null
+        model.status = 'ready'
+      },
+    }))
+    f.submit()
+    await f.answered()
+    expect(f.events).toMatchObject([['finishFailed', { errorFields: [], outOfDate: true }]])
+    expect(f.causes).toEqual(['validation_limit'])
+  }, 10_000)
+})
+
+class Counter {
+  n: number
+  constructor(n: number) {
+    this.n = n
+  }
+}
+const positive: Validator = (value) => value.n > 0 || new Error('Bad')
+
+describe('IForm: an object that is changed in place after its rule passed', () => {
+  it.each([
+    ['a Map', () => new Map([['a', 1]]), (v: any) => v.clear(), (v: any) => v.size > 0 || new Error('Bad')],
+    ['a value in a Map', () => new Map([['a', 1]]), (v: any) => v.set('a', -1), (v: any) => v.get('a') > 0 || new Error('Bad')],
+    ['a Set', () => new Set(['a']), (v: any) => v.delete('a'), (v: any) => v.size > 0 || new Error('Bad')],
+    ['an instance', () => new Counter(1), (v: any) => (v.n = -1), positive],
+    ['an instance in a list', () => [{ file: new Counter(1) }], (v: any) => (v[0].file.n = -1), (v: any) => positive(v[0].file)],
+    ['an object without a prototype', () => Object.assign(Object.create(null), { n: 1 }), (v: any) => (v.n = -1), positive],
+    ['an instance that refers to itself', () => Object.assign(new Counter(1), { self: null as unknown }), (v: any) => ((v.self = v), (v.n = -1)), positive],
+  ])('%s: the submit is refused', async (_, make, change, rule) => {
+    const f = setup({ value: make(), slow: 1 }, () => ({ value: rule, slow: () => sleep(20) }))
+    f.submit()
+    await sleep(5)
+    change(f.model.value)
+    await f.answered()
+    expect(f.events).toMatchObject([['finishFailed', { errorFields: [{ name: ['value'], errors: ['Bad'] }], outOfDate: false }]])
+  })
+
+  it('and changed back: a rule that read it in between runs again', async () => {
+    const f = setup({ value: new Counter(1), reads: 1, slow: 1 }, ({ model }) => ({
+      reads: async () => (await sleep(10), model.value.n === 2 ? undefined : Promise.reject(new Error('Read 1'))),
+      slow: () => sleep(40),
+    }))
+    f.submit()
+    await sleep(2)
+    f.model.value.n = 2
+    await sleep(25)
+    f.model.value.n = 1
+    await f.answered()
+    expect(f.events).toMatchObject([['finishFailed', { errorFields: [{ name: ['reads'], errors: ['Read 1'] }] }]])
+  })
+
+  it('a Map in a model that is not reactive is compared when all have answered', async () => {
+    const f = setup({ value: new Map([['a', 1]]), slow: 1 }, () => ({ value: (v) => v.size > 0 || new Error('Bad'), slow: () => sleep(20) }), { plain: true })
+    f.submit()
+    f.model.value.clear()
+    await f.answered()
+    expect(f.events).toMatchObject([['finishFailed', { errorFields: [{ name: ['value'], errors: ['Bad'] }] }]])
+  })
+
+  // The limits that the contract names.
+  it('an instance that is marked raw, or in a model that is not reactive, is not looked into', async () => {
+    for (const plain of [false, true]) {
+      const value = plain ? new Counter(1) : markRaw(new Counter(1))
+      const f = setup({ value, slow: 1 }, () => ({ value: positive, slow: () => sleep(20) }), { plain })
+      f.submit()
+      value.n = -1
+      await f.answered()
+      expect(f.events.map(([name]) => name)).toEqual(['finish'])
+      expect(f.runs.value).toBe(1)
+      wrappers.pop()!.unmount()
+      document.body.innerHTML = ''
+    }
+  })
+  it('a model that is not reactive: a value that comes back before the answers is not seen', async () => {
+    const f = setup({ value: 1, slow: 1 }, () => ({ value: () => true, slow: () => sleep(20) }), { plain: true })
+    f.submit()
+    f.model.value = 2
+    await sleep(5)
+    f.model.value = 1
+    await f.answered()
+    expect(f.runs.value).toBe(1)
+    expect(f.events.map(([name]) => name)).toEqual(['finish'])
+  })
+})
+
+describe('IForm: the fields of a new round', () => {
+  const needed = [{ required: true, message: 'Needed' }]
+
+  it('a required field that appears with a changed value is checked', async () => {
+    const f = setup({ type: 'p', slow: 1, tax: '' }, () => ({ slow: () => sleep(20) }), { loose: ['tax'] })
+    f.submit()
+    await settle()
+    f.model.type = 'company'
+    f.fields.value = [...f.fields.value, { name: 'tax', rules: needed }]
+    await f.answered()
+    expect(f.events).toEqual([refused({ type: 'company', slow: 1, tax: '' }, 'tax', 'Needed')])
+  })
+
+  it('a row that is added without any changed value is checked and is in finish', async () => {
+    const f = setup({ rows: [{ n: 'a' }, { n: 'b' }], slow: 1 }, () => ({ slow: () => sleep(20) }), { loose: ['rows'] })
+    f.fields.value = [...f.fields.value, { name: ['rows', 0, 'n'], rules: needed }]
+    await settle()
+    f.submit()
+    await settle()
+    f.fields.value = [...f.fields.value, { name: ['rows', 1, 'n'], rules: needed }]
+    await f.answered()
+    expect(f.events).toEqual([['finish', { rows: [{ n: 'a' }, { n: 'b' }], slow: 1 }]])
+    f.model.rows[1].n = ''
+    f.submit()
+    await f.answered(2)
+    expect(f.events[1]).toMatchObject(['finishFailed', { errorFields: [{ name: ['rows', 1, 'n'], errors: ['Needed'] }] }])
+  })
+
+  it('a field that a rule makes appear, by a value that it writes just before it answers', async () => {
+    const f = setup({ type: 'p', tax: '' }, ({ model }) => ({ type: async () => (await null, void (model.type = 'company')) }), { loose: ['tax'] })
+    const show = () => f.model.type === 'company' && f.fields.value.length === 1 && (f.fields.value = [...f.fields.value, { name: 'tax', rules: needed }])
+    f.submit()
+    for (let i = 0; i < 40 && !show(); i++) await null
+    await f.answered()
+    expect(f.events).toEqual([refused({ type: 'company', tax: '' }, 'tax', 'Needed')])
+  })
+
+  it('a field that is gone is not in finish, and its refusal does not count', async () => {
+    const f = setup({ a: 1, slow: 1, b: '' }, () => ({ slow: () => sleep(20), b: () => new Error('Bad') }))
+    f.submit()
+    await settle()
+    f.fields.value = f.fields.value.slice(0, 2)
+    await f.answered()
+    expect(f.events).toEqual([['finish', { a: 1, slow: 1 }]])
+  })
+
+  it('a field that is gone and whose rule never answers does not keep the submit waiting', async () => {
+    const f = setup({ a: 1, b: 1 }, () => ({ b: () => new Promise(() => {}) }))
+    f.submit()
+    await settle()
+    f.fields.value = f.fields.value.slice(0, 1)
+    await f.answered(1, 300)
+    expect(f.events).toEqual([['finish', { a: 1 }]])
+  })
+
+  it('a field that gets another name is in finish under the new one', async () => {
+    const f = setup({ a: 1, slow: 1, b: 2, c: 9 }, () => ({ slow: () => sleep(20) }), { loose: ['c'] })
+    f.submit()
+    await settle()
+    f.fields.value = [...f.fields.value.slice(0, 2), { name: 'c' }]
+    await f.answered()
+    expect(f.events).toEqual([['finish', { a: 1, slow: 1, c: 9 }]])
+  })
+
+  it('a field that becomes required during the check is checked for it', async () => {
+    const f = setup({ slow: 1, b: '' }, () => ({ slow: () => sleep(20) }))
+    f.submit()
+    await settle()
+    f.fields.value = [f.fields.value[0]!, { name: 'b', required: true }]
+    await f.answered()
+    expect(f.events).toMatchObject([['finishFailed', { errorFields: [{ name: ['b'] }], outOfDate: false }]])
+  })
+})
+
+describe('IForm: values that go on changing', () => {
+  it('typing for 2 s while a rule takes 50 ms: a few runs, and finish soon after the last key', async () => {
+    const f = setup({ slug: 'a', note: '' }, () => ({ slug: () => sleep(50) }))
+    f.submit()
+    for (const end = Date.now() + 2000; Date.now() < end; await sleep(20)) f.model.note += 'x'
+    const last = Date.now()
+    await f.answered()
+    expect(f.events).toEqual([['finish', { slug: 'a', note: f.model.note }]])
+    expect(f.runs.slug).toBeLessThanOrEqual(4)
+    expect(Date.now() - last).toBeLessThan(1500)
+  }, 10_000)
+
+  it('typing for 7 s: the submit does not fail', async () => {
+    const f = setup({ slug: 'a', note: '' }, () => ({ slug: () => sleep(20) }))
+    f.submit()
+    for (const end = Date.now() + 7000; Date.now() < end; await sleep(10)) f.model.note += 'x'
+    await f.answered()
+    expect(f.events).toEqual([['finish', { slug: 'a', note: f.model.note }]])
+    expect(f.causes).toEqual([])
+  }, 20_000)
+
+  it.each([['a field of the form', []], ['only in the model', ['files']]])('the progress of an upload, %s', async (_, loose) => {
+    const f = setup({ title: 'a', files: [{ percent: 0 }] }, () => ({ title: () => sleep(30) }), { loose })
+    f.submit()
+    const timer = setInterval(() => f.model.files[0].percent++, 10)
+    setTimeout(() => clearInterval(timer), 1500)
+    const start = Date.now()
+    await f.answered()
+    clearInterval(timer)
+    expect(f.events.map(([name]) => name)).toEqual(['finish'])
+    if (loose.length) {
+      expect(f.runs.title).toBe(1)
+      expect(Date.now() - start).toBeLessThan(1000)
+    } else expect(f.runs.title).toBeLessThanOrEqual(4)
+  }, 10_000)
+})
+
+/** What the form needs to know of a `dayjs` or `moment` value. `cached` differs between two that are the same moment. */
+class Day {
+  time: Date
+  cached = Math.random()
+  constructor(time: number) {
+    this.time = new Date(time)
+  }
+  valueOf() { return this.time.getTime() }
+  isSame(other: Day) { return +this === +other }
+  format() { return this.time.toISOString() }
+}
+
+describe('IForm: a rule that writes an equal value each time', () => {
+  it.each([
+    ['an instance', () => new Counter(5)],
+    ['a value of a date library', () => new Day(86_400_000)],
+    ['the same, marked raw', () => markRaw(new Day(86_400_000))],
+    ['a Map', () => new Map([['a', { n: 1 }]])],
+    ['a Set', () => new Set([1, 2])],
+    ['a date', () => new Date(5)],
+    ['an object without a prototype', () => Object.assign(Object.create(null), { n: 1 })],
+  ])('%s: finish', async (_, make) => {
+    const f = setup({ value: make(), slow: 1 }, ({ model }) => ({ value: async () => (await null, void (model.value = make())), slow: () => sleep(5) }))
+    f.submit()
+    await f.answered()
+    expect(f.events.map(([name]) => name)).toEqual(['finish'])
+    expect(f.runs.value).toBe(1)
+  })
+
+  it.each([
+    ['instances with another content', () => new Counter(1), () => new Counter(2)],
+    ['days of another time', () => new Day(1), () => new Day(2)],
+    ['files, which have nothing to compare', () => new File(['a'], 'a'), () => new File(['b'], 'b')],
+    ['instances without fields', () => new (class A {})(), () => new (class A {})()],
+    ['a Map with another key', () => new Map([['a', 1]]), () => new Map([['b', 1]])],
+    ['dates of another time', () => new Date(1), () => new Date(2)],
+  ])('%s are different: every field is checked again', async (_, before, after) => {
+    const f = setup({ value: before(), slow: 1 }, () => ({ value: () => true, slow: () => sleep(10) }))
+    f.submit()
+    f.model.value = after()
+    await f.answered()
+    expect(f.events.map(([name]) => name)).toEqual(['finish'])
+    expect(f.runs.value).toBe(2)
+  })
+})
+
+describe('IForm: other findings of the review', () => {
+  it('a form with a date in it: one round', async () => {
+    const f = setup({ day: new Date(5), list: [{ at: new Date(6) }] }, () => ({ day: async () => {}, list: () => true }))
+    f.submit()
+    await f.answered()
+    expect(f.events).toEqual([['finish', { day: new Date(5), list: [{ at: new Date(6) }] }]])
+    expect(f.runs).toEqual({ day: 1, list: 1 })
+  })
+
+  it.each(['at once', 'one after the other'])('one rule that validates a shared field 200 times, %s: finish', async (how) => {
+    const f = setup({ rows: 1, total: 1 }, ({ form }) => ({
+      rows: async () => {
+        await null
+        for (let i = 0; i < 200; i++) {
+          const call = form().validate(['total']).catch(() => {})
+          if (how !== 'at once') await call
+        }
+      },
+      total: () => true,
+    }))
+    f.submit()
+    await f.answered()
+    expect(f.events).toEqual([['finish', { rows: 1, total: 1 }]])
+  })
+
+  it('a check that hangs and was started twice: 500 calls for another field are answered', async () => {
+    const f = setup({ a: 1, b: 1 }, () => ({ a: () => new Promise(() => {}), b: () => true }))
+    for (let i = 0; i < 2; i++) f.form().validate(['a']).catch(() => {})
+    for (let i = 0; i < 500; i++) await expect(f.form().validate(['b'])).resolves.toEqual({ b: 1 })
+  })
+
+  it('a rule that writes a new value each time does not block the page while the form goes on', async () => {
+    const f = setup({ n: 0, other: 1 }, ({ model }) => ({ other: async () => (await null, void model.n++) }))
+    let turns = 0
+    const timer = setInterval(() => turns++, 1)
+    f.submit()
+    await f.answered()
+    clearInterval(timer)
+    expect(f.causes).toEqual(['validation_limit'])
+    expect(turns).toBeGreaterThan(50)
+  }, 10_000)
+
+  it('two rules that validate each other in a form of 500 fields are stopped after few runs', async () => {
+    const names = Array.from({ length: 500 }, (_, i) => `f${i}`)
+    const f = setup(Object.fromEntries(names.map((name) => [name, 1])), ({ form }) => Object.fromEntries(names.map((name, i) =>
+      [name, async () => (await null, void (i < 2 && form().validate([`f${1 - i}`]).catch(() => {})))])))
+    f.submit()
+    await f.answered()
+    expect(f.causes).toEqual(['validation_limit'])
+    expect(f.runs.f0! + f.runs.f1!).toBeLessThan(2000)
+  }, 20_000)
+
+  it('the error summary of a refused submit is gone after finish, and a later error of a blur does not bring it back', async () => {
+    const f = setup({ title: '' }, () => ({ title: (value) => !!value || new Error('Needed') }), { summary: true })
+    const summary = () => document.querySelector('[data-part="summary"]')
+    f.submit()
+    await f.answered()
+    expect(summary()).not.toBeNull()
+    f.model.title = 'typed'
+    f.submit()
+    await f.answered(2)
+    f.model.title = ''
+    await f.form().validate().catch(() => {})
+    await settle()
+    expect(summary()).toBeNull()
+  })
+
+  it('a rule that cannot be read: finishFailed, and the next submit is answered', async () => {
+    let broken = true
+    const f = setup({ a: 1 }, () => ({}))
+    f.fields.value = [{ name: 'a', rules: [{ validator: () => true, get message() { if (broken) throw new Error('Broken'); return undefined } }] }]
+    await settle()
+    f.submit()
+    await f.answered()
+    broken = false
+    f.submit()
+    await f.answered(2)
+    expect(f.events.map(([name]) => name)).toEqual(['finishFailed', 'finish'])
+  })
+})
