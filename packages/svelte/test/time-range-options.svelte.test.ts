@@ -2,6 +2,8 @@
 import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ITimeRangePicker } from '../src/index.ts'
+// jsdom has no popovers: the same stand-ins as the tests of the script use.
+import '../../html/test/setup.ts'
 
 // The behaviour matrix of the two options through the component: what is typed, what the form sends and what the page hears.
 
@@ -11,10 +13,9 @@ const at = (hours: number) => new Date(2026, 11, 14, hours)
 type Pair = [string, string]
 const OLD: Pair = ['08:00', '17:30']
 
-async function make(options: { autoSwap?: boolean; allowOvernight?: boolean }) {
+async function make(options: { autoSwap?: boolean; allowOvernight?: boolean }, value: [Date, Date] | null = [at(8), new Date(2026, 11, 14, 17, 30)]) {
   const onchange = vi.fn()
   const form = document.body.appendChild(document.createElement('form'))
-  const value: [Date, Date] = [at(8), new Date(2026, 11, 14, 17, 30)]
   const picker = mount(ITimeRangePicker, { target: form, props: { value, onchange, name: 'at', ...options } as never })
   flushSync()
   await vi.waitFor(() => expect(form.querySelectorAll('[role="combobox"]')).toHaveLength(2))
@@ -75,4 +76,39 @@ describe.each(Object.keys(OPTIONS) as Mode[])('ITimeRangePicker, %s', (mode) => 
     it('a pair that passes midnight', () => check((made) => made.both(['22:00', '06:00'], key), PAST_MIDNIGHT[mode]))
     it('both ends the same time', () => check((made) => made.both(['09:00', '09:00'], key), { sent: ['09:00', '09:00'] }))
   })
+})
+
+describe.each(Object.keys(OPTIONS) as Mode[])('ITimeRangePicker, %s, the rest of the matrix', (mode) => {
+  const run = async (typed: (made: Awaited<ReturnType<typeof make>>) => void, sent: Pair, shown: Pair = sent, value?: null) => {
+    const made = await make(OPTIONS[mode], value)
+    typed(made)
+    expect(made.sent()).toEqual(sent)
+    expect(made.shown()).toEqual(shown)
+    void made.done()
+  }
+
+  describe.each(['Enter', 'Tab'])('with %s', (key) => {
+    it('one end typed into an empty pair is in the form alone', () => run((made) => made.put(made.start, '14:00', key, null), ['14:00', ''], ['14:00', ''], null))
+    it('both ends typed in order', () => run((made) => made.both(['09:00', '12:00'], key), ['09:00', '12:00']))
+    it('a pair that passes midnight typed into an empty pair', () => {
+      const [sent, shown] = mode === 'refuse' ? [['22:00', ''], ['22:00', '06:00']] : [PAST_MIDNIGHT[mode].sent, PAST_MIDNIGHT[mode].sent]
+      return run((made) => made.both(['22:00', '06:00'], key), sent as Pair, shown as Pair, null)
+    })
+    it('text that is no time goes back', () => run((made) => made.put(made.start, '25:99', key, null), OLD))
+  })
+
+  const enter = (made: Awaited<ReturnType<typeof make>>, then?: string) => {
+    made.start.focus()
+    if (then) made.start.click()
+    made.start.value = '19:00'
+    made.start.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))
+    if (!then) return
+    made.start.dispatchEvent(new KeyboardEvent('keydown', { key: then, bubbles: true, cancelable: true }))
+    made.start.blur()
+    flushSync()
+  }
+  const waiting: Pair = mode === 'overnight' ? ['19:00', '17:30'] : OLD
+
+  it('Escape after Enter drops the end that waits', () => run((made) => enter(made, 'Escape'), waiting))
+  it('a submit while the typed end waits sends the old pair', () => run((made) => enter(made), waiting, ['19:00', '17:30']))
 })

@@ -20,7 +20,11 @@ beforeAll(async () => {
   await import('../../html/test/setup.ts')
   await import('@ispa-tech/element-html')
 })
-afterAll(() => vi.unstubAllGlobals())
+// A reset of a form redraws one turn later, while the window of the page is still there.
+afterAll(async () => {
+  await new Promise((done) => setTimeout(done, 10))
+  vi.unstubAllGlobals()
+})
 
 const form = (mode: string) => document.getElementById(mode) as any
 const tag = (mode: string) => form(mode).querySelector('ispa-picker')
@@ -62,5 +66,89 @@ describe.each([
     expect([...new window.FormData(form(mode)).getAll('at')]).toEqual(sent)
     const line = (part: string) => form(mode).querySelector(`[data-part="${part}"]`)?.textContent ?? ''
     expect([line('hint'), line('error')]).toEqual([hint, error])
+  })
+})
+
+const MODES = ['released', 'swap', 'refuse', 'overnight']
+type Pair = [string, string]
+
+/** The tag of one form, started again on the markup of the server with `from` and `to` as its values. */
+const fresh = (mode: string, [from, to]: Pair) => {
+  const el = tag(mode)
+  const parent = el.parentNode
+  el.remove()
+  const natives = el.querySelectorAll('input')
+  natives[0].value = from
+  natives[1].value = to
+  parent.append(el)
+  const [start, end] = el.querySelectorAll('[role="combobox"]')
+  const press = (input: any, key: string) => input.dispatchEvent(new window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+  const put = (input: any, text: string, key: string, next: any) => {
+    input.focus()
+    input.value = text
+    press(input, key)
+    if (next) next.focus()
+    else input.blur()
+  }
+  return {
+    start, end, put, press,
+    both: (pair: Pair, key: string) => {
+      put(start, pair[0], key, end)
+      put(end, pair[1], key, null)
+    },
+    expect: (sent: Pair, shown: Pair = sent) => {
+      expect([...new window.FormData(form(mode)).getAll('at')]).toEqual(sent)
+      expect([start.value, end.value]).toEqual(shown)
+    },
+  }
+}
+
+describe.each(MODES)('the rest of the matrix, %s', (mode) => {
+  const OLD: Pair = ['08:00', '17:30']
+  const EMPTY: Pair = ['', '']
+  const overnight = mode === 'overnight'
+
+  describe.each(['Enter', 'Tab'])('with %s', (key) => {
+    it('one end typed into an empty pair is in the form alone', () => {
+      const made = fresh(mode, EMPTY)
+      made.put(made.start, '14:00', key, null)
+      made.expect(['14:00', ''])
+    })
+    it('one end typed past the old other end, then leaving', () => {
+      const made = fresh(mode, OLD)
+      made.put(made.start, '19:00', key, null)
+      if (mode === 'refuse') made.expect(OLD, ['19:00', '17:30'])
+      else made.expect(overnight ? ['19:00', '17:30'] : ['17:30', '19:00'])
+    })
+    it('both ends typed in order, and both the same time', () => {
+      for (const pair of [['09:00', '12:00'], ['09:00', '09:00']] as Pair[]) {
+        const made = fresh(mode, OLD)
+        made.both(pair, key)
+        made.expect(pair)
+      }
+    })
+    it('a pair that passes midnight typed into an empty pair', () => {
+      const made = fresh(mode, EMPTY)
+      made.both(['22:00', '06:00'], key)
+      if (mode === 'refuse') made.expect(['22:00', ''], ['22:00', '06:00'])
+      else made.expect(overnight ? ['22:00', '06:00'] : ['06:00', '22:00'])
+    })
+    it('text that is no time goes back', () => {
+      const made = fresh(mode, OLD)
+      made.put(made.start, '25:99', key, null)
+      made.expect(OLD)
+    })
+  })
+
+  it('a submit while the typed end waits sends the old pair, and Escape drops it', () => {
+    const made = fresh(mode, OLD)
+    made.start.focus()
+    made.start.click()
+    made.start.value = '19:00'
+    made.press(made.start, 'Enter')
+    made.expect(overnight ? ['19:00', '17:30'] : OLD, ['19:00', '17:30'])
+    made.press(made.start, 'Escape')
+    made.start.blur()
+    made.expect(overnight ? ['19:00', '17:30'] : OLD)
   })
 })

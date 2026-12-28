@@ -105,6 +105,19 @@ describe.each(Object.keys(MODES) as Mode[])('time range, %s', (mode) => {
       check(made, PAST_MIDNIGHT[mode])
     })
 
+    it('a pair that passes midnight typed into an empty pair', () => {
+      const made = make(tag, EMPTY)
+      both(made, ['22:00', '06:00'], name)
+      // The start was a value before the end was typed, so a refused end leaves the start in the form.
+      check(made, mode === 'refuse' ? { sent: ['22:00', ''], shown: ['22:00', '06:00'], error: REFUSED } : PAST_MIDNIGHT[mode])
+    })
+
+    it('text that is no time goes back, and the form sends the old pair', () => {
+      const made = make(tag)
+      put(made.start, '25:99', name, null)
+      check(made, { sent: OLD })
+    })
+
     it('both ends the same time', () => {
       const made = make(tag)
       both(made, ['09:00', '09:00'], name)
