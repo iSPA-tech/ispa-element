@@ -29,7 +29,7 @@ function readWeek(value: string): Date | null {
  *
  * Two times take `auto-swap` and `allow-overnight`. Without both, an end before the start swaps the two without a word. `auto-swap` swaps them and
  * says "Swapped"; `auto-swap="false"` refuses the pair: it stays in the fields, the end is marked with the reason, and the native inputs keep what
- * they held. `allow-overnight` keeps the two as entered and says "Next day"; it wins.
+ * they held but lose their `name` until the pair is in order, so the form sends neither. `allow-overnight` keeps the two as entered and says "Next day"; it wins.
  * Attributes: `format` (what the field shows), `clearable`, `locale` (else the `lang` of the page), `week-start`. Property: `disabledDate`.
  */
 export class IspaPicker extends IspaElement {
@@ -137,8 +137,24 @@ export class IspaPicker extends IspaElement {
         noted = ''
       }
     }
+    // While the fields show a refused pair, the form must not send what the native inputs still hold. They lose their names for that time:
+    // `disabled` would be mirrored onto the drawn fields, and an empty value would read as a cleared range.
+    const heldNames: Array<string | null> = [null, null]
+    const withhold = (on: boolean) => {
+      natives.forEach((native, i) => {
+        const name = native.getAttribute('name')
+        if (on && name !== null) {
+          heldNames[i] = name
+          native.removeAttribute('name')
+        } else if (!on && heldNames[i] !== null) {
+          if (name === null) native.setAttribute('name', heldNames[i]!)
+          heldNames[i] = null
+        }
+      })
+    }
     const drawOrder = () => {
       const pair = current()
+      withhold(refused(pair))
       const says = overnight() || flag('auto-swap') === true
       const nextDay = overnight() && reversed(pair) ? text('ispa.timepicker.next_day', 'Next day') : ''
       const swap = !overnight() && swapped === written() && !waiting() ? text('ispa.timepicker.swapped', 'Swapped') : ''
@@ -392,7 +408,8 @@ export class IspaPicker extends IspaElement {
       drawField()
     }), { signal })
     const observer = new MutationObserver(drawField)
-    for (const native of natives) observer.observe(native, { attributes: true, attributeFilter: MIRRORED })
+    // `name` too: one that the page writes while the pair is refused is taken out as well.
+    for (const native of natives) observer.observe(native, { attributes: true, attributeFilter: [...MIRRORED, 'name'] })
     this.#redraw = drawField
     drawField()
 
@@ -402,6 +419,7 @@ export class IspaPicker extends IspaElement {
       events.abort()
       for (const el of [clear, ...inputs, ...Object.values(lines)]) el.remove()
       room(false)
+      withhold(false)
       uncover.forEach((back) => back())
       this.classList.remove('ispa-picker--clearable')
       suffix?.querySelector('.ispa-picker__icon')?.classList.remove('ispa-picker__icon--clearable')

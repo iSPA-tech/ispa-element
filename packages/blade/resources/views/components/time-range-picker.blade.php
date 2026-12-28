@@ -8,7 +8,7 @@
   with that format (they refill from `old()`, and an error on `name`, `name.0` or `name.1` marks them). With Alpine the visible inputs lose their names and two
   hidden inputs take them, posting the times in `value-format`. OK commits the start and moves to the end; OK on the end commits the pair, and if the end is
   before the start the two swap. `auto-swap` does the same and says "Swapped" after the end; `:auto-swap="false"` refuses such a pair: both times stay in the
-  fields, the end is marked with the reason, OK is off, and nothing is posted by the script. `allow-overnight` keeps the pair and says "Next day"; it wins.
+  fields, the end is marked with the reason, OK is off, and the script posts neither end (the hidden inputs are disabled until the pair is in order). `allow-overnight` keeps the pair and says "Next day"; it wins.
   Without JavaScript the pair is posted as typed, so the server checks the order too.
   `class`, `style` and `x-*` attributes go to the root, every other attribute to the first input.
   The panel has no Vue twin label string for its dialog name: it takes the start time text.
