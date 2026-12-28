@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { markRaw, reactive, ref, shallowRef } from 'vue'
 import { IForm, IFormItem } from '../src/index.ts'
 
@@ -256,6 +256,49 @@ describe('IForm: an object that is changed in place after its rule passed', () =
     expect(f.events).toMatchObject([['finishFailed', { errorFields: [{ name: ['reads'], errors: ['Read 1'] }] }]])
   })
 
+  it.each([
+    ['an instance', () => new Counter(1)],
+    ['a list', () => [new Counter(1)]],
+  ])('%s is replaced by an equal one, which is then changed and changed back: a rule that read it runs again', async (_, make) => {
+    const f = setup({ value: make(), reads: 1, slow: 1 }, ({ model }) => ({
+      reads: async () => (await sleep(20), (model.value[0] ?? model.value).n === 2 ? undefined : Promise.reject(new Error('Read 1'))),
+      slow: () => sleep(50),
+    }))
+    f.submit()
+    f.model.value = make()
+    await sleep(2)
+    const one = () => f.model.value[0] ?? f.model.value
+    one().n = 2
+    await sleep(30)
+    one().n = 1
+    await f.answered()
+    expect(f.events).toMatchObject([['finishFailed', { errorFields: [{ name: ['reads'], errors: ['Read 1'] }] }]])
+  })
+
+  it('an entry of a list is replaced by the same instances in a new list, and one is then changed and changed back', async () => {
+    const one = new Counter(1)
+    const f = setup({ value: [one], reads: 1, slow: 1 }, ({ model }) => ({
+      reads: async () => (await sleep(20), model.value[0].n === 2 ? undefined : Promise.reject(new Error('Read 1'))),
+      slow: () => sleep(50),
+    }))
+    f.submit()
+    f.model.value = [one]
+    await sleep(2)
+    f.model.value[0].n = 2
+    await sleep(30)
+    f.model.value[0].n = 1
+    await f.answered()
+    expect(f.events).toMatchObject([['finishFailed', { errorFields: [{ name: ['reads'], errors: ['Read 1'] }] }]])
+  })
+
+  it('a ref in a list, which Vue does not unwrap, is compared by its value', async () => {
+    const f = setup({ value: [ref(1)], slow: 1 }, () => ({ value: (v) => v[0].value > 0 || new Error('Bad'), slow: () => sleep(20) }))
+    f.submit()
+    f.model.value[0].value = -1
+    await f.answered()
+    expect(f.events).toMatchObject([['finishFailed', { errorFields: [{ name: ['value'], errors: ['Bad'] }] }]])
+  })
+
   it('a Map in a model that is not reactive is compared when all have answered', async () => {
     const f = setup({ value: new Map([['a', 1]]), slow: 1 }, () => ({ value: (v) => v.size > 0 || new Error('Bad'), slow: () => sleep(20) }), { plain: true })
     f.submit()
@@ -399,6 +442,68 @@ describe('IForm: values that go on changing', () => {
       expect(Date.now() - start).toBeLessThan(1000)
     } else expect(f.runs.title).toBeLessThanOrEqual(4)
   }, 10_000)
+})
+
+describe('IForm: how long a submit waits for the values to rest', () => {
+  afterEach(() => void vi.useRealTimers())
+  const pass = (ms: number) => vi.advanceTimersByTimeAsync(ms)
+  const later = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+  it('a field that the page writes for ever: the submit ends after 60 seconds of waiting, as out of date', async () => {
+    vi.useFakeTimers()
+    const f = setup({ clock: 0, slug: 'a' }, () => ({ slug: () => later(50) }))
+    f.submit()
+    const timer = setInterval(() => f.model.clock++, 40)
+    await pass(59_000)
+    expect(f.events).toEqual([])
+    await pass(2500)
+    clearInterval(timer)
+    expect(f.events).toMatchObject([['finishFailed', { errorFields: [], outOfDate: true }]])
+    expect(f.causes).toEqual(['validation_limit'])
+    expect(f.runs.slug).toBe(3)
+    await pass(1000)
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('a person who types, rests for less than a round and types again, 30 times: the submit does not fail', async () => {
+    vi.useFakeTimers()
+    const f = setup({ note: '', slug: 'a' }, () => ({ slug: () => later(200) }))
+    f.submit()
+    for (let i = 0; i < 30; i++) {
+      for (let key = 0; key < 8; key++) (f.model.note += 'x'), await pass(100)
+      await pass(350)
+    }
+    await pass(2000)
+    expect(f.events).toEqual([['finish', { note: 'x'.repeat(240), slug: 'a' }]])
+  })
+
+  it.each(['a reset', 'an unmount', 'a newer submit'])('%s ends a submit that waits for the values to rest, and its timer', async (how) => {
+    vi.useFakeTimers()
+    const f = setup({ note: '', slug: 'a' }, () => ({ slug: () => later(10) }))
+    f.submit()
+    for (let i = 0; i < 6; i++) (f.model.note += 'x'), await pass(9)
+    const runs = f.runs.slug!
+    if (how === 'a reset') f.form().resetFields()
+    else if (how === 'an unmount') wrappers.pop()!.unmount()
+    else f.submit()
+    await pass(5000)
+    expect(vi.getTimerCount()).toBe(0)
+    expect(f.events.map(([name]) => name)).toEqual(how === 'a newer submit' ? ['finish'] : [])
+    expect(f.runs.slug).toBe(how === 'a newer submit' ? runs + 1 : runs)
+  })
+
+  it('a validate() of the page while the form waits for the values to rest is answered, and starts no second round', async () => {
+    vi.useFakeTimers()
+    const f = setup({ note: '', slug: 'a', other: 1 }, () => ({ slug: () => later(10), other: () => true }))
+    f.submit()
+    for (let i = 0; i < 6; i++) (f.model.note += 'x'), await pass(9)
+    const runs = f.runs.slug!
+    await expect(f.form().validate(['other'])).resolves.toEqual({ other: 1 })
+    expect(f.events).toEqual([])
+    await pass(1000)
+    expect(f.events).toEqual([['finish', { note: 'xxxxxx', slug: 'a', other: 1 }]])
+    expect(f.runs.slug).toBe(runs + 1)
+  })
 })
 
 /** What the form needs to know of a `dayjs` or `moment` value. `cached` differs between two that are the same moment. */

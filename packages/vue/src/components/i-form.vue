@@ -79,10 +79,20 @@ provide(FORM, {
 /** `undefined` is every field; otherwise a list of names, each a string or a path. */
 const toNameList = (names?: NamePath | NamePath[]): NameSegment[][] | undefined =>
   names === undefined ? undefined : (Array.isArray(names) ? names : [names]).map((name) => toNamePath(name as NamePath))
+/** The fields of each name with their place in the form. Kept, because a rule can name one field thousands of times in a large form. */
+const byName = computed(() => {
+  const index = new Map<string, Array<{ place: number; field: FormFieldEntry }>>()
+  ;[...fields.values()].forEach((field, place) => {
+    const key = nameKey(field.name())
+    index.set(key, [...(index.get(key) ?? []), { place, field }])
+  })
+  return index
+})
 const pick = (names?: NamePath[]) => {
   const list = toNameList(names)
-  const all = [...fields.values()]
-  return list ? all.filter((field) => list.some((name) => nameKey(name) === nameKey(field.name()))) : all
+  if (!list) return [...fields.values()]
+  const found = [...new Set(list.map(nameKey))].flatMap((key) => byName.value.get(key) ?? [])
+  return found.sort((a, b) => a.place - b.place).map(({ field }) => field)
 }
 
 /** The values at these names, in a new object of the model's shape. */
@@ -154,8 +164,8 @@ const shapeOf = (field: FormFieldEntry) => JSON.stringify([field.name(), field.h
 /** What the model holds for a field now. A submit hands over what was checked, so its rules get a copy that nobody else changes; `validate()` alone checks the model. */
 function note(field: FormFieldEntry, submit?: Submit): Checked {
   const name = field.name()
-  const value = getValue(props.model, name)
-  return { name, value: submit ? cloneValue(value) : value, shape: submit ? shapeOf(field) : '' }
+  if (!submit) return { name, value: getValue(props.model, name), shape: '' }
+  return { name, value: submit.values?.has(field) ? submit.values.copy(field) : cloneValue(getValue(props.model, name)), shape: shapeOf(field) }
 }
 
 /** Starts the rules of one field. A submit takes the run as its newest of that field, with the value that its round noted. */
@@ -203,8 +213,8 @@ function startRound(submit: Submit) {
 
 /** From now on the submit knows when the value of one of its fields differs from the one of this moment. */
 function followFields(submit: Submit) {
-  submit.values?.end()
-  submit.values = followValues(pick(), (field) => getValue(props.model, field.name()))
+  submit.values ??= followValues((field) => getValue(props.model, field.name()))
+  submit.values.renew(pick())
 }
 
 /** The fields of the form are not those that the round checked: one came or went, or has another name, or needs a value now. */
@@ -245,6 +255,8 @@ const PROBE = 25
 const QUIET = 300
 const MAX_WAIT = 60_000
 
+/** MAX_VALIDATIONS for calls that each start the rules of so many fields: from 50 fields on fewer, about 50,000 rules in all, but not less than MAX_REPEATS calls. */
+const callsOf = (size: number) => Math.min(MAX_VALIDATIONS, Math.max(MAX_REPEATS, (50 * MAX_VALIDATIONS) / size))
 const newCycle = (restarts = 0): Cycle => ({ counts: new Map(), validations: 0, inside: 0, look: 0.5, rounds: 0, restarts })
 
 /**
@@ -276,7 +288,7 @@ function joinCycle(chosen: FormFieldEntry[]): boolean {
   // The more fields a call names, the fewer calls: they start about 20,000 rules at most.
   const share = most / (Math.min(base, Math.max(20, (20 * MAX_VALIDATIONS) / named)) + others * Math.max(1, chain ? 0 : 10 / named))
   // A chain through all fields, each of which validates the next one at once, makes half the square of their number.
-  const all = MAX_VALIDATIONS + (others * (10 + fields.size / 2)) / named
+  const all = callsOf(named) + (others * (10 + fields.size / 2)) / named
   let endless = ++cycle.validations > all || cycle.restarts > MAX_VALIDATIONS
   // The calls inside each other are known exactly.
   endless ||= running.length >= MAX_REPEATS - 1 && chosen.some((field) => running.includes(field))
@@ -320,14 +332,14 @@ function stopCycle(ended: Cycle, written: FormFieldEntry[] = []) {
  */
 function validateFields(names?: NamePath[]): Promise<Record<string, unknown>> {
   if (!props.model) return Promise.reject(new Error('i-form: `model` is required to validate'))
-  const chosen = pick(names)
   const result = new Promise<Record<string, unknown>>((resolve, reject) => {
-    const refuse = (errorFields: ValidateErrorInfo['errorFields'], outOfDate: boolean) => reject({ values: getFieldsValue(names), errorFields, outOfDate } satisfies ValidateErrorInfo)
-    // The rules of a stopped cycle can call thousands of times more, and nobody looks at the values then: they are copied when somebody does.
-    if (cycle?.stopped) {
-      let values: Record<string, unknown> | undefined
-      return reject({ get values() { return (values ??= getFieldsValue(names)) }, errorFields: [], outOfDate: true } satisfies ValidateErrorInfo)
+    const refuse = (errorFields: ValidateErrorInfo['errorFields'], outOfDate: boolean) => {
+      // The rules of a stopped cycle have made hundreds of calls, and nobody looks at the values then: they are copied when somebody does.
+      let values = cycle?.stopped ? undefined : getFieldsValue(names)
+      reject({ get values() { return (values ??= getFieldsValue(names)) }, errorFields, outOfDate } satisfies ValidateErrorInfo)
     }
+    if (cycle?.stopped) return refuse([], true)
+    const chosen = pick(names)
     const call = { fields: chosen, end: () => void (calls.delete(call) && refuse([], true)) }
     calls.add(call)
     const caused = !atRest()
@@ -366,7 +378,7 @@ function startFields(chosen: FormFieldEntry[], named: boolean, caused: boolean):
     const round = !!submit && (!named || chosen.some((field) => !submit.checked!.has(field) || submit.values!.moved(field)))
     if (round) {
       // A round comes back to every field, also to those whose rules run at this moment.
-      if (++own.rounds > MAX_VALIDATIONS || running.length >= MAX_REPEATS - 1) return void stopCycle(own)
+      if (++own.rounds > callsOf(fields.size) || running.length >= MAX_REPEATS - 1) return void stopCycle(own)
       startRound(submit)
     }
     const started: Checked[] = []
