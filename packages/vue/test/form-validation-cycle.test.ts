@@ -276,6 +276,77 @@ describe('IForm: validation between fields that ends by itself', () => {
   })
 })
 
+describe('IForm: many fields that validate one shared field are not a cycle', () => {
+  const named = (count: number) => Array.from({ length: count }, (_, i) => `f${i}`)
+
+  describe.each([10, 120, 500])('%s fields', (count) => {
+    it.each(HOWS)('%s: finish, also for the next submit', async (how) => {
+      const names = named(count)
+      const f = setup(Object.fromEntries([...names, 'total'].map((name) => [name, 1])), ({ form }) => ({ ...Object.fromEntries(names.map((name) => [name, calls(form, how, ['total'])])), total: () => true }))
+      for (let i = 1; i <= 2; i++) {
+        f.submit()
+        await until(() => f.events.length === i)
+        expect(f.events.map(([name]) => name)).toEqual(Array(i).fill('finish'))
+      }
+      expect(f.causes).toEqual([])
+      expect(warn).not.toHaveBeenCalled()
+    }, 30_000)
+  })
+
+  it('two rules of each field that validate the shared one, which validates one more: finish', async () => {
+    const names = named(120)
+    const f = setup(Object.fromEntries([...names, 'total', 'grand'].map((name) => [name, 1])), ({ form }) => ({
+      ...Object.fromEntries(names.map((name) => [name, async () => {
+        await null
+        for (let i = 0; i < 2; i++) void form().validate(['total']).catch(() => {})
+      }])),
+      total: calls(form, 'after an await', ['grand']),
+    }))
+    f.submit()
+    await until(() => f.events.length > 0)
+    expect(f.events.map(([name]) => name)).toEqual(['finish'])
+  })
+
+  it('a chain through 120 fields at once: finish', async () => {
+    const names = named(120)
+    const f = setup(Object.fromEntries(names.map((name) => [name, 1])), ({ form }) =>
+      Object.fromEntries(names.map((name, i) => [name, names[i + 1] ? calls(form, 'at once', [names[i + 1]!]) : () => true])))
+    f.submit()
+    await until(() => f.events.length > 0)
+    expect(f.events.map(([name]) => name)).toEqual(['finish'])
+  }, 30_000)
+
+  it.each(HOWS)('two rules among 120 others that validate each other, %s, are still stopped', async (how) => {
+    const f = setup(Object.fromEntries([...named(120), 'a', 'b'].map((name) => [name, 1])), ({ form }) => ({
+      ...Object.fromEntries(named(120).map((name) => [name, () => new Promise((resolve) => setTimeout(resolve, 5))])),
+      a: calls(form, how, ['b']),
+      b: calls(form, how, ['a']),
+    }))
+    f.submit()
+    await until(() => f.events.length > 0 || f.total() > 2 * STOP)
+    await f.rests()
+    expect(f.events).toMatchObject([['finishFailed', { errorFields: [], outOfDate: true }]])
+    expect(f.causes).toEqual([LIMIT])
+    expect(f.busy()).toBe(0)
+  }, 30_000)
+
+  it('130 calls of the page, one after the other, while the check of another field hangs: all are answered', async () => {
+    const f = setup({ a: 1, b: 1 }, () => ({ a: () => new Promise(() => {}), b: () => true }))
+    f.form().validate(['a']).catch(() => {})
+    for (let i = 0; i < 130; i++) await expect(f.form().validate(['b'])).resolves.toEqual({ b: 1 })
+  })
+})
+
+describe('IForm: a rule that resets a field and validates each time it runs ends', () => {
+  it.each([['another field', ['b']], ['its own field', ['a']], ['every field', undefined]])('%s', async (_, names) => {
+    const f = setup(VALUES, ({ form }) => ({ a: async () => (await null, form().resetFields(names), void form().validate(['a']).catch(() => {})) }))
+    f.form().validate(['a']).catch(() => {})
+    await f.rests()
+    expect(f.total()).toBeLessThan(STOP)
+    expect(f.busy()).toBe(0)
+  })
+})
+
 describe('IForm: a chain that ended leaves nothing behind', () => {
   /** Two rules that call each other while `looping`, after a turn of the event loop. */
   const switchable = () => {
