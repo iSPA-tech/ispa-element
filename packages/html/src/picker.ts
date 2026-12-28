@@ -278,7 +278,9 @@ export class IspaPicker extends IspaElement {
       const time = timed ? createTime({ format, steps: [Math.max(1, step / 3600), step >= 60 && step < 3600 ? step / 60 : 1, step < 60 ? step : 1], text, change: put }) : null
       main.firstElementChild!.append(...[calendar?.el, time?.el].filter((part) => !!part))
 
-      const presets = [...(document.getElementById(first.getAttribute('list') ?? '')?.querySelectorAll('option') ?? [])]
+      // A field without a list has no presets. Firefox warns about a lookup of an empty id.
+      const list = first.getAttribute('list')
+      const presets = list ? [...(document.getElementById(list)?.querySelectorAll('option') ?? [])] : []
       if (presets.length) {
         const side = draw(`<div class="${parts.presets}" role="group"></div>`)
         side.setAttribute('aria-label', text('ispa.datepicker.presets', 'Presets'))

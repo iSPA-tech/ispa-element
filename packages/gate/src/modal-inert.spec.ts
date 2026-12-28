@@ -24,8 +24,6 @@ test.beforeEach(({ page }) => {
   pageErrors.set(page, errors)
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('console', (message) => {
-    // Firefox warns about the picker of plain HTML when its field has no list. It has nothing to do with dialogs, and the pages of the other specs have no such picker.
-    if (message.text().includes('Empty string passed to getElementById()')) return
     if (message.type() === 'error' || message.type() === 'warning') errors.push(message.text())
   })
 })
