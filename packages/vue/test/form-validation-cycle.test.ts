@@ -149,6 +149,22 @@ describe('IForm: other chains without an end', () => {
     expect(f.events).toEqual([['finishFailed', { values: VALUES, errorFields: [], outOfDate: true }]])
   })
 
+  it('a rule that writes a new value each time and validates it only every second time: the submit is given up', async () => {
+    let runs = 0
+    const f = setup(VALUES, ({ form, model }) => ({
+      a: async () => {
+        await null
+        model.b++
+        if (++runs % 2) void form().validate(['b']).catch(() => {})
+      },
+    }))
+    f.submit()
+    await f.rests()
+    expect(f.total()).toBeLessThan(STOP)
+    expect(f.events).toMatchObject([['finishFailed', { errorFields: [], outOfDate: true }]])
+    expect(f.causes).toEqual([LIMIT])
+  })
+
   it('two rules that write a new value each time and validate each other, without a submit: the page is answered', async () => {
     const f = setup(VALUES, ({ form, model }) => ({
       a: async () => (await null, model.b++, void form().validate(['b']).catch(() => {})),

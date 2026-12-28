@@ -100,7 +100,8 @@ type Checked = { name: NameSegment[]; value: unknown; model?: unknown; reruns: n
 /**
  * One submit, from its event to its answer. `checked` holds the newest run of each field and is missing until the submit starts its own.
  * `round` marks the newest check of every field. `writes` are the fields that somebody wrote since the submit noted them, true for this
- * turn of the event loop (`turn` ends it); `watched` are the fields whose writes `scope` reports.
+ * turn of the event loop (`turn` ends it); `watched` are the fields whose writes `scope` reports. `mixed`: a rule wrote a field, or read
+ * one that had changed, so the answers do not belong together and the submit checks every field again when all have come.
  */
 type Submit = {
   checked?: Map<FormFieldEntry, Checked>
@@ -110,14 +111,15 @@ type Submit = {
   turn?: ReturnType<typeof setTimeout>
   watched: Set<FormFieldEntry>
   scope: EffectScope
+  mixed?: boolean
 }
 // The submit that waits for an answer. A newer submit, a reset and an unmount end it; what its runs find later is then ignored.
 let pending: Submit | undefined
 const runsOf = (checked: Iterable<Checked>) => Promise.all([...checked].flatMap(({ run }) => run ?? []))
 
 /**
- * One logical validation cycle: what one submit, or one `validate()` of the page, causes. It lasts until no check of the form waits any
- * more (`waiting` is empty), so it also holds what a rule starts after an `await`: the check of that rule still waits then. A browser
+ * One logical validation cycle: what one submit, or one `validate()` of the page, causes. It lasts until no submit and no check of the
+ * form waits any more (`atRest`), so it also holds what a rule starts after an `await`: the check of that rule still waits then. A browser
  * cannot tell who calls after an `await`, so a call of the page in that time belongs to the cycle too, and the limits are far above
  * what a page does. `counts` has, for each field, how often it was named; `seen` the values at `check`, the last time that was looked at.
  */
@@ -129,6 +131,7 @@ const waiting = new Map<Checked, FormFieldEntry>()
 let depth = 0
 /** The `validate()` calls that have not answered their caller. `end` rejects one as out of date. */
 const calls = new Set<{ fields: FormFieldEntry[]; end: () => void }>()
+const atRest = () => !waiting.size && !pending
 
 const failedFields = (results: RunResults) => results.filter((r) => r.errors.length).map(({ name, errors, warnings }) => ({ name, errors, warnings }))
 
@@ -150,13 +153,12 @@ function startRun(field: FormFieldEntry, submit?: Submit, noted?: Checked): Chec
     waiting.set(started, field)
     const answered = (result?: Awaited<FieldRun>) => {
       started.result = result
-      // Before this check stops waiting, so that the cycle goes on when it wrote another field.
-      if (submit && wroteOther(submit, field, true)) recheckFor(submit)
+      if (submit) noticeWrites(submit, field, true)
       waiting.delete(started)
-      if (!waiting.size) cycle = undefined
+      if (atRest()) cycle = undefined
     }
     // With `validateFirst` a rule can start long after its round, and then reads fields that have changed since beside a value that has not.
-    const onRule = submit && (() => started.run && submit.checked?.get(field) === started && wroteOther(submit, field) && recheckFor(submit))
+    const onRule = submit && (() => started.run && submit.checked?.get(field) === started && noticeWrites(submit, field, false))
     started.run = field.validate(undefined, started.value, onRule)
     started.run.then(answered, () => answered())
   }
@@ -202,17 +204,13 @@ function watchWrites(submit: Submit, list: FormFieldEntry[]) {
     }
   })
 }
-/** Another field of the submit no longer has the value that was noted: written in this turn, or at any time since. */
-function wroteOther(submit: Submit, own: FormFieldEntry, inThisTurn = false): boolean {
-  if (pending !== submit) return false
-  return [...submit.writes].some(([field, now]) => {
+/** Marks the submit as mixed when a field other than `own` no longer has the value that was noted: written in this turn, or at any time since. */
+function noticeWrites(submit: Submit, own: FormFieldEntry, inThisTurn: boolean) {
+  if (submit.mixed || pending !== submit) return
+  for (const [field, now] of submit.writes) {
     const checked = field !== own && (now || !inThisTurn) && submit.checked?.get(field)
-    return !!checked && moved(checked)
-  })
-}
-/** Checks every field again when nobody called `validate()`: the answer that the submit then waits for is that of the new round. */
-function recheckFor(submit: Submit) {
-  if (recheckAll(submit, []) && pending === submit) void followRuns(submit)
+    if (checked && moved(checked)) return void (submit.mixed = true)
+  }
 }
 
 /**
@@ -224,6 +222,7 @@ function startRound(submit: Submit, list: FormFieldEntry[], rerunsOf: (field: Fo
   const round = (submit.round = Symbol())
   watchWrites(submit, list)
   submit.writes.clear()
+  submit.mixed = false
   submit.checked = new Map(list.map((field) => [field, { ...note(field, submit, rerunsOf(field)), queued: true }]))
   const noted = [...submit.checked]
   for (const [field, checked] of noted) {
@@ -243,7 +242,7 @@ const newCycle = (submits = 0): Cycle => ({ counts: new Map(), validations: 0, s
 
 /** Takes a `validate()` of these fields into the cycle that runs, or starts one. False when it must not run: it would go on for ever. */
 function joinCycle(chosen: FormFieldEntry[]): boolean {
-  if (!cycle || !waiting.size) cycle = newCycle()
+  if (!cycle || atRest()) cycle = newCycle()
   if (cycle.stopped) return false
   const { counts } = cycle
   let most = 0
@@ -284,9 +283,10 @@ function stopCycle(ended: Cycle) {
   for (const field of waiting.values()) field.cancel?.()
   for (const call of calls) call.end()
 }
+
 /**
- * `validate()` of some fields while a submit waits, or a rule that wrote a field: when any value of the submit changed since the submit noted it, the submit checks
- * all its fields again, or it would hand over values that no rule saw together. True when it did.
+ * `validate()` of some fields while a submit waits, or a rule that wrote a field: when any value of the submit changed since the submit
+ * noted it, the submit checks all its fields again, or it would hand over values that no rule saw together. True when it did.
  *
  * This ends. A round notes every value before its rules start, so a rule that calls `validate()` finds nothing changed and starts
  * nothing more. Only a rule that writes a new value each time could go on; the limits then end its cycle.
@@ -368,10 +368,12 @@ function startFields(chosen: FormFieldEntry[], named: boolean): Promise<RunResul
 function resetFields(names?: NamePath[]) {
   const list = pick(names)
   // The values that the submit checks are gone, so it ends without an event.
-  if (names === undefined || list.length) cancelSubmit('cancelled')
+  const effective = names === undefined || list.length > 0
+  if (effective) cancelSubmit('cancelled')
   list.forEach((field) => field.reset())
-  if (names === undefined || list.length) release(list)
+  if (effective) release(list)
 }
+
 /** Forgets the cycle, and answers the `validate()` calls that wait for one of these fields: their rules checked values that are gone. */
 function release(list: FormFieldEntry[]) {
   cycle = undefined
@@ -444,6 +446,7 @@ function endSubmit() {
   clearTimeout(pending?.turn)
   pending?.scope.stop()
   pending = undefined
+  if (atRest()) cycle = undefined
 }
 
 /** Ends the submit that waits, without an event. A field whose check it still waited for is no longer shown as being checked. */
@@ -470,6 +473,9 @@ function followRuns(submit: Submit): Promise<RunResults> {
   const runs = runsOf(checked.values())
   runs.then(
     (results) => {
+      if (!current()) return
+      if (submit.mixed && recheckAll(submit, [])) return void followRuns(submit)
+      // The new round had no end.
       if (!current()) return
       const errorFields = failedFields(results)
       if (errorFields.length) return refuseSubmit({ values: checkedValues(checked), errorFields, outOfDate: false })

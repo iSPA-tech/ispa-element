@@ -107,6 +107,16 @@ describe.each(WHEN)('IForm: a rule writes another field without validate(), %s',
     expect(f.events).toEqual([['finish', { city: 'Hue', kind: 1 }]])
   })
 
+  it('twenty rules that each write the next field: every field is checked twice, not once more for each write', async () => {
+    const names = Array.from({ length: 20 }, (_, i) => `f${i}`)
+    const f = setup(reactive<Values>(Object.fromEntries(names.map((name) => [name, 0]))), ({ model }) =>
+      Object.fromEntries(names.map((name, i) => [name, writes(when, () => names[i + 1] && (model[names[i + 1]!] = 1))])))
+    await f.submit()
+    for (let i = 0; i < 20 && !f.events.length; i++) await settle()
+    expect(names.map((name) => f.seen[name]!.length)).toEqual(names.map(() => 2))
+    expect(f.events).toEqual([['finish', Object.fromEntries(names.map((name, i) => [name, i ? 1 : 0]))]])
+  })
+
   it('a new value each time: the submit is given up, once', async () => {
     const f = setup(reactive<Values>({ stamp: 0, kind: 1 }), ({ model }) => ({ stamp: () => true, kind: writes(when, () => model.stamp++) }))
     await f.submit()
