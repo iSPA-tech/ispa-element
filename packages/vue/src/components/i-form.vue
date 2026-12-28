@@ -1,6 +1,6 @@
 <!--
   What it does: A form that validates its i-form-item fields against rules, with horizontal, vertical and inline layouts and validation methods.
-  How to use it: props model, rules, layout, labelCol, wrapperCol, labelAlign, colon, labelSpacing, disabled, validateTrigger, name, errorSummary; slots default; events submit, finish, finishFailed.
+  How to use it: props model, rules, layout, labelCol, wrapperCol, labelAlign, colon, labelSpacing, disabled, validateTrigger, name, errorSummary, submitTimeout; slots default; events submit, finish, finishFailed.
   Footprint: fluid, height the items; inline puts them in a wrapping row.
   Needs: form-item.
   Docs: https://element.ispa.tech/components/form
@@ -34,6 +34,8 @@ const props = defineProps({
   name: { type: String, default: undefined },
   /** After a failed submit, a box at the top lists every field in error as a link to its control. */
   errorSummary: { type: Boolean, default: false },
+  /** The longest a submit waits for its checks, in milliseconds from the submit. Then `finishFailed` comes with `reason: 'timeout'`. No limit by default. */
+  submitTimeout: { type: Number, default: undefined },
 })
 
 const emit = defineEmits<{
@@ -84,7 +86,7 @@ let latest: Promise<RunResults> | undefined
 /** The value a field had when its run started. `run` is missing when it has no rules; `result` until the run has answered. */
 type Checked = { name: NameSegment[]; value: unknown; run?: FieldRun; result?: Awaited<FieldRun> }
 /** One submit, from its event to its answer. `checked` holds the newest run of each field and is missing until the submit starts its own. */
-type Submit = { checked?: Map<FormFieldEntry, Checked> }
+type Submit = { checked?: Map<FormFieldEntry, Checked>; timer?: ReturnType<typeof setTimeout> }
 // The submit that waits for an answer. A newer submit, a reset and an unmount end it; what its runs find later is then ignored.
 let pending: Submit | undefined
 const runsOf = (checked: Iterable<Checked>) => Promise.all([...checked].flatMap(({ run }) => run ?? []))
@@ -184,10 +186,15 @@ function goTo(row: { entry: FormFieldEntry; href: string }, event: Event) {
   void nextTick(() => (focusTarget(control) ?? control).focus())
 }
 
+function endSubmit() {
+  clearTimeout(pending?.timer)
+  pending = undefined
+}
+
 /** Ends the submit that waits, without an event. A field whose check it still waited for is no longer shown as being checked. */
 function cancelSubmit() {
   const checked = pending?.checked
-  pending = undefined
+  endSubmit()
   checked?.forEach(({ run, result }, field) => run && !result && field.cancel?.())
 }
 onBeforeUnmount(cancelSubmit)
@@ -205,7 +212,7 @@ function followRuns(submit: Submit, checked: Map<FormFieldEntry, Checked>) {
       if (!current()) return
       const errorFields = failedFields(results)
       if (errorFields.length) return refuseSubmit({ values: checkedValues(checked), errorFields, outOfDate: false })
-      pending = undefined
+      endSubmit()
       failed.value = false
       emit('finish', checkedValues(checked))
     },
@@ -220,9 +227,10 @@ function checkedValues(checked: Map<FormFieldEntry, Checked>) {
 }
 
 function refuseSubmit(info: ValidateErrorInfo) {
-  pending = undefined
+  endSubmit()
   emit('finishFailed', info)
-  failed.value = true
+  // A submit that ran out of time may have found nothing; the summary does not wait for a later error then.
+  failed.value = info.errorFields?.length !== 0
   if (props.errorSummary && info.errorFields?.length) {
     // The box lists the fields; the focus goes to its heading, which a screen reader reads first.
     void nextTick(() => heading.value?.focus())
@@ -231,6 +239,17 @@ function refuseSubmit(info: ValidateErrorInfo) {
   // The operator lands on the first field to fix.
   if (info.errorFields?.length) focusField(info.errorFields[0]!.name)
 }
+
+/** The time is up: the event names what was refused so far, and the checks that have not answered are ended. */
+function expireSubmit() {
+  const checked = pending?.checked
+  if (!checked) return
+  cancelSubmit()
+  const errorFields = failedFields([...checked.values()].flatMap(({ result }) => result ?? []))
+  refuseSubmit({ values: checkedValues(checked), errorFields, outOfDate: false, reason: 'timeout' })
+}
+// A longer delay overflows the timer of the browser, which then fires at once.
+const MAX_DELAY = 2 ** 31 - 1
 
 function onSubmit(event: Event) {
   event.preventDefault()
@@ -243,6 +262,8 @@ function onSubmit(event: Event) {
   if (!props.model) return void (pending = undefined)
   submit.checked = new Map()
   void validateFields()
+  const limit = props.submitTimeout
+  if (limit && limit > 0 && limit <= MAX_DELAY) submit.timer = setTimeout(expireSubmit, limit)
 }
 
 // The fieldset (display: contents) sits between the form and its items, so a page class that styles the form's

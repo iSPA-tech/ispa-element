@@ -27,6 +27,7 @@
       "model",
       "name",
       "rules",
+      "submitTimeout",
       "validateTrigger",
       "wrapperCol"
     ],
