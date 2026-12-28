@@ -295,3 +295,26 @@ describe('the two options', () => {
     check(made, { sent: ['2030-06-01', '2030-06-30'] })
   })
 })
+
+// A modal dialog that a script opens over the open panel is the layer on top: one Escape is for it alone.
+describe('Escape under a dialog', () => {
+  const panel = (made: Made) => made.el.querySelector('[role="dialog"]')
+
+  it('leaves the panel of the picker open, and closes it at the next Escape', () => {
+    const made = make()
+    made.start.focus()
+    made.start.click()
+    const dialog = document.body.appendChild(document.createElement('dialog'))
+    dialog.setAttribute('open', '')
+    const inside = dialog.appendChild(document.createElement('button'))
+    inside.focus()
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+    inside.dispatchEvent(escape)
+    expect(panel(made)).not.toBeNull()
+    expect(escape.defaultPrevented).toBe(false)
+    dialog.remove()
+    made.start.focus()
+    key(made.start, 'Escape')
+    expect(panel(made)).toBeNull()
+  })
+})
