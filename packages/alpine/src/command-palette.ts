@@ -1,4 +1,4 @@
-import { createListbox, filterCommands, matchesHotkey, safeHref } from '@ispa-tech/element-core'
+import { createListbox, filterCommands, keepFocus, matchesHotkey, safeHref } from '@ispa-tech/element-core'
 import { lockBodyScroll } from './dialog.ts'
 import { onEscape, openLayer } from './layers.ts'
 
@@ -26,7 +26,7 @@ export function ispaCommandPalette(options: CommandPaletteOptions = {}) {
   let unlock: (() => void) | null = null
   let leaveLayer: (() => void) | null = null
   let pressed: EventTarget | null = null
-  let returnTo: HTMLElement | null = null
+  let giveBack: ReturnType<typeof keepFocus> | null = null
   let onHotkey: ((event: KeyboardEvent) => void) | null = null
   let entries: Entry[] = []
   let shown: Entry[] = []
@@ -77,7 +77,7 @@ export function ispaCommandPalette(options: CommandPaletteOptions = {}) {
 
   function open() {
     if (!dialog || dialog.hasAttribute('open')) return
-    returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    giveBack = keepFocus(dialog)
     dialog.showModal()
     unlock = lockBodyScroll()
     // On the layer stack, so Escape closes the palette and not the modal under it.
@@ -98,9 +98,8 @@ export function ispaCommandPalette(options: CommandPaletteOptions = {}) {
     leaveLayer?.()
     unlock?.()
     leaveLayer = unlock = null
-    const back = returnTo
-    returnTo = null
-    if (back?.isConnected) back.focus()
+    giveBack?.()
+    giveBack = null
     root?.dispatchEvent(new CustomEvent('ispa-close', { bubbles: true }))
   }
 
@@ -136,9 +135,12 @@ export function ispaCommandPalette(options: CommandPaletteOptions = {}) {
     destroy() {
       if (onHotkey) document.removeEventListener('keydown', onHotkey)
       onHotkey = null
+      if (dialog?.hasAttribute('open')) dialog.close()
       leaveLayer?.()
       unlock?.()
       leaveLayer = unlock = null
+      giveBack?.(true)
+      giveBack = null
     },
     open,
     close,

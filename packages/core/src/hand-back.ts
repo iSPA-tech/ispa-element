@@ -1,3 +1,6 @@
+import { refocus } from './invoker.ts'
+import { knowsModal } from './top-dialog.ts'
+
 /** What can take the focus back, the best first, and what stands around it, from the inside out. */
 export type Place = { wanted: HTMLElement[]; around: HTMLElement[] }
 
@@ -16,8 +19,15 @@ export function placeOf(wanted: HTMLElement[]): Place {
   return { wanted, around: [...around, ...outside] }
 }
 
+/** `el` is in something inert. A modal dialog that is open escapes what is around it, so only the attribute on the dialog itself, or inside it, counts there. */
+const isInert = (el: Element) => {
+  const inert = el.closest('[inert]')
+  const dialog = el.closest(knowsModal() ? 'dialog:modal' : 'dialog[open]')
+  return inert !== null && !(dialog && dialog !== inert && inert.contains(dialog))
+}
+
 /** The browser refuses the focus here, or takes it away in the next frame: gone, disabled, inert, in a closed dialog or not shown. */
-const refuses = (el: Element) => !el.isConnected || el.matches(':disabled') || el.closest('[inert], dialog:not([open])') !== null || el.checkVisibility?.() === false
+const refuses = (el: Element) => !el.isConnected || el.matches(':disabled') || isInert(el) || el.closest('dialog:not([open])') !== null || el.checkVisibility?.() === false
 
 /** The focus is nowhere a person can see. */
 export function focusIsLost(): boolean {
@@ -52,7 +62,7 @@ export function handBack({ wanted, around }: Place, still = false): void {
   }
   const takes = (el: HTMLElement) => {
     if (refuses(el)) return false
-    el.focus({ preventScroll: still || waitingOn !== null })
+    refocus(el, still || waitingOn !== null)
     const at = document.activeElement
     // Also when it stays in a dialog that is still open on top: that one hands it back later.
     return at === el || (at !== waitingOn && !focusIsLost())
