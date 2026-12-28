@@ -5,8 +5,10 @@ import { reactive, ref } from 'vue'
 // Checks that take time, so that a submit, a `validate()` and what the person types overlap. Every check waits until the test answers it
 // (`window.overlap.answer`); with `?delay=150` it answers by itself after that time, and refuses the value "taken".
 // `?split` lets the slow check of the title run on change and its required rule on blur; else all rules run on blur, the default.
+// `?timeout=300` limits how long a submit waits.
 const query = new URLSearchParams(location.search)
 const delay = Number(query.get('delay'))
+const timeout = Number(query.get('timeout')) || undefined
 const model = reactive({ title: 'a', note: 'b', memo: 'm' })
 const form = ref<InstanceType<typeof IForm>>()
 const shown = ref(true)
@@ -43,7 +45,7 @@ Object.assign(window, {
 </script>
 
 <template>
-  <IForm v-if="shown" ref="form" :model="model" layout="vertical" @finish="log('finish', $event)" @finish-failed="log('finishFailed', $event)">
+  <IForm v-if="shown" ref="form" :model="model" :submit-timeout="timeout" layout="vertical" @finish="log('finish', $event)" @finish-failed="log('finishFailed', $event)">
     <IFormItem label="Title" name="title" :rules="titleRules"><IInput v-model="model.title" /></IFormItem>
     <IFormItem label="Note" name="note" :rules="noteRules"><IInput v-model="model.note" /></IFormItem>
     <IFormItem label="Memo" name="memo"><IInput v-model="model.memo" /></IFormItem>

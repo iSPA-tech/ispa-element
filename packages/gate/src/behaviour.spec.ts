@@ -955,4 +955,56 @@ test.describe('vue: a submit that overlaps other validations', () => {
     await f.answer('title', 1)
     expect(await f.events()).toEqual([['finish', VALUES]])
   })
+
+  // `submitTimeout`: the whole submit has this long, whatever is validated in between.
+  const timedOut = (values: Values, ...fields: Array<[Field, string]>) => {
+    const [name, info] = refused(values, ...fields) as [string, object]
+    return [name, { ...info, reason: 'timeout' }]
+  }
+
+  test('timeout: a check that never answers ends in one finishFailed with the reason; the late answer changes nothing', async ({ page }) => {
+    const f = await open(page, '&timeout=400')
+    await f.submit()
+    await f.answer('note', 0, 'Bad note')
+    expect(await f.events(), 'before the time is up').toEqual([])
+    await expect.poll(f.events).toEqual([timedOut(VALUES, ['note', 'Bad note'])])
+    expect(await f.busy()).toBe(0)
+    await expect(f.note).toBeFocused()
+    await f.answer('title', 0, 'Taken')
+    expect(await f.events()).toHaveLength(1)
+    await f.shows('title')
+    await f.shows('note', 'Bad note')
+    expect(await f.busy()).toBe(0)
+    expect(f.complaints).toEqual([])
+  })
+
+  test('timeout: a page that keeps calling validate() does not move the end', async ({ page }) => {
+    const f = await open(page, '&delay=200&timeout=600')
+    await f.submit()
+    await page.evaluate(() => {
+      const w = window as unknown as OverlapWindow
+      w.timer = window.setInterval(() => void w.overlap.form().validate().catch(() => {}), 50)
+    })
+    await expect.poll(f.events).toEqual([timedOut(VALUES)])
+    const measured = await wait(page)
+    expect(measured.fromSubmit).toBeGreaterThanOrEqual(595)
+    expect(measured.fromSubmit).toBeLessThan(1100)
+    await page.evaluate(() => clearInterval((window as unknown as OverlapWindow).timer))
+    await page.waitForTimeout(400)
+    expect(await f.events()).toHaveLength(1)
+    expect(await f.busy()).toBe(0)
+  })
+
+  for (const end of ['reset', 'unmount', 'answer'] as const)
+    test(`timeout: no event for the time after ${end === 'answer' ? 'an answer' : `a ${end}`}`, async ({ page }) => {
+      const f = await open(page, '&timeout=500')
+      await f.submit()
+      if (end === 'reset') await f.reset()
+      else if (end === 'unmount') await page.evaluate(() => (window as unknown as OverlapWindow).overlap.unmount())
+      else for (const field of ['title', 'note'] as const) await f.answer(field, 0)
+      await page.waitForTimeout(800)
+      expect(await f.events()).toEqual(end === 'answer' ? [['finish', VALUES]] : [])
+      expect(await f.busy()).toBe(0)
+      expect(f.complaints).toEqual([])
+    })
 })
