@@ -6,6 +6,7 @@ import { reactive, ref } from 'vue'
 // (`window.overlap.answer`); with `?delay=150` it answers by itself after that time, and refuses the value "taken".
 // `?split` lets the slow check of the title run on change and its required rule on blur; else all rules run on blur, the default.
 // `?timeout=300` limits how long a submit waits, with an internal prop that is not public API. `?pair` adds a password and its confirmation, whose rule reads the password; both answer at once.
+// `?loop` lets the rules of that pair validate each other for ever, each after a while; `?writes` lets the rule of the confirmation write the password.
 const query = new URLSearchParams(location.search)
 const delay = Number(query.get('delay'))
 const timeout = Number(query.get('timeout')) || undefined
@@ -35,8 +36,14 @@ const slow = (field: string) => ({
 })
 const titleRules = [{ required: true, message: 'Needed' }, slow('title')]
 const noteRules = [{ required: true, message: 'Needed' }, slow('note')]
-const confirmRules = [{ validator: (_rule: unknown, value: unknown) => value === model.password || new Error('Differs') }]
-const passwordRules = [{ validator: (_rule: unknown, value: unknown) => value !== 'weak' || new Error('Too weak') }]
+const later = () => new Promise((resolve) => setTimeout(resolve, 1))
+const validates = (field: string) => ({ validator: async () => (await later(), void form.value!.validate([field]).catch(() => {})) })
+const confirmRules = query.has('loop')
+  ? [validates('password')]
+  : query.has('writes')
+    ? [{ validator: async () => (await later(), void (model.password = 'weak')) }]
+    : [{ validator: (_rule: unknown, value: unknown) => value === model.password || new Error('Differs') }]
+const passwordRules = query.has('loop') ? [validates('confirm')] : [{ validator: (_rule: unknown, value: unknown) => value !== 'weak' || new Error('Too weak') }]
 
 Object.assign(window, {
   overlap: {

@@ -920,6 +920,29 @@ test.describe('vue: a submit that overlaps other validations', () => {
     expect(f.complaints).toEqual([])
   })
 
+  test('9. a rule writes another field after a while and does not validate it: that field is judged again and refused', async ({ page }) => {
+    const f = await open(page, '&pair&writes')
+    await f.submit()
+    for (const i of [0, 1]) for (const field of ['title', 'note'] as const) await f.answer(field, i)
+    await expect.poll(f.events).toEqual([
+      ['finishFailed', { values: { ...VALUES, password: 'weak', confirm: 'x' }, errorFields: [{ name: ['password'], errors: ['Too weak'], warnings: [] }], outOfDate: false }],
+    ])
+    expect(await f.busy()).toBe(0)
+  })
+
+  test('9. two rules that validate each other for ever, each after a while: the submit ends once, nothing stays busy, and the next one is answered', async ({ page }) => {
+    const f = await open(page, '&pair&loop')
+    await f.submit()
+    for (const field of ['title', 'note'] as const) await f.answer(field, 0)
+    const ended = ['finishFailed', { values: { ...VALUES, password: 'x', confirm: 'x' }, errorFields: [], outOfDate: true }]
+    await expect.poll(f.events).toEqual([ended])
+    expect(await f.busy()).toBe(0)
+    await f.submit()
+    for (const field of ['title', 'note'] as const) await f.answer(field, 1)
+    await expect.poll(f.events).toEqual([ended, ended])
+    expect(await f.busy()).toBe(0)
+  })
+
   test('10. submits, validations, a blur and a change in a row: every submit is answered once', async ({ page }) => {
     const f = await open(page)
     await f.submit()
