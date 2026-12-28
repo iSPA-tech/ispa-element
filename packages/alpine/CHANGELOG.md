@@ -1,5 +1,36 @@
 # @ispa-tech/element-alpine
 
+## 2026.12.20
+
+### Patch Changes
+
+- 92a5d64: `IActionBar` in React, Svelte and Blade: while it shows, `--ispa-action-bar-offset` on the root element holds its height and gap, so what is fixed to the bottom of the window can stack above it. When it closes with the focus inside, the focus goes back to where it came from.
+- 7c9568e: `dist/classes.txt` now also lists `hidden`, `motion-reduce:hidden`, `cursor-not-allowed` and `text-ink-faint`, which the plugin adds to the markup of a select, a table, a ticker and a tree. A site that uses the plugin without the Blade package and did not write these names itself missed their styles.
+- 9e5d4e2: A dialog opened from an item of a dropdown, or from a button in a popover or a popconfirm, gives the focus back to the trigger of that panel when the panel has closed meanwhile. The focus used to be lost. This holds for every modal, drawer, lightbox and confirm, also in Svelte, Astro and Blade. New in the core: `ownPanel(panel, trigger)`.
+- 69ecada: One rule says where the focus goes after a dialog: to the control that opened it, else to the button of the menu or panel that control was in, else the same for the dialog under it. A dialog that a script opened over another one while nothing had the focus, and in plain HTML a dialog that opens in the task in which the one under it closes, no longer leave the focus on the body. An action bar, an alert and a banner that close with the focus inside follow the same rule: when the control that had the focus before is loading, disabled or hidden, the focus waits beside it and moves on to it. This also holds in Svelte, Astro and Blade.
+- 7925ccb: A dialog that closes while the button that opened it cannot take the focus (its area starts to load, it is disabled, or it is taken off the page) no longer leaves the focus on the body. The focus waits on the nearest element around the button, which carries `tabindex="-1"` for that time, and goes on to the button as soon as it can take the focus, unless the person has moved on. When the button is gone for good the focus stays there, so Tab goes on from that place. This holds for every modal, drawer, lightbox and confirm, also in Svelte, Astro and Blade.
+- a99a3da: `ispaTimePicker` with `range` takes `allowOvernight`, which keeps an end before the start and says "Next day", and `autoSwap`: true swaps the two and says "Swapped", false refuses the pair, marks the end and posts nothing. Without either option the two still swap without a word.
+- 2e4ec3c: `ispaPopconfirm` takes `danger`: the focus then starts on Cancel, so a second Enter does not delete, as the contract says. `<x-ispa::popconfirm ok-type="danger">` of the Blade package passes it. Both started on OK.
+- e1f9746: `ispaPopconfirm`, and so `<x-ispa::popconfirm>`: a panel that was closed while OK was busy and opened again starts ready. Its buttons stayed disabled until the earlier promise settled, and that late answer ended the wait of the new panel.
+- 96a1224: `ispaPopconfirm`, and so `<x-ispa::popconfirm>` of the Blade package: when a promise given to `$event.detail.wait()` rejects, the panel stays open and OK takes the focus, so the person can try again, as the contract says. It used to close. The form is still sent only when the promise fulfils.
+- 77a7af5: The range picker (`ispaDatePicker` with `range`, used by the Blade component): a new range typed over an old one keeps both dates, with Enter and with Tab. A start after the old end (or an end before the old start) swapped at once, so the old date took the place of the typed one. The first date now waits in its field for the second one; Escape in the open panel drops it, and leaving the control commits the pair in order.
+- fc2cabd: A dialog or `$ispaConfirm` over another dialog: when both close at once, or the lower one closes first, the focus goes back to the control of the page that opened the lower one. It also goes back when an open dialog is removed from the page.
+- 54598f0: The time range picker (`ispaTimePicker` with `range`, used by the Blade component): a new range typed over an old one keeps both times, with Enter and with Tab. A start after the old end (or an end before the old start) swapped at once, so the old time took the place of the typed one. The first time now waits in its field for the second one; Escape in the open panel drops it, also a pair refused with `autoSwap: false`, and leaving the control commits the pair in order.
+- Updated dependencies [4b0c7ad]
+- Updated dependencies [4015219]
+- Updated dependencies [9e5d4e2]
+- Updated dependencies [69ecada]
+- Updated dependencies [7925ccb]
+- Updated dependencies [54f41c3]
+- Updated dependencies [7102414]
+- Updated dependencies [d9733e0]
+- Updated dependencies [b7e20a9]
+- Updated dependencies [82f4fc7]
+- Updated dependencies [3fd8e4c]
+- Updated dependencies [aa697e1]
+- Updated dependencies [5778e33]
+  - @ispa-tech/element-core@2026.12.20
+
 ## 2026.12.19
 
 ### Patch Changes

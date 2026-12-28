@@ -1,5 +1,25 @@
 # @ispa-tech/element-html
 
+## 2026.12.20
+
+### Patch Changes
+
+- 4015219: One Escape closes the layer on top only. A popover, a dropdown or the panel of a picker that is still open under a modal dialog no longer takes the key: the dialog closes first and the panel at the next Escape. A panel inside the dialog still closes before it. In HTML, Svelte and Astro this concerns a popover that opens on hover, on focus or from a script. New in the core package: `isUnderDialog`.
+- 9e5d4e2: A dialog opened from an item of a dropdown, or from a button in a popover or a popconfirm, gives the focus back to the trigger of that panel when the panel has closed meanwhile. The focus used to be lost. This holds for every modal, drawer, lightbox and confirm, also in Svelte, Astro and Blade. New in the core: `ownPanel(panel, trigger)`.
+- 69ecada: One rule says where the focus goes after a dialog: to the control that opened it, else to the button of the menu or panel that control was in, else the same for the dialog under it. A dialog that a script opened over another one while nothing had the focus, and in plain HTML a dialog that opens in the task in which the one under it closes, no longer leave the focus on the body. An action bar, an alert and a banner that close with the focus inside follow the same rule: when the control that had the focus before is loading, disabled or hidden, the focus waits beside it and moves on to it. This also holds in Svelte, Astro and Blade.
+- 7925ccb: A dialog that closes while the button that opened it cannot take the focus (its area starts to load, it is disabled, or it is taken off the page) no longer leaves the focus on the body. The focus waits on the nearest element around the button, which carries `tabindex="-1"` for that time, and goes on to the button as soon as it can take the focus, unless the person has moved on. When the button is gone for good the focus stays there, so Tab goes on from that place. This holds for every modal, drawer, lightbox and confirm, also in Svelte, Astro and Blade.
+- 54f41c3: Under Windows forced colours (high contrast), buttons, text fields, textareas, selects and dialogs keep their edges. A disabled
+  button or field is drawn in `GrayText`, an invalid field has a thicker edge, a link button has the colour of a link, the spinner of
+  a busy button keeps its gap, and the list of a select shows its edge, the row of the keyboard and a disabled row. Nothing changes
+  outside forced colours.
+- 7102414: Windows forced colours (high contrast): checkbox, radio, switch, slider, line progress, tabs and segmented keep their states visible. Chosen, on and filled parts use the system highlight colour, disabled parts use the system grey, and controls that were drawn with shadows get a border. Nothing changes in normal colours.
+- d9733e0: The tag `ispa-popconfirm` takes a question with markup from `<template data-part="title">` and `<template data-part="description">`. The style sheet of the switch shows the text of its state when `text-on` and `text-off` are both written.
+- 2353242: `<ispa-popconfirm danger>`: the focus starts on Cancel, so a second Enter does not delete, as the contract says. It started on OK. After a rejected promise the focus goes back to the answer the panel started on. The Svelte and Astro `IPopconfirm` draw this tag and behave the same.
+- 41ad0f9: `<ispa-popconfirm>`: when the promise given to `event.detail.wait()` rejects, the panel stays open, OK stops being busy and takes the focus, so the person can try again, as the contract says. It used to close. The press of the button still goes on only when the promise fulfils. The Svelte and Astro `IPopconfirm` draw this tag and behave the same.
+- 77a7af5: `<ispa-picker>` with two inputs, also in Svelte and Astro: a new range typed over an old one keeps both ends, dates or times, with Enter and with Tab. A start after the old end (or an end before the old start) swapped at once, so the old date took the place of the typed one. The first date now waits in its field for the second one; Escape in the open panel drops it, and leaving the control commits the pair in order.
+- c176bbc: `<ispa-dialog>`: when a dialog closes together with, or under, another one, the focus goes back to the control of the page that opened the lower one, where the browser alone loses it. It also goes back when an open dialog is removed from the page. The Svelte and Astro modal and drawer draw this tag and behave the same.
+- 2e24114: `<ispa-picker>` with two times takes `auto-swap` and `allow-overnight`. `auto-swap` swaps an end before the start and says "Swapped"; `auto-swap="false"` refuses the pair, marks the end with the reason and leaves the native inputs as they were; `allow-overnight` keeps the pair and says "Next day". Without both attributes nothing changes: the two swap without a word.
+
 ## 2026.12.19
 
 First stable release under the shared CalVer number; no change since 2026.12.18.

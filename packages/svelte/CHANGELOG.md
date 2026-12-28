@@ -1,5 +1,36 @@
 # @ispa-tech/element-svelte
 
+## 2026.12.20
+
+### Patch Changes
+
+- 92a5d64: `IActionBar` in React, Svelte and Blade: while it shows, `--ispa-action-bar-offset` on the root element holds its height and gap, so what is fixed to the bottom of the window can stack above it. When it closes with the focus inside, the focus goes back to where it came from.
+- 4015219: One Escape closes the layer on top only. A popover, a dropdown or the panel of a picker that is still open under a modal dialog no longer takes the key: the dialog closes first and the panel at the next Escape. A panel inside the dialog still closes before it. In HTML, Svelte and Astro this concerns a popover that opens on hover, on focus or from a script. New in the core package: `isUnderDialog`.
+- fddc150: Svelte and Astro: `ITree` takes `empty` and says "No data" when it has no nodes, `ISwitch` takes `textOff`, and the slots `title` and `description` of the Astro `IPopconfirm` reach the page.
+- f8e3bec: Rating summary: English says "1 star" and "1 review", not "1 stars" and "1 reviews", as the Vue component already did. The Blade component does the same.
+- 2e24114: `ITimeRangePicker` takes `autoSwap` and `allowOvernight`, which work as in `<ispa-picker>`. Without both nothing changes: an end before the start swaps the two without a word.
+- Updated dependencies [4b0c7ad]
+- Updated dependencies [4015219]
+- Updated dependencies [9e5d4e2]
+- Updated dependencies [69ecada]
+- Updated dependencies [7925ccb]
+- Updated dependencies [54f41c3]
+- Updated dependencies [7102414]
+- Updated dependencies [d9733e0]
+- Updated dependencies [b7e20a9]
+- Updated dependencies [2353242]
+- Updated dependencies [41ad0f9]
+- Updated dependencies [77a7af5]
+- Updated dependencies [82f4fc7]
+- Updated dependencies [c176bbc]
+- Updated dependencies [3fd8e4c]
+- Updated dependencies [aa697e1]
+- Updated dependencies [2e24114]
+- Updated dependencies [5778e33]
+  - @ispa-tech/element-core@2026.12.20
+  - @ispa-tech/element-html@2026.12.20
+  - @ispa-tech/element-css@2026.12.20
+
 ## 2026.12.19
 
 ### Patch Changes

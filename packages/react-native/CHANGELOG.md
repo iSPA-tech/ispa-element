@@ -1,5 +1,26 @@
 # @ispa-tech/element-react-native
 
+## 2026.12.20
+
+### Patch Changes
+
+- e07edfd: `ITimePicker` and the other time columns: when two columns come to rest at the same moment, both keep their place. `ISegmented`: the chosen option stays readable on a dark theme with light edges.
+- f8e3bec: Rating summary: English says "1 star" and "1 review", not "1 stars" and "1 reviews", as the Vue component already did. The Blade component does the same.
+- Updated dependencies [4b0c7ad]
+- Updated dependencies [4015219]
+- Updated dependencies [9e5d4e2]
+- Updated dependencies [69ecada]
+- Updated dependencies [7925ccb]
+- Updated dependencies [54f41c3]
+- Updated dependencies [7102414]
+- Updated dependencies [d9733e0]
+- Updated dependencies [b7e20a9]
+- Updated dependencies [82f4fc7]
+- Updated dependencies [3fd8e4c]
+- Updated dependencies [aa697e1]
+- Updated dependencies [5778e33]
+  - @ispa-tech/element-core@2026.12.20
+
 ## 2026.12.19
 
 ### Patch Changes

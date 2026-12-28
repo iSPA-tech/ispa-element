@@ -1,5 +1,41 @@
 # @ispa-tech/element-vue
 
+## 2026.12.20
+
+### Patch Changes
+
+- 0ed9ec0: The action bar contract no longer lists an `update:modelValue` event: no adapter ever sent one, and the bar never changes `modelValue` itself. Nothing changes at run time. `v-model` on the Vue `i-action-bar` stays valid.
+- 4b0c7ad: On a development server, `IButton` now says in the console when it gets a `variant` or a `size` it does not know: which value, what is drawn instead, and the supported values. Each wrong value is said once. The button looks as it did before. Test runs (`NODE_ENV=test`), production builds and pages without a bundler stay silent, and no prop type changed.
+- 4015219: One Escape closes the layer on top only. A popover, a dropdown or the panel of a picker that is still open under a modal dialog no longer takes the key: the dialog closes first and the panel at the next Escape. A panel inside the dialog still closes before it. In HTML, Svelte and Astro this concerns a popover that opens on hover, on focus or from a script. New in the core package: `isUnderDialog`.
+- 9e5d4e2: A dialog opened from an item of a dropdown, or from a button in a popover or a popconfirm, gives the focus back to the trigger of that panel when the panel has closed meanwhile. The focus used to be lost. This holds for every modal, drawer, lightbox and confirm, also in Svelte, Astro and Blade. New in the core: `ownPanel(panel, trigger)`.
+- 69ecada: One rule says where the focus goes after a dialog: to the control that opened it, else to the button of the menu or panel that control was in, else the same for the dialog under it. A dialog that a script opened over another one while nothing had the focus, and in plain HTML a dialog that opens in the task in which the one under it closes, no longer leave the focus on the body. An action bar, an alert and a banner that close with the focus inside follow the same rule: when the control that had the focus before is loading, disabled or hidden, the focus waits beside it and moves on to it. This also holds in Svelte, Astro and Blade.
+- 7925ccb: A dialog that closes while the button that opened it cannot take the focus (its area starts to load, it is disabled, or it is taken off the page) no longer leaves the focus on the body. The focus waits on the nearest element around the button, which carries `tabindex="-1"` for that time, and goes on to the button as soon as it can take the focus, unless the person has moved on. When the button is gone for good the focus stays there, so Tab goes on from that place. This holds for every modal, drawer, lightbox and confirm, also in Svelte, Astro and Blade.
+- 54f41c3: Under Windows forced colours (high contrast), buttons, text fields, textareas, selects and dialogs keep their edges. A disabled
+  button or field is drawn in `GrayText`, an invalid field has a thicker edge, a link button has the colour of a link, the spinner of
+  a busy button keeps its gap, and the list of a select shows its edge, the row of the keyboard and a disabled row. Nothing changes
+  outside forced colours.
+- 7102414: Windows forced colours (high contrast): checkbox, radio, switch, slider, line progress, tabs and segmented keep their states visible. Chosen, on and filled parts use the system highlight colour, disabled parts use the system grey, and controls that were drawn with shadows get a border. Nothing changes in normal colours.
+- 5f92fc1: `IPopconfirm`: an answer of `@confirm` that comes after the panel was closed no longer reaches the panel that was opened again. A late fulfilment closed it, and a late rejection ended its wait and moved the focus.
+- 73cb53d: `IRangePicker`: a new range typed over an old one with Enter after each date keeps both dates. A start after the old end (or an end before the old start) swapped at once, so the old date took the place of the typed one and was sent with the form. The first date now waits in its field for the second one, as it did with Tab. Leaving the control still commits the pair in order.
+- 3fd8e4c: A modal, drawer, lightbox or Vue confirm over another one: when both close in one update, or the lower one closes first, the focus goes back to the control of the page that opened the lower one, in any order of the markup. It used to be lost. The focus also goes back when the page removes an open dialog instead of closing it. New in the core: `keepFocus(dialog)`.
+- aa697e1: A loading switch keeps the keyboard focus and is announced as busy; it no longer carries the `disabled` attribute. It has `aria-disabled="true"` and `aria-busy="true"`, as a loading button has, looks the same, and no press toggles it. A page that styles or looks up `[disabled]` on a loading switch must use `[aria-busy="true"]`. What a form sends is unchanged: a named switch sends its current value while it is loading, and nothing when it is disabled. The Blade switch changes the same way.
+- 5778e33: `ITimeRangePicker` with `auto-swap`: a new range typed over an old one with Enter after each time keeps both times. A start after the old end (or an end before the old start) swapped at once, so the old time took the place of the typed one. The first time now waits in its field for the second one, as it did with Tab, and "Swapped" is not shown while it waits. Leaving the control still commits the pair in order. Without `auto-swap` nothing changes.
+- f185570: A required `i-form-item` now sets `aria-required` on the field inside it for `i-input`, `i-textarea`, `i-input-number`, `i-select`, `i-auto-complete`, `i-cascader`, `i-otp-input` and `i-color-input`, as the contract says. Before, a screen reader heard only checkboxes, radio groups, segmented controls and switches as required; the star is hidden from it. An `aria-required` that the page passes wins.
+- Updated dependencies [4b0c7ad]
+- Updated dependencies [4015219]
+- Updated dependencies [9e5d4e2]
+- Updated dependencies [69ecada]
+- Updated dependencies [7925ccb]
+- Updated dependencies [54f41c3]
+- Updated dependencies [7102414]
+- Updated dependencies [d9733e0]
+- Updated dependencies [b7e20a9]
+- Updated dependencies [82f4fc7]
+- Updated dependencies [3fd8e4c]
+- Updated dependencies [aa697e1]
+- Updated dependencies [5778e33]
+  - @ispa-tech/element-core@2026.12.20
+
 ## 2026.12.19
 
 ### Patch Changes
