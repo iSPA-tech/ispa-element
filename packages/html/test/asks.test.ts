@@ -167,6 +167,7 @@ describe('ispa-lightbox', () => {
     under.showModal()
     await new Promise((resolve) => setTimeout(resolve))
     links()[0]!.click()
+    await new Promise((resolve) => setTimeout(resolve))
     expect(under.hasAttribute('inert')).toBe(true)
     button('Close').click()
     expect(under.hasAttribute('inert')).toBe(false)
