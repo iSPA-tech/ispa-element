@@ -214,6 +214,8 @@ for (const [adapter, url] of Object.entries(pages))
         for (let i = 0; i < 3; i++) {
           await run(page, 'closeBoth')
           await run(page, 'setA', true)
+          // B is over A only when it opens after it. A framework may render two calls at once, and then the one that comes last in the markup is on top.
+          await expect(modal(page, 'A')).toHaveAttribute('open', '')
           await run(page, 'setB', true)
         }
         await settle(page)
