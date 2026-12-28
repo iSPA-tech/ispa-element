@@ -96,7 +96,9 @@ const failedFields = (results: RunResults) => results.filter((r) => r.errors.len
 /** Starts the rules of one field. A submit takes the run as its newest of that field. */
 function startRun(field: FormFieldEntry, submit?: Submit): Checked {
   const name = field.name()
-  const started: Checked = { name, value: cloneValue(getValue(props.model, name)) }
+  const value = getValue(props.model, name)
+  // A submit hands over what was checked, so its rules get a copy that nobody else changes; `validate()` alone checks the model.
+  const started: Checked = { name, value: submit ? cloneValue(value) : value }
   // Before the rules start: one of them can reset the form or validate a field itself.
   submit?.checked?.set(field, started)
   if (field.hasRules()) {

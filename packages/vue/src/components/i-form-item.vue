@@ -108,7 +108,7 @@ const labelText = computed(() => (typeof props.label === 'string' ? props.label 
 /** The built-in rule messages in the page's language: `ispa.form.email`, `ispa.form.string-min` and so on. */
 const ruleTexts = () => Object.fromEntries(Object.entries(RULE_MESSAGES).map(([key, text]) => [key, config.t(`ispa.form.${key}`, text)]))
 
-/** `checked` is the value to check: the form gives the copy it hands over later, so a list changed in place meanwhile does not count. */
+/** `checked` is the value to check: for a submit the form gives the copy it hands over later, so a list changed in place meanwhile does not count. */
 async function validate(triggerName?: string, checked: unknown = value.value): Promise<RuleResult & { name: typeof namePath.value }> {
   const name = namePath.value
   let rules = rulesForTrigger(mergedRules.value, triggerName, trigger.value)
