@@ -78,8 +78,11 @@ function getFieldsValue(names?: NamePath[]): Record<string, unknown> {
   return out
 }
 
-type RunResults = Awaited<ReturnType<FormFieldEntry['validate']>>[]
+type FieldRun = ReturnType<FormFieldEntry['validate']>
+type RunResults = Awaited<FieldRun>[]
 let latest: Promise<RunResults> | undefined
+// The newest run of each field since the last run of every field.
+let newest = new Map<FormFieldEntry, FieldRun>()
 
 const failedFields = (results: RunResults) => results.filter((r) => r.errors.length).map(({ name, errors, warnings }) => ({ name, errors, warnings }))
 
@@ -89,8 +92,10 @@ const failedFields = (results: RunResults) => results.filter((r) => r.errors.len
  */
 function validateFields(names?: NamePath[]): Promise<Record<string, unknown>> {
   if (!props.model) return Promise.reject(new Error('i-form: `model` is required to validate'))
-  const run = Promise.all(pick(names).filter((field) => field.hasRules()).map((field) => field.validate()))
+  const started = pick(names).filter((field) => field.hasRules()).map((field) => [field, field.validate()] as const)
+  const run = Promise.all(started.map(([, result]) => result))
   latest = run
+  newest = new Map(names === undefined ? started : [...newest, ...started])
   const result = run.then((results) => {
     const values = getFieldsValue(names)
     const errorFields = failedFields(results)
@@ -164,11 +169,19 @@ function goTo(row: { entry: FormFieldEntry; href: string }, event: Event) {
   void nextTick(() => (focusTarget(control) ?? control).focus())
 }
 
-// Experiment (VALIDATE-2), option A: a submit answers from its own run, also when a newer `validate()` overtook it.
+// Experiment (VALIDATE-2), option B: a submit answers once, from the newest run of every field. When a newer
+// `validate()` overtakes its run it waits for that one too, so what it emits agrees with what the fields show and with
+// the values it hands over.
 let submits = 0
 async function submitResult(): Promise<Record<string, unknown>> {
   void validateFields()
-  const errorFields = failedFields(await latest!)
+  let results: RunResults
+  let seen: typeof latest
+  do {
+    seen = latest
+    results = await Promise.all(newest.values())
+  } while (seen !== latest)
+  const errorFields = failedFields(results)
   const values = getFieldsValue()
   if (errorFields.length) throw { values, errorFields, outOfDate: false } satisfies ValidateErrorInfo
   return values

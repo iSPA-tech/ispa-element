@@ -174,6 +174,19 @@ describe('IForm: a submit handler that calls validate()', () => {
     expect(await f.outcomes()).toEqual([{ resolved: { title: 'a' } }])
   })
 
+  it('that corrects two fields and checks each on its own: one finish', async () => {
+    const f = setup({ title: '', note: '' }, async ({ validate, model }) => {
+      await Promise.resolve()
+      Object.assign(model, VALID)
+      validate(['title']).catch(() => {})
+      await validate(['note'])
+    })
+    f.submit()
+    await settle()
+    expect(f.events).toEqual([['finish', VALID]])
+    expect(f.help()).toEqual([])
+  })
+
   it('that corrects the model first: one finish with the corrected values', async () => {
     const f = setup(INVALID, async ({ validate, model }) => {
       await Promise.resolve()
@@ -215,6 +228,19 @@ describe('IForm: runs that overlap', () => {
     }
     expect(f.events).toEqual([['finish', VALID]])
     expect(await f.outcomes()).toEqual([{ resolved: VALID }])
+  })
+
+  it('a newer validate() that has not answered: the submit waits for it, then emits once', async () => {
+    const held = heldRule()
+    const f = setup(VALID, undefined, { rules: held.rules })
+    f.submit()
+    void f.validate()
+    held.answers[0]!()
+    await settle()
+    expect(f.events).toEqual([])
+    held.answers[1]!()
+    await settle()
+    expect(f.events).toEqual([['finish', VALID]])
   })
 
   it('two submits: only the last one emits', async () => {
