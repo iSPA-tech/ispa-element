@@ -1,4 +1,4 @@
-import { addDays, anchorTo, bemClasses, CLOSE_ICON, datePickerRecipe, formatDate, movePanelFocus, parseDate, pickerPanelRecipe, pickerRecipe, secondOfDay, startOfDay, timeRangePickerRecipe, weekStartOf, type Picker } from '@ispa-tech/element-core'
+import { addDays, anchorTo, bemClasses, CLOSE_ICON, datePickerRecipe, formatDate, isUnderDialog, movePanelFocus, parseDate, pickerPanelRecipe, pickerRecipe, secondOfDay, startOfDay, timeRangePickerRecipe, weekStartOf, type Picker } from '@ispa-tech/element-core'
 import { announce, coverNative, draw, escapeText, idOf, IspaElement, mirror, MIRRORED, textOf } from './base.ts'
 import { createCalendar, type Pair } from './picker/calendar.ts'
 import { createTime } from './picker/time.ts'
@@ -349,6 +349,8 @@ export class IspaPicker extends IspaElement {
     const onKey = (event: KeyboardEvent) => {
       const inside = panel!.el.contains(document.activeElement)
       if (event.key === 'Escape') {
+        // A modal dialog over the panel takes the key: it closes first.
+        if (isUnderDialog(panel!.el, event)) return
         // Used up here, so a dialog around the field stays open.
         event.preventDefault()
         event.stopPropagation()
