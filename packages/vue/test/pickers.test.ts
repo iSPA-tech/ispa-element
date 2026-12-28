@@ -707,6 +707,18 @@ describe('ITimeRangePicker: a new range typed over an old one', () => {
     expect(refuse.w.get('[data-part="error"]').text()).toBe('The end is before the start')
   })
 
+  it('auto-swap: a value that the page takes away takes "Swapped" with it, and a later value does not bring it back', async () => {
+    const { v, put, hint } = await setup('auto-swap', false, ['08:00', '17:30'])
+    await put('Enter', 1, '07:00', null)
+    expect(hint()).toBe('Swapped')
+    v.value = null
+    await flushPromises()
+    expect(hint()).toBe('')
+    v.value = ['09:00', '10:00']
+    await flushPromises()
+    expect(hint()).toBe('')
+  })
+
   it('auto-swap: Enter alone gives nothing and keeps the typed end in its field; leaving swaps and says so', async () => {
     const { w, v, changes, leave, shown, hint } = await setup('auto-swap', false, ['08:00', '17:30'])
     await input(w, 1).setValue('07:00')

@@ -37,7 +37,12 @@ export function handBack({ wanted, around }: Place, still = false): void {
   const wait = (el: HTMLElement) => {
     leave()
     const added = !el.hasAttribute('tabindex')
-    if (added) el.tabIndex = -1
+    // Such an area needs no ring around all of it; the next Tab shows one on a control.
+    const outline = el.style.outline
+    if (added) {
+      el.tabIndex = -1
+      el.style.outline = 'none'
+    }
     waitingOn = el
     // The window that loses the focus sends `blur` too, and the element is still the active one then.
     const onBlur = () => document.activeElement !== el && (leave(), observer.disconnect())
@@ -45,7 +50,10 @@ export function handBack({ wanted, around }: Place, still = false): void {
       leave = () => {}
       waitingOn = null
       el.removeEventListener('blur', onBlur)
-      if (added) el.removeAttribute('tabindex')
+      if (added) {
+        el.removeAttribute('tabindex')
+        el.style.outline = outline
+      }
     }
     el.addEventListener('blur', onBlur)
     el.focus({ preventScroll: true })

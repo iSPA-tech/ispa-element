@@ -38,7 +38,7 @@ const under: Layer[] = [
   { name: 'popover', adapters: ['svelte', 'html', 'astro'], open: (page) => button(page, 'Panel').click(), panel: (page) => page.getByText('Panel text') },
   { name: 'dropdown', adapters: ['vue', 'blade'], open: (page) => button(page, 'Menu').click(), panel: (page) => page.getByRole('menuitem', { name: 'Entry' }) },
   { name: 'date picker', adapters: ['vue', 'react', 'blade'], open: (page) => page.getByRole('combobox', { name: 'Day' }).click(), panel: (page) => page.getByRole('dialog', { name: 'Calendar' }) },
-  { name: 'time picker', adapters: ['vue', 'react', 'blade'], open: (page) => page.getByRole('combobox', { name: 'Hour' }).click(), panel: (page) => page.getByRole('dialog', { name: 'Time' }) },
+  { name: 'time picker', adapters: ['vue', 'react', 'blade', 'svelte', 'html', 'astro'], open: (page) => page.getByRole('combobox', { name: 'Hour' }).click(), panel: (page) => page.getByRole('dialog', { name: 'Time' }) },
 ]
 
 for (const layer of under)
