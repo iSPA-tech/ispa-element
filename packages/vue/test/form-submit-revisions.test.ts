@@ -58,7 +58,7 @@ function setup(initial: Values, validators: (tools: Tools) => Record<string, Val
     form: () => form.value!,
     shown: () => [...document.querySelectorAll('.i-form-item')].map((el) => [el.getAttribute('data-status'), el.querySelector('[data-part="help"]')?.textContent ?? '']),
     async answered() {
-      for (let i = 0; i < 400 && !events.length; i++) await sleep(2)
+      for (let i = 0; i < 4000 && !events.length; i++) await sleep(2)
       await settle()
     },
   }

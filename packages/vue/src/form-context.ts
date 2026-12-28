@@ -15,8 +15,12 @@ export type FormFieldEntry = {
   /** Element id of the control (the label's `for`). */
   id: () => string | undefined
   hasRules: () => boolean
-  /** Run the item's rules; no trigger runs them all. Checks `value`, or what the model holds. Updates what the item shows. */
-  validate: (trigger?: string, value?: unknown) => Promise<RuleResult & { name: NameSegment[] }>
+  required: () => boolean
+  /**
+   * Run the item's rules; no trigger runs them all. Checks `value`, or what the model holds. Updates what the item shows. `around` is
+   * called just before and just after the code of each validator that runs at once.
+   */
+  validate: (trigger?: string, value?: unknown, around?: () => void) => Promise<RuleResult & { name: NameSegment[] }>
   reset: () => void
   clear: () => void
   /** Ends a check that has not answered: its result is not shown, nor that it runs. */

@@ -189,7 +189,7 @@ describe('IForm: a rule that validates another field ends', () => {
     ])
     await f.submit()
     // The submit compares the values when all have answered, so the slow field has to answer in each round.
-    for (let i = 0; i < 150 && !f.events.length; i++) await f.answer()
+    for (let i = 0; i < 2000 && !f.events.length; i++) await f.answer()
     expect(runs).toBeLessThan(200)
     expect(f.events).toHaveLength(1)
     expect(f.events[0]).toMatchObject(['finishFailed', { errorFields: [], outOfDate: true }])

@@ -119,7 +119,7 @@ describe.each(WHEN)('IForm: a rule writes another field without validate(), %s',
   it('a new value each time: the submit is given up, once', async () => {
     const f = setup(reactive<Values>({ stamp: 0, kind: 1 }), ({ model }) => ({ stamp: () => true, kind: writes(when, () => model.stamp++) }))
     await f.submit()
-    for (let i = 0; i < 100 && !f.events.length; i++) await settle()
+    for (let i = 0; i < 2000 && !f.events.length; i++) await settle()
     expect(f.seen.kind!.length).toBeLessThan(200)
     expect(f.events).toHaveLength(1)
     expect(f.events[0]).toMatchObject(['finishFailed', { errorFields: [], outOfDate: true }])

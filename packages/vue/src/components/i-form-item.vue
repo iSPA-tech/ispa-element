@@ -109,13 +109,27 @@ const labelText = computed(() => (typeof props.label === 'string' ? props.label 
 const ruleTexts = () => Object.fromEntries(Object.entries(RULE_MESSAGES).map(([key, text]) => [key, config.t(`ispa.form.${key}`, text)]))
 
 /** `checked` is the value to check: for a submit the form gives the copy it hands over later, so its rules see one and the same list. */
-async function validate(triggerName?: string, checked: unknown = value.value): Promise<RuleResult & { name: typeof namePath.value }> {
+async function validate(triggerName?: string, checked: unknown = value.value, around?: () => void): Promise<RuleResult & { name: typeof namePath.value }> {
   const name = namePath.value
   let rules = rulesForTrigger(mergedRules.value, triggerName, trigger.value)
   if (!name.length || !rules.length) return { name, errors: [], warnings: [] }
   // A blur or a change that replaces a run of every rule runs them all, or the item would lose what the other rules find.
   const full = !triggerName || fullRun === run
   if (full) rules = mergedRules.value
+  if (around) {
+    rules = rules.map((rule) => {
+      if (!rule.validator) return rule
+      const validator: FormRule['validator'] = (_, checked, callback) => {
+        around()
+        try {
+          return rule.validator!(rule, checked, callback)
+        } finally {
+          around()
+        }
+      }
+      return Object.defineProperty({ ...rule }, 'validator', { value: validator, enumerable: true })
+    })
+  }
   const token = ++run
   fullRun = full ? token : -1
   state.value = 'validating'
@@ -185,6 +199,7 @@ const entry: FormFieldEntry = {
   name: () => namePath.value,
   id: () => fieldId.value,
   hasRules: () => mergedRules.value.length > 0,
+  required: () => isRequired.value,
   validate,
   reset,
   clear,

@@ -26,7 +26,7 @@ const settle = async () => {
 }
 
 /** A form with one field for each value but those of `loose`, which only the model has. */
-function setup(initial: Values, validators: (tools: Tools) => Record<string, Validator | Validator[]>, options: { loose?: string[]; plain?: boolean; summary?: boolean } = {}) {
+function setup(initial: Values, validators: (tools: Tools) => Record<string, Validator | Validator[] | undefined>, options: { loose?: string[]; plain?: boolean; summary?: boolean } = {}) {
   const model: Values = options.plain ? initial : reactive<Values>(initial)
   const form = ref<FormApi>()
   const events: Array<[string, any]> = []

@@ -11,6 +11,7 @@ import { focusTarget, requestReveal } from '@ispa-tech/element-core'
 import { computed, nextTick, normalizeClass, onBeforeUnmount, provide, ref, shallowReactive, useAttrs, useId, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { FORM, type FormCol, type FormFieldEntry, type FormLayout, type LabelSpacing, type SubmitEndCause, type ValidateErrorInfo } from '../form-context'
+import { followValues, noteValue, sameValue } from '../form-values'
 
 defineOptions({ name: 'IForm' })
 
@@ -68,7 +69,11 @@ provide(FORM, {
   validateTrigger: computed(() => props.validateTrigger),
   disabled: computed(() => props.disabled),
   register: (key, entry) => fields.set(key, entry),
-  unregister: (key) => fields.delete(key),
+  unregister: (key) => {
+    const field = fields.get(key)
+    fields.delete(key)
+    if (field && pending?.checked?.has(field)) fieldLeft(pending)
+  },
 })
 
 /** `undefined` is every field; otherwise a list of names, each a string or a path. */
@@ -92,17 +97,27 @@ type FieldRun = ReturnType<FormFieldEntry['validate']>
 type RunResults = Awaited<FieldRun>[]
 let latest: Promise<RunResults> | undefined
 /**
- * The value a field had when its run started. `run` is missing when it has no rules; `result` until the run has answered.
- * `model` is what the model held then, also when a rule changed `value` in place. `queued`: its round has not come to it yet.
- * `inside` is the cycle in which a `validate()` started it while other checks waited, so maybe one of their rules did.
+ * The value a field had when its run started, and `shape`: its name and whether it had rules and was required. `run` is missing when it has
+ * no rules; `result` until the run has answered. `queued`: its round has not come to it yet.
  */
-type Checked = { name: NameSegment[]; value: unknown; model?: unknown; queued?: boolean; inside?: Cycle; run?: FieldRun; result?: Awaited<FieldRun> }
+type Checked = { name: NameSegment[]; value: unknown; shape: string; queued?: boolean; run?: FieldRun; result?: Awaited<FieldRun> }
 /**
  * One submit, from its event to its answer. `checked` holds the newest run of each field and is missing until the submit starts its own;
- * all its values are those that the model held at one moment, the start of the newest `round`. `again` counts the rounds that were needed
- * because a value had changed when all checks had answered.
+ * all its values are those that the model held at one moment, the start of the newest `round`, and `values` tells which of them differed
+ * since. `stale`: this round cannot answer any more. `again`: how many rounds were needed after the first, but those that somebody who types
+ * caused. `pause`: the timer of the next round. `waited`: how long the submit has waited for the values to rest.
  */
-type Submit = { checked?: Map<FormFieldEntry, Checked>; round?: symbol; again: number; timer?: ReturnType<typeof setTimeout> }
+type Submit = {
+  checked?: Map<FormFieldEntry, Checked>
+  values?: ReturnType<typeof followValues<FormFieldEntry>>
+  round?: symbol
+  stale?: boolean
+  leaving?: boolean
+  again: number
+  pause?: ReturnType<typeof setTimeout>
+  waited: number
+  timer?: ReturnType<typeof setTimeout>
+}
 // The submit that waits for an answer. A newer submit, a reset and an unmount end it; what its runs find later is then ignored.
 let pending: Submit | undefined
 const runsOf = (checked: Iterable<Checked>) => Promise.all([...checked].flatMap(({ run }) => run ?? []))
@@ -112,16 +127,18 @@ const runsOf = (checked: Iterable<Checked>) => Promise.all([...checked].flatMap(
  * form waits any more (`atRest`), so it also holds what a rule starts after an `await`: the check of that rule still waits then. A browser
  * cannot tell who calls after an `await`, so a call of the page in that time belongs to the cycle too, and the limits are far above
  * what a page does.
- * `counts`: how often each field was named. `inside`: the checks that such calls started and that wait. `look`: the share of the limit
+ * `counts`: how often each field was named. `inside`: the checks that calls started while others waited, and that wait. `look`: the share of the limit
  * at which the values are looked at next, `seen` what they were then. `rounds`: what calls caused in a submit. `restarts`: the submits and
  * resets while older checks still waited.
  */
 type Cycle = { counts: Map<FormFieldEntry, number>; validations: number; inside: number; look: number; seen?: Map<FormFieldEntry, unknown>; rounds: number; restarts: number; stopped?: boolean }
 let cycle: Cycle | undefined
-/** The checks that have not answered, also those that newer ones replaced: a rule in one of them can still call `validate()`. */
-const waiting = new Map<Checked, FormFieldEntry>()
-/** The waiting checks of fields that were reset. Their rules may still run, but nothing waits for them. */
-const released = new WeakSet<Checked>()
+/**
+ * The checks that have not answered, the oldest first, also those that newer ones replaced: a rule in one of them can still call `validate()`.
+ * `depth`: how many calls of rules at least led to it, one after the other. Only a rule that waits can call, so a call is one deeper than the
+ * oldest check, whoever made it. `released`: its field was reset. Its rule may still run, but nothing waits for it.
+ */
+const waiting = new Map<{ depth: number; inside?: Cycle; released?: boolean }, FormFieldEntry>()
 /** The fields whose rules run at this moment, each started at once by a rule of the one before it. */
 const running: FormFieldEntry[] = []
 /** The cycle for which `validate()` starts checks at this moment, when others waited. */
@@ -132,13 +149,13 @@ const atRest = () => !waiting.size && !pending
 
 const failedFields = (results: RunResults) => results.filter((r) => r.errors.length).map(({ name, errors, warnings }) => ({ name, errors, warnings }))
 
+const shapeOf = (field: FormFieldEntry) => JSON.stringify([field.name(), field.hasRules(), field.required()])
+
 /** What the model holds for a field now. A submit hands over what was checked, so its rules get a copy that nobody else changes; `validate()` alone checks the model. */
 function note(field: FormFieldEntry, submit?: Submit): Checked {
   const name = field.name()
   const value = getValue(props.model, name)
-  if (!submit) return { name, value }
-  const model = cloneValue(value)
-  return { name, value: cloneValue(model), model }
+  return { name, value: submit ? cloneValue(value) : value, shape: submit ? shapeOf(field) : '' }
 }
 
 /** Starts the rules of one field. A submit takes the run as its newest of that field, with the value that its round noted. */
@@ -147,17 +164,19 @@ function startRun(field: FormFieldEntry, submit?: Submit, started = note(field, 
   // Before the rules start: one of them can reset the form or validate a field itself.
   submit?.checked?.set(field, started)
   if (field.hasRules()) {
-    waiting.set(started, field)
-    if (inside) (started.inside = inside).inside++
+    const check = { depth: (waiting.keys().next().value?.depth ?? 0) + (inside ? 1 : 0), inside }
+    waiting.set(check, field)
+    if (inside) inside.inside++
     const answered = (result?: Awaited<FieldRun>) => {
       started.result = result
-      waiting.delete(started)
-      if (started.inside) started.inside.inside--
+      waiting.delete(check)
+      if (check.inside) check.inside.inside--
       if (atRest()) cycle = undefined
     }
     running.push(field)
     try {
-      started.run = field.validate(undefined, started.value)
+      // A value that a rule writes at once and a later one puts back is there for the rules between them.
+      started.run = field.validate(undefined, started.value, submit && (() => submit.values?.look()))
     } finally {
       running.pop()
     }
@@ -166,44 +185,65 @@ function startRun(field: FormFieldEntry, submit?: Submit, started = note(field, 
   return started
 }
 
-/** The same content, for what `cloneValue` copies, to its full depth; anything else is the same when it is the same object. */
-function sameValue(a: unknown, b: unknown): boolean {
-  if (Object.is(a, b)) return true
-  if (a instanceof Date && b instanceof Date) return Object.is(a.getTime(), b.getTime())
-  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false
-  const kind = Object.getPrototypeOf(a)
-  if (kind !== Object.getPrototypeOf(b) || (kind !== Object.prototype && !Array.isArray(a))) return false
-  const [x, y] = [a as Record<string, unknown>, b as Record<string, unknown>]
-  const keys = Object.keys(x)
-  return keys.length === Object.keys(y).length && keys.every((key) => key in y && sameValue(x[key], y[key]))
-}
-
-/** The model holds something else than what was noted. A getter that makes a new object at each read always differs, so that is no change. */
-function moved({ name, model }: Checked): boolean {
-  const now = getValue(props.model, name)
-  return !sameValue(model, now) && sameValue(now, getValue(props.model, name))
-}
-
 /**
- * One check of all these fields for the submit; it replaces everything the submit held. A rule that runs at once can end the submit or
- * cause a newer round, and this one then starts nothing more.
+ * One check of all fields that the form has now, for the submit; it replaces everything the submit held. A rule that runs at once can end
+ * the submit or cause a newer round, and this one then starts nothing more.
  */
-function startRound(submit: Submit, list: FormFieldEntry[]) {
+function startRound(submit: Submit) {
   const round = (submit.round = Symbol())
-  submit.checked = new Map(list.map((field) => [field, { ...note(field, submit), queued: true }]))
+  clearTimeout(submit.pause)
+  Object.assign(submit, { stale: false, pause: undefined })
+  followFields(submit)
+  submit.checked = new Map(pick().map((field) => [field, { ...note(field, submit), queued: true }]))
   for (const [field, checked] of [...submit.checked]) {
     startRun(field, submit, checked)
     if (pending !== submit || submit.round !== round) return
   }
 }
-/** The fields to check again. One that is gone cannot be; `finish` does not hand over its old value. */
-const again = (submit: Submit, named: FormFieldEntry[] = []) => pick().filter((field) => submit.checked!.has(field) || named.includes(field))
+
+/** From now on the submit knows when the value of one of its fields differs from the one of this moment. */
+function followFields(submit: Submit) {
+  submit.values?.end()
+  submit.values = followValues(pick(), (field) => getValue(props.model, field.name()))
+}
+
+/** The fields of the form are not those that the round checked: one came or went, or has another name, or needs a value now. */
+function fieldsDiffer(checked: Map<FormFieldEntry, Checked>): boolean {
+  const now = pick()
+  return now.length !== checked.size || now.some((field) => checked.get(field)?.shape !== shapeOf(field))
+}
+
+/** A field of the submit is gone. Its rule may never answer, so the submit waits for the others only, and then checks what is left. */
+function fieldLeft(submit: Submit) {
+  if (submit.leaving) return
+  submit.leaving = true
+  // Many can go at once.
+  queueMicrotask(() => {
+    submit.leaving = false
+    if (pending !== submit) return
+    const now = new Set(pick())
+    const gone = [...submit.checked!.keys()].filter((field) => !now.has(field))
+    if (!gone.length) return
+    submit.stale = true
+    for (const field of gone) submit.checked!.delete(field)
+    void followRuns(submit)
+  })
+}
 
 // More than a person or a page causes. MAX_REPEATS: validations of a field while no value of the form changes, rounds of a submit because a
 // value had changed at the end of the one before, and calls that rules make inside each other at once, which also fill the stack.
 // MAX_VALIDATIONS: all calls of `validate()` in a cycle, the rounds that they cause in a submit, and submits and resets while checks wait.
 const MAX_REPEATS = 100
 const MAX_VALIDATIONS = 1000
+// Calls that follow from each other, one after the other, before the form takes them for a chain that may come back.
+const CHAIN = 10
+// After FREE_ROUNDS a round no longer follows at once: the page can paint and answer in between, and before the first of every PROBE rounds the
+// form waits until no value has changed for QUIET milliseconds. A rule writes only while it runs, and none runs then, so a write in that time is
+// that of somebody who types or of the page. Such rounds do not count; the time that a submit waits in this way does, up to MAX_WAIT.
+const FREE_ROUNDS = 2
+const PROBE = 25
+const QUIET = 300
+const MAX_WAIT = 60_000
 
 const newCycle = (restarts = 0): Cycle => ({ counts: new Map(), validations: 0, inside: 0, look: 0.5, rounds: 0, restarts })
 
@@ -229,8 +269,12 @@ function joinCycle(chosen: FormFieldEntry[]): boolean {
     most = Math.max(most, count)
   }
   const [named, others] = [Math.max(1, chosen.length), fields.size - chosen.length]
-  // Ten calls of each other field, shared by the fields of the call so that the rules that run stay few, and one at least.
-  const share = most / (MAX_REPEATS + others * Math.max(1, 10 / named))
+  // One rule can validate a field for each row of a list, and ten calls of each other field are fine too, shared by the fields of the call. When
+  // calls follow from each other the chain may be one that comes back, and only what a chain through all fields makes is left.
+  const chain = (waiting.keys().next().value?.depth ?? 0) >= CHAIN
+  const base = chain ? MAX_REPEATS : Math.max(MAX_REPEATS, MAX_VALIDATIONS / named)
+  // The more fields a call names, the fewer calls: they start about 20,000 rules at most.
+  const share = most / (Math.min(base, Math.max(20, (20 * MAX_VALIDATIONS) / named)) + others * Math.max(1, chain ? 0 : 10 / named))
   // A chain through all fields, each of which validates the next one at once, makes half the square of their number.
   const all = MAX_VALIDATIONS + (others * (10 + fields.size / 2)) / named
   let endless = ++cycle.validations > all || cycle.restarts > MAX_VALIDATIONS
@@ -238,8 +282,8 @@ function joinCycle(chosen: FormFieldEntry[]): boolean {
   endless ||= running.length >= MAX_REPEATS - 1 && chosen.some((field) => running.includes(field))
   if (!endless && share >= cycle.look) {
     // The values are looked at only here, twice before the limit. When one has changed, somebody works in the form.
-    const seen = new Map(pick().map((field) => [field, cloneValue(getValue(props.model, field.name()))]))
-    endless = !!cycle.seen && [...seen].every(([field, value]) => sameValue(value, cycle!.seen!.get(field)))
+    const seen = new Map(pick().map((field) => [field, noteValue(getValue(props.model, field.name()))]))
+    endless = !!cycle.seen && [...cycle.seen].every(([field, value]) => sameValue(value, getValue(props.model, field.name())))
     Object.assign(cycle, { seen, look: share + 0.5 })
   }
   if (endless) stopCycle(cycle)
@@ -319,11 +363,11 @@ function startFields(chosen: FormFieldEntry[], named: boolean, caused: boolean):
   inside = caused ? own : undefined
   try {
     // A check of every field replaces all of the submit, also what it holds of a field that is gone.
-    const round = !!submit && (!named || chosen.some((field) => submit.checked!.has(field) && moved(submit.checked!.get(field)!)))
+    const round = !!submit && (!named || chosen.some((field) => !submit.checked!.has(field) || submit.values!.moved(field)))
     if (round) {
       // A round comes back to every field, also to those whose rules run at this moment.
       if (++own.rounds > MAX_VALIDATIONS || running.length >= MAX_REPEATS - 1) return void stopCycle(own)
-      startRound(submit, named ? again(submit, chosen) : chosen)
+      startRound(submit)
     }
     const started: Checked[] = []
     for (const field of chosen) {
@@ -354,8 +398,8 @@ function resetFields(names?: NamePath[]) {
  * field waits, the cycle is over; the rules of the old checks can still run, so what they do next is counted on.
  */
 function release(list: FormFieldEntry[]) {
-  for (const [checked, field] of waiting) if (list.includes(field)) released.add(checked)
-  if ([...waiting.keys()].every((checked) => released.has(checked))) cycle = waiting.size ? newCycle((cycle?.restarts ?? 0) + 1) : undefined
+  for (const [check, field] of waiting) if (list.includes(field)) check.released = true
+  if ([...waiting.keys()].every((check) => check.released)) cycle = waiting.size ? newCycle((cycle?.restarts ?? 0) + 1) : undefined
   for (const call of calls) if (call.fields.some((field) => list.includes(field))) call.end()
 }
 const clearValidate = (names?: NamePath[]) => pick(names).forEach((field) => field.clear())
@@ -421,6 +465,8 @@ function goTo(row: { entry: FormFieldEntry; href: string }, event: Event) {
 
 function endSubmit() {
   clearTimeout(pending?.timer)
+  clearTimeout(pending?.pause)
+  pending?.values?.end()
   pending = undefined
   if (atRest()) cycle = undefined
 }
@@ -442,34 +488,58 @@ onBeforeUnmount(() => {
  * The submit answers from these runs, the newest of every field, as soon as all of them have answered; a newer
  * `validate()` replaces those of its fields, and nobody waits for the replaced ones.
  *
- * The values are compared with the model then, once for each round. When one has changed, whoever wrote it, a rule may have read it beside
- * older values, so neither `finish` nor a refusal would be true: the submit checks all its fields again, with the values of now.
+ * When a value differed since the round began, whoever wrote it, a rule may have read it beside older values, also when it is back. When
+ * the fields of the form are others, one was not checked. Neither `finish` nor a refusal would be true then: the submit starts a new round.
  */
 function followRuns(submit: Submit): Promise<RunResults> {
   const checked = (submit.checked = new Map(submit.checked))
   const current = () => pending === submit && submit.checked === checked
   const runs = runsOf(checked.values())
-  runs.then(
-    (results) => {
-      if (!current()) return
-      const written = [...checked].flatMap(([field, one]) => (moved(one) ? field : []))
-      if (written.length) {
-        if (++submit.again > MAX_REPEATS) return stopCycle((cycle ??= newCycle()), written)
-        // The calls of the round before have ended with it.
-        cycle = newCycle(cycle?.restarts)
-        startRound(submit, again(submit))
-        if (pending === submit) void followRuns(submit)
-        return
-      }
-      const errorFields = failedFields(results)
-      if (errorFields.length) return refuseSubmit({ values: checkedValues(checked), errorFields, outOfDate: false })
-      endSubmit()
-      failed.value = false
-      emit('finish', checkedValues(checked))
-    },
-    (error) => current() && refuseSubmit(error),
-  )
+  runs
+    // A field that comes or goes with a value that was just written does so when Vue has rendered.
+    .then((results) => (current() ? nextTick(() => results) : results))
+    .then(
+      (results) => {
+        // While the submit waits for the values to rest, the next round is certain.
+        if (!current() || submit.pause !== undefined) return
+        const written = submit.values!.changed()
+        if (submit.stale || written.length || fieldsDiffer(checked)) return nextRound(submit, written)
+        const errorFields = failedFields(results)
+        if (errorFields.length) return refuseSubmit({ values: checkedValues(checked), errorFields, outOfDate: false })
+        endSubmit()
+        failed.value = false
+        emit('finish', checkedValues(checked))
+      },
+      (error) => current() && refuseSubmit(error),
+    )
   return runs
+}
+
+/** Checks everything again: at once, after a turn of the event loop, or when the values are at rest. `written`: the fields that changed. */
+function nextRound(submit: Submit, written: FormFieldEntry[]) {
+  submit.stale = true
+  if (++submit.again > MAX_REPEATS) return stopCycle((cycle ??= newCycle()), written)
+  const start = () => {
+    // The calls of the round before have ended with it.
+    cycle = newCycle(cycle?.restarts)
+    startRound(submit)
+    if (pending === submit) void followRuns(submit)
+  }
+  const late = submit.again - FREE_ROUNDS - 1
+  if (late < 0) return start()
+  if (late % PROBE) return void (submit.pause = setTimeout(start))
+  const rest = () => {
+    followFields(submit)
+    submit.pause = setTimeout(() => {
+      submit.waited += QUIET
+      const typed = submit.values!.changed()
+      if (!typed.length) return start()
+      submit.again = FREE_ROUNDS
+      if (submit.waited >= MAX_WAIT) stopCycle((cycle ??= newCycle()), typed)
+      else rest()
+    }, QUIET)
+  }
+  rest()
 }
 
 /** The values as they were checked, in a new object: a rule that still runs when the time is up must not change what was handed over. */
@@ -497,9 +567,10 @@ function refuseSubmit(info: ValidateErrorInfo) {
 function giveUp(cause: SubmitEndCause, why: Partial<ValidateErrorInfo>) {
   const checked = pending?.checked
   if (!checked) return
+  const outOfDate = !!pending!.stale || !!pending!.values?.changed().length
   cancelSubmit(cause)
   const errorFields = failedFields([...checked.values()].flatMap(({ result }) => result ?? []))
-  refuseSubmit({ values: checkedValues(checked), errorFields, outOfDate: [...checked.values()].some(moved), ...why })
+  refuseSubmit({ values: checkedValues(checked), errorFields, outOfDate, ...why })
 }
 // A longer delay overflows the timer of the browser, which then fires at once.
 const MAX_DELAY = 2 ** 31 - 1
@@ -508,7 +579,7 @@ function onSubmit(event: Event) {
   event.preventDefault()
   event.stopPropagation()
   cancelSubmit('superseded')
-  const submit: Submit = (pending = { again: 0 })
+  const submit: Submit = (pending = { again: 0, waited: 0 })
   emit('submit', event)
   // The handler reset the form, or submitted it again.
   if (pending !== submit) return
@@ -519,7 +590,7 @@ function onSubmit(event: Event) {
     submit.checked = new Map(pick().map((field) => [field, note(field, submit)]))
     return stopCycle(cycle)
   }
-  startRound(submit, pick())
+  startRound(submit)
   // A rule reset the form, or submitted it again: this submit has ended, and no clock starts.
   if (pending !== submit) return
   latest = followRuns(submit)

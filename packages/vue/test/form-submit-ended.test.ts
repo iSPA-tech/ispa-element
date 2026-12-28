@@ -99,7 +99,7 @@ describe('IForm: the internal cause of a submit that ended without finish', () =
       },
     })
     f.submit()
-    for (let i = 0; i < 100 && !f.log.length; i++) await settle()
+    for (let i = 0; i < 2000 && !f.log.length; i++) await settle()
     expect(f.log).toEqual([ended('validation_limit'), ['finishFailed', { values: { title: expect.any(Number), note: 1 }, errorFields: [], outOfDate: true }]])
   })
 

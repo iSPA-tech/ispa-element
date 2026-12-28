@@ -34,7 +34,7 @@ const settle = async () => {
   }
 }
 const until = async (done: () => boolean) => {
-  for (let i = 0; i < 300 && !done(); i++) await settle()
+  for (let i = 0; i < 2000 && !done(); i++) await settle()
 }
 
 function setup(initial: Values, validators: (tools: Tools) => Record<string, Validator>) {
@@ -159,6 +159,7 @@ describe('IForm: other chains without an end', () => {
       },
     }))
     f.submit()
+    await until(() => f.events.length > 0)
     await f.rests()
     expect(f.total()).toBeLessThan(STOP)
     expect(f.events).toMatchObject([['finishFailed', { errorFields: [], outOfDate: true }]])
@@ -511,6 +512,7 @@ describe('IForm: the development message for a chain without an end', () => {
     vi.stubEnv('NODE_ENV', 'development')
     const f = setup(VALUES, ({ model }) => ({ a: async () => (await null, void model.b++) }))
     f.submit()
+    await until(() => f.events.length > 0)
     await f.rests()
     expect(warn).toHaveBeenCalledTimes(1)
     expect(String(warn.mock.calls[0]![0])).toContain('again and again for: "b".')
