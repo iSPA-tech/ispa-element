@@ -108,14 +108,15 @@ const labelText = computed(() => (typeof props.label === 'string' ? props.label 
 /** The built-in rule messages in the page's language: `ispa.form.email`, `ispa.form.string-min` and so on. */
 const ruleTexts = () => Object.fromEntries(Object.entries(RULE_MESSAGES).map(([key, text]) => [key, config.t(`ispa.form.${key}`, text)]))
 
-/** `checked` is the value to check: for a submit the form gives the copy it hands over later, so a list changed in place meanwhile does not count. */
-async function validate(triggerName?: string, checked: unknown = value.value): Promise<RuleResult & { name: typeof namePath.value }> {
+/** `checked` is the value to check: for a submit the form gives the copy it hands over later, so a list changed in place meanwhile does not count. `onRule` hears each validator start. */
+async function validate(triggerName?: string, checked: unknown = value.value, onRule?: () => void): Promise<RuleResult & { name: typeof namePath.value }> {
   const name = namePath.value
   let rules = rulesForTrigger(mergedRules.value, triggerName, trigger.value)
   if (!name.length || !rules.length) return { name, errors: [], warnings: [] }
   // A blur or a change that replaces a run of every rule runs them all, or the item would lose what the other rules find.
   const full = !triggerName || fullRun === run
   if (full) rules = mergedRules.value
+  if (onRule) rules = rules.map((rule) => (rule.validator ? { ...rule, validator: (_, given, callback) => (onRule(), rule.validator!(rule, given, callback)) } : rule))
   const token = ++run
   fullRun = full ? token : -1
   state.value = 'validating'

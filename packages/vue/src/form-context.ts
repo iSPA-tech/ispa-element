@@ -15,8 +15,8 @@ export type FormFieldEntry = {
   /** Element id of the control (the label's `for`). */
   id: () => string | undefined
   hasRules: () => boolean
-  /** Run the item's rules; no trigger runs them all. Checks `value`, or what the model holds. Updates what the item shows. */
-  validate: (trigger?: string, value?: unknown) => Promise<RuleResult & { name: NameSegment[] }>
+  /** Run the item's rules; no trigger runs them all. Checks `value`, or what the model holds. Updates what the item shows. `onRule` hears each `validator` start. */
+  validate: (trigger?: string, value?: unknown, onRule?: () => void) => Promise<RuleResult & { name: NameSegment[] }>
   reset: () => void
   clear: () => void
   /** Ends a check that has not answered: its result is not shown, nor that it runs. */

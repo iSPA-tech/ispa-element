@@ -8,7 +8,7 @@
 <script setup lang="ts">
 import { cloneValue, getValue, nameKey, setValue, toNamePath, type FormRule, type NamePath, type NameSegment } from '@ispa-tech/element-core'
 import { focusTarget, requestReveal } from '@ispa-tech/element-core'
-import { computed, nextTick, normalizeClass, onBeforeUnmount, provide, ref, shallowReactive, useAttrs, useId, type PropType } from 'vue'
+import { computed, effectScope, nextTick, normalizeClass, onBeforeUnmount, provide, ref, shallowReactive, useAttrs, useId, watch, type EffectScope, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { FORM, type FormCol, type FormFieldEntry, type FormLayout, type LabelSpacing, type SubmitEndCause, type ValidateErrorInfo } from '../form-context'
 
@@ -99,9 +99,18 @@ let latest: Promise<RunResults> | undefined
 type Checked = { name: NameSegment[]; value: unknown; model?: unknown; reruns: number; queued?: boolean; run?: FieldRun; result?: Awaited<FieldRun> }
 /**
  * One submit, from its event to its answer. `checked` holds the newest run of each field and is missing until the submit starts its own.
- * `round` marks the newest check of every field.
+ * `round` marks the newest check of every field. `writes` are the fields that somebody wrote since the submit noted them, true for this
+ * turn of the event loop (`turn` ends it); `watched` are the fields whose writes `scope` reports.
  */
-type Submit = { checked?: Map<FormFieldEntry, Checked>; round?: symbol; timer?: ReturnType<typeof setTimeout> }
+type Submit = {
+  checked?: Map<FormFieldEntry, Checked>
+  round?: symbol
+  timer?: ReturnType<typeof setTimeout>
+  writes: Map<FormFieldEntry, boolean>
+  turn?: ReturnType<typeof setTimeout>
+  watched: Set<FormFieldEntry>
+  scope: EffectScope
+}
 // The submit that waits for an answer. A newer submit, a reset and an unmount end it; what its runs find later is then ignored.
 let pending: Submit | undefined
 const runsOf = (checked: Iterable<Checked>) => Promise.all([...checked].flatMap(({ run }) => run ?? []))
@@ -130,19 +139,25 @@ function note(field: FormFieldEntry, submit?: Submit, reruns = 0): Checked {
   return { name, value: submit ? cloneValue(value) : value, model: submit && cloneValue(value), reruns }
 }
 
-/** Starts the rules of one field. A submit takes the run as its newest of that field. */
-function startRun(field: FormFieldEntry, submit?: Submit, reruns = 0): Checked {
-  const started = note(field, submit, reruns)
+/** Starts the rules of one field. A submit takes the run as its newest of that field, with the value that its round noted. */
+function startRun(field: FormFieldEntry, submit?: Submit, noted?: Checked): Checked {
+  const started = noted ?? note(field, submit)
+  started.queued = false
+  if (!noted) submit?.writes.delete(field)
   // Before the rules start: one of them can reset the form or validate a field itself, and `recheckAll` must then know this value.
   submit?.checked?.set(field, started)
   if (field.hasRules()) {
     waiting.set(started, field)
     const answered = (result?: Awaited<FieldRun>) => {
       started.result = result
+      // Before this check stops waiting, so that the cycle goes on when it wrote another field.
+      if (submit && wroteOther(submit, field, true)) recheckFor(submit)
       waiting.delete(started)
       if (!waiting.size) cycle = undefined
     }
-    started.run = field.validate(undefined, started.value)
+    // With `validateFirst` a rule can start long after its round, and then reads fields that have changed since beside a value that has not.
+    const onRule = submit && (() => started.run && submit.checked?.get(field) === started && wroteOther(submit, field) && recheckFor(submit))
+    started.run = field.validate(undefined, started.value, onRule)
     started.run.then(answered, () => answered())
   }
   return started
@@ -160,17 +175,62 @@ function sameValue(a: unknown, b: unknown): boolean {
   return keys.length === Object.keys(y).length && keys.every((key) => key in y && sameValue(x[key], y[key]))
 }
 
+/** The model holds something else than what was noted. A getter that makes a new object at each read always differs, so that is no change. */
+function moved({ name, model }: Checked): boolean {
+  const now = getValue(props.model, name)
+  return !sameValue(model, now) && sameValue(now, getValue(props.model, name))
+}
+
+/**
+ * Reports each write to these fields until the submit ends. A browser cannot tell who writes after an `await`, but a rule that writes a field
+ * nearly always answers in the same turn of the event loop, and a person or a page writes in a turn of its own.
+ */
+function watchWrites(submit: Submit, list: FormFieldEntry[]) {
+  submit.scope.run(() => {
+    for (const field of list) {
+      if (submit.watched.has(field)) continue
+      submit.watched.add(field)
+      const wrote = () => {
+        submit.writes.set(field, true)
+        submit.turn ??= setTimeout(() => {
+          submit.turn = undefined
+          for (const one of submit.writes.keys()) submit.writes.set(one, false)
+        })
+      }
+      // The copy reads all that `note` copies and nothing else, so an instance of a class is not walked through.
+      watch(() => cloneValue(getValue(props.model, field.name())), wrote, { flush: 'sync' })
+    }
+  })
+}
+/** Another field of the submit no longer has the value that was noted: written in this turn, or at any time since. */
+function wroteOther(submit: Submit, own: FormFieldEntry, inThisTurn = false): boolean {
+  if (pending !== submit) return false
+  return [...submit.writes].some(([field, now]) => {
+    const checked = field !== own && (now || !inThisTurn) && submit.checked?.get(field)
+    return !!checked && moved(checked)
+  })
+}
+/** Checks every field again when nobody called `validate()`: the answer that the submit then waits for is that of the new round. */
+function recheckFor(submit: Submit) {
+  if (recheckAll(submit, []) && pending === submit) void followRuns(submit)
+}
+
 /**
  * One check of all these fields for the submit; it replaces everything the submit held. A rule that starts at once can end the submit
- * or cause a newer round, and this one then starts nothing more.
+ * or cause a newer round, and this one then starts nothing more. Only rules run in here, so a value that differs at the end was written
+ * by one of them, maybe after the rule of that field had judged it: then every field is checked again.
  */
 function startRound(submit: Submit, list: FormFieldEntry[], rerunsOf: (field: FormFieldEntry) => number = () => 0) {
   const round = (submit.round = Symbol())
+  watchWrites(submit, list)
+  submit.writes.clear()
   submit.checked = new Map(list.map((field) => [field, { ...note(field, submit, rerunsOf(field)), queued: true }]))
-  for (const field of list) {
-    startRun(field, submit, rerunsOf(field))
-    if (pending !== submit || submit.round !== round) break
+  const noted = [...submit.checked]
+  for (const [field, checked] of noted) {
+    startRun(field, submit, checked)
+    if (pending !== submit || submit.round !== round) return
   }
+  recheckAll(submit, [])
 }
 
 // More than a person or a page causes in one cycle. MAX_REPEATS: validations of a field while no value of the form changes, rounds in a
@@ -225,7 +285,7 @@ function stopCycle(ended: Cycle) {
   for (const call of calls) call.end()
 }
 /**
- * `validate()` of some fields while a submit waits: when any value of the submit changed since the submit noted it, the submit checks
+ * `validate()` of some fields while a submit waits, or a rule that wrote a field: when any value of the submit changed since the submit noted it, the submit checks
  * all its fields again, or it would hand over values that no rule saw together. True when it did.
  *
  * This ends. A round notes every value before its rules start, so a rule that calls `validate()` finds nothing changed and starts
@@ -233,7 +293,7 @@ function stopCycle(ended: Cycle) {
  */
 function recheckAll(submit: Submit, named: FormFieldEntry[]): boolean {
   const old = submit.checked!
-  const changed = [...old].flatMap(([field, { name, model }]) => (sameValue(model, getValue(props.model, name)) ? [] : field))
+  const changed = [...old].flatMap(([field, checked]) => (moved(checked) ? field : []))
   if (!changed.length) return false
   const rerunsOf = (field: FormFieldEntry) => (named.includes(field) ? 0 : (old.get(field)?.reruns ?? 0) + (changed.includes(field) ? 1 : 0))
   if (changed.some((field) => rerunsOf(field) > MAX_REPEATS)) {
@@ -381,6 +441,8 @@ function goTo(row: { entry: FormFieldEntry; href: string }, event: Event) {
 
 function endSubmit() {
   clearTimeout(pending?.timer)
+  clearTimeout(pending?.turn)
+  pending?.scope.stop()
   pending = undefined
 }
 
@@ -456,7 +518,7 @@ function onSubmit(event: Event) {
   event.preventDefault()
   event.stopPropagation()
   cancelSubmit('superseded')
-  const submit: Submit = (pending = {})
+  const submit: Submit = (pending = { writes: new Map(), watched: new Set(), scope: effectScope(true) })
   emit('submit', event)
   // The handler reset the form, or submitted it again.
   if (pending !== submit) return
