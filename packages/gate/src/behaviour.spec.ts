@@ -859,4 +859,63 @@ test.describe('vue: a submit that overlaps other validations', () => {
     await all()
     expect(await f.events(), 'validate() without a submit').toEqual([first, first])
   })
+
+  // How long a submit waits. The checks of these pages answer by themselves after 200 ms.
+  const wait = (page: Page) =>
+    page.evaluate(() => {
+      const { times, events, checks } = (window as unknown as OverlapWindow).overlap
+      return { count: events.length, fromSubmit: times.events[0]! - times.checks[0]!, fromLastCheck: times.events[0]! - times.checks.at(-1)!, checks: checks.title.length }
+    })
+
+  test('wait: checks on every key do not hold the submit back', async ({ page }, info) => {
+    const f = await open(page, '&split&delay=200')
+    await f.submit()
+    await f.title.pressSequentially('0123456789012345678901234', { delay: 40 })
+    await page.waitForTimeout(300)
+    const measured = await wait(page)
+    info.annotations.push({ type: 'measured', description: JSON.stringify(measured) })
+    expect(await f.events()).toEqual([['finish', VALUES]])
+    expect(measured.checks, 'the keys did start checks').toBeGreaterThan(20)
+    expect(measured.fromSubmit).toBeGreaterThanOrEqual(195)
+    expect(measured.fromSubmit, 'the typing took a second').toBeLessThan(600)
+  })
+
+  for (const names of [undefined, ['title']])
+    test(`wait: a page that calls validate(${names ? "['title']" : ''}) faster than the check answers holds the submit back until it stops`, async ({ page }, info) => {
+      const f = await open(page, '&delay=200')
+      await f.submit()
+      await page.evaluate((list) => {
+        const w = window as unknown as OverlapWindow
+        w.timer = window.setInterval(() => void w.overlap.form().validate(list).catch(() => {}), 50)
+      }, names)
+      await page.waitForTimeout(1500)
+      expect(await f.events(), 'after a second and a half').toEqual([])
+      await page.evaluate(() => clearInterval((window as unknown as OverlapWindow).timer))
+      await expect.poll(f.events).toEqual([['finish', VALUES]])
+      const measured = await wait(page)
+      info.annotations.push({ type: 'measured', description: JSON.stringify(measured) })
+      expect(measured.fromSubmit).toBeGreaterThan(1500)
+      expect(measured.fromLastCheck).toBeGreaterThanOrEqual(195)
+    })
+
+  test('wait: a check that never answers holds the submit back, until the next submit is answered', async ({ page }) => {
+    const f = await open(page)
+    await f.submit()
+    await f.answer('note', 0)
+    await page.waitForTimeout(1500)
+    expect(await f.events()).toEqual([])
+    await f.submit()
+    await f.answer('title', 1)
+    await f.answer('note', 1)
+    expect(await f.events()).toEqual([['finish', VALUES]])
+  })
+
+  test('wait: an older check that never answers does not hold back a submit whose newest checks have answered', async ({ page }) => {
+    const f = await open(page)
+    await f.submit()
+    await f.validate(['title'])
+    await f.answer('note', 0)
+    await f.answer('title', 1)
+    expect(await f.events()).toEqual([['finish', VALUES]])
+  })
 })
