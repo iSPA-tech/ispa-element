@@ -3,6 +3,13 @@
 This option is opt-in. The default of `<x-ispa::embed>` is unchanged: a site that does nothing renders the same HTML as
 before. A later change of the default would be announced separately.
 
+## Which releases have it
+
+No release up to 2026.12.19 has the attribute or the site setting. In those releases `:youtube-poster="false"` does
+nothing: the picture is still loaded. Before relying on either, check that
+`vendor/ispa-tech/element-blade/resources/views/components/embed.blade.php` names `youtubePoster` (the attribute) and that
+`vendor/ispa-tech/element-blade/config/ispa-element.php` has an `embed` entry (the site setting).
+
 ## What happens today
 
 The player of a video or a map is created only after the visitor presses the button. One request is still made earlier:
@@ -26,16 +33,11 @@ page and opens the video or the map on the third party's site.
 
 ## Turn it on for one embed
 
-This attribute exists since release 2026.12.5.
-
 ```blade
 <x-ispa::embed src="https://youtu.be/VIDEO_ID" title="Welcome film" :youtube-poster="false" />
 ```
 
 ## Turn it on for the whole site
-
-The site setting needs a release of `ispa-tech/element-blade` that contains it. Check that
-`vendor/ispa-tech/element-blade/config/ispa-element.php` has an `embed` entry.
 
 Publish the configuration file, unless the site has it already:
 

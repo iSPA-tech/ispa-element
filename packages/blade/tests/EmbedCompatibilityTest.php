@@ -8,8 +8,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * What a site that changes nothing gets, and what a site that asks for privacy gets.
  *
- * `fixtures/embed-default.json` holds the exact bytes the embed view rendered before the privacy opt-in was prepared
- * (release line 2026.12.20), one entry per case below. Change an entry only for an intended change of the released output.
+ * `fixtures/embed-default.json` holds the exact bytes the embed view rendered on `v2` before the site setting was added
+ * (commit fa93175d), one entry per case below. Every case whose tag has no `youtube-poster` is also byte for byte what
+ * release 2026.12.19 renders. Change an entry only for an intended change of the default output.
  */
 class EmbedCompatibilityTest extends TestCase
 {
@@ -61,7 +62,7 @@ class EmbedCompatibilityTest extends TestCase
     }
 
     #[DataProvider('defaultCases')]
-    public function test_without_the_opt_in_the_output_is_byte_for_byte_the_released_one(string $attributes, string $locale): void
+    public function test_without_the_site_setting_the_output_is_byte_for_byte_the_one_of_v2(string $attributes, string $locale): void
     {
         $expected = json_decode((string) file_get_contents(__DIR__.'/fixtures/embed-default.json'), true, flags: JSON_THROW_ON_ERROR);
         $this->app->setLocale($locale);
