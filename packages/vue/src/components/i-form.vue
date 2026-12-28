@@ -102,6 +102,11 @@ function validateFields(names?: NamePath[]): Promise<Record<string, unknown>> {
   const run = runsOf(started.values())
   latest = run
   newest = names === undefined ? started : new Map([...newest, ...started])
+  const checked = newest
+  runsOf(checked.values()).then(
+    (results) => newest === checked && answerSubmit(failedFields(results)),
+    (error) => newest === checked && refuseSubmit(error),
+  )
   const result = run.then((results) => {
     const values = getFieldsValue(names)
     const errorFields = failedFields(results)
@@ -175,23 +180,32 @@ function goTo(row: { entry: FormFieldEntry; href: string }, event: Event) {
   void nextTick(() => (focusTarget(control) ?? control).focus())
 }
 
-// Experiment (VALIDATE-2), option B: a submit answers once, from the newest run of every field. When a newer
-// `validate()` overtakes its run it waits for that one too. It hands over the values that were checked, not what the
-// person or the page wrote since.
-let submits = 0
-async function submitResult(): Promise<Record<string, unknown>> {
-  void validateFields()
-  let results: RunResults
-  let seen: typeof latest
-  do {
-    seen = latest
-    results = await runsOf(newest.values())
-  } while (seen !== latest)
-  const errorFields = failedFields(results)
+// Experiment (VALIDATE-2), option B: a submit answers once, as soon as the newest run of every field has answered; a
+// newer submit or `validate()` replaces the older runs. It hands over the values that were checked, not what the person
+// or the page wrote since.
+let submitting = false
+function answerSubmit(errorFields: ValidateErrorInfo['errorFields']) {
+  if (!submitting) return
   const values: Record<string, unknown> = {}
   for (const { name, value } of newest.values()) setValue(values, name, value)
-  if (errorFields.length) throw { values, errorFields, outOfDate: false } satisfies ValidateErrorInfo
-  return values
+  if (errorFields.length) return refuseSubmit({ values, errorFields, outOfDate: false })
+  submitting = false
+  failed.value = false
+  emit('finish', values)
+}
+
+function refuseSubmit(info: ValidateErrorInfo) {
+  if (!submitting) return
+  submitting = false
+  emit('finishFailed', info)
+  failed.value = true
+  if (props.errorSummary && info.errorFields?.length) {
+    // The box lists the fields; the focus goes to its heading, which a screen reader reads first.
+    void nextTick(() => heading.value?.focus())
+    return
+  }
+  // The operator lands on the first field to fix.
+  if (info.errorFields?.length) focusField(info.errorFields[0]!.name)
 }
 
 function onSubmit(event: Event) {
@@ -199,27 +213,8 @@ function onSubmit(event: Event) {
   event.stopPropagation()
   emit('submit', event)
   if (!props.model) return
-  const submit = ++submits
-  submitResult().then(
-    (values) => {
-      // A newer submit answers for both.
-      if (submit !== submits) return
-      failed.value = false
-      emit('finish', values)
-    },
-    (info: ValidateErrorInfo) => {
-      if (submit !== submits) return
-      emit('finishFailed', info)
-      failed.value = true
-      if (props.errorSummary && info.errorFields?.length) {
-        // The box lists the fields; the focus goes to its heading, which a screen reader reads first.
-        void nextTick(() => heading.value?.focus())
-        return
-      }
-      // The operator lands on the first field to fix.
-      if (info.errorFields?.length) focusField(info.errorFields[0]!.name)
-    },
-  )
+  submitting = true
+  void validateFields()
 }
 
 // The fieldset (display: contents) sits between the form and its items, so a page class that styles the form's
