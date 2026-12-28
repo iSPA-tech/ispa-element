@@ -207,4 +207,16 @@ class FormTest extends TestCase
         $named = $this->dom($this->render('<x-ispa::form-item name="n" label="Notify"><x-ispa::switch name="n" text-on="On" /></x-ispa::form-item>'));
         $this->assertSame(1, $named->query('//*[@role="group"][@aria-labelledby]')->length);
     }
+
+    /** Contract form-item.md: in Blade the item only draws the star, and no group or box gets `aria-required`. */
+    public function test_a_required_item_draws_the_star_and_adds_no_aria_required(): void
+    {
+        $html = $this->render(<<<'BLADE'
+        <x-ispa::form-item label="One" name="one" required><x-ispa::radio-group name="one" :options="['a', 'b']" /></x-ispa::form-item>
+        <x-ispa::form-item label="Many" name="many" required><x-ispa::checkbox-group name="many" :options="['a', 'b']" /></x-ispa::form-item>
+        <x-ispa::form-item label="Chips" name="chips" required><x-ispa::chip-group name="chips" label="Chips" :multiple="true" :options="[['value' => 'a', 'label' => 'A']]" /></x-ispa::form-item>
+        BLADE);
+        $this->assertStringNotContainsString('aria-required', $html);
+        $this->assertSame(3, $this->dom($html)->query('//*[@data-part="required"]')->length);
+    }
 }
