@@ -60,6 +60,12 @@ export type ValidateErrorInfo = {
   reason?: 'timeout'
 }
 
+/**
+ * @internal Not part of the public API: unstable, and may change or go without a release note. Why a submit ended without `finish` although
+ * no rule refused it: a newer submit replaced it, a rule never settled, its time was up, or a reset, an unmount or a missing model ended it.
+ */
+export type SubmitEndCause = 'superseded' | 'validation_limit' | 'timeout' | 'cancelled'
+
 export const FORM: InjectionKey<FormContext> = Symbol('ispa-form')
 /** The form item around a control. `null` is provided where a control must not link to an outer item. */
 export const FORM_ITEM: InjectionKey<FormFieldContext | null> = Symbol('ispa-form-item')

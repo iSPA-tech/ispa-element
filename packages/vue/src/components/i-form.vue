@@ -10,7 +10,7 @@ import { cloneValue, getValue, nameKey, setValue, toNamePath, type FormRule, typ
 import { focusTarget, requestReveal } from '@ispa-tech/element-core'
 import { computed, nextTick, normalizeClass, onBeforeUnmount, provide, ref, shallowReactive, useAttrs, useId, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
-import { FORM, type FormCol, type FormFieldEntry, type FormLayout, type LabelSpacing, type ValidateErrorInfo } from '../form-context'
+import { FORM, type FormCol, type FormFieldEntry, type FormLayout, type LabelSpacing, type SubmitEndCause, type ValidateErrorInfo } from '../form-context'
 
 defineOptions({ name: 'IForm' })
 
@@ -39,6 +39,11 @@ const props = defineProps({
    * checks, in milliseconds from the submit. Then `finishFailed` comes with `reason: 'timeout'`. No limit by default.
    */
   submitTimeout: { type: Number, default: undefined },
+  /**
+   * @internal Not part of the public API: unstable, and may change or go without a release note. Hears why a submit ended without
+   * `finish` although no rule refused it, before the event, if there is one. The events themselves do not name the cause.
+   */
+  submitEnded: { type: Function as PropType<(info: { cause: SubmitEndCause }) => void>, default: undefined },
 })
 
 const emit = defineEmits<{
@@ -167,7 +172,7 @@ function recheckAll(submit: Submit, named: FormFieldEntry[]): boolean {
   if (!changed.length) return false
   const rerunsOf = (field: FormFieldEntry) => (named.includes(field) ? 0 : (old.get(field)?.reruns ?? 0) + (changed.includes(field) ? 1 : 0))
   if (++submit.rechecks > MAX_RECHECKS || submit.depth > MAX_RERUNS || changed.some((field) => rerunsOf(field) > MAX_RERUNS)) {
-    giveUp({ outOfDate: true })
+    giveUp('validation_limit', { outOfDate: true })
     return false
   }
   // A field that is gone cannot be checked again; `finish` does not hand over its old value.
@@ -213,7 +218,7 @@ function validateFields(names?: NamePath[]): Promise<Record<string, unknown>> {
 function resetFields(names?: NamePath[]) {
   const list = pick(names)
   // The values that the submit checks are gone, so it ends without an event.
-  if (names === undefined || list.length) cancelSubmit()
+  if (names === undefined || list.length) cancelSubmit('cancelled')
   list.forEach((field) => field.reset())
 }
 const clearValidate = (names?: NamePath[]) => pick(names).forEach((field) => field.clear())
@@ -283,12 +288,14 @@ function endSubmit() {
 }
 
 /** Ends the submit that waits, without an event. A field whose check it still waited for is no longer shown as being checked. */
-function cancelSubmit() {
-  const checked = pending?.checked
+function cancelSubmit(cause: SubmitEndCause) {
+  if (!pending) return
+  const { checked } = pending
   endSubmit()
   checked?.forEach(({ result }, field) => !result && field.cancel?.())
+  props.submitEnded?.({ cause })
 }
-onBeforeUnmount(cancelSubmit)
+onBeforeUnmount(() => cancelSubmit('cancelled'))
 
 /**
  * The submit answers from these runs, the newest of every field, as soon as all of them have answered; a newer
@@ -335,10 +342,10 @@ function refuseSubmit(info: ValidateErrorInfo) {
 }
 
 /** Ends the submit that waits with a `finishFailed`: it names what was refused so far, and the checks that have not answered are ended. */
-function giveUp(why: Partial<ValidateErrorInfo>) {
+function giveUp(cause: SubmitEndCause, why: Partial<ValidateErrorInfo>) {
   const checked = pending?.checked
   if (!checked) return
-  cancelSubmit()
+  cancelSubmit(cause)
   const errorFields = failedFields([...checked.values()].flatMap(({ result }) => result ?? []))
   refuseSubmit({ values: checkedValues(checked), errorFields, outOfDate: false, ...why })
 }
@@ -348,18 +355,18 @@ const MAX_DELAY = 2 ** 31 - 1
 function onSubmit(event: Event) {
   event.preventDefault()
   event.stopPropagation()
-  cancelSubmit()
+  cancelSubmit('superseded')
   const submit: Submit = (pending = { rechecks: 0, depth: 0 })
   emit('submit', event)
   // The handler reset the form, or submitted it again.
   if (pending !== submit) return
-  if (!props.model) return void (pending = undefined)
+  if (!props.model) return cancelSubmit('cancelled')
   startRound(submit, pick())
   // A rule reset the form, or submitted it again: this submit has ended, and no clock starts.
   if (pending !== submit) return
   latest = followRuns(submit)
   const limit = props.submitTimeout
-  if (limit && limit > 0 && limit <= MAX_DELAY) submit.timer = setTimeout(() => giveUp({ reason: 'timeout' }), limit)
+  if (limit && limit > 0 && limit <= MAX_DELAY) submit.timer = setTimeout(() => giveUp('timeout', { reason: 'timeout' }), limit)
 }
 
 // The fieldset (display: contents) sits between the form and its items, so a page class that styles the form's
