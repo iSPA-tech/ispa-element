@@ -77,4 +77,18 @@ describe('ITimePicker', () => {
     expect(panel()).toBeNull()
     expect(input().closest('.ispa-picker')!.className).toContain('ispa-picker--base')
   })
+  it('drops typed text on Escape, so leaving the field afterwards commits nothing', () => {
+    mount()
+    act(() => input().focus())
+    fireEvent.click(input())
+    fireEvent.change(input(), { target: { value: '10:15' } })
+    press('Escape')
+    expect(panel()).toBeNull()
+    expect(input().value).toBe('08:30')
+    expect(document.activeElement).toBe(input())
+    act(() => input().blur())
+    expect(changes).not.toHaveBeenCalled()
+    expect(input().value).toBe('08:30')
+  })
+
 })
