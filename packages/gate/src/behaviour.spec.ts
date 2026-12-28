@@ -427,8 +427,7 @@ for (const adapter of ['vue', 'react', 'html', 'html-build', 'alpine', 'blade', 
         await panel(page).focus()
         await page.keyboard.press('Escape')
         await page.waitForTimeout(150)
-        // An adapter may keep its panel open while OK is busy: then there is no second panel that the late answer could reach.
-        test.skip(await panel(page).isVisible(), 'Escape does not close the panel while OK is busy')
+        await expect(panel(page), 'Escape closes the panel while OK is busy').toBeHidden()
         await press(page, 'Delete')
         await expect(panel(page)).toBeVisible()
         await panel(page).focus()
@@ -451,7 +450,7 @@ for (const adapter of ['vue', 'react', 'html', 'html-build', 'alpine', 'blade', 
         await panel(page).focus()
         await page.keyboard.press('Escape')
         await page.waitForTimeout(150)
-        test.skip(await panel(page).isVisible(), 'Escape does not close the panel while OK is busy')
+        await expect(panel(page), 'Escape closes the panel while OK is busy').toBeHidden()
         await press(page, 'Delete')
         await expect(panel(page)).toBeVisible()
         // The second panel waits too. The oldest promise, the one of the first panel, is answered first.
