@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2026.12.20
 
 - `IList` and `IListItem`: rows for settings, choices and records. A row has a mark, a title, a description and something at the end, and is one button as a whole.
 - `ICard` can be pressed with `onPressed`, and takes a `padding` and a `color`.
