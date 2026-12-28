@@ -1,7 +1,8 @@
+import type { FormRule, NamePath } from '@ispa-tech/element-core'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick, reactive, ref } from 'vue'
-import { IForm, IFormItem, type FormRule, type NamePath } from '../src/index.ts'
+import { IForm, IFormItem } from '../src/index.ts'
 
 // VALIDATE-2: a `validate()` of some fields while a submit waits. `finish` must not pair a value that was checked at the submit with one
 // that was checked later, when the rule of one field reads the other.
@@ -62,8 +63,8 @@ function passwords() {
   const judged: string[] = []
   const checks: string[] = []
   const f = setup({ password: 'x', confirm: 'x' }, ({ model }) => [
-    { name: 'password', rules: [{ validator: (_, value) => (checks.push(value as string), value !== 'bad' || new Error('Too weak')) }] },
-    { name: 'confirm', rules: [{ validator: (_, value) => (judged.push(`${model.password}/${value}`), value === model.password || new Error('Differs')) }] },
+    { name: 'password', rules: [{ validator: (_: unknown, value: unknown) => (checks.push(value as string), value !== 'bad' || new Error('Too weak')) }] },
+    { name: 'confirm', rules: [{ validator: (_: unknown, value: unknown) => (judged.push(`${model.password}/${value}`), value === model.password || new Error('Differs')) }] },
   ])
   return { ...f, judged, checks }
 }
@@ -100,10 +101,23 @@ describe('IForm: validate() of one field while a submit waits', () => {
     expect(f.events).toEqual([['finish', { password: 'x', confirm: 'x', slow: 's' }]])
   })
 
+  it('a list, a date and an instance that did not change are not checked again', async () => {
+    const checks: string[] = []
+    const values = { list: ['a', { b: 1 }], date: new Date(0), file: new File(['x'], 'x.txt'), one: 1 }
+    const f = setup(values, () => Object.keys(values).map((name) => ({ name, rules: [{ validator: () => (checks.push(name), true) }] })))
+    await f.submit()
+    await f.form().validate(['one'])
+    expect(checks).toEqual(['list', 'date', 'file', 'one', 'one'])
+    f.model.list[1].b = 2
+    f.model.date = new Date(1)
+    await f.form().validate(['one'])
+    expect(checks.slice(5)).toEqual(['list', 'date', 'one'])
+  })
+
   it('a field without rules has its value of the same moment', async () => {
     const f = setup({ country: 'VN', city: 'Hue' }, ({ model }) => [
       { name: 'country' },
-      { name: 'city', rules: [{ validator: (_, value) => (model.country === 'VN') === (value === 'Hue') || new Error('Not there') }] },
+      { name: 'city', rules: [{ validator: (_: unknown, value: unknown) => (model.country === 'VN') === (value === 'Hue') || new Error('Not there') }] },
     ])
     await f.submit()
     Object.assign(f.model, { country: 'FR', city: 'Paris' })
@@ -126,7 +140,7 @@ describe('IForm: validate() of one field while a submit waits', () => {
   it('an object and a field inside it: both are checked, and the check of the object keeps the value it got', async () => {
     const seen: Values[] = []
     const f = setup({ address: { city: 'old', zip: 1 } }, () => [
-      { name: 'address', rules: [{ validator: (_, value) => (seen.push(value as Values), true) }] },
+      { name: 'address', rules: [{ validator: (_: unknown, value: unknown) => (seen.push(value as Values), true) }] },
       { name: ['address', 'city'], rules: [{ validator: () => true }] },
     ])
     await f.submit()
