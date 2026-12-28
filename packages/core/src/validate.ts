@@ -162,7 +162,11 @@ async function runRule(value: unknown, rule: FormRule, messages: Messages, varia
   // "field": `rule.field` is "field" and `source` is `{ field: value }`.
   const { asyncValidator } = item
   if (asyncValidator && key !== 'field') {
-    item.asyncValidator = (inner, value, callback, _source, options) => asyncValidator({ ...inner, field: 'field' }, value, callback, { field: value }, options)
+    // On the rule async-validator made, not on a copy: the function may use `this` and may write a message on the rule.
+    item.asyncValidator = (inner, value, callback, _source, options) => {
+      inner.field = 'field'
+      return asyncValidator.call(inner, inner, value, callback, { field: value }, options)
+    }
   }
   const schema = new Schema({ [key]: item })
   schema.messages(libraryMessages(messages) as never)
