@@ -72,6 +72,18 @@ describe('validateValue', () => {
     expect(await errors(7, { asyncValidator: () => Promise.reject('Taken') } as never, { label: 'Price' })).toEqual(['Taken'])
   })
 
+  it('an asyncValidator rule is called on the rule itself with a label as without one', async () => {
+    for (const options of [{}, { label: 'Price' }]) {
+      // `this` is the rule, as async-validator calls it.
+      const limited = { limit: 5, asyncValidator(this: { limit: number }, _rule: unknown, value: number) { return value > this.limit ? Promise.reject('Too much') : Promise.resolve() } }
+      expect(await errors(3, limited as never, options)).toEqual([])
+      expect(await errors(7, limited as never, options)).toEqual(['Too much'])
+      // A message the function writes on the rule it is handed is the message of the failure.
+      const named = { asyncValidator: (rule: { message?: string }) => { rule.message = 'Set inside'; return Promise.reject(new Error('ignored')) } }
+      expect(await errors(7, named as never, options)).toEqual(['Set inside'])
+    }
+  })
+
   it('built-in messages can be translated', async () => {
     const options = { label: 'Điện thoại', messages: { 'string-min': '${label} cần ít nhất ${min} ký tự', email: '${label} không hợp lệ' } }
     expect(await errors('ab', { min: 3 }, options)).toEqual(['Điện thoại cần ít nhất 3 ký tự'])
