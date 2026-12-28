@@ -567,7 +567,7 @@ test.describe('vue: a submit that overlaps other validations', () => {
     events: Array<[string, unknown]>
     times: { events: number[]; checks: number[] }
     checks: Record<Field, Array<{ value: string; answer: (error?: string) => void }>>
-    form: () => { validate: (names?: string[]) => Promise<Values>; resetFields: () => void }
+    form: () => { validate: (names?: string[]) => Promise<Values>; resetFields: (names?: string[]) => void }
     unmount: () => void
   }
   type OverlapWindow = Window & { overlap: Overlap; outcomes: Array<Promise<unknown>>; timer: number }
@@ -605,6 +605,9 @@ test.describe('vue: a submit that overlaps other validations', () => {
           const w = window as unknown as OverlapWindow
           w.outcomes.push(w.overlap.form().validate(list).then((resolved) => ({ resolved }), (rejected) => ({ rejected })))
         }, names),
+      reset: (names?: string[]) => page.evaluate((list) => (window as unknown as OverlapWindow).overlap.form().resetFields(list), names),
+      /** How many fields show that they are being checked. */
+      busy: () => page.locator('[data-status="validating"]').count(),
       outcomes: () => page.evaluate(async () => JSON.parse(JSON.stringify(await Promise.all((window as unknown as OverlapWindow).outcomes)))),
       set: (change: Values) => page.evaluate((c) => void Object.assign((window as unknown as OverlapWindow).overlap.model, c), change),
       async shows(field: Field, message?: string) {
@@ -773,20 +776,54 @@ test.describe('vue: a submit that overlaps other validations', () => {
     await f.shows('title', 'Taken')
   })
 
+  // The owner decided on 2026-12-28 that a reset ends the submit that waits; before, this test expected one event with the values that were sent.
   for (const error of [undefined, 'Taken'])
-    test(`7. a reset before the answer${error ? ', refused' : ''}: one event with the values that were sent, and the form stays clean`, async ({ page }) => {
+    test(`7. a reset before the answer${error ? ', refused' : ''}: no event, and the form stays clean and not busy`, async ({ page }) => {
       const f = await open(page)
       await f.set({ title: 'sent', memo: 'sent too' })
       await f.submit()
-      await page.evaluate(() => (window as unknown as OverlapWindow).overlap.form().resetFields())
+      expect(await f.busy()).toBe(2)
+      await f.reset()
       await expect(f.title).toHaveValue('a')
+      expect(await f.busy()).toBe(0)
       await f.answer('title', 0, error)
-      await f.answer('note', 0)
-      const sent = { title: 'sent', note: 'b', memo: 'sent too' }
-      expect(await f.events()).toEqual([error ? refused(sent, ['title', error]) : ['finish', sent]])
+      await f.answer('note', 0, error)
+      expect(await f.events()).toEqual([])
       await f.shows('title')
+      await f.shows('note')
+      expect(await f.busy()).toBe(0)
       await expect(f.memo).toHaveValue('m')
+      await expect(f.note, 'the focus stays where the person left it').toBeFocused()
+      expect(f.complaints).toEqual([])
     })
+
+  test('7. a reset of one field ends the submit, and the other field does not stay busy', async ({ page }) => {
+    const f = await open(page)
+    await f.submit()
+    await f.reset(['title'])
+    expect(await f.busy()).toBe(0)
+    for (const field of ['title', 'note'] as const) await f.answer(field, 0, 'Taken')
+    expect(await f.events()).toEqual([])
+    await f.shows('title')
+    await f.shows('note')
+  })
+
+  test('7. a submit after a reset is answered once, by its own checks', async ({ page }) => {
+    const f = await open(page)
+    await f.submit()
+    await f.reset()
+    await f.title.fill('second')
+    await f.submit()
+    const own = (await f.values('title')).length - 1
+    await f.answer('title', 0, 'Taken')
+    await f.answer('note', 0, 'Taken')
+    expect(await f.events()).toEqual([])
+    await f.answer('title', own)
+    await f.answer('note', (await f.values('note')).length - 1)
+    expect(await f.events()).toEqual([['finish', { ...VALUES, title: 'second' }]])
+    await f.shows('title')
+    expect(await f.busy()).toBe(0)
+  })
 
   for (const error of [undefined, 'Taken'])
     test(`7. the form is gone before the answer${error ? ', refused' : ''}: no event, no error, the focus stays`, async ({ page }) => {
