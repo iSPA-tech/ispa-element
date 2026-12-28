@@ -281,3 +281,41 @@ describe('IForm: a list that is changed in place while a submit waits', () => {
     expect(document.querySelector('.i-form-item')!.getAttribute('data-status')).toBe('success')
   })
 })
+
+describe('IForm: what a validator receives', () => {
+  function tags() {
+    const model = reactive({ tags: ['a', ''] })
+    const form = ref<FormApi>()
+    const same: boolean[] = []
+    const events: unknown[] = []
+    // Removes the empty tags from the list it gets.
+    const rules = { validator: (_: unknown, value: string[]) => (same.push(value === model.tags), value.splice(0, value.length, ...value.filter(Boolean)), true) }
+    wrappers.push(
+      mount(
+        {
+          components: { IForm, IFormItem },
+          setup: () => ({ model, form, rules, log: (payload: unknown) => events.push(payload) }),
+          template: '<IForm ref="form" :model="model" @finish="log"><IFormItem label="Tags" name="tags" :rules="rules"><span /></IFormItem></IForm>',
+        },
+        { attachTo: document.body },
+      ),
+    )
+    return { model, form: () => form.value!, same, events }
+  }
+
+  it('validate() without a submit: the list of the model itself, as before submits had generations', async () => {
+    const f = tags()
+    await expect(f.form().validate()).resolves.toEqual({ tags: ['a'] })
+    expect(f.same).toEqual([true])
+    expect(f.model.tags).toEqual(['a'])
+  })
+
+  it('a submit: a copy, which is what finish hands over', async () => {
+    const f = tags()
+    document.querySelector('form')!.requestSubmit()
+    await settle()
+    expect(f.same).toEqual([false])
+    expect(f.model.tags).toEqual(['a', ''])
+    expect(f.events).toEqual([{ tags: ['a'] }])
+  })
+})
