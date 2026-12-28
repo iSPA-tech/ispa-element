@@ -98,6 +98,8 @@ const errors = ref<string[]>([])
 const warnings = ref<string[]>([])
 const state = ref<string | undefined>(undefined)
 let run = 0
+// The run of every rule (a submit or `validate()`) that has not answered yet.
+let fullRun = -1
 // A reset writes the model; the change that write reports is not validated (the 0.x `validateDisabled`).
 let resetting = false
 
@@ -108,14 +110,19 @@ const ruleTexts = () => Object.fromEntries(Object.entries(RULE_MESSAGES).map(([k
 
 async function validate(triggerName?: string): Promise<RuleResult & { name: typeof namePath.value }> {
   const name = namePath.value
-  const rules = rulesForTrigger(mergedRules.value, triggerName, trigger.value)
+  let rules = rulesForTrigger(mergedRules.value, triggerName, trigger.value)
   if (!name.length || !rules.length) return { name, errors: [], warnings: [] }
+  // A blur or a change that replaces a run of every rule runs them all, or the item would lose what the other rules find.
+  const full = !triggerName || fullRun === run
+  if (full) rules = mergedRules.value
   const token = ++run
+  fullRun = full ? token : -1
   state.value = 'validating'
   errors.value = []
   const messages = { required: config.t('ispa.form.required', 'Please enter ${label}'), default: config.t('ispa.form.invalid', '${label} is not valid'), ...ruleTexts() }
   const result = await validateValue(value.value, rules, { label: labelText.value, name, validateFirst: props.validateFirst, messages })
   if (token === run) {
+    fullRun = -1
     errors.value = result.errors
     warnings.value = result.warnings
     state.value = result.errors.length ? 'error' : 'success'
