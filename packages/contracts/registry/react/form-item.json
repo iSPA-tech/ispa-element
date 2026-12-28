@@ -141,7 +141,9 @@
         "action": "clicking the label focuses the control"
       }
     ],
-    "adapter_notes": []
+    "adapter_notes": [
+      "In Vue and React a required item sets `aria-required=\"true\"` on the control, where the role of the control allows it. A radio group and a segmented control (`radiogroup`) carry it on their root. A checkbox group and a chip group carry it nowhere: ARIA does not allow `aria-required` on `group`, and on a box it would say that this box must be ticked. So assistive technology is not told that such a group is required (the star is hidden from it); a page that has to say it writes it in the words of the group's name."
+    ]
   },
   "deprecated": [],
   "dependencies": [

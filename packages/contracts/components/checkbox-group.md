@@ -42,6 +42,9 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
   fills. `0` (default) means no limit. It works with both looks.
 - `change` carries the new array.
 - `disabled` disables every box.
+- Required: the group has no `required` prop, and neither the group nor its boxes gets `aria-required`, also inside a required
+  form item. ARIA does not allow it on `group`, and on one box it would say that this box must be ticked. A page that has to
+  tell assistive technology writes it in the words of the group's name.
 
 Name the group with `aria-label` or `aria-labelledby`; inside a form item its label is the name.
 

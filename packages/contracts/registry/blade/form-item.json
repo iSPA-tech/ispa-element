@@ -138,6 +138,7 @@
       }
     ],
     "adapter_notes": [
+      "In Blade, Svelte and Astro the item only draws the star: the control takes `required` from the page.",
       "In Blade an item cannot tell a rendered control its label. When the slot has no field with an id, the label is a `<span>` and the control column is `role=\"group\"` with `aria-labelledby`; a click on that label does nothing. A switch without a name of its own gets a real `<label for>`. The root carries `data-field` with the dot name for the error summary."
     ]
   },
