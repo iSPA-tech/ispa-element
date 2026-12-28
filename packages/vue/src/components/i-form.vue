@@ -172,6 +172,8 @@ function onSubmit(event: Event) {
       emit('finish', values)
     },
     (info: ValidateErrorInfo) => {
+      // Experiment (VALIDATE-2): a run that a newer one overtook emits nothing.
+      if (info.outOfDate) return
       emit('finishFailed', info)
       if (!info.outOfDate) failed.value = true
       if (props.errorSummary && !info.outOfDate && info.errorFields?.length) {
