@@ -17,6 +17,7 @@ api:
     validateTrigger: { type: string | array }
     name: { type: string }
     errorSummary: { type: boolean, default: false }
+    submitTimeout: { type: number }
   slots: [default]
   events: [submit, finish, finishFailed]
 states: [disabled]
@@ -89,6 +90,27 @@ or `finishFailed(info)` and moves the focus to the first field in error. The foc
 to the first text field, box or slider of the item, else to its first button: a switch and the button of an upload take the focus
 as an input does.
 
+In Vue a submit is answered once, when the newest check of every field has answered. It emits nothing when a newer submit,
+`resetFields()` or the removal of the form ended it first.
+
+What overlaps a submit that waits:
+
+- A `validate()` of every field replaces the checks of the submit. A `validate(names)` replaces those of its fields; the submit then
+  also checks the other fields whose value changed since their check started, and the caller hears only of the fields it named. A field
+  that did not change is not checked again: when a rule reads another field (a password and its confirmation), name both. A blur or a
+  change replaces nothing.
+- A newer submit replaces the one that waits. `resetFields()`, also for some fields or in the `submit` handler, and removing the form
+  end it. A submit that was replaced or ended emits nothing, and no field stays in the validating state. A `validate()` of the page
+  that still runs then answers its caller as usual, but the fields may not show what it finds.
+- `finish` and `finishFailed` carry the values that were checked, not what the model holds when the answer comes, so save those. Lists,
+  plain objects and dates are copied; a `File`, a `Map` or an instance of a class is handed over as it is, with what was changed in it meanwhile.
+
+A rule must always answer, and a page should not call `validate()` in a loop: the submit waits for both. In Vue `submitTimeout` limits the
+wait, in milliseconds from the submit, whatever is validated meanwhile; without it there is no limit. When the time is up,
+`finishFailed` comes with `reason: 'timeout'`, and `errorFields` lists what was refused so far, which can be nothing. Any other
+`finishFailed` has no `reason`. A submit has `outOfDate: true` in one case only: a rule that validates another field and also writes
+a new value to its own each time would go on for ever, so the form gives up after about 100 checks of that field.
+
 ## Error summary
 
 With `errorSummary`, a failed submit puts a box at the top of the form. Its heading (`ispa.form.error-summary`,
@@ -119,6 +141,9 @@ on blur, and also on change once the item shows a message. `${label}` in a messa
 A `validator` answers in one of three ways: it calls the callback (with nothing, a string or an Error), it returns a promise (the
 reason of a rejection is the message), or it returns at once: `true` passes; `false`, an Error or a list of errors fails. `false`
 without a `message` says `ispa.form.invalid`. A validator that returns nothing must call the callback, or the validation never ends.
+
+In Vue a validator gets the value in the model. For a submit, and for a `validate()` while one waits, it gets a copy of a list, a plain object
+or a date: what it changes in it reaches `finish` and not the model, and it is not the same object as the one in the model.
 
 The other built-in rules name the field by the label of its item too ("Phone must be at least 3 characters"), or by its `name`
 without a label. Their texts are the `ispa.form.*` strings above, one for each rule (`string-min`, `number-range`, `email`), so a

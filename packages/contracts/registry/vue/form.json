@@ -127,6 +127,9 @@
       "errorSummary": {
         "type": "boolean",
         "default": false
+      },
+      "submitTimeout": {
+        "type": "number"
       }
     },
     "events": [
@@ -158,7 +161,10 @@
       }
     ],
     "adapter_notes": [
-      "With `errorSummary`, a failed submit puts a box at the top of the form. Its heading (`ispa.form.error-summary`, `tabindex=\"-1\"`) takes the focus, so a screen reader reads it first. Under it each field in error is a link: the label of its item, then the first message. A link focuses the control of its field. It also shows the field first: the control raises a bubbling `ispa:reveal` event, a closed `collapse` panel and an inactive tab (`tabs`, in Vue and Alpine) that hold it open or choose themselves when they hear it, and any other container can listen for it. A field must be in the page to be listed, so a panel that holds a form item needs `forceRender`, and a tab needs to have been shown once. A control without an id gets `<form name, or ispa-form>-<path of the field>` when its link is used."
+      "In Vue a submit is answered once, when the newest check of every field has answered. It emits nothing when a newer submit, `resetFields()` or the removal of the form ended it first.",
+      "A rule must always answer, and a page should not call `validate()` in a loop: the submit waits for both. In Vue `submitTimeout` limits the wait, in milliseconds from the submit, whatever is validated meanwhile; without it there is no limit. When the time is up, `finishFailed` comes with `reason: 'timeout'`, and `errorFields` lists what was refused so far, which can be nothing. Any other `finishFailed` has no `reason`. A submit has `outOfDate: true` in one case only: a rule that validates another field and also writes a new value to its own each time would go on for ever, so the form gives up after about 100 checks of that field.",
+      "With `errorSummary`, a failed submit puts a box at the top of the form. Its heading (`ispa.form.error-summary`, `tabindex=\"-1\"`) takes the focus, so a screen reader reads it first. Under it each field in error is a link: the label of its item, then the first message. A link focuses the control of its field. It also shows the field first: the control raises a bubbling `ispa:reveal` event, a closed `collapse` panel and an inactive tab (`tabs`, in Vue and Alpine) that hold it open or choose themselves when they hear it, and any other container can listen for it. A field must be in the page to be listed, so a panel that holds a form item needs `forceRender`, and a tab needs to have been shown once. A control without an id gets `<form name, or ispa-form>-<path of the field>` when its link is used.",
+      "In Vue a validator gets the value in the model. For a submit, and for a `validate()` while one waits, it gets a copy of a list, a plain object or a date: what it changes in it reaches `finish` and not the model, and it is not the same object as the one in the model."
     ]
   },
   "deprecated": [],

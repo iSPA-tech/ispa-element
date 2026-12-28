@@ -41,7 +41,8 @@
         "labelSpacing",
         "disabled",
         "validateTrigger",
-        "errorSummary"
+        "errorSummary",
+        "submitTimeout"
       ],
       "events": [
         "finish",
@@ -117,6 +118,9 @@
       "errorSummary": {
         "type": "boolean",
         "default": false
+      },
+      "submitTimeout": {
+        "type": "number"
       }
     },
     "events": [
