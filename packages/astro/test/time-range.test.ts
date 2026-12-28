@@ -38,6 +38,7 @@ describe('the markup', () => {
   it('gives the refusing field room for the reason under it', () => {
     expect(tag('released').className).toContain('ispa-picker--h-base')
     expect(tag('refuse').className).toContain('ispa-picker--noted-base')
+    expect(tag('refuse').querySelector('.ispa-picker__field').className).toContain('ispa-picker__field--noted-base')
     expect(tag('overnight').className).toContain('ispa-picker--h-base')
   })
 })

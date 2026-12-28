@@ -233,6 +233,15 @@ describe('the two options', () => {
     }
   })
 
+  it('keep the height of the field when the reason stands under it, on the tag and on the field', () => {
+    document.body.innerHTML = '<ispa-picker class="ispa-picker ispa-picker--h-base" auto-swap="false"><span class="ispa-picker__field ispa-picker__field--h-base"><input type="time"><input type="time"></span></ispa-picker>'
+    const el = document.querySelector('ispa-picker')!
+    const field = el.querySelector('span')!
+    expect([el.className, field.className]).toEqual(['ispa-picker ispa-picker--noted-base', 'ispa-picker__field ispa-picker__field--noted-base'])
+    el.remove()
+    expect([el.className, field.className]).toEqual(['ispa-picker ispa-picker--h-base', 'ispa-picker__field ispa-picker__field--h-base'])
+  })
+
   it('are read again when the page changes them', () => {
     const made = make('', ['18:00', '09:00'])
     made.el.setAttribute('auto-swap', 'false')
