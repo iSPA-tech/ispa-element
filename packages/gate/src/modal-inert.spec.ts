@@ -84,6 +84,9 @@ async function exposed(page: Page): Promise<string[]> {
   await client.detach()
   return nodes.filter((node) => !node.ignored && ['button', 'dialog'].includes(node.role?.value ?? '')).map((node) => `${node.role!.value} ${node.name?.value ?? ''}`)
 }
+/** The select of this dialog shows "Blue". A field with a search holds the text as its value. */
+const chosen = (page: Page, name: Name) =>
+  dialog(page, name).evaluate((el: HTMLElement) => el.innerText.includes('Blue') || [...el.querySelectorAll('input')].some((input) => input.value === 'Blue'))
 /** Whether a script can put the focus on this button. */
 const takesFocus = (page: Page, name: string) =>
   page.evaluate((name) => {
@@ -320,8 +323,7 @@ for (const adapter of Object.keys(pages)) {
           await page.keyboard.press('Enter')
         }
         await expect(option).toBeHidden()
-        // A field with a search holds the text as its value.
-        await expect.poll(() => dialog(page, 'b').evaluate((el: HTMLElement) => el.innerText.includes('Blue') || [...el.querySelectorAll('input')].some((input) => input.value === 'Blue'))).toBe(true)
+        await expect.poll(() => chosen(page, 'b')).toBe(true)
         expect(await stack(page)).toBe('a inert, b')
       })
 
@@ -450,11 +452,16 @@ for (const adapter of Object.keys(pages)) {
         expect(list).not.toContain('button Open B')
       }
       expect(await takesFocus(page, 'Open B')).toBe(false)
-      const box = page.getByRole('combobox', { name: 'Colour' })
-      await box.click()
-      await page.getByRole('option', { name: 'Blue' }).click()
-      await button(page, 'Open C').click()
+      // The mouse itself: `click()` of Playwright waits for ever here. It takes everything inside an inert element for inert, and does not know that
+      // a dialog in the top layer is not.
+      for (const target of [page.getByRole('combobox', { name: 'Colour' }), page.getByRole('option', { name: 'Blue' }), button(page, 'Open C')]) {
+        await expect(target).toBeVisible()
+        await settle(page)
+        const box = (await target.boundingBox())!
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+      }
       await expect(dialog(page, 'c')).toBeVisible()
+      expect(await chosen(page, 'b')).toBe(true)
       for (const at of ['Open C', 'Open B', 'Open A']) {
         await page.keyboard.press('Escape')
         await settle(page)
@@ -464,7 +471,19 @@ for (const adapter of Object.keys(pages)) {
     })
 
   // Plain HTML and Astro: the page calls the dialog itself, and may go on in the same task.
-  if (adapter === 'html' || adapter === 'astro')
+  if (adapter === 'html' || adapter === 'astro') {
+    test(`${adapter} the page closes A and puts the focus on the part around the button that opened it: it stays there`, async ({ page }) => {
+      await open(page, adapter, 'mouse', 'a')
+      await page.evaluate(() => {
+        document.querySelector<HTMLDialogElement>('#a')!.close()
+        const area = document.querySelector('section')!
+        area.tabIndex = -1
+        area.focus()
+      })
+      await settle(page)
+      expect(await focused(page)).toBe('Area')
+    })
+
     test(`${adapter} the page closes B and puts the focus on a field of A in the same task: it stays there`, async ({ page }) => {
       await open(page, adapter, 'mouse', 'a', 'b')
       await page.evaluate(() => {
@@ -474,4 +493,5 @@ for (const adapter of Object.keys(pages)) {
       await settle(page)
       expect(await page.evaluate(() => document.activeElement === document.querySelector('#a input'))).toBe(true)
     })
+  }
 }

@@ -112,6 +112,21 @@ describe('the dialogs under the one on top', () => {
   })
 })
 
+it('a dialog in the markup of the one under it can take the focus back, although what is around it is inert', async () => {
+  get('in-a').after(get('b'))
+  get('page').focus()
+  open('a')
+  open('b')
+  get('in-b').focus()
+  const closeC = open('c')
+  await told()
+  expect(inert()).toBe('ab')
+  get('in-c').focus()
+  closeC()
+  expect(inert()).toBe('a')
+  expect(document.activeElement).toBe(get('in-b'))
+})
+
 describe('the control that opens a dialog', () => {
   const click = (id: string) => document.getElementById(id)!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
   const field = () => {

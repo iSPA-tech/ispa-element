@@ -257,8 +257,8 @@ for (const [adapter, url] of Object.entries(pages))
     })
 
 // The tests above press every button with the mouse, and a press with the mouse does not give a button the focus in every browser (WebKit does
-// not, as Safari on macOS). Then nothing had the focus as the dialog opened, and there is nothing to give back to. The tests below say how the
-// button got the focus, or ask only for what modal.md promises: "the focus returns to the element that had it before".
+// not, as Safari on macOS). The focus goes back to the button all the same: "the focus returns to the control that opened it" (modal.md). The tests
+// below press with the keyboard, where every browser has the focus on the button.
 
 /** Press a button as a person at the keyboard does. */
 async function pressKey(page: Page, target: Locator, key: 'Enter' | 'Space' = 'Enter') {
@@ -385,9 +385,8 @@ for (const [adapter, url] of Object.entries(pages))
         expect(await page.locator('dialog[open]').count(), 'A was answered under B').toBe(2)
       })
 
-      test(`${adapter} ${order} by mouse: the focus goes back to what had it as the modal opened, in every browser`, async ({ page }) => {
-        // What the browser made of the press: the button has the focus here, or the body does.
-        await page.evaluate(() => window.addEventListener('click', () => Object.assign(window, { had: document.activeElement }), { capture: true, once: true }))
+      test(`${adapter} ${order} by mouse: the focus goes back to the button that was pressed, in every browser`, async ({ page }) => {
+        // Whatever the browser made of the press: the button has the focus as the modal opens, or the body does.
         await outside(page, 'Open A').click()
         await expect(modal(page, 'A')).toBeVisible()
         await settle(page)
@@ -395,7 +394,7 @@ for (const [adapter, url] of Object.entries(pages))
         await page.keyboard.press('Escape')
         await expect(modal(page, 'A')).toBeHidden()
         await settle(page)
-        expect(await page.evaluate(() => document.activeElement === (window as unknown as { had: Element }).had), await place(page)).toBe(true)
+        expect(await place(page)).toBe('page Open A')
         await expectPageFree(page)
       })
     })

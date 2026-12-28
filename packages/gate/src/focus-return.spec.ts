@@ -177,17 +177,40 @@ for (const adapter of Object.keys(pages)) {
 
 /** What the form with the switch would send. */
 const sent = (page: Page, name: string) => page.evaluate((name) => new FormData(document.querySelector('[role=switch]')!.closest('form')!).getAll(name), name)
-/** Everything a person can press on a switch, and a reset of its form. Its state and what it sends stay. */
+/** Whether a button that has the focus keeps it when it is pressed with the mouse: WebKit takes it away, as Safari on macOS does. Asked with a plain button. */
+async function pressKeepsFocus(page: Page) {
+  await page.evaluate(() => {
+    const plain = Object.assign(document.createElement('button'), { type: 'button', id: 'plain', textContent: 'Plain' })
+    plain.style.cssText = 'position: fixed; right: 0; bottom: 0'
+    document.body.append(plain)
+    plain.focus()
+  })
+  const box = (await page.locator('#plain').boundingBox())!
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  return page.evaluate(() => {
+    const plain = document.querySelector('#plain')!
+    const kept = document.activeElement === plain
+    plain.remove()
+    return kept
+  })
+}
+/** Everything a person can press on a switch, and a reset of its form. Its state and what it sends stay, and it does with the focus what a button does. */
 async function pressAll(page: Page, title: string, name: string) {
   const control = page.getByRole('switch', { name: title })
   const [state, value] = [await control.getAttribute('aria-checked'), await sent(page, name)]
-  await page.keyboard.press('Space')
-  await page.keyboard.press('Enter')
+  for (const key of ['Space', 'Enter']) {
+    await page.keyboard.press(key)
+    await expect(control).toBeFocused()
+  }
+  const keeps = await pressKeepsFocus(page)
   // `click()` of Playwright waits for a control that is `aria-disabled`.
   for (const target of [control, page.locator('label', { hasText: title === 'Notify' ? 'Text' : 'Rendered' })]) {
+    await control.focus()
     const box = (await target.boundingBox())!
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+    expect(await control.evaluate((el) => el === document.activeElement), 'as a plain button does').toBe(keeps)
   }
+  await control.focus()
   await page.evaluate(() => document.querySelector('[role=switch]')!.closest('form')!.reset())
   await settle(page)
   expect(await control.getAttribute('aria-checked')).toBe(state)

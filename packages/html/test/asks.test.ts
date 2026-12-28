@@ -159,6 +159,20 @@ describe('ispa-lightbox', () => {
     expect(document.querySelector('dialog')).toBeNull()
   })
 
+  it('over a modal, makes that one inert until it closes', async () => {
+    const modal = Object.assign(document.createElement('ispa-dialog'), { innerHTML: '<dialog id="modal"></dialog>' })
+    document.body.append(modal)
+    const under = document.querySelector<HTMLDialogElement>('#modal')!
+    under.append(el())
+    under.showModal()
+    await new Promise((resolve) => setTimeout(resolve))
+    links()[0]!.click()
+    expect(under.hasAttribute('inert')).toBe(true)
+    button('Close').click()
+    expect(under.hasAttribute('inert')).toBe(false)
+    expect(document.activeElement).toBe(links()[0])
+  })
+
   it('takes its dialog along when it goes', () => {
     links()[1]!.click()
     const tag = el()

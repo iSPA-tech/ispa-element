@@ -213,7 +213,7 @@ for (const adapter of Object.keys(pages)) {
 }
 
 // The tests above open every dialog with the mouse, and a press with the mouse does not give a button the focus in every browser (WebKit does
-// not, as Safari on macOS). Here the buttons are pressed with the keyboard, so each dialog has an opener to give the focus back to.
+// not, as Safari on macOS). Here the buttons are pressed with the keyboard, so in every browser they have the focus as the dialog opens.
 async function openByKey(page: Page, adapter: string, ...names: Name[]) {
   await open(page, adapter)
   for (const name of names) {
