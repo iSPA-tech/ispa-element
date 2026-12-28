@@ -248,3 +248,36 @@ describe('IForm: a submit whose checks are slow', () => {
     expect(f.shown()).toEqual([error ? ['error', error] : ['success', ''], ['success', '']])
   })
 })
+
+describe('IForm: a list that is changed in place while a submit waits', () => {
+  it('every rule sees the list as it was at the submit, and finish hands over that list', async () => {
+    const model = reactive({ tags: ['a'] })
+    const seen: unknown[] = []
+    const events: unknown[] = []
+    let answer = () => {}
+    const rules = [
+      { validator: () => new Promise<void>((resolve) => (answer = resolve)) },
+      { validator: (_: unknown, value: string[]) => (seen.push([...value]), value.length < 2 || new Error('Too many')) },
+    ]
+    wrappers.push(
+      mount(
+        {
+          components: { IForm, IFormItem },
+          setup: () => ({ model, rules, log: (name: string, payload: unknown) => events.push([name, payload]) }),
+          template: `<IForm :model="model" @finish="log('finish', $event)" @finish-failed="log('finishFailed', $event)">
+            <IFormItem label="Tags" name="tags" :rules="rules" validate-first><span /></IFormItem>
+          </IForm>`,
+        },
+        { attachTo: document.body },
+      ),
+    )
+    document.querySelector('form')!.requestSubmit()
+    await settle()
+    model.tags.push('b')
+    answer()
+    await settle()
+    expect(seen).toEqual([['a']])
+    expect(events).toEqual([['finish', { tags: ['a'] }]])
+    expect(document.querySelector('.i-form-item')!.getAttribute('data-status')).toBe('success')
+  })
+})
