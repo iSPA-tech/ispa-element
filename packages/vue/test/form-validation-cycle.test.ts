@@ -337,6 +337,51 @@ describe('IForm: many fields that validate one shared field are not a cycle', ()
   })
 })
 
+describe('IForm: how far a chain goes before it is stopped', () => {
+  const named = (count: number) => Array.from({ length: count }, (_, i) => `f${i}`)
+  const ones = (names: string[]) => Object.fromEntries(names.map((name) => [name, 1]))
+
+  it('the calls of a round that has ended do not count in the next one: 40 rounds of 30 calls end in finish', async () => {
+    const f = setup({ a: 1, b: 0 }, ({ form, model }) => ({
+      a: async () => {
+        for (let i = 0; i < 30; i++) await form().validate(['b']).catch(() => {})
+        if (model.b < 40) model.b++
+      },
+      b: () => true,
+    }))
+    f.submit()
+    await until(() => f.events.length > 0)
+    expect(f.events).toEqual([['finish', { a: 1, b: 40 }]])
+  }, 30_000)
+
+  it('a call that brings a new value checks the whole submit again, so 1000 of them are the end also in a form of 40 fields', async () => {
+    const f = setup(ones([...named(39), 'a']), ({ form, model }) => ({ f0: () => true, a: async () => (await null, model.f0++, void form().validate(['f0']).catch(() => {})) }))
+    f.submit()
+    await until(() => f.events.length > 0)
+    await f.rests()
+    expect(f.causes).toEqual([LIMIT])
+    expect(f.runs.a).toBeLessThanOrEqual(1001)
+  }, 30_000)
+
+  it('rules that validate half of the form, themselves among it: about as many rules run as when they validate all of it', async () => {
+    const names = named(40)
+    const half = names.slice(0, 20)
+    const f = setup(ones(names), ({ form }) => Object.fromEntries(half.map((name) => [name, calls(form, 'after an await', half)])))
+    f.submit()
+    await until(() => f.events.length > 0)
+    await f.rests()
+    expect(f.causes).toEqual([LIMIT])
+    expect(f.total()).toBeLessThan(3000)
+  })
+
+  it('a reset of another field each time does not make the count start again', async () => {
+    const f = setup(VALUES, ({ form }) => ({ a: async () => (await null, form().resetFields(['b']), void form().validate(['a']).catch(() => {})) }))
+    f.form().validate(['a']).catch(() => {})
+    await f.rests()
+    expect(f.total()).toBeLessThan(200)
+  })
+})
+
 describe('IForm: a rule that resets a field and validates each time it runs ends', () => {
   it.each([['another field', ['b']], ['its own field', ['a']], ['every field', undefined]])('%s', async (_, names) => {
     const f = setup(VALUES, ({ form }) => ({ a: async () => (await null, form().resetFields(names), void form().validate(['a']).catch(() => {})) }))
@@ -460,6 +505,15 @@ describe('IForm: the development message for a chain without an end', () => {
     expect(message).toContain('[ispa-element] IForm')
     expect(message).toContain('"a", "b"')
     expect(message).not.toContain('"other"')
+  })
+
+  it('names the field that a rule writes anew in every round, when no rule calls validate()', async () => {
+    vi.stubEnv('NODE_ENV', 'development')
+    const f = setup(VALUES, ({ model }) => ({ a: async () => (await null, void model.b++) }))
+    f.submit()
+    await f.rests()
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(String(warn.mock.calls[0]![0])).toContain('again and again for: "b".')
   })
 
   it('comes once, also when many rules still wait and call again after the chain was stopped', async () => {

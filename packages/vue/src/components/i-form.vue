@@ -214,8 +214,7 @@ const newCycle = (restarts = 0): Cycle => ({ counts: new Map(), validations: 0, 
  * fields that a call leaves out: only those can have made it without coming back. A call that names every field always comes back.
  */
 function joinCycle(chosen: FormFieldEntry[]): boolean {
-  const alone = atRest()
-  if (!cycle || (alone && !cycle.restarts)) cycle = newCycle()
+  if (!cycle || atRest()) cycle = newCycle()
   if (cycle.stopped) return false
   const { counts } = cycle
   // Nothing that a call started still waits, so no chain goes on: the page calls, or a rule of the first checks.
