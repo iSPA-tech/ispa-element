@@ -26,6 +26,9 @@ afterAll(async () => {
   vi.unstubAllGlobals()
 })
 
+// The first press in a form takes over a second in jsdom, and several times that on a busy machine: the same limit as the Svelte tests.
+vi.setConfig({ testTimeout: 20_000 })
+
 const form = (mode: string) => document.getElementById(mode) as any
 const tag = (mode: string) => form(mode).querySelector('ispa-picker')
 
