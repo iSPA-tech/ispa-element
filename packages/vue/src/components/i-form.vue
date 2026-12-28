@@ -99,7 +99,8 @@ function validateFields(names?: NamePath[]): Promise<Record<string, unknown>> {
   if (!props.model) return Promise.reject(new Error('i-form: `model` is required to validate'))
   const started = new Map(pick(names).map((field): [FormFieldEntry, Checked] => {
     const name = field.name()
-    return [field, { name, value: cloneValue(getValue(props.model, name)), run: field.hasRules() ? field.validate() : undefined }]
+    const value = cloneValue(getValue(props.model, name))
+    return [field, { name, value, run: field.hasRules() ? field.validate(undefined, value) : undefined }]
   }))
   const run = runsOf(started.values())
   latest = run

@@ -108,7 +108,8 @@ const labelText = computed(() => (typeof props.label === 'string' ? props.label 
 /** The built-in rule messages in the page's language: `ispa.form.email`, `ispa.form.string-min` and so on. */
 const ruleTexts = () => Object.fromEntries(Object.entries(RULE_MESSAGES).map(([key, text]) => [key, config.t(`ispa.form.${key}`, text)]))
 
-async function validate(triggerName?: string): Promise<RuleResult & { name: typeof namePath.value }> {
+/** `checked` is the value to check: the form gives the copy it hands over later, so a list changed in place meanwhile does not count. */
+async function validate(triggerName?: string, checked: unknown = value.value): Promise<RuleResult & { name: typeof namePath.value }> {
   const name = namePath.value
   let rules = rulesForTrigger(mergedRules.value, triggerName, trigger.value)
   if (!name.length || !rules.length) return { name, errors: [], warnings: [] }
@@ -120,7 +121,7 @@ async function validate(triggerName?: string): Promise<RuleResult & { name: type
   state.value = 'validating'
   errors.value = []
   const messages = { required: config.t('ispa.form.required', 'Please enter ${label}'), default: config.t('ispa.form.invalid', '${label} is not valid'), ...ruleTexts() }
-  const result = await validateValue(value.value, rules, { label: labelText.value, name, validateFirst: props.validateFirst, messages })
+  const result = await validateValue(checked, rules, { label: labelText.value, name, validateFirst: props.validateFirst, messages })
   if (token === run) {
     fullRun = -1
     errors.value = result.errors
