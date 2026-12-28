@@ -57,6 +57,10 @@ and with a facade it is not created until the visitor presses the button.
 - Without a facade the frame is written at once with `loading="lazy"`.
 - `poster`: an image address. Without one the facade is a neutral panel. `youtubePoster` shows a YouTube video's own
   picture instead (`i.ytimg.com`, a plain image with no script or cookie, but still a request to Google).
+  In Blade the released default differs: the picture is shown unless the page opts out, with `:youtube-poster="false"` on
+  the tag, or for every embed of the site with the setting `ispa-element.embed.youtube_poster` = `false`
+  (`config/ispa-element.php`). The attribute on a tag wins over the setting. In Vue the picture is off unless the page
+  sets `youtubePoster`, and Vue has no site setting.
 - The button shows a play icon for a video and an open icon for any other page.
 - The frame always has `title`, `allowfullscreen` and `referrerpolicy="strict-origin-when-cross-origin"`.
 - A map shows a link, `ispa.embed.open-map`, under the box when its address has a `q` parameter.
