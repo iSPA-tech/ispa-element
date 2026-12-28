@@ -9,13 +9,17 @@
     "schema.json",
     "components",
     "registry",
-    "registry-manifest.json"
+    "registry-manifest.json",
+    "adapter-status.json",
+    "adapter-status.schema.json"
   ],
   "exports": {
     ".": "./src/index.ts",
     "./schema.json": "./schema.json",
     "./registry/*": "./registry/*",
-    "./registry-manifest.json": "./registry-manifest.json"
+    "./registry-manifest.json": "./registry-manifest.json",
+    "./adapter-status.json": "./adapter-status.json",
+    "./adapter-status.schema.json": "./adapter-status.schema.json"
   },
   "bin": {
     "contracts": "./src/cli.ts"
@@ -29,7 +33,9 @@
       },
       "./schema.json": "./schema.json",
       "./registry/*": "./registry/*",
-      "./registry-manifest.json": "./registry-manifest.json"
+      "./registry-manifest.json": "./registry-manifest.json",
+      "./adapter-status.json": "./adapter-status.json",
+      "./adapter-status.schema.json": "./adapter-status.schema.json"
     },
     "bin": {
       "contracts": "./dist/cli.js"
