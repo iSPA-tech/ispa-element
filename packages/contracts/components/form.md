@@ -17,7 +17,6 @@ api:
     validateTrigger: { type: string | array }
     name: { type: string }
     errorSummary: { type: boolean, default: false }
-    submitTimeout: { type: number }
   slots: [default]
   events: [submit, finish, finishFailed]
 states: [disabled]
@@ -105,12 +104,10 @@ What overlaps a submit that waits:
 - `finish` and `finishFailed` carry the values that were checked, not what the model holds when the answer comes, so save those. Lists,
   plain objects and dates are copied; a `File`, a `Map` or an instance of a class is handed over as it is, with what was changed in it meanwhile.
 
-A rule must always answer, and a page should not call `validate()` in a loop: the submit waits for both. In Vue `submitTimeout` limits the
-wait, in milliseconds from the submit, whatever is validated meanwhile; without it there is no limit. When the time is up,
-`finishFailed` comes with `reason: 'timeout'`, and `errorFields` lists what was refused so far, which can be nothing. Any other
-`finishFailed` has no `reason`. A submit has `outOfDate: true` in one case only: a rule that validates a field and also writes a new
-value, to its own or to another one, each time would go on for ever, so the form gives up. It does after about 100 such checks in a row, or
-1000 when the new values are in the fields that `validate(names)` names, which a page that validates on every key does too.
+A rule must always answer, and a page should not call `validate()` in a loop: the submit waits for both, without a limit. A submit has
+`outOfDate: true` in one case only: a rule that validates a field and also writes a new value each time, to its own field or to another
+one, would go on for ever, so the form gives up. It does after about 100 such checks in a row, or 1000 when the new values are in the
+fields that `validate(names)` names, because a page that validates on every key causes those too.
 
 ## Error summary
 

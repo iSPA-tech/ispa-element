@@ -5,7 +5,7 @@ import { reactive, ref } from 'vue'
 // Checks that take time, so that a submit, a `validate()` and what the person types overlap. Every check waits until the test answers it
 // (`window.overlap.answer`); with `?delay=150` it answers by itself after that time, and refuses the value "taken".
 // `?split` lets the slow check of the title run on change and its required rule on blur; else all rules run on blur, the default.
-// `?timeout=300` limits how long a submit waits. `?pair` adds a password and its confirmation, whose rule reads the password; both answer at once.
+// `?timeout=300` limits how long a submit waits, with an internal prop that is not public API. `?pair` adds a password and its confirmation, whose rule reads the password; both answer at once.
 const query = new URLSearchParams(location.search)
 const delay = Number(query.get('delay'))
 const timeout = Number(query.get('timeout')) || undefined

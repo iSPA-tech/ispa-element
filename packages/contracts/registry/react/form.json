@@ -69,9 +69,6 @@
       "errorSummary": {
         "type": "boolean",
         "default": false
-      },
-      "submitTimeout": {
-        "type": "number"
       }
     },
     "events": [

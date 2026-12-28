@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { reactive, ref } from 'vue'
 import { IForm, IFormItem, IInput } from '../src/index.ts'
 
-// `submitTimeout`: the longest a submit waits, measured from the submit. Without it there is no limit.
+// `submitTimeout`, an internal prop that is not public API: the longest a submit waits, measured from the submit. Without it there is no limit.
 
 type Field = 'title' | 'note'
 type FormApi = { validate(names?: string[]): Promise<unknown>; resetFields(names?: string[]): void }

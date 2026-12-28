@@ -1,6 +1,6 @@
 <!--
   What it does: A form that validates its i-form-item fields against rules, with horizontal, vertical and inline layouts and validation methods.
-  How to use it: props model, rules, layout, labelCol, wrapperCol, labelAlign, colon, labelSpacing, disabled, validateTrigger, name, errorSummary, submitTimeout; slots default; events submit, finish, finishFailed.
+  How to use it: props model, rules, layout, labelCol, wrapperCol, labelAlign, colon, labelSpacing, disabled, validateTrigger, name, errorSummary; slots default; events submit, finish, finishFailed.
   Footprint: fluid, height the items; inline puts them in a wrapping row.
   Needs: form-item.
   Docs: https://element.ispa.tech/components/form
@@ -34,7 +34,10 @@ const props = defineProps({
   name: { type: String, default: undefined },
   /** After a failed submit, a box at the top lists every field in error as a link to its control. */
   errorSummary: { type: Boolean, default: false },
-  /** The longest a submit waits for its checks, in milliseconds from the submit. Then `finishFailed` comes with `reason: 'timeout'`. No limit by default. */
+  /**
+   * @internal Not part of the public API: unstable, and may change or go without a release note. The longest a submit waits for its
+   * checks, in milliseconds from the submit. Then `finishFailed` comes with `reason: 'timeout'`. No limit by default.
+   */
   submitTimeout: { type: Number, default: undefined },
 })
 

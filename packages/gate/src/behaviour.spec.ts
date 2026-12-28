@@ -992,7 +992,7 @@ test.describe('vue: a submit that overlaps other validations', () => {
     expect(await f.events()).toEqual([['finish', VALUES]])
   })
 
-  // `submitTimeout`: the whole submit has this long, whatever is validated in between.
+  // `submitTimeout`, an internal prop that is not public API: the whole submit has this long, whatever is validated in between.
   const timedOut = (values: Values, ...fields: Array<[Field, string]>) => {
     const [name, info] = refused(values, ...fields) as [string, object]
     return [name, { ...info, reason: 'timeout' }]

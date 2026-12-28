@@ -48,11 +48,17 @@ export type FormContext = {
 }
 
 export type ErrorField = { name: NameSegment[]; errors: string[]; warnings: string[] }
-/**
- * What a failed validation rejects with: the values, the fields in error, and whether it is stale. `reason` is only there
- * when a submit ran out of its `submitTimeout`; `errorFields` then holds what was refused so far and can be empty.
- */
-export type ValidateErrorInfo = { values: Record<string, unknown>; errorFields: ErrorField[]; outOfDate: boolean; reason?: 'timeout' }
+/** What a failed validation rejects with: the values, the fields in error, and whether it is stale. */
+export type ValidateErrorInfo = {
+  values: Record<string, unknown>
+  errorFields: ErrorField[]
+  outOfDate: boolean
+  /**
+   * @internal Not part of the public API: unstable, and may change or go without a release note. Only there when a submit ran out of the
+   * internal `submitTimeout`; `errorFields` then holds what was refused so far and can be empty.
+   */
+  reason?: 'timeout'
+}
 
 export const FORM: InjectionKey<FormContext> = Symbol('ispa-form')
 /** The form item around a control. `null` is provided where a control must not link to an outer item. */
