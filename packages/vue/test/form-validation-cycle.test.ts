@@ -268,6 +268,12 @@ describe('IForm: validation between fields that ends by itself', () => {
     const f = setup(VALUES, () => ({ a: () => true }))
     for (let i = 0; i < 300; i++) await expect(f.form().validate()).resolves.toEqual(VALUES)
   })
+
+  it('a form without rules has no chain at all, also when it is validated 300 times at once', async () => {
+    const f = setup(VALUES, () => ({}))
+    const all = Array.from({ length: 300 }, () => f.form().validate().then(() => 'passed', (info) => info.outOfDate))
+    expect((await Promise.all(all)).at(-1)).toBe('passed')
+  })
 })
 
 describe('IForm: a chain that ended leaves nothing behind', () => {
@@ -307,6 +313,29 @@ describe('IForm: a chain that ended leaves nothing behind', () => {
     await until(() => f.events.length > 1)
     expect(f.events.map(([, info]) => info.outOfDate)).toEqual([true, true])
     expect(f.busy()).toBe(0)
+  })
+
+  it('a check of the chain never answers: validate() is answered all the same and nothing is busy; more calls are refused until a reset', async () => {
+    let held = true
+    const f = setup(VALUES, ({ form }) => ({ a: calls(form, 'after an await', ['b']), b: calls(form, 'after an await', ['a']), c: () => (held ? new Promise(() => {}) : true) }))
+    const outOfDate = { values: VALUES, errorFields: [], outOfDate: true }
+    await expect(Promise.race([f.form().validate(), f.rests().then(() => settle()).then(() => 'still waits')])).rejects.toEqual(outOfDate)
+    await f.rests()
+    expect(f.busy()).toBe(0)
+    const ended = f.total()
+    await expect(f.form().validate()).rejects.toEqual(outOfDate)
+    expect(f.total(), 'a refused call starts no rule').toBe(ended)
+    f.form().resetFields()
+    held = false
+    await expect(f.form().validate(['c'])).resolves.toEqual({ c: 1 })
+  })
+
+  it('rules that validate at once: the calls around the one that reached the limit start no more rules', async () => {
+    const f = setup(VALUES, ({ form }) => ({ a: calls(form, 'at once'), b: () => true, c: () => true }))
+    f.form().validate().catch(() => {})
+    await f.rests()
+    // The 100th call is the one that is refused.
+    expect(f.runs).toEqual({ a: 99, b: 0, c: 0 })
   })
 
   it.each(['a reset', 'an unmount'])('%s in the middle of the chain: no event, the chain ends, nothing is busy', async (how) => {
@@ -360,6 +389,14 @@ describe('IForm: the development message for a chain without an end', () => {
     expect(message).toContain('[ispa-element] IForm')
     expect(message).toContain('"a", "b"')
     expect(message).not.toContain('"other"')
+  })
+
+  it('comes once, also when many rules still wait and call again after the chain was stopped', async () => {
+    vi.stubEnv('NODE_ENV', 'development')
+    const f = setup(VALUES, ({ form }) => ({ a: calls(form, 'after an await'), b: calls(form, 'after an await'), c: calls(form, 'after an await') }))
+    f.submit()
+    await f.rests()
+    expect(warn).toHaveBeenCalledTimes(1)
   })
 
   it.each(['production', 'test'])('says nothing when NODE_ENV is %s', async (mode) => {

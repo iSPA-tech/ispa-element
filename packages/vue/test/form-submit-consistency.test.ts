@@ -197,6 +197,8 @@ describe('IForm: other ways a value changes while a submit is checked', () => {
     else wrappers.pop()!.unmount()
     await flushPromises()
     expect(vi.getTimerCount()).toBe(0)
+    f.model.city = 'later'
+    expect(vi.getTimerCount(), 'nobody follows the writes any more').toBe(0)
     expect(f.events).toEqual(end === 'an answer' ? [['finish', { city: 'Hue', kind: 1 }]] : [])
   })
 })
