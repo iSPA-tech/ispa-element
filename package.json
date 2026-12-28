@@ -25,12 +25,14 @@
     "gate:forced-colors": "pnpm --filter @ispa-tech/element-css build && pnpm --filter @ispa-tech/element-html build && pnpm --filter @ispa-tech/element-alpine build && php packages/blade/bin/render-examples.php && GATE_ADAPTER=forced-colors pnpm --filter @ispa-tech/element-gate --if-present gate",
     "gate:forced-colors:cross": "GATE_BROWSER=firefox pnpm gate:forced-colors",
     "gate:stacked-modal": "pnpm --filter @ispa-tech/element-css build && pnpm --filter @ispa-tech/element-html build && pnpm --filter @ispa-tech/element-alpine build && php packages/blade/bin/render-examples.php && pnpm --filter @ispa-tech/element-astro behaviour && GATE_ADAPTER=stacked-modal pnpm --filter @ispa-tech/element-gate --if-present gate",
-    "changeset": "changeset"
+    "changeset": "changeset",
+    "release:rehearse": "node scripts/release-rehearsal.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^3.2.0",
     "@ispa-tech/element-contracts": "workspace:*",
     "typescript": "^5.9.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
   }
 }

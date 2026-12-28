@@ -2,23 +2,44 @@ name: Examples site
 
 # Publishes the example harness (apps/docs: every Vue example and the rendered Blade examples) and the admin list demo to GitHub Pages at
 # examples-element.ispa.tech. The documentation site (element.ispa.tech) embeds these pages in its component pages.
+#
+# integrate.yml calls this file after the checks of the same commit passed. By hand it runs only for a commit whose checks passed after
+# it reached `v2` or `main`.
 
 on:
-  push:
-    branches: [v2]
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
-concurrency:
-  group: examples-pages
-  cancel-in-progress: true
-
 jobs:
+  # An older commit whose checks end after those of a newer one must not put the old site back.
+  allow:
+    runs-on: ubuntu-latest
+    outputs:
+      newest: ${{ steps.newest.outputs.newest }}
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - if: github.event_name == 'workflow_dispatch'
+        run: node scripts/release-guard.mjs checks --sha "$GITHUB_SHA"
+      - id: newest
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)
+          if [ "$head" = "$GITHUB_SHA" ]; then echo 'newest=true' >> "$GITHUB_OUTPUT"
+          else echo "::notice::$GITHUB_REF_NAME has moved on to $head, which updates the site after its own checks."; fi
+
   build:
+    needs: allow
+    if: needs.allow.outputs.newest == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -52,6 +73,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    concurrency:
+      group: examples-pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

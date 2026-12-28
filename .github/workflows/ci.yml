@@ -1,7 +1,7 @@
 name: CI
 
-# On `v2` the release workflow calls this file and publishes only after it passed, so a push to `v2` is not listed here: it would run
-# the same checks twice.
+# The job name `verify` is the required check of the branch protection on `v2`; do not rename it.
+# For a push to `v2`, integrate.yml calls this file, so that push is not listed here: it would run the same checks twice.
 on:
   pull_request:
   push:
