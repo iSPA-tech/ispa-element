@@ -88,6 +88,11 @@ The curve is the token `--ease-selection`: standard in the calm preset, spring i
 
 Give the group a name with `ariaLabel`, or `aria-labelledby` when a visible heading names it.
 
+## Flutter
+
+`ISegmented(block: true)` fills the width of its parent, with the same share for every option; when a label
+does not fit, the row scrolls. An option takes an `icon` before its label.
+
 ## Expressive
 
 No change: the indicator already slides, with `ease-selection` becoming `ease-spring` under `data-motion="expressive"`.

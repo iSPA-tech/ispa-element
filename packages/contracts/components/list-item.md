@@ -24,6 +24,16 @@ gate: [light, dark, 375px, reduced-motion, axe, no-console-errors]
 The default slot is the content. The `actions` slot is a row of small actions under the
 content, and `extra` is a block at the end (a picture).
 
+## Flutter
+
+`IListItem` is a row for a phone: `leading`, `title`, `tag`, `description`, a `child` under them and
+`trailing` at the end, which takes at most 55% of the row. With `onPressed` the whole row is one
+button with an arrow at the end. With `selected` it is one answer of several: a screen reader hears
+whether it is chosen, and the chosen one has a check mark. `danger` is for an action that cannot be
+undone. A control in `trailing` keeps its own press.
+
+React Native has no list of its own yet.
+
 ## Expressive
 
 No expressive effect of its own.

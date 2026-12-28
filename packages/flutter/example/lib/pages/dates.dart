@@ -51,6 +51,33 @@ final datesEntries = <GalleryEntry>[
     ),
   ),
   GalleryEntry(
+    'The calendar and the wheels from a row',
+    (context) => Holds<(DateTime, ITime)>(
+      (DateTime(2026, 12, 18), const ITime(6, 0)),
+      (context, value, onChanged) => IList(
+        title: 'Reminder',
+        children: [
+          IListItem(
+            title: 'Day',
+            description: '${value.$1.day}/${value.$1.month}/${value.$1.year}',
+            onPressed: () async {
+              final day = await showIspaDatePicker(context, value: value.$1, title: 'Day');
+              if (day != null) onChanged((day, value.$2));
+            },
+          ),
+          IListItem(
+            title: 'Time',
+            description: '${value.$2.hour}:${'${value.$2.minute}'.padLeft(2, '0')}',
+            onPressed: () async {
+              final time = await showIspaTimePicker(context, value: value.$2, title: 'Time');
+              if (time != null) onChanged((value.$1, time));
+            },
+          ),
+        ],
+      ),
+    ),
+  ),
+  GalleryEntry(
     'Range picker',
     (context) => Holds<IDateRange?>(
       IDateRange(DateTime(2026, 12, 7), DateTime(2026, 12, 20)),

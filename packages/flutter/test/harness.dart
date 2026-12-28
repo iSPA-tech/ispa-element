@@ -3,6 +3,7 @@ import 'dart:ui' show CheckedState, Tristate;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ispa_element/src/foundation/icon.dart';
 import 'package:ispa_element/src/theme/theme.dart';
 
 export 'package:flutter/widgets.dart';
@@ -72,6 +73,9 @@ Future<void> pumpIspa(
     ),
   );
 }
+
+/// The [IIcon]s that draw [icon].
+Finder findIcon(IspaIconData icon) => find.byWidgetPredicate((widget) => widget is IIcon && widget.icon == icon, description: 'IIcon');
 
 /// Presses a finger on [finder] and leaves it there, to look at the pressed state. Lift it with `up()`.
 Future<TestGesture> press(WidgetTester tester, Finder finder) async {

@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:ispa_element/src/components/i_checkbox.dart';
@@ -453,11 +455,73 @@ void main() {
       expect(changes, ['w']);
     });
 
+    testWidgets('a cut side fades', (tester) async {
+      Widget build(int count) => ISegmented<int>(
+        options: [for (var i = 0; i < count; i++) ISegmentedOption(value: i, label: 'Week $i')],
+        value: 0,
+        onChanged: (_) {},
+      );
+      await pumpIspa(tester, build(3));
+      await tester.pumpAndSettle();
+      expect(tester.layers.whereType<ShaderMaskLayer>(), isEmpty);
+      await pumpIspa(tester, build(12));
+      await tester.pumpAndSettle();
+      expect(tester.layers.whereType<ShaderMaskLayer>(), hasLength(1));
+    });
+
+    testWidgets('block gives every option the same share of the width, and scrolls when a label does not fit', (tester) async {
+      const icons = [
+        ISegmentedOption(value: 'l', label: 'List', icon: IIcon(IspaIcons.list)),
+        ISegmentedOption(value: 'c', label: 'Calendar', icon: IIcon(IspaIcons.calendar)),
+      ];
+      Widget control() => ISegmented<String>(options: icons, value: 'l', onChanged: (_) {}, block: true);
+      double share(String label) => tester.getSize(find.ancestor(of: find.text(label), matching: find.byType(Expanded)).first).width;
+
+      await pumpIspa(tester, control());
+      expect(tester.getSize(find.byType(ISegmented<String>)).width, 390 - 32);
+      expect(share('List'), share('Calendar'));
+      expect(share('List'), closeTo((390 - 32 - 8) / 2, 0.1));
+      expect(tester.getCenter(findIcon(IspaIcons.list)).dx, lessThan(tester.getTopLeft(find.text('List')).dx));
+
+      await pumpIspa(tester, control(), textScale: 2, size: const Size(320, 640));
+      expect(tester.takeException(), isNull);
+      expect(tester.renderObject<RenderParagraph>(find.text('Calendar')).size.width, greaterThan(100));
+      expect(share('List'), share('Calendar'));
+      expect(share('List') * 2, greaterThan(320 - 32), reason: 'the labels are whole and the row scrolls');
+    });
+
+    testWidgets('without block it is as wide as its options, and an icon is not read out', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpIspa(
+        tester,
+        Align(
+          alignment: Alignment.centerLeft,
+          child: ISegmented<String>(
+            options: const [ISegmentedOption(value: 'l', label: 'List', icon: IIcon(IspaIcons.list))],
+            value: 'l',
+            onChanged: (_) {},
+          ),
+        ),
+      );
+      expect(tester.getSize(find.byType(ISegmented<String>)).width, lessThan(200));
+      expect(tester.getSemantics(find.text('List')).label, 'List');
+      semantics.dispose();
+    });
+
     testWidgets('is accessible', (tester) async {
       await expectAccessible(
         tester,
         () => Column(
           children: [
+            ISegmented<String>(
+              options: const [
+                ISegmentedOption(value: 'l', label: 'List', icon: IIcon(IspaIcons.list)),
+                ISegmentedOption(value: 'c', label: 'Calendar', icon: IIcon(IspaIcons.calendar)),
+              ],
+              value: 'c',
+              onChanged: (_) {},
+              block: true,
+            ),
             ISegmented<String>(options: options, value: 'w', onChanged: (_) {}, label: 'Range'),
             ISegmented<String>(options: options, value: 'd', onChanged: (_) {}, size: IspaSize.sm),
           ],
@@ -466,12 +530,65 @@ void main() {
     });
   });
 
+  testWidgets('the chosen segment is readable on a dark theme whose edges are light', (tester) async {
+    final colors = IspaColors.dark.copyWith(borderStrong: const Color(0xFF9AAF9F));
+    await pumpIspa(
+      tester,
+      IspaTheme(
+        brightness: Brightness.dark,
+        dark: IspaThemeData.dark().copyWith(colors: colors),
+        child: ISegmented<String>(
+          options: const [
+            ISegmentedOption(value: 'd', label: 'Day'),
+            ISegmentedOption(value: 'w', label: 'Week'),
+          ],
+          value: 'd',
+          onChanged: (_) {},
+        ),
+      ),
+      dark: true,
+    );
+    final fill = tester.widget<DecoratedBox>(find.descendant(of: find.byType(FractionallySizedBox), matching: find.byType(DecoratedBox)));
+    expect(ispaContrast(colors.ink, (fill.decoration as BoxDecoration).color!), greaterThan(4.5));
+  });
+
   group('chip group', () {
     const options = [
       IChipOption(value: 1, label: 'Coffee', count: 12),
       IChipOption(value: 2, label: 'Tea'),
       IChipOption(value: 3, label: 'Juice', disabled: true),
     ];
+
+    testWidgets('a row of chips brings the chosen one into view, at first and when the value changes', (tester) async {
+      var value = 7;
+      late StateSetter set;
+      await pumpIspa(
+        tester,
+        SizedBox(
+          width: 240,
+          child: StatefulBuilder(
+            builder: (context, setState) {
+              set = setState;
+              return IChipGroup<int>(
+                label: 'Drinks',
+                wrap: false,
+                clipBehavior: Clip.none,
+                options: [for (var i = 0; i < 12; i++) IChipOption(value: i, label: 'Drink $i')],
+                value: value,
+                onChanged: (_) {},
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pump();
+      final middle = tester.getCenter(find.byType(IChipGroup<int>)).dx;
+      expect(tester.getCenter(find.text('Drink 7')).dx, closeTo(middle, 16));
+      set(() => value = 3);
+      await tester.pumpAndSettle();
+      expect(tester.getCenter(find.text('Drink 3')).dx, closeTo(middle, 16));
+      expect(tester.widget<SingleChildScrollView>(find.byType(SingleChildScrollView).last).clipBehavior, Clip.none);
+    });
 
     testWidgets('the gap between two rows is the one between two chips', (tester) async {
       await pumpIspa(
@@ -576,6 +693,42 @@ void main() {
       expect(find.text('count 1'), findsOneWidget);
       expect(changes, ['b', 'a']);
       semantics.dispose();
+    });
+
+    testWidgets('a fade stands at the end only while tabs are hidden there', (tester) async {
+      final many = [for (var i = 0; i < 12; i++) ITabItem(value: '$i', label: 'Chapter $i')];
+      Widget bar(List<ITabItem<String>> items) => RepaintBoundary(
+        key: const ValueKey('bar'),
+        child: ITabs<String>(items: items, type: ITabsType.card),
+      );
+
+      /// How dark the sunken boxes are at the two ends of the bar, against the white below them: 0 is not to be seen.
+      Future<(int, int)> ends() async {
+        await tester.pumpAndSettle();
+        final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(const ValueKey('bar')));
+        final bytes = (await tester.runAsync(() async => (await boundary.toImage()).toByteData(format: ui.ImageByteFormat.rawRgba)))!;
+        final width = boundary.size.width.round();
+        int alpha(int x) => bytes.getUint8((10 * width + x) * 4 + 3);
+        return (alpha(1), alpha(width - 2));
+      }
+
+      await pumpIspa(tester, bar(many));
+      var (start, end) = await ends();
+      expect(start, greaterThan(200), reason: 'nothing is hidden before the first tab');
+      expect(end, lessThan(40), reason: 'tabs are hidden after the last one that shows');
+
+      final scroll = tester.state<ScrollableState>(find.byType(Scrollable).last).position;
+      scroll.jumpTo(scroll.maxScrollExtent / 2);
+      (start, end) = await ends();
+      expect((start < 40, end < 40), (true, true));
+
+      scroll.jumpTo(scroll.maxScrollExtent);
+      (start, end) = await ends();
+      expect((start < 40, end > 200), (true, true));
+
+      await pumpIspa(tester, bar(many.take(2).toList()));
+      await tester.pumpAndSettle();
+      expect(tester.layers.whereType<ShaderMaskLayer>(), isEmpty, reason: 'a bar that fits costs no mask');
     });
 
     testWidgets('only the line moves after a choice', (tester) async {

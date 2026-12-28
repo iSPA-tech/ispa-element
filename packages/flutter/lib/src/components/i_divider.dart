@@ -33,7 +33,7 @@ class IDivider extends StatelessWidget {
     Widget line(Size size) => CustomPaint(size: size, painter: _LinePainter(color, dashed));
 
     if (type == IDividerType.vertical) {
-      return Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: line(Size(1, MediaQuery.textScalerOf(context).scale(14))));
+      return Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: line(Size(1, IspaTheme.textScalerOf(context).scale(14))));
     }
     final flat = line(const Size(double.infinity, 1));
     if (child == null) return Padding(padding: const EdgeInsets.symmetric(vertical: 24), child: flat);

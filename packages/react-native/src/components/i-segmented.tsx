@@ -6,7 +6,7 @@ import { useValue } from '../foundation/field'
 import { useAnimatedTo } from '../foundation/motion'
 import type { IspaSize, IspaStatus } from '../foundation/size'
 import { FocusRing, Touch, type ViewRef } from '../foundation/touch'
-import { textStyle } from '../theme/theme'
+import { raised, textStyle } from '../theme/theme'
 
 export interface ISegmentedOption {
   label: string
@@ -48,7 +48,7 @@ function Thumb({ index, width, margin }: { index: number; width: number; margin:
         start: EDGE,
         width,
         borderRadius: theme.radius - 1,
-        backgroundColor: theme.dark ? theme.colors.borderStrong : theme.colors.surface,
+        backgroundColor: raised(theme),
         boxShadow: '0 1px 3px #0000001f',
         transform: [{ translateX: x }],
       }}

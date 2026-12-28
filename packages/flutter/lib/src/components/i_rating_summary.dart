@@ -45,7 +45,7 @@ class IRatingSummary extends StatelessWidget {
     final colors = theme.colors;
     final texts = IspaTheme.textsOf(context);
     final language = locale ?? IspaTheme.localeOf(context);
-    final scaler = MediaQuery.textScalerOf(context);
+    final scaler = IspaTheme.textScalerOf(context);
     final total = count.isFinite && count > 0 ? count : 0;
     final best = max > 0 ? max : 5;
     final score = average.isFinite ? average.clamp(0, best) : 0;
@@ -79,7 +79,9 @@ class IRatingSummary extends StatelessWidget {
           SizedBox(
             width: scaler.scale(58),
             child: Text(
-              texts('ispa.rating-summary.stars', '{n} stars', {'n': write(level)}),
+              level == 1
+                  ? texts('ispa.rating-summary.star', '{n} star', {'n': write(level)})
+                  : texts('ispa.rating-summary.stars', '{n} stars', {'n': write(level)}),
               style: theme.text(14, color: picked ? colors.ink : colors.inkMuted),
             ),
           ),
@@ -175,7 +177,9 @@ class IRatingSummary extends StatelessWidget {
                     child: Wrap(spacing: 2, children: [for (var i = 0; i < best; i++) star(i)]),
                   ),
                   Text(
-                    texts('ispa.rating-summary.reviews', '{count} reviews', {'count': write(total)}),
+                    total == 1
+                        ? texts('ispa.rating-summary.review', '{count} review', {'count': write(total)})
+                        : texts('ispa.rating-summary.reviews', '{count} reviews', {'count': write(total)}),
                     style: theme.text(15, color: colors.inkMuted),
                   ),
                 ],

@@ -377,7 +377,7 @@ class _IInputNumberState extends State<IInputNumber> {
     );
 
     // Wider with large text, so that the number keeps its room between the buttons. What stands beside the field comes on top.
-    final short = (widget.controls ? theme.tapTarget * 2 : 0) + MediaQuery.textScalerOf(context).scale(size.fontSize) * 5.25;
+    final short = (widget.controls ? theme.tapTarget * 2 : 0) + IspaTheme.textScalerOf(context).scale(size.fontSize) * 5.25;
     return TextFieldTapRegion(
       child: SizedBox(
         width: widget.width,

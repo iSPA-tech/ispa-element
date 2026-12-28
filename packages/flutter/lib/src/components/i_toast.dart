@@ -120,7 +120,7 @@ class _IToasterState extends State<IToaster> {
   /// What is drawn: the queue, and what is still fading out of it.
   List<Toast<String>> _shown = [];
   Set<String> _live = {};
-  final _said = <String, String>{};
+  final _said = <String, int>{};
 
   @override
   void initState() {
@@ -143,8 +143,8 @@ class _IToasterState extends State<IToaster> {
     mounted ? setState(apply) : apply();
     _said.removeWhere((id, _) => !now.containsKey(id));
     for (final toast in list) {
-      if (_said[toast.id] == toast.content) continue;
-      _said[toast.id] = toast.content;
+      if (_said[toast.id] == toast.push) continue;
+      _said[toast.id] = toast.push;
       // Where the system reads announcements. Elsewhere the message itself is a live region.
       if (mounted && MediaQuery.supportsAnnounceOf(context)) {
         unawaited(
@@ -335,7 +335,8 @@ class _ToastCardState extends State<_ToastCard> with SingleTickerProviderStateMi
                   crossAxisAlignment: WrapCrossAlignment.center,
                   spacing: 8,
                   children: [
-                    Semantics(container: true, liveRegion: widget.liveRegion, child: Text(toast.content)),
+                    // Android reads a live region again only when it is new or has another text.
+                    Semantics(key: ValueKey(toast.push), container: true, liveRegion: widget.liveRegion, child: Text(toast.content)),
                     if (toast.action case final action?)
                       IButton(
                         variant: IButtonVariant.link,

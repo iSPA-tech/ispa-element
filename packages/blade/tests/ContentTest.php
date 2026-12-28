@@ -529,6 +529,14 @@ class ContentTest extends TestCase
         $this->assertSame(0, $dom->query('//button')->length);
     }
 
+    public function test_rating_summary_writes_one_star_and_one_review_in_the_singular(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::rating-summary :average="1" :count="1" :distribution="[1 => 1]" />'));
+        $this->assertSame('1 review', trim($dom->query('//*[@data-part="count"]')->item(0)->textContent));
+        $this->assertSame('2 stars', trim($dom->query('//*[@data-part="label"]')->item(3)->textContent));
+        $this->assertSame('1 star', trim($dom->query('//*[@data-part="label"]')->item(4)->textContent));
+    }
+
     public function test_rating_summary_zero_reviews_and_over_count_never_break(): void
     {
         $zero = $this->render('<x-ispa::rating-summary :average="0" :count="0" />');

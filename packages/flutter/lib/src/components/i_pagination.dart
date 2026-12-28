@@ -166,7 +166,7 @@ class _IPaginationState extends State<IPagination> {
     final theme = IspaTheme.of(context);
     final texts = IspaTheme.textsOf(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final digit = MediaQuery.textScalerOf(context).scale(fontSize) * 0.6;
+    final digit = IspaTheme.textScalerOf(context).scale(fontSize) * 0.6;
     final itemWidth = math.max(theme.tapTarget, '$pages'.length * digit + 12);
 
     Widget button(String label, Widget child, VoidCallback? onPressed, {bool current = false}) => Semantics(

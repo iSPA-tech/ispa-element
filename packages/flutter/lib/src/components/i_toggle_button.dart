@@ -102,7 +102,7 @@ class IToggleButton extends StatelessWidget {
                     ),
                     if (count case final count?)
                       ConstrainedBox(
-                        constraints: BoxConstraints(minWidth: MediaQuery.textScalerOf(context).scale(size.fontSize) * 1.8),
+                        constraints: BoxConstraints(minWidth: IspaTheme.textScalerOf(context).scale(size.fontSize) * 1.8),
                         child: Text('$count', style: theme.text(size.fontSize, color: ink, height: 1.25, tabular: true)),
                       ),
                   ],

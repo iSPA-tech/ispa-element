@@ -91,6 +91,7 @@ final displayEntries = <GalleryEntry>[
         extra: IButton(size: IspaSize.sm, variant: IButtonVariant.link, onPressed: () {}, child: const Text('Edit')),
         child: const Text('12 Hang Bac, Hoan Kiem, Hanoi. Leave the parcel with the guard.'),
       ),
+      ICard(padding: const EdgeInsets.all(16), onPressed: () {}, child: const Text('Press the whole card')),
       const ICard(size: IspaDensity.small, title: Text('Today'), loading: true),
     ]),
   ),

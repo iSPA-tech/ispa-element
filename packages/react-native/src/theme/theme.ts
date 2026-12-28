@@ -63,6 +63,12 @@ function withPrimary(colors: IspaColors, given: string, dark: boolean): IspaColo
   }
 }
 
+/**
+ * What stands above a sunken track, such as the chosen segment. In the dark a little of the text colour lifts it; the colour of the edges
+ * would not do, because an app may have light ones, on which the text cannot be read.
+ */
+export const raised = ({ dark, colors }: IspaTheme): string => (dark ? mix(colors.surface, colors.ink, 0.18) : colors.surface)
+
 /** The light or the dark theme with the wishes of the app. */
 export function createTheme(dark: boolean, options: IspaThemeOptions = {}): IspaTheme {
   const colors = dark ? darkColors : lightColors

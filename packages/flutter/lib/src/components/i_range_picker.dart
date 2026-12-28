@@ -189,7 +189,7 @@ class _IRangePickerState extends State<IRangePicker> {
 
     setState(() => _open = true);
     widget.onOpenChange?.call(true);
-    await showPickerSheet(
+    await showPickerSheet<void>(
       context,
       title: title,
       changes: draft,

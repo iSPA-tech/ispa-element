@@ -1,5 +1,6 @@
+import { contrastRatio } from '@ispa-tech/element-core/color'
 import { act, fireEvent, screen } from '@testing-library/react-native'
-import { PanResponder, type PanResponderCallbacks } from 'react-native'
+import { PanResponder, StyleSheet, type PanResponderCallbacks } from 'react-native'
 import { ICheckbox, ICheckboxGroup } from '../src/components/i-checkbox'
 import { IChipGroup } from '../src/components/i-chip-group'
 import { ICollapse } from '../src/components/i-collapse'
@@ -12,6 +13,7 @@ import { ISlider } from '../src/components/i-slider'
 import { ISwitch } from '../src/components/i-switch'
 import { ITabs } from '../src/components/i-tabs'
 import { IToggleButton } from '../src/components/i-toggle-button'
+import { createTheme } from '../src/theme/theme'
 import { expectAccessible, show } from './harness'
 
 const options = [
@@ -232,6 +234,13 @@ describe('ISegmented', () => {
     expect(change).toHaveBeenLastCalledWith('b')
     expect(screen.getByRole('radio', { name: 'Two' })).toBeChecked()
     expect(screen.getByTestId('ispa-thumb')).toBeTruthy()
+  })
+
+  it('stays readable on a dark theme whose edges are light', async () => {
+    await show(<ISegmented options={options} defaultValue="a" />, { colorScheme: 'dark', theme: { dark: { borderStrong: '#9aaf9f' } } })
+    await fireEvent(screen.getByText('Three'), 'layout', layout(40))
+    const { backgroundColor } = StyleSheet.flatten(screen.getByTestId('ispa-thumb').props.style)
+    expect(contrastRatio(createTheme(true).colors.ink, backgroundColor)).toBeGreaterThan(4.5)
   })
 })
 

@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart' show DeviceGestureSettings;
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -185,27 +186,38 @@ class _ILightboxState extends State<ILightbox> with SingleTickerProviderStateMix
                   // do nothing. With one finger there is nothing to move until the picture is zoomed; two fingers still zoom.
                   const never = DeviceGestureSettings(touchSlop: 1e6);
                   final media = MediaQuery.of(context);
-                  return MediaQuery(
-                    data: _zoomed ? media : media.copyWith(gestureSettings: never),
-                    child: InteractiveViewer(
-                      transformationController: page == _page ? _zoom : null,
-                      panEnabled: _zoomed,
-                      maxScale: 4,
-                      child: SizedBox.expand(
-                        child: Image(
-                          image: picture.image,
-                          fit: BoxFit.contain,
-                          semanticLabel: picture.alt,
-                          frameBuilder: (_, child, frame, atOnce) => atOnce || frame != null
-                              ? child
-                              : const Center(
-                                  child: ISpin(
-                                    size: IspaSize.lg,
-                                    indicator: IspaRing(size: 32, color: _white),
-                                  ),
-                                ),
-                          errorBuilder: (context, _, _) => Center(
-                            child: IIcon(IspaIcons.image, size: 48, color: _white, label: picture.alt),
+                  // The buttons to the other pictures stand only on a wide screen, and a swipe belongs to the screen reader.
+                  return MergeSemantics(
+                    child: Semantics(
+                      customSemanticsActions: total < 2
+                          ? null
+                          : {
+                              CustomSemanticsAction(label: texts('ispa.lightbox.next', 'Next image')): () => _move(1),
+                              CustomSemanticsAction(label: texts('ispa.lightbox.prev', 'Previous image')): () => _move(-1),
+                            },
+                      child: MediaQuery(
+                        data: _zoomed ? media : media.copyWith(gestureSettings: never),
+                        child: InteractiveViewer(
+                          transformationController: page == _page ? _zoom : null,
+                          panEnabled: _zoomed,
+                          maxScale: 4,
+                          child: SizedBox.expand(
+                            child: Image(
+                              image: picture.image,
+                              fit: BoxFit.contain,
+                              semanticLabel: picture.alt,
+                              frameBuilder: (_, child, frame, atOnce) => atOnce || frame != null
+                                  ? child
+                                  : const Center(
+                                      child: ISpin(
+                                        size: IspaSize.lg,
+                                        indicator: IspaRing(size: 32, color: _white),
+                                      ),
+                                    ),
+                              errorBuilder: (context, _, _) => Center(
+                                child: IIcon(IspaIcons.image, size: 48, color: _white, label: picture.alt),
+                              ),
+                            ),
                           ),
                         ),
                       ),

@@ -33,6 +33,7 @@ import 'package:ispa_element_example/examples/icon.dart';
 import 'package:ispa_element_example/examples/input.dart';
 import 'package:ispa_element_example/examples/input_number.dart';
 import 'package:ispa_element_example/examples/lightbox.dart';
+import 'package:ispa_element_example/examples/list.dart';
 import 'package:ispa_element_example/examples/modal.dart';
 import 'package:ispa_element_example/examples/pagination.dart';
 import 'package:ispa_element_example/examples/popconfirm.dart';
@@ -103,6 +104,7 @@ const _examples = <String, Widget>{
   'input': InputExample(),
   'input-number': InputNumberExample(),
   'lightbox': LightboxExample(),
+  'list': ListExample(),
   'modal': ModalExample(),
   'pagination': PaginationExample(),
   'popconfirm': PopconfirmExample(),

@@ -327,7 +327,7 @@ class _SelectSheetState<T> extends State<_SelectSheet<T>> {
     final chosen = _select._chosen;
     final rows = _rows();
     final index = rows.indexWhere((row) => row.option != null && chosen.contains(row.option!.value));
-    final scaler = MediaQuery.textScalerOf(context);
+    final scaler = IspaTheme.textScalerOf(context);
     var offset = 0.0;
     for (var i = 0; i < index; i++) {
       final option = rows[i].option;

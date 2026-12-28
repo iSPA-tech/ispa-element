@@ -1,10 +1,18 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../theme/theme.dart';
+
+/// `selected` for the [Semantics] of one option of several, beside its `checked`. VoiceOver is not told the state of a radio button and
+/// only knows that something is selected; the other screen readers would say it twice. The radio of Flutter does the same.
+bool? ispaChosen(bool? checked) => switch (defaultTargetPlatform) {
+  TargetPlatform.iOS || TargetPlatform.macOS => checked,
+  _ => null,
+};
 
 /// What the pointer and the focus are doing to a control.
 @immutable

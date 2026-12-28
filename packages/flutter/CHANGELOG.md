@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+- `IList` and `IListItem`: rows for settings, choices and records. A row has a mark, a title, a description and something at the end, and is one button as a whole.
+- `ICard` can be pressed with `onPressed`, and takes a `padding` and a `color`.
+- A sheet from the bottom closes when its list is dragged down from the top, not only from its handle.
+- `ISegmented` fills the width with `block`, and its options take an `icon`.
+- `showIspaDatePicker` and `showIspaTimePicker` open the calendar and the wheels from any button or row.
+- `ITabs` and `ISegmented` fade at a side while options are hidden there.
+- `ILightbox`: a screen reader moves to the next and the previous picture with actions of the picture, also on a phone.
+- `ISpin` over content: the tip stands on a surface of its own and can be read.
+- `IRatingSummary` says "1 star" and "1 review" in English.
+- `IspaThemeData.textScale` makes the texts of all components larger or smaller, and `IspaTheme.textScalerOf` gives a component of your own the same size.
+- The scrolling row of `IChipGroup` (`wrap: false`) brings the chosen value into view, and `clipBehavior` lets it go on to the edge of the screen.
+- `ITimePicker` and the other time wheels: turning two wheels at once no longer sets one of them back.
+- `IModal.confirm` with `danger`: the keyboard focus starts on Cancel, as the contract says, so Enter no longer deletes.
+- `ISegmented`: the chosen option stays readable on a dark theme with light edges.
+- `IInput` and `ITextarea`: a placeholder that repeats the name of the field is not read a second time.
+- `IToast`: the same message shown again under the same key is read again.
+- `IRadio`, `IRadioGroup`, `ISegmented`, `IChipGroup` and `IListItem`: VoiceOver says which option is chosen.
+
 ## 2026.12.19
 
 No change since 2026.12.18.

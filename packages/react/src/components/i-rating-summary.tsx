@@ -100,7 +100,7 @@ export function IRatingSummary(props: IRatingSummaryProps) {
             </span>
           </div>
           <p className={parts.count} data-part="count">
-            {t('ispa.rating-summary.reviews', '{count} reviews').replace('{count}', fmt(total))}
+            {(total === 1 ? t('ispa.rating-summary.review', '{count} review') : t('ispa.rating-summary.reviews', '{count} reviews')).replace('{count}', fmt(total))}
           </p>
         </div>
       </div>
@@ -115,7 +115,7 @@ export function IRatingSummary(props: IRatingSummaryProps) {
               onClick={filterable ? () => pick(row.star) : undefined}
             >
               <span className={parts.label} data-part="label">
-                {t('ispa.rating-summary.stars', '{n} stars').replace('{n}', fmt(row.star))}
+                {(row.star === 1 ? t('ispa.rating-summary.star', '{n} star') : t('ispa.rating-summary.stars', '{n} stars')).replace('{n}', fmt(row.star))}
               </span>
               <span className={parts.track} data-part="track" aria-hidden="true">
                 <span className={parts.fill} style={{ '--pct': String(row.pct) } as CSSProperties} data-part="fill" />
