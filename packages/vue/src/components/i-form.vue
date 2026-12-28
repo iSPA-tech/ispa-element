@@ -78,7 +78,10 @@ function getFieldsValue(names?: NamePath[]): Record<string, unknown> {
   return out
 }
 
-let latest: Promise<unknown> | undefined
+type RunResults = Awaited<ReturnType<FormFieldEntry['validate']>>[]
+let latest: Promise<RunResults> | undefined
+
+const failedFields = (results: RunResults) => results.filter((r) => r.errors.length).map(({ name, errors, warnings }) => ({ name, errors, warnings }))
 
 /**
  * Run the rules of these fields (all by default). Resolves with their values; rejects with
@@ -90,7 +93,7 @@ function validateFields(names?: NamePath[]): Promise<Record<string, unknown>> {
   latest = run
   const result = run.then((results) => {
     const values = getFieldsValue(names)
-    const errorFields = results.filter((r) => r.errors.length).map(({ name, errors, warnings }) => ({ name, errors, warnings }))
+    const errorFields = failedFields(results)
     if (!errorFields.length && latest === run) return values
     return Promise.reject({ values, errorFields, outOfDate: latest !== run } satisfies ValidateErrorInfo)
   })
@@ -161,22 +164,34 @@ function goTo(row: { entry: FormFieldEntry; href: string }, event: Event) {
   void nextTick(() => (focusTarget(control) ?? control).focus())
 }
 
+// Experiment (VALIDATE-2), option A: a submit answers from its own run, also when a newer `validate()` overtook it.
+let submits = 0
+async function submitResult(): Promise<Record<string, unknown>> {
+  void validateFields()
+  const errorFields = failedFields(await latest!)
+  const values = getFieldsValue()
+  if (errorFields.length) throw { values, errorFields, outOfDate: false } satisfies ValidateErrorInfo
+  return values
+}
+
 function onSubmit(event: Event) {
   event.preventDefault()
   event.stopPropagation()
   emit('submit', event)
   if (!props.model) return
-  validateFields().then(
+  const submit = ++submits
+  submitResult().then(
     (values) => {
+      // A newer submit answers for both.
+      if (submit !== submits) return
       failed.value = false
       emit('finish', values)
     },
     (info: ValidateErrorInfo) => {
-      // Experiment (VALIDATE-2): a run that a newer one overtook emits nothing.
-      if (info.outOfDate) return
+      if (submit !== submits) return
       emit('finishFailed', info)
-      if (!info.outOfDate) failed.value = true
-      if (props.errorSummary && !info.outOfDate && info.errorFields?.length) {
+      failed.value = true
+      if (props.errorSummary && info.errorFields?.length) {
         // The box lists the fields; the focus goes to its heading, which a screen reader reads first.
         void nextTick(() => heading.value?.focus())
         return
