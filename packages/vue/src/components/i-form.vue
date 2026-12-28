@@ -1,6 +1,6 @@
 <!--
   What it does: A form that validates its i-form-item fields against rules, with horizontal, vertical and inline layouts and validation methods.
-  How to use it: props model, rules, layout, labelCol, wrapperCol, labelAlign, colon, labelSpacing, disabled, validateTrigger, name, errorSummary, submitTimeout; slots default; events submit, finish, finishFailed.
+  How to use it: props model, rules, layout, labelCol, wrapperCol, labelAlign, colon, labelSpacing, disabled, validateTrigger, name, errorSummary; slots default; events submit, finish, finishFailed.
   Footprint: fluid, height the items; inline puts them in a wrapping row.
   Needs: form-item.
   Docs: https://element.ispa.tech/components/form
