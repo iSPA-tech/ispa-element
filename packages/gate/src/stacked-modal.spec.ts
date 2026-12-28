@@ -380,8 +380,9 @@ for (const [adapter, url] of Object.entries(pages))
           break
         }
         await settle(page)
-        await expect(modal(page, 'A'), 'A was answered under B').toBeVisible()
-        await expect(modal(page, 'B')).toBeVisible()
+        // Not `toBeVisible`: a dialog that has closed is still visible while it fades out.
+        expect(await modal(page, 'B').evaluate((el: HTMLDialogElement) => el.open), 'B is open').toBe(true)
+        expect(await page.locator('dialog[open]').count(), 'A was answered under B').toBe(2)
       })
 
       test(`${adapter} ${order} by mouse: the focus goes back to what had it as the modal opened, in every browser`, async ({ page }) => {
