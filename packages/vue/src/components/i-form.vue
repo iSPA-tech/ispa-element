@@ -93,21 +93,32 @@ const runsOf = (checked: Iterable<Checked>) => Promise.all([...checked].flatMap(
 
 const failedFields = (results: RunResults) => results.filter((r) => r.errors.length).map(({ name, errors, warnings }) => ({ name, errors, warnings }))
 
+/** Starts the rules of one field. A submit takes the run as its newest of that field. */
+function startRun(field: FormFieldEntry, submit?: Submit): Checked {
+  const name = field.name()
+  const started: Checked = { name, value: cloneValue(getValue(props.model, name)) }
+  // Before the rules start: one of them can reset the form or validate a field itself.
+  submit?.checked?.set(field, started)
+  if (field.hasRules()) {
+    started.run = field.validate(undefined, started.value)
+    started.run.then((result) => (started.result = result), () => {})
+  }
+  return started
+}
+
 /**
  * Run the rules of these fields (all by default). Resolves with their values; rejects with
  * `{ values, errorFields, outOfDate }`. `outOfDate` is true when a newer validation started.
  */
 function validateFields(names?: NamePath[]): Promise<Record<string, unknown>> {
   if (!props.model) return Promise.reject(new Error('i-form: `model` is required to validate'))
-  const started = new Map(pick(names).map((field): [FormFieldEntry, Checked] => {
-    const name = field.name()
-    const value = cloneValue(getValue(props.model, name))
-    return [field, { name, value, run: field.hasRules() ? field.validate(undefined, value) : undefined }]
-  }))
-  const run = runsOf(started.values())
+  const submit = pending?.checked && pending
+  const chosen = pick(names)
+  // A check of every field replaces all of the submit, also what it holds of a field that is gone.
+  if (submit && names === undefined) submit.checked = new Map()
+  const run = runsOf(chosen.map((field) => startRun(field, submit)))
   latest = run
-  for (const field of started.values()) field.run?.then((result) => (field.result = result), () => {})
-  if (pending?.checked) followRuns(pending, names === undefined ? started : new Map([...pending.checked, ...started]))
+  if (submit && pending === submit) void followRuns(submit)
   const result = run.then((results) => {
     const values = getFieldsValue(names)
     const errorFields = failedFields(results)
@@ -195,7 +206,7 @@ function endSubmit() {
 function cancelSubmit() {
   const checked = pending?.checked
   endSubmit()
-  checked?.forEach(({ run, result }, field) => run && !result && field.cancel?.())
+  checked?.forEach(({ result }, field) => !result && field.cancel?.())
 }
 onBeforeUnmount(cancelSubmit)
 
@@ -204,10 +215,11 @@ onBeforeUnmount(cancelSubmit)
  * `validate()` replaces them, and nobody waits for the replaced ones. It hands over the values that were checked, not
  * what the person or the page wrote since.
  */
-function followRuns(submit: Submit, checked: Map<FormFieldEntry, Checked>) {
-  submit.checked = checked
+function followRuns(submit: Submit): Promise<RunResults> {
+  const checked = (submit.checked = new Map(submit.checked))
   const current = () => pending === submit && submit.checked === checked
-  runsOf(checked.values()).then(
+  const runs = runsOf(checked.values())
+  runs.then(
     (results) => {
       if (!current()) return
       const errorFields = failedFields(results)
@@ -218,6 +230,7 @@ function followRuns(submit: Submit, checked: Map<FormFieldEntry, Checked>) {
     },
     (error) => current() && refuseSubmit(error),
   )
+  return runs
 }
 
 function checkedValues(checked: Map<FormFieldEntry, Checked>) {
@@ -261,7 +274,12 @@ function onSubmit(event: Event) {
   if (pending !== submit) return
   if (!props.model) return void (pending = undefined)
   submit.checked = new Map()
-  void validateFields()
+  for (const field of pick()) {
+    startRun(field, submit)
+    // A rule reset the form, or submitted it again: this submit has ended and starts nothing more, no clock either.
+    if (pending !== submit) return
+  }
+  latest = followRuns(submit)
   const limit = props.submitTimeout
   if (limit && limit > 0 && limit <= MAX_DELAY) submit.timer = setTimeout(expireSubmit, limit)
 }
