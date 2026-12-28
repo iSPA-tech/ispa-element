@@ -559,7 +559,8 @@ describe('IForm: how long a submit waits for the values to rest', () => {
     vi.useFakeTimers()
     const f = setup({ note: '', slug: 'a' }, () => ({ slug: () => later(10) }), { timeout: 200 })
     f.submit()
-    for (let i = 0; i < 6; i++) (f.model.note += 'x'), await pass(9)
+    // The last key comes before the form begins to wait, so nothing changes while it does.
+    for (let i = 0; i < 4; i++) (f.model.note += 'x'), await pass(9)
     await pass(200)
     expect(f.events).toMatchObject([['finishFailed', { reason: 'timeout', outOfDate: true }]])
     await pass(0)
