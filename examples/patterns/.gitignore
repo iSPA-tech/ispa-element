@@ -1,0 +1,7 @@
+node_modules/
+vendor/
+dist/
+public-blade/
+test-results/
+playwright-report/
+.tmp/
