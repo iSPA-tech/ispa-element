@@ -1,5 +1,50 @@
 # @ispa-tech/element-astro
 
+## 2026.12.21
+
+### Patch Changes
+
+- 5393389: The open panel of a date or time picker (`<ispa-picker>`) no longer takes Escape while a modal dialog lies over it: the dialog closes first and the panel at the next Escape.
+- 4015219: One Escape closes the layer on top only. A popover, a dropdown or the panel of a picker that is still open under a modal dialog no longer takes the key: the dialog closes first and the panel at the next Escape. A panel inside the dialog still closes before it. In HTML, Svelte and Astro this concerns a popover that opens on hover, on focus or from a script. New in the core package: `isUnderDialog`.
+- 7815db0: A dialog that was opened with the mouse gives the focus back to the button that was pressed in Safari too, where a press does not give a button the focus: it used to end on the page, and the next Tab started from the top. The same holds in every browser for a click that a script sends. When the last press was with a pointer, the button shows no focus ring. The lightbox and the command palette of Alpine and Blade now follow the same rules as the other dialogs when their opener is gone or cannot take the focus. New in the core: `invoker(dialog?)`, the control that opens a dialog now, and `enterStack(dialog)`, which keeps the dialogs under this one inert for a dialog that does not use `keepFocus`.
+- 101761f: While the focus waits on an area around a control that cannot take it after a dialog closed, no focus ring is drawn around that whole area. The next Tab shows one on a control.
+- 7815db0: With dialogs over one another (modal, drawer, confirm, lightbox, command palette), each one under the top one now has the `inert` attribute until it is on top again. In Safari the Tab key could walk into the modal underneath and Enter could press its OK, and a dialog that closed in the middle of a stack could take the focus out of the one on top. An `inert` that the page has set before the dialog came under another one is kept; one that the page sets while the dialog is already under another one is taken away when the dialog is on top again. This also holds in Blade. A test that uses Playwright to press something inside a dialog that is written inside the markup of another one has to press with `page.mouse`: Playwright takes everything inside an inert element for inert, and the browser does not.
+- fddc150: Svelte and Astro: `ITree` takes `empty` and says "No data" when it has no nodes, `ISwitch` takes `textOff`, and the slots `title` and `description` of the Astro `IPopconfirm` reach the page.
+  
+  A tree whose nodes arrive later shows "No data" until they do. In Svelte pass `empty` for what should show meanwhile (`empty=""` for nothing), in Astro fill the slot `empty`. Move a message of the page's own for an empty tree there, or the page shows two.
+- f8e3bec: Rating summary: English says "1 star" and "1 review", not "1 stars" and "1 reviews", as the Vue component already did. The Blade component does the same.
+  
+  The two texts have keys of their own: `ispa.rating-summary.star` (`{n} star`) and `ispa.rating-summary.review` (`{count} review`). A page that gives its own texts should add both, beside `ispa.rating-summary.stars` and `ispa.rating-summary.reviews`. Without them the one-star row, and the count when there is one review, show the English text, as for every other key that a page does not translate. React Native with a `vi` locale has both in Vietnamese.
+- 2e24114: `ITimeRangePicker` takes `autoSwap` and `allowOvernight`, which work as in `<ispa-picker>`. Without both nothing changes: an end before the start swaps the two without a word.
+- 66c7fd6: A time range with `autoSwap` false posts neither end while its fields show a pair that is refused. Before, the form sent the earlier pair and the server could not tell. This holds for `ispaTimePicker` (and `<x-ispa::time-range-picker>` of Blade), where the two hidden inputs are disabled for that time, and for `<ispa-picker>` (and `ITimeRangePicker` of Svelte and Astro), where the two native inputs lose their `name` for that time. A server that takes a missing field as "unchanged" should require both.
+- Updated dependencies [4b0c7ad]
+- Updated dependencies [5393389]
+- Updated dependencies [4015219]
+- Updated dependencies [7815db0]
+- Updated dependencies [9e5d4e2]
+- Updated dependencies [69ecada]
+- Updated dependencies [101761f]
+- Updated dependencies [7925ccb]
+- Updated dependencies [54f41c3]
+- Updated dependencies [7102414]
+- Updated dependencies [7815db0]
+- Updated dependencies [d9733e0]
+- Updated dependencies [b7e20a9]
+- Updated dependencies [3544d7f]
+- Updated dependencies [2353242]
+- Updated dependencies [41ad0f9]
+- Updated dependencies [77a7af5]
+- Updated dependencies [82f4fc7]
+- Updated dependencies [c176bbc]
+- Updated dependencies [3fd8e4c]
+- Updated dependencies [aa697e1]
+- Updated dependencies [2e24114]
+- Updated dependencies [66c7fd6]
+- Updated dependencies [5778e33]
+  - @ispa-tech/element-core@2026.12.21
+  - @ispa-tech/element-html@2026.12.21
+  - @ispa-tech/element-css@2026.12.21
+
 ## 2026.12.19
 
 ### Patch Changes
