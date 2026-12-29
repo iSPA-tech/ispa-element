@@ -75,6 +75,8 @@ function program(files: string[]) {
     allowImportingTsExtensions: true,
     skipLibCheck: true,
     strict: true,
+    // As the packages are built.
+    noUncheckedIndexedAccess: true,
     noEmit: true,
     types: [],
   }
