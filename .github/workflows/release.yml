@@ -1,42 +1,95 @@
 name: Release
+run-name: Release ${{ inputs.version }} (${{ inputs.mode }})
 
+# Publishes the 12 npm packages of one version commit. Only a person starts it, with the number and the commit written out:
+#
+#   gh workflow run release.yml --ref v2 -f version=YYYY.M.N -f sha=<the merged version commit> -f mode=publish
+#
+# The version commit comes from scripts/release-calver.mjs and reaches `v2` through a pull request. Steps and the way back after a
+# publish that stopped halfway: CONTRIBUTING.md, "Release".
 on:
-  push:
-    branches: [v2]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to publish, YYYY.M.N, as in every package.json of the commit'
+        required: true
+        type: string
+      sha:
+        description: 'Full SHA of the version commit. It must be the head of the branch chosen above.'
+        required: true
+        type: string
+      mode:
+        description: 'publish: none of the packages is on npm yet. resume: finish a publish that stopped halfway.'
+        required: true
+        type: choice
+        options: [publish, resume]
+        default: publish
 
-concurrency: ${{ github.workflow }}-${{ github.ref }}
+# One name for every branch and version: never two releases at once.
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 permissions:
-  contents: write
-  pull-requests: write
-  id-token: write # npm trusted publishing
+  contents: read
 
+env:
+  VERSION: ${{ inputs.version }}
+  SHA: ${{ inputs.sha }}
+  MODE: ${{ inputs.mode }}
+
+# The actions are named by commit, because a tag can be moved, and there is no cache, because another run would have filled it.
 jobs:
-  release:
+  # Asks every question and packs the files. This job runs the code of the dependencies, so it has no right to publish.
+  prepare:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read # reads the result of integrate.yml
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      # The commit of the run, not the input: the guard compares the two.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
-          cache: pnpm
+      - run: node scripts/release-guard.mjs release --version "$VERSION" --sha "$SHA" --mode "$MODE"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      # Versions packages (2.0.0-next.N, pre mode) in a PR; on merge of that PR, publishes under the `next` tag.
-      # A stable CalVer release is versioned locally with scripts/release-calver.mjs; scripts/publish.mjs then
-      # publishes it under `latest` (spec 11b).
-      # v2 of the action reads the Changesets 3 layout (consumed pre-mode changesets live in .changeset/pre/);
-      # v1 mistook that folder for an old v1 changeset and failed.
-      # npm auth is trusted publishing: `pnpm -r publish` calls `npm publish` once per package, and npm (11.5.1 or later,
-      # it comes with Node) trades the OIDC token of this run for a short-lived one. Each package names this file as its
-      # trusted publisher (scripts/npm-trust.mjs), so do not rename it. No registry-url above: setup-node would write a
-      # placeholder token, and a refused exchange would then show as a 404 instead of ENEEDAUTH.
-      - uses: changesets/action@v2
+      - run: node scripts/publish.mjs pack --version "$VERSION" --sha "$SHA" --dir "$RUNNER_TEMP/release"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          version-script: pnpm changeset version
-          publish-script: node scripts/publish.mjs
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+          name: release-packages
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
+          overwrite: true
+
+  # Installs nothing: Node, npm and the packed files.
+  #
+  # npm auth is trusted publishing: npm (11.5.1 or later, it comes with Node) trades the OIDC token of this run for a short-lived
+  # one. Each package names this file as its trusted publisher (scripts/npm-trust.mjs), so do not rename it, and do not move this job
+  # to another workflow. No `environment:` here: it would add a claim to the token that the entries on npm do not name. No
+  # registry-url: setup-node would write a placeholder token, and a refused exchange would then show as a 404 instead of ENEEDAUTH.
+  publish:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-packages
+          path: ${{ runner.temp }}/release
+      - run: node scripts/publish.mjs publish --version "$VERSION" --sha "$SHA" --mode "$MODE" --dir "$RUNNER_TEMP/release"
       # npm says why an exchange was refused only in its debug log.
       - if: failure()
         run: grep -h oidc ~/.npm/_logs/*-debug-0.log || true
