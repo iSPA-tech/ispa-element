@@ -98,6 +98,58 @@ describe('IForm: a validator that changes the value it gets', () => {
   })
 })
 
+describe('IForm: a function inside a rule that changes the value it gets', () => {
+  const tidy = { validator: (_: unknown, row: Values, callback: () => void) => ((row.n = row.n.trim()), callback()) }
+  const short = { type: 'object', fields: { n: { max: 2, message: 'Long' } } }
+  const list = (defaultField: unknown) => ({ type: 'array', defaultField })
+  const first = { type: 'object', fields: { tags: { validator: (_: unknown, value: string[], callback: () => void) => (value.pop(), callback()) } } }
+  const one = { type: 'object', fields: { tags: { type: 'array', max: 1, message: 'Long' } } }
+  const rows = () => [{ n: '  ab  ' }]
+  const tags = () => ({ tags: ['a', 'b'] })
+  it.each<[string, () => unknown, unknown[]]>([
+    ['defaultField, two rules of the field', rows, [list(tidy), list(short)]],
+    ['defaultField, a list in one rule', rows, [list([tidy, short])]],
+    ['fields, two rules of the field', tags, [first, one]],
+    ['fields, a list in one rule', tags, [{ type: 'object', fields: { tags: [first.fields.tags, one.fields.tags] } }]],
+    ['fields, an asyncValidator', tags, [{ type: 'object', fields: { tags: [{ asyncValidator: async (_: unknown, value: string[]) => void value.pop() }, one.fields.tags] } }]],
+    ['fields, a transform that empties the list it gets', tags, [{ type: 'object', fields: { tags: { type: 'array', transform: (value: string[]) => [...value.splice(0)] } } }, one]],
+    ['fields, a validator that changes the object around its value', tags, [{ type: 'object', fields: { tags: { validator: (_: unknown, _value: unknown, callback: () => void, source: Values) => (source.tags.pop(), callback()) } } }, one]],
+    ['an asyncValidator of the field that changes its source', () => ['a', 'b'], [{ asyncValidator: async (_: unknown, _value: unknown, _callback: unknown, source: Values) => void source.field.pop() }, { type: 'array', max: 1, message: 'Long' }]],
+  ])('%s: the other rule judges the value of the model and refuses it', async (_, make, rules) => {
+    const f = setup({ value: make() }, () => ({ value: rules }))
+    f.submit()
+    await f.answered()
+    expect(f.events).toMatchObject([['finishFailed', { values: { value: make() }, errorFields: [{ name: ['value'], errors: ['Long'] }], outOfDate: false }]])
+    expect(f.model.value).toEqual(make())
+  })
+
+  it('the validator of a rule gets the rule object of the page, so it can keep something on it', async () => {
+    const seen: unknown[] = []
+    const rule = { validator: (own: unknown) => (seen.push(own), true) }
+    const f = setup({ value: 1 }, () => ({ value: [rule] }))
+    f.submit()
+    await f.answered()
+    expect(f.names()).toEqual(['finish'])
+    expect(seen).toHaveLength(1)
+    expect((seen[0] as typeof rule).validator).toBe(rule.validator)
+  })
+
+  it('a function gets its value, its source and its own rule as before; a rule that contains itself works', async () => {
+    const seen: unknown[] = []
+    const node: Values = { type: 'object', fields: { id: { validator(this: Values, rule: Values, value: unknown, callback: () => void, source: Values) { seen.push([this === rule, rule.field, value, source.id === value, Object.keys(source), JSON.stringify(source)]); callback() } } } }
+    node.fields.children = { type: 'array', defaultField: node }
+    const value = { id: 1, children: [{ id: 2, children: [] }] }
+    const f = setup({ value: structuredClone(value) }, () => ({ value: [node] }))
+    f.submit()
+    await f.answered()
+    expect(f.events).toEqual([['finish', { value }]])
+    expect(seen).toEqual([
+      [true, 'id', 1, true, ['id', 'children'], JSON.stringify(value)],
+      [true, 'id', 2, true, ['id', 'children'], JSON.stringify(value.children[0])],
+    ])
+  })
+})
+
 class Node {
   next?: unknown
   parent?: unknown
@@ -203,6 +255,45 @@ describe('IForm: a submit is always answered', () => {
     expect(f.events).toMatchObject([['finishFailed', { values: { slow: 1 }, errorFields: [], outOfDate: true }]])
   }, 30_000)
 
+  const selfish = () => {
+    const plain: Values = { n: 1 }
+    plain.self = plain
+    return plain
+  }
+  it.each([['with a rule', true], ['without a rule', false]])('a plain object that refers to itself in the model, %s: one finishFailed, and the next submit works', async (_, rule) => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const f = setup({ value: {}, slow: 1 }, () => ({ ...(rule && { value: () => true }), slow: () => later(5) }))
+    f.model.value = selfish()
+    f.submit()
+    await f.answered()
+    expect(f.events).toMatchObject([['finishFailed', { values: { slow: 1 }, errorFields: [], outOfDate: true }]])
+    expect(error).toHaveBeenCalledTimes(1)
+    f.model.value = {}
+    f.submit()
+    await f.answered(2)
+    expect(f.names()).toEqual(['finishFailed', 'finish'])
+  })
+
+  const thrower = () => ({ get bad() { if (broken) throw new Error('Broken'); return 1 } })
+  it.each<[string, () => unknown, string]>([
+    ['a getter that throws', thrower, 'Broken'],
+    ['a plain object that refers to itself', selfish, 'Maximum call stack'],
+  ])('validate() without a submit, %s: rejects with the error, also when a rule refuses, and when a reset or the end of the form answers it', async (_, make, message) => {
+    broken = false
+    let refuse = false
+    const f = setup({ value: {}, slow: 1 }, () => ({ slow: async () => { await later(5); if (refuse) throw new Error('Bad') } }))
+    f.model.value = make()
+    broken = true
+    await expect(f.form().validate()).rejects.toThrow(message)
+    refuse = true
+    await expect(f.form().validate()).rejects.toThrow(message)
+    const both = [f.form().validate(), f.form().validate(['slow'])]
+    const answers = Promise.allSettled(both)
+    wrappers.pop()!.unmount()
+    expect((await answers).map(({ status }) => status)).toEqual(['rejected', 'rejected'])
+    broken = false
+  })
+
   it('an error in the finish handler of the page is not taken for one of the form', async () => {
     const failed: unknown[] = []
     const seen: unknown[] = []
@@ -218,7 +309,8 @@ describe('IForm: a submit is always answered', () => {
 })
 
 describe('IForm: rules that go on in the same turn of the promise queue', () => {
-  it.each([1, 2, 5])('after %i awaits the first writes, the second reads and the third puts back: refused', async (awaits) => {
+  // Ten is what the contract says.
+  it.each([1, 2, 5, 9, 10])('after %i awaits the first writes, the second reads and the third puts back: refused', async (awaits) => {
     const wait = async () => { for (let i = 0; i < awaits; i++) await null }
     const f = setup({ password: 'old', a: 1, confirm: 'new', b: 1 }, (model) => ({
       a: async () => { const first = f.runs.a === 1; await wait(); if (first) model.password = 'new' },
@@ -363,6 +455,39 @@ describe('IForm: how often a submit repeats its rules', () => {
     await pass(100_000)
     expect(f.runs.slug).toBe(11)
     expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('a person who types in every round and while the form waits: the rounds do not count, however many they are', async () => {
+    vi.useFakeTimers()
+    const f = setup({ note: 0, slug: 'a' }, () => ({ slug: () => (f.runs.slug! < 14 && [10, 150].forEach((ms) => setTimeout(() => f.model.note++, ms)), later(100)) }))
+    f.submit()
+    await pass(70_000)
+    expect(f.events).toEqual([['finish', { note: 26, slug: 'a' }]])
+    expect(f.runs.slug).toBe(14)
+  })
+
+  class User { name = ''; address = { city: '' } }
+  it.each(['the person', 'a rule'])('at a limit the form writes nothing into the model: an instance and a value in it, which %s changes', async (who) => {
+    vi.useFakeTimers()
+    const model = reactive({ user: new User() })
+    const events: any[] = []
+    const type = () => void ((model.user.name += 'x'), (model.user.address.city += 'y'))
+    let typed = 0
+    const rules = [{ validator: async () => (await later(450), void (who === 'a rule' && (typed++, type()))) }]
+    wrappers.push(mount(
+      { components: { IForm, IFormItem }, setup: () => ({ model, rules, end: (...event: unknown[]) => events.push(event) }), template: `<IForm :model="model" @finish="end('finish', $event)" @finish-failed="end('finishFailed', $event)">
+        <IFormItem name="user" :rules="rules"><span /></IFormItem><IFormItem :name="['user', 'name']"><span /></IFormItem><IFormItem :name="['user', 'address']"><span /></IFormItem></IForm>` },
+      { attachTo: document.body },
+    ))
+    const address = model.user.address
+    document.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
+    if (who === 'the person') setInterval(() => (typed++, type()), 100)
+    for (let i = 0; i < 70_000 && !events.length; i += 50) await pass(50)
+    expect(events).toMatchObject([OUT])
+    expect(typed).toBeGreaterThan(10)
+    expect(model.user.name).toHaveLength(typed)
+    expect(model.user.address.city).toHaveLength(typed)
+    expect(model.user.address).toBe(address)
   })
 
   it.each(['the rounds', 'the time'])('the console of a development build names the limit that was reached: %s', async (limit) => {
