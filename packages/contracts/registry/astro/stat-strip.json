@@ -44,6 +44,7 @@
    "locale":{"type":"string","doc":"BCP 47 locale for the numbers of the tiles; a tile's own wins."}
   },
   "types":{"IStatStripItem":"any"},
+  "importable":{"IStatStripItem":false},
   "uses":{"components":["stat-tile"],"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":["slots"]
  },

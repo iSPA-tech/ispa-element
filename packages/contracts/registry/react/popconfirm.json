@@ -61,6 +61,7 @@
    "title":{"type":"ReactNode","doc":"The question."}
   },
   "types":{"Placement":"FloatingPlacement | 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight' | 'leftTop' | 'leftBottom' | 'rightTop' | 'rightBottom'"},
+  "importable":{"Placement":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

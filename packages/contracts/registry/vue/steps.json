@@ -42,6 +42,7 @@
    "status":{"type":"string","default":"'process'","doc":"The status of the current step."}
   },
   "types":{"Step":"{ title?: string; subTitle?: string; description?: string; status?: string; }"},
+  "importable":{"Step":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

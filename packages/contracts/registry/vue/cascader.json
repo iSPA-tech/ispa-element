@@ -63,6 +63,7 @@
    "CascaderFieldNames":"{ label?: string; value?: string; children?: string; }",
    "SearchOption":"{ filter?: (inputValue: string, path: unknown[]) => boolean; }"
   },
+  "importable":{"CascaderFieldNames":false,"SearchOption":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

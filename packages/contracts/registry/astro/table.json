@@ -76,6 +76,7 @@
    "NamePath":"NameSegment | NameSegment[]",
    "NameSegment":"string | number"
   },
+  "importable":{"ITableColumn":false,"NamePath":false,"NameSegment":false},
   "uses":{"components":["checkbox"],"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },

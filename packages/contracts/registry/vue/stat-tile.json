@@ -88,6 +88,7 @@
   },
   "slots":{"description":{}},
   "types":{"Tone":"'default' | 'success' | 'warning' | 'danger' | 'info' | 'processing' | 'error'"},
+  "importable":{"Tone":false},
   "uses":{"components":["icon"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

@@ -53,6 +53,7 @@
    "ConfirmStore":"{ /** Open dialogs, oldest first. The host shows the last one. */ list: ConfirmEntry[]; remove: (id: number) => void; /** `fn` is called at once with the current list, then on every change. Returns the unsubscribe function. */ subscribe: (fn: (list: ConfirmEntry[]) => void) => () => void; }",
    "Content":"string | VNode"
   },
+  "importable":{"ConfirmConfig":true,"ConfirmEntry":false,"ConfirmHandle":true,"ConfirmStore":false,"Content":false},
   "uses":{"components":["button"]},
   "not_read":[]
  },

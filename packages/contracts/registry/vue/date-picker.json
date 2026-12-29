@@ -65,6 +65,7 @@
    "Preset":"{ label: string; value: unknown; }",
    "TimeConfig":"{ format?: string; use12Hours?: boolean; hourStep?: number; minuteStep?: number; secondStep?: number; }"
   },
+  "importable":{"Picker":false,"Preset":false,"TimeConfig":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

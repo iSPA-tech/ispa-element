@@ -50,6 +50,7 @@
   },
   "events":{"onFinish":{"type":"() => void","doc":"The time ran out while the page was open."}},
   "types":{"CountdownUnit":"'days' | 'hours' | 'minutes' | 'seconds'"},
+  "importable":{"CountdownUnit":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

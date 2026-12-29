@@ -43,6 +43,7 @@
    "separator":{"type":"string","default":"'chevron'","doc":"`chevron` or `slash`."}
   },
   "types":{"Crumb":"{ label: string; href?: string; to?: string; }"},
+  "importable":{"Crumb":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

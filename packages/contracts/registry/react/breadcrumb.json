@@ -42,6 +42,7 @@
    "separator":{"type":"string","default":"'chevron'","doc":"`chevron` or `slash`."}
   },
   "types":{"Crumb":"{ key?: string; label: string; href?: string; /** Without `href`, the crumb is a button that looks like the link. */ onClick?: () => void; }"},
+  "importable":{"Crumb":true},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

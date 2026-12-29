@@ -44,6 +44,7 @@
    "title":{"type":"string","default":"''","doc":"A chip at the start. It also names the region; without it the string `ispa.ticker.label` does."}
   },
   "types":{"TickerItem":"{ label: string; href?: string; meta?: string; }"},
+  "importable":{"TickerItem":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

@@ -46,6 +46,7 @@
   "slots":{"item":{"props":["item","index"]}},
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{"Row":"Record<string, unknown>"},
+  "importable":{"Row":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

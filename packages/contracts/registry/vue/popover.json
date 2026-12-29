@@ -56,6 +56,7 @@
   "slots":{"content":{},"default":{},"title":{}},
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{"Placement":"FloatingPlacement | 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight' | 'leftTop' | 'leftBottom' | 'rightTop' | 'rightBottom'"},
+  "importable":{"Placement":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

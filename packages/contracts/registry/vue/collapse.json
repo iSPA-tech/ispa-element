@@ -46,6 +46,7 @@
   "slots":{"default":{}},
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{"Key":"string | number","Model":"Key | Key[] | undefined"},
+  "importable":{"Key":false,"Model":false},
   "uses":{"components":["collapse-panel"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

@@ -52,6 +52,7 @@
    "Feature":"{ id: string | number; label: string; group?: string; }",
    "Plan":"{ id: string | number; name: string; price: number | string | null; priceLabel?: string; period?: string; description?: string; highlight?: boolean; seatPrice?: number | string; ctaLabel?: string; ctaHref?: string; }"
   },
+  "importable":{"Cell":false,"Feature":false,"Plan":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

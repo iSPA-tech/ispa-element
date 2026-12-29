@@ -43,6 +43,7 @@
   "slots":{"default":{}},
   "exposed":{"blur":"() => void | undefined","focus":"() => void | undefined","input":"HTMLInputElement | null"},
   "types":{"ChoiceValue":"string | number | boolean"},
+  "importable":{"ChoiceValue":false},
   "not_read":[]
  },
  "exports":[{"name":"IRadioButton","kind":"component"}],

@@ -44,6 +44,7 @@
   "events":{"onOpenChange":{"type":"(open: boolean) => void"}},
   "slots":{"children":{"type":"ReactNode","doc":"The element the hint stands beside."},"title":{"type":"ReactNode","doc":"The hint. Empty, there is no tooltip."}},
   "types":{"Placement":"FloatingPlacement | 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight' | 'leftTop' | 'leftBottom' | 'rightTop' | 'rightBottom'"},
+  "importable":{"Placement":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

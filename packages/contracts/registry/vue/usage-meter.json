@@ -44,6 +44,7 @@
    "warnAt":{"type":"number","default":"0.8","doc":"The share of `max` from which the meter warns, 0 to 1."}
   },
   "types":{"Segment":"{ label: string; value: number; color?: 'primary' | 'info' | 'success' | 'warning' | 'danger' | 'neutral' | 'processing' | 'error'; }"},
+  "importable":{"Segment":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

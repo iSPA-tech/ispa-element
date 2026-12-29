@@ -58,6 +58,7 @@
   "exposed":{"blur":"() => void | undefined","focus":"() => void | undefined","resize":"() => void","textarea":"HTMLTextAreaElement | null"},
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{"AutoSize":"boolean | { minRows?: number; maxRows?: number; }"},
+  "importable":{"AutoSize":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

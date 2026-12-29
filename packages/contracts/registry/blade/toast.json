@@ -45,6 +45,7 @@
    "ToastAction":"{ label: string; onClick?: () => void; event?: string; }",
    "ToastConfig":"{ content: string; duration?: number; key?: string; /** A text button. From Blade only `label` and `event` can be set: `event` is dispatched on `window`. */ action?: ToastAction; }"
   },
+  "importable":{"ToastAction":false,"ToastConfig":false},
   "not_read":["events","exposed"]
  },
  "aliases":[],

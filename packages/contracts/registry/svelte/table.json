@@ -113,6 +113,7 @@
    "RowKey<T>":"string | ((record: T, index: number) => string | number)",
    "SortOrder":"'ascend' | 'descend' | null"
   },
+  "importable":{"ITableColumn":true,"ITableSorter":true,"Key":false,"NamePath":false,"NameSegment":false,"RowKey":false,"SortOrder":false},
   "uses":{"components":["checkbox","pagination","spin"],"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },

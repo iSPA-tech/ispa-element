@@ -39,6 +39,7 @@
   "events":{"click":{"type":"(payload: MenuClick) => void"}},
   "slots":{"default":{},"icon":{}},
   "types":{"MenuClick":"{ key: string; keyPath: string[]; domEvent: Event; }"},
+  "importable":{"MenuClick":false},
   "not_read":[]
  },
  "exports":[{"name":"IMenuItem","kind":"component"}],

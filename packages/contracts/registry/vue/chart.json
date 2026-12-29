@@ -67,6 +67,7 @@
    "ChartStatus":"'success' | 'warning' | 'danger' | 'info'",
    "ChartType":"'trend' | 'bars' | 'donut' | 'spark'"
   },
+  "importable":{"BuiltChartOptions":true,"ChartOptionsConfig":true,"ChartPalette":true,"ChartStatus":true,"ChartType":true},
   "messages":[
    {
     "kind":"throw",

@@ -60,6 +60,7 @@
   },
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{"Value":"boolean | string | number"},
+  "importable":{"Value":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

@@ -50,6 +50,7 @@
   "types":{
    "ICollapseItem":"{ key: string; header: ReactNode; /** At the end of the header, outside its button. */ extra?: ReactNode; content?: ReactNode; /** Build the content before the panel is first opened (hidden), so fields inside are there. */ forceRender?: boolean; }"
   },
+  "importable":{"ICollapseItem":true},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

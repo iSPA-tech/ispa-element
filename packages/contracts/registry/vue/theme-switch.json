@@ -41,6 +41,7 @@
   },
   "events":{"change":{"type":"(choice: ThemeChoice) => void"}},
   "types":{"ThemeChoice":"'light' | 'dark' | 'system'"},
+  "importable":{"ThemeChoice":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

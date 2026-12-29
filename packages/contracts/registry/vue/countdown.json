@@ -49,6 +49,7 @@
   },
   "events":{"finish":{"calls":["()"]}},
   "types":{"CountdownUnit":"'days' | 'hours' | 'minutes' | 'seconds'"},
+  "importable":{"CountdownUnit":false},
   "messages":[
    {
     "kind":"warn",

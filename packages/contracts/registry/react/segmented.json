@@ -47,6 +47,7 @@
   },
   "events":{"onChange":{"type":"(value: string | number) => void"}},
   "types":{"ISegmentedOption":"{ label: ReactNode; value: string | number; disabled?: boolean; }"},
+  "importable":{"ISegmentedOption":true},
   "renamed":{"ariaLabel":"aria-label"},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]

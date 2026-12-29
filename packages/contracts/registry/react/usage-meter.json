@@ -47,6 +47,7 @@
   "types":{
    "IUsageMeterSegment":"{ label: string; value: number; /** `primary`, `info`, `success`, `warning`, `danger` or `neutral`. Another value, or none, takes the colour of the meter: primary, or warning and danger near and past the limit. */ color?: string; }"
   },
+  "importable":{"IUsageMeterSegment":true},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

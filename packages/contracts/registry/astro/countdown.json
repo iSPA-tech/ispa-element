@@ -48,6 +48,7 @@
   "slots":{"default":{}},
   "exposed":{"refresh":"() => void"},
   "types":{"CountdownUnit":"'days' | 'hours' | 'minutes' | 'seconds'"},
+  "importable":{"CountdownUnit":false},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },

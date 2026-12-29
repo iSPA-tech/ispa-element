@@ -45,6 +45,7 @@
   "events":{"update:modelValue":{"type":"(id: string | null) => void"}},
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{"Item":"{ id: string; label: string; level?: 2 | 3; }"},
+  "importable":{"Item":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

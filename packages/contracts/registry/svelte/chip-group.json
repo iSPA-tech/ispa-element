@@ -50,6 +50,7 @@
   "events":{"onchange":{"type":"(value: Value | Value[]) => void"}},
   "models":[{"prop":"value","bind":"bind:value"}],
   "types":{"IChipOption":"{ value: string | number; label: string; count?: number; disabled?: boolean; }","Value":"string | number"},
+  "importable":{"IChipOption":true,"Value":false},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },

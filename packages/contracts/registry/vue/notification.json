@@ -57,6 +57,21 @@
    "ToastQueue<C>":"{ /** Add a toast, or replace the one with the same key. Returns its id (the key when there is one). */ push(toast: ToastInput<C>): string; dismiss(id: string): void; /** Change the limit. With `wait`, the newest toasts that nothing holds go back to wait, or waiting ones show. */ setMax(max: number): void; /** Remove every toast. */ clear(): void; /** Stop a toast's timer. `reason` says what holds it; the pointer and the focus hold it independently. */ pause(id: string, reason?: ToastHold): void; /** Drop one reason; with none left the timer restarts with the time that was left. */ resume(id: string, reason?: ToastHold): void; /** `fn` is called at once with the current list, then on every change. Returns the unsubscribe function. */ subscribe(fn: (list: Toast<C>[]) => void): () => void; }",
    "ToastVariant":"'info' | 'success' | 'warning' | 'danger' | 'loading'"
   },
+  "importable":{
+   "NotificationApi":true,
+   "NotificationConfig":true,
+   "NotificationContent":false,
+   "NotificationMethod":false,
+   "NotificationPlacement":true,
+   "NotificationType":false,
+   "Toast":false,
+   "ToastAction":false,
+   "ToastContent":true,
+   "ToastHold":false,
+   "ToastInput":false,
+   "ToastQueue":false,
+   "ToastVariant":false
+  },
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

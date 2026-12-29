@@ -63,6 +63,7 @@
    "ISelectOption":"{ label: string; value: string | number; disabled?: boolean; }",
    "Value":"string | number | null | undefined"
   },
+  "importable":{"ISelectGroup":false,"ISelectOption":false,"Value":false},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },

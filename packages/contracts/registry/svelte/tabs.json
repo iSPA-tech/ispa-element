@@ -46,6 +46,7 @@
   "events":{"onchange":{"type":"(key: string) => void"}},
   "models":[{"prop":"active","bind":"bind:active"}],
   "types":{"ITab":"{ key: string; label: string | Snippet; content?: string | Snippet; disabled?: boolean; }"},
+  "importable":{"ITab":false},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },

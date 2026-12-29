@@ -47,6 +47,7 @@
   "events":{"onchange":{"type":"(value: string | number) => void"}},
   "models":[{"prop":"value","bind":"bind:value"}],
   "types":{"ISegmentedOption":"{ label: string; value: string | number; disabled?: boolean; }"},
+  "importable":{"ISegmentedOption":true},
   "renamed":{"ariaLabel":"aria-label"},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]

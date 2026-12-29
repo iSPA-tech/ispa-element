@@ -54,6 +54,7 @@
   "types":{
    "IRadioOption":"{ value: string | number; label?: string; disabled?: boolean; /** Cards only: a second line, and a text at the end. */ description?: string; extra?: string; /** Every other attribute goes to this radio. */ [attribute: `data-${string}`]: string | undefined; }"
   },
+  "importable":{"IRadioOption":false},
   "uses":{"components":["radio"],"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },

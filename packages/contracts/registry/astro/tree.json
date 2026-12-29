@@ -70,6 +70,7 @@
   "slots":{"empty":{}},
   "exposed":{"refresh":"() => void"},
   "types":{"ITreeItem":"{ key: string; title?: string; children?: ITreeItem[]; disabled?: boolean; /** The children load when the node opens. */ lazy?: boolean; }"},
+  "importable":{"ITreeItem":false},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":["slots"]
  },

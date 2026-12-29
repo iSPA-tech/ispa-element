@@ -47,6 +47,7 @@
    "Placement":"FloatingPlacement | 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight' | 'leftTop' | 'leftBottom' | 'rightTop' | 'rightBottom'",
    "PopoverTrigger":"'hover' | 'click' | 'focus'"
   },
+  "importable":{"Placement":false,"PopoverTrigger":true},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

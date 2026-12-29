@@ -44,6 +44,7 @@
   "events":{"close":{"type":"() => void"},"open":{"type":"() => void"},"update:modelValue":{"type":"(index: number | null) => void"}},
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{"Item":"{ src: string; thumb?: string; alt: string; caption?: string; width?: number; height?: number; }"},
+  "importable":{"Item":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

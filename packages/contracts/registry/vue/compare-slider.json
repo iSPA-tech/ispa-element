@@ -47,6 +47,7 @@
   "events":{"change":{"type":"(value: number) => void"},"update:modelValue":{"type":"(value: number) => void"}},
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{"Picture":"{ src?: string; alt?: string; }"},
+  "importable":{"Picture":false},
   "messages":[
    {
     "kind":"warn",

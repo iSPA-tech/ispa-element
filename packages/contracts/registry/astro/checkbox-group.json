@@ -45,6 +45,7 @@
    "value":{"type":"Array<string | number>","default":"[]","doc":"The chosen values."}
   },
   "types":{"ICheckboxOption":"{ value: string | number; label?: string; disabled?: boolean; }"},
+  "importable":{"ICheckboxOption":false},
   "uses":{"components":["checkbox"],"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },

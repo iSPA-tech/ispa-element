@@ -44,6 +44,7 @@
   "events":{"change":{"calls":["(value: Value)"]},"update:modelValue":{"calls":["(value: Value)"]}},
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{"Option":"{ label: string; value: Value; disabled?: boolean; }","Value":"string | number"},
+  "importable":{"Option":false,"Value":false},
   "messages":[{"kind":"warn","text":"[ispa-element] i-segmented is meant for 2 to 5 options; it received ${count}.","file":"packages/vue/src/components/i-segmented.vue"}],
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]

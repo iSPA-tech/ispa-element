@@ -45,6 +45,7 @@
   "events":{"select":{"type":"(item: Item) => void"},"update:modelValue":{"type":"(open: boolean) => void"}},
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{"Item":"{ id: string; label: string; group?: string; hint?: string; icon?: string; href?: string; keywords?: string[]; }"},
+  "importable":{"Item":false},
   "uses":{"components":["icon"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

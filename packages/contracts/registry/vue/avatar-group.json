@@ -42,6 +42,7 @@
    "size":{"type":"string | number","default":"'default'","doc":"An `avatar` size: `small`, `default`, `large` or a number of pixels."}
   },
   "types":{"Person":"{ name: string; src?: string; }"},
+  "importable":{"Person":false},
   "uses":{"components":["avatar","popover"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

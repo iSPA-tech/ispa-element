@@ -47,6 +47,7 @@
   "events":{"onfinish":{"type":"() => void","doc":"The time ran out while the page was open."}},
   "slots":{"children":{"type":"import('svelte').Snippet"}},
   "types":{"CountdownUnit":"'days' | 'hours' | 'minutes' | 'seconds'"},
+  "importable":{"CountdownUnit":false},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },

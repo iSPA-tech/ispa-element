@@ -44,6 +44,7 @@
   "slots":{"default":{}},
   "exposed":{"blur":"() => void | undefined","focus":"() => void | undefined","input":"HTMLInputElement | null"},
   "types":{"ChoiceValue":"string | number | boolean"},
+  "importable":{"ChoiceValue":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

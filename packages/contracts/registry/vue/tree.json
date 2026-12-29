@@ -63,6 +63,7 @@
    {"prop":"selectedKeys","bind":"v-model:selectedKeys","event":"update:selectedKeys"}
   ],
   "types":{"DataNode":"Record<string, unknown>","TreeFieldNames":"{ title?: string; key?: string; children?: string; }","TreeKey":"string | number"},
+  "importable":{"DataNode":false,"TreeFieldNames":false,"TreeKey":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

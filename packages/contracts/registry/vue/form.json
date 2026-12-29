@@ -92,6 +92,17 @@
    "NameSegment":"string | number",
    "ValidateErrorInfo":"{ values: Record<string, unknown>; errorFields: ErrorField[]; outOfDate: boolean; }"
   },
+  "importable":{
+   "ErrorField":true,
+   "FormCol":true,
+   "FormLayout":true,
+   "FormRule":false,
+   "LabelSpacing":false,
+   "Model":false,
+   "NamePath":false,
+   "NameSegment":false,
+   "ValidateErrorInfo":true
+  },
   "messages":[
    {
     "kind":"warn",

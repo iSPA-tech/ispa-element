@@ -46,6 +46,7 @@
    "DescriptionsColumns":"Partial<Record<'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl', number>>",
    "IDescriptionsItem":"{ key?: string; label?: ReactNode; value?: ReactNode; /** How many columns the pair takes. */ span?: number; }"
   },
+  "importable":{"DescriptionsColumns":true,"IDescriptionsItem":true},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

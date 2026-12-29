@@ -49,6 +49,7 @@
   "events":{"change":{"calls":["(next: ChipValue | ChipValue[])"]},"update:modelValue":{"calls":["(next: ChipValue | ChipValue[])"]}},
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{"ChipOption":"{ value: ChipValue; label: string; count?: number; disabled?: boolean; }","ChipValue":"string | number"},
+  "importable":{"ChipOption":false,"ChipValue":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

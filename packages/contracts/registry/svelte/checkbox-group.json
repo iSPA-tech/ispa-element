@@ -46,6 +46,7 @@
   "events":{"onchange":{"type":"(value: Array<string | number>) => void"}},
   "models":[{"prop":"value","bind":"bind:value"}],
   "types":{"ICheckboxOption":"{ value: string | number; label?: string; disabled?: boolean; }"},
+  "importable":{"ICheckboxOption":true},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },

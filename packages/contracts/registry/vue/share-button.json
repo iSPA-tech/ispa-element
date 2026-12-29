@@ -44,6 +44,7 @@
    "url":{"type":"string","default":"''","doc":"The page to share. Left empty it is the current page."}
   },
   "types":{"ShareTarget":"'facebook' | 'x' | 'linkedin' | 'email'"},
+  "importable":{"ShareTarget":false},
   "uses":{"components":["copy-button"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

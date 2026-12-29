@@ -45,6 +45,7 @@
    "look":{"type":"string","default":"'list'","doc":"`list` (a row of links) or `menu` (one button that opens the links)."}
   },
   "types":{"LanguageItem":"{ code: string; label: string; href: string; current?: boolean; }"},
+  "importable":{"LanguageItem":false},
   "uses":{"components":["dropdown"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

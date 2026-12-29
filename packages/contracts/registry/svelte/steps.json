@@ -45,6 +45,7 @@
   "types":{
    "IStep":"{ key?: string; title?: string | Snippet; subTitle?: string | Snippet; description?: string | Snippet; /** `wait`, `process`, `finish` or `error`. Left out, it follows from `current`. */ status?: string; }"
   },
+  "importable":{"IStep":true},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },

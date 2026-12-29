@@ -47,6 +47,7 @@
   "events":{"ispa:change":{"calls":["new CustomEvent('ispa:change', { bubbles: true, detail: { index, tab, panel: panels[index] } })"]}},
   "exposed":{"list":"HTMLElement | null","panels":"HTMLElement[]","refresh":"() => void","select":"(index: number) => void","tabs":"HTMLElement[]"},
   "types":{"ITab":"{ /** The slot of this name is the panel. The slot `<key>-label` takes a label with markup. */ key: string; label?: string; disabled?: boolean; }"},
+  "importable":{"ITab":false},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":["slots"]
  },

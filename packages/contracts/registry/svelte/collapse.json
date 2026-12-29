@@ -47,6 +47,7 @@
   "events":{"onchange":{"type":"(keys: string[]) => void"}},
   "models":[{"prop":"open","bind":"bind:open"}],
   "types":{"ICollapseItem":"{ key: string; header: string | Snippet; /** At the end of the header. */ extra?: string | Snippet; content?: string | Snippet; }"},
+  "importable":{"ICollapseItem":true},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },

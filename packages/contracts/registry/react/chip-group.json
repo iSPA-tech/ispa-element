@@ -49,6 +49,7 @@
   },
   "events":{"onChange":{"type":"(value: IChipValue | IChipValue[]) => void"}},
   "types":{"IChipOption":"{ value: IChipValue; label: string; count?: number; disabled?: boolean; }","IChipValue":"string | number"},
+  "importable":{"IChipOption":true,"IChipValue":true},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

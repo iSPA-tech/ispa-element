@@ -45,6 +45,7 @@
   "types":{
    "IStep":"{ key?: string; title?: ReactNode; subTitle?: ReactNode; description?: ReactNode; /** `wait`, `process`, `finish` or `error`. Left out, it follows from `current`. */ status?: string; }"
   },
+  "importable":{"IStep":true},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

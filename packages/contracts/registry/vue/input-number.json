@@ -100,6 +100,7 @@
   "exposed":{"blur":"() => void | undefined","focus":"() => void | undefined","input":"HTMLInputElement | null"},
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{"Value":"number | string | null"},
+  "importable":{"Value":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

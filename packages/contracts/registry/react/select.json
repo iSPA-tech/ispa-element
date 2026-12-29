@@ -85,6 +85,7 @@
    "ISelectOption<V>":"{ value: V; label: string; disabled?: boolean; }",
    "ISelectValue":"string | number"
   },
+  "importable":{"ISelectGroup":true,"ISelectOption":true,"ISelectValue":true},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

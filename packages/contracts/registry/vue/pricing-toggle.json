@@ -54,6 +54,7 @@
    "Cycle":"'monthly' | 'yearly'",
    "Plan":"{ name: string; hint?: string; /** Price per month when paying monthly. */ monthly: number; /** Price per month when paying yearly. */ yearly: number; features?: string[]; recommended?: boolean; }"
   },
+  "importable":{"Cycle":false,"Plan":false},
   "uses":{"components":["count","icon","segmented"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

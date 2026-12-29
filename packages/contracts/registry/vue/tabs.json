@@ -50,6 +50,7 @@
   "slots":{"default":{}},
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{"Key":"string | number"},
+  "importable":{"Key":false},
   "uses":{"components":["tab-panel"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

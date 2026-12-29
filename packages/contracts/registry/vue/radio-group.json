@@ -60,6 +60,7 @@
    "ChoiceOption":"ChoiceValue | { label?: string; value: ChoiceValue; disabled?: boolean; description?: string; extra?: string; }",
    "ChoiceValue":"string | number | boolean"
   },
+  "importable":{"ChoiceOption":false,"ChoiceValue":false},
   "uses":{"components":["radio","radio-button"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

@@ -85,6 +85,7 @@
    "IDatePickerTime":"{ format?: string; use12Hours?: boolean; hourStep?: number; minuteStep?: number; secondStep?: number; }",
    "Picker":"'date' | 'week' | 'month' | 'quarter' | 'year'"
   },
+  "importable":{"IDatePickerTime":true,"Picker":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

@@ -76,6 +76,7 @@
    "NamePath":"NameSegment | NameSegment[]",
    "NameSegment":"string | number"
   },
+  "importable":{"FormCol":true,"FormRule":false,"LabelSpacing":false,"NamePath":false,"NameSegment":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

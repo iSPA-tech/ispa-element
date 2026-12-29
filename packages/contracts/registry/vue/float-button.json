@@ -43,6 +43,7 @@
   },
   "events":{"select":{"type":"(index: number, item: FloatButtonItem) => void"}},
   "types":{"FloatButtonItem":"{ label: string; href?: string; icon?: string; path?: string; tone?: 'primary' | 'neutral' | 'success'; }"},
+  "importable":{"FloatButtonItem":false},
   "uses":{"components":["icon"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

@@ -58,6 +58,7 @@
   "slots":{"day":{"props":["date","events","in-month","is-today"]},"header-extra":{}},
   "models":[{"prop":"month","bind":"v-model:month","event":"update:month"},{"prop":"selected","bind":"v-model:selected","event":"update:selected"}],
   "types":{"MonthEvent":"{ title: string; start: string; end?: string; href?: string; color?: string; }"},
+  "importable":{"MonthEvent":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

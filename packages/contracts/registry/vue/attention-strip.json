@@ -43,6 +43,7 @@
    "AttentionItem":"{ /** Stable id; also the translation key suffix for the label. */ key: string; /** Route name, or a route location object (its query merges with `query`). */ route: string | RouteObject; query?: Record<string, unknown>; /** `true` marks a yes/no condition, shown as \"!\". */ count: number | boolean; label?: string; description?: string; action?: string; tone?: string; primary?: boolean; }",
    "RouteObject":"{ query?: Record<string, unknown>; [key: string]: unknown; }"
   },
+  "importable":{"AttentionItem":false,"RouteObject":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

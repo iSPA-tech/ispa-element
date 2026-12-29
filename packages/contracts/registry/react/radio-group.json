@@ -53,6 +53,7 @@
   "types":{
    "IRadioOption<V>":"{ value: V; label?: ReactNode; disabled?: boolean; /** Cards only: a second line, and a text at the end. */ description?: ReactNode; extra?: ReactNode; }"
   },
+  "importable":{"IRadioOption":true},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

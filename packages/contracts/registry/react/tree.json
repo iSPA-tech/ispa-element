@@ -83,6 +83,7 @@
    "TreeFieldNames":"{ title?: string; key?: string; children?: string; }",
    "TreeKey":"string | number"
   },
+  "importable":{"ITreeCheckInfo":true,"ITreeExpandInfo":true,"ITreeNodeInfo":true,"ITreeSelectInfo":true,"TreeFieldNames":false,"TreeKey":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

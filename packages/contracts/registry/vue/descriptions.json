@@ -42,6 +42,7 @@
   },
   "slots":{"default":{}},
   "types":{"Column":"number | Partial<Record<Screen, number>>","Screen":"\"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\" | \"xxl\""},
+  "importable":{"Column":false,"Screen":false},
   "uses":{"components":["descriptions-item"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

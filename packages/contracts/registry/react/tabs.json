@@ -49,6 +49,7 @@
   "events":{"onChange":{"type":"(key: string) => void"}},
   "models":[{"prop":"activeKey","uncontrolled":"defaultActiveKey"}],
   "types":{"ITabItem":"{ key: string; label: ReactNode; children?: ReactNode; disabled?: boolean; }"},
+  "importable":{"ITabItem":true},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

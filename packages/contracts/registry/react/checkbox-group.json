@@ -47,6 +47,7 @@
   "exposed":{"ref":"Ref<HTMLInputElement>"},
   "models":[{"prop":"value","uncontrolled":"defaultValue"}],
   "types":{"ICheckboxOption<V>":"{ value: V; label?: ReactNode; disabled?: boolean; }"},
+  "importable":{"ICheckboxOption":true},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

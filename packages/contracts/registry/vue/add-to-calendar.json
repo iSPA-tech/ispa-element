@@ -50,6 +50,7 @@
    "variant":{"type":"string","default":"'default'","doc":"Passed to the button."}
   },
   "types":{"CalendarRepeat":"'none' | 'daily' | 'weekly' | 'monthly' | 'yearly'"},
+  "importable":{"CalendarRepeat":false},
   "uses":{"components":["button","dropdown"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
