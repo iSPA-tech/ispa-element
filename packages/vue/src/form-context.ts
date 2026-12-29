@@ -10,10 +10,10 @@ export type FormLayout = 'horizontal' | 'vertical' | 'inline'
 export type LabelSpacing = 'default' | 'tight' | 'none'
 
 /**
- * How a submit has the functions of a rule called: each gets a value of its own from `copy`, so what one changes in it reaches no other
- * rule. `before` is called just before each function and `after` just after it, when what it left waiting is in the promise queue.
+ * What a submit does around each function of a rule: `before` just before it, and `after` just after it, when what it left waiting is in the
+ * promise queue.
  */
-export type RuleCalls = { copy: () => unknown; before: () => void; after: () => void }
+export type RuleCalls = { before: () => void; after: () => void }
 
 /** What an `i-form-item` gives its form, keyed by the item. */
 export type FormFieldEntry = {

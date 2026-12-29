@@ -99,8 +99,22 @@ const pick = (names?: NamePath[]) => {
 function getFieldsValue(names?: NamePath[]): Record<string, unknown> {
   const list = toNameList(names) ?? [...fields.values()].map((field) => field.name())
   const out: Record<string, unknown> = {}
-  for (const name of list) setValue(out, name, cloneValue(getValue(props.model, name)))
+  for (const name of list) place(out, name, cloneValue(getValue(props.model, name)))
   return out
+}
+
+/**
+ * Puts a value at its name in an object that is handed over. An instance is in there as it is, so a field inside it is there already: to write
+ * it would change the model of the page.
+ */
+function place(values: Record<string, unknown>, name: NameSegment[], value: unknown) {
+  let parent: unknown = values
+  for (const key of name.slice(0, -1)) {
+    parent = (parent as Record<NameSegment, unknown>)[key]
+    if (!parent || typeof parent !== 'object') break
+    if (!Array.isArray(parent) && Object.getPrototypeOf(parent) !== Object.prototype) return
+  }
+  setValue(values, name, value)
 }
 
 type FieldRun = ReturnType<FormFieldEntry['validate']>
@@ -174,7 +188,8 @@ function note(field: FormFieldEntry, submit?: Submit): Checked {
 
 // How many turns of the promise queue the form looks at the values after each function of a rule. Rules that were started together and go on
 // after the same number of `await`s follow each other directly there; a look that was queued behind each of them comes in between.
-const LOOKS = 10
+// The answer of a rule comes one turn after its last `await`, so 11 looks cover ten of them.
+const LOOKS = 11
 function lookAfter(submit: Submit, looks = LOOKS) {
   if (looks && pending === submit) queueMicrotask(() => (submit.values?.look(), lookAfter(submit, looks - 1)))
 }
@@ -185,10 +200,9 @@ function startRun(field: FormFieldEntry, submit?: Submit, started = note(field, 
   // Before the rules start: one of them can reset the form or validate a field itself.
   submit?.checked?.set(field, started)
   if (field.hasRules()) {
-    // One rule can change what it gets, and the next one must not judge that: `finish` has the value of the model. Before each function of a
-    // rule: a value that a rule writes at once and a later one puts back is there for the rules between them.
-    const copy = () => copyOf(started.noted)
-    const run = submit ? ([copy(), { copy, before: () => submit.values?.look(), after: () => lookAfter(submit) }] as const) : ([getValue(props.model, started.name)] as const)
+    // The rules of a submit get a copy, and each function in them one of its own (`forSubmit`): `finish` has the value of the model. Before each
+    // function: a value that a rule writes at once and a later one puts back is there for the rules between them.
+    const run = submit ? ([copyOf(started.noted), { before: () => submit.values?.look(), after: () => lookAfter(submit) }] as const) : ([getValue(props.model, started.name)] as const)
     const check = { depth: (waiting.keys().next().value?.depth ?? 0) + (inside ? 1 : 0), inside }
     waiting.set(check, field)
     if (inside) inside.inside++
@@ -367,7 +381,12 @@ function validateFields(names?: NamePath[]): Promise<Record<string, unknown>> {
   const result = new Promise<Record<string, unknown>>((resolve, reject) => {
     const refuse = (errorFields: ValidateErrorInfo['errorFields'], outOfDate: boolean) => {
       // The rules of a stopped cycle have made hundreds of calls, and nobody looks at the values then: they are copied when somebody does.
-      let values = cycle?.stopped ? undefined : getFieldsValue(names)
+      let values: Record<string, unknown> | undefined
+      try {
+        if (!cycle?.stopped) values = getFieldsValue(names)
+      } catch (error) {
+        return reject(error)
+      }
       reject({ get values() { return (values ??= getFieldsValue(names)) }, errorFields, outOfDate } satisfies ValidateErrorInfo)
     }
     if (cycle?.stopped) return refuse([], true)
@@ -384,8 +403,13 @@ function validateFields(names?: NamePath[]): Promise<Record<string, unknown>> {
         // A reset or the end of the cycle has answered already.
         if (!calls.delete(call)) return
         const errorFields = failedFields(results)
-        if (!errorFields.length && latest === run) resolve(getFieldsValue(names))
-        else refuse(errorFields, latest !== run)
+        if (errorFields.length || latest !== run) return refuse(errorFields, latest !== run)
+        try {
+          resolve(getFieldsValue(names))
+        } catch (error) {
+          // A value that cannot be copied.
+          reject(error)
+        }
       },
       (error) => (calls.delete(call), reject(error)),
     )
@@ -607,7 +631,7 @@ function checkedValues(checked: Iterable<[unknown, Pick<Checked, 'name' | 'noted
   const values: Record<string, unknown> = {}
   for (const [, { name, noted }] of checked) {
     try {
-      setValue(values, name, copyOf(noted))
+      place(values, name, copyOf(noted))
     } catch (error) {
       if (!anyway) throw error
     }
@@ -629,7 +653,7 @@ function readableValues() {
   const values: Record<string, unknown> = {}
   for (const field of pick()) {
     try {
-      setValue(values, field.name(), copyOf(noteValue(getValue(props.model, field.name()))))
+      place(values, field.name(), copyOf(noteValue(getValue(props.model, field.name()))))
     } catch {
       // The console names the error.
     }

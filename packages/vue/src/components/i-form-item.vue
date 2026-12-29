@@ -11,6 +11,7 @@ import { computed, inject, nextTick, onBeforeUnmount, onMounted, provide, ref, u
 import { applyImportant } from '../composables/modal-dialog'
 import { useIspaConfig } from '../config'
 import { FORM, FORM_ITEM, claimFieldId, releaseFieldId, type FormCol, type FormFieldEntry, type LabelSpacing, type RuleCalls } from '../form-context'
+import { forSubmit } from '../form-rule-calls'
 import type { FormFieldContext } from '../form-field'
 
 defineOptions({ name: 'IFormItem', inheritAttrs: false })
@@ -107,27 +108,6 @@ const labelText = computed(() => (typeof props.label === 'string' ? props.label 
 
 /** The built-in rule messages in the page's language: `ispa.form.email`, `ispa.form.string-min` and so on. */
 const ruleTexts = () => Object.fromEntries(Object.entries(RULE_MESSAGES).map(([key, text]) => [key, config.t(`ispa.form.${key}`, text)]))
-
-/** The rule with its own functions called as the submit wants. A value that its `transform` made belongs to this rule already. */
-function forSubmit(rule: FormRule, { copy, before, after }: RuleCalls): FormRule {
-  const { validator, asyncValidator, transform } = rule as FormRule & { asyncValidator?: (this: unknown, ...args: unknown[]) => unknown; transform?: (value: unknown) => unknown }
-  const own: Record<string, unknown> = {}
-  function call<T>(act: () => T): T {
-    before()
-    try {
-      return act()
-    } finally {
-      after()
-    }
-  }
-  const given = (checked: unknown) => (transform ? checked : copy())
-  if (transform) own.transform = () => call(() => transform.call(rule, copy()))
-  if (validator) own.validator = ((_, checked, callback) => call(() => validator.call(rule, rule, given(checked), callback))) satisfies FormRule['validator']
-  if (asyncValidator) own.asyncValidator = function (this: unknown, inner: unknown, checked: unknown, ...rest: unknown[]) {
-    return call(() => asyncValidator.call(this, inner, given(checked), ...rest))
-  }
-  return Object.keys(own).length ? ({ ...rule, ...own } as FormRule) : rule
-}
 
 /** `checked` is the value to check: for a submit the form gives the value that its round noted, so all its rules judge one and the same. */
 async function validate(triggerName?: string, checked: unknown = value.value, submit?: RuleCalls): Promise<RuleResult & { name: typeof namePath.value }> {
