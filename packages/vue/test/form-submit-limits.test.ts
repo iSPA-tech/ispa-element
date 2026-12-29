@@ -19,10 +19,25 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 const later = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+/** Lets everything run that waits for no clock and for no rule: each step begins when the promise queue is empty. */
 const settle = async () => {
   for (let i = 0; i < 3; i++) {
     await flushPromises()
     await later(0)
+  }
+}
+/** A rule that waits until the test lets it answer, so what the test does before that is always done while the rule runs. */
+function held() {
+  const waiting: Array<() => void> = []
+  return {
+    wait: () => new Promise<void>((resolve) => void waiting.push(resolve)),
+    /** The run that has waited longest answers, and the form does all that follows from it. */
+    async answer() {
+      if (!waiting.length) throw new Error('No rule is waiting for its answer')
+      waiting.shift()!()
+      await settle()
+    },
+    waiting: () => waiting.length,
   }
 }
 
@@ -53,10 +68,6 @@ function setup(initial: Values, own: (model: Values) => Record<string, Validator
     form: () => form.value!,
     names: () => events.map(([name]) => name),
     submit: () => void document.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true })),
-    async answered(count = 1, ms = 4000) {
-      for (const end = Date.now() + ms; Date.now() < end && events.length < count; ) await later(2)
-      await settle()
-    },
   }
 }
 const refused = (values: Values, name: string, error: string) => ['finishFailed', { values, errorFields: [{ name: [name], errors: [error], warnings: [] }], outOfDate: false }]
@@ -70,7 +81,7 @@ describe('IForm: a validator that changes the value it gets', () => {
   ])('%s: the other rules judge the model, and a pair they refuse is refused', async (_, initial, rules, name) => {
     const f = setup(structuredClone(initial), rules)
     f.submit()
-    await f.answered()
+    await settle()
     expect(f.events).toEqual([refused(initial, name, 'Wrong')])
   })
 
@@ -81,7 +92,7 @@ describe('IForm: a validator that changes the value it gets', () => {
   ])('%s: finish has the values of the model, which the rules accepted', async (_, initial, rules) => {
     const f = setup(structuredClone(initial), rules)
     f.submit()
-    await f.answered()
+    await settle()
     expect(f.events).toEqual([['finish', initial]])
     expect(f.model).toEqual(initial)
   })
@@ -93,7 +104,7 @@ describe('IForm: a validator that changes the value it gets', () => {
   ])('%s of the same field that empties the list: the next rule still gets the value of the model', async (_, rule) => {
     const f = setup({ tags: ['a', ''] }, () => ({ tags: [rule((value) => value.splice(0, 2)), { validator: (_: unknown, value: string[]) => needs(value.length === 0) }] }))
     f.submit()
-    await f.answered()
+    await settle()
     expect(f.events).toEqual([refused({ tags: ['a', ''] }, 'tags', 'Wrong')])
   })
 })
@@ -118,7 +129,7 @@ describe('IForm: a function inside a rule that changes the value it gets', () =>
   ])('%s: the other rule judges the value of the model and refuses it', async (_, make, rules) => {
     const f = setup({ value: make() }, () => ({ value: rules }))
     f.submit()
-    await f.answered()
+    await settle()
     expect(f.events).toMatchObject([['finishFailed', { values: { value: make() }, errorFields: [{ name: ['value'], errors: ['Long'] }], outOfDate: false }]])
     expect(f.model.value).toEqual(make())
   })
@@ -128,7 +139,7 @@ describe('IForm: a function inside a rule that changes the value it gets', () =>
     const rule = { validator: (own: unknown) => (seen.push(own), true) }
     const f = setup({ value: 1 }, () => ({ value: [rule] }))
     f.submit()
-    await f.answered()
+    await settle()
     expect(f.names()).toEqual(['finish'])
     expect(seen).toHaveLength(1)
     expect((seen[0] as typeof rule).validator).toBe(rule.validator)
@@ -141,7 +152,7 @@ describe('IForm: a function inside a rule that changes the value it gets', () =>
     const value = { id: 1, children: [{ id: 2, children: [] }] }
     const f = setup({ value: structuredClone(value) }, () => ({ value: [node] }))
     f.submit()
-    await f.answered()
+    await settle()
     expect(f.events).toEqual([['finish', { value }]])
     expect(seen).toEqual([
       [true, 'id', 1, true, ['id', 'children'], JSON.stringify(value)],
@@ -179,23 +190,27 @@ describe('IForm: a submit is always answered', () => {
     ['a chain of 2000 instances', () => chain(2000), (value) => { for (let i = 1; i < 2000; i++) value = value.next; value.n = 2 }],
     ['a chain of 20,000 instances', () => chain(20_000), (value) => { for (let i = 1; i < 20_000; i++) value = value.next; value.n = 2 }],
   ])('%s: finish, and a change at its end is seen', async (_, make, change) => {
-    const f = setup({ value: make(), slow: 1 }, () => ({ value: () => true, slow: () => later(500) }))
+    const slow = held()
+    const f = setup({ value: make(), slow: 1 }, () => ({ value: () => true, slow: slow.wait }))
     f.submit()
-    await f.answered()
+    await slow.answer()
     expect(f.names()).toEqual(['finish'])
     expect(f.runs.value).toBe(1)
     f.submit()
     change(f.model.value)
-    await f.answered(2)
+    await slow.answer()
+    expect(f.names()).toEqual(['finish'])
+    await slow.answer()
     expect(f.names()).toEqual(['finish', 'finish'])
     expect(f.runs.value).toBe(3)
   }, 20_000)
 
   it('equal values that refer to themselves are the same', async () => {
-    const f = setup({ value: loop(), slow: 1 }, () => ({ value: () => true, slow: () => later(500) }))
+    const slow = held()
+    const f = setup({ value: loop(), slow: 1 }, () => ({ value: () => true, slow: slow.wait }))
     f.submit()
     f.model.value = loop()
-    await f.answered()
+    await slow.answer()
     expect(f.names()).toEqual(['finish'])
     expect(f.runs.value).toBe(1)
   })
@@ -218,31 +233,44 @@ describe('IForm: a submit is always answered', () => {
   ].flatMap(([what, make]) => ['from the start', 'during the check', 'after a value changed'].map((when) => [what, when, make] as [string, string, () => unknown])))('%s, %s: one finishFailed, the error in the console, and the next submit works', async (_, when, make) => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})
     broken = when === 'from the start'
-    const f = setup({ value: make(), note: '', slow: 1 }, () => ({ slow: () => later(500) }))
+    const slow = held()
+    const f = setup({ value: make(), note: '', slow: 1 }, () => ({ slow: slow.wait }))
     f.submit()
     await settle()
     broken = true
-    if (when === 'after a value changed') f.model.note = 'x'
-    await f.answered()
+    if (when === 'after a value changed') {
+      f.model.note = 'x'
+      // The first round ends with a new one, whose values are read at its end.
+      await slow.answer()
+      expect(f.events).toEqual([])
+    }
+    // From the start, the submit has ended before any rule ran.
+    if (when === 'from the start') expect(slow.waiting()).toBe(0)
+    else await slow.answer()
     expect(f.events).toMatchObject([['finishFailed', { errorFields: [], outOfDate: true }]])
     expect(f.events[0]![1].values).toMatchObject({ slow: 1 })
     expect(error).toHaveBeenCalledTimes(1)
     expect(document.querySelector('[data-status="validating"]')).toBeNull()
     broken = false
     f.submit()
-    await f.answered(2)
+    await slow.answer()
     expect(f.names()).toEqual(['finishFailed', 'finish'])
   })
 
   it('a getter that throws and a validate() during the submit: one finishFailed', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     broken = false
-    const f = setup({ value: new Failing(), slow: 1 }, () => ({ slow: () => later(500) }))
+    const slow = held()
+    const f = setup({ value: new Failing(), slow: 1 }, () => ({ slow: slow.wait }))
     f.submit()
     await settle()
     broken = true
-    await expect(f.form().validate(['slow'])).resolves.toEqual({ slow: 1 })
-    await f.answered()
+    const asked = f.form().validate(['slow'])
+    // The run of the submit, which that of validate() has replaced, and then that one.
+    await slow.answer()
+    expect(f.events).toEqual([])
+    await slow.answer()
+    await expect(asked).resolves.toEqual({ slow: 1 })
     expect(f.names()).toEqual(['finishFailed'])
     broken = false
   })
@@ -251,7 +279,7 @@ describe('IForm: a submit is always answered', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const f = setup({ value: new Endless(), slow: 1 }, () => ({ slow: () => true }))
     f.submit()
-    await f.answered(1, 20_000)
+    await settle()
     expect(f.events).toMatchObject([['finishFailed', { values: { slow: 1 }, errorFields: [], outOfDate: true }]])
   }, 30_000)
 
@@ -262,15 +290,18 @@ describe('IForm: a submit is always answered', () => {
   }
   it.each([['with a rule', true], ['without a rule', false]])('a plain object that refers to itself in the model, %s: one finishFailed, and the next submit works', async (_, rule) => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const f = setup({ value: {}, slow: 1 }, () => ({ ...(rule && { value: () => true }), slow: () => later(5) }))
+    const slow = held()
+    const f = setup({ value: {}, slow: 1 }, () => ({ ...(rule && { value: () => true }), slow: slow.wait }))
     f.model.value = selfish()
     f.submit()
-    await f.answered()
+    // With a rule, the value is copied for it before the next rule starts.
+    if (rule) expect(slow.waiting()).toBe(0)
+    else await slow.answer()
     expect(f.events).toMatchObject([['finishFailed', { values: { slow: 1 }, errorFields: [], outOfDate: true }]])
     expect(error).toHaveBeenCalledTimes(1)
     f.model.value = {}
     f.submit()
-    await f.answered(2)
+    await slow.answer()
     expect(f.names()).toEqual(['finishFailed', 'finish'])
   })
 
@@ -281,14 +312,20 @@ describe('IForm: a submit is always answered', () => {
   ])('validate() without a submit, %s: rejects with the error, also when a rule refuses, and when a reset or the end of the form answers it', async (_, make, message) => {
     broken = false
     let refuse = false
-    const f = setup({ value: {}, slow: 1 }, () => ({ slow: async () => { await later(5); if (refuse) throw new Error('Bad') } }))
+    const slow = held()
+    const f = setup({ value: {}, slow: 1 }, () => ({ slow: async () => { await slow.wait(); if (refuse) throw new Error('Bad') } }))
     f.model.value = make()
     broken = true
-    await expect(f.form().validate()).rejects.toThrow(message)
+    const passed = f.form().validate()
+    await slow.answer()
+    await expect(passed).rejects.toThrow(message)
     refuse = true
-    await expect(f.form().validate()).rejects.toThrow(message)
+    const refusal = f.form().validate()
+    await slow.answer()
+    await expect(refusal).rejects.toThrow(message)
     const both = [f.form().validate(), f.form().validate(['slow'])]
     const answers = Promise.allSettled(both)
+    // Their rules never answer, so only the end of the form can.
     wrappers.pop()!.unmount()
     expect((await answers).map(({ status }) => status)).toEqual(['rejected', 'rejected'])
     broken = false
@@ -318,7 +355,7 @@ describe('IForm: rules that go on in the same turn of the promise queue', () => 
       b: async () => { const first = f.runs.b === 1; await wait(); if (first) model.password = 'old' },
     }))
     f.submit()
-    await f.answered()
+    await settle()
     expect(f.events).toEqual([refused({ password: 'old', a: 1, confirm: 'new', b: 1 }, 'confirm', 'Differs')])
   })
 })
@@ -330,19 +367,25 @@ class Money {
 
 describe('IForm: what counts as a change', () => {
   it('an object with isSame() that is no date is compared by its fields', async () => {
-    const f = setup({ m: new Money(5), paid: 7 }, (model) => ({ m: () => true, paid: async (value) => { await later(500); if (value !== model.m.amount) throw new Error('Differs') } }))
+    const slow = held()
+    const f = setup({ m: new Money(5), paid: 7 }, (model) => ({ m: () => true, paid: async (value) => { await slow.wait(); if (value !== model.m.amount) throw new Error('Differs') } }))
     f.submit()
     f.model.m = new Money(7)
-    await f.answered()
+    await slow.answer()
+    expect(f.events).toEqual([])
+    await slow.answer()
     expect(f.events).toEqual([['finish', { m: new Money(7), paid: 7 }]])
     expect(f.runs.m).toBe(2)
   })
 
   it('and one that is changed in place after its rule passed is refused', async () => {
-    const f = setup({ m: new Money(5), slow: 1 }, () => ({ m: (value) => needs(value.amount > 0), slow: () => later(500) }))
+    const slow = held()
+    const f = setup({ m: new Money(5), slow: 1 }, () => ({ m: (value) => needs(value.amount > 0), slow: slow.wait }))
     f.submit()
     f.model.m.amount = -1
-    await f.answered()
+    await slow.answer()
+    expect(f.events).toEqual([])
+    await slow.answer()
     expect(f.events).toMatchObject([['finishFailed', { errorFields: [{ name: ['m'], errors: ['Wrong'] }] }]])
   })
 
@@ -352,19 +395,23 @@ describe('IForm: what counts as a change', () => {
     ['a property beside a file that is made anew', () => [{ qty: 1, get key() { return new File([], 'a') } }], (rows) => (rows[0]!.qty = 2)],
   ])('a getter that gives something else at each read does not hide the change of %s', async (_, make, change) => {
     const total = (rows: Values[]) => rows.reduce((sum, row) => sum + row.qty, 0)
-    const f = setup({ rows: make(), total: 2 }, (model) => ({ rows: () => true, total: async (value) => { await later(500); if (value !== total(model.rows)) throw new Error('Differs') } }))
+    const slow = held()
+    const f = setup({ rows: make(), total: 2 }, (model) => ({ rows: () => true, total: async (value) => { await slow.wait(); if (value !== total(model.rows)) throw new Error('Differs') } }))
     f.submit()
     change(f.model.rows)
-    await f.answered()
+    await slow.answer()
+    expect(f.events).toEqual([])
+    await slow.answer()
     expect(f.names()).toEqual(['finish'])
     expect(total(f.events[0]![1].rows)).toBe(2)
     expect(f.runs.rows).toBe(2)
   })
 
   it('a getter that gives something else at each read is itself no change', async () => {
-    const f = setup({ rows: [{ get key() { return Math.random() } }], slow: 1 }, () => ({ rows: () => true, slow: () => later(500) }))
+    const slow = held()
+    const f = setup({ rows: [{ get key() { return Math.random() } }], slow: 1 }, () => ({ rows: () => true, slow: slow.wait }))
     f.submit()
-    await f.answered()
+    await slow.answer()
     expect(f.names()).toEqual(['finish'])
     expect(f.runs.rows).toBe(1)
   })
