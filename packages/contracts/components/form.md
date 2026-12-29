@@ -130,6 +130,7 @@ What counts as a change:
 
 - Text, numbers, lists, plain objects, dates, a `Map`, a `Set` and objects without a prototype are compared by their content, to the full depth.
 - A value of a date library (an object with `isSame()` and with a time or a `format()`, as of `dayjs` and `moment`) is compared by its time and by what `format()` gives.
+  An object with an `isSame()` whose `format()` throws without an argument cannot be compared, so a form with one in a field cannot be submitted.
 - An instance of another class is compared by its class and its own fields, private `#fields` excepted, when the model is reactive. Two instances
   without fields are different.
 - An instance that Vue does not make reactive (a `File`, one marked with `markRaw`, any instance in a model that is not reactive) is the same as long as
@@ -200,9 +201,11 @@ A `validator` answers in one of three ways: it calls the callback (with nothing,
 reason of a rejection is the message), or it returns at once: `true` passes; `false`, an Error or a list of errors fails. `false`
 without a `message` says `ispa.form.invalid`. A validator that returns nothing must call the callback, or the validation never ends.
 
-In Vue a validator gets the value in the model. For a submit, and for a `validate()` while one waits, each validator gets its own copy of a list, a plain object
+In Vue a validator gets the value in the model. For a submit, and for a `validate()` while one waits, each validator, also one inside `fields` or `defaultField`, gets its own copy of a list, a plain object
 or a date. What it changes in the copy is lost: it reaches neither the model, nor the next rule, nor `finish`, which has the value of the model that all rules judged. To correct a
-value, write it to the model (`model.name = value.trim()`).
+value, write it to the model (`model.name = value.trim()`). A `transform` gets a copy too and changes only what its own rule judges; inside `fields` and `defaultField`
+also what the rules after it in the same list judge.
+A `Map`, a `Set` and an instance of a class are not copied: a validator that changes one changes the model, which causes a new round, so it runs again on its own change.
 
 The other built-in rules name the field by the label of its item too ("Phone must be at least 3 characters"), or by its `name`
 without a label. Their texts are the `ispa.form.*` strings above, one for each rule (`string-min`, `number-range`, `email`), so a
