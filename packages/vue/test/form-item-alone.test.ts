@@ -133,11 +133,11 @@ describe('i-form-item outside a form', () => {
     bare.unmount()
   })
 
-  it('keeps the id of a name, for one control only, and for a native control that the page gave that id', async () => {
+  it('keeps the id of a name for the first control, and for a native control that the page gave that id', async () => {
     const w = show('<i-form-item label="City" name="city"><i-input /></i-form-item><i-form-item label="Range" name="range"><i-input /><i-input /></i-form-item><i-form-item label="Note" name="note"><input id="form_item_note"></i-form-item>')
     await nextTick()
     const [city, range, note] = [...document.querySelectorAll<HTMLLabelElement>('label[data-part="label"]')]
-    expect([city!.htmlFor, range!.hasAttribute('for'), note!.htmlFor]).toEqual(['form_item_city', false, 'form_item_note'])
+    expect([city!.htmlFor, range!.htmlFor, note!.htmlFor]).toEqual(['form_item_city', 'form_item_range', 'form_item_note'])
     expect(inputs().map((input) => input.id)).toEqual(['form_item_city', 'form_item_range', '', 'form_item_note'])
     w.unmount()
   })

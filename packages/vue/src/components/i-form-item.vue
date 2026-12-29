@@ -99,7 +99,7 @@ function firstFor(): string | undefined {
     }
   }
   look(slots.default?.())
-  if (found.length > 1) return undefined
+  if (found.length > 1) return fieldId.value
   // A component of the page may hold any number of controls: the label then waits until they are there.
   return found.length && !unknown ? ((found[0]!.props?.id as string | undefined) ?? controlId.value) : fieldId.value
 }
@@ -110,7 +110,8 @@ onMounted(() => {
     () => [controls.size, controls.values().next().value?.(), controlId.value, fieldId.value] as const,
     ([count, own, id, plain]) => {
       const labelable = own !== undefined && document.getElementById(own)?.matches('input, select, textarea, button')
-      loneFor.value = count > 1 ? undefined : count === 0 ? plain : labelable ? own : id
+      // The `name` of an item has always tied its label to the first control, so it stays that way with several of them.
+      loneFor.value = count !== 1 ? plain : labelable ? own : id
     },
     { immediate: true, flush: 'post' },
   )
