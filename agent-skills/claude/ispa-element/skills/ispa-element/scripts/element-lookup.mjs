@@ -2,6 +2,7 @@
 // Looks up the iSPA Element API of the version that a project has installed. Node 20 or later, no dependencies, reads only.
 import { existsSync, readdirSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
+import { baseName, closure, declared, exportsOf, importLine, namedIn, origin, outside, printTypes, SHORT, sized, typeLine } from './named-types.mjs'
 import { findUp, pathArg, shownPath, textOf } from './paths.mjs'
 
 const HELP = `element-lookup <command> [options]
@@ -11,9 +12,10 @@ const HELP = `element-lookup <command> [options]
   list [--group g] [--grep word]  components: names by group, or one line each for a group or a search
   map <component> [name] --from a --to b
                                   what a name of one adapter is called in another, from the registry's mapping only
-  show <component>                the adapter's own API of one component. --compact, --only props,events,slots,methods,functions,models,import,examples,
-                                  --prop <name>, --example, --field <name>; the Vue-style contract only with --contract,
+  show <component>                the adapter's own API of one component. --compact, --only props,events,slots,methods,functions,models,types,import,examples,
+                                  --prop <name> (with every type it refers to), --example, --field <name>; the Vue-style contract only with --contract,
                                   --section <name> or --notes
+  type <Name> [component]         one named type, what it refers to, and whether it can be imported. --all lifts the size limit
   types <component>               the props as the installed package declares them
   contract <component> [--body]   the component contract, which describes the Vue API
   check <file...>                 names and values in a source file, as error, warning or unknown
@@ -302,11 +304,31 @@ function propLine(prop, d, spell, long) {
   return `  ${spell(prop)}${own?.required ? ' (required)' : ''}${type}${dflt}${own?.deprecated ? ` DEPRECATED: ${own.deprecated}` : ''}${doc}`
 }
 
-/** The named types of the library that these props use, so that a union such as FormLayout does not need a second read. */
-function namedTypes(d, props, limit) {
-  const used = props.map((p) => d.signatures?.props?.[p]?.type ?? '').join(' ')
-  return Object.entries(d.signatures?.types ?? {}).filter(([name, text]) => new RegExp(`\\b${name}\\b`).test(used) && text.length <= limit)
-    .map(([name, text]) => `  ${/^(export )?(type|interface) /.test(text) ? text : `${name} = ${text}`}`)
+/** The signatures of the groups that are printed, as the places where a type can be named. */
+const signatureTexts = (sig, want) => [
+  ...['props', 'events', 'slots'].filter(want).flatMap((group) => Object.values(sig[group] ?? {}).map((x) => x?.type)),
+  ...(want('methods') ? Object.values(sig.exposed ?? {}) : []),
+  ...(want('functions') ? Object.values(sig.functions ?? {}).map((x) => x.type) : []),
+]
+
+const typeCommand = (name, adapter) => `\`type <Name> ${name} --adapter ${adapter}\``
+
+/** No type is left out without a word: each one that a signature names and that is not printed is named here, with the reason. */
+function omittedTypes(d, texts, printed, compact, name, adapter) {
+  const types = d.signatures?.types ?? {}
+  const left = namedIn(types, [...texts, ...printed.map((key) => types[key])]).filter((key) => !printed.includes(key))
+  const how = `print one with ${typeCommand(name, adapter)}`
+  if (compact) return left.length ? [`types not printed (--compact; ${how}): ${left.map(baseName).join(', ')}`] : []
+  const long = left.filter((key) => types[key].length > SHORT)
+  const other = left.filter((key) => !long.includes(key))
+  return [...(long.length ? [`types not printed (over ${SHORT} characters; ${how}): ${long.map((key) => sized(types, key)).join(', ')}`] : []),
+    ...(other.length ? [`types not printed (not used by a prop itself${long.length ? '' : `; ${how}`}): ${other.map(baseName).join(', ')}`] : [])]
+}
+
+/** Types that a registry entry names and does not hold, with the package that the installed declarations import them from. */
+function outsideLine(proj, adapter, types, keys, texts) {
+  const names = outside(types, keys, texts).map((name) => { const from = proj.installed[adapter]?.dir && origin(proj, adapter, name); return from ? `${name} (from ${from})` : name })
+  return names.length ? [`not in the registry: ${names.join(', ')}`] : []
 }
 
 function unreadLine(name, list) {
@@ -349,7 +371,7 @@ function exampleLines(options, d, reg) {
   return out
 }
 
-const GROUPS = ['import', 'props', 'events', 'slots', 'methods', 'functions', 'models', 'examples']
+const GROUPS = ['import', 'props', 'events', 'slots', 'methods', 'functions', 'models', 'types', 'examples']
 
 /** One group of the adapter's own API, with what its state asks of the reader. */
 function section(d, group, items, lines, ctx, separator = ' ') {
@@ -433,8 +455,23 @@ function show(options, proj, reg) {
   if (api.unverified || d.status === 'unverified') out.push('UNVERIFIED: names come from demo markup or the source, not from types; a name that is not listed may still exist. Check the installed package.')
   if (options.prop) {
     const prop = props.find((p) => p === camel(options.prop))
+    if (!prop) {
+      const wanted = camel(options.prop.replace(/^@/, ''))
+      const types = sig.types ?? {}
+      for (const [kind, names, texts] of [['an event', events, sig.events], ['a slot', slots, sig.slots], ['a method', Object.keys(sig.exposed ?? {}), sig.exposed]]) {
+        if (!names.includes(wanted)) continue
+        const text = kind === 'a method' ? texts[wanted] : texts?.[wanted]?.type
+        const keys = closure(types, namedIn(types, [text]))
+        return [...out, `${options.prop} is ${kind}, not a prop: ${kind === 'an event' ? eventName(wanted, adapter, api.event_model) : wanted}${text ? `: ${text}` : ''}`,
+          ...printTypes(types, keys, { all: options.all, how: typeCommand(name, adapter) }), ...outsideLine(proj, adapter, types, keys, [text])].join('\n')
+      }
+    }
     if (!prop) return [...out, `${options.prop}: not listed for ${adapter}: unknown. Read ${declarations(proj, adapter, name)}`].join('\n')
-    out.push(propLine(prop, d, spell, true), ...namedTypes(d, [prop], 2000))
+    const types = sig.types ?? {}
+    const text = sig.props?.[prop]?.type
+    const keys = closure(types, namedIn(types, [text]))
+    out.push(propLine(prop, d, spell, true), ...printTypes(types, keys, { all: options.all, how: typeCommand(name, adapter) }), ...outsideLine(proj, adapter, types, keys, [text]))
+    if (!d.signatures) out.push(`  (no types in this registry: \`types ${name}\` is exact)`)
     const state = stateOf(d, 'props')
     if (state && state !== 'verified') out.push(`props state: ${state}; confirm in ${declarations(proj, adapter, name)}`)
     if (d.contract?.props?.[prop]?.values) out.push('allowed values are in the contract: add --contract')
@@ -452,11 +489,15 @@ function show(options, proj, reg) {
     for (const x of d.dependencies ?? []) out.push(`needs: ${x.needs}`)
   }
   const short = options.compact
+  const printed = []
   if (want('props')) {
     const items = short ? props.map((p) => `${spell(p)}${sig.props?.[p]?.required ? '*' : ''}${sig.props?.[p]?.default === undefined ? '' : `=${sig.props[p].default}`}`)
       : props.map((p) => propLine(p, d, spell))
     out.push(...section(d, 'props', items, !short, ctx))
-    if (!short) out.push(...namedTypes(d, props, 200))
+    if (!short) {
+      printed.push(...namedIn(sig.types ?? {}, props.map((p) => sig.props?.[p]?.type)).filter((key) => sig.types[key].length <= SHORT))
+      out.push(...printed.map((key) => typeLine(key, sig.types[key])))
+    }
     if (props.length && !d.signatures) out.push(`  (no types in this registry: \`types ${name}\` is exact)`)
     if (!short && api.inherited?.length) out.push(`native attributes of the root: ${api.inherited.map(spell).join(' ')}`)
   }
@@ -480,6 +521,11 @@ function show(options, proj, reg) {
       ...functions.map(([n, v]) => `  ${n}: ${clip(v.type, short ? 80 : 160)}${v.doc && !short ? `\n    ${clip(v.doc.split(/(?<=\.) /)[0], 160)}` : ''}`),
       ...plain.map((e) => `  ${e.name} (${e.kind}; no signature in the registry)`))
   }
+  if (only?.includes('types')) {
+    const keys = Object.keys(sig.types ?? {})
+    if (!d.signatures) out.push(`types: unknown (no types in this registry: \`types ${name}\` is exact)`)
+    else out.push(keys.length ? 'types:' : 'types: none named in the registry', ...printTypes(sig.types ?? {}, keys, { all: options.all, how: typeCommand(name, adapter) }), ...outsideLine(proj, adapter, sig.types ?? {}, keys, []))
+  } else out.push(...omittedTypes(d, signatureTexts(sig, want), printed, short, name, adapter))
   if (want('events')) {
     if (api.unknown?.events?.length) out.push(`NOT ESTABLISHED for ${adapter} (contract events neither found nor proven missing; test before you use one): ${api.unknown.events.join(' ')}`)
     if (api.native_handlers?.length) out.push(`native handlers the framework declares (NOT component events; may not fire for the component's purpose): ${api.native_handlers.join(' ')}`)
@@ -545,6 +591,45 @@ function map(options, proj, reg) {
   const rows = a.mapping.filter((r) => [r.name ?? []].flat().some((n) => camel(n) === camel(term)) || (from === 'vue' && r.contract === camel(term)))
   if (!rows.length) return [...warnings, head, `unknown: the mapping of ${from} has no row for "${term}". Do not guess from a similar name; read \`show ${name} --adapter ${options.to}\`.`].join('\n')
   return [...warnings, head, ...rows.map(line)].join('\n')
+}
+
+/** One named type of the adapter. The registry answers for the installed number only; else the declarations of the package do. */
+function type(options, proj, reg) {
+  const [, asked, component] = options._
+  if (!asked) throw new Fail('type needs the name of a type')
+  const adapter = adapterOf(options, proj)
+  const name = baseName(asked)
+  const mismatch = reg.mismatch(adapter)
+  const warnings = versionWarnings(reg, proj, adapter)
+  const folder = reg.dir && join(reg.dir, 'registry', adapter)
+  const owners = component ? [resolveName(reg, component, adapter)]
+    : folder && existsSync(folder) ? readdirSync(folder).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).sort() : []
+  const entries = mismatch ? [] : owners.map((owner) => ({ owner, types: reg.detail(owner, adapter)?.signatures?.types ?? {} }))
+  const meanings = new Map()
+  const near = new Set()
+  for (const { owner, types } of entries) for (const key of Object.keys(types)) {
+    if (baseName(key) !== name) { if (baseName(key).toLowerCase().includes(name.toLowerCase())) near.add(baseName(key)); continue }
+    const same = meanings.get(`${key} ${types[key]}`)
+    if (same) same.owners.push(owner)
+    else meanings.set(`${key} ${types[key]}`, { key, types, owners: [owner] })
+  }
+  if (!meanings.size) {
+    const found = declared(proj, adapter, name)
+    const reason = mismatch ? 'the contracts are another version' : !reg.dir ? 'the contracts are not installed' : entries.some((e) => Object.keys(e.types).length) || component ? 'the registry does not hold it' : `the registry of ${reg.version} has no types`
+    const from = !found && origin(proj, adapter, name)
+    if (from) throw new Fail([...warnings, `${name}: a type of ${from}, not of the library; read its declarations`].join('\n'))
+    if (!found) throw new Fail([...warnings, `${name}: unknown (${reason}, and no installed ${adapter} package declares it)${near.size ? `. Close names: ${[...near].join(', ')}` : ''}`].join('\n'))
+    const own = { [name]: found.text }
+    return [...warnings, `${name} (${adapter}): ${reason}; from the installed declarations:`, shownPath(proj.root, found.file), found.text, ...outsideLine(proj, adapter, own, [name], []), importLine(proj, adapter, name)].join('\n')
+  }
+  const all = [...meanings.values()]
+  const out = [...warnings, all.length === 1 ? `${name} (${adapter}), ${reg.version}, used by ${all[0].owners.join(', ')}` : `${name} has ${all.length} meanings in ${adapter}, ${reg.version}; add the component to choose one`]
+  for (const { key, types, owners: of } of all) {
+    const keys = closure(types, [key])
+    if (all.length > 1) out.push(`of ${of.join(', ')}:`)
+    out.push(...printTypes(types, keys, { all: options.all, how: typeCommand(of[0], adapter) }), ...outsideLine(proj, adapter, types, keys, []))
+  }
+  return [...out, importLine(proj, adapter, name)].join('\n')
 }
 
 function walk(dir, fileName) {
@@ -741,17 +826,6 @@ function importsOf(text) {
     }
   }
   return found
-}
-
-function exportsOf(dir, adapter) {
-  const entry = join(dir, adapter === 'astro' ? 'src/index.ts' : 'dist/index.d.ts')
-  if (!existsSync(entry)) return null
-  const names = new Set()
-  const text = textOf(entry)
-  for (const m of text.matchAll(/export\s+(?:type\s+)?\{([^}]*)\}/g))
-    for (const part of m[1].split(',')) { const name = part.trim().replace(/^type\s+/, '').split(/\s+as\s+/).at(-1); if (name) names.add(name) }
-  for (const m of text.matchAll(/export\s+(?:declare\s+)?(?:default\s+)?(?:const|function|class|interface|type)\s+(\w+)/g)) names.add(m[1])
-  return /export \* from/.test(text) ? null : names
 }
 
 const adapterOfFile = (file) => file.endsWith('.blade.php') ? 'blade' : ({ vue: 'vue', tsx: 'react', jsx: 'react', svelte: 'svelte', astro: 'astro', html: 'html' })[file.split('.').pop()] ?? null
@@ -990,7 +1064,7 @@ export function run(argv) {
   const options = parseArgs(argv)
   const command = options._[0]
   if (!command || options.help) return { text: HELP, code: 0 }
-  const commands = { setup, list, map, show, types, contract, check }
+  const commands = { setup, list, map, show, type, types, contract, check }
   if (command !== 'adapters' && !commands[command]) throw new Fail(`unknown command "${command}"\n${HELP}`)
   const proj = project(options)
   if (command === 'adapters') return { text: showAdapters(options, proj), code: 0 }

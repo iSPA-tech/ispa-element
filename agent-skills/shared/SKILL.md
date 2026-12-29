@@ -21,7 +21,8 @@ In the rest of this skill, `lookup <command>` means `node "$LOOKUP" <command>`. 
 3. **Choose.** `lookup list` is the index: names by group. `lookup list --group <name>` or `--grep <word>` gives one line each. Pick the smallest set of components that does the job. Never read the registry folder or all contracts. When you already know the component, go straight to `show`.
 4. **Check the API before writing code.** `lookup show <component>` for each component you will use, and only for those. It prints the adapter's own API; `--compact`, `--only props,events` or `--prop <name>` print less. Then:
    - allowed values and keys: add `--contract`; events, async work or validation: add `--notes`. Both come from the contract, which describes the Vue-style API: never take a prop or event name from them for another adapter;
-   - payload or callback types, or a component without a registry entry: `lookup types <component>`;
+   - a type that `show` names and does not print, a payload or a callback: `lookup type <Name>`, or `lookup show <component> --prop <name>` for a prop with every type it uses. Both say whether the type can be imported;
+   - a component without a registry entry: `lookup types <component>`;
    - a working sample: `lookup show <component> --example`;
    - the same job in another adapter: `lookup map <component> <name> --from vue --to react`. It answers from the registry's mapping only; "unknown" stays unknown;
    - a function such as `confirm`, `message` or `useToast`: `lookup show <name>` prints its signature.
