@@ -30,13 +30,27 @@ export default function PeopleEditor({ list, load, save }: Props) {
   const [asking, setAsking] = useState(false)
   const fields = useRef<HTMLDivElement>(null)
   const request = useRef(0)
+  const [listError, setListError] = useState('')
+  const listRequest = useRef(0)
   const controller = useRef<AbortController>(undefined)
 
   const dirty = open && state === 'ready' && JSON.stringify(draft) !== JSON.stringify(original)
   const problems = check(draft)
 
+  /** A list that does not load is its own failure: after a save, the save is still done. */
+  async function refresh(problem = 'The list did not load.') {
+    const mine = ++listRequest.current
+    setListError('')
+    try {
+      const answer = await list()
+      if (mine === listRequest.current) setPeople(answer)
+    } catch {
+      if (mine === listRequest.current) setListError(problem)
+    }
+  }
+
   useEffect(() => {
-    void list().then(setPeople)
+    void refresh()
     return () => controller.current?.abort()
   }, [list])
 
@@ -100,15 +114,16 @@ export default function PeopleEditor({ list, load, save }: Props) {
     setSaveFailed(false)
     try {
       await save(draft)
-      close()
-      setPeople(await list())
     } catch {
       // The dialog stays open and keeps what was typed.
       setSaveFailed(true)
+      return
     } finally {
       busy.current = false
       setSaving(false)
     }
+    close()
+    await refresh('Saved, but the list did not reload.')
   }
 
   return (
@@ -119,6 +134,11 @@ export default function PeopleEditor({ list, load, save }: Props) {
           New person
         </IButton>
       </div>
+      {listError && (
+        <IAlert variant="danger" action={<IButton onClick={() => void refresh()}>Retry</IButton>}>
+          {listError}
+        </IAlert>
+      )}
       <ul className="divide-y divide-border">
         {people.map((person) => (
           <li key={person.id} className="flex items-center justify-between gap-2 py-2">

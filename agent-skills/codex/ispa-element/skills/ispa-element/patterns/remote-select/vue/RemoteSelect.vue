@@ -78,7 +78,7 @@ onBeforeUnmount(() => {
       />
     </label>
     <!-- The list is closed most of the time: a failure has to be readable outside it too. -->
-    <p v-if="failed" role="alert" class="text-sm text-danger">The search failed. Type again to retry.</p>
+    <p v-if="failed" role="alert" class="text-sm text-danger-ink">The search failed. Type again to retry.</p>
     <p role="status" class="text-sm text-ink-muted">{{ chosen && value !== undefined ? `Chosen: ${chosen.label}` : 'Nobody chosen' }}</p>
   </div>
 </template>

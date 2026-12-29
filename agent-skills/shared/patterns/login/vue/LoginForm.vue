@@ -47,7 +47,7 @@ async function submit() {
       <IFormItem label="Password" name="password"><IInput v-model="model.password" type="password" autocomplete="current-password" /></IFormItem>
       <IFormItem name="remember"><ICheckbox v-model="model.remember">Keep me signed in</ICheckbox></IFormItem>
       <IButton native-type="submit" variant="primary" block :loading="busy">Sign in</IButton>
-      <p role="status" class="mt-2 text-sm text-success">{{ signedIn ? 'Signed in.' : '' }}</p>
+      <p role="status" class="mt-2 text-sm text-success-ink">{{ signedIn ? 'Signed in.' : '' }}</p>
     </IForm>
   </div>
 </template>

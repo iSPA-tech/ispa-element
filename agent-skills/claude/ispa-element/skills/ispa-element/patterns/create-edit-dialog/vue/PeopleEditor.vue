@@ -21,6 +21,8 @@ const saving = ref(false)
 const saveFailed = ref(false)
 const asking = ref(false)
 const fields = ref<HTMLElement>()
+const listError = ref('')
+let listRequest = 0
 let request = 0
 let controller: AbortController | undefined
 
@@ -30,8 +32,16 @@ const rules = {
   email: [{ required: true, type: 'email' as const, message: 'Enter an email address.' }],
 }
 
-async function refresh() {
-  people.value = await props.list()
+/** A list that does not load is its own failure: after a save, the save is still done. */
+async function refresh(problem = 'The list did not load.') {
+  const mine = ++listRequest
+  listError.value = ''
+  try {
+    const answer = await props.list()
+    if (mine === listRequest) people.value = answer
+  } catch {
+    if (mine === listRequest) listError.value = problem
+  }
 }
 
 async function start(id: number | null) {
@@ -78,14 +88,15 @@ async function submit() {
   saveFailed.value = false
   try {
     await props.save({ ...draft.value })
-    close()
-    await refresh()
   } catch {
     // The dialog stays open and keeps what was typed.
     saveFailed.value = true
+    return
   } finally {
     saving.value = false
   }
+  close()
+  await refresh('Saved, but the list did not reload.')
 }
 
 const warnBeforeLeaving = (event: BeforeUnloadEvent) => {
@@ -107,6 +118,9 @@ onBeforeUnmount(() => {
       <h1 class="text-lg font-semibold">People</h1>
       <IButton variant="primary" @click="start(null)">New person</IButton>
     </div>
+    <IAlert v-if="listError" variant="danger" :message="listError">
+      <template #action><IButton @click="refresh()">Retry</IButton></template>
+    </IAlert>
     <ul class="divide-y divide-border">
       <li v-for="person in people" :key="person.id" class="flex items-center justify-between gap-2 py-2">
         <span class="min-w-0 wrap-break-word">{{ person.name }}</span>

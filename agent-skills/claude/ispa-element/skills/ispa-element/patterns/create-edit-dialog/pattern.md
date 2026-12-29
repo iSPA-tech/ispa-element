@@ -18,7 +18,8 @@ no_blade: No Blade version was written: the Blade patterns cover full-page reque
 - Edit loads the record when the dialog opens; an answer for a record that is no longer open is ignored.
 - Cancel, the close button, Escape and a press outside close an unchanged record and ask first for a changed one. A reload of the page asks too while there are changes.
 - Save sends one request however often it is pressed; while it runs the dialog stays. A failed save keeps the text and says so.
-- A failed load offers Retry. Field errors of the server: see `server-errors`.
+- A list that does not load says so and offers Retry. After a successful save it says that the record was saved.
+- A failed load of one record offers Retry. Field errors of the server: see `server-errors`.
 
 ## Accessibility
 
@@ -28,5 +29,6 @@ no_blade: No Blade version was written: the Blade patterns cover full-page reque
 ## Common mistakes
 
 - Closing on Cancel without comparing with the loaded values.
+- Loading the list again inside the `try` of the save: its failure is then reported as a failed save, or not at all.
 - A save button that only shows `loading`: also return early while a save runs.
 - React: render the discard dialog before the edit dialog, or the focus cannot leave.

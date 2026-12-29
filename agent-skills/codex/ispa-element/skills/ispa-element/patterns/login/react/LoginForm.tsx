@@ -79,7 +79,7 @@ export default function LoginForm({ login, onSuccess }: Props) {
         <IButton type="submit" variant="primary" block loading={busy}>
           Sign in
         </IButton>
-        <p role="status" className="mt-2 text-sm text-success">
+        <p role="status" className="mt-2 text-sm text-success-ink">
           {signedIn ? 'Signed in.' : ''}
         </p>
       </form>
