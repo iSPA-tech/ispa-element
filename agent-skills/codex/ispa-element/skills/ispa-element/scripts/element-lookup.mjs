@@ -8,7 +8,9 @@ const HELP = `element-lookup <command> [options]
   adapters                        frameworks, installed @ispa-tech packages and the registry that matches them
   setup                           install and configuration steps of one adapter (newer registries)
   list [--group g] [--grep word]  components: names by group, or one line each for a group or a search
-  show <component>                the adapter's own API of one component. --compact, --only props,events,slots,methods,models,import,examples,
+  map <component> [name] --from a --to b
+                                  what a name of one adapter is called in another, from the registry's mapping only
+  show <component>                the adapter's own API of one component. --compact, --only props,events,slots,methods,functions,models,import,examples,
                                   --prop <name>, --example, --field <name>; the Vue-style contract only with --contract,
                                   --section <name> or --notes
   types <component>               the props as the installed package declares them
@@ -21,7 +23,7 @@ const ADAPTERS = ['vue', 'react', 'svelte', 'html', 'astro', 'blade']
 const FRAMEWORKS = ['vue', 'nuxt', 'react', 'next', 'svelte', '@sveltejs/kit', 'astro', 'alpinejs', 'tailwindcss', 'typescript']
 // Fields of a detail file that `show` prints itself. Any other field is listed by name, so that a newer registry stays readable.
 const KNOWN_FIELDS = new Set(['schema', 'name', 'adapter', 'group', 'status', 'package', 'import', 'use', 'styles', 'source', 'api', 'signatures',
-  'exports', 'states', 'verification', 'aliases', 'unsupported_values', 'example', 'gate_examples', 'used_by', 'contract', 'deprecated', 'dependencies', 'reason'])
+  'exports', 'states', 'adapters', 'mapping', 'examples', 'setup', 'aliases', 'unsupported_values', 'example', 'gate_examples', 'used_by', 'contract', 'deprecated', 'dependencies', 'reason'])
 const NATIVE = new Set(('popovertarget popovertargetaction accept action alt autocapitalize autocomplete autofocus checked class cols command commandfor closedby dir disabled download draggable ' +
   'enctype enterkeyhint for form height hidden href id inputmode key lang list loading max maxlength method min minlength multiple name novalidate open ' +
   'pattern placeholder popover popovertarget readonly ref rel required role rows selected size spellcheck src step style tabindex target title type value width ' +
@@ -44,7 +46,7 @@ const componentName = (text) => kebab(text.replace(/^<|\/?>$/g, '').replace(/^x-
 
 function parseArgs(argv) {
   const options = { _: [] }
-  const valued = new Set(['adapter', 'root', 'contracts', 'grep', 'field', 'group', 'only', 'prop', 'section'])
+  const valued = new Set(['adapter', 'root', 'contracts', 'grep', 'field', 'group', 'only', 'prop', 'section', 'from', 'to'])
   for (let i = 0; i < argv.length; i++) {
     if (!argv[i].startsWith('--')) { options._.push(argv[i]); continue }
     const name = argv[i].slice(2)
@@ -53,7 +55,8 @@ function parseArgs(argv) {
       options[name] = argv[++i]
     } else options[name] = true
   }
-  if (options.adapter && !ADAPTERS.includes(options.adapter)) throw new Fail(`unknown adapter "${options.adapter}"; use one of ${ADAPTERS.join(', ')}`)
+  for (const key of ['adapter', 'from', 'to'])
+    if (options[key] && !ADAPTERS.includes(options[key])) throw new Fail(`unknown adapter "${options[key]}"; use one of ${ADAPTERS.join(', ')}`)
   return options
 }
 
@@ -89,20 +92,13 @@ function project(options) {
   return { root, pkg, composer, declared, installed, npmDir, locked }
 }
 
-/** The verification state of one group of an entry, where the registry records one; else undefined. */
-function stateOf(d, group) {
-  const names = group === 'import' ? ['import', 'setup', 'import/setup'] : [group]
-  for (const states of [d?.states, d?.verification, d?.api?.states]) {
-    for (const key of names) {
-      const value = states?.[key]
-      if (value) return typeof value === 'string' ? value : value.state
-    }
-  }
-  return undefined
-}
+/** The verification state of one group of an entry (`states.<group>`), where the registry records one. */
+const stateOf = (d, group) => d?.states?.[group]?.state
+const why = (d, group) => (d?.states?.[group]?.reason ? `: ${d.states[group].reason}` : '')
+const SOUND = ['verified', 'extracted']
 
-/** Only then may `check` call a name of this group wrong for good. */
-const trusted = (d, group) => ['verified', 'extracted'].includes(stateOf(d, group)) && Array.isArray(d.api?.missing?.[group])
+/** Only then may `check` call a name of this group wrong for good: its list was read, and it was compared with the contract. */
+const trusted = (d, group) => SOUND.includes(stateOf(d, group)) && SOUND.includes(stateOf(d, 'comparison')) && Array.isArray(d.api?.missing?.[group])
 
 const SUFFIX = { vue: ['dist', '.vue.d.ts'], react: ['dist', '.d.ts'], svelte: ['dist', '.svelte.d.ts'], astro: ['src', '.astro'] }
 
@@ -127,6 +123,7 @@ function registry(options, proj) {
     version: dir ? json(join(dir, 'package.json')).version : null,
     catalog: once(() => at('registry/catalog.json')),
     index: once(() => at('registry/index.json')),
+    lookup: once(() => at('registry/lookup.json')),
     manifest: once(() => at('registry-manifest.json')),
     contracts: once(() => (dir && existsSync(join(dir, 'components')) ? readdirSync(join(dir, 'components')).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3)) : [])),
     // The file of one component and adapter is read directly: its path is fixed, so no list has to be loaded first.
@@ -171,10 +168,20 @@ function search(reg, word) {
   return first.length || !reg.catalog() ? first : found(components(reg, true))
 }
 
+/** What `lookup.json` says a name stands for: an export, a function, an object or a name of another library. */
+function lookupHits(reg, text) {
+  const names = reg.lookup()?.names
+  if (!names) return []
+  const key = Object.hasOwn(names, text) ? text : Object.keys(names).find((k) => k.toLowerCase() === text.toLowerCase())
+  return key ? names[key] : []
+}
+
 /** The component that a name or a lookup alias stands for. */
-function resolveName(reg, text) {
+function resolveName(reg, text, adapter) {
   const name = componentName(text)
   if (!reg.dir || ADAPTERS.some((a) => existsSync(join(reg.dir, 'registry', a, `${name}.json`))) || reg.contracts().includes(name)) return name
+  const named = lookupHits(reg, text)
+  if (named.length) return (named.find((h) => h.in?.split(' ').includes(adapter)) ?? named[0]).component
   const lower = text.toLowerCase()
   const match = [...components(reg), ...components(reg, true)].find((c) =>
     [c.aliases, c.lookup_aliases].flat().some((a) => typeof a === 'string' && (a.toLowerCase() === lower || a.toLowerCase() === name)))
@@ -313,38 +320,56 @@ function unreadLine(name, list) {
   const what = list.map((entry) => {
     if (entry === 'props.type') return 'the types of the props'
     if (entry === 'exposed') return 'what the component exposes'
+    if (!entry.includes('.')) return `the ${entry}`
     const [kind, ...rest] = entry.split('.')
     return `${{ events: 'payload of event', slots: 'what is passed to slot', props: 'type of prop', types: 'type' }[kind] ?? kind} ${rest.join('.')}`.trim()
   })
   return `UNKNOWN (the registry could not read it; do not guess, read \`types ${name}\`): ${what.join('; ')}`
 }
 
-function exampleLines(options, d) {
-  const state = stateOf(d, 'examples')
-  if (state === 'unsupported' || state === 'not_applicable') return [`example: ${state === 'unsupported' ? 'UNSUPPORTED: do not use; tell the user' : 'not applicable'}`]
-  const gate = d.gate_examples ?? []
-  const check = state && state !== 'verified' ? ` [${state}: build it before you rely on it]` : ''
-  if (d.example?.code) {
-    const kind = d.example.kind ?? 'tested example'
-    return options.example ? [`${kind} (${d.example.file}):${check}`, d.example.code] : [`more: --example (${kind})${check}`]
+function exampleLines(options, d, reg) {
+  const state = stateOf(d, 'example')
+  const note = state && state !== 'verified' ? ` [${state}: build it before you rely on it]` : ''
+  const code = (kind, file) => (options.example ? [`${kind}${file ? `, ${file} in the repository, not in the package` : ''}:${note}`, d.example.code] : [`more: --example (${kind})${note}`])
+  const kinds = d.examples
+  if (!kinds) { // registry 2026.12.21
+    if (d.example?.code) return code('tested example', d.example.file)
+    return [d.gate_examples?.length ? `example only in the library's repository (opened by its browser check, not in the package): ${d.gate_examples.join(' ')}` : 'example: none']
   }
-  if (gate.length) return [`example only in the library's repository (opened by its browser check): ${gate.join(' ')}`]
-  return [d.example ? `example: ${d.example.kind ?? 'unknown kind'} ${d.example.file ?? ''}` : 'example: none']
+  if (kinds.missing) return ['example: missing (none in the registry)']
+  const tested = kinds.tested && d.example?.code
+  const docs = kinds.documentation ?? []
+  const pages = kinds.gate?.files ?? []
+  if (!options.example) {
+    const have = [tested && 'tested example', docs.length && `${docs.length} documentation snippets, not run by a test`, pages.length && `${pages.length} pages in the repository only, not in the package`]
+    return [`more: --example (${have.filter(Boolean).join('; ')})${note}`]
+  }
+  const out = tested ? code('tested example', kinds.tested.file) : []
+  if (pages.length) {
+    const url = kinds.gate.url.replace('<commit>', reg.manifest()?.source?.commit ?? '<commit>')
+    out.push(`browser-gate pages (repository only, NOT files of the installed package), under ${url} : ${pages.join(' ')}`)
+  }
+  for (const x of docs) {
+    out.push(`documentation snippet (no test runs it; may be incomplete): ${x.path} of ${x.package}`)
+    if (!tested) out.push(x.code)
+  }
+  return out
 }
 
-const GROUPS = ['import', 'props', 'events', 'slots', 'methods', 'models', 'examples']
+const GROUPS = ['import', 'props', 'events', 'slots', 'methods', 'functions', 'models', 'examples']
 
 /** One group of the adapter's own API, with what its state asks of the reader. */
-function section(d, group, items, lines, ctx) {
+function section(d, group, items, lines, ctx, separator = ' ') {
   const state = stateOf(d, group)
   const label = group === 'models' ? 'two-way' : group
   if (state === 'unsupported') return [`${label}: UNSUPPORTED on ${ctx.adapter}: do not use it; tell the user.`]
   if (state === 'not_applicable') return [`${label}: not applicable (${ctx.adapter} has no such concept)`]
   const read = state === 'partial' || state === 'unknown'
-  const first = read ? [`  READ FIRST (${group} ${state}): ${declarations(ctx.proj, ctx.adapter, ctx.name)} before you use any of the ${label}.`] : []
-  if (!items.length) return [`${label}: ${state === 'verified' || state === 'extracted' ? `none (${state})` : 'not compared / unknown (not listed is not the same as none)'}`, ...first]
-  const note = state === 'extracted' ? ' (extracted, not independently confirmed: build or type-check)' : ''
-  return [lines ? `${label}:${note}` : `${label}${note}: ${items.join(ctx.separator ?? ' ')}`, ...(lines ? items : []), ...first]
+  if (read) ctx.read.push(`${label} ${state}`)
+  if (state === 'extracted') ctx.extracted = true
+  if (!items.length) return [`${label}: ${SOUND.includes(state) ? `none (${state})` : 'not compared / unknown (not listed is not the same as none)'}`]
+  const note = state === 'extracted' || read ? ` (${state})` : ''
+  return [lines ? `${label}${note}:` : `${label}${note}: ${items.join(separator)}`, ...(lines ? items : [])]
 }
 
 /** The contract describes the Vue-style API. It is printed only on request and always says where it comes from. */
@@ -375,8 +400,8 @@ function fromPackage(options, proj, reg, name, adapter, why) {
 function show(options, proj, reg) {
   if (!options._[1]) throw new Fail('show needs a component name')
   const asked = options._[1]
-  const name = resolveName(reg, asked)
   const adapter = adapterOf(options, proj)
+  const name = resolveName(reg, asked, adapter)
   options = { ...options, _: ['types', name] }
   if (!reg.dir) return fromPackage(options, proj, reg, name, adapter, `${absent(proj.installed[adapter]?.version)}\nFallback: the declarations of the installed package.`)
   // Another version's registry is never shown as if it were this one's.
@@ -392,6 +417,8 @@ function show(options, proj, reg) {
       `contract (Vue API): element-lookup contract ${name}`,
       `what ${adapter} really accepts: element-lookup types ${name} --adapter ${adapter}`].join('\n')
   }
+  for (const hit of componentName(asked) === name ? [] : lookupHits(reg, asked))
+    if (hit.component === name && hit.is !== 'export') warnings.push(`${asked}: ${hit.in ? `${hit.is} of ${name} in ${hit.in}` : `${hit.is}: here it is ${name}`}${hit.in && !hit.in.split(' ').includes(adapter) ? ` (not listed for ${adapter})` : ''}`)
   if (options.field) return d[options.field] === undefined ? `no field "${options.field}"` : JSON.stringify(d[options.field], null, 1)
   const out = [...warnings, `${name} (${adapter}) ${d.status}, ${reg.version}`]
   const api = d.api ?? {}
@@ -409,7 +436,7 @@ function show(options, proj, reg) {
   const sig = d.signatures ?? {}
   const events = api.events ?? []
   const slots = api.slots ?? []
-  const ctx = { proj, adapter, name }
+  const ctx = { proj, adapter, name, read: [], extracted: false }
   if (api.unverified || d.status === 'unverified') out.push('UNVERIFIED: names come from demo markup or the source, not from types; a name that is not listed may still exist. Check the installed package.')
   if (options.prop) {
     const prop = props.find((p) => p === camel(options.prop))
@@ -426,7 +453,9 @@ function show(options, proj, reg) {
     if (d.import) out.push(`import: ${d.import}`)
     if (d.styles) out.push(`styles: ${[d.styles].flat().join(' ')}`)
     if (!d.import && !d.use) out.push(...section(d, 'import', [], false, ctx))
-    else if (state && state !== 'verified') out.push(`import and setup are ${state}: ${state === 'unsupported' ? 'do not use; tell the user' : `confirm in ${declarations(proj, adapter, name)}`}`)
+    else if (state === 'unsupported') out.push('import and setup are UNSUPPORTED: do not use; tell the user')
+    else if (state === 'extracted') ctx.extracted = true
+    else if (state === 'partial' || state === 'unknown') ctx.read.push(`import ${state}`)
     for (const x of d.dependencies ?? []) out.push(`needs: ${x.needs}`)
   }
   const short = options.compact
@@ -438,17 +467,30 @@ function show(options, proj, reg) {
     if (props.length && !d.signatures) out.push(`  (no types in this registry: \`types ${name}\` is exact)`)
     if (!short && api.inherited?.length) out.push(`native attributes of the root: ${api.inherited.map(spell).join(' ')}`)
   }
-  if (want('events')) out.push(...section(d, 'events', events.map((e) => `${eventName(e, adapter, api.event_model)}${!short && sig.events?.[e]?.type ? `: ${sig.events[e].type}` : ''}`), false, { ...ctx, separator: short ? ' ' : '; ' }))
-  if (want('slots')) out.push(...section(d, 'slots', slots.map((x) => `${x}${!short && sig.slots?.[x]?.type ? `: ${sig.slots[x].type}` : ''}`), false, { ...ctx, separator: short || adapter !== 'vue' ? ' ' : '; ' }))
-  const methods = [...Object.keys(sig.exposed ?? {}).map((m) => (short ? m : `${m}: ${sig.exposed[m]}`)), ...(d.exports ?? []).filter((e) => e.kind !== 'component').map((e) => `${e.name}()`)]
+  if (want('events')) out.push(...section(d, 'events', events.map((e) => `${eventName(e, adapter, api.event_model)}${!short && sig.events?.[e]?.type ? `: ${sig.events[e].type}` : ''}`), false, ctx, short ? ' ' : '; '))
+  if (want('slots')) out.push(...section(d, 'slots', slots.map((x) => `${x}${!short && sig.slots?.[x]?.type ? `: ${sig.slots[x].type}` : ''}`), false, ctx, short || adapter !== 'vue' ? ' ' : '; '))
+  const methods = Object.keys(sig.exposed ?? {}).map((m) => (only?.includes('methods') ? `${m}: ${sig.exposed[m]}` : m))
   const models = (sig.models ?? []).map((m) => Object.values(m).join('/'))
   const empty = []
   for (const [group, items] of [['methods', methods], ['models', models]]) {
     if (!want(group)) continue
-    if (items.length || stateOf(d, group) || only) out.push(...section(d, group, items, false, { ...ctx, separator: '; ' }))
+    if (items.length || stateOf(d, group) || only) out.push(...section(d, group, items, false, ctx, '; '))
     else empty.push(group)
   }
   if (empty.length) out.push(`not compared / unknown: ${empty.join(', ')}`)
+  if (want('functions')) {
+    const full = only?.includes('functions')
+    const clip = (text, max) => (full || text.length <= max ? text : `${text.slice(0, max)}...`)
+    const functions = Object.entries(sig.functions ?? {})
+    const plain = (d.exports ?? []).filter((e) => e.kind !== 'component' && !sig.functions?.[e.name])
+    if (functions.length || plain.length) out.push('functions and objects for scripts (full text: --only functions):',
+      ...functions.map(([n, v]) => `  ${n}: ${clip(v.type, short ? 80 : 160)}${v.doc && !short ? `\n    ${clip(v.doc.split(/(?<=\.) /)[0], 160)}` : ''}`),
+      ...plain.map((e) => `  ${e.name} (${e.kind}; no signature in the registry)`))
+  }
+  if (want('events')) {
+    if (api.unknown?.events?.length) out.push(`NOT ESTABLISHED for ${adapter} (contract events neither found nor proven missing; test before you use one): ${api.unknown.events.join(' ')}`)
+    if (api.native_handlers?.length) out.push(`native handlers the framework declares (NOT component events; may not fire for the component's purpose): ${api.native_handlers.join(' ')}`)
+  }
   if (!only) {
     if (api.bindable?.length) out.push(`bindable: ${api.bindable.join(' ')}`)
     for (const [from, to] of Object.entries(sig.renamed ?? {})) out.push(`written as: ${from} -> ${to}`)
@@ -465,16 +507,51 @@ function show(options, proj, reg) {
     out.push(...contractBlock(options, d, adapter))
     for (const [e, v] of Object.entries(sig.events ?? {})) if (v.doc) out.push(`event ${e}: ${v.doc}`)
   }
-  if (want('examples')) out.push(...exampleLines(options, d))
+  if (want('examples')) out.push(...exampleLines(options, d, reg))
+  if (!only && d.mapping?.length) out.push(`names in other adapters: map ${name} --from ${adapter} --to <adapter>`)
   if (!only && !options.notes) {
     const limited = Object.entries(d.contract?.props ?? {}).filter(([p, v]) => v.values && props.includes(p)).map(([p]) => p)
     const notes = d.contract?.adapter_notes?.length ?? 0
     const more = [limited.length && `allowed values of ${limited.join(', ')}`, d.contract?.keyboard?.length && 'keys', d.deprecated?.length && 'deprecations'].filter(Boolean)
     if (more.length || notes) out.push(`contract (Vue-style, separate): ${[more.length && `--contract (${more.join(', ')})`, notes && `--notes (${notes} behavior notes: read them for events, async work, validation)`].filter(Boolean).join('; ')}`)
   }
+  if (ctx.extracted) out.push('extracted = read from the source, not confirmed another way: build or type-check.')
+  if (ctx.read.length) {
+    const file = declarations(proj, adapter, name)
+    out.push(`READ FIRST (${ctx.read.join(', ')}): ${file.startsWith(`${proj.root}/`) ? relative(proj.root, file) : file} before you use any of these.`)
+  }
   const extra = Object.keys(d).filter((k) => !KNOWN_FIELDS.has(k))
   if (extra.length && !only) out.push(`more: --field ${extra.join('|')}`)
   return out.join('\n')
+}
+
+/** Answers from `mapping` only. A name that has no row, or a row that says unknown, is answered as unknown. */
+function map(options, proj, reg) {
+  const [, asked, term] = options._
+  if (!asked) throw new Fail('map needs a component name')
+  if (!reg.dir) throw new Fail(absent(Object.values(proj.installed)[0]?.version))
+  const from = options.from ?? adapterOf(options, proj)
+  const name = resolveName(reg, asked, from)
+  if (!options.to) throw new Fail('map needs --to <adapter>')
+  const [a, b] = [from, options.to].map((adapter) => reg.detail(name, adapter))
+  const head = `${name}: ${from} -> ${options.to} (${reg.version})`
+  const warnings = [from, options.to].flatMap((adapter) => versionWarnings(reg, proj, adapter))
+  if (!a?.mapping || !b?.mapping) return [...warnings, head, `unknown: the registry has no mapping of ${name} for ${!a?.mapping ? from : options.to}. Read \`show ${name} --adapter ${options.to}\`; do not guess from a similar name.`].join('\n')
+  const say = (row) => {
+    const names = [row?.name ?? []].flat()
+    if (!row || row.status === 'unknown') return 'unknown (not shown either way)'
+    if (row.status === 'unsupported') return `unsupported: ${options.to} does not have it; tell the user`
+    return `${names.join(', ') || '(no name)'}${row.name_kind ? ` (${row.name_kind})` : ''}, ${row.status} against the contract`
+  }
+  const line = (row) => {
+    const other = b.mapping.find((r) => r.concept === row.concept)
+    return [`${[row.name ?? row.contract ?? '-'].flat().join(', ')} [${row.concept}] -> ${say(other)}`, ...(other?.note ? [`  ${options.to}: ${other.note}`] : []), ...(term && row.note ? [`  ${from}: ${row.note}`] : [])].join('\n')
+  }
+  if (!term) return [...warnings, head, ...a.mapping.map(line)].join('\n')
+  // The contract's names are Vue names, so only a Vue question may use them.
+  const rows = a.mapping.filter((r) => [r.name ?? []].flat().some((n) => camel(n) === camel(term)) || (from === 'vue' && r.contract === camel(term)))
+  if (!rows.length) return [...warnings, head, `unknown: the mapping of ${from} has no row for "${term}". Do not guess from a similar name; read \`show ${name} --adapter ${options.to}\`.`].join('\n')
+  return [...warnings, head, ...rows.map(line)].join('\n')
 }
 
 function walk(dir, fileName) {
@@ -581,7 +658,9 @@ function knowledge(reg, proj, name, adapter) {
     if (d.api.unverified || d.status === 'unverified') return { unreadable: 'the registry marks this API unverified' }
     return { props: d.api.props ?? [], events: d.api.events ?? [], slots: d.api.slots ?? [], inherited: d.api.inherited ?? [], missing: d.api.missing ?? {},
       values: d.contract?.props ?? {}, aliases: d.aliases ?? [], unsupported: d.unsupported_values ?? {}, renamed: d.signatures?.renamed ?? {}, weak: mismatch,
-      signatures: d.signatures, sure: Object.fromEntries(['props', 'events', 'slots'].map((g) => [g, trusted(d, g)])), shaky: ['partial', 'unknown'].includes(stateOf(d, 'props')) }
+      signatures: d.signatures, sure: Object.fromEntries(['props', 'events', 'slots'].map((g) => [g, trusted(d, g)])), shaky: ['partial', 'unknown'].includes(stateOf(d, 'props')),
+      unknownEvents: d.api.unknown?.events ?? [], nativeHandlers: d.api.native_handlers ?? [],
+      mappedNative: (d.mapping ?? []).filter((r) => r.name_kind === 'native').flatMap((r) => r.name) }
   }
   const c = contract()
   if (adapter === 'vue' && c) return { props: Object.keys(c.props), events: c.events, slots: c.slots, inherited: [], missing: {}, values: c.props, aliases: [], unsupported: {}, renamed: {}, weak: mismatch, sure: {}, shaky: false }
@@ -735,7 +814,11 @@ function checkFile(file, adapter, proj, reg) {
     const slot = slotAttr?.split('.')[0]
     if (slot?.startsWith('[')) unknown(line, `slot${line}`, `the slot name ${slot} is computed: not checked`)
     else if (slot && parent?.slots && !parent.slots.includes(slot) && !parent.slots.map(kebab).includes(slot))
-      report(line, parent.sure.slots ? (parent.weak ? 'WARN' : 'ERROR') : 'UNKNOWN', `<${parent.tag}> lists no slot "${slot}"; listed: ${parent.slots.join(' ') || 'none'}`)
+    {
+      // A contract slot that was not found may still be read by the parent component or printed from a variable: not an error.
+      const open = !parent.sure.slots || (parent.missing.slots ?? []).some((m) => m === slot || kebab(m) === slot)
+      report(line, open ? 'UNKNOWN' : parent.weak ? 'WARN' : 'ERROR', `<${parent.tag}> lists no slot "${slot}"; listed: ${parent.slots.join(' ') || 'none'}${open ? '. Look for it in the source of the installed package' : ''}`)
+    }
     let known = null
     if (name) {
       const api = knowledge(reg, proj, name, adapter)
@@ -772,6 +855,19 @@ function checkAttribute(attr, known, adapter, report) {
   const notConfirmed = (level) => (level === 'UNKNOWN' ? '. The list is not confirmed for this entry: read the declarations of the installed package' : '')
   const unknown = (what) => report(line, 'UNKNOWN', `<${tag}> ${what}: not checked`)
   if (raw === '{spread}') return unknown(`attributes from {${expr}}`)
+  // A listener for a name the registry could not settle, or for a handler that only the framework declares.
+  const listener = dom ? raw.match(/^(?:@|v-on:|x-on:)([\w:-]+)/)?.[1] : /^on[A-Za-z]/.test(raw) ? raw : /^on:\w/.test(raw) ? raw.slice(3) : null
+  if (listener) {
+    const event = camel(listener)
+    const bare = dom ? event : event.replace(/^on([A-Za-z])/, (_, c) => c.toLowerCase())
+    const native = known.nativeHandlers?.find((h) => h.toLowerCase() === (dom ? `on${event}` : listener).toLowerCase())
+    // The mapping may name the native handler as the way to do the job (a press of a Svelte button): that one is right.
+    if (native && known.mappedNative.includes(native)) return
+    if (native)
+      return report(line, 'UNKNOWN', `<${tag}> "${raw}" is a native handler of the framework, not an event of the component: it may not fire for what the component does`)
+    if (!events?.includes(listener) && known.unknownEvents?.some((u) => u.toLowerCase() === bare.toLowerCase()))
+      return report(line, 'UNKNOWN', `<${tag}> "${raw}": the registry does not establish this event for ${adapter}; test it`)
+  }
   if (vue && (raw === 'v-bind' || raw === 'v-on')) return unknown(`attributes from ${raw}="${value}"`)
   if (dom && /^(v-bind:|v-on:|v-slot:|:|@|#)\[/.test(raw)) return unknown(`the computed name ${raw}`)
   let name = raw
@@ -901,7 +997,7 @@ export function run(argv) {
   const options = parseArgs(argv)
   const command = options._[0]
   if (!command || options.help) return { text: HELP, code: 0 }
-  const commands = { setup, list, show, types, contract, check }
+  const commands = { setup, list, map, show, types, contract, check }
   if (command !== 'adapters' && !commands[command]) throw new Fail(`unknown command "${command}"\n${HELP}`)
   const proj = project(options)
   if (command === 'adapters') return { text: showAdapters(options, proj), code: 0 }

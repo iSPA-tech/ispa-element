@@ -30,7 +30,7 @@ const DECLARATIONS = {
     'dist/components/i-modal.vue.d.ts': 'declare const _default: { modelValue: boolean; confirmLoading: boolean };\n',
   },
   react: {
-    'dist/index.d.ts': "export { IButton, IDrawer, IFormItem, IInput, IModal, IPopconfirm, ITable, type IModalProps } from './components';\n",
+    'dist/index.d.ts': "export { IButton, IDrawer, IFormItem, IInput, IModal, IPopconfirm, ISelect, ITable, type IModalProps } from './components';\n",
     'dist/components/i-modal.d.ts': 'export interface IModalProps {\n    open: boolean;\n    onOk?: () => void | Promise<unknown>;\n}\n',
   },
 }
@@ -64,6 +64,15 @@ export function contractsCopy(change) {
   change(dir)
   return dir
 }
+
+/** A registry from before verification states: the current one with the states of the named entries taken out. */
+export const withoutStates = (...paths) => contractsCopy((dir) => {
+  for (const path of paths) {
+    const file = join(dir, 'registry', path)
+    const { states, ...rest } = JSON.parse(readFileSync(file, 'utf8'))
+    writeFileSync(file, JSON.stringify(rest))
+  }
+})
 
 export function lookup(root, ...args) {
   const env = { ...process.env }
