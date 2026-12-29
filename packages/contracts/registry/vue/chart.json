@@ -1,0 +1,92 @@
+{
+ "schema":1,
+ "name":"chart",
+ "adapter":"vue",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "import":"import { IChart } from '@ispa-tech/element-vue'",
+ "use":"<IChart>",
+ "source":{"export":"IChart","file":"packages/vue/src/components/i-chart.vue"},
+ "api":{
+  "available":true,
+  "sources":["packages/vue/src/components/i-chart.vue"],
+  "event_model":"emit",
+  "props":["categories","error","firstSlot","height","horizontal","loading","options","palette","series","statusKeys","type"],
+  "events":["retry"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "categories":{"type":"unknown[]","default":"[]","doc":"X axis categories."},
+   "error":{"type":"boolean | string","default":"false","doc":"The page could not fetch the data: `true`, or the message to show. The retry button emits `retry`."},
+   "firstSlot":{"type":"number","default":"1","doc":"Categorical slot (1-5) the first series takes, e.g. a one-series spark in another colour."},
+   "height":{"type":"number | null","default":"null","doc":"Height override in px; defaults per type."},
+   "horizontal":{"type":"boolean","default":"false","doc":"Bars only: draw horizontal bars so long category names stay readable."},
+   "loading":{"type":"boolean","default":"false","doc":"The page is still fetching the data."},
+   "options":{"type":"Record<string, unknown>","default":"{}","doc":"ApexCharts options merged over the built ones (deep for plain objects; arrays replace)."},
+   "palette":{"type":"'categorical' | 'status'","default":"'categorical'","doc":"Colour palette: categorical slots or status colours."},
+   "series":{"type":"unknown[]","required":true,"doc":"ApexCharts series (for donut: a flat number array)."},
+   "statusKeys":{"type":"string[]","default":"[]","doc":"Status keys aligned with `series` when palette is `status`."},
+   "type":{"type":"ChartType","default":"'trend'","doc":"Chart kind."}
+  },
+  "events":{"retry":{"calls":["()"]}},
+  "types":{"ChartType":"'trend' | 'bars' | 'donut' | 'spark'"},
+  "messages":[
+   {
+    "kind":"throw",
+    "text":"[ispa-element] i-chart needs the \"apexcharts\" package. Install it in the application.",
+    "file":"packages/vue/src/components/i-chart.vue"
+   }
+  ],
+  "uses":{"components":["button"],"imports":["@ispa-tech/element-core","apexcharts"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IChart","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":[
+  "apps/docs/src/examples/chart/bars.vue",
+  "apps/docs/src/examples/chart/donut.vue",
+  "apps/docs/src/examples/chart/spark.vue",
+  "apps/docs/src/examples/chart/trend.vue"
+ ],
+ "contract":{
+  "file":"packages/contracts/components/chart.md",
+  "published":"components/chart.md",
+  "status":"beta",
+  "sections":["Types","Colours","Options","Updates","States","Accessibility","Reduced motion"],
+  "summary":"Themed ApexCharts chart for dashboards (trend, bars, donut and spark) that takes its colours from the chart tokens.",
+  "props":{
+   "type":{"type":"string","default":"trend","values":["trend","bars","donut","spark"]},
+   "series":{"type":"array"},
+   "categories":{"type":"array","default":[]},
+   "palette":{"type":"string","default":"categorical","values":["categorical","status"]},
+   "statusKeys":{"type":"array","default":[]},
+   "height":{"type":"number","default":null},
+   "options":{"type":"object","default":{}},
+   "horizontal":{"type":"boolean","default":false},
+   "firstSlot":{"type":"number","default":1,"values":[1,2,3,4,5]},
+   "loading":{"type":"boolean","default":false},
+   "error":{"type":"boolean | string","default":false}
+  },
+  "events":["retry"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Tab"],"action":"focus the chart, then each legend entry"},
+   {"keys":["ArrowLeft","ArrowRight"],"action":"move between data points"},
+   {"keys":["Enter","Space"],"action":"toggle the focused legend entry; on Retry: emit retry and draw again"}
+  ],
+  "aria":{"role":"application","attributes":["aria-label","aria-hidden","aria-pressed"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["stat-tile"]
+}

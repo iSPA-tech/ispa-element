@@ -1,0 +1,123 @@
+{
+ "schema":1,
+ "name":"time-range-picker",
+ "adapter":"svelte",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "import":"import { ITimeRangePicker } from '@ispa-tech/element-svelte'",
+ "use":"<ITimeRangePicker>",
+ "source":{"export":"ITimeRangePicker","file":"packages/svelte/src/components/i-time-range-picker.svelte"},
+ "api":{
+  "available":true,
+  "sources":["packages/svelte/src/components/i-time-range-picker.svelte"],
+  "event_model":"callback",
+  "props":[
+   "allowClear",
+   "allowOvernight",
+   "aria-label",
+   "autoSwap",
+   "class",
+   "disabled",
+   "format",
+   "id",
+   "list",
+   "locale",
+   "placeholder",
+   "rootId",
+   "size",
+   "status",
+   "style",
+   "value"
+  ],
+  "events":["onblur","onchange","onfocus"],
+  "slots":[],
+  "inherited":[],
+  "bindable":["value"],
+  "missing":{
+   "props":["modelValue","valueFormat","use12Hours","hourStep","minuteStep","secondStep","separator"],
+   "events":["update:modelValue","openChange","ok"],
+   "slots":["suffixIcon"]
+  },
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"`class` and `style` go to the root; every other attribute goes to both inputs, `id` and `list` to the first. `step` is in seconds.",
+  "props":{
+   "allowClear":{"type":"boolean"},
+   "allowOvernight":{"type":"boolean","doc":"Keep an end before the start as entered and say \"Next day\". Wins over `autoSwap`."},
+   "aria-label":{"type":"[ string, string ]","doc":"The names of the two inputs."},
+   "autoSwap":{
+    "type":"boolean",
+    "doc":"An end before the start: `true` swaps the two and says \"Swapped\"; `false` refuses the pair and says why. Left out, the two swap without a word."
+   },
+   "class":{"type":"ClassValue | undefined | null"},
+   "disabled":{"type":"boolean | [ boolean, boolean ]","doc":"Both ends, or one of them."},
+   "format":{"type":"string","doc":"What the field shows, for example `DD/MM/YYYY`."},
+   "id":{"type":"string | undefined | null"},
+   "list":{"type":"string | undefined | null"},
+   "locale":{"type":"string"},
+   "placeholder":{"type":"[ string, string ]"},
+   "rootId":{"type":"string","doc":"The id of the tag, for a script of the page. The attribute `id` goes to the input."},
+   "size":{"type":"string","doc":"`xs`, `sm`, `base`, `md` or `lg`."},
+   "status":{"type":"string","doc":"`error` or `warning`."},
+   "style":{"type":"string | undefined | null"},
+   "value":{"type":"[ Date | null, Date | null ] | null","doc":"The start and the end."}
+  },
+  "events":{
+   "onblur":{"type":"FocusEventHandler<HTMLInputElement>"},
+   "onchange":{"type":"(value: [ Date | null, Date | null ] | null) => void"},
+   "onfocus":{"type":"FocusEventHandler<HTMLInputElement>"}
+  },
+  "models":[{"prop":"value","bind":"bind:value"}],
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/svelte/time-range-picker/basic.svelte"],
+ "contract":{
+  "file":"packages/contracts/components/time-range-picker.md",
+  "published":"components/time-range-picker.md",
+  "status":"beta",
+  "sections":["Draft, commit and cancel","Expressive"],
+  "summary":"Pair of fields that choose a start time and an end time of day, with the columns of the time picker.",
+  "props":{
+   "modelValue":{"type":"array","default":null},
+   "valueFormat":{"type":"string","default":""},
+   "format":{"type":"string","default":"HH:mm:ss"},
+   "use12Hours":{"type":"boolean","default":false},
+   "hourStep":{"type":"number","default":1},
+   "minuteStep":{"type":"number","default":1},
+   "secondStep":{"type":"number","default":1},
+   "allowClear":{"type":"boolean","default":true},
+   "placeholder":{"type":"array","default":[]},
+   "separator":{"type":"string","default":""},
+   "allowOvernight":{"type":"boolean","default":false},
+   "autoSwap":{"type":"boolean","default":false},
+   "disabled":{"type":"boolean | array","default":false},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "status":{"type":"string","default":"","values":["","error","warning"]}
+  },
+  "events":["update:modelValue","change","openChange","ok","focus","blur"],
+  "slots":["suffixIcon"],
+  "keyboard":[
+   {"keys":["ArrowDown"],"action":"in the field: open the panel and move into it, to the chosen day or the first enabled one"},
+   {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
+   {"keys":["Escape"],"action":"close the panel, drop the draft and return to the field"},
+   {
+    "keys":["Tab","Shift+Tab"],
+    "action":"in the field: close the panel and move on. In the panel: go to the next or previous stop (each column, OK); past the last or the first one the panel closes and the focus goes on from the field"
+   },
+   {"keys":["ArrowUp","ArrowDown"],"action":"in a column: move to the previous or next option","wraps":false},
+   {"keys":["ArrowLeft","ArrowRight"],"action":"move to the previous or next column"},
+   {"keys":["Enter","Space"],"action":"choose the focused option"}
+  ],
+  "aria":{"role":"combobox","item_role":"option","attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"time-picker","source":"packages/contracts/components/time-range-picker.md"}]
+}

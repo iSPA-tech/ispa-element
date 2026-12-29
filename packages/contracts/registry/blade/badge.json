@@ -1,0 +1,63 @@
+{
+ "schema":1,
+ "name":"badge",
+ "adapter":"blade",
+ "group":"Data display",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::badge>",
+ "source":{"tag":"x-ispa::badge","file":"packages/blade/resources/views/components/badge.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/badge.blade.php"],
+  "event_model":"dom",
+  "props":["dismiss","dismissible","dot","size","type","variant"],
+  "events":["dismiss"],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "dismiss":{"default":"false"},
+   "dismissible":{"default":"false"},
+   "dot":{"default":"false"},
+   "size":{"default":"'md'"},
+   "type":{"default":"null"},
+   "variant":{"default":"null"}
+  },
+  "events":{"dismiss":{"calls":["$dispatch('dismiss')"]}},
+  "slots":{"default":{}},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/badge/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/badge.md",
+  "published":"components/badge.md",
+  "status":"beta",
+  "sections":["Variants","Remove button","Sizes","Replacing 0.x"],
+  "summary":"Small pill label in a status colour, with an optional leading dot and an optional remove button.",
+  "props":{
+   "variant":{"type":"string","default":null,"values":["default","primary","secondary","success","warning","danger","info","none"],"deprecated_alias":"type"},
+   "size":{"type":"string","default":"md","values":["sm","md","lg"]},
+   "dot":{"type":"boolean","default":false},
+   "dismissible":{"type":"boolean","default":false,"deprecated_alias":"dismiss"}
+  },
+  "events":["click","dismiss"],
+  "slots":["default"],
+  "keyboard":[{"keys":["Tab"],"action":"move to the remove button"},{"keys":["Enter","Space"],"action":"remove"}],
+  "aria":{"attributes":["aria-label"]},
+  "adapter_notes":[
+   "In the component adapters (Vue, React) `click` is an event of the remove button only: a click on the label does not emit it, and a `click` listener on a badge without `dismissible` never fires, as in 0.x. A badge is a label, not a button. In Blade there are no component events: the button dispatches a bubbling `dismiss`, and a `click` listener on the tag is the browser's own, so it hears a click anywhere on the badge. Use `dismiss` for the button in every adapter."
+  ]
+ },
+ "deprecated":[{"prop":"type","replacement":"variant"},{"prop":"dismiss","replacement":"dismissible"}],
+ "dependencies":[]
+}

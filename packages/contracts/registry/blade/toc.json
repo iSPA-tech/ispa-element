@@ -1,0 +1,56 @@
+{
+ "schema":1,
+ "name":"toc",
+ "adapter":"blade",
+ "group":"Navigation",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::toc>",
+ "source":{"tag":"x-ispa::toc","file":"packages/blade/resources/views/components/toc.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/toc.blade.php","packages/alpine/src/toc.ts"],
+  "event_model":"dom",
+  "props":["items","layout","modelValue","sticky","title"],
+  "events":["ispa-toc-change"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{"items":{"default":"[]"},"layout":{"default":"'list'"},"modelValue":{"default":"null"},"sticky":{"default":"false"},"title":{"default":"''"}},
+  "events":{"ispa-toc-change":{"calls":["new CustomEvent('ispa-toc-change', { detail: { id }, bubbles: true })"]}},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/toc/basic.blade.php","apps/docs/src/blade/toc/chips.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/toc.md",
+  "published":"components/toc.md",
+  "status":"beta",
+  "sections":["Chips","Expressive"],
+  "summary":"A table of contents for a long page, real links to its headings with the one being read marked as you scroll.",
+  "props":{
+   "items":{"type":"array","default":[]},
+   "title":{"type":"string","default":""},
+   "modelValue":{"type":"string","default":null},
+   "layout":{"type":"string","default":"list","values":["list","chips"]},
+   "sticky":{"type":"boolean","default":false}
+  },
+  "events":["update:modelValue"],
+  "slots":[],
+  "keyboard":[{"keys":["Enter"],"action":"go to the heading"},{"keys":["Enter","Space"],"action":"open or close the list on a narrow screen"}],
+  "aria":{"role":"navigation","attributes":["aria-label","aria-current","aria-expanded","aria-controls"]},
+  "adapter_notes":[
+   "On screens under 1024px the list sits behind a button (`aria-expanded`, `aria-controls`), closed at first (its text is the name of the list in Vue, `ispa.toc.toggle` in Blade); from 1024px it is always shown. Making it stick to the side is the page's job: pass `class=\"sticky top-4\"`."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

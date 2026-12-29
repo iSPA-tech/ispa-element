@@ -1,142 +1,69 @@
 {
-  "schema": 1,
-  "name": "form",
-  "adapter": "html",
-  "status": "unverified",
-  "package": "@ispa-tech/element-html",
-  "import": "import '@ispa-tech/element-html'",
-  "use": "<ispa-form>",
-  "styles": null,
-  "source": {
-    "tag": "ispa-form",
-    "class": null,
-    "file": "packages/html/demo/form.html"
+ "schema":1,
+ "name":"form",
+ "adapter":"html",
+ "group":"Data entry",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":"import '@ispa-tech/element-html'",
+ "use":"<ispa-form>",
+ "styles":null,
+ "source":{"tag":"ispa-form","class":null,"file":"packages/html/demo/form.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/form.html","packages/html/src/form.ts"],
+  "event_model":"dom",
+  "props":[],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["props are the attributes <ispa-form> reads itself; contract names are not matched against the markup"]
+ },
+ "signatures":{
+  "doc":"`<ispa-form>` around a `<form>`: the browser checks the fields (`required`, `type`, `pattern`, `min` and so on), and the message stands under the field, in the `ispa-form-item__help` of its `ispa-form-item`, instead of in the browser's bubble. The browser gives the message in its language. A field can bring its own: `data-value-missing=\"Please enter your name\"` (the name of the check in `ValidityState`), or `data-message` for all of them. A hint that stands there comes back when the field is right.",
+  "exposed":{"refresh":"() => void"},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":{
+  "file":"packages/html/test/examples/form.html",
+  "code":"<ispa-form>\n  <form>\n    <label for=\"name\">Name</label>\n    <input type=\"text\" class=\"ispa-input__input\" id=\"name\" name=\"name\" required data-value-missing=\"Enter a name\">\n    <button type=\"submit\" class=\"ispa-button ispa-button--primary ispa-button--base\">Save</button>\n  </form>\n</ispa-form>\n"
+ },
+ "contract":{
+  "file":"packages/contracts/components/form.md",
+  "published":"components/form.md",
+  "status":"beta",
+  "sections":["Methods","Submit","Error summary","Rules"],
+  "summary":"A form that validates its i-form-item fields against rules, with horizontal, vertical and inline layouts and validation methods.",
+  "props":{
+   "model":{"type":"object"},
+   "rules":{"type":"object"},
+   "layout":{"type":"string","default":"horizontal","values":["horizontal","vertical","inline"]},
+   "labelCol":{"type":"object"},
+   "wrapperCol":{"type":"object"},
+   "labelAlign":{"type":"string","default":"right","values":["right","left"]},
+   "colon":{"type":"boolean","default":true},
+   "labelSpacing":{"type":"string","default":"default","values":["default","tight","none"]},
+   "disabled":{"type":"boolean","default":false},
+   "validateTrigger":{"type":"string | array"},
+   "name":{"type":"string"},
+   "errorSummary":{"type":"boolean","default":false}
   },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/html/demo/form.html",
-      "packages/html/src/form.ts"
-    ],
-    "event_model": "dom",
-    "props": [],
-    "events": [],
-    "slots": [],
-    "inherited": [],
-    "bindable": [],
-    "missing": {
-      "props": [],
-      "events": [],
-      "slots": []
-    },
-    "unverified": true,
-    "notes": [
-      "props are the attributes <ispa-form> reads itself; contract names are not matched against the markup"
-    ]
-  },
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/html/test/examples/form.html",
-    "code": "<ispa-form>\n  <form>\n    <label for=\"name\">Name</label>\n    <input type=\"text\" class=\"ispa-input__input\" id=\"name\" name=\"name\" required data-value-missing=\"Enter a name\">\n    <button type=\"submit\" class=\"ispa-button ispa-button--primary ispa-button--base\">Save</button>\n  </form>\n</ispa-form>\n"
-  },
-  "contract": {
-    "file": "packages/contracts/components/form.md",
-    "summary": "A form that validates its i-form-item fields against rules, with horizontal, vertical and inline layouts and validation methods.",
-    "props": {
-      "model": {
-        "type": "object"
-      },
-      "rules": {
-        "type": "object"
-      },
-      "layout": {
-        "type": "string",
-        "default": "horizontal",
-        "values": [
-          "horizontal",
-          "vertical",
-          "inline"
-        ]
-      },
-      "labelCol": {
-        "type": "object"
-      },
-      "wrapperCol": {
-        "type": "object"
-      },
-      "labelAlign": {
-        "type": "string",
-        "default": "right",
-        "values": [
-          "right",
-          "left"
-        ]
-      },
-      "colon": {
-        "type": "boolean",
-        "default": true
-      },
-      "labelSpacing": {
-        "type": "string",
-        "default": "default",
-        "values": [
-          "default",
-          "tight",
-          "none"
-        ]
-      },
-      "disabled": {
-        "type": "boolean",
-        "default": false
-      },
-      "validateTrigger": {
-        "type": "string | array"
-      },
-      "name": {
-        "type": "string"
-      },
-      "errorSummary": {
-        "type": "boolean",
-        "default": false
-      }
-    },
-    "events": [
-      "submit",
-      "finish",
-      "finishFailed"
-    ],
-    "slots": [
-      "default"
-    ],
-    "keyboard": [
-      {
-        "keys": [
-          "Enter"
-        ],
-        "action": "in a text field, submits the form (native form submit)"
-      },
-      {
-        "keys": [
-          "Enter"
-        ],
-        "action": "a failed submit moves the focus to the first field in error, or to the error summary heading when errorSummary is on"
-      },
-      {
-        "keys": [
-          "Enter"
-        ],
-        "action": "a link of the error summary moves the focus to its field, after opening the section or tab that holds it"
-      }
-    ],
-    "adapter_notes": []
-  },
-  "deprecated": [],
-  "dependencies": [
-    {
-      "adapter": null,
-      "needs": "form-item",
-      "source": "packages/contracts/components/form.md"
-    }
-  ]
+  "events":["submit","finish","finishFailed"],
+  "slots":["default"],
+  "keyboard":[
+   {"keys":["Enter"],"action":"in a text field, submits the form (native form submit)"},
+   {"keys":["Enter"],"action":"a failed submit moves the focus to the first field in error, or to the error summary heading when errorSummary is on"},
+   {"keys":["Enter"],"action":"a link of the error summary moves the focus to its field, after opening the section or tab that holds it"}
+  ],
+  "aria":{"role":"form","attributes":["aria-invalid","aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"form-item","source":"packages/contracts/components/form.md"}],
+ "used_by":["form-item"]
 }

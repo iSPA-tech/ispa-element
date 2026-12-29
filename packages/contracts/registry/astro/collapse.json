@@ -1,0 +1,67 @@
+{
+ "schema":1,
+ "name":"collapse",
+ "adapter":"astro",
+ "group":"Layout",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "import":"import { ICollapse } from '@ispa-tech/element-astro'",
+ "use":"<ICollapse>",
+ "source":{"export":"ICollapse","file":"packages/astro/src/components/i-collapse.astro"},
+ "api":{
+  "available":true,
+  "sources":["packages/astro/src/components/i-collapse.astro"],
+  "event_model":"dom",
+  "props":["accordion","bordered","class","ghost","items","open","size"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue"],"events":[],"slots":["default"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "accordion":{"type":"boolean | string","doc":"One panel open at most. A string is the name that the panels share."},
+   "bordered":{"type":"boolean","default":"true","doc":"True when left out."},
+   "class":{"type":"string | undefined | null"},
+   "ghost":{"type":"boolean"},
+   "items":{"type":"ICollapseItem[]","required":true},
+   "open":{"type":"string[]","default":"[]","doc":"The keys of the panels that are open at first."},
+   "size":{"type":"string","doc":"`xs`, `base` or `lg`."}
+  },
+  "types":{
+   "ICollapseItem":"{ /** The slot of this name is the content. The slots `<key>-header` and `<key>-extra` take markup. */ key: string; header?: string; /** At the end of the header. */ extra?: string; content?: string; }"
+  },
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/collapse.md",
+  "published":"components/collapse.md",
+  "status":"beta",
+  "sections":["Value","Looks","Size","Keyboard","Showing a field","Expressive"],
+  "summary":"Stack of panels whose headers open and close their content.",
+  "props":{
+   "modelValue":{"type":"string | number | array"},
+   "accordion":{"type":"boolean","default":false},
+   "bordered":{"type":"boolean","default":true},
+   "ghost":{"type":"boolean","default":false},
+   "size":{"type":"string","default":"base","values":["xs","base","lg"]}
+  },
+  "events":["update:modelValue","change"],
+  "slots":["default"],
+  "keyboard":[
+   {"keys":["Enter","Space"],"action":"open or close the panel of the focused header"},
+   {"keys":["Tab"],"action":"move between the headers, and into any content that is open"}
+  ],
+  "aria":{"role":"button","item_role":"region","attributes":["aria-expanded","aria-controls","aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"collapse-panel","source":"packages/contracts/components/collapse.md"}]
+}

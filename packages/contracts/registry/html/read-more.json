@@ -1,0 +1,49 @@
+{
+ "schema":1,
+ "name":"read-more",
+ "adapter":"html",
+ "group":"Data display",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":"import '@ispa-tech/element-html'",
+ "use":"<ispa-read-more>",
+ "styles":"@ispa-tech/element-css/read-more.css",
+ "source":{"tag":"ispa-read-more","class":"ispa-read-more","file":"packages/html/demo/read-more.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/read-more.html","packages/html/src/read-more.ts"],
+  "event_model":"dom",
+  "props":["less-label"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["props are the attributes <ispa-read-more> reads itself; contract names are not matched against the markup"]
+ },
+ "signatures":{
+  "doc":"`<ispa-read-more class=\"ispa-read-more\">` around a body that shows a few lines and its `hidden` button. The button appears when the text is longer than that, and shows the rest. `less-label` is what the button says while all of it shows.",
+  "exposed":{"refresh":"() => void"},
+  "not_read":["props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/html/read-more/basic.html"],
+ "contract":{
+  "file":"packages/contracts/components/read-more.md",
+  "published":"components/read-more.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"A block of text cut to a number of lines, with a button that shows the rest and takes it back.",
+  "props":{"lines":{"type":"number","default":3},"moreLabel":{"type":"string","default":""},"lessLabel":{"type":"string","default":""}},
+  "events":[],
+  "slots":["default"],
+  "keyboard":[{"keys":["Enter","Space"],"action":"show the rest of the text or take it back"}],
+  "aria":{"attributes":["aria-expanded","aria-controls"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

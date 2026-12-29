@@ -1,0 +1,74 @@
+{
+ "schema":1,
+ "name":"copy-button",
+ "adapter":"astro",
+ "group":"General",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "import":"import { ICopyButton } from '@ispa-tech/element-astro'",
+ "use":"<ICopyButton>",
+ "source":{"export":"ICopyButton","file":"packages/astro/src/components/i-copy-button.astro"},
+ "api":{
+  "available":true,
+  "sources":["packages/astro/src/components/i-copy-button.astro"],
+  "event_model":"dom",
+  "props":["copiedLabel","disabled","failedLabel","iconOnly","label","size","target","timeout","value","variant"],
+  "events":["ispa:copy","ispa:copy-failed"],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "copiedLabel":{"type":"string","default":"own('copied')"},
+   "disabled":{"type":"boolean"},
+   "failedLabel":{"type":"string","default":"own('failed')"},
+   "iconOnly":{"type":"boolean","doc":"The label is read out but not shown."},
+   "label":{"type":"string","default":"own('copy')","doc":"Visible label and accessible name."},
+   "size":{"type":"string","doc":"`xs`, `sm`, `base`, `md` or `lg`."},
+   "target":{"type":"string","doc":"CSS selector of an element whose text is copied when there is no `value`."},
+   "timeout":{"type":"number","doc":"Milliseconds the copied state stays."},
+   "value":{"type":"string","doc":"The text to copy."},
+   "variant":{"type":"string","doc":"`default`, `primary`, `ghost`, `text` or `link`."}
+  },
+  "events":{
+   "ispa:copy":{"calls":["new CustomEvent('ispa:copy', { bubbles: true, detail: text })"]},
+   "ispa:copy-failed":{"calls":["new CustomEvent('ispa:copy-failed', { bubbles: true })"]}
+  },
+  "slots":{"default":{}},
+  "uses":{"imports":["@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/copy-button.md",
+  "published":"components/copy-button.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A button that copies a value or the text of another element to the clipboard, then says so for a moment with a check mark and a spoken confirmation.",
+  "props":{
+   "value":{"type":"string","default":""},
+   "target":{"type":"string","default":""},
+   "variant":{"type":"string","default":"default","values":["default","primary","ghost"]},
+   "size":{"type":"string","default":"sm","values":["xs","sm","base","md","lg"]},
+   "label":{"type":"string","default":""},
+   "copiedLabel":{"type":"string","default":""},
+   "failedLabel":{"type":"string","default":""},
+   "timeout":{"type":"number","default":2000},
+   "disabled":{"type":"boolean","default":false}
+  },
+  "events":["copy","error"],
+  "slots":["default"],
+  "keyboard":[{"keys":["Enter","Space"],"action":"copy"}],
+  "aria":{"attributes":["aria-live"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"button, icon","source":"packages/contracts/components/copy-button.md"}],
+ "used_by":["code-block","share-button"]
+}

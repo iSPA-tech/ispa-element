@@ -1,0 +1,59 @@
+{
+ "schema":1,
+ "name":"radio-group",
+ "adapter":"html",
+ "group":"Data entry",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":null,
+ "use":"class=\"ispa-radio-group\"",
+ "styles":null,
+ "source":{"tag":null,"class":"ispa-radio-group","file":"packages/html/demo/radio.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/radio.html"],
+  "event_model":"dom",
+  "props":[],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
+ },
+ "signatures":{"not_read":[]},
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/html/radio-group/card.html","apps/docs/src/html/radio-group/row.html"],
+ "contract":{
+  "file":"packages/contracts/components/radio-group.md",
+  "published":"components/radio-group.md",
+  "status":"beta",
+  "sections":["Keyboard"],
+  "summary":"Set of radios or joined button segments that holds the one chosen value.",
+  "props":{
+   "modelValue":{"type":"string | number | boolean","default":null},
+   "options":{"type":"array","default":[]},
+   "disabled":{"type":"boolean","default":false},
+   "name":{"type":"string","default":""},
+   "optionType":{"type":"string","default":"default","values":["default","button","card"]},
+   "buttonStyle":{"type":"string","default":"outline","values":["outline","solid"]},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "cols":{"type":"number","default":1}
+  },
+  "events":["update:modelValue","change"],
+  "slots":["default"],
+  "keyboard":[
+   {"keys":["ArrowDown","ArrowRight"],"action":"go to the next enabled radio and choose it","wraps":true},
+   {"keys":["ArrowUp","ArrowLeft"],"action":"go to the previous enabled radio and choose it","wraps":true},
+   {"keys":["Tab"],"action":"enter and leave the group: it is one tab stop"},
+   {"keys":["Space"],"action":"choose the focused radio"}
+  ],
+  "aria":{"role":"radiogroup","item_role":"radio","attributes":["aria-label","aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"radio, radio-button","source":"packages/contracts/components/radio-group.md"}]
+}

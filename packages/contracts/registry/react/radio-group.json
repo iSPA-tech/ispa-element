@@ -1,0 +1,86 @@
+{
+ "schema":1,
+ "name":"radio-group",
+ "adapter":"react",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "import":"import { IRadioGroup } from '@ispa-tech/element-react'",
+ "use":"<IRadioGroup>",
+ "source":{"export":"IRadioGroup","file":"packages/react/src/components/i-radio.tsx"},
+ "api":{
+  "available":true,
+  "sources":["packages/react/src/components/i-radio.tsx"],
+  "event_model":"callback",
+  "props":["className","cols","defaultValue","disabled","layout","look","name","options","style","value"],
+  "events":["onChange"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue","optionType","buttonStyle","size"],"events":["update:modelValue"],"slots":["default"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "className":{"type":"string"},
+   "cols":{"type":"number","default":"1","doc":"Cards: columns from 640px up."},
+   "defaultValue":{"type":"V"},
+   "disabled":{"type":"boolean"},
+   "layout":{"type":"'row' | 'column'","default":"'row'"},
+   "look":{"type":"'default' | 'card'"},
+   "name":{"type":"string","doc":"The name the radios share. One is made up when the page gives none."},
+   "options":{"type":"Array<IRadioOption<V>>","required":true},
+   "style":{"type":"CSSProperties"},
+   "value":{"type":"V | null"}
+  },
+  "events":{"onChange":{"type":"(value: V) => void"}},
+  "exposed":{"ref":"Ref<HTMLInputElement>"},
+  "models":[{"prop":"value","uncontrolled":"defaultValue"}],
+  "types":{
+   "IRadioOption<V>":"{ value: V; label?: ReactNode; disabled?: boolean; /** Cards only: a second line, and a text at the end. */ description?: ReactNode; extra?: ReactNode; }"
+  },
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/react/radio-group/card.tsx","apps/docs/src/react/radio-group/options.tsx"],
+ "contract":{
+  "file":"packages/contracts/components/radio-group.md",
+  "published":"components/radio-group.md",
+  "status":"beta",
+  "sections":["Keyboard"],
+  "summary":"Set of radios or joined button segments that holds the one chosen value.",
+  "props":{
+   "modelValue":{"type":"string | number | boolean","default":null},
+   "options":{"type":"array","default":[]},
+   "disabled":{"type":"boolean","default":false},
+   "name":{"type":"string","default":""},
+   "optionType":{"type":"string","default":"default","values":["default","button","card"]},
+   "buttonStyle":{"type":"string","default":"outline","values":["outline","solid"]},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "cols":{"type":"number","default":1}
+  },
+  "events":["update:modelValue","change"],
+  "slots":["default"],
+  "keyboard":[
+   {"keys":["ArrowDown","ArrowRight"],"action":"go to the next enabled radio and choose it","wraps":true},
+   {"keys":["ArrowUp","ArrowLeft"],"action":"go to the previous enabled radio and choose it","wraps":true},
+   {"keys":["Tab"],"action":"enter and leave the group: it is one tab stop"},
+   {"keys":["Space"],"action":"choose the focused radio"}
+  ],
+  "aria":{"role":"radiogroup","item_role":"radio","attributes":["aria-label","aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {"adapter":null,"needs":"radio, radio-button","source":"packages/contracts/components/radio-group.md"},
+  {
+   "adapter":"react",
+   "needs":"from @ispa-tech/element-css: radio.css, radio-group.css for the group, radio-card.css for cards, and once per page tokens.css",
+   "source":"packages/react/src/components/i-radio.tsx"
+  }
+ ]
+}

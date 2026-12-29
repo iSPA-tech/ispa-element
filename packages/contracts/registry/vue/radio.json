@@ -1,0 +1,57 @@
+{
+ "schema":1,
+ "name":"radio",
+ "adapter":"vue",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "import":"import { IRadio } from '@ispa-tech/element-vue'",
+ "use":"<IRadio>",
+ "source":{"export":"IRadio","file":"packages/vue/src/components/i-radio.vue"},
+ "api":{
+  "available":true,
+  "sources":["packages/vue/src/components/i-radio.vue"],
+  "event_model":"emit",
+  "props":["checked","disabled","value"],
+  "events":["change"],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "checked":{"type":"boolean","default":"false","doc":"Outside a group: whether the radio is chosen."},
+   "disabled":{"type":"boolean","default":"false"},
+   "value":{"type":"ChoiceValue | null","default":"null","doc":"The value the group takes when this radio is chosen."}
+  },
+  "events":{"change":{"calls":["(event: Event)"]}},
+  "slots":{"default":{}},
+  "exposed":{"blur":"() => void | undefined","focus":"() => void | undefined","input":"Ref<HTMLInputElement | null, HTMLInputElement | null>"},
+  "types":{"ChoiceValue":"string | number | boolean"},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IRadio","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/radio.md",
+  "published":"components/radio.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"One choice of a radio group, drawn as a dot with a label.",
+  "props":{"value":{"type":"string | number | boolean","default":null},"disabled":{"type":"boolean","default":false},"checked":{"type":"boolean","default":false}},
+  "events":["change"],
+  "slots":["default"],
+  "keyboard":[{"keys":["Space"],"action":"choose the focused radio"}],
+  "aria":{"attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["radio-group","table"]
+}

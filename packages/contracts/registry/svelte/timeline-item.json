@@ -1,0 +1,55 @@
+{
+ "schema":1,
+ "name":"timeline-item",
+ "adapter":"svelte",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "import":"import { ITimelineItem } from '@ispa-tech/element-svelte'",
+ "use":"<ITimelineItem>",
+ "source":{"export":"ITimelineItem","file":"packages/svelte/src/components/i-timeline-item.svelte"},
+ "api":{
+  "available":true,
+  "sources":["packages/svelte/src/components/i-timeline-item.svelte"],
+  "event_model":"callback",
+  "props":["children","class","color"],
+  "events":[],
+  "slots":["children"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["label","icon"],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "class":{"type":"ClassValue | undefined | null"},
+   "color":{
+    "type":"string",
+    "doc":"`blue`, `green`, `red`, `gray`, `processing`, `success`, `warning`, `error`, or a hex or rgb colour; anything else renders as `blue`. Not used with `progress`."
+   }
+  },
+  "slots":{"children":{"type":"import('svelte').Snippet"}},
+  "uses":{"components":["timeline"],"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/timeline-item.md",
+  "published":"components/timeline-item.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"One event of a timeline, with its dot in a state or palette colour and its content beside the dot.",
+  "props":{"color":{"type":"string","default":"blue"},"label":{"type":"string","default":""},"icon":{"type":"string","default":""}},
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"role":"listitem","attributes":[]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"icon","source":"packages/contracts/components/timeline-item.md"}],
+ "used_by":["timeline"]
+}

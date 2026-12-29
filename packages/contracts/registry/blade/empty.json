@@ -1,0 +1,57 @@
+{
+ "schema":1,
+ "name":"empty",
+ "adapter":"blade",
+ "group":"Data display",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::empty>",
+ "source":{"tag":"x-ispa::empty","file":"packages/blade/resources/views/components/empty.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/empty.blade.php"],
+  "event_model":"dom",
+  "props":["description","icon","simple","title"],
+  "events":[],
+  "slots":["action"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{"description":{"default":"''"},"icon":{"default":"'inbox-outline'"},"simple":{"default":"false"},"title":{"default":"''"}},
+  "slots":{"action":{}},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/empty/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/empty.md",
+  "published":"components/empty.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Placeholder for a list or panel with nothing in it, with an icon, a title, a short explanation and one action.",
+  "props":{
+   "icon":{"type":"string","default":"inbox-outline"},
+   "title":{"type":"string","default":""},
+   "description":{"type":"string","default":""},
+   "simple":{"type":"boolean","default":false}
+  },
+  "events":[],
+  "slots":["action"],
+  "keyboard":[],
+  "aria":{"attributes":[]},
+  "adapter_notes":[
+   "`icon`: a name from the icon registry. The default, `inbox-outline`, is drawn without registration in Vue, React, Svelte and Astro, and an application that registers an icon under that name gets its own. Blade reads it from `config('ispa-element.icons')`, which ships with it.",
+   "Under `data-motion=\"expressive\"` the empty state fades and scales in (`animate-pop-in`, 240ms). Blade twin the same."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"icon","source":"packages/contracts/components/empty.md"}],
+ "used_by":["table"]
+}

@@ -1,0 +1,34 @@
+{
+ "schema":1,
+ "name":"back-to-top",
+ "adapter":"html",
+ "group":"Navigation",
+ "status":"missing",
+ "package":"@ispa-tech/element-html",
+ "import":null,
+ "use":null,
+ "reason":"no sample in packages/html/demo",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/back-to-top.md",
+  "published":"components/back-to-top.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"A round button that appears after the visitor has scrolled down and takes them back to the top of the page, with an optional ring showing how far they have read.",
+  "props":{
+   "threshold":{"type":"number","default":400},
+   "progress":{"type":"boolean","default":false},
+   "position":{"type":"string","default":"end","values":["end","start"]},
+   "label":{"type":"string","default":""}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[{"keys":["Enter","Space"],"action":"scroll to the top and move focus into the page"}],
+  "aria":{"attributes":["aria-label","aria-hidden"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

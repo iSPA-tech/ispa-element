@@ -1,0 +1,135 @@
+{
+ "schema":1,
+ "name":"date-picker",
+ "adapter":"react",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "import":"import { IDatePicker } from '@ispa-tech/element-react'",
+ "use":"<IDatePicker>",
+ "source":{"export":"IDatePicker","file":"packages/react/src/components/i-date-picker.tsx"},
+ "api":{
+  "available":true,
+  "sources":["packages/react/src/components/i-date-picker.tsx"],
+  "event_model":"callback",
+  "props":[
+   "allowClear",
+   "className",
+   "disabled",
+   "disabledDate",
+   "format",
+   "locale",
+   "picker",
+   "placeholder",
+   "presets",
+   "readOnly",
+   "showTime",
+   "size",
+   "status",
+   "style",
+   "value",
+   "weekStart"
+  ],
+  "events":["onBlur","onChange","onClick","onFocus","onKeyDown","onOk","onOpenChange"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue","valueFormat"],"events":["update:modelValue"],"slots":["suffixIcon"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"`className` and `style` go to the root; every other attribute goes to the input.",
+  "props":{
+   "allowClear":{"type":"boolean","default":"true"},
+   "className":{"type":"string"},
+   "disabled":{"type":"boolean","default":"false"},
+   "disabledDate":{"type":"(date: Date) => boolean"},
+   "format":{"type":"string"},
+   "locale":{"type":"string","default":"'en-US'"},
+   "picker":{"type":"Picker","default":"'date'"},
+   "placeholder":{"type":"string"},
+   "presets":{"type":"Array<{ label: string; value: Date; }>","default":"[]"},
+   "readOnly":{"type":"boolean","default":"false","doc":"The value shows and takes the focus, but cannot be changed: the panel does not open."},
+   "showTime":{"type":"boolean | IDatePickerTime","default":"false"},
+   "size":{"type":"string"},
+   "status":{"type":"string","doc":"`error` or `warning`."},
+   "style":{"type":"CSSProperties"},
+   "value":{"type":"Date | null"},
+   "weekStart":{"type":"number","doc":"0 Sunday to 6 Saturday; the default comes from the locale."}
+  },
+  "events":{
+   "onBlur":{"type":"(event: FocusEvent<HTMLInputElement>) => void"},
+   "onChange":{"type":"(value: Date | null, text: string) => void","doc":"`text` is the value as the field shows it."},
+   "onClick":{"type":"MouseEventHandler<HTMLInputElement>"},
+   "onFocus":{"type":"(event: FocusEvent<HTMLInputElement>) => void"},
+   "onKeyDown":{"type":"KeyboardEventHandler<HTMLInputElement>"},
+   "onOk":{"type":"(value: Date) => void","doc":"A value with a time was confirmed."},
+   "onOpenChange":{"type":"(open: boolean) => void"}
+  },
+  "exposed":{"ref":"Ref<HTMLInputElement>"},
+  "types":{
+   "IDatePickerTime":"{ format?: string; use12Hours?: boolean; hourStep?: number; minuteStep?: number; secondStep?: number; }",
+   "Picker":"'date' | 'week' | 'month' | 'quarter' | 'year'"
+  },
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/react/date-picker/basic.tsx"],
+ "contract":{
+  "file":"packages/contracts/components/date-picker.md",
+  "published":"components/date-picker.md",
+  "status":"beta",
+  "sections":["Value","Draft, commit and cancel","Panel","Focus in the panel","Blade","Panel width","Flutter","Expressive"],
+  "summary":"Field that chooses a day, week, month, quarter or year from a calendar, with typing, presets and an optional time.",
+  "props":{
+   "modelValue":{"type":"string | number | object","default":null},
+   "valueFormat":{"type":"string","default":""},
+   "format":{"type":"string","default":""},
+   "picker":{"type":"string","default":"date","values":["date","week","month","quarter","year"]},
+   "disabledDate":{"type":"function","default":null},
+   "showTime":{"type":"boolean | object","default":false},
+   "allowClear":{"type":"boolean","default":true},
+   "placeholder":{"type":"string","default":""},
+   "presets":{"type":"array","default":[]},
+   "disabled":{"type":"boolean","default":false},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "status":{"type":"string","default":"","values":["","error","warning"]}
+  },
+  "events":["update:modelValue","change","openChange","ok","focus","blur"],
+  "slots":["suffixIcon"],
+  "keyboard":[
+   {"keys":["ArrowDown"],"action":"in the field: open the panel and move into it, to the chosen day or the first enabled one"},
+   {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
+   {"keys":["Escape"],"action":"close the panel, drop the draft and return to the field"},
+   {
+    "keys":["Tab","Shift+Tab"],
+    "action":"in the field: close the panel and move on. In the panel: go to the next or previous stop (the presets, the header buttons, the grid, each time column, the footer buttons); past the last or the first one the panel closes and the focus goes on from the field"
+   },
+   {"keys":["ArrowLeft","ArrowRight"],"action":"move one day"},
+   {"keys":["ArrowUp","ArrowDown"],"action":"move one week"},
+   {"keys":["PageUp","PageDown"],"action":"move one month, one year with Shift"},
+   {"keys":["Home","End"],"action":"go to the start and the end of the week"},
+   {"keys":["Enter","Space"],"action":"choose the focused day; a disabled day cannot be chosen; on a button of the panel: press it"},
+   {"keys":["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"],"action":"month, quarter and year grids: move one cell, three with up and down"}
+  ],
+  "aria":{
+   "role":"combobox",
+   "item_role":"gridcell",
+   "attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected","aria-disabled","aria-current","aria-labelledby","aria-live"]
+  },
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"from @ispa-tech/element-css: picker.css, picker-panel.css, picker-calendar.css, picker-cell.css, date-picker.css,",
+   "source":"packages/react/src/components/i-date-picker.tsx"
+  }
+ ],
+ "used_by":["range-picker"]
+}

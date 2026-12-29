@@ -1,0 +1,81 @@
+{
+ "schema":1,
+ "name":"popconfirm",
+ "adapter":"svelte",
+ "group":"Feedback",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "import":"import { IPopconfirm } from '@ispa-tech/element-svelte'",
+ "use":"<IPopconfirm>",
+ "source":{"export":"IPopconfirm","file":"packages/svelte/src/components/i-popconfirm.svelte"},
+ "api":{
+  "available":true,
+  "sources":["packages/svelte/src/components/i-popconfirm.svelte"],
+  "event_model":"callback",
+  "props":["cancelText","children","danger","description","disabled","okText","placement","title"],
+  "events":["oncancel","onconfirm"],
+  "slots":["children"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["okType","okButtonProps","open"],"events":["openChange","update:open"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "cancelText":{"type":"string"},
+   "danger":{"type":"boolean","doc":"The action of OK destroys something: red."},
+   "description":{"type":"string","doc":"One more line under the question."},
+   "disabled":{"type":"boolean","doc":"A press on the trigger asks nothing."},
+   "okText":{"type":"string"},
+   "placement":{"type":"Placement"},
+   "title":{"type":"string","doc":"The question."}
+  },
+  "events":{
+   "oncancel":{"type":"() => void"},
+   "onconfirm":{"type":"() => unknown","doc":"OK was pressed. A promise keeps OK busy; when it fails, or the handler returns false, the press goes no further."}
+  },
+  "slots":{"children":{"type":"import('svelte').Snippet"}},
+  "types":{"Placement":"FloatingPlacement | 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight' | 'leftTop' | 'leftBottom' | 'rightTop' | 'rightBottom'"},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/svelte/popconfirm/basic.svelte"],
+ "contract":{
+  "file":"packages/contracts/components/popconfirm.md",
+  "published":"components/popconfirm.md",
+  "status":"beta",
+  "sections":["Behavior","Expressive"],
+  "summary":"Small confirmation that opens beside the element that was clicked, with OK and Cancel.",
+  "props":{
+   "title":{"type":"string","default":""},
+   "description":{"type":"string","default":""},
+   "okText":{"type":"string","default":""},
+   "cancelText":{"type":"string","default":""},
+   "okType":{"type":"string","default":"primary","values":["primary","danger","default"]},
+   "okButtonProps":{"type":"object"},
+   "disabled":{"type":"boolean","default":false},
+   "placement":{
+    "type":"string",
+    "default":"top",
+    "values":["top","topLeft","topRight","bottom","bottomLeft","bottomRight","left","leftTop","leftBottom","right","rightTop","rightBottom"]
+   },
+   "open":{"type":"boolean"}
+  },
+  "events":["confirm","cancel","openChange","update:open"],
+  "slots":["default","title","description"],
+  "keyboard":[
+   {"keys":["Enter","Space"],"action":"on the trigger, open the confirmation"},
+   {"keys":["Enter"],"action":"press the focused button; the focus starts on OK, or on Cancel when the action is destructive"},
+   {"keys":["Escape"],"action":"close and return the focus to the trigger"},
+   {"keys":["Tab"],"action":"move between Cancel and OK; the focus stays inside"}
+  ],
+  "aria":{"role":"dialog","attributes":["aria-labelledby","aria-describedby","aria-haspopup","aria-expanded"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"button","source":"packages/contracts/components/popconfirm.md"}]
+}

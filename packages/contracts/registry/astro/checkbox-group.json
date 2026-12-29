@@ -1,0 +1,62 @@
+{
+ "schema":1,
+ "name":"checkbox-group",
+ "adapter":"astro",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "import":"import { ICheckboxGroup } from '@ispa-tech/element-astro'",
+ "use":"<ICheckboxGroup>",
+ "source":{"export":"ICheckboxGroup","file":"packages/astro/src/components/i-checkbox-group.astro"},
+ "api":{
+  "available":true,
+  "sources":["packages/astro/src/components/i-checkbox-group.astro"],
+  "event_model":"dom",
+  "props":["class","disabled","name","options","value"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue","look","max"],"events":[],"slots":["default"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"Every other attribute goes to the group.",
+  "props":{
+   "class":{"type":"string | undefined | null"},
+   "disabled":{"type":"boolean"},
+   "name":{"type":"string"},
+   "options":{"type":"ICheckboxOption[]","required":true},
+   "value":{"type":"Array<string | number>","default":"[]","doc":"The chosen values."}
+  },
+  "types":{"ICheckboxOption":"{ value: string | number; label?: string; disabled?: boolean; }"},
+  "uses":{"components":["checkbox"],"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/checkbox-group.md",
+  "published":"components/checkbox-group.md",
+  "status":"beta",
+  "sections":["Old input in Blade"],
+  "summary":"Set of checkboxes that holds the list of chosen values.",
+  "props":{
+   "modelValue":{"type":"array","default":[]},
+   "options":{"type":"array","default":[]},
+   "disabled":{"type":"boolean","default":false},
+   "name":{"type":"string","default":""},
+   "look":{"type":"string","default":"default","values":["default","chip"]},
+   "max":{"type":"number","default":0}
+  },
+  "events":["update:modelValue","change"],
+  "slots":["default"],
+  "keyboard":[{"keys":["Tab"],"action":"move from box to box"},{"keys":["Space"],"action":"toggle the focused box"}],
+  "aria":{"role":"group","attributes":["aria-label","aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"checkbox","source":"packages/contracts/components/checkbox-group.md"}]
+}

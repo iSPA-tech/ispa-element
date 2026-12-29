@@ -1,0 +1,79 @@
+{
+ "schema":1,
+ "name":"alert",
+ "adapter":"react",
+ "group":"Feedback",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "import":"import { IAlert } from '@ispa-tech/element-react'",
+ "use":"<IAlert>",
+ "source":{"export":"IAlert","file":"packages/react/src/components/i-alert.tsx"},
+ "api":{
+  "available":true,
+  "sources":["packages/react/src/components/i-alert.tsx"],
+  "event_model":"callback",
+  "props":["accent","action","children","className","dismissible","open","showIcon","title","variant"],
+  "events":["onDismiss"],
+  "slots":["action","children","title"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue","message","description"],"events":["update:modelValue","close"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "accent":{"type":"boolean","doc":"Left border in the colour of the variant."},
+   "className":{"type":"string"},
+   "dismissible":{"type":"boolean","doc":"End with a button that takes the alert away."},
+   "open":{"type":"boolean","doc":"Shown or not. Left out, the alert hides by itself when it is dismissed."},
+   "showIcon":{"type":"boolean","default":"true","doc":"False leaves the icon out."},
+   "variant":{
+    "type":"string",
+    "doc":"`default`, `info`, `success`, `warning`, `danger` (`error` is the same), or `none` for a class of your own; anything else renders as `default`."
+   }
+  },
+  "events":{"onDismiss":{"type":"(event: MouseEvent<HTMLButtonElement>) => void"}},
+  "slots":{
+   "action":{"type":"ReactNode","doc":"Content at the end, such as a button."},
+   "children":{"type":"ReactNode"},
+   "title":{"type":"ReactNode","doc":"A heading. It makes the box and the icon larger."}
+  },
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/react/alert/basic.tsx"],
+ "contract":{
+  "file":"packages/contracts/components/alert.md",
+  "published":"components/alert.md",
+  "status":"beta",
+  "sections":["Variants","Role","Visibility","Content","Spacing","Replacing 0.x"],
+  "summary":"Inline message in a status colour, with an icon, an optional title and an optional dismiss button.",
+  "props":{
+   "modelValue":{"type":"boolean","default":true},
+   "variant":{"type":"string","default":"default","values":["default","info","success","warning","danger","error","none"],"deprecated_alias":"type"},
+   "title":{"type":"string","default":""},
+   "dismissible":{"type":"boolean","default":false,"deprecated_alias":"dismiss"},
+   "accent":{"type":"boolean","default":false},
+   "message":{"type":"string","default":""},
+   "description":{"type":"string","default":""},
+   "showIcon":{"type":"boolean","default":true}
+  },
+  "events":["update:modelValue","close"],
+  "slots":["default","title","action"],
+  "keyboard":[{"keys":["Tab"],"action":"move to the dismiss button"},{"keys":["Enter","Space"],"action":"dismiss the alert"}],
+  "aria":{"role":"alert","attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[{"prop":"type","replacement":"variant"},{"prop":"dismiss","replacement":"dismissible"}],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/alert.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-alert.tsx"
+  }
+ ]
+}

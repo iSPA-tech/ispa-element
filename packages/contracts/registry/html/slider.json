@@ -1,0 +1,60 @@
+{
+ "schema":1,
+ "name":"slider",
+ "adapter":"html",
+ "group":"Data entry",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":"import '@ispa-tech/element-html'",
+ "use":"<ispa-slider>",
+ "styles":"@ispa-tech/element-css/slider.css",
+ "source":{"tag":"ispa-slider","class":null,"file":"packages/html/demo/slider.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/slider.html","packages/html/src/slider.ts"],
+  "event_model":"dom",
+  "props":[],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["props are the attributes <ispa-slider> reads itself; contract names are not matched against the markup"]
+ },
+ "signatures":{
+  "doc":"`<ispa-slider>` around an `<input type=\"range\">`: draws the rail, the handle and the value bubble under it. The native range keeps the pointer, the keys and the value. After the page sets the value by a script, call `refresh()`.",
+  "exposed":{"refresh":"() => void"},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/html/slider/basic.html"],
+ "contract":{
+  "file":"packages/contracts/components/slider.md",
+  "published":"components/slider.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Handle on a rail that chooses a number between a minimum and a maximum, by pointer or keyboard.",
+  "props":{
+   "modelValue":{"type":"number","default":0},
+   "min":{"type":"number","default":0},
+   "max":{"type":"number","default":100},
+   "step":{"type":"number","default":1},
+   "disabled":{"type":"boolean","default":false}
+  },
+  "events":["update:modelValue","change","afterChange"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["ArrowRight","ArrowUp"],"action":"one step more"},
+   {"keys":["ArrowLeft","ArrowDown"],"action":"one step less"},
+   {"keys":["PageUp","PageDown"],"action":"a tenth of the range more or less, never less than a step"},
+   {"keys":["Home","End"],"action":"the minimum and the maximum"}
+  ],
+  "aria":{"role":"slider","attributes":["aria-valuemin","aria-valuemax","aria-valuenow","aria-orientation","aria-disabled","aria-label","aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

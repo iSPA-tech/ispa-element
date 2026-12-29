@@ -1,0 +1,42 @@
+{
+ "schema":1,
+ "name":"banner",
+ "adapter":"html",
+ "group":"Marketing",
+ "status":"missing",
+ "package":"@ispa-tech/element-html",
+ "import":null,
+ "use":null,
+ "reason":"no sample in packages/html/demo",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/banner.md",
+  "published":"components/banner.md",
+  "status":"beta",
+  "sections":["Rotating messages","Expressive"],
+  "summary":"The shared frame for an announcement strip, a cookie or consent notice and a corner pop-up, fixed to the window and remembered once dismissed; it carries no legal text.",
+  "props":{
+   "variant":{"type":"string","default":"announcement","values":["announcement","consent","popup"]},
+   "placement":{"type":"string","default":"","values":["top","bottom","bottom-start","bottom-end"]},
+   "storageKey":{"type":"string","default":""},
+   "dismissible":{"type":"boolean","default":true},
+   "dismissFor":{"type":"number","default":0},
+   "modelValue":{"type":"boolean","default":true},
+   "label":{"type":"string","default":""},
+   "messages":{"type":"array","default":[]},
+   "interval":{"type":"number","default":5000}
+  },
+  "events":["update:modelValue","dismiss"],
+  "slots":["default","actions"],
+  "keyboard":[
+   {"keys":["Escape"],"action":"with the focus inside it, close an announcement or a popup (not a consent notice)"},
+   {"keys":["Enter","Space"],"action":"press the focused button: previous, pause or play, next, close or one of your own"}
+  ],
+  "aria":{"role":"region (announcement), dialog (consent, popup)","attributes":["aria-label","aria-modal","aria-live"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

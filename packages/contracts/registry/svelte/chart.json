@@ -1,0 +1,46 @@
+{
+ "schema":1,
+ "name":"chart",
+ "adapter":"svelte",
+ "group":"Data display",
+ "status":"missing",
+ "package":"@ispa-tech/element-svelte",
+ "import":null,
+ "use":null,
+ "reason":"packages/svelte/src/index.ts exports no IChart",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/chart.md",
+  "published":"components/chart.md",
+  "status":"beta",
+  "sections":["Types","Colours","Options","Updates","States","Accessibility","Reduced motion"],
+  "summary":"Themed ApexCharts chart for dashboards (trend, bars, donut and spark) that takes its colours from the chart tokens.",
+  "props":{
+   "type":{"type":"string","default":"trend","values":["trend","bars","donut","spark"]},
+   "series":{"type":"array"},
+   "categories":{"type":"array","default":[]},
+   "palette":{"type":"string","default":"categorical","values":["categorical","status"]},
+   "statusKeys":{"type":"array","default":[]},
+   "height":{"type":"number","default":null},
+   "options":{"type":"object","default":{}},
+   "horizontal":{"type":"boolean","default":false},
+   "firstSlot":{"type":"number","default":1,"values":[1,2,3,4,5]},
+   "loading":{"type":"boolean","default":false},
+   "error":{"type":"boolean | string","default":false}
+  },
+  "events":["retry"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Tab"],"action":"focus the chart, then each legend entry"},
+   {"keys":["ArrowLeft","ArrowRight"],"action":"move between data points"},
+   {"keys":["Enter","Space"],"action":"toggle the focused legend entry; on Retry: emit retry and draw again"}
+  ],
+  "aria":{"role":"application","attributes":["aria-label","aria-hidden","aria-pressed"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["stat-tile"]
+}

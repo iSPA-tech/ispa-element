@@ -4,11 +4,13 @@
 import { createHash } from 'node:crypto'
 import { existsSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { adapterNotes, exampleOf, valueFacts } from './entry-facts.ts'
-import { DEFAULT_DIR } from './index.ts'
+import { adapterNotes, exampleOf, gateExamplesOf, sectionsOf, valueFacts } from './entry-facts.ts'
+import { loadContract } from './index.ts'
+import { COMPONENT_GROUPS } from './registry-groups.ts'
+import { setupOf } from './registry-setup.ts'
 import { buildRegistry, type RegistryEntry } from './registry.ts'
+import { ROOT } from './workspace.ts'
 
-const ROOT = path.resolve(DEFAULT_DIR, '../../..')
 const ADAPTERS = ['vue', 'react', 'svelte', 'html', 'astro', 'blade'] as const
 type Adapter = (typeof ADAPTERS)[number]
 export type RegistryFiles = Record<string, string>
@@ -16,7 +18,20 @@ export type RegistryFiles = Record<string, string>
 export type Status = 'available' | 'unverified' | 'missing'
 
 const manifestOf = (adapter: Adapter) => JSON.parse(readFileSync(path.join(ROOT, 'packages', adapter, adapter === 'blade' ? 'composer.json' : 'package.json'), 'utf8')) as { name: string; version?: string }
-const text = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`
+
+const WIDTH = 160
+/** JSON with one entry to a line, and an object or a list on one line where it fits: half the bytes, and a change still shows as a line. */
+function lines(value: unknown, indent = ''): string {
+  const flat = JSON.stringify(value)
+  if (typeof value !== 'object' || value === null || flat.length + indent.length <= WIDTH) return flat
+  const deeper = `${indent} `
+  const inner = Array.isArray(value)
+    ? value.map((one) => lines(one, deeper))
+    : Object.entries(value).filter(([, one]) => one !== undefined).map(([key, one]) => `${JSON.stringify(key)}:${lines(one, deeper)}`)
+  const [open, close] = Array.isArray(value) ? '[]' : '{}'
+  return `${open}\n${inner.map((one) => `${deeper}${one}`).join(',\n')}\n${indent}${close}`
+}
+const text = (value: unknown) => `${lines(value)}\n`
 
 function how(adapter: Adapter, name: string, place: RegistryEntry['availability'][Adapter], pack: string): { import: string | null; use: string | null; styles?: string | null } {
   if (!place) return { import: null, use: null }
@@ -37,27 +52,50 @@ export function registryFiles(registry: { components: RegistryEntry[] } = buildR
     const api = component.adapters[adapter]
     return !api.available ? 'missing' : api.unverified ? 'unverified' : 'available'
   }
+  const groupOf = (name: string) => Object.keys(COMPONENT_GROUPS).find((group) => COMPONENT_GROUPS[group]!.includes(name)) ?? null
+  const usedBy = (name: string) => registry.components.filter((one) => one.related_components.includes(name)).map((one) => one.name)
   for (const component of registry.components)
     for (const adapter of ADAPTERS) {
       const api = component.adapters[adapter]
       const place = component.availability[adapter]
+      const { status: maturity, aria } = loadContract(component.name)
+      const gate = gateExamplesOf(component.name, adapter)
+      const parents = usedBy(component.name)
       files[`${adapter}/${component.name}.json`] = text({
         schema: 1,
         name: component.name,
         adapter,
+        group: groupOf(component.name),
         status: status(component, adapter),
         package: packs[adapter],
         ...how(adapter, component.name, place, packs[adapter]),
-        ...(api.available ? { source: place, api } : { reason: api.reason }),
+        ...(api.available ? { source: place, api, signatures: component.signatures[adapter] } : { reason: api.reason }),
         ...(adapter === 'vue' && { exports: component.exports.vue }),
         ...valueFacts(component.name, adapter, api.available ? place!.file : undefined, component.props),
         example: api.available ? exampleOf(component.name, adapter) : null,
+        ...(gate.length && { gate_examples: gate }),
         // The names of the contract are the Vue names; `api` above holds this adapter's own, and what it lacks.
-        contract: { file: component.contract, summary: component.summary, props: component.props, events: component.events, slots: component.slots, keyboard: component.keyboard, adapter_notes: adapterNotes(component.name, adapter) },
+        contract: { file: component.contract, published: `components/${component.name}.md`, status: maturity, sections: sectionsOf(component.name), summary: component.summary, props: component.props, events: component.events, slots: component.slots, keyboard: component.keyboard, aria, adapter_notes: adapterNotes(component.name, adapter) },
         deprecated: component.deprecated,
         dependencies: component.dependencies.filter((one) => one.adapter === null || one.adapter === adapter),
+        ...(parents.length && { used_by: parents }),
       })
     }
+  // The first thing to read. `index.json` says the same of each component with the status and the path written out, which is three times as long.
+  files['catalog.json'] = text({
+    schema: 1,
+    // From the folder of this file.
+    paths: { detail: '<adapter>/<component>.json', contract: '../components/<component>.md', entry_schema: '../registry-entry.schema.json', versions: '../registry-manifest.json' },
+    adapters: Object.fromEntries(ADAPTERS.map((adapter) => [adapter, { package: packs[adapter], setup: setupOf(adapter, packs[adapter]) }])),
+    groups: Object.fromEntries(
+      Object.keys(COMPONENT_GROUPS).flatMap((group) => {
+        const members = registry.components.filter((component) => groupOf(component.name) === group)
+        return members.length
+          ? [[group, Object.fromEntries(members.map((component) => [component.name, { summary: component.summary, in: ADAPTERS.filter((adapter) => status(component, adapter) !== 'missing').join(' ') }]))]]
+          : []
+      }),
+    ),
+  })
   files['index.json'] = text({
     schema: 1,
     adapters: Object.fromEntries(

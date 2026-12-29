@@ -1,0 +1,52 @@
+{
+ "schema":1,
+ "name":"checkbox",
+ "adapter":"html",
+ "group":"Data entry",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":null,
+ "use":"class=\"ispa-checkbox\"",
+ "styles":"@ispa-tech/element-css/checkbox.css",
+ "source":{"tag":null,"class":"ispa-checkbox","file":"packages/html/demo/checkbox.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/checkbox.html"],
+  "event_model":"dom",
+  "props":[],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
+ },
+ "signatures":{"not_read":[]},
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/html/checkbox/basic.html"],
+ "contract":{
+  "file":"packages/contracts/components/checkbox.md",
+  "published":"components/checkbox.md",
+  "status":"beta",
+  "sections":["Old input in Blade","Expressive"],
+  "summary":"Box to tick, on its own for a yes or no, or inside a checkbox group for one of several values.",
+  "props":{
+   "modelValue":{"type":"boolean","default":false},
+   "value":{"type":"string | number | boolean","default":null},
+   "disabled":{"type":"boolean","default":false},
+   "indeterminate":{"type":"boolean","default":false},
+   "name":{"type":"string","default":""}
+  },
+  "events":["update:modelValue","change"],
+  "slots":["default"],
+  "keyboard":[{"keys":["Space"],"action":"toggle"}],
+  "aria":{"attributes":["aria-checked","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["checkbox-group","table"]
+}

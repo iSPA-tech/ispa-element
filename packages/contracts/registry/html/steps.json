@@ -1,0 +1,50 @@
+{
+ "schema":1,
+ "name":"steps",
+ "adapter":"html",
+ "group":"Navigation",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":null,
+ "use":"class=\"ispa-steps\"",
+ "styles":"@ispa-tech/element-css/steps.css",
+ "source":{"tag":null,"class":"ispa-steps","file":"packages/html/demo/steps.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/steps.html"],
+  "event_model":"dom",
+  "props":[],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
+ },
+ "signatures":{"not_read":[]},
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/html/steps/basic.html"],
+ "contract":{
+  "file":"packages/contracts/components/steps.md",
+  "published":"components/steps.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Row of numbered steps that shows how far a person is in a process, with the finished, current and coming steps told apart.",
+  "props":{
+   "current":{"type":"number","default":0},
+   "items":{"type":"array","default":[]},
+   "size":{"type":"string","default":"default","values":["default","small"]},
+   "status":{"type":"string","default":"process","values":["wait","process","finish","error"]}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[],
+  "aria":{"role":"list","attributes":["aria-current","aria-label","aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

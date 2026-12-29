@@ -1,0 +1,72 @@
+{
+ "schema":1,
+ "name":"card",
+ "adapter":"react",
+ "group":"Layout",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "import":"import { ICard } from '@ispa-tech/element-react'",
+ "use":"<ICard>",
+ "source":{"export":"ICard","file":"packages/react/src/components/i-card.tsx"},
+ "api":{
+  "available":true,
+  "sources":["packages/react/src/components/i-card.tsx"],
+  "event_model":"callback",
+  "props":["bordered","children","className","extra","loading","size","title"],
+  "events":[],
+  "slots":["children","extra","title"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["spotlight"],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "bordered":{"type":"boolean","default":"true"},
+   "className":{"type":"string"},
+   "loading":{"type":"boolean","doc":"Shows skeleton lines in place of the content."},
+   "size":{"type":"string","doc":"`default` or `small`."}
+  },
+  "slots":{
+   "children":{"type":"ReactNode"},
+   "extra":{"type":"ReactNode","doc":"Content at the end of the title bar."},
+   "title":{"type":"ReactNode","doc":"Give a heading element when the card is a section of the page."}
+  },
+  "uses":{"components":["skeleton"],"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/react/card/basic.tsx","apps/docs/src/react/card/sizes.tsx"],
+ "contract":{
+  "file":"packages/contracts/components/card.md",
+  "published":"components/card.md",
+  "status":"beta",
+  "sections":["Title bar","Size","Loading","Spotlight","Flutter","Expressive"],
+  "summary":"Bordered box that groups related content under an optional title bar.",
+  "props":{
+   "title":{"type":"string","default":""},
+   "extra":{"type":"string","default":""},
+   "size":{"type":"string","default":"default","values":["default","small"]},
+   "bordered":{"type":"boolean","default":true},
+   "loading":{"type":"boolean","default":false},
+   "spotlight":{"type":"boolean","default":false}
+  },
+  "events":[],
+  "slots":["default","title","extra"],
+  "keyboard":[],
+  "aria":{"attributes":["aria-busy"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {"adapter":null,"needs":"skeleton","source":"packages/contracts/components/card.md"},
+  {
+   "adapter":"react",
+   "needs":"ISkeleton; @ispa-tech/element-css/card.css and, for `loading`, skeleton.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-card.tsx"
+  }
+ ]
+}

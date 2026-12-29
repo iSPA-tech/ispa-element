@@ -1,0 +1,80 @@
+{
+ "schema":1,
+ "name":"rate",
+ "adapter":"react",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "import":"import { IRate } from '@ispa-tech/element-react'",
+ "use":"<IRate>",
+ "source":{"export":"IRate","file":"packages/react/src/components/i-rate.tsx"},
+ "api":{
+  "available":true,
+  "sources":["packages/react/src/components/i-rate.tsx"],
+  "event_model":"callback",
+  "props":["allowClear","allowHalf","className","count","disabled","name","tabIndex","value"],
+  "events":["onChange","onHoverChange","onKeyDown","onMouseLeave"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue"],"events":["update:modelValue"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "allowClear":{"type":"boolean","default":"true","doc":"The same score again clears it."},
+   "allowHalf":{"type":"boolean","default":"false"},
+   "className":{"type":"string"},
+   "count":{"type":"number","default":"5"},
+   "disabled":{"type":"boolean","default":"false","doc":"Shows the score as an image with a name."},
+   "name":{"type":"string","doc":"A form sends the score under this name."},
+   "tabIndex":{"type":"number","default":"0"},
+   "value":{"type":"number","default":"0"}
+  },
+  "events":{
+   "onChange":{"type":"(value: number) => void"},
+   "onHoverChange":{"type":"(value: number | undefined) => void","doc":"The score under the pointer, and undefined when it leaves."},
+   "onKeyDown":{"type":"KeyboardEventHandler<HTMLSpanElement>"},
+   "onMouseLeave":{"type":"MouseEventHandler<HTMLSpanElement>"}
+  },
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/react/rate/basic.tsx","apps/docs/src/react/rate/states.tsx"],
+ "contract":{
+  "file":"packages/contracts/components/rate.md",
+  "published":"components/rate.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Row of stars that shows a score, or lets a person give one, in whole or half steps.",
+  "props":{
+   "modelValue":{"type":"number","default":0},
+   "count":{"type":"number","default":5},
+   "allowHalf":{"type":"boolean","default":false},
+   "allowClear":{"type":"boolean","default":true},
+   "disabled":{"type":"boolean","default":false}
+  },
+  "events":["update:modelValue","change","hoverChange"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["ArrowRight","ArrowUp"],"action":"one star more, half a star with allowHalf"},
+   {"keys":["ArrowLeft","ArrowDown"],"action":"one star less, half a star with allowHalf"},
+   {"keys":["Home","End"],"action":"no stars, all stars"}
+  ],
+  "aria":{"role":"slider","attributes":["aria-valuemin","aria-valuemax","aria-valuenow","aria-valuetext","aria-labelledby","aria-label","aria-readonly"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/rate.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-rate.tsx"
+  }
+ ],
+ "used_by":["rating-summary","testimonial"]
+}

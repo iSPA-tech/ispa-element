@@ -1,0 +1,58 @@
+{
+ "schema":1,
+ "name":"qr-code",
+ "adapter":"html",
+ "group":"Data display",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":"import '@ispa-tech/element-html'",
+ "use":"<ispa-qr-code>",
+ "styles":"@ispa-tech/element-css/qr-code.css",
+ "source":{"tag":"ispa-qr-code","class":"ispa-qr-code","file":"packages/html/demo/qr-code.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/qr-code.html","packages/html/src/qr-code.ts"],
+  "event_model":"dom",
+  "props":["color","download","ecc","icon","label","size","value"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["props are the attributes <ispa-qr-code> reads itself; contract names are not matched against the markup"]
+ },
+ "signatures":{
+  "doc":"`<ispa-qr-code class=\"ispa-qr-code\" value=\"https://…\">`: draws the code. What the page wrote in the tag, such as the link itself, shows while there is no script. Attributes: `size` in pixels (160), `ecc` (`L`, `M`, `Q`, `H`; always `H` with an `icon`), `icon` (address of a picture for the middle), `label` (what a screen reader says), `color=\"primary\"`, and `download` for a button that saves it as an SVG file.",
+  "exposed":{"refresh":"() => void"},
+  "not_read":["props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/html/qr-code/basic.html","apps/docs/src/html/qr-code/too-long.html"],
+ "contract":{
+  "file":"packages/contracts/components/qr-code.md",
+  "published":"components/qr-code.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"A QR code for a link or a short text, drawn as one SVG path that stays sharp at any size, with an optional centre icon and a download button.",
+  "props":{
+   "value":{"type":"string"},
+   "size":{"type":"number","default":160},
+   "ecc":{"type":"string","default":"M","values":["L","M","Q","H"]},
+   "icon":{"type":"string","default":""},
+   "label":{"type":"string","default":""},
+   "download":{"type":"boolean","default":false},
+   "color":{"type":"string","default":"ink","values":["ink","primary"]}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[{"keys":["Enter","Space"],"action":"press the Download button"}],
+  "aria":{"role":"img","attributes":["aria-label","viewBox"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["app-download"]
+}

@@ -8,7 +8,7 @@ const registry = buildRegistry()
 const entry = (name: string) => registry.components.find((component) => component.name === name)!
 
 describe('the component registry', () => {
-  it('holds the eight components and matches its schema', () => {
+  it('holds the components of the group list and matches its schema', () => {
     const validate = new Ajv({ allErrors: true, strict: true, allowUnionTypes: true }).compile(schema)
     expect(validate(registry), JSON.stringify(validate.errors)).toBe(true)
     expect(registry.components.map((component) => component.name)).toEqual(REGISTRY_COMPONENTS)

@@ -1,0 +1,49 @@
+{
+ "schema":1,
+ "name":"list",
+ "adapter":"blade",
+ "group":"Data display",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::list>",
+ "source":{"tag":"x-ispa::list","file":"packages/blade/resources/views/components/list.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/list.blade.php"],
+  "event_model":"dom",
+  "props":["itemLayout","split"],
+  "events":[],
+  "slots":["default","empty"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["dataSource","loading"],"events":[],"slots":["renderItem"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{"props":{"itemLayout":{"default":"'horizontal'"},"split":{"default":"true"}},"slots":{"default":{},"empty":{}},"not_read":["exposed","props.type"]},
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/list/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/list.md",
+  "published":"components/list.md",
+  "status":"beta",
+  "sections":["Flutter","Expressive"],
+  "summary":"Vertical list of records, each drawn by a slot, with lines between them.",
+  "props":{
+   "dataSource":{"type":"array","default":[]},
+   "itemLayout":{"type":"string","default":"horizontal","values":["horizontal","vertical"]},
+   "split":{"type":"boolean","default":true},
+   "loading":{"type":"boolean","default":false}
+  },
+  "events":[],
+  "slots":["renderItem","default","empty"],
+  "keyboard":[],
+  "aria":{"role":"list","attributes":["aria-label","aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"list-item, list-item-meta","source":"packages/contracts/components/list.md"}]
+}

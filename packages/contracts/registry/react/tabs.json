@@ -1,0 +1,82 @@
+{
+ "schema":1,
+ "name":"tabs",
+ "adapter":"react",
+ "group":"Navigation",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "import":"import { ITabs } from '@ispa-tech/element-react'",
+ "use":"<ITabs>",
+ "source":{"export":"ITabs","file":"packages/react/src/components/i-tabs.tsx"},
+ "api":{
+  "available":true,
+  "sources":["packages/react/src/components/i-tabs.tsx"],
+  "event_model":"callback",
+  "props":["activeKey","aria-label","aria-labelledby","className","defaultActiveKey","items","size","type"],
+  "events":["onChange"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue","autoplay","interval"],"events":["update:modelValue"],"slots":["default"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"`aria-label` and `aria-labelledby` name the tab bar; every other attribute goes to the root.",
+  "props":{
+   "activeKey":{"type":"string"},
+   "aria-label":{"type":"string"},
+   "aria-labelledby":{"type":"string"},
+   "className":{"type":"string"},
+   "defaultActiveKey":{"type":"string"},
+   "items":{"type":"ITabItem[]","required":true},
+   "size":{"type":"string","doc":"`xs`, `base` or `lg`, for line tabs."},
+   "type":{"type":"'line' | 'card'","default":"'line'"}
+  },
+  "events":{"onChange":{"type":"(key: string) => void"}},
+  "models":[{"prop":"activeKey","uncontrolled":"defaultActiveKey"}],
+  "types":{"ITabItem":"{ key: string; label: ReactNode; children?: ReactNode; disabled?: boolean; }"},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/react/tabs/basic.tsx"],
+ "contract":{
+  "file":"packages/contracts/components/tabs.md",
+  "published":"components/tabs.md",
+  "status":"beta",
+  "sections":["Value","Panels","Size and type","Keyboard","Naming","Autoplay","Showing a field","Expressive"],
+  "summary":"Switch between panels of content that share one place on the page, with a bar of tabs on top.",
+  "props":{
+   "modelValue":{"type":"string | number"},
+   "size":{"type":"string","default":"base","values":["xs","base","lg"]},
+   "type":{"type":"string","default":"line","values":["line","card"]},
+   "autoplay":{"type":"boolean","default":false},
+   "interval":{"type":"number","default":6000}
+  },
+  "events":["update:modelValue","change"],
+  "slots":["default"],
+  "keyboard":[
+   {"keys":["ArrowRight","ArrowDown"],"action":"move the focus to the next enabled tab without choosing it","wraps":true},
+   {"keys":["ArrowLeft","ArrowUp"],"action":"move the focus to the previous enabled tab without choosing it","wraps":true},
+   {"keys":["Home"],"action":"move the focus to the first enabled tab"},
+   {"keys":["End"],"action":"move the focus to the last enabled tab"},
+   {"keys":["Enter","Space"],"action":"choose the focused tab"},
+   {"keys":["Tab"],"action":"enter the tab bar on the chosen tab, then move on to the pause button (with autoplay) and the panel"},
+   {"keys":["Enter","Space"],"action":"on the pause button: pause or resume autoplay"}
+  ],
+  "aria":{"role":"tablist","item_role":"tab","attributes":["aria-selected","aria-controls","aria-labelledby","aria-disabled","aria-orientation","aria-pressed"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {"adapter":null,"needs":"tab-panel","source":"packages/contracts/components/tabs.md"},
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/tabs.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-tabs.tsx"
+  }
+ ]
+}

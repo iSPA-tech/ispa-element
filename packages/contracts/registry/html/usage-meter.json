@@ -1,0 +1,52 @@
+{
+ "schema":1,
+ "name":"usage-meter",
+ "adapter":"html",
+ "group":"Feedback",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":null,
+ "use":"class=\"ispa-usage-meter\"",
+ "styles":"@ispa-tech/element-css/usage-meter.css",
+ "source":{"tag":null,"class":"ispa-usage-meter","file":"packages/html/demo/usage-meter.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/usage-meter.html"],
+  "event_model":"dom",
+  "props":[],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
+ },
+ "signatures":{"not_read":[]},
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/html/usage-meter/basic.html"],
+ "contract":{
+  "file":"packages/contracts/components/usage-meter.md",
+  "published":"components/usage-meter.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"One bar split into labelled parts that shows how much of a limit is used, with a legend and a plain-words warning when the limit is near or reached.",
+  "props":{
+   "segments":{"type":"array","default":[]},
+   "max":{"type":"number","default":100},
+   "unit":{"type":"string","default":""},
+   "warnAt":{"type":"number","default":0.8},
+   "label":{"type":"string","default":""},
+   "locale":{"type":"string","default":""}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[],
+  "aria":{"role":"meter (the track)","attributes":["aria-valuenow","aria-valuemin","aria-valuemax","aria-valuetext","aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

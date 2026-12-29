@@ -1,0 +1,30 @@
+{
+ "schema":1,
+ "name":"collapse-panel",
+ "adapter":"react",
+ "group":"Layout",
+ "status":"missing",
+ "package":"@ispa-tech/element-react",
+ "import":null,
+ "use":null,
+ "reason":"packages/react/src/index.ts exports no ICollapsePanel",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/collapse-panel.md",
+  "published":"components/collapse-panel.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"One section of a collapse, with a header and content.",
+  "props":{"header":{"type":"string","default":""},"forceRender":{"type":"boolean","default":false}},
+  "events":[],
+  "slots":["default","header","extra"],
+  "keyboard":[],
+  "aria":{"attributes":[]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["collapse"]
+}

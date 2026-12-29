@@ -1,0 +1,68 @@
+{
+ "schema":1,
+ "name":"result",
+ "adapter":"react",
+ "group":"Feedback",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "import":"import { IResult } from '@ispa-tech/element-react'",
+ "use":"<IResult>",
+ "source":{"export":"IResult","file":"packages/react/src/components/i-result.tsx"},
+ "api":{
+  "available":true,
+  "sources":["packages/react/src/components/i-result.tsx"],
+  "event_model":"callback",
+  "props":["children","className","extra","icon","status","subTitle","title"],
+  "events":[],
+  "slots":["children","extra","icon","subTitle","title"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "className":{"type":"string"},
+   "status":{"type":"string","default":"'info'","doc":"`success`, `error`, `warning`, `info`, `404`, `403` or `500`; anything else renders as `info`."}
+  },
+  "slots":{
+   "children":{"type":"ReactNode"},
+   "extra":{"type":"ReactNode","doc":"Actions under the text."},
+   "icon":{"type":"ReactNode","doc":"In place of the status icon."},
+   "subTitle":{"type":"ReactNode","doc":"One line of explanation."},
+   "title":{"type":"ReactNode","doc":"The outcome."}
+  },
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/react/result/basic.tsx"],
+ "contract":{
+  "file":"packages/contracts/components/result.md",
+  "published":"components/result.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"Outcome of an action or a page state, with an icon, a title, a line of explanation and actions.",
+  "props":{
+   "status":{"type":"string","default":"info","values":["success","error","info","warning","404","403","500"]},
+   "title":{"type":"string","default":""},
+   "subTitle":{"type":"string","default":""}
+  },
+  "events":[],
+  "slots":["default","icon","title","subTitle","extra"],
+  "keyboard":[],
+  "aria":{"attributes":["aria-hidden"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/result.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-result.tsx"
+  }
+ ]
+}

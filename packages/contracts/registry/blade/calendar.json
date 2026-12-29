@@ -1,0 +1,80 @@
+{
+ "schema":1,
+ "name":"calendar",
+ "adapter":"blade",
+ "group":"Data display",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::calendar>",
+ "source":{"tag":"x-ispa::calendar","file":"packages/blade/resources/views/components/calendar.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/calendar.blade.php","packages/alpine/src/calendar.ts"],
+  "event_model":"dom",
+  "props":["events","maxEvents","month","monthParam","selectable","selected","today","weekStart"],
+  "events":[],
+  "slots":["headerExtra"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":["day"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "events":{"default":"[]"},
+   "maxEvents":{"default":"3"},
+   "month":{"default":"''"},
+   "monthParam":{"default":"'month'"},
+   "selectable":{"default":"false"},
+   "selected":{"default":"''"},
+   "today":{"default":"''"},
+   "weekStart":{"default":"1"}
+  },
+  "slots":{"headerExtra":{}},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/calendar/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/calendar.md",
+  "published":"components/calendar.md",
+  "status":"beta",
+  "sections":["Stable size","Markup","Blade","Expressive"],
+  "summary":"A month view of events. The grid always has six rows, so moving to another month never changes its height. Previous, next and today are links in Blade, so the month works with no script.",
+  "props":{
+   "month":{"type":"string","default":""},
+   "events":{"type":"array","default":[]},
+   "weekStart":{"type":"number","default":1},
+   "selectable":{"type":"boolean","default":false},
+   "selected":{"type":"string","default":""},
+   "maxEvents":{"type":"number","default":3},
+   "today":{"type":"string","default":""},
+   "monthParam":{"type":"string","default":"month"}
+  },
+  "events":["update:month","update:selected","select","event-click"],
+  "slots":["day","header-extra"],
+  "keyboard":[
+   {"keys":["ArrowLeft","ArrowRight"],"action":"when selectable, on a date: move the focus one day back or forward"},
+   {"keys":["ArrowUp","ArrowDown"],"action":"when selectable, on a date: move the focus one week back or forward"},
+   {"keys":["Home","End"],"action":"when selectable, on a date: move the focus to the first or last day of the week"},
+   {"keys":["PageUp","PageDown"],"action":"when selectable, on a date: show the previous or next month and keep the focus on the same day of the month"},
+   {"keys":["Enter","Space"],"action":"when selectable, on a date: select it"},
+   {"keys":["Enter","Space"],"action":"on \"+N more\": show or hide the rest of the events of that day"}
+  ],
+  "aria":{"attributes":["aria-current","aria-pressed","aria-label","aria-live","aria-expanded"]},
+  "adapter_notes":[
+   "`maxEvents` is how many titles a cell shows before \"+N more\" (default 3). \"+N more\" is a button with `aria-expanded` (in Blade a native `<details>`, so it needs no script): it shows the rest of the day under it. Only an open day makes its row taller; another month starts closed.",
+   "`monthParam` is Blade only: the query parameter that previous, next and today set. The Vue adapter has no URL.",
+   "The title is the month and year in the page language (`Intl.DateTimeFormat` in Vue; the Blade view uses Carbon's translated format). The `<caption>` repeats it, visually hidden.",
+   "Vue slots: `day` (scoped `{ date, events, inMonth, isToday }`) replaces the events inside a cell; `header-extra` sits in the header, for a \"New event\" button. Blade has no `day` slot; its `header-extra` slot works the same.",
+   "`<x-ispa::calendar>` renders the whole month on the server. `events` can be a Collection, and its items arrays, objects or models; a date object is read as its date and time, and at midnight as an all-day date. Previous, next and today are plain links that keep the other query parameters and set `?month=YYYY-MM` (the name is `monthParam`), so the month works with no script. The Alpine data `ispaCalendar` adds the keyboard when `selectable` and raises the DOM events `calendar-select` (`detail.date`) and `calendar-month` (`detail.month`); `calendar-month` can be cancelled to handle the change in the page. Moving by keyboard to a month that is not in the grid loads that month through the same link.",
+   "The month helpers are shared with Vue: the PHP class `IspaTech\\Element\\Blade\\CalendarMonth` and the core module read the same cases (`packages/contracts/fixtures/calendar.json`) and give the same grid and the same events for each day."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

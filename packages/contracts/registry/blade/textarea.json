@@ -1,0 +1,71 @@
+{
+ "schema":1,
+ "name":"textarea",
+ "adapter":"blade",
+ "group":"Data entry",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::textarea>",
+ "source":{"tag":"x-ispa::textarea","file":"packages/blade/resources/views/components/textarea.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/textarea.blade.php"],
+  "event_model":"dom",
+  "props":["autoSize","defaultValue","disabled","maxlength","modelValue","name","placeholder","readonly","rows","showCount","status","value"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "autoSize":{"default":"false"},
+   "defaultValue":{"default":"null"},
+   "disabled":{"default":"false"},
+   "maxlength":{"default":"null"},
+   "modelValue":{"default":"null"},
+   "name":{"default":"''"},
+   "placeholder":{"default":"''"},
+   "readonly":{"default":"false"},
+   "rows":{"default":"2"},
+   "showCount":{"default":"false"},
+   "status":{"default":"''"},
+   "value":{"default":"null"}
+  },
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/textarea/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/textarea.md",
+  "published":"components/textarea.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Multi-line text field that can grow with its text and show a character count.",
+  "props":{
+   "modelValue":{"type":"string | number","default":null},
+   "defaultValue":{"type":"string | number","default":null},
+   "rows":{"type":"number | string","default":2},
+   "autoSize":{"type":"boolean | object","default":false},
+   "placeholder":{"type":"string","default":""},
+   "disabled":{"type":"boolean","default":false},
+   "readonly":{"type":"boolean","default":false},
+   "maxlength":{"type":"number | string","default":null},
+   "showCount":{"type":"boolean","default":false},
+   "status":{"type":"string","default":"","values":["","error","warning"]}
+  },
+  "events":["update:modelValue","change","input","pressEnter","focus","blur"],
+  "slots":[],
+  "keyboard":[{"keys":["Enter"],"action":"add a line and emit pressEnter"}],
+  "aria":{"attributes":["aria-invalid","aria-describedby","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

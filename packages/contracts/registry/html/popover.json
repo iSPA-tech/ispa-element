@@ -1,0 +1,68 @@
+{
+ "schema":1,
+ "name":"popover",
+ "adapter":"html",
+ "group":"Data display",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":"import '@ispa-tech/element-html'",
+ "use":"<ispa-popover>",
+ "styles":"@ispa-tech/element-css/popover.css",
+ "source":{"tag":"ispa-popover","class":"ispa-popover","file":"packages/html/demo/popover.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/popover.html","packages/html/src/popover.ts"],
+  "event_model":"dom",
+  "props":["placement","trigger"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["props are the attributes <ispa-popover> reads itself; contract names are not matched against the markup"]
+ },
+ "signatures":{
+  "doc":"`<ispa-popover>` around a trigger and its `[popover]` panel: the panel opens beside the trigger. The browser opens and closes it (`popovertarget` on the button, Escape, a press outside). `trigger=\"hover\"` and `trigger=\"focus\"` open it that way instead; Escape still closes it. `placement` is `top`, `bottom-start` and so on; the default is `bottom-start`.",
+  "exposed":{"panel":"HTMLElement | null"},
+  "not_read":["props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/html/popover/basic.html","apps/docs/src/html/popover/open.html"],
+ "contract":{
+  "file":"packages/contracts/components/popover.md",
+  "published":"components/popover.md",
+  "status":"beta",
+  "sections":["Behavior","Expressive"],
+  "summary":"Panel with a title and content that opens beside an element on hover, click or focus.",
+  "props":{
+   "modelValue":{"type":"boolean"},
+   "title":{"type":"string","default":""},
+   "placement":{
+    "type":"string",
+    "default":"top",
+    "values":["top","topLeft","topRight","bottom","bottomLeft","bottomRight","left","leftTop","leftBottom","right","rightTop","rightBottom"]
+   },
+   "trigger":{"type":"string | array","default":"click","values":["hover","click","focus"]},
+   "overlayClassName":{"type":"string","default":""},
+   "overlayStyle":{"type":"object"},
+   "overlayInnerStyle":{"type":"object"}
+  },
+  "events":["update:modelValue","openChange"],
+  "slots":["default","title","content"],
+  "keyboard":[
+   {"keys":["Escape"],"action":"close the panel and return the focus to the trigger, unless the focus is in another field"},
+   {
+    "keys":["Tab"],
+    "action":"with trigger focus, focusing the trigger opens the panel and moving away closes it; with trigger click, Tab past either end of the panel closes it and goes back to the trigger"
+   }
+  ],
+  "aria":{"role":"dialog","attributes":["aria-labelledby","aria-expanded"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["avatar-group"]
+}

@@ -1,0 +1,49 @@
+{
+ "schema":1,
+ "name":"divider",
+ "adapter":"html",
+ "group":"Layout",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":null,
+ "use":"class=\"ispa-divider\"",
+ "styles":"@ispa-tech/element-css/divider.css",
+ "source":{"tag":null,"class":"ispa-divider","file":"packages/html/demo/divider.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/divider.html"],
+  "event_model":"dom",
+  "props":[],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
+ },
+ "signatures":{"not_read":[]},
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/html/divider/basic.html","apps/docs/src/html/divider/widths.html"],
+ "contract":{
+  "file":"packages/contracts/components/divider.md",
+  "published":"components/divider.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"Line between sections, optionally with a short text in it, or a vertical line between inline items.",
+  "props":{
+   "type":{"type":"string","default":"horizontal","values":["horizontal","vertical"]},
+   "orientation":{"type":"string","default":"center","values":["left","center","right"]},
+   "dashed":{"type":"boolean","default":false}
+  },
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"role":"separator","attributes":["aria-orientation"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

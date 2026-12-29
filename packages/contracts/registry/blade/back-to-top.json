@@ -1,0 +1,52 @@
+{
+ "schema":1,
+ "name":"back-to-top",
+ "adapter":"blade",
+ "group":"Navigation",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::back-to-top>",
+ "source":{"tag":"x-ispa::back-to-top","file":"packages/blade/resources/views/components/back-to-top.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/back-to-top.blade.php","packages/alpine/src/back-to-top.ts"],
+  "event_model":"dom",
+  "props":["label","position","progress","threshold"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{"label":{"default":"''"},"position":{"default":"'end'"},"progress":{"default":"false"},"threshold":{"default":"400"}},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/back-to-top/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/back-to-top.md",
+  "published":"components/back-to-top.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"A round button that appears after the visitor has scrolled down and takes them back to the top of the page, with an optional ring showing how far they have read.",
+  "props":{
+   "threshold":{"type":"number","default":400},
+   "progress":{"type":"boolean","default":false},
+   "position":{"type":"string","default":"end","values":["end","start"]},
+   "label":{"type":"string","default":""}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[{"keys":["Enter","Space"],"action":"scroll to the top and move focus into the page"}],
+  "aria":{"attributes":["aria-label","aria-hidden"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

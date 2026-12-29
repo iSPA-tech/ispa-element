@@ -1,0 +1,54 @@
+{
+ "schema":1,
+ "name":"collapse",
+ "adapter":"html",
+ "group":"Layout",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":null,
+ "use":"class=\"ispa-collapse\"",
+ "styles":"@ispa-tech/element-css/collapse.css",
+ "source":{"tag":null,"class":"ispa-collapse","file":"packages/html/demo/collapse.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/collapse.html"],
+  "event_model":"dom",
+  "props":[],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
+ },
+ "signatures":{"not_read":[]},
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/html/collapse/basic.html","apps/docs/src/html/collapse/looks.html"],
+ "contract":{
+  "file":"packages/contracts/components/collapse.md",
+  "published":"components/collapse.md",
+  "status":"beta",
+  "sections":["Value","Looks","Size","Keyboard","Showing a field","Expressive"],
+  "summary":"Stack of panels whose headers open and close their content.",
+  "props":{
+   "modelValue":{"type":"string | number | array"},
+   "accordion":{"type":"boolean","default":false},
+   "bordered":{"type":"boolean","default":true},
+   "ghost":{"type":"boolean","default":false},
+   "size":{"type":"string","default":"base","values":["xs","base","lg"]}
+  },
+  "events":["update:modelValue","change"],
+  "slots":["default"],
+  "keyboard":[
+   {"keys":["Enter","Space"],"action":"open or close the panel of the focused header"},
+   {"keys":["Tab"],"action":"move between the headers, and into any content that is open"}
+  ],
+  "aria":{"role":"button","item_role":"region","attributes":["aria-expanded","aria-controls","aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"collapse-panel","source":"packages/contracts/components/collapse.md"}]
+}

@@ -1,0 +1,30 @@
+{
+ "schema":1,
+ "name":"carousel-item",
+ "adapter":"astro",
+ "group":"Marketing",
+ "status":"missing",
+ "package":"@ispa-tech/element-astro",
+ "import":null,
+ "use":null,
+ "reason":"packages/astro/src/index.ts exports no ICarouselItem",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/carousel-item.md",
+  "published":"components/carousel-item.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"One slide of a carousel, a group named by its place in the strip.",
+  "props":{},
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"role":"group","attributes":["aria-roledescription","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["carousel"]
+}

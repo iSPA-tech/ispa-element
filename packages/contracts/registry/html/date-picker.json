@@ -1,0 +1,77 @@
+{
+ "schema":1,
+ "name":"date-picker",
+ "adapter":"html",
+ "group":"Data entry",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":null,
+ "use":"class=\"ispa-date-picker\"",
+ "styles":null,
+ "source":{"tag":null,"class":"ispa-date-picker","file":"packages/html/demo/date-picker.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/date-picker.html"],
+  "event_model":"dom",
+  "props":[],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
+ },
+ "signatures":{"not_read":[]},
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/html/date-picker/basic.html"],
+ "contract":{
+  "file":"packages/contracts/components/date-picker.md",
+  "published":"components/date-picker.md",
+  "status":"beta",
+  "sections":["Value","Draft, commit and cancel","Panel","Focus in the panel","Blade","Panel width","Flutter","Expressive"],
+  "summary":"Field that chooses a day, week, month, quarter or year from a calendar, with typing, presets and an optional time.",
+  "props":{
+   "modelValue":{"type":"string | number | object","default":null},
+   "valueFormat":{"type":"string","default":""},
+   "format":{"type":"string","default":""},
+   "picker":{"type":"string","default":"date","values":["date","week","month","quarter","year"]},
+   "disabledDate":{"type":"function","default":null},
+   "showTime":{"type":"boolean | object","default":false},
+   "allowClear":{"type":"boolean","default":true},
+   "placeholder":{"type":"string","default":""},
+   "presets":{"type":"array","default":[]},
+   "disabled":{"type":"boolean","default":false},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "status":{"type":"string","default":"","values":["","error","warning"]}
+  },
+  "events":["update:modelValue","change","openChange","ok","focus","blur"],
+  "slots":["suffixIcon"],
+  "keyboard":[
+   {"keys":["ArrowDown"],"action":"in the field: open the panel and move into it, to the chosen day or the first enabled one"},
+   {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
+   {"keys":["Escape"],"action":"close the panel, drop the draft and return to the field"},
+   {
+    "keys":["Tab","Shift+Tab"],
+    "action":"in the field: close the panel and move on. In the panel: go to the next or previous stop (the presets, the header buttons, the grid, each time column, the footer buttons); past the last or the first one the panel closes and the focus goes on from the field"
+   },
+   {"keys":["ArrowLeft","ArrowRight"],"action":"move one day"},
+   {"keys":["ArrowUp","ArrowDown"],"action":"move one week"},
+   {"keys":["PageUp","PageDown"],"action":"move one month, one year with Shift"},
+   {"keys":["Home","End"],"action":"go to the start and the end of the week"},
+   {"keys":["Enter","Space"],"action":"choose the focused day; a disabled day cannot be chosen; on a button of the panel: press it"},
+   {"keys":["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"],"action":"month, quarter and year grids: move one cell, three with up and down"}
+  ],
+  "aria":{
+   "role":"combobox",
+   "item_role":"gridcell",
+   "attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected","aria-disabled","aria-current","aria-labelledby","aria-live"]
+  },
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["range-picker"]
+}

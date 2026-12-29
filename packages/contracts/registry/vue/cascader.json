@@ -1,0 +1,126 @@
+{
+ "schema":1,
+ "name":"cascader",
+ "adapter":"vue",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "import":"import { ICascader } from '@ispa-tech/element-vue'",
+ "use":"<ICascader>",
+ "source":{"export":"ICascader","file":"packages/vue/src/components/i-cascader.vue"},
+ "api":{
+  "available":true,
+  "sources":["packages/vue/src/components/i-cascader.vue"],
+  "event_model":"emit",
+  "props":["allowClear","changeOnSelect","disabled","fieldNames","modelValue","multiple","notFoundContent","options","placeholder","showSearch","size","status"],
+  "events":["blur","change","dropdownVisibleChange","focus","search","update:modelValue"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "allowClear":{"type":"boolean","default":"true"},
+   "changeOnSelect":{"type":"boolean","default":"false"},
+   "disabled":{"type":"boolean","default":"false"},
+   "fieldNames":{"type":"CascaderFieldNames","default":"{}"},
+   "modelValue":{"type":"unknown[] | null","default":"null","doc":"A path of values, or with `multiple` an array of paths."},
+   "multiple":{"type":"boolean","default":"false"},
+   "notFoundContent":{"type":"string","default":"''"},
+   "options":{"type":"unknown[]","default":"[]"},
+   "placeholder":{"type":"string","default":"''"},
+   "showSearch":{"type":"boolean | SearchOption","default":"false"},
+   "size":{"type":"string","default":"'base'"},
+   "status":{"type":"string","default":"''"}
+  },
+  "events":{
+   "blur":{"calls":["(event: FocusEvent)"]},
+   "change":{"calls":["(value: unknown[] | undefined, unknown[])"]},
+   "dropdownVisibleChange":{"calls":["(next: boolean)"]},
+   "focus":{"calls":["($event)"]},
+   "search":{"calls":["(text: string)"]},
+   "update:modelValue":{"calls":["(value: unknown[] | undefined)"]}
+  },
+  "exposed":{
+   "blur":"() => void | undefined",
+   "close":"() => void",
+   "focus":"() => void | undefined",
+   "input":"Ref<HTMLInputElement | null, HTMLInputElement | null>",
+   "open":"() => void"
+  },
+  "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
+  "types":{
+   "CascaderFieldNames":"{ label?: string; value?: string; children?: string; }",
+   "SearchOption":"{ filter?: (inputValue: string, path: unknown[]) => boolean; }"
+  },
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"ICascader","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/examples/cascader/basic.vue"],
+ "contract":{
+  "file":"packages/contracts/components/cascader.md",
+  "published":"components/cascader.md",
+  "status":"beta",
+  "sections":["Options","Choosing","Search","Expressive"],
+  "summary":"Field that chooses a path through a tree of options, one column per level, with search and several paths at once.",
+  "props":{
+   "modelValue":{"type":"array","default":null},
+   "options":{"type":"array","default":[]},
+   "fieldNames":{"type":"object","default":{}},
+   "changeOnSelect":{"type":"boolean","default":false},
+   "multiple":{"type":"boolean","default":false},
+   "showSearch":{"type":"boolean | object","default":false},
+   "allowClear":{"type":"boolean","default":true},
+   "placeholder":{"type":"string","default":""},
+   "disabled":{"type":"boolean","default":false},
+   "notFoundContent":{"type":"string","default":""},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "status":{"type":"string","default":"","values":["","error","warning"]}
+  },
+  "events":["update:modelValue","change","search","dropdownVisibleChange","focus","blur"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["ArrowDown","ArrowUp"],"action":"open the menu; move to the next or previous enabled option in the column","wraps":false},
+   {"keys":["ArrowRight"],"action":"open the branch and move into its column"},
+   {"keys":["ArrowLeft"],"action":"go back to the parent column"},
+   {"keys":["Home","End"],"action":"first and last enabled option of the column"},
+   {
+    "keys":["Enter"],
+    "action":"open the menu; choose the highlighted option (a branch opens, a leaf chooses and closes; with changeOnSelect a branch is chosen too; with multiple it is checked, a branch too)"
+   },
+   {"keys":["Space"],"action":"same as Enter when the field cannot be typed in"},
+   {"keys":["Escape"],"action":"close the menu and keep the value"},
+   {"keys":["Tab"],"action":"close the menu and move on"},
+   {"keys":["Backspace"],"action":"multiple: remove the last chosen path when no text is typed"},
+   {"keys":["Backspace","Delete"],"action":"single: clear the value when no text is typed, with allowClear"}
+  ],
+  "aria":{
+   "role":"combobox",
+   "item_role":"treeitem",
+   "attributes":[
+    "aria-expanded",
+    "aria-controls",
+    "aria-haspopup",
+    "aria-activedescendant",
+    "aria-autocomplete",
+    "aria-invalid",
+    "aria-label",
+    "aria-level",
+    "aria-selected",
+    "aria-checked",
+    "aria-disabled",
+    "aria-multiselectable"
+   ]
+  },
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

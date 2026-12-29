@@ -1,0 +1,82 @@
+{
+ "schema":1,
+ "name":"popover",
+ "adapter":"astro",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "import":"import { IPopover } from '@ispa-tech/element-astro'",
+ "use":"<IPopover>",
+ "source":{"export":"IPopover","file":"packages/astro/src/components/i-popover.astro"},
+ "api":{
+  "available":true,
+  "sources":["packages/astro/src/components/i-popover.astro"],
+  "event_model":"dom",
+  "props":["class","content","contentClass","id","placement","title","trigger"],
+  "events":[],
+  "slots":["content","default","title"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue","overlayClassName","overlayStyle","overlayInnerStyle"],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"Every other attribute goes to the panel.",
+  "props":{
+   "class":{"type":"string | undefined | null"},
+   "content":{"type":"string"},
+   "contentClass":{"type":"string","doc":"More classes for the box of the content."},
+   "id":{"type":"string | undefined | null"},
+   "placement":{"type":"Placement","doc":"`top`, `bottom-start` and so on."},
+   "title":{"type":"string","doc":"The slots `title` and `content` take markup."},
+   "trigger":{
+    "type":"'hover' | 'click' | 'focus' | Array<'hover' | 'focus'>",
+    "default":"'hover'",
+    "doc":"What opens it: one name or a list. With `click`, give the panel an `id` and the button `popovertarget` with it."
+   }
+  },
+  "slots":{"content":{},"default":{},"title":{}},
+  "exposed":{"panel":"HTMLElement | null"},
+  "types":{"Placement":"FloatingPlacement | 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight' | 'leftTop' | 'leftBottom' | 'rightTop' | 'rightBottom'"},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/popover.md",
+  "published":"components/popover.md",
+  "status":"beta",
+  "sections":["Behavior","Expressive"],
+  "summary":"Panel with a title and content that opens beside an element on hover, click or focus.",
+  "props":{
+   "modelValue":{"type":"boolean"},
+   "title":{"type":"string","default":""},
+   "placement":{
+    "type":"string",
+    "default":"top",
+    "values":["top","topLeft","topRight","bottom","bottomLeft","bottomRight","left","leftTop","leftBottom","right","rightTop","rightBottom"]
+   },
+   "trigger":{"type":"string | array","default":"click","values":["hover","click","focus"]},
+   "overlayClassName":{"type":"string","default":""},
+   "overlayStyle":{"type":"object"},
+   "overlayInnerStyle":{"type":"object"}
+  },
+  "events":["update:modelValue","openChange"],
+  "slots":["default","title","content"],
+  "keyboard":[
+   {"keys":["Escape"],"action":"close the panel and return the focus to the trigger, unless the focus is in another field"},
+   {
+    "keys":["Tab"],
+    "action":"with trigger focus, focusing the trigger opens the panel and moving away closes it; with trigger click, Tab past either end of the panel closes it and goes back to the trigger"
+   }
+  ],
+  "aria":{"role":"dialog","attributes":["aria-labelledby","aria-expanded"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["avatar-group"]
+}

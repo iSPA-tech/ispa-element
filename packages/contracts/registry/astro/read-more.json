@@ -1,0 +1,54 @@
+{
+ "schema":1,
+ "name":"read-more",
+ "adapter":"astro",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "import":"import { IReadMore } from '@ispa-tech/element-astro'",
+ "use":"<IReadMore>",
+ "source":{"export":"IReadMore","file":"packages/astro/src/components/i-read-more.astro"},
+ "api":{
+  "available":true,
+  "sources":["packages/astro/src/components/i-read-more.astro"],
+  "event_model":"dom",
+  "props":["class","lessLabel","lines","moreLabel"],
+  "events":[],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "class":{"type":"string | undefined | null"},
+   "lessLabel":{"type":"string"},
+   "lines":{"type":"number","default":"3","doc":"How many lines show while collapsed."},
+   "moreLabel":{"type":"string"}
+  },
+  "slots":{"default":{}},
+  "exposed":{"refresh":"() => void"},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/read-more.md",
+  "published":"components/read-more.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"A block of text cut to a number of lines, with a button that shows the rest and takes it back.",
+  "props":{"lines":{"type":"number","default":3},"moreLabel":{"type":"string","default":""},"lessLabel":{"type":"string","default":""}},
+  "events":[],
+  "slots":["default"],
+  "keyboard":[{"keys":["Enter","Space"],"action":"show the rest of the text or take it back"}],
+  "aria":{"attributes":["aria-expanded","aria-controls"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

@@ -1,0 +1,53 @@
+{
+ "schema":1,
+ "name":"breadcrumb",
+ "adapter":"blade",
+ "group":"Navigation",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::breadcrumb>",
+ "source":{"tag":"x-ispa::breadcrumb","file":"packages/blade/resources/views/components/breadcrumb.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/breadcrumb.blade.php"],
+  "event_model":"dom",
+  "props":["baseUrl","items","jsonLd","label","separator"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{"baseUrl":{"default":"''"},"items":{"default":"[]"},"jsonLd":{"default":"false"},"label":{"default":"''"},"separator":{"default":"'chevron'"}},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/breadcrumb/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/breadcrumb.md",
+  "published":"components/breadcrumb.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"Trail of links from the home page to the current page, with the optional BreadcrumbList structured data for search engines.",
+  "props":{
+   "items":{"type":"array","default":[]},
+   "separator":{"type":"string","default":"chevron","values":["chevron","slash"]},
+   "jsonLd":{"type":"boolean","default":false},
+   "baseUrl":{"type":"string","default":""},
+   "label":{"type":"string","default":""}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[{"keys":["Tab"],"action":"move through the links in order"}],
+  "aria":{"role":"navigation","attributes":["aria-label","aria-current"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

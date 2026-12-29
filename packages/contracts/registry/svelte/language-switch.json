@@ -1,0 +1,34 @@
+{
+ "schema":1,
+ "name":"language-switch",
+ "adapter":"svelte",
+ "group":"Navigation",
+ "status":"missing",
+ "package":"@ispa-tech/element-svelte",
+ "import":null,
+ "use":null,
+ "reason":"packages/svelte/src/index.ts exports no ILanguageSwitch",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/language-switch.md",
+  "published":"components/language-switch.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"The languages of a site as links, each in its own name, in a row or behind one button.",
+  "props":{"items":{"type":"array","default":[]},"look":{"type":"string","default":"list","values":["list","menu"]},"label":{"type":"string","default":""}},
+  "events":[],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Enter","Space","ArrowDown"],"action":"menu look, on the button: open the panel and move the focus to the first item"},
+   {"keys":["ArrowDown","ArrowUp"],"action":"menu look, in the panel: move to the next or previous item","wraps":true},
+   {"keys":["Home","End"],"action":"menu look, in the panel: move to the first or last item"},
+   {"keys":["Escape"],"action":"menu look: close the panel and return the focus to the button"}
+  ],
+  "aria":{"role":"navigation","attributes":["aria-label","aria-current","aria-haspopup","aria-expanded"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"dropdown","source":"packages/contracts/components/language-switch.md"}]
+}

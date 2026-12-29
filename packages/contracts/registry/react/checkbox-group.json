@@ -1,0 +1,72 @@
+{
+ "schema":1,
+ "name":"checkbox-group",
+ "adapter":"react",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "import":"import { ICheckboxGroup } from '@ispa-tech/element-react'",
+ "use":"<ICheckboxGroup>",
+ "source":{"export":"ICheckboxGroup","file":"packages/react/src/components/i-checkbox.tsx"},
+ "api":{
+  "available":true,
+  "sources":["packages/react/src/components/i-checkbox.tsx"],
+  "event_model":"callback",
+  "props":["className","defaultValue","disabled","name","options","value"],
+  "events":["onChange"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue","look","max"],"events":["update:modelValue"],"slots":["default"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "className":{"type":"string"},
+   "defaultValue":{"type":"V[]"},
+   "disabled":{"type":"boolean"},
+   "name":{"type":"string"},
+   "options":{"type":"Array<ICheckboxOption<V>>","required":true},
+   "value":{"type":"V[]"}
+  },
+  "events":{"onChange":{"type":"(value: V[]) => void","doc":"The chosen values, in the order they were chosen."}},
+  "exposed":{"ref":"Ref<HTMLInputElement>"},
+  "models":[{"prop":"value","uncontrolled":"defaultValue"}],
+  "types":{"ICheckboxOption<V>":"{ value: V; label?: ReactNode; disabled?: boolean; }"},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/checkbox-group.md",
+  "published":"components/checkbox-group.md",
+  "status":"beta",
+  "sections":["Old input in Blade"],
+  "summary":"Set of checkboxes that holds the list of chosen values.",
+  "props":{
+   "modelValue":{"type":"array","default":[]},
+   "options":{"type":"array","default":[]},
+   "disabled":{"type":"boolean","default":false},
+   "name":{"type":"string","default":""},
+   "look":{"type":"string","default":"default","values":["default","chip"]},
+   "max":{"type":"number","default":0}
+  },
+  "events":["update:modelValue","change"],
+  "slots":["default"],
+  "keyboard":[{"keys":["Tab"],"action":"move from box to box"},{"keys":["Space"],"action":"toggle the focused box"}],
+  "aria":{"role":"group","attributes":["aria-label","aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {"adapter":null,"needs":"checkbox","source":"packages/contracts/components/checkbox-group.md"},
+  {
+   "adapter":"react",
+   "needs":"from @ispa-tech/element-css: checkbox.css, checkbox-group.css for the group, and once per page tokens.css",
+   "source":"packages/react/src/components/i-checkbox.tsx"
+  }
+ ]
+}

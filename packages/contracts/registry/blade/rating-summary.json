@@ -1,0 +1,72 @@
+{
+ "schema":1,
+ "name":"rating-summary",
+ "adapter":"blade",
+ "group":"Marketing",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::rating-summary>",
+ "source":{"tag":"x-ispa::rating-summary","file":"packages/blade/resources/views/components/rating-summary.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/rating-summary.blade.php","packages/alpine/src/rating-summary.ts"],
+  "event_model":"dom",
+  "props":["average","count","distribution","filterable","itemReviewed","jsonLd","locale","max","modelValue"],
+  "events":["ispa-rating-filter"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "average":{"default":"0"},
+   "count":{"default":"0"},
+   "distribution":{"default":"[]"},
+   "filterable":{"default":"false"},
+   "itemReviewed":{"default":"null"},
+   "jsonLd":{"default":"false"},
+   "locale":{"default":"''"},
+   "max":{"default":"5"},
+   "modelValue":{"default":"null"}
+  },
+  "events":{"ispa-rating-filter":{"calls":["new CustomEvent('ispa-rating-filter', { detail: { value: this.selected }, bubbles: true })"]}},
+  "uses":{"components":["rate"]},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/rating-summary/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/rating-summary.md",
+  "published":"components/rating-summary.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"The average score, the number of reviews and a bar for each star level, optionally acting as a filter.",
+  "props":{
+   "average":{"type":"number","default":0},
+   "count":{"type":"number","default":0},
+   "distribution":{"type":"object","default":{}},
+   "max":{"type":"number","default":5},
+   "filterable":{"type":"boolean","default":false},
+   "modelValue":{"type":"number","default":null},
+   "jsonLd":{"type":"boolean","default":false},
+   "itemReviewed":{"type":"object","default":null},
+   "locale":{"type":"string","default":""}
+  },
+  "events":["update:modelValue"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Tab"],"action":"move between the star rows when they are filters"},
+   {"keys":["Enter","Space"],"action":"filter by this star level, or clear it when it is already the filter"}
+  ],
+  "aria":{"role":"img (the stars), button (a row, only when filterable)","attributes":["aria-label","aria-pressed"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"rate","source":"packages/contracts/components/rating-summary.md"}]
+}

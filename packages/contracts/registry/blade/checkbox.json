@@ -1,0 +1,63 @@
+{
+ "schema":1,
+ "name":"checkbox",
+ "adapter":"blade",
+ "group":"Data entry",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::checkbox>",
+ "source":{"tag":"x-ispa::checkbox","file":"packages/blade/resources/views/components/checkbox.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/checkbox.blade.php"],
+  "event_model":"dom",
+  "props":["disabled","indeterminate","look","marker","modelValue","name","value"],
+  "events":[],
+  "slots":["default","slot"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "disabled":{"default":"false"},
+   "indeterminate":{"default":"false"},
+   "look":{"default":"'default'"},
+   "marker":{"default":"true"},
+   "modelValue":{"default":"false"},
+   "name":{"default":"''"},
+   "value":{"default":"null"}
+  },
+  "slots":{"default":{},"slot":{}},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/checkbox/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/checkbox.md",
+  "published":"components/checkbox.md",
+  "status":"beta",
+  "sections":["Old input in Blade","Expressive"],
+  "summary":"Box to tick, on its own for a yes or no, or inside a checkbox group for one of several values.",
+  "props":{
+   "modelValue":{"type":"boolean","default":false},
+   "value":{"type":"string | number | boolean","default":null},
+   "disabled":{"type":"boolean","default":false},
+   "indeterminate":{"type":"boolean","default":false},
+   "name":{"type":"string","default":""}
+  },
+  "events":["update:modelValue","change"],
+  "slots":["default"],
+  "keyboard":[{"keys":["Space"],"action":"toggle"}],
+  "aria":{"attributes":["aria-checked","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["checkbox-group","table"]
+}

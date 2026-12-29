@@ -1,0 +1,55 @@
+{
+ "schema":1,
+ "name":"attention-strip",
+ "adapter":"astro",
+ "group":"Feedback",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "import":"import { IAttentionStrip } from '@ispa-tech/element-astro'",
+ "use":"<IAttentionStrip>",
+ "source":{"export":"IAttentionStrip","file":"packages/astro/src/components/i-attention-strip.astro"},
+ "api":{
+  "available":true,
+  "sources":["packages/astro/src/components/i-attention-strip.astro"],
+  "event_model":"dom",
+  "props":["class","items","max","title"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "class":{"type":"string | undefined | null"},
+   "items":{"type":"AttentionItem[]","required":true},
+   "max":{"type":"number","default":"6","doc":"Maximum number of rows shown."},
+   "title":{"type":"string"}
+  },
+  "types":{
+   "AttentionItem":"{ key: string; /** `true` marks a yes/no condition, shown as \"!\". A row with 0 or `false` is not shown. */ count: number | boolean; label: string; description?: string; /** Text of the link. */ action?: string; /** `danger`; anything else is a warning. */ tone?: string; primary?: boolean; /** Gives the row a link. */ href?: string; /** Shows the link as a disabled button. */ disabled?: boolean; }"
+  },
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/attention-strip.md",
+  "published":"components/attention-strip.md",
+  "status":"beta",
+  "sections":["Item","Which rows show","Strings","Links","Accessibility"],
+  "summary":"Panel that lists what needs the operator, one row per item with a count, a label and a link to where it is handled.",
+  "props":{"items":{"type":"array","default":[]},"max":{"type":"number","default":6}},
+  "events":[],
+  "slots":[],
+  "keyboard":[{"keys":["Tab"],"action":"move to the next row's action link"},{"keys":["Enter"],"action":"follow the action link; on \"Show N more\": show the other rows"}],
+  "aria":{"role":"list","item_role":"listitem","attributes":["aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

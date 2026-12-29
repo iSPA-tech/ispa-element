@@ -1,0 +1,35 @@
+{
+ "schema":1,
+ "name":"app-download",
+ "adapter":"svelte",
+ "group":"General",
+ "status":"missing",
+ "package":"@ispa-tech/element-svelte",
+ "import":null,
+ "use":null,
+ "reason":"packages/svelte/src/index.ts exports no IAppDownload",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/app-download.md",
+  "published":"components/app-download.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Links to the App Store and Google Play for a mobile app, as plain text buttons that the site may swap for its own store badges, with an optional QR code on wide screens.",
+  "props":{
+   "ios":{"type":"string","default":""},
+   "android":{"type":"string","default":""},
+   "appName":{"type":"string","default":""},
+   "qr":{"type":"string","default":""},
+   "size":{"type":"string","default":"base","values":["sm","base","lg"]}
+  },
+  "events":[],
+  "slots":["ios","android"],
+  "keyboard":[{"keys":["Tab"],"action":"move from link to link"},{"keys":["Enter"],"action":"open the store page"}],
+  "aria":{"role":"group","attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"qr-code","source":"packages/contracts/components/app-download.md"}]
+}

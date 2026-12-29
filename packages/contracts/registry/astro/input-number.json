@@ -1,0 +1,81 @@
+{
+ "schema":1,
+ "name":"input-number",
+ "adapter":"astro",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "import":"import { IInputNumber } from '@ispa-tech/element-astro'",
+ "use":"<IInputNumber>",
+ "source":{"export":"IInputNumber","file":"packages/astro/src/components/i-input-number.astro"},
+ "api":{
+  "available":true,
+  "sources":["packages/astro/src/components/i-input-number.astro"],
+  "event_model":"dom",
+  "props":["addonAfter","addonBefore","class","controls","look","size","status","style","value"],
+  "events":[],
+  "slots":["addon-after","addon-before"],
+  "inherited":["disabled","max","min","placeholder","readonly","step"],
+  "bindable":[],
+  "missing":{"props":["modelValue","precision","formatter","parser","keyboard"],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"`class` and `style` go to the root; every other attribute goes to the input.",
+  "props":{
+   "addonAfter":{"type":"string"},
+   "addonBefore":{"type":"string","doc":"Attached outside the field. The slots `addon-before` and `addon-after` take markup."},
+   "class":{"type":"string | undefined | null"},
+   "controls":{"type":"boolean","default":"true","doc":"The up and down buttons."},
+   "look":{"type":"'default' | 'stepper'","default":"'default'","doc":"`stepper` is a row of a minus button, the field and a plus button."},
+   "size":{"type":"string","doc":"`xs`, `sm`, `base`, `md` or `lg`."},
+   "status":{"type":"string","doc":"`error` or `warning`."},
+   "style":{"type":"string | CSSProperties | undefined | null"},
+   "value":{"type":"number | null"}
+  },
+  "slots":{"addon-after":{},"addon-before":{}},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/input-number.md",
+  "published":"components/input-number.md",
+  "status":"beta",
+  "sections":["Typing","Stepping","Formatting","Stepper look","In a form","Sizes","Expressive"],
+  "summary":"Number field with limits, a step, fixed decimals, and a formatter for units or grouping.",
+  "props":{
+   "modelValue":{"type":"number | string","default":null},
+   "min":{"type":"number","default":null},
+   "max":{"type":"number","default":null},
+   "step":{"type":"number | string","default":1},
+   "precision":{"type":"number","default":null},
+   "formatter":{"type":"function","default":null},
+   "parser":{"type":"function","default":null},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "placeholder":{"type":"string","default":""},
+   "disabled":{"type":"boolean","default":false},
+   "readonly":{"type":"boolean","default":false},
+   "controls":{"type":"boolean","default":true},
+   "keyboard":{"type":"boolean","default":true},
+   "look":{"type":"string","default":"default","values":["default","stepper"]},
+   "addonBefore":{"type":"string","default":""},
+   "addonAfter":{"type":"string","default":""},
+   "status":{"type":"string","default":"","values":["","error","warning"]}
+  },
+  "events":["update:modelValue","change","pressEnter","step","focus","blur"],
+  "slots":["addonBefore","addonAfter"],
+  "keyboard":[
+   {"keys":["ArrowUp","ArrowDown"],"action":"one step up or down, within min and max"},
+   {"keys":["Shift+ArrowUp","Shift+ArrowDown"],"action":"ten steps"},
+   {"keys":["Enter"],"action":"clamp and round the typed text, then emit pressEnter"}
+  ],
+  "aria":{"role":"spinbutton","attributes":["aria-valuenow","aria-valuemin","aria-valuemax","aria-invalid","aria-describedby","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

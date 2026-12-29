@@ -1,0 +1,43 @@
+{
+ "schema":1,
+ "name":"image",
+ "adapter":"react",
+ "group":"Data display",
+ "status":"missing",
+ "package":"@ispa-tech/element-react",
+ "import":null,
+ "use":null,
+ "reason":"packages/react/src/index.ts exports no IImage",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/image.md",
+  "published":"components/image.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A picture that reserves its space before it loads, so the page never jumps, with a placeholder, an error fallback and the right loading priority.",
+  "props":{
+   "src":{"type":"string","default":""},
+   "alt":{"type":"string","default":""},
+   "width":{"type":"number"},
+   "height":{"type":"number"},
+   "ratio":{"type":"string","default":""},
+   "srcset":{"type":"string","default":""},
+   "sizes":{"type":"string","default":""},
+   "priority":{"type":"boolean","default":false},
+   "placeholder":{"type":"string","default":"skeleton","values":["none","skeleton","blur"]},
+   "blur":{"type":"string","default":""},
+   "fit":{"type":"string","default":"cover","values":["cover","contain"]},
+   "fallback":{"type":"string","default":""}
+  },
+  "events":["load","error"],
+  "slots":["fallback"],
+  "keyboard":[],
+  "aria":{"attributes":[]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["lightbox","testimonial"]
+}

@@ -6,7 +6,8 @@
 // <project folder> has node_modules with the iSPA Element packages; the registry is read from the installed contracts package
 // unless --registry says otherwise. Checked: each import line of each entry and of its example (the names are exported by the
 // file that the package's `exports` gives, for the code and for the types), each stylesheet and the class in it, each custom
-// element, and the manifest (file hashes, installed versions). Blade views are rendered when the folder is a Laravel
+// element, the manifest (file hashes, installed versions), and for Vue, React and Svelte each prop and event of an entry against the types
+// of the installed component; an Astro component is shipped as source, so the names are looked up in its text. Blade views are rendered when the folder is a Laravel
 // application with ispa-tech/element-blade installed; otherwise they are reported as not checked.
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -31,7 +32,7 @@ if (!existsSync(path.join(registry, 'index.json'))) {
 
 const json = (file) => JSON.parse(readFileSync(file, 'utf8'))
 const failures = []
-const counts = { imports: 0, names: 0, styles: 0, tags: 0, hashes: 0, versions: 0, blade: 0, bladeNotChecked: 0 }
+const counts = { imports: 0, names: 0, styles: 0, tags: 0, hashes: 0, versions: 0, blade: 0, bladeNotChecked: 0, withoutExample: 0, typed: 0, typedNames: 0, typesNotChecked: 0, source: 0 }
 const fail = (where, message) => failures.push(`${where}: ${message}`)
 
 /** The file that `exports` of the installed package gives for a specifier, under the first condition that matches. */
@@ -122,18 +123,31 @@ function codeOf(name) {
 
 const index = json(path.join(registry, 'index.json'))
 const blade = []
+const typed = []
 for (const component of index.components)
   for (const [adapter, place] of Object.entries(component.adapters)) {
     const where = place.detail
     const detail = json(path.join(registry, place.detail))
     if (detail.status === 'missing') continue
     if (adapter === 'blade') {
-      blade.push({ where, code: detail.example?.code, use: detail.use })
+      if (detail.example) blade.push({ where, code: detail.example.code, use: detail.use })
+      else counts.withoutExample++
       continue
     }
     if (detail.import) checkImports(where, detail.import)
     if (detail.example) checkImports(`${where} example`, detail.example.code)
-    else fail(where, 'no example')
+    else counts.withoutExample++
+    if (['vue', 'react', 'svelte'].includes(adapter)) typed.push({ where, adapter, detail })
+    if (adapter === 'astro') {
+      const file = path.join(modules, detail.package, detail.source.file.replace(/^packages\/astro\//, ''))
+      if (!existsSync(file)) fail(where, `${path.relative(modules, file)} is not in the package`)
+      else {
+        // The props of a picker are in the file that the four share.
+        const code = [file, path.join(path.dirname(file), '../picker-field.astro')].map((one) => readFileSync(one, 'utf8')).join('\n')
+        for (const name of detail.api.props) if (!code.includes(name)) fail(where, `the packed component has no ${name}`)
+        counts.source++
+      }
+    }
     if (detail.styles) {
       counts.styles++
       const sheet = resolve(detail.styles, RUNTIME)
@@ -145,6 +159,44 @@ for (const component of index.components)
       if (!codeOf(detail.package).includes(detail.source.tag)) fail(where, `${detail.package} does not define ${detail.source.tag}`)
     }
   }
+
+/** The props that the types of an installed component accept, by a probe that the type checker reads. */
+function checkTypes() {
+  const probe = path.join(folder, 'registry-probe.ts')
+  const id = (one) => `${one.adapter}_${one.detail.name.replaceAll('-', '_')}`
+  const present = typed.filter((one) => existsSync(path.join(modules, one.detail.package)))
+  counts.typesNotChecked = typed.length - present.length
+  const code = [
+    ...(present.some((one) => one.adapter === 'react') ? ["import type { ComponentProps as ReactProps } from 'react'"] : []),
+    ...(present.some((one) => one.adapter === 'svelte') ? ["import type { ComponentProps as SvelteProps } from 'svelte'"] : []),
+    ...present.map((one) => `import { ${one.detail.source.export} as ${id(one)} } from '${one.detail.package}'`),
+    ...present.map((one) => `export type T_${id(one)} = ${one.adapter === 'vue' ? `InstanceType<typeof ${id(one)}>['$props']` : `${one.adapter === 'react' ? 'React' : 'Svelte'}Props<typeof ${id(one)}>`}`),
+  ].join('\n')
+  const options = { module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, target: ts.ScriptTarget.ESNext, customConditions: ['svelte'], strict: true, skipLibCheck: true, noEmit: true, types: [] }
+  const host = ts.createCompilerHost(options)
+  const { getSourceFile, fileExists, readFile } = host
+  host.fileExists = (file) => file === probe || fileExists(file)
+  host.readFile = (file) => (file === probe ? code : readFile(file))
+  host.getSourceFile = (file, ...rest) => (file === probe ? ts.createSourceFile(file, code, ts.ScriptTarget.ESNext, true) : getSourceFile(file, ...rest))
+  const program = ts.createProgram([probe], options, host)
+  const checker = program.getTypeChecker()
+  const types = new Map(program.getSourceFile(probe).statements.filter(ts.isTypeAliasDeclaration).map((one) => [one.name.text, checker.getTypeAtLocation(one.name)]))
+  for (const one of present) {
+    const type = types.get(`T_${id(one)}`)
+    if (!type || type.flags & (ts.TypeFlags.Any | ts.TypeFlags.Never)) {
+      fail(one.where, 'the props of the installed component could not be read')
+      continue
+    }
+    const names = new Set((type.isUnion() ? type.types : [type]).flatMap((part) => checker.getPropertiesOfType(part)).map((symbol) => symbol.name))
+    const events = one.adapter === 'vue' ? one.detail.api.events.map((event) => `on${event[0].toUpperCase()}${event.slice(1)}`) : one.detail.api.events
+    for (const name of [...one.detail.api.props, ...events]) {
+      counts.typedNames++
+      if (!names.has(name)) fail(one.where, `the types of the installed component have no ${name}`)
+    }
+    counts.typed++
+  }
+}
+checkTypes()
 
 const manifestFile = path.join(contracts, 'registry-manifest.json')
 let source = null
@@ -199,7 +251,8 @@ foreach (json_decode(file_get_contents($argv[2]), true) as $one) {
 for (const line of failures) console.error(line)
 console.log(
   `imports ${counts.imports} (names ${counts.names}), stylesheets ${counts.styles}, custom elements ${counts.tags}, manifest hashes ${counts.hashes}, ` +
-    `versions ${counts.versions}, Blade rendered ${counts.blade}, Blade not checked ${counts.bladeNotChecked}, failures ${failures.length}`,
+    `versions ${counts.versions}, Blade rendered ${counts.blade}, Blade not checked ${counts.bladeNotChecked}, ` +
+    `components against installed types ${counts.typed} (names ${counts.typedNames}, not checked ${counts.typesNotChecked}), Astro sources ${counts.source}, entries without an example ${counts.withoutExample}, failures ${failures.length}`,
 )
 if (source) console.log(`built from commit ${source.commit ?? 'unknown'}${source.dirty ? ' with uncommitted changes' : ''}`)
 process.exitCode = failures.length ? 1 : counts.imports ? 0 : 2

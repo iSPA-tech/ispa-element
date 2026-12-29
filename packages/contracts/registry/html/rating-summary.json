@@ -1,0 +1,58 @@
+{
+ "schema":1,
+ "name":"rating-summary",
+ "adapter":"html",
+ "group":"Marketing",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":null,
+ "use":"class=\"ispa-rating-summary\"",
+ "styles":"@ispa-tech/element-css/rating-summary.css",
+ "source":{"tag":null,"class":"ispa-rating-summary","file":"packages/html/demo/rating-summary.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/rating-summary.html"],
+  "event_model":"dom",
+  "props":[],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
+ },
+ "signatures":{"not_read":[]},
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/html/rating-summary/basic.html"],
+ "contract":{
+  "file":"packages/contracts/components/rating-summary.md",
+  "published":"components/rating-summary.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"The average score, the number of reviews and a bar for each star level, optionally acting as a filter.",
+  "props":{
+   "average":{"type":"number","default":0},
+   "count":{"type":"number","default":0},
+   "distribution":{"type":"object","default":{}},
+   "max":{"type":"number","default":5},
+   "filterable":{"type":"boolean","default":false},
+   "modelValue":{"type":"number","default":null},
+   "jsonLd":{"type":"boolean","default":false},
+   "itemReviewed":{"type":"object","default":null},
+   "locale":{"type":"string","default":""}
+  },
+  "events":["update:modelValue"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Tab"],"action":"move between the star rows when they are filters"},
+   {"keys":["Enter","Space"],"action":"filter by this star level, or clear it when it is already the filter"}
+  ],
+  "aria":{"role":"img (the stars), button (a row, only when filterable)","attributes":["aria-label","aria-pressed"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"rate","source":"packages/contracts/components/rating-summary.md"}]
+}

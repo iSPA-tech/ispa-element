@@ -1,0 +1,66 @@
+{
+ "schema":1,
+ "name":"rate",
+ "adapter":"blade",
+ "group":"Data entry",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::rate>",
+ "source":{"tag":"x-ispa::rate","file":"packages/blade/resources/views/components/rate.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/rate.blade.php"],
+  "event_model":"dom",
+  "props":["allowClear","allowHalf","count","disabled","modelValue","name","value"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "allowClear":{"default":"true"},
+   "allowHalf":{"default":"false"},
+   "count":{"default":"5"},
+   "disabled":{"default":"false"},
+   "modelValue":{"default":"0"},
+   "name":{"default":"''"},
+   "value":{"default":"null"}
+  },
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/rate/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/rate.md",
+  "published":"components/rate.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Row of stars that shows a score, or lets a person give one, in whole or half steps.",
+  "props":{
+   "modelValue":{"type":"number","default":0},
+   "count":{"type":"number","default":5},
+   "allowHalf":{"type":"boolean","default":false},
+   "allowClear":{"type":"boolean","default":true},
+   "disabled":{"type":"boolean","default":false}
+  },
+  "events":["update:modelValue","change","hoverChange"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["ArrowRight","ArrowUp"],"action":"one star more, half a star with allowHalf"},
+   {"keys":["ArrowLeft","ArrowDown"],"action":"one star less, half a star with allowHalf"},
+   {"keys":["Home","End"],"action":"no stars, all stars"}
+  ],
+  "aria":{"role":"slider","attributes":["aria-valuemin","aria-valuemax","aria-valuenow","aria-valuetext","aria-labelledby","aria-label","aria-readonly"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["rating-summary","testimonial"]
+}

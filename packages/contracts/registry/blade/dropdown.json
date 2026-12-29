@@ -1,0 +1,64 @@
+{
+ "schema":1,
+ "name":"dropdown",
+ "adapter":"blade",
+ "group":"Navigation",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::dropdown>",
+ "source":{"tag":"x-ispa::dropdown","file":"packages/blade/resources/views/components/dropdown.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/dropdown.blade.php","packages/alpine/src/dropdown.ts"],
+  "event_model":"dom",
+  "props":["disabled","modelValue","placement","trigger"],
+  "events":[],
+  "slots":["default","overlay"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{"disabled":{"default":"false"},"modelValue":{"default":"null"},"placement":{"default":"'bottomLeft'"},"trigger":{"default":"['hover']"}},
+  "slots":{"default":{},"overlay":{}},
+  "models":[{"bind":"x-model"}],
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/dropdown/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/dropdown.md",
+  "published":"components/dropdown.md",
+  "status":"beta",
+  "sections":["Behavior","Expressive"],
+  "summary":"Menu or other panel that opens beside an element on hover, click or right click.",
+  "props":{
+   "modelValue":{"type":"boolean"},
+   "trigger":{"type":"string | array","default":["hover"],"values":["hover","click","contextmenu"]},
+   "placement":{
+    "type":"string",
+    "default":"bottomLeft",
+    "values":["top","topLeft","topRight","bottom","bottomLeft","bottomRight","left","leftTop","leftBottom","right","rightTop","rightBottom"]
+   },
+   "disabled":{"type":"boolean","default":false}
+  },
+  "events":["update:modelValue","openChange"],
+  "slots":["default","overlay"],
+  "keyboard":[
+   {"keys":["Enter","Space","ArrowDown"],"action":"on the trigger, open the panel and move the focus to the first enabled menu item"},
+   {"keys":["ArrowDown"],"action":"on the trigger while it is open, move the focus into the menu"},
+   {"keys":["Escape"],"action":"close the panel and return the focus to the trigger"},
+   {"keys":["Tab"],"action":"close the panel and move on"}
+  ],
+  "aria":{"attributes":["aria-haspopup","aria-expanded"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["language-switch","add-to-calendar"]
+}

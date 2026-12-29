@@ -1,0 +1,69 @@
+{
+ "schema":1,
+ "name":"spin",
+ "adapter":"react",
+ "group":"Feedback",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "import":"import { ISpin } from '@ispa-tech/element-react'",
+ "use":"<ISpin>",
+ "source":{"export":"ISpin","file":"packages/react/src/components/i-spin.tsx"},
+ "api":{
+  "available":true,
+  "sources":["packages/react/src/components/i-spin.tsx"],
+  "event_model":"callback",
+  "props":["children","className","indicator","size","spinning","tip"],
+  "events":[],
+  "slots":["children","indicator","tip"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "className":{"type":"string"},
+   "size":{"type":"string","doc":"`small`, `default` or `large`."},
+   "spinning":{"type":"boolean","default":"true","doc":"True when left out."}
+  },
+  "slots":{
+   "children":{"type":"ReactNode","doc":"The content the ring stands over. Left out, the ring stands alone."},
+   "indicator":{"type":"ReactNode","doc":"Replaces the ring."},
+   "tip":{"type":"ReactNode","doc":"Text under the ring."}
+  },
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/react/spin/basic.tsx","apps/docs/src/react/spin/still.tsx"],
+ "contract":{
+  "file":"packages/contracts/components/spin.md",
+  "published":"components/spin.md",
+  "status":"beta",
+  "sections":["Flutter"],
+  "summary":"Loading ring, alone or over a block of content that is being loaded.",
+  "props":{
+   "spinning":{"type":"boolean","default":true},
+   "tip":{"type":"string","default":""},
+   "size":{"type":"string","default":"default","values":["small","default","large"]},
+   "indicator":{"type":"object"}
+  },
+  "events":[],
+  "slots":["default","indicator"],
+  "keyboard":[],
+  "aria":{"role":"status","attributes":["aria-busy","aria-live"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/spin.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-spin.tsx"
+  }
+ ],
+ "used_by":["table"]
+}

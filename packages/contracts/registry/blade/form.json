@@ -1,161 +1,85 @@
 {
-  "schema": 1,
-  "name": "form",
-  "adapter": "blade",
-  "status": "available",
-  "package": "ispa-tech/element-blade",
-  "import": null,
-  "use": "<x-ispa::form>",
-  "source": {
-    "tag": "x-ispa::form",
-    "file": "packages/blade/resources/views/components/form.blade.php"
+ "schema":1,
+ "name":"form",
+ "adapter":"blade",
+ "group":"Data entry",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::form>",
+ "source":{"tag":"x-ispa::form","file":"packages/blade/resources/views/components/form.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/form.blade.php","packages/alpine/src/form-summary.ts"],
+  "event_model":"dom",
+  "props":["action","colon","disabled","enctype","errorSummary","labelAlign","labelCol","labelSpacing","layout","method","novalidate","wrapperCol"],
+  "events":[],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["model","rules","validateTrigger","name"],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "action":{"default":"null"},
+   "colon":{"default":"true"},
+   "disabled":{"default":"false"},
+   "enctype":{"default":"null"},
+   "errorSummary":{"default":"false"},
+   "labelAlign":{"default":"'right'"},
+   "labelCol":{"default":"null"},
+   "labelSpacing":{"default":"'default'"},
+   "layout":{"default":"'horizontal'"},
+   "method":{"default":"'get'"},
+   "novalidate":{"default":"false"},
+   "wrapperCol":{"default":"null"}
   },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/blade/resources/views/components/form.blade.php",
-      "packages/alpine/src/form-summary.ts"
-    ],
-    "event_model": "dom",
-    "props": [
-      "action",
-      "colon",
-      "disabled",
-      "enctype",
-      "errorSummary",
-      "labelAlign",
-      "labelCol",
-      "labelSpacing",
-      "layout",
-      "method",
-      "novalidate",
-      "wrapperCol"
-    ],
-    "events": [],
-    "slots": [
-      "default"
-    ],
-    "inherited": [],
-    "bindable": [],
-    "missing": {
-      "props": [
-        "model",
-        "rules",
-        "validateTrigger",
-        "name"
-      ],
-      "events": [],
-      "slots": []
-    },
-    "unverified": false,
-    "notes": []
+  "slots":{"default":{}},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":{
+  "file":"packages/blade/tests/examples/form.blade.php",
+  "code":"<x-ispa::form action=\"/names\" method=\"post\">\n    <x-ispa::form-item label=\"Name\" html-for=\"name\" name=\"name\" :required=\"true\">\n        <x-ispa::input id=\"name\" name=\"name\" required />\n    </x-ispa::form-item>\n    <x-ispa::button native-type=\"submit\" variant=\"primary\">Save</x-ispa::button>\n</x-ispa::form>\n"
+ },
+ "gate_examples":["apps/docs/src/blade/form/basic.blade.php","apps/docs/src/blade/form/error-summary.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/form.md",
+  "published":"components/form.md",
+  "status":"beta",
+  "sections":["Methods","Submit","Error summary","Rules"],
+  "summary":"A form that validates its i-form-item fields against rules, with horizontal, vertical and inline layouts and validation methods.",
+  "props":{
+   "model":{"type":"object"},
+   "rules":{"type":"object"},
+   "layout":{"type":"string","default":"horizontal","values":["horizontal","vertical","inline"]},
+   "labelCol":{"type":"object"},
+   "wrapperCol":{"type":"object"},
+   "labelAlign":{"type":"string","default":"right","values":["right","left"]},
+   "colon":{"type":"boolean","default":true},
+   "labelSpacing":{"type":"string","default":"default","values":["default","tight","none"]},
+   "disabled":{"type":"boolean","default":false},
+   "validateTrigger":{"type":"string | array"},
+   "name":{"type":"string"},
+   "errorSummary":{"type":"boolean","default":false}
   },
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/blade/tests/examples/form.blade.php",
-    "code": "<x-ispa::form action=\"/names\" method=\"post\">\n    <x-ispa::form-item label=\"Name\" html-for=\"name\" name=\"name\" :required=\"true\">\n        <x-ispa::input id=\"name\" name=\"name\" required />\n    </x-ispa::form-item>\n    <x-ispa::button native-type=\"submit\" variant=\"primary\">Save</x-ispa::button>\n</x-ispa::form>\n"
-  },
-  "contract": {
-    "file": "packages/contracts/components/form.md",
-    "summary": "A form that validates its i-form-item fields against rules, with horizontal, vertical and inline layouts and validation methods.",
-    "props": {
-      "model": {
-        "type": "object"
-      },
-      "rules": {
-        "type": "object"
-      },
-      "layout": {
-        "type": "string",
-        "default": "horizontal",
-        "values": [
-          "horizontal",
-          "vertical",
-          "inline"
-        ]
-      },
-      "labelCol": {
-        "type": "object"
-      },
-      "wrapperCol": {
-        "type": "object"
-      },
-      "labelAlign": {
-        "type": "string",
-        "default": "right",
-        "values": [
-          "right",
-          "left"
-        ]
-      },
-      "colon": {
-        "type": "boolean",
-        "default": true
-      },
-      "labelSpacing": {
-        "type": "string",
-        "default": "default",
-        "values": [
-          "default",
-          "tight",
-          "none"
-        ]
-      },
-      "disabled": {
-        "type": "boolean",
-        "default": false
-      },
-      "validateTrigger": {
-        "type": "string | array"
-      },
-      "name": {
-        "type": "string"
-      },
-      "errorSummary": {
-        "type": "boolean",
-        "default": false
-      }
-    },
-    "events": [
-      "submit",
-      "finish",
-      "finishFailed"
-    ],
-    "slots": [
-      "default"
-    ],
-    "keyboard": [
-      {
-        "keys": [
-          "Enter"
-        ],
-        "action": "in a text field, submits the form (native form submit)"
-      },
-      {
-        "keys": [
-          "Enter"
-        ],
-        "action": "a failed submit moves the focus to the first field in error, or to the error summary heading when errorSummary is on"
-      },
-      {
-        "keys": [
-          "Enter"
-        ],
-        "action": "a link of the error summary moves the focus to its field, after opening the section or tab that holds it"
-      }
-    ],
-    "adapter_notes": [
-      "With `errorSummary`, a failed submit puts a box at the top of the form. Its heading (`ispa.form.error-summary`, `tabindex=\"-1\"`) takes the focus, so a screen reader reads it first. Under it each field in error is a link: the label of its item, then the first message. A link focuses the control of its field. It also shows the field first: the control raises a bubbling `ispa:reveal` event, a closed `collapse` panel and an inactive tab (`tabs`, in Vue and Alpine) that hold it open or choose themselves when they hear it, and any other container can listen for it. A field must be in the page to be listed, so a panel that holds a form item needs `forceRender`, and a tab needs to have been shown once. A control without an id gets `<form name, or ispa-form>-<path of the field>` when its link is used.",
-      "In Blade, `errorSummary` builds the box on the server from the Laravel `$errors` bag: a link to `#<field name>` for each field of a form item inside the form that has a message, in the order of the items. `ispaFormSummary` points each link at the id of its control, focuses the heading on load, and does the same showing and focusing on a click. The control is the visible field of that name, else the focusable part of the element with `data-field=\"<field name>\"`: a form item writes it on its root (a switch, an upload), a select with a search box on its input."
-    ]
-  },
-  "deprecated": [],
-  "dependencies": [
-    {
-      "adapter": null,
-      "needs": "form-item",
-      "source": "packages/contracts/components/form.md"
-    }
+  "events":["submit","finish","finishFailed"],
+  "slots":["default"],
+  "keyboard":[
+   {"keys":["Enter"],"action":"in a text field, submits the form (native form submit)"},
+   {"keys":["Enter"],"action":"a failed submit moves the focus to the first field in error, or to the error summary heading when errorSummary is on"},
+   {"keys":["Enter"],"action":"a link of the error summary moves the focus to its field, after opening the section or tab that holds it"}
+  ],
+  "aria":{"role":"form","attributes":["aria-invalid","aria-labelledby"]},
+  "adapter_notes":[
+   "With `errorSummary`, a failed submit puts a box at the top of the form. Its heading (`ispa.form.error-summary`, `tabindex=\"-1\"`) takes the focus, so a screen reader reads it first. Under it each field in error is a link: the label of its item, then the first message. A link focuses the control of its field. It also shows the field first: the control raises a bubbling `ispa:reveal` event, a closed `collapse` panel and an inactive tab (`tabs`, in Vue and Alpine) that hold it open or choose themselves when they hear it, and any other container can listen for it. A field must be in the page to be listed, so a panel that holds a form item needs `forceRender`, and a tab needs to have been shown once. A control without an id gets `<form name, or ispa-form>-<path of the field>` when its link is used.",
+   "In Blade, `errorSummary` builds the box on the server from the Laravel `$errors` bag: a link to `#<field name>` for each field of a form item inside the form that has a message, in the order of the items. `ispaFormSummary` points each link at the id of its control, focuses the heading on load, and does the same showing and focusing on a click. The control is the visible field of that name, else the focusable part of the element with `data-field=\"<field name>\"`: a form item writes it on its root (a switch, an upload), a select with a search box on its input."
   ]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"form-item","source":"packages/contracts/components/form.md"}],
+ "used_by":["form-item"]
 }

@@ -1,0 +1,62 @@
+{
+ "schema":1,
+ "name":"app-download",
+ "adapter":"vue",
+ "group":"General",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "import":"import { IAppDownload } from '@ispa-tech/element-vue'",
+ "use":"<IAppDownload>",
+ "source":{"export":"IAppDownload","file":"packages/vue/src/components/i-app-download.vue"},
+ "api":{
+  "available":true,
+  "sources":["packages/vue/src/components/i-app-download.vue"],
+  "event_model":"emit",
+  "props":["android","appName","ios","qr","size"],
+  "events":[],
+  "slots":["android","ios"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "android":{"type":"string","default":"''","doc":"The Google Play address. Empty draws no link."},
+   "appName":{"type":"string","default":"''","doc":"The name of the app, used in the accessible names."},
+   "ios":{"type":"string","default":"''","doc":"The App Store address. Empty draws no link."},
+   "qr":{"type":"string","default":"''","doc":"The address to encode in the QR block. Empty draws none."},
+   "size":{"type":"string","default":"'base'","doc":"`sm`, `base` or `lg`."}
+  },
+  "slots":{"android":{},"ios":{}},
+  "uses":{"components":["qr-code"],"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IAppDownload","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/examples/app-download/basic.vue"],
+ "contract":{
+  "file":"packages/contracts/components/app-download.md",
+  "published":"components/app-download.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Links to the App Store and Google Play for a mobile app, as plain text buttons that the site may swap for its own store badges, with an optional QR code on wide screens.",
+  "props":{
+   "ios":{"type":"string","default":""},
+   "android":{"type":"string","default":""},
+   "appName":{"type":"string","default":""},
+   "qr":{"type":"string","default":""},
+   "size":{"type":"string","default":"base","values":["sm","base","lg"]}
+  },
+  "events":[],
+  "slots":["ios","android"],
+  "keyboard":[{"keys":["Tab"],"action":"move from link to link"},{"keys":["Enter"],"action":"open the store page"}],
+  "aria":{"role":"group","attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"qr-code","source":"packages/contracts/components/app-download.md"}]
+}

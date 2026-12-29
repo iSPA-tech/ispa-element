@@ -1,0 +1,64 @@
+{
+ "schema":1,
+ "name":"code-block",
+ "adapter":"blade",
+ "group":"Data display",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::code-block>",
+ "source":{"tag":"x-ispa::code-block","file":"packages/blade/resources/views/components/code-block.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/code-block.blade.php","packages/alpine/src/code-block.ts"],
+  "event_model":"dom",
+  "props":["code","copy","group","items","language","wrap"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{"code":{"default":"''"},"copy":{"default":"true"},"group":{"default":"''"},"items":{"default":"[]"},"language":{"default":"''"},"wrap":{"default":"false"}},
+  "uses":{"components":["copy-button"]},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/code-block/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/code-block.md",
+  "published":"components/code-block.md",
+  "status":"beta",
+  "sections":["Tabs","Group","Expressive"],
+  "summary":"A block of code with a copy button, or several blocks as tabs (npm, pnpm, yarn) that keep the height of the tallest, so nothing below moves when the tab changes.",
+  "props":{
+   "code":{"type":"string","default":""},
+   "items":{"type":"array","default":[]},
+   "language":{"type":"string","default":""},
+   "group":{"type":"string","default":""},
+   "copy":{"type":"boolean","default":true},
+   "wrap":{"type":"boolean","default":false}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[
+   {"keys":["ArrowRight","ArrowDown"],"action":"choose the next tab and move the focus to it","wraps":true},
+   {"keys":["ArrowLeft","ArrowUp"],"action":"choose the previous tab and move the focus to it","wraps":true},
+   {"keys":["Home"],"action":"choose the first tab"},
+   {"keys":["End"],"action":"choose the last tab"},
+   {"keys":["Tab"],"action":"enter the tab bar on the chosen tab, then move on to the copy button and the code, which scrolls with the arrow keys"},
+   {"keys":["Enter","Space"],"action":"press the copy button"}
+  ],
+  "aria":{"role":"tablist","item_role":"tab","attributes":["aria-selected","aria-controls","aria-labelledby","aria-hidden","aria-label"]},
+  "adapter_notes":[
+   "There is no syntax highlighting. A site that wants it fills the slot of a panel with its own highlighted markup: Vue slot `panel-0`, `panel-1`, and so on; Blade `<x-slot:panel-0>`. The copy button still copies the `code` of the item."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"copy-button","source":"packages/contracts/components/code-block.md"}]
+}

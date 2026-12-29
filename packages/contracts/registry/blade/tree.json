@@ -1,0 +1,116 @@
+{
+ "schema":1,
+ "name":"tree",
+ "adapter":"blade",
+ "group":"Data display",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::tree>",
+ "source":{"tag":"x-ispa::tree","file":"packages/blade/resources/views/components/tree.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/tree.blade.php","packages/alpine/src/tree.ts"],
+  "event_model":"dom",
+  "props":[
+   "blockNode",
+   "checkable",
+   "checkedKeys",
+   "defaultExpandAll",
+   "defaultExpandedKeys",
+   "empty",
+   "expandedKeys",
+   "fieldNames",
+   "loadUrl",
+   "name",
+   "selectedKeys",
+   "showLine",
+   "treeData"
+  ],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["selectable","loadData"],"events":[],"slots":["title","empty"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "blockNode":{"default":"false"},
+   "checkable":{"default":"false"},
+   "checkedKeys":{"default":"null"},
+   "defaultExpandAll":{"default":"false"},
+   "defaultExpandedKeys":{"default":"[]"},
+   "empty":{"default":"null"},
+   "expandedKeys":{"default":"null"},
+   "fieldNames":{"default":"[]"},
+   "loadUrl":{"default":"null"},
+   "name":{"default":"null"},
+   "selectedKeys":{"default":"null"},
+   "showLine":{"default":"false"},
+   "treeData":{"default":"[]"}
+  },
+  "messages":[
+   {"kind":"throw","text":"HTTP ${response.status}","file":"packages/alpine/src/tree.ts"},
+   {"kind":"throw","text":"Invalid response","file":"packages/alpine/src/tree.ts"},
+   {"kind":"warn","text":"[ispa-element] The tree could not load its nodes:","file":"packages/alpine/src/tree.ts"}
+  ],
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/tree/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/tree.md",
+  "published":"components/tree.md",
+  "status":"beta",
+  "sections":["Data","State","Loading","Keyboard","Lines and blocks","Expressive"],
+  "summary":"Expandable list of nested nodes, with selection, optional checkboxes, connecting lines and children that load when a node opens.",
+  "props":{
+   "treeData":{"type":"array","default":[]},
+   "fieldNames":{"type":"object","default":{}},
+   "blockNode":{"type":"boolean","default":false},
+   "showLine":{"type":"boolean | object","default":false},
+   "defaultExpandAll":{"type":"boolean","default":false},
+   "expandedKeys":{"type":"array","default":null},
+   "selectedKeys":{"type":"array","default":null},
+   "checkedKeys":{"type":"array","default":null},
+   "checkable":{"type":"boolean","default":false},
+   "selectable":{"type":"boolean","default":true},
+   "loadData":{"type":"function","default":null}
+  },
+  "events":["update:expandedKeys","update:selectedKeys","update:checkedKeys","expand","select","check"],
+  "slots":["title","empty"],
+  "keyboard":[
+   {"keys":["ArrowDown","ArrowUp"],"action":"move to the next or previous visible node","wraps":false},
+   {"keys":["ArrowRight"],"action":"on a closed parent: open it; on an open parent: move to its first child"},
+   {"keys":["ArrowLeft"],"action":"on an open parent: close it; on a child or a closed node: move to its parent"},
+   {"keys":["Home","End"],"action":"first and last visible node"},
+   {"keys":["Enter"],"action":"select the focused node; with checkable and selectable false, check it"},
+   {"keys":["Space"],"action":"toggle the check of the focused node; without checkable, select it"},
+   {"keys":["Tab"],"action":"one tab stop for the whole tree: the focused node"}
+  ],
+  "aria":{
+   "role":"tree",
+   "item_role":"treeitem",
+   "attributes":[
+    "aria-expanded",
+    "aria-selected",
+    "aria-checked",
+    "aria-level",
+    "aria-setsize",
+    "aria-posinset",
+    "aria-busy",
+    "aria-disabled",
+    "aria-label",
+    "aria-labelledby",
+    "aria-multiselectable"
+   ]
+  },
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

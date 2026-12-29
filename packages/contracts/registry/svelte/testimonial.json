@@ -1,0 +1,37 @@
+{
+ "schema":1,
+ "name":"testimonial",
+ "adapter":"svelte",
+ "group":"Marketing",
+ "status":"missing",
+ "package":"@ispa-tech/element-svelte",
+ "import":null,
+ "use":null,
+ "reason":"packages/svelte/src/index.ts exports no ITestimonial",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/testimonial.md",
+  "published":"components/testimonial.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"One customer quote with the person who said it, an optional photo and star rating, and optional Review structured data.",
+  "props":{
+   "quote":{"type":"string","default":""},
+   "author":{"type":"string","default":""},
+   "role":{"type":"string","default":""},
+   "avatar":{"type":"string","default":""},
+   "rating":{"type":"number","default":0},
+   "jsonLd":{"type":"boolean","default":false},
+   "itemReviewed":{"type":"object","default":null}
+  },
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"attributes":[]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"image, rate","source":"packages/contracts/components/testimonial.md"}]
+}

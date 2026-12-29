@@ -1,0 +1,52 @@
+{
+ "schema":1,
+ "name":"card",
+ "adapter":"html",
+ "group":"Layout",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":null,
+ "use":"class=\"ispa-card\"",
+ "styles":"@ispa-tech/element-css/card.css",
+ "source":{"tag":null,"class":"ispa-card","file":"packages/html/demo/card.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/card.html"],
+  "event_model":"dom",
+  "props":[],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
+ },
+ "signatures":{"not_read":[]},
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/html/card/basic.html","apps/docs/src/html/card/sizes.html"],
+ "contract":{
+  "file":"packages/contracts/components/card.md",
+  "published":"components/card.md",
+  "status":"beta",
+  "sections":["Title bar","Size","Loading","Spotlight","Flutter","Expressive"],
+  "summary":"Bordered box that groups related content under an optional title bar.",
+  "props":{
+   "title":{"type":"string","default":""},
+   "extra":{"type":"string","default":""},
+   "size":{"type":"string","default":"default","values":["default","small"]},
+   "bordered":{"type":"boolean","default":true},
+   "loading":{"type":"boolean","default":false},
+   "spotlight":{"type":"boolean","default":false}
+  },
+  "events":[],
+  "slots":["default","title","extra"],
+  "keyboard":[],
+  "aria":{"attributes":["aria-busy"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"skeleton","source":"packages/contracts/components/card.md"}]
+}

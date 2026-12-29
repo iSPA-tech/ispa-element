@@ -1,0 +1,97 @@
+{
+ "schema":1,
+ "name":"switch",
+ "adapter":"react",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "import":"import { ISwitch } from '@ispa-tech/element-react'",
+ "use":"<ISwitch>",
+ "source":{"export":"ISwitch","file":"packages/react/src/components/i-switch.tsx"},
+ "api":{
+  "available":true,
+  "sources":["packages/react/src/components/i-switch.tsx"],
+  "event_model":"callback",
+  "props":["className","colorOff","colorOn","desc","disabled","float","id","loading","name","showIcon","size","tabIndex","textOff","textOn","title","value"],
+  "events":["onBlur","onChange","onFocus","onToggle"],
+  "slots":["desc","textOff","textOn","title"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue","valueOn","valueOff","iconOn","iconOff"],"events":["update:modelValue"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"`id`, `tabIndex`, `aria-*`, `onFocus` and `onBlur` go to the switch button; every other attribute goes to the root.",
+  "props":{
+   "className":{"type":"string"},
+   "colorOff":{"type":"string","default":"'default'"},
+   "colorOn":{"type":"string","default":"'success'","doc":"Track tone when on and when off."},
+   "disabled":{"type":"boolean","default":"false"},
+   "float":{"type":"'left' | 'right'","default":"'left'","doc":"`right` lets the title block take the free space."},
+   "id":{"type":"string"},
+   "loading":{"type":"boolean","default":"false","doc":"A request is running: a ring shows on the knob and the switch cannot be toggled."},
+   "name":{"type":"string","doc":"A form sends `on` under this name while the switch is on."},
+   "showIcon":{"type":"boolean","default":"false","doc":"Check or cross on the knob."},
+   "size":{"type":"string","doc":"`small`, `default` or `big`."},
+   "tabIndex":{"type":"number"},
+   "value":{"type":"boolean","default":"false"}
+  },
+  "events":{
+   "onBlur":{"type":"FocusEventHandler<HTMLDivElement>"},
+   "onChange":{"type":"(value: boolean, event: MouseEvent<HTMLButtonElement>) => void"},
+   "onFocus":{"type":"FocusEventHandler<HTMLDivElement>"},
+   "onToggle":{"type":"ToggleEventHandler<HTMLDivElement>"}
+  },
+  "slots":{
+   "desc":{"type":"ReactNode"},
+   "textOff":{"type":"ReactNode"},
+   "textOn":{"type":"ReactNode","doc":"State text after the switch. With only `textOn`, it shows in both states."},
+   "title":{"type":"ReactNode","doc":"Heading and help line before the switch."}
+  },
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/react/switch/basic.tsx","apps/docs/src/react/switch/labels.tsx","apps/docs/src/react/switch/states.tsx"],
+ "contract":{
+  "file":"packages/contracts/components/switch.md",
+  "published":"components/switch.md",
+  "status":"beta",
+  "sections":["Value","In a form","Text","Name","Colours","Icon","Sizes","Replacing 0.x","Loading","Expressive"],
+  "summary":"On/off control with a sliding knob, optional state text, and an optional title and description beside it.",
+  "props":{
+   "modelValue":{"type":"boolean | string | number | null","default":null},
+   "valueOn":{"type":"boolean | string | number","default":true},
+   "valueOff":{"type":"boolean | string | number","default":false},
+   "textOn":{"type":"string","default":""},
+   "textOff":{"type":"string","default":""},
+   "title":{"type":"string","default":""},
+   "desc":{"type":"string","default":""},
+   "size":{"type":"string","default":"default","values":["small","default","big"]},
+   "disabled":{"type":"boolean","default":false},
+   "loading":{"type":"boolean","default":false},
+   "colorOn":{"type":"string","default":"success","values":["default","secondary","primary","success","warning","danger","info"]},
+   "colorOff":{"type":"string","default":"default","values":["default","secondary","primary","success","warning","danger","info"]},
+   "showIcon":{"type":"boolean","default":false},
+   "iconOn":{"type":"string","default":""},
+   "iconOff":{"type":"string","default":""},
+   "float":{"type":"string","default":"left","values":["left","right"]}
+  },
+  "events":["update:modelValue","change","toggle"],
+  "slots":[],
+  "keyboard":[{"keys":["Space","Enter"],"action":"toggle"}],
+  "aria":{"role":"switch","attributes":["aria-checked","aria-labelledby","aria-describedby","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/switch.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-switch.tsx"
+  }
+ ]
+}

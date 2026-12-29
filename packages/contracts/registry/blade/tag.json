@@ -1,84 +1,49 @@
 {
-  "schema": 1,
-  "name": "tag",
-  "adapter": "blade",
-  "status": "available",
-  "package": "ispa-tech/element-blade",
-  "import": null,
-  "use": "<x-ispa::tag>",
-  "source": {
-    "tag": "x-ispa::tag",
-    "file": "packages/blade/resources/views/components/tag.blade.php"
-  },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/blade/resources/views/components/tag.blade.php"
-    ],
-    "event_model": "dom",
-    "props": [
-      "bordered",
-      "closable",
-      "color"
-    ],
-    "events": [
-      "close"
-    ],
-    "slots": [
-      "default",
-      "icon"
-    ],
-    "inherited": [],
-    "bindable": [],
-    "missing": {
-      "props": [],
-      "events": [],
-      "slots": []
-    },
-    "unverified": false,
-    "notes": []
-  },
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/blade/tests/examples/tag.blade.php",
-    "code": "<x-ispa::tag color=\"success\">Published</x-ispa::tag>\n"
-  },
-  "contract": {
-    "file": "packages/contracts/components/tag.md",
-    "summary": "Small label for a category or a state, in a preset or a custom colour, with an optional close button.",
-    "props": {
-      "color": {
-        "type": "string",
-        "default": "default"
-      },
-      "closable": {
-        "type": "boolean",
-        "default": false
-      },
-      "bordered": {
-        "type": "boolean",
-        "default": true
-      }
-    },
-    "events": [
-      "close"
-    ],
-    "slots": [
-      "default",
-      "icon"
-    ],
-    "keyboard": [
-      {
-        "keys": [
-          "Enter",
-          "Space"
-        ],
-        "action": "close the tag with its close button"
-      }
-    ],
-    "adapter_notes": []
-  },
-  "deprecated": [],
-  "dependencies": []
+ "schema":1,
+ "name":"tag",
+ "adapter":"blade",
+ "group":"Data display",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::tag>",
+ "source":{"tag":"x-ispa::tag","file":"packages/blade/resources/views/components/tag.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/tag.blade.php"],
+  "event_model":"dom",
+  "props":["bordered","closable","color"],
+  "events":["close"],
+  "slots":["default","icon"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{"bordered":{"default":"true"},"closable":{"default":"false"},"color":{"default":"'default'"}},
+  "events":{"close":{"calls":["new CustomEvent('close', { bubbles: true, cancelable: true, detail: $event })"]}},
+  "slots":{"default":{},"icon":{}},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":{"file":"packages/blade/tests/examples/tag.blade.php","code":"<x-ispa::tag color=\"success\">Published</x-ispa::tag>\n"},
+ "gate_examples":["apps/docs/src/blade/tag/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/tag.md",
+  "published":"components/tag.md",
+  "status":"beta",
+  "sections":["Colour","Closing","Expressive"],
+  "summary":"Small label for a category or a state, in a preset or a custom colour, with an optional close button.",
+  "props":{"color":{"type":"string","default":"default"},"closable":{"type":"boolean","default":false},"bordered":{"type":"boolean","default":true}},
+  "events":["close"],
+  "slots":["default","icon"],
+  "keyboard":[{"keys":["Enter","Space"],"action":"close the tag with its close button"}],
+  "aria":{"attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
 }

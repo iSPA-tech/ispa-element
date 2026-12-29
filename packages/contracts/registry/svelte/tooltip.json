@@ -1,0 +1,63 @@
+{
+ "schema":1,
+ "name":"tooltip",
+ "adapter":"svelte",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "import":"import { ITooltip } from '@ispa-tech/element-svelte'",
+ "use":"<ITooltip>",
+ "source":{"export":"ITooltip","file":"packages/svelte/src/components/i-tooltip.svelte"},
+ "api":{
+  "available":true,
+  "sources":["packages/svelte/src/components/i-tooltip.svelte"],
+  "event_model":"callback",
+  "props":["children","mouseEnterDelay","open","placement","title"],
+  "events":[],
+  "slots":["children","title"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":["update:open","openChange"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "mouseEnterDelay":{"type":"number","doc":"Seconds the pointer rests on the trigger before the tooltip opens."},
+   "open":{"type":"boolean","doc":"Show or hide from the page. Left out, the pointer and the focus decide."},
+   "placement":{"type":"Placement"}
+  },
+  "slots":{"children":{"type":"import('svelte').Snippet"},"title":{"type":"string | Snippet","doc":"The hint."}},
+  "types":{"Placement":"FloatingPlacement | 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight' | 'leftTop' | 'leftBottom' | 'rightTop' | 'rightBottom'"},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/svelte/tooltip/basic.svelte","apps/docs/src/svelte/tooltip/open.svelte"],
+ "contract":{
+  "file":"packages/contracts/components/tooltip.md",
+  "published":"components/tooltip.md",
+  "status":"beta",
+  "sections":["Behavior","Disabled trigger","Accessibility","Expressive"],
+  "summary":"Short hint that appears beside an element on hover and on keyboard focus.",
+  "props":{
+   "title":{"type":"string","default":""},
+   "placement":{
+    "type":"string",
+    "default":"top",
+    "values":["top","topLeft","topRight","bottom","bottomLeft","bottomRight","left","leftTop","leftBottom","right","rightTop","rightBottom"]
+   },
+   "open":{"type":"boolean"},
+   "mouseEnterDelay":{"type":"number","default":0.1}
+  },
+  "events":["update:open","openChange"],
+  "slots":["default","title"],
+  "keyboard":[{"keys":["Tab"],"action":"focus the trigger, which opens the tooltip"},{"keys":["Escape"],"action":"close the tooltip"}],
+  "aria":{"role":"tooltip","attributes":["aria-describedby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

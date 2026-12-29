@@ -1,0 +1,60 @@
+{
+ "schema":1,
+ "name":"breadcrumb",
+ "adapter":"svelte",
+ "group":"Navigation",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "import":"import { IBreadcrumb } from '@ispa-tech/element-svelte'",
+ "use":"<IBreadcrumb>",
+ "source":{"export":"IBreadcrumb","file":"packages/svelte/src/components/i-breadcrumb.svelte"},
+ "api":{
+  "available":true,
+  "sources":["packages/svelte/src/components/i-breadcrumb.svelte"],
+  "event_model":"callback",
+  "props":["class","items","label","separator"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["jsonLd","baseUrl"],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "class":{"type":"ClassValue | undefined | null"},
+   "items":{"type":"Crumb[]","required":true,"doc":"The trail from the home page down to the current page, which is shown as text."},
+   "label":{"type":"string","doc":"Accessible name of the navigation."},
+   "separator":{"type":"string","default":"'chevron'","doc":"`chevron` or `slash`."}
+  },
+  "types":{"Crumb":"{ key?: string; label: string; href?: string; /** Without `href`, the crumb is a button that looks like the link. */ onclick?: () => void; }"},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/svelte/breadcrumb/basic.svelte"],
+ "contract":{
+  "file":"packages/contracts/components/breadcrumb.md",
+  "published":"components/breadcrumb.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"Trail of links from the home page to the current page, with the optional BreadcrumbList structured data for search engines.",
+  "props":{
+   "items":{"type":"array","default":[]},
+   "separator":{"type":"string","default":"chevron","values":["chevron","slash"]},
+   "jsonLd":{"type":"boolean","default":false},
+   "baseUrl":{"type":"string","default":""},
+   "label":{"type":"string","default":""}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[{"keys":["Tab"],"action":"move through the links in order"}],
+  "aria":{"role":"navigation","attributes":["aria-label","aria-current"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

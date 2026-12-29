@@ -1,0 +1,63 @@
+{
+ "schema":1,
+ "name":"copy-button",
+ "adapter":"html",
+ "group":"General",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":"import '@ispa-tech/element-html'",
+ "use":"<ispa-copy-button>",
+ "styles":"@ispa-tech/element-css/copy-button.css",
+ "source":{"tag":"ispa-copy-button","class":null,"file":"packages/html/demo/copy-button.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/copy-button.html","packages/html/src/copy-button.ts"],
+  "event_model":"dom",
+  "props":["copied-label","disabled","failed-label","icon-only","label","size","target","timeout","value","variant"],
+  "events":["ispa:copy","ispa:copy-failed"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["props are the attributes <ispa-copy-button> reads itself; contract names are not matched against the markup"]
+ },
+ "signatures":{
+  "doc":"`<ispa-copy-button value=\"…\" label=\"Copy key\">` draws a button that copies the value, or the text of the element that the selector in `target` finds, and says so for a moment. Attributes: `variant` (`default`, `primary`, `ghost`, `text`, `link`), `size`, `icon-only` (the label is then read out but not shown), `disabled`, `timeout` (2000), and the texts `label`, `copied-label`, `failed-label`. Events: `ispa:copy` with the text in `detail`, and `ispa:copy-failed`.",
+  "events":{
+   "ispa:copy":{"calls":["new CustomEvent('ispa:copy', { bubbles: true, detail: text })"]},
+   "ispa:copy-failed":{"calls":["new CustomEvent('ispa:copy-failed', { bubbles: true })"]}
+  },
+  "not_read":["props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/html/copy-button/basic.html"],
+ "contract":{
+  "file":"packages/contracts/components/copy-button.md",
+  "published":"components/copy-button.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A button that copies a value or the text of another element to the clipboard, then says so for a moment with a check mark and a spoken confirmation.",
+  "props":{
+   "value":{"type":"string","default":""},
+   "target":{"type":"string","default":""},
+   "variant":{"type":"string","default":"default","values":["default","primary","ghost"]},
+   "size":{"type":"string","default":"sm","values":["xs","sm","base","md","lg"]},
+   "label":{"type":"string","default":""},
+   "copiedLabel":{"type":"string","default":""},
+   "failedLabel":{"type":"string","default":""},
+   "timeout":{"type":"number","default":2000},
+   "disabled":{"type":"boolean","default":false}
+  },
+  "events":["copy","error"],
+  "slots":["default"],
+  "keyboard":[{"keys":["Enter","Space"],"action":"copy"}],
+  "aria":{"attributes":["aria-live"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"button, icon","source":"packages/contracts/components/copy-button.md"}],
+ "used_by":["code-block","share-button"]
+}

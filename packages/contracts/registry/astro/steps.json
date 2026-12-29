@@ -1,0 +1,61 @@
+{
+ "schema":1,
+ "name":"steps",
+ "adapter":"astro",
+ "group":"Navigation",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "import":"import { ISteps } from '@ispa-tech/element-astro'",
+ "use":"<ISteps>",
+ "source":{"export":"ISteps","file":"packages/astro/src/components/i-steps.astro"},
+ "api":{
+  "available":true,
+  "sources":["packages/astro/src/components/i-steps.astro"],
+  "event_model":"dom",
+  "props":["class","current","items","size","status"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "class":{"type":"string | undefined | null"},
+   "current":{"type":"number","default":"0","doc":"The zero based step being worked on."},
+   "items":{"type":"IStep[]","default":"[]"},
+   "size":{"type":"string","doc":"`default` or `small`."},
+   "status":{"type":"string","default":"'process'","doc":"The status of the current step."}
+  },
+  "types":{
+   "IStep":"{ /** The slot of this name takes a description with markup. */ key?: string; title?: string; subTitle?: string; description?: string; /** `wait`, `process`, `finish` or `error`. Left out, it follows from `current`. */ status?: string; }"
+  },
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/steps.md",
+  "published":"components/steps.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Row of numbered steps that shows how far a person is in a process, with the finished, current and coming steps told apart.",
+  "props":{
+   "current":{"type":"number","default":0},
+   "items":{"type":"array","default":[]},
+   "size":{"type":"string","default":"default","values":["default","small"]},
+   "status":{"type":"string","default":"process","values":["wait","process","finish","error"]}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[],
+  "aria":{"role":"list","attributes":["aria-current","aria-label","aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

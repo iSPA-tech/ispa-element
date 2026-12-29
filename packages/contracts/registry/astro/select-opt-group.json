@@ -1,0 +1,30 @@
+{
+ "schema":1,
+ "name":"select-opt-group",
+ "adapter":"astro",
+ "group":"Data entry",
+ "status":"missing",
+ "package":"@ispa-tech/element-astro",
+ "import":null,
+ "use":null,
+ "reason":"packages/astro/src/index.ts exports no ISelectOptGroup",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/select-opt-group.md",
+  "published":"components/select-opt-group.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"Heading over a group of select options written as elements.",
+  "props":{"label":{"type":"string","default":""}},
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"attributes":[]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["select"]
+}

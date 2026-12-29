@@ -1,0 +1,54 @@
+{
+ "schema":1,
+ "name":"descriptions",
+ "adapter":"blade",
+ "group":"Data display",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::descriptions>",
+ "source":{"tag":"x-ispa::descriptions","file":"packages/blade/resources/views/components/descriptions.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/descriptions.blade.php"],
+  "event_model":"dom",
+  "props":["bordered","column","size"],
+  "events":[],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{"bordered":{"default":"false"},"column":{"default":"['xxl' => 3, 'xl' => 3, 'lg' => 3, 'md' => 3, 'sm' => 2, 'xs' => 1]"},"size":{"default":"'default'"}},
+  "slots":{"default":{}},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/descriptions/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/descriptions.md",
+  "published":"components/descriptions.md",
+  "status":"beta",
+  "sections":["Columns","Markup","Size","Not supported"],
+  "summary":"Read-only list of labels and values, laid out in a grid of columns.",
+  "props":{
+   "column":{"type":"number | object","default":{"xxl":3,"xl":3,"lg":3,"md":3,"sm":2,"xs":1}},
+   "bordered":{"type":"boolean","default":false},
+   "size":{"type":"string","default":"default","values":["default","middle","small"]}
+  },
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"role":"table","item_role":"row","attributes":["scope"]},
+  "adapter_notes":[
+   "The bordered form is a real `<table>`; without `bordered`, Vue draws a `<dl>` in a CSS grid. (In Blade, a `column` map by screen width draws a `<dl>` in a CSS grid instead, because the server does not know the width; a number draws the table.) In the bordered form each pair is a row header (`<th scope=\"row\">`, the label) and a cell (the value), so a screen reader reads label and value together. Without a border each pair is one cell with the label, a colon and the value. When a bordered table is wider than its box it scrolls sideways inside itself."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"descriptions-item","source":"packages/contracts/components/descriptions.md"}]
+}

@@ -1,0 +1,62 @@
+{
+ "schema":1,
+ "name":"empty",
+ "adapter":"astro",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "import":"import { IEmpty } from '@ispa-tech/element-astro'",
+ "use":"<IEmpty>",
+ "source":{"export":"IEmpty","file":"packages/astro/src/components/i-empty.astro"},
+ "api":{
+  "available":true,
+  "sources":["packages/astro/src/components/i-empty.astro"],
+  "event_model":"dom",
+  "props":["class","description","icon","simple","title"],
+  "events":[],
+  "slots":["action","description","icon","title"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "class":{"type":"string | undefined | null"},
+   "description":{"type":"string","doc":"One sentence on why it is empty or what to do next. The slot `description` takes markup."},
+   "icon":{"type":"string","default":"INBOX","doc":"The path of a picture of 24 by 24 for the circle. Left out, an inbox. The slot `icon` takes any other."},
+   "simple":{"type":"boolean","default":"false","doc":"The small look of a table or a select."},
+   "title":{"type":"string","doc":"What is missing. The slot `title` takes markup."}
+  },
+  "slots":{"action":{},"description":{},"icon":{},"title":{}},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/empty.md",
+  "published":"components/empty.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Placeholder for a list or panel with nothing in it, with an icon, a title, a short explanation and one action.",
+  "props":{
+   "icon":{"type":"string","default":"inbox-outline"},
+   "title":{"type":"string","default":""},
+   "description":{"type":"string","default":""},
+   "simple":{"type":"boolean","default":false}
+  },
+  "events":[],
+  "slots":["action"],
+  "keyboard":[],
+  "aria":{"attributes":[]},
+  "adapter_notes":[
+   "`icon`: a name from the icon registry. The default, `inbox-outline`, is drawn without registration in Vue, React, Svelte and Astro, and an application that registers an icon under that name gets its own. Blade reads it from `config('ispa-element.icons')`, which ships with it."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"icon","source":"packages/contracts/components/empty.md"}],
+ "used_by":["table"]
+}

@@ -1,0 +1,77 @@
+{
+ "schema":1,
+ "name":"popover",
+ "adapter":"blade",
+ "group":"Data display",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::popover>",
+ "source":{"tag":"x-ispa::popover","file":"packages/blade/resources/views/components/popover.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/popover.blade.php","packages/alpine/src/popover.ts"],
+  "event_model":"dom",
+  "props":["modelValue","overlayClassName","overlayInnerStyle","overlayStyle","placement","title","trigger"],
+  "events":["open-change"],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":["title","content"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "modelValue":{"default":"null"},
+   "overlayClassName":{"default":"''"},
+   "overlayInnerStyle":{"default":"null"},
+   "overlayStyle":{"default":"null"},
+   "placement":{"default":"'top'"},
+   "title":{"default":"''"},
+   "trigger":{"default":"'click'"}
+  },
+  "events":{"open-change":{"calls":["new CustomEvent('open-change', { bubbles: true, detail: now })"]}},
+  "slots":{"default":{}},
+  "models":[{"bind":"x-model"}],
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/popover/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/popover.md",
+  "published":"components/popover.md",
+  "status":"beta",
+  "sections":["Behavior","Expressive"],
+  "summary":"Panel with a title and content that opens beside an element on hover, click or focus.",
+  "props":{
+   "modelValue":{"type":"boolean"},
+   "title":{"type":"string","default":""},
+   "placement":{
+    "type":"string",
+    "default":"top",
+    "values":["top","topLeft","topRight","bottom","bottomLeft","bottomRight","left","leftTop","leftBottom","right","rightTop","rightBottom"]
+   },
+   "trigger":{"type":"string | array","default":"click","values":["hover","click","focus"]},
+   "overlayClassName":{"type":"string","default":""},
+   "overlayStyle":{"type":"object"},
+   "overlayInnerStyle":{"type":"object"}
+  },
+  "events":["update:modelValue","openChange"],
+  "slots":["default","title","content"],
+  "keyboard":[
+   {"keys":["Escape"],"action":"close the panel and return the focus to the trigger, unless the focus is in another field"},
+   {
+    "keys":["Tab"],
+    "action":"with trigger focus, focusing the trigger opens the panel and moving away closes it; with trigger click, Tab past either end of the panel closes it and goes back to the trigger"
+   }
+  ],
+  "aria":{"role":"dialog","attributes":["aria-labelledby","aria-expanded"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["avatar-group"]
+}

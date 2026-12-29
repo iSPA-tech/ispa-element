@@ -1,0 +1,130 @@
+{
+ "schema":1,
+ "name":"range-picker",
+ "adapter":"blade",
+ "group":"Data entry",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::range-picker>",
+ "source":{"tag":"x-ispa::range-picker","file":"packages/blade/resources/views/components/range-picker.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/range-picker.blade.php","packages/alpine/src/date-picker.ts"],
+  "event_model":"dom",
+  "props":[
+   "allowClear",
+   "disabled",
+   "disabledDate",
+   "disabledDates",
+   "format",
+   "max",
+   "min",
+   "modelValue",
+   "name",
+   "picker",
+   "placeholder",
+   "presets",
+   "separator",
+   "showTime",
+   "size",
+   "status",
+   "value",
+   "valueFormat"
+  ],
+  "events":["change","ok","open-change"],
+  "slots":["suffixIcon"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "allowClear":{"default":"true"},
+   "disabled":{"default":"false"},
+   "disabledDate":{"default":"null"},
+   "disabledDates":{"default":"[]"},
+   "format":{"default":"''"},
+   "max":{"default":"null"},
+   "min":{"default":"null"},
+   "modelValue":{"default":"null"},
+   "name":{"default":"''"},
+   "picker":{"default":"'date'"},
+   "placeholder":{"default":"[]"},
+   "presets":{"default":"[]"},
+   "separator":{"default":"''"},
+   "showTime":{"default":"false"},
+   "size":{"default":"'base'"},
+   "status":{"default":"''"},
+   "value":{"default":"null"},
+   "valueFormat":{"default":"''"}
+  },
+  "events":{
+   "change":{"calls":["new CustomEvent('change', { bubbles: true, detail: model })"]},
+   "ok":{"calls":["new CustomEvent('ok', { bubbles: true, detail: modelOf(committed) })"]},
+   "open-change":{"calls":["new CustomEvent('open-change', { bubbles: true, detail: open })"]}
+  },
+  "slots":{"suffixIcon":{}},
+  "models":[{"bind":"x-model"}],
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/range-picker/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/range-picker.md",
+  "published":"components/range-picker.md",
+  "status":"beta",
+  "sections":["Draft, commit and cancel","Expressive"],
+  "summary":"Pair of fields that choose a start day and an end day from one calendar, with typing, presets and an optional time.",
+  "props":{
+   "modelValue":{"type":"array","default":null},
+   "valueFormat":{"type":"string","default":""},
+   "format":{"type":"string","default":""},
+   "picker":{"type":"string","default":"date","values":["date","week","month","quarter","year"]},
+   "disabledDate":{"type":"function","default":null},
+   "showTime":{"type":"boolean | object","default":false},
+   "allowClear":{"type":"boolean","default":true},
+   "placeholder":{"type":"array","default":[]},
+   "separator":{"type":"string","default":""},
+   "presets":{"type":"array","default":[]},
+   "disabled":{"type":"boolean | array","default":false},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "status":{"type":"string","default":"","values":["","error","warning"]}
+  },
+  "events":["update:modelValue","change","openChange","ok","focus","blur"],
+  "slots":["suffixIcon"],
+  "keyboard":[
+   {"keys":["ArrowDown"],"action":"in the field: open the panel and move into it, to the chosen day or the first enabled one"},
+   {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
+   {"keys":["Escape"],"action":"close the panel, drop the draft and return to the field"},
+   {
+    "keys":["Tab","Shift+Tab"],
+    "action":"in the field: close the panel and move on. In the panel: go to the next or previous stop (the presets, the header buttons, the grid, each time column, the footer buttons); past the last or the first one the panel closes and the focus goes on from the field"
+   },
+   {"keys":["ArrowLeft","ArrowRight"],"action":"move one day"},
+   {"keys":["ArrowUp","ArrowDown"],"action":"move one week"},
+   {"keys":["PageUp","PageDown"],"action":"move one month, one year with Shift"},
+   {"keys":["Home","End"],"action":"go to the start and the end of the week"},
+   {"keys":["Enter","Space"],"action":"choose the focused day; a disabled day cannot be chosen"}
+  ],
+  "aria":{
+   "role":"combobox",
+   "item_role":"gridcell",
+   "attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected","aria-disabled","aria-current","aria-labelledby","aria-live"]
+  },
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {"adapter":null,"needs":"date-picker","source":"packages/contracts/components/range-picker.md"},
+  {
+   "adapter":"blade",
+   "needs":"Alpine (`ispaDatePicker` with `range`) for the panel; the fields work without it",
+   "source":"packages/blade/resources/views/components/range-picker.blade.php"
+  }
+ ]
+}

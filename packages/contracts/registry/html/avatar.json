@@ -1,0 +1,51 @@
+{
+ "schema":1,
+ "name":"avatar",
+ "adapter":"html",
+ "group":"Data display",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":null,
+ "use":"class=\"ispa-avatar\"",
+ "styles":"@ispa-tech/element-css/avatar.css",
+ "source":{"tag":null,"class":"ispa-avatar","file":"packages/html/demo/avatar.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/avatar.html"],
+  "event_model":"dom",
+  "props":[],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
+ },
+ "signatures":{"not_read":[]},
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/html/avatar/basic.html"],
+ "contract":{
+  "file":"packages/contracts/components/avatar.md",
+  "published":"components/avatar.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Round or square picture of a person or an account, with a text or icon in its place when there is no picture.",
+  "props":{
+   "src":{"type":"string","default":""},
+   "alt":{"type":"string","default":""},
+   "size":{"type":"string | number","default":"default","values":["small","default","large"]},
+   "shape":{"type":"string","default":"circle","values":["circle","square"]}
+  },
+  "events":["error"],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"role":"img","attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["avatar-group"]
+}

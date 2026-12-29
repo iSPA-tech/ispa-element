@@ -1,0 +1,75 @@
+{
+ "schema":1,
+ "name":"otp-input",
+ "adapter":"vue",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "import":"import { IOtpInput } from '@ispa-tech/element-vue'",
+ "use":"<IOtpInput>",
+ "source":{"export":"IOtpInput","file":"packages/vue/src/components/i-otp-input.vue"},
+ "api":{
+  "available":true,
+  "sources":["packages/vue/src/components/i-otp-input.vue"],
+  "event_model":"emit",
+  "props":["autofocus","disabled","invalid","kind","label","length","masked","modelValue","name"],
+  "events":["complete","update:modelValue"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "autofocus":{"type":"boolean","default":"false","doc":"Focus the field when it mounts."},
+   "disabled":{"type":"boolean","default":"false"},
+   "invalid":{"type":"boolean","default":"false"},
+   "kind":{"type":"string","default":"'numeric'","doc":"`numeric` or `alphanumeric`."},
+   "label":{"type":"string","default":"''","doc":"Accessible name of the field."},
+   "length":{"type":"number","default":"6","doc":"Number of characters."},
+   "masked":{"type":"boolean","default":"false","doc":"Show a dot in each box; the value is still the real code."},
+   "modelValue":{"type":"string","default":"''","doc":"The code. Works with `v-model`."},
+   "name":{"type":"string","default":"''","doc":"Name posted with a form."}
+  },
+  "events":{"complete":{"type":"(value: string) => void"},"update:modelValue":{"type":"(value: string) => void"}},
+  "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IOtpInput","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/examples/otp-input/basic.vue"],
+ "contract":{
+  "file":"packages/contracts/components/otp-input.md",
+  "published":"components/otp-input.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"One field for a verification code, drawn as separate boxes, that accepts typing, pasting and autofill.",
+  "props":{
+   "modelValue":{"type":"string","default":""},
+   "length":{"type":"number","default":6},
+   "kind":{"type":"string","default":"numeric","values":["numeric","alphanumeric"]},
+   "masked":{"type":"boolean","default":false},
+   "disabled":{"type":"boolean","default":false},
+   "invalid":{"type":"boolean","default":false},
+   "autofocus":{"type":"boolean","default":false},
+   "name":{"type":"string","default":""},
+   "label":{"type":"string","default":""}
+  },
+  "events":["update:modelValue","complete"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["0-9","A-Z"],"action":"type the next character"},
+   {"keys":["Backspace"],"action":"remove the last character"},
+   {"keys":["Ctrl+V","Cmd+V"],"action":"paste a whole code; spaces and dashes are dropped"}
+  ],
+  "aria":{"role":"textbox","attributes":["aria-label","aria-invalid"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

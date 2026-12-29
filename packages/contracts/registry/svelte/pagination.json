@@ -1,152 +1,86 @@
 {
-  "schema": 1,
-  "name": "pagination",
-  "adapter": "svelte",
-  "status": "available",
-  "package": "@ispa-tech/element-svelte",
-  "import": "import { IPagination } from '@ispa-tech/element-svelte'",
-  "use": "<IPagination>",
-  "source": {
-    "export": "IPagination",
-    "file": "packages/svelte/src/components/i-pagination.svelte"
+ "schema":1,
+ "name":"pagination",
+ "adapter":"svelte",
+ "group":"Navigation",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "import":"import { IPagination } from '@ispa-tech/element-svelte'",
+ "use":"<IPagination>",
+ "source":{"export":"IPagination","file":"packages/svelte/src/components/i-pagination.svelte"},
+ "api":{
+  "available":true,
+  "sources":["packages/svelte/src/components/i-pagination.svelte"],
+  "event_model":"callback",
+  "props":["aria-label","class","current","disabled","href","pageSize","pageSizeOptions","showLessItems","showSizeChanger","showTotal","simple","size","total"],
+  "events":["onchange"],
+  "slots":[],
+  "inherited":[],
+  "bindable":["current","pageSize"],
+  "missing":{"props":["modelValue"],"events":["update:modelValue","update:pageSize","showSizeChange"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "aria-label":{"type":"string | undefined | null"},
+   "class":{"type":"ClassValue | undefined | null"},
+   "current":{"type":"number","default":"1","doc":"The page, from 1."},
+   "disabled":{"type":"boolean","default":"false"},
+   "href":{"type":"(page: number) => string","doc":"The address of a page. With it the pages are links."},
+   "pageSize":{"type":"number","default":"10","doc":"Items on a page."},
+   "pageSizeOptions":{"type":"number[]","default":"[10, 20, 50, 100]"},
+   "showLessItems":{"type":"boolean","default":"false","doc":"One page less on each side of the current page, and jumps of three pages."},
+   "showSizeChanger":{"type":"boolean","doc":"Left out, the page size list shows when there are more than 50 items."},
+   "showTotal":{
+    "type":"(total: number, range: [ number, number ]) => string",
+    "doc":"The text before the pages, from the total and the first and last item number of the page."
+   },
+   "simple":{"type":"boolean","doc":"Previous, a page field and next, nothing else."},
+   "size":{"type":"'base' | 'xs'","doc":"`base` or `xs`."},
+   "total":{"type":"number","default":"0"}
   },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/svelte/src/components/i-pagination.svelte"
-    ],
-    "event_model": "callback",
-    "props": [
-      "aria-label",
-      "class",
-      "current",
-      "disabled",
-      "href",
-      "pageSize",
-      "pageSizeOptions",
-      "showLessItems",
-      "showSizeChanger",
-      "showTotal",
-      "simple",
-      "size",
-      "total"
-    ],
-    "events": [
-      "onchange"
-    ],
-    "slots": [],
-    "inherited": [],
-    "bindable": [
-      "current",
-      "pageSize"
-    ],
-    "missing": {
-      "props": [
-        "modelValue"
-      ],
-      "events": [
-        "update:modelValue",
-        "update:pageSize",
-        "showSizeChange"
-      ],
-      "slots": []
-    },
-    "unverified": false,
-    "notes": []
+  "events":{"onchange":{"type":"(page: number, pageSize: number) => void"}},
+  "models":[{"prop":"current","bind":"bind:current"},{"prop":"pageSize","bind":"bind:pageSize"}],
+  "uses":{"components":["select"],"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":{
+  "file":"packages/svelte/test/examples/pagination.svelte",
+  "code":"<script lang=\"ts\">\n  import { IPagination } from '@ispa-tech/element-svelte'\n  let current = $state(2)\n</script>\n\n<IPagination bind:current total={50} pageSize={10} />\n"
+ },
+ "gate_examples":["apps/docs/src/svelte/pagination/links.svelte"],
+ "contract":{
+  "file":"packages/contracts/components/pagination.md",
+  "published":"components/pagination.md",
+  "status":"beta",
+  "sections":["Page list","Behavior","Expressive"],
+  "summary":"Page numbers with previous and next buttons, an optional page size select and an optional total text.",
+  "props":{
+   "modelValue":{"type":"number"},
+   "pageSize":{"type":"number","default":10},
+   "total":{"type":"number","default":0},
+   "size":{"type":"string","default":"base","values":["base","xs"]},
+   "showSizeChanger":{"type":"boolean"},
+   "pageSizeOptions":{"type":"array","default":["10","20","50","100"]},
+   "showLessItems":{"type":"boolean","default":false},
+   "simple":{"type":"boolean","default":false},
+   "showTotal":{"type":"function"},
+   "disabled":{"type":"boolean","default":false}
   },
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/svelte/test/examples/pagination.svelte",
-    "code": "<script lang=\"ts\">\n  import { IPagination } from '@ispa-tech/element-svelte'\n  let current = $state(2)\n</script>\n\n<IPagination bind:current total={50} pageSize={10} />\n"
-  },
-  "contract": {
-    "file": "packages/contracts/components/pagination.md",
-    "summary": "Page numbers with previous and next buttons, an optional page size select and an optional total text.",
-    "props": {
-      "modelValue": {
-        "type": "number"
-      },
-      "pageSize": {
-        "type": "number",
-        "default": 10
-      },
-      "total": {
-        "type": "number",
-        "default": 0
-      },
-      "size": {
-        "type": "string",
-        "default": "base",
-        "values": [
-          "base",
-          "xs"
-        ]
-      },
-      "showSizeChanger": {
-        "type": "boolean"
-      },
-      "pageSizeOptions": {
-        "type": "array",
-        "default": [
-          "10",
-          "20",
-          "50",
-          "100"
-        ]
-      },
-      "showLessItems": {
-        "type": "boolean",
-        "default": false
-      },
-      "simple": {
-        "type": "boolean",
-        "default": false
-      },
-      "showTotal": {
-        "type": "function"
-      },
-      "disabled": {
-        "type": "boolean",
-        "default": false
-      }
-    },
-    "events": [
-      "update:modelValue",
-      "update:pageSize",
-      "change",
-      "showSizeChange"
-    ],
-    "slots": [],
-    "keyboard": [
-      {
-        "keys": [
-          "Tab"
-        ],
-        "action": "move between the page buttons"
-      },
-      {
-        "keys": [
-          "Enter",
-          "Space"
-        ],
-        "action": "go to the focused page, or jump five (three with showLessItems) pages"
-      },
-      {
-        "keys": [
-          "Enter"
-        ],
-        "action": "in simple mode, go to the typed page"
-      }
-    ],
-    "adapter_notes": []
-  },
-  "deprecated": [],
-  "dependencies": [
-    {
-      "adapter": null,
-      "needs": "select, select-option",
-      "source": "packages/contracts/components/pagination.md"
-    }
-  ]
+  "events":["update:modelValue","update:pageSize","change","showSizeChange"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Tab"],"action":"move between the page buttons"},
+   {"keys":["Enter","Space"],"action":"go to the focused page, or jump five (three with showLessItems) pages"},
+   {"keys":["Enter"],"action":"in simple mode, go to the typed page"}
+  ],
+  "aria":{"role":"navigation","attributes":["aria-current","aria-label","aria-disabled"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"select, select-option","source":"packages/contracts/components/pagination.md"}],
+ "used_by":["table"]
 }

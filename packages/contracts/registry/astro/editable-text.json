@@ -1,0 +1,67 @@
+{
+ "schema":1,
+ "name":"editable-text",
+ "adapter":"astro",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "import":"import { IEditableText } from '@ispa-tech/element-astro'",
+ "use":"<IEditableText>",
+ "source":{"export":"IEditableText","file":"packages/astro/src/components/i-editable-text.astro"},
+ "api":{
+  "available":true,
+  "sources":["packages/astro/src/components/i-editable-text.astro"],
+  "event_model":"dom",
+  "props":["as","class","id","label","required","style"],
+  "events":["ispa:cancel"],
+  "slots":[],
+  "inherited":["maxlength","placeholder"],
+  "bindable":[],
+  "missing":{"props":["modelValue"],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"`id`, `class` and `style` go to the root; every other attribute goes to the input.",
+  "props":{
+   "as":{"type":"string","doc":"The element that shows the text: `span`, `p`, `strong` or `h1` to `h6`."},
+   "class":{"type":"string | undefined | null"},
+   "id":{"type":"string | undefined | null"},
+   "label":{"type":"string","required":true,"doc":"The name of the field: it names the field and the pencil."},
+   "required":{"type":"boolean","default":"true","doc":"An empty text is refused. Turn off to allow saving an empty text."},
+   "style":{"type":"string | CSSProperties | undefined | null"}
+  },
+  "events":{"ispa:cancel":{"calls":["new CustomEvent('ispa:cancel', { bubbles: true })"]}},
+  "exposed":{"refresh":"() => void"},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/editable-text.md",
+  "published":"components/editable-text.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Text that turns into a field when the visitor presses its pencil, and is saved with Enter or the Save button.",
+  "props":{
+   "modelValue":{"type":"string","default":""},
+   "label":{"type":"string"},
+   "placeholder":{"type":"string","default":""},
+   "maxlength":{"type":"number","default":0},
+   "required":{"type":"boolean","default":true},
+   "as":{"type":"string","default":"span"}
+  },
+  "events":["update:modelValue","save","cancel"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Enter"],"action":"in the field: save the text"},
+   {"keys":["Escape"],"action":"in the field or on its buttons: close without saving and move the focus back to the pencil"}
+  ],
+  "aria":{"attributes":["aria-label","aria-invalid","aria-describedby","aria-busy","aria-disabled"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

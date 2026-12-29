@@ -1,200 +1,151 @@
 {
-  "schema": 1,
-  "name": "table",
-  "adapter": "svelte",
-  "status": "available",
-  "package": "@ispa-tech/element-svelte",
-  "import": "import { ITable } from '@ispa-tech/element-svelte'",
-  "use": "<ITable>",
-  "source": {
-    "export": "ITable",
-    "file": "packages/svelte/src/components/i-table.svelte"
+ "schema":1,
+ "name":"table",
+ "adapter":"svelte",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "import":"import { ITable } from '@ispa-tech/element-svelte'",
+ "use":"<ITable>",
+ "source":{"export":"ITable","file":"packages/svelte/src/components/i-table.svelte"},
+ "api":{
+  "available":true,
+  "sources":["packages/svelte/src/components/i-table.svelte"],
+  "event_model":"callback",
+  "props":[
+   "cell",
+   "class",
+   "columns",
+   "current",
+   "dataSource",
+   "emptyText",
+   "loading",
+   "name",
+   "pageSize",
+   "pagination",
+   "rowKey",
+   "rowLabel",
+   "selectable",
+   "selected",
+   "size",
+   "sort"
+  ],
+  "events":["onchange","onselect"],
+  "slots":["cell","emptyText"],
+  "inherited":[],
+  "bindable":["current","pageSize","selected","sort"],
+  "missing":{
+   "props":[
+    "scroll",
+    "rowSelection",
+    "rowClassName",
+    "customRow",
+    "locale",
+    "showHeader",
+    "expandable",
+    "expandedRowKeys",
+    "defaultExpandedRowKeys",
+    "defaultExpandAllRows",
+    "rowExpandable"
+   ],
+   "events":["expand","expandedRowsChange","update:expandedRowKeys"],
+   "slots":["bodyCell","headerCell","expandedRowRender"]
   },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/svelte/src/components/i-table.svelte"
-    ],
-    "event_model": "callback",
-    "props": [
-      "cell",
-      "class",
-      "columns",
-      "current",
-      "dataSource",
-      "emptyText",
-      "loading",
-      "name",
-      "pageSize",
-      "pagination",
-      "rowKey",
-      "rowLabel",
-      "selectable",
-      "selected",
-      "size",
-      "sort"
-    ],
-    "events": [
-      "onchange",
-      "onselect"
-    ],
-    "slots": [
-      "cell",
-      "emptyText"
-    ],
-    "inherited": [],
-    "bindable": [
-      "current",
-      "pageSize",
-      "selected",
-      "sort"
-    ],
-    "missing": {
-      "props": [
-        "scroll",
-        "rowSelection",
-        "rowClassName",
-        "customRow",
-        "locale",
-        "showHeader",
-        "expandable",
-        "expandedRowKeys",
-        "defaultExpandedRowKeys",
-        "defaultExpandAllRows",
-        "rowExpandable"
-      ],
-      "events": [
-        "expand",
-        "expandedRowsChange",
-        "update:expandedRowKeys"
-      ],
-      "slots": [
-        "bodyCell",
-        "headerCell",
-        "expandedRowRender"
-      ]
-    },
-    "unverified": false,
-    "notes": []
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "class":{"type":"ClassValue | undefined | null"},
+   "columns":{"type":"ITableColumn[]","required":true},
+   "current":{"type":"number","default":"1"},
+   "dataSource":{"type":"any[]","default":"[]"},
+   "loading":{"type":"boolean"},
+   "name":{"type":"string"},
+   "pageSize":{"type":"number","default":"10"},
+   "pagination":{
+    "type":"false | Omit<ComponentProps<typeof IPagination>, 'current' | 'pageSize' | 'onchange'>",
+    "doc":"`false` shows every row. A `total` above the number of records means that the records are one page of a server."
+   },
+   "rowKey":{"type":"RowKey<any>","default":"'key'","doc":"A field of the record, or a function."},
+   "rowLabel":{"type":"(row: any) => string","doc":"What a screen reader says for the box of a row."},
+   "selectable":{"type":"boolean","default":"false","doc":"A column of checkboxes. A box has the key of its row as its value, and `name` when it is given."},
+   "selected":{"type":"Key[]","default":"[]","doc":"The keys of the chosen rows."},
+   "size":{"type":"string","doc":"`large`, `middle` or `small`."},
+   "sort":{"type":"{ columnKey?: string; order: SortOrder; }","default":"{ order: null }","doc":"The column the rows are in the order of."}
   },
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/svelte/test/examples/table.svelte",
-    "code": "<script lang=\"ts\">\n  import { ITable } from '@ispa-tech/element-svelte'\n  const columns = [{ key: 'name', title: 'Name', dataIndex: 'name' }]\n  const rows = [{ id: 1, name: 'Ada' }, { id: 2, name: 'Grace' }]\n</script>\n\n<ITable {columns} dataSource={rows} rowKey=\"id\" />\n"
+  "events":{
+   "onchange":{
+    "type":"(pagination: { current: number; pageSize: number; total: number; }, filters: Record<string, never>, sorter: ITableSorter) => void",
+    "doc":"The page, the page size or the order changed."
+   },
+   "onselect":{"type":"(keys: Key[], rows: any[]) => void"}
   },
-  "contract": {
-    "file": "packages/contracts/components/table.md",
-    "summary": "A data table with a column API for sorting, row selection, expandable and tree rows, fixed columns, pagination.",
-    "props": {
-      "columns": {
-        "type": "array",
-        "default": []
-      },
-      "dataSource": {
-        "type": "array",
-        "default": []
-      },
-      "rowKey": {
-        "type": "string | function",
-        "default": "key"
-      },
-      "pagination": {
-        "type": "object | boolean"
-      },
-      "loading": {
-        "type": "boolean | object",
-        "default": false
-      },
-      "size": {
-        "type": "string",
-        "default": "large",
-        "values": [
-          "large",
-          "middle",
-          "small"
-        ]
-      },
-      "scroll": {
-        "type": "object"
-      },
-      "rowSelection": {
-        "type": "object"
-      },
-      "rowClassName": {
-        "type": "string | function"
-      },
-      "customRow": {
-        "type": "function"
-      },
-      "locale": {
-        "type": "object"
-      },
-      "showHeader": {
-        "type": "boolean",
-        "default": true
-      },
-      "expandable": {
-        "type": "object"
-      },
-      "expandedRowKeys": {
-        "type": "array"
-      },
-      "defaultExpandedRowKeys": {
-        "type": "array"
-      },
-      "defaultExpandAllRows": {
-        "type": "boolean",
-        "default": false
-      },
-      "rowExpandable": {
-        "type": "function"
-      },
-      "rowLabel": {
-        "type": "string | function"
-      }
-    },
-    "events": [
-      "change",
-      "expand",
-      "expandedRowsChange",
-      "update:expandedRowKeys"
-    ],
-    "slots": [
-      "bodyCell",
-      "headerCell",
-      "emptyText",
-      "expandedRowRender"
-    ],
-    "keyboard": [
-      {
-        "keys": [
-          "Tab"
-        ],
-        "action": "reaches the sort button of each sortable header, then the checkboxes and buttons of the rows"
-      },
-      {
-        "keys": [
-          "Enter",
-          "Space"
-        ],
-        "action": "on a sort button, sorts ascending, then descending, then not at all"
-      },
-      {
-        "keys": [
-          "Space"
-        ],
-        "action": "on a row checkbox, selects the row"
-      }
-    ],
-    "adapter_notes": []
+  "slots":{
+   "cell":{"type":"Snippet<[ any, ITableColumn, unknown ]>","doc":"A cell with markup. It draws every cell, so it writes the plain value of the others."},
+   "emptyText":{"type":"string | Snippet"}
   },
-  "deprecated": [],
-  "dependencies": [
-    {
-      "adapter": null,
-      "needs": "checkbox, radio, empty, pagination, spin",
-      "source": "packages/contracts/components/table.md"
-    }
-  ]
+  "models":[
+   {"prop":"current","bind":"bind:current"},
+   {"prop":"pageSize","bind":"bind:pageSize"},
+   {"prop":"selected","bind":"bind:selected"},
+   {"prop":"sort","bind":"bind:sort"}
+  ],
+  "types":{
+   "ITableColumn":"{ /** Left out, `dataIndex` names the column. */ key?: string; title?: string | Snippet; /** The field of the record, or the path to it. */ dataIndex?: NamePath; align?: 'left' | 'center' | 'right'; width?: number | string; /** One line, cut with an ellipsis. */ ellipsis?: boolean; /** A function sorts the rows here; `true` only reports, for a server that sorts. */ sorter?: boolean | ((a: any, b: any) => number); }",
+   "ITableSorter":"{ columnKey?: string; field?: NamePath; order: SortOrder; }",
+   "Key":"string | number",
+   "NamePath":"NameSegment | NameSegment[]",
+   "NameSegment":"string | number",
+   "RowKey<T>":"string | ((record: T, index: number) => string | number)",
+   "SortOrder":"'ascend' | 'descend' | null"
+  },
+  "uses":{"components":["checkbox","pagination","spin"],"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":{
+  "file":"packages/svelte/test/examples/table.svelte",
+  "code":"<script lang=\"ts\">\n  import { ITable } from '@ispa-tech/element-svelte'\n  const columns = [{ key: 'name', title: 'Name', dataIndex: 'name' }]\n  const rows = [{ id: 1, name: 'Ada' }, { id: 2, name: 'Grace' }]\n</script>\n\n<ITable {columns} dataSource={rows} rowKey=\"id\" />\n"
+ },
+ "gate_examples":["apps/docs/src/svelte/table/sorted.svelte"],
+ "contract":{
+  "file":"packages/contracts/components/table.md",
+  "published":"components/table.md",
+  "status":"beta",
+  "sections":["Columns","Behaviour","Expressive"],
+  "summary":"A data table with a column API for sorting, row selection, expandable and tree rows, fixed columns, pagination.",
+  "props":{
+   "columns":{"type":"array","default":[]},
+   "dataSource":{"type":"array","default":[]},
+   "rowKey":{"type":"string | function","default":"key"},
+   "pagination":{"type":"object | boolean"},
+   "loading":{"type":"boolean | object","default":false},
+   "size":{"type":"string","default":"large","values":["large","middle","small"]},
+   "scroll":{"type":"object"},
+   "rowSelection":{"type":"object"},
+   "rowClassName":{"type":"string | function"},
+   "customRow":{"type":"function"},
+   "locale":{"type":"object"},
+   "showHeader":{"type":"boolean","default":true},
+   "expandable":{"type":"object"},
+   "expandedRowKeys":{"type":"array"},
+   "defaultExpandedRowKeys":{"type":"array"},
+   "defaultExpandAllRows":{"type":"boolean","default":false},
+   "rowExpandable":{"type":"function"},
+   "rowLabel":{"type":"string | function"}
+  },
+  "events":["change","expand","expandedRowsChange","update:expandedRowKeys"],
+  "slots":["bodyCell","headerCell","emptyText","expandedRowRender"],
+  "keyboard":[
+   {"keys":["Tab"],"action":"reaches the sort button of each sortable header, then the checkboxes and buttons of the rows"},
+   {"keys":["Enter","Space"],"action":"on a sort button, sorts ascending, then descending, then not at all"},
+   {"keys":["Space"],"action":"on a row checkbox, selects the row"}
+  ],
+  "aria":{"role":"table","attributes":["aria-sort","aria-selected","aria-expanded","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"checkbox, radio, empty, pagination, spin","source":"packages/contracts/components/table.md"}]
 }

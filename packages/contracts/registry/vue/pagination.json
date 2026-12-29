@@ -1,151 +1,92 @@
 {
-  "schema": 1,
-  "name": "pagination",
-  "adapter": "vue",
-  "status": "available",
-  "package": "@ispa-tech/element-vue",
-  "import": "import { IPagination } from '@ispa-tech/element-vue'",
-  "use": "<IPagination>",
-  "source": {
-    "export": "IPagination",
-    "file": "packages/vue/src/components/i-pagination.vue"
+ "schema":1,
+ "name":"pagination",
+ "adapter":"vue",
+ "group":"Navigation",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "import":"import { IPagination } from '@ispa-tech/element-vue'",
+ "use":"<IPagination>",
+ "source":{"export":"IPagination","file":"packages/vue/src/components/i-pagination.vue"},
+ "api":{
+  "available":true,
+  "sources":["packages/vue/src/components/i-pagination.vue"],
+  "event_model":"emit",
+  "props":["disabled","modelValue","pageSize","pageSizeOptions","showLessItems","showSizeChanger","showTotal","simple","size","total"],
+  "events":["change","showSizeChange","update:modelValue","update:pageSize"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "disabled":{"type":"boolean","default":"false"},
+   "modelValue":{"type":"number","default":"undefined","doc":"The page, from 1 (`v-model:current`). Left out, the component keeps the page itself."},
+   "pageSize":{"type":"number","default":"10","doc":"Items on a page (`v-model:page-size`)."},
+   "pageSizeOptions":{"type":"Array<string | number>","default":"['10', '20', '50', '100']"},
+   "showLessItems":{"type":"boolean","default":"false","doc":"One page less on each side of the current page, and jumps of three pages."},
+   "showSizeChanger":{"type":"boolean","default":"undefined","doc":"The page size select. Left out, it shows when there are more than 50 items."},
+   "showTotal":{
+    "type":"(total: number, range: [ number, number ]) => string",
+    "default":"undefined",
+    "doc":"The text before the pages, from the total and the first and last item number of the page."
+   },
+   "simple":{"type":"boolean","default":"false","doc":"Previous, a page input and next, nothing else."},
+   "size":{"type":"'base' | 'xs'","default":"'base'","doc":"`xs` is the 0.x small."},
+   "total":{"type":"number","default":"0"}
   },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/vue/src/components/i-pagination.vue"
-    ],
-    "event_model": "emit",
-    "props": [
-      "disabled",
-      "modelValue",
-      "pageSize",
-      "pageSizeOptions",
-      "showLessItems",
-      "showSizeChanger",
-      "showTotal",
-      "simple",
-      "size",
-      "total"
-    ],
-    "events": [
-      "change",
-      "showSizeChange",
-      "update:modelValue",
-      "update:pageSize"
-    ],
-    "slots": [],
-    "inherited": [],
-    "bindable": [],
-    "missing": {
-      "props": [],
-      "events": [],
-      "slots": []
-    },
-    "unverified": false,
-    "notes": []
+  "events":{
+   "change":{"calls":["(next: number, value: number)","(page: number, next: number)"]},
+   "showSizeChange":{"calls":["(page: number, next: number)"]},
+   "update:modelValue":{"calls":["(next: number)","(page: number)"]},
+   "update:pageSize":{"calls":["(next: number)"]}
   },
-  "exports": [
-    {
-      "name": "IPagination",
-      "kind": "component"
-    }
+  "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"},{"prop":"pageSize","bind":"v-model:pageSize","event":"update:pageSize"}],
+  "uses":{"components":["select"],"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IPagination","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "example":{
+  "file":"packages/vue/test/examples/pagination.vue",
+  "code":"<script setup lang=\"ts\">\nimport { IPagination } from '@ispa-tech/element-vue'\nimport { ref } from 'vue'\n\nconst page = ref(2)\n</script>\n\n<template>\n  <IPagination v-model=\"page\" :total=\"50\" :page-size=\"10\" />\n</template>\n"
+ },
+ "gate_examples":["apps/docs/src/examples/pagination/basic.vue"],
+ "contract":{
+  "file":"packages/contracts/components/pagination.md",
+  "published":"components/pagination.md",
+  "status":"beta",
+  "sections":["Page list","Behavior","Expressive"],
+  "summary":"Page numbers with previous and next buttons, an optional page size select and an optional total text.",
+  "props":{
+   "modelValue":{"type":"number"},
+   "pageSize":{"type":"number","default":10},
+   "total":{"type":"number","default":0},
+   "size":{"type":"string","default":"base","values":["base","xs"]},
+   "showSizeChanger":{"type":"boolean"},
+   "pageSizeOptions":{"type":"array","default":["10","20","50","100"]},
+   "showLessItems":{"type":"boolean","default":false},
+   "simple":{"type":"boolean","default":false},
+   "showTotal":{"type":"function"},
+   "disabled":{"type":"boolean","default":false}
+  },
+  "events":["update:modelValue","update:pageSize","change","showSizeChange"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Tab"],"action":"move between the page buttons"},
+   {"keys":["Enter","Space"],"action":"go to the focused page, or jump five (three with showLessItems) pages"},
+   {"keys":["Enter"],"action":"in simple mode, go to the typed page"}
   ],
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/vue/test/examples/pagination.vue",
-    "code": "<script setup lang=\"ts\">\nimport { IPagination } from '@ispa-tech/element-vue'\nimport { ref } from 'vue'\n\nconst page = ref(2)\n</script>\n\n<template>\n  <IPagination v-model=\"page\" :total=\"50\" :page-size=\"10\" />\n</template>\n"
-  },
-  "contract": {
-    "file": "packages/contracts/components/pagination.md",
-    "summary": "Page numbers with previous and next buttons, an optional page size select and an optional total text.",
-    "props": {
-      "modelValue": {
-        "type": "number"
-      },
-      "pageSize": {
-        "type": "number",
-        "default": 10
-      },
-      "total": {
-        "type": "number",
-        "default": 0
-      },
-      "size": {
-        "type": "string",
-        "default": "base",
-        "values": [
-          "base",
-          "xs"
-        ]
-      },
-      "showSizeChanger": {
-        "type": "boolean"
-      },
-      "pageSizeOptions": {
-        "type": "array",
-        "default": [
-          "10",
-          "20",
-          "50",
-          "100"
-        ]
-      },
-      "showLessItems": {
-        "type": "boolean",
-        "default": false
-      },
-      "simple": {
-        "type": "boolean",
-        "default": false
-      },
-      "showTotal": {
-        "type": "function"
-      },
-      "disabled": {
-        "type": "boolean",
-        "default": false
-      }
-    },
-    "events": [
-      "update:modelValue",
-      "update:pageSize",
-      "change",
-      "showSizeChange"
-    ],
-    "slots": [],
-    "keyboard": [
-      {
-        "keys": [
-          "Tab"
-        ],
-        "action": "move between the page buttons"
-      },
-      {
-        "keys": [
-          "Enter",
-          "Space"
-        ],
-        "action": "go to the focused page, or jump five (three with showLessItems) pages"
-      },
-      {
-        "keys": [
-          "Enter"
-        ],
-        "action": "in simple mode, go to the typed page"
-      }
-    ],
-    "adapter_notes": [
-      "Previous, the pages and next stay on one line. When the total does not fit beside them it takes a line of its own, and the size select wraps as a whole. This measure and the simple form for a narrow place are in Vue; the other web adapters wrap item by item."
-    ]
-  },
-  "deprecated": [],
-  "dependencies": [
-    {
-      "adapter": null,
-      "needs": "select, select-option",
-      "source": "packages/contracts/components/pagination.md"
-    }
+  "aria":{"role":"navigation","attributes":["aria-current","aria-label","aria-disabled"]},
+  "adapter_notes":[
+   "Previous, the pages and next stay on one line. When the total does not fit beside them it takes a line of its own, and the size select wraps as a whole. This measure and the simple form for a narrow place are in Vue; the other web adapters wrap item by item."
   ]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"select, select-option","source":"packages/contracts/components/pagination.md"}],
+ "used_by":["table"]
 }

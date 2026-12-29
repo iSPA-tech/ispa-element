@@ -1,0 +1,78 @@
+{
+ "schema":1,
+ "name":"collapse",
+ "adapter":"react",
+ "group":"Layout",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "import":"import { ICollapse } from '@ispa-tech/element-react'",
+ "use":"<ICollapse>",
+ "source":{"export":"ICollapse","file":"packages/react/src/components/i-collapse.tsx"},
+ "api":{
+  "available":true,
+  "sources":["packages/react/src/components/i-collapse.tsx"],
+  "event_model":"callback",
+  "props":["accordion","bordered","className","defaultValue","ghost","items","size","value"],
+  "events":["onChange"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue"],"events":["update:modelValue"],"slots":["default"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "accordion":{"type":"boolean","doc":"One panel open at most."},
+   "bordered":{"type":"boolean","default":"true","doc":"True when left out."},
+   "className":{"type":"string"},
+   "defaultValue":{"type":"string[]"},
+   "ghost":{"type":"boolean"},
+   "items":{"type":"ICollapseItem[]","required":true},
+   "size":{"type":"string","doc":"`xs`, `base` or `lg`."},
+   "value":{"type":"string[]","doc":"Keys of the open panels. Left out, the collapse keeps them itself."}
+  },
+  "events":{"onChange":{"type":"(keys: string[]) => void"}},
+  "models":[{"prop":"value","uncontrolled":"defaultValue"}],
+  "types":{
+   "ICollapseItem":"{ key: string; header: ReactNode; /** At the end of the header, outside its button. */ extra?: ReactNode; content?: ReactNode; /** Build the content before the panel is first opened (hidden), so fields inside are there. */ forceRender?: boolean; }"
+  },
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/react/collapse/basic.tsx","apps/docs/src/react/collapse/looks.tsx"],
+ "contract":{
+  "file":"packages/contracts/components/collapse.md",
+  "published":"components/collapse.md",
+  "status":"beta",
+  "sections":["Value","Looks","Size","Keyboard","Showing a field","Expressive"],
+  "summary":"Stack of panels whose headers open and close their content.",
+  "props":{
+   "modelValue":{"type":"string | number | array"},
+   "accordion":{"type":"boolean","default":false},
+   "bordered":{"type":"boolean","default":true},
+   "ghost":{"type":"boolean","default":false},
+   "size":{"type":"string","default":"base","values":["xs","base","lg"]}
+  },
+  "events":["update:modelValue","change"],
+  "slots":["default"],
+  "keyboard":[
+   {"keys":["Enter","Space"],"action":"open or close the panel of the focused header"},
+   {"keys":["Tab"],"action":"move between the headers, and into any content that is open"}
+  ],
+  "aria":{"role":"button","item_role":"region","attributes":["aria-expanded","aria-controls","aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {"adapter":null,"needs":"collapse-panel","source":"packages/contracts/components/collapse.md"},
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/collapse.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-collapse.tsx"
+  }
+ ]
+}

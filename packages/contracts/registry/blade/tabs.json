@@ -1,0 +1,74 @@
+{
+ "schema":1,
+ "name":"tabs",
+ "adapter":"blade",
+ "group":"Navigation",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::tabs>",
+ "source":{"tag":"x-ispa::tabs","file":"packages/blade/resources/views/components/tabs.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/tabs.blade.php","packages/alpine/src/tabs.ts"],
+  "event_model":"dom",
+  "props":["autoplay","interval","modelValue","query","size","type"],
+  "events":["change"],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "autoplay":{"default":"false"},
+   "interval":{"default":"6000"},
+   "modelValue":{"default":"null"},
+   "query":{"default":"null"},
+   "size":{"default":"'base'"},
+   "type":{"default":"'line'"}
+  },
+  "events":{"change":{"calls":["this.$dispatch('change', next)"]}},
+  "slots":{"default":{}},
+  "models":[{"bind":"x-model"}],
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/tabs/autoplay.blade.php","apps/docs/src/blade/tabs/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/tabs.md",
+  "published":"components/tabs.md",
+  "status":"beta",
+  "sections":["Value","Panels","Size and type","Keyboard","Naming","Autoplay","Showing a field","Expressive"],
+  "summary":"Switch between panels of content that share one place on the page, with a bar of tabs on top.",
+  "props":{
+   "modelValue":{"type":"string | number"},
+   "size":{"type":"string","default":"base","values":["xs","base","lg"]},
+   "type":{"type":"string","default":"line","values":["line","card"]},
+   "autoplay":{"type":"boolean","default":false},
+   "interval":{"type":"number","default":6000}
+  },
+  "events":["update:modelValue","change"],
+  "slots":["default"],
+  "keyboard":[
+   {"keys":["ArrowRight","ArrowDown"],"action":"move the focus to the next enabled tab without choosing it","wraps":true},
+   {"keys":["ArrowLeft","ArrowUp"],"action":"move the focus to the previous enabled tab without choosing it","wraps":true},
+   {"keys":["Home"],"action":"move the focus to the first enabled tab"},
+   {"keys":["End"],"action":"move the focus to the last enabled tab"},
+   {"keys":["Enter","Space"],"action":"choose the focused tab"},
+   {"keys":["Tab"],"action":"enter the tab bar on the chosen tab, then move on to the pause button (with autoplay) and the panel"},
+   {"keys":["Enter","Space"],"action":"on the pause button: pause or resume autoplay"}
+  ],
+  "aria":{"role":"tablist","item_role":"tab","attributes":["aria-selected","aria-controls","aria-labelledby","aria-disabled","aria-orientation","aria-pressed"]},
+  "adapter_notes":[
+   "`v-model` holds the `key` of the chosen panel, in the type the page gave the key. Choosing a tab emits `update:modelValue`, then `change`, both with the key. Choosing the tab that is already chosen emits nothing. Keys are compared as text, so key `1` and model `'1'` match. Without `v-model` the tabs keep their own choice and start on the first enabled tab. A key that matches no panel (the panel was removed, or the key came from an old link) shows the first enabled tab, and nothing is emitted. In Blade with `query`, a key in the address that names a disabled tab is ignored in the same way.",
+   "Under `data-motion=\"expressive\"` (line type only) a line indicator slides under the chosen tab (`translate-x-(--x)`, `duration-base`) and replaces the tab's own underline. The line has the tab's real width (`w-(--w)`) and rests at scale 1, so it matches the tab at a fractional display scale (125%, 150%). The indicator is rendered only while the switch is on and the OS does not ask for reduced motion. Blade renders the indicator hidden in the bar (so the page is unchanged without the switch or without JavaScript); `ispaTabs` shows it under the same conditions and sets `data-sliding` on the bar, which drops the tabs' own underline."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"tab-panel","source":"packages/contracts/components/tabs.md"}]
+}

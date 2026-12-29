@@ -1,0 +1,78 @@
+{
+ "schema":1,
+ "name":"plan-compare",
+ "adapter":"vue",
+ "group":"Marketing",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "import":"import { IPlanCompare } from '@ispa-tech/element-vue'",
+ "use":"<IPlanCompare>",
+ "source":{"export":"IPlanCompare","file":"packages/vue/src/components/i-plan-compare.vue"},
+ "api":{
+  "available":true,
+  "sources":["packages/vue/src/components/i-plan-compare.vue"],
+  "event_model":"emit",
+  "props":["currency","differencesOnly","features","label","locale","plans","seats","values"],
+  "events":["update:differencesOnly","update:seats"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "currency":{"type":"string","default":"'USD'","doc":"ISO 4217 code of the prices."},
+   "differencesOnly":{"type":"boolean","default":"false","doc":"Hide the rows where every plan has the same value. Works with `v-model:differences-only`."},
+   "features":{"type":"Feature[]","default":"[]","doc":"The features, one row each, in the order to show them."},
+   "label":{"type":"string","default":"''","doc":"Accessible name of the scroll region."},
+   "locale":{"type":"string","default":"''","doc":"BCP 47 locale for the numbers; empty takes the app locale."},
+   "plans":{"type":"Plan[]","default":"[]","doc":"The plans, one column each."},
+   "seats":{"type":"number","default":"null","doc":"Number of seats; `null` hides the calculator. Works with `v-model:seats`."},
+   "values":{"type":"Record<string, Record<string, Cell>>","default":"{}","doc":"`values[featureId][planId]`: `true`, `false`, or a text or number."}
+  },
+  "events":{"update:differencesOnly":{"type":"(value: boolean) => void"},"update:seats":{"type":"(value: number) => void"}},
+  "models":[{"prop":"differencesOnly","bind":"v-model:differencesOnly","event":"update:differencesOnly"},{"prop":"seats","bind":"v-model:seats","event":"update:seats"}],
+  "types":{
+   "Cell":"boolean | string | number | undefined",
+   "Feature":"{ id: string | number; label: string; group?: string; }",
+   "Plan":"{ id: string | number; name: string; price: number | string | null; priceLabel?: string; period?: string; description?: string; highlight?: boolean; seatPrice?: number | string; ctaLabel?: string; ctaHref?: string; }"
+  },
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IPlanCompare","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/examples/plan-compare/basic.vue"],
+ "contract":{
+  "file":"packages/contracts/components/plan-compare.md",
+  "published":"components/plan-compare.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"A table that compares plans feature by feature, with a \"differences only\" switch and an optional seat calculator.",
+  "props":{
+   "plans":{"type":"array","default":[]},
+   "features":{"type":"array","default":[]},
+   "values":{"type":"object","default":{}},
+   "differencesOnly":{"type":"boolean","default":false},
+   "seats":{"type":"number","default":null},
+   "currency":{"type":"string","default":"USD"},
+   "locale":{"type":"string","default":""},
+   "label":{"type":"string","default":""}
+  },
+  "events":["update:differencesOnly","update:seats"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Tab"],"action":"reach the scroll region, the switch, the seat field and the plan buttons"},
+   {"keys":["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"],"action":"scroll the focused region"},
+   {"keys":["Space"],"action":"toggle \"Show differences only\""}
+  ],
+  "aria":{"role":"region (the scroll area), table","attributes":["aria-label","scope"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

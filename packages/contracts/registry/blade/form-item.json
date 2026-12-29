@@ -1,153 +1,86 @@
 {
-  "schema": 1,
-  "name": "form-item",
-  "adapter": "blade",
-  "status": "available",
-  "package": "ispa-tech/element-blade",
-  "import": null,
-  "use": "<x-ispa::form-item>",
-  "source": {
-    "tag": "x-ispa::form-item",
-    "file": "packages/blade/resources/views/components/form-item.blade.php"
+ "schema":1,
+ "name":"form-item",
+ "adapter":"blade",
+ "group":"Data entry",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::form-item>",
+ "source":{"tag":"x-ispa::form-item","file":"packages/blade/resources/views/components/form-item.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/form-item.blade.php"],
+  "event_model":"dom",
+  "props":["colon","extra","help","htmlFor","label","labelAlign","labelCol","labelSpacing","layout","name","noStyle","required","validateStatus","wrapperCol"],
+  "events":[],
+  "slots":["default","extra","help","label"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["rules","validateFirst","validateTrigger"],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "colon":{"default":"true"},
+   "extra":{"default":"null"},
+   "help":{"default":"null"},
+   "htmlFor":{"default":"null"},
+   "label":{"default":"null"},
+   "labelAlign":{"default":"'right'"},
+   "labelCol":{"default":"null"},
+   "labelSpacing":{"default":"'default'"},
+   "layout":{"default":"'horizontal'"},
+   "name":{"default":"null"},
+   "noStyle":{"default":"false"},
+   "required":{"default":"false"},
+   "validateStatus":{"default":"null"},
+   "wrapperCol":{"default":"null"}
   },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/blade/resources/views/components/form-item.blade.php"
-    ],
-    "event_model": "dom",
-    "props": [
-      "colon",
-      "extra",
-      "help",
-      "htmlFor",
-      "label",
-      "labelAlign",
-      "labelCol",
-      "labelSpacing",
-      "layout",
-      "name",
-      "noStyle",
-      "required",
-      "validateStatus",
-      "wrapperCol"
-    ],
-    "events": [],
-    "slots": [
-      "default",
-      "extra",
-      "help",
-      "label"
-    ],
-    "inherited": [],
-    "bindable": [],
-    "missing": {
-      "props": [
-        "rules",
-        "validateFirst",
-        "validateTrigger"
-      ],
-      "events": [],
-      "slots": []
-    },
-    "unverified": false,
-    "notes": []
+  "slots":{"default":{},"extra":{},"help":{},"label":{}},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":{
+  "file":"packages/blade/tests/examples/form-item.blade.php",
+  "code":"<x-ispa::form-item label=\"Name\" html-for=\"name\" help=\"As on the card\" :required=\"true\">\n    <x-ispa::input id=\"name\" />\n</x-ispa::form-item>\n"
+ },
+ "gate_examples":["apps/docs/src/blade/form-item/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/form-item.md",
+  "published":"components/form-item.md",
+  "status":"beta",
+  "sections":["Name and message of the control","Validation","Options","Layout"],
+  "summary":"One field of an i-form - the label, the control, its validation message and an extra line.",
+  "props":{
+   "name":{"type":"string | number | array"},
+   "label":{"type":"string"},
+   "rules":{"type":"object | array"},
+   "required":{"type":"boolean"},
+   "help":{"type":"string"},
+   "extra":{"type":"string"},
+   "validateStatus":{"type":"string","values":["error","warning","success","validating"]},
+   "labelCol":{"type":"object"},
+   "wrapperCol":{"type":"object"},
+   "colon":{"type":"boolean"},
+   "labelSpacing":{"type":"string","values":["default","tight","none"]},
+   "htmlFor":{"type":"string"},
+   "noStyle":{"type":"boolean","default":false},
+   "validateFirst":{"type":"boolean","default":false},
+   "validateTrigger":{"type":"string | array"}
   },
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/blade/tests/examples/form-item.blade.php",
-    "code": "<x-ispa::form-item label=\"Name\" html-for=\"name\" help=\"As on the card\" :required=\"true\">\n    <x-ispa::input id=\"name\" />\n</x-ispa::form-item>\n"
-  },
-  "contract": {
-    "file": "packages/contracts/components/form-item.md",
-    "summary": "One field of an i-form - the label, the control, its validation message and an extra line.",
-    "props": {
-      "name": {
-        "type": "string | number | array"
-      },
-      "label": {
-        "type": "string"
-      },
-      "rules": {
-        "type": "object | array"
-      },
-      "required": {
-        "type": "boolean"
-      },
-      "help": {
-        "type": "string"
-      },
-      "extra": {
-        "type": "string"
-      },
-      "validateStatus": {
-        "type": "string",
-        "values": [
-          "error",
-          "warning",
-          "success",
-          "validating"
-        ]
-      },
-      "labelCol": {
-        "type": "object"
-      },
-      "wrapperCol": {
-        "type": "object"
-      },
-      "colon": {
-        "type": "boolean"
-      },
-      "labelSpacing": {
-        "type": "string",
-        "values": [
-          "default",
-          "tight",
-          "none"
-        ]
-      },
-      "htmlFor": {
-        "type": "string"
-      },
-      "noStyle": {
-        "type": "boolean",
-        "default": false
-      },
-      "validateFirst": {
-        "type": "boolean",
-        "default": false
-      },
-      "validateTrigger": {
-        "type": "string | array"
-      }
-    },
-    "events": [],
-    "slots": [
-      "default",
-      "label",
-      "help",
-      "extra"
-    ],
-    "keyboard": [
-      {
-        "keys": [
-          "Click"
-        ],
-        "action": "clicking the label focuses the control"
-      }
-    ],
-    "adapter_notes": [
-      "In Blade, Svelte and Astro the item only draws the star: the control takes `required` from the page.",
-      "In Blade an item cannot tell a rendered control its label. When the slot has no field with an id, the label is a `<span>` and the control column is `role=\"group\"` with `aria-labelledby`; a click on that label does nothing. A switch without a name of its own gets a real `<label for>`. The root carries `data-field` with the dot name for the error summary."
-    ]
-  },
-  "deprecated": [],
-  "dependencies": [
-    {
-      "adapter": null,
-      "needs": "form",
-      "source": "packages/contracts/components/form-item.md"
-    }
+  "events":[],
+  "slots":["default","label","help","extra"],
+  "keyboard":[{"keys":["Click"],"action":"clicking the label focuses the control"}],
+  "aria":{"role":"group","attributes":["for","aria-live","aria-invalid","aria-required","aria-labelledby","aria-describedby"]},
+  "adapter_notes":[
+   "In Blade, Svelte and Astro the item only draws the star: the control takes `required` from the page.",
+   "In Blade an item cannot tell a rendered control its label. When the slot has no field with an id, the label is a `<span>` and the control column is `role=\"group\"` with `aria-labelledby`; a click on that label does nothing. A switch without a name of its own gets a real `<label for>`. The root carries `data-field` with the dot name for the error summary."
   ]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"form","source":"packages/contracts/components/form-item.md"}],
+ "used_by":["form"]
 }

@@ -1,0 +1,33 @@
+{
+ "schema":1,
+ "name":"notification",
+ "adapter":"svelte",
+ "group":"Feedback",
+ "status":"missing",
+ "package":"@ispa-tech/element-svelte",
+ "import":null,
+ "use":null,
+ "reason":"packages/svelte/src/index.ts exports no INotification",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/notification.md",
+  "published":"components/notification.md",
+  "status":"beta",
+  "sections":["Set up","Raise a notification","Behavior","Accessibility","Expressive"],
+  "summary":"Host for notifications with a title, a description and an optional action, raised from code and stacked in a corner of the screen.",
+  "props":{},
+  "events":[],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Tab"],"action":"move to a notification's action and dismiss button"},
+   {"keys":["Escape"],"action":"dismiss the notification that holds the focus"},
+   {"keys":["Enter","Space"],"action":"dismiss with the focused dismiss button"}
+  ],
+  "aria":{"role":"status","attributes":["aria-live","aria-atomic","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

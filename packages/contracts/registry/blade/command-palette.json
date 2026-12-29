@@ -1,0 +1,71 @@
+{
+ "schema":1,
+ "name":"command-palette",
+ "adapter":"blade",
+ "group":"Navigation",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::command-palette>",
+ "source":{"tag":"x-ispa::command-palette","file":"packages/blade/resources/views/components/command-palette.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/command-palette.blade.php","packages/alpine/src/command-palette.ts"],
+  "event_model":"dom",
+  "props":["hotkey","items","label","modelValue","open","placeholder"],
+  "events":["ispa-close","ispa-open","ispa-select"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "hotkey":{"default":"'mod+k'"},
+   "items":{"default":"[]"},
+   "label":{"default":"''"},
+   "modelValue":{"default":"false"},
+   "open":{"default":"false"},
+   "placeholder":{"default":"''"}
+  },
+  "events":{
+   "ispa-close":{"calls":["new CustomEvent('ispa-close', { bubbles: true })"]},
+   "ispa-open":{"calls":["new CustomEvent('ispa-open', { bubbles: true })"]},
+   "ispa-select":{"calls":["new CustomEvent('ispa-select', { detail: { id: el.dataset.id ?? '', label: el.dataset.label ?? '', href }, bubbles: true })"]}
+  },
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/command-palette/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/command-palette.md",
+  "published":"components/command-palette.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A search box in a dialog that finds a page or an action as you type and runs it with the keyboard.",
+  "props":{
+   "modelValue":{"type":"boolean","default":false},
+   "items":{"type":"array","default":[]},
+   "placeholder":{"type":"string","default":""},
+   "hotkey":{"type":"string","default":"mod+k"},
+   "label":{"type":"string","default":""}
+  },
+  "events":["update:modelValue","select"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Ctrl+K","Cmd+K"],"action":"open or close the palette (the `hotkey`)"},
+   {"keys":["ArrowDown","ArrowUp"],"action":"move the active result, wrapping at the ends"},
+   {"keys":["Home","End"],"action":"first or last result"},
+   {"keys":["Enter"],"action":"run the active result: emit select, close, and go to its href"},
+   {"keys":["Escape"],"action":"close and give the focus back"}
+  ],
+  "aria":{"role":"dialog, combobox, listbox, group, option","attributes":["aria-label","aria-expanded","aria-controls","aria-activedescendant","aria-selected"]},
+  "adapter_notes":["`modelValue` (Vue `v-model`, Blade `open`) is whether it is open."]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

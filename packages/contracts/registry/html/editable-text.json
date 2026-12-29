@@ -1,0 +1,60 @@
+{
+ "schema":1,
+ "name":"editable-text",
+ "adapter":"html",
+ "group":"Data entry",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":"import '@ispa-tech/element-html'",
+ "use":"<ispa-editable-text>",
+ "styles":"@ispa-tech/element-css/editable-text.css",
+ "source":{"tag":"ispa-editable-text","class":"ispa-editable-text","file":"packages/html/demo/editable-text.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/editable-text.html","packages/html/src/editable-text.ts"],
+  "event_model":"dom",
+  "props":["as"],
+  "events":["ispa:cancel"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["props are the attributes <ispa-editable-text> reads itself; contract names are not matched against the markup"]
+ },
+ "signatures":{
+  "doc":"`<ispa-editable-text class=\"ispa-editable-text\"><input class=\"ispa-editable-text__input\" name=\"title\" value=\"…\" aria-label=\"Title\">`: shows the value as text with a pencil, and the input only while it is edited. Enter, the tick and leaving the field save; Escape and the cross go back. The native input holds the value, and sends `input` and `change` when a text is saved, not while it is typed. `required`, `maxlength`, `placeholder` and `readonly` of the input count. `as=\"h2\"` is the element that shows the text. Event: `ispa:save` with `{ value }`: the page can prevent it, or answer later with `event.detail.wait(promise)`; a text that the promise gives is the reason why it was not saved, and the field stays open with it.",
+  "events":{"ispa:cancel":{"calls":["new CustomEvent('ispa:cancel', { bubbles: true })"]}},
+  "exposed":{"refresh":"() => void"},
+  "not_read":["props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/html/editable-text/basic.html"],
+ "contract":{
+  "file":"packages/contracts/components/editable-text.md",
+  "published":"components/editable-text.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Text that turns into a field when the visitor presses its pencil, and is saved with Enter or the Save button.",
+  "props":{
+   "modelValue":{"type":"string","default":""},
+   "label":{"type":"string"},
+   "placeholder":{"type":"string","default":""},
+   "maxlength":{"type":"number","default":0},
+   "required":{"type":"boolean","default":true},
+   "as":{"type":"string","default":"span"}
+  },
+  "events":["update:modelValue","save","cancel"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Enter"],"action":"in the field: save the text"},
+   {"keys":["Escape"],"action":"in the field or on its buttons: close without saving and move the focus back to the pencil"}
+  ],
+  "aria":{"attributes":["aria-label","aria-invalid","aria-describedby","aria-busy","aria-disabled"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

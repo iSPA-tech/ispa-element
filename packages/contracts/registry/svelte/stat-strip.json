@@ -1,0 +1,53 @@
+{
+ "schema":1,
+ "name":"stat-strip",
+ "adapter":"svelte",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "import":"import { IStatStrip } from '@ispa-tech/element-svelte'",
+ "use":"<IStatStrip>",
+ "source":{"export":"IStatStrip","file":"packages/svelte/src/components/i-stat-strip.svelte"},
+ "api":{
+  "available":true,
+  "sources":["packages/svelte/src/components/i-stat-strip.svelte"],
+  "event_model":"callback",
+  "props":["class","cols","items","locale"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":["default"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"The tiles come as a list: on the server a component cannot count the tiles in its children, and the last one may have to fill its row.",
+  "props":{
+   "class":{"type":"ClassValue | undefined | null"},
+   "cols":{"type":"number","default":"6","doc":"Columns at the widest breakpoint (2-6); match the number of tiles so no empty cell shows."},
+   "items":{"type":"Array<ComponentProps<typeof IStatTile> & { key?: string; }>","required":true,"doc":"The props of each `IStatTile`, with an optional `key`."},
+   "locale":{"type":"string","doc":"BCP 47 locale for the numbers of the tiles; a tile's own wins."}
+  },
+  "uses":{"components":["stat-tile"],"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/stat-strip.md",
+  "published":"components/stat-strip.md",
+  "status":"beta",
+  "sections":["Columns"],
+  "summary":"One bordered band of stat tiles separated by hairlines, for overview pages.",
+  "props":{"cols":{"type":"number","default":6,"values":[2,3,4,5,6]}},
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"attributes":[]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"stat-tile","source":"packages/contracts/components/stat-strip.md"}]
+}

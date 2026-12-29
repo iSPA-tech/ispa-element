@@ -1,0 +1,49 @@
+{
+ "schema":1,
+ "name":"descriptions",
+ "adapter":"html",
+ "group":"Data display",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":null,
+ "use":"class=\"ispa-descriptions\"",
+ "styles":"@ispa-tech/element-css/descriptions.css",
+ "source":{"tag":null,"class":"ispa-descriptions","file":"packages/html/demo/descriptions.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/descriptions.html"],
+  "event_model":"dom",
+  "props":[],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
+ },
+ "signatures":{"not_read":[]},
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/html/descriptions/basic.html"],
+ "contract":{
+  "file":"packages/contracts/components/descriptions.md",
+  "published":"components/descriptions.md",
+  "status":"beta",
+  "sections":["Columns","Markup","Size","Not supported"],
+  "summary":"Read-only list of labels and values, laid out in a grid of columns.",
+  "props":{
+   "column":{"type":"number | object","default":{"xxl":3,"xl":3,"lg":3,"md":3,"sm":2,"xs":1}},
+   "bordered":{"type":"boolean","default":false},
+   "size":{"type":"string","default":"default","values":["default","middle","small"]}
+  },
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"role":"table","item_role":"row","attributes":["scope"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"descriptions-item","source":"packages/contracts/components/descriptions.md"}]
+}
