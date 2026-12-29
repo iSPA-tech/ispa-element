@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { test } from 'node:test'
-import { contractsCopy, current, lookup, project, published, put, version, withoutStates, builtModules, repo } from './helpers.mjs'
+import { contractsCopy, current, lookup, project, published, publishedVersion, put, version, withoutStates, builtModules, repo } from './helpers.mjs'
 
 const ok = (root, ...args) => {
   const result = lookup(root, ...args)
@@ -190,7 +190,7 @@ test('map answers from the mapping of the registry and never from a similar name
   assert.match(ok(vue, 'map', 'avatar', 'src', '--from', 'vue', '--to', 'react'), /^unknown: the registry has no mapping of avatar/m)
   assert.match(ok(vue, 'map', 'modal', '--from', 'react', '--to', 'vue'), /onOk \[OK was pressed\] -> ok/)
   assert.equal(lookup(vue, 'map', 'modal', '--from', 'react').code, 2)
-  const old = project({ adapters: { vue: version }, contracts: published })
+  const old = project({ adapters: { vue: publishedVersion }, contracts: published })
   assert.match(ok(old, 'map', 'modal', 'title', '--from', 'vue', '--to', 'react'), /^unknown: the registry has no mapping/m)
 })
 
@@ -214,7 +214,7 @@ test('a slot that a parent renders for its child is a slot of the child, an inve
 // --- The published registry of 2026.12.21 (index.json only) ---
 
 test('2026.12.21: adapters and list fall back to index.json', () => {
-  const root = project({ adapters: { vue: version }, contracts: published })
+  const root = project({ adapters: { vue: publishedVersion }, contracts: published })
   assert.match(ok(root, 'adapters'), /registry: 9 components \(index\.json\)/)
   const out = ok(root, 'list')
   assert.match(out, /^form \[available\] /m)
@@ -223,10 +223,10 @@ test('2026.12.21: adapters and list fall back to index.json', () => {
 })
 
 test('2026.12.21: show, a missing component and a component without an entry', () => {
-  const root = project({ adapters: { vue: version }, contracts: published })
+  const root = project({ adapters: { vue: publishedVersion }, contracts: published })
   assert.match(ok(root, 'show', 'form'), /^  layout$[\s\S]*no types in this registry: `types form` is exact/m)
   assert.match(ok(root, 'show', 'form', '--contract'), /layout: horizontal \| vertical \| inline/)
-  assert.match(ok(project({ adapters: { react: version }, contracts: published }), 'show', 'form'), /MISSING: react does not have form/)
+  assert.match(ok(project({ adapters: { react: publishedVersion }, contracts: published }), 'show', 'form'), /MISSING: react does not have form/)
   assert.match(ok(root, 'show', 'drawer'), /no registry entry for vue .*unknown/)
   assert.match(ok(root, 'contract', 'drawer'), /placement: \{ type: string/)
   assert.ok(!ok(root, 'contract', 'drawer').includes('motion:'))
