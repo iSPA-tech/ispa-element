@@ -4,10 +4,11 @@
 import { createHash } from 'node:crypto'
 import { existsSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { adapterNotes, exampleOf, gateExamplesOf, sectionsOf, valueFacts } from './entry-facts.ts'
+import { adapterNotes, exampleOf, examplesOf, sectionsOf, valueFacts } from './entry-facts.ts'
 import { loadContract } from './index.ts'
 import { loadMapping, mappedRows } from './mapping.ts'
-import { COMPONENT_GROUPS } from './registry-groups.ts'
+import { COMPONENT_GROUPS, GROUP_ORDER } from './registry-groups.ts'
+import { lookupOf } from './registry-lookup.ts'
 import { setupOf } from './registry-setup.ts'
 import { statesOf } from './registry-states.ts'
 import { buildRegistry, type RegistryEntry } from './registry.ts'
@@ -54,6 +55,7 @@ const scriptedWrapper = (name: string, tag: string) => !find('packages/html/demo
 /** Every file of the registry, by its path in the folder, as the exact text to store. */
 export function registryFiles(registry: { components: RegistryEntry[] } = buildRegistry()): RegistryFiles {
   const packs = Object.fromEntries(ADAPTERS.map((adapter) => [adapter, manifestOf(adapter).name])) as Record<Adapter, string>
+  const setups = Object.fromEntries(ADAPTERS.map((adapter) => [adapter, setupOf(adapter, packs[adapter])])) as Record<Adapter, ReturnType<typeof setupOf>>
   const files: RegistryFiles = {}
   const status = (component: RegistryEntry, adapter: Adapter): Status => {
     const api = component.adapters[adapter]
@@ -66,10 +68,12 @@ export function registryFiles(registry: { components: RegistryEntry[] } = buildR
       const api = component.adapters[adapter]
       const place = component.availability[adapter]
       const { status: maturity, aria } = loadContract(component.name)
-      const gate = gateExamplesOf(component.name, adapter)
       const parents = usedBy(component.name)
       const shown = how(adapter, component.name, place, packs[adapter], component.html_script.length > 0)
       const example = api.available ? exampleOf(component.name, adapter) : null
+// The class where plain HTML has one: `<ispa-dialog>` is around a modal and a drawer.
+      const mark = !place ? null : 'export' in place ? `<${place.export}` : 'class' in place && place.class ? place.class : `<${place.tag}`
+      const examples = examplesOf(component.name, adapter, packs[adapter], example, mark)
       const signatures = component.signatures[adapter] ?? null
       const mapping = mappedRows(loadMapping(component.name), adapter, { api, signature: signatures, source: place?.file ?? null, example, contract: component })
       files[`${adapter}/${component.name}.json`] = text({
@@ -79,6 +83,7 @@ export function registryFiles(registry: { components: RegistryEntry[] } = buildR
         group: groupOf(component.name),
         status: status(component, adapter),
         package: packs[adapter],
+        adapters: ADAPTERS.filter((one) => status(component, one) !== 'missing'),
         ...shown,
         ...(adapter === 'html' && component.html_script.length && { script: component.html_script }),
         states: api.available
@@ -89,8 +94,9 @@ export function registryFiles(registry: { components: RegistryEntry[] } = buildR
         ...(mapping && { mapping }),
         ...(adapter === 'vue' && { exports: component.exports.vue }),
         ...valueFacts(component.name, adapter, api.available ? place!.file : undefined, component.props),
+        ...(api.available && { setup: setups[adapter] }),
         example,
-        ...(gate.length && { gate_examples: gate }),
+        ...((api.available || examples.gate) && { examples }),
         contract: { names_of: 'contract (as in Vue)', file: component.contract, published: `components/${component.name}.md`, status: maturity, sections: sectionsOf(component.name), summary: component.summary, props: component.props, events: component.events, slots: component.slots, keyboard: component.keyboard, aria, adapter_notes: adapterNotes(component.name, adapter) },
         deprecated: component.deprecated,
         dependencies: component.dependencies.filter((one) => one.adapter === null || one.adapter === adapter),
@@ -101,8 +107,8 @@ export function registryFiles(registry: { components: RegistryEntry[] } = buildR
   files['catalog.json'] = text({
     schema: 1,
     // From the folder of this file.
-    paths: { detail: '<adapter>/<component>.json', contract: '../components/<component>.md', entry_schema: '../registry-entry.schema.json', versions: '../registry-manifest.json' },
-    adapters: Object.fromEntries(ADAPTERS.map((adapter) => [adapter, { package: packs[adapter], setup: setupOf(adapter, packs[adapter]) }])),
+    paths: { detail: '<adapter>/<component>.json', lookup: 'lookup.json', groups: 'groups.json', contract: '../components/<component>.md', entry_schema: '../registry-entry.schema.json', versions: '../registry-manifest.json' },
+    adapters: Object.fromEntries(ADAPTERS.map((adapter) => [adapter, { package: packs[adapter], setup: setups[adapter] }])),
     groups: Object.fromEntries(
       Object.keys(COMPONENT_GROUPS).flatMap((group) => {
         const members = registry.components.filter((component) => groupOf(component.name) === group)
@@ -112,6 +118,9 @@ export function registryFiles(registry: { components: RegistryEntry[] } = buildR
       }),
     ),
   })
+  // For a menu, such as that of the documentation site: the groups in their order, and nothing else.
+  files['groups.json'] = text({ schema: 1, order: GROUP_ORDER, groups: Object.fromEntries(GROUP_ORDER.map((group) => [group, COMPONENT_GROUPS[group]!.filter((name) => registry.components.some((one) => one.name === name))])) })
+  files['lookup.json'] = text(lookupOf(registry.components))
   files['index.json'] = text({
     schema: 1,
     adapters: Object.fromEntries(

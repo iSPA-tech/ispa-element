@@ -5,6 +5,7 @@
  "group":"Data entry",
  "status":"available",
  "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { ISwitch } from '@ispa-tech/element-svelte'",
  "use":"<ISwitch>",
  "states":{
@@ -122,11 +123,23 @@
  ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
  "example":{
   "file":"packages/svelte/test/examples/switch.svelte",
   "code":"<script lang=\"ts\">\n  import { ISwitch } from '@ispa-tech/element-svelte'\n\n  let on = $state(true)\n</script>\n\n<ISwitch bind:checked={on} name=\"two-step\" title=\"Two-step sign-in\" desc=\"Ask for a code after the password.\" />\n"
  },
- "gate_examples":["apps/docs/src/svelte/switch/native.svelte"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/svelte/test/examples/switch.svelte"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/svelte/switch/native.svelte"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/switch.md",

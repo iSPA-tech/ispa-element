@@ -5,6 +5,7 @@
  "group":"General",
  "status":"missing",
  "package":"@ispa-tech/element-html",
+ "adapters":["vue","blade"],
  "import":null,
  "use":null,
  "states":{"component":{"state":"unsupported","reason":"no sample in packages/html/demo"}},

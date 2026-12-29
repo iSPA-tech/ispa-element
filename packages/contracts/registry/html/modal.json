@@ -5,6 +5,7 @@
  "group":"Feedback",
  "status":"unverified",
  "package":"@ispa-tech/element-html",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import '@ispa-tech/element-html'",
  "use":"<ispa-dialog>",
  "styles":"@ispa-tech/element-css/modal.css",
@@ -117,11 +118,35 @@
  ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-html"],
+  "code":[
+   "<link rel=\"stylesheet\" href=\"element.css\">\n<script src=\"element.iife.js\" defer></script>",
+   "import '@ispa-tech/element-html'\nimport '@ispa-tech/element-html/element.css'"
+  ],
+  "source":["packages/html/README.md"]
+ },
  "example":{
   "file":"packages/html/test/examples/modal.html",
   "code":"<button type=\"button\" class=\"ispa-button ispa-button--default ispa-button--base\" commandfor=\"rename\" command=\"show-modal\">Rename tag</button>\n<ispa-dialog>\n  <dialog id=\"rename\" class=\"ispa-modal ispa-modal--top\" aria-labelledby=\"rename-title\">\n    <div class=\"ispa-modal__wrap\">\n      <div class=\"ispa-modal__layout ispa-modal__layout--top\">\n        <div class=\"ispa-modal__panel ispa-modal__panel--top\" style=\"width: 520px\">\n          <div class=\"ispa-modal__header\">\n            <h2 id=\"rename-title\" class=\"ispa-modal__title\">Rename the tag</h2>\n          </div>\n          <div class=\"ispa-modal__body\">\n            <p>The new name is shown at once.</p>\n          </div>\n          <div class=\"ispa-modal__footer\">\n            <button type=\"button\" class=\"ispa-button ispa-button--default ispa-button--base\" commandfor=\"rename\" command=\"request-close\">Cancel</button>\n            <button type=\"button\" class=\"ispa-button ispa-button--primary ispa-button--base\" commandfor=\"rename\" command=\"close\" value=\"ok\">Save</button>\n          </div>\n        </div>\n      </div>\n    </div>\n  </dialog>\n</ispa-dialog>\n"
  },
- "gate_examples":["apps/docs/src/html/modal/basic.html","apps/docs/src/html/modal/open.html"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/html/test/examples/modal.html"},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/html/modal/basic.html","apps/docs/src/html/modal/open.html"]
+  },
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-html",
+    "path":"README.md",
+    "language":"html",
+    "code":"<button type=\"button\" class=\"ispa-button ispa-button--default ispa-button--base\" commandfor=\"rename\" command=\"show-modal\">Rename</button>\n\n<ispa-dialog>\n  <dialog id=\"rename\" class=\"ispa-modal ispa-modal--top\" aria-labelledby=\"rename-title\">…</dialog>\n</ispa-dialog>"
+   }
+  ],
+  "missing":false
+ },
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/modal.md",

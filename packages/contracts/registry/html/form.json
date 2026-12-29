@@ -5,6 +5,7 @@
  "group":"Data entry",
  "status":"unverified",
  "package":"@ispa-tech/element-html",
+ "adapters":["vue","svelte","html","astro","blade"],
  "import":"import '@ispa-tech/element-html'",
  "use":"<ispa-form>",
  "styles":null,
@@ -70,10 +71,19 @@
  ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-html"],
+  "code":[
+   "<link rel=\"stylesheet\" href=\"element.css\">\n<script src=\"element.iife.js\" defer></script>",
+   "import '@ispa-tech/element-html'\nimport '@ispa-tech/element-html/element.css'"
+  ],
+  "source":["packages/html/README.md"]
+ },
  "example":{
   "file":"packages/html/test/examples/form.html",
   "code":"<ispa-form>\n  <form>\n    <label for=\"name\">Name</label>\n    <input type=\"text\" class=\"ispa-input__input\" id=\"name\" name=\"name\" required data-value-missing=\"Enter a name\">\n    <button type=\"submit\" class=\"ispa-button ispa-button--primary ispa-button--base\">Save</button>\n  </form>\n</ispa-form>\n"
  },
+ "examples":{"tested":{"code":"example","in_package":false,"file":"packages/html/test/examples/form.html"},"gate":null,"documentation":[],"missing":false},
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/form.md",

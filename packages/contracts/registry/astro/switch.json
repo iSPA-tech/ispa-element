@@ -5,6 +5,7 @@
  "group":"Data entry",
  "status":"available",
  "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { ISwitch } from '@ispa-tech/element-astro'",
  "use":"<ISwitch>",
  "states":{
@@ -125,10 +126,18 @@
  ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
  "example":{
   "file":"packages/astro/test/examples/switch.astro",
   "code":"---\nimport { ISwitch } from '@ispa-tech/element-astro'\n---\n<ISwitch name=\"two-step\" checked title=\"Two-step sign-in\" desc=\"Ask for a code after the password.\" />\n"
  },
+ "examples":{"tested":{"code":"example","in_package":false,"file":"packages/astro/test/examples/switch.astro"},"gate":null,"documentation":[],"missing":false},
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/switch.md",

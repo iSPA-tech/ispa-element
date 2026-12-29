@@ -5,6 +5,7 @@
  "group":"Navigation",
  "status":"available",
  "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { ITabs } from '@ispa-tech/element-astro'",
  "use":"<ITabs>",
  "states":{
@@ -50,9 +51,29 @@
  },
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
  "example":{
   "file":"packages/astro/test/examples/tabs.astro",
   "code":"---\nimport { ITabs } from '@ispa-tech/element-astro'\n---\n<ITabs items={[{ key: 'overview', label: 'Overview' }, { key: 'details', label: 'Details' }]} active=\"details\" label=\"Report\">\n  <p slot=\"overview\">Overview body.</p>\n  <p slot=\"details\">Details body.</p>\n</ITabs>\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/astro/test/examples/tabs.astro"},
+  "gate":null,
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-astro",
+    "path":"README.md",
+    "language":"astro",
+    "code":"<ICard>\n  <h2 slot=\"title\">Orders</h2>\n  Content\n</ICard>\n<ITabs items={[{ key: 'new', label: 'New' }, { key: 'all', label: 'All' }]}>\n  <p slot=\"new\">…</p>\n  <p slot=\"all\">…</p>\n</ITabs>"
+   }
+  ],
+  "missing":false
  },
  "contract":{
   "names_of":"contract (as in Vue)",

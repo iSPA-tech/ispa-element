@@ -5,6 +5,7 @@
  "group":"Feedback",
  "status":"unverified",
  "package":"@ispa-tech/element-html",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":null,
  "use":"class=\"ispa-result\"",
  "styles":"@ispa-tech/element-css/result.css",
@@ -37,8 +38,21 @@
  "signatures":{"not_read":[]},
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-html"],
+  "code":[
+   "<link rel=\"stylesheet\" href=\"element.css\">\n<script src=\"element.iife.js\" defer></script>",
+   "import '@ispa-tech/element-html'\nimport '@ispa-tech/element-html/element.css'"
+  ],
+  "source":["packages/html/README.md"]
+ },
  "example":null,
- "gate_examples":["apps/docs/src/html/result/basic.html"],
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/html/result/basic.html"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/result.md",

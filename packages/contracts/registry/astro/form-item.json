@@ -5,6 +5,7 @@
  "group":"Data entry",
  "status":"available",
  "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { IFormItem } from '@ispa-tech/element-astro'",
  "use":"<IFormItem>",
  "states":{
@@ -115,9 +116,29 @@
  ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
  "example":{
   "file":"packages/astro/test/examples/form-item.astro",
   "code":"---\nimport { IFormItem, IInput } from '@ispa-tech/element-astro'\n---\n<IFormItem label=\"Name\" for=\"name\" help=\"As on the card\" required>\n  <IInput id=\"name\" />\n</IFormItem>\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/astro/test/examples/form-item.astro"},
+  "gate":null,
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-astro",
+    "path":"README.md",
+    "language":"astro",
+    "code":"<IForm>\n  <IFormItem for=\"mail\" label=\"Email\" required help=\"\">\n    <IInput id=\"mail\" name=\"email\" type=\"email\" required data-value-missing=\"Enter your email\" />\n  </IFormItem>\n  <IButton type=\"submit\" variant=\"primary\">Send</IButton>\n</IForm>"
+   }
+  ],
+  "missing":false
  },
  "contract":{
   "names_of":"contract (as in Vue)",

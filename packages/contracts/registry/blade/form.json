@@ -5,6 +5,7 @@
  "group":"Data entry",
  "status":"available",
  "package":"ispa-tech/element-blade",
+ "adapters":["vue","svelte","html","astro","blade"],
  "import":null,
  "use":"<x-ispa::form>",
  "states":{
@@ -130,11 +131,28 @@
  ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
  "example":{
   "file":"packages/blade/tests/examples/form.blade.php",
   "code":"<x-ispa::form action=\"/names\" method=\"post\">\n    <x-ispa::form-item label=\"Name\" html-for=\"name\" name=\"name\" :required=\"true\">\n        <x-ispa::input id=\"name\" name=\"name\" required />\n    </x-ispa::form-item>\n    <x-ispa::button native-type=\"submit\" variant=\"primary\">Save</x-ispa::button>\n</x-ispa::form>\n"
  },
- "gate_examples":["apps/docs/src/blade/form/basic.blade.php","apps/docs/src/blade/form/error-summary.blade.php"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/blade/tests/examples/form.blade.php"},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/blade/form/basic.blade.php","apps/docs/src/blade/form/error-summary.blade.php"]
+  },
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/form.md",

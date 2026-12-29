@@ -5,6 +5,7 @@
  "group":"Data entry",
  "status":"available",
  "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { ICheckboxGroup } from '@ispa-tech/element-react'",
  "use":"<ICheckboxGroup>",
  "states":{
@@ -51,7 +52,16 @@
  },
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
  "example":null,
+ "examples":{"tested":null,"gate":null,"documentation":[],"missing":true},
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/checkbox-group.md",

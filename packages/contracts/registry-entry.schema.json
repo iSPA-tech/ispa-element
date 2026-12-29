@@ -57,6 +57,10 @@
   "package": {
    "type": "string"
   },
+  "adapters": {
+   "description": "The adapters that have the component.",
+   "$ref": "#/definitions/names"
+  },
   "import": {
    "type": [
     "string",
@@ -352,6 +356,36 @@
     "$ref": "#/definitions/names"
    }
   },
+  "setup": {
+   "description": "What a page needs once, quoted from the README of the package; the same for each component of the adapter.",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "install",
+    "code",
+    "source"
+   ],
+   "properties": {
+    "install": {
+     "$ref": "#/definitions/names"
+    },
+    "code": {
+     "$ref": "#/definitions/names"
+    },
+    "note": {
+     "type": "string"
+    },
+    "peers": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     }
+    },
+    "source": {
+     "$ref": "#/definitions/names"
+    }
+   }
+  },
   "example": {
    "description": "Code that a test of the package runs, or null.",
    "oneOf": [
@@ -376,9 +410,107 @@
     }
    ]
   },
-  "gate_examples": {
-   "description": "Pages in the repository that the browser gate opens. They are not in the package.",
-   "$ref": "#/definitions/names"
+  "examples": {
+   "description": "What shows the component at work, by how far it is proven.",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "tested",
+    "gate",
+    "documentation",
+    "missing"
+   ],
+   "properties": {
+    "tested": {
+     "description": "A test of the package runs it. The code is in `example`; the file is in the repository only.",
+     "oneOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "code",
+        "in_package",
+        "file"
+       ],
+       "properties": {
+        "code": {
+         "const": "example"
+        },
+        "in_package": {
+         "const": false
+        },
+        "file": {
+         "type": "string"
+        }
+       }
+      }
+     ]
+    },
+    "gate": {
+     "description": "Pages that the browser gate opens. They are in the repository only: put a file behind `url`, with `source.commit` of registry-manifest.json for `<commit>`.",
+     "oneOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "in_package",
+        "url",
+        "files"
+       ],
+       "properties": {
+        "in_package": {
+         "const": false
+        },
+        "url": {
+         "type": "string"
+        },
+        "files": {
+         "$ref": "#/definitions/names"
+        }
+       }
+      }
+     ]
+    },
+    "documentation": {
+     "description": "Code that a text of a package shows. No test runs it, and it may leave out what is around it.",
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "package",
+       "path",
+       "language",
+       "code"
+      ],
+      "properties": {
+       "package": {
+        "type": "string"
+       },
+       "path": {
+        "type": "string",
+        "description": "In the installed package."
+       },
+       "language": {
+        "type": "string"
+       },
+       "code": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "missing": {
+     "type": "boolean",
+     "description": "There is none of the three."
+    }
+   }
   },
   "contract": {
    "description": "The contract that all adapters share. Its names are the Vue names: use them to understand the component, and those of `api` and `signatures` to write code for this adapter.",

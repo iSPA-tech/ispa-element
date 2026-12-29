@@ -5,6 +5,7 @@
  "group":"Data entry",
  "status":"unverified",
  "package":"@ispa-tech/element-html",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import '@ispa-tech/element-html'",
  "use":"<ispa-picker class=\"ispa-date-picker\">",
  "styles":"@ispa-tech/element-css/date-picker.css",
@@ -104,11 +105,24 @@
  ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-html"],
+  "code":[
+   "<link rel=\"stylesheet\" href=\"element.css\">\n<script src=\"element.iife.js\" defer></script>",
+   "import '@ispa-tech/element-html'\nimport '@ispa-tech/element-html/element.css'"
+  ],
+  "source":["packages/html/README.md"]
+ },
  "example":{
   "file":"packages/html/test/examples/date-picker.html",
   "code":"<ispa-picker class=\"ispa-picker ispa-picker--base ispa-picker--h-base ispa-picker--default ispa-picker--capped ispa-date-picker ispa-date-picker--sized\" clearable>\n  <span class=\"ispa-picker__field ispa-picker__field--base ispa-picker__field--h-base ispa-picker__field--default\">\n    <input class=\"ispa-picker__input\" type=\"date\" name=\"due\" value=\"2026-12-14\" aria-label=\"Due date\">\n    <span class=\"ispa-picker__suffix\"><svg class=\"ispa-picker__icon\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"4.5\" width=\"14\" height=\"12.5\" rx=\"2\"/><path d=\"M3 8.5h14M7 3v3M13 3v3\"/></svg></span>\n  </span>\n</ispa-picker>\n"
  },
- "gate_examples":["apps/docs/src/html/date-picker/basic.html"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/html/test/examples/date-picker.html"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/html/date-picker/basic.html"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/date-picker.md",

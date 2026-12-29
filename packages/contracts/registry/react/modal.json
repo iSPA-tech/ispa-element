@@ -5,6 +5,7 @@
  "group":"Feedback",
  "status":"available",
  "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { IModal } from '@ispa-tech/element-react'",
  "use":"<IModal>",
  "states":{
@@ -179,11 +180,24 @@
  ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
  "example":{
   "file":"packages/react/test/examples/modal.tsx",
-  "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/modal.css'\nimport { IModal } from '@ispa-tech/element-react'\nimport { useState } from 'react'\n\nexport default function Example() {\n  const [open, setOpen] = useState(true)\n  return (\n    <IModal open={open} title=\"Rename the tag\" okText=\"Save\" onOk={() => setOpen(false)} onClose={() => setOpen(false)}>\n      <p>The new name is shown at once.</p>\n    </IModal>\n  )\n}\n"
+  "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/button.css'\nimport '@ispa-tech/element-css/modal.css'\nimport { IModal } from '@ispa-tech/element-react'\nimport { useState } from 'react'\n\nexport default function Example() {\n  const [open, setOpen] = useState(true)\n  return (\n    <IModal open={open} title=\"Rename the tag\" okText=\"Save\" onOk={() => setOpen(false)} onClose={() => setOpen(false)}>\n      <p>The new name is shown at once.</p>\n    </IModal>\n  )\n}\n"
  },
- "gate_examples":["apps/docs/src/react/modal/basic.tsx"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/react/test/examples/modal.tsx"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/react/modal/basic.tsx"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/modal.md",

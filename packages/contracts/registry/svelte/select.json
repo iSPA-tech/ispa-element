@@ -5,6 +5,7 @@
  "group":"Data entry",
  "status":"available",
  "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { ISelect } from '@ispa-tech/element-svelte'",
  "use":"<ISelect>",
  "states":{
@@ -139,11 +140,34 @@
  ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
  "example":{
   "file":"packages/svelte/test/examples/select.svelte",
   "code":"<script lang=\"ts\">\n  import { ISelect } from '@ispa-tech/element-svelte'\n  const cities = [{ value: 'hue', label: 'Hue' }, { value: 'hanoi', label: 'Hanoi' }]\n  let city = $state('hue')\n</script>\n\n<ISelect options={cities} bind:value={city} aria-label=\"City\" />\n"
  },
- "gate_examples":["apps/docs/src/svelte/select/drawn.svelte","apps/docs/src/svelte/select/native.svelte"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/svelte/test/examples/select.svelte"},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/svelte/select/drawn.svelte","apps/docs/src/svelte/select/native.svelte"]
+  },
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-svelte",
+    "path":"README.md",
+    "language":"svelte",
+    "code":"<script lang=\"ts\">\n  import { IButton, IModal, ISelect } from '@ispa-tech/element-svelte'\n\n  let city = $state<string>()\n  let open = $state(false)\n</script>\n\n<ISelect bind:value={city} aria-label=\"City\" showSearch options={[{ value: 'hue', label: 'Hue' }, { value: 'hanoi', label: 'Hanoi' }]} />\n<IButton onclick={() => (open = true)}>Order</IButton>\n<IModal bind:open title=\"Place this order?\" onok={() => save(city)}>It goes to {city}.</IModal>"
+   }
+  ],
+  "missing":false
+ },
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/select.md",

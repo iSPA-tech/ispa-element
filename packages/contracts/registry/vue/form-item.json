@@ -5,6 +5,7 @@
  "group":"Data entry",
  "status":"available",
  "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { IFormItem } from '@ispa-tech/element-vue'",
  "use":"<IFormItem>",
  "states":{
@@ -137,11 +138,31 @@
  "exports":[{"name":"IFormItem","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
  "example":{
   "file":"packages/vue/test/examples/form-item.vue",
   "code":"<script setup lang=\"ts\">\nimport { IFormItem, IInput } from '@ispa-tech/element-vue'\n</script>\n\n<template>\n  <IFormItem label=\"Name\" help=\"As on the card\" required>\n    <IInput />\n  </IFormItem>\n</template>\n"
  },
- "gate_examples":["apps/docs/src/examples/form-item/basic.vue"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/vue/test/examples/form-item.vue"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/form-item/basic.vue"]},
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-contracts",
+    "path":"components/form-item.md",
+    "language":"vue",
+    "code":"<i-form-item label=\"Email\" name=\"email\" :rules=\"[{ required: true }, { type: 'email', message: 'Not an email' }]\" extra=\"We never share it.\">\n  <i-input v-model=\"form.email\" />\n</i-form-item>"
+   }
+  ],
+  "missing":false
+ },
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/form-item.md",

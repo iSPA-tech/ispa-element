@@ -5,6 +5,7 @@
  "group":"Data display",
  "status":"available",
  "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { ITimeline } from '@ispa-tech/element-react'",
  "use":"<ITimeline>",
  "states":{
@@ -48,8 +49,32 @@
  },
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
  "example":null,
- "gate_examples":["apps/docs/src/react/timeline/basic.tsx","apps/docs/src/react/timeline/progress.tsx"],
+ "examples":{
+  "tested":null,
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/react/timeline/basic.tsx","apps/docs/src/react/timeline/progress.tsx"]
+  },
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-react",
+    "path":"README.md",
+    "language":"tsx",
+    "code":"import '@ispa-tech/element-css/timeline.css'\nimport '@ispa-tech/element-css/timeline-item.css'\nimport { ITimeline, ITimelineItem } from '@ispa-tech/element-react'\n\n<ITimeline aria-label=\"Order history\">\n  <ITimelineItem color=\"success\">Payment received</ITimelineItem>\n  <ITimelineItem color=\"#7c3aed\">Shipped</ITimelineItem>\n</ITimeline>"
+   }
+  ],
+  "missing":false
+ },
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/timeline.md",

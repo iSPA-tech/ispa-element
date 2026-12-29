@@ -5,6 +5,7 @@
  "group":"Data entry",
  "status":"available",
  "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { IDatePicker } from '@ispa-tech/element-vue'",
  "use":"<IDatePicker>",
  "states":{
@@ -162,11 +163,24 @@
  "exports":[{"name":"IDatePicker","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
  "example":{
   "file":"packages/vue/test/examples/date-picker.vue",
   "code":"<script setup lang=\"ts\">\nimport { IDatePicker } from '@ispa-tech/element-vue'\nimport { ref } from 'vue'\n\nconst due = ref('2026-12-14')\n</script>\n\n<template>\n  <!-- A string in, a string out, written with `value-format`. -->\n  <IDatePicker v-model=\"due\" value-format=\"YYYY-MM-DD\" format=\"DD/MM/YYYY\" aria-label=\"Due date\" />\n</template>\n"
  },
- "gate_examples":["apps/docs/src/examples/date-picker/basic.vue"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/vue/test/examples/date-picker.vue"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/date-picker/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/date-picker.md",

@@ -5,6 +5,7 @@
  "group":"Layout",
  "status":"available",
  "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { ICard } from '@ispa-tech/element-astro'",
  "use":"<ICard>",
  "states":{
@@ -48,9 +49,29 @@
  },
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
  "example":{
   "file":"packages/astro/test/examples/card.astro",
   "code":"---\nimport { ICard } from '@ispa-tech/element-astro'\n---\n<ICard title=\"Delivery\">\n  <a slot=\"extra\" href=\"#edit\">Edit</a>\n  Leave the parcel with the neighbour.\n</ICard>\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/astro/test/examples/card.astro"},
+  "gate":null,
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-astro",
+    "path":"README.md",
+    "language":"astro",
+    "code":"<ICard>\n  <h2 slot=\"title\">Orders</h2>\n  Content\n</ICard>\n<ITabs items={[{ key: 'new', label: 'New' }, { key: 'all', label: 'All' }]}>\n  <p slot=\"new\">…</p>\n  <p slot=\"all\">…</p>\n</ITabs>"
+   }
+  ],
+  "missing":false
  },
  "contract":{
   "names_of":"contract (as in Vue)",

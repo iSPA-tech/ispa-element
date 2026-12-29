@@ -5,6 +5,7 @@
  "group":"Data entry",
  "status":"available",
  "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { ISwitch } from '@ispa-tech/element-react'",
  "use":"<ISwitch>",
  "states":{
@@ -133,11 +134,28 @@
  ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
  "example":{
   "file":"packages/react/test/examples/switch.tsx",
   "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/switch.css'\nimport { ISwitch } from '@ispa-tech/element-react'\nimport { useState } from 'react'\n\nexport default function Example() {\n  const [on, setOn] = useState(true)\n  return <ISwitch value={on} onChange={setOn} title=\"Two-step sign-in\" desc=\"Ask for a code after the password.\" />\n}\n"
  },
- "gate_examples":["apps/docs/src/react/switch/basic.tsx","apps/docs/src/react/switch/labels.tsx","apps/docs/src/react/switch/states.tsx"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/react/test/examples/switch.tsx"},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/react/switch/basic.tsx","apps/docs/src/react/switch/labels.tsx","apps/docs/src/react/switch/states.tsx"]
+  },
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/switch.md",

@@ -5,6 +5,7 @@
  "group":"Data entry",
  "status":"unverified",
  "package":"@ispa-tech/element-html",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":null,
  "use":"class=\"ispa-form-item\"",
  "styles":"@ispa-tech/element-css/form-item.css",
@@ -62,11 +63,28 @@
  ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-html"],
+  "code":[
+   "<link rel=\"stylesheet\" href=\"element.css\">\n<script src=\"element.iife.js\" defer></script>",
+   "import '@ispa-tech/element-html'\nimport '@ispa-tech/element-html/element.css'"
+  ],
+  "source":["packages/html/README.md"]
+ },
  "example":{
   "file":"packages/html/test/examples/form-item.html",
   "code":"<div class=\"ispa-form-item ispa-form-item--vertical ispa-form-item--default\">\n  <label class=\"ispa-form-item__label ispa-form-item__label--vertical\" for=\"name\">Name</label>\n  <div class=\"ispa-form-item__body\">\n    <div class=\"ispa-form-item__control\">\n      <div class=\"ispa-form-item__field\">\n        <input type=\"text\" class=\"ispa-input__input\" id=\"name\" name=\"name\" aria-describedby=\"name-help\">\n      </div>\n    </div>\n    <div class=\"ispa-form-item__help ispa-form-item__help--default\" id=\"name-help\">As on the card</div>\n  </div>\n</div>\n"
  },
- "gate_examples":["apps/docs/src/html/form-item/basic.html","apps/docs/src/html/form-item/check.html"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/html/test/examples/form-item.html"},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/html/form-item/basic.html","apps/docs/src/html/form-item/check.html"]
+  },
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/form-item.md",

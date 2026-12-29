@@ -5,6 +5,7 @@
  "group":"Data entry",
  "status":"available",
  "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { IDatePicker } from '@ispa-tech/element-astro'",
  "use":"<IDatePicker>",
  "states":{
@@ -128,10 +129,18 @@
  ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
  "example":{
   "file":"packages/astro/test/examples/date-picker.astro",
   "code":"---\nimport { IDatePicker } from '@ispa-tech/element-astro'\n---\n<IDatePicker name=\"due\" value=\"2026-12-14\" format=\"DD/MM/YYYY\" aria-label=\"Due date\" />\n"
  },
+ "examples":{"tested":{"code":"example","in_package":false,"file":"packages/astro/test/examples/date-picker.astro"},"gate":null,"documentation":[],"missing":false},
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/date-picker.md",

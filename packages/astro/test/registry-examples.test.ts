@@ -23,6 +23,9 @@ const shows: Record<string, RegExp[]> = {
   tabs: [/aria-selected="true"[^>]*>\s*Details/, /Details body\./],
   breadcrumb: [/aria-current="page"[^>]*>\s*Desk lamp/],
   card: [/href="#edit"/, /Leave the parcel/],
+  drawer: [/<dialog[^>]*id="edit"/, /The page behind waits/],
+  popconfirm: [/<ispa-popconfirm[^>]*question="Delete this tag\?"/, /<button[^>]*type="submit"/],
+  'range-picker': [/2026-12-10[\s\S]*2026-12-14/, /aria-label="Departure"/],
 }
 
 describe('the examples of the registry', () => {

@@ -5,6 +5,7 @@
  "group":"Navigation",
  "status":"unverified",
  "package":"@ispa-tech/element-html",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":null,
  "use":"class=\"ispa-pagination\"",
  "styles":"@ispa-tech/element-css/pagination.css",
@@ -64,11 +65,24 @@
  ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-html"],
+  "code":[
+   "<link rel=\"stylesheet\" href=\"element.css\">\n<script src=\"element.iife.js\" defer></script>",
+   "import '@ispa-tech/element-html'\nimport '@ispa-tech/element-html/element.css'"
+  ],
+  "source":["packages/html/README.md"]
+ },
  "example":{
   "file":"packages/html/test/examples/pagination.html",
   "code":"<nav class=\"ispa-pagination ispa-pagination--base\" aria-label=\"Pagination\">\n  <ul class=\"ispa-pagination__list\">\n    <li class=\"ispa-pagination__entry\"><a class=\"ispa-pagination__item ispa-pagination__item--base\" href=\"?page=1\">1</a></li>\n    <li class=\"ispa-pagination__entry\"><a class=\"ispa-pagination__item ispa-pagination__item--base\" href=\"?page=2\" aria-current=\"page\">2</a></li>\n    <li class=\"ispa-pagination__entry\"><a class=\"ispa-pagination__item ispa-pagination__item--base\" href=\"?page=3\">3</a></li>\n  </ul>\n</nav>\n"
  },
- "gate_examples":["apps/docs/src/html/pagination/links.html"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/html/test/examples/pagination.html"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/html/pagination/links.html"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/pagination.md",

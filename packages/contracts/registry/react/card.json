@@ -5,6 +5,7 @@
  "group":"Layout",
  "status":"available",
  "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { ICard } from '@ispa-tech/element-react'",
  "use":"<ICard>",
  "states":{
@@ -50,11 +51,28 @@
  },
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
  "example":{
   "file":"packages/react/test/examples/card.tsx",
   "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/card.css'\nimport { ICard } from '@ispa-tech/element-react'\n\nexport default function Example() {\n  return (\n    <ICard title=\"Delivery\" extra={<a href=\"#edit\">Edit</a>}>\n      Leave the parcel with the neighbour.\n    </ICard>\n  )\n}\n"
  },
- "gate_examples":["apps/docs/src/react/card/basic.tsx","apps/docs/src/react/card/sizes.tsx"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/react/test/examples/card.tsx"},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/react/card/basic.tsx","apps/docs/src/react/card/sizes.tsx"]
+  },
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/card.md",

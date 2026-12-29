@@ -5,6 +5,7 @@
  "group":"Data entry",
  "status":"missing",
  "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","blade"],
  "import":null,
  "use":null,
  "states":{"component":{"state":"unsupported","reason":"packages/svelte/src/index.ts exports no IColorInput"}},

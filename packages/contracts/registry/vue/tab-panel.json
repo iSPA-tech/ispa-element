@@ -5,6 +5,7 @@
  "group":"Navigation",
  "status":"available",
  "package":"@ispa-tech/element-vue",
+ "adapters":["vue","blade"],
  "import":"import { ITabPanel } from '@ispa-tech/element-vue'",
  "use":"<ITabPanel>",
  "states":{
@@ -41,7 +42,16 @@
  "exports":[{"name":"ITabPanel","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
  "example":null,
+ "examples":{"tested":null,"gate":null,"documentation":[],"missing":true},
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/tab-panel.md",

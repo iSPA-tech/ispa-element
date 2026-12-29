@@ -5,6 +5,7 @@
  "group":"Data entry",
  "status":"unverified",
  "package":"@ispa-tech/element-html",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":null,
  "use":"class=\"ispa-checkbox\"",
  "styles":"@ispa-tech/element-css/checkbox.css",
@@ -61,11 +62,24 @@
  ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-html"],
+  "code":[
+   "<link rel=\"stylesheet\" href=\"element.css\">\n<script src=\"element.iife.js\" defer></script>",
+   "import '@ispa-tech/element-html'\nimport '@ispa-tech/element-html/element.css'"
+  ],
+  "source":["packages/html/README.md"]
+ },
  "example":{
   "file":"packages/html/test/examples/checkbox.html",
   "code":"<label class=\"ispa-checkbox\">\n  <span class=\"ispa-checkbox__box\">\n    <input type=\"checkbox\" class=\"ispa-checkbox__input\" name=\"terms\" checked>\n    <svg class=\"ispa-checkbox__tick\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path class=\"ispa-checkbox__tick-path\" d=\"M4 8.5l2.5 2.5L12 5.5\"/></svg>\n    <svg class=\"ispa-checkbox__bar\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M4.5 8h7\"/></svg>\n  </span>\n  <span class=\"ispa-checkbox__label\">I agree to the terms</span>\n</label>\n"
  },
- "gate_examples":["apps/docs/src/html/checkbox/basic.html"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/html/test/examples/checkbox.html"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/html/checkbox/basic.html"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/checkbox.md",

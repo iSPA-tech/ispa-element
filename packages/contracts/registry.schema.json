@@ -680,6 +680,9 @@
               },
               "fallback": {
                 "$ref": "#/definitions/names"
+              },
+              "spread": {
+                "$ref": "#/definitions/names"
               }
             }
           }

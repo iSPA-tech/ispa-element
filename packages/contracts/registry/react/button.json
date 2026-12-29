@@ -5,6 +5,7 @@
  "group":"General",
  "status":"available",
  "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { IButton } from '@ispa-tech/element-react'",
  "use":"<IButton>",
  "states":{
@@ -145,11 +146,28 @@
  "unsupported_values":{
   "variant":["gray","red","yellow","green","blue","indigo","purple","pink","solid-green","solid-cyan","solid-yellow","solid-indigo","outline-green","outline-cyan"]
  },
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
  "example":{
   "file":"packages/react/test/examples/button.tsx",
   "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/button.css'\nimport { IButton } from '@ispa-tech/element-react'\n\nexport default function Example() {\n  return <IButton variant=\"primary\">Save</IButton>\n}\n"
  },
- "gate_examples":["apps/docs/src/react/button/basic.tsx","apps/docs/src/react/button/loading.tsx"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/react/test/examples/button.tsx"},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/react/button/basic.tsx","apps/docs/src/react/button/loading.tsx"]
+  },
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/button.md",

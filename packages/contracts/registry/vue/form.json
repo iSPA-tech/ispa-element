@@ -5,6 +5,7 @@
  "group":"Data entry",
  "status":"available",
  "package":"@ispa-tech/element-vue",
+ "adapters":["vue","svelte","html","astro","blade"],
  "import":"import { IForm } from '@ispa-tech/element-vue'",
  "use":"<IForm>",
  "states":{
@@ -174,11 +175,35 @@
  "exports":[{"name":"Form","kind":"object","members":["useForm"]},{"name":"IForm","kind":"component"},{"name":"useForm","kind":"function"}],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
  "example":{
   "file":"packages/vue/test/examples/form.vue",
   "code":"<script setup lang=\"ts\">\nimport { IButton, IForm, IFormItem, IInput } from '@ispa-tech/element-vue'\nimport { reactive } from 'vue'\n\nconst model = reactive({ name: '' })\n</script>\n\n<template>\n  <IForm :model=\"model\">\n    <IFormItem label=\"Name\" name=\"name\" :rules=\"[{ required: true, message: 'Enter a name' }]\">\n      <IInput v-model=\"model.name\" />\n    </IFormItem>\n    <IButton native-type=\"submit\" variant=\"primary\">Save</IButton>\n  </IForm>\n</template>\n"
  },
- "gate_examples":["apps/docs/src/examples/form/basic.vue","apps/docs/src/examples/form/error-summary.vue"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/vue/test/examples/form.vue"},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/examples/form/basic.vue","apps/docs/src/examples/form/error-summary.vue"]
+  },
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-contracts",
+    "path":"components/form.md",
+    "language":"vue",
+    "code":"<i-form ref=\"formRef\" :model=\"form\" :rules=\"rules\" layout=\"vertical\" @finish=\"save\">\n  <i-form-item label=\"Title\" name=\"title\"><i-input v-model=\"form.title\" /></i-form-item>\n  <i-form-item label=\"City\" :name=\"['address', 'city']\" :rules=\"[{ required: true }]\"><i-input v-model=\"form.address.city\" /></i-form-item>\n  <i-button native-type=\"submit\" variant=\"primary\">Save</i-button>\n</i-form>"
+   }
+  ],
+  "missing":false
+ },
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/form.md",

@@ -5,6 +5,7 @@
  "group":"Feedback",
  "status":"available",
  "package":"@ispa-tech/element-vue",
+ "adapters":["vue"],
  "import":"import { IConfirm } from '@ispa-tech/element-vue'",
  "use":"<IConfirm>",
  "states":{
@@ -63,8 +64,25 @@
  ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
  "example":null,
- "gate_examples":["apps/docs/src/examples/confirm/basic.vue","apps/docs/src/examples/confirm/type-to-confirm.vue"],
+ "examples":{
+  "tested":null,
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/examples/confirm/basic.vue","apps/docs/src/examples/confirm/type-to-confirm.vue"]
+  },
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/confirm.md",

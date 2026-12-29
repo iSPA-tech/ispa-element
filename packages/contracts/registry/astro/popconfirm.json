@@ -5,6 +5,7 @@
  "group":"Feedback",
  "status":"available",
  "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { IPopconfirm } from '@ispa-tech/element-astro'",
  "use":"<IPopconfirm>",
  "states":{
@@ -16,7 +17,7 @@
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
   "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
-  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+  "example":{"state":"verified","by":"tests"}
  },
  "source":{"export":"IPopconfirm","file":"packages/astro/src/components/i-popconfirm.astro"},
  "api":{
@@ -125,7 +126,18 @@
  ],
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
+ "example":{
+  "file":"packages/astro/test/examples/popconfirm.astro",
+  "code":"---\nimport { IButton, IPopconfirm } from '@ispa-tech/element-astro'\n---\n\n<form action=\"/tags/7/delete\" method=\"post\">\n  <!-- OK lets the press through, so the button sends the form. -->\n  <IPopconfirm title=\"Delete this tag?\" okText=\"Delete\" danger>\n    <IButton type=\"submit\" danger>Delete</IButton>\n  </IPopconfirm>\n</form>\n"
+ },
+ "examples":{"tested":{"code":"example","in_package":false,"file":"packages/astro/test/examples/popconfirm.astro"},"gate":null,"documentation":[],"missing":false},
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/popconfirm.md",

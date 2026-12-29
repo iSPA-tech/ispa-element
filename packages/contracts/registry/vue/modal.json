@@ -5,6 +5,7 @@
  "group":"Feedback",
  "status":"available",
  "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { IModal } from '@ispa-tech/element-vue'",
  "use":"<IModal>",
  "states":{
@@ -176,11 +177,31 @@
  "exports":[{"name":"IModal","kind":"component"},{"name":"Modal","kind":"object","members":["confirm","info","success","warning","error"]}],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
  "example":{
   "file":"packages/vue/test/examples/modal.vue",
   "code":"<script setup lang=\"ts\">\nimport { IModal } from '@ispa-tech/element-vue'\nimport { ref } from 'vue'\n\nconst open = ref(true)\n</script>\n\n<template>\n  <IModal v-model=\"open\" title=\"Rename the tag\" ok-text=\"Save\" @ok=\"open = false\">\n    <p>The new name is shown at once.</p>\n  </IModal>\n</template>\n"
  },
- "gate_examples":["apps/docs/src/examples/modal/basic.vue"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/vue/test/examples/modal.vue"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/modal/basic.vue"]},
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-contracts",
+    "path":"components/modal.md",
+    "language":"vue",
+    "code":"<i-modal v-model=\"open\" title=\"Rename the tag\" :confirm-loading=\"saving\" @ok=\"save\" @cancel=\"reset\">\n  <i-input v-model=\"name\" />\n</i-modal>"
+   }
+  ],
+  "missing":false
+ },
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/modal.md",

@@ -5,6 +5,7 @@
  "group":"Data display",
  "status":"available",
  "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { ITable } from '@ispa-tech/element-astro'",
  "use":"<ITable>",
  "states":{
@@ -171,9 +172,29 @@
  ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
  "example":{
   "file":"packages/astro/test/examples/table.astro",
   "code":"---\nimport { ITable } from '@ispa-tech/element-astro'\nconst columns = [{ key: 'name', title: 'Name', dataIndex: 'name' }]\nconst rows = [{ id: 1, name: 'Ada' }, { id: 2, name: 'Grace' }]\n---\n<ITable columns={columns} dataSource={rows} rowKey=\"id\" />\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/astro/test/examples/table.astro"},
+  "gate":null,
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-astro",
+    "path":"README.md",
+    "language":"astro",
+    "code":"<ITable rowKey=\"id\" dataSource={orders} columns={[{ key: 'id', title: 'Order', dataIndex: 'id' }, { key: 'state', title: 'State' }]}>\n  {(column, order) => column.key === 'state' && <ITag color=\"success\">{order.state}</ITag>}\n</ITable>"
+   }
+  ],
+  "missing":false
  },
  "contract":{
   "names_of":"contract (as in Vue)",

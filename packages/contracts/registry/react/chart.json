@@ -5,6 +5,7 @@
  "group":"Data display",
  "status":"missing",
  "package":"@ispa-tech/element-react",
+ "adapters":["vue"],
  "import":null,
  "use":null,
  "states":{"component":{"state":"unsupported","reason":"packages/react/src/index.ts exports no IChart"}},

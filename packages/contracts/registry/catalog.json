@@ -2,6 +2,8 @@
  "schema":1,
  "paths":{
   "detail":"<adapter>/<component>.json",
+  "lookup":"lookup.json",
+  "groups":"groups.json",
   "contract":"../components/<component>.md",
   "entry_schema":"../registry-entry.schema.json",
   "versions":"../registry-manifest.json"

@@ -5,6 +5,7 @@
  "group":"Navigation",
  "status":"available",
  "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { IPagination } from '@ispa-tech/element-astro'",
  "use":"<IPagination>",
  "states":{
@@ -116,10 +117,18 @@
  ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
  "example":{
   "file":"packages/astro/test/examples/pagination.astro",
   "code":"---\nimport { IPagination } from '@ispa-tech/element-astro'\n---\n<IPagination current={2} total={50} pageSize={10} href={(page) => `?page=${page}`} />\n"
  },
+ "examples":{"tested":{"code":"example","in_package":false,"file":"packages/astro/test/examples/pagination.astro"},"gate":null,"documentation":[],"missing":false},
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/pagination.md",

@@ -5,6 +5,7 @@
  "group":"Data entry",
  "status":"unverified",
  "package":"@ispa-tech/element-html",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":null,
  "use":"class=\"ispa-switch\"",
  "styles":"@ispa-tech/element-css/switch.css",
@@ -74,11 +75,24 @@
  ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-html"],
+  "code":[
+   "<link rel=\"stylesheet\" href=\"element.css\">\n<script src=\"element.iife.js\" defer></script>",
+   "import '@ispa-tech/element-html'\nimport '@ispa-tech/element-html/element.css'"
+  ],
+  "source":["packages/html/README.md"]
+ },
  "example":{
   "file":"packages/html/test/examples/switch.html",
   "code":"<span class=\"ispa-switch ispa-switch--medium ispa-switch--default ispa-switch--with-text ispa-switch--float-right\">\n  <span class=\"ispa-switch__text ispa-switch__text--float-right\">\n    <span id=\"two-step-title\" class=\"ispa-switch__title\">Two-step sign-in</span>\n    <span id=\"two-step-desc\" class=\"ispa-switch__desc\">Ask for a code after the password.</span>\n  </span>\n  <span class=\"ispa-switch__control ispa-switch__control--medium ispa-switch__control--primary\">\n    <span class=\"ispa-switch__track ispa-switch__track--medium ispa-switch__track--default\"></span>\n    <span class=\"ispa-switch__knob ispa-switch__knob--medium\"></span>\n    <input type=\"checkbox\" role=\"switch\" class=\"ispa-switch__input\" name=\"two-step\" checked aria-labelledby=\"two-step-title\" aria-describedby=\"two-step-desc\">\n  </span>\n</span>\n"
  },
- "gate_examples":["apps/docs/src/html/switch/native.html"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/html/test/examples/switch.html"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/html/switch/native.html"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/switch.md",

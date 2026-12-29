@@ -5,6 +5,7 @@
  "group":"Data entry",
  "status":"available",
  "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { ITextarea } from '@ispa-tech/element-svelte'",
  "use":"<ITextarea>",
  "states":{
@@ -52,11 +53,23 @@
  },
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
  "example":{
   "file":"packages/svelte/test/examples/textarea.svelte",
   "code":"<script lang=\"ts\">\n  import { ITextarea } from '@ispa-tech/element-svelte'\n\n  let note = $state('Call first')\n</script>\n\n<ITextarea bind:value={note} name=\"note\" aria-label=\"Note\" autoSize={{ minRows: 2, maxRows: 5 }} />\n"
  },
- "gate_examples":["apps/docs/src/svelte/textarea/basic.svelte"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/svelte/test/examples/textarea.svelte"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/svelte/textarea/basic.svelte"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/textarea.md",

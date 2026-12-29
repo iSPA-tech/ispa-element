@@ -5,6 +5,7 @@
  "group":"General",
  "status":"unverified",
  "package":"@ispa-tech/element-html",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import '@ispa-tech/element-html'",
  "use":"class=\"ispa-button\"",
  "styles":"@ispa-tech/element-css/button.css",
@@ -99,11 +100,47 @@
  ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-html"],
+  "code":[
+   "<link rel=\"stylesheet\" href=\"element.css\">\n<script src=\"element.iife.js\" defer></script>",
+   "import '@ispa-tech/element-html'\nimport '@ispa-tech/element-html/element.css'"
+  ],
+  "source":["packages/html/README.md"]
+ },
  "example":{
   "file":"packages/html/test/examples/button.html",
   "code":"<button type=\"button\" class=\"ispa-button ispa-button--primary ispa-button--base\">Save</button>\n"
  },
- "gate_examples":["apps/docs/src/html/button/link.html","apps/docs/src/html/button/loading.html","apps/docs/src/html/button/variants.html"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/html/test/examples/button.html"},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/html/button/link.html","apps/docs/src/html/button/loading.html","apps/docs/src/html/button/variants.html"]
+  },
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-html",
+    "path":"README.md",
+    "language":"html",
+    "code":"<button type=\"button\" class=\"ispa-button ispa-button--primary ispa-button--base\">Save</button>"
+   },
+   {
+    "package":"@ispa-tech/element-html",
+    "path":"README.md",
+    "language":"html",
+    "code":"<button type=\"button\" class=\"ispa-button ispa-button--default ispa-button--base\" commandfor=\"rename\" command=\"show-modal\">Rename</button>\n\n<ispa-dialog>\n  <dialog id=\"rename\" class=\"ispa-modal ispa-modal--top\" aria-labelledby=\"rename-title\">…</dialog>\n</ispa-dialog>"
+   },
+   {
+    "package":"@ispa-tech/element-html",
+    "path":"README.md",
+    "language":"html",
+    "code":"<ispa-popconfirm question=\"Delete this post?\" danger>\n  <button type=\"submit\" class=\"ispa-button ispa-button--danger ispa-button--base\">Delete</button>\n</ispa-popconfirm>"
+   }
+  ],
+  "missing":false
+ },
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/button.md",

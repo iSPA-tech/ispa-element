@@ -5,6 +5,7 @@
  "group":"Data entry",
  "status":"available",
  "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { ISelect } from '@ispa-tech/element-astro'",
  "use":"<ISelect>",
  "states":{
@@ -130,9 +131,29 @@
  ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
  "example":{
   "file":"packages/astro/test/examples/select.astro",
   "code":"---\nimport { ISelect } from '@ispa-tech/element-astro'\nconst cities = [{ value: 'hue', label: 'Hue' }, { value: 'hanoi', label: 'Hanoi' }]\n---\n<ISelect options={cities} value=\"hue\" aria-label=\"City\" />\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/astro/test/examples/select.astro"},
+  "gate":null,
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-astro",
+    "path":"README.md",
+    "language":"astro",
+    "code":"---\nimport { IButton, IModal, ISelect } from '@ispa-tech/element-astro'\n---\n<html lang=\"en\" data-theme=\"light\">\n  <ISelect name=\"city\" aria-label=\"City\" showSearch options={[{ value: 'hue', label: 'Hue' }, { value: 'hanoi', label: 'Hanoi' }]} />\n  <IButton commandfor=\"terms\" command=\"show-modal\">Terms</IButton>\n  <IModal id=\"terms\" title=\"Terms\">Orders are sent on weekdays.</IModal>\n</html>"
+   }
+  ],
+  "missing":false
  },
  "contract":{
   "names_of":"contract (as in Vue)",

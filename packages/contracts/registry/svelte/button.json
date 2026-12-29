@@ -5,6 +5,7 @@
  "group":"General",
  "status":"available",
  "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { IButton } from '@ispa-tech/element-svelte'",
  "use":"<IButton>",
  "states":{
@@ -167,11 +168,40 @@
    "outline-cyan"
   ]
  },
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
  "example":{
   "file":"packages/svelte/test/examples/button.svelte",
   "code":"<script lang=\"ts\">\n  import { IButton } from '@ispa-tech/element-svelte'\n</script>\n\n<IButton variant=\"primary\">Save</IButton>\n"
  },
- "gate_examples":["apps/docs/src/svelte/button/link.svelte","apps/docs/src/svelte/button/loading.svelte","apps/docs/src/svelte/button/variants.svelte"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/svelte/test/examples/button.svelte"},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/svelte/button/link.svelte","apps/docs/src/svelte/button/loading.svelte","apps/docs/src/svelte/button/variants.svelte"]
+  },
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-svelte",
+    "path":"README.md",
+    "language":"svelte",
+    "code":"<script lang=\"ts\">\n  import { IButton, IModal, ISelect } from '@ispa-tech/element-svelte'\n\n  let city = $state<string>()\n  let open = $state(false)\n</script>\n\n<ISelect bind:value={city} aria-label=\"City\" showSearch options={[{ value: 'hue', label: 'Hue' }, { value: 'hanoi', label: 'Hanoi' }]} />\n<IButton onclick={() => (open = true)}>Order</IButton>\n<IModal bind:open title=\"Place this order?\" onok={() => save(city)}>It goes to {city}.</IModal>"
+   },
+   {
+    "package":"@ispa-tech/element-svelte",
+    "path":"README.md",
+    "language":"svelte",
+    "code":"<IForm method=\"post\">\n  <IFormItem for=\"mail\" label=\"Email\" required help=\"\">\n    <IInput id=\"mail\" name=\"email\" type=\"email\" required data-value-missing=\"Enter your email\" />\n  </IFormItem>\n  <IButton type=\"submit\" variant=\"primary\">Send</IButton>\n</IForm>"
+   }
+  ],
+  "missing":false
+ },
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/button.md",
