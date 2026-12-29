@@ -1,0 +1,50 @@
+{
+ "schema":1,
+ "name":"radio",
+ "adapter":"astro",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "import":"import { IRadio } from '@ispa-tech/element-astro'",
+ "use":"<IRadio>",
+ "source":{"export":"IRadio","file":"packages/astro/src/components/i-radio.astro"},
+ "api":{
+  "available":true,
+  "sources":["packages/astro/src/components/i-radio.astro"],
+  "event_model":"dom",
+  "props":["class","style"],
+  "events":[],
+  "slots":["default"],
+  "inherited":["checked","disabled","value"],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"`class` and `style` go to the label; every other attribute goes to the native radio. The default slot is the text beside the dot.",
+  "props":{"class":{"type":"string | undefined | null"},"style":{"type":"string | CSSProperties | undefined | null"}},
+  "slots":{"default":{}},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/radio.md",
+  "published":"components/radio.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"One choice of a radio group, drawn as a dot with a label.",
+  "props":{"value":{"type":"string | number | boolean","default":null},"disabled":{"type":"boolean","default":false},"checked":{"type":"boolean","default":false}},
+  "events":["change"],
+  "slots":["default"],
+  "keyboard":[{"keys":["Space"],"action":"choose the focused radio"}],
+  "aria":{"attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["radio-group","table"]
+}

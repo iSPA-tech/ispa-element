@@ -16,10 +16,17 @@ const shows: Record<string, RegExp[]> = {
   modal: [/<dialog[^>]*id="rename"/, /Rename the tag/],
   pagination: [/aria-current="page"[^>]*>\s*2/],
   tag: [/ispa-tag--success[^>]*>[\s\S]*Published/],
+  checkbox: [/<input(?=[^>]*type="checkbox")(?=[^>]* checked)/, /I agree to the terms/],
+  switch: [/role="switch"/, /Two-step sign-in/],
+  textarea: [/<textarea[^>]*>Call first<\/textarea>/],
+  'date-picker': [/<input[^>]*type="date"/, /2026-12-14/],
+  tabs: [/aria-selected="true"[^>]*>\s*Details/, /Details body\./],
+  breadcrumb: [/aria-current="page"[^>]*>\s*Desk lamp/],
+  card: [/href="#edit"/, /Leave the parcel/],
 }
 
 describe('the examples of the registry', () => {
-  it('are one for every component the registry has', () => {
+  it('are each run here', () => {
     expect(Object.keys(examples).map((file) => file.slice('./examples/'.length, -'.astro'.length)).sort()).toEqual(Object.keys(shows).sort())
   })
 

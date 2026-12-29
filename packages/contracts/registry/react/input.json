@@ -1,220 +1,132 @@
 {
-  "schema": 1,
-  "name": "input",
-  "adapter": "react",
-  "status": "available",
-  "package": "@ispa-tech/element-react",
-  "import": "import { IInput } from '@ispa-tech/element-react'",
-  "use": "<IInput>",
-  "source": {
-    "export": "IInput",
-    "file": "packages/react/src/components/i-input.tsx"
+ "schema":1,
+ "name":"input",
+ "adapter":"react",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "import":"import { IInput } from '@ispa-tech/element-react'",
+ "use":"<IInput>",
+ "source":{"export":"IInput","file":"packages/react/src/components/i-input.tsx"},
+ "api":{
+  "available":true,
+  "sources":["packages/react/src/components/i-input.tsx"],
+  "event_model":"callback",
+  "props":[
+   "addonAfter",
+   "addonBefore",
+   "allowClear",
+   "className",
+   "defaultValue",
+   "disabled",
+   "maxLength",
+   "placeholder",
+   "prefix",
+   "readOnly",
+   "showCount",
+   "size",
+   "status",
+   "style",
+   "suffix",
+   "type",
+   "value",
+   "visibilityToggle"
+  ],
+  "events":["onBlur","onChange","onFocus","onInput","onKeyDown","onPressEnter","onSearch"],
+  "slots":["addonAfter","addonBefore","prefix","suffix"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue","readonly","maxlength","suggest","suggestDomains"],"events":["update:modelValue"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"A native input with a look: `className` and `style` go to the root, `ref` and every other attribute to the input.",
+  "props":{
+   "allowClear":{"type":"boolean","doc":"A button that empties the field. It sends the input's own event, so `onChange` fires."},
+   "className":{"type":"string"},
+   "defaultValue":{"type":"string | number | readonly string[]"},
+   "disabled":{"type":"boolean"},
+   "maxLength":{"type":"number"},
+   "placeholder":{"type":"string"},
+   "readOnly":{"type":"boolean"},
+   "showCount":{"type":"boolean"},
+   "size":{"type":"string","doc":"`xs`, `sm`, `base`, `md` or `lg`."},
+   "status":{"type":"string","doc":"`error` or `warning`."},
+   "style":{"type":"CSSProperties"},
+   "type":{"type":"HTMLInputTypeAttribute","default":"'text'"},
+   "value":{"type":"string | readonly string[] | number"},
+   "visibilityToggle":{"type":"boolean","default":"true","doc":"With `type=\"password\"`: false leaves the show and hide button out."}
   },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/react/src/components/i-input.tsx"
-    ],
-    "event_model": "callback",
-    "props": [
-      "addonAfter",
-      "addonBefore",
-      "allowClear",
-      "className",
-      "defaultValue",
-      "disabled",
-      "maxLength",
-      "placeholder",
-      "prefix",
-      "readOnly",
-      "showCount",
-      "size",
-      "status",
-      "style",
-      "suffix",
-      "type",
-      "value",
-      "visibilityToggle"
-    ],
-    "events": [
-      "onBlur",
-      "onChange",
-      "onFocus",
-      "onInput",
-      "onKeyDown",
-      "onPressEnter",
-      "onSearch"
-    ],
-    "slots": [
-      "addonAfter",
-      "addonBefore",
-      "prefix",
-      "suffix"
-    ],
-    "inherited": [],
-    "bindable": [],
-    "missing": {
-      "props": [
-        "modelValue",
-        "readonly",
-        "maxlength",
-        "suggest",
-        "suggestDomains"
-      ],
-      "events": [
-        "update:modelValue"
-      ],
-      "slots": []
-    },
-    "unverified": false,
-    "notes": []
+  "events":{
+   "onBlur":{"type":"FocusEventHandler<HTMLInputElement>"},
+   "onChange":{"type":"ChangeEventHandler<HTMLInputElement, HTMLInputElement>"},
+   "onFocus":{"type":"FocusEventHandler<HTMLInputElement>"},
+   "onInput":{"type":"InputEventHandler<HTMLInputElement>"},
+   "onKeyDown":{"type":"KeyboardEventHandler<HTMLInputElement>"},
+   "onPressEnter":{"type":"(event: KeyboardEvent<HTMLInputElement>) => void"},
+   "onSearch":{"type":"(value: string) => void","doc":"Enter, the search button or the clear button of a `type=\"search\"` field."}
   },
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/react/test/examples/input.tsx",
-    "code": "import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/input.css'\nimport { IInput } from '@ispa-tech/element-react'\nimport { useState } from 'react'\n\nexport default function Example() {\n  const [name, setName] = useState('Ada')\n  return (\n    <>\n      <label htmlFor=\"name\">Name</label>\n      <IInput id=\"name\" value={name} onChange={(event) => setName(event.target.value)} />\n    </>\n  )\n}\n"
+  "slots":{
+   "addonAfter":{"type":"ReactNode"},
+   "addonBefore":{"type":"ReactNode","doc":"Attached outside the field."},
+   "prefix":{"type":"ReactNode","doc":"Inside the field, before and after the text."},
+   "suffix":{"type":"ReactNode"}
   },
-  "contract": {
-    "file": "packages/contracts/components/input.md",
-    "summary": "Single-line text field with an optional clear button, character count, password toggle, search button, and text attached before or after it.",
-    "props": {
-      "modelValue": {
-        "type": "string | number",
-        "default": null
-      },
-      "defaultValue": {
-        "type": "string | number",
-        "default": null
-      },
-      "type": {
-        "type": "string",
-        "default": "text",
-        "values": [
-          "text",
-          "password",
-          "search",
-          "email",
-          "url",
-          "tel",
-          "number"
-        ]
-      },
-      "size": {
-        "type": "string",
-        "default": "base",
-        "values": [
-          "xs",
-          "sm",
-          "base",
-          "md",
-          "lg"
-        ]
-      },
-      "placeholder": {
-        "type": "string",
-        "default": ""
-      },
-      "disabled": {
-        "type": "boolean",
-        "default": false
-      },
-      "readonly": {
-        "type": "boolean",
-        "default": false
-      },
-      "maxlength": {
-        "type": "number | string",
-        "default": null
-      },
-      "allowClear": {
-        "type": "boolean",
-        "default": false
-      },
-      "showCount": {
-        "type": "boolean",
-        "default": false
-      },
-      "visibilityToggle": {
-        "type": "boolean",
-        "default": true
-      },
-      "addonBefore": {
-        "type": "string",
-        "default": ""
-      },
-      "addonAfter": {
-        "type": "string",
-        "default": ""
-      },
-      "status": {
-        "type": "string",
-        "default": "",
-        "values": [
-          "",
-          "error",
-          "warning"
-        ]
-      },
-      "suggest": {
-        "type": "boolean",
-        "default": false
-      },
-      "suggestDomains": {
-        "type": "array"
-      }
-    },
-    "events": [
-      "update:modelValue",
-      "change",
-      "input",
-      "pressEnter",
-      "search",
-      "focus",
-      "blur"
-    ],
-    "slots": [
-      "prefix",
-      "suffix",
-      "addonBefore",
-      "addonAfter"
-    ],
-    "keyboard": [
-      {
-        "keys": [
-          "Enter"
-        ],
-        "action": "emit pressEnter; a search field also emits search with its text"
-      },
-      {
-        "keys": [
-          "Tab"
-        ],
-        "action": "move to the next field: the clear and search buttons are not tab stops"
-      },
-      {
-        "keys": [
-          "Enter",
-          "Space"
-        ],
-        "action": "on the show-password button: show or hide the password; the focus stays on the button"
-      },
-      {
-        "keys": [
-          "Enter",
-          "Space"
-        ],
-        "action": "with a suggestion shown, the focused address button puts it in the field"
-      }
-    ],
-    "adapter_notes": []
+  "exposed":{"ref":"Ref<HTMLInputElement>"},
+  "models":[{"prop":"value","uncontrolled":"defaultValue"}],
+  "renamed":{"maxlength":"maxLength","readonly":"readOnly"},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":{
+  "file":"packages/react/test/examples/input.tsx",
+  "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/input.css'\nimport { IInput } from '@ispa-tech/element-react'\nimport { useState } from 'react'\n\nexport default function Example() {\n  const [name, setName] = useState('Ada')\n  return (\n    <>\n      <label htmlFor=\"name\">Name</label>\n      <IInput id=\"name\" value={name} onChange={(event) => setName(event.target.value)} />\n    </>\n  )\n}\n"
+ },
+ "gate_examples":["apps/docs/src/react/input/basic.tsx"],
+ "contract":{
+  "file":"packages/contracts/components/input.md",
+  "published":"components/input.md",
+  "status":"beta",
+  "sections":["Value and events","Parts","Email suggestion","In a form","Attributes","Sizes","Expressive"],
+  "summary":"Single-line text field with an optional clear button, character count, password toggle, search button, and text attached before or after it.",
+  "props":{
+   "modelValue":{"type":"string | number","default":null},
+   "defaultValue":{"type":"string | number","default":null},
+   "type":{"type":"string","default":"text","values":["text","password","search","email","url","tel","number"]},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "placeholder":{"type":"string","default":""},
+   "disabled":{"type":"boolean","default":false},
+   "readonly":{"type":"boolean","default":false},
+   "maxlength":{"type":"number | string","default":null},
+   "allowClear":{"type":"boolean","default":false},
+   "showCount":{"type":"boolean","default":false},
+   "visibilityToggle":{"type":"boolean","default":true},
+   "addonBefore":{"type":"string","default":""},
+   "addonAfter":{"type":"string","default":""},
+   "status":{"type":"string","default":"","values":["","error","warning"]},
+   "suggest":{"type":"boolean","default":false},
+   "suggestDomains":{"type":"array"}
   },
-  "deprecated": [],
-  "dependencies": [
-    {
-      "adapter": "react",
-      "needs": "@ispa-tech/element-css/input.css, and once per page @ispa-tech/element-css/tokens.css",
-      "source": "packages/react/src/components/i-input.tsx"
-    }
-  ]
+  "events":["update:modelValue","change","input","pressEnter","search","focus","blur"],
+  "slots":["prefix","suffix","addonBefore","addonAfter"],
+  "keyboard":[
+   {"keys":["Enter"],"action":"emit pressEnter; a search field also emits search with its text"},
+   {"keys":["Tab"],"action":"move to the next field: the clear and search buttons are not tab stops"},
+   {"keys":["Enter","Space"],"action":"on the show-password button: show or hide the password; the focus stays on the button"},
+   {"keys":["Enter","Space"],"action":"with a suggestion shown, the focused address button puts it in the field"}
+  ],
+  "aria":{"attributes":["aria-invalid","aria-describedby","aria-label","aria-pressed","aria-live","aria-atomic"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/input.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-input.tsx"
+  }
+ ]
 }

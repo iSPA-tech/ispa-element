@@ -1,0 +1,51 @@
+{
+ "schema":1,
+ "name":"checkbox-group",
+ "adapter":"html",
+ "group":"Data entry",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":null,
+ "use":"class=\"ispa-checkbox-group\"",
+ "styles":null,
+ "source":{"tag":null,"class":"ispa-checkbox-group","file":"packages/html/demo/checkbox.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/checkbox.html"],
+  "event_model":"dom",
+  "props":[],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
+ },
+ "signatures":{"not_read":[]},
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/checkbox-group.md",
+  "published":"components/checkbox-group.md",
+  "status":"beta",
+  "sections":["Old input in Blade"],
+  "summary":"Set of checkboxes that holds the list of chosen values.",
+  "props":{
+   "modelValue":{"type":"array","default":[]},
+   "options":{"type":"array","default":[]},
+   "disabled":{"type":"boolean","default":false},
+   "name":{"type":"string","default":""},
+   "look":{"type":"string","default":"default","values":["default","chip"]},
+   "max":{"type":"number","default":0}
+  },
+  "events":["update:modelValue","change"],
+  "slots":["default"],
+  "keyboard":[{"keys":["Tab"],"action":"move from box to box"},{"keys":["Space"],"action":"toggle the focused box"}],
+  "aria":{"role":"group","attributes":["aria-label","aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"checkbox","source":"packages/contracts/components/checkbox-group.md"}]
+}

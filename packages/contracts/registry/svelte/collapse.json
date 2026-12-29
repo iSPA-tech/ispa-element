@@ -1,0 +1,68 @@
+{
+ "schema":1,
+ "name":"collapse",
+ "adapter":"svelte",
+ "group":"Layout",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "import":"import { ICollapse } from '@ispa-tech/element-svelte'",
+ "use":"<ICollapse>",
+ "source":{"export":"ICollapse","file":"packages/svelte/src/components/i-collapse.svelte"},
+ "api":{
+  "available":true,
+  "sources":["packages/svelte/src/components/i-collapse.svelte"],
+  "event_model":"callback",
+  "props":["accordion","bordered","class","ghost","items","open","size"],
+  "events":["onchange"],
+  "slots":[],
+  "inherited":[],
+  "bindable":["open"],
+  "missing":{"props":["modelValue"],"events":["update:modelValue"],"slots":["default"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "accordion":{"type":"boolean | string","doc":"One panel open at most. A string is the name that the panels share."},
+   "bordered":{"type":"boolean","default":"true","doc":"True when left out."},
+   "class":{"type":"ClassValue | undefined | null"},
+   "ghost":{"type":"boolean"},
+   "items":{"type":"ICollapseItem[]","required":true},
+   "open":{"type":"string[]","default":"[]","doc":"The keys of the open panels."},
+   "size":{"type":"string","doc":"`xs`, `base` or `lg`."}
+  },
+  "events":{"onchange":{"type":"(keys: string[]) => void"}},
+  "models":[{"prop":"open","bind":"bind:open"}],
+  "types":{"ICollapseItem":"{ key: string; header: string | Snippet; /** At the end of the header. */ extra?: string | Snippet; content?: string | Snippet; }"},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/svelte/collapse/basic.svelte","apps/docs/src/svelte/collapse/looks.svelte"],
+ "contract":{
+  "file":"packages/contracts/components/collapse.md",
+  "published":"components/collapse.md",
+  "status":"beta",
+  "sections":["Value","Looks","Size","Keyboard","Showing a field","Expressive"],
+  "summary":"Stack of panels whose headers open and close their content.",
+  "props":{
+   "modelValue":{"type":"string | number | array"},
+   "accordion":{"type":"boolean","default":false},
+   "bordered":{"type":"boolean","default":true},
+   "ghost":{"type":"boolean","default":false},
+   "size":{"type":"string","default":"base","values":["xs","base","lg"]}
+  },
+  "events":["update:modelValue","change"],
+  "slots":["default"],
+  "keyboard":[
+   {"keys":["Enter","Space"],"action":"open or close the panel of the focused header"},
+   {"keys":["Tab"],"action":"move between the headers, and into any content that is open"}
+  ],
+  "aria":{"role":"button","item_role":"region","attributes":["aria-expanded","aria-controls","aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"collapse-panel","source":"packages/contracts/components/collapse.md"}]
+}

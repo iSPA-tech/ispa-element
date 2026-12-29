@@ -1,0 +1,58 @@
+{
+ "schema":1,
+ "name":"action-bar",
+ "adapter":"astro",
+ "group":"Layout",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "import":"import { IActionBar } from '@ispa-tech/element-astro'",
+ "use":"<IActionBar>",
+ "source":{"export":"IActionBar","file":"packages/astro/src/components/i-action-bar.astro"},
+ "api":{
+  "available":true,
+  "sources":["packages/astro/src/components/i-action-bar.astro"],
+  "event_model":"dom",
+  "props":["class","count","open","variant"],
+  "events":[],
+  "slots":["actions","default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue","message"],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "class":{"type":"string | undefined | null"},
+   "count":{"type":"number","default":"0","doc":"How many rows are selected; used by `bulk`."},
+   "open":{"type":"boolean","default":"false","doc":"Whether the bar is shown."},
+   "variant":{"type":"string","default":"'unsaved'","doc":"`unsaved` or `bulk`: which message is used when the default slot is empty."}
+  },
+  "slots":{"actions":{},"default":{}},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/action-bar.md",
+  "published":"components/action-bar.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A bar pinned to the bottom of the window that offers the next step for unsaved changes or for the rows that are selected.",
+  "props":{
+   "modelValue":{"type":"boolean","default":false},
+   "variant":{"type":"string","default":"unsaved","values":["unsaved","bulk"]},
+   "count":{"type":"number","default":0},
+   "message":{"type":"string","default":""}
+  },
+  "events":[],
+  "slots":["default","actions"],
+  "keyboard":[{"keys":["Tab"],"action":"move through the buttons the page put in the bar"},{"keys":["Enter","Space"],"action":"press the focused button"}],
+  "aria":{"role":"status","attributes":["aria-live","inert"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

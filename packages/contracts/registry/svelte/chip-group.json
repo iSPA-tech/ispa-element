@@ -1,0 +1,76 @@
+{
+ "schema":1,
+ "name":"chip-group",
+ "adapter":"svelte",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "import":"import { IChipGroup } from '@ispa-tech/element-svelte'",
+ "use":"<IChipGroup>",
+ "source":{"export":"IChipGroup","file":"packages/svelte/src/components/i-chip-group.svelte"},
+ "api":{
+  "available":true,
+  "sources":["packages/svelte/src/components/i-chip-group.svelte"],
+  "event_model":"callback",
+  "props":["class","hideLabel","label","multiple","name","options","size","value","wrap"],
+  "events":["onchange"],
+  "slots":[],
+  "inherited":[],
+  "bindable":["value"],
+  "missing":{"props":["modelValue","autoSubmit"],"events":["update:modelValue"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"Every other attribute goes to the fieldset.",
+  "props":{
+   "class":{"type":"ClassValue | undefined | null"},
+   "hideLabel":{"type":"boolean","doc":"Keep the label for screen readers only."},
+   "label":{"type":"string","required":true,"doc":"The name of the group."},
+   "multiple":{"type":"boolean","default":"false","doc":"Checkboxes and a list value instead of radios and one value."},
+   "name":{"type":"string","doc":"The form field name; `name[]` in multiple mode."},
+   "options":{"type":"IChipOption[]","default":"[]"},
+   "size":{"type":"string","doc":"`base` or `sm`."},
+   "value":{"type":"Value | Value[] | null","doc":"The chosen value, or the list of chosen values when `multiple`."},
+   "wrap":{"type":"boolean","default":"true","doc":"`false` keeps one row that scrolls sideways."}
+  },
+  "events":{"onchange":{"type":"(value: Value | Value[]) => void"}},
+  "models":[{"prop":"value","bind":"bind:value"}],
+  "types":{"IChipOption":"{ value: string | number; label: string; count?: number; disabled?: boolean; }","Value":"string | number"},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/svelte/chip-group/basic.svelte"],
+ "contract":{
+  "file":"packages/contracts/components/chip-group.md",
+  "published":"components/chip-group.md",
+  "status":"beta",
+  "sections":["Old input in Blade","Expressive"],
+  "summary":"A set of pills to pick one value or several, such as a category filter, made of native radios or checkboxes so a plain form works without script.",
+  "props":{
+   "modelValue":{"type":"string | number | array","default":null},
+   "options":{"type":"array","default":[]},
+   "multiple":{"type":"boolean","default":false},
+   "name":{"type":"string","default":""},
+   "label":{"type":"string"},
+   "hideLabel":{"type":"boolean","default":false},
+   "size":{"type":"string","default":"base","values":["sm","base"]},
+   "wrap":{"type":"boolean","default":true},
+   "autoSubmit":{"type":"boolean","default":false}
+  },
+  "events":["update:modelValue","change"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Tab"],"action":"multiple: move from chip to chip; single: enter and leave the group"},
+   {"keys":["Space"],"action":"multiple: toggle the focused chip"},
+   {"keys":["ArrowDown","ArrowRight","ArrowUp","ArrowLeft"],"action":"single: move to the next or previous chip and choose it (native radios)"}
+  ],
+  "aria":{"role":"group","attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

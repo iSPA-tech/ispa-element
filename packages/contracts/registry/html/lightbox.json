@@ -1,0 +1,60 @@
+{
+ "schema":1,
+ "name":"lightbox",
+ "adapter":"html",
+ "group":"Data display",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":"import '@ispa-tech/element-html'",
+ "use":"<ispa-lightbox>",
+ "styles":"@ispa-tech/element-css/lightbox.css",
+ "source":{"tag":"ispa-lightbox","class":"ispa-lightbox","file":"packages/html/demo/lightbox.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/lightbox.html","packages/html/src/lightbox.ts"],
+  "event_model":"dom",
+  "props":[],
+  "events":["ispa:close","ispa:open"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["props are the attributes <ispa-lightbox> reads itself; contract names are not matched against the markup"]
+ },
+ "signatures":{
+  "doc":"`<ispa-lightbox class=\"ispa-lightbox\">` around thumbnails that link to the large picture: `<a class=\"ispa-lightbox__thumbnail\" href=\"large.jpg\" data-caption=\"…\"><img alt=\"…\"></a>`. A press opens the picture over the page, with the arrow keys, a swipe and a zoom. Without the script the links open the pictures. It sends `ispa:open` and `ispa:close`.",
+  "events":{"ispa:close":{"calls":["new CustomEvent('ispa:close', { bubbles: true })"]},"ispa:open":{"calls":["new CustomEvent('ispa:open', { bubbles: true })"]}},
+  "exposed":{"refresh":"() => void"},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/html/lightbox/basic.html"],
+ "contract":{
+  "file":"packages/contracts/components/lightbox.md",
+  "published":"components/lightbox.md",
+  "status":"beta",
+  "sections":["Flutter","Expressive"],
+  "summary":"A grid of image thumbnails that open the full image in a dialog with previous and next, a counter, a caption, swipe and zoom.",
+  "props":{
+   "items":{"type":"array","default":[]},
+   "columns":{"type":"number","default":3,"values":[2,3,4]},
+   "ratio":{"type":"string","default":"4/3"},
+   "modelValue":{"type":"number","default":null}
+  },
+  "events":["update:modelValue","open","close"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Enter"],"action":"open the focused thumbnail"},
+   {"keys":["ArrowLeft","ArrowRight"],"action":"previous or next image, wrapping at the ends"},
+   {"keys":["+","-"],"action":"toggle zoom"},
+   {"keys":["Escape"],"action":"close and return focus to the thumbnail"}
+  ],
+  "aria":{"role":"dialog","attributes":["aria-label","aria-modal","aria-pressed"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"image","source":"packages/contracts/components/lightbox.md"}]
+}

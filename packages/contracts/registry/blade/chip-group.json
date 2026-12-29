@@ -1,0 +1,75 @@
+{
+ "schema":1,
+ "name":"chip-group",
+ "adapter":"blade",
+ "group":"Data entry",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::chip-group>",
+ "source":{"tag":"x-ispa::chip-group","file":"packages/blade/resources/views/components/chip-group.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/chip-group.blade.php"],
+  "event_model":"dom",
+  "props":["autoSubmit","hideLabel","label","modelValue","multiple","name","options","size","value","wrap"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "autoSubmit":{"default":"false"},
+   "hideLabel":{"default":"false"},
+   "label":{"default":"''"},
+   "modelValue":{"default":"null"},
+   "multiple":{"default":"false"},
+   "name":{"default":"''"},
+   "options":{"default":"[]"},
+   "size":{"default":"'base'"},
+   "value":{"default":"null"},
+   "wrap":{"default":"true"}
+  },
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/chip-group/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/chip-group.md",
+  "published":"components/chip-group.md",
+  "status":"beta",
+  "sections":["Old input in Blade","Expressive"],
+  "summary":"A set of pills to pick one value or several, such as a category filter, made of native radios or checkboxes so a plain form works without script.",
+  "props":{
+   "modelValue":{"type":"string | number | array","default":null},
+   "options":{"type":"array","default":[]},
+   "multiple":{"type":"boolean","default":false},
+   "name":{"type":"string","default":""},
+   "label":{"type":"string"},
+   "hideLabel":{"type":"boolean","default":false},
+   "size":{"type":"string","default":"base","values":["sm","base"]},
+   "wrap":{"type":"boolean","default":true},
+   "autoSubmit":{"type":"boolean","default":false}
+  },
+  "events":["update:modelValue","change"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Tab"],"action":"multiple: move from chip to chip; single: enter and leave the group"},
+   {"keys":["Space"],"action":"multiple: toggle the focused chip"},
+   {"keys":["ArrowDown","ArrowRight","ArrowUp","ArrowLeft"],"action":"single: move to the next or previous chip and choose it (native radios)"}
+  ],
+  "aria":{"role":"group","attributes":["aria-label"]},
+  "adapter_notes":[
+   "Vue emits `update:modelValue`, then `change`, with the new value. Blade raises the native `change` event from the inputs; it bubbles to the group.",
+   "Blade takes `value` (a value, or a list in `multiple` mode) and refills from `old()` after a failed request."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

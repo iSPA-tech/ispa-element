@@ -1,0 +1,79 @@
+{
+ "schema":1,
+ "name":"copy-button",
+ "adapter":"react",
+ "group":"General",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "import":"import { ICopyButton } from '@ispa-tech/element-react'",
+ "use":"<ICopyButton>",
+ "source":{"export":"ICopyButton","file":"packages/react/src/components/i-copy-button.tsx"},
+ "api":{
+  "available":true,
+  "sources":["packages/react/src/components/i-copy-button.tsx"],
+  "event_model":"callback",
+  "props":["children","className","copiedLabel","disabled","failedLabel","label","size","target","timeout","value","variant"],
+  "events":["onCopy","onError"],
+  "slots":["children"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "className":{"type":"string"},
+   "copiedLabel":{"type":"string"},
+   "disabled":{"type":"boolean"},
+   "failedLabel":{"type":"string"},
+   "label":{"type":"string","doc":"Visible label and accessible name."},
+   "size":{"type":"string","doc":"`xs`, `sm`, `base`, `md` or `lg`."},
+   "target":{"type":"string","doc":"CSS selector of an element whose text is copied when there is no `value`."},
+   "timeout":{"type":"number","default":"2000","doc":"Milliseconds the copied state stays."},
+   "value":{"type":"string","doc":"The text to copy."},
+   "variant":{"type":"string","doc":"`default`, `primary`, `ghost`, `text` or `link`; anything else renders as `default`."}
+  },
+  "events":{"onCopy":{"type":"(text: string) => void"},"onError":{"type":"() => void"}},
+  "slots":{"children":{"type":"ReactNode"}},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/react/copy-button/basic.tsx"],
+ "contract":{
+  "file":"packages/contracts/components/copy-button.md",
+  "published":"components/copy-button.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A button that copies a value or the text of another element to the clipboard, then says so for a moment with a check mark and a spoken confirmation.",
+  "props":{
+   "value":{"type":"string","default":""},
+   "target":{"type":"string","default":""},
+   "variant":{"type":"string","default":"default","values":["default","primary","ghost"]},
+   "size":{"type":"string","default":"sm","values":["xs","sm","base","md","lg"]},
+   "label":{"type":"string","default":""},
+   "copiedLabel":{"type":"string","default":""},
+   "failedLabel":{"type":"string","default":""},
+   "timeout":{"type":"number","default":2000},
+   "disabled":{"type":"boolean","default":false}
+  },
+  "events":["copy","error"],
+  "slots":["default"],
+  "keyboard":[{"keys":["Enter","Space"],"action":"copy"}],
+  "aria":{"attributes":["aria-live"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {"adapter":null,"needs":"button, icon","source":"packages/contracts/components/copy-button.md"},
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/copy-button.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-copy-button.tsx"
+  }
+ ],
+ "used_by":["code-block","share-button"]
+}

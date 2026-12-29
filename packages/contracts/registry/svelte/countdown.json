@@ -1,0 +1,66 @@
+{
+ "schema":1,
+ "name":"countdown",
+ "adapter":"svelte",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "import":"import { ICountdown } from '@ispa-tech/element-svelte'",
+ "use":"<ICountdown>",
+ "source":{"export":"ICountdown","file":"packages/svelte/src/components/i-countdown.svelte"},
+ "api":{
+  "available":true,
+  "sources":["packages/svelte/src/components/i-countdown.svelte"],
+  "event_model":"callback",
+  "props":["children","class","label","locale","look","showDate","to","units"],
+  "events":["onfinish"],
+  "slots":["children"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "class":{"type":"ClassValue | undefined | null"},
+   "label":{"type":"string","doc":"Accessible name."},
+   "locale":{"type":"string","doc":"BCP 47 locale for the date and the words."},
+   "look":{"type":"string","doc":"`default` or `flip`."},
+   "showDate":{"type":"boolean","default":"true","doc":"Write the target date under the boxes."},
+   "to":{"type":"string | number | Date","required":true,"doc":"The moment to count down to: an ISO 8601 string with an offset, epoch ms or a Date."},
+   "units":{"type":"CountdownUnit[]","doc":"The boxes to show."}
+  },
+  "events":{"onfinish":{"type":"() => void","doc":"The time ran out while the page was open."}},
+  "slots":{"children":{"type":"import('svelte').Snippet"}},
+  "types":{"CountdownUnit":"'days' | 'hours' | 'minutes' | 'seconds'"},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/svelte/countdown/basic.svelte","apps/docs/src/svelte/countdown/flip.svelte","apps/docs/src/svelte/countdown/past.svelte"],
+ "contract":{
+  "file":"packages/contracts/components/countdown.md",
+  "published":"components/countdown.md",
+  "status":"beta",
+  "sections":["Flip look","Expressive"],
+  "summary":"The time left until a date, in days, hours, minutes and seconds, ticking every second, with the date written below for visitors without JavaScript.",
+  "props":{
+   "to":{"type":"string | number"},
+   "units":{"type":"array","default":["days","hours","minutes","seconds"]},
+   "label":{"type":"string","default":""},
+   "showDate":{"type":"boolean","default":true},
+   "locale":{"type":"string","default":""},
+   "look":{"type":"string","default":"default","values":["default","flip"]}
+  },
+  "events":["finish"],
+  "slots":[],
+  "keyboard":[],
+  "aria":{"role":"timer","attributes":["aria-label","aria-hidden"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

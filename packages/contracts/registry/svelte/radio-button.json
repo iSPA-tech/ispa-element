@@ -1,0 +1,30 @@
+{
+ "schema":1,
+ "name":"radio-button",
+ "adapter":"svelte",
+ "group":"Data entry",
+ "status":"missing",
+ "package":"@ispa-tech/element-svelte",
+ "import":null,
+ "use":null,
+ "reason":"packages/svelte/src/index.ts exports no IRadioButton",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/radio-button.md",
+  "published":"components/radio-button.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"One choice of a radio group, drawn as a segment of a joined row of buttons.",
+  "props":{"value":{"type":"string | number | boolean","default":null},"disabled":{"type":"boolean","default":false}},
+  "events":["change"],
+  "slots":["default"],
+  "keyboard":[{"keys":["Space"],"action":"choose the focused segment"}],
+  "aria":{"attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["radio-group"]
+}

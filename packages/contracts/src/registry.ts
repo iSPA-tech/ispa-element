@@ -1,21 +1,20 @@
 // A machine-readable list of components: the contract front matter, joined with what the adapter packages hold on disk.
 // Everything is read when the list is built, so it needs the workspace (the sibling packages and apps/docs), not the published package.
-import { existsSync, globSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { createRequire } from 'node:module'
 import type * as TS from 'typescript'
 import { adapterApis, type Adapter as ApiAdapter, type AdapterApi, type Source } from './adapters.ts'
-import { DEFAULT_DIR, loadContract, type Contract } from './index.ts'
+import { loadContract, type Contract } from './index.ts'
+import { COMPONENT_GROUPS } from './registry-groups.ts'
+import type { Signature } from './signatures.ts'
+import { abs, find, read } from './workspace.ts'
 
-export const REGISTRY_COMPONENTS = ['button', 'input', 'select', 'table', 'form', 'form-item', 'modal', 'pagination', 'tag']
+export const REGISTRY_COMPONENTS = Object.values(COMPONENT_GROUPS).flat()
 
-const ROOT = path.resolve(DEFAULT_DIR, '../../..')
-const abs = (file: string) => path.join(ROOT, file)
 
 /** Whether the sibling packages are there: the published package is installed without them. */
 export const inWorkspace = () => existsSync(abs('packages/vue/src/index.ts'))
-const read = (file: string) => readFileSync(abs(file), 'utf8')
-const find = (pattern: string) => globSync(pattern, { cwd: ROOT }).map((file) => file.split(path.sep).join('/')).sort()
 const pascal = (name: string) => name.split('-').map((part) => part[0]!.toUpperCase() + part.slice(1)).join('')
 
 type Export = { name: string; file: string }
@@ -39,6 +38,8 @@ export type RegistryEntry = {
   }
   /** `props`, `events` and `slots` above are the contract's (Vue) names; these are each adapter's own. */
   adapters: Record<Adapter, AdapterApi>
+  /** What those names mean: types, defaults, event signatures. Null where the adapter has no such component. */
+  signatures: Record<Adapter, Signature | null>
   exports: { vue: VueExport[] }
   dependencies: { adapter: string | null; needs: string; source: string }[]
   related_components: string[]
@@ -112,10 +113,12 @@ function htmlProvider(name: string, dependsOn: string[]): RegistryEntry['availab
   return { tag, class: usesClass.test(page) ? own : null, file }
 }
 
-/** The "Needs:" line of the first comment of a component file. */
+/** The "Needs:" part of the first comment of a component file. */
 function needs(file: string): string | null {
   const comment = read(file).match(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|\{\{--[\s\S]*?--\}\}/)?.[0]
-  const line = comment?.match(/^\s*(?:\*\s*)?Needs:\s*(.+?)\.?\s*$/m)?.[1]
+  // It goes on until the next part, such as "Docs:", or the end of the comment.
+  const part = comment?.match(/^\s*(?:\*\s*)?Needs:\s*([\s\S]+?)\s*(?=\n\s*(?:\*\s*)?(?:[A-Z][\w ]*:|\*?\/|-->|--\}\})|\n\s*\*?\s*\n)/m)?.[1]
+  const line = part?.replace(/\s*\n\s*(?:\*\s*)?/g, ' ').replace(/\.$/, '')
   return line && line !== 'none' ? line : null
 }
 
@@ -138,7 +141,7 @@ function unitTests(adapter: Adapter, name: string): RegistryEntry['verification'
   })
 }
 
-function entry(name: string): Omit<RegistryEntry, 'adapters'> {
+function entry(name: string): Omit<RegistryEntry, 'adapters' | 'signatures'> {
   const contract = loadContract(name)
   const contractFile = `packages/contracts/components/${name}.md`
   const component = `I${pascal(name)}`
@@ -208,6 +211,7 @@ export function buildRegistry(names: string[] = REGISTRY_COMPONENTS): { componen
     })),
   )
   const apis = adapterApis(sources, new Map(names.map((name) => [name, loadContract(name)])))
-  const of = (name: string) => Object.fromEntries(sources.flatMap((source, i) => (source.name === name ? [[source.adapter, apis[i]!]] : []))) as RegistryEntry['adapters']
-  return { components: entries.map(({ exports, ...rest }) => ({ ...rest, adapters: of(rest.name), exports })) }
+  const of = <K extends 'api' | 'signature'>(name: string, part: K) =>
+    Object.fromEntries(sources.flatMap((source, i) => (source.name === name ? [[source.adapter, apis[i]![part]]] : []))) as Record<Adapter, (typeof apis)[number][K]>
+  return { components: entries.map(({ exports, ...rest }) => ({ ...rest, adapters: of(rest.name, 'api'), signatures: of(rest.name, 'signature'), exports })) }
 }

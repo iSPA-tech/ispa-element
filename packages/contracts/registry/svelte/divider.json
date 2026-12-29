@@ -1,0 +1,58 @@
+{
+ "schema":1,
+ "name":"divider",
+ "adapter":"svelte",
+ "group":"Layout",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "import":"import { IDivider } from '@ispa-tech/element-svelte'",
+ "use":"<IDivider>",
+ "source":{"export":"IDivider","file":"packages/svelte/src/components/i-divider.svelte"},
+ "api":{
+  "available":true,
+  "sources":["packages/svelte/src/components/i-divider.svelte"],
+  "event_model":"callback",
+  "props":["children","class","dashed","orientation","type"],
+  "events":[],
+  "slots":["children"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "class":{"type":"ClassValue | undefined | null"},
+   "dashed":{"type":"boolean"},
+   "orientation":{"type":"string","doc":"Where the text sits: `left`, `center` or `right`."},
+   "type":{"type":"string","doc":"`horizontal` or `vertical`; anything else renders as `horizontal`."}
+  },
+  "slots":{"children":{"type":"import('svelte').Snippet"}},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/svelte/divider/basic.svelte","apps/docs/src/svelte/divider/widths.svelte"],
+ "contract":{
+  "file":"packages/contracts/components/divider.md",
+  "published":"components/divider.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"Line between sections, optionally with a short text in it, or a vertical line between inline items.",
+  "props":{
+   "type":{"type":"string","default":"horizontal","values":["horizontal","vertical"]},
+   "orientation":{"type":"string","default":"center","values":["left","center","right"]},
+   "dashed":{"type":"boolean","default":false}
+  },
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"role":"separator","attributes":["aria-orientation"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

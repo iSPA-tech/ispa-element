@@ -1,0 +1,63 @@
+{
+ "schema":1,
+ "name":"float-button",
+ "adapter":"vue",
+ "group":"General",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "import":"import { IFloatButton } from '@ispa-tech/element-vue'",
+ "use":"<IFloatButton>",
+ "source":{"export":"IFloatButton","file":"packages/vue/src/components/i-float-button.vue"},
+ "api":{
+  "available":true,
+  "sources":["packages/vue/src/components/i-float-button.vue"],
+  "event_model":"emit",
+  "props":["group","items","label","position"],
+  "events":["select"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "group":{"type":"boolean","default":"false","doc":"Put the buttons behind one main button that opens and closes them."},
+   "items":{"type":"FloatButtonItem[]","default":"[]","doc":"The buttons: a link when it has an `href`, otherwise a button that fires `select`."},
+   "label":{"type":"string","default":"''","doc":"The name of the main button. Falls back to the string `ispa.float-button.label`."},
+   "position":{"type":"'end' | 'start'","default":"'end'","doc":"`end` or `start`: the side of the bottom corner, in the reading direction."}
+  },
+  "events":{"select":{"type":"(index: number, item: FloatButtonItem) => void"}},
+  "types":{"FloatButtonItem":"{ label: string; href?: string; icon?: string; path?: string; tone?: 'primary' | 'neutral' | 'success'; }"},
+  "uses":{"components":["icon"],"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IFloatButton","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/examples/float-button/basic.vue","apps/docs/src/examples/float-button/group.vue"],
+ "contract":{
+  "file":"packages/contracts/components/float-button.md",
+  "published":"components/float-button.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Round buttons fixed to a corner of the screen for contact actions such as a call, a chat or an email, alone or behind one button that opens them.",
+  "props":{
+   "items":{"type":"array","default":[]},
+   "position":{"type":"string","default":"end","values":["end","start"]},
+   "group":{"type":"boolean","default":false},
+   "label":{"type":"string","default":""}
+  },
+  "events":["select"],
+  "slots":[],
+  "keyboard":[{"keys":["Escape"],"action":"with group: close the stack and move the focus back to the main button"}],
+  "aria":{"attributes":["aria-label","aria-expanded","aria-controls","inert"]},
+  "adapter_notes":[
+   "`items`: a list of `{ label, href?, icon?, path?, tone? }`. `label` is the name of the button. `icon` is a name from the icon registry; `path` is a raw 24px icon path and wins over `icon`. `tone` is `primary`, `neutral` (default) or `success`. An item with an `href` is a link (`tel:`, `mailto:`, `https:` or a path); a value that would run code (`javascript:`, `vbscript:`, `data:`, also with spaces or control characters in it) is dropped by `safeHref` (core). An item with no `href` is a button: Vue emits `select` with the index and the item, and the Blade view raises `ispa-float-button-select` with `detail: { index }`."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"icon","source":"packages/contracts/components/float-button.md"}]
+}

@@ -1,0 +1,74 @@
+{
+ "schema":1,
+ "name":"tabs",
+ "adapter":"astro",
+ "group":"Navigation",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "import":"import { ITabs } from '@ispa-tech/element-astro'",
+ "use":"<ITabs>",
+ "source":{"export":"ITabs","file":"packages/astro/src/components/i-tabs.astro"},
+ "api":{
+  "available":true,
+  "sources":["packages/astro/src/components/i-tabs.astro"],
+  "event_model":"dom",
+  "props":["active","class","items","label","size","type"],
+  "events":["ispa:change"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue","autoplay","interval"],"events":[],"slots":["default"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "active":{"type":"string","default":"items.find((item) => !item.disabled)?.key","doc":"The key of the tab that is open; left out, the first one that can be chosen."},
+   "class":{"type":"string | undefined | null"},
+   "items":{"type":"ITab[]","required":true},
+   "label":{"type":"string","doc":"Names the row of tabs."},
+   "size":{"type":"string","doc":"`xs`, `base` or `lg`, for the line."},
+   "type":{"type":"string","doc":"`line` or `card`."}
+  },
+  "events":{"ispa:change":{"calls":["new CustomEvent('ispa:change', { bubbles: true, detail: { index, tab, panel: panels[index] } })"]}},
+  "exposed":{"list":"HTMLElement | null","panels":"HTMLElement[]","refresh":"() => void","select":"(index: number) => void","tabs":"HTMLElement[]"},
+  "types":{"ITab":"{ /** The slot of this name is the panel. The slot `<key>-label` takes a label with markup. */ key: string; label?: string; disabled?: boolean; }"},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":{
+  "file":"packages/astro/test/examples/tabs.astro",
+  "code":"---\nimport { ITabs } from '@ispa-tech/element-astro'\n---\n<ITabs items={[{ key: 'overview', label: 'Overview' }, { key: 'details', label: 'Details' }]} active=\"details\" label=\"Report\">\n  <p slot=\"overview\">Overview body.</p>\n  <p slot=\"details\">Details body.</p>\n</ITabs>\n"
+ },
+ "contract":{
+  "file":"packages/contracts/components/tabs.md",
+  "published":"components/tabs.md",
+  "status":"beta",
+  "sections":["Value","Panels","Size and type","Keyboard","Naming","Autoplay","Showing a field","Expressive"],
+  "summary":"Switch between panels of content that share one place on the page, with a bar of tabs on top.",
+  "props":{
+   "modelValue":{"type":"string | number"},
+   "size":{"type":"string","default":"base","values":["xs","base","lg"]},
+   "type":{"type":"string","default":"line","values":["line","card"]},
+   "autoplay":{"type":"boolean","default":false},
+   "interval":{"type":"number","default":6000}
+  },
+  "events":["update:modelValue","change"],
+  "slots":["default"],
+  "keyboard":[
+   {"keys":["ArrowRight","ArrowDown"],"action":"move the focus to the next enabled tab without choosing it","wraps":true},
+   {"keys":["ArrowLeft","ArrowUp"],"action":"move the focus to the previous enabled tab without choosing it","wraps":true},
+   {"keys":["Home"],"action":"move the focus to the first enabled tab"},
+   {"keys":["End"],"action":"move the focus to the last enabled tab"},
+   {"keys":["Enter","Space"],"action":"choose the focused tab"},
+   {"keys":["Tab"],"action":"enter the tab bar on the chosen tab, then move on to the pause button (with autoplay) and the panel"},
+   {"keys":["Enter","Space"],"action":"on the pause button: pause or resume autoplay"}
+  ],
+  "aria":{"role":"tablist","item_role":"tab","attributes":["aria-selected","aria-controls","aria-labelledby","aria-disabled","aria-orientation","aria-pressed"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"tab-panel","source":"packages/contracts/components/tabs.md"}]
+}

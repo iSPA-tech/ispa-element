@@ -1,0 +1,61 @@
+{
+ "schema":1,
+ "name":"lightbox",
+ "adapter":"blade",
+ "group":"Data display",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::lightbox>",
+ "source":{"tag":"x-ispa::lightbox","file":"packages/blade/resources/views/components/lightbox.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/lightbox.blade.php","packages/alpine/src/lightbox.ts"],
+  "event_model":"dom",
+  "props":["columns","items","modelValue","ratio"],
+  "events":["ispa-close","ispa-open"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{"columns":{"default":"3"},"items":{"default":"[]"},"modelValue":{"default":"null"},"ratio":{"default":"'4/3'"}},
+  "events":{
+   "ispa-close":{"calls":["new CustomEvent('ispa-close', { bubbles: true })"]},
+   "ispa-open":{"calls":["new CustomEvent('ispa-open', { detail: { index }, bubbles: true })"]}
+  },
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/lightbox/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/lightbox.md",
+  "published":"components/lightbox.md",
+  "status":"beta",
+  "sections":["Flutter","Expressive"],
+  "summary":"A grid of image thumbnails that open the full image in a dialog with previous and next, a counter, a caption, swipe and zoom.",
+  "props":{
+   "items":{"type":"array","default":[]},
+   "columns":{"type":"number","default":3,"values":[2,3,4]},
+   "ratio":{"type":"string","default":"4/3"},
+   "modelValue":{"type":"number","default":null}
+  },
+  "events":["update:modelValue","open","close"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Enter"],"action":"open the focused thumbnail"},
+   {"keys":["ArrowLeft","ArrowRight"],"action":"previous or next image, wrapping at the ends"},
+   {"keys":["+","-"],"action":"toggle zoom"},
+   {"keys":["Escape"],"action":"close and return focus to the thumbnail"}
+  ],
+  "aria":{"role":"dialog","attributes":["aria-label","aria-modal","aria-pressed"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"image","source":"packages/contracts/components/lightbox.md"}]
+}

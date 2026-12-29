@@ -1,0 +1,57 @@
+{
+ "schema":1,
+ "name":"count",
+ "adapter":"html",
+ "group":"Data display",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":"import '@ispa-tech/element-html'",
+ "use":"<ispa-count>",
+ "styles":"@ispa-tech/element-css/count.css",
+ "source":{"tag":"ispa-count","class":"ispa-count","file":"packages/html/demo/count.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/count.html","packages/html/src/count.ts"],
+  "event_model":"dom",
+  "props":["duration","format","locale","mode","value"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["props are the attributes <ispa-count> reads itself; contract names are not matched against the markup"]
+ },
+ "signatures":{
+  "doc":"`<ispa-count class=\"ispa-count\" value=\"1280\">1,280</ispa-count>`: a number that counts to its new value when the page changes `value`. The text in the tag is what shows without the script; a tag without `value` shows it always. Attributes: `mode=\"odometer\"` (each digit slides), `duration` (a duration token: `fast`, `base`, `slow` …), `locale` (else the `lang` of the page) and `format`, the options of `Intl.NumberFormat` as JSON: `{\"style\": \"currency\", \"currency\": \"VND\"}`.",
+  "exposed":{"refresh":"() => void"},
+  "not_read":["props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/html/count/countup.html","apps/docs/src/html/count/odometer.html"],
+ "contract":{
+  "file":"packages/contracts/components/count.md",
+  "published":"components/count.md",
+  "status":"beta",
+  "sections":["When it animates","Modes","Duration","Accessibility","Reduced motion","On site pages (Alpine and Blade)","Expressive"],
+  "summary":"Formatted number that animates to a new value, by counting up or by rolling its digits like an odometer.",
+  "props":{
+   "value":{"type":"number | null","default":null},
+   "mode":{"type":"string","default":"countup","values":["countup","odometer"]},
+   "format":{"type":"object","default":{}},
+   "placeholder":{"type":"string","default":"—"},
+   "duration":{"type":"string","default":"base","values":["instant","fast","base","slow","slower","slowest"]},
+   "compact":{"type":"boolean","default":false}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[],
+  "aria":{"attributes":["aria-hidden"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["pricing-toggle","statistic"]
+}

@@ -1,0 +1,74 @@
+{
+ "schema":1,
+ "name":"copy-button",
+ "adapter":"blade",
+ "group":"General",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::copy-button>",
+ "source":{"tag":"x-ispa::copy-button","file":"packages/blade/resources/views/components/copy-button.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/copy-button.blade.php","packages/alpine/src/copy-button.ts"],
+  "event_model":"dom",
+  "props":["copiedLabel","disabled","failedLabel","label","size","target","timeout","value","variant"],
+  "events":["ispa-copy","ispa-copy-error"],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "copiedLabel":{"default":"''"},
+   "disabled":{"default":"false"},
+   "failedLabel":{"default":"''"},
+   "label":{"default":"''"},
+   "size":{"default":"'sm'"},
+   "target":{"default":"''"},
+   "timeout":{"default":"2000"},
+   "value":{"default":"''"},
+   "variant":{"default":"'default'"}
+  },
+  "events":{
+   "ispa-copy":{"calls":["new CustomEvent('ispa-copy', { detail: { text }, bubbles: true })"]},
+   "ispa-copy-error":{"calls":["new CustomEvent('ispa-copy-error', { bubbles: true })"]}
+  },
+  "slots":{"default":{}},
+  "uses":{"components":["button"]},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/copy-button/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/copy-button.md",
+  "published":"components/copy-button.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A button that copies a value or the text of another element to the clipboard, then says so for a moment with a check mark and a spoken confirmation.",
+  "props":{
+   "value":{"type":"string","default":""},
+   "target":{"type":"string","default":""},
+   "variant":{"type":"string","default":"default","values":["default","primary","ghost"]},
+   "size":{"type":"string","default":"sm","values":["xs","sm","base","md","lg"]},
+   "label":{"type":"string","default":""},
+   "copiedLabel":{"type":"string","default":""},
+   "failedLabel":{"type":"string","default":""},
+   "timeout":{"type":"number","default":2000},
+   "disabled":{"type":"boolean","default":false}
+  },
+  "events":["copy","error"],
+  "slots":["default"],
+  "keyboard":[{"keys":["Enter","Space"],"action":"copy"}],
+  "aria":{"attributes":["aria-live"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"button, icon","source":"packages/contracts/components/copy-button.md"}],
+ "used_by":["code-block","share-button"]
+}

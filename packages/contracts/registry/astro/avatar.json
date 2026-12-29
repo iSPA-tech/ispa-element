@@ -1,0 +1,62 @@
+{
+ "schema":1,
+ "name":"avatar",
+ "adapter":"astro",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "import":"import { IAvatar } from '@ispa-tech/element-astro'",
+ "use":"<IAvatar>",
+ "source":{"export":"IAvatar","file":"packages/astro/src/components/i-avatar.astro"},
+ "api":{
+  "available":true,
+  "sources":["packages/astro/src/components/i-avatar.astro"],
+  "event_model":"dom",
+  "props":["alt","class","marked","shape","size","src","style"],
+  "events":[],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "alt":{"type":"string","default":"''"},
+   "class":{"type":"string | undefined | null"},
+   "marked":{"type":"boolean","default":"false","doc":"Mark the letters with `data-part=\"fallback\"`, which a group of avatars styles."},
+   "shape":{"type":"string","doc":"`circle` or `square`."},
+   "size":{"type":"string | number","default":"'default'","doc":"`small`, `default`, `large` or a number of pixels."},
+   "src":{"type":"string","default":"''","doc":"The default slot takes the letters. With a picture, they show when it fails to load."},
+   "style":{"type":"string"}
+  },
+  "slots":{"default":{}},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/avatar.md",
+  "published":"components/avatar.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Round or square picture of a person or an account, with a text or icon in its place when there is no picture.",
+  "props":{
+   "src":{"type":"string","default":""},
+   "alt":{"type":"string","default":""},
+   "size":{"type":"string | number","default":"default","values":["small","default","large"]},
+   "shape":{"type":"string","default":"circle","values":["circle","square"]}
+  },
+  "events":["error"],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"role":"img","attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["avatar-group"]
+}

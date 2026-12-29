@@ -1,0 +1,61 @@
+{
+ "schema":1,
+ "name":"sortable-list",
+ "adapter":"blade",
+ "group":"Data entry",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::sortable-list>",
+ "source":{"tag":"x-ispa::sortable-list","file":"packages/blade/resources/views/components/sortable-list.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/sortable-list.blade.php","packages/alpine/src/sortable-list.ts"],
+  "event_model":"dom",
+  "props":["disabled","name"],
+  "events":["ispa-sortable-list-change"],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue","itemKey","itemLabel"],"events":[],"slots":["item"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{"disabled":{"default":"false"},"name":{"default":"''"}},
+  "events":{"ispa-sortable-list-change":{"calls":["new CustomEvent('ispa-sortable-list-change', { detail: { from, to, order: order() }, bubbles: true })"]}},
+  "slots":{"default":{}},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/sortable-list/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/sortable-list.md",
+  "published":"components/sortable-list.md",
+  "status":"beta",
+  "sections":["Keyboard","One press","Pointer","Blade","Expressive"],
+  "summary":"A list whose items the visitor reorders with a handle, from the keyboard or with a pointer, with each step announced to screen readers.",
+  "props":{
+   "modelValue":{"type":"array","default":[]},
+   "itemKey":{"type":"string","default":"id"},
+   "itemLabel":{"type":"string | function","default":"label"},
+   "disabled":{"type":"boolean","default":false},
+   "name":{"type":"string","default":""}
+  },
+  "events":["update:modelValue","change"],
+  "slots":["item"],
+  "keyboard":[
+   {"keys":["Space","Enter"],"action":"on a handle: pick the item up; when it is held, drop it"},
+   {"keys":["ArrowUp","ArrowDown"],"action":"when held: move the item one place"},
+   {"keys":["Home","End"],"action":"when held: move the item to the first or last place"},
+   {"keys":["Escape"],"action":"when held: put the item back where it was"},
+   {"keys":["Tab"],"action":"when held: drop the item, then move the focus on"}
+  ],
+  "aria":{"attributes":["aria-pressed","aria-describedby","aria-live","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

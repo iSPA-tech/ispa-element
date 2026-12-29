@@ -1,94 +1,65 @@
 {
-  "schema": 1,
-  "name": "tag",
-  "adapter": "react",
-  "status": "available",
-  "package": "@ispa-tech/element-react",
-  "import": "import { ITag } from '@ispa-tech/element-react'",
-  "use": "<ITag>",
-  "source": {
-    "export": "ITag",
-    "file": "packages/react/src/components/i-tag.tsx"
+ "schema":1,
+ "name":"tag",
+ "adapter":"react",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "import":"import { ITag } from '@ispa-tech/element-react'",
+ "use":"<ITag>",
+ "source":{"export":"ITag","file":"packages/react/src/components/i-tag.tsx"},
+ "api":{
+  "available":true,
+  "sources":["packages/react/src/components/i-tag.tsx"],
+  "event_model":"callback",
+  "props":["bordered","children","className","closable","color","icon","style"],
+  "events":["onClose"],
+  "slots":["children","icon"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "bordered":{"type":"boolean","default":"true"},
+   "className":{"type":"string"},
+   "closable":{"type":"boolean","doc":"End with a close button."},
+   "color":{"type":"string","default":"'default'","doc":"A state name, a palette name, an opaque hex or rgb colour (`#1e3a8a`), or `none` for a class of your own."},
+   "style":{"type":"CSSProperties"}
   },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/react/src/components/i-tag.tsx"
-    ],
-    "event_model": "callback",
-    "props": [
-      "bordered",
-      "children",
-      "className",
-      "closable",
-      "color",
-      "icon",
-      "style"
-    ],
-    "events": [
-      "onClose"
-    ],
-    "slots": [
-      "children",
-      "icon"
-    ],
-    "inherited": [],
-    "bindable": [],
-    "missing": {
-      "props": [],
-      "events": [],
-      "slots": []
-    },
-    "unverified": false,
-    "notes": []
-  },
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/react/test/examples/tag.tsx",
-    "code": "import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/tag.css'\nimport { ITag } from '@ispa-tech/element-react'\n\nexport default function Example() {\n  return <ITag color=\"success\">Published</ITag>\n}\n"
-  },
-  "contract": {
-    "file": "packages/contracts/components/tag.md",
-    "summary": "Small label for a category or a state, in a preset or a custom colour, with an optional close button.",
-    "props": {
-      "color": {
-        "type": "string",
-        "default": "default"
-      },
-      "closable": {
-        "type": "boolean",
-        "default": false
-      },
-      "bordered": {
-        "type": "boolean",
-        "default": true
-      }
-    },
-    "events": [
-      "close"
-    ],
-    "slots": [
-      "default",
-      "icon"
-    ],
-    "keyboard": [
-      {
-        "keys": [
-          "Enter",
-          "Space"
-        ],
-        "action": "close the tag with its close button"
-      }
-    ],
-    "adapter_notes": []
-  },
-  "deprecated": [],
-  "dependencies": [
-    {
-      "adapter": "react",
-      "needs": "@ispa-tech/element-css/tag.css, and once per page @ispa-tech/element-css/tokens.css",
-      "source": "packages/react/src/components/i-tag.tsx"
-    }
-  ]
+  "events":{"onClose":{"type":"(event: MouseEvent<HTMLButtonElement>) => void","doc":"The tag hides itself unless this calls `preventDefault`."}},
+  "slots":{"children":{"type":"ReactNode"},"icon":{"type":"ReactNode"}},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":{
+  "file":"packages/react/test/examples/tag.tsx",
+  "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/tag.css'\nimport { ITag } from '@ispa-tech/element-react'\n\nexport default function Example() {\n  return <ITag color=\"success\">Published</ITag>\n}\n"
+ },
+ "gate_examples":["apps/docs/src/react/tag/basic.tsx"],
+ "contract":{
+  "file":"packages/contracts/components/tag.md",
+  "published":"components/tag.md",
+  "status":"beta",
+  "sections":["Colour","Closing","Expressive"],
+  "summary":"Small label for a category or a state, in a preset or a custom colour, with an optional close button.",
+  "props":{"color":{"type":"string","default":"default"},"closable":{"type":"boolean","default":false},"bordered":{"type":"boolean","default":true}},
+  "events":["close"],
+  "slots":["default","icon"],
+  "keyboard":[{"keys":["Enter","Space"],"action":"close the tag with its close button"}],
+  "aria":{"attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/tag.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-tag.tsx"
+  }
+ ]
 }

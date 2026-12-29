@@ -1,0 +1,37 @@
+{
+ "schema":1,
+ "name":"embed",
+ "adapter":"html",
+ "group":"Data display",
+ "status":"missing",
+ "package":"@ispa-tech/element-html",
+ "import":null,
+ "use":null,
+ "reason":"no sample in packages/html/demo",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/embed.md",
+  "published":"components/embed.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A video, a map or any page in a frame that keeps its box, with a poster and one button first for a video or a map, so nothing of a third party loads before the visitor asks (unless the page sets a remote poster or youtubePoster).",
+  "props":{
+   "src":{"type":"string"},
+   "title":{"type":"string","default":""},
+   "ratio":{"type":"string","default":"16/9","values":["16/9","4/3","1/1","auto"]},
+   "height":{"type":"number","default":360},
+   "facade":{"type":"boolean"},
+   "poster":{"type":"string","default":""},
+   "youtubePoster":{"type":"boolean","default":false}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[{"keys":["Enter","Space"],"action":"on the facade: load the frame and move the focus into it"}],
+  "aria":{"attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

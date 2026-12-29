@@ -1,0 +1,72 @@
+{
+ "schema":1,
+ "name":"plan-compare",
+ "adapter":"blade",
+ "group":"Marketing",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::plan-compare>",
+ "source":{"tag":"x-ispa::plan-compare","file":"packages/blade/resources/views/components/plan-compare.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/plan-compare.blade.php","packages/alpine/src/plan-compare.ts"],
+  "event_model":"dom",
+  "props":["currency","differencesOnly","features","label","locale","plans","seats","values"],
+  "events":["ispa-plan-compare"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "currency":{"default":"'USD'"},
+   "differencesOnly":{"default":"false"},
+   "features":{"default":"[]"},
+   "label":{"default":"''"},
+   "locale":{"default":"''"},
+   "plans":{"default":"[]"},
+   "seats":{"default":"null"},
+   "values":{"default":"[]"}
+  },
+  "events":{
+   "ispa-plan-compare":{"calls":["new CustomEvent('ispa-plan-compare', { detail: { differencesOnly: state.differencesOnly, seats: state.seats }, bubbles: true })"]}
+  },
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/plan-compare/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/plan-compare.md",
+  "published":"components/plan-compare.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"A table that compares plans feature by feature, with a \"differences only\" switch and an optional seat calculator.",
+  "props":{
+   "plans":{"type":"array","default":[]},
+   "features":{"type":"array","default":[]},
+   "values":{"type":"object","default":{}},
+   "differencesOnly":{"type":"boolean","default":false},
+   "seats":{"type":"number","default":null},
+   "currency":{"type":"string","default":"USD"},
+   "locale":{"type":"string","default":""},
+   "label":{"type":"string","default":""}
+  },
+  "events":["update:differencesOnly","update:seats"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Tab"],"action":"reach the scroll region, the switch, the seat field and the plan buttons"},
+   {"keys":["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"],"action":"scroll the focused region"},
+   {"keys":["Space"],"action":"toggle \"Show differences only\""}
+  ],
+  "aria":{"role":"region (the scroll area), table","attributes":["aria-label","scope"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

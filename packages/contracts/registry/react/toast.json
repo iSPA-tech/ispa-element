@@ -1,0 +1,33 @@
+{
+ "schema":1,
+ "name":"toast",
+ "adapter":"react",
+ "group":"Feedback",
+ "status":"missing",
+ "package":"@ispa-tech/element-react",
+ "import":null,
+ "use":null,
+ "reason":"packages/react/src/index.ts exports no IToast",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/toast.md",
+  "published":"components/toast.md",
+  "status":"beta",
+  "sections":["Set up","Raise a message","Behaviour","Accessibility","Reduced motion","Expressive"],
+  "summary":"Host for short messages that stack in a corner and leave by themselves, raised from code with message or useToast.",
+  "props":{},
+  "events":[],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Tab"],"action":"move to a toast's action button, when it has one, and then to its dismiss button"},
+   {"keys":["Escape"],"action":"dismiss the toast that holds the focus"},
+   {"keys":["Enter","Space"],"action":"run the action with the focused action button, or dismiss with the focused dismiss button"}
+  ],
+  "aria":{"role":"status","attributes":["aria-live","aria-atomic","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

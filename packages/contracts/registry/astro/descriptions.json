@@ -1,0 +1,64 @@
+{
+ "schema":1,
+ "name":"descriptions",
+ "adapter":"astro",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "import":"import { IDescriptions } from '@ispa-tech/element-astro'",
+ "use":"<IDescriptions>",
+ "source":{"export":"IDescriptions","file":"packages/astro/src/components/i-descriptions.astro"},
+ "api":{
+  "available":true,
+  "sources":["packages/astro/src/components/i-descriptions.astro"],
+  "event_model":"dom",
+  "props":["bordered","class","column","items","size"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":["default"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "bordered":{"type":"boolean","default":"false"},
+   "class":{"type":"string | undefined | null"},
+   "column":{
+    "type":"number | Partial<Record<'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl', number>>",
+    "default":"3",
+    "doc":"Columns in a row. A number for each screen width needs a browser, so the server draws 3 for it, as React does."
+   },
+   "items":{"type":"IDescriptionsItem[]","default":"[]"},
+   "size":{"type":"string","doc":"`default`, `middle` or `small`."}
+  },
+  "types":{
+   "IDescriptionsItem":"{ /** The slot of this name takes a value with markup, and the slot `<key>-label` a label with markup. */ key?: string; label?: string; value?: string | number; /** How many columns the pair takes. */ span?: number; }"
+  },
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/descriptions.md",
+  "published":"components/descriptions.md",
+  "status":"beta",
+  "sections":["Columns","Markup","Size","Not supported"],
+  "summary":"Read-only list of labels and values, laid out in a grid of columns.",
+  "props":{
+   "column":{"type":"number | object","default":{"xxl":3,"xl":3,"lg":3,"md":3,"sm":2,"xs":1}},
+   "bordered":{"type":"boolean","default":false},
+   "size":{"type":"string","default":"default","values":["default","middle","small"]}
+  },
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"role":"table","item_role":"row","attributes":["scope"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"descriptions-item","source":"packages/contracts/components/descriptions.md"}]
+}

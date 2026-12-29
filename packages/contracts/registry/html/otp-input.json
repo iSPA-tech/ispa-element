@@ -1,0 +1,43 @@
+{
+ "schema":1,
+ "name":"otp-input",
+ "adapter":"html",
+ "group":"Data entry",
+ "status":"missing",
+ "package":"@ispa-tech/element-html",
+ "import":null,
+ "use":null,
+ "reason":"no sample in packages/html/demo",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/otp-input.md",
+  "published":"components/otp-input.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"One field for a verification code, drawn as separate boxes, that accepts typing, pasting and autofill.",
+  "props":{
+   "modelValue":{"type":"string","default":""},
+   "length":{"type":"number","default":6},
+   "kind":{"type":"string","default":"numeric","values":["numeric","alphanumeric"]},
+   "masked":{"type":"boolean","default":false},
+   "disabled":{"type":"boolean","default":false},
+   "invalid":{"type":"boolean","default":false},
+   "autofocus":{"type":"boolean","default":false},
+   "name":{"type":"string","default":""},
+   "label":{"type":"string","default":""}
+  },
+  "events":["update:modelValue","complete"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["0-9","A-Z"],"action":"type the next character"},
+   {"keys":["Backspace"],"action":"remove the last character"},
+   {"keys":["Ctrl+V","Cmd+V"],"action":"paste a whole code; spaces and dashes are dropped"}
+  ],
+  "aria":{"role":"textbox","attributes":["aria-label","aria-invalid"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

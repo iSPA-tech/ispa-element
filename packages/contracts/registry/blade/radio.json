@@ -1,0 +1,48 @@
+{
+ "schema":1,
+ "name":"radio",
+ "adapter":"blade",
+ "group":"Data entry",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::radio>",
+ "source":{"tag":"x-ispa::radio","file":"packages/blade/resources/views/components/radio.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/radio.blade.php"],
+  "event_model":"dom",
+  "props":["checked","disabled","modelValue","name","value"],
+  "events":[],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{"checked":{"default":"false"},"disabled":{"default":"false"},"modelValue":{"default":"null"},"name":{"default":"''"},"value":{"default":"null"}},
+  "slots":{"default":{}},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/radio.md",
+  "published":"components/radio.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"One choice of a radio group, drawn as a dot with a label.",
+  "props":{"value":{"type":"string | number | boolean","default":null},"disabled":{"type":"boolean","default":false},"checked":{"type":"boolean","default":false}},
+  "events":["change"],
+  "slots":["default"],
+  "keyboard":[{"keys":["Space"],"action":"choose the focused radio"}],
+  "aria":{"attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["radio-group","table"]
+}

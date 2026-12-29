@@ -1,0 +1,52 @@
+{
+ "schema":1,
+ "name":"radio",
+ "adapter":"svelte",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "import":"import { IRadio } from '@ispa-tech/element-svelte'",
+ "use":"<IRadio>",
+ "source":{"export":"IRadio","file":"packages/svelte/src/components/i-radio.svelte"},
+ "api":{
+  "available":true,
+  "sources":["packages/svelte/src/components/i-radio.svelte"],
+  "event_model":"callback",
+  "props":["checked","children","class","style"],
+  "events":["onchange"],
+  "slots":["children"],
+  "inherited":["disabled","value"],
+  "bindable":["checked"],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"`class` and `style` go to the label; every other attribute goes to the native radio. The children are the text beside the dot.",
+  "props":{"checked":{"type":"boolean | undefined | null"},"class":{"type":"ClassValue | undefined | null"},"style":{"type":"string | undefined | null"}},
+  "events":{"onchange":{"type":"ChangeEventHandler<HTMLInputElement> | undefined | null"}},
+  "slots":{"children":{"type":"import('svelte').Snippet"}},
+  "models":[{"prop":"checked","bind":"bind:checked"}],
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/radio.md",
+  "published":"components/radio.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"One choice of a radio group, drawn as a dot with a label.",
+  "props":{"value":{"type":"string | number | boolean","default":null},"disabled":{"type":"boolean","default":false},"checked":{"type":"boolean","default":false}},
+  "events":["change"],
+  "slots":["default"],
+  "keyboard":[{"keys":["Space"],"action":"choose the focused radio"}],
+  "aria":{"attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["radio-group","table"]
+}

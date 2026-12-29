@@ -1,0 +1,50 @@
+{
+ "schema":1,
+ "name":"menu-item",
+ "adapter":"blade",
+ "group":"Navigation",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::menu-item>",
+ "source":{"tag":"x-ispa::menu-item","file":"packages/blade/resources/views/components/menu-item.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/menu-item.blade.php"],
+  "event_model":"dom",
+  "props":["danger","disabled","href","key"],
+  "events":[],
+  "slots":["default","icon"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{"danger":{"default":"false"},"disabled":{"default":"false"},"href":{"default":"''"},"key":{"default":"''"}},
+  "slots":{"default":{},"icon":{}},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/menu-item.md",
+  "published":"components/menu-item.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"One entry of a menu.",
+  "props":{"danger":{"type":"boolean","default":false},"disabled":{"type":"boolean","default":false}},
+  "events":["click"],
+  "slots":["default","icon"],
+  "keyboard":[{"keys":["Enter","Space"],"action":"activate the item (the menu handles the other keys)"}],
+  "aria":{"role":"menuitem","attributes":["aria-disabled"]},
+  "adapter_notes":[
+   "Set the item key with `key`. `click` gives `{ key, keyPath, domEvent }`; the item's own listener runs before the menu's. A disabled item gives no click and does not close a dropdown. In Blade an item may take an `href`; an address that runs code (`javascript:`, `vbscript:`, `data:`) is dropped and the item is not a link."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["menu"]
+}

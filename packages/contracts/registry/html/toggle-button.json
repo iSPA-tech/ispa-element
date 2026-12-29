@@ -1,0 +1,52 @@
+{
+ "schema":1,
+ "name":"toggle-button",
+ "adapter":"html",
+ "group":"General",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":null,
+ "use":"class=\"ispa-toggle-button\"",
+ "styles":"@ispa-tech/element-css/toggle-button.css",
+ "source":{"tag":null,"class":"ispa-toggle-button","file":"packages/html/demo/toggle-button.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/toggle-button.html"],
+  "event_model":"dom",
+  "props":[],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
+ },
+ "signatures":{"not_read":[]},
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/html/toggle-button/basic.html"],
+ "contract":{
+  "file":"packages/contracts/components/toggle-button.md",
+  "published":"components/toggle-button.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A button that stays pressed or not, such as a like or a save, with an icon that fills when pressed, an optional count and a loading state for a save in flight.",
+  "props":{
+   "pressed":{"type":"boolean","default":false},
+   "label":{"type":"string","default":""},
+   "icon":{"type":"string","default":"heart","values":["heart","bookmark","star"]},
+   "count":{"type":"number","default":null},
+   "loading":{"type":"boolean","default":false},
+   "size":{"type":"string","default":"sm","values":["xs","sm","base","md","lg"]}
+  },
+  "events":["update:pressed","change"],
+  "slots":[],
+  "keyboard":[{"keys":["Enter","Space"],"action":"toggle"}],
+  "aria":{"attributes":["aria-pressed","aria-busy","aria-disabled"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"button","source":"packages/contracts/components/toggle-button.md"}]
+}

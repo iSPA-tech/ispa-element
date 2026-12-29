@@ -1,130 +1,65 @@
 {
-  "schema": 1,
-  "name": "form-item",
-  "adapter": "html",
-  "status": "unverified",
-  "package": "@ispa-tech/element-html",
-  "import": null,
-  "use": "class=\"ispa-form-item\"",
-  "styles": "@ispa-tech/element-css/form-item.css",
-  "source": {
-    "tag": null,
-    "class": "ispa-form-item",
-    "file": "packages/html/demo/form.html"
+ "schema":1,
+ "name":"form-item",
+ "adapter":"html",
+ "group":"Data entry",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":null,
+ "use":"class=\"ispa-form-item\"",
+ "styles":"@ispa-tech/element-css/form-item.css",
+ "source":{"tag":null,"class":"ispa-form-item","file":"packages/html/demo/form.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/form.html"],
+  "event_model":"dom",
+  "props":[],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
+ },
+ "signatures":{"not_read":[]},
+ "aliases":[],
+ "unsupported_values":{},
+ "example":{
+  "file":"packages/html/test/examples/form-item.html",
+  "code":"<div class=\"ispa-form-item ispa-form-item--vertical ispa-form-item--default\">\n  <label class=\"ispa-form-item__label ispa-form-item__label--vertical\" for=\"name\">Name</label>\n  <div class=\"ispa-form-item__body\">\n    <div class=\"ispa-form-item__control\">\n      <div class=\"ispa-form-item__field\">\n        <input type=\"text\" class=\"ispa-input__input\" id=\"name\" name=\"name\" aria-describedby=\"name-help\">\n      </div>\n    </div>\n    <div class=\"ispa-form-item__help ispa-form-item__help--default\" id=\"name-help\">As on the card</div>\n  </div>\n</div>\n"
+ },
+ "gate_examples":["apps/docs/src/html/form-item/basic.html","apps/docs/src/html/form-item/check.html"],
+ "contract":{
+  "file":"packages/contracts/components/form-item.md",
+  "published":"components/form-item.md",
+  "status":"beta",
+  "sections":["Name and message of the control","Validation","Options","Layout"],
+  "summary":"One field of an i-form - the label, the control, its validation message and an extra line.",
+  "props":{
+   "name":{"type":"string | number | array"},
+   "label":{"type":"string"},
+   "rules":{"type":"object | array"},
+   "required":{"type":"boolean"},
+   "help":{"type":"string"},
+   "extra":{"type":"string"},
+   "validateStatus":{"type":"string","values":["error","warning","success","validating"]},
+   "labelCol":{"type":"object"},
+   "wrapperCol":{"type":"object"},
+   "colon":{"type":"boolean"},
+   "labelSpacing":{"type":"string","values":["default","tight","none"]},
+   "htmlFor":{"type":"string"},
+   "noStyle":{"type":"boolean","default":false},
+   "validateFirst":{"type":"boolean","default":false},
+   "validateTrigger":{"type":"string | array"}
   },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/html/demo/form.html"
-    ],
-    "event_model": "dom",
-    "props": [],
-    "events": [],
-    "slots": [],
-    "inherited": [],
-    "bindable": [],
-    "missing": {
-      "props": [],
-      "events": [],
-      "slots": []
-    },
-    "unverified": true,
-    "notes": [
-      "styled markup without an element of its own: no prop API to read, contract names are not matched"
-    ]
-  },
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/html/test/examples/form-item.html",
-    "code": "<div class=\"ispa-form-item ispa-form-item--vertical ispa-form-item--default\">\n  <label class=\"ispa-form-item__label ispa-form-item__label--vertical\" for=\"name\">Name</label>\n  <div class=\"ispa-form-item__body\">\n    <div class=\"ispa-form-item__control\">\n      <div class=\"ispa-form-item__field\">\n        <input type=\"text\" class=\"ispa-input__input\" id=\"name\" name=\"name\" aria-describedby=\"name-help\">\n      </div>\n    </div>\n    <div class=\"ispa-form-item__help ispa-form-item__help--default\" id=\"name-help\">As on the card</div>\n  </div>\n</div>\n"
-  },
-  "contract": {
-    "file": "packages/contracts/components/form-item.md",
-    "summary": "One field of an i-form - the label, the control, its validation message and an extra line.",
-    "props": {
-      "name": {
-        "type": "string | number | array"
-      },
-      "label": {
-        "type": "string"
-      },
-      "rules": {
-        "type": "object | array"
-      },
-      "required": {
-        "type": "boolean"
-      },
-      "help": {
-        "type": "string"
-      },
-      "extra": {
-        "type": "string"
-      },
-      "validateStatus": {
-        "type": "string",
-        "values": [
-          "error",
-          "warning",
-          "success",
-          "validating"
-        ]
-      },
-      "labelCol": {
-        "type": "object"
-      },
-      "wrapperCol": {
-        "type": "object"
-      },
-      "colon": {
-        "type": "boolean"
-      },
-      "labelSpacing": {
-        "type": "string",
-        "values": [
-          "default",
-          "tight",
-          "none"
-        ]
-      },
-      "htmlFor": {
-        "type": "string"
-      },
-      "noStyle": {
-        "type": "boolean",
-        "default": false
-      },
-      "validateFirst": {
-        "type": "boolean",
-        "default": false
-      },
-      "validateTrigger": {
-        "type": "string | array"
-      }
-    },
-    "events": [],
-    "slots": [
-      "default",
-      "label",
-      "help",
-      "extra"
-    ],
-    "keyboard": [
-      {
-        "keys": [
-          "Click"
-        ],
-        "action": "clicking the label focuses the control"
-      }
-    ],
-    "adapter_notes": []
-  },
-  "deprecated": [],
-  "dependencies": [
-    {
-      "adapter": null,
-      "needs": "form",
-      "source": "packages/contracts/components/form-item.md"
-    }
-  ]
+  "events":[],
+  "slots":["default","label","help","extra"],
+  "keyboard":[{"keys":["Click"],"action":"clicking the label focuses the control"}],
+  "aria":{"role":"group","attributes":["for","aria-live","aria-invalid","aria-required","aria-labelledby","aria-describedby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"form","source":"packages/contracts/components/form-item.md"}],
+ "used_by":["form"]
 }

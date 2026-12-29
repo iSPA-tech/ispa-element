@@ -1,0 +1,56 @@
+{
+ "schema":1,
+ "name":"action-bar",
+ "adapter":"blade",
+ "group":"Layout",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::action-bar>",
+ "source":{"tag":"x-ispa::action-bar","file":"packages/blade/resources/views/components/action-bar.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/action-bar.blade.php","packages/alpine/src/action-bar.ts"],
+  "event_model":"dom",
+  "props":["count","message","modelValue","open","variant"],
+  "events":["ispa-action-bar"],
+  "slots":["actions","default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{"count":{"default":"0"},"message":{"default":"''"},"modelValue":{"default":"false"},"open":{"default":"false"},"variant":{"default":"'unsaved'"}},
+  "slots":{"actions":{},"default":{}},
+  "not_read":["events.ispa-action-bar","exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/action-bar/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/action-bar.md",
+  "published":"components/action-bar.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A bar pinned to the bottom of the window that offers the next step for unsaved changes or for the rows that are selected.",
+  "props":{
+   "modelValue":{"type":"boolean","default":false},
+   "variant":{"type":"string","default":"unsaved","values":["unsaved","bulk"]},
+   "count":{"type":"number","default":0},
+   "message":{"type":"string","default":""}
+  },
+  "events":[],
+  "slots":["default","actions"],
+  "keyboard":[{"keys":["Tab"],"action":"move through the buttons the page put in the bar"},{"keys":["Enter","Space"],"action":"press the focused button"}],
+  "aria":{"role":"status","attributes":["aria-live","inert"]},
+  "adapter_notes":[
+   "`modelValue` (Vue `v-model`, Blade `open`) is whether the bar is shown. Closed, it is `hidden` and `inert`, so it cannot be reached with the keyboard. The bar never changes `modelValue` itself and sends no event: the page's own buttons close it.",
+   "In Blade, send `ispa-action-bar` with `{ open, count }` (for example `$dispatch('ispa-action-bar', { open: true })`) to open, close or update it. A `count` rewrites the default `bulk` text only, never a `message` or the slot."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

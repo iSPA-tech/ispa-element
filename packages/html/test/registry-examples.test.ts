@@ -34,6 +34,13 @@ const shows: Record<string, () => void> = {
   },
   pagination: () => expect(document.querySelector('[aria-current="page"]')!.textContent).toBe('2'),
   tag: () => expect(document.querySelector('.ispa-tag')!.textContent).toBe('Published'),
+  checkbox: () => expect(document.querySelector<HTMLInputElement>('input[type="checkbox"]')!.checked).toBe(true),
+  switch: () => expect(document.querySelector('[role="switch"]')!.closest('.ispa-switch')!.textContent).toContain('Two-step sign-in'),
+  textarea: () => expect(document.querySelector('textarea')!.value).toBe('Call first'),
+  'date-picker': () => expect(document.querySelector<HTMLInputElement>('input[aria-label="Due date"]')!.value).toBe('2026-12-14'),
+  tabs: () => expect(document.querySelector('[role="tab"][aria-selected="true"]')!.textContent).toBe('Overview'),
+  breadcrumb: () => expect(document.querySelector('[aria-current="page"]')!.textContent!.trim()).toBe('Desk lamp'),
+  card: () => expect(document.querySelector('a[href="#edit"]')!.textContent).toBe('Edit'),
 }
 
 afterEach(() => {

@@ -1,0 +1,59 @@
+{
+ "schema":1,
+ "name":"badge",
+ "adapter":"astro",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "import":"import { IBadge } from '@ispa-tech/element-astro'",
+ "use":"<IBadge>",
+ "source":{"export":"IBadge","file":"packages/astro/src/components/i-badge.astro"},
+ "api":{
+  "available":true,
+  "sources":["packages/astro/src/components/i-badge.astro"],
+  "event_model":"dom",
+  "props":["class","dismissible","dot","size","variant"],
+  "events":[],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "class":{"type":"string | undefined | null"},
+   "dismissible":{"type":"boolean","default":"false","doc":"End with a remove button. It sends `ispa:dismiss`, which the page can prevent, and takes the badge away."},
+   "dot":{"type":"boolean","default":"false"},
+   "size":{"type":"string","doc":"`sm`, `md` or `lg`."},
+   "variant":{"type":"string","doc":"`default`, `secondary`, `primary`, `success`, `warning`, `danger` or `info`."}
+  },
+  "slots":{"default":{}},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/badge.md",
+  "published":"components/badge.md",
+  "status":"beta",
+  "sections":["Variants","Remove button","Sizes","Replacing 0.x"],
+  "summary":"Small pill label in a status colour, with an optional leading dot and an optional remove button.",
+  "props":{
+   "variant":{"type":"string","default":null,"values":["default","primary","secondary","success","warning","danger","info","none"],"deprecated_alias":"type"},
+   "size":{"type":"string","default":"md","values":["sm","md","lg"]},
+   "dot":{"type":"boolean","default":false},
+   "dismissible":{"type":"boolean","default":false,"deprecated_alias":"dismiss"}
+  },
+  "events":["click","dismiss"],
+  "slots":["default"],
+  "keyboard":[{"keys":["Tab"],"action":"move to the remove button"},{"keys":["Enter","Space"],"action":"remove"}],
+  "aria":{"attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[{"prop":"type","replacement":"variant"},{"prop":"dismiss","replacement":"dismissible"}],
+ "dependencies":[]
+}

@@ -1,0 +1,30 @@
+{
+ "schema":1,
+ "name":"list-item",
+ "adapter":"react",
+ "group":"Data display",
+ "status":"missing",
+ "package":"@ispa-tech/element-react",
+ "import":null,
+ "use":null,
+ "reason":"packages/react/src/index.ts exports no IListItem",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/list-item.md",
+  "published":"components/list-item.md",
+  "status":"beta",
+  "sections":["Flutter","Expressive"],
+  "summary":"One record of a list, with its content, and an optional block of actions or extra content at the end.",
+  "props":{},
+  "events":[],
+  "slots":["default","actions","extra"],
+  "keyboard":[],
+  "aria":{"role":"listitem","attributes":[]},
+  "adapter_notes":["React Native has no list of its own yet."]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["list"]
+}

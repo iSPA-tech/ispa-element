@@ -1,0 +1,54 @@
+{
+ "schema":1,
+ "name":"breadcrumb",
+ "adapter":"html",
+ "group":"Navigation",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":null,
+ "use":"class=\"ispa-breadcrumb\"",
+ "styles":"@ispa-tech/element-css/breadcrumb.css",
+ "source":{"tag":null,"class":"ispa-breadcrumb","file":"packages/html/demo/breadcrumb.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/breadcrumb.html"],
+  "event_model":"dom",
+  "props":[],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
+ },
+ "signatures":{"not_read":[]},
+ "aliases":[],
+ "unsupported_values":{},
+ "example":{
+  "file":"packages/html/test/examples/breadcrumb.html",
+  "code":"<nav aria-label=\"Breadcrumb\" class=\"ispa-breadcrumb\">\n  <ol class=\"ispa-breadcrumb__list\">\n    <li class=\"ispa-breadcrumb__item\">\n      <a class=\"ispa-breadcrumb__link\" title=\"Home\" href=\"/\">Home</a>\n      <span class=\"ispa-breadcrumb__separator\" aria-hidden=\"true\">\n        <svg class=\"ispa-breadcrumb__chevron\" viewBox=\"0 0 20 20\" fill=\"currentColor\"><path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z\"/></svg>\n      </span>\n    </li>\n    <li class=\"ispa-breadcrumb__item\">\n      <a class=\"ispa-breadcrumb__link\" title=\"Products\" href=\"/products\">Products</a>\n      <span class=\"ispa-breadcrumb__separator\" aria-hidden=\"true\">\n        <svg class=\"ispa-breadcrumb__chevron\" viewBox=\"0 0 20 20\" fill=\"currentColor\"><path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z\"/></svg>\n      </span>\n    </li>\n    <li class=\"ispa-breadcrumb__item\">\n      <span class=\"ispa-breadcrumb__current\" aria-current=\"page\" title=\"Desk lamp\">Desk lamp</span>\n    </li>\n  </ol>\n</nav>\n"
+ },
+ "gate_examples":["apps/docs/src/html/breadcrumb/basic.html"],
+ "contract":{
+  "file":"packages/contracts/components/breadcrumb.md",
+  "published":"components/breadcrumb.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"Trail of links from the home page to the current page, with the optional BreadcrumbList structured data for search engines.",
+  "props":{
+   "items":{"type":"array","default":[]},
+   "separator":{"type":"string","default":"chevron","values":["chevron","slash"]},
+   "jsonLd":{"type":"boolean","default":false},
+   "baseUrl":{"type":"string","default":""},
+   "label":{"type":"string","default":""}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[{"keys":["Tab"],"action":"move through the links in order"}],
+  "aria":{"role":"navigation","attributes":["aria-label","aria-current"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

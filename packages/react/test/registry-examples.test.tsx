@@ -21,6 +21,13 @@ const shows: Record<string, () => void> = {
   modal: () => expect(document.querySelector('dialog')!.textContent).toContain('Rename the tag'),
   pagination: () => expect(document.querySelector('[aria-current="page"]')!.textContent!.trim()).toBe('2'),
   tag: () => expect(document.body.textContent).toContain('Published'),
+  checkbox: () => expect(document.querySelector<HTMLInputElement>('input[type="checkbox"]')!.checked).toBe(true),
+  switch: () => expect(document.querySelector('[role="switch"]')!.closest('.ispa-switch')!.textContent).toContain('Two-step sign-in'),
+  textarea: () => expect(document.querySelector('textarea')!.value).toBe('Call first'),
+  'date-picker': () => expect(document.querySelector<HTMLInputElement>('input[aria-label="Due date"]')!.value).toBe('14/12/2026'),
+  tabs: () => expect(document.querySelector('[role="tab"][aria-selected="true"]')!.textContent).toBe('Details'),
+  breadcrumb: () => expect(document.querySelector('[aria-current="page"]')!.textContent!.trim()).toBe('Desk lamp'),
+  card: () => expect(document.querySelector('a[href="#edit"]')!.textContent).toBe('Edit'),
 }
 
 afterEach(() => {
@@ -29,7 +36,7 @@ afterEach(() => {
 })
 
 describe('the examples of the registry', () => {
-  it('are one for every component the React package has', () => {
+  it('are each run here', () => {
     expect(Object.keys(examples).map((file) => file.slice('./examples/'.length, -'.tsx'.length)).sort()).toEqual(Object.keys(shows).sort())
   })
 

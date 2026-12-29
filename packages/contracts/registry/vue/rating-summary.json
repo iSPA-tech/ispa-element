@@ -1,0 +1,74 @@
+{
+ "schema":1,
+ "name":"rating-summary",
+ "adapter":"vue",
+ "group":"Marketing",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "import":"import { IRatingSummary } from '@ispa-tech/element-vue'",
+ "use":"<IRatingSummary>",
+ "source":{"export":"IRatingSummary","file":"packages/vue/src/components/i-rating-summary.vue"},
+ "api":{
+  "available":true,
+  "sources":["packages/vue/src/components/i-rating-summary.vue"],
+  "event_model":"emit",
+  "props":["average","count","distribution","filterable","itemReviewed","jsonLd","locale","max","modelValue"],
+  "events":["update:modelValue"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "average":{"type":"number","default":"0","doc":"The average score."},
+   "count":{"type":"number","default":"0","doc":"The number of reviews."},
+   "distribution":{"type":"Record<string | number, number>","default":"{}","doc":"Review counts by star: `{ 5: 120, 4: 40, 3: 9, 2: 2, 1: 1 }`. A missing level counts as 0."},
+   "filterable":{"type":"boolean","default":"false","doc":"Turn the rows into buttons that pick a star level."},
+   "itemReviewed":{"type":"{ name?: string; type?: string; } | null","default":"null"},
+   "jsonLd":{"type":"boolean","default":"false","doc":"Write `AggregateRating` structured data (needs `itemReviewed` and a count above 0)."},
+   "locale":{"type":"string","default":"''","doc":"BCP 47 locale for the numbers; empty takes the app locale."},
+   "max":{"type":"number","default":"5","doc":"The best score; sets the number of stars."},
+   "modelValue":{"type":"number","default":"null","doc":"The star level picked as a filter, or `null`. Works with `v-model`."}
+  },
+  "events":{"update:modelValue":{"type":"(star: number | null) => void"}},
+  "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
+  "uses":{"components":["rate"],"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IRatingSummary","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/examples/rating-summary/basic.vue"],
+ "contract":{
+  "file":"packages/contracts/components/rating-summary.md",
+  "published":"components/rating-summary.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"The average score, the number of reviews and a bar for each star level, optionally acting as a filter.",
+  "props":{
+   "average":{"type":"number","default":0},
+   "count":{"type":"number","default":0},
+   "distribution":{"type":"object","default":{}},
+   "max":{"type":"number","default":5},
+   "filterable":{"type":"boolean","default":false},
+   "modelValue":{"type":"number","default":null},
+   "jsonLd":{"type":"boolean","default":false},
+   "itemReviewed":{"type":"object","default":null},
+   "locale":{"type":"string","default":""}
+  },
+  "events":["update:modelValue"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Tab"],"action":"move between the star rows when they are filters"},
+   {"keys":["Enter","Space"],"action":"filter by this star level, or clear it when it is already the filter"}
+  ],
+  "aria":{"role":"img (the stars), button (a row, only when filterable)","attributes":["aria-label","aria-pressed"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"rate","source":"packages/contracts/components/rating-summary.md"}]
+}

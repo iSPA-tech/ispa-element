@@ -1,0 +1,50 @@
+{
+ "schema":1,
+ "name":"badge",
+ "adapter":"html",
+ "group":"Data display",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":null,
+ "use":"class=\"ispa-badge\"",
+ "styles":"@ispa-tech/element-css/badge.css",
+ "source":{"tag":null,"class":"ispa-badge","file":"packages/html/demo/badge.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/badge.html"],
+  "event_model":"dom",
+  "props":[],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
+ },
+ "signatures":{"not_read":[]},
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/html/badge/basic.html"],
+ "contract":{
+  "file":"packages/contracts/components/badge.md",
+  "published":"components/badge.md",
+  "status":"beta",
+  "sections":["Variants","Remove button","Sizes","Replacing 0.x"],
+  "summary":"Small pill label in a status colour, with an optional leading dot and an optional remove button.",
+  "props":{
+   "variant":{"type":"string","default":null,"values":["default","primary","secondary","success","warning","danger","info","none"],"deprecated_alias":"type"},
+   "size":{"type":"string","default":"md","values":["sm","md","lg"]},
+   "dot":{"type":"boolean","default":false},
+   "dismissible":{"type":"boolean","default":false,"deprecated_alias":"dismiss"}
+  },
+  "events":["click","dismiss"],
+  "slots":["default"],
+  "keyboard":[{"keys":["Tab"],"action":"move to the remove button"},{"keys":["Enter","Space"],"action":"remove"}],
+  "aria":{"attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[{"prop":"type","replacement":"variant"},{"prop":"dismiss","replacement":"dismissible"}],
+ "dependencies":[]
+}

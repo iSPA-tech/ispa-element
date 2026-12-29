@@ -1,0 +1,58 @@
+{
+ "schema":1,
+ "name":"tooltip",
+ "adapter":"html",
+ "group":"Data display",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":"import '@ispa-tech/element-html'",
+ "use":"<ispa-tooltip>",
+ "styles":"@ispa-tech/element-css/tooltip.css",
+ "source":{"tag":"ispa-tooltip","class":null,"file":"packages/html/demo/tooltip.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/tooltip.html","packages/html/src/tooltip.ts"],
+  "event_model":"dom",
+  "props":["delay","placement","text"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["props are the attributes <ispa-tooltip> reads itself; contract names are not matched against the markup"]
+ },
+ "signatures":{
+  "doc":"`<ispa-tooltip text=\"…\">` around its trigger: a short hint on hover and on keyboard focus. For a hint with markup, leave `text` out and put `<div class=\"ispa-tooltip\" role=\"tooltip\" popover=\"manual\">` after the trigger. `placement` is `top` by default, `delay` is the time the pointer rests on the trigger first, in milliseconds (100).",
+  "exposed":{"hide":"() => void","show":"() => void"},
+  "not_read":["props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/html/tooltip/basic.html","apps/docs/src/html/tooltip/open.html"],
+ "contract":{
+  "file":"packages/contracts/components/tooltip.md",
+  "published":"components/tooltip.md",
+  "status":"beta",
+  "sections":["Behavior","Disabled trigger","Accessibility","Expressive"],
+  "summary":"Short hint that appears beside an element on hover and on keyboard focus.",
+  "props":{
+   "title":{"type":"string","default":""},
+   "placement":{
+    "type":"string",
+    "default":"top",
+    "values":["top","topLeft","topRight","bottom","bottomLeft","bottomRight","left","leftTop","leftBottom","right","rightTop","rightBottom"]
+   },
+   "open":{"type":"boolean"},
+   "mouseEnterDelay":{"type":"number","default":0.1}
+  },
+  "events":["update:open","openChange"],
+  "slots":["default","title"],
+  "keyboard":[{"keys":["Tab"],"action":"focus the trigger, which opens the tooltip"},{"keys":["Escape"],"action":"close the tooltip"}],
+  "aria":{"role":"tooltip","attributes":["aria-describedby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

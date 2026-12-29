@@ -1,157 +1,111 @@
 {
-  "schema": 1,
-  "name": "pagination",
-  "adapter": "react",
-  "status": "available",
-  "package": "@ispa-tech/element-react",
-  "import": "import { IPagination } from '@ispa-tech/element-react'",
-  "use": "<IPagination>",
-  "source": {
-    "export": "IPagination",
-    "file": "packages/react/src/components/i-pagination.tsx"
+ "schema":1,
+ "name":"pagination",
+ "adapter":"react",
+ "group":"Navigation",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "import":"import { IPagination } from '@ispa-tech/element-react'",
+ "use":"<IPagination>",
+ "source":{"export":"IPagination","file":"packages/react/src/components/i-pagination.tsx"},
+ "api":{
+  "available":true,
+  "sources":["packages/react/src/components/i-pagination.tsx"],
+  "event_model":"callback",
+  "props":[
+   "className",
+   "current",
+   "defaultCurrent",
+   "defaultPageSize",
+   "disabled",
+   "getHref",
+   "pageSize",
+   "pageSizeOptions",
+   "showLessItems",
+   "showSizeChanger",
+   "showTotal",
+   "simple",
+   "size",
+   "total"
+  ],
+  "events":["onChange"],
+  "slots":["showTotal"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue"],"events":["update:modelValue","update:pageSize","showSizeChange"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "className":{"type":"string"},
+   "current":{"type":"number","doc":"The page, from 1. Left out, the component keeps it."},
+   "defaultCurrent":{"type":"number","default":"1"},
+   "defaultPageSize":{"type":"number","default":"10"},
+   "disabled":{"type":"boolean","default":"false"},
+   "getHref":{"type":"(page: number) => string","doc":"Pages are then links to these addresses."},
+   "pageSize":{"type":"number","doc":"Items on a page. Left out, the component keeps it."},
+   "pageSizeOptions":{"type":"number[]","default":"[10, 20, 50, 100]"},
+   "showLessItems":{"type":"boolean","default":"false","doc":"One page less on each side of the current page, and jumps of three pages."},
+   "showSizeChanger":{"type":"boolean","doc":"Left out, the page size list shows when there are more than 50 items."},
+   "simple":{"type":"boolean","doc":"Previous, a page field and next, nothing else."},
+   "size":{"type":"'base' | 'xs'","default":"'base'","doc":"`base` or `xs`."},
+   "total":{"type":"number","default":"0"}
   },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/react/src/components/i-pagination.tsx"
-    ],
-    "event_model": "callback",
-    "props": [
-      "className",
-      "current",
-      "defaultCurrent",
-      "defaultPageSize",
-      "disabled",
-      "getHref",
-      "pageSize",
-      "pageSizeOptions",
-      "showLessItems",
-      "showSizeChanger",
-      "showTotal",
-      "simple",
-      "size",
-      "total"
-    ],
-    "events": [
-      "onChange"
-    ],
-    "slots": [
-      "showTotal"
-    ],
-    "inherited": [],
-    "bindable": [],
-    "missing": {
-      "props": [
-        "modelValue"
-      ],
-      "events": [
-        "update:modelValue",
-        "update:pageSize",
-        "showSizeChange"
-      ],
-      "slots": []
-    },
-    "unverified": false,
-    "notes": []
+  "events":{"onChange":{"type":"(page: number, pageSize: number) => void"}},
+  "slots":{
+   "showTotal":{
+    "type":"(total: number, range: [ number, number ]) => ReactNode",
+    "doc":"The text before the pages, from the total and the first and last item number of the page."
+   }
   },
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/react/test/examples/pagination.tsx",
-    "code": "import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/pagination.css'\nimport { IPagination } from '@ispa-tech/element-react'\nimport { useState } from 'react'\n\nexport default function Example() {\n  const [page, setPage] = useState(2)\n  return <IPagination current={page} total={50} pageSize={10} onChange={(next) => setPage(next)} />\n}\n"
+  "models":[{"prop":"current","uncontrolled":"defaultCurrent"},{"prop":"pageSize","uncontrolled":"defaultPageSize"}],
+  "uses":{"components":["select"],"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":{
+  "file":"packages/react/test/examples/pagination.tsx",
+  "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/pagination.css'\nimport { IPagination } from '@ispa-tech/element-react'\nimport { useState } from 'react'\n\nexport default function Example() {\n  const [page, setPage] = useState(2)\n  return <IPagination current={page} total={50} pageSize={10} onChange={(next) => setPage(next)} />\n}\n"
+ },
+ "gate_examples":["apps/docs/src/react/pagination/basic.tsx"],
+ "contract":{
+  "file":"packages/contracts/components/pagination.md",
+  "published":"components/pagination.md",
+  "status":"beta",
+  "sections":["Page list","Behavior","Expressive"],
+  "summary":"Page numbers with previous and next buttons, an optional page size select and an optional total text.",
+  "props":{
+   "modelValue":{"type":"number"},
+   "pageSize":{"type":"number","default":10},
+   "total":{"type":"number","default":0},
+   "size":{"type":"string","default":"base","values":["base","xs"]},
+   "showSizeChanger":{"type":"boolean"},
+   "pageSizeOptions":{"type":"array","default":["10","20","50","100"]},
+   "showLessItems":{"type":"boolean","default":false},
+   "simple":{"type":"boolean","default":false},
+   "showTotal":{"type":"function"},
+   "disabled":{"type":"boolean","default":false}
   },
-  "contract": {
-    "file": "packages/contracts/components/pagination.md",
-    "summary": "Page numbers with previous and next buttons, an optional page size select and an optional total text.",
-    "props": {
-      "modelValue": {
-        "type": "number"
-      },
-      "pageSize": {
-        "type": "number",
-        "default": 10
-      },
-      "total": {
-        "type": "number",
-        "default": 0
-      },
-      "size": {
-        "type": "string",
-        "default": "base",
-        "values": [
-          "base",
-          "xs"
-        ]
-      },
-      "showSizeChanger": {
-        "type": "boolean"
-      },
-      "pageSizeOptions": {
-        "type": "array",
-        "default": [
-          "10",
-          "20",
-          "50",
-          "100"
-        ]
-      },
-      "showLessItems": {
-        "type": "boolean",
-        "default": false
-      },
-      "simple": {
-        "type": "boolean",
-        "default": false
-      },
-      "showTotal": {
-        "type": "function"
-      },
-      "disabled": {
-        "type": "boolean",
-        "default": false
-      }
-    },
-    "events": [
-      "update:modelValue",
-      "update:pageSize",
-      "change",
-      "showSizeChange"
-    ],
-    "slots": [],
-    "keyboard": [
-      {
-        "keys": [
-          "Tab"
-        ],
-        "action": "move between the page buttons"
-      },
-      {
-        "keys": [
-          "Enter",
-          "Space"
-        ],
-        "action": "go to the focused page, or jump five (three with showLessItems) pages"
-      },
-      {
-        "keys": [
-          "Enter"
-        ],
-        "action": "in simple mode, go to the typed page"
-      }
-    ],
-    "adapter_notes": []
-  },
-  "deprecated": [],
-  "dependencies": [
-    {
-      "adapter": null,
-      "needs": "select, select-option",
-      "source": "packages/contracts/components/pagination.md"
-    },
-    {
-      "adapter": "react",
-      "needs": "from @ispa-tech/element-css: pagination.css, select.css for the page sizes, input.css for `simple`, and once per page tokens.css",
-      "source": "packages/react/src/components/i-pagination.tsx"
-    }
-  ]
+  "events":["update:modelValue","update:pageSize","change","showSizeChange"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Tab"],"action":"move between the page buttons"},
+   {"keys":["Enter","Space"],"action":"go to the focused page, or jump five (three with showLessItems) pages"},
+   {"keys":["Enter"],"action":"in simple mode, go to the typed page"}
+  ],
+  "aria":{"role":"navigation","attributes":["aria-current","aria-label","aria-disabled"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {"adapter":null,"needs":"select, select-option","source":"packages/contracts/components/pagination.md"},
+  {
+   "adapter":"react",
+   "needs":"from @ispa-tech/element-css: pagination.css, select.css for the page sizes, input.css for `simple`, and once per page tokens.css",
+   "source":"packages/react/src/components/i-pagination.tsx"
+  }
+ ],
+ "used_by":["table"]
 }

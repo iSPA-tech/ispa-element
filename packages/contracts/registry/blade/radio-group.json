@@ -1,0 +1,72 @@
+{
+ "schema":1,
+ "name":"radio-group",
+ "adapter":"blade",
+ "group":"Data entry",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::radio-group>",
+ "source":{"tag":"x-ispa::radio-group","file":"packages/blade/resources/views/components/radio-group.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/radio-group.blade.php"],
+  "event_model":"dom",
+  "props":["buttonStyle","cols","disabled","modelValue","name","options","optionType","size"],
+  "events":[],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "buttonStyle":{"default":"'outline'"},
+   "cols":{"default":"1"},
+   "disabled":{"default":"false"},
+   "modelValue":{"default":"null"},
+   "name":{"default":"''"},
+   "options":{"default":"[]"},
+   "optionType":{"default":"'default'"},
+   "size":{"default":"'base'"}
+  },
+  "slots":{"default":{}},
+  "uses":{"components":["radio","radio-button"]},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/radio-group/basic.blade.php","apps/docs/src/blade/radio-group/card.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/radio-group.md",
+  "published":"components/radio-group.md",
+  "status":"beta",
+  "sections":["Keyboard"],
+  "summary":"Set of radios or joined button segments that holds the one chosen value.",
+  "props":{
+   "modelValue":{"type":"string | number | boolean","default":null},
+   "options":{"type":"array","default":[]},
+   "disabled":{"type":"boolean","default":false},
+   "name":{"type":"string","default":""},
+   "optionType":{"type":"string","default":"default","values":["default","button","card"]},
+   "buttonStyle":{"type":"string","default":"outline","values":["outline","solid"]},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "cols":{"type":"number","default":1}
+  },
+  "events":["update:modelValue","change"],
+  "slots":["default"],
+  "keyboard":[
+   {"keys":["ArrowDown","ArrowRight"],"action":"go to the next enabled radio and choose it","wraps":true},
+   {"keys":["ArrowUp","ArrowLeft"],"action":"go to the previous enabled radio and choose it","wraps":true},
+   {"keys":["Tab"],"action":"enter and leave the group: it is one tab stop"},
+   {"keys":["Space"],"action":"choose the focused radio"}
+  ],
+  "aria":{"role":"radiogroup","item_role":"radio","attributes":["aria-label","aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"radio, radio-button","source":"packages/contracts/components/radio-group.md"}]
+}

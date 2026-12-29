@@ -1,0 +1,57 @@
+{
+ "schema":1,
+ "name":"language-switch",
+ "adapter":"blade",
+ "group":"Navigation",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::language-switch>",
+ "source":{"tag":"x-ispa::language-switch","file":"packages/blade/resources/views/components/language-switch.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/language-switch.blade.php","packages/alpine/src/menu.ts"],
+  "event_model":"dom",
+  "props":["items","label","look"],
+  "events":["menu-click","menu-select"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{"items":{"default":"[]"},"label":{"default":"''"},"look":{"default":"'list'"}},
+  "events":{
+   "menu-click":{"calls":["this.$dispatch('menu-click', detail)"]},
+   "menu-select":{"calls":["this.$dispatch('menu-select', { ...detail, selectedKeys: [key] })"]}
+  },
+  "uses":{"components":["dropdown"]},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/language-switch/basic.blade.php","apps/docs/src/blade/language-switch/menu.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/language-switch.md",
+  "published":"components/language-switch.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"The languages of a site as links, each in its own name, in a row or behind one button.",
+  "props":{"items":{"type":"array","default":[]},"look":{"type":"string","default":"list","values":["list","menu"]},"label":{"type":"string","default":""}},
+  "events":[],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Enter","Space","ArrowDown"],"action":"menu look, on the button: open the panel and move the focus to the first item"},
+   {"keys":["ArrowDown","ArrowUp"],"action":"menu look, in the panel: move to the next or previous item","wraps":true},
+   {"keys":["Home","End"],"action":"menu look, in the panel: move to the first or last item"},
+   {"keys":["Escape"],"action":"menu look: close the panel and return the focus to the button"}
+  ],
+  "aria":{"role":"navigation","attributes":["aria-label","aria-current","aria-haspopup","aria-expanded"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"dropdown","source":"packages/contracts/components/language-switch.md"}]
+}

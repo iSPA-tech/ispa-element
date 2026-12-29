@@ -1,0 +1,64 @@
+{
+ "schema":1,
+ "name":"menu",
+ "adapter":"blade",
+ "group":"Navigation",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::menu>",
+ "source":{"tag":"x-ispa::menu","file":"packages/blade/resources/views/components/menu.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/menu.blade.php","packages/alpine/src/menu.ts"],
+  "event_model":"dom",
+  "props":["mode","selectable","selectedKeys"],
+  "events":["menu-click","menu-select"],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{"mode":{"default":"'vertical'"},"selectable":{"default":"true"},"selectedKeys":{"default":"[]"}},
+  "events":{
+   "menu-click":{"calls":["this.$dispatch('menu-click', detail)"]},
+   "menu-select":{"calls":["this.$dispatch('menu-select', { ...detail, selectedKeys: [key] })"]}
+  },
+  "slots":{"default":{}},
+  "models":[{"bind":"x-model"}],
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/menu/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/menu.md",
+  "published":"components/menu.md",
+  "status":"beta",
+  "sections":["Behavior","Expressive"],
+  "summary":"List of actions or choices, with the keyboard behavior of a menu. Inside a dropdown it gets the dropdown look.",
+  "props":{
+   "selectedKeys":{"type":"array","default":[]},
+   "selectable":{"type":"boolean","default":true},
+   "mode":{"type":"string","default":"vertical","values":["vertical","inline"]}
+  },
+  "events":["click","select","update:selectedKeys"],
+  "slots":["default"],
+  "keyboard":[
+   {"keys":["ArrowDown","ArrowUp"],"action":"move to the next or previous enabled item","wraps":true},
+   {"keys":["Home","End"],"action":"move to the first or last enabled item"},
+   {"keys":["Enter","Space"],"action":"activate the focused item"},
+   {"keys":["a letter"],"action":"jump to the item whose text starts with the typed letters"}
+  ],
+  "aria":{"role":"menu","item_role":"menuitem","attributes":["aria-orientation","aria-disabled"]},
+  "adapter_notes":[
+   "Put `i-menu-item` and `i-menu-divider` elements in the slot. The menu reads them in order, so `v-for` and `v-if` work. The item key is the Vue `key` of the element (`key` in Blade). An item without one gets `item_<position>`, counted from 0 over the items and dividers; Vue itself gives an element with `v-if` a key."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"menu-item, menu-divider","source":"packages/contracts/components/menu.md"}]
+}

@@ -1,0 +1,45 @@
+{
+ "schema":1,
+ "name":"calendar",
+ "adapter":"html",
+ "group":"Data display",
+ "status":"missing",
+ "package":"@ispa-tech/element-html",
+ "import":null,
+ "use":null,
+ "reason":"no sample in packages/html/demo",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/calendar.md",
+  "published":"components/calendar.md",
+  "status":"beta",
+  "sections":["Stable size","Markup","Blade","Expressive"],
+  "summary":"A month view of events. The grid always has six rows, so moving to another month never changes its height. Previous, next and today are links in Blade, so the month works with no script.",
+  "props":{
+   "month":{"type":"string","default":""},
+   "events":{"type":"array","default":[]},
+   "weekStart":{"type":"number","default":1},
+   "selectable":{"type":"boolean","default":false},
+   "selected":{"type":"string","default":""},
+   "maxEvents":{"type":"number","default":3},
+   "today":{"type":"string","default":""},
+   "monthParam":{"type":"string","default":"month"}
+  },
+  "events":["update:month","update:selected","select","event-click"],
+  "slots":["day","header-extra"],
+  "keyboard":[
+   {"keys":["ArrowLeft","ArrowRight"],"action":"when selectable, on a date: move the focus one day back or forward"},
+   {"keys":["ArrowUp","ArrowDown"],"action":"when selectable, on a date: move the focus one week back or forward"},
+   {"keys":["Home","End"],"action":"when selectable, on a date: move the focus to the first or last day of the week"},
+   {"keys":["PageUp","PageDown"],"action":"when selectable, on a date: show the previous or next month and keep the focus on the same day of the month"},
+   {"keys":["Enter","Space"],"action":"when selectable, on a date: select it"},
+   {"keys":["Enter","Space"],"action":"on \"+N more\": show or hide the rest of the events of that day"}
+  ],
+  "aria":{"attributes":["aria-current","aria-pressed","aria-label","aria-live","aria-expanded"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

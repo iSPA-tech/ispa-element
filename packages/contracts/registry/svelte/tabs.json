@@ -1,0 +1,75 @@
+{
+ "schema":1,
+ "name":"tabs",
+ "adapter":"svelte",
+ "group":"Navigation",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "import":"import { ITabs } from '@ispa-tech/element-svelte'",
+ "use":"<ITabs>",
+ "source":{"export":"ITabs","file":"packages/svelte/src/components/i-tabs.svelte"},
+ "api":{
+  "available":true,
+  "sources":["packages/svelte/src/components/i-tabs.svelte"],
+  "event_model":"callback",
+  "props":["active","class","items","label","size","type"],
+  "events":["onchange"],
+  "slots":[],
+  "inherited":[],
+  "bindable":["active"],
+  "missing":{"props":["modelValue","autoplay","interval"],"events":["update:modelValue"],"slots":["default"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "active":{"type":"string","doc":"The key of the tab that is open; left out, the first one that can be chosen."},
+   "class":{"type":"ClassValue | undefined | null"},
+   "items":{"type":"ITab[]","required":true},
+   "label":{"type":"string","doc":"Names the row of tabs."},
+   "size":{"type":"string","doc":"`xs`, `base` or `lg`, for the line."},
+   "type":{"type":"string","doc":"`line` or `card`."}
+  },
+  "events":{"onchange":{"type":"(key: string) => void"}},
+  "models":[{"prop":"active","bind":"bind:active"}],
+  "types":{"ITab":"{ key: string; label: string | Snippet; content?: string | Snippet; disabled?: boolean; }"},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":{
+  "file":"packages/svelte/test/examples/tabs.svelte",
+  "code":"<script lang=\"ts\">\n  import { ITabs } from '@ispa-tech/element-svelte'\n\n  const items = [{ key: 'overview', label: 'Overview', content: 'Overview body.' }, { key: 'details', label: 'Details', content: 'Details body.' }]\n</script>\n\n<ITabs {items} active=\"details\" label=\"Report\" />\n"
+ },
+ "gate_examples":["apps/docs/src/svelte/tabs/basic.svelte","apps/docs/src/svelte/tabs/looks.svelte"],
+ "contract":{
+  "file":"packages/contracts/components/tabs.md",
+  "published":"components/tabs.md",
+  "status":"beta",
+  "sections":["Value","Panels","Size and type","Keyboard","Naming","Autoplay","Showing a field","Expressive"],
+  "summary":"Switch between panels of content that share one place on the page, with a bar of tabs on top.",
+  "props":{
+   "modelValue":{"type":"string | number"},
+   "size":{"type":"string","default":"base","values":["xs","base","lg"]},
+   "type":{"type":"string","default":"line","values":["line","card"]},
+   "autoplay":{"type":"boolean","default":false},
+   "interval":{"type":"number","default":6000}
+  },
+  "events":["update:modelValue","change"],
+  "slots":["default"],
+  "keyboard":[
+   {"keys":["ArrowRight","ArrowDown"],"action":"move the focus to the next enabled tab without choosing it","wraps":true},
+   {"keys":["ArrowLeft","ArrowUp"],"action":"move the focus to the previous enabled tab without choosing it","wraps":true},
+   {"keys":["Home"],"action":"move the focus to the first enabled tab"},
+   {"keys":["End"],"action":"move the focus to the last enabled tab"},
+   {"keys":["Enter","Space"],"action":"choose the focused tab"},
+   {"keys":["Tab"],"action":"enter the tab bar on the chosen tab, then move on to the pause button (with autoplay) and the panel"},
+   {"keys":["Enter","Space"],"action":"on the pause button: pause or resume autoplay"}
+  ],
+  "aria":{"role":"tablist","item_role":"tab","attributes":["aria-selected","aria-controls","aria-labelledby","aria-disabled","aria-orientation","aria-pressed"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"tab-panel","source":"packages/contracts/components/tabs.md"}]
+}

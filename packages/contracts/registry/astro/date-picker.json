@@ -1,0 +1,95 @@
+{
+ "schema":1,
+ "name":"date-picker",
+ "adapter":"astro",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "import":"import { IDatePicker } from '@ispa-tech/element-astro'",
+ "use":"<IDatePicker>",
+ "source":{"export":"IDatePicker","file":"packages/astro/src/components/i-date-picker.astro"},
+ "api":{
+  "available":true,
+  "sources":["packages/astro/src/components/i-date-picker.astro"],
+  "event_model":"dom",
+  "props":["allowClear","format","locale","picker","presets","rootId","showTime","size","status","value","weekStart"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":["suffixIcon"]},
+  "unverified":false,
+  "notes":["the props type takes any other attribute"]
+ },
+ "signatures":{
+  "doc":"`class` and `style` go to the root; every other attribute goes to the input.",
+  "props":{
+   "allowClear":{"type":"boolean"},
+   "format":{"type":"string","doc":"What the field shows, for example `DD/MM/YYYY`."},
+   "locale":{"type":"string"},
+   "picker":{"type":"'date' | 'week' | 'month' | 'quarter' | 'year'","default":"'date'","doc":"`date`, `week`, `month`, `quarter` or `year`."},
+   "presets":{"type":"Array<{ label: string; value: string | [ string, string ]; }>","doc":"Choices beside the panel. A range takes `[from, to]`."},
+   "rootId":{"type":"string","doc":"The id of the tag, for a script that sets `disabledDate`. The attribute `id` goes to the input."},
+   "showTime":{"type":"boolean"},
+   "size":{"type":"string","doc":"`xs`, `sm`, `base`, `md` or `lg`."},
+   "status":{"type":"string","doc":"`error` or `warning`."},
+   "value":{"type":"string | [ string, string ] | null","doc":"`[from, to]` for a range, else the string that the native input takes."},
+   "weekStart":{"type":"number","doc":"0 Sunday to 6 Saturday; the default comes from the locale."}
+  },
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":{
+  "file":"packages/astro/test/examples/date-picker.astro",
+  "code":"---\nimport { IDatePicker } from '@ispa-tech/element-astro'\n---\n<IDatePicker name=\"due\" value=\"2026-12-14\" format=\"DD/MM/YYYY\" aria-label=\"Due date\" />\n"
+ },
+ "contract":{
+  "file":"packages/contracts/components/date-picker.md",
+  "published":"components/date-picker.md",
+  "status":"beta",
+  "sections":["Value","Draft, commit and cancel","Panel","Focus in the panel","Blade","Panel width","Flutter","Expressive"],
+  "summary":"Field that chooses a day, week, month, quarter or year from a calendar, with typing, presets and an optional time.",
+  "props":{
+   "modelValue":{"type":"string | number | object","default":null},
+   "valueFormat":{"type":"string","default":""},
+   "format":{"type":"string","default":""},
+   "picker":{"type":"string","default":"date","values":["date","week","month","quarter","year"]},
+   "disabledDate":{"type":"function","default":null},
+   "showTime":{"type":"boolean | object","default":false},
+   "allowClear":{"type":"boolean","default":true},
+   "placeholder":{"type":"string","default":""},
+   "presets":{"type":"array","default":[]},
+   "disabled":{"type":"boolean","default":false},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "status":{"type":"string","default":"","values":["","error","warning"]}
+  },
+  "events":["update:modelValue","change","openChange","ok","focus","blur"],
+  "slots":["suffixIcon"],
+  "keyboard":[
+   {"keys":["ArrowDown"],"action":"in the field: open the panel and move into it, to the chosen day or the first enabled one"},
+   {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
+   {"keys":["Escape"],"action":"close the panel, drop the draft and return to the field"},
+   {
+    "keys":["Tab","Shift+Tab"],
+    "action":"in the field: close the panel and move on. In the panel: go to the next or previous stop (the presets, the header buttons, the grid, each time column, the footer buttons); past the last or the first one the panel closes and the focus goes on from the field"
+   },
+   {"keys":["ArrowLeft","ArrowRight"],"action":"move one day"},
+   {"keys":["ArrowUp","ArrowDown"],"action":"move one week"},
+   {"keys":["PageUp","PageDown"],"action":"move one month, one year with Shift"},
+   {"keys":["Home","End"],"action":"go to the start and the end of the week"},
+   {"keys":["Enter","Space"],"action":"choose the focused day; a disabled day cannot be chosen; on a button of the panel: press it"},
+   {"keys":["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"],"action":"month, quarter and year grids: move one cell, three with up and down"}
+  ],
+  "aria":{
+   "role":"combobox",
+   "item_role":"gridcell",
+   "attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected","aria-disabled","aria-current","aria-labelledby","aria-live"]
+  },
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["range-picker"]
+}

@@ -1,0 +1,66 @@
+{
+ "schema":1,
+ "name":"embed",
+ "adapter":"blade",
+ "group":"Data display",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::embed>",
+ "source":{"tag":"x-ispa::embed","file":"packages/blade/resources/views/components/embed.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/embed.blade.php","packages/alpine/src/embed.ts"],
+  "event_model":"dom",
+  "props":["facade","height","poster","ratio","src","title","youtubePoster"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "facade":{"default":"null"},
+   "height":{"default":"360"},
+   "poster":{"default":"''"},
+   "ratio":{"default":"'16/9'"},
+   "src":{"default":"''"},
+   "title":{"default":"''"},
+   "youtubePoster":{"default":"null"}
+  },
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/embed/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/embed.md",
+  "published":"components/embed.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A video, a map or any page in a frame that keeps its box, with a poster and one button first for a video or a map, so nothing of a third party loads before the visitor asks (unless the page sets a remote poster or youtubePoster).",
+  "props":{
+   "src":{"type":"string"},
+   "title":{"type":"string","default":""},
+   "ratio":{"type":"string","default":"16/9","values":["16/9","4/3","1/1","auto"]},
+   "height":{"type":"number","default":360},
+   "facade":{"type":"boolean"},
+   "poster":{"type":"string","default":""},
+   "youtubePoster":{"type":"boolean","default":false}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[{"keys":["Enter","Space"],"action":"on the facade: load the frame and move the focus into it"}],
+  "aria":{"attributes":["aria-label"]},
+  "adapter_notes":[
+   "`src`: the address. A YouTube address of any form (`watch?v=`, `youtu.be/`, `/live/`, `/shorts/`, `/embed/`) becomes the cookie-free embed address; a Vimeo page address becomes its player address; a `google.com/maps/embed` address is kept as it is. Any other `https:` address is kept as it is. An address with any other scheme, or text that is not an address, renders nothing. Blade also refuses an address with a control character, a space in the host or a backslash before the query, which PHP would read differently from a browser.",
+   "`poster`: an image address. Without one the facade is a neutral panel. `youtubePoster` shows a YouTube video's own picture instead (`i.ytimg.com`, a plain image with no script or cookie, but still a request to Google). In Blade the released default differs: the picture is shown unless the page opts out, with `:youtube-poster=\"false\"` on the tag, or for every embed of the site with the setting `ispa-element.embed.youtube_poster` = `false` (`config/ispa-element.php`). The attribute on a tag wins over the setting. In Vue the picture is off unless the page sets `youtubePoster`, and Vue has no site setting."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

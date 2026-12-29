@@ -1,0 +1,63 @@
+{
+ "schema":1,
+ "name":"spin",
+ "adapter":"svelte",
+ "group":"Feedback",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "import":"import { ISpin } from '@ispa-tech/element-svelte'",
+ "use":"<ISpin>",
+ "source":{"export":"ISpin","file":"packages/svelte/src/components/i-spin.svelte"},
+ "api":{
+  "available":true,
+  "sources":["packages/svelte/src/components/i-spin.svelte"],
+  "event_model":"callback",
+  "props":["children","class","indicator","size","spinning","tip"],
+  "events":[],
+  "slots":["children","indicator","tip"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "class":{"type":"ClassValue | undefined | null"},
+   "size":{"type":"string","doc":"`small`, `default` or `large`."},
+   "spinning":{"type":"boolean","default":"true","doc":"True when left out."}
+  },
+  "slots":{
+   "children":{"type":"Snippet","doc":"The content the ring stands over. Left out, the ring stands alone."},
+   "indicator":{"type":"Snippet","doc":"Replaces the ring."},
+   "tip":{"type":"string | Snippet","doc":"Text under the ring."}
+  },
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/svelte/spin/basic.svelte","apps/docs/src/svelte/spin/still.svelte"],
+ "contract":{
+  "file":"packages/contracts/components/spin.md",
+  "published":"components/spin.md",
+  "status":"beta",
+  "sections":["Flutter"],
+  "summary":"Loading ring, alone or over a block of content that is being loaded.",
+  "props":{
+   "spinning":{"type":"boolean","default":true},
+   "tip":{"type":"string","default":""},
+   "size":{"type":"string","default":"default","values":["small","default","large"]},
+   "indicator":{"type":"object"}
+  },
+  "events":[],
+  "slots":["default","indicator"],
+  "keyboard":[],
+  "aria":{"role":"status","attributes":["aria-busy","aria-live"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["table"]
+}

@@ -1,0 +1,75 @@
+{
+ "schema":1,
+ "name":"time-picker",
+ "adapter":"html",
+ "group":"Data entry",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":null,
+ "use":"class=\"ispa-time-picker\"",
+ "styles":"@ispa-tech/element-css/time-picker.css",
+ "source":{"tag":null,"class":"ispa-time-picker","file":"packages/html/demo/time-picker.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/time-picker.html"],
+  "event_model":"dom",
+  "props":[],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
+ },
+ "signatures":{"not_read":[]},
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/html/time-picker/basic.html"],
+ "contract":{
+  "file":"packages/contracts/components/time-picker.md",
+  "published":"components/time-picker.md",
+  "status":"beta",
+  "sections":["Draft, commit and cancel","Value","Keyboard","Typing","Flutter","Expressive"],
+  "summary":"Field that chooses a time of day with hour, minute and second columns, a 12 or 24 hour clock and steps.",
+  "props":{
+   "modelValue":{"type":"string | number | object","default":null},
+   "valueFormat":{"type":"string","default":""},
+   "format":{"type":"string","default":"HH:mm:ss"},
+   "use12Hours":{"type":"boolean","default":false},
+   "hourStep":{"type":"number","default":1},
+   "minuteStep":{"type":"number","default":1},
+   "secondStep":{"type":"number","default":1},
+   "allowClear":{"type":"boolean","default":true},
+   "placeholder":{"type":"string","default":""},
+   "disabled":{"type":"boolean","default":false},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "status":{"type":"string","default":"","values":["","error","warning"]}
+  },
+  "events":["update:modelValue","change","openChange","ok","focus","blur"],
+  "slots":["suffixIcon"],
+  "keyboard":[
+   {"keys":["ArrowDown"],"action":"in the field: open the panel and move into it, to the chosen day or the first enabled one"},
+   {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
+   {"keys":["Escape"],"action":"close the panel, drop the draft and return to the field"},
+   {
+    "keys":["Tab","Shift+Tab"],
+    "action":"in the field: close the panel and move on. In the panel: go to the next or previous stop (each column, Now, OK); past the last or the first one the panel closes and the focus goes on from the field"
+   },
+   {"keys":["ArrowUp","ArrowDown"],"action":"in a column: move to the previous or next option","wraps":false},
+   {"keys":["ArrowLeft","ArrowRight"],"action":"move to the previous or next column"},
+   {"keys":["Home","End"],"action":"in a column: first and last option"},
+   {"keys":["Enter","Space"],"action":"choose the focused option"}
+  ],
+  "aria":{
+   "role":"combobox",
+   "item_role":"option",
+   "attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected","aria-activedescendant","aria-orientation"]
+  },
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["time-range-picker"]
+}

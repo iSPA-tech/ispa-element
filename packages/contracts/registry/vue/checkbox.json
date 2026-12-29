@@ -1,0 +1,70 @@
+{
+ "schema":1,
+ "name":"checkbox",
+ "adapter":"vue",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "import":"import { ICheckbox } from '@ispa-tech/element-vue'",
+ "use":"<ICheckbox>",
+ "source":{"export":"ICheckbox","file":"packages/vue/src/components/i-checkbox.vue"},
+ "api":{
+  "available":true,
+  "sources":["packages/vue/src/components/i-checkbox.vue"],
+  "event_model":"emit",
+  "props":["disabled","indeterminate","modelValue","name","value"],
+  "events":["change","update:modelValue"],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "disabled":{"type":"boolean","default":"false"},
+   "indeterminate":{"type":"boolean","default":"false","doc":"Some, not all, of what this box stands for is chosen. It shows a bar and is announced as mixed."},
+   "modelValue":{"type":"boolean","default":"false"},
+   "name":{"type":"string","default":"''"},
+   "value":{"type":"ChoiceValue | null","default":"null","doc":"Inside a group: the value this box adds to the group's list."}
+  },
+  "events":{"change":{"calls":["(event: Event)"]},"update:modelValue":{"calls":["(next: boolean)"]}},
+  "slots":{"default":{}},
+  "exposed":{"blur":"() => void | undefined","focus":"() => void | undefined","input":"Ref<HTMLInputElement | null, HTMLInputElement | null>"},
+  "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
+  "types":{"ChoiceValue":"string | number | boolean"},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"ICheckbox","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "example":{
+  "file":"packages/vue/test/examples/checkbox.vue",
+  "code":"<script setup lang=\"ts\">\nimport { ICheckbox } from '@ispa-tech/element-vue'\nimport { ref } from 'vue'\n\nconst agreed = ref(true)\n</script>\n\n<template>\n  <ICheckbox v-model=\"agreed\">I agree to the terms</ICheckbox>\n</template>\n"
+ },
+ "gate_examples":["apps/docs/src/examples/checkbox/basic.vue"],
+ "contract":{
+  "file":"packages/contracts/components/checkbox.md",
+  "published":"components/checkbox.md",
+  "status":"beta",
+  "sections":["Old input in Blade","Expressive"],
+  "summary":"Box to tick, on its own for a yes or no, or inside a checkbox group for one of several values.",
+  "props":{
+   "modelValue":{"type":"boolean","default":false},
+   "value":{"type":"string | number | boolean","default":null},
+   "disabled":{"type":"boolean","default":false},
+   "indeterminate":{"type":"boolean","default":false},
+   "name":{"type":"string","default":""}
+  },
+  "events":["update:modelValue","change"],
+  "slots":["default"],
+  "keyboard":[{"keys":["Space"],"action":"toggle"}],
+  "aria":{"attributes":["aria-checked","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["checkbox-group","table"]
+}

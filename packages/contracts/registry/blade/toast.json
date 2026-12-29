@@ -1,0 +1,50 @@
+{
+ "schema":1,
+ "name":"toast",
+ "adapter":"blade",
+ "group":"Feedback",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::toast>",
+ "source":{"tag":"x-ispa::toast","file":"packages/blade/resources/views/components/toast.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/toast.blade.php","packages/alpine/src/toast.ts"],
+  "event_model":"dom",
+  "props":[],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{"not_read":["exposed"]},
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/toast/action.blade.php","apps/docs/src/blade/toast/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/toast.md",
+  "published":"components/toast.md",
+  "status":"beta",
+  "sections":["Set up","Raise a message","Behaviour","Accessibility","Reduced motion","Expressive"],
+  "summary":"Host for short messages that stack in a corner and leave by themselves, raised from code with message or useToast.",
+  "props":{},
+  "events":[],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Tab"],"action":"move to a toast's action button, when it has one, and then to its dismiss button"},
+   {"keys":["Escape"],"action":"dismiss the toast that holds the focus"},
+   {"keys":["Enter","Space"],"action":"run the action with the focused action button, or dismiss with the focused dismiss button"}
+  ],
+  "aria":{"role":"status","attributes":["aria-live","aria-atomic","aria-label"]},
+  "adapter_notes":[
+   "`action` is `{ label, onClick?, event? }`. The button sits before the dismiss button. Activating it calls `onClick`, then dispatches a `CustomEvent` named `event` on `window`, then dismisses the message. Blade and Alpine cannot pass a function, so there the action is `{ label, event }` and the page listens for the event:"
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

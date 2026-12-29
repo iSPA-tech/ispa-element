@@ -1,0 +1,29 @@
+{
+ "schema":1,
+ "name":"network-status",
+ "adapter":"react",
+ "group":"Feedback",
+ "status":"missing",
+ "package":"@ispa-tech/element-react",
+ "import":null,
+ "use":null,
+ "reason":"packages/react/src/index.ts exports no INetworkStatus",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/network-status.md",
+  "published":"components/network-status.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A small bar that says when the connection is lost and for a moment when it is back.",
+  "props":{"placement":{"type":"string","default":"bottom","values":["top","bottom"]}},
+  "events":[],
+  "slots":[],
+  "keyboard":[],
+  "aria":{"role":"status","attributes":["aria-hidden"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

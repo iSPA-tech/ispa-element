@@ -1,0 +1,71 @@
+{
+ "schema":1,
+ "name":"copy-button",
+ "adapter":"svelte",
+ "group":"General",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "import":"import { ICopyButton } from '@ispa-tech/element-svelte'",
+ "use":"<ICopyButton>",
+ "source":{"export":"ICopyButton","file":"packages/svelte/src/components/i-copy-button.svelte"},
+ "api":{
+  "available":true,
+  "sources":["packages/svelte/src/components/i-copy-button.svelte"],
+  "event_model":"callback",
+  "props":["copiedLabel","disabled","failedLabel","iconOnly","label","size","target","timeout","value","variant"],
+  "events":["oncopy","onerror"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":["default"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "copiedLabel":{"type":"string"},
+   "disabled":{"type":"boolean"},
+   "failedLabel":{"type":"string"},
+   "iconOnly":{"type":"boolean","doc":"The label is read out but not shown."},
+   "label":{"type":"string","doc":"Visible label and accessible name."},
+   "size":{"type":"string","doc":"`xs`, `sm`, `base`, `md` or `lg`."},
+   "target":{"type":"string","doc":"CSS selector of an element whose text is copied when there is no `value`."},
+   "timeout":{"type":"number","doc":"Milliseconds the copied state stays."},
+   "value":{"type":"string","doc":"The text to copy."},
+   "variant":{"type":"string","doc":"`default`, `primary`, `ghost`, `text` or `link`."}
+  },
+  "events":{"oncopy":{"type":"(text: string) => void"},"onerror":{"type":"() => void"}},
+  "uses":{"imports":["@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/svelte/copy-button/basic.svelte"],
+ "contract":{
+  "file":"packages/contracts/components/copy-button.md",
+  "published":"components/copy-button.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A button that copies a value or the text of another element to the clipboard, then says so for a moment with a check mark and a spoken confirmation.",
+  "props":{
+   "value":{"type":"string","default":""},
+   "target":{"type":"string","default":""},
+   "variant":{"type":"string","default":"default","values":["default","primary","ghost"]},
+   "size":{"type":"string","default":"sm","values":["xs","sm","base","md","lg"]},
+   "label":{"type":"string","default":""},
+   "copiedLabel":{"type":"string","default":""},
+   "failedLabel":{"type":"string","default":""},
+   "timeout":{"type":"number","default":2000},
+   "disabled":{"type":"boolean","default":false}
+  },
+  "events":["copy","error"],
+  "slots":["default"],
+  "keyboard":[{"keys":["Enter","Space"],"action":"copy"}],
+  "aria":{"attributes":["aria-live"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"button, icon","source":"packages/contracts/components/copy-button.md"}],
+ "used_by":["code-block","share-button"]
+}

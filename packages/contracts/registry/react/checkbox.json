@@ -1,0 +1,72 @@
+{
+ "schema":1,
+ "name":"checkbox",
+ "adapter":"react",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "import":"import { ICheckbox } from '@ispa-tech/element-react'",
+ "use":"<ICheckbox>",
+ "source":{"export":"ICheckbox","file":"packages/react/src/components/i-checkbox.tsx"},
+ "api":{
+  "available":true,
+  "sources":["packages/react/src/components/i-checkbox.tsx"],
+  "event_model":"callback",
+  "props":["children","className","indeterminate","style"],
+  "events":["onChange"],
+  "slots":["children"],
+  "inherited":["disabled","name","value"],
+  "bindable":[],
+  "missing":{"props":["modelValue"],"events":["update:modelValue"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"`className` and `style` go to the label; `ref` and every other attribute to the native checkbox.",
+  "props":{
+   "className":{"type":"string"},
+   "indeterminate":{"type":"boolean","default":"false","doc":"Some, not all, of what the box stands for is chosen: it shows a bar and is announced as mixed."},
+   "style":{"type":"CSSProperties"}
+  },
+  "events":{"onChange":{"type":"ChangeEventHandler<HTMLInputElement, HTMLInputElement>"}},
+  "slots":{"children":{"type":"ReactNode","doc":"The text beside the box."}},
+  "exposed":{"ref":"Ref<HTMLInputElement>"},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":{
+  "file":"packages/react/test/examples/checkbox.tsx",
+  "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/checkbox.css'\nimport { ICheckbox } from '@ispa-tech/element-react'\n\nexport default function Example() {\n  return <ICheckbox defaultChecked>I agree to the terms</ICheckbox>\n}\n"
+ },
+ "gate_examples":["apps/docs/src/react/checkbox/basic.tsx"],
+ "contract":{
+  "file":"packages/contracts/components/checkbox.md",
+  "published":"components/checkbox.md",
+  "status":"beta",
+  "sections":["Old input in Blade","Expressive"],
+  "summary":"Box to tick, on its own for a yes or no, or inside a checkbox group for one of several values.",
+  "props":{
+   "modelValue":{"type":"boolean","default":false},
+   "value":{"type":"string | number | boolean","default":null},
+   "disabled":{"type":"boolean","default":false},
+   "indeterminate":{"type":"boolean","default":false},
+   "name":{"type":"string","default":""}
+  },
+  "events":["update:modelValue","change"],
+  "slots":["default"],
+  "keyboard":[{"keys":["Space"],"action":"toggle"}],
+  "aria":{"attributes":["aria-checked","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"from @ispa-tech/element-css: checkbox.css, checkbox-group.css for the group, and once per page tokens.css",
+   "source":"packages/react/src/components/i-checkbox.tsx"
+  }
+ ],
+ "used_by":["checkbox-group","table"]
+}

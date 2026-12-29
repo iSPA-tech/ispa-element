@@ -1,0 +1,68 @@
+{
+ "schema":1,
+ "name":"card",
+ "adapter":"svelte",
+ "group":"Layout",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "import":"import { ICard } from '@ispa-tech/element-svelte'",
+ "use":"<ICard>",
+ "source":{"export":"ICard","file":"packages/svelte/src/components/i-card.svelte"},
+ "api":{
+  "available":true,
+  "sources":["packages/svelte/src/components/i-card.svelte"],
+  "event_model":"callback",
+  "props":["bordered","children","class","extra","loading","size","title"],
+  "events":[],
+  "slots":["children","extra","title"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["spotlight"],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "bordered":{"type":"boolean","default":"true"},
+   "class":{"type":"ClassValue | undefined | null"},
+   "loading":{"type":"boolean","doc":"Shows skeleton lines in place of the content."},
+   "size":{"type":"string","doc":"`default` or `small`."}
+  },
+  "slots":{
+   "children":{"type":"import('svelte').Snippet"},
+   "extra":{"type":"string | Snippet","doc":"Content at the end of the title bar."},
+   "title":{"type":"string | Snippet","doc":"Give a snippet with a heading when the card is a section of the page."}
+  },
+  "uses":{"components":["skeleton"],"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":{
+  "file":"packages/svelte/test/examples/card.svelte",
+  "code":"<script lang=\"ts\">\n  import { ICard } from '@ispa-tech/element-svelte'\n</script>\n\n<ICard title=\"Delivery\">\n  {#snippet extra()}<a href=\"#edit\">Edit</a>{/snippet}\n  Leave the parcel with the neighbour.\n</ICard>\n"
+ },
+ "gate_examples":["apps/docs/src/svelte/card/basic.svelte","apps/docs/src/svelte/card/sizes.svelte"],
+ "contract":{
+  "file":"packages/contracts/components/card.md",
+  "published":"components/card.md",
+  "status":"beta",
+  "sections":["Title bar","Size","Loading","Spotlight","Flutter","Expressive"],
+  "summary":"Bordered box that groups related content under an optional title bar.",
+  "props":{
+   "title":{"type":"string","default":""},
+   "extra":{"type":"string","default":""},
+   "size":{"type":"string","default":"default","values":["default","small"]},
+   "bordered":{"type":"boolean","default":true},
+   "loading":{"type":"boolean","default":false},
+   "spotlight":{"type":"boolean","default":false}
+  },
+  "events":[],
+  "slots":["default","title","extra"],
+  "keyboard":[],
+  "aria":{"attributes":["aria-busy"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"skeleton","source":"packages/contracts/components/card.md"}]
+}

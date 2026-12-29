@@ -1,0 +1,30 @@
+{
+ "schema":1,
+ "name":"select-option",
+ "adapter":"html",
+ "group":"Data entry",
+ "status":"missing",
+ "package":"@ispa-tech/element-html",
+ "import":null,
+ "use":null,
+ "reason":"no sample in packages/html/demo",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/select-option.md",
+  "published":"components/select-option.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"One option of a select, written as an element instead of an entry of the options list.",
+  "props":{"value":{"type":"string | number | boolean","default":null},"label":{"type":"string","default":""},"disabled":{"type":"boolean","default":false}},
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"attributes":[]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["select","pagination"]
+}

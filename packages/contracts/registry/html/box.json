@@ -1,0 +1,29 @@
+{
+ "schema":1,
+ "name":"box",
+ "adapter":"html",
+ "group":"Layout",
+ "status":"missing",
+ "package":"@ispa-tech/element-html",
+ "import":null,
+ "use":null,
+ "reason":"no sample in packages/html/demo",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/box.md",
+  "published":"components/box.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"Surface card that groups related content with a border, a soft shadow and even vertical spacing.",
+  "props":{},
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"attributes":[]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

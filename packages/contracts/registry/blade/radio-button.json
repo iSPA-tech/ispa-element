@@ -1,0 +1,55 @@
+{
+ "schema":1,
+ "name":"radio-button",
+ "adapter":"blade",
+ "group":"Data entry",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::radio-button>",
+ "source":{"tag":"x-ispa::radio-button","file":"packages/blade/resources/views/components/radio-button.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/radio-button.blade.php"],
+  "event_model":"dom",
+  "props":["buttonStyle","disabled","modelValue","name","size","value"],
+  "events":[],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "buttonStyle":{"default":"'outline'"},
+   "disabled":{"default":"false"},
+   "modelValue":{"default":"null"},
+   "name":{"default":"''"},
+   "size":{"default":"'base'"},
+   "value":{"default":"null"}
+  },
+  "slots":{"default":{}},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/radio-button.md",
+  "published":"components/radio-button.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"One choice of a radio group, drawn as a segment of a joined row of buttons.",
+  "props":{"value":{"type":"string | number | boolean","default":null},"disabled":{"type":"boolean","default":false}},
+  "events":["change"],
+  "slots":["default"],
+  "keyboard":[{"keys":["Space"],"action":"choose the focused segment"}],
+  "aria":{"attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["radio-group"]
+}

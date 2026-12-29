@@ -19,9 +19,9 @@ describe('the registry as files', () => {
         expect(place.detail).toBe(`${adapter}/${component.name}.json`)
         expect(json(place.detail).status).toBe(place.status)
       }
-    // An agent reads the index first: it stays a fraction of the whole.
-    expect(files['index.json']!.length).toBeLessThan(12_000)
-    expect(Object.keys(files).length).toBe(1 + REGISTRY_COMPONENTS.length * 6)
+    // `catalog.json` is the small one; this file keeps the shape of schema 1 for those who read it already.
+    expect(files['index.json']!.length).toBeLessThan(75_000)
+    expect(Object.keys(files).length).toBe(2 + REGISTRY_COMPONENTS.length * 6)
   })
 
   it('says how to install and import, per adapter', () => {
@@ -34,6 +34,24 @@ describe('the registry as files', () => {
     expect(json('html/pagination.json')).toMatchObject({ import: null, use: 'class="ispa-pagination"', styles: '@ispa-tech/element-css/pagination.css' })
     expect(json('html/form.json')).toMatchObject({ use: '<ispa-form>', styles: null })
     expect(json('blade/button.json')).toMatchObject({ import: null, use: '<x-ispa::button>' })
+  })
+
+  it('quotes the setup of each package from the README files', () => {
+    const { adapters } = json('catalog.json')
+    const readme = (file: string) => readFileSync(path.resolve(import.meta.dirname, '../../..', file), 'utf8')
+    for (const [adapter, { setup }] of Object.entries(adapters as Record<string, { setup: { install: string[]; code: string[]; note?: string; source: string[] } }>)) {
+      expect(setup.install.length, adapter).toBeGreaterThan(0)
+      expect(setup.code.length + (setup.note ? 1 : 0), adapter).toBeGreaterThan(0)
+      const texts = setup.source.map(readme).join('\n')
+      for (const quote of [...setup.install, ...setup.code, ...(setup.note ? [setup.note] : [])]) expect(texts, adapter).toContain(quote)
+    }
+    expect(adapters.vue.setup.install).toEqual(['npm install @ispa-tech/element-vue @ispa-tech/element-tokens'])
+    expect(adapters.vue.setup.code[0]).toContain('@source "../node_modules/@ispa-tech/element-vue/dist"')
+    expect(adapters.react.setup.install).toEqual(['npm install @ispa-tech/element-react @ispa-tech/element-css'])
+    // The main README leaves `alpinejs` out; the README of the package has it.
+    expect(adapters.blade.setup.install).toEqual(['composer require ispa-tech/element-blade', 'npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens'])
+    expect(files['catalog.json']).not.toContain('workspace:')
+    expect(adapters.blade.setup.code.join('\n')).toContain('Alpine.plugin(IspaAlpine)')
   })
 
   it('says what is missing and what is not verified, and invents nothing', () => {

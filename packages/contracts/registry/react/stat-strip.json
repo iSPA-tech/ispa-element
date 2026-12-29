@@ -1,0 +1,59 @@
+{
+ "schema":1,
+ "name":"stat-strip",
+ "adapter":"react",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "import":"import { IStatStrip } from '@ispa-tech/element-react'",
+ "use":"<IStatStrip>",
+ "source":{"export":"IStatStrip","file":"packages/react/src/components/i-stat-strip.tsx"},
+ "api":{
+  "available":true,
+  "sources":["packages/react/src/components/i-stat-strip.tsx"],
+  "event_model":"callback",
+  "props":["children","className","cols","locale"],
+  "events":[],
+  "slots":["children"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "className":{"type":"string"},
+   "cols":{"type":"number","default":"6","doc":"Columns at the widest breakpoint (2-6); match the number of tiles so no empty cell shows."},
+   "locale":{"type":"string","doc":"BCP 47 locale for the numbers of the tiles; a tile's own wins."}
+  },
+  "slots":{"children":{"type":"ReactNode"}},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/stat-strip.md",
+  "published":"components/stat-strip.md",
+  "status":"beta",
+  "sections":["Columns"],
+  "summary":"One bordered band of stat tiles separated by hairlines, for overview pages.",
+  "props":{"cols":{"type":"number","default":6,"values":[2,3,4,5,6]}},
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"attributes":[]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {"adapter":null,"needs":"stat-tile","source":"packages/contracts/components/stat-strip.md"},
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/stat-strip.css and stat-tile.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-stat-strip.tsx"
+  }
+ ]
+}

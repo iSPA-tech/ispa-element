@@ -1,0 +1,39 @@
+{
+ "schema":1,
+ "name":"ticker",
+ "adapter":"svelte",
+ "group":"Data display",
+ "status":"missing",
+ "package":"@ispa-tech/element-svelte",
+ "import":null,
+ "use":null,
+ "reason":"packages/svelte/src/index.ts exports no ITicker",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/ticker.md",
+  "published":"components/ticker.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"One line of short news items that scrolls slowly and always has a pause button, or a strip that scrolls by hand when the visitor asks for less motion.",
+  "props":{
+   "items":{"type":"array","default":[]},
+   "title":{"type":"string","default":""},
+   "autoplay":{"type":"boolean","default":true},
+   "speed":{"type":"number","default":60},
+   "duration":{"type":"number","default":0},
+   "pauseOnHover":{"type":"boolean","default":true}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Enter","Space"],"action":"on the pause button: pause or play the loop"},
+   {"keys":["Tab"],"action":"move through the links once each; focus on a link pauses the loop"}
+  ],
+  "aria":{"role":"region","attributes":["aria-label","aria-hidden"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

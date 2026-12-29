@@ -1,0 +1,82 @@
+{
+ "schema":1,
+ "name":"compare-slider",
+ "adapter":"vue",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "import":"import { ICompareSlider } from '@ispa-tech/element-vue'",
+ "use":"<ICompareSlider>",
+ "source":{"export":"ICompareSlider","file":"packages/vue/src/components/i-compare-slider.vue"},
+ "api":{
+  "available":true,
+  "sources":["packages/vue/src/components/i-compare-slider.vue"],
+  "event_model":"emit",
+  "props":["after","afterLabel","before","beforeLabel","label","modelValue","ratio"],
+  "events":["change","update:modelValue"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "after":{"type":"Picture | null","default":"null","doc":"The picture on the right of the divider: `{ src, alt }`."},
+   "afterLabel":{"type":"string","default":"''","doc":"Text of the right chip. Falls back to the string `ispa.compare-slider.after`."},
+   "before":{"type":"Picture | null","default":"null","doc":"The picture on the left of the divider: `{ src, alt }`."},
+   "beforeLabel":{"type":"string","default":"''","doc":"Text of the left chip. Falls back to the string `ispa.compare-slider.before`."},
+   "label":{"type":"string","default":"''","doc":"Accessible name of the slider. Falls back to the string `ispa.compare-slider.label`."},
+   "modelValue":{"type":"number | string","default":"50","doc":"The divider position, 0 to 100. Works with `v-model`."},
+   "ratio":{"type":"string","default":"''","doc":"Aspect ratio such as `16/9`. Required: the box needs its size before the pictures arrive."}
+  },
+  "events":{"change":{"type":"(value: number) => void"},"update:modelValue":{"type":"(value: number) => void"}},
+  "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
+  "types":{"Picture":"{ src?: string; alt?: string; }"},
+  "messages":[
+   {
+    "kind":"warn",
+    "text":"[ispa-element] i-compare-slider needs a ratio such as 16/9: without it the page jumps when the pictures arrive.",
+    "file":"packages/vue/src/components/i-compare-slider.vue"
+   }
+  ],
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"ICompareSlider","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/examples/compare-slider/basic.vue"],
+ "contract":{
+  "file":"packages/contracts/components/compare-slider.md",
+  "published":"components/compare-slider.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"Two pictures of the same size laid over each other, with a handle the visitor drags or moves with the arrow keys to see the before and the after.",
+  "props":{
+   "before":{"type":"object","default":null},
+   "after":{"type":"object","default":null},
+   "ratio":{"type":"string","default":""},
+   "modelValue":{"type":"number","default":50},
+   "beforeLabel":{"type":"string","default":""},
+   "afterLabel":{"type":"string","default":""},
+   "label":{"type":"string","default":""}
+  },
+  "events":["update:modelValue","change"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["ArrowLeft","ArrowRight","ArrowDown","ArrowUp"],"action":"move the divider by 1%"},
+   {"keys":["PageDown","PageUp"],"action":"move the divider by 10%"},
+   {"keys":["Home","End"],"action":"move the divider to the left or right edge"}
+  ],
+  "aria":{"role":"slider (the native range input)","attributes":["aria-label","aria-valuetext"]},
+  "adapter_notes":[
+   "**`ratio` is required** (for example `16/9`), for the same reason as on `image`: the box needs its size before the files arrive. Without it Vue warns in development and Blade throws an `InvalidArgumentException`. Both pictures are `loading=\"lazy\"` with `decoding=\"async\"`, and carry `width` and `height` taken from the ratio.",
+   "`modelValue`: the position of the divider, 0 to 100 (default 50). A value outside the range is clamped; anything that is not a number is 50. Works with `v-model` in Vue; `change` is emitted when the visitor lets go."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

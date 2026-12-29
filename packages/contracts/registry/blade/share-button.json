@@ -1,0 +1,67 @@
+{
+ "schema":1,
+ "name":"share-button",
+ "adapter":"blade",
+ "group":"General",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::share-button>",
+ "source":{"tag":"x-ispa::share-button","file":"packages/blade/resources/views/components/share-button.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/share-button.blade.php","packages/alpine/src/share-button.ts"],
+  "event_model":"dom",
+  "props":["copy","label","native","targets","title","url"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "copy":{"default":"true"},
+   "label":{"default":"''"},
+   "native":{"default":"true"},
+   "targets":{"default":"['facebook', 'x', 'linkedin', 'email']"},
+   "title":{"default":"''"},
+   "url":{"default":"''"}
+  },
+  "uses":{"components":["copy-button"]},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/share-button/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/share-button.md",
+  "published":"components/share-button.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A button that opens the share sheet of the device, or a small menu of share links and a copy-link item when the device has none.",
+  "props":{
+   "url":{"type":"string","default":""},
+   "title":{"type":"string","default":""},
+   "targets":{"type":"array","default":["facebook","x","linkedin","email"]},
+   "native":{"type":"boolean","default":true},
+   "copy":{"type":"boolean","default":true},
+   "label":{"type":"string","default":""}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Enter","Space"],"action":"on the button: open the share sheet, or open and close the menu"},
+   {"keys":["ArrowDown","ArrowUp"],"action":"in the menu: move to the next or previous item","wraps":true},
+   {"keys":["Home","End"],"action":"in the menu: move to the first or last item"},
+   {"keys":["Escape"],"action":"close the menu and move the focus back to the button"}
+  ],
+  "aria":{"attributes":["aria-label"]},
+  "adapter_notes":["`url`: the page to share. Left empty it is the current page: `location.href` in Vue, `url()->current()` in Blade."]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"copy-button","source":"packages/contracts/components/share-button.md"}]
+}

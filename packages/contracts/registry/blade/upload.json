@@ -1,0 +1,82 @@
+{
+ "schema":1,
+ "name":"upload",
+ "adapter":"blade",
+ "group":"Data entry",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::upload>",
+ "source":{"tag":"x-ispa::upload","file":"packages/blade/resources/views/components/upload.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/upload.blade.php","packages/alpine/src/upload.ts"],
+  "event_model":"dom",
+  "props":["accept","action","csrf","data","disabled","dragger","fileList","headers","listType","maxCount","multiple","name","showUploadList","withCredentials"],
+  "events":[],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["beforeUpload"],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "accept":{"default":"''"},
+   "action":{"default":"''"},
+   "csrf":{"default":"null"},
+   "data":{"default":"null"},
+   "disabled":{"default":"false"},
+   "dragger":{"default":"false"},
+   "fileList":{"default":"null"},
+   "headers":{"default":"null"},
+   "listType":{"default":"'text'"},
+   "maxCount":{"default":"null"},
+   "multiple":{"default":"false"},
+   "name":{"default":"'file'"},
+   "showUploadList":{"default":"true"},
+   "withCredentials":{"default":"false"}
+  },
+  "slots":{"default":{}},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/upload/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/upload.md",
+  "published":"components/upload.md",
+  "status":"beta",
+  "sections":["Files","Without an action in Blade","List","Drop zone","Announcements","Expressive"],
+  "summary":"Chooses files with a button or a drop zone, sends them to a server with progress, and lists them with their state.",
+  "props":{
+   "fileList":{"type":"array","default":null},
+   "action":{"type":"string","default":""},
+   "name":{"type":"string","default":"file"},
+   "data":{"type":"object | function","default":null},
+   "headers":{"type":"object","default":null},
+   "withCredentials":{"type":"boolean","default":false},
+   "accept":{"type":"string","default":""},
+   "multiple":{"type":"boolean","default":false},
+   "maxCount":{"type":"number","default":null},
+   "listType":{"type":"string","default":"text","values":["text","picture"]},
+   "showUploadList":{"type":"boolean","default":true},
+   "beforeUpload":{"type":"function","default":null},
+   "disabled":{"type":"boolean","default":false},
+   "dragger":{"type":"boolean","default":false}
+  },
+  "events":["update:fileList","change","remove","reject"],
+  "slots":["default"],
+  "keyboard":[
+   {"keys":["Enter","Space"],"action":"on the drop zone: open the file dialog"},
+   {"keys":["Enter","Space"],"action":"on the button in the default slot: its own click opens the file dialog"},
+   {"keys":["Tab"],"action":"the zone, then the remove button of each file"}
+  ],
+  "aria":{"role":"button","attributes":["aria-disabled","aria-describedby","aria-label","aria-live","aria-busy","aria-valuenow","aria-valuemin","aria-valuemax"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

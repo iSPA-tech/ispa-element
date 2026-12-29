@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { globSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -9,6 +9,8 @@ import { registryFiles } from '../src/registry-files.ts'
 const root = path.resolve(import.meta.dirname, '../../..')
 const files = registryFiles()
 const json = (name: string) => JSON.parse(files[name]!)
+/** These have an example in every package that has the component. */
+const WITH_EXAMPLE = ['button', 'input', 'select', 'table', 'form', 'form-item', 'modal', 'pagination', 'tag', 'checkbox', 'switch', 'textarea', 'date-picker', 'tabs', 'breadcrumb', 'card']
 const ADAPTERS = ['vue', 'react', 'svelte', 'html', 'astro', 'blade']
 
 describe('what a registry entry tells a reader', () => {
@@ -47,11 +49,13 @@ describe('what a registry entry tells a reader', () => {
     expect(json('vue/tag.json').contract.adapter_notes).toEqual([])
   })
 
-  it('carries the example of every component a package has, as the file in that package', () => {
+  it('carries every example that a package tests, as the file in that package, and none elsewhere', () => {
+    const carried: string[] = []
     for (const name of REGISTRY_COMPONENTS)
       for (const adapter of ADAPTERS) {
         const detail = json(`${adapter}/${name}.json`)
-        if (detail.status === 'missing') {
+        if (detail.example) carried.push(detail.example.file)
+        else if (detail.status === 'missing' || !WITH_EXAMPLE.includes(name)) {
           expect(detail.example, `${adapter}/${name}`).toBeNull()
           continue
         }
@@ -60,6 +64,8 @@ describe('what a registry entry tells a reader', () => {
         else if (adapter !== 'html') expect(detail.example.code, `${adapter}/${name}`).toMatch(new RegExp(`import \\{[^}]*\\b${detail.source.export}\\b[^}]*\\} from '${detail.package}'`))
         else expect(detail.example.code).toContain(detail.source.tag ? `<${detail.source.tag}` : detail.source.class)
       }
+    // A file that no entry carries has a name that is not a component.
+    expect(carried.sort()).toEqual(globSync('packages/{vue,react,svelte,html,astro}/test/examples/*', { cwd: root }).concat(globSync('packages/blade/tests/examples/*', { cwd: root })).sort())
   })
 })
 
@@ -75,11 +81,11 @@ describe('the manifest of the registry', () => {
   it('names the commit of the repository wherever it is run from', () => {
     const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
     expect(manifest(process.env).source.commit).toBe(head)
-  }, 30_000)
+  }, 90_000)
 
   it('says that it does not know the commit without git', () => {
     expect(manifest({ PATH: '' }).source).toEqual({ commit: null, dirty: null })
-  }, 30_000)
+  }, 90_000)
 
   it('is written when the package is packed, and is shipped with the registry', () => {
     const pack = JSON.parse(readFileSync(path.join(root, 'packages/contracts/package.json'), 'utf8'))

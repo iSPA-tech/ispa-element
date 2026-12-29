@@ -1,218 +1,119 @@
 {
-  "schema": 1,
-  "name": "input",
-  "adapter": "svelte",
-  "status": "available",
-  "package": "@ispa-tech/element-svelte",
-  "import": "import { IInput } from '@ispa-tech/element-svelte'",
-  "use": "<IInput>",
-  "source": {
-    "export": "IInput",
-    "file": "packages/svelte/src/components/i-input.svelte"
+ "schema":1,
+ "name":"input",
+ "adapter":"svelte",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "import":"import { IInput } from '@ispa-tech/element-svelte'",
+ "use":"<IInput>",
+ "source":{"export":"IInput","file":"packages/svelte/src/components/i-input.svelte"},
+ "api":{
+  "available":true,
+  "sources":["packages/svelte/src/components/i-input.svelte"],
+  "event_model":"callback",
+  "props":[
+   "addonAfter",
+   "addonBefore",
+   "allowClear",
+   "class",
+   "full",
+   "input",
+   "placeholder",
+   "prefix",
+   "showCount",
+   "size",
+   "status",
+   "style",
+   "suffix",
+   "type",
+   "value",
+   "visibilityToggle"
+  ],
+  "events":["onblur","onchange","onfocus","oninput","onkeydown","onsearch"],
+  "slots":["addonAfter","addonBefore","prefix","suffix"],
+  "inherited":["defaultValue","disabled","maxlength","readonly"],
+  "bindable":["input","value"],
+  "missing":{"props":["modelValue","suggest","suggestDomains"],"events":["update:modelValue","pressEnter"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"`class` and `style` go to the root; every other attribute goes to the input.",
+  "props":{
+   "allowClear":{"type":"boolean","doc":"A button that empties the field."},
+   "class":{"type":"ClassValue | undefined | null"},
+   "full":{"type":"boolean","doc":"Its own width: false leaves it to the page."},
+   "input":{"type":"HTMLInputElement","doc":"The native input."},
+   "placeholder":{"type":"string | undefined | null"},
+   "showCount":{"type":"boolean"},
+   "size":{"type":"string","doc":"`xs`, `sm`, `base`, `md` or `lg`."},
+   "status":{"type":"string","doc":"`error` or `warning`."},
+   "style":{"type":"string | undefined | null"},
+   "type":{"type":"HTMLInputTypeAttribute | undefined | null","default":"'text'"},
+   "value":{"type":"string | number | null"},
+   "visibilityToggle":{"type":"boolean","default":"true","doc":"With `type=\"password\"`: false leaves the show and hide button out."}
   },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/svelte/src/components/i-input.svelte"
-    ],
-    "event_model": "callback",
-    "props": [
-      "addonAfter",
-      "addonBefore",
-      "allowClear",
-      "class",
-      "full",
-      "input",
-      "placeholder",
-      "prefix",
-      "showCount",
-      "size",
-      "status",
-      "style",
-      "suffix",
-      "type",
-      "value",
-      "visibilityToggle"
-    ],
-    "events": [
-      "onblur",
-      "onchange",
-      "onfocus",
-      "oninput",
-      "onkeydown",
-      "onsearch"
-    ],
-    "slots": [
-      "addonAfter",
-      "addonBefore",
-      "prefix",
-      "suffix"
-    ],
-    "inherited": [
-      "defaultValue",
-      "disabled",
-      "maxlength",
-      "readonly"
-    ],
-    "bindable": [
-      "input",
-      "value"
-    ],
-    "missing": {
-      "props": [
-        "modelValue",
-        "suggest",
-        "suggestDomains"
-      ],
-      "events": [
-        "update:modelValue",
-        "pressEnter"
-      ],
-      "slots": []
-    },
-    "unverified": false,
-    "notes": []
+  "events":{
+   "onblur":{"type":"FocusEventHandler<HTMLInputElement>"},
+   "onchange":{"type":"ChangeEventHandler<HTMLInputElement> | undefined | null"},
+   "onfocus":{"type":"FocusEventHandler<HTMLInputElement>"},
+   "oninput":{"type":"FormEventHandler<HTMLInputElement>"},
+   "onkeydown":{"type":"KeyboardEventHandler<HTMLInputElement>"},
+   "onsearch":{"type":"(value: string) => void","doc":"Enter, or the search button of `type=\"search\"`."}
   },
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/svelte/test/examples/input.svelte",
-    "code": "<script lang=\"ts\">\n  import { IInput } from '@ispa-tech/element-svelte'\n  let name = $state('Ada')\n</script>\n\n<label for=\"name\">Name</label>\n<IInput id=\"name\" bind:value={name} />\n"
+  "slots":{
+   "addonAfter":{"type":"string | Snippet"},
+   "addonBefore":{"type":"string | Snippet","doc":"Attached outside the field."},
+   "prefix":{"type":"string | Snippet","doc":"Inside the field, before and after the text."},
+   "suffix":{"type":"string | Snippet"}
   },
-  "contract": {
-    "file": "packages/contracts/components/input.md",
-    "summary": "Single-line text field with an optional clear button, character count, password toggle, search button, and text attached before or after it.",
-    "props": {
-      "modelValue": {
-        "type": "string | number",
-        "default": null
-      },
-      "defaultValue": {
-        "type": "string | number",
-        "default": null
-      },
-      "type": {
-        "type": "string",
-        "default": "text",
-        "values": [
-          "text",
-          "password",
-          "search",
-          "email",
-          "url",
-          "tel",
-          "number"
-        ]
-      },
-      "size": {
-        "type": "string",
-        "default": "base",
-        "values": [
-          "xs",
-          "sm",
-          "base",
-          "md",
-          "lg"
-        ]
-      },
-      "placeholder": {
-        "type": "string",
-        "default": ""
-      },
-      "disabled": {
-        "type": "boolean",
-        "default": false
-      },
-      "readonly": {
-        "type": "boolean",
-        "default": false
-      },
-      "maxlength": {
-        "type": "number | string",
-        "default": null
-      },
-      "allowClear": {
-        "type": "boolean",
-        "default": false
-      },
-      "showCount": {
-        "type": "boolean",
-        "default": false
-      },
-      "visibilityToggle": {
-        "type": "boolean",
-        "default": true
-      },
-      "addonBefore": {
-        "type": "string",
-        "default": ""
-      },
-      "addonAfter": {
-        "type": "string",
-        "default": ""
-      },
-      "status": {
-        "type": "string",
-        "default": "",
-        "values": [
-          "",
-          "error",
-          "warning"
-        ]
-      },
-      "suggest": {
-        "type": "boolean",
-        "default": false
-      },
-      "suggestDomains": {
-        "type": "array"
-      }
-    },
-    "events": [
-      "update:modelValue",
-      "change",
-      "input",
-      "pressEnter",
-      "search",
-      "focus",
-      "blur"
-    ],
-    "slots": [
-      "prefix",
-      "suffix",
-      "addonBefore",
-      "addonAfter"
-    ],
-    "keyboard": [
-      {
-        "keys": [
-          "Enter"
-        ],
-        "action": "emit pressEnter; a search field also emits search with its text"
-      },
-      {
-        "keys": [
-          "Tab"
-        ],
-        "action": "move to the next field: the clear and search buttons are not tab stops"
-      },
-      {
-        "keys": [
-          "Enter",
-          "Space"
-        ],
-        "action": "on the show-password button: show or hide the password; the focus stays on the button"
-      },
-      {
-        "keys": [
-          "Enter",
-          "Space"
-        ],
-        "action": "with a suggestion shown, the focused address button puts it in the field"
-      }
-    ],
-    "adapter_notes": []
+  "models":[{"prop":"input","bind":"bind:input"},{"prop":"value","bind":"bind:value"}],
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":{
+  "file":"packages/svelte/test/examples/input.svelte",
+  "code":"<script lang=\"ts\">\n  import { IInput } from '@ispa-tech/element-svelte'\n  let name = $state('Ada')\n</script>\n\n<label for=\"name\">Name</label>\n<IInput id=\"name\" bind:value={name} />\n"
+ },
+ "gate_examples":["apps/docs/src/svelte/input/basic.svelte","apps/docs/src/svelte/input/looks.svelte"],
+ "contract":{
+  "file":"packages/contracts/components/input.md",
+  "published":"components/input.md",
+  "status":"beta",
+  "sections":["Value and events","Parts","Email suggestion","In a form","Attributes","Sizes","Expressive"],
+  "summary":"Single-line text field with an optional clear button, character count, password toggle, search button, and text attached before or after it.",
+  "props":{
+   "modelValue":{"type":"string | number","default":null},
+   "defaultValue":{"type":"string | number","default":null},
+   "type":{"type":"string","default":"text","values":["text","password","search","email","url","tel","number"]},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "placeholder":{"type":"string","default":""},
+   "disabled":{"type":"boolean","default":false},
+   "readonly":{"type":"boolean","default":false},
+   "maxlength":{"type":"number | string","default":null},
+   "allowClear":{"type":"boolean","default":false},
+   "showCount":{"type":"boolean","default":false},
+   "visibilityToggle":{"type":"boolean","default":true},
+   "addonBefore":{"type":"string","default":""},
+   "addonAfter":{"type":"string","default":""},
+   "status":{"type":"string","default":"","values":["","error","warning"]},
+   "suggest":{"type":"boolean","default":false},
+   "suggestDomains":{"type":"array"}
   },
-  "deprecated": [],
-  "dependencies": []
+  "events":["update:modelValue","change","input","pressEnter","search","focus","blur"],
+  "slots":["prefix","suffix","addonBefore","addonAfter"],
+  "keyboard":[
+   {"keys":["Enter"],"action":"emit pressEnter; a search field also emits search with its text"},
+   {"keys":["Tab"],"action":"move to the next field: the clear and search buttons are not tab stops"},
+   {"keys":["Enter","Space"],"action":"on the show-password button: show or hide the password; the focus stays on the button"},
+   {"keys":["Enter","Space"],"action":"with a suggestion shown, the focused address button puts it in the field"}
+  ],
+  "aria":{"attributes":["aria-invalid","aria-describedby","aria-label","aria-pressed","aria-live","aria-atomic"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
 }

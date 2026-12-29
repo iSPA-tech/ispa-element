@@ -1,0 +1,64 @@
+{
+ "schema":1,
+ "name":"divider",
+ "adapter":"react",
+ "group":"Layout",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "import":"import { IDivider } from '@ispa-tech/element-react'",
+ "use":"<IDivider>",
+ "source":{"export":"IDivider","file":"packages/react/src/components/i-divider.tsx"},
+ "api":{
+  "available":true,
+  "sources":["packages/react/src/components/i-divider.tsx"],
+  "event_model":"callback",
+  "props":["children","className","dashed","orientation","type"],
+  "events":[],
+  "slots":["children"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "className":{"type":"string"},
+   "dashed":{"type":"boolean"},
+   "orientation":{"type":"string","doc":"Where the text sits: `left`, `center` or `right`."},
+   "type":{"type":"string","doc":"`horizontal` or `vertical`; anything else renders as `horizontal`."}
+  },
+  "slots":{"children":{"type":"ReactNode"}},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/react/divider/basic.tsx","apps/docs/src/react/divider/widths.tsx"],
+ "contract":{
+  "file":"packages/contracts/components/divider.md",
+  "published":"components/divider.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"Line between sections, optionally with a short text in it, or a vertical line between inline items.",
+  "props":{
+   "type":{"type":"string","default":"horizontal","values":["horizontal","vertical"]},
+   "orientation":{"type":"string","default":"center","values":["left","center","right"]},
+   "dashed":{"type":"boolean","default":false}
+  },
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"role":"separator","attributes":["aria-orientation"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/divider.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-divider.tsx"
+  }
+ ]
+}

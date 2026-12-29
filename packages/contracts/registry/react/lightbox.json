@@ -1,0 +1,73 @@
+{
+ "schema":1,
+ "name":"lightbox",
+ "adapter":"react",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "import":"import { ILightbox } from '@ispa-tech/element-react'",
+ "use":"<ILightbox>",
+ "source":{"export":"ILightbox","file":"packages/react/src/components/i-lightbox.tsx"},
+ "api":{
+  "available":true,
+  "sources":["packages/react/src/components/i-lightbox.tsx"],
+  "event_model":"callback",
+  "props":["className","columns","index","items","ratio"],
+  "events":["onClose","onIndexChange","onOpen"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue"],"events":["update:modelValue"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "className":{"type":"string"},
+   "columns":{"type":"number","default":"3","doc":"Thumbnails per row from the small breakpoint: 2, 3 or 4."},
+   "index":{"type":"number | null","doc":"Index of the open picture, or `null` when closed. Left out, the lightbox opens and closes by itself."},
+   "items":{"type":"ILightboxItem[]","required":true},
+   "ratio":{"type":"string","default":"'4/3'","doc":"Shape of every thumbnail, such as `4/3`."}
+  },
+  "events":{"onClose":{"type":"() => void"},"onIndexChange":{"type":"(index: number | null) => void"},"onOpen":{"type":"() => void"}},
+  "types":{"ILightboxItem":"{ src: string; thumb?: string; alt: string; caption?: string; width?: number; height?: number; }"},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/react/lightbox/basic.tsx"],
+ "contract":{
+  "file":"packages/contracts/components/lightbox.md",
+  "published":"components/lightbox.md",
+  "status":"beta",
+  "sections":["Flutter","Expressive"],
+  "summary":"A grid of image thumbnails that open the full image in a dialog with previous and next, a counter, a caption, swipe and zoom.",
+  "props":{
+   "items":{"type":"array","default":[]},
+   "columns":{"type":"number","default":3,"values":[2,3,4]},
+   "ratio":{"type":"string","default":"4/3"},
+   "modelValue":{"type":"number","default":null}
+  },
+  "events":["update:modelValue","open","close"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Enter"],"action":"open the focused thumbnail"},
+   {"keys":["ArrowLeft","ArrowRight"],"action":"previous or next image, wrapping at the ends"},
+   {"keys":["+","-"],"action":"toggle zoom"},
+   {"keys":["Escape"],"action":"close and return focus to the thumbnail"}
+  ],
+  "aria":{"role":"dialog","attributes":["aria-label","aria-modal","aria-pressed"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {"adapter":null,"needs":"image","source":"packages/contracts/components/lightbox.md"},
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/lightbox.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-lightbox.tsx"
+  }
+ ]
+}

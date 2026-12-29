@@ -1,0 +1,74 @@
+{
+ "schema":1,
+ "name":"otp-input",
+ "adapter":"blade",
+ "group":"Data entry",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::otp-input>",
+ "source":{"tag":"x-ispa::otp-input","file":"packages/blade/resources/views/components/otp-input.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/otp-input.blade.php","packages/alpine/src/otp.ts"],
+  "event_model":"dom",
+  "props":["autofocus","disabled","invalid","kind","label","length","masked","modelValue","name"],
+  "events":["ispa-otp-complete"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "autofocus":{"default":"false"},
+   "disabled":{"default":"false"},
+   "invalid":{"default":"false"},
+   "kind":{"default":"'numeric'"},
+   "label":{"default":"''"},
+   "length":{"default":"6"},
+   "masked":{"default":"false"},
+   "modelValue":{"default":"''"},
+   "name":{"default":"''"}
+  },
+  "events":{"ispa-otp-complete":{"calls":["new CustomEvent('ispa-otp-complete', { detail: { value: next }, bubbles: true })"]}},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/otp-input/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/otp-input.md",
+  "published":"components/otp-input.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"One field for a verification code, drawn as separate boxes, that accepts typing, pasting and autofill.",
+  "props":{
+   "modelValue":{"type":"string","default":""},
+   "length":{"type":"number","default":6},
+   "kind":{"type":"string","default":"numeric","values":["numeric","alphanumeric"]},
+   "masked":{"type":"boolean","default":false},
+   "disabled":{"type":"boolean","default":false},
+   "invalid":{"type":"boolean","default":false},
+   "autofocus":{"type":"boolean","default":false},
+   "name":{"type":"string","default":""},
+   "label":{"type":"string","default":""}
+  },
+  "events":["update:modelValue","complete"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["0-9","A-Z"],"action":"type the next character"},
+   {"keys":["Backspace"],"action":"remove the last character"},
+   {"keys":["Ctrl+V","Cmd+V"],"action":"paste a whole code; spaces and dashes are dropped"}
+  ],
+  "aria":{"role":"textbox","attributes":["aria-label","aria-invalid"]},
+  "adapter_notes":[
+   "`complete` fires once when the code reaches `length`, and again only after the value has changed and been completed again, by the person or by the page: a page that clears the code after a failed check gets `complete` for the same code again. In Blade, a page that sets the field's value from its own script dispatches an `input` event on it."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

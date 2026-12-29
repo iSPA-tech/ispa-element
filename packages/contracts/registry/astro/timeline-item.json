@@ -1,0 +1,56 @@
+{
+ "schema":1,
+ "name":"timeline-item",
+ "adapter":"astro",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "import":"import { ITimelineItem } from '@ispa-tech/element-astro'",
+ "use":"<ITimelineItem>",
+ "source":{"export":"ITimelineItem","file":"packages/astro/src/components/i-timeline-item.astro"},
+ "api":{
+  "available":true,
+  "sources":["packages/astro/src/components/i-timeline-item.astro"],
+  "event_model":"dom",
+  "props":["class","color","progress"],
+  "events":[],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["label","icon"],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "class":{"type":"string | undefined | null"},
+   "color":{
+    "type":"string",
+    "doc":"`blue`, `green`, `red`, `gray`, `processing`, `success`, `warning`, `error`, or a hex or rgb colour; anything else renders as `blue`. Not used with `progress`."
+   },
+   "progress":{"type":"boolean","default":"false","doc":"An item of a timeline with `progress`. An Astro component cannot read this from the timeline around it."}
+  },
+  "slots":{"default":{}},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/timeline-item.md",
+  "published":"components/timeline-item.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"One event of a timeline, with its dot in a state or palette colour and its content beside the dot.",
+  "props":{"color":{"type":"string","default":"blue"},"label":{"type":"string","default":""},"icon":{"type":"string","default":""}},
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"role":"listitem","attributes":[]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"icon","source":"packages/contracts/components/timeline-item.md"}],
+ "used_by":["timeline"]
+}

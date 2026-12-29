@@ -1,0 +1,55 @@
+{
+ "schema":1,
+ "name":"read-more",
+ "adapter":"react",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "import":"import { IReadMore } from '@ispa-tech/element-react'",
+ "use":"<IReadMore>",
+ "source":{"export":"IReadMore","file":"packages/react/src/components/i-read-more.tsx"},
+ "api":{
+  "available":true,
+  "sources":["packages/react/src/components/i-read-more.tsx"],
+  "event_model":"callback",
+  "props":["children","className","lessLabel","lines","moreLabel"],
+  "events":[],
+  "slots":["children","lessLabel","moreLabel"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{"className":{"type":"string"},"lines":{"type":"number","default":"3","doc":"How many lines show while collapsed."}},
+  "slots":{"children":{"type":"ReactNode"},"lessLabel":{"type":"ReactNode"},"moreLabel":{"type":"ReactNode"}},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/react/read-more/basic.tsx","apps/docs/src/react/read-more/lines.tsx"],
+ "contract":{
+  "file":"packages/contracts/components/read-more.md",
+  "published":"components/read-more.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"A block of text cut to a number of lines, with a button that shows the rest and takes it back.",
+  "props":{"lines":{"type":"number","default":3},"moreLabel":{"type":"string","default":""},"lessLabel":{"type":"string","default":""}},
+  "events":[],
+  "slots":["default"],
+  "keyboard":[{"keys":["Enter","Space"],"action":"show the rest of the text or take it back"}],
+  "aria":{"attributes":["aria-expanded","aria-controls"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/read-more.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-read-more.tsx"
+  }
+ ]
+}

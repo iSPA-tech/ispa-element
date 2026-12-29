@@ -1,0 +1,66 @@
+{
+ "schema":1,
+ "name":"card",
+ "adapter":"blade",
+ "group":"Layout",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::card>",
+ "source":{"tag":"x-ispa::card","file":"packages/blade/resources/views/components/card.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/card.blade.php","packages/alpine/src/spotlight.ts"],
+  "event_model":"dom",
+  "props":["bordered","extra","loading","size","spotlight","title"],
+  "events":[],
+  "slots":["default","extra","title"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "bordered":{"default":"true"},
+   "extra":{"default":"''"},
+   "loading":{"default":"false"},
+   "size":{"default":"'default'"},
+   "spotlight":{"default":"false"},
+   "title":{"default":"''"}
+  },
+  "slots":{"default":{},"extra":{},"title":{}},
+  "uses":{"components":["skeleton"]},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":{
+  "file":"packages/blade/tests/examples/card.blade.php",
+  "code":"<x-ispa::card title=\"Delivery\">\n    <x-slot:extra><a href=\"#edit\">Edit</a></x-slot:extra>\n    Leave the parcel with the neighbour.\n</x-ispa::card>\n"
+ },
+ "gate_examples":["apps/docs/src/blade/card/basic.blade.php","apps/docs/src/blade/card/spotlight.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/card.md",
+  "published":"components/card.md",
+  "status":"beta",
+  "sections":["Title bar","Size","Loading","Spotlight","Flutter","Expressive"],
+  "summary":"Bordered box that groups related content under an optional title bar.",
+  "props":{
+   "title":{"type":"string","default":""},
+   "extra":{"type":"string","default":""},
+   "size":{"type":"string","default":"default","values":["default","small"]},
+   "bordered":{"type":"boolean","default":true},
+   "loading":{"type":"boolean","default":false},
+   "spotlight":{"type":"boolean","default":false}
+  },
+  "events":[],
+  "slots":["default","title","extra"],
+  "keyboard":[],
+  "aria":{"attributes":["aria-busy"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"skeleton","source":"packages/contracts/components/card.md"}]
+}

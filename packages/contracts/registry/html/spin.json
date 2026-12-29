@@ -1,0 +1,51 @@
+{
+ "schema":1,
+ "name":"spin",
+ "adapter":"html",
+ "group":"Feedback",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":null,
+ "use":"class=\"ispa-spin\"",
+ "styles":"@ispa-tech/element-css/spin.css",
+ "source":{"tag":null,"class":"ispa-spin","file":"packages/html/demo/spin.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/spin.html"],
+  "event_model":"dom",
+  "props":[],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
+ },
+ "signatures":{"not_read":[]},
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/html/spin/basic.html","apps/docs/src/html/spin/still.html"],
+ "contract":{
+  "file":"packages/contracts/components/spin.md",
+  "published":"components/spin.md",
+  "status":"beta",
+  "sections":["Flutter"],
+  "summary":"Loading ring, alone or over a block of content that is being loaded.",
+  "props":{
+   "spinning":{"type":"boolean","default":true},
+   "tip":{"type":"string","default":""},
+   "size":{"type":"string","default":"default","values":["small","default","large"]},
+   "indicator":{"type":"object"}
+  },
+  "events":[],
+  "slots":["default","indicator"],
+  "keyboard":[],
+  "aria":{"role":"status","attributes":["aria-busy","aria-live"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["table"]
+}

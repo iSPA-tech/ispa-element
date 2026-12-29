@@ -1,160 +1,79 @@
 {
-  "schema": 1,
-  "name": "table",
-  "adapter": "html",
-  "status": "unverified",
-  "package": "@ispa-tech/element-html",
-  "import": "import '@ispa-tech/element-html'",
-  "use": "<ispa-table>",
-  "styles": "@ispa-tech/element-css/table.css",
-  "source": {
-    "tag": "ispa-table",
-    "class": "ispa-table",
-    "file": "packages/html/demo/table.html"
+ "schema":1,
+ "name":"table",
+ "adapter":"html",
+ "group":"Data display",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":"import '@ispa-tech/element-html'",
+ "use":"<ispa-table>",
+ "styles":"@ispa-tech/element-css/table.css",
+ "source":{"tag":"ispa-table","class":"ispa-table","file":"packages/html/demo/table.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/table.html","packages/html/src/table.ts"],
+  "event_model":"dom",
+  "props":[],
+  "events":["ispa:select","ispa:sort"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["props are the attributes <ispa-table> reads itself; contract names are not matched against the markup"]
+ },
+ "signatures":{
+  "doc":"`<ispa-table>` around a table. A press on an `ispa-table__sort` button sorts the rows by its column: as text in the language of the page, or as numbers with `data-sort=\"number\"` on the header. A cell whose text is not its value has it in `data-value`. A page that sorts on the server prevents the `ispa:sort` event, which has the `column` and the `order` in `detail`. A checkbox in the header chooses all rows, and a chosen row has `aria-selected`. Event: `ispa:select`, with the chosen `rows`.",
+  "events":{
+   "ispa:select":{"calls":["new CustomEvent('ispa:select', { bubbles: true, detail: { rows: this.selected } })"]},
+   "ispa:sort":{"calls":["new CustomEvent('ispa:sort', { bubbles: true, cancelable: true, detail: { column, order } })"]}
   },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/html/demo/table.html",
-      "packages/html/src/table.ts"
-    ],
-    "event_model": "dom",
-    "props": [],
-    "events": [
-      "ispa:select",
-      "ispa:sort"
-    ],
-    "slots": [],
-    "inherited": [],
-    "bindable": [],
-    "missing": {
-      "props": [],
-      "events": [],
-      "slots": []
-    },
-    "unverified": true,
-    "notes": [
-      "props are the attributes <ispa-table> reads itself; contract names are not matched against the markup"
-    ]
+  "exposed":{"refresh":"() => void","selected":"HTMLTableRowElement[]"},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":{
+  "file":"packages/html/test/examples/table.html",
+  "code":"<ispa-table>\n  <div class=\"ispa-table ispa-table--large\">\n    <table class=\"ispa-table__table\">\n      <thead>\n        <tr><th class=\"ispa-table__head ispa-table__head--large\" scope=\"col\">Name</th></tr>\n      </thead>\n      <tbody>\n        <tr><td class=\"ispa-table__cell ispa-table__cell--large\">Ada</td></tr>\n        <tr><td class=\"ispa-table__cell ispa-table__cell--large\">Grace</td></tr>\n      </tbody>\n    </table>\n  </div>\n</ispa-table>\n"
+ },
+ "gate_examples":["apps/docs/src/html/table/sorted.html"],
+ "contract":{
+  "file":"packages/contracts/components/table.md",
+  "published":"components/table.md",
+  "status":"beta",
+  "sections":["Columns","Behaviour","Expressive"],
+  "summary":"A data table with a column API for sorting, row selection, expandable and tree rows, fixed columns, pagination.",
+  "props":{
+   "columns":{"type":"array","default":[]},
+   "dataSource":{"type":"array","default":[]},
+   "rowKey":{"type":"string | function","default":"key"},
+   "pagination":{"type":"object | boolean"},
+   "loading":{"type":"boolean | object","default":false},
+   "size":{"type":"string","default":"large","values":["large","middle","small"]},
+   "scroll":{"type":"object"},
+   "rowSelection":{"type":"object"},
+   "rowClassName":{"type":"string | function"},
+   "customRow":{"type":"function"},
+   "locale":{"type":"object"},
+   "showHeader":{"type":"boolean","default":true},
+   "expandable":{"type":"object"},
+   "expandedRowKeys":{"type":"array"},
+   "defaultExpandedRowKeys":{"type":"array"},
+   "defaultExpandAllRows":{"type":"boolean","default":false},
+   "rowExpandable":{"type":"function"},
+   "rowLabel":{"type":"string | function"}
   },
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/html/test/examples/table.html",
-    "code": "<ispa-table>\n  <div class=\"ispa-table ispa-table--large\">\n    <table class=\"ispa-table__table\">\n      <thead>\n        <tr><th class=\"ispa-table__head ispa-table__head--large\" scope=\"col\">Name</th></tr>\n      </thead>\n      <tbody>\n        <tr><td class=\"ispa-table__cell ispa-table__cell--large\">Ada</td></tr>\n        <tr><td class=\"ispa-table__cell ispa-table__cell--large\">Grace</td></tr>\n      </tbody>\n    </table>\n  </div>\n</ispa-table>\n"
-  },
-  "contract": {
-    "file": "packages/contracts/components/table.md",
-    "summary": "A data table with a column API for sorting, row selection, expandable and tree rows, fixed columns, pagination.",
-    "props": {
-      "columns": {
-        "type": "array",
-        "default": []
-      },
-      "dataSource": {
-        "type": "array",
-        "default": []
-      },
-      "rowKey": {
-        "type": "string | function",
-        "default": "key"
-      },
-      "pagination": {
-        "type": "object | boolean"
-      },
-      "loading": {
-        "type": "boolean | object",
-        "default": false
-      },
-      "size": {
-        "type": "string",
-        "default": "large",
-        "values": [
-          "large",
-          "middle",
-          "small"
-        ]
-      },
-      "scroll": {
-        "type": "object"
-      },
-      "rowSelection": {
-        "type": "object"
-      },
-      "rowClassName": {
-        "type": "string | function"
-      },
-      "customRow": {
-        "type": "function"
-      },
-      "locale": {
-        "type": "object"
-      },
-      "showHeader": {
-        "type": "boolean",
-        "default": true
-      },
-      "expandable": {
-        "type": "object"
-      },
-      "expandedRowKeys": {
-        "type": "array"
-      },
-      "defaultExpandedRowKeys": {
-        "type": "array"
-      },
-      "defaultExpandAllRows": {
-        "type": "boolean",
-        "default": false
-      },
-      "rowExpandable": {
-        "type": "function"
-      },
-      "rowLabel": {
-        "type": "string | function"
-      }
-    },
-    "events": [
-      "change",
-      "expand",
-      "expandedRowsChange",
-      "update:expandedRowKeys"
-    ],
-    "slots": [
-      "bodyCell",
-      "headerCell",
-      "emptyText",
-      "expandedRowRender"
-    ],
-    "keyboard": [
-      {
-        "keys": [
-          "Tab"
-        ],
-        "action": "reaches the sort button of each sortable header, then the checkboxes and buttons of the rows"
-      },
-      {
-        "keys": [
-          "Enter",
-          "Space"
-        ],
-        "action": "on a sort button, sorts ascending, then descending, then not at all"
-      },
-      {
-        "keys": [
-          "Space"
-        ],
-        "action": "on a row checkbox, selects the row"
-      }
-    ],
-    "adapter_notes": []
-  },
-  "deprecated": [],
-  "dependencies": [
-    {
-      "adapter": null,
-      "needs": "checkbox, radio, empty, pagination, spin",
-      "source": "packages/contracts/components/table.md"
-    }
-  ]
+  "events":["change","expand","expandedRowsChange","update:expandedRowKeys"],
+  "slots":["bodyCell","headerCell","emptyText","expandedRowRender"],
+  "keyboard":[
+   {"keys":["Tab"],"action":"reaches the sort button of each sortable header, then the checkboxes and buttons of the rows"},
+   {"keys":["Enter","Space"],"action":"on a sort button, sorts ascending, then descending, then not at all"},
+   {"keys":["Space"],"action":"on a row checkbox, selects the row"}
+  ],
+  "aria":{"role":"table","attributes":["aria-sort","aria-selected","aria-expanded","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"checkbox, radio, empty, pagination, spin","source":"packages/contracts/components/table.md"}]
 }

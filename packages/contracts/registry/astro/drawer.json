@@ -1,0 +1,86 @@
+{
+ "schema":1,
+ "name":"drawer",
+ "adapter":"astro",
+ "group":"Feedback",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "import":"import { IDrawer } from '@ispa-tech/element-astro'",
+ "use":"<IDrawer>",
+ "source":{"export":"IDrawer","file":"packages/astro/src/components/i-drawer.astro"},
+ "api":{
+  "available":true,
+  "sources":["packages/astro/src/components/i-drawer.astro"],
+  "event_model":"dom",
+  "props":["class","closable","closedby","extra","footer","height","id","placement","title","width"],
+  "events":["cancel"],
+  "slots":["default","extra","footer","title"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{
+   "props":["modelValue","maskClosable","destroyOnClose","keyboard","bodyStyle","headerStyle","maskStyle","contentWrapperStyle","rootClassName"],
+   "events":[],
+   "slots":[]
+  },
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"Every other attribute goes to the `<dialog>`, for example `closedby`: `closerequest` leaves out the dark area, `none` leaves out Escape too.",
+  "props":{
+   "class":{"type":"string | undefined | null"},
+   "closable":{"type":"boolean","default":"true"},
+   "closedby":{"type":"'none' | 'closerequest' | 'any' | undefined | null"},
+   "extra":{"type":"string"},
+   "footer":{"type":"string"},
+   "height":{"type":"number | string","default":"378","doc":"Height on the top and bottom."},
+   "id":{"type":"string","required":true},
+   "placement":{"type":"string","doc":"`right`, `left`, `top` or `bottom`."},
+   "title":{"type":"string","doc":"The slots `title`, `extra` (the end of the header) and `footer` take markup."},
+   "width":{"type":"number | string","default":"378","doc":"Width on the left and right."}
+  },
+  "events":{"cancel":{"calls":["new Event('cancel', { cancelable: true })"]}},
+  "slots":{"default":{},"extra":{},"footer":{},"title":{}},
+  "exposed":{"dialog":"HTMLDialogElement | null"},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/drawer.md",
+  "published":"components/drawer.md",
+  "status":"beta",
+  "sections":["Behavior","Motion"],
+  "summary":"Panel that slides in from an edge of the screen over the page, with a title, a body and an optional footer, on a native modal dialog element.",
+  "props":{
+   "modelValue":{"type":"boolean","default":false},
+   "title":{"type":"string","default":""},
+   "placement":{"type":"string","default":"right","values":["right","left","top","bottom"]},
+   "width":{"type":"number | string","default":378},
+   "height":{"type":"number | string","default":378},
+   "footer":{"type":"string","default":""},
+   "closable":{"type":"boolean","default":true},
+   "maskClosable":{"type":"boolean","default":true},
+   "destroyOnClose":{"type":"boolean","default":false},
+   "keyboard":{"type":"boolean","default":true},
+   "bodyStyle":{"type":"object"},
+   "headerStyle":{"type":"object"},
+   "maskStyle":{"type":"object"},
+   "contentWrapperStyle":{"type":"object"},
+   "rootClassName":{"type":"string","default":""}
+  },
+  "events":["close","afterOpenChange","update:modelValue"],
+  "slots":["default","title","extra","footer"],
+  "keyboard":[
+   {"keys":["Escape"],"action":"emit close and ask to close, unless keyboard is false"},
+   {"keys":["Tab","Shift+Tab"],"action":"move between the controls of the drawer; the page behind is inert"},
+   {"keys":["Enter","Space"],"action":"press the focused button, including the close button"}
+  ],
+  "aria":{"role":"dialog","attributes":["aria-modal","aria-labelledby","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

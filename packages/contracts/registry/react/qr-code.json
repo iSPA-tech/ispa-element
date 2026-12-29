@@ -1,0 +1,72 @@
+{
+ "schema":1,
+ "name":"qr-code",
+ "adapter":"react",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "import":"import { IQrCode } from '@ispa-tech/element-react'",
+ "use":"<IQrCode>",
+ "source":{"export":"IQrCode","file":"packages/react/src/components/i-qr-code.tsx"},
+ "api":{
+  "available":true,
+  "sources":["packages/react/src/components/i-qr-code.tsx"],
+  "event_model":"callback",
+  "props":["className","color","download","ecc","icon","label","size","value"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "className":{"type":"string"},
+   "color":{"type":"string","doc":"Colour of the dark squares: `ink` or `primary`."},
+   "download":{"type":"boolean","doc":"Show a button that saves the code as `qr-code.svg`."},
+   "ecc":{"type":"string","default":"'M'","doc":"Error correction level: `L`, `M`, `Q` or `H`. Forced to `H` when `icon` is set."},
+   "icon":{"type":"string","doc":"An image URL drawn in the centre."},
+   "label":{"type":"string","doc":"Accessible name of the image."},
+   "size":{"type":"number","default":"160","doc":"Side of the code in pixels."},
+   "value":{"type":"string","required":true,"doc":"The text or link to encode."}
+  },
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/react/qr-code/basic.tsx","apps/docs/src/react/qr-code/too-long.tsx"],
+ "contract":{
+  "file":"packages/contracts/components/qr-code.md",
+  "published":"components/qr-code.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"A QR code for a link or a short text, drawn as one SVG path that stays sharp at any size, with an optional centre icon and a download button.",
+  "props":{
+   "value":{"type":"string"},
+   "size":{"type":"number","default":160},
+   "ecc":{"type":"string","default":"M","values":["L","M","Q","H"]},
+   "icon":{"type":"string","default":""},
+   "label":{"type":"string","default":""},
+   "download":{"type":"boolean","default":false},
+   "color":{"type":"string","default":"ink","values":["ink","primary"]}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[{"keys":["Enter","Space"],"action":"press the Download button"}],
+  "aria":{"role":"img","attributes":["aria-label","viewBox"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/qr-code.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-qr-code.tsx"
+  }
+ ],
+ "used_by":["app-download"]
+}

@@ -1,0 +1,80 @@
+{
+ "schema":1,
+ "name":"popconfirm",
+ "adapter":"blade",
+ "group":"Feedback",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::popconfirm>",
+ "source":{"tag":"x-ispa::popconfirm","file":"packages/blade/resources/views/components/popconfirm.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/popconfirm.blade.php","packages/alpine/src/popconfirm.ts"],
+  "event_model":"dom",
+  "props":["cancelText","description","disabled","okButtonProps","okText","okType","open","placement","title"],
+  "events":["cancel"],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":["title","description"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "cancelText":{"default":"''"},
+   "description":{"default":"''"},
+   "disabled":{"default":"false"},
+   "okButtonProps":{"default":"null"},
+   "okText":{"default":"''"},
+   "okType":{"default":"'primary'"},
+   "open":{"default":"null"},
+   "placement":{"default":"'top'"},
+   "title":{"default":"''"}
+  },
+  "events":{"cancel":{"calls":["new CustomEvent('cancel')"]}},
+  "slots":{"default":{}},
+  "models":[{"bind":"x-model"}],
+  "uses":{"components":["button"]},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/popconfirm/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/popconfirm.md",
+  "published":"components/popconfirm.md",
+  "status":"beta",
+  "sections":["Behavior","Expressive"],
+  "summary":"Small confirmation that opens beside the element that was clicked, with OK and Cancel.",
+  "props":{
+   "title":{"type":"string","default":""},
+   "description":{"type":"string","default":""},
+   "okText":{"type":"string","default":""},
+   "cancelText":{"type":"string","default":""},
+   "okType":{"type":"string","default":"primary","values":["primary","danger","default"]},
+   "okButtonProps":{"type":"object"},
+   "disabled":{"type":"boolean","default":false},
+   "placement":{
+    "type":"string",
+    "default":"top",
+    "values":["top","topLeft","topRight","bottom","bottomLeft","bottomRight","left","leftTop","leftBottom","right","rightTop","rightBottom"]
+   },
+   "open":{"type":"boolean"}
+  },
+  "events":["confirm","cancel","openChange","update:open"],
+  "slots":["default","title","description"],
+  "keyboard":[
+   {"keys":["Enter","Space"],"action":"on the trigger, open the confirmation"},
+   {"keys":["Enter"],"action":"press the focused button; the focus starts on OK, or on Cancel when the action is destructive"},
+   {"keys":["Escape"],"action":"close and return the focus to the trigger"},
+   {"keys":["Tab"],"action":"move between Cancel and OK; the focus stays inside"}
+  ],
+  "aria":{"role":"dialog","attributes":["aria-labelledby","aria-describedby","aria-haspopup","aria-expanded"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"button","source":"packages/contracts/components/popconfirm.md"}]
+}

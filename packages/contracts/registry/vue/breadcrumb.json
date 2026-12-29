@@ -1,0 +1,65 @@
+{
+ "schema":1,
+ "name":"breadcrumb",
+ "adapter":"vue",
+ "group":"Navigation",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "import":"import { IBreadcrumb } from '@ispa-tech/element-vue'",
+ "use":"<IBreadcrumb>",
+ "source":{"export":"IBreadcrumb","file":"packages/vue/src/components/i-breadcrumb.vue"},
+ "api":{
+  "available":true,
+  "sources":["packages/vue/src/components/i-breadcrumb.vue"],
+  "event_model":"emit",
+  "props":["baseUrl","items","jsonLd","label","separator"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "baseUrl":{"type":"string","default":"''","doc":"Absolute origin put in front of a relative `href` in the structured data."},
+   "items":{"type":"Crumb[]","default":"[]","doc":"The trail from the home page down to the current page."},
+   "jsonLd":{"type":"boolean","default":"false","doc":"Also write the BreadcrumbList structured data."},
+   "label":{"type":"string","default":"''","doc":"Accessible name of the navigation. Falls back to the string `ispa.breadcrumb.label`."},
+   "separator":{"type":"string","default":"'chevron'","doc":"`chevron` or `slash`."}
+  },
+  "types":{"Crumb":"{ label: string; href?: string; to?: string; }"},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IBreadcrumb","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "example":{
+  "file":"packages/vue/test/examples/breadcrumb.vue",
+  "code":"<script setup lang=\"ts\">\nimport { IBreadcrumb } from '@ispa-tech/element-vue'\n\nconst items = [{ label: 'Home', href: '/' }, { label: 'Products', href: '/products' }, { label: 'Desk lamp' }]\n</script>\n\n<template>\n  <IBreadcrumb :items=\"items\" />\n</template>\n"
+ },
+ "gate_examples":["apps/docs/src/examples/breadcrumb/basic.vue"],
+ "contract":{
+  "file":"packages/contracts/components/breadcrumb.md",
+  "published":"components/breadcrumb.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"Trail of links from the home page to the current page, with the optional BreadcrumbList structured data for search engines.",
+  "props":{
+   "items":{"type":"array","default":[]},
+   "separator":{"type":"string","default":"chevron","values":["chevron","slash"]},
+   "jsonLd":{"type":"boolean","default":false},
+   "baseUrl":{"type":"string","default":""},
+   "label":{"type":"string","default":""}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[{"keys":["Tab"],"action":"move through the links in order"}],
+  "aria":{"role":"navigation","attributes":["aria-label","aria-current"]},
+  "adapter_notes":["Vue only: an item may carry `to` instead of `href`; it then renders through the application's router link when the plugin option `router` is on."]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

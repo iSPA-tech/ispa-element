@@ -1,0 +1,119 @@
+{
+ "schema":1,
+ "name":"date-picker",
+ "adapter":"vue",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "import":"import { IDatePicker } from '@ispa-tech/element-vue'",
+ "use":"<IDatePicker>",
+ "source":{"export":"IDatePicker","file":"packages/vue/src/components/i-date-picker.vue"},
+ "api":{
+  "available":true,
+  "sources":["packages/vue/src/components/i-date-picker.vue"],
+  "event_model":"emit",
+  "props":["allowClear","disabled","disabledDate","format","modelValue","picker","placeholder","presets","showTime","size","status","valueFormat"],
+  "events":["blur","change","focus","ok","openChange","update:modelValue"],
+  "slots":["suffixIcon"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "allowClear":{"type":"boolean","default":"true"},
+   "disabled":{"type":"boolean","default":"false"},
+   "disabledDate":{"type":"((current: any) => boolean) | null","default":"null"},
+   "format":{"type":"string","default":"''"},
+   "modelValue":{"type":"string | number | object | null","default":"null"},
+   "picker":{"type":"Picker","default":"'date'"},
+   "placeholder":{"type":"string","default":"''"},
+   "presets":{"type":"Preset[]","default":"[]"},
+   "showTime":{"type":"boolean | TimeConfig","default":"false"},
+   "size":{"type":"string","default":"'base'"},
+   "status":{"type":"string","default":"''"},
+   "valueFormat":{"type":"string","default":"''"}
+  },
+  "events":{
+   "blur":{"calls":["(event: FocusEvent)"]},
+   "change":{"calls":["(value: unknown, string)"]},
+   "focus":{"calls":["($event)"]},
+   "ok":{"calls":["(date: Date)"]},
+   "openChange":{"calls":["(next: boolean)"]},
+   "update:modelValue":{"calls":["(value: unknown)"]}
+  },
+  "slots":{"suffixIcon":{}},
+  "exposed":{
+   "blur":"() => void | undefined",
+   "close":"() => void",
+   "focus":"() => void | undefined",
+   "input":"Ref<HTMLInputElement | null, HTMLInputElement | null>",
+   "open":"() => void"
+  },
+  "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
+  "types":{
+   "Picker":"'date' | 'week' | 'month' | 'quarter' | 'year'",
+   "Preset":"{ label: string; value: unknown; }",
+   "TimeConfig":"{ format?: string; use12Hours?: boolean; hourStep?: number; minuteStep?: number; secondStep?: number; }"
+  },
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IDatePicker","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "example":{
+  "file":"packages/vue/test/examples/date-picker.vue",
+  "code":"<script setup lang=\"ts\">\nimport { IDatePicker } from '@ispa-tech/element-vue'\nimport { ref } from 'vue'\n\nconst due = ref('2026-12-14')\n</script>\n\n<template>\n  <!-- A string in, a string out, written with `value-format`. -->\n  <IDatePicker v-model=\"due\" value-format=\"YYYY-MM-DD\" format=\"DD/MM/YYYY\" aria-label=\"Due date\" />\n</template>\n"
+ },
+ "gate_examples":["apps/docs/src/examples/date-picker/basic.vue"],
+ "contract":{
+  "file":"packages/contracts/components/date-picker.md",
+  "published":"components/date-picker.md",
+  "status":"beta",
+  "sections":["Value","Draft, commit and cancel","Panel","Focus in the panel","Blade","Panel width","Flutter","Expressive"],
+  "summary":"Field that chooses a day, week, month, quarter or year from a calendar, with typing, presets and an optional time.",
+  "props":{
+   "modelValue":{"type":"string | number | object","default":null},
+   "valueFormat":{"type":"string","default":""},
+   "format":{"type":"string","default":""},
+   "picker":{"type":"string","default":"date","values":["date","week","month","quarter","year"]},
+   "disabledDate":{"type":"function","default":null},
+   "showTime":{"type":"boolean | object","default":false},
+   "allowClear":{"type":"boolean","default":true},
+   "placeholder":{"type":"string","default":""},
+   "presets":{"type":"array","default":[]},
+   "disabled":{"type":"boolean","default":false},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "status":{"type":"string","default":"","values":["","error","warning"]}
+  },
+  "events":["update:modelValue","change","openChange","ok","focus","blur"],
+  "slots":["suffixIcon"],
+  "keyboard":[
+   {"keys":["ArrowDown"],"action":"in the field: open the panel and move into it, to the chosen day or the first enabled one"},
+   {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
+   {"keys":["Escape"],"action":"close the panel, drop the draft and return to the field"},
+   {
+    "keys":["Tab","Shift+Tab"],
+    "action":"in the field: close the panel and move on. In the panel: go to the next or previous stop (the presets, the header buttons, the grid, each time column, the footer buttons); past the last or the first one the panel closes and the focus goes on from the field"
+   },
+   {"keys":["ArrowLeft","ArrowRight"],"action":"move one day"},
+   {"keys":["ArrowUp","ArrowDown"],"action":"move one week"},
+   {"keys":["PageUp","PageDown"],"action":"move one month, one year with Shift"},
+   {"keys":["Home","End"],"action":"go to the start and the end of the week"},
+   {"keys":["Enter","Space"],"action":"choose the focused day; a disabled day cannot be chosen; on a button of the panel: press it"},
+   {"keys":["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"],"action":"month, quarter and year grids: move one cell, three with up and down"}
+  ],
+  "aria":{
+   "role":"combobox",
+   "item_role":"gridcell",
+   "attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected","aria-disabled","aria-current","aria-labelledby","aria-live"]
+  },
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["range-picker"]
+}

@@ -1,0 +1,86 @@
+{
+ "schema":1,
+ "name":"add-to-calendar",
+ "adapter":"blade",
+ "group":"General",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::add-to-calendar>",
+ "source":{"tag":"x-ispa::add-to-calendar","file":"packages/blade/resources/views/components/add-to-calendar.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/add-to-calendar.blade.php","packages/alpine/src/menu.ts"],
+  "event_model":"dom",
+  "props":["description","end","filename","label","location","repeat","size","start","title","until","url","variant"],
+  "events":["menu-click","menu-select"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "description":{"default":"''"},
+   "end":{"default":"''"},
+   "filename":{"default":"'event.ics'"},
+   "label":{"default":"''"},
+   "location":{"default":"''"},
+   "repeat":{"default":"'none'"},
+   "size":{"default":"'sm'"},
+   "start":{"default":"''"},
+   "title":{"default":"''"},
+   "until":{"default":"''"},
+   "url":{"default":"''"},
+   "variant":{"default":"'default'"}
+  },
+  "events":{
+   "menu-click":{"calls":["this.$dispatch('menu-click', detail)"]},
+   "menu-select":{"calls":["this.$dispatch('menu-select', { ...detail, selectedKeys: [key] })"]}
+  },
+  "uses":{"components":["button","dropdown"]},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/add-to-calendar/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/add-to-calendar.md",
+  "published":"components/add-to-calendar.md",
+  "status":"beta",
+  "sections":["The menu","The .ics file","Blade","Expressive"],
+  "summary":"A button that opens a small menu of links to add one event to Google Calendar, Outlook.com or any calendar app through an .ics file, with no request to a third party until the visitor chooses.",
+  "props":{
+   "title":{"type":"string","default":""},
+   "start":{"type":"string","default":""},
+   "end":{"type":"string","default":""},
+   "location":{"type":"string","default":""},
+   "description":{"type":"string","default":""},
+   "url":{"type":"string","default":""},
+   "repeat":{"type":"string","default":"none","values":["none","daily","weekly","monthly","yearly"]},
+   "until":{"type":"string","default":""},
+   "label":{"type":"string","default":""},
+   "filename":{"type":"string","default":"event.ics"},
+   "variant":{"type":"string","default":"default"},
+   "size":{"type":"string","default":"md","values":["xs","sm","base","md","lg"]}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Enter","Space","ArrowDown"],"action":"on the button: open the menu and move the focus to the first link"},
+   {"keys":["ArrowDown","ArrowUp"],"action":"in the menu: move to the next or previous link","wraps":true},
+   {"keys":["Home","End"],"action":"in the menu: move to the first or last link"},
+   {"keys":["Escape"],"action":"close the menu and move the focus back to the button"},
+   {"keys":["Tab"],"action":"close the menu and move on"}
+  ],
+  "aria":{"attributes":["aria-haspopup","aria-expanded","aria-label"]},
+  "adapter_notes":[
+   "`<x-ispa::add-to-calendar>` renders every link on the server, so they work with no script; only the menu needs Alpine. The same input gives the same links and a byte-identical file as the script, because the PHP helper `IspaTech\\Element\\Blade\\Calendar` and the core module read the same cases (`packages/contracts/fixtures/add-to-calendar.json`)."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"button, dropdown","source":"packages/contracts/components/add-to-calendar.md"}]
+}

@@ -1,0 +1,40 @@
+{
+ "schema":1,
+ "name":"pricing-toggle",
+ "adapter":"astro",
+ "group":"Data entry",
+ "status":"missing",
+ "package":"@ispa-tech/element-astro",
+ "import":null,
+ "use":null,
+ "reason":"packages/astro/src/index.ts exports no IPricingToggle",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/pricing-toggle.md",
+  "published":"components/pricing-toggle.md",
+  "status":"beta",
+  "sections":["Plans","Behavior","Events","Accessibility","Reduced motion"],
+  "summary":"Plan picker with a monthly or yearly billing switch, prices that roll like an odometer, and the feature list of the chosen plan.",
+  "props":{
+   "plans":{"type":"array","default":[]},
+   "plan":{"type":"number","default":0},
+   "cycle":{"type":"string","default":"monthly","values":["monthly","yearly"]},
+   "currency":{"type":"string","default":"VND"},
+   "yearlyNote":{"type":"string","default":""},
+   "name":{"type":"string","default":""}
+  },
+  "events":["update:plan","update:cycle","change"],
+  "slots":["action"],
+  "keyboard":[
+   {"keys":["ArrowRight","ArrowDown"],"action":"in the billing switch or the plan list, choose and focus the next option","wraps":true},
+   {"keys":["ArrowLeft","ArrowUp"],"action":"in the billing switch or the plan list, choose and focus the previous option","wraps":true},
+   {"keys":["Tab"],"action":"move from the billing switch to the chosen plan, then to the action"}
+  ],
+  "aria":{"attributes":["aria-label","aria-checked","aria-live","aria-hidden"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"segmented, count, icon","source":"packages/contracts/components/pricing-toggle.md"}]
+}

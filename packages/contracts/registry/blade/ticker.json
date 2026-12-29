@@ -1,0 +1,67 @@
+{
+ "schema":1,
+ "name":"ticker",
+ "adapter":"blade",
+ "group":"Data display",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::ticker>",
+ "source":{"tag":"x-ispa::ticker","file":"packages/blade/resources/views/components/ticker.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/ticker.blade.php","packages/alpine/src/ticker.ts"],
+  "event_model":"dom",
+  "props":["autoplay","duration","items","pauseOnHover","speed","title"],
+  "events":[],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "autoplay":{"default":"true"},
+   "duration":{"default":"0"},
+   "items":{"default":"[]"},
+   "pauseOnHover":{"default":"true"},
+   "speed":{"default":"60"},
+   "title":{"default":"''"}
+  },
+  "slots":{"default":{}},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/ticker/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/ticker.md",
+  "published":"components/ticker.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"One line of short news items that scrolls slowly and always has a pause button, or a strip that scrolls by hand when the visitor asks for less motion.",
+  "props":{
+   "items":{"type":"array","default":[]},
+   "title":{"type":"string","default":""},
+   "autoplay":{"type":"boolean","default":true},
+   "speed":{"type":"number","default":60},
+   "duration":{"type":"number","default":0},
+   "pauseOnHover":{"type":"boolean","default":true}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Enter","Space"],"action":"on the pause button: pause or play the loop"},
+   {"keys":["Tab"],"action":"move through the links once each; focus on a link pauses the loop"}
+  ],
+  "aria":{"role":"region","attributes":["aria-label","aria-hidden"]},
+  "adapter_notes":[
+   "`items`: `{ label, href?, meta? }`. `meta` is a short muted prefix such as a date. An item with `href` is a link. Blade also takes the items as the default slot: one element for each item, a link or a `<span>`."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

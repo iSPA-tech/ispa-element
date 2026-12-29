@@ -1,228 +1,111 @@
 {
-  "schema": 1,
-  "name": "select",
-  "adapter": "html",
-  "status": "unverified",
-  "package": "@ispa-tech/element-html",
-  "import": "import '@ispa-tech/element-html'",
-  "use": "<ispa-select>",
-  "styles": "@ispa-tech/element-css/select.css",
-  "source": {
-    "tag": "ispa-select",
-    "class": "ispa-select",
-    "file": "packages/html/demo/select-drawn.html"
+ "schema":1,
+ "name":"select",
+ "adapter":"html",
+ "group":"Data entry",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":"import '@ispa-tech/element-html'",
+ "use":"<ispa-select>",
+ "styles":"@ispa-tech/element-css/select.css",
+ "source":{"tag":"ispa-select","class":"ispa-select","file":"packages/html/demo/select-drawn.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/select-drawn.html","packages/html/src/select.ts"],
+  "event_model":"dom",
+  "props":["clear-label","clearable","empty-text","placeholder","remove-label","searchable"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["props are the attributes <ispa-select> reads itself; contract names are not matched against the markup"]
+ },
+ "signatures":{
+  "doc":"`<ispa-select class=\"ispa-select …\">` around the field of a native `<select>`: a list of our own opens under it. With `searchable` the person types to find an option, `clearable` adds a button that empties the field, and a `multiple` select shows its values as tags. The native select stays: the form reads it, and each choice sends its `input` and `change` events. After the page sets the value by a script, call `refresh()`. Texts: `placeholder` (or the text of an option with an empty value), `empty-text`, `clear-label`, `remove-label`.",
+  "exposed":{"refresh":"() => void"},
+  "not_read":["props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":{
+  "file":"packages/html/test/examples/select.html",
+  "code":"<ispa-select class=\"ispa-select ispa-select--base ispa-select--default\">\n  <span class=\"ispa-select__field ispa-select__field--base ispa-select__field--default\">\n    <select class=\"ispa-select__native ispa-select__native--base\" name=\"city\" aria-label=\"City\">\n      <option value=\"hue\" selected>Hue</option>\n      <option value=\"hanoi\">Hanoi</option>\n    </select>\n  </span>\n</ispa-select>\n"
+ },
+ "gate_examples":["apps/docs/src/html/select/drawn.html","apps/docs/src/html/select/native.html"],
+ "contract":{
+  "file":"packages/contracts/components/select.md",
+  "published":"components/select.md",
+  "status":"beta",
+  "sections":[
+   "Options",
+   "Avatar and second line",
+   "Search",
+   "Several values",
+   "Nothing to choose",
+   "Value shape",
+   "Long lists",
+   "Keyboard and assistive technology",
+   "In a form",
+   "Expressive"
+  ],
+  "summary":"Field that chooses one or several options from a list, with search, tags, option groups and long lists.",
+  "props":{
+   "modelValue":{"type":"string | number | boolean | object | array"},
+   "options":{"type":"array","default":null},
+   "fieldNames":{"type":"object","default":{}},
+   "mode":{"type":"string","default":"","values":["","multiple","tags"]},
+   "placeholder":{"type":"string","default":""},
+   "disabled":{"type":"boolean","default":false},
+   "allowClear":{"type":"boolean","default":false},
+   "showSearch":{"type":"boolean","default":false},
+   "filterOption":{"type":"boolean | function","default":true},
+   "optionFilterProp":{"type":"string","default":"value"},
+   "loading":{"type":"boolean","default":false},
+   "notFoundContent":{"type":"string","default":""},
+   "maxTagCount":{"type":"number","default":null},
+   "labelInValue":{"type":"boolean","default":false},
+   "tokenSeparators":{"type":"array","default":[]},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "status":{"type":"string","default":"","values":["","error","warning"]}
   },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/html/demo/select-drawn.html",
-      "packages/html/src/select.ts"
-    ],
-    "event_model": "dom",
-    "props": [
-      "clear-label",
-      "clearable",
-      "empty-text",
-      "placeholder",
-      "remove-label",
-      "searchable"
-    ],
-    "events": [],
-    "slots": [],
-    "inherited": [],
-    "bindable": [],
-    "missing": {
-      "props": [],
-      "events": [],
-      "slots": []
-    },
-    "unverified": true,
-    "notes": [
-      "props are the attributes <ispa-select> reads itself; contract names are not matched against the markup"
-    ]
+  "events":["update:modelValue","change","search","select","deselect","clear","dropdownVisibleChange","focus","blur"],
+  "slots":["default","option","tagRender","notFoundContent"],
+  "keyboard":[
+   {"keys":["ArrowDown","ArrowUp"],"action":"open the list; move to the next or previous enabled option","wraps":true},
+   {"keys":["Enter"],"action":"open the list; choose the active option. Enter never submits the form around the field"},
+   {"keys":["Space"],"action":"open the list, when the field cannot be typed in"},
+   {"keys":["Escape"],"action":"close the list and keep the value"},
+   {"keys":["Tab"],"action":"close the list and move on"},
+   {"keys":["Home","End","PageUp","PageDown"],"action":"jump in the list"},
+   {"keys":["Backspace"],"action":"multiple and tags: remove the last chosen value when no text is typed"},
+   {"keys":["Backspace","Delete"],"action":"one value with allowClear: clear it while the list is closed"},
+   {"keys":["a letter"],"action":"without search: jump to the option that starts with the typed letters"}
+  ],
+  "aria":{
+   "role":"combobox",
+   "item_role":"option",
+   "attributes":[
+    "aria-expanded",
+    "aria-controls",
+    "aria-activedescendant",
+    "aria-haspopup",
+    "aria-autocomplete",
+    "aria-describedby",
+    "aria-busy",
+    "aria-invalid",
+    "aria-selected",
+    "aria-disabled",
+    "aria-multiselectable",
+    "aria-setsize",
+    "aria-posinset",
+    "aria-label"
+   ]
   },
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/html/test/examples/select.html",
-    "code": "<ispa-select class=\"ispa-select ispa-select--base ispa-select--default\">\n  <span class=\"ispa-select__field ispa-select__field--base ispa-select__field--default\">\n    <select class=\"ispa-select__native ispa-select__native--base\" name=\"city\" aria-label=\"City\">\n      <option value=\"hue\" selected>Hue</option>\n      <option value=\"hanoi\">Hanoi</option>\n    </select>\n  </span>\n</ispa-select>\n"
-  },
-  "contract": {
-    "file": "packages/contracts/components/select.md",
-    "summary": "Field that chooses one or several options from a list, with search, tags, option groups and long lists.",
-    "props": {
-      "modelValue": {
-        "type": "string | number | boolean | object | array"
-      },
-      "options": {
-        "type": "array",
-        "default": null
-      },
-      "fieldNames": {
-        "type": "object",
-        "default": {}
-      },
-      "mode": {
-        "type": "string",
-        "default": "",
-        "values": [
-          "",
-          "multiple",
-          "tags"
-        ]
-      },
-      "placeholder": {
-        "type": "string",
-        "default": ""
-      },
-      "disabled": {
-        "type": "boolean",
-        "default": false
-      },
-      "allowClear": {
-        "type": "boolean",
-        "default": false
-      },
-      "showSearch": {
-        "type": "boolean",
-        "default": false
-      },
-      "filterOption": {
-        "type": "boolean | function",
-        "default": true
-      },
-      "optionFilterProp": {
-        "type": "string",
-        "default": "value"
-      },
-      "loading": {
-        "type": "boolean",
-        "default": false
-      },
-      "notFoundContent": {
-        "type": "string",
-        "default": ""
-      },
-      "maxTagCount": {
-        "type": "number",
-        "default": null
-      },
-      "labelInValue": {
-        "type": "boolean",
-        "default": false
-      },
-      "tokenSeparators": {
-        "type": "array",
-        "default": []
-      },
-      "size": {
-        "type": "string",
-        "default": "base",
-        "values": [
-          "xs",
-          "sm",
-          "base",
-          "md",
-          "lg"
-        ]
-      },
-      "status": {
-        "type": "string",
-        "default": "",
-        "values": [
-          "",
-          "error",
-          "warning"
-        ]
-      }
-    },
-    "events": [
-      "update:modelValue",
-      "change",
-      "search",
-      "select",
-      "deselect",
-      "clear",
-      "dropdownVisibleChange",
-      "focus",
-      "blur"
-    ],
-    "slots": [
-      "default",
-      "option",
-      "tagRender",
-      "notFoundContent"
-    ],
-    "keyboard": [
-      {
-        "keys": [
-          "ArrowDown",
-          "ArrowUp"
-        ],
-        "action": "open the list; move to the next or previous enabled option",
-        "wraps": true
-      },
-      {
-        "keys": [
-          "Enter"
-        ],
-        "action": "open the list; choose the active option. Enter never submits the form around the field"
-      },
-      {
-        "keys": [
-          "Space"
-        ],
-        "action": "open the list, when the field cannot be typed in"
-      },
-      {
-        "keys": [
-          "Escape"
-        ],
-        "action": "close the list and keep the value"
-      },
-      {
-        "keys": [
-          "Tab"
-        ],
-        "action": "close the list and move on"
-      },
-      {
-        "keys": [
-          "Home",
-          "End",
-          "PageUp",
-          "PageDown"
-        ],
-        "action": "jump in the list"
-      },
-      {
-        "keys": [
-          "Backspace"
-        ],
-        "action": "multiple and tags: remove the last chosen value when no text is typed"
-      },
-      {
-        "keys": [
-          "Backspace",
-          "Delete"
-        ],
-        "action": "one value with allowClear: clear it while the list is closed"
-      },
-      {
-        "keys": [
-          "a letter"
-        ],
-        "action": "without search: jump to the option that starts with the typed letters"
-      }
-    ],
-    "adapter_notes": []
-  },
-  "deprecated": [],
-  "dependencies": [
-    {
-      "adapter": null,
-      "needs": "select-option, select-opt-group",
-      "source": "packages/contracts/components/select.md"
-    }
-  ]
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"select-option, select-opt-group","source":"packages/contracts/components/select.md"}],
+ "used_by":["pagination"]
 }

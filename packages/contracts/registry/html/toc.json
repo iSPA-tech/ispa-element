@@ -1,0 +1,35 @@
+{
+ "schema":1,
+ "name":"toc",
+ "adapter":"html",
+ "group":"Navigation",
+ "status":"missing",
+ "package":"@ispa-tech/element-html",
+ "import":null,
+ "use":null,
+ "reason":"no sample in packages/html/demo",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/toc.md",
+  "published":"components/toc.md",
+  "status":"beta",
+  "sections":["Chips","Expressive"],
+  "summary":"A table of contents for a long page, real links to its headings with the one being read marked as you scroll.",
+  "props":{
+   "items":{"type":"array","default":[]},
+   "title":{"type":"string","default":""},
+   "modelValue":{"type":"string","default":null},
+   "layout":{"type":"string","default":"list","values":["list","chips"]},
+   "sticky":{"type":"boolean","default":false}
+  },
+  "events":["update:modelValue"],
+  "slots":[],
+  "keyboard":[{"keys":["Enter"],"action":"go to the heading"},{"keys":["Enter","Space"],"action":"open or close the list on a narrow screen"}],
+  "aria":{"role":"navigation","attributes":["aria-label","aria-current","aria-expanded","aria-controls"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

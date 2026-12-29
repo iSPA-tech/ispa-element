@@ -1,0 +1,99 @@
+{
+ "schema":1,
+ "name":"popconfirm",
+ "adapter":"react",
+ "group":"Feedback",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "import":"import { IPopconfirm } from '@ispa-tech/element-react'",
+ "use":"<IPopconfirm>",
+ "source":{"export":"IPopconfirm","file":"packages/react/src/components/i-popconfirm.tsx"},
+ "api":{
+  "available":true,
+  "sources":["packages/react/src/components/i-popconfirm.tsx"],
+  "event_model":"callback",
+  "props":["cancelText","children","className","danger","description","disabled","okDisabled","okText","open","placement","title"],
+  "events":["onCancel","onClick","onConfirm","onKeyDown","onOpenChange"],
+  "slots":["children","description","title"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["okType","okButtonProps"],"events":["update:open"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "cancelText":{"type":"string"},
+   "className":{"type":"string"},
+   "danger":{"type":"boolean","default":"false","doc":"The action of OK destroys something: red."},
+   "disabled":{"type":"boolean","default":"false","doc":"A click on the trigger opens nothing."},
+   "okDisabled":{"type":"boolean","default":"false"},
+   "okText":{"type":"string"},
+   "open":{"type":"boolean","doc":"Open or not. Left out, the popconfirm opens and closes by itself."},
+   "placement":{"type":"Placement","default":"'top'"}
+  },
+  "events":{
+   "onCancel":{"type":"() => void"},
+   "onClick":{"type":"MouseEventHandler<HTMLDivElement>"},
+   "onConfirm":{
+    "type":"() => unknown",
+    "doc":"A promise keeps the panel open and OK busy until it settles. When it rejects, the panel stays open and OK can be pressed again."
+   },
+   "onKeyDown":{"type":"KeyboardEventHandler<HTMLDivElement>"},
+   "onOpenChange":{"type":"(open: boolean) => void"}
+  },
+  "slots":{
+   "children":{"type":"ReactNode","doc":"The element that asks: a click on it opens the panel."},
+   "description":{"type":"ReactNode","doc":"One more line under the question."},
+   "title":{"type":"ReactNode","doc":"The question."}
+  },
+  "types":{"Placement":"FloatingPlacement | 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight' | 'leftTop' | 'leftBottom' | 'rightTop' | 'rightBottom'"},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/react/popconfirm/basic.tsx","apps/docs/src/react/popconfirm/open.tsx"],
+ "contract":{
+  "file":"packages/contracts/components/popconfirm.md",
+  "published":"components/popconfirm.md",
+  "status":"beta",
+  "sections":["Behavior","Expressive"],
+  "summary":"Small confirmation that opens beside the element that was clicked, with OK and Cancel.",
+  "props":{
+   "title":{"type":"string","default":""},
+   "description":{"type":"string","default":""},
+   "okText":{"type":"string","default":""},
+   "cancelText":{"type":"string","default":""},
+   "okType":{"type":"string","default":"primary","values":["primary","danger","default"]},
+   "okButtonProps":{"type":"object"},
+   "disabled":{"type":"boolean","default":false},
+   "placement":{
+    "type":"string",
+    "default":"top",
+    "values":["top","topLeft","topRight","bottom","bottomLeft","bottomRight","left","leftTop","leftBottom","right","rightTop","rightBottom"]
+   },
+   "open":{"type":"boolean"}
+  },
+  "events":["confirm","cancel","openChange","update:open"],
+  "slots":["default","title","description"],
+  "keyboard":[
+   {"keys":["Enter","Space"],"action":"on the trigger, open the confirmation"},
+   {"keys":["Enter"],"action":"press the focused button; the focus starts on OK, or on Cancel when the action is destructive"},
+   {"keys":["Escape"],"action":"close and return the focus to the trigger"},
+   {"keys":["Tab"],"action":"move between Cancel and OK; the focus stays inside"}
+  ],
+  "aria":{"role":"dialog","attributes":["aria-labelledby","aria-describedby","aria-haspopup","aria-expanded"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {"adapter":null,"needs":"button","source":"packages/contracts/components/popconfirm.md"},
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/popconfirm.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-popconfirm.tsx"
+  }
+ ]
+}

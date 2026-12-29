@@ -1,195 +1,106 @@
 {
-  "schema": 1,
-  "name": "modal",
-  "adapter": "svelte",
-  "status": "available",
-  "package": "@ispa-tech/element-svelte",
-  "import": "import { IModal } from '@ispa-tech/element-svelte'",
-  "use": "<IModal>",
-  "source": {
-    "export": "IModal",
-    "file": "packages/svelte/src/components/i-modal.svelte"
+ "schema":1,
+ "name":"modal",
+ "adapter":"svelte",
+ "group":"Feedback",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "import":"import { IModal } from '@ispa-tech/element-svelte'",
+ "use":"<IModal>",
+ "source":{"export":"IModal","file":"packages/svelte/src/components/i-modal.svelte"},
+ "api":{
+  "available":true,
+  "sources":["packages/svelte/src/components/i-modal.svelte"],
+  "event_model":"callback",
+  "props":["cancelText","centered","children","class","closable","confirmLoading","footer","fullscreen","id","okText","open","title","width"],
+  "events":["oncancel","onclose","onok","ontoggle"],
+  "slots":["children","footer","title"],
+  "inherited":[],
+  "bindable":["open"],
+  "missing":{
+   "props":["modelValue","okType","okButtonProps","maskClosable","destroyOnClose","keyboard","wrapClassName","bodyStyle"],
+   "events":["afterClose","update:modelValue"],
+   "slots":[]
   },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/svelte/src/components/i-modal.svelte"
-    ],
-    "event_model": "callback",
-    "props": [
-      "cancelText",
-      "centered",
-      "children",
-      "class",
-      "closable",
-      "confirmLoading",
-      "footer",
-      "fullscreen",
-      "id",
-      "okText",
-      "open",
-      "title",
-      "width"
-    ],
-    "events": [
-      "oncancel",
-      "onclose",
-      "onok",
-      "ontoggle"
-    ],
-    "slots": [
-      "children",
-      "footer",
-      "title"
-    ],
-    "inherited": [],
-    "bindable": [
-      "open"
-    ],
-    "missing": {
-      "props": [
-        "modelValue",
-        "okType",
-        "okButtonProps",
-        "maskClosable",
-        "destroyOnClose",
-        "keyboard",
-        "wrapClassName",
-        "bodyStyle"
-      ],
-      "events": [
-        "afterClose",
-        "update:modelValue"
-      ],
-      "slots": []
-    },
-    "unverified": false,
-    "notes": []
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"Every other attribute goes to the `<dialog>`, for example `closedby`: `closerequest` leaves out the dark area, `none` leaves out Escape too.",
+  "props":{
+   "cancelText":{"type":"string"},
+   "centered":{"type":"boolean","default":"false"},
+   "class":{"type":"ClassValue | undefined | null"},
+   "closable":{"type":"boolean","default":"true","doc":"False leaves the button in the corner out."},
+   "confirmLoading":{"type":"boolean","default":"false","doc":"The OK button is busy, and the person cannot close the dialog."},
+   "fullscreen":{"type":"boolean","default":"false"},
+   "id":{"type":"string | undefined | null","default":"$props.id()"},
+   "okText":{"type":"string"},
+   "open":{"type":"boolean","default":"false"},
+   "width":{"type":"string | number","default":"520"}
   },
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/svelte/test/examples/modal.svelte",
-    "code": "<script lang=\"ts\">\n  import { IModal } from '@ispa-tech/element-svelte'\n  let open = $state(true)\n</script>\n\n<IModal bind:open title=\"Rename the tag\" okText=\"Save\">\n  <p>The new name is shown at once.</p>\n</IModal>\n"
+  "events":{
+   "oncancel":{"type":"(event: Event) => void","doc":"Cancel, Escape, the corner or the dark area. `preventDefault()` keeps the dialog open. Not called while OK is busy."},
+   "onclose":{"type":"EventHandler<Event, HTMLDialogElement>"},
+   "onok":{
+    "type":"() => unknown",
+    "doc":"OK was pressed. The dialog closes, unless the handler returns false or a promise that gives false: until then the button is busy and the person cannot close the dialog."
+   },
+   "ontoggle":{"type":"ToggleEventHandler<HTMLDialogElement>"}
   },
-  "contract": {
-    "file": "packages/contracts/components/modal.md",
-    "summary": "Dialog over the page with a title, a body and OK and Cancel buttons, on a native modal dialog element.",
-    "props": {
-      "modelValue": {
-        "type": "boolean",
-        "default": false
-      },
-      "title": {
-        "type": "string",
-        "default": ""
-      },
-      "width": {
-        "type": "number | string",
-        "default": 520
-      },
-      "footer": {
-        "type": "string | boolean | null"
-      },
-      "okText": {
-        "type": "string",
-        "default": ""
-      },
-      "cancelText": {
-        "type": "string",
-        "default": ""
-      },
-      "okType": {
-        "type": "string",
-        "default": "primary",
-        "values": [
-          "primary",
-          "danger",
-          "default"
-        ]
-      },
-      "okButtonProps": {
-        "type": "object"
-      },
-      "confirmLoading": {
-        "type": "boolean",
-        "default": false
-      },
-      "maskClosable": {
-        "type": "boolean",
-        "default": true
-      },
-      "destroyOnClose": {
-        "type": "boolean",
-        "default": false
-      },
-      "centered": {
-        "type": "boolean",
-        "default": false
-      },
-      "fullscreen": {
-        "type": "boolean",
-        "default": false
-      },
-      "closable": {
-        "type": "boolean",
-        "default": true
-      },
-      "keyboard": {
-        "type": "boolean",
-        "default": true
-      },
-      "wrapClassName": {
-        "type": "string",
-        "default": ""
-      },
-      "bodyStyle": {
-        "type": "object"
-      }
-    },
-    "events": [
-      "ok",
-      "cancel",
-      "afterClose",
-      "update:modelValue"
-    ],
-    "slots": [
-      "default",
-      "title",
-      "footer"
-    ],
-    "keyboard": [
-      {
-        "keys": [
-          "Escape"
-        ],
-        "action": "emit cancel and ask to close, unless keyboard is false or confirmLoading is true"
-      },
-      {
-        "keys": [
-          "Tab",
-          "Shift+Tab"
-        ],
-        "action": "move between the controls of the dialog; the page behind is inert"
-      },
-      {
-        "keys": [
-          "Enter",
-          "Space"
-        ],
-        "action": "press the focused button, including the close button"
-      }
-    ],
-    "adapter_notes": [
-      "React and Svelte: `onOk` / `onok` may return a promise, and the same holds until it settles (in Svelte also while `confirmLoading` is true). After it settles, fulfilled or rejected, the person can close the dialog again. In Svelte the dialog closes when the promise fulfils, unless it gives `false`; in React closing is the page's work."
-    ]
+  "slots":{
+   "children":{"type":"import('svelte').Snippet"},
+   "footer":{"type":"Snippet | false","doc":"Your own buttons, or false for none."},
+   "title":{"type":"string | Snippet"}
   },
-  "deprecated": [],
-  "dependencies": [
-    {
-      "adapter": null,
-      "needs": "button",
-      "source": "packages/contracts/components/modal.md"
-    }
+  "models":[{"prop":"open","bind":"bind:open"}],
+  "uses":{"components":["button"],"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":{
+  "file":"packages/svelte/test/examples/modal.svelte",
+  "code":"<script lang=\"ts\">\n  import { IModal } from '@ispa-tech/element-svelte'\n  let open = $state(true)\n</script>\n\n<IModal bind:open title=\"Rename the tag\" okText=\"Save\">\n  <p>The new name is shown at once.</p>\n</IModal>\n"
+ },
+ "gate_examples":["apps/docs/src/svelte/modal/basic.svelte","apps/docs/src/svelte/modal/open.svelte"],
+ "contract":{
+  "file":"packages/contracts/components/modal.md",
+  "published":"components/modal.md",
+  "status":"beta",
+  "sections":["Behavior","Expressive"],
+  "summary":"Dialog over the page with a title, a body and OK and Cancel buttons, on a native modal dialog element.",
+  "props":{
+   "modelValue":{"type":"boolean","default":false},
+   "title":{"type":"string","default":""},
+   "width":{"type":"number | string","default":520},
+   "footer":{"type":"string | boolean | null"},
+   "okText":{"type":"string","default":""},
+   "cancelText":{"type":"string","default":""},
+   "okType":{"type":"string","default":"primary","values":["primary","danger","default"]},
+   "okButtonProps":{"type":"object"},
+   "confirmLoading":{"type":"boolean","default":false},
+   "maskClosable":{"type":"boolean","default":true},
+   "destroyOnClose":{"type":"boolean","default":false},
+   "centered":{"type":"boolean","default":false},
+   "fullscreen":{"type":"boolean","default":false},
+   "closable":{"type":"boolean","default":true},
+   "keyboard":{"type":"boolean","default":true},
+   "wrapClassName":{"type":"string","default":""},
+   "bodyStyle":{"type":"object"}
+  },
+  "events":["ok","cancel","afterClose","update:modelValue"],
+  "slots":["default","title","footer"],
+  "keyboard":[
+   {"keys":["Escape"],"action":"emit cancel and ask to close, unless keyboard is false or confirmLoading is true"},
+   {"keys":["Tab","Shift+Tab"],"action":"move between the controls of the dialog; the page behind is inert"},
+   {"keys":["Enter","Space"],"action":"press the focused button, including the close button"}
+  ],
+  "aria":{"role":"dialog","attributes":["aria-modal","aria-labelledby","aria-label"]},
+  "adapter_notes":[
+   "React and Svelte: `onOk` / `onok` may return a promise, and the same holds until it settles (in Svelte also while `confirmLoading` is true). After it settles, fulfilled or rejected, the person can close the dialog again. In Svelte the dialog closes when the promise fulfils, unless it gives `false`; in React closing is the page's work."
   ]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"button","source":"packages/contracts/components/modal.md"}]
 }

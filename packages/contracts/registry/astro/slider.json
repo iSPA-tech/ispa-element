@@ -1,0 +1,60 @@
+{
+ "schema":1,
+ "name":"slider",
+ "adapter":"astro",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "import":"import { ISlider } from '@ispa-tech/element-astro'",
+ "use":"<ISlider>",
+ "source":{"export":"ISlider","file":"packages/astro/src/components/i-slider.astro"},
+ "api":{
+  "available":true,
+  "sources":["packages/astro/src/components/i-slider.astro"],
+  "event_model":"dom",
+  "props":["class","style"],
+  "events":[],
+  "slots":[],
+  "inherited":["disabled","max","min","step"],
+  "bindable":[],
+  "missing":{"props":["modelValue"],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"`class` and `style` go to the root; every other attribute goes to the native range.",
+  "props":{"class":{"type":"string | undefined | null"},"style":{"type":"string | CSSProperties | undefined | null"}},
+  "exposed":{"refresh":"() => void"},
+  "uses":{"imports":["@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/slider.md",
+  "published":"components/slider.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Handle on a rail that chooses a number between a minimum and a maximum, by pointer or keyboard.",
+  "props":{
+   "modelValue":{"type":"number","default":0},
+   "min":{"type":"number","default":0},
+   "max":{"type":"number","default":100},
+   "step":{"type":"number","default":1},
+   "disabled":{"type":"boolean","default":false}
+  },
+  "events":["update:modelValue","change","afterChange"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["ArrowRight","ArrowUp"],"action":"one step more"},
+   {"keys":["ArrowLeft","ArrowDown"],"action":"one step less"},
+   {"keys":["PageUp","PageDown"],"action":"a tenth of the range more or less, never less than a step"},
+   {"keys":["Home","End"],"action":"the minimum and the maximum"}
+  ],
+  "aria":{"role":"slider","attributes":["aria-valuemin","aria-valuemax","aria-valuenow","aria-orientation","aria-disabled","aria-label","aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

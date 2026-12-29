@@ -1,0 +1,76 @@
+{
+ "schema":1,
+ "name":"chip-group",
+ "adapter":"vue",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "import":"import { IChipGroup } from '@ispa-tech/element-vue'",
+ "use":"<IChipGroup>",
+ "source":{"export":"IChipGroup","file":"packages/vue/src/components/i-chip-group.vue"},
+ "api":{
+  "available":true,
+  "sources":["packages/vue/src/components/i-chip-group.vue"],
+  "event_model":"emit",
+  "props":["autoSubmit","hideLabel","label","modelValue","multiple","name","options","size","wrap"],
+  "events":["change","update:modelValue"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "autoSubmit":{"type":"boolean","default":"false","doc":"Submit the closest form on every change."},
+   "hideLabel":{"type":"boolean","default":"false","doc":"Keep the label for screen readers only."},
+   "label":{"type":"string","required":true,"doc":"The name of the group. Required."},
+   "modelValue":{"type":"ChipValue | ChipValue[] | null","default":"null","doc":"The chosen value, or the list of chosen values when `multiple`."},
+   "multiple":{"type":"boolean","default":"false","doc":"Checkboxes and a list value instead of radios and one value."},
+   "name":{"type":"string","default":"''","doc":"The form field name; `name[]` in multiple mode."},
+   "options":{"type":"ChipOption[]","default":"[]"},
+   "size":{"type":"string","default":"'base'","doc":"`base` (44px) or `sm` (36px, hit area padded to 44px)."},
+   "wrap":{"type":"boolean","default":"true","doc":"`false` keeps one row that scrolls sideways."}
+  },
+  "events":{"change":{"calls":["(next: ChipValue | ChipValue[])"]},"update:modelValue":{"calls":["(next: ChipValue | ChipValue[])"]}},
+  "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
+  "types":{"ChipOption":"{ value: ChipValue; label: string; count?: number; disabled?: boolean; }","ChipValue":"string | number"},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IChipGroup","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/examples/chip-group/basic.vue"],
+ "contract":{
+  "file":"packages/contracts/components/chip-group.md",
+  "published":"components/chip-group.md",
+  "status":"beta",
+  "sections":["Old input in Blade","Expressive"],
+  "summary":"A set of pills to pick one value or several, such as a category filter, made of native radios or checkboxes so a plain form works without script.",
+  "props":{
+   "modelValue":{"type":"string | number | array","default":null},
+   "options":{"type":"array","default":[]},
+   "multiple":{"type":"boolean","default":false},
+   "name":{"type":"string","default":""},
+   "label":{"type":"string"},
+   "hideLabel":{"type":"boolean","default":false},
+   "size":{"type":"string","default":"base","values":["sm","base"]},
+   "wrap":{"type":"boolean","default":true},
+   "autoSubmit":{"type":"boolean","default":false}
+  },
+  "events":["update:modelValue","change"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Tab"],"action":"multiple: move from chip to chip; single: enter and leave the group"},
+   {"keys":["Space"],"action":"multiple: toggle the focused chip"},
+   {"keys":["ArrowDown","ArrowRight","ArrowUp","ArrowLeft"],"action":"single: move to the next or previous chip and choose it (native radios)"}
+  ],
+  "aria":{"role":"group","attributes":["aria-label"]},
+  "adapter_notes":["Vue emits `update:modelValue`, then `change`, with the new value. Blade raises the native `change` event from the inputs; it bubbles to the group."]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

@@ -1,0 +1,81 @@
+{
+ "schema":1,
+ "name":"auto-complete",
+ "adapter":"blade",
+ "group":"Data entry",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::auto-complete>",
+ "source":{"tag":"x-ispa::auto-complete","file":"packages/blade/resources/views/components/auto-complete.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/auto-complete.blade.php","packages/alpine/src/auto-complete.ts"],
+  "event_model":"dom",
+  "props":["allowClear","disabled","filterOption","modelValue","name","options","placeholder","size","status","value"],
+  "events":["change","search"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "allowClear":{"default":"false"},
+   "disabled":{"default":"false"},
+   "filterOption":{"default":"true"},
+   "modelValue":{"default":"null"},
+   "name":{"default":"null"},
+   "options":{"default":"[]"},
+   "placeholder":{"default":"''"},
+   "size":{"default":"'base'"},
+   "status":{"default":"''"},
+   "value":{"default":"null"}
+  },
+  "events":{"change":{"calls":["self.$dispatch('change', value)"]},"search":{"calls":["self.$dispatch('search', value)"]}},
+  "models":[{"bind":"x-model"}],
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/auto-complete/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/auto-complete.md",
+  "published":"components/auto-complete.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Text field that suggests values while the person types; any text is allowed.",
+  "props":{
+   "modelValue":{"type":"string | number","default":""},
+   "options":{"type":"array","default":[]},
+   "placeholder":{"type":"string","default":""},
+   "disabled":{"type":"boolean","default":false},
+   "allowClear":{"type":"boolean","default":false},
+   "filterOption":{"type":"boolean | function","default":true},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "status":{"type":"string","default":"","values":["","error","warning"]}
+  },
+  "events":["update:modelValue","change","search","select","clear","dropdownVisibleChange","focus","blur"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["ArrowDown","ArrowUp"],"action":"open the suggestions; move to the next or previous one","wraps":true},
+   {
+    "keys":["Enter"],
+    "action":"put the active suggestion in the field, without submitting the form; with none active or the list closed, Enter is left to the form"
+   },
+   {"keys":["Escape"],"action":"close the suggestions and keep the text"},
+   {"keys":["Tab"],"action":"close the suggestions and move on"}
+  ],
+  "aria":{
+   "role":"combobox",
+   "item_role":"option",
+   "attributes":["aria-expanded","aria-controls","aria-activedescendant","aria-autocomplete","aria-haspopup","aria-invalid","aria-describedby","aria-selected","aria-label"]
+  },
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

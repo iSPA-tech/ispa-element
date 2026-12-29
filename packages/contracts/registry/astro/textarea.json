@@ -1,0 +1,70 @@
+{
+ "schema":1,
+ "name":"textarea",
+ "adapter":"astro",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "import":"import { ITextarea } from '@ispa-tech/element-astro'",
+ "use":"<ITextarea>",
+ "source":{"export":"ITextarea","file":"packages/astro/src/components/i-textarea.astro"},
+ "api":{
+  "available":true,
+  "sources":["packages/astro/src/components/i-textarea.astro"],
+  "event_model":"dom",
+  "props":["autoSize","class","rows","showCount","status","style","value"],
+  "events":[],
+  "slots":[],
+  "inherited":["disabled","maxlength","placeholder","readonly"],
+  "bindable":[],
+  "missing":{"props":["modelValue","defaultValue"],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"`class` and `style` go to the root; every other attribute goes to the textarea.",
+  "props":{
+   "autoSize":{"type":"boolean | { minRows?: number; maxRows?: number; }","doc":"Grow with the text: `true`, or bounds in rows."},
+   "class":{"type":"string | undefined | null"},
+   "rows":{"type":"number | string | undefined | null","default":"2"},
+   "showCount":{"type":"boolean"},
+   "status":{"type":"string","doc":"`error` or `warning`."},
+   "style":{"type":"string | CSSProperties | undefined | null"},
+   "value":{"type":"string | null"}
+  },
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":{
+  "file":"packages/astro/test/examples/textarea.astro",
+  "code":"---\nimport { ITextarea } from '@ispa-tech/element-astro'\n---\n<ITextarea name=\"note\" value=\"Call first\" aria-label=\"Note\" autoSize={{ minRows: 2, maxRows: 5 }} />\n"
+ },
+ "contract":{
+  "file":"packages/contracts/components/textarea.md",
+  "published":"components/textarea.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Multi-line text field that can grow with its text and show a character count.",
+  "props":{
+   "modelValue":{"type":"string | number","default":null},
+   "defaultValue":{"type":"string | number","default":null},
+   "rows":{"type":"number | string","default":2},
+   "autoSize":{"type":"boolean | object","default":false},
+   "placeholder":{"type":"string","default":""},
+   "disabled":{"type":"boolean","default":false},
+   "readonly":{"type":"boolean","default":false},
+   "maxlength":{"type":"number | string","default":null},
+   "showCount":{"type":"boolean","default":false},
+   "status":{"type":"string","default":"","values":["","error","warning"]}
+  },
+  "events":["update:modelValue","change","input","pressEnter","focus","blur"],
+  "slots":[],
+  "keyboard":[{"keys":["Enter"],"action":"add a line and emit pressEnter"}],
+  "aria":{"attributes":["aria-invalid","aria-describedby","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

@@ -1,0 +1,69 @@
+{
+ "schema":1,
+ "name":"compare-slider",
+ "adapter":"blade",
+ "group":"Data display",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::compare-slider>",
+ "source":{"tag":"x-ispa::compare-slider","file":"packages/blade/resources/views/components/compare-slider.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/compare-slider.blade.php","packages/alpine/src/compare-slider.ts"],
+  "event_model":"dom",
+  "props":["after","afterLabel","before","beforeLabel","label","modelValue","ratio"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "after":{"default":"null"},
+   "afterLabel":{"default":"''"},
+   "before":{"default":"null"},
+   "beforeLabel":{"default":"''"},
+   "label":{"default":"''"},
+   "modelValue":{"default":"50"},
+   "ratio":{"default":"''"}
+  },
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/compare-slider/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/compare-slider.md",
+  "published":"components/compare-slider.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"Two pictures of the same size laid over each other, with a handle the visitor drags or moves with the arrow keys to see the before and the after.",
+  "props":{
+   "before":{"type":"object","default":null},
+   "after":{"type":"object","default":null},
+   "ratio":{"type":"string","default":""},
+   "modelValue":{"type":"number","default":50},
+   "beforeLabel":{"type":"string","default":""},
+   "afterLabel":{"type":"string","default":""},
+   "label":{"type":"string","default":""}
+  },
+  "events":["update:modelValue","change"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["ArrowLeft","ArrowRight","ArrowDown","ArrowUp"],"action":"move the divider by 1%"},
+   {"keys":["PageDown","PageUp"],"action":"move the divider by 10%"},
+   {"keys":["Home","End"],"action":"move the divider to the left or right edge"}
+  ],
+  "aria":{"role":"slider (the native range input)","attributes":["aria-label","aria-valuetext"]},
+  "adapter_notes":[
+   "**`ratio` is required** (for example `16/9`), for the same reason as on `image`: the box needs its size before the files arrive. Without it Vue warns in development and Blade throws an `InvalidArgumentException`. Both pictures are `loading=\"lazy\"` with `decoding=\"async\"`, and carry `width` and `height` taken from the ratio."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

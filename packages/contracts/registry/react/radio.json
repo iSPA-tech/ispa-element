@@ -1,0 +1,58 @@
+{
+ "schema":1,
+ "name":"radio",
+ "adapter":"react",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "import":"import { IRadio } from '@ispa-tech/element-react'",
+ "use":"<IRadio>",
+ "source":{"export":"IRadio","file":"packages/react/src/components/i-radio.tsx"},
+ "api":{
+  "available":true,
+  "sources":["packages/react/src/components/i-radio.tsx"],
+  "event_model":"callback",
+  "props":["children","className","style"],
+  "events":["onChange"],
+  "slots":["children"],
+  "inherited":["checked","disabled","value"],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"`className` and `style` go to the label; `ref` and every other attribute to the native radio.",
+  "props":{"className":{"type":"string"},"style":{"type":"CSSProperties"}},
+  "events":{"onChange":{"type":"ChangeEventHandler<HTMLInputElement, HTMLInputElement>"}},
+  "slots":{"children":{"type":"ReactNode","doc":"The text beside the dot."}},
+  "exposed":{"ref":"Ref<HTMLInputElement>"},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/radio.md",
+  "published":"components/radio.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"One choice of a radio group, drawn as a dot with a label.",
+  "props":{"value":{"type":"string | number | boolean","default":null},"disabled":{"type":"boolean","default":false},"checked":{"type":"boolean","default":false}},
+  "events":["change"],
+  "slots":["default"],
+  "keyboard":[{"keys":["Space"],"action":"choose the focused radio"}],
+  "aria":{"attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"from @ispa-tech/element-css: radio.css, radio-group.css for the group, radio-card.css for cards, and once per page tokens.css",
+   "source":"packages/react/src/components/i-radio.tsx"
+  }
+ ],
+ "used_by":["radio-group","table"]
+}

@@ -1,0 +1,69 @@
+{
+ "schema":1,
+ "name":"breadcrumb",
+ "adapter":"react",
+ "group":"Navigation",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "import":"import { IBreadcrumb } from '@ispa-tech/element-react'",
+ "use":"<IBreadcrumb>",
+ "source":{"export":"IBreadcrumb","file":"packages/react/src/components/i-breadcrumb.tsx"},
+ "api":{
+  "available":true,
+  "sources":["packages/react/src/components/i-breadcrumb.tsx"],
+  "event_model":"callback",
+  "props":["className","items","label","separator"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["jsonLd","baseUrl"],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "className":{"type":"string"},
+   "items":{"type":"Crumb[]","required":true,"doc":"The trail from the home page down to the current page, which is shown as text."},
+   "label":{"type":"string","doc":"Accessible name of the navigation."},
+   "separator":{"type":"string","default":"'chevron'","doc":"`chevron` or `slash`."}
+  },
+  "types":{"Crumb":"{ key?: string; label: string; href?: string; /** Without `href`, the crumb is a button that looks like the link. */ onClick?: () => void; }"},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":{
+  "file":"packages/react/test/examples/breadcrumb.tsx",
+  "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/breadcrumb.css'\nimport { IBreadcrumb } from '@ispa-tech/element-react'\n\nconst items = [{ label: 'Home', href: '/' }, { label: 'Products', href: '/products' }, { label: 'Desk lamp' }]\n\nexport default function Example() {\n  return <IBreadcrumb items={items} />\n}\n"
+ },
+ "gate_examples":["apps/docs/src/react/breadcrumb/basic.tsx"],
+ "contract":{
+  "file":"packages/contracts/components/breadcrumb.md",
+  "published":"components/breadcrumb.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"Trail of links from the home page to the current page, with the optional BreadcrumbList structured data for search engines.",
+  "props":{
+   "items":{"type":"array","default":[]},
+   "separator":{"type":"string","default":"chevron","values":["chevron","slash"]},
+   "jsonLd":{"type":"boolean","default":false},
+   "baseUrl":{"type":"string","default":""},
+   "label":{"type":"string","default":""}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[{"keys":["Tab"],"action":"move through the links in order"}],
+  "aria":{"role":"navigation","attributes":["aria-label","aria-current"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/breadcrumb.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-breadcrumb.tsx"
+  }
+ ]
+}

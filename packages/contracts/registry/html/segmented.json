@@ -1,0 +1,62 @@
+{
+ "schema":1,
+ "name":"segmented",
+ "adapter":"html",
+ "group":"Data entry",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":"import '@ispa-tech/element-html'",
+ "use":"<ispa-segmented>",
+ "styles":"@ispa-tech/element-css/segmented.css",
+ "source":{"tag":"ispa-segmented","class":"ispa-segmented","file":"packages/html/demo/segmented.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/segmented.html","packages/html/src/segmented.ts"],
+  "event_model":"dom",
+  "props":[],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["props are the attributes <ispa-segmented> reads itself; contract names are not matched against the markup"]
+ },
+ "signatures":{
+  "doc":"`<ispa-segmented class=\"ispa-segmented …\">` around labels with native radios: an indicator slides to the chosen one.",
+  "exposed":{"refresh":"() => void"},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/html/segmented/basic.html"],
+ "contract":{
+  "file":"packages/contracts/components/segmented.md",
+  "published":"components/segmented.md",
+  "status":"beta",
+  "sections":["Options","Size","Value","Keyboard","Indicator","Naming","Flutter","Expressive"],
+  "summary":"Switch between two to five options, with an indicator that slides to the chosen one.",
+  "props":{
+   "modelValue":{"type":"string | number | null","default":null},
+   "options":{"type":"array","default":[]},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "ariaLabel":{"type":"string","default":""}
+  },
+  "events":["update:modelValue","change"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["ArrowRight","ArrowDown"],"action":"select and focus the next option","wraps":true},
+   {"keys":["ArrowLeft","ArrowUp"],"action":"select and focus the previous option","wraps":true},
+   {"keys":["Home"],"action":"select and focus the first option"},
+   {"keys":["End"],"action":"select and focus the last option"},
+   {"keys":["Space","Enter"],"action":"select the focused option"},
+   {"keys":["Tab"],"action":"enter the group on the selected option, then leave it"}
+  ],
+  "aria":{"role":"radiogroup","item_role":"radio","attributes":["aria-checked","aria-label","aria-disabled"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["pricing-toggle"]
+}

@@ -1,0 +1,50 @@
+{
+ "schema":1,
+ "name":"avatar-group",
+ "adapter":"html",
+ "group":"Data display",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":null,
+ "use":"class=\"ispa-avatar-group\"",
+ "styles":"@ispa-tech/element-css/avatar-group.css",
+ "source":{"tag":null,"class":"ispa-avatar-group","file":"packages/html/demo/avatar-group.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/avatar-group.html"],
+  "event_model":"dom",
+  "props":[],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
+ },
+ "signatures":{"not_read":[]},
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/html/avatar-group/basic.html"],
+ "contract":{
+  "file":"packages/contracts/components/avatar-group.md",
+  "published":"components/avatar-group.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A row of overlapping avatars for the people on a task, a team or a thread, with one \"+N\" chip for the rest.",
+  "props":{
+   "items":{"type":"array","default":[]},
+   "max":{"type":"number","default":4},
+   "size":{"type":"string | number","default":"default","values":["small","default","large"]},
+   "label":{"type":"string","default":""}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[{"keys":["Enter","Space"],"action":"on the \"+N\" button: open or close the list of the other names"}],
+  "aria":{"role":"group","attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"avatar, popover","source":"packages/contracts/components/avatar-group.md"}]
+}

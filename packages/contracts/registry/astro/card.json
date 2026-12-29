@@ -1,0 +1,65 @@
+{
+ "schema":1,
+ "name":"card",
+ "adapter":"astro",
+ "group":"Layout",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "import":"import { ICard } from '@ispa-tech/element-astro'",
+ "use":"<ICard>",
+ "source":{"export":"ICard","file":"packages/astro/src/components/i-card.astro"},
+ "api":{
+  "available":true,
+  "sources":["packages/astro/src/components/i-card.astro"],
+  "event_model":"dom",
+  "props":["bordered","class","extra","loading","size","title"],
+  "events":[],
+  "slots":["default","extra","title"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["spotlight"],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "bordered":{"type":"boolean","default":"true"},
+   "class":{"type":"string | undefined | null"},
+   "extra":{"type":"string","doc":"Content at the end of the title bar. The slot `extra` takes markup."},
+   "loading":{"type":"boolean","default":"false","doc":"Shows skeleton lines in place of the content."},
+   "size":{"type":"string","doc":"`default` or `small`."},
+   "title":{"type":"string","doc":"The slot `title` takes markup, for example a heading when the card is a section of the page."}
+  },
+  "slots":{"default":{},"extra":{},"title":{}},
+  "uses":{"components":["skeleton"],"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":{
+  "file":"packages/astro/test/examples/card.astro",
+  "code":"---\nimport { ICard } from '@ispa-tech/element-astro'\n---\n<ICard title=\"Delivery\">\n  <a slot=\"extra\" href=\"#edit\">Edit</a>\n  Leave the parcel with the neighbour.\n</ICard>\n"
+ },
+ "contract":{
+  "file":"packages/contracts/components/card.md",
+  "published":"components/card.md",
+  "status":"beta",
+  "sections":["Title bar","Size","Loading","Spotlight","Flutter","Expressive"],
+  "summary":"Bordered box that groups related content under an optional title bar.",
+  "props":{
+   "title":{"type":"string","default":""},
+   "extra":{"type":"string","default":""},
+   "size":{"type":"string","default":"default","values":["default","small"]},
+   "bordered":{"type":"boolean","default":true},
+   "loading":{"type":"boolean","default":false},
+   "spotlight":{"type":"boolean","default":false}
+  },
+  "events":[],
+  "slots":["default","title","extra"],
+  "keyboard":[],
+  "aria":{"attributes":["aria-busy"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"skeleton","source":"packages/contracts/components/card.md"}]
+}

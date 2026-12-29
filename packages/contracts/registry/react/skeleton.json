@@ -1,0 +1,68 @@
+{
+ "schema":1,
+ "name":"skeleton",
+ "adapter":"react",
+ "group":"Feedback",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "import":"import { ISkeleton } from '@ispa-tech/element-react'",
+ "use":"<ISkeleton>",
+ "source":{"export":"ISkeleton","file":"packages/react/src/components/i-skeleton.tsx"},
+ "api":{
+  "available":true,
+  "sources":["packages/react/src/components/i-skeleton.tsx"],
+  "event_model":"callback",
+  "props":["avatar","className","lines"],
+  "events":[],
+  "slots":[],
+  "inherited":["title"],
+  "bindable":[],
+  "missing":{"props":["loading","paragraph","rows","active","silent"],"events":[],"slots":["default"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "avatar":{"type":"boolean","doc":"Round block before the lines."},
+   "className":{"type":"string"},
+   "lines":{"type":"number","default":"3","doc":"Number of text lines; the last one is shorter."}
+  },
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/react/skeleton/lines.tsx"],
+ "contract":{
+  "file":"packages/contracts/components/skeleton.md",
+  "published":"components/skeleton.md",
+  "status":"beta",
+  "sections":["Accessibility","Reduced motion"],
+  "summary":"Grey lines that stand in for text while it loads, replaced by the real content when it is ready.",
+  "props":{
+   "lines":{"type":"number","default":3},
+   "avatar":{"type":"boolean","default":false},
+   "loading":{"type":"boolean","default":true},
+   "paragraph":{"type":"object"},
+   "title":{"type":"boolean","default":true},
+   "rows":{"type":"number"},
+   "active":{"type":"boolean","default":true},
+   "silent":{"type":"boolean","default":false}
+  },
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"role":"status","attributes":["aria-busy"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/skeleton.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-skeleton.tsx"
+  }
+ ],
+ "used_by":["card"]
+}

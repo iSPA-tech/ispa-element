@@ -1,0 +1,40 @@
+{
+ "schema":1,
+ "name":"text-effect",
+ "adapter":"svelte",
+ "group":"General",
+ "status":"missing",
+ "package":"@ispa-tech/element-svelte",
+ "import":null,
+ "use":null,
+ "reason":"packages/svelte/src/index.ts exports no ITextEffect",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/text-effect.md",
+  "published":"components/text-effect.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A headline or sentence whose words enter with a mask, a stagger, a sweeping highlight or a rotating keyword, while the full text stays in the page for readers, search engines and visitors without JavaScript.",
+  "props":{
+   "text":{"type":"string","default":""},
+   "effect":{"type":"string","default":"words","values":["mask","words","highlight","rotate","annotate","circle"]},
+   "as":{"type":"string","default":"span"},
+   "words":{"type":"array","default":[]},
+   "autoplay":{"type":"boolean","default":false},
+   "interval":{"type":"number","default":2400},
+   "mark":{"type":"string","default":"underline","values":["underline","circle","box","highlight"]},
+   "color":{"type":"string","default":"primary","values":["primary","warning","danger"]},
+   "size":{"type":"number","default":120},
+   "speed":{"type":"string","default":"slow","values":["none","slow","normal"]}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[{"keys":["Enter","Space"],"action":"pause or resume the rotating keyword (the control exists only with autoplay)"}],
+  "aria":{"attributes":["aria-hidden","aria-pressed"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

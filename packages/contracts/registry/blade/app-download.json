@@ -1,0 +1,57 @@
+{
+ "schema":1,
+ "name":"app-download",
+ "adapter":"blade",
+ "group":"General",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::app-download>",
+ "source":{"tag":"x-ispa::app-download","file":"packages/blade/resources/views/components/app-download.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/app-download.blade.php","packages/alpine/src/app-download.ts"],
+  "event_model":"dom",
+  "props":["android","appName","ios","qr","size"],
+  "events":[],
+  "slots":["androidBadge","iosBadge"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":["ios","android"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{"android":{"default":"''"},"appName":{"default":"''"},"ios":{"default":"''"},"qr":{"default":"''"},"size":{"default":"'base'"}},
+  "slots":{"androidBadge":{},"iosBadge":{}},
+  "uses":{"components":["qr-code"]},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/app-download/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/app-download.md",
+  "published":"components/app-download.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Links to the App Store and Google Play for a mobile app, as plain text buttons that the site may swap for its own store badges, with an optional QR code on wide screens.",
+  "props":{
+   "ios":{"type":"string","default":""},
+   "android":{"type":"string","default":""},
+   "appName":{"type":"string","default":""},
+   "qr":{"type":"string","default":""},
+   "size":{"type":"string","default":"base","values":["sm","base","lg"]}
+  },
+  "events":[],
+  "slots":["ios","android"],
+  "keyboard":[{"keys":["Tab"],"action":"move from link to link"},{"keys":["Enter"],"action":"open the store page"}],
+  "aria":{"role":"group","attributes":["aria-label"]},
+  "adapter_notes":[
+   "The links carry no Apple or Google artwork. Each is a button with a small decorative glyph and the store text. The site may put its own badge in the slot `ios` or `android`; it replaces the glyph and the text inside the same link, and the badge's own text or image `alt` names the link. In Blade the slots are named `ios-badge` and `android-badge`, because `ios` and `android` are the address attributes there."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"qr-code","source":"packages/contracts/components/app-download.md"}]
+}

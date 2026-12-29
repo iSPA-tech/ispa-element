@@ -1,0 +1,67 @@
+{
+ "schema":1,
+ "name":"tabs",
+ "adapter":"html",
+ "group":"Navigation",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":"import '@ispa-tech/element-html'",
+ "use":"<ispa-tabs>",
+ "styles":"@ispa-tech/element-css/tabs.css",
+ "source":{"tag":"ispa-tabs","class":"ispa-tabs","file":"packages/html/demo/tabs.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/tabs.html","packages/html/src/tabs.ts"],
+  "event_model":"dom",
+  "props":[],
+  "events":["ispa:change"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["props are the attributes <ispa-tabs> reads itself; contract names are not matched against the markup"]
+ },
+ "signatures":{
+  "doc":"`<ispa-tabs class=\"ispa-tabs\">` around a `[role=\"tablist\"]` and its `[role=\"tabpanel\"]` elements. The first tab belongs to the first panel and so on; the names between them are filled in when the page left them out. The arrow keys move the focus, Enter and Space choose. Event: `ispa:change` on the tag, with the `index`, the `tab` and the `panel` in `detail`. Method: `select(index)`.",
+  "events":{"ispa:change":{"calls":["new CustomEvent('ispa:change', { bubbles: true, detail: { index, tab, panel: panels[index] } })"]}},
+  "exposed":{"list":"HTMLElement | null","panels":"HTMLElement[]","refresh":"() => void","select":"(index: number) => void","tabs":"HTMLElement[]"},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":{
+  "file":"packages/html/test/examples/tabs.html",
+  "code":"<ispa-tabs class=\"ispa-tabs ispa-tabs--line ispa-tabs--base\">\n  <div class=\"ispa-tabs__list ispa-tabs__list--line\" role=\"tablist\" aria-label=\"Report\">\n    <button type=\"button\" class=\"ispa-tabs__tab ispa-tabs__tab--line ispa-tabs__tab--base\" role=\"tab\" aria-selected=\"true\">Overview</button>\n    <button type=\"button\" class=\"ispa-tabs__tab ispa-tabs__tab--line ispa-tabs__tab--base\" role=\"tab\" aria-selected=\"false\">Details</button>\n  </div>\n  <div class=\"ispa-tabs__panel\" role=\"tabpanel\">Overview body.</div>\n  <div class=\"ispa-tabs__panel\" role=\"tabpanel\" hidden>Details body.</div>\n</ispa-tabs>\n"
+ },
+ "gate_examples":["apps/docs/src/html/tabs/basic.html","apps/docs/src/html/tabs/looks.html"],
+ "contract":{
+  "file":"packages/contracts/components/tabs.md",
+  "published":"components/tabs.md",
+  "status":"beta",
+  "sections":["Value","Panels","Size and type","Keyboard","Naming","Autoplay","Showing a field","Expressive"],
+  "summary":"Switch between panels of content that share one place on the page, with a bar of tabs on top.",
+  "props":{
+   "modelValue":{"type":"string | number"},
+   "size":{"type":"string","default":"base","values":["xs","base","lg"]},
+   "type":{"type":"string","default":"line","values":["line","card"]},
+   "autoplay":{"type":"boolean","default":false},
+   "interval":{"type":"number","default":6000}
+  },
+  "events":["update:modelValue","change"],
+  "slots":["default"],
+  "keyboard":[
+   {"keys":["ArrowRight","ArrowDown"],"action":"move the focus to the next enabled tab without choosing it","wraps":true},
+   {"keys":["ArrowLeft","ArrowUp"],"action":"move the focus to the previous enabled tab without choosing it","wraps":true},
+   {"keys":["Home"],"action":"move the focus to the first enabled tab"},
+   {"keys":["End"],"action":"move the focus to the last enabled tab"},
+   {"keys":["Enter","Space"],"action":"choose the focused tab"},
+   {"keys":["Tab"],"action":"enter the tab bar on the chosen tab, then move on to the pause button (with autoplay) and the panel"},
+   {"keys":["Enter","Space"],"action":"on the pause button: pause or resume autoplay"}
+  ],
+  "aria":{"role":"tablist","item_role":"tab","attributes":["aria-selected","aria-controls","aria-labelledby","aria-disabled","aria-orientation","aria-pressed"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"tab-panel","source":"packages/contracts/components/tabs.md"}]
+}

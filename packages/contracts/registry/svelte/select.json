@@ -1,262 +1,141 @@
 {
-  "schema": 1,
-  "name": "select",
-  "adapter": "svelte",
-  "status": "available",
-  "package": "@ispa-tech/element-svelte",
-  "import": "import { ISelect } from '@ispa-tech/element-svelte'",
-  "use": "<ISelect>",
-  "source": {
-    "export": "ISelect",
-    "file": "packages/svelte/src/components/i-select.svelte"
+ "schema":1,
+ "name":"select",
+ "adapter":"svelte",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "import":"import { ISelect } from '@ispa-tech/element-svelte'",
+ "use":"<ISelect>",
+ "source":{"export":"ISelect","file":"packages/svelte/src/components/i-select.svelte"},
+ "api":{
+  "available":true,
+  "sources":["packages/svelte/src/components/i-select.svelte"],
+  "event_model":"callback",
+  "props":["allowClear","children","class","drawn","emptyText","multiple","options","placeholder","showSearch","size","status","style","value"],
+  "events":["onblur","onchange","onfocus","onselect"],
+  "slots":["children"],
+  "inherited":["disabled"],
+  "bindable":["value"],
+  "missing":{
+   "props":["modelValue","fieldNames","mode","filterOption","optionFilterProp","loading","notFoundContent","maxTagCount","labelInValue","tokenSeparators"],
+   "events":["update:modelValue","search","deselect","clear","dropdownVisibleChange"],
+   "slots":["option","tagRender","notFoundContent"]
   },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/svelte/src/components/i-select.svelte"
-    ],
-    "event_model": "callback",
-    "props": [
-      "allowClear",
-      "children",
-      "class",
-      "drawn",
-      "emptyText",
-      "multiple",
-      "options",
-      "placeholder",
-      "showSearch",
-      "size",
-      "status",
-      "style",
-      "value"
-    ],
-    "events": [
-      "onblur",
-      "onchange",
-      "onfocus",
-      "onselect"
-    ],
-    "slots": [
-      "children"
-    ],
-    "inherited": [
-      "disabled"
-    ],
-    "bindable": [
-      "value"
-    ],
-    "missing": {
-      "props": [
-        "modelValue",
-        "fieldNames",
-        "mode",
-        "filterOption",
-        "optionFilterProp",
-        "loading",
-        "notFoundContent",
-        "maxTagCount",
-        "labelInValue",
-        "tokenSeparators"
-      ],
-      "events": [
-        "update:modelValue",
-        "search",
-        "deselect",
-        "clear",
-        "dropdownVisibleChange"
-      ],
-      "slots": [
-        "option",
-        "tagRender",
-        "notFoundContent"
-      ]
-    },
-    "unverified": false,
-    "notes": []
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"`class` and `style` go to the root; every other attribute goes to the native select.",
+  "props":{
+   "allowClear":{"type":"boolean","default":"false"},
+   "class":{"type":"ClassValue | undefined | null"},
+   "drawn":{"type":"boolean","default":"true","doc":"False is the list of the browser."},
+   "emptyText":{"type":"string","doc":"What the list says when no option fits."},
+   "multiple":{"type":"boolean | undefined | null"},
+   "options":{"type":"Array<ISelectOption | ISelectGroup>","default":"[]"},
+   "placeholder":{"type":"string"},
+   "showSearch":{"type":"boolean","default":"false","doc":"Type to find an option."},
+   "size":{"type":"string","doc":"`xs`, `sm`, `base`, `md` or `lg`."},
+   "status":{"type":"string","doc":"`error` or `warning`."},
+   "style":{"type":"string | undefined | null"},
+   "value":{"type":"Value | Array<string | number>","doc":"The value of an option, or a list of them with `multiple`."}
   },
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/svelte/test/examples/select.svelte",
-    "code": "<script lang=\"ts\">\n  import { ISelect } from '@ispa-tech/element-svelte'\n  const cities = [{ value: 'hue', label: 'Hue' }, { value: 'hanoi', label: 'Hanoi' }]\n  let city = $state('hue')\n</script>\n\n<ISelect options={cities} bind:value={city} aria-label=\"City\" />\n"
+  "events":{
+   "onblur":{"type":"FocusEventHandler<HTMLSelectElement>"},
+   "onchange":{"type":"ChangeEventHandler<HTMLSelectElement> | undefined | null"},
+   "onfocus":{"type":"FocusEventHandler<HTMLSelectElement>"},
+   "onselect":{"type":"EventHandler<Event, HTMLSelectElement>"}
   },
-  "contract": {
-    "file": "packages/contracts/components/select.md",
-    "summary": "Field that chooses one or several options from a list, with search, tags, option groups and long lists.",
-    "props": {
-      "modelValue": {
-        "type": "string | number | boolean | object | array"
-      },
-      "options": {
-        "type": "array",
-        "default": null
-      },
-      "fieldNames": {
-        "type": "object",
-        "default": {}
-      },
-      "mode": {
-        "type": "string",
-        "default": "",
-        "values": [
-          "",
-          "multiple",
-          "tags"
-        ]
-      },
-      "placeholder": {
-        "type": "string",
-        "default": ""
-      },
-      "disabled": {
-        "type": "boolean",
-        "default": false
-      },
-      "allowClear": {
-        "type": "boolean",
-        "default": false
-      },
-      "showSearch": {
-        "type": "boolean",
-        "default": false
-      },
-      "filterOption": {
-        "type": "boolean | function",
-        "default": true
-      },
-      "optionFilterProp": {
-        "type": "string",
-        "default": "value"
-      },
-      "loading": {
-        "type": "boolean",
-        "default": false
-      },
-      "notFoundContent": {
-        "type": "string",
-        "default": ""
-      },
-      "maxTagCount": {
-        "type": "number",
-        "default": null
-      },
-      "labelInValue": {
-        "type": "boolean",
-        "default": false
-      },
-      "tokenSeparators": {
-        "type": "array",
-        "default": []
-      },
-      "size": {
-        "type": "string",
-        "default": "base",
-        "values": [
-          "xs",
-          "sm",
-          "base",
-          "md",
-          "lg"
-        ]
-      },
-      "status": {
-        "type": "string",
-        "default": "",
-        "values": [
-          "",
-          "error",
-          "warning"
-        ]
-      }
-    },
-    "events": [
-      "update:modelValue",
-      "change",
-      "search",
-      "select",
-      "deselect",
-      "clear",
-      "dropdownVisibleChange",
-      "focus",
-      "blur"
-    ],
-    "slots": [
-      "default",
-      "option",
-      "tagRender",
-      "notFoundContent"
-    ],
-    "keyboard": [
-      {
-        "keys": [
-          "ArrowDown",
-          "ArrowUp"
-        ],
-        "action": "open the list; move to the next or previous enabled option",
-        "wraps": true
-      },
-      {
-        "keys": [
-          "Enter"
-        ],
-        "action": "open the list; choose the active option. Enter never submits the form around the field"
-      },
-      {
-        "keys": [
-          "Space"
-        ],
-        "action": "open the list, when the field cannot be typed in"
-      },
-      {
-        "keys": [
-          "Escape"
-        ],
-        "action": "close the list and keep the value"
-      },
-      {
-        "keys": [
-          "Tab"
-        ],
-        "action": "close the list and move on"
-      },
-      {
-        "keys": [
-          "Home",
-          "End",
-          "PageUp",
-          "PageDown"
-        ],
-        "action": "jump in the list"
-      },
-      {
-        "keys": [
-          "Backspace"
-        ],
-        "action": "multiple and tags: remove the last chosen value when no text is typed"
-      },
-      {
-        "keys": [
-          "Backspace",
-          "Delete"
-        ],
-        "action": "one value with allowClear: clear it while the list is closed"
-      },
-      {
-        "keys": [
-          "a letter"
-        ],
-        "action": "without search: jump to the option that starts with the typed letters"
-      }
-    ],
-    "adapter_notes": []
+  "slots":{"children":{"type":"import('svelte').Snippet"}},
+  "models":[{"prop":"value","bind":"bind:value"}],
+  "types":{
+   "ISelectGroup":"{ label: string; options: ISelectOption[]; }",
+   "ISelectOption":"{ label: string; value: string | number; disabled?: boolean; }",
+   "Value":"string | number | null | undefined"
   },
-  "deprecated": [],
-  "dependencies": [
-    {
-      "adapter": null,
-      "needs": "select-option, select-opt-group",
-      "source": "packages/contracts/components/select.md"
-    }
-  ]
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":{
+  "file":"packages/svelte/test/examples/select.svelte",
+  "code":"<script lang=\"ts\">\n  import { ISelect } from '@ispa-tech/element-svelte'\n  const cities = [{ value: 'hue', label: 'Hue' }, { value: 'hanoi', label: 'Hanoi' }]\n  let city = $state('hue')\n</script>\n\n<ISelect options={cities} bind:value={city} aria-label=\"City\" />\n"
+ },
+ "gate_examples":["apps/docs/src/svelte/select/drawn.svelte","apps/docs/src/svelte/select/native.svelte"],
+ "contract":{
+  "file":"packages/contracts/components/select.md",
+  "published":"components/select.md",
+  "status":"beta",
+  "sections":[
+   "Options",
+   "Avatar and second line",
+   "Search",
+   "Several values",
+   "Nothing to choose",
+   "Value shape",
+   "Long lists",
+   "Keyboard and assistive technology",
+   "In a form",
+   "Expressive"
+  ],
+  "summary":"Field that chooses one or several options from a list, with search, tags, option groups and long lists.",
+  "props":{
+   "modelValue":{"type":"string | number | boolean | object | array"},
+   "options":{"type":"array","default":null},
+   "fieldNames":{"type":"object","default":{}},
+   "mode":{"type":"string","default":"","values":["","multiple","tags"]},
+   "placeholder":{"type":"string","default":""},
+   "disabled":{"type":"boolean","default":false},
+   "allowClear":{"type":"boolean","default":false},
+   "showSearch":{"type":"boolean","default":false},
+   "filterOption":{"type":"boolean | function","default":true},
+   "optionFilterProp":{"type":"string","default":"value"},
+   "loading":{"type":"boolean","default":false},
+   "notFoundContent":{"type":"string","default":""},
+   "maxTagCount":{"type":"number","default":null},
+   "labelInValue":{"type":"boolean","default":false},
+   "tokenSeparators":{"type":"array","default":[]},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "status":{"type":"string","default":"","values":["","error","warning"]}
+  },
+  "events":["update:modelValue","change","search","select","deselect","clear","dropdownVisibleChange","focus","blur"],
+  "slots":["default","option","tagRender","notFoundContent"],
+  "keyboard":[
+   {"keys":["ArrowDown","ArrowUp"],"action":"open the list; move to the next or previous enabled option","wraps":true},
+   {"keys":["Enter"],"action":"open the list; choose the active option. Enter never submits the form around the field"},
+   {"keys":["Space"],"action":"open the list, when the field cannot be typed in"},
+   {"keys":["Escape"],"action":"close the list and keep the value"},
+   {"keys":["Tab"],"action":"close the list and move on"},
+   {"keys":["Home","End","PageUp","PageDown"],"action":"jump in the list"},
+   {"keys":["Backspace"],"action":"multiple and tags: remove the last chosen value when no text is typed"},
+   {"keys":["Backspace","Delete"],"action":"one value with allowClear: clear it while the list is closed"},
+   {"keys":["a letter"],"action":"without search: jump to the option that starts with the typed letters"}
+  ],
+  "aria":{
+   "role":"combobox",
+   "item_role":"option",
+   "attributes":[
+    "aria-expanded",
+    "aria-controls",
+    "aria-activedescendant",
+    "aria-haspopup",
+    "aria-autocomplete",
+    "aria-describedby",
+    "aria-busy",
+    "aria-invalid",
+    "aria-selected",
+    "aria-disabled",
+    "aria-multiselectable",
+    "aria-setsize",
+    "aria-posinset",
+    "aria-label"
+   ]
+  },
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"select-option, select-opt-group","source":"packages/contracts/components/select.md"}],
+ "used_by":["pagination"]
 }

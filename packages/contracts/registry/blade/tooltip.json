@@ -1,0 +1,59 @@
+{
+ "schema":1,
+ "name":"tooltip",
+ "adapter":"blade",
+ "group":"Data display",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "import":null,
+ "use":"<x-ispa::tooltip>",
+ "source":{"tag":"x-ispa::tooltip","file":"packages/blade/resources/views/components/tooltip.blade.php"},
+ "api":{
+  "available":true,
+  "sources":["packages/blade/resources/views/components/tooltip.blade.php","packages/alpine/src/popover.ts"],
+  "event_model":"dom",
+  "props":["mouseEnterDelay","open","placement","title"],
+  "events":["open-change"],
+  "slots":["default","title"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{"mouseEnterDelay":{"default":"0.1"},"open":{"default":"null"},"placement":{"default":"'top'"},"title":{"default":"''"}},
+  "events":{"open-change":{"calls":["new CustomEvent('open-change', { bubbles: true, detail: now })"]}},
+  "slots":{"default":{},"title":{}},
+  "models":[{"bind":"x-model"}],
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/blade/tooltip/basic.blade.php"],
+ "contract":{
+  "file":"packages/contracts/components/tooltip.md",
+  "published":"components/tooltip.md",
+  "status":"beta",
+  "sections":["Behavior","Disabled trigger","Accessibility","Expressive"],
+  "summary":"Short hint that appears beside an element on hover and on keyboard focus.",
+  "props":{
+   "title":{"type":"string","default":""},
+   "placement":{
+    "type":"string",
+    "default":"top",
+    "values":["top","topLeft","topRight","bottom","bottomLeft","bottomRight","left","leftTop","leftBottom","right","rightTop","rightBottom"]
+   },
+   "open":{"type":"boolean"},
+   "mouseEnterDelay":{"type":"number","default":0.1}
+  },
+  "events":["update:open","openChange"],
+  "slots":["default","title"],
+  "keyboard":[{"keys":["Tab"],"action":"focus the trigger, which opens the tooltip"},{"keys":["Escape"],"action":"close the tooltip"}],
+  "aria":{"role":"tooltip","attributes":["aria-describedby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

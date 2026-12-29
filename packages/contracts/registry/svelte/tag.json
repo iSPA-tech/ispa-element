@@ -1,91 +1,61 @@
 {
-  "schema": 1,
-  "name": "tag",
-  "adapter": "svelte",
-  "status": "available",
-  "package": "@ispa-tech/element-svelte",
-  "import": "import { ITag } from '@ispa-tech/element-svelte'",
-  "use": "<ITag>",
-  "source": {
-    "export": "ITag",
-    "file": "packages/svelte/src/components/i-tag.svelte"
+ "schema":1,
+ "name":"tag",
+ "adapter":"svelte",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "import":"import { ITag } from '@ispa-tech/element-svelte'",
+ "use":"<ITag>",
+ "source":{"export":"ITag","file":"packages/svelte/src/components/i-tag.svelte"},
+ "api":{
+  "available":true,
+  "sources":["packages/svelte/src/components/i-tag.svelte"],
+  "event_model":"callback",
+  "props":["bordered","children","class","closable","color","icon","open","style"],
+  "events":["onclose"],
+  "slots":["children","icon"],
+  "inherited":[],
+  "bindable":["open"],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "bordered":{"type":"boolean","default":"true"},
+   "class":{"type":"ClassValue | undefined | null"},
+   "closable":{"type":"boolean","doc":"End with a close button."},
+   "color":{"type":"string","default":"'default'","doc":"A state name, a palette name, an opaque hex or rgb colour (`#1e3a8a`), or `none` for a class of your own."},
+   "open":{"type":"boolean","default":"true","doc":"Shown or not. The close button sets it to false."},
+   "style":{"type":"string"}
   },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/svelte/src/components/i-tag.svelte"
-    ],
-    "event_model": "callback",
-    "props": [
-      "bordered",
-      "children",
-      "class",
-      "closable",
-      "color",
-      "icon",
-      "open",
-      "style"
-    ],
-    "events": [
-      "onclose"
-    ],
-    "slots": [
-      "children",
-      "icon"
-    ],
-    "inherited": [],
-    "bindable": [
-      "open"
-    ],
-    "missing": {
-      "props": [],
-      "events": [],
-      "slots": []
-    },
-    "unverified": false,
-    "notes": []
-  },
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/svelte/test/examples/tag.svelte",
-    "code": "<script lang=\"ts\">\n  import { ITag } from '@ispa-tech/element-svelte'\n</script>\n\n<ITag color=\"success\">Published</ITag>\n"
-  },
-  "contract": {
-    "file": "packages/contracts/components/tag.md",
-    "summary": "Small label for a category or a state, in a preset or a custom colour, with an optional close button.",
-    "props": {
-      "color": {
-        "type": "string",
-        "default": "default"
-      },
-      "closable": {
-        "type": "boolean",
-        "default": false
-      },
-      "bordered": {
-        "type": "boolean",
-        "default": true
-      }
-    },
-    "events": [
-      "close"
-    ],
-    "slots": [
-      "default",
-      "icon"
-    ],
-    "keyboard": [
-      {
-        "keys": [
-          "Enter",
-          "Space"
-        ],
-        "action": "close the tag with its close button"
-      }
-    ],
-    "adapter_notes": []
-  },
-  "deprecated": [],
-  "dependencies": []
+  "events":{"onclose":{"type":"(event: Event) => void","doc":"The close button was pressed. The tag hides itself unless this calls `preventDefault`."}},
+  "slots":{"children":{"type":"import('svelte').Snippet"},"icon":{"type":"Snippet"}},
+  "models":[{"prop":"open","bind":"bind:open"}],
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":{
+  "file":"packages/svelte/test/examples/tag.svelte",
+  "code":"<script lang=\"ts\">\n  import { ITag } from '@ispa-tech/element-svelte'\n</script>\n\n<ITag color=\"success\">Published</ITag>\n"
+ },
+ "gate_examples":["apps/docs/src/svelte/tag/basic.svelte"],
+ "contract":{
+  "file":"packages/contracts/components/tag.md",
+  "published":"components/tag.md",
+  "status":"beta",
+  "sections":["Colour","Closing","Expressive"],
+  "summary":"Small label for a category or a state, in a preset or a custom colour, with an optional close button.",
+  "props":{"color":{"type":"string","default":"default"},"closable":{"type":"boolean","default":false},"bordered":{"type":"boolean","default":true}},
+  "events":["close"],
+  "slots":["default","icon"],
+  "keyboard":[{"keys":["Enter","Space"],"action":"close the tag with its close button"}],
+  "aria":{"attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
 }

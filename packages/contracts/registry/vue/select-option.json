@@ -1,0 +1,53 @@
+{
+ "schema":1,
+ "name":"select-option",
+ "adapter":"vue",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "import":"import { ISelectOption } from '@ispa-tech/element-vue'",
+ "use":"<ISelectOption>",
+ "source":{"export":"ISelectOption","file":"packages/vue/src/components/i-select-option.vue"},
+ "api":{
+  "available":true,
+  "sources":["packages/vue/src/components/i-select-option.vue"],
+  "event_model":"emit",
+  "props":["disabled","label","value"],
+  "events":[],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "disabled":{"type":"boolean","default":"false"},
+   "label":{"type":"string","default":"''","doc":"Text of the option for search and for the chosen value, when the content is not plain text."},
+   "value":{"type":"string | number | boolean | null","default":"null"}
+  },
+  "slots":{"default":{}},
+  "not_read":[]
+ },
+ "exports":[{"name":"ISelectOption","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/select-option.md",
+  "published":"components/select-option.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"One option of a select, written as an element instead of an entry of the options list.",
+  "props":{"value":{"type":"string | number | boolean","default":null},"label":{"type":"string","default":""},"disabled":{"type":"boolean","default":false}},
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"attributes":[]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["select","pagination"]
+}

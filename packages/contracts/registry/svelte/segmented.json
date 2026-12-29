@@ -1,0 +1,73 @@
+{
+ "schema":1,
+ "name":"segmented",
+ "adapter":"svelte",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "import":"import { ISegmented } from '@ispa-tech/element-svelte'",
+ "use":"<ISegmented>",
+ "source":{"export":"ISegmented","file":"packages/svelte/src/components/i-segmented.svelte"},
+ "api":{
+  "available":true,
+  "sources":["packages/svelte/src/components/i-segmented.svelte"],
+  "event_model":"callback",
+  "props":["class","disabled","name","options","size","value"],
+  "events":["onchange"],
+  "slots":[],
+  "inherited":[],
+  "bindable":["value"],
+  "missing":{"props":["modelValue","ariaLabel"],"events":["update:modelValue"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"Every other attribute goes to the group.",
+  "props":{
+   "class":{"type":"ClassValue | undefined | null"},
+   "disabled":{"type":"boolean"},
+   "name":{"type":"string","default":"`ispa-segmented-${id}`","doc":"A form sends the chosen value under this name. One is made up when the page gives none."},
+   "options":{"type":"ISegmentedOption[]","default":"[]","doc":"Two to five options."},
+   "size":{"type":"string","doc":"`sm` or `md`."},
+   "value":{"type":"string | number | null"}
+  },
+  "events":{"onchange":{"type":"(value: string | number) => void"}},
+  "models":[{"prop":"value","bind":"bind:value"}],
+  "types":{"ISegmentedOption":"{ label: string; value: string | number; disabled?: boolean; }"},
+  "renamed":{"ariaLabel":"aria-label"},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/svelte/segmented/basic.svelte"],
+ "contract":{
+  "file":"packages/contracts/components/segmented.md",
+  "published":"components/segmented.md",
+  "status":"beta",
+  "sections":["Options","Size","Value","Keyboard","Indicator","Naming","Flutter","Expressive"],
+  "summary":"Switch between two to five options, with an indicator that slides to the chosen one.",
+  "props":{
+   "modelValue":{"type":"string | number | null","default":null},
+   "options":{"type":"array","default":[]},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "ariaLabel":{"type":"string","default":""}
+  },
+  "events":["update:modelValue","change"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["ArrowRight","ArrowDown"],"action":"select and focus the next option","wraps":true},
+   {"keys":["ArrowLeft","ArrowUp"],"action":"select and focus the previous option","wraps":true},
+   {"keys":["Home"],"action":"select and focus the first option"},
+   {"keys":["End"],"action":"select and focus the last option"},
+   {"keys":["Space","Enter"],"action":"select the focused option"},
+   {"keys":["Tab"],"action":"enter the group on the selected option, then leave it"}
+  ],
+  "aria":{"role":"radiogroup","item_role":"radio","attributes":["aria-checked","aria-label","aria-disabled"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["pricing-toggle"]
+}

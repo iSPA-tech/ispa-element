@@ -1,15 +1,12 @@
 // The facts of a registry entry that are not names: value aliases and unsupported values (read from the source that draws them),
 // what the contract says about one package, and the example of that package.
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import path from 'node:path'
 import matter from 'gray-matter'
 import type * as TS from 'typescript'
 import type { Adapter } from './adapters.ts'
-import { DEFAULT_DIR, type Contract } from './index.ts'
-
-const ROOT = path.resolve(DEFAULT_DIR, '../../..')
-const read = (file: string) => readFileSync(path.join(ROOT, file), 'utf8')
+import type { Contract } from './index.ts'
+import { abs, find, read } from './workspace.ts'
 
 export type Alias = { prop: string; value: string; same_as: string }
 export type ValueFacts = { aliases: Alias[]; unsupported_values: Record<string, string[]> }
@@ -85,6 +82,20 @@ export function adapterNotes(component: string, adapter: Adapter): string[] {
     .filter((block) => block && !block.startsWith('#') && !block.startsWith('|') && NAMED[adapter].test(block))
 }
 
+/** The headings of the contract, so a reader opens the file only for a part that it has. */
+export const sectionsOf = (component: string): string[] =>
+  [...matter(read(`packages/contracts/components/${component}.md`)).content.replace(/^```[\s\S]*?^```$/gm, '').matchAll(/^## (.+)$/gm)].map((one) => one[1]!.trim())
+
+const GATE: Record<Adapter, [folder: string, ending: string] | null> = {
+  vue: ['examples', 'vue'], react: ['react', 'tsx'], svelte: ['svelte', 'svelte'], html: ['html', 'html'], blade: ['blade', 'blade.php'], astro: null,
+}
+
+/** The pages of the documentation app that the browser gate opens for this component in this adapter. */
+export function gateExamplesOf(component: string, adapter: Adapter): string[] {
+  const place = GATE[adapter]
+  return place ? find(`apps/docs/src/${place[0]}/${component}/*.${place[1]}`) : []
+}
+
 const EXAMPLE: Record<Adapter, [folder: string, ending: string]> = {
   vue: ['vue/test', 'vue'], react: ['react/test', 'tsx'], svelte: ['svelte/test', 'svelte'], astro: ['astro/test', 'astro'], html: ['html/test', 'html'], blade: ['blade/tests', 'blade.php'],
 }
@@ -93,5 +104,5 @@ const EXAMPLE: Record<Adapter, [folder: string, ending: string]> = {
 export function exampleOf(component: string, adapter: Adapter): { file: string; code: string } | null {
   const [folder, ending] = EXAMPLE[adapter]
   const file = `packages/${folder}/examples/${component}.${ending}`
-  return existsSync(path.join(ROOT, file)) ? { file, code: read(file) } : null
+  return existsSync(abs(file)) ? { file, code: read(file) } : null
 }

@@ -1,0 +1,52 @@
+{
+ "schema":1,
+ "name":"progress",
+ "adapter":"html",
+ "group":"Feedback",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "import":null,
+ "use":"class=\"ispa-progress\"",
+ "styles":"@ispa-tech/element-css/progress.css",
+ "source":{"tag":null,"class":"ispa-progress","file":"packages/html/demo/progress.html"},
+ "api":{
+  "available":true,
+  "sources":["packages/html/demo/progress.html"],
+  "event_model":"dom",
+  "props":[],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
+ },
+ "signatures":{"not_read":[]},
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/html/progress/basic.html"],
+ "contract":{
+  "file":"packages/contracts/components/progress.md",
+  "published":"components/progress.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"How far a task has come, as a line or a ring, with the percentage beside it.",
+  "props":{
+   "percent":{"type":"number","default":0},
+   "type":{"type":"string","default":"line","values":["line","circle"]},
+   "status":{"type":"string","default":"normal","values":["normal","active","success","exception"]},
+   "showInfo":{"type":"boolean","default":true},
+   "size":{"type":"string","default":"default","values":["default","small"]},
+   "strokeColor":{"type":"string","default":"","values":["","primary","success","warning","danger","info"]}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[],
+  "aria":{"role":"progressbar","attributes":["aria-valuenow","aria-valuemin","aria-valuemax","aria-valuetext","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

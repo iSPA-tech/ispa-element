@@ -461,20 +461,31 @@
       },
       "react": {
         "implementation": "implemented",
-        "compatibility": "unverified",
+        "compatibility": "partial",
         "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: okType, okButtonProps.",
+          "Contract events with no name of their own in this adapter: update:open."
+        ],
         "maintainers": []
       },
       "svelte": {
         "implementation": "implemented",
-        "compatibility": "unverified",
+        "compatibility": "partial",
         "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: okType, okButtonProps, open.",
+          "Contract events with no name of their own in this adapter: openChange, update:open."
+        ],
         "maintainers": []
       },
       "astro": {
         "implementation": "implemented",
-        "compatibility": "unverified",
+        "compatibility": "partial",
         "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: okType, okButtonProps, open."
+        ],
         "maintainers": []
       },
       "html": {
@@ -491,8 +502,11 @@
       },
       "blade": {
         "implementation": "implemented",
-        "compatibility": "unverified",
+        "compatibility": "partial",
         "release": "beta",
+        "differences": [
+          "Contract slots with no name of their own in this adapter: title, description."
+        ],
         "maintainers": []
       },
       "flutter": {

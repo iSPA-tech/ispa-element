@@ -1,0 +1,29 @@
+{
+ "schema":1,
+ "name":"stat-strip",
+ "adapter":"html",
+ "group":"Data display",
+ "status":"missing",
+ "package":"@ispa-tech/element-html",
+ "import":null,
+ "use":null,
+ "reason":"no sample in packages/html/demo",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "file":"packages/contracts/components/stat-strip.md",
+  "published":"components/stat-strip.md",
+  "status":"beta",
+  "sections":["Columns"],
+  "summary":"One bordered band of stat tiles separated by hairlines, for overview pages.",
+  "props":{"cols":{"type":"number","default":6,"values":[2,3,4,5,6]}},
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"attributes":[]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"stat-tile","source":"packages/contracts/components/stat-strip.md"}]
+}

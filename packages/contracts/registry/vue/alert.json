@@ -1,0 +1,72 @@
+{
+ "schema":1,
+ "name":"alert",
+ "adapter":"vue",
+ "group":"Feedback",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "import":"import { IAlert } from '@ispa-tech/element-vue'",
+ "use":"<IAlert>",
+ "source":{"export":"IAlert","file":"packages/vue/src/components/i-alert.vue"},
+ "api":{
+  "available":true,
+  "sources":["packages/vue/src/components/i-alert.vue"],
+  "event_model":"emit",
+  "props":["accent","description","dismiss","dismissible","message","modelValue","showIcon","title","type","variant"],
+  "events":["close","update:modelValue"],
+  "slots":["action","default","title"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "accent":{"type":"boolean","default":"false","doc":"Left border in the variant colour."},
+   "description":{"type":"string","default":"''","doc":"The 0.x text under the heading. The default slot overrides it."},
+   "dismiss":{"type":"boolean","default":"false","deprecated":"0.x name of `dismissible`."},
+   "dismissible":{"type":"boolean","default":"false","doc":"Show a button that hides the alert."},
+   "message":{"type":"string","default":"''","doc":"The 0.x text: the message itself, or the heading when there is a description or slot content."},
+   "modelValue":{"type":"boolean","default":"true","doc":"Visible state (`v-model`)."},
+   "showIcon":{"type":"boolean","default":"true","doc":"False leaves the icon out."},
+   "title":{"type":"string","default":"''","doc":"Short heading, rendered as text. The `title` slot overrides it."},
+   "type":{"type":"string","default":"undefined","deprecated":"0.x name of `variant`."},
+   "variant":{"type":"string","default":"'default'"}
+  },
+  "events":{"close":{"calls":["(event: MouseEvent)"]},"update:modelValue":{"calls":["(false)"]}},
+  "slots":{"action":{},"default":{},"title":{}},
+  "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IAlert","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/examples/alert/basic.vue"],
+ "contract":{
+  "file":"packages/contracts/components/alert.md",
+  "published":"components/alert.md",
+  "status":"beta",
+  "sections":["Variants","Role","Visibility","Content","Spacing","Replacing 0.x"],
+  "summary":"Inline message in a status colour, with an icon, an optional title and an optional dismiss button.",
+  "props":{
+   "modelValue":{"type":"boolean","default":true},
+   "variant":{"type":"string","default":"default","values":["default","info","success","warning","danger","error","none"],"deprecated_alias":"type"},
+   "title":{"type":"string","default":""},
+   "dismissible":{"type":"boolean","default":false,"deprecated_alias":"dismiss"},
+   "accent":{"type":"boolean","default":false},
+   "message":{"type":"string","default":""},
+   "description":{"type":"string","default":""},
+   "showIcon":{"type":"boolean","default":true}
+  },
+  "events":["update:modelValue","close"],
+  "slots":["default","title","action"],
+  "keyboard":[{"keys":["Tab"],"action":"move to the dismiss button"},{"keys":["Enter","Space"],"action":"dismiss the alert"}],
+  "aria":{"role":"alert","attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[{"prop":"type","replacement":"variant"},{"prop":"dismiss","replacement":"dismissible"}],
+ "dependencies":[]
+}

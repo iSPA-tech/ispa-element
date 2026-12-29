@@ -1,0 +1,135 @@
+{
+ "schema":1,
+ "name":"input-number",
+ "adapter":"vue",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "import":"import { IInputNumber } from '@ispa-tech/element-vue'",
+ "use":"<IInputNumber>",
+ "source":{"export":"IInputNumber","file":"packages/vue/src/components/i-input-number.vue"},
+ "api":{
+  "available":true,
+  "sources":["packages/vue/src/components/i-input-number.vue"],
+  "event_model":"emit",
+  "props":[
+   "addonAfter",
+   "addonBefore",
+   "controls",
+   "disabled",
+   "formatter",
+   "keyboard",
+   "look",
+   "max",
+   "min",
+   "modelValue",
+   "parser",
+   "placeholder",
+   "precision",
+   "readonly",
+   "size",
+   "status",
+   "step"
+  ],
+  "events":["blur","change","focus","pressEnter","step","update:modelValue"],
+  "slots":["addonAfter","addonBefore"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "addonAfter":{"type":"string","default":"''"},
+   "addonBefore":{"type":"string","default":"''"},
+   "controls":{"type":"boolean","default":"true","doc":"The up and down buttons, shown on hover and focus."},
+   "disabled":{"type":"boolean","default":"false"},
+   "formatter":{
+    "type":"((value: number | string, info: { userTyping: boolean; input: string; }) => string) | null",
+    "default":"null",
+    "doc":"Text shown for a value while the field does not have the focus, for example with a unit or grouping."
+   },
+   "keyboard":{"type":"boolean","default":"true","doc":"Arrow keys step the value."},
+   "look":{
+    "type":"'default' | 'stepper'",
+    "default":"'default'",
+    "doc":"`default` shows the up and down buttons on hover and focus; `stepper` is a row of a minus button, the field and a plus button."
+   },
+   "max":{"type":"number","default":"Infinity"},
+   "min":{"type":"number","default":"-Infinity"},
+   "modelValue":{"type":"Value","default":"null"},
+   "parser":{
+    "type":"((text: string) => number | string) | null",
+    "default":"null",
+    "doc":"Turns the shown text back into a number-like string. Needed with a `formatter` that adds characters."
+   },
+   "placeholder":{"type":"string","default":"''"},
+   "precision":{
+    "type":"number | null",
+    "default":"null",
+    "doc":"Number of decimals kept. Without it, the decimals of `step` bound a stepped value and typed text is kept as typed."
+   },
+   "readonly":{"type":"boolean","default":"false"},
+   "size":{"type":"string","default":"'base'"},
+   "status":{"type":"string","default":"''","doc":"`error` or `warning`. Inside a form item, the item's state applies when this is empty."},
+   "step":{"type":"number | string","default":"1"}
+  },
+  "events":{
+   "blur":{"calls":["(event: FocusEvent)"]},
+   "change":{"calls":["(next: number | null)"]},
+   "focus":{"calls":["(event: FocusEvent)"]},
+   "pressEnter":{"calls":["(event: KeyboardEvent)"]},
+   "step":{"calls":["(next: number, { offset: number; type: string; })"]},
+   "update:modelValue":{"calls":["(next: number | null)"]}
+  },
+  "slots":{"addonAfter":{},"addonBefore":{}},
+  "exposed":{"blur":"() => void | undefined","focus":"() => void | undefined","input":"Ref<HTMLInputElement | null, HTMLInputElement | null>"},
+  "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
+  "types":{"Value":"number | string | null"},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IInputNumber","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "gate_examples":["apps/docs/src/examples/input-number/basic.vue","apps/docs/src/examples/input-number/stepper.vue"],
+ "contract":{
+  "file":"packages/contracts/components/input-number.md",
+  "published":"components/input-number.md",
+  "status":"beta",
+  "sections":["Typing","Stepping","Formatting","Stepper look","In a form","Sizes","Expressive"],
+  "summary":"Number field with limits, a step, fixed decimals, and a formatter for units or grouping.",
+  "props":{
+   "modelValue":{"type":"number | string","default":null},
+   "min":{"type":"number","default":null},
+   "max":{"type":"number","default":null},
+   "step":{"type":"number | string","default":1},
+   "precision":{"type":"number","default":null},
+   "formatter":{"type":"function","default":null},
+   "parser":{"type":"function","default":null},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "placeholder":{"type":"string","default":""},
+   "disabled":{"type":"boolean","default":false},
+   "readonly":{"type":"boolean","default":false},
+   "controls":{"type":"boolean","default":true},
+   "keyboard":{"type":"boolean","default":true},
+   "look":{"type":"string","default":"default","values":["default","stepper"]},
+   "addonBefore":{"type":"string","default":""},
+   "addonAfter":{"type":"string","default":""},
+   "status":{"type":"string","default":"","values":["","error","warning"]}
+  },
+  "events":["update:modelValue","change","pressEnter","step","focus","blur"],
+  "slots":["addonBefore","addonAfter"],
+  "keyboard":[
+   {"keys":["ArrowUp","ArrowDown"],"action":"one step up or down, within min and max"},
+   {"keys":["Shift+ArrowUp","Shift+ArrowDown"],"action":"ten steps"},
+   {"keys":["Enter"],"action":"clamp and round the typed text, then emit pressEnter"}
+  ],
+  "aria":{"role":"spinbutton","attributes":["aria-valuenow","aria-valuemin","aria-valuemax","aria-invalid","aria-describedby","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

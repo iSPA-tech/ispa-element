@@ -4,43 +4,160 @@
   "title": "iSPA Element component registry (output of `contracts registry`)",
   "type": "object",
   "additionalProperties": false,
-  "required": ["components"],
+  "required": [
+    "components"
+  ],
   "properties": {
-    "components": { "type": "array", "items": { "$ref": "#/definitions/component" } }
+    "components": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/component"
+      }
+    }
   },
   "definitions": {
     "component": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "summary", "contract", "props", "events", "slots", "keyboard", "availability", "adapters", "exports", "dependencies", "related_components", "deprecated", "verification"],
+      "required": [
+        "name",
+        "summary",
+        "contract",
+        "props",
+        "events",
+        "slots",
+        "keyboard",
+        "availability",
+        "adapters",
+        "signatures",
+        "exports",
+        "dependencies",
+        "related_components",
+        "deprecated",
+        "verification"
+      ],
       "properties": {
-        "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
-        "summary": { "type": "string", "minLength": 1 },
-        "contract": { "type": "string", "pattern": "^packages/contracts/components/[a-z0-9-]+\\.md$" },
-        "props": { "type": "object", "additionalProperties": { "type": "object", "required": ["type"], "properties": { "type": { "type": "string" } } } },
-        "events": { "$ref": "#/definitions/names" },
-        "slots": { "$ref": "#/definitions/names" },
-        "keyboard": { "type": "array", "items": { "type": "object", "required": ["keys", "action"], "properties": { "keys": { "$ref": "#/definitions/names" }, "action": { "type": "string" } } } },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contract": {
+          "type": "string",
+          "pattern": "^packages/contracts/components/[a-z0-9-]+\\.md$"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "events": {
+          "$ref": "#/definitions/names"
+        },
+        "slots": {
+          "$ref": "#/definitions/names"
+        },
+        "keyboard": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "keys",
+              "action"
+            ],
+            "properties": {
+              "keys": {
+                "$ref": "#/definitions/names"
+              },
+              "action": {
+                "type": "string"
+              }
+            }
+          }
+        },
         "availability": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["vue", "react", "svelte", "html", "astro", "blade"],
+          "required": [
+            "vue",
+            "react",
+            "svelte",
+            "html",
+            "astro",
+            "blade"
+          ],
           "properties": {
-            "vue": { "$ref": "#/definitions/export" },
-            "react": { "$ref": "#/definitions/export" },
-            "svelte": { "$ref": "#/definitions/export" },
-            "astro": { "$ref": "#/definitions/export" },
+            "vue": {
+              "$ref": "#/definitions/export"
+            },
+            "react": {
+              "$ref": "#/definitions/export"
+            },
+            "svelte": {
+              "$ref": "#/definitions/export"
+            },
+            "astro": {
+              "$ref": "#/definitions/export"
+            },
             "html": {
-              "type": ["object", "null"],
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false,
-              "required": ["tag", "class", "file"],
-              "properties": { "tag": { "type": ["string", "null"] }, "class": { "type": ["string", "null"] }, "file": { "type": "string" } }
+              "required": [
+                "tag",
+                "class",
+                "file"
+              ],
+              "properties": {
+                "tag": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "class": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "file": {
+                  "type": "string"
+                }
+              }
             },
             "blade": {
-              "type": ["object", "null"],
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false,
-              "required": ["tag", "file"],
-              "properties": { "tag": { "type": "string" }, "file": { "type": "string" } }
+              "required": [
+                "tag",
+                "file"
+              ],
+              "properties": {
+                "tag": {
+                  "type": "string"
+                },
+                "file": {
+                  "type": "string"
+                }
+              }
             }
           }
         },
@@ -48,32 +165,142 @@
           "description": "The names each adapter's own source uses; `props`, `events` and `slots` above are the contract's.",
           "type": "object",
           "additionalProperties": false,
-          "required": ["vue", "react", "svelte", "html", "astro", "blade"],
+          "required": [
+            "vue",
+            "react",
+            "svelte",
+            "html",
+            "astro",
+            "blade"
+          ],
           "properties": {
-            "vue": { "$ref": "#/definitions/api" },
-            "react": { "$ref": "#/definitions/api" },
-            "svelte": { "$ref": "#/definitions/api" },
-            "html": { "$ref": "#/definitions/api" },
-            "astro": { "$ref": "#/definitions/api" },
-            "blade": { "$ref": "#/definitions/api" }
+            "vue": {
+              "$ref": "#/definitions/api"
+            },
+            "react": {
+              "$ref": "#/definitions/api"
+            },
+            "svelte": {
+              "$ref": "#/definitions/api"
+            },
+            "html": {
+              "$ref": "#/definitions/api"
+            },
+            "astro": {
+              "$ref": "#/definitions/api"
+            },
+            "blade": {
+              "$ref": "#/definitions/api"
+            }
+          }
+        },
+        "signatures": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "vue",
+            "react",
+            "svelte",
+            "html",
+            "astro",
+            "blade"
+          ],
+          "properties": {
+            "vue": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/definitions/signature"
+                }
+              ]
+            },
+            "react": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/definitions/signature"
+                }
+              ]
+            },
+            "svelte": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/definitions/signature"
+                }
+              ]
+            },
+            "html": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/definitions/signature"
+                }
+              ]
+            },
+            "astro": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/definitions/signature"
+                }
+              ]
+            },
+            "blade": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/definitions/signature"
+                }
+              ]
+            }
           }
         },
         "exports": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["vue"],
+          "required": [
+            "vue"
+          ],
           "properties": {
             "vue": {
               "type": "array",
               "items": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["name", "kind"],
+                "required": [
+                  "name",
+                  "kind"
+                ],
                 "properties": {
-                  "name": { "type": "string" },
-                  "kind": { "enum": ["component", "function", "object"] },
-                  "members": { "$ref": "#/definitions/names" },
-                  "unverified": { "type": "boolean" }
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "enum": [
+                      "component",
+                      "function",
+                      "object"
+                    ]
+                  },
+                  "members": {
+                    "$ref": "#/definitions/names"
+                  },
+                  "unverified": {
+                    "type": "boolean"
+                  }
                 }
               }
             }
@@ -84,91 +311,418 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["adapter", "needs", "source"],
-            "properties": { "adapter": { "type": ["string", "null"] }, "needs": { "type": "string" }, "source": { "type": "string" } }
+            "required": [
+              "adapter",
+              "needs",
+              "source"
+            ],
+            "properties": {
+              "adapter": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "needs": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              }
+            }
           }
         },
-        "related_components": { "$ref": "#/definitions/names" },
+        "related_components": {
+          "$ref": "#/definitions/names"
+        },
         "deprecated": {
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["prop", "replacement"],
-            "properties": { "prop": { "type": "string" }, "value": {}, "replacement": { "type": "string" }, "since": { "type": "string" } }
+            "required": [
+              "prop",
+              "replacement"
+            ],
+            "properties": {
+              "prop": {
+                "type": "string"
+              },
+              "value": {},
+              "replacement": {
+                "type": "string"
+              },
+              "since": {
+                "type": "string"
+              }
+            }
           }
         },
         "verification": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["unit_tests", "gate_examples"],
+          "required": [
+            "unit_tests",
+            "gate_examples"
+          ],
           "properties": {
             "unit_tests": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["vue", "react", "svelte", "html", "astro", "blade"],
+              "required": [
+                "vue",
+                "react",
+                "svelte",
+                "html",
+                "astro",
+                "blade"
+              ],
               "properties": {
-                "vue": { "$ref": "#/definitions/tests" },
-                "react": { "$ref": "#/definitions/tests" },
-                "svelte": { "$ref": "#/definitions/tests" },
-                "html": { "$ref": "#/definitions/tests" },
-                "astro": { "$ref": "#/definitions/tests" },
-                "blade": { "$ref": "#/definitions/tests" }
+                "vue": {
+                  "$ref": "#/definitions/tests"
+                },
+                "react": {
+                  "$ref": "#/definitions/tests"
+                },
+                "svelte": {
+                  "$ref": "#/definitions/tests"
+                },
+                "html": {
+                  "$ref": "#/definitions/tests"
+                },
+                "astro": {
+                  "$ref": "#/definitions/tests"
+                },
+                "blade": {
+                  "$ref": "#/definitions/tests"
+                }
               }
             },
-            "gate_examples": { "$ref": "#/definitions/names" }
+            "gate_examples": {
+              "$ref": "#/definitions/names"
+            }
           }
         }
       }
     },
-    "names": { "type": "array", "items": { "type": "string" } },
+    "names": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "api": {
       "oneOf": [
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["available", "reason"],
-          "properties": { "available": { "type": "boolean", "const": false }, "reason": { "type": "string", "minLength": 1 } }
+          "required": [
+            "available",
+            "reason"
+          ],
+          "properties": {
+            "available": {
+              "type": "boolean",
+              "const": false
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
         },
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["available", "sources", "event_model", "props", "events", "slots", "inherited", "bindable", "missing", "unverified", "notes"],
+          "required": [
+            "available",
+            "sources",
+            "event_model",
+            "props",
+            "events",
+            "slots",
+            "inherited",
+            "bindable",
+            "missing",
+            "unverified",
+            "notes"
+          ],
           "properties": {
-            "available": { "type": "boolean", "const": true },
-            "sources": { "$ref": "#/definitions/names" },
-            "event_model": { "enum": ["emit", "callback", "dom"] },
-            "props": { "$ref": "#/definitions/names" },
-            "events": { "$ref": "#/definitions/names" },
-            "slots": { "$ref": "#/definitions/names" },
-            "inherited": { "description": "Contract props accepted only as native attributes of the props type.", "$ref": "#/definitions/names" },
-            "bindable": { "$ref": "#/definitions/names" },
+            "available": {
+              "type": "boolean",
+              "const": true
+            },
+            "sources": {
+              "$ref": "#/definitions/names"
+            },
+            "event_model": {
+              "enum": [
+                "emit",
+                "callback",
+                "dom"
+              ]
+            },
+            "props": {
+              "$ref": "#/definitions/names"
+            },
+            "events": {
+              "$ref": "#/definitions/names"
+            },
+            "slots": {
+              "$ref": "#/definitions/names"
+            },
+            "inherited": {
+              "description": "Contract props accepted only as native attributes of the props type.",
+              "$ref": "#/definitions/names"
+            },
+            "bindable": {
+              "$ref": "#/definitions/names"
+            },
             "missing": {
               "description": "Contract names with no name of the same spelling here. Events are not matched for `dom` adapters.",
               "type": "object",
               "additionalProperties": false,
-              "required": ["props", "events", "slots"],
-              "properties": { "props": { "$ref": "#/definitions/names" }, "events": { "$ref": "#/definitions/names" }, "slots": { "$ref": "#/definitions/names" } }
+              "required": [
+                "props",
+                "events",
+                "slots"
+              ],
+              "properties": {
+                "props": {
+                  "$ref": "#/definitions/names"
+                },
+                "events": {
+                  "$ref": "#/definitions/names"
+                },
+                "slots": {
+                  "$ref": "#/definitions/names"
+                }
+              }
             },
-            "unverified": { "type": "boolean" },
-            "notes": { "$ref": "#/definitions/names" }
+            "unverified": {
+              "type": "boolean"
+            },
+            "notes": {
+              "$ref": "#/definitions/names"
+            }
           }
         }
       ]
     },
     "export": {
-      "type": ["object", "null"],
+      "type": [
+        "object",
+        "null"
+      ],
       "additionalProperties": false,
-      "required": ["export", "file"],
-      "properties": { "export": { "type": "string" }, "file": { "type": "string" } }
+      "required": [
+        "export",
+        "file"
+      ],
+      "properties": {
+        "export": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        }
+      }
     },
     "tests": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["file", "match"],
-        "properties": { "file": { "type": "string" }, "match": { "enum": ["name", "reference"] } }
+        "required": [
+          "file",
+          "match"
+        ],
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "match": {
+            "enum": [
+              "name",
+              "reference"
+            ]
+          }
+        }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "not_read"
+      ],
+      "properties": {
+        "doc": {
+          "description": "The comment on the props type or on the class of the custom element, as written.",
+          "type": "string"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "description": "The type as the source writes it, or as the type checker prints it for an attribute of the framework.",
+                "type": "string"
+              },
+              "required": {
+                "type": "boolean",
+                "const": true
+              },
+              "default": {
+                "description": "The source text of the default. Absent: the component declares none where it takes the prop.",
+                "type": "string"
+              },
+              "doc": {
+                "type": "string"
+              },
+              "deprecated": {
+                "description": "The text of the `@deprecated` tag in the source.",
+                "type": "string"
+              }
+            }
+          }
+        },
+        "events": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "description": "The declared signature.",
+                "type": "string"
+              },
+              "calls": {
+                "description": "The event is declared by name only: the arguments (or the DOM event) at each place in the source that raises it.",
+                "$ref": "#/definitions/names"
+              },
+              "doc": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "slots": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "props": {
+                "description": "The names that the slot hands over.",
+                "$ref": "#/definitions/names"
+              },
+              "doc": {
+                "type": "string"
+              },
+              "required": {
+                "type": "boolean",
+                "const": true
+              },
+              "default": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "exposed": {
+          "description": "What a ref to the component or the custom element gives a script, with its type.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "models": {
+          "description": "Two-way bindings (`bind`), and in React the prop that starts an uncontrolled value.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "prop": {
+                "type": "string"
+              },
+              "bind": {
+                "type": "string"
+              },
+              "event": {
+                "type": "string"
+              },
+              "uncontrolled": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "types": {
+          "description": "The types of the library that the signatures name, written out.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "renamed": {
+          "description": "Contract props that this adapter spells another way. Only the spelling is compared: a prop with another word is in `api.missing.props`.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "messages": {
+          "description": "What the source prints or throws when a component is used wrongly.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "text",
+              "file"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "warn",
+                  "error",
+                  "throw"
+                ]
+              },
+              "text": {
+                "type": "string"
+              },
+              "file": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "uses": {
+          "description": "What the source file itself imports; what that imports in turn is not followed.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "components": {
+              "$ref": "#/definitions/names"
+            },
+            "imports": {
+              "$ref": "#/definitions/names"
+            }
+          }
+        },
+        "not_read": {
+          "description": "What exists and could not be read. A part that is absent and not named here was read and is empty.",
+          "$ref": "#/definitions/names"
+        }
       }
     }
   }
