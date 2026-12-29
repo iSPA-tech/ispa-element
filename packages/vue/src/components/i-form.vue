@@ -589,7 +589,13 @@ function setFieldErrors(errors: FieldErrors, values?: Record<string, unknown>): 
   if (shown.length) {
     failed.value = true
     // Somebody who went on to edit the form keeps the focus. After the render, because a page often enables the form again after this call.
-    if (!answered || ![...answered].some(([field, { noted }]) => now.has(field) && edited(field, noted))) void nextTick(() => focusError(inOrder(shown)[0]!))
+    if (!answered || ![...answered].some(([field, { noted }]) => now.has(field) && edited(field, noted)))
+      void nextTick(() => {
+        const focus = () => focusError(inOrder(shown)[0]!)
+        // No control of a disabled form takes the focus: it waits until the page has enabled the form.
+        if (props.disabled && !heading.value) watch(() => props.disabled, focus, { once: true, flush: 'post' })
+        else focus()
+      })
   }
   return { unknown: Object.fromEntries(unknown), stale: Object.fromEntries(stale) }
 }

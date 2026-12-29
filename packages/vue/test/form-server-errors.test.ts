@@ -191,6 +191,20 @@ describe('IForm setFieldErrors, focus and summary', () => {
     expect(disabled).toBe(false)
   })
 
+  it('waits with the focus for a form that is enabled again only later', async () => {
+    const saving = ref(true)
+    const model = reactive({ title: 'Dune' })
+    const w = mountForm('<IForm :model="model" name="f" :disabled="saving"><IFormItem label="Title" name="title"><IInput v-model="model.title" /></IFormItem></IForm>', () => ({ model, saving }))
+    const focused = vi.fn()
+    w.get('#f_title').element.addEventListener('focus', focused)
+    api(w).setFieldErrors({ title: 'Taken' })
+    await settle()
+    expect(focused).not.toHaveBeenCalled()
+    saving.value = false
+    await settle()
+    expect(focused).toHaveBeenCalledTimes(1)
+  })
+
   it('leaves the focus alone when it only clears, or when no field is named', async () => {
     const { form } = page()
     form.setFieldErrors({ title: [] })

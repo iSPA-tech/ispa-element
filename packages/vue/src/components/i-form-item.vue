@@ -159,7 +159,7 @@ function reset() {
 }
 
 // The error of a rule comes first: a server often repeats what the rules say.
-const shownErrors = computed(() => (errors.value.length ? errors.value : form?.serverErrors(entry) ?? []))
+const shownErrors = computed(() => (errors.value.length ? errors.value : form?.serverErrors?.(entry) ?? []))
 const status = computed(() => props.validateStatus ?? (shownErrors.value.length ? 'error' : warnings.value.length ? 'warning' : state.value) ?? '')
 const statusRef = computed(() => status.value)
 

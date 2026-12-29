@@ -183,7 +183,7 @@ async function save(values: Record<string, unknown>) {
   if (answer.status !== 422) return
   // { title: ['Already taken'], 'address.city': ['Unknown city'], 'rows.0.price': ['Too low'] }
   const { unknown, stale } = formRef.value!.setFieldErrors(answer.errors, values)
-  // Show what is in `unknown` beside the form.
+  // Show what is in `unknown` beside the form. With errors in `stale`, say that the form was not saved and has to be sent again.
 }
 </script>
 ```
