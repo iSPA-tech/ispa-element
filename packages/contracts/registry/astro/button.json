@@ -264,7 +264,7 @@
   "slots":["icon","left","default","right"],
   "keyboard":[{"keys":["Enter","Space"],"action":"activate the button; nothing while loading"},{"keys":["Enter"],"action":"follow the link when rendered as a link"}],
   "aria":{"role":"button","attributes":["aria-disabled","aria-busy","aria-label"]},
-  "adapter_notes":[]
+  "adapter_notes":["An unknown variant renders as `gray` in Vue and Blade, and as `default` in React, Svelte and Astro."]
  },
  "deprecated":[{"prop":"variant","value":"danger","replacement":"danger","since":"2026.12.17"}],
  "dependencies":[],

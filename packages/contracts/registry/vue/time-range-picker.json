@@ -95,7 +95,7 @@
    "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
   ],
   "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
-  "source":["README.md","packages/vue/README.md"]
+  "source":["packages/vue/README.md"]
  },
  "example":null,
  "examples":{

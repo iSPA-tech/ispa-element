@@ -177,7 +177,7 @@
    "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
   ],
   "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
-  "source":["README.md","packages/vue/README.md"]
+  "source":["packages/vue/README.md"]
  },
  "example":{
   "file":"packages/vue/test/examples/button.vue",
@@ -280,7 +280,7 @@
   "slots":["icon","left","default","right"],
   "keyboard":[{"keys":["Enter","Space"],"action":"activate the button; nothing while loading"},{"keys":["Enter"],"action":"follow the link when rendered as a link"}],
   "aria":{"role":"button","attributes":["aria-disabled","aria-busy","aria-label"]},
-  "adapter_notes":[]
+  "adapter_notes":["An unknown variant renders as `gray` in Vue and Blade, and as `default` in React, Svelte and Astro."]
  },
  "deprecated":[{"prop":"variant","value":"danger","replacement":"danger","since":"2026.12.17"}],
  "dependencies":[],

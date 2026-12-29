@@ -259,6 +259,7 @@
   "keyboard":[{"keys":["Enter","Space"],"action":"activate the button; nothing while loading"},{"keys":["Enter"],"action":"follow the link when rendered as a link"}],
   "aria":{"role":"button","attributes":["aria-disabled","aria-busy","aria-label"]},
   "adapter_notes":[
+   "An unknown variant renders as `gray` in Vue and Blade, and as `default` in React, Svelte and Astro.",
    "With both, `disabled` decides the focus. An adapter has to stop the click itself, before any other listener on the button. In Blade the Alpine plugin does that for the whole page."
   ]
  },
