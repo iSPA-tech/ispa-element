@@ -1,5 +1,5 @@
 import { execFile, execFileSync } from 'node:child_process'
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -410,6 +410,37 @@ describe('the commands', () => {
     git('checkout', '-q', first)
     passed(first)
     expect(await release('resume')).toMatchObject({ status: 0 })
+  })
+
+  // A new year, so that every part of the number changes.
+  it('version: the agent plugins get the number of the packages', async () => {
+    const next = '2027.1.1'
+    const { root } = tree((files) => {
+      files['packages/contracts/package.json'] = { name: '@ispa-tech/element-contracts', version: V }
+      files['packages/contracts/CHANGELOG.md'] = `# contracts\n\n## ${V}\n`
+      files['packages/flutter/CHANGELOG.md'] = '# Changelog\n'
+    })
+    const repo = path.resolve(import.meta.dirname, '../..')
+    for (const file of ['scripts/lib', 'scripts/release-calver.mjs', 'agent-skills/build.mjs', 'agent-skills/shared'])
+      cpSync(path.join(repo, file), path.join(root, file), { recursive: true })
+    // `changeset version` has nothing to consume here; a pnpm that does nothing stands in for it.
+    mkdirSync(path.join(root, 'bin'))
+    writeFileSync(path.join(root, 'bin/pnpm'), '#!/bin/sh\n', { mode: 0o755 })
+    for (const name of [...NAMES, '@ispa-tech/element-contracts']) onNpm([name], OTHER, '2026.12.19')
+
+    const run = await new Promise((done) =>
+      execFile('node', [path.join(root, 'scripts/release-calver.mjs'), next], { env: { ...process.env, PATH: `${path.join(root, 'bin')}${path.delimiter}${process.env.PATH}` } }, (error, out, err) =>
+        done({ status: error?.code ?? 0, output: out + err }),
+      ),
+    )
+    expect(run.output).not.toContain('not complete')
+    expect(run.status).toBe(0)
+    const read = (file) => JSON.parse(readFileSync(path.join(root, file), 'utf8'))
+    expect(read('packages/contracts/package.json').version).toBe(next)
+    expect(read('agent-skills/claude/ispa-element/.claude-plugin/plugin.json').version).toBe(next)
+    expect(read('agent-skills/codex/ispa-element/.codex-plugin/plugin.json').version).toBe(next)
+    // The marketplaces carry no number of their own: the tools take it from the plugin manifest.
+    for (const file of ['.claude-plugin/marketplace.json', '.agents/plugins/marketplace.json']) expect(read(file).plugins[0]).not.toHaveProperty('version')
   })
 
   it('publish: looks into the packed files again', async () => {
