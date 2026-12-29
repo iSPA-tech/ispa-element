@@ -19,7 +19,7 @@
   "bindable":[],
   "missing":{
    "props":["modelValue","okType","okButtonProps","confirmLoading","maskClosable","destroyOnClose","keyboard","wrapClassName","bodyStyle"],
-   "events":[],
+   "events":["ok","afterClose","update:modelValue"],
    "slots":[]
   },
   "unverified":false,

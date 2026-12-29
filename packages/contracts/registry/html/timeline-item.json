@@ -7,7 +7,7 @@
  "package":"@ispa-tech/element-html",
  "import":null,
  "use":"class=\"ispa-timeline-item\"",
- "styles":null,
+ "styles":"@ispa-tech/element-css/timeline-item.css",
  "source":{"tag":null,"class":"ispa-timeline-item","file":"packages/html/demo/timeline.html"},
  "api":{
   "available":true,

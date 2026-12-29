@@ -21,7 +21,12 @@
   "unverified":false,
   "notes":[]
  },
- "signatures":{"props":{"itemLayout":{"default":"'horizontal'"},"split":{"default":"true"}},"slots":{"default":{},"empty":{}},"not_read":["exposed","props.type"]},
+ "signatures":{
+  "doc":"What it does: Vertical list of records, with lines between them. How to use it: props item-layout, split; slots default (`<x-ispa::list-item>`s, usually from a `@foreach`), empty. With no records and no content the list shows its empty text. Footprint: fluid. Vue twin: i-list. The Vue `data-source` prop and `renderItem` slot are a `@foreach` here.",
+  "props":{"itemLayout":{"default":"'horizontal'"},"split":{"default":"true"}},
+  "slots":{"default":{},"empty":{}},
+  "not_read":["exposed","props.type"]
+ },
  "aliases":[],
  "unsupported_values":{},
  "example":null,

@@ -21,7 +21,12 @@
   "unverified":false,
   "notes":[]
  },
- "signatures":{"props":{"description":{"default":"''"},"title":{"default":"''"}},"slots":{"avatar":{},"description":{},"title":{}},"not_read":["exposed","props.type"]},
+ "signatures":{
+  "doc":"What it does: Title and description of a list item, with an optional avatar before them. How to use it: props title, description; slots avatar, title, description. Footprint: fluid. Vue twin: i-list-item-meta.",
+  "props":{"description":{"default":"''"},"title":{"default":"''"}},
+  "slots":{"avatar":{},"description":{},"title":{}},
+  "not_read":["exposed","props.type"]
+ },
  "aliases":[],
  "unsupported_values":{},
  "example":null,

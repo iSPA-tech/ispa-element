@@ -17,7 +17,8 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":["modelValue","optionType","buttonStyle","size"],"events":[],"slots":["default"]},
+  "missing":{"props":["modelValue","optionType","buttonStyle","size"],"events":["update:modelValue"],"slots":["default"]},
+  "unknown":{"events":["change"]},
   "unverified":false,
   "notes":[]
  },

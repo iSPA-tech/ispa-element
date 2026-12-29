@@ -22,6 +22,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Outcome of an action or a page state, with an icon, a title, a line of explanation and actions. How to use it: props status, title, sub-title; slots default, icon, title, subTitle, extra. Footprint: fluid. Vue twin: i-result.",
   "props":{"status":{"default":"'info'"},"subTitle":{"default":"''"},"title":{"default":"''"}},
   "slots":{"default":{},"extra":{},"icon":{},"subTitle":{},"title":{}},
   "not_read":["exposed","props.type"]

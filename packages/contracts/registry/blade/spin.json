@@ -22,6 +22,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Loading ring, alone or over a block of content that is being loaded. How to use it: props spinning, tip, size; slots default, indicator (replaces the ring). Around content, the content stays in place, dimmed and out of reach (`inert`), with the ring over its centre. Footprint: fluid. Vue twin: i-spin. The Vue `indicator` node prop is the `indicator` slot here.",
   "props":{"size":{"default":"'default'"},"spinning":{"default":"true"},"tip":{"default":"''"}},
   "slots":{"default":{},"indicator":{}},
   "not_read":["exposed","props.type"]

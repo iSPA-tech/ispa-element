@@ -22,6 +22,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: A round button that appears after the visitor has scrolled down and takes them back to the top of the page, with an optional ring showing how far they have read. How to use it: props threshold, progress, position, label; slots none; events none. Put it once in the layout. Without JavaScript it stays hidden. Footprint: fixed, min-width 44px, height 44px. Vue twin: i-back-to-top.",
   "props":{"label":{"default":"''"},"position":{"default":"'end'"},"progress":{"default":"false"},"threshold":{"default":"400"}},
   "not_read":["exposed","props.type"]
  },

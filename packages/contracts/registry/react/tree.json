@@ -39,16 +39,16 @@
   "props":{
    "blockNode":{"type":"boolean","default":"false"},
    "checkable":{"type":"boolean","default":"false"},
-   "checkedKeys":{"type":"TreeKey[]"},
+   "checkedKeys":{"type":"TreeKey[]","fallback":["checkedInner"]},
    "className":{"type":"string"},
    "defaultExpandAll":{"type":"boolean","default":"false","doc":"Open every parent of the first data the tree gets."},
-   "expandedKeys":{"type":"TreeKey[]","doc":"Each of the three key lists is the page's or, when it is left out, kept here."},
+   "expandedKeys":{"type":"TreeKey[]","fallback":["expandedInner.keys"],"doc":"Each of the three key lists is the page's or, when it is left out, kept here."},
    "fieldNames":{"type":"TreeFieldNames","default":"{}"},
    "loadData":{
     "type":"(node: ITreeNodeInfo) => Promise<unknown> | void",
     "doc":"Called once when a node without children opens. The node closes again when the promise is rejected."
    },
-   "selectedKeys":{"type":"TreeKey[]"},
+   "selectedKeys":{"type":"TreeKey[]","fallback":["selectedInner"]},
    "showLine":{"type":"boolean | { showLeafIcon?: boolean; }","default":"false"},
    "treeData":{"type":"unknown[]","default":"[]","doc":"`{ key, title, children, isLeaf, disabled }`. A change shows only with a new array."}
   },
@@ -58,7 +58,10 @@
    "onKeyDown":{"type":"KeyboardEventHandler<HTMLDivElement>"},
    "onSelect":{"type":"(keys: TreeKey[], info: ITreeSelectInfo) => void"}
   },
-  "slots":{"empty":{"type":"ReactNode","doc":"Shown while there are no nodes; \"No data\" when left out."},"renderTitle":{"type":"(node: ITreeNodeInfo) => ReactNode"}},
+  "slots":{
+   "empty":{"type":"ReactNode","fallback":["t('ispa.tree.empty', 'No data')"],"doc":"Shown while there are no nodes; \"No data\" when left out."},
+   "renderTitle":{"type":"(node: ITreeNodeInfo) => ReactNode"}
+  },
   "types":{
    "ITreeCheckInfo":"{ checked: boolean; node: ITreeNodeInfo; checkedNodes: ITreeNodeInfo[]; event: MouseEvent<HTMLSpanElement> | KeyboardEvent<HTMLDivElement>; }",
    "ITreeExpandInfo":"{ expanded: boolean; node: ITreeNodeInfo; }",

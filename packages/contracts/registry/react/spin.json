@@ -29,7 +29,7 @@
   },
   "slots":{
    "children":{"type":"ReactNode","doc":"The content the ring stands over. Left out, the ring stands alone."},
-   "indicator":{"type":"ReactNode","doc":"Replaces the ring."},
+   "indicator":{"type":"ReactNode","fallback":["<span className={parts.indicator} aria-hidden=\"true\" data-part=\"indicator\"/>"],"doc":"Replaces the ring."},
    "tip":{"type":"ReactNode","doc":"Text under the ring."}
   },
   "uses":{"imports":["@ispa-tech/element-core"]},

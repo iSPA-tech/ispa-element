@@ -44,13 +44,7 @@
    "search":{"calls":["(text: string)"]},
    "update:modelValue":{"calls":["(value: unknown[] | undefined)"]}
   },
-  "exposed":{
-   "blur":"() => void | undefined",
-   "close":"() => void",
-   "focus":"() => void | undefined",
-   "input":"Ref<HTMLInputElement | null, HTMLInputElement | null>",
-   "open":"() => void"
-  },
+  "exposed":{"blur":"() => void | undefined","close":"() => void","focus":"() => void | undefined","input":"HTMLInputElement | null","open":"() => void"},
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{
    "CascaderFieldNames":"{ label?: string; value?: string; children?: string; }",

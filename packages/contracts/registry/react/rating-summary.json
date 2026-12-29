@@ -12,7 +12,7 @@
   "available":true,
   "sources":["packages/react/src/components/i-rating-summary.tsx"],
   "event_model":"callback",
-  "props":["average","count","distribution","filterable","itemReviewed","jsonLd","locale","max","value"],
+  "props":["average","className","count","distribution","filterable","itemReviewed","jsonLd","locale","max","value"],
   "events":["onChange"],
   "slots":[],
   "inherited":[],
@@ -23,14 +23,15 @@
  },
  "signatures":{
   "props":{
-   "average":{"type":"number","doc":"The average score."},
-   "count":{"type":"number","doc":"The number of reviews."},
+   "average":{"type":"number","default":"0","doc":"The average score."},
+   "className":{"type":"string"},
+   "count":{"type":"number","default":"0","doc":"The number of reviews."},
    "distribution":{"type":"Record<string | number, number>","doc":"Review counts by star: `{ 5: 120, 4: 40 }`. A missing level counts as 0."},
    "filterable":{"type":"boolean","doc":"Turn the rows into buttons that pick a star level."},
    "itemReviewed":{"type":"{ name?: string; type?: string; } | null"},
    "jsonLd":{"type":"boolean","doc":"Write `AggregateRating` structured data (needs `itemReviewed` and a count above 0)."},
-   "locale":{"type":"string","doc":"BCP 47 locale for the numbers."},
-   "max":{"type":"number","doc":"The best score; sets the number of stars."},
+   "locale":{"type":"string","default":"'en-US'","doc":"BCP 47 locale for the numbers."},
+   "max":{"type":"number","default":"5","doc":"The best score; sets the number of stars."},
    "value":{"type":"number | null","doc":"The star level picked as a filter, or `null`. Left out, the component keeps the choice itself."}
   },
   "events":{"onChange":{"type":"(star: number | null) => void"}},

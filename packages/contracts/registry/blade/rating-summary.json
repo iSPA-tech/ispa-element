@@ -17,11 +17,12 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: The average score, the number of reviews and a bar for each star level, optionally acting as a filter. How to use it: props average, count, distribution (counts by star, e.g. [5 => 70, 4 => 20]), max, filterable, modelValue, jsonLd, itemReviewed (['name' => ..., 'type' => ...]), locale. With filterable the rows are buttons; the page listens for `ispa-rating-filter` (detail.value is the star or null) and filters its own list. Footprint: fluid, min width 240px, height about 200px. Vue twin: i-rating-summary.",
   "props":{
    "average":{"default":"0"},
    "count":{"default":"0"},

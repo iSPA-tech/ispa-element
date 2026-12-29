@@ -18,10 +18,12 @@
   "inherited":[],
   "bindable":[],
   "missing":{"props":[],"events":[],"slots":[]},
+  "unknown":{"events":["error"]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: A button that copies a value or the text of another element to the clipboard, then says so for a moment with a check mark and a spoken confirmation. How to use it: props value, target, variant, size, label, copiedLabel, failedLabel, timeout, disabled; slots default; events ispa-copy and ispa-copy-error (raised on the wrapper by the script). Footprint: fluid, the height of the chosen button size. Vue twin: i-copy-button.",
   "props":{
    "copiedLabel":{"default":"''"},
    "disabled":{"default":"false"},

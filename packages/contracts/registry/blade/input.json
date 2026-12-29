@@ -32,15 +32,17 @@
    "value",
    "visibilityToggle"
   ],
-  "events":["input"],
+  "events":["input","search"],
   "slots":["addonAfter","addonBefore","prefix","suffix"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue","pressEnter"],"slots":[]},
+  "unknown":{"events":["change","focus","blur"]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Single-line text field with an optional clear button, character count, password toggle, search button, and text attached before or after it. How to use it: props modelValue, defaultValue, name, value, type, size, placeholder, disabled, readonly, maxlength, allowClear, showCount, visibilityToggle, addonBefore, addonAfter, status, suggest, suggestDomains; slots prefix, suffix, addonBefore, addonAfter. `class` and `style` go to the root; every other attribute goes to the input. The field posts under `name` with no JavaScript, refills from `old()` and shows the error state of its name. Alpine (inline `x-data`, only when a live part is on) keeps the count, the clear button and the password toggle; the search button is a submit button and fires a `search` event with the text. The clear and password buttons wait for Alpine, because they do nothing without it. With `type=\"email\"` and `suggest`, a line under the field offers the nearest known mail domain after the field loses the focus (`ispaEmailSuggest`; `suggest-domains` replaces the list). It is empty and hidden until Alpine writes it, never an error. Vue twin: i-input.",
   "props":{
    "addonAfter":{"default":"''"},
    "addonBefore":{"default":"''"},
@@ -61,7 +63,7 @@
    "value":{"default":"null"},
    "visibilityToggle":{"default":"true"}
   },
-  "events":{"input":{"calls":["new Event('input', { bubbles: true })"]}},
+  "events":{"input":{"calls":["new Event('input', { bubbles: true })"]},"search":{"calls":["new CustomEvent('search', { detail: text, bubbles: true })"]}},
   "slots":{"addonAfter":{},"addonBefore":{},"prefix":{},"suffix":{}},
   "not_read":["exposed","props.type"]
  },

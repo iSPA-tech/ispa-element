@@ -13,11 +13,11 @@
   "sources":["packages/astro/src/components/i-popconfirm.astro"],
   "event_model":"dom",
   "props":["cancelText","danger","description","disabled","okText","placement","title"],
-  "events":["ispa:cancel"],
+  "events":["ispa:cancel","ispa:confirm"],
   "slots":["default","description","title"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":["okType","okButtonProps","open"],"events":[],"slots":[]},
+  "missing":{"props":["okType","okButtonProps","open"],"events":["openChange","update:open"],"slots":[]},
   "unverified":false,
   "notes":[]
  },
@@ -31,7 +31,13 @@
    "placement":{"type":"Placement"},
    "title":{"type":"string","default":"own('question')","doc":"The question."}
   },
-  "events":{"ispa:cancel":{"calls":["new CustomEvent('ispa:cancel', { bubbles: true })"]}},
+  "events":{
+   "ispa:cancel":{"calls":["new CustomEvent('ispa:cancel', { bubbles: true })"]},
+   "ispa:confirm":{
+    "calls":["ask(this, 'ispa:confirm')"],
+    "via":["new CustomEvent(name, { bubbles: true, cancelable: true, detail: { ...detail, wait: (promise: Promise<unknown>) => void (answer = promise) } })"]
+   }
+  },
   "slots":{"default":{},"description":{},"title":{}},
   "exposed":{"refresh":"() => void"},
   "types":{"Placement":"FloatingPlacement | 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight' | 'leftTop' | 'leftBottom' | 'rightTop' | 'rightBottom'"},

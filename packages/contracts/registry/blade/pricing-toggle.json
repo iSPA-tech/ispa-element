@@ -17,11 +17,12 @@
   "slots":["action"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:plan","update:cycle"],"slots":[]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"Ported from Lucian UX/UI Prompt #056 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#056",
   "props":{
    "currency":{"default":"'VND'"},
    "cycle":{"default":"'monthly'"},

@@ -18,6 +18,7 @@
   "inherited":["checked","disabled","value"],
   "bindable":[],
   "missing":{"props":[],"events":[],"slots":[]},
+  "unknown":{"events":["change"]},
   "unverified":false,
   "notes":[]
  },

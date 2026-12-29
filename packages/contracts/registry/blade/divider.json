@@ -22,6 +22,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Line between sections, optionally with a short text in it, or a vertical line between inline items. How to use it: props type, orientation, dashed; slots default. Footprint: fluid. Vue twin: i-divider.",
   "props":{"dashed":{"default":"false"},"orientation":{"default":"'center'"},"type":{"default":"'horizontal'"}},
   "slots":{"default":{}},
   "not_read":["exposed","props.type"]

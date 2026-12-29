@@ -13,11 +13,12 @@
   "sources":["packages/astro/src/components/i-tag.astro"],
   "event_model":"dom",
   "props":["bordered","class","closable","color","style"],
-  "events":[],
+  "events":["ispa:dismiss"],
   "slots":["default","icon"],
   "inherited":[],
   "bindable":[],
   "missing":{"props":[],"events":[],"slots":[]},
+  "unknown":{"events":["close"]},
   "unverified":false,
   "notes":[]
  },
@@ -30,6 +31,7 @@
    "color":{"type":"string","default":"'default'","doc":"A state name, a palette name, an opaque hex or rgb colour (`#1e3a8a`), or `none` for a class of your own."},
    "style":{"type":"string"}
   },
+  "events":{"ispa:dismiss":{"calls":["new CustomEvent('ispa:dismiss', { bubbles: true, cancelable: true })"]}},
   "slots":{"default":{},"icon":{}},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]

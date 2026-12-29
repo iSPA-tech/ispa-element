@@ -14,17 +14,25 @@
   "sources":["packages/html/demo/editable-text.html","packages/html/src/editable-text.ts"],
   "event_model":"dom",
   "props":["as"],
-  "events":["ispa:cancel"],
+  "events":["change","input","ispa:cancel","ispa:save"],
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
   "unverified":true,
   "notes":["props are the attributes <ispa-editable-text> reads itself; contract names are not matched against the markup"]
  },
  "signatures":{
   "doc":"`<ispa-editable-text class=\"ispa-editable-text\"><input class=\"ispa-editable-text__input\" name=\"title\" value=\"…\" aria-label=\"Title\">`: shows the value as text with a pencil, and the input only while it is edited. Enter, the tick and leaving the field save; Escape and the cross go back. The native input holds the value, and sends `input` and `change` when a text is saved, not while it is typed. `required`, `maxlength`, `placeholder` and `readonly` of the input count. `as=\"h2\"` is the element that shows the text. Event: `ispa:save` with `{ value }`: the page can prevent it, or answer later with `event.detail.wait(promise)`; a text that the promise gives is the reason why it was not saved, and the field stays open with it.",
-  "events":{"ispa:cancel":{"calls":["new CustomEvent('ispa:cancel', { bubbles: true })"]}},
+  "events":{
+   "change":{"calls":["new Event('change', { bubbles: true })"]},
+   "input":{"calls":["new Event('input', { bubbles: true })"]},
+   "ispa:cancel":{"calls":["new CustomEvent('ispa:cancel', { bubbles: true })"]},
+   "ispa:save":{
+    "calls":["ask(this, 'ispa:save', { value: next })"],
+    "via":["new CustomEvent(name, { bubbles: true, cancelable: true, detail: { ...detail, wait: (promise: Promise<unknown>) => void (answer = promise) } })"]
+   }
+  },
   "exposed":{"refresh":"() => void"},
   "not_read":["props.type"]
  },

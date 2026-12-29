@@ -18,7 +18,8 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue","update:pageSize","showSizeChange"],"slots":[]},
+  "unknown":{"events":["change"]},
   "unverified":true,
   "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
  },

@@ -21,7 +21,11 @@
   "unverified":false,
   "notes":[]
  },
- "signatures":{"slots":{"default":{}},"not_read":["exposed"]},
+ "signatures":{
+  "doc":"What it does: One slide of a carousel, a group named by its place in the strip. How to use it: no props; slot default (the slide). The carousel gives it its width, its snap position and its name \"Slide n of N\". Footprint: fluid, one carousel width divided by perView. Vue twin: i-carousel-item.",
+  "slots":{"default":{}},
+  "not_read":["exposed"]
+ },
  "aliases":[],
  "unsupported_values":{},
  "example":null,

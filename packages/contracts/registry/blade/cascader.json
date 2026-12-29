@@ -28,15 +28,17 @@
    "status",
    "value"
   ],
-  "events":[],
+  "events":["change","dropdownvisiblechange","search"],
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["focus","blur"]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Field that chooses a path through a tree of options, one column per level, with search and several paths at once. How to use it: props name, value (or modelValue), options, fieldNames, changeOnSelect, multiple, showSearch, allowClear, placeholder, disabled, notFoundContent, size, status; slots none. `options` is a list of nodes ['value' => ..., 'label' => ..., 'children' => [...], 'disabled' => ..., 'isLeaf' => ...] (`fieldNames` renames value, label and children). `value` is a path of values ([2, 22]); with `multiple` a list of paths ([[2], [1, 13]]; a path to a branch stands for every leaf under it). What each state posts (the server reads both): - Without JavaScript the view is a native `<select>` of the leaf paths with the labels joined by \" / \" (every node with `change-on-select`). The option value is the path of values, each one rawurlencode()d and joined with \"/\" (`2/22`), and the select posts it as ONE `name` value (single) or as `name[]` entries, one per path (`multiple`). Decode with `array_map('rawurldecode', explode('/', $value))`. - With Alpine (`ispaCascader`) the select is removed and replaced by the multi-column field. It posts the path as hidden `name[]` inputs, one per level (`area[]=2&area[]=22`), and with `multiple` one group per path (`area[0][]=1&area[0][]=13`, `area[1][]=2`). With nothing chosen it posts an empty `name`. Refill: `old('name')` and `value` take a path key string, a flat path, or a list of either; a path the tree no longer has is dropped. Both states are final without Alpine: the closed panel is empty and `hidden`, the enhanced field waits `hidden` until Alpine reveals it. A page attribute such as `id` or `data-testid` is written on both controls: the select leaves when Alpine runs, so only the combobox keeps it. `class` and `style` go to the root, `x-*` and `@*` attributes too; every other attribute to the control. Footprint: fluid, min-width 160px (w-48 unless the page sets a width); full width inside a form item, height 24px xs, 28px sm, 32px base, 36px md, 40px lg; multiple grows with its tags. Vue twin: i-cascader. Not supported from Blade: `showSearch` as an object (a filter function cannot cross), the `search` and `dropdownVisibleChange` props-as-events (Alpine dispatches `change`, `search` and `dropdownvisiblechange` on the root).",
   "props":{
    "allowClear":{"default":"true"},
    "changeOnSelect":{"default":"false"},
@@ -52,6 +54,14 @@
    "size":{"default":"'base'"},
    "status":{"default":"''"},
    "value":{"default":"null"}
+  },
+  "events":{
+   "change":{
+    "calls":["dispatch('change', multiple ? { value: next, labels } : { value: next[0] ?? null, labels: labels[0] ?? [] })"],
+    "via":["new CustomEvent(name, { detail, bubbles: true })"]
+   },
+   "dropdownvisiblechange":{"calls":["dispatch('dropdownvisiblechange', next)"],"via":["new CustomEvent(name, { detail, bubbles: true })"]},
+   "search":{"calls":["dispatch('search', text)"],"via":["new CustomEvent(name, { detail, bubbles: true })"]}
   },
   "not_read":["exposed","props.type"]
  },

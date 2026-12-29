@@ -17,11 +17,12 @@
   "slots":["default"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Switch between panels of content that share one place on the page, with a bar of tabs on top. How to use it: props modelValue, size, type, query, autoplay, interval; slots default (`<x-ispa::tab-panel>`s). `model-value` is the key of the chosen panel. With `query=\"tab\"` the chosen panel is read from the `?tab=` param of the request and each tab links to the same page with its own key in that param (other params kept), so the tabs switch with no JavaScript; without `query` a tab links to `#panel-id`. Every panel is in the page and the others keep `hidden`. Alpine (`ispaTabs`) takes over the switching, dispatches `change` with the key, and the value binds with `x-model` on the tag. Give the bar a name with `aria-label` or `aria-labelledby` on the tag. With `autoplay` (off by default) Alpine chooses the next tab every `interval` ms (default 6000): it shows a pause button after the bar and a timer under the chosen tab, stops for good on a click or key press on the bar, waits while the pointer or the focus is in a panel, and never runs under reduced motion (the button and timers stay hidden). Without JavaScript nothing moves and nothing extra shows. Footprint: fluid, height bar 12px above and below the label (16px large, 8px xs), 32px between tabs, 1px bar line, 2px ink under the chosen tab, 16px under the bar. Vue twin: i-tabs.",
   "props":{
    "autoplay":{"default":"false"},
    "interval":{"default":"6000"},

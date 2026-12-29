@@ -7,7 +7,7 @@
  "package":"ispa-tech/element-blade",
  "import":null,
  "use":null,
- "reason":"no packages/blade view confirm.blade.php",
+ "reason":"no packages/blade view confirm.blade.php; the Alpine plugin has x-ispa-confirm, $ispaConfirm",
  "aliases":[],
  "unsupported_values":{},
  "example":null,

@@ -13,15 +13,16 @@
   "sources":["packages/astro/src/components/i-select.astro"],
   "event_model":"dom",
   "props":["allowClear","class","drawn","emptyText","multiple","options","placeholder","showSearch","size","status","style","value"],
-  "events":[],
+  "events":["change","input"],
   "slots":["default"],
   "inherited":["disabled"],
   "bindable":[],
   "missing":{
    "props":["modelValue","fieldNames","mode","filterOption","optionFilterProp","loading","notFoundContent","maxTagCount","labelInValue","tokenSeparators"],
-   "events":[],
+   "events":["update:modelValue","search","deselect","clear","dropdownVisibleChange"],
    "slots":["option","tagRender","notFoundContent"]
   },
+  "unknown":{"events":["select","focus","blur"]},
   "unverified":false,
   "notes":[]
  },
@@ -41,6 +42,7 @@
    "style":{"type":"string | CSSProperties | undefined | null"},
    "value":{"type":"string | number | null | Array<string | number>","doc":"The value, or the values of a `multiple` select."}
   },
+  "events":{"change":{"calls":["new Event('change', { bubbles: true })"]},"input":{"calls":["new Event('input', { bubbles: true })"]}},
   "slots":{"default":{}},
   "exposed":{"refresh":"() => void"},
   "types":{"ISelectGroup":"{ label: string; options: ISelectOption[]; }","ISelectOption":"{ label: string; value: string | number; disabled?: boolean; }"},

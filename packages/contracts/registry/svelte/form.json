@@ -13,7 +13,7 @@
   "sources":["packages/svelte/src/components/i-form.svelte"],
   "event_model":"callback",
   "props":["children"],
-  "events":["onsubmit"],
+  "events":[],
   "slots":["children"],
   "inherited":["name"],
   "bindable":[],
@@ -22,10 +22,12 @@
    "events":["finish","finishFailed"],
    "slots":[]
   },
+  "unknown":{"events":["submit"]},
+  "native_handlers":["onsubmit"],
   "unverified":false,
   "notes":[]
  },
- "signatures":{"events":{"onsubmit":{"type":"EventHandler<SubmitEvent, HTMLFormElement>"}},"slots":{"children":{"type":"import('svelte').Snippet"}},"not_read":[]},
+ "signatures":{"slots":{"children":{"type":"import('svelte').Snippet"}},"not_read":[]},
  "aliases":[],
  "unsupported_values":{},
  "example":{

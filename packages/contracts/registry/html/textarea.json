@@ -5,20 +5,28 @@
  "group":"Data entry",
  "status":"unverified",
  "package":"@ispa-tech/element-html",
- "import":null,
+ "import":"import '@ispa-tech/element-html'",
  "use":"class=\"ispa-textarea\"",
  "styles":"@ispa-tech/element-css/textarea.css",
+ "script":[
+  {"does":"The number of characters as a reader counts them, and the limit when the field has one.","source":"packages/html/src/clicks.ts"},
+  {
+   "does":"A text area that grows with its text, where the browser cannot do that by itself (Firefox, and Safari before 26.2).",
+   "source":"packages/html/src/clicks.ts"
+  }
+ ],
  "source":{"tag":null,"class":"ispa-textarea","file":"packages/html/demo/textarea.html"},
  "api":{
   "available":true,
-  "sources":["packages/html/demo/textarea.html"],
+  "sources":["packages/html/demo/textarea.html","packages/html/src/clicks.ts"],
   "event_model":"dom",
   "props":[],
   "events":[],
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue","pressEnter"],"slots":[]},
+  "unknown":{"events":["change","input","focus","blur"]},
   "unverified":true,
   "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
  },

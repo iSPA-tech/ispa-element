@@ -7,7 +7,7 @@
  "package":"ispa-tech/element-blade",
  "import":null,
  "use":null,
- "reason":"no packages/blade view notification.blade.php",
+ "reason":"no packages/blade view notification.blade.php; the Alpine plugin has $ispaNotify",
  "aliases":[],
  "unsupported_values":{},
  "example":null,

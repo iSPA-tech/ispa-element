@@ -13,16 +13,18 @@
   "sources":["packages/blade/resources/views/components/dropdown.blade.php","packages/alpine/src/dropdown.ts"],
   "event_model":"dom",
   "props":["disabled","modelValue","placement","trigger"],
-  "events":[],
+  "events":["open-change"],
   "slots":["default","overlay"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Menu or other panel that opens beside an element on hover, click or right click. How to use it: props modelValue, trigger, placement, disabled; slots default (the trigger), overlay (`<x-slot:overlay>`, a `<x-ispa::menu>`). Alpine (`ispaDropdown`) opens it on hover, click, right click and Enter, Space or ArrowDown on the trigger, closes it on Escape (focus back on the trigger), on a press outside, on Tab and on a click on an item, and dispatches `open-change` (detail: the state); `x-model` on the tag binds the state. Where the panel lives: in the component, right after the trigger, never moved to the body. A panel in the body is hidden behind an open modal `<dialog>` (the dialog is in the top layer, above every z-index); a panel that stays inside the dialog is drawn with it, above its backdrop, and a fixed panel is still placed against the viewport. Without Alpine the panel stays closed (`hidden`, in the DOM); open from the server with `:model-value=\"true\"`. Deviations from the Vue twin: the root is an `inline-flex` element around the trigger and the panel (attributes land on it, not on the panel), and the panel carries the dropdown look (padding 4px, radius 8px, shadow) that Vue puts on the menu. Footprint: fixed, min-width the trigger, at most as wide as its content needs. Vue twin: i-dropdown.",
   "props":{"disabled":{"default":"false"},"modelValue":{"default":"null"},"placement":{"default":"'bottomLeft'"},"trigger":{"default":"['hover']"}},
+  "events":{"open-change":{"calls":["new CustomEvent('open-change', { bubbles: true, detail: now })"]}},
   "slots":{"default":{},"overlay":{}},
   "models":[{"bind":"x-model"}],
   "not_read":["exposed","props.type"]

@@ -13,11 +13,13 @@
   "sources":["packages/react/src/components/i-checkbox.tsx"],
   "event_model":"callback",
   "props":["children","className","indeterminate","style"],
-  "events":["onChange"],
+  "events":[],
   "slots":["children"],
   "inherited":["disabled","name","value"],
   "bindable":[],
   "missing":{"props":["modelValue"],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["change"]},
+  "native_handlers":["onChange"],
   "unverified":false,
   "notes":[]
  },
@@ -28,7 +30,6 @@
    "indeterminate":{"type":"boolean","default":"false","doc":"Some, not all, of what the box stands for is chosen: it shows a bar and is announced as mixed."},
    "style":{"type":"CSSProperties"}
   },
-  "events":{"onChange":{"type":"ChangeEventHandler<HTMLInputElement, HTMLInputElement>"}},
   "slots":{"children":{"type":"ReactNode","doc":"The text beside the box."}},
   "exposed":{"ref":"Ref<HTMLInputElement>"},
   "uses":{"imports":["@ispa-tech/element-core"]},

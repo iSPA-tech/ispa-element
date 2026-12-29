@@ -22,6 +22,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: A row of customer or partner logos, a wrapped static grid by default and an endless slow loop when autoplay is on, always with a pause control. How to use it: props autoplay, duration, direction, pauseOnHover, label, pauseLabel, playLabel; slots default (the logos, each with real alt text); events none. The script `ispaMarquee` runs the pause button. Footprint: fluid, height the tallest logo; the loop never changes it. Vue twin: i-logo-marquee.",
   "props":{
    "autoplay":{"default":"false"},
    "direction":{"default":"'left'"},

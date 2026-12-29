@@ -17,11 +17,13 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue","clear","dropdownVisibleChange"],"slots":[]},
+  "unknown":{"events":["select","focus","blur"]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Text field that suggests values while the person types; any text is allowed. How to use it: props name, value (or modelValue), options, placeholder, disabled, allowClear, filterOption, size, status. `options` is a list of plain values or of ['value' => ..., 'label' => ..., 'disabled' => ...]; choosing one puts its value in the field. The field posts the typed text under `name` with no JavaScript. Alpine (`ispaAutoComplete`) filters the suggestions, which are in the document and closed, and drives the keys. `class` and `style` go to the root, `x-*` and `@*` attributes to the root, every other attribute to the input. Not supported: filterOption as a function (`false` keeps every suggestion), events (Alpine dispatches `change` and `search` on the root). Footprint: fluid, height 24px xs, 28px sm, 32px base, 36px md, 40px lg. Vue twin: i-auto-complete.",
   "props":{
    "allowClear":{"default":"false"},
    "disabled":{"default":"false"},

@@ -71,12 +71,7 @@
    "update:modelValue":{"calls":["(value: string)"]}
   },
   "slots":{"addonAfter":{},"addonBefore":{},"prefix":{},"suffix":{}},
-  "exposed":{
-   "blur":"() => void | undefined",
-   "focus":"() => void | undefined",
-   "input":"Ref<HTMLInputElement | null, HTMLInputElement | null>",
-   "select":"() => void | undefined"
-  },
+  "exposed":{"blur":"() => void | undefined","focus":"() => void | undefined","input":"HTMLInputElement | null","select":"() => void | undefined"},
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]

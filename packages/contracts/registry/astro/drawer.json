@@ -19,9 +19,10 @@
   "bindable":[],
   "missing":{
    "props":["modelValue","maskClosable","destroyOnClose","keyboard","bodyStyle","headerStyle","maskStyle","contentWrapperStyle","rootClassName"],
-   "events":[],
+   "events":["afterOpenChange","update:modelValue"],
    "slots":[]
   },
+  "unknown":{"events":["close"]},
   "unverified":false,
   "notes":[]
  },

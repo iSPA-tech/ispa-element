@@ -13,7 +13,7 @@
   "sources":["packages/blade/resources/views/components/code-block.blade.php","packages/alpine/src/code-block.ts"],
   "event_model":"dom",
   "props":["code","copy","group","items","language","wrap"],
-  "events":[],
+  "events":["ispa-code-block-group"],
   "slots":[],
   "inherited":[],
   "bindable":[],
@@ -22,7 +22,9 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: A block of code with a copy button, or several blocks as tabs (npm, pnpm, yarn) that keep the height of the tallest, so nothing below moves when the tab changes. How to use it: props code, items, language, group, copy, wrap; slots `<x-slot:panel-0>`, `<x-slot:panel-1>` and so on (a panel's own markup, for example highlighted code); events none. `items` is a list of `['label' => ..., 'code' => ...]`. Alpine (`ispaCodeBlock`) switches the tabs, restores the stored tab of the group and follows the other blocks of the group. Footprint: fluid, height header 40px (none without tabs, language or copy button), then the tallest panel plus 16px above and below; the same for every tab. Vue twin: i-code-block.",
   "props":{"code":{"default":"''"},"copy":{"default":"true"},"group":{"default":"''"},"items":{"default":"[]"},"language":{"default":"''"},"wrap":{"default":"false"}},
+  "events":{"ispa-code-block-group":{"calls":["new CustomEvent(CODE_GROUP_EVENT, { detail: { group, label, source } })"]}},
   "uses":{"components":["copy-button"]},
   "not_read":["exposed","props.type"]
  },

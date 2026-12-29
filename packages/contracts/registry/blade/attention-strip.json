@@ -21,7 +21,11 @@
   "unverified":false,
   "notes":[]
  },
- "signatures":{"props":{"items":{"default":"[]"},"max":{"default":"6"}},"not_read":["exposed","props.type"]},
+ "signatures":{
+  "doc":"What it does: Panel that lists what needs the operator, one row per item with a count, a label and a link to where it is handled. How to use it: props items, max. An item is `['key' =>, 'route' =>, 'query' =>, 'count' =>, 'label' =>, 'description' =>, 'action' =>, 'tone' =>, 'primary' =>]`. `route` is a Laravel route name or a URL; `href` also works. Rows with a count of zero are left out and the panel is not rendered when nothing is left. Footprint: fluid. Vue twin: i-attention-strip.",
+  "props":{"items":{"default":"[]"},"max":{"default":"6"}},
+  "not_read":["exposed","props.type"]
+ },
  "aliases":[],
  "unsupported_values":{},
  "example":null,

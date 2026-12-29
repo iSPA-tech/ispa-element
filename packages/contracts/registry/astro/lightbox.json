@@ -13,11 +13,11 @@
   "sources":["packages/astro/src/components/i-lightbox.astro"],
   "event_model":"dom",
   "props":["class","columns","gridStyle","items","ratio"],
-  "events":["ispa:close","ispa:open"],
+  "events":["cancel","ispa:close","ispa:open"],
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":["modelValue"],"events":[],"slots":[]},
+  "missing":{"props":["modelValue"],"events":["update:modelValue"],"slots":[]},
   "unverified":false,
   "notes":[]
  },
@@ -29,7 +29,11 @@
    "items":{"type":"ILightboxItem[]","required":true},
    "ratio":{"type":"string","default":"'4/3'","doc":"Shape of every thumbnail, such as `4/3`."}
   },
-  "events":{"ispa:close":{"calls":["new CustomEvent('ispa:close', { bubbles: true })"]},"ispa:open":{"calls":["new CustomEvent('ispa:open', { bubbles: true })"]}},
+  "events":{
+   "cancel":{"calls":["new Event('cancel', { cancelable: true })"]},
+   "ispa:close":{"calls":["new CustomEvent('ispa:close', { bubbles: true })"]},
+   "ispa:open":{"calls":["new CustomEvent('ispa:open', { bubbles: true })"]}
+  },
   "exposed":{"refresh":"() => void"},
   "types":{"ILightboxItem":"{ src: string; thumb?: string; alt: string; caption?: string; width?: number; height?: number; }"},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},

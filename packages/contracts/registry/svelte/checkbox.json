@@ -13,11 +13,13 @@
   "sources":["packages/svelte/src/components/i-checkbox.svelte"],
   "event_model":"callback",
   "props":["checked","children","class","indeterminate","style"],
-  "events":["onchange"],
+  "events":[],
   "slots":["children"],
   "inherited":["disabled","name","value"],
   "bindable":["checked","indeterminate"],
   "missing":{"props":["modelValue"],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["change"]},
+  "native_handlers":["onchange"],
   "unverified":false,
   "notes":[]
  },
@@ -29,7 +31,6 @@
    "indeterminate":{"type":"boolean","default":"false","doc":"Some, not all, of what the box stands for is chosen."},
    "style":{"type":"string | undefined | null"}
   },
-  "events":{"onchange":{"type":"ChangeEventHandler<HTMLInputElement> | undefined | null"}},
   "slots":{"children":{"type":"import('svelte').Snippet"}},
   "models":[{"prop":"checked","bind":"bind:checked"},{"prop":"indeterminate","bind":"bind:indeterminate"}],
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},

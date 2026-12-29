@@ -17,7 +17,8 @@
   "slots":["text-off","text-on"],
   "inherited":["disabled"],
   "bindable":[],
-  "missing":{"props":["modelValue","valueOn","valueOff","loading","iconOn","iconOff"],"events":[],"slots":[]},
+  "missing":{"props":["modelValue","valueOn","valueOff","loading","iconOn","iconOff"],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["change","toggle"]},
   "unverified":false,
   "notes":[]
  },

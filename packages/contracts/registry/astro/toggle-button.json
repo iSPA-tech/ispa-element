@@ -13,11 +13,12 @@
   "sources":["packages/astro/src/components/i-toggle-button.astro"],
   "event_model":"dom",
   "props":["class","count","icon","label","loading","pressed","size"],
-  "events":[],
+  "events":["ispa:toggle"],
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:pressed"],"slots":[]},
+  "unknown":{"events":["change"]},
   "unverified":false,
   "notes":[]
  },
@@ -32,6 +33,7 @@
    "pressed":{"type":"boolean","default":"false"},
    "size":{"type":"string"}
   },
+  "events":{"ispa:toggle":{"calls":["new CustomEvent('ispa:toggle', { bubbles: true, cancelable: true, detail: next })"]}},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },

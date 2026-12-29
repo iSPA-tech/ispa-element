@@ -17,11 +17,12 @@
   "slots":["default","title"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:open"],"slots":[]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Short hint that appears beside an element on hover and on keyboard focus. How to use it: props title, placement, open, mouseEnterDelay; slots default (the trigger), title (`<x-slot:title>`). Alpine (`ispaPopover`, with the hover and focus triggers) shows it after the delay on hover and at once on focus, hides it on leave, blur and Escape, and keeps it open while the pointer is on it. `open-change` carries the state. How it is linked: the hint is in the markup (`role=\"tooltip\"`, hidden, with a generated id) and Alpine sets `aria-describedby` on the trigger. A disabled control is wrapped in the focusable span `data-part=\"trigger\"`, which then takes the events and the `aria-describedby`. Deviation from the Vue twin: the root is an `inline-flex` element around the trigger (attributes land on it). Footprint: fixed, min-width the text, at most 320px. Vue twin: i-tooltip.",
   "props":{"mouseEnterDelay":{"default":"0.1"},"open":{"default":"null"},"placement":{"default":"'top'"},"title":{"default":"''"}},
   "events":{"open-change":{"calls":["new CustomEvent('open-change', { bubbles: true, detail: now })"]}},
   "slots":{"default":{},"title":{}},

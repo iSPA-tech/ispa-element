@@ -17,7 +17,7 @@
   "slots":["content","default","title"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":["modelValue","overlayClassName","overlayStyle","overlayInnerStyle"],"events":[],"slots":[]},
+  "missing":{"props":["modelValue","overlayClassName","overlayStyle","overlayInnerStyle"],"events":["update:modelValue","openChange"],"slots":[]},
   "unverified":false,
   "notes":[]
  },
@@ -27,7 +27,7 @@
    "class":{"type":"string | undefined | null"},
    "content":{"type":"string"},
    "contentClass":{"type":"string","doc":"More classes for the box of the content."},
-   "id":{"type":"string | undefined | null"},
+   "id":{"type":"string | undefined | null","fallback":["newId(Astro)"]},
    "placement":{"type":"Placement","doc":"`top`, `bottom-start` and so on."},
    "title":{"type":"string","doc":"The slots `title` and `content` take markup."},
    "trigger":{

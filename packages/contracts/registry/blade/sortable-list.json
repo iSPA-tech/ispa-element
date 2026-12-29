@@ -17,11 +17,12 @@
   "slots":["default"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":["modelValue","itemKey","itemLabel"],"events":[],"slots":["item"]},
+  "missing":{"props":["modelValue","itemKey","itemLabel"],"events":["update:modelValue"],"slots":["item"]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: A list whose items the visitor reorders with a handle, from the keyboard or with a pointer, with each step announced to screen readers. How to use it: props name, disabled; slot default (`<x-ispa::sortable-list.item value=\"…\" label=\"…\">` children). With `name`, each item writes a hidden `name[]` input and the script moves the item itself, so a plain form post sends the new order. The root dispatches `ispa-sortable-list-change` (detail: from, to, order) once, on the drop. Keyboard: Space or Enter picks up and drops, arrows, Home and End move, Escape puts back, Tab drops. Deviations from the Vue twin: the items are child tags, not a `modelValue` array with `itemKey`, `itemLabel` and an `item` slot; the event is `ispa-sortable-list-change` instead of `update:modelValue` and `change`. Footprint: fluid, height one row for each item; nothing is added while an item is held or dragged. Vue twin: i-sortable-list.",
   "props":{"disabled":{"default":"false"},"name":{"default":"''"}},
   "events":{"ispa-sortable-list-change":{"calls":["new CustomEvent('ispa-sortable-list-change', { detail: { from, to, order: order() }, bubbles: true })"]}},
   "slots":{"default":{}},

@@ -22,6 +22,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Trail of links from the home page to the current page, with the optional BreadcrumbList structured data for search engines. How to use it: props items, separator, jsonLd, baseUrl, label; slots none; events none. `items` is a list of `['label' => ..., 'href' => ...]`. Footprint: fluid, height 20px a line; wraps to more lines on a narrow screen, never scrolls sideways. Vue twin: i-breadcrumb.",
   "props":{"baseUrl":{"default":"''"},"items":{"default":"[]"},"jsonLd":{"default":"false"},"label":{"default":"''"},"separator":{"default":"'chevron'"}},
   "not_read":["exposed","props.type"]
  },

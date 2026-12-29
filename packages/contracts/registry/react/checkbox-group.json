@@ -24,11 +24,11 @@
  "signatures":{
   "props":{
    "className":{"type":"string"},
-   "defaultValue":{"type":"V[]"},
+   "defaultValue":{"type":"V[]","fallback":["[]"]},
    "disabled":{"type":"boolean"},
    "name":{"type":"string"},
    "options":{"type":"Array<ICheckboxOption<V>>","required":true},
-   "value":{"type":"V[]"}
+   "value":{"type":"V[]","fallback":["order.current.filter((own) => own === option.value || inputs[options.findIndex((o) => o.value === own)]?.checked)"]}
   },
   "events":{"onChange":{"type":"(value: V[]) => void","doc":"The chosen values, in the order they were chosen."}},
   "exposed":{"ref":"Ref<HTMLInputElement>"},

@@ -14,16 +14,18 @@
   "sources":["packages/html/demo/select-drawn.html","packages/html/src/select.ts"],
   "event_model":"dom",
   "props":["clear-label","clearable","empty-text","placeholder","remove-label","searchable"],
-  "events":[],
+  "events":["change","input"],
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue","search","deselect","clear","dropdownVisibleChange"],"slots":[]},
+  "unknown":{"events":["select","focus","blur"]},
   "unverified":true,
   "notes":["props are the attributes <ispa-select> reads itself; contract names are not matched against the markup"]
  },
  "signatures":{
   "doc":"`<ispa-select class=\"ispa-select …\">` around the field of a native `<select>`: a list of our own opens under it. With `searchable` the person types to find an option, `clearable` adds a button that empties the field, and a `multiple` select shows its values as tags. The native select stays: the form reads it, and each choice sends its `input` and `change` events. After the page sets the value by a script, call `refresh()`. Texts: `placeholder` (or the text of an option with an empty value), `empty-text`, `clear-label`, `remove-label`.",
+  "events":{"change":{"calls":["new Event('change', { bubbles: true })"]},"input":{"calls":["new Event('input', { bubbles: true })"]}},
   "exposed":{"refresh":"() => void"},
   "not_read":["props.type"]
  },

@@ -22,6 +22,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Count or dot on the corner of an element, or a status dot with a text. How to use it: props count, dot, overflow-count, show-zero, status, text, number-style, offset; slots default. Footprint: fixed, height 20px count, 6px dot. Vue twin: i-badge-count.",
   "props":{
    "count":{"default":"null"},
    "dot":{"default":"false"},

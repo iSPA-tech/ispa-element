@@ -17,11 +17,12 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Text that turns into a field when the visitor presses its pencil, and is saved with Enter or the Save button. How to use it: props modelValue, label, placeholder, maxlength, required, as; slots none; events ispa-editable-text-save (cancelable, detail { value, done }), ispa-editable-text-change (detail { value }) and ispa-editable-text-cancel, raised on the root by the script. A page that saves in the background calls `event.preventDefault()` on the save event and later `detail.done()` or `detail.done('message')`; a page that does not is not waited for. `label` is required. Without JavaScript the text shows and the pencil stays hidden. Footprint: fluid, height one line of the text; the field takes the same line with a taller box of at most 40px. Vue twin: i-editable-text.",
   "props":{
    "as":{"default":"'span'"},
    "label":{"default":"null"},

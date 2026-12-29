@@ -43,7 +43,8 @@ describe('the component registry', () => {
   it("lists each adapter's own button names", () => {
     expect(api('button', 'vue').events).toEqual(['click', 'update:done'])
     expect(api('button', 'react').events).toEqual(['onClick'])
-    expect(api('button', 'svelte').events).toEqual(['onclick'])
+    // Svelte takes `onclick` among the native attributes: the component neither declares nor calls it.
+    expect(api('button', 'svelte')).toMatchObject({ events: [], native_handlers: ['onclick'], unknown: { events: ['click'] } })
     expect(api('button', 'react').props).toContain('type')
     expect(api('button', 'react').props).not.toContain('nativeType')
     expect(api('button', 'react').slots).toEqual(['children', 'icon'])
@@ -67,7 +68,9 @@ describe('the component registry', () => {
     expect(api('modal', 'react').missing.events).toContain('update:modelValue')
     expect(api('modal', 'svelte').events).toEqual(expect.arrayContaining(['onok', 'oncancel']))
     expect(api('modal', 'svelte').bindable).toEqual(['open'])
-    expect(api('modal', 'blade').events).toEqual(['ispa-after-close', 'ispa-cancel', 'ispa-close', 'ispa-ok'])
+    // The script is shared with the drawer, which asks with `ispa-close`.
+    expect(api('modal', 'blade').events).toEqual(['ispa-after-close', 'ispa-cancel', 'ispa-ok'])
+    expect(api('drawer', 'blade').events).toEqual(['ispa-after-close', 'ispa-close'])
   })
 
   it('says that React has no form', () => {

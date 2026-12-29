@@ -13,11 +13,13 @@
   "sources":["packages/react/src/components/i-textarea.tsx"],
   "event_model":"callback",
   "props":["autoSize","className","defaultValue","disabled","maxLength","rows","showCount","status","style","value"],
-  "events":["onBlur","onChange","onFocus","onInput","onKeyDown","onPressEnter"],
+  "events":["onChange","onKeyDown","onPressEnter"],
   "slots":[],
   "inherited":["placeholder"],
   "bindable":[],
   "missing":{"props":["modelValue","readonly","maxlength"],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["input","focus","blur"]},
+  "native_handlers":["onBlur","onFocus","onInput"],
   "unverified":false,
   "notes":[]
  },
@@ -36,10 +38,7 @@
    "value":{"type":"string | readonly string[] | number"}
   },
   "events":{
-   "onBlur":{"type":"FocusEventHandler<HTMLTextAreaElement>"},
    "onChange":{"type":"ChangeEventHandler<HTMLTextAreaElement, HTMLTextAreaElement>"},
-   "onFocus":{"type":"FocusEventHandler<HTMLTextAreaElement>"},
-   "onInput":{"type":"InputEventHandler<HTMLTextAreaElement>"},
    "onKeyDown":{"type":"KeyboardEventHandler<HTMLTextAreaElement>"},
    "onPressEnter":{"type":"(event: KeyboardEvent<HTMLTextAreaElement>) => void"}
   },

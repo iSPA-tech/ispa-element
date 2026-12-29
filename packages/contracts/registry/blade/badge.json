@@ -18,10 +18,12 @@
   "inherited":[],
   "bindable":[],
   "missing":{"props":[],"events":[],"slots":[]},
+  "unknown":{"events":["click"]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Small pill label in a status colour, with an optional leading dot and an optional remove button. How to use it: props variant, size, dot, dismissible; slots default. The remove button dispatches a `dismiss` event that bubbles through the badge (`x-on:dismiss=\"...\"` on the tag); the badge does not remove itself. A `click` listener on the tag is the browser's own and hears a click anywhere on the badge, so use `dismiss` for the button. Vue twin: i-badge.",
   "props":{
    "dismiss":{"default":"false"},
    "dismissible":{"default":"false"},

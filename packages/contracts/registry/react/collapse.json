@@ -26,11 +26,11 @@
    "accordion":{"type":"boolean","doc":"One panel open at most."},
    "bordered":{"type":"boolean","default":"true","doc":"True when left out."},
    "className":{"type":"string"},
-   "defaultValue":{"type":"string[]"},
+   "defaultValue":{"type":"string[]","fallback":["[]"]},
    "ghost":{"type":"boolean"},
    "items":{"type":"ICollapseItem[]","required":true},
    "size":{"type":"string","doc":"`xs`, `base` or `lg`."},
-   "value":{"type":"string[]","doc":"Keys of the open panels. Left out, the collapse keeps them itself."}
+   "value":{"type":"string[]","fallback":["inner"],"doc":"Keys of the open panels. Left out, the collapse keeps them itself."}
   },
   "events":{"onChange":{"type":"(keys: string[]) => void"}},
   "models":[{"prop":"value","uncontrolled":"defaultValue"}],

@@ -13,11 +13,13 @@
   "sources":["packages/svelte/src/components/i-badge.svelte"],
   "event_model":"callback",
   "props":["children","class","dismissible","dot","size","variant"],
-  "events":["onclick","ondismiss"],
+  "events":["ondismiss"],
   "slots":["children"],
   "inherited":[],
   "bindable":[],
   "missing":{"props":[],"events":[],"slots":[]},
+  "unknown":{"events":["click"]},
+  "native_handlers":["onclick"],
   "unverified":false,
   "notes":[]
  },
@@ -29,10 +31,7 @@
    "size":{"type":"string","doc":"`sm`, `md` or `lg`."},
    "variant":{"type":"string","doc":"`default`, `secondary`, `primary`, `success`, `warning`, `danger` or `info`."}
   },
-  "events":{
-   "onclick":{"type":"MouseEventHandler<HTMLSpanElement>"},
-   "ondismiss":{"type":"() => void","doc":"The remove button was pressed. The page takes the badge away; without this handler it goes by itself."}
-  },
+  "events":{"ondismiss":{"type":"() => void","doc":"The remove button was pressed. The page takes the badge away; without this handler it goes by itself."}},
   "slots":{"children":{"type":"import('svelte').Snippet"}},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]

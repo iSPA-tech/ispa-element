@@ -17,11 +17,12 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue","complete"],"slots":[]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: One field for a verification code, drawn as separate boxes, that accepts typing, pasting and autofill. How to use it: props modelValue (the code), length, kind (numeric or alphanumeric), masked, disabled, invalid, autofocus, name, label. The page listens for `ispa-otp-complete` (detail.value) on the root. The real code is the value of the one input, posted under `name`. Footprint: fixed, 44px boxes (40px under 360px); six boxes fit in 320px. Vue twin: i-otp-input.",
   "props":{
    "autofocus":{"default":"false"},
    "disabled":{"default":"false"},

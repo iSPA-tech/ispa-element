@@ -58,12 +58,23 @@
    "validate":"(names?: NamePath[] | undefined) => Promise<Record<string, unknown>>",
    "validateFields":"(names?: NamePath[] | undefined) => Promise<Record<string, unknown>>"
   },
+  "functions":{
+   "Form":{
+    "type":"{ useForm: (model: MaybeRefOrGetter<Model>, rules?: MaybeRefOrGetter<Record<string, FormRule | FormRule[]> | undefined>) => { resetFields: (values?: Model) => void; clearValidate: () => void; validate: (names?: (NameSegment[] | string)[] | undefined) => Promise<Model>; validateFields: (names?: (NameSegment[] | string)[] | undefined) => Promise<Model>; }; }",
+    "doc":"`Form.useForm`, the 0.x shape."
+   },
+   "useForm":{
+    "type":"(model: MaybeRefOrGetter<Model>, rules?: MaybeRefOrGetter<Record<string, FormRule | FormRule[]> | undefined>) => { resetFields: (values?: Model) => void; clearValidate: () => void; validate: (names?: (NameSegment[] | string)[] | undefined) => Promise<Model>; validateFields: (names?: (NameSegment[] | string)[] | undefined) => Promise<Model>; }",
+    "doc":"The 0.x `Form.useForm(model, rules)` for a model kept outside an `i-form`: `resetFields` puts back the values the model had when this was called, and `validate` runs the rules on the model. Admin pages use it to reset a form state object. Exported as `Form.useForm` so `import { Form } from` moves without other edits."
+   }
+  },
   "types":{
    "ErrorField":"{ name: NameSegment[]; errors: string[]; warnings: string[]; }",
    "FormCol":"{ span?: number | string; offset?: number | string; class?: unknown; style?: Record<string, string> | string; }",
    "FormLayout":"'horizontal' | 'vertical' | 'inline'",
    "FormRule":"Omit<RuleItem, 'validator' | 'message'> & { message?: string; trigger?: string | string[]; warningOnly?: boolean; validator?: (rule: FormRule, value: unknown, callback: (error?: string | Error) => void) => unknown; }",
    "LabelSpacing":"'default' | 'tight' | 'none'",
+   "Model":"Record<string, unknown>",
    "NamePath":"NameSegment | NameSegment[]",
    "NameSegment":"string | number",
    "ValidateErrorInfo":"{ values: Record<string, unknown>; errorFields: ErrorField[]; outOfDate: boolean; }"
@@ -83,7 +94,7 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
- "exports":[{"name":"Form","kind":"object","members":["useForm"]},{"name":"IForm","kind":"component"}],
+ "exports":[{"name":"Form","kind":"object","members":["useForm"]},{"name":"IForm","kind":"component"},{"name":"useForm","kind":"function"}],
  "aliases":[],
  "unsupported_values":{},
  "example":{

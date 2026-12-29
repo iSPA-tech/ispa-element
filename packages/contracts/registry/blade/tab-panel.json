@@ -21,7 +21,12 @@
   "unverified":false,
   "notes":[]
  },
- "signatures":{"props":{"disabled":{"default":"false"},"key":{"default":"null"},"tab":{"default":"''"}},"slots":{"default":{},"tab":{}},"not_read":["exposed","props.type"]},
+ "signatures":{
+  "doc":"What it does: One tab of a tabs element, with its label and its content. How to use it: props key, tab, disabled; slots default, tab (`<x-slot:tab>`). Put it inside `<x-ispa::tabs>`, which draws the tab and the panel: the tab-panel itself draws nothing, so attributes on it have no element to land on. `key` is the panel's id, as on `a-tab-pane`; without one the position is the key. Footprint: fluid. Vue twin: i-tab-panel.",
+  "props":{"disabled":{"default":"false"},"key":{"default":"null"},"tab":{"default":"''"}},
+  "slots":{"default":{},"tab":{}},
+  "not_read":["exposed","props.type"]
+ },
  "aliases":[],
  "unsupported_values":{},
  "example":null,

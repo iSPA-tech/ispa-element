@@ -19,6 +19,7 @@
   "inherited":[],
   "bindable":[],
   "missing":{"props":[],"events":[],"slots":[]},
+  "unknown":{"events":["change"]},
   "unverified":true,
   "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
  },

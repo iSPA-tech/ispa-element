@@ -17,11 +17,12 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Switch between two to five options, with an indicator that slides to the chosen one. How to use it: props modelValue, options, size, ariaLabel; slots none. `options` is a list of ['label' => ..., 'value' => ..., 'disabled' => ...]. Alpine (`ispaSegmented`) handles the keys and the indicator, dispatches `change` with the value, and the value binds with `x-model` on the tag. Vue twin: i-segmented.",
   "props":{"ariaLabel":{"default":"''"},"modelValue":{"default":"null"},"options":{"default":"[]"},"size":{"default":"'base'"}},
   "events":{"change":{"calls":["this.$dispatch('change', next)"]}},
   "models":[{"bind":"x-model"}],

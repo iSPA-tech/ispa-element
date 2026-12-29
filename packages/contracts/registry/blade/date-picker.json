@@ -35,11 +35,13 @@
   "slots":["suffixIcon"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["focus","blur"]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Field that chooses a day, week, month, quarter or year from a calendar, with typing, presets and an optional time. How to use it: props modelValue, valueFormat, format, picker, showTime, allowClear, placeholder, presets, disabled, size, status; also name, value, disabledDates, min, max; slot suffixIcon (`<x-slot:suffixIcon>`); events (Alpine, on the root) change, open-change, ok. Footprint: fluid, min-width 192px by default; a width class on the root changes it, height 24px xs, 28px sm, 32px base, 36px md, 40px lg. Needs: Alpine (`ispaDatePicker`) for the panel; the field itself works without it. Values are strings, no dayjs: `value-format` (default `YYYY-MM-DD`, with `show-time` `YYYY-MM-DD HH:mm:ss`) is the format of `model-value` and of the value that is posted; `format` is what the field shows (default `YYYY-MM-DD`; `DD/MM/YYYY` on a Vietnamese page). A `week`, `month`, `quarter` or `year` value is the first day of that period. How it posts. Without JavaScript the field is a text input holding the value in `format`, named `name`: the server parses it with that format (it refills from `old()` and shows the error state of its name). With Alpine the visible text input loses its `name` and a hidden input takes it, posting the value in `value-format`. So `name` carries the display text without JavaScript and the `value-format` value with it; pass the same `format` and `value-format` (the default for a vi page differs) when the server must read both the same way. `disabledDate` of the Vue twin is `:disabled-dates` (ISO dates, or `[from, to]` ranges of them) plus `min` and `max`: Blade cannot pass a function. `class` and `style` go to the root, `x-*` attributes too (`x-model` binds the value); every other attribute goes to the input. The panel is in the component (closed, `hidden`), placed by Alpine under the field like a select's list. Vue twin: i-date-picker.",
   "props":{
    "allowClear":{"default":"true"},
    "disabled":{"default":"false"},

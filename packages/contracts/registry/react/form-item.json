@@ -24,10 +24,10 @@
  "signatures":{
   "props":{
    "className":{"type":"string"},
-   "htmlFor":{"type":"string","doc":"The id of the control, when the control has one of its own."},
+   "htmlFor":{"type":"string","fallback":["`${generated}-control`"],"doc":"The id of the control, when the control has one of its own."},
    "layout":{"type":"'vertical' | 'horizontal'"},
    "required":{"type":"boolean","doc":"Shows the star and says so to the control. It checks nothing."},
-   "status":{"type":"string","doc":"`error`, `warning` or `success`."}
+   "status":{"type":"string","fallback":["(error ? 'error' : undefined)"],"doc":"`error`, `warning` or `success`."}
   },
   "slots":{
    "children":{"type":"ReactNode"},

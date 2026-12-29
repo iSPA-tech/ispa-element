@@ -13,11 +13,13 @@
   "sources":["packages/react/src/components/i-switch.tsx"],
   "event_model":"callback",
   "props":["className","colorOff","colorOn","desc","disabled","float","id","loading","name","showIcon","size","tabIndex","textOff","textOn","title","value"],
-  "events":["onBlur","onChange","onFocus","onToggle"],
+  "events":["onBlur","onChange","onFocus"],
   "slots":["desc","textOff","textOn","title"],
   "inherited":[],
   "bindable":[],
   "missing":{"props":["modelValue","valueOn","valueOff","iconOn","iconOff"],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["toggle"]},
+  "native_handlers":["onToggle"],
   "unverified":false,
   "notes":[]
  },
@@ -40,8 +42,7 @@
   "events":{
    "onBlur":{"type":"FocusEventHandler<HTMLDivElement>"},
    "onChange":{"type":"(value: boolean, event: MouseEvent<HTMLButtonElement>) => void"},
-   "onFocus":{"type":"FocusEventHandler<HTMLDivElement>"},
-   "onToggle":{"type":"ToggleEventHandler<HTMLDivElement>"}
+   "onFocus":{"type":"FocusEventHandler<HTMLDivElement>"}
   },
   "slots":{
    "desc":{"type":"ReactNode"},

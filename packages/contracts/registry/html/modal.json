@@ -18,7 +18,7 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["ok","afterClose","update:modelValue"],"slots":[]},
   "unverified":true,
   "notes":["props are the attributes <ispa-dialog> reads itself; contract names are not matched against the markup"]
  },

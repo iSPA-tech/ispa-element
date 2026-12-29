@@ -17,11 +17,12 @@
   "slots":["default"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":["title","content"]},
+  "missing":{"props":[],"events":["update:modelValue"],"slots":["title","content"]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Panel with a title and content that opens beside an element on hover, click or focus. How to use it: props modelValue, title, placement, trigger, overlayClassName, overlayStyle, overlayInnerStyle; slots default (the trigger), title, content (`<x-slot:content>`). Alpine (`ispaPopover`) opens and closes it, keeps it open while the pointer or the focus is inside, closes it on Escape (focus back on the trigger) and on a press outside, and dispatches `open-change`; `x-model` on the tag binds the state. Where the panel lives: in the component, never in the body, so it also works inside a modal `<dialog>` (see dropdown). Without Alpine it stays closed (`hidden`, in the DOM); `:model-value=\"true\"` renders it open. Deviation from the Vue twin: the root is an `inline-flex` element around the trigger and the panel (attributes land on it). `overlayStyle` and `overlayInnerStyle` are one inline style with `!important`, as in Vue. Footprint: fixed, min-width 177px when it has a title; padding 12px, radius 8px. Vue twin: i-popover.",
   "props":{
    "modelValue":{"default":"null"},
    "overlayClassName":{"default":"''"},

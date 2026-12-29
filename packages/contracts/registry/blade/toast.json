@@ -3,7 +3,7 @@
  "name":"toast",
  "adapter":"blade",
  "group":"Feedback",
- "status":"available",
+ "status":"unverified",
  "package":"ispa-tech/element-blade",
  "import":null,
  "use":"<x-ispa::toast>",
@@ -18,10 +18,22 @@
   "inherited":[],
   "bindable":[],
   "missing":{"props":[],"events":[],"slots":[]},
-  "unverified":false,
-  "notes":[]
+  "unverified":true,
+  "notes":["an event name was not followed: new CustomEvent(action.event)"]
  },
- "signatures":{"not_read":["exposed"]},
+ "signatures":{
+  "doc":"What it does: Host for short messages that stack in a corner and leave by themselves. Put one on the page (in the layout). How to use it: props none; slots none. Raise a message with `$ispaToast.success('Saved')` in an Alpine expression, or `toast.success('Saved')` from `@ispa-tech/element-alpine` in a script. An option `action: { label, event }` adds a text button that dispatches `event` on `window` (Blade cannot pass functions). Vue twin: i-toast. Layout: bottom right from 640px, full width along the bottom on a phone; only the messages take pointer events. While a modal dialog is open the script moves the host into it and back. Without Alpine the host is empty and takes no space.",
+  "functions":{
+   "$ispaToast":{
+    "type":"{ success: (content: ToastConfig | string, duration?: number | undefined) => void; error: (content: ToastConfig | string, duration?: number | undefined) => void; warning: (content: ToastConfig | string, duration?: number | undefined) => void; info: (content: ToastConfig | string, duration?: number | undefined) => void; loading: (content: ToastConfig | string, duration?: number | undefined) => void; destroy: (key?: string | undefined) => void; }"
+   }
+  },
+  "types":{
+   "ToastAction":"{ label: string; onClick?: () => void; event?: string; }",
+   "ToastConfig":"{ content: string; duration?: number; key?: string; /** A text button. From Blade only `label` and `event` can be set: `event` is dispatched on `window`. */ action?: ToastAction; }"
+  },
+  "not_read":["events","exposed"]
+ },
  "aliases":[],
  "unsupported_values":{},
  "example":null,

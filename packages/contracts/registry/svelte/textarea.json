@@ -13,11 +13,13 @@
   "sources":["packages/svelte/src/components/i-textarea.svelte"],
   "event_model":"callback",
   "props":["autoSize","class","rows","showCount","status","style","value"],
-  "events":["onblur","onchange","onfocus","oninput"],
+  "events":[],
   "slots":[],
   "inherited":["defaultValue","disabled","maxlength","placeholder","readonly"],
   "bindable":["value"],
   "missing":{"props":["modelValue"],"events":["update:modelValue","pressEnter"],"slots":[]},
+  "unknown":{"events":["change","input","focus","blur"]},
+  "native_handlers":["onblur","onchange","onfocus","oninput"],
   "unverified":false,
   "notes":[]
  },
@@ -30,13 +32,7 @@
    "showCount":{"type":"boolean"},
    "status":{"type":"string","doc":"`error` or `warning`."},
    "style":{"type":"string | undefined | null"},
-   "value":{"type":"string | null"}
-  },
-  "events":{
-   "onblur":{"type":"FocusEventHandler<HTMLTextAreaElement>"},
-   "onchange":{"type":"ChangeEventHandler<HTMLTextAreaElement> | undefined | null"},
-   "onfocus":{"type":"FocusEventHandler<HTMLTextAreaElement>"},
-   "oninput":{"type":"FormEventHandler<HTMLTextAreaElement>"}
+   "value":{"type":"string | null","fallback":["''"]}
   },
   "models":[{"prop":"value","bind":"bind:value"}],
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},

@@ -22,6 +22,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: One bar split into labelled parts that shows how much of a limit is used, with a legend and a plain-words warning when the limit is near or reached. How to use it: props segments (a list of ['label' => ..., 'value' => ..., 'color' => ...?]), max, unit, warnAt, label, locale; slots none; events none. Footprint: fluid, height about 24px for the title row, 8px for the track, then the legend and the status line. Vue twin: i-usage-meter.",
   "props":{"label":{"default":"''"},"locale":{"default":"''"},"max":{"default":"100"},"segments":{"default":"[]"},"unit":{"default":"''"},"warnAt":{"default":"0.8"}},
   "not_read":["exposed","props.type"]
  },

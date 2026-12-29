@@ -21,7 +21,12 @@
   "unverified":false,
   "notes":[]
  },
- "signatures":{"props":{"cols":{"default":"6"}},"slots":{"default":{}},"not_read":["exposed","props.type"]},
+ "signatures":{
+  "doc":"What it does: One bordered band of stat tiles separated by hairlines, for overview pages. How to use it: props cols (2-6, the columns at the widest breakpoint); slots default (`<x-ispa::stat-tile>`s). Tiles inside drop their own border and radius. Footprint: fluid. Vue twin: i-stat-strip.",
+  "props":{"cols":{"default":"6"}},
+  "slots":{"default":{}},
+  "not_read":["exposed","props.type"]
+ },
  "aliases":[],
  "unsupported_values":{},
  "example":null,

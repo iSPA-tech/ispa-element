@@ -22,6 +22,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: One line of short news items that scrolls slowly and always has a pause button, or a strip that scrolls by hand when the visitor asks for less motion. How to use it: props items, title, autoplay, speed, duration, pauseOnHover; slots default (the items as one element each, a link or a `<span>`; used when `items` is empty); events none. The script `ispaTicker` adds the second copy, starts the loop and runs the pause button. Footprint: fluid, height one text line; the loop never changes it. Deviation from the Vue twin: the default slot takes the items when `items` is empty. Vue twin: i-ticker.",
   "props":{
    "autoplay":{"default":"true"},
    "duration":{"default":"0"},

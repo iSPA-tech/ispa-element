@@ -21,7 +21,12 @@
   "unverified":false,
   "notes":[]
  },
- "signatures":{"props":{"lessLabel":{"default":"''"},"lines":{"default":"3"},"moreLabel":{"default":"''"}},"slots":{"default":{}},"not_read":["exposed","props.type"]},
+ "signatures":{
+  "doc":"What it does: A block of text cut to a number of lines, with a button that shows the rest and takes it back. How to use it: props lines, moreLabel, lessLabel; slots default; events none. The button is added by the script only when the text is cut off. Without JavaScript the whole text is shown. Footprint: fluid, height the chosen number of lines, plus one row for the button until the text is measured. Vue twin: i-read-more.",
+  "props":{"lessLabel":{"default":"''"},"lines":{"default":"3"},"moreLabel":{"default":"''"}},
+  "slots":{"default":{}},
+  "not_read":["exposed","props.type"]
+ },
  "aliases":[],
  "unsupported_values":{},
  "example":null,

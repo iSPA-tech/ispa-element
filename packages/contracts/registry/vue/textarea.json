@@ -42,12 +42,7 @@
    "pressEnter":{"calls":["(event: KeyboardEvent)"]},
    "update:modelValue":{"calls":["(value: string)"]}
   },
-  "exposed":{
-   "blur":"() => void | undefined",
-   "focus":"() => void | undefined",
-   "resize":"() => void",
-   "textarea":"Ref<HTMLTextAreaElement | null, HTMLTextAreaElement | null>"
-  },
+  "exposed":{"blur":"() => void | undefined","focus":"() => void | undefined","resize":"() => void","textarea":"HTMLTextAreaElement | null"},
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{"AutoSize":"boolean | { minRows?: number; maxRows?: number; }"},
   "uses":{"imports":["@ispa-tech/element-core"]},

@@ -25,7 +25,7 @@
   "props":{
    "className":{"type":"string"},
    "mouseEnterDelay":{"type":"number","default":"0.1","doc":"Seconds the pointer rests on the trigger before the tooltip opens."},
-   "open":{"type":"boolean","doc":"Open or not. Left out, the tooltip opens and closes by itself."},
+   "open":{"type":"boolean","fallback":["inner"],"doc":"Open or not. Left out, the tooltip opens and closes by itself."},
    "placement":{"type":"Placement","default":"'top'"}
   },
   "events":{"onOpenChange":{"type":"(open: boolean) => void"}},

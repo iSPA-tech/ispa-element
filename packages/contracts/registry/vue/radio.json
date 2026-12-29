@@ -29,7 +29,7 @@
   },
   "events":{"change":{"calls":["(event: Event)"]}},
   "slots":{"default":{}},
-  "exposed":{"blur":"() => void | undefined","focus":"() => void | undefined","input":"Ref<HTMLInputElement | null, HTMLInputElement | null>"},
+  "exposed":{"blur":"() => void | undefined","focus":"() => void | undefined","input":"HTMLInputElement | null"},
   "types":{"ChoiceValue":"string | number | boolean"},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]

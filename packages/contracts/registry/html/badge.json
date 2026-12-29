@@ -5,24 +5,31 @@
  "group":"Data display",
  "status":"unverified",
  "package":"@ispa-tech/element-html",
- "import":null,
+ "import":"import '@ispa-tech/element-html'",
  "use":"class=\"ispa-badge\"",
  "styles":"@ispa-tech/element-css/badge.css",
+ "script":[
+  {
+   "does":"The close button of an alert, a tag or a badge takes it away, unless the page prevents the `ispa:dismiss` event.",
+   "source":"packages/html/src/clicks.ts"
+  }
+ ],
  "source":{"tag":null,"class":"ispa-badge","file":"packages/html/demo/badge.html"},
  "api":{
   "available":true,
-  "sources":["packages/html/demo/badge.html"],
+  "sources":["packages/html/demo/badge.html","packages/html/src/clicks.ts"],
   "event_model":"dom",
   "props":[],
-  "events":[],
+  "events":["ispa:dismiss"],
   "slots":[],
   "inherited":[],
   "bindable":[],
   "missing":{"props":[],"events":[],"slots":[]},
+  "unknown":{"events":["click"]},
   "unverified":true,
   "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
  },
- "signatures":{"not_read":[]},
+ "signatures":{"events":{"ispa:dismiss":{"calls":["new CustomEvent('ispa:dismiss', { bubbles: true, cancelable: true })"]}},"not_read":[]},
  "aliases":[],
  "unsupported_values":{},
  "example":null,

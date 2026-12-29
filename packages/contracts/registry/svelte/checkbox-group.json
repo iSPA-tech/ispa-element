@@ -28,7 +28,7 @@
    "disabled":{"type":"boolean"},
    "name":{"type":"string"},
    "options":{"type":"ICheckboxOption[]","required":true},
-   "value":{"type":"Array<string | number>","doc":"The chosen values, in the order they were chosen."}
+   "value":{"type":"Array<string | number>","fallback":["[]"],"doc":"The chosen values, in the order they were chosen."}
   },
   "events":{"onchange":{"type":"(value: Array<string | number>) => void"}},
   "models":[{"prop":"value","bind":"bind:value"}],

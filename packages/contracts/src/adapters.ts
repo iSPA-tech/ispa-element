@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import type * as TS from 'typescript'
+import { documentListeners, readDom, type DomFacts, type Listener } from './dom-reader.ts'
 import type { Contract } from './index.ts'
 import { signatureOf, type Signature } from './signatures.ts'
 import { abs, read, ROOT } from './workspace.ts'
@@ -26,11 +27,15 @@ export type AdapterApi =
       bindable: string[]
       /** Contract names the adapter has no name of the same spelling for. */
       missing: Names
+      /** Contract events that nothing here raises under that name, but the browser has an event of it, so a page may still get one. */
+      unknown?: { events: string[] }
+      /** Handlers of the framework that share a name with a contract event. Nothing in the component calls them. */
+      native_handlers?: string[]
       unverified: boolean
       notes: string[]
     })
 
-export type Source = { adapter: Adapter; name: string; file: string | null; absent: string; tag?: string | null }
+export type Source = { adapter: Adapter; name: string; file: string | null; absent: string; tag?: string | null; functions?: { name: string; file: string }[] }
 
 export const sorted = (list: Iterable<string>) => [...new Set(list)].sort((a, b) => a.localeCompare(b, 'en'))
 const plain = (name: string) => name.replace(/-/g, '').toLowerCase()
@@ -99,6 +104,8 @@ export function typedProps(source: Source, built: TS.Program) {
   let type: TS.Type | undefined
   let declared: TS.Node | undefined
   let heritage = false
+  /** The parameter that holds the props, taken apart in the body. */
+  let whole: string | undefined
   /** Name -> its default, when the component gives one where it takes the prop. */
   const taken = new Map<string, TS.Expression | undefined>()
   const bindable: string[] = []
@@ -113,11 +120,12 @@ export function typedProps(source: Source, built: TS.Program) {
       type = checker.getTypeAtLocation(node.type)
       heritage = true
     }
+    if (ts.isParameter(node) && ts.isIdentifier(node.name) && new RegExp(`^${wanted}\\b`).test(node.type?.getText(tree) ?? '')) whole = node.name.text
     if (!ts.isObjectBindingPattern(node)) return
     const owner = node.parent
     const isProps =
       (ts.isParameter(owner) && new RegExp(`^${wanted}\\b`).test(owner.type?.getText(tree) ?? '')) ||
-      (ts.isVariableDeclaration(owner) && /^(\$props\(\)|Astro\.props)$/.test(owner.initializer?.getText(tree) ?? ''))
+      (ts.isVariableDeclaration(owner) && (/^(\$props\(\)|Astro\.props)$/.test(owner.initializer?.getText(tree) ?? '') || (whole !== undefined && owner.initializer?.getText(tree) === whole)))
     if (!isProps) return
     for (const element of node.elements) {
       if (element.dotDotDotToken) continue
@@ -154,7 +162,8 @@ function typed(source: Source, contract: Contract, built: TS.Program): AdapterAp
   const own = sorted([...symbols.filter(local).map((symbol) => symbol.name), ...taken])
   if (!type) notes.push(`no ${wanted} type found`)
   else if (heritage && !open && symbols.every(local)) notes.push('the inherited attributes did not resolve')
-  const unverified = notes.length > 0
+  const dom = adapter === 'astro' ? astroDom(source, built) : undefined
+  const unverified = notes.length > 0 || Boolean(dom?.open.events.length)
   if (open) notes.push('the props type takes any other attribute')
 
   const isEvent = (name: string) => (adapter === 'react' ? /^on[A-Z]/ : /^on[a-z]/).test(name)
@@ -165,10 +174,11 @@ function typed(source: Source, contract: Contract, built: TS.Program): AdapterAp
   let events: string[]
   let slots: string[]
   if (adapter === 'astro') {
-    events = domEvents(text)
+    events = sorted(dom!.events.keys())
+    notes.push(...unfollowed(dom!))
     slots = sorted([...matches(text, /<slot\s+name="([^"]+)"/g), ...(/<slot\s*\/?>|slots\.(render|has)\('default'/.test(text) ? ['default'] : [])])
   } else {
-    events = sorted([...own.filter(isEvent), ...contract.api.events.flatMap((event) => handler(event) ?? [])])
+    events = sorted(own.filter(isEvent))
     const declared = symbols.filter(local).filter((symbol) =>
       symbol.declarations!.some((node) => ts.isPropertySignature(node) && node.type && slotTypes.test(node.type.getText())),
     )
@@ -177,8 +187,14 @@ function typed(source: Source, contract: Contract, built: TS.Program): AdapterAp
     slots = sorted([...declared.map((symbol) => symbol.name), ...(children ? ['children'] : [])])
   }
 
+  // A handler of the framework with the name of a contract event says nothing about the component: `onSelect` of React is about text.
+  const native = adapter === 'astro' ? [] : contract.api.events.flatMap((event) => (events.includes(handler(event) ?? '') ? [] : (handler(event) ?? [])))
   const known = new Set([...slots, ...(adapter === 'astro' ? [] : own)].map(plain))
   const props = Object.keys(contract.api.props)
+  const absent =
+    adapter === 'astro'
+      ? unraised(source.name, contract, events, dom!)
+      : { missing: contract.api.events.filter((event) => !handler(event)), unknown: contract.api.events.filter((event) => handler(event) && !events.includes(handler(event)!)) }
   return {
     available: true,
     sources: [file],
@@ -190,12 +206,66 @@ function typed(source: Source, contract: Contract, built: TS.Program): AdapterAp
     bindable: sorted(bindable),
     missing: {
       props: unverified || open ? [] : props.filter((name) => !all.has(name)),
-      events: adapter === 'astro' ? [] : contract.api.events.filter((event) => !handler(event)),
+      events: absent.missing,
       slots: contract.api.slots.filter((slot) => !known.has(plain(slot === 'default' && adapter !== 'astro' ? 'children' : slot))),
     },
+    ...(absent.unknown.length && { unknown: { events: absent.unknown } }),
+    ...(native.length && { native_handlers: sorted(native) }),
     unverified,
     notes,
   }
+}
+
+const unfollowed = ({ open }: DomFacts) => sorted(open.events).map((call) => `an event name was not followed: ${call}`)
+/** Events that a browser raises by itself. */
+const BROWSER = new Set(['blur', 'cancel', 'change', 'click', 'close', 'error', 'focus', 'input', 'select', 'submit', 'toggle'])
+
+/** The contract events that nothing raises: missing, or unknown where the browser has an event of that name or a name was not followed. */
+function unraised(component: string, contract: Contract, events: string[], { open }: DomFacts) {
+  const bare = (name: string) => plain(name.replace(/^ispa[:-]/, '').replace(new RegExp(`^${component}-`), ''))
+  const own = new Set(events.map(bare))
+  const left = contract.api.events.filter((event) => !own.has(bare(event)))
+  const maybe = (event: string) => open.events.length > 0 || BROWSER.has(event)
+  return { missing: left.filter((event) => !maybe(event)), unknown: left.filter(maybe) }
+}
+
+let listeners: { built: TS.Program; list: Listener[] } | undefined
+/** What the script of plain HTML does for the class of a component, without a tag. */
+export function listenersOf(component: string, built: TS.Program): Listener[] {
+  if (listeners?.built !== built) listeners = { built, list: documentListeners(loadTs(), built) }
+  return listeners!.list.filter((one) => one.blocks.has(component))
+}
+
+/** The files of an Astro component that write its markup: its own, and those that it shares with others and that are no component. */
+export function astroMarkup(file: string): string {
+  const shared = matches(read(file), /^import \w+(?:, \{[^}]*\})? from '(\.[^']+\.astro)'/gm).map((from) => path.posix.join(path.posix.dirname(file), from)).filter((one) => !/\/(i-[^/]+|script)\.astro$/.test(one))
+  return [file, ...shared].map(read).join('\n')
+}
+
+const facts = new WeakMap<Source, DomFacts>()
+const once = (source: Source, make: () => DomFacts) => {
+  if (!facts.has(source)) facts.set(source, make())
+  return facts.get(source)!
+}
+export const astroDom = (source: Source, built: TS.Program) =>
+  once(source, () => {
+    const markup = astroMarkup(source.file!)
+    const scripted = /^import Script from/m.test(markup)
+    return readDom(loadTs(), built, { files: elementFiles(markup), functions: scripted ? listenersOf(source.name, built).map((one) => one.node) : [] })
+  })
+export const htmlDom = (source: Source, built: TS.Program) =>
+  once(source, () => readDom(loadTs(), built, { files: source.tag ? elementFiles(`<${source.tag}>`) : [], functions: listenersOf(source.name, built).map((one) => one.node) }))
+export const bladeDom = (source: Source, built: TS.Program) =>
+  once(source, () => readDom(loadTs(), built, { files: bladeScripts(source.file!), view: withoutComments(read(source.file!)) }))
+const withoutComments = (view: string) => view.replace(/\{\{--[\s\S]*?--\}\}/g, '')
+
+/** The Alpine data that a view starts, and the files of the plugin that define it. */
+function bladeScripts(file: string): string[] {
+  const index = read('packages/alpine/src/index.ts')
+  return sorted(matches(withoutComments(read(file)), /['"=](ispa[A-Z][a-zA-Z]+)\b/g)).flatMap((data) => {
+    const from = index.match(new RegExp(`import \\{[^}]*\\b${data}\\b[^}]*\\} from '\\./([^']+)'`))?.[1]
+    return from ? [`packages/alpine/src/${from}`] : []
+  })
 }
 
 /** The files of the plain HTML elements named in a text. */
@@ -207,8 +277,6 @@ export function elementFiles(text: string): string[] {
     return from ? [`packages/html/src/${from}`] : []
   })
 }
-const dispatched = (text: string) => matches(text, /(?:new (?:Custom)?Event|\$dispatch)\(\s*'([^']+)'/g)
-const domEvents = (text: string) => sorted(elementFiles(text).flatMap((file) => dispatched(read(file))))
 
 /** What a component declares: the arguments of `defineProps` and `defineEmits`, or `props` and `emits` of `defineComponent`. */
 export function vueDeclarations(tree: TS.SourceFile) {
@@ -260,7 +328,7 @@ function vue(source: Source, contract: Contract): AdapterApi {
   // A slot drawn by a render function is read from what `useSlots()` returned.
   const holder = code.match(/const (\w+) = useSlots\(\)/)?.[1] ?? (/\bsetup\([^)]*\{[^}]*\bslots\b/.test(code) ? 'slots' : undefined)
   const called = holder ? matches(code.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ''), new RegExp(`(?<![.\\w])${holder}\\.([a-zA-Z]+)`, 'g')) : []
-  const slots = sorted([...slotTags.map((tag) => tag.match(/(?:^|\s)name="([^"]+)"/)?.[1] ?? 'default'), ...called])
+  const slots = sorted([...slotTags.filter((tag) => !/(^|\s):name=/.test(tag)).map((tag) => tag.match(/(?:^|\s)name="([^"]+)"/)?.[1] ?? 'default'), ...called])
   const props = sorted(found.defineProps ?? [])
   const events = sorted(found.defineEmits ?? [])
   const lacking = (wanted: string[], have: string[]) => wanted.filter((name) => !have.includes(name))
@@ -307,7 +375,7 @@ export function bladeProps(view: string): Map<string, string | undefined> | null
   return out
 }
 
-function blade(source: Source, contract: Contract): AdapterApi {
+function blade(source: Source, contract: Contract, built: TS.Program): AdapterApi {
   const file = source.file!
   const text = read(file)
   const declared = bladeProps(text)
@@ -324,19 +392,11 @@ function blade(source: Source, contract: Contract): AdapterApi {
   if (unused.length) notes.push(`slots named only in the comment: ${unused.join(', ')}`)
   const slots = sorted([...listed.filter(used), ...tested.filter((name) => !props.includes(name)), ...(!looped && /\$slot\b/.test(code) ? ['default'] : [])])
 
-  // The Alpine data the template starts, and the files of the plugin that define it.
-  const index = read('packages/alpine/src/index.ts')
-  const scripts = sorted(matches(code, /['"=](ispa[A-Z][a-zA-Z]+)\b/g)).flatMap((data) => {
-    const from = index.match(new RegExp(`import \\{[^}]*\\b${data}\\b[^}]*\\} from '\\./([^']+)'`))?.[1]
-    return from ? [`packages/alpine/src/${from}`] : []
-  })
-  const events = sorted(
-    [code, ...scripts.map(read)].flatMap((one) => {
-      // `ispa-${name}` is sent by `request('<name>')`.
-      const built = one.includes('`ispa-${name}`') ? matches(one, /\brequest\('([a-z]+)'/g).map((name) => `ispa-${name}`) : []
-      return [...dispatched(one), ...built]
-    }),
-  )
+  const dom = bladeDom(source, built)
+  const scripts = bladeScripts(file)
+  const events = sorted(dom.events.keys())
+  notes.push(...unfollowed(dom))
+  const absent = unraised(source.name, contract, events, dom)
   const forwarded = matches(code, /\$attributes->(?:get|has)\('([^']+)'/g)
   return {
     available: true,
@@ -349,45 +409,52 @@ function blade(source: Source, contract: Contract): AdapterApi {
     bindable: [],
     missing: {
       props: !declared ? [] : Object.keys(contract.api.props).filter((name) => ![...props, ...forwarded].map(plain).includes(plain(name))),
-      events: [],
+      events: absent.missing,
       slots: contract.api.slots.filter((slot) => !slots.map(plain).includes(plain(slot))),
     },
+    ...(absent.unknown.length && { unknown: { events: absent.unknown } }),
     unverified: notes.length > 0,
     notes,
   }
 }
 
-function html(source: Source): AdapterApi {
+function html(source: Source, contract: Contract, built: TS.Program): AdapterApi {
   const files = source.tag ? elementFiles(`<${source.tag}>`) : []
-  const code = files.map(read).join('\n')
+  const listened = listenersOf(source.name, built)
+  const dom = htmlDom(source, built)
+  const events = sorted(dom.events.keys())
+  const absent = unraised(source.name, contract, events, dom)
   return {
     available: true,
-    sources: [source.file!, ...files],
+    sources: sorted([source.file!, ...files, ...listened.map((one) => one.source)]),
     event_model: 'dom',
-    props: sorted(matches(code, /\b(?:this|self)\.(?:get|has)Attribute\('([^']+)'\)/g)),
-    events: sorted(dispatched(code)),
+    props: sorted(dom.attributes),
+    events,
     slots: [],
     inherited: [],
     bindable: [],
-    missing: { props: [], events: [], slots: [] },
+    missing: { props: [], events: absent.missing, slots: [] },
+    ...(absent.unknown.length && { unknown: { events: absent.unknown } }),
     unverified: true,
     notes: [
       source.tag
         ? `props are the attributes <${source.tag}> reads itself; contract names are not matched against the markup`
         : 'styled markup without an element of its own: no prop API to read, contract names are not matched',
+      ...unfollowed(dom),
     ],
   }
 }
 
 /** What every adapter of every source accepts. */
-export function adapterApis(sources: Source[], contracts: Map<string, Contract>): { api: AdapterApi; signature: Signature | null }[] {
+export function adapterApis(sources: Source[], contracts: Map<string, Contract>): { api: AdapterApi; signature: Signature | null; script?: Omit<Listener, 'node' | 'blocks'>[] }[] {
   const isTyped = (source: Source) => source.file && source.adapter !== 'blade' && source.adapter !== 'html'
   // The scripts of plain HTML and of Alpine too: the events of the DOM adapters are raised there.
-  const built = program([...sources.filter(isTyped).map((source) => source.file!), 'packages/html/src/index.ts', 'packages/alpine/src/index.ts'])
+  const built = program([...sources.filter(isTyped).map((source) => source.file!), ...sorted(sources.flatMap((source) => source.functions?.map((one) => one.file) ?? [])), 'packages/html/src/index.ts', 'packages/alpine/src/index.ts'])
   return sources.map((source) => {
     if (!source.file) return { api: { available: false, reason: source.absent }, signature: null }
     const contract = contracts.get(source.name)!
-    const api = source.adapter === 'vue' ? vue(source, contract) : source.adapter === 'html' ? html(source) : source.adapter === 'blade' ? blade(source, contract) : typed(source, contract, built)
-    return { api, signature: api.available ? signatureOf(source, api, built) : null }
+    const api = source.adapter === 'vue' ? vue(source, contract) : source.adapter === 'html' ? html(source, contract, built) : source.adapter === 'blade' ? blade(source, contract, built) : typed(source, contract, built)
+    const script = source.adapter === 'html' ? listenersOf(source.name, built).map(({ does, source: file }) => ({ does, source: file })) : []
+    return { api, signature: api.available ? signatureOf(source, api, built) : null, ...(script.length && { script }) }
   })
 }

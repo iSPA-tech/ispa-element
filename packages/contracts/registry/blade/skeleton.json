@@ -22,6 +22,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Grey lines that stand in for text while it loads, replaced by the real content when it is ready. How to use it: props lines, avatar, loading, paragraph, title, rows, active; slots default (shown when `loading` is false). Vue twin: i-skeleton.",
   "props":{
    "active":{"default":"true"},
    "avatar":{"default":"false"},

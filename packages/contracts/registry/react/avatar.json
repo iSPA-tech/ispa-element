@@ -31,7 +31,14 @@
    "style":{"type":"CSSProperties"}
   },
   "events":{"onError":{"type":"(event: SyntheticEvent<HTMLImageElement>) => void","doc":"The picture failed to load."}},
-  "slots":{"children":{"type":"ReactNode"}},
+  "slots":{
+   "children":{
+    "type":"ReactNode",
+    "fallback":[
+     "(<svg className={parts.icon} viewBox=\"0 0 20 20\" fill=\"currentColor\" aria-hidden=\"true\"> <path d=\"M10 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm-7 7c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5v.5H3V17z\"/> </svg>)"
+    ]
+   }
+  },
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

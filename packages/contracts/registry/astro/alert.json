@@ -13,11 +13,12 @@
   "sources":["packages/astro/src/components/i-alert.astro"],
   "event_model":"dom",
   "props":["accent","class","dismissible","showIcon","title","variant"],
-  "events":[],
+  "events":["ispa:dismiss"],
   "slots":["action","default","title"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":["modelValue","message","description"],"events":[],"slots":[]},
+  "missing":{"props":["modelValue","message","description"],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["close"]},
   "unverified":false,
   "notes":[]
  },
@@ -30,6 +31,7 @@
    "title":{"type":"string","doc":"A heading. It makes the box and the icon larger. The slot `title` takes markup."},
    "variant":{"type":"string","doc":"`default`, `info`, `success`, `warning`, `danger` (`error` is the same), or `none` for a class of your own."}
   },
+  "events":{"ispa:dismiss":{"calls":["new CustomEvent('ispa:dismiss', { bubbles: true, cancelable: true })"]}},
   "slots":{"action":{},"default":{},"title":{}},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]

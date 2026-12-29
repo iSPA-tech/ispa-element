@@ -13,19 +13,26 @@
   "sources":["packages/astro/src/components/i-form.astro"],
   "event_model":"dom",
   "props":[],
-  "events":[],
+  "events":["ispa:reveal"],
   "slots":["default"],
   "inherited":["name"],
   "bindable":[],
   "missing":{
    "props":["model","rules","layout","labelCol","wrapperCol","labelAlign","colon","labelSpacing","disabled","validateTrigger","errorSummary"],
-   "events":[],
+   "events":["finish","finishFailed"],
    "slots":[]
   },
+  "unknown":{"events":["submit"]},
   "unverified":false,
   "notes":[]
  },
- "signatures":{"doc":"Every attribute goes to the form.","slots":{"default":{}},"exposed":{"refresh":"() => void"},"not_read":[]},
+ "signatures":{
+  "doc":"Every attribute goes to the form.",
+  "events":{"ispa:reveal":{"calls":["new CustomEvent(REVEAL_EVENT, { bubbles: true })"]}},
+  "slots":{"default":{}},
+  "exposed":{"refresh":"() => void"},
+  "not_read":[]
+ },
  "aliases":[],
  "unsupported_values":{},
  "example":{

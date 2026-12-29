@@ -17,11 +17,12 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: A grid of image thumbnails that open the full image in a dialog with previous and next, a counter, a caption, swipe and zoom. How to use it: props items (a list of ['src' => ..., 'thumb' => ..., 'alt' => ..., 'caption' => ..., 'width' => ..., 'height' => ...]), columns, ratio, modelValue (kept for the Vue twin; the Blade lightbox starts closed). Each thumbnail is a real link to the full file, so it works without JavaScript; the script `ispaLightbox` opens the dialog. Footprint: fluid, rows of the chosen ratio; the dialog never changes the page height. Vue twin: i-lightbox.",
   "props":{"columns":{"default":"3"},"items":{"default":"[]"},"modelValue":{"default":"null"},"ratio":{"default":"'4/3'"}},
   "events":{
    "ispa-close":{"calls":["new CustomEvent('ispa-close', { bubbles: true })"]},

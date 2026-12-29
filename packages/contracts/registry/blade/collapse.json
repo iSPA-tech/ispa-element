@@ -17,11 +17,12 @@
   "slots":["default"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Stack of panels whose headers open and close their content. How to use it: props modelValue, accordion, bordered, ghost, size; slots default (`<x-ispa::collapse-panel>`s). `model-value` is the key of the open panel, or a list of keys; with `accordion` at most one panel is open. Each panel is a native `<details>`, so it opens and closes with no JavaScript; accordion mode adds a shared `name` (the browser closes the others) and Alpine (`ispaCollapse`), which does the same where the browser does not and dispatches `change` with the open key (the list of keys without `accordion`). Footprint: fluid, height header padding 12px 16px (8px 12px xs, 16px 24px lg); content padding 16px (12px xs, 24px lg); 8px radius; arrow 12px, turns 90 degrees. Vue twin: i-collapse.",
   "props":{"accordion":{"default":"false"},"bordered":{"default":"true"},"ghost":{"default":"false"},"modelValue":{"default":"null"},"size":{"default":"'base'"}},
   "events":{"change":{"calls":["this.$dispatch('change', options.accordion ? (open[0] ?? null) : open)"]}},
   "slots":{"default":{}},

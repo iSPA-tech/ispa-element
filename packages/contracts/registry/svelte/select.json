@@ -13,7 +13,7 @@
   "sources":["packages/svelte/src/components/i-select.svelte"],
   "event_model":"callback",
   "props":["allowClear","children","class","drawn","emptyText","multiple","options","placeholder","showSearch","size","status","style","value"],
-  "events":["onblur","onchange","onfocus","onselect"],
+  "events":[],
   "slots":["children"],
   "inherited":["disabled"],
   "bindable":["value"],
@@ -22,6 +22,8 @@
    "events":["update:modelValue","search","deselect","clear","dropdownVisibleChange"],
    "slots":["option","tagRender","notFoundContent"]
   },
+  "unknown":{"events":["change","select","focus","blur"]},
+  "native_handlers":["onblur","onchange","onfocus","onselect"],
   "unverified":false,
   "notes":[]
  },
@@ -40,12 +42,6 @@
    "status":{"type":"string","doc":"`error` or `warning`."},
    "style":{"type":"string | undefined | null"},
    "value":{"type":"Value | Array<string | number>","doc":"The value of an option, or a list of them with `multiple`."}
-  },
-  "events":{
-   "onblur":{"type":"FocusEventHandler<HTMLSelectElement>"},
-   "onchange":{"type":"ChangeEventHandler<HTMLSelectElement> | undefined | null"},
-   "onfocus":{"type":"FocusEventHandler<HTMLSelectElement>"},
-   "onselect":{"type":"EventHandler<Event, HTMLSelectElement>"}
   },
   "slots":{"children":{"type":"import('svelte').Snippet"}},
   "models":[{"prop":"value","bind":"bind:value"}],

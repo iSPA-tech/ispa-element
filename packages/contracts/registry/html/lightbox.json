@@ -14,17 +14,21 @@
   "sources":["packages/html/demo/lightbox.html","packages/html/src/lightbox.ts"],
   "event_model":"dom",
   "props":[],
-  "events":["ispa:close","ispa:open"],
+  "events":["cancel","ispa:close","ispa:open"],
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
   "unverified":true,
   "notes":["props are the attributes <ispa-lightbox> reads itself; contract names are not matched against the markup"]
  },
  "signatures":{
   "doc":"`<ispa-lightbox class=\"ispa-lightbox\">` around thumbnails that link to the large picture: `<a class=\"ispa-lightbox__thumbnail\" href=\"large.jpg\" data-caption=\"…\"><img alt=\"…\"></a>`. A press opens the picture over the page, with the arrow keys, a swipe and a zoom. Without the script the links open the pictures. It sends `ispa:open` and `ispa:close`.",
-  "events":{"ispa:close":{"calls":["new CustomEvent('ispa:close', { bubbles: true })"]},"ispa:open":{"calls":["new CustomEvent('ispa:open', { bubbles: true })"]}},
+  "events":{
+   "cancel":{"calls":["new Event('cancel', { cancelable: true })"]},
+   "ispa:close":{"calls":["new CustomEvent('ispa:close', { bubbles: true })"]},
+   "ispa:open":{"calls":["new CustomEvent('ispa:open', { bubbles: true })"]}
+  },
   "exposed":{"refresh":"() => void"},
   "not_read":[]
  },

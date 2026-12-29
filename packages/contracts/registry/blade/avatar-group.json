@@ -22,6 +22,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: A row of overlapping avatars for the people on a task, a team or a thread, with one \"+N\" chip for the rest. How to use it: props items, max, size, label; slots default (`<x-ispa::avatar>` elements, drawn as they are, with no limit and no chip). Each item is `['name' => ..., 'src' => ...]`. Footprint: fluid, the height of the chosen avatar size. Vue twin: i-avatar-group.",
   "props":{"items":{"default":"[]"},"label":{"default":"''"},"max":{"default":"4"},"size":{"default":"'default'"}},
   "slots":{"default":{}},
   "uses":{"components":["avatar"]},

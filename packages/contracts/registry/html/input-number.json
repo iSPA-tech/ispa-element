@@ -5,24 +5,32 @@
  "group":"Data entry",
  "status":"unverified",
  "package":"@ispa-tech/element-html",
- "import":null,
+ "import":"import '@ispa-tech/element-html'",
  "use":"class=\"ispa-input-number\"",
  "styles":"@ispa-tech/element-css/input-number.css",
+ "script":[
+  {"does":"The buttons in a field do not take the focus from it.","source":"packages/html/src/clicks.ts"},
+  {
+   "does":"The buttons of a number field, on its native `<input type=\"number\">`: the step and the limits are the input's own.",
+   "source":"packages/html/src/clicks.ts"
+  }
+ ],
  "source":{"tag":null,"class":"ispa-input-number","file":"packages/html/demo/input-number.html"},
  "api":{
   "available":true,
-  "sources":["packages/html/demo/input-number.html"],
+  "sources":["packages/html/demo/input-number.html","packages/html/src/clicks.ts"],
   "event_model":"dom",
   "props":[],
-  "events":[],
+  "events":["change","input"],
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue","pressEnter","step"],"slots":[]},
+  "unknown":{"events":["focus","blur"]},
   "unverified":true,
   "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
  },
- "signatures":{"not_read":[]},
+ "signatures":{"events":{"change":{"calls":["new Event('change', { bubbles: true })"]},"input":{"calls":["new Event('input', { bubbles: true })"]}},"not_read":[]},
  "aliases":[],
  "unsupported_values":{},
  "example":null,

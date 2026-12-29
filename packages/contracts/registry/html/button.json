@@ -5,20 +5,27 @@
  "group":"General",
  "status":"unverified",
  "package":"@ispa-tech/element-html",
- "import":null,
+ "import":"import '@ispa-tech/element-html'",
  "use":"class=\"ispa-button\"",
  "styles":"@ispa-tech/element-css/button.css",
+ "script":[
+  {
+   "does":"A button that is busy or `aria-disabled` keeps the focus, and does nothing. In the capture phase, before any listener of the page.",
+   "source":"packages/html/src/clicks.ts"
+  }
+ ],
  "source":{"tag":null,"class":"ispa-button","file":"packages/html/demo/button.html"},
  "api":{
   "available":true,
-  "sources":["packages/html/demo/button.html"],
+  "sources":["packages/html/demo/button.html","packages/html/src/clicks.ts"],
   "event_model":"dom",
   "props":[],
   "events":[],
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:done"],"slots":[]},
+  "unknown":{"events":["click"]},
   "unverified":true,
   "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
  },

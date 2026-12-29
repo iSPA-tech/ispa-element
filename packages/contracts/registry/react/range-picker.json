@@ -57,7 +57,7 @@
    "status":{"type":"string","doc":"`error` or `warning`."},
    "style":{"type":"CSSProperties"},
    "value":{"type":"[ Date | null, Date | null ] | null"},
-   "weekStart":{"type":"number","doc":"0 Sunday to 6 Saturday; the default comes from the locale."}
+   "weekStart":{"type":"number","fallback":["weekStartOf(locale)"],"doc":"0 Sunday to 6 Saturday; the default comes from the locale."}
   },
   "events":{
    "onBlur":{"type":"(event: FocusEvent<HTMLInputElement>) => void"},

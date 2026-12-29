@@ -22,6 +22,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Small label for a category or a state, in a preset or a custom colour, with an optional close button. How to use it: props color, closable, bordered; slots default, icon. The close button fires a cancelable `close` event on the tag (`x-on:close=\"...\"`); the tag hides itself unless a listener calls `$event.preventDefault()`. Footprint: fixed, height 22px. Vue twin: i-tag.",
   "props":{"bordered":{"default":"true"},"closable":{"default":"false"},"color":{"default":"'default'"}},
   "events":{"close":{"calls":["new CustomEvent('close', { bubbles: true, cancelable: true, detail: $event })"]}},
   "slots":{"default":{},"icon":{}},

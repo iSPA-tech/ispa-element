@@ -21,8 +21,34 @@
   "unverified":false,
   "notes":[]
  },
- "signatures":{"uses":{"components":["button"]},"not_read":[]},
- "exports":[{"name":"IConfirm","kind":"component"}],
+ "signatures":{
+  "functions":{
+   "confirm":{
+    "type":"(config: ConfirmConfig) => ConfirmHandle",
+    "doc":"Ask for a confirmation from anywhere. Same options as the 0.x `Modal.confirm`: `{ title, content, okText, cancelText, okType, okButtonProps, onOk, onCancel }`. Returns `{ destroy, update }`. Needs one `<i-confirm />` in the application; a dialog raised before it is mounted opens when it appears."
+   },
+   "confirmStore":{"type":"() => ConfirmStore","doc":"The page's confirm dialogs. `i-confirm` subscribes to it; `confirm` adds to it."},
+   "Modal":{
+    "type":"{ confirm: (config: ConfirmConfig) => ConfirmHandle; info: (config: ConfirmConfig) => ConfirmHandle; success: (config: ConfirmConfig) => ConfirmHandle; warning: (config: ConfirmConfig) => ConfirmHandle; error: (config: ConfirmConfig) => ConfirmHandle; }",
+    "doc":"`Modal.confirm(...)` and the one-button `Modal.info|success|warning|error(...)` call sites of 0.x keep working with only the import changed."
+   }
+  },
+  "types":{
+   "ConfirmConfig":"{ title?: Content; content?: Content; okText?: string; cancelText?: string; /** `primary` (default) or `danger`. */ okType?: string; okButtonProps?: { danger?: boolean; disabled?: boolean; }; /** Called on OK. A returned promise keeps the OK button loading; a rejection keeps the dialog open. */ onOk?: () => unknown; /** Called on Cancel and on Escape. */ onCancel?: () => void; /** False leaves the Cancel button out: a message to acknowledge. `Modal.info|success|warning|error` set it. */ okCancel?: boolean; /** The icon: `confirm` (default), `info`, `success`, `warning` or `error`. */ type?: string; /** A text the person must type before OK is enabled (after trimming both ends), for an action that cannot be undone. */ confirmText?: string; }",
+   "ConfirmEntry":"{ id: number; config: ConfirmConfig; }",
+   "ConfirmHandle":"{ /** Close the dialog without calling `onOk` or `onCancel`. */ destroy: () => void; /** Change the options of the open dialog. */ update: (config: Partial<ConfirmConfig>) => void; }",
+   "ConfirmStore":"{ /** Open dialogs, oldest first. The host shows the last one. */ list: ConfirmEntry[]; remove: (id: number) => void; /** `fn` is called at once with the current list, then on every change. Returns the unsubscribe function. */ subscribe: (fn: (list: ConfirmEntry[]) => void) => () => void; }",
+   "Content":"string | VNode"
+  },
+  "uses":{"components":["button"]},
+  "not_read":[]
+ },
+ "exports":[
+  {"name":"confirm","kind":"function"},
+  {"name":"confirmStore","kind":"function"},
+  {"name":"IConfirm","kind":"component"},
+  {"name":"Modal","kind":"object","members":["confirm","info","success","warning","error"]}
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":null,

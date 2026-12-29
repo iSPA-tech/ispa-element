@@ -22,6 +22,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: A button that opens a small menu of links to add one event to Google Calendar, Outlook.com or any calendar app through an .ics file, with no request to a third party until the visitor chooses. How to use it: props title, start, end, location, description, url, repeat, until, label, filename, variant, size; slots none; events none. `start` is an ISO string: with an offset or `Z` a fixed moment, with no offset floating local time, a date alone all-day. The links and the file are built on the server (`IspaTech\\Element\\Blade\\Calendar`, the same reading as the core module), so every `href` works with no script (with scripts off the same links show in a plain list, because the menu panel needs Alpine to open; `ispaDropdown` and `ispaMenu`). Nothing is rendered without a title or with a start that is not a date. Deviation from the Vue twin: the root is the dropdown element (attributes land on it), and the menu closes through the dropdown's own click handler. Footprint: fluid, height the height of the chosen button size; the menu floats below it and adds nothing to the page height. Needs: button, dropdown. Vue twin: i-add-to-calendar.",
   "props":{
    "description":{"default":"''"},
    "end":{"default":"''"},

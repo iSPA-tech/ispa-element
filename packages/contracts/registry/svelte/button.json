@@ -13,11 +13,13 @@
   "sources":["packages/svelte/src/components/i-button.svelte"],
   "event_model":"callback",
   "props":["block","children","class","danger","disabled","href","icon","loading","shape","size","type","variant"],
-  "events":["onclick"],
+  "events":[],
   "slots":["children","icon"],
   "inherited":["title"],
   "bindable":[],
   "missing":{"props":["as","to","nativeType","ariaLabel","ghost","glow","done","doneFor"],"events":["update:done"],"slots":["left","right"]},
+  "unknown":{"events":["click"]},
+  "native_handlers":["onclick"],
   "unverified":false,
   "notes":[]
  },
@@ -34,7 +36,6 @@
    "type":{"type":"'submit' | 'reset' | 'button' | undefined | null","default":"'button'"},
    "variant":{"type":"string","default":"'default'","doc":"`default`, `primary`, `ghost`, `success`, `warning`, `danger`, `info`, `link`, `text` or `dashed`."}
   },
-  "events":{"onclick":{"type":"MouseEventHandler<HTMLButtonElement>"}},
   "slots":{
    "children":{"type":"import('svelte').Snippet"},
    "icon":{"type":"string | Snippet","doc":"The path of an icon of 24 by 24, or a snippet, before the label. The spinner takes its place while loading."}

@@ -21,7 +21,12 @@
   "unverified":false,
   "notes":[]
  },
- "signatures":{"props":{"disabled":{"default":"false"},"label":{"default":"null"},"value":{"default":"null"}},"slots":{"default":{}},"not_read":["exposed","props.type"]},
+ "signatures":{
+  "doc":"What it does: One option of a select. How to use it: props value, label, disabled; slots default (the content of the option). Put it inside `<x-ispa::select>` or `<x-ispa::select-opt-group>`, which draws the list: the option itself draws nothing, so attributes on it have no element to land on. Footprint: fluid. Vue twin: i-select-option.",
+  "props":{"disabled":{"default":"false"},"label":{"default":"null"},"value":{"default":"null"}},
+  "slots":{"default":{}},
+  "not_read":["exposed","props.type"]
+ },
  "aliases":[],
  "unsupported_values":{},
  "example":null,

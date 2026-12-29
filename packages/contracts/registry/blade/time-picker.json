@@ -17,11 +17,13 @@
   "slots":["suffixIcon"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["focus","blur"]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Field that chooses a time of day with hour, minute and second columns, a 12 or 24 hour clock and steps. How to use it: props modelValue, valueFormat, format, use12Hours, hourStep, minuteStep, secondStep, allowClear, placeholder, disabled, size, status; also name, value; slot suffixIcon; events (Alpine, on the root) change, open-change, ok. Footprint: fluid, min-width 144px by default; a width class on the root changes it, height 24px xs, 28px sm, 32px base, 36px md, 40px lg. Needs: Alpine (`ispaTimePicker`) for the panel; the field works without it. Values are strings in `value-format` (default `HH:mm:ss`); `format` is what the field shows. The columns come from `format` (`HH:mm`: hours and minutes only), and `A` or `use-12-hours` gives a 12 hour clock with an AM or PM column. How it posts. Without JavaScript the field is a text input holding the time in `format`, named `name`: the server parses it with that format (it refills from `old()` and shows the error state of its name). With Alpine the visible input loses its `name` and a hidden input takes it, posting the time in `value-format`. `class`, `style` and `x-*` attributes go to the root, every other attribute to the input. The panel has no Vue twin label string for its dialog name: it takes the placeholder text. Vue twin: i-time-picker.",
   "props":{
    "allowClear":{"default":"true"},
    "disabled":{"default":"false"},

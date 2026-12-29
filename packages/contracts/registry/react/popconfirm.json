@@ -29,7 +29,7 @@
    "disabled":{"type":"boolean","default":"false","doc":"A click on the trigger opens nothing."},
    "okDisabled":{"type":"boolean","default":"false"},
    "okText":{"type":"string"},
-   "open":{"type":"boolean","doc":"Open or not. Left out, the popconfirm opens and closes by itself."},
+   "open":{"type":"boolean","fallback":["inner"],"doc":"Open or not. Left out, the popconfirm opens and closes by itself."},
    "placement":{"type":"Placement","default":"'top'"}
   },
   "events":{

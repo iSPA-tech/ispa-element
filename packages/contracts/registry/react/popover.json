@@ -24,7 +24,7 @@
  "signatures":{
   "props":{
    "className":{"type":"string"},
-   "open":{"type":"boolean","doc":"Open or not. Left out, the popover opens and closes by itself."},
+   "open":{"type":"boolean","fallback":["inner"],"doc":"Open or not. Left out, the popover opens and closes by itself."},
    "placement":{"type":"Placement","default":"'top'"},
    "trigger":{"type":"PopoverTrigger | PopoverTrigger[]","default":"'hover'","doc":"What opens it: one name or a list."}
   },

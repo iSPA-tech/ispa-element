@@ -17,7 +17,7 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":["modelValue","autoplay","interval"],"events":[],"slots":["default"]},
+  "missing":{"props":["modelValue","autoplay","interval"],"events":["update:modelValue"],"slots":["default"]},
   "unverified":false,
   "notes":[]
  },

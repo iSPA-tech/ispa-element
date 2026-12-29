@@ -17,11 +17,13 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue","update:pageSize","showSizeChange"],"slots":[]},
+  "unknown":{"events":["change"]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Page numbers with previous and next buttons, an optional page size select and an optional total text. How to use it: props modelValue, pageSize, total, size, showSizeChanger, pageSizeOptions, showLessItems, simple, showTotal, disabled, param, sizeParam. It draws links to the same page with `?page=N` (other query params kept) and works with no JavaScript. The current page is the `model-value`, else the `page` param of the request (`param` renames it); `page-size` is the size the page is cut in, and the size select posts a GET form under `size-param` (default `per_page`), the page and the other params riding along as hidden inputs. `show-total` is a closure `fn ($total, $range) => ...` or a string with `:from`, `:to` and `:total`. `simple` posts the typed page in a GET form. Footprint: fluid, height 32px base, 24px xs (32px on a touch device). Vue twin: i-pagination.",
   "props":{
    "disabled":{"default":"false"},
    "modelValue":{"default":"null"},

@@ -17,11 +17,13 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["change"]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: A set of pills to pick one value or several, such as a category filter, made of native radios or checkboxes so a plain form works without script. How to use it: props modelValue (or its short form value), options, multiple, name, label, hideLabel, size, wrap, autoSubmit; slots none. `options` is a list of ['value' => ..., 'label' => ..., 'count' => ..., 'disabled' => ...]. In `multiple` mode `value` is a list and the inputs post as `name[]`; otherwise radios post one value. A GET form works with script off. Refills from `old()` after a failed request; the hidden `_ispa_fields[]` input that goes with a `name` tells an emptied group from a group of another form (a GET `x-ispa::form` leaves it out). `autoSubmit` submits the closest form on a change (needs Alpine); a page reads a change with `x-on:change` on the group. Footprint: fluid, height one row of 44px chips (36px at sm, with a 44px hit area); more rows when wrap is on. Vue twin: i-chip-group.",
   "props":{
    "autoSubmit":{"default":"false"},
    "hideLabel":{"default":"false"},

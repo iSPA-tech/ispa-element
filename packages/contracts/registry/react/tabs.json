@@ -24,7 +24,7 @@
  "signatures":{
   "doc":"`aria-label` and `aria-labelledby` name the tab bar; every other attribute goes to the root.",
   "props":{
-   "activeKey":{"type":"string"},
+   "activeKey":{"type":"string","fallback":["own"]},
    "aria-label":{"type":"string"},
    "aria-labelledby":{"type":"string"},
    "className":{"type":"string"},

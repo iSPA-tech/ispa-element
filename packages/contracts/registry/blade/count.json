@@ -22,7 +22,9 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Formatted number that counts up when it scrolls into view, by counting or by rolling its digits like an odometer. How to use it: props value, mode, format, placeholder, duration; slots none. The number is formatted on the server for the application language; Alpine (`x-ispa-count`) moves it. To follow an Alpine value, put `x-ispa-count=\"expression\"` on the tag: it replaces the fixed value. Vue twin: i-count.",
   "props":{"duration":{"default":"'base'"},"format":{"default":"[]"},"mode":{"default":"'countup'"},"placeholder":{"default":"'—'"},"value":{"default":"null"}},
+  "functions":{"x-ispa-count":{"type":"Alpine directive"}},
   "not_read":["exposed","props.type"]
  },
  "aliases":[],

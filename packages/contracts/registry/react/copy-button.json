@@ -35,7 +35,7 @@
    "variant":{"type":"string","doc":"`default`, `primary`, `ghost`, `text` or `link`; anything else renders as `default`."}
   },
   "events":{"onCopy":{"type":"(text: string) => void"},"onError":{"type":"() => void"}},
-  "slots":{"children":{"type":"ReactNode"}},
+  "slots":{"children":{"type":"ReactNode","fallback":["labels[state]"]}},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

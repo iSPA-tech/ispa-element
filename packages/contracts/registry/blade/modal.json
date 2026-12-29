@@ -31,15 +31,16 @@
    "width",
    "wrapClassName"
   ],
-  "events":["ispa-after-close","ispa-cancel","ispa-close","ispa-ok"],
+  "events":["ispa-after-close","ispa-cancel","ispa-ok"],
   "slots":["default","footer","title"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":["modelValue","destroyOnClose","bodyStyle"],"events":[],"slots":[]},
+  "missing":{"props":["modelValue","destroyOnClose","bodyStyle"],"events":["update:modelValue"],"slots":[]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Dialog over the page with a title, a body and OK and Cancel buttons, on a native modal dialog element. How to use it: props id, open, title, width, footer, okText, cancelText, okType, okButtonProps, okForm, confirmLoading, maskClosable, centered, fullscreen, closable, keyboard, wrapClassName; slots default, title, footer. Footprint: fixed, min-width 520px by default, at most the viewport width minus 32px, height the content; 100px from the top, or centered. Vue twin: i-modal. A closed modal is a closed <dialog>: nothing shows without JavaScript. `open` renders it open (the page's no-JS state: put a form in the body and give `ok-form` its id so OK submits it). Open it from any element with `$dispatch('ispa-dialog-open', { id: 'the-id' })`, close it with `ispa-dialog-close`. OK, Cancel, the close button, Escape and the dark area raise `ispa-ok` or `ispa-cancel` on the dialog (cancelable: `.prevent` keeps it open); without that they close it. A listener of `ispa-ok` can call `$event.detail.wait(promise)`: OK is busy and the dialog cannot be closed by the person until the promise settles; it closes (or the form of `ok-form` is sent) when the promise fulfils and stays open when it rejects. `confirm-loading` renders that same busy state. `footer` is true (Cancel and OK), a string, or false (none; `null` counts as left out in Blade); the footer slot replaces the buttons. `style` and `class` go to the dialog, not the panel. Not supported: destroyOnClose, bodyStyle (the body is server rendered; use classes).",
   "props":{
    "cancelText":{"default":"''"},
    "centered":{"default":"false"},
@@ -61,11 +62,15 @@
   },
   "events":{
    "ispa-after-close":{"calls":["new CustomEvent('ispa-after-close', { bubbles: true })"]},
+   "ispa-cancel":{
+    "calls":["this.request('cancel', source)","this.request(request, event)","this.request(request, null)"],
+    "via":["new CustomEvent(`ispa-${name}`, { bubbles: true, cancelable: true, detail: { event: source } })"]
+   },
    "ispa-ok":{"calls":["new CustomEvent('ispa-ok', { bubbles: true, cancelable: true, detail })"]}
   },
   "slots":{"default":{},"footer":{},"title":{}},
   "uses":{"components":["button"]},
-  "not_read":["events.ispa-cancel","events.ispa-close","exposed","props.type"]
+  "not_read":["exposed","props.type"]
  },
  "aliases":[],
  "unsupported_values":{},

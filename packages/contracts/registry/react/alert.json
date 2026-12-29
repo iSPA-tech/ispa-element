@@ -26,7 +26,7 @@
    "accent":{"type":"boolean","doc":"Left border in the colour of the variant."},
    "className":{"type":"string"},
    "dismissible":{"type":"boolean","doc":"End with a button that takes the alert away."},
-   "open":{"type":"boolean","doc":"Shown or not. Left out, the alert hides by itself when it is dismissed."},
+   "open":{"type":"boolean","fallback":["!dismissed"],"doc":"Shown or not. Left out, the alert hides by itself when it is dismissed."},
    "showIcon":{"type":"boolean","default":"true","doc":"False leaves the icon out."},
    "variant":{
     "type":"string",

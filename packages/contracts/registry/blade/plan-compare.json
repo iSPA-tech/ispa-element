@@ -17,11 +17,12 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:differencesOnly","update:seats"],"slots":[]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: A table that compares plans feature by feature, with a \"differences only\" switch and an optional seat calculator. How to use it: props plans (['id', 'name', 'price', 'priceLabel', 'period', 'description', 'highlight', 'seatPrice', 'ctaLabel', 'ctaHref']), features (['id', 'label', 'group']), values (values[featureId][planId] is true, false, or a text or number), differencesOnly, seats (null hides the calculator), currency, locale, label. Every row is written by the server; the script hides the equal rows when the switch is on. Footprint: fluid, min width 320px; the table scrolls sideways inside its own region. Vue twin: i-plan-compare.",
   "props":{
    "currency":{"default":"'USD'"},
    "differencesOnly":{"default":"false"},

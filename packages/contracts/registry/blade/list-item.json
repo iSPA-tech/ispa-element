@@ -21,7 +21,11 @@
   "unverified":false,
   "notes":[]
  },
- "signatures":{"slots":{"actions":{},"default":{},"extra":{}},"not_read":["exposed"]},
+ "signatures":{
+  "doc":"What it does: One record of a list, with its content, and an optional block of actions or extra content at the end. How to use it: slots default, actions, extra. Put it inside `<x-ispa::list>`. Footprint: fluid, 12px of space above and below. Vue twin: i-list-item.",
+  "slots":{"actions":{},"default":{},"extra":{}},
+  "not_read":["exposed"]
+ },
  "aliases":[],
  "unsupported_values":{},
  "example":null,

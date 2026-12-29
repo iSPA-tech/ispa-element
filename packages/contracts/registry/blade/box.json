@@ -21,7 +21,11 @@
   "unverified":false,
   "notes":[]
  },
- "signatures":{"slots":{"default":{}},"not_read":["exposed"]},
+ "signatures":{
+  "doc":"What it does: Surface card that groups related content with a border, a soft shadow and even vertical spacing. How to use it: props none; slots default. Vue twin: i-box. `i-box` stays on the root as a hook for callers.",
+  "slots":{"default":{}},
+  "not_read":["exposed"]
+ },
  "aliases":[],
  "unsupported_values":{},
  "example":null,

@@ -17,11 +17,12 @@
   "slots":["default"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: A horizontal strip of slides that snap into place, with arrows, dots and an optional autoplay that can always be paused. How to use it: props label, modelValue (the slide shown first), perView, loop, autoplay, interval, arrows, dots, aspect; slot default holds one <x-ispa::carousel-item> per slide. The script `ispaCarousel` runs the arrows, dots and pause button; without it the strip still scrolls and snaps. Footprint: fluid, the height of the tallest slide or the ratio set by aspect. Vue twin: i-carousel.",
   "props":{
    "arrows":{"default":"true"},
    "aspect":{"default":"''"},

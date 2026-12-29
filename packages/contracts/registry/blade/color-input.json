@@ -17,11 +17,12 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: A colour field with a native colour swatch, a hex text box, optional preset swatches and an optional contrast check against a background. How to use it: props modelValue (or value), presets, contrastWith, name, disabled, size, placeholder, status; slots none. The page listens for `ispa-color-change` (detail.value) on the root. Without JavaScript the hex box alone posts its value under `name`; Alpine (`ispaColorInput`) wires the swatch, the presets, the live contrast line and the error message. Footprint: fluid, height 28px sm, 32px base, 36px md, plus one row of 32px presets when given, plus one text line for the contrast. Vue twin: i-color-input.",
   "props":{
    "contrastWith":{"default":"''"},
    "disabled":{"default":"false"},

@@ -17,11 +17,12 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: A table of contents for a long page, real links to its headings with the one being read marked as you scroll. How to use it: props items (a list of ['id' => ..., 'label' => ..., 'level' => 2 or 3]), title, modelValue (kept for the Vue twin; the script marks the active link itself), layout (list or chips), sticky (chips only). Without JavaScript the list is plain links, always shown. Make it stick with class=\"sticky top-4\". Footprint: fluid, one line for each item. Vue twin: i-toc.",
   "props":{"items":{"default":"[]"},"layout":{"default":"'list'"},"modelValue":{"default":"null"},"sticky":{"default":"false"},"title":{"default":"''"}},
   "events":{"ispa-toc-change":{"calls":["new CustomEvent('ispa-toc-change', { detail: { id }, bubbles: true })"]}},
   "not_read":["exposed","props.type"]

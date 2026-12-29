@@ -18,10 +18,12 @@
   "inherited":[],
   "bindable":[],
   "missing":{"props":[],"events":[],"slots":[]},
+  "unknown":{"events":["change"]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: One choice of a radio group, drawn as a dot with a label. How to use it: props value, disabled, checked, name, modelValue; slots default. A native radio: it posts `value` under `name` when chosen, and refills from `old()`. In a `radio-group` it reads the group's `name`, `disabled` and `modelValue` (the chosen value); give the group a `name` when its radios are in the slot, so the arrow keys move between them. `class` and `style` go to the label; every other attribute goes to the input. Vue twin: i-radio.",
   "props":{"checked":{"default":"false"},"disabled":{"default":"false"},"modelValue":{"default":"null"},"name":{"default":"''"},"value":{"default":"null"}},
   "slots":{"default":{}},
   "not_read":["exposed","props.type"]

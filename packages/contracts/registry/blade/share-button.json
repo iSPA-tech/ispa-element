@@ -22,6 +22,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: A button that opens the share sheet of the device, or a small menu of share links and a copy-link item when the device has none. How to use it: props url, title, targets, native, copy, label; slots none; events none. `url` empty is the current page without its query (`url()->current()`); `targets` are `facebook`, `x`, `linkedin`, `email`. The menu is a `<details>` in the server HTML, so the links work without JavaScript. Footprint: fluid, height one button row; the menu floats below it and adds nothing to the page height. Vue twin: i-share-button.",
   "props":{
    "copy":{"default":"true"},
    "label":{"default":"''"},

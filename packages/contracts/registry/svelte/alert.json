@@ -13,11 +13,13 @@
   "sources":["packages/svelte/src/components/i-alert.svelte"],
   "event_model":"callback",
   "props":["accent","action","children","class","dismissible","open","showIcon","title","variant"],
-  "events":["onclose","ondismiss"],
+  "events":["ondismiss"],
   "slots":["action","children","title"],
   "inherited":[],
   "bindable":["open"],
   "missing":{"props":["modelValue","message","description"],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["close"]},
+  "native_handlers":["onclose"],
   "unverified":false,
   "notes":[]
  },
@@ -30,7 +32,7 @@
    "showIcon":{"type":"boolean","default":"true","doc":"False leaves the icon out."},
    "variant":{"type":"string","doc":"`default`, `info`, `success`, `warning`, `danger` (`error` is the same), or `none` for a class of your own."}
   },
-  "events":{"onclose":{"type":"EventHandler<Event, HTMLDivElement>"},"ondismiss":{"type":"() => void"}},
+  "events":{"ondismiss":{"type":"() => void"}},
   "slots":{
    "action":{"type":"Snippet","doc":"Content at the end, such as a button."},
    "children":{"type":"import('svelte').Snippet"},

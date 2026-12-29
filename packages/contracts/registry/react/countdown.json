@@ -26,7 +26,7 @@
    "className":{"type":"string"},
    "label":{"type":"string","doc":"Accessible name."},
    "locale":{"type":"string","default":"'en-US'","doc":"BCP 47 locale for the date and the words."},
-   "look":{"type":"string","doc":"`default` or `flip`: each unit as a card with two digits."},
+   "look":{"type":"string","fallback":["'default'"],"doc":"`default` or `flip`: each unit as a card with two digits."},
    "showDate":{"type":"boolean","default":"true","doc":"Write the target date under the boxes."},
    "to":{
     "type":"string | number | Date",

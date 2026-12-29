@@ -88,7 +88,7 @@
    "update:expandedRowKeys":{"calls":["(next: Key[])"]}
   },
   "slots":{"emptyText":{}},
-  "exposed":{"selectedRowKeys":"ComputedRef<Key[]>"},
+  "exposed":{"selectedRowKeys":"Key[]"},
   "models":[{"prop":"expandedRowKeys","bind":"v-model:expandedRowKeys","event":"update:expandedRowKeys"}],
   "types":{
    "Expandable":"{ expandedRowKeys?: Key[]; defaultExpandedRowKeys?: Key[]; defaultExpandAllRows?: boolean; rowExpandable?: (record: Row) => boolean; expandedRowRender?: (info: { record: Row; index: number; indent: number; expanded: boolean; }) => VNodeChild; childrenColumnName?: string; }",

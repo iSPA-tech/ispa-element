@@ -29,7 +29,13 @@
   "slots":{
    "children":{"type":"ReactNode"},
    "extra":{"type":"ReactNode","doc":"Actions under the text."},
-   "icon":{"type":"ReactNode","doc":"In place of the status icon."},
+   "icon":{
+    "type":"ReactNode",
+    "fallback":[
+     "(<svg className={parts['icon-svg']} viewBox=\"0 0 20 20\" fill=\"currentColor\" aria-hidden=\"true\"> <path fillRule=\"evenodd\" clipRule=\"evenodd\" d={STATUS_ICONS[(kind === 'error' ? 'danger' : kind) as keyof typeof STATUS_ICONS]}/> </svg>)"
+    ],
+    "doc":"In place of the status icon."
+   },
    "subTitle":{"type":"ReactNode","doc":"One line of explanation."},
    "title":{"type":"ReactNode","doc":"The outcome."}
   },

@@ -31,7 +31,7 @@
    "disabled":{"type":"boolean","default":"false","doc":"Shows the score as an image with a name."},
    "name":{"type":"string","default":"`ispa-rate-${id}`","doc":"A form sends the score under this name. One is made up when the page gives none."},
    "required":{"type":"boolean"},
-   "value":{"type":"number"}
+   "value":{"type":"number","fallback":["0"]}
   },
   "events":{"onchange":{"type":"(value: number) => void"}},
   "models":[{"prop":"value","bind":"bind:value"}],

@@ -17,7 +17,8 @@
   "slots":[],
   "inherited":["disabled","maxlength","placeholder","readonly"],
   "bindable":[],
-  "missing":{"props":["modelValue","defaultValue"],"events":[],"slots":[]},
+  "missing":{"props":["modelValue","defaultValue"],"events":["update:modelValue","pressEnter"],"slots":[]},
+  "unknown":{"events":["change","input","focus","blur"]},
   "unverified":false,
   "notes":[]
  },
@@ -30,7 +31,7 @@
    "showCount":{"type":"boolean"},
    "status":{"type":"string","doc":"`error` or `warning`."},
    "style":{"type":"string | CSSProperties | undefined | null"},
-   "value":{"type":"string | null"}
+   "value":{"type":"string | null","fallback":["''"]}
   },
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]

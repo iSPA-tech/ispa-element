@@ -21,7 +21,11 @@
   "unverified":false,
   "notes":[]
  },
- "signatures":{"props":{"placement":{"default":"'bottom'"}},"not_read":["exposed","props.type"]},
+ "signatures":{
+  "doc":"What it does: A small bar that says when the connection is lost and for a moment when it is back. How to use it: props placement; slots none; events none. Put it once in the layout. Without JavaScript the bar stays hidden. Footprint: fluid, nothing while online; one or two lines of text while shown. Vue twin: i-network-status.",
+  "props":{"placement":{"default":"'bottom'"}},
+  "not_read":["exposed","props.type"]
+ },
  "aliases":[],
  "unsupported_values":{},
  "example":null,

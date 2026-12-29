@@ -22,6 +22,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: The site's header, stuck to the top of the window, that slides away while the visitor scrolls down and comes back as soon as they scroll up. How to use it: props hide, offset, elevate, as; slots default (the site's own header content); events none. Without JavaScript it is a plain sticky header. Footprint: fluid, the height of its content; it keeps its place in the page flow. Vue twin: i-sticky-header.",
   "props":{"as":{"default":"'header'"},"elevate":{"default":"true"},"hide":{"default":"true"},"offset":{"default":"64"}},
   "slots":{"default":{}},
   "not_read":["exposed","props.type"]

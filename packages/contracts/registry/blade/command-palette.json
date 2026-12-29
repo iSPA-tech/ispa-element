@@ -17,11 +17,12 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: A search box in a dialog that finds a page or an action as you type and runs it with the keyboard. How to use it: props items (a list of ['id' => ..., 'label' => ..., 'group' => ..., 'hint' => ..., 'href' => ..., 'keywords' => [...]]), placeholder, hotkey (default mod+k, empty turns it off), label, open (opens it once the page is ready; modelValue is its Vue name). Open it from a button with $dispatch('ispa-command-palette', { open: true }). Listen for `ispa-select` (detail: id, label, href); a result with an href is also followed. Footprint: fixed, up to 36rem wide and 60% of the window high; the list scrolls. The root itself takes no room. Vue twin: i-command-palette.",
   "props":{
    "hotkey":{"default":"'mod+k'"},
    "items":{"default":"[]"},

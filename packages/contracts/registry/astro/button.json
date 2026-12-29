@@ -17,7 +17,8 @@
   "slots":["default","icon"],
   "inherited":["title"],
   "bindable":[],
-  "missing":{"props":["as","to","nativeType","ariaLabel","ghost","glow","done","doneFor"],"events":[],"slots":["left","right"]},
+  "missing":{"props":["as","to","nativeType","ariaLabel","ghost","glow","done","doneFor"],"events":["update:done"],"slots":["left","right"]},
+  "unknown":{"events":["click"]},
   "unverified":false,
   "notes":[]
  },

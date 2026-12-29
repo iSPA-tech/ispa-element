@@ -48,10 +48,10 @@
    "rowSelection":{
     "type":"{ /** Left out, the table keeps the choice. */ selectedRowKeys?: Array<string | number>; onChange?: (keys: Array<string | number>, rows: Row[]) => void; }"
    },
-   "size":{"type":"string","doc":"`large`, `middle` or `small`."}
+   "size":{"type":"string","fallback":["'large'"],"doc":"`large`, `middle` or `small`."}
   },
   "events":{"onChange":{"type":"(pagination: { current: number; pageSize: number; total: number; }, filters: Record<string, never>, sorter: ITableSorter) => void"}},
-  "slots":{"emptyText":{"type":"ReactNode"}},
+  "slots":{"emptyText":{"type":"ReactNode","fallback":["<IEmpty simple/>"]}},
   "types":{
    "IPaginationProps":"Omit<HTMLAttributes<HTMLElement>, 'onChange'> & { /** The page, from 1. Left out, the component keeps it. */ current?: number; defaultCurrent?: number; /** Items on a page. Left out, the component keeps it. */ pageSize?: number; defaultPageSize?: number; total?: number; onChange?: (page: number, pageSize: number) => void; /** The text before the pages, from the total and the first and last item number of the page. */ showTotal?: (total: number, range: [ number, number ]) => ReactNode; /** Left out, the page size list shows when there are more than 50 items. */ showSizeChanger?: boolean; pageSizeOptions?: number[]; /** Previous, a page field and next, nothing else. */ simple?: boolean; /** One page less on each side of the current page, and jumps of three pages. */ showLessItems?: boolean; /** `base` or `xs`. */ size?: 'base' | 'xs'; disabled?: boolean; /** Pages are then links to these addresses. */ getHref?: (page: number) => string; }",
    "ITableColumn<Row>":"{ /** Left out, `dataIndex` names the column. */ key?: string; title?: ReactNode; /** The field of the record, or the path to it. */ dataIndex?: NamePath; render?: (value: unknown, record: Row, index: number) => ReactNode; align?: 'left' | 'center' | 'right'; width?: number | string; /** One line, cut with an ellipsis. */ ellipsis?: boolean; /** A function sorts the rows here; `true` only reports, for a server that sorts. */ sorter?: boolean | ((a: Row, b: Row) => number); }",

@@ -17,11 +17,13 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue","hoverChange"],"slots":[]},
+  "unknown":{"events":["change"]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Row of stars that shows a score, or lets a person give one, in whole or half steps. How to use it: props modelValue, value, name, count, allowHalf, allowClear, disabled; slots none. A radio group drawn as stars, so it works without JavaScript: one native radio for each score from 0 to `count` (every half with `allowHalf`), the chosen one is the score, and it posts under `name` and refills from `old()`. The arrow keys move between the radios as they do for any radio group. The stars fill from CSS alone (the later siblings of the chosen radio), and the pointer adds a preview of the stars under it. With `allowClear` (Alpine, inline) a click on the chosen star chooses 0. `disabled` shows the score only: an image labelled \"3.5 of 5 stars\", with no radios. `class` and `style` go to the root; `aria-label` and `aria-labelledby` name the group. Vue twin: i-rate.",
   "props":{
    "allowClear":{"default":"true"},
    "allowHalf":{"default":"false"},

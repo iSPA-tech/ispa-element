@@ -17,11 +17,13 @@
   "slots":["fallback"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["load"],"slots":[]},
+  "unknown":{"events":["error"]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: A picture that reserves its space before it loads, so the page never jumps, with a placeholder, an error fallback and the right loading priority. How to use it: props src, alt, width, height, ratio, srcset, sizes, priority, placeholder, blur, fit, fallback; slots fallback; events none (the wrapper gets data-state). Footprint: fluid, height set by width and height, or by ratio; the box exists before the file arrives. Vue twin: i-image.",
   "props":{
    "alt":{"default":"''"},
    "blur":{"default":"''"},

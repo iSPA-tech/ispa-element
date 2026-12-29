@@ -22,6 +22,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Row of numbered steps that shows how far a person is in a process, with the finished, current and coming steps told apart. How to use it: props current (zero based), items (`['title' =>, 'subTitle' =>, 'description' =>, 'status' =>]`), size, status (of the current step). Under 28rem the steps stack: the connector runs down from the icon instead of across. Footprint: fluid, 32px icons, 24px small. Vue twin: i-steps.",
   "props":{"current":{"default":"0"},"items":{"default":"[]"},"size":{"default":"'default'"},"status":{"default":"'process'"}},
   "not_read":["exposed","props.type"]
  },

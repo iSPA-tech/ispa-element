@@ -17,7 +17,8 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":["modelValue","autoSubmit"],"events":[],"slots":[]},
+  "missing":{"props":["modelValue","autoSubmit"],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["change"]},
   "unverified":false,
   "notes":[]
  },

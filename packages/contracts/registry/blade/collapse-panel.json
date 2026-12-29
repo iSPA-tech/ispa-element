@@ -22,6 +22,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: One section of a collapse, with a header and content. How to use it: props key, header, forceRender; slots default, header (`<x-slot:header>`), extra (`<x-slot:extra>`). Put it inside `<x-ispa::collapse>`, which draws the section as a `<details>`: the panel itself draws nothing, so attributes on it have no element to land on. `key` is the panel's id, as on `a-collapse-panel`; without one the position is the key. `forceRender` is accepted and does nothing: the content of every panel is always in the page. Footprint: fluid. Vue twin: i-collapse-panel.",
   "props":{"forceRender":{"default":"false"},"header":{"default":"''"},"key":{"default":"null"}},
   "slots":{"default":{},"extra":{},"header":{}},
   "not_read":["exposed","props.type"]

@@ -17,7 +17,8 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":["modelValue","ariaLabel"],"events":[],"slots":[]},
+  "missing":{"props":["modelValue","ariaLabel"],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["change"]},
   "unverified":false,
   "notes":[]
  },

@@ -17,11 +17,12 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Handle on a rail that chooses a number between a minimum and a maximum, by pointer or keyboard. How to use it: props modelValue, value, name, min, max, step, disabled; slots none. A native `input type=\"range\"` (so it posts under `name` and moves with the keys with no JavaScript) drawn as the Vue slider: a rail, a filled part and a round handle. Alpine (`ispaSlider`) fills the rail as the value moves and shows the value bubble above the handle. `class` and `style` go to the root; every other attribute (`aria-label`, `aria-labelledby`, `data-testid`) goes to the input, except `x-model` and `x-on:` listeners: those go to the root, where the events (`change`, `after-change`) are dispatched. The bubble waits for Alpine, because a number that does not follow the handle would be wrong. Vue twin: i-slider.",
   "props":{
    "disabled":{"default":"false"},
    "max":{"default":"100"},

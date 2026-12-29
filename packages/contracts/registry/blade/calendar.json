@@ -13,15 +13,16 @@
   "sources":["packages/blade/resources/views/components/calendar.blade.php","packages/alpine/src/calendar.ts"],
   "event_model":"dom",
   "props":["events","maxEvents","month","monthParam","selectable","selected","today","weekStart"],
-  "events":[],
+  "events":["calendar-month","calendar-select"],
   "slots":["headerExtra"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":["day"]},
+  "missing":{"props":[],"events":["update:month","update:selected","event-click"],"slots":["day"]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: A month view of events with a fixed six-row grid, previous, next and today, and optional date selection from the keyboard. How to use it: props month, events, weekStart, selectable, selected, maxEvents, today, monthParam; slot header-extra; events (DOM) calendar-select and calendar-month. `month` is `YYYY-MM` (empty: the month of `today`). `events` is a list (or a Collection) of arrays, objects or models with `title`, `start` (`YYYY-MM-DD`, optionally `T` or a space and `HH:MM`), and optionally `end` (the last day, inclusive), `href` and `color` (a hex colour for the dot). The whole month is rendered on the server and previous, next and today are plain links that keep the other query parameters and set `?month=YYYY-MM` (the name is `monthParam`), so it works with no script. Below `md` the cells show dots and a list of the days with events sits under the grid. The Alpine data `ispaCalendar` adds the keyboard when `selectable` and raises `calendar-select` (`detail.date`) and `calendar-month` (`detail.month`, cancellable). Deviations from the Vue twin: no `day` slot, no `event-click` (a title is a link or plain text), and no v-model: the page reads `calendar-select` or sets `?month=` itself. Footprint: fluid, height fixed by six week rows: each row is h-12 below md and at least min-h-36 from md up; the list of days below md is extra and sits under the grid. Needs: none. Vue twin: i-calendar.",
   "props":{
    "events":{"default":"[]"},
    "maxEvents":{"default":"3"},
@@ -31,6 +32,13 @@
    "selected":{"default":"''"},
    "today":{"default":"''"},
    "weekStart":{"default":"1"}
+  },
+  "events":{
+   "calendar-month":{
+    "calls":["emit('calendar-month', { month: link.dataset.month!, date: '' }, true)","emit('calendar-month', { month: target, date }, true)"],
+    "via":["new CustomEvent(name, { detail, bubbles: true, cancelable })"]
+   },
+   "calendar-select":{"calls":["emit('calendar-select', { date: button.dataset.date! })"],"via":["new CustomEvent(name, { detail, bubbles: true, cancelable })"]}
   },
   "slots":{"headerExtra":{}},
   "not_read":["exposed","props.type"]

@@ -18,7 +18,7 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue","openChange"],"slots":[]},
   "unverified":true,
   "notes":["props are the attributes <ispa-popover> reads itself; contract names are not matched against the markup"]
  },

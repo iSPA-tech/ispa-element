@@ -39,15 +39,15 @@
  "signatures":{
   "props":{
    "className":{"type":"string"},
-   "current":{"type":"number","doc":"The page, from 1. Left out, the component keeps it."},
+   "current":{"type":"number","fallback":["ownPage"],"doc":"The page, from 1. Left out, the component keeps it."},
    "defaultCurrent":{"type":"number","default":"1"},
    "defaultPageSize":{"type":"number","default":"10"},
    "disabled":{"type":"boolean","default":"false"},
    "getHref":{"type":"(page: number) => string","doc":"Pages are then links to these addresses."},
-   "pageSize":{"type":"number","doc":"Items on a page. Left out, the component keeps it."},
+   "pageSize":{"type":"number","fallback":["ownSize"],"doc":"Items on a page. Left out, the component keeps it."},
    "pageSizeOptions":{"type":"number[]","default":"[10, 20, 50, 100]"},
    "showLessItems":{"type":"boolean","default":"false","doc":"One page less on each side of the current page, and jumps of three pages."},
-   "showSizeChanger":{"type":"boolean","doc":"Left out, the page size list shows when there are more than 50 items."},
+   "showSizeChanger":{"type":"boolean","fallback":["total > 50"],"doc":"Left out, the page size list shows when there are more than 50 items."},
    "simple":{"type":"boolean","doc":"Previous, a page field and next, nothing else."},
    "size":{"type":"'base' | 'xs'","default":"'base'","doc":"`base` or `xs`."},
    "total":{"type":"number","default":"0"}

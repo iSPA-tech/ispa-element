@@ -14,7 +14,7 @@
   "event_model":"emit",
   "props":["code","copy","group","items","language","wrap"],
   "events":[],
-  "slots":["default"],
+  "slots":[],
   "inherited":[],
   "bindable":[],
   "missing":{"props":[],"events":[],"slots":[]},
@@ -30,9 +30,8 @@
    "language":{"type":"string","default":"''","doc":"A short label for the header, such as `bash`."},
    "wrap":{"type":"boolean","default":"false","doc":"Break long lines instead of scrolling them sideways."}
   },
-  "slots":{"default":{}},
   "uses":{"components":["copy-button"],"imports":["@ispa-tech/element-core"]},
-  "not_read":[]
+  "not_read":["slots"]
  },
  "exports":[{"name":"ICodeBlock","kind":"component"}],
  "aliases":[],

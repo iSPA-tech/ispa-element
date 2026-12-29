@@ -21,7 +21,11 @@
   "unverified":false,
   "notes":[]
  },
- "signatures":{"props":{"color":{"default":"'neutral'"},"fade":{"default":"'radial'"},"variant":{"default":"'grid'"}},"not_read":["exposed","props.type"]},
+ "signatures":{
+  "doc":"What it does: A decorative pattern behind a section: a line grid, a dot grid or soft aurora colour, with an optional fade at the edges. How to use it: props variant, fade, color; slots none. Put it first inside a `relative isolate` section. Footprint: fluid, height fills the positioned parent; adds no height of its own. Vue twin: i-backdrop.",
+  "props":{"color":{"default":"'neutral'"},"fade":{"default":"'radial'"},"variant":{"default":"'grid'"}},
+  "not_read":["exposed","props.type"]
+ },
  "aliases":[],
  "unsupported_values":{},
  "example":null,

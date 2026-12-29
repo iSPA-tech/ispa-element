@@ -13,7 +13,7 @@
   "sources":["packages/blade/resources/views/components/save-status.blade.php","packages/alpine/src/save-status.ts"],
   "event_model":"dom",
   "props":["locale","savedAt","state"],
-  "events":["ispa-save-status","ispa-save-status-retry"],
+  "events":["ispa-save-status-retry"],
   "slots":[],
   "inherited":[],
   "bindable":[],
@@ -22,9 +22,10 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: A small line that says whether a form or document is saving, saved or failed, with a retry button after a failure. How to use it: props state, savedAt, locale; slots none; events ispa-save-status-retry (raised on the root by the script). Give it an `id`: a page script drives it with `window.dispatchEvent(new CustomEvent('ispa-save-status', { detail: { id, state, savedAt } }))`. Footprint: fluid, height one line of text; the same in every state, with nothing visible in idle. Vue twin: i-save-status.",
   "props":{"locale":{"default":"''"},"savedAt":{"default":"''"},"state":{"default":"'idle'"}},
   "events":{"ispa-save-status-retry":{"calls":["new CustomEvent('ispa-save-status-retry', { bubbles: true })"]}},
-  "not_read":["events.ispa-save-status","exposed","props.type"]
+  "not_read":["exposed","props.type"]
  },
  "aliases":[],
  "unsupported_values":{},

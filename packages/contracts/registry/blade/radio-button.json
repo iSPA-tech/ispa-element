@@ -18,10 +18,12 @@
   "inherited":[],
   "bindable":[],
   "missing":{"props":[],"events":[],"slots":[]},
+  "unknown":{"events":["change"]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: One choice of a radio group, drawn as a segment of a joined row of buttons. How to use it: props value, disabled, name, modelValue; slots default. A native radio, visually hidden, in a label that looks like a button. In a `radio-group` it reads the group's `name`, `disabled`, `modelValue`, `size` and `buttonStyle`. `class` and `style` go to the label; every other attribute goes to the input. Vue twin: i-radio-button.",
   "props":{
    "buttonStyle":{"default":"'outline'"},
    "disabled":{"default":"false"},

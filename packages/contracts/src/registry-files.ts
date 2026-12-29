@@ -9,7 +9,7 @@ import { loadContract } from './index.ts'
 import { COMPONENT_GROUPS } from './registry-groups.ts'
 import { setupOf } from './registry-setup.ts'
 import { buildRegistry, type RegistryEntry } from './registry.ts'
-import { ROOT } from './workspace.ts'
+import { find, read, ROOT } from './workspace.ts'
 
 const ADAPTERS = ['vue', 'react', 'svelte', 'html', 'astro', 'blade'] as const
 type Adapter = (typeof ADAPTERS)[number]
@@ -31,18 +31,23 @@ function lines(value: unknown, indent = ''): string {
   const [open, close] = Array.isArray(value) ? '[]' : '{}'
   return `${open}\n${inner.map((one) => `${deeper}${one}`).join(',\n')}\n${indent}${close}`
 }
+/** The recipes of the core package: `@ispa-tech/element-css` has one stylesheet for each, by the name of its block. */
+const recipes = new Set(find('packages/core/src/recipes/*.ts').flatMap((file) => [...read(file).matchAll(/\bblock: ['"]ispa-([a-z-]+)['"]/g)].map((one) => one[1]!)))
 const text = (value: unknown) => `${lines(value)}\n`
 
-function how(adapter: Adapter, name: string, place: RegistryEntry['availability'][Adapter], pack: string): { import: string | null; use: string | null; styles?: string | null } {
+function how(adapter: Adapter, name: string, place: RegistryEntry['availability'][Adapter], pack: string, scripted: boolean): { import: string | null; use: string | null; styles?: string | null } {
   if (!place) return { import: null, use: null }
   if ('export' in place) return { import: `import { ${place.export} } from '${pack}'`, use: `<${place.export}>` }
   // Blade: the tag, nothing to import.
   if (adapter !== 'html') return { import: null, use: `<${place.tag}>` }
-  // Plain HTML: the script only where a custom element exists; a class comes from the stylesheet that the css package builds from the
-  // recipe of that name, when there is one.
-  const sheet = existsSync(path.join(ROOT, 'packages/core/src/recipes', `${name}.ts`)) ? `@ispa-tech/element-css/${name}.css` : null
-  return { import: place.tag ? `import '${pack}'` : null, use: place.tag ? `<${place.tag}>` : `class="${(place as { class: string | null }).class}"`, styles: sheet }
+  // Plain HTML: the script where a custom element exists or a listener of the document knows the class. The class comes from the
+  // stylesheet that the css package builds from the recipe of that name, when there is one.
+  const { tag, class: own } = place as { tag: string | null; class: string | null }
+  const use = !tag ? `class="${own}"` : own && tag !== own && !scriptedWrapper(name, tag) ? `<${tag} class="${own}">` : `<${tag}>`
+  return { import: tag || scripted ? `import '${pack}'` : null, use, styles: recipes.has(name) ? `@ispa-tech/element-css/${name}.css` : null }
 }
+/** Whether the tag stands around the element with the class, as `<ispa-dialog>` does, and does not have the class itself. */
+const scriptedWrapper = (name: string, tag: string) => !find('packages/html/demo/*.html').some((file) => new RegExp(`<${tag}\\b[^>]*class="(?:[^"]*\\s)?ispa-${name}(?=[\\s"])`).test(read(file)))
 
 /** Every file of the registry, by its path in the folder, as the exact text to store. */
 export function registryFiles(registry: { components: RegistryEntry[] } = buildRegistry()): RegistryFiles {
@@ -68,7 +73,8 @@ export function registryFiles(registry: { components: RegistryEntry[] } = buildR
         group: groupOf(component.name),
         status: status(component, adapter),
         package: packs[adapter],
-        ...how(adapter, component.name, place, packs[adapter]),
+        ...how(adapter, component.name, place, packs[adapter], component.html_script.length > 0),
+        ...(adapter === 'html' && component.html_script.length && { script: component.html_script }),
         ...(api.available ? { source: place, api, signatures: component.signatures[adapter] } : { reason: api.reason }),
         ...(adapter === 'vue' && { exports: component.exports.vue }),
         ...valueFacts(component.name, adapter, api.available ? place!.file : undefined, component.props),

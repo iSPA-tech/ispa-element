@@ -32,11 +32,13 @@
    "value",
    "weekStart"
   ],
-  "events":["onblur","onchange","onfocus"],
+  "events":["onchange"],
   "slots":[],
   "inherited":[],
   "bindable":["value"],
   "missing":{"props":["modelValue","valueFormat"],"events":["update:modelValue","openChange","ok"],"slots":["suffixIcon"]},
+  "unknown":{"events":["focus","blur"]},
+  "native_handlers":["onblur","onfocus"],
   "unverified":false,
   "notes":[]
  },
@@ -62,11 +64,7 @@
    "value":{"type":"Date | null"},
    "weekStart":{"type":"number","doc":"0 Sunday to 6 Saturday; the default comes from the locale."}
   },
-  "events":{
-   "onblur":{"type":"FocusEventHandler<HTMLInputElement>"},
-   "onchange":{"type":"(value: Date | null) => void"},
-   "onfocus":{"type":"FocusEventHandler<HTMLInputElement>"}
-  },
+  "events":{"onchange":{"type":"(value: Date | null) => void"}},
   "models":[{"prop":"value","bind":"bind:value"}],
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]

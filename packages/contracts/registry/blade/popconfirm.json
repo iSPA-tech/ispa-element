@@ -13,15 +13,16 @@
   "sources":["packages/blade/resources/views/components/popconfirm.blade.php","packages/alpine/src/popconfirm.ts"],
   "event_model":"dom",
   "props":["cancelText","description","disabled","okButtonProps","okText","okType","open","placement","title"],
-  "events":["cancel"],
+  "events":["cancel","confirm","open-change"],
   "slots":["default"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":["title","description"]},
+  "missing":{"props":[],"events":["update:open"],"slots":["title","description"]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Small confirmation that opens beside the element that was clicked, with OK and Cancel. How to use it: props title, description, okText, cancelText, okType, okButtonProps, disabled, placement, open; slots default (the trigger), title, description. Alpine (`ispaPopconfirm`) opens it on a click on the trigger with the focus on OK (on Cancel when it is destructive); Tab stays between Cancel and OK; Escape, a press outside and Cancel close it with the focus back on the trigger. Events on the tag: `confirm` (detail.wait(promise) keeps OK busy until the promise settles; cancel the event to stop the form submit below) and `cancel` (Cancel only; Escape and a press outside answer nothing). They do not bubble. Inside a form: wrap the submit button (`<x-ispa::button native-type=\"submit\">`). Its click opens the question instead of sending the form, and OK then submits the form with `requestSubmit(trigger)`, so the button's name and value travel with it. Cancel and Escape send nothing. Without Alpine the button submits at once (the panel stays hidden). Where the panel lives: in the component, never in the body, so it also works inside a modal `<dialog>` (see dropdown). Strings: ispa-element::element.popconfirm.ok and .cancel. Deviation from the Vue twin: the root is an `inline-flex` element around the trigger and the panel (attributes land on it); `okButtonProps` takes `danger` and `disabled` only, as in Vue. Footprint: fixed, min-width the content, at most 320px. Vue twin: i-popconfirm.",
   "props":{
    "cancelText":{"default":"''"},
    "description":{"default":"''"},
@@ -33,7 +34,11 @@
    "placement":{"default":"'top'"},
    "title":{"default":"''"}
   },
-  "events":{"cancel":{"calls":["new CustomEvent('cancel')"]}},
+  "events":{
+   "cancel":{"calls":["new CustomEvent('cancel')"]},
+   "confirm":{"calls":["new CustomEvent<ConfirmDetail>('confirm', { cancelable: true, detail: { wait: (work) => void pending.push(work), submitter: target } })"]},
+   "open-change":{"calls":["new CustomEvent('open-change', { bubbles: true, detail: now })"]}
+  },
   "slots":{"default":{}},
   "models":[{"bind":"x-model"}],
   "uses":{"components":["button"]},

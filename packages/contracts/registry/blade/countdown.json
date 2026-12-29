@@ -22,6 +22,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: The time left until a date, in days, hours, minutes and seconds, ticking every second, with the date written below for visitors without JavaScript. How to use it: props to, units, label, showDate, locale, look; slots none; events ispa-countdown-finish (raised on the root by the script). `to` is an ISO 8601 date with an offset, epoch ms or a DateTimeInterface; anything else throws. The server writes `--` in every box and never the time left, so a cached page stays correct. Footprint: fluid, height the number boxes plus their unit words, and one line for the date; the same in the ended state. Vue twin: i-countdown.",
   "props":{
    "label":{"default":"''"},
    "locale":{"default":"''"},

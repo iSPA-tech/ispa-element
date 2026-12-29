@@ -1218,7 +1218,7 @@
     "svelte":{"status":"missing","detail":"svelte/toast.json"},
     "html":{"status":"missing","detail":"html/toast.json"},
     "astro":{"status":"missing","detail":"astro/toast.json"},
-    "blade":{"status":"available","detail":"blade/toast.json"}
+    "blade":{"status":"unverified","detail":"blade/toast.json"}
    }
   },
   {

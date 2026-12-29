@@ -22,6 +22,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: A headline or sentence whose words enter with a mask, a stagger, a sweeping highlight or a rotating keyword, while the full text stays in the page for readers, search engines and visitors without JavaScript. How to use it: props text, effect, as, words, autoplay, interval, mark, color, size, speed; slots none; events none. Put it inside the heading: <h1><x-ispa::text-effect text=\"...\" /></h1>. The root carries x-ispa-reveal; the effects are expressive: utilities. Footprint: fluid, height the height of the text; the effect never changes it. Vue twin: i-text-effect.",
   "props":{
    "as":{"default":"'span'"},
    "autoplay":{"default":"false"},

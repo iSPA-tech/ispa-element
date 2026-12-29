@@ -13,11 +13,12 @@
   "sources":["packages/astro/src/components/i-input-number.astro"],
   "event_model":"dom",
   "props":["addonAfter","addonBefore","class","controls","look","size","status","style","value"],
-  "events":[],
+  "events":["change","input"],
   "slots":["addon-after","addon-before"],
   "inherited":["disabled","max","min","placeholder","readonly","step"],
   "bindable":[],
-  "missing":{"props":["modelValue","precision","formatter","parser","keyboard"],"events":[],"slots":[]},
+  "missing":{"props":["modelValue","precision","formatter","parser","keyboard"],"events":["update:modelValue","pressEnter","step"],"slots":[]},
+  "unknown":{"events":["focus","blur"]},
   "unverified":false,
   "notes":[]
  },
@@ -34,6 +35,7 @@
    "style":{"type":"string | CSSProperties | undefined | null"},
    "value":{"type":"number | null"}
   },
+  "events":{"change":{"calls":["new Event('change', { bubbles: true })"]},"input":{"calls":["new Event('input', { bubbles: true })"]}},
   "slots":{"addon-after":{},"addon-before":{}},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]

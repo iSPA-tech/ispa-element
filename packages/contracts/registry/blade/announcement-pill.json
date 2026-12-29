@@ -22,6 +22,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: A small rounded link with a short \"New\" chip and one line of text, for a release note or an announcement above a page headline. How to use it: props href, badge, tone; slots default; events none. `href` is required. Alpine puts the full text in `title` only while the text is cut. Footprint: fluid, height 32px, one line; as wide as its content and never wider than the container. Vue twin: i-announcement-pill.",
   "props":{"badge":{"default":"''"},"href":{"default":"''"},"tone":{"default":"'primary'"}},
   "slots":{"default":{}},
   "messages":[{"kind":"throw","text":"announcement-pill needs href","file":"packages/blade/resources/views/components/announcement-pill.blade.php"}],

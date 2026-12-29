@@ -13,11 +13,11 @@
   "sources":["packages/astro/src/components/i-editable-text.astro"],
   "event_model":"dom",
   "props":["as","class","id","label","required","style"],
-  "events":["ispa:cancel"],
+  "events":["change","input","ispa:cancel","ispa:save"],
   "slots":[],
   "inherited":["maxlength","placeholder"],
   "bindable":[],
-  "missing":{"props":["modelValue"],"events":[],"slots":[]},
+  "missing":{"props":["modelValue"],"events":["update:modelValue"],"slots":[]},
   "unverified":false,
   "notes":[]
  },
@@ -31,7 +31,15 @@
    "required":{"type":"boolean","default":"true","doc":"An empty text is refused. Turn off to allow saving an empty text."},
    "style":{"type":"string | CSSProperties | undefined | null"}
   },
-  "events":{"ispa:cancel":{"calls":["new CustomEvent('ispa:cancel', { bubbles: true })"]}},
+  "events":{
+   "change":{"calls":["new Event('change', { bubbles: true })"]},
+   "input":{"calls":["new Event('input', { bubbles: true })"]},
+   "ispa:cancel":{"calls":["new CustomEvent('ispa:cancel', { bubbles: true })"]},
+   "ispa:save":{
+    "calls":["ask(this, 'ispa:save', { value: next })"],
+    "via":["new CustomEvent(name, { bubbles: true, cancelable: true, detail: { ...detail, wait: (promise: Promise<unknown>) => void (answer = promise) } })"]
+   }
+  },
   "exposed":{"refresh":"() => void"},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]

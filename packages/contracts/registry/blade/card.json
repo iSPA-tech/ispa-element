@@ -22,6 +22,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Bordered box that groups related content under an optional title bar. How to use it: props title, extra, size, bordered, loading, spotlight; slots default, title, extra. Footprint: fluid, bar at least 56px (38px small), padding 0 24px (0 12px small), title 16px semibold (14px small); body padding 24px (12px small); 8px radius, 1px border. Vue twin: i-card.",
   "props":{
    "bordered":{"default":"true"},
    "extra":{"default":"''"},

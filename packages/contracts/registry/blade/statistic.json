@@ -22,6 +22,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: A number with a title, formatted for the locale, with an optional prefix and suffix. How to use it: props title, value, precision, prefix, suffix, value-style; slots title, prefix, suffix. Footprint: fluid. Vue twin: i-statistic.",
   "props":{
    "precision":{"default":"null"},
    "prefix":{"default":"''"},

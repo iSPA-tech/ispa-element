@@ -30,11 +30,13 @@
    "value",
    "visibilityToggle"
   ],
-  "events":["onblur","onchange","onfocus","oninput","onkeydown","onsearch"],
+  "events":["onkeydown","onsearch"],
   "slots":["addonAfter","addonBefore","prefix","suffix"],
   "inherited":["defaultValue","disabled","maxlength","readonly"],
   "bindable":["input","value"],
   "missing":{"props":["modelValue","suggest","suggestDomains"],"events":["update:modelValue","pressEnter"],"slots":[]},
+  "unknown":{"events":["change","input","focus","blur"]},
+  "native_handlers":["onblur","onchange","onfocus","oninput"],
   "unverified":false,
   "notes":[]
  },
@@ -43,7 +45,7 @@
   "props":{
    "allowClear":{"type":"boolean","doc":"A button that empties the field."},
    "class":{"type":"ClassValue | undefined | null"},
-   "full":{"type":"boolean","doc":"Its own width: false leaves it to the page."},
+   "full":{"type":"boolean","fallback":["!(className || style)"],"doc":"Its own width: false leaves it to the page."},
    "input":{"type":"HTMLInputElement","doc":"The native input."},
    "placeholder":{"type":"string | undefined | null"},
    "showCount":{"type":"boolean"},
@@ -51,14 +53,10 @@
    "status":{"type":"string","doc":"`error` or `warning`."},
    "style":{"type":"string | undefined | null"},
    "type":{"type":"HTMLInputTypeAttribute | undefined | null","default":"'text'"},
-   "value":{"type":"string | number | null"},
+   "value":{"type":"string | number | null","fallback":["''"]},
    "visibilityToggle":{"type":"boolean","default":"true","doc":"With `type=\"password\"`: false leaves the show and hide button out."}
   },
   "events":{
-   "onblur":{"type":"FocusEventHandler<HTMLInputElement>"},
-   "onchange":{"type":"ChangeEventHandler<HTMLInputElement> | undefined | null"},
-   "onfocus":{"type":"FocusEventHandler<HTMLInputElement>"},
-   "oninput":{"type":"FormEventHandler<HTMLInputElement>"},
    "onkeydown":{"type":"KeyboardEventHandler<HTMLInputElement>"},
    "onsearch":{"type":"(value: string) => void","doc":"Enter, or the search button of `type=\"search\"`."}
   },

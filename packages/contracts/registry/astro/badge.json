@@ -13,11 +13,12 @@
   "sources":["packages/astro/src/components/i-badge.astro"],
   "event_model":"dom",
   "props":["class","dismissible","dot","size","variant"],
-  "events":[],
+  "events":["ispa:dismiss"],
   "slots":["default"],
   "inherited":[],
   "bindable":[],
   "missing":{"props":[],"events":[],"slots":[]},
+  "unknown":{"events":["click"]},
   "unverified":false,
   "notes":[]
  },
@@ -29,6 +30,7 @@
    "size":{"type":"string","doc":"`sm`, `md` or `lg`."},
    "variant":{"type":"string","doc":"`default`, `secondary`, `primary`, `success`, `warning`, `danger` or `info`."}
   },
+  "events":{"ispa:dismiss":{"calls":["new CustomEvent('ispa:dismiss', { bubbles: true, cancelable: true })"]}},
   "slots":{"default":{}},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]

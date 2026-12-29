@@ -17,11 +17,12 @@
   "slots":["actions","default"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: The shared frame for an announcement strip, a cookie or consent notice and a corner pop-up, fixed to the window and remembered once dismissed; it carries no legal text. How to use it: props variant (announcement, consent or popup), placement, storageKey, dismissible, dismissFor, modelValue, label, messages, interval; slots default (the text) and actions (the site's own buttons, which can call close()). The markup is written hidden and the script `ispaBanner` shows it after reading storage, so a cached page stays cacheable. Without JavaScript it stays hidden. `messages` is an array of plain-text strings (escaped, no markup) that replaces the default slot; two or more rotate every `interval` ms (at least 1000, default 5000) with previous, pause and next buttons. Rotation waits for hover, focus inside and a hidden page, never runs under reduced motion, and a manual change is announced politely. Footprint: fluid, its content; always fixed to the window, never in the page flow. Vue twin: i-banner.",
   "props":{
    "dismissFor":{"default":"0"},
    "dismissible":{"default":"true"},

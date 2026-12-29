@@ -22,6 +22,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: A video, a map or any page in a frame that keeps its box, with a poster and one button first for a video or a map, so nothing of a third party loads before the visitor asks. How to use it: props src, title, ratio, height, facade, poster, youtubePoster; slots none; events none. Without a `poster` the picture of a YouTube video is loaded from i.ytimg.com with the page; `:youtube-poster=\"false\"` leaves it out, and then nothing is asked of Google before the click; the setting `ispa-element.embed.youtube_poster` = false does the same for every embed of the site, and the attribute on a tag wins over it. `src` takes a YouTube address of any form, a Vimeo page address, a Google Maps embed address or any `https:` page; anything else renders nothing. The script `ispaEmbed` swaps the facade for the frame; without it the facade is a link to the original address. Footprint: fluid, height set by ratio, or by height with ratio auto; the frame replaces the facade in the same box, so nothing shifts. Vue twin: i-embed.",
   "props":{
    "facade":{"default":"null"},
    "height":{"default":"360"},

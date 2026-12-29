@@ -13,11 +13,12 @@
   "sources":["packages/astro/src/components/i-date-picker.astro"],
   "event_model":"dom",
   "props":["allowClear","format","locale","picker","presets","rootId","showTime","size","status","value","weekStart"],
-  "events":[],
+  "events":["change","input"],
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":["suffixIcon"]},
+  "missing":{"props":[],"events":["update:modelValue","openChange","ok"],"slots":["suffixIcon"]},
+  "unknown":{"events":["focus","blur"]},
   "unverified":false,
   "notes":["the props type takes any other attribute"]
  },
@@ -36,6 +37,8 @@
    "value":{"type":"string | [ string, string ] | null","doc":"`[from, to]` for a range, else the string that the native input takes."},
    "weekStart":{"type":"number","doc":"0 Sunday to 6 Saturday; the default comes from the locale."}
   },
+  "events":{"change":{"calls":["new Event('change', { bubbles: true })"]},"input":{"calls":["new Event('input', { bubbles: true })"]}},
+  "exposed":{"disabledDate":"((date: Date) => boolean) | null","refresh":"() => void"},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },

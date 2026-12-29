@@ -26,7 +26,11 @@
   "slots":{
    "action":{"type":"ReactNode"},
    "description":{"type":"ReactNode","doc":"One sentence on why it is empty or what to do next."},
-   "icon":{"type":"ReactNode","doc":"A picture for the circle, 24px (20px in the simple look). Left out, an inbox."},
+   "icon":{
+    "type":"ReactNode",
+    "fallback":["(<svg width={size} height={size} viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"> <path d={INBOX}/> </svg>)"],
+    "doc":"A picture for the circle, 24px (20px in the simple look). Left out, an inbox."
+   },
    "title":{"type":"ReactNode","doc":"What is missing."}
   },
   "uses":{"imports":["@ispa-tech/element-core"]},

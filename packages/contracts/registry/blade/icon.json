@@ -22,6 +22,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Single-path SVG icon, looked up by name in `config('ispa-element.icons')` or drawn from a raw path. How to use it: props icon, path, size, label. `label` names an icon that has no text beside it; without it the icon is hidden from screen readers. `size` is a number of pixels, or a CSS length as a string. The icon takes the current text colour. Footprint: fixed, 24px by default. Vue twin: i-icon.",
   "props":{"icon":{"default":"'reload-alert'"},"label":{"default":"''"},"path":{"default":"null"},"size":{"default":"null"}},
   "not_read":["exposed","props.type"]
  },

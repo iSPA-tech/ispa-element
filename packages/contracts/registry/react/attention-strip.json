@@ -26,7 +26,7 @@
    "className":{"type":"string"},
    "items":{"type":"AttentionItem[]","required":true},
    "max":{"type":"number","default":"6","doc":"Maximum number of rows shown."},
-   "title":{"type":"string"}
+   "title":{"type":"string","fallback":["t(`${KEY}title`, 'Needs attention')"]}
   },
   "types":{
    "AttentionItem":"{ key: string; /** `true` marks a yes/no condition, shown as \"!\". A row with 0 or `false` is not shown. */ count: number | boolean; label: string; description?: string; /** Text of the link or button. */ action?: string; /** `danger`; anything else is a warning. */ tone?: string; primary?: boolean; /** Gives the row a link. */ href?: string; /** Without `href`, gives the row a button. */ onAction?: () => void; disabled?: boolean; }"

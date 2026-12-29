@@ -13,13 +13,13 @@
   "sources":["packages/astro/src/components/i-tree.astro"],
   "event_model":"dom",
   "props":["block","checkable","checked","class","items","lines","name","open","selected"],
-  "events":[],
+  "events":["change","input","ispa:load","ispa:select","ispa:toggle"],
   "slots":["empty"],
   "inherited":[],
   "bindable":[],
   "missing":{
    "props":["treeData","fieldNames","blockNode","showLine","defaultExpandAll","expandedKeys","selectedKeys","checkedKeys","selectable","loadData"],
-   "events":[],
+   "events":["update:expandedKeys","update:selectedKeys","update:checkedKeys","expand","check"],
    "slots":["title"]
   },
   "unverified":false,
@@ -36,6 +36,22 @@
    "name":{"type":"string"},
    "open":{"type":"string[]","default":"[]","doc":"The keys of the nodes that are open, chosen and ticked at first."},
    "selected":{"type":"string[]","default":"[]"}
+  },
+  "events":{
+   "change":{"calls":["new Event('change', { bubbles: true })"]},
+   "input":{"calls":["new Event('input', { bubbles: true })"]},
+   "ispa:load":{
+    "calls":["tell('load', node)"],
+    "via":["new CustomEvent(`ispa:${name}`, { bubbles: true, cancelable: true, detail: { key: node.key, item: raw(node).item } })"]
+   },
+   "ispa:select":{
+    "calls":["tell('select', node)"],
+    "via":["new CustomEvent(`ispa:${name}`, { bubbles: true, cancelable: true, detail: { key: node.key, item: raw(node).item } })"]
+   },
+   "ispa:toggle":{
+    "calls":["tell('toggle', node)"],
+    "via":["new CustomEvent(`ispa:${name}`, { bubbles: true, cancelable: true, detail: { key: node.key, item: raw(node).item } })"]
+   }
   },
   "slots":{"empty":{}},
   "exposed":{"refresh":"() => void"},

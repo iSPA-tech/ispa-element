@@ -17,11 +17,13 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue","pressEnter"],"slots":[]},
+  "unknown":{"events":["change","input","focus","blur"]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Multi-line text field that can grow with its text and show a character count. How to use it: props modelValue, defaultValue, name, value, rows, autoSize, placeholder, disabled, readonly, maxlength, showCount, status; slots none. `autoSize` is true or ['minRows' => 2, 'maxRows' => 5]. The browser grows the field (`field-sizing`), so it works without JavaScript. `class` and `style` go to the root; every other attribute goes to the textarea. The field posts under `name`, refills from `old()` and shows the error state of its name. Alpine keeps the live count. Vue twin: i-textarea.",
   "props":{
    "autoSize":{"default":"false"},
    "defaultValue":{"default":"null"},

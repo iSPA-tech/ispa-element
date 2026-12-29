@@ -22,6 +22,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: A QR code for a link or a short text, drawn as one SVG path that stays sharp at any size, with an optional centre icon and a download button. How to use it: props value, size, ecc, icon, label, download, color; slots none; events none. The server writes an empty square of the final size and the script draws the code in it, so nothing moves; without JavaScript the value is written as text. Footprint: fixed, min-width the size (default 160px), height the size, plus the download button when it is on. Vue twin: i-qr-code.",
   "props":{
    "color":{"default":"'ink'"},
    "download":{"default":"false"},

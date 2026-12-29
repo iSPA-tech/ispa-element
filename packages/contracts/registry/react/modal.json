@@ -48,10 +48,16 @@
    }
   },
   "slots":{
-   "cancelText":{"type":"ReactNode"},
+   "cancelText":{"type":"ReactNode","fallback":["t('ispa.modal.cancel', 'Cancel')"]},
    "children":{"type":"ReactNode"},
-   "footer":{"type":"ReactNode","doc":"`null` leaves the footer out; content replaces the two buttons."},
-   "okText":{"type":"ReactNode"},
+   "footer":{
+    "type":"ReactNode",
+    "fallback":[
+     "(<> <IButton size=\"base\" disabled={busy} data-part=\"cancel\" onClick={cancel}> {cancelText ?? t('ispa.modal.cancel', 'Cancel')} </IButton> <IButton size=\"base\" variant=\"primary\" loading={busy} data-part=\"ok\" onClick={ok}> {okText ?? t('ispa.modal.ok', 'OK')} </IButton> </>)"
+    ],
+    "doc":"`null` leaves the footer out; content replaces the two buttons."
+   },
+   "okText":{"type":"ReactNode","fallback":["t('ispa.modal.ok', 'OK')"]},
    "title":{"type":"ReactNode"}
   },
   "uses":{"components":["button"],"imports":["@ispa-tech/element-core"]},

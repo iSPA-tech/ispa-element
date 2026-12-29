@@ -13,15 +13,17 @@
   "sources":["packages/blade/resources/views/components/form.blade.php","packages/alpine/src/form-summary.ts"],
   "event_model":"dom",
   "props":["action","colon","disabled","enctype","errorSummary","labelAlign","labelCol","labelSpacing","layout","method","novalidate","wrapperCol"],
-  "events":[],
+  "events":["ispa:reveal"],
   "slots":["default"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":["model","rules","validateTrigger","name"],"events":[],"slots":[]},
+  "missing":{"props":["model","rules","validateTrigger","name"],"events":["finish","finishFailed"],"slots":[]},
+  "unknown":{"events":["submit"]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: A form that posts to the Laravel server, which validates it; its form items show the error bag. Layouts: horizontal, vertical and inline. How to use it: props action, method (get, post, put, patch, delete), enctype, novalidate, layout, label-col, wrapper-col, label-align, colon, label-spacing, disabled, error-summary; slots default. With `error-summary` a box at the top lists every field of the error bag as a link to its control; Alpine (`ispaFormSummary`) focuses its heading on load and shows a closed panel or an inactive tab before it focuses a field. A non-GET form carries the CSRF token; put, patch and delete are sent as POST with a `_method` field. The layout, columns, label alignment, colon and label spacing reach the form items inside through `@aware`. Footprint: fluid, height the items; inline puts them in a wrapping row. Not supported: model, rules, validateTrigger, name, the submit/finish events and the validate methods (they need a client-side validator; the server validates). Vue twin: i-form.",
   "props":{
    "action":{"default":"null"},
    "colon":{"default":"true"},
@@ -36,6 +38,7 @@
    "novalidate":{"default":"false"},
    "wrapperCol":{"default":"null"}
   },
+  "events":{"ispa:reveal":{"calls":["new CustomEvent(REVEAL_EVENT, { bubbles: true })"]}},
   "slots":{"default":{}},
   "not_read":["exposed","props.type"]
  },

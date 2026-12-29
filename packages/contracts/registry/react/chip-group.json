@@ -30,7 +30,7 @@
    "multiple":{"type":"boolean","default":"false","doc":"Checkboxes and a list value instead of radios and one value."},
    "name":{"type":"string","doc":"The form field name; `name[]` in multiple mode."},
    "options":{"type":"IChipOption[]","default":"[]"},
-   "size":{"type":"string","doc":"`base` (44px) or `sm` (36px, hit area padded to 44px)."},
+   "size":{"type":"string","fallback":["'base'"],"doc":"`base` (44px) or `sm` (36px, hit area padded to 44px)."},
    "value":{"type":"IChipValue | IChipValue[] | null","default":"null","doc":"The chosen value, or the list of chosen values when `multiple`."},
    "wrap":{"type":"boolean","default":"true","doc":"`false` keeps one row that scrolls sideways."}
   },

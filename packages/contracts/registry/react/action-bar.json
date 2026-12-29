@@ -29,7 +29,7 @@
    "variant":{"type":"string","default":"'unsaved'","doc":"`unsaved` or `bulk`: which message is used when there are no children."}
   },
   "events":{"onFocus":{"type":"FocusEventHandler<HTMLDivElement>"}},
-  "slots":{"actions":{"type":"ReactNode","doc":"The buttons at the end."},"children":{"type":"ReactNode"}},
+  "slots":{"actions":{"type":"ReactNode","doc":"The buttons at the end."},"children":{"type":"ReactNode","fallback":["text"]}},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

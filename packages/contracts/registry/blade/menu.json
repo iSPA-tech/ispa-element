@@ -17,11 +17,12 @@
   "slots":["default"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:selectedKeys"],"slots":[]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: List of actions or choices, with the keyboard behavior of a menu. Inside a dropdown it sits in the dropdown panel. How to use it: props selectedKeys, selectable, mode; slots default (menu-item and menu-divider). Alpine (`ispaMenu`) moves the focus (ArrowUp, ArrowDown, Home, End, type-ahead, Enter and Space), dispatches `menu-click` and, in a standalone selectable menu, `menu-select` (detail: key, selectedKeys); `x-model` on the tag binds the chosen keys. Deviations from the Vue twin: the events are `menu-click` and `menu-select` (`click` and `select` are browser events); the dropdown look (padding, radius, shadow) is on the dropdown panel, not on the menu; inside a dropdown a click does not choose an item (Vue turns `selectable` off there unless the page wrote it, and a Blade view cannot see the parent or tell whether a default was written), `selected-keys` still marks items. Footprint: fluid, min-width the trigger of the dropdown it is in. Vue twin: i-menu.",
   "props":{"mode":{"default":"'vertical'"},"selectable":{"default":"true"},"selectedKeys":{"default":"[]"}},
   "events":{
    "menu-click":{"calls":["this.$dispatch('menu-click', detail)"]},

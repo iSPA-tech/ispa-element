@@ -33,9 +33,10 @@
     "defaultExpandAllRows",
     "rowExpandable"
    ],
-   "events":[],
+   "events":["expand","expandedRowsChange","update:expandedRowKeys"],
    "slots":["bodyCell","headerCell","expandedRowRender"]
   },
+  "unknown":{"events":["change"]},
   "unverified":false,
   "notes":[]
  },

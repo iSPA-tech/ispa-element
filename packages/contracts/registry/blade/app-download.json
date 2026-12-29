@@ -22,6 +22,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Links to the App Store and Google Play for a mobile app, as plain text buttons that the site may swap for its own store badges, with an optional QR code on wide screens. How to use it: props ios, android, appName, qr, size; slots ios-badge, android-badge (named so because `ios` and `android` are the address attributes here). The links are plain `href`s. The script `ispaAppDownload` writes the platform to `data-platform`, and only the colours of the visitor's own store link change; the QR block shows from md by CSS alone. Footprint: fluid, min-width the longest store text on one line at 320px, or the links stack, height one row of 44px, 48px or 56px links; the QR block (120px plus caption) shows from md and sits beside the links. Vue twin: i-app-download (its slots are named `ios` and `android`).",
   "props":{"android":{"default":"''"},"appName":{"default":"''"},"ios":{"default":"''"},"qr":{"default":"''"},"size":{"default":"'base'"}},
   "slots":{"androidBadge":{},"iosBadge":{}},
   "uses":{"components":["qr-code"]},

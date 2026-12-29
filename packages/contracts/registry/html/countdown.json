@@ -13,7 +13,7 @@
   "available":true,
   "sources":["packages/html/demo/countdown.html","packages/html/src/countdown.ts"],
   "event_model":"dom",
-  "props":["label","locale","look","show-date","to","units"],
+  "props":["aria-label","label","locale","look","role","show-date","to","units"],
   "events":["ispa:finish"],
   "slots":[],
   "inherited":[],

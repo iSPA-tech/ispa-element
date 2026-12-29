@@ -17,7 +17,8 @@
   "slots":["total"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":["modelValue","showSizeChanger","pageSizeOptions","simple"],"events":[],"slots":[]},
+  "missing":{"props":["modelValue","showSizeChanger","pageSizeOptions","simple"],"events":["update:modelValue","update:pageSize","showSizeChange"],"slots":[]},
+  "unknown":{"events":["change"]},
   "unverified":false,
   "notes":[]
  },

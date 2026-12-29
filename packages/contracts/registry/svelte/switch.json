@@ -13,11 +13,13 @@
   "sources":["packages/svelte/src/components/i-switch.svelte"],
   "event_model":"callback",
   "props":["checked","class","colorOff","colorOn","desc","float","showIcon","size","style","textOff","textOn","title"],
-  "events":["onchange","ontoggle"],
+  "events":[],
   "slots":["textOff","textOn"],
   "inherited":["disabled"],
   "bindable":["checked"],
   "missing":{"props":["modelValue","valueOn","valueOff","loading","iconOn","iconOff"],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["change","toggle"]},
+  "native_handlers":["onchange","ontoggle"],
   "unverified":false,
   "notes":[]
  },
@@ -35,7 +37,6 @@
    "style":{"type":"string | undefined | null"},
    "title":{"type":"string","doc":"Heading and help line before the switch."}
   },
-  "events":{"onchange":{"type":"ChangeEventHandler<HTMLInputElement> | undefined | null"},"ontoggle":{"type":"ToggleEventHandler<HTMLInputElement>"}},
   "slots":{"textOff":{"type":"string | Snippet"},"textOn":{"type":"string | Snippet","doc":"The text after the switch. With only `textOn`, it shows in both states."}},
   "models":[{"prop":"checked","bind":"bind:checked"}],
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},

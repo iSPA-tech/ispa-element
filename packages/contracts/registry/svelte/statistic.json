@@ -24,7 +24,7 @@
  "signatures":{
   "props":{
    "class":{"type":"ClassValue | undefined | null"},
-   "locale":{"type":"string","doc":"BCP 47 locale for the number."},
+   "locale":{"type":"string","fallback":["'en-US'"],"doc":"BCP 47 locale for the number."},
    "precision":{"type":"number","doc":"Number of decimals. Left out, the value keeps the decimals it has (three at most)."},
    "value":{"type":"number | string | null","default":"0","doc":"A number is formatted for the locale; any other text is shown as it is."},
    "valueStyle":{"type":"string","doc":"Style of the value."}

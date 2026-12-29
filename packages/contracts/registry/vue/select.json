@@ -91,13 +91,7 @@
    }
   },
   "slots":{"notFoundContent":{},"tagRender":{"props":["label","value","closable","option","onClose"]}},
-  "exposed":{
-   "blur":"() => void | undefined",
-   "close":"() => void",
-   "focus":"() => void | undefined",
-   "input":"Ref<HTMLInputElement | null, HTMLInputElement | null>",
-   "open":"() => void"
-  },
+  "exposed":{"blur":"() => void | undefined","close":"() => void","focus":"() => void | undefined","input":"HTMLInputElement | null","open":"() => void"},
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{
    "FieldNames":"{ label?: string; value?: string; options?: string; disabled?: string; groupLabel?: string; }",

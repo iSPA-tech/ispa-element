@@ -35,11 +35,13 @@
   "slots":["addonAfter","addonBefore"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":["formatter","parser"],"events":[],"slots":[]},
+  "missing":{"props":["formatter","parser"],"events":["update:modelValue","pressEnter"],"slots":[]},
+  "unknown":{"events":["focus","blur"]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Number field with limits, a step and fixed decimals, with up and down buttons and arrow keys. How to use it: props modelValue, name, value, min, max, step, precision, size, placeholder, disabled, readonly, controls, keyboard, look, addonBefore, addonAfter, status; slots addonBefore, addonAfter. A text field with `inputmode=\"decimal\"` (not `type=\"number\"`, so a typed format survives), as the Vue twin is. It posts its text under `name` with no JavaScript, refills from `old()` and shows the error state of its name. Alpine (`ispaInputNumber`) adds the steppers, the arrow keys and the clamping on leaving the field; the steppers wait for Alpine. `class`, `style`, `x-model` and `x-on:` listeners go to the root, where the events (`change`, `step`) are dispatched; every other attribute goes to the input. `look=\"stepper\"` shows a minus button, the field and a plus button in one row; the buttons stay invisible (they keep their room) until Alpine removes `data-pending`. Not supported: `formatter` and `parser`, which are functions; see the report. Vue twin: i-input-number.",
   "props":{
    "addonAfter":{"default":"''"},
    "addonBefore":{"default":"''"},

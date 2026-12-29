@@ -17,11 +17,13 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["change"]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Two pictures of the same size laid over each other, with a handle the visitor drags or moves with the arrow keys to see the before and the after. How to use it: props before and after (['src' => ..., 'alt' => ...]), ratio (required, e.g. 16/9: without it this throws), modelValue (0 to 100, default 50), beforeLabel, afterLabel, label; slots none; events none (the range input's own input and change events bubble). Without JavaScript it is a static 50/50 split. Footprint: fluid, height set by ratio; the box exists before the pictures arrive. Vue twin: i-compare-slider.",
   "props":{
    "after":{"default":"null"},
    "afterLabel":{"default":"''"},

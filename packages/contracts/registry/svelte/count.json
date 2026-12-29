@@ -26,7 +26,7 @@
    "class":{"type":"ClassValue | undefined | null"},
    "duration":{"type":"string","doc":"A duration token: `fast`, `base`, `slow` and so on."},
    "format":{"type":"Intl.NumberFormatOptions"},
-   "locale":{"type":"string","doc":"BCP 47 locale for the number."},
+   "locale":{"type":"string","fallback":["'en-US'"],"doc":"BCP 47 locale for the number."},
    "mode":{"type":"'countup' | 'odometer'","doc":"`countup` or `odometer`."},
    "placeholder":{"type":"string","default":"'—'","doc":"Shown when there is no number."},
    "value":{"type":"number | null","default":"null"}

@@ -14,16 +14,18 @@
   "sources":["packages/html/demo/form.html","packages/html/src/form.ts"],
   "event_model":"dom",
   "props":[],
-  "events":[],
+  "events":["ispa:reveal"],
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["finish","finishFailed"],"slots":[]},
+  "unknown":{"events":["submit"]},
   "unverified":true,
   "notes":["props are the attributes <ispa-form> reads itself; contract names are not matched against the markup"]
  },
  "signatures":{
   "doc":"`<ispa-form>` around a `<form>`: the browser checks the fields (`required`, `type`, `pattern`, `min` and so on), and the message stands under the field, in the `ispa-form-item__help` of its `ispa-form-item`, instead of in the browser's bubble. The browser gives the message in its language. A field can bring its own: `data-value-missing=\"Please enter your name\"` (the name of the check in `ValidityState`), or `data-message` for all of them. A hint that stands there comes back when the field is right.",
+  "events":{"ispa:reveal":{"calls":["new CustomEvent(REVEAL_EVENT, { bubbles: true })"]}},
   "exposed":{"refresh":"() => void"},
   "not_read":[]
  },

@@ -13,11 +13,13 @@
   "sources":["packages/svelte/src/components/i-input-number.svelte"],
   "event_model":"callback",
   "props":["addonAfter","addonBefore","class","controls","look","size","status","style","value"],
-  "events":["onblur","onchange","onfocus"],
+  "events":[],
   "slots":["addonAfter","addonBefore"],
   "inherited":["disabled","max","min","placeholder","readonly","step"],
   "bindable":["value"],
   "missing":{"props":["modelValue","precision","formatter","parser","keyboard"],"events":["update:modelValue","pressEnter","step"],"slots":[]},
+  "unknown":{"events":["change","focus","blur"]},
+  "native_handlers":["onblur","onchange","onfocus"],
   "unverified":false,
   "notes":[]
  },
@@ -31,11 +33,6 @@
    "status":{"type":"string","doc":"`error` or `warning`."},
    "style":{"type":"string | undefined | null"},
    "value":{"type":"number | null"}
-  },
-  "events":{
-   "onblur":{"type":"FocusEventHandler<HTMLInputElement>"},
-   "onchange":{"type":"ChangeEventHandler<HTMLInputElement> | undefined | null"},
-   "onfocus":{"type":"FocusEventHandler<HTMLInputElement>"}
   },
   "slots":{"addonAfter":{"type":"string | Snippet"},"addonBefore":{"type":"string | Snippet","doc":"Attached outside the field."}},
   "models":[{"prop":"value","bind":"bind:value"}],

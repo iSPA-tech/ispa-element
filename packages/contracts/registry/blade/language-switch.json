@@ -22,6 +22,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: The languages of a site as links, each in its own name, in a row or behind one button. How to use it: props items, look, label; slots none; events none. The `list` look needs no JavaScript; the `menu` look is a `dropdown` (Alpine `ispaDropdown`) that holds a `menu` (Alpine `ispaMenu`). Footprint: fluid, height one row of 32px; the menu panel floats and adds nothing to the page height. Vue twin: i-language-switch.",
   "props":{"items":{"default":"[]"},"label":{"default":"''"},"look":{"default":"'list'"}},
   "events":{
    "menu-click":{"calls":["this.$dispatch('menu-click', detail)"]},

@@ -17,7 +17,7 @@
   "slots":["default","title"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":["open"],"events":[],"slots":[]},
+  "missing":{"props":["open"],"events":["update:open","openChange"],"slots":[]},
   "unverified":false,
   "notes":[]
  },

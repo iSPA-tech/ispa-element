@@ -22,6 +22,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: One customer quote with the person who said it, an optional photo and star rating, and optional Review structured data. How to use it: props quote, author, role, avatar, rating, jsonLd, itemReviewed (['name' => ..., 'type' => ...]); slot default replaces the quote. Structured data is written only with jsonLd, itemReviewed and a rating above 0. Footprint: fluid, the quote plus one line for the person. Vue twin: i-testimonial.",
   "props":{
    "author":{"default":"''"},
    "avatar":{"default":"''"},

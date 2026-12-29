@@ -14,16 +14,32 @@
   "sources":["packages/html/demo/tree.html","packages/html/src/tree.ts"],
   "event_model":"dom",
   "props":["block","lines","role"],
-  "events":[],
+  "events":["change","input","ispa:load","ispa:select","ispa:toggle"],
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:expandedKeys","update:selectedKeys","update:checkedKeys","expand","check"],"slots":[]},
   "unverified":true,
   "notes":["props are the attributes <ispa-tree> reads itself; contract names are not matched against the markup"]
  },
  "signatures":{
   "doc":"`<ispa-tree class=\"ispa-tree\" aria-label=\"…\">` around a nested `<ul>`: draws it as a tree that opens and closes, with one tab stop and the arrow keys. The list stays in the page, hidden, and holds the state: <li data-key=\"docs\" data-open>Documents <ul>…</ul></li> `data-open`, `data-selected` and `data-disabled` on an item say how it is, and the tag keeps the first two up to date. With an `<input type=\"checkbox\">` in the items the tree has boxes: a press on a parent goes to its children, the native boxes are written and one of them sends its `input` and `change` events, so a form sends them as usual. An item with `data-lazy` and no list can be opened: it sends `ispa:load`; the page adds the `<ul>` to `event.detail.item` and calls `refresh()`. Events: `ispa:select`, `ispa:toggle`, `ispa:load`, all with `{ key, item }`. Attributes: `block` (rows as wide as the tree), `lines`.",
+  "events":{
+   "change":{"calls":["new Event('change', { bubbles: true })"]},
+   "input":{"calls":["new Event('input', { bubbles: true })"]},
+   "ispa:load":{
+    "calls":["tell('load', node)"],
+    "via":["new CustomEvent(`ispa:${name}`, { bubbles: true, cancelable: true, detail: { key: node.key, item: raw(node).item } })"]
+   },
+   "ispa:select":{
+    "calls":["tell('select', node)"],
+    "via":["new CustomEvent(`ispa:${name}`, { bubbles: true, cancelable: true, detail: { key: node.key, item: raw(node).item } })"]
+   },
+   "ispa:toggle":{
+    "calls":["tell('toggle', node)"],
+    "via":["new CustomEvent(`ispa:${name}`, { bubbles: true, cancelable: true, detail: { key: node.key, item: raw(node).item } })"]
+   }
+  },
   "exposed":{"refresh":"() => void"},
   "not_read":["props.type"]
  },

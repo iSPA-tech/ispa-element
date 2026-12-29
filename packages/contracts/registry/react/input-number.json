@@ -63,7 +63,7 @@
     "doc":"Number of decimals kept. Without it, the decimals of `step` bound a stepped value and typed text is kept as typed."
    },
    "readOnly":{"type":"boolean","default":"false"},
-   "size":{"type":"string","doc":"`xs`, `sm`, `base`, `md` or `lg`."},
+   "size":{"type":"string","fallback":["''"],"doc":"`xs`, `sm`, `base`, `md` or `lg`."},
    "status":{"type":"string","doc":"`error` or `warning`."},
    "step":{"type":"number | string","default":"1"},
    "style":{"type":"CSSProperties"},

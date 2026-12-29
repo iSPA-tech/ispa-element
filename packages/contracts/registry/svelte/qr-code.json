@@ -28,7 +28,7 @@
    "download":{"type":"boolean"},
    "ecc":{"type":"string","doc":"Error correction level: `L`, `M`, `Q` or `H`."},
    "icon":{"type":"string","doc":"Address of a picture for the middle."},
-   "label":{"type":"string","doc":"What a screen reader says."},
+   "label":{"type":"string","fallback":["(text('ispa.qr-code.label', '') || undefined)"],"doc":"What a screen reader says."},
    "size":{"type":"number","doc":"Pixels."},
    "value":{"type":"string","required":true}
   },

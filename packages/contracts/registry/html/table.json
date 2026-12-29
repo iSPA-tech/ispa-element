@@ -18,7 +18,8 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["expand","expandedRowsChange","update:expandedRowKeys"],"slots":[]},
+  "unknown":{"events":["change"]},
   "unverified":true,
   "notes":["props are the attributes <ispa-table> reads itself; contract names are not matched against the markup"]
  },

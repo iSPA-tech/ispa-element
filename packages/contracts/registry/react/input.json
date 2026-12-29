@@ -32,11 +32,13 @@
    "value",
    "visibilityToggle"
   ],
-  "events":["onBlur","onChange","onFocus","onInput","onKeyDown","onPressEnter","onSearch"],
+  "events":["onChange","onKeyDown","onPressEnter","onSearch"],
   "slots":["addonAfter","addonBefore","prefix","suffix"],
   "inherited":[],
   "bindable":[],
   "missing":{"props":["modelValue","readonly","maxlength","suggest","suggestDomains"],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["input","focus","blur"]},
+  "native_handlers":["onBlur","onFocus","onInput"],
   "unverified":false,
   "notes":[]
  },
@@ -51,7 +53,7 @@
    "placeholder":{"type":"string"},
    "readOnly":{"type":"boolean"},
    "showCount":{"type":"boolean"},
-   "size":{"type":"string","doc":"`xs`, `sm`, `base`, `md` or `lg`."},
+   "size":{"type":"string","fallback":["'base'"],"doc":"`xs`, `sm`, `base`, `md` or `lg`."},
    "status":{"type":"string","doc":"`error` or `warning`."},
    "style":{"type":"CSSProperties"},
    "type":{"type":"HTMLInputTypeAttribute","default":"'text'"},
@@ -59,10 +61,7 @@
    "visibilityToggle":{"type":"boolean","default":"true","doc":"With `type=\"password\"`: false leaves the show and hide button out."}
   },
   "events":{
-   "onBlur":{"type":"FocusEventHandler<HTMLInputElement>"},
    "onChange":{"type":"ChangeEventHandler<HTMLInputElement, HTMLInputElement>"},
-   "onFocus":{"type":"FocusEventHandler<HTMLInputElement>"},
-   "onInput":{"type":"InputEventHandler<HTMLInputElement>"},
    "onKeyDown":{"type":"KeyboardEventHandler<HTMLInputElement>"},
    "onPressEnter":{"type":"(event: KeyboardEvent<HTMLInputElement>) => void"},
    "onSearch":{"type":"(value: string) => void","doc":"Enter, the search button or the clear button of a `type=\"search\"` field."}

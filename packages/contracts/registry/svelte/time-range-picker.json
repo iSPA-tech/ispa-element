@@ -30,7 +30,7 @@
    "style",
    "value"
   ],
-  "events":["onblur","onchange","onfocus"],
+  "events":["onchange"],
   "slots":[],
   "inherited":[],
   "bindable":["value"],
@@ -39,6 +39,8 @@
    "events":["update:modelValue","openChange","ok"],
    "slots":["suffixIcon"]
   },
+  "unknown":{"events":["focus","blur"]},
+  "native_handlers":["onblur","onfocus"],
   "unverified":false,
   "notes":[]
  },
@@ -65,11 +67,7 @@
    "style":{"type":"string | undefined | null"},
    "value":{"type":"[ Date | null, Date | null ] | null","doc":"The start and the end."}
   },
-  "events":{
-   "onblur":{"type":"FocusEventHandler<HTMLInputElement>"},
-   "onchange":{"type":"(value: [ Date | null, Date | null ] | null) => void"},
-   "onfocus":{"type":"FocusEventHandler<HTMLInputElement>"}
-  },
+  "events":{"onchange":{"type":"(value: [ Date | null, Date | null ] | null) => void"}},
   "models":[{"prop":"value","bind":"bind:value"}],
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]

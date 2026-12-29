@@ -22,6 +22,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: How far a task has come, as a line or a ring, with the percentage beside it. How to use it: props percent, type, status, show-info, size, stroke-color. Name it with `aria-label`; without one it is called \"Progress\". Footprint: fluid, 8px line, 6px small line, 120px circle, 80px small circle. Vue twin: i-progress.",
   "props":{
    "percent":{"default":"0"},
    "showInfo":{"default":"true"},
