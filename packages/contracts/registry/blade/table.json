@@ -15,6 +15,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"tag":"x-ispa::table","file":"packages/blade/resources/views/components/table.blade.php"},
@@ -82,6 +83,110 @@
   "uses":{"components":["checkbox","empty","pagination","radio","skeleton","spin"]},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The page and its size",
+   "contract":"pagination",
+   "status":"equivalent",
+   "name":"pagination",
+   "note":"The page comes from the address (`?page=N`).",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/table.blade.php","text":"Pagination: `false` for none; left out, ten a page; an array like Vue"}]
+  },
+  {
+   "concept":"A page, a size or an order was chosen",
+   "contract":"change",
+   "status":"different",
+   "name":["sortParam","orderParam"],
+   "note":"There is no event: the server reads the address.",
+   "kind":"event",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/table.blade.php",
+     "text":"Sorting is a link: a sortable header links to this page with `?sort=key&order=ascend|descend`"
+    }
+   ]
+  },
+  {
+   "concept":"The order of a column",
+   "contract":"columns",
+   "status":"partial",
+   "name":"columns",
+   "note":"The server sorts.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/table.blade.php","text":"`sorter` (`true` only)"}]
+  },
+  {
+   "concept":"Rows can be chosen",
+   "contract":"rowSelection",
+   "status":"partial",
+   "name":"rowSelection",
+   "note":"A form posts the keys under `row-selection-name`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/table.blade.php",
+     "text":"`row-selection` is `true` or an array (`type` checkbox|radio, `selectedRowKeys`, `hideSelectAll`, `columnWidth`, `fixed`)"
+    }
+   ]
+  },
+  {
+   "concept":"The chosen rows changed",
+   "contract":null,
+   "status":"different",
+   "name":"rowSelectionName",
+   "note":"There is no event.",
+   "kind":"behaviour",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/table.blade.php","text":"a plain form posts the checked keys"}]
+  },
+  {
+   "concept":"A cell with markup",
+   "contract":"bodyCell",
+   "status":"different",
+   "name":"cells",
+   "kind":"slot",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/table.blade.php",
+     "text":"a Blade slot is rendered once, before the component runs, and cannot take arguments, so the Vue `bodyCell`"
+    }
+   ]
+  },
+  {
+   "concept":"A row that opens",
+   "contract":"expandedRowRender",
+   "status":"different",
+   "name":"expandedRowRender",
+   "note":"A prop, not a slot.",
+   "kind":"slot",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/table.blade.php","text":"expandedRowRender, cells, sortParam"}]
+  },
+  {
+   "concept":"The empty state",
+   "contract":"emptyText",
+   "status":"renamed",
+   "name":"empty",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/table.blade.php","text":"slots empty (replaces the empty state)"}]
+  },
+  {
+   "concept":"The spinner over the rows",
+   "contract":"loading",
+   "status":"equivalent",
+   "name":"loading",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/table.blade.php","text":"rowKey, pagination, loading, size"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":{

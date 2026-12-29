@@ -15,6 +15,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"export":"IForm","file":"packages/svelte/src/components/i-form.svelte"},
@@ -39,6 +40,55 @@
   "notes":[]
  },
  "signatures":{"slots":{"children":{"type":"import('svelte').Snippet"}},"not_read":[]},
+ "mapping":[
+  {
+   "concept":"The rules of the fields",
+   "contract":"rules",
+   "status":"different",
+   "name":"required",
+   "note":"Attributes of each control, not rules of the form.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[
+    {"file":"packages/svelte/README.md","text":"`IForm` checks its fields with the rules of the browser and writes the message under the field"},
+    {"file":"packages/svelte/test/examples/form.svelte","text":"name=\"name\" required"}
+   ]
+  },
+  {
+   "concept":"The values of the form",
+   "contract":"model",
+   "status":"different",
+   "name":"name",
+   "note":"There is no object of the values: the form sends its fields.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/svelte/README.md","text":"Every field sends its value by `name`"}]
+  },
+  {"concept":"The form passed its check","contract":"finish","status":"unknown","kind":"event"},
+  {"concept":"The form failed its check","contract":"finishFailed","status":"unknown","kind":"event"},
+  {
+   "concept":"Labels above or beside the fields",
+   "contract":"layout",
+   "status":"unsupported",
+   "note":"Each `IFormItem` has its own `layout`.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-form.svelte","absent":"layout"}]
+  },
+  {
+   "concept":"All fields off",
+   "contract":"disabled",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-form.svelte","absent":"disabled"}]
+  },
+  {
+   "concept":"A list of the errors at the top",
+   "contract":"errorSummary",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-form.svelte","absent":"errorSummary"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":{

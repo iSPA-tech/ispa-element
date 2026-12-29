@@ -15,6 +15,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "source":{"export":"IPopconfirm","file":"packages/svelte/src/components/i-popconfirm.svelte"},
@@ -51,6 +52,73 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The question",
+   "contract":"title",
+   "status":"equivalent",
+   "name":"title",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-popconfirm.svelte","text":"The question."}]
+  },
+  {
+   "concept":"The action destroys something",
+   "contract":"okType",
+   "status":"partial",
+   "name":"danger",
+   "note":"A yes or no: the other looks of OK are not there.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-popconfirm.svelte","text":"The action of OK destroys something: red."}]
+  },
+  {
+   "concept":"OK was pressed",
+   "contract":"confirm",
+   "status":"different",
+   "name":"onconfirm",
+   "note":"After OK the trigger also does its own press.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[
+    {
+     "file":"packages/svelte/src/components/i-popconfirm.svelte",
+     "text":"A promise keeps OK busy; when it fails, or the handler returns false, the press goes no further."
+    },
+    {"file":"packages/svelte/src/components/i-popconfirm.svelte","text":"OK lets the press through, so the button does what it does."}
+   ]
+  },
+  {
+   "concept":"Cancel was pressed",
+   "contract":"cancel",
+   "status":"renamed",
+   "name":"oncancel",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-popconfirm.svelte","text":"'onispa:cancel': () => oncancel?.()"}]
+  },
+  {
+   "concept":"Open or closed",
+   "contract":"open",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-popconfirm.svelte","absent":"open"}]
+  },
+  {
+   "concept":"It has opened or closed",
+   "contract":"openChange",
+   "status":"unsupported",
+   "kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-popconfirm.svelte","absent":"open"}]
+  },
+  {
+   "concept":"OK is off",
+   "contract":"okButtonProps",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-popconfirm.svelte","absent":"okDisabled"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":null,

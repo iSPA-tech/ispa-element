@@ -15,6 +15,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "source":{"tag":"x-ispa::drawer","file":"packages/blade/resources/views/components/drawer.blade.php"},
@@ -61,6 +62,92 @@
   "slots":{"default":{},"extra":{},"footer":{},"title":{}},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"Open or closed",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"open",
+   "note":"`open` is the first state only.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/drawer.blade.php","text":"`open` renders it open"},
+    {
+     "file":"packages/blade/resources/views/components/drawer.blade.php",
+     "text":"Open it from any element with `$dispatch('ispa-dialog-open', { id: 'the-id' })`"
+    }
+   ]
+  },
+  {
+   "concept":"The person asked to close",
+   "contract":"close",
+   "status":"different",
+   "name":"ispa-close",
+   "note":"It closes by itself unless it is prevented.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/drawer.blade.php",
+     "text":"raise `ispa-close` on the dialog (cancelable: `.prevent` keeps it open); without that they close it"
+    }
+   ]
+  },
+  {
+   "concept":"The drawer has opened or closed",
+   "contract":"afterOpenChange",
+   "status":"partial",
+   "name":"ispa-after-close",
+   "note":"Only after it has closed.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/dialog.ts","text":"unless stopped the dialog closes, then * `ispa-after-close` is raised"}]
+  },
+  {
+   "concept":"A press on the dark area closes",
+   "contract":"maskClosable",
+   "status":"equivalent",
+   "name":"maskClosable",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/drawer.blade.php","text":"closable, maskClosable, keyboard"}]
+  },
+  {
+   "concept":"Escape closes",
+   "contract":"keyboard",
+   "status":"equivalent",
+   "name":"keyboard",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/drawer.blade.php","text":"closable, maskClosable, keyboard"}]
+  },
+  {
+   "concept":"The content leaves the page while it is closed",
+   "contract":"destroyOnClose",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/drawer.blade.php","text":"Not supported: destroyOnClose, bodyStyle"}]
+  },
+  {
+   "concept":"The edge",
+   "contract":"placement",
+   "status":"equivalent",
+   "name":"placement",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/drawer.blade.php","text":"title, placement, width, height"}]
+  },
+  {
+   "concept":"The end of the header",
+   "contract":"extra",
+   "status":"equivalent",
+   "name":"extra",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/drawer.blade.php","text":"slots default, title, extra, footer"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":null,

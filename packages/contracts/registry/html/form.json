@@ -16,6 +16,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 2 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"tag":"ispa-form","class":null,"file":"packages/html/demo/form.html"},
@@ -40,6 +41,33 @@
   "exposed":{"refresh":"() => void"},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The rules of the fields",
+   "contract":"rules",
+   "status":"different",
+   "name":"data-value-missing",
+   "note":"Attributes of each control, not rules of the form.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/README.md","text":"On a control: `data-value-missing=\"Enter your name\"`, a name of `ValidityState`"}]
+  },
+  {
+   "concept":"The values of the form",
+   "contract":"model",
+   "status":"different",
+   "name":"name",
+   "note":"There is no object of the values: the form sends its fields.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/test/examples/form.html","text":"name=\"name\""},{"file":"packages/html/README.md","text":"A form sends it, and a page listens"}]
+  },
+  {"concept":"The form passed its check","contract":"finish","status":"unknown","kind":"event"},
+  {"concept":"The form failed its check","contract":"finishFailed","status":"unknown","kind":"event"},
+  {"concept":"Labels above or beside the fields","contract":"layout","status":"unknown","kind":"prop"},
+  {"concept":"All fields off","contract":"disabled","status":"unknown","kind":"prop"},
+  {"concept":"A list of the errors at the top","contract":"errorSummary","status":"unknown","kind":"prop"}
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":{

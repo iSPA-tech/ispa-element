@@ -15,6 +15,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"tag":"x-ispa::select","file":"packages/blade/resources/views/components/select.blade.php"},
@@ -79,6 +80,102 @@
   "models":[{"bind":"x-model"}],
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The chosen value",
+   "contract":"modelValue",
+   "status":"different",
+   "name":["modelValue","value"],
+   "note":"The value that the server draws; the form posts the current one.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/select.blade.php","text":"props name, value (or modelValue)"},
+    {"file":"packages/blade/resources/views/components/select.blade.php","text":"it posts under `name`"}
+   ]
+  },
+  {
+   "concept":"The choice changed",
+   "contract":"change",
+   "status":"different",
+   "name":"change",
+   "note":"The value without the option, in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/select.ts","text":"self.$dispatch('change', multiple ? values : (values[0] ?? null))"}]
+  },
+  {
+   "concept":"Several values, and values that the person types",
+   "contract":"mode",
+   "status":"equivalent",
+   "name":"mode",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/select.blade.php","text":"`multiple` and `mode=\"tags\"`"}]
+  },
+  {
+   "concept":"The text of an empty list",
+   "contract":"notFoundContent",
+   "status":"equivalent",
+   "name":"notFoundContent",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/select.blade.php","text":"optionFilterProp, loading, notFoundContent"}]
+  },
+  {
+   "concept":"Typing filters the options",
+   "contract":"showSearch",
+   "status":"equivalent",
+   "name":"showSearch",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/select.blade.php",
+     "text":"Without `show-search`, `multiple` and `mode=\"tags\"` it draws a native `<select>`"
+    }
+   ]
+  },
+  {
+   "concept":"A filter of the page",
+   "contract":"filterOption",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/select.blade.php",
+     "text":"Not supported: fieldNames, filterOption as a function, labelInValue, maxTagCount"
+    }
+   ]
+  },
+  {
+   "concept":"Markup for one option",
+   "contract":"option",
+   "status":"unsupported",
+   "note":"An option of the list may carry `description` and `avatar`.",
+   "kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/select.blade.php","text":"slots option, tagRender and notFoundContent"}]
+  },
+  {
+   "concept":"The options are on their way",
+   "contract":"loading",
+   "status":"equivalent",
+   "name":"loading",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/select.blade.php","text":"optionFilterProp, loading, notFoundContent"}]
+  },
+  {
+   "concept":"The typed search changed",
+   "contract":"search",
+   "status":"different",
+   "name":"search",
+   "note":"The text is in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/select.ts","text":"self?.$dispatch('search', text)"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":{

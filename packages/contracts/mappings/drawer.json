@@ -1,0 +1,85 @@
+{
+  "component": "drawer",
+  "rows": [
+    {
+      "concept": "Open or closed", "kind": "prop", "contract": "modelValue",
+      "adapters": {
+        "react": {"status": "different", "kind": "prop", "name": "open", "evidence": ["readme: `open` of a drawer and a modal, and `value` of a date picker, belong to the page: change them in `onClose` and `onChange`."], "note": "The page keeps it."},
+        "svelte": {"status": "renamed", "kind": "binding", "name": "open", "evidence": ["source: open = $bindable(false)"]},
+        "html": {"status": "different", "kind": "attribute", "name": "command", "evidence": ["readme: `command=\"show-modal\"` opens the dialog"], "note": "The browser keeps the state."},
+        "astro": {"status": "different", "kind": "attribute", "name": "command", "evidence": ["readme: A button opens one with `commandfor=\"<id>\"` and `command=\"show-modal\"`; a script does it with `dialog.showModal()`."], "note": "The browser keeps the state."},
+        "blade": {"status": "different", "kind": "prop", "name": "open", "evidence": ["usage: `open` renders it open", "usage: Open it from any element with `$dispatch('ispa-dialog-open', { id: 'the-id' })`"], "note": "`open` is the first state only."}
+      }
+    },
+    {
+      "concept": "The person asked to close", "kind": "event", "contract": "close",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onClose", "evidence": ["source: The person asked to close: the close button, Escape or a press on the dark area. The page decides whether to close."]},
+        "svelte": {"status": "different", "kind": "event", "name": "oncancel", "evidence": ["source: Cancel, Escape, the corner or the dark area. `preventDefault()` keeps the drawer open."], "note": "It closes by itself unless it is prevented. `onclose` comes after it has closed."},
+        "html": {"status": "different", "kind": "event", "name": "cancel", "evidence": ["readme: send `cancel` to the dialog. `preventDefault()` there keeps it open."], "note": "It closes by itself unless it is prevented."},
+        "astro": {"status": "different", "kind": "event", "name": "cancel", "evidence": ["packages/html/README.md: send `cancel` to the dialog. `preventDefault()` there keeps it open."], "note": "It closes by itself unless it is prevented."},
+        "blade": {"status": "different", "kind": "event", "name": "ispa-close", "evidence": ["usage: raise `ispa-close` on the dialog (cancelable: `.prevent` keeps it open); without that they close it"], "note": "It closes by itself unless it is prevented."}
+      }
+    },
+    {
+      "concept": "The drawer has opened or closed", "kind": "event", "contract": "afterOpenChange",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onAfterOpenChange", "evidence": ["source: The drawer has opened or closed, and the focus is where it belongs."]},
+        "svelte": {"status": "different", "kind": "event", "name": "ontoggle", "evidence": ["source: open = event.newState === 'open'"], "note": "The `toggle` event of the native dialog; `event.newState` says which."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unknown"},
+        "blade": {"status": "partial", "kind": "event", "name": "ispa-after-close", "evidence": ["packages/alpine/src/dialog.ts: unless stopped the dialog closes, then * `ispa-after-close` is raised"], "note": "Only after it has closed."}
+      }
+    },
+    {
+      "concept": "A press on the dark area closes", "kind": "prop", "contract": "maskClosable",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "maskClosable", "evidence": ["source: A press on the dark area asks to close."]},
+        "svelte": {"status": "different", "kind": "attribute", "name": "closedby", "evidence": ["source: for example `closedby`: `closerequest` leaves out the dark area, `none` leaves out Escape too."]},
+        "html": {"status": "different", "kind": "attribute", "name": "closedby", "evidence": ["readme: `closedby=\"closerequest\"` leaves out the dark area, `closedby=\"none\"` leaves out Escape too."]},
+        "astro": {"status": "different", "kind": "attribute", "name": "closedby", "evidence": ["source: for example `closedby`: `closerequest` leaves out the dark area, `none` leaves out Escape too."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "maskClosable", "evidence": ["usage: closable, maskClosable, keyboard"]}
+      }
+    },
+    {
+      "concept": "Escape closes", "kind": "prop", "contract": "keyboard",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "keyboard", "evidence": ["source: Escape asks to close."]},
+        "svelte": {"status": "partial", "kind": "attribute", "name": "closedby", "evidence": ["source: for example `closedby`: `closerequest` leaves out the dark area, `none` leaves out Escape too."], "note": "Escape cannot be left out alone."},
+        "html": {"status": "partial", "kind": "attribute", "name": "closedby", "evidence": ["readme: `closedby=\"none\"` leaves out Escape too."], "note": "Escape cannot be left out alone."},
+        "astro": {"status": "partial", "kind": "attribute", "name": "closedby", "evidence": ["source: for example `closedby`: `closerequest` leaves out the dark area, `none` leaves out Escape too."], "note": "Escape cannot be left out alone."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "keyboard", "evidence": ["usage: closable, maskClosable, keyboard"]}
+      }
+    },
+    {
+      "concept": "The content leaves the page while it is closed", "kind": "prop", "contract": "destroyOnClose",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "destroyOnClose", "evidence": ["source: Take the content out of the page while the drawer is closed."]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: destroyOnClose"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: destroyOnClose"]},
+        "blade": {"status": "unsupported", "evidence": ["usage: Not supported: destroyOnClose, bodyStyle"]}
+      }
+    },
+    {
+      "concept": "The edge", "kind": "prop", "contract": "placement",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "placement", "evidence": ["source: `right`, `left`, `top` or `bottom`; anything else is the right edge."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "placement", "evidence": ["source: `right`, `left`, `top` or `bottom`."]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "placement", "evidence": ["source: `right`, `left`, `top` or `bottom`."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "placement", "evidence": ["usage: title, placement, width, height"]}
+      }
+    },
+    {
+      "concept": "The end of the header", "kind": "slot", "contract": "extra",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "slot", "name": "extra", "evidence": ["source: Content at the end of the header."], "note": "A prop that takes React content."},
+        "svelte": {"status": "equivalent", "kind": "slot", "name": "extra", "evidence": ["source: The end of the header."], "note": "A prop: a text or a snippet."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "slot", "name": "extra", "evidence": ["source: The slots `title`, `extra` (the end of the header) and `footer` take markup."]},
+        "blade": {"status": "equivalent", "kind": "slot", "name": "extra", "evidence": ["usage: slots default, title, extra, footer"]}
+      }
+    }
+  ]
+}

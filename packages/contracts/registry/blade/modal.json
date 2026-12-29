@@ -15,6 +15,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 10 concepts, 10 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"tag":"x-ispa::modal","file":"packages/blade/resources/views/components/modal.blade.php"},
@@ -83,6 +84,110 @@
   "uses":{"components":["button"]},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"Open or closed",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"open",
+   "note":"`open` is the first state only.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/modal.blade.php","text":"`open` renders it open"},
+    {
+     "file":"packages/blade/resources/views/components/modal.blade.php",
+     "text":"Open it from any element with `$dispatch('ispa-dialog-open', { id: 'the-id' })`, close it with `ispa-dialog-close`."
+    }
+   ]
+  },
+  {
+   "concept":"OK was pressed",
+   "contract":"ok",
+   "status":"different",
+   "name":"ispa-ok",
+   "note":"In the contract the page closes the dialog; here it closes by itself.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/blade/resources/views/components/modal.blade.php","text":"(cancelable: `.prevent` keeps it open); without that they close it"}]
+  },
+  {
+   "concept":"The person asked to close",
+   "contract":"cancel",
+   "status":"different",
+   "name":"ispa-cancel",
+   "note":"It closes by itself unless it is prevented.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/modal.blade.php",
+     "text":"raise `ispa-ok` or `ispa-cancel` on the dialog (cancelable: `.prevent` keeps it open)"
+    }
+   ]
+  },
+  {
+   "concept":"The dialog has closed",
+   "contract":"afterClose",
+   "status":"renamed",
+   "name":"ispa-after-close",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/dialog.ts","text":"unless stopped the dialog closes, then * `ispa-after-close` is raised"}]
+  },
+  {
+   "concept":"OK is busy",
+   "contract":"confirmLoading",
+   "status":"equivalent",
+   "name":"confirmLoading",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/modal.blade.php","text":"`confirm-loading` renders that same busy state"}]
+  },
+  {
+   "concept":"A press on the dark area closes",
+   "contract":"maskClosable",
+   "status":"equivalent",
+   "name":"maskClosable",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/modal.blade.php","text":"confirmLoading, maskClosable, centered"}]
+  },
+  {
+   "concept":"Escape closes",
+   "contract":"keyboard",
+   "status":"equivalent",
+   "name":"keyboard",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/modal.blade.php","text":"closable, keyboard, wrapClassName"}]
+  },
+  {
+   "concept":"The look of OK",
+   "contract":"okType",
+   "status":"equivalent",
+   "name":"okType",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/modal.blade.php","text":"cancelText, okType, okButtonProps"}]
+  },
+  {
+   "concept":"The buttons",
+   "contract":"footer",
+   "status":"different",
+   "name":"footer",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/modal.blade.php","text":"or false (none; `null` counts as left out in Blade)"}]
+  },
+  {
+   "concept":"The content leaves the page while it is closed",
+   "contract":"destroyOnClose",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/modal.blade.php","text":"Not supported: destroyOnClose, bodyStyle"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":{

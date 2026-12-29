@@ -16,6 +16,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 3 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "source":{"tag":"ispa-picker","class":"ispa-range-picker","file":"packages/html/demo/range-picker.html"},
@@ -40,6 +41,40 @@
   "exposed":{"disabledDate":"((date: Date) => boolean) | null","refresh":"() => void"},
   "not_read":["props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The start and the end",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"value",
+   "note":"Each of the two inputs has its own.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/README.md","text":"The value of a field is always that of its native control."}]
+  },
+  {
+   "concept":"The format of the value",
+   "contract":"valueFormat",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/html/README.md","text":"the form still sends `YYYY-MM-DD`"}]
+  },
+  {
+   "concept":"The range changed",
+   "contract":"change",
+   "status":"different",
+   "name":"change",
+   "note":"The native event of one input.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/html/README.md","text":"a page listens to the usual `input` and `change` events"}]
+  },
+  {"concept":"A range with a time was confirmed with OK","contract":"ok","status":"unknown","kind":"event"},
+  {"concept":"The panel opened or closed","contract":"openChange","status":"unknown","kind":"event"},
+  {"concept":"Dates that cannot be chosen","contract":"disabledDate","status":"unknown","kind":"prop"},
+  {"concept":"Between the two fields","contract":"separator","status":"unknown","kind":"prop"},
+  {"concept":"One end off","contract":"disabled","status":"unknown","kind":"prop"}
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":null,

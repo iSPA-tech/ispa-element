@@ -15,6 +15,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"tag":"x-ispa::form-item","file":"packages/blade/resources/views/components/form-item.blade.php"},
@@ -53,6 +54,63 @@
   "slots":{"default":{},"extra":{},"help":{},"label":{}},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The id of the control",
+   "contract":"htmlFor",
+   "status":"equivalent",
+   "name":"htmlFor",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/form-item.blade.php","text":"with `html-for`, or when the slot holds an input"}]
+  },
+  {
+   "concept":"The rules of the field",
+   "contract":"rules",
+   "status":"unsupported",
+   "note":"The message is the first error of the server's error bag for `name`.",
+   "kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/form-item.blade.php",
+     "text":"Not supported: rules, validateFirst, validateTrigger (client-side validation)."
+    }
+   ]
+  },
+  {
+   "concept":"The state of the field",
+   "contract":"validateStatus",
+   "status":"equivalent",
+   "name":"validateStatus",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/form-item.blade.php","text":"`validate-status` replaces the status the error bag gives"}]
+  },
+  {
+   "concept":"The line under the control",
+   "contract":"help",
+   "status":"equivalent",
+   "name":"help",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/form-item.blade.php","text":"`help` replaces the message"}]
+  },
+  {"concept":"The star of a field that must be filled","contract":"required","status":"unknown","kind":"prop"},
+  {
+   "concept":"The columns of a horizontal item",
+   "contract":"labelCol",
+   "status":"equivalent",
+   "name":"labelCol",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/form-item.blade.php",
+     "text":"`label-col` and `wrapper-col` ({span, offset} out of 24, optional class) apply in the horizontal layout"
+    }
+   ]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":{

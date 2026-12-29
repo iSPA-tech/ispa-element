@@ -15,6 +15,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"tag":"x-ispa::form","file":"packages/blade/resources/views/components/form.blade.php"},
@@ -53,6 +54,80 @@
   "slots":{"default":{}},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The rules of the fields",
+   "contract":"rules",
+   "status":"unsupported",
+   "note":"The server checks the fields; its error bag shows under them.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/form.blade.php","text":"Not supported: model, rules, validateTrigger, name"}]
+  },
+  {
+   "concept":"The values of the form",
+   "contract":"model",
+   "status":"unsupported",
+   "note":"The form posts its fields to the server.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/form.blade.php","text":"Not supported: model, rules, validateTrigger, name"}]
+  },
+  {
+   "concept":"The form passed its check",
+   "contract":"finish",
+   "status":"unsupported",
+   "kind":"event",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/form.blade.php",
+     "text":"the submit/finish events and the validate methods (they need a client-side validator; the server validates)"
+    }
+   ]
+  },
+  {
+   "concept":"The form failed its check",
+   "contract":"finishFailed",
+   "status":"unsupported",
+   "kind":"event",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/form.blade.php",
+     "text":"the submit/finish events and the validate methods (they need a client-side validator; the server validates)"
+    }
+   ]
+  },
+  {
+   "concept":"Labels above or beside the fields",
+   "contract":"layout",
+   "status":"equivalent",
+   "name":"layout",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/form.blade.php","text":"Layouts: horizontal, vertical and inline."}]
+  },
+  {
+   "concept":"All fields off",
+   "contract":"disabled",
+   "status":"equivalent",
+   "name":"disabled",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/form.blade.php","text":"label-spacing, disabled, error-summary"}]
+  },
+  {
+   "concept":"A list of the errors at the top",
+   "contract":"errorSummary",
+   "status":"equivalent",
+   "name":"errorSummary",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/form.blade.php",
+     "text":"With `error-summary` a box at the top lists every field of the error bag as a link to its control"
+    }
+   ]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":{

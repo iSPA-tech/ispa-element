@@ -15,6 +15,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"tag":"x-ispa::pagination","file":"packages/blade/resources/views/components/pagination.blade.php"},
@@ -52,6 +53,88 @@
   "uses":{"components":["select"]},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The page",
+   "contract":"modelValue",
+   "status":"equivalent",
+   "name":"modelValue",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/pagination.blade.php",
+     "text":"The current page is the `model-value`, else the `page` param of the request"
+    }
+   ]
+  },
+  {
+   "concept":"A page or a size was chosen",
+   "contract":"change",
+   "status":"unsupported",
+   "note":"Each page is a request.",
+   "kind":"event",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/pagination.blade.php",
+     "text":"It draws links to the same page with `?page=N` (other query params kept) and works with no JavaScript."
+    }
+   ]
+  },
+  {
+   "concept":"A size was chosen",
+   "contract":"showSizeChange",
+   "status":"different",
+   "name":"sizeParam",
+   "note":"There is no event.",
+   "kind":"event",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/pagination.blade.php","text":"the size select posts a GET form under `size-param` (default `per_page`)"}]
+  },
+  {"concept":"The page after a new size","contract":null,"status":"unknown","kind":"behaviour"},
+  {
+   "concept":"The address of a page",
+   "contract":null,
+   "status":"different",
+   "name":"param",
+   "note":"The other query parameters stay.",
+   "kind":"behaviour",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/pagination.blade.php","text":"else the `page` param of the request (`param` renames it)"}]
+  },
+  {
+   "concept":"The list of sizes",
+   "contract":"showSizeChanger",
+   "status":"equivalent",
+   "name":"showSizeChanger",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/pagination.blade.php","text":"size, showSizeChanger, pageSizeOptions"}]
+  },
+  {
+   "concept":"A field for the page instead of the numbers",
+   "contract":"simple",
+   "status":"equivalent",
+   "name":"simple",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/pagination.blade.php","text":"`simple` posts the typed page in a GET form."}]
+  },
+  {
+   "concept":"The text before the pages",
+   "contract":"showTotal",
+   "status":"equivalent",
+   "name":"showTotal",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/pagination.blade.php",
+     "text":"`show-total` is a closure `fn ($total, $range) => ...` or a string with `:from`, `:to` and `:total`."
+    }
+   ]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":{"file":"packages/blade/tests/examples/pagination.blade.php","code":"<x-ispa::pagination :model-value=\"2\" :total=\"50\" :page-size=\"10\" />\n"},

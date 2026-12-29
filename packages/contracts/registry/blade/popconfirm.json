@@ -15,6 +15,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "source":{"tag":"x-ispa::popconfirm","file":"packages/blade/resources/views/components/popconfirm.blade.php"},
@@ -55,6 +56,78 @@
   "uses":{"components":["button"]},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The question",
+   "contract":"title",
+   "status":"equivalent",
+   "name":"title",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/popconfirm.blade.php","text":"props title, description"}]
+  },
+  {
+   "concept":"The action destroys something",
+   "contract":"okType",
+   "status":"equivalent",
+   "name":"okType",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/popconfirm.blade.php","text":"cancelText, okType, okButtonProps"}]
+  },
+  {
+   "concept":"OK was pressed",
+   "contract":"confirm",
+   "status":"different",
+   "name":"confirm",
+   "note":"Answer with `$event.detail.wait(promise)`, not with a returned promise.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/popconfirm.blade.php",
+     "text":"`confirm` (detail.wait(promise) keeps OK busy until the promise settles; cancel the event to stop the form submit below)"
+    }
+   ]
+  },
+  {
+   "concept":"Cancel was pressed",
+   "contract":"cancel",
+   "status":"equivalent",
+   "name":"cancel",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/blade/resources/views/components/popconfirm.blade.php","text":"`cancel` (Cancel only; Escape and a press outside answer nothing)"}]
+  },
+  {
+   "concept":"Open or closed",
+   "contract":"open",
+   "status":"equivalent",
+   "name":"open",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/popconfirm.blade.php","text":"disabled, placement, open"}]
+  },
+  {
+   "concept":"It has opened or closed",
+   "contract":"openChange",
+   "status":"different",
+   "name":"open-change",
+   "note":"The state is in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/popconfirm.ts","text":"`open-change` carries the state."}]
+  },
+  {
+   "concept":"OK is off",
+   "contract":"okButtonProps",
+   "status":"equivalent",
+   "name":"okButtonProps",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/popconfirm.blade.php","text":"`okButtonProps` takes `danger` and `disabled` only, as in Vue"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":null,

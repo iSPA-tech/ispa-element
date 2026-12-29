@@ -16,6 +16,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 4 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "source":{"tag":"ispa-popconfirm","class":null,"file":"packages/html/demo/popconfirm.html"},
@@ -45,6 +46,49 @@
   "exposed":{"refresh":"() => void"},
   "not_read":["props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The question",
+   "contract":"title",
+   "status":"renamed",
+   "name":"question",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/html/README.md","text":"`question`, `description`, `ok-text`, `cancel-text`"}]
+  },
+  {
+   "concept":"The action destroys something",
+   "contract":"okType",
+   "status":"partial",
+   "name":"danger",
+   "note":"A yes or no: the other looks of OK are not there.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/html/README.md","text":"`cancel-text`, `danger`, `placement`"}]
+  },
+  {
+   "concept":"OK was pressed",
+   "contract":"confirm",
+   "status":"different",
+   "name":"ispa:confirm",
+   "note":"Answer with `event.detail.wait(promise)`, not with a returned promise.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/html/README.md","text":"`<ispa-popconfirm>` | Can wait. When the promise fails, the press goes no further."}]
+  },
+  {
+   "concept":"Cancel was pressed",
+   "contract":"cancel",
+   "status":"renamed",
+   "name":"ispa:cancel",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/html/README.md","text":"`ispa:confirm`, `ispa:cancel` | `<ispa-popconfirm>`"}]
+  },
+  {"concept":"Open or closed","contract":"open","status":"unknown","kind":"prop"},
+  {"concept":"It has opened or closed","contract":"openChange","status":"unknown","kind":"event"},
+  {"concept":"OK is off","contract":"okButtonProps","status":"unknown","kind":"prop"}
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":null,

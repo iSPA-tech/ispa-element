@@ -15,6 +15,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"export":"ITable","file":"packages/svelte/src/components/i-table.svelte"},
@@ -114,6 +115,96 @@
   "uses":{"components":["checkbox","pagination","spin"],"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The page and its size",
+   "contract":"pagination",
+   "status":"partial",
+   "name":"pagination",
+   "note":"`current` and `pageSize` are props of the table, and can be bound.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-table.svelte","text":"Omit<ComponentProps<typeof IPagination>, 'current' | 'pageSize' | 'onchange'>"}]
+  },
+  {
+   "concept":"A page, a size or an order was chosen",
+   "contract":"change",
+   "status":"renamed",
+   "name":"onchange",
+   "note":"Without the fourth argument (`action`, `currentDataSource`).",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-table.svelte","text":"The page, the page size or the order changed."}]
+  },
+  {
+   "concept":"The order of a column",
+   "contract":"columns",
+   "status":"equivalent",
+   "name":"columns",
+   "note":"`sorter` of a column.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-table.svelte","text":"A function sorts the rows here; `true` only reports, for a server that sorts."}]
+  },
+  {
+   "concept":"Rows can be chosen",
+   "contract":"rowSelection",
+   "status":"different",
+   "name":["selectable","selected"],
+   "note":"`selected` can be bound.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/svelte/src/components/i-table.svelte","text":"A column of checkboxes."},
+    {"file":"packages/svelte/src/components/i-table.svelte","text":"The keys of the chosen rows."}
+   ]
+  },
+  {
+   "concept":"The chosen rows changed",
+   "contract":null,
+   "status":"different",
+   "name":"onselect",
+   "kind":"behaviour",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-table.svelte","text":"onselect?: (keys: Key[], rows: any[]) => void"}]
+  },
+  {
+   "concept":"A cell with markup",
+   "contract":"bodyCell",
+   "status":"different",
+   "name":"cell",
+   "note":"In the contract an empty slot leaves the plain value.",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/svelte/src/components/i-table.svelte","text":"A cell with markup. It draws every cell, so it writes the plain value of the others."}]
+  },
+  {
+   "concept":"A row that opens",
+   "contract":"expandedRowRender",
+   "status":"unsupported",
+   "kind":"slot",
+   "evidence":[{"file":"packages/svelte/src/components/i-table.svelte","absent":"expandedRowRender"}]
+  },
+  {
+   "concept":"The empty state",
+   "contract":"emptyText",
+   "status":"equivalent",
+   "name":"emptyText",
+   "note":"A prop: a text or a snippet.",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/svelte/src/components/i-table.svelte","text":"emptyText?: string | Snippet"}]
+  },
+  {
+   "concept":"The spinner over the rows",
+   "contract":"loading",
+   "status":"equivalent",
+   "name":"loading",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-table.svelte","text":"loading?: boolean"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":{

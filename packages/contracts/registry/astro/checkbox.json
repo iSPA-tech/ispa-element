@@ -15,6 +15,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 4 concepts, 4 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"export":"ICheckbox","file":"packages/astro/src/components/i-checkbox.astro"},
@@ -40,6 +41,44 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"Ticked or not",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"checked",
+   "note":"The first state only. Read the current one from the checkbox.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/astro/test/examples/checkbox.astro","text":"name=\"terms\" checked"}]
+  },
+  {
+   "concept":"The person ticked it, with the native event",
+   "contract":"change",
+   "status":"equivalent",
+   "name":"change",
+   "kind":"event",
+   "name_kind":"browser_event",
+   "evidence":[{"file":"packages/astro/README.md","text":"listen to `input` and `change`"}]
+  },
+  {
+   "concept":"Some, not all, are chosen",
+   "contract":"indeterminate",
+   "status":"unsupported",
+   "note":"A script of the page sets `indeterminate` of the native checkbox.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-checkbox.astro","absent":"indeterminate"}]
+  },
+  {
+   "concept":"The text beside the box",
+   "contract":"default",
+   "status":"equivalent",
+   "name":"default",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/astro/src/components/i-checkbox.astro","text":"The default slot is the text beside the box."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":{

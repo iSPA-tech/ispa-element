@@ -15,6 +15,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 10 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"export":"IModal","file":"packages/astro/src/components/i-modal.astro"},
@@ -60,6 +61,109 @@
   "uses":{"components":["button"],"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"Open or closed",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"command",
+   "note":"The browser keeps the state.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[
+    {
+     "file":"packages/astro/README.md",
+     "text":"A button opens one with `commandfor=\"<id>\"` and `command=\"show-modal\"`; a script does it with `dialog.showModal()`."
+    }
+   ]
+  },
+  {
+   "concept":"OK was pressed",
+   "contract":"ok",
+   "status":"different",
+   "name":"returnValue",
+   "note":"There is no event of its own: the dialog closes by itself.",
+   "kind":"event",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/astro/README.md","text":"The OK button closes a modal with the `returnValue` `ok`."}]
+  },
+  {
+   "concept":"The person asked to close",
+   "contract":"cancel",
+   "status":"different",
+   "name":"cancel",
+   "note":"It closes by itself unless it is prevented.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[
+    {
+     "file":"packages/html/README.md",
+     "text":"Escape, `request-close` and a press on the dark area send `cancel` to the dialog. `preventDefault()` there keeps it open."
+    }
+   ]
+  },
+  {"concept":"The dialog has closed","contract":"afterClose","status":"unknown","kind":"event"},
+  {
+   "concept":"OK is busy",
+   "contract":"confirmLoading",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-modal.astro","absent":"confirmLoading"}]
+  },
+  {
+   "concept":"A press on the dark area closes",
+   "contract":"maskClosable",
+   "status":"different",
+   "name":"closedby",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[
+    {
+     "file":"packages/astro/src/components/i-modal.astro",
+     "text":"for example `closedby`: `closerequest` leaves out the dark area, `none` leaves out Escape too."
+    }
+   ]
+  },
+  {
+   "concept":"Escape closes",
+   "contract":"keyboard",
+   "status":"partial",
+   "name":"closedby",
+   "note":"Escape cannot be left out alone.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[
+    {
+     "file":"packages/astro/src/components/i-modal.astro",
+     "text":"for example `closedby`: `closerequest` leaves out the dark area, `none` leaves out Escape too."
+    }
+   ]
+  },
+  {
+   "concept":"The look of OK",
+   "contract":"okType",
+   "status":"unsupported",
+   "note":"Write your own buttons in `footer`.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-modal.astro","absent":"okType"}]
+  },
+  {
+   "concept":"The buttons",
+   "contract":"footer",
+   "status":"different",
+   "name":"footer",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-modal.astro","text":"The two buttons. False leaves them out, and the slot `footer` takes your own."}]
+  },
+  {
+   "concept":"The content leaves the page while it is closed",
+   "contract":"destroyOnClose",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-modal.astro","absent":"destroyOnClose"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":{

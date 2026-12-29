@@ -15,6 +15,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 4 concepts, 4 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"export":"ICheckbox","file":"packages/react/src/components/i-checkbox.tsx"},
@@ -46,6 +47,53 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"Ticked or not",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"defaultChecked",
+   "note":"Those of the native checkbox: `checked` with `onChange`, or `defaultChecked`.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[
+    {"file":"packages/react/test/examples/checkbox.tsx","text":"defaultChecked"},
+    {"file":"packages/react/src/components/i-checkbox.tsx","text":"every other attribute to the native checkbox"}
+   ]
+  },
+  {
+   "concept":"The person ticked it, with the native event",
+   "contract":"change",
+   "status":"renamed",
+   "name":"onChange",
+   "kind":"event",
+   "name_kind":"native",
+   "evidence":[{"file":"packages/react/src/components/i-checkbox.tsx","text":"every other attribute to the native checkbox"}]
+  },
+  {
+   "concept":"Some, not all, are chosen",
+   "contract":"indeterminate",
+   "status":"equivalent",
+   "name":"indeterminate",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/react/src/components/i-checkbox.tsx",
+     "text":"Some, not all, of what the box stands for is chosen: it shows a bar and is announced as mixed."
+    }
+   ]
+  },
+  {
+   "concept":"The text beside the box",
+   "contract":"default",
+   "status":"renamed",
+   "name":"children",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/react/src/components/i-checkbox.tsx","text":"The text beside the box."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":{

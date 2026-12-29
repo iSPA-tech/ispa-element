@@ -4,18 +4,19 @@
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import type { Adapter, AdapterApi } from './adapters.ts'
+import type { MappedRow } from './mapping.ts'
 import type { Signature } from './signatures.ts'
 import { abs, read } from './workspace.ts'
 
 export type State = { state: 'verified' | 'extracted' | 'partial' | 'unknown' | 'unsupported' | 'not_applicable'; by?: string; reason?: string }
-type Group = 'props' | 'events' | 'slots' | 'methods' | 'models' | 'import' | 'comparison' | 'example'
-type Facts = { api: Extract<AdapterApi, { available: true }>; signature: Signature; import: (string | null)[]; tested: boolean; tag: boolean }
+type Group = 'props' | 'events' | 'slots' | 'methods' | 'models' | 'import' | 'comparison' | 'mapping' | 'example'
+type Facts = { api: Extract<AdapterApi, { available: true }>; signature: Signature; import: (string | null)[]; mapping: MappedRow[] | null; tested: boolean; tag: boolean }
 
 const VERIFIED = 'packages/contracts/registry-verified.json'
 const stored = (): Record<string, Record<string, string>> => (existsSync(abs(VERIFIED)) ? JSON.parse(read(VERIFIED)).entries : {})
 const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 8)
 
-export function statesOf(adapter: Adapter, name: string, { api, signature, import: lines, tested, tag }: Facts): Record<Group, State> {
+export function statesOf(adapter: Adapter, name: string, { api, signature, import: lines, mapping, tested, tag }: Facts): Record<Group, State> {
   const unread = signature.not_read
   const some = (kind: string) => unread.filter((one) => one === kind || (one.startsWith(`${kind}.`) && one !== 'props.type'))
   const facts: Partial<Record<Group, unknown>> = { props: api.props, events: api.events, slots: api.slots, methods: Object.keys(signature.exposed ?? {}), import: lines }
@@ -52,6 +53,9 @@ export function statesOf(adapter: Adapter, name: string, { api, signature, impor
       adapter === 'html' ? { state: 'partial', reason: 'only the events were compared; the contract props and slots are parts of the markup' }
       : api.unverified ? { state: 'partial', reason: 'not every name could be read, so a missing name may not be listed' }
       : { state: 'extracted', reason: 'by spelling alone' },
+    mapping: mapping
+      ? { state: 'partial', reason: `written by hand for ${mapping.length} concepts, ${mapping.filter((one) => one.status !== 'unknown').length} of them shown; the quotes are looked up, the reading of them is not` }
+      : { state: 'unknown', reason: 'no mapping was written for this component' },
     example: tested ? { state: 'verified', by: 'tests' } : { state: 'unknown', reason: 'no example of this package is run by a test' },
   }
 }

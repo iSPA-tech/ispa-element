@@ -15,6 +15,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"export":"IFormItem","file":"packages/vue/src/components/i-form-item.vue"},
@@ -77,6 +78,62 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The id of the control",
+   "contract":"htmlFor",
+   "status":"equivalent",
+   "name":"htmlFor",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/form-item.md","text":"htmlFor"}]
+  },
+  {
+   "concept":"The rules of the field",
+   "contract":"rules",
+   "status":"equivalent",
+   "name":"rules",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/form-item.md","text":"rules"}]
+  },
+  {
+   "concept":"The state of the field",
+   "contract":"validateStatus",
+   "status":"equivalent",
+   "name":"validateStatus",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/form-item.md","text":"validateStatus"}]
+  },
+  {
+   "concept":"The line under the control",
+   "contract":"help",
+   "status":"equivalent",
+   "name":"help",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/form-item.md","text":"help"}]
+  },
+  {
+   "concept":"The star of a field that must be filled",
+   "contract":"required",
+   "status":"equivalent",
+   "name":"required",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/form-item.md","text":"required"}]
+  },
+  {
+   "concept":"The columns of a horizontal item",
+   "contract":"labelCol",
+   "status":"equivalent",
+   "name":"labelCol",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/form-item.md","text":"labelCol"}]
+  }
+ ],
  "exports":[{"name":"IFormItem","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},

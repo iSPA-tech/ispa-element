@@ -16,6 +16,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"tag":"ispa-tabs","class":"ispa-tabs","file":"packages/html/demo/tabs.html"},

@@ -16,6 +16,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
+  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"tag":"ispa-select","class":"ispa-select","file":"packages/html/demo/select-drawn.html"},
@@ -40,6 +41,60 @@
   "exposed":{"refresh":"() => void"},
   "not_read":["props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The chosen value",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"selected",
+   "note":"On the option. Read the current value from the native select.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/test/examples/select.html","text":"<option value=\"hue\" selected>"}]
+  },
+  {
+   "concept":"The choice changed",
+   "contract":"change",
+   "status":"different",
+   "name":"change",
+   "note":"The native event, without the value and the option.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/html/README.md","text":"a page listens to the usual `input` and `change` events"}]
+  },
+  {
+   "concept":"Several values, and values that the person types",
+   "contract":"mode",
+   "status":"partial",
+   "name":"multiple",
+   "note":"Several values, on the native select.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/README.md","text":"The field of a `<select>`, also with `multiple` and `<optgroup>`"}]
+  },
+  {
+   "concept":"The text of an empty list",
+   "contract":"notFoundContent",
+   "status":"renamed",
+   "name":"empty-text",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/html/README.md","text":"`placeholder`, `empty-text`, `clear-label`"}]
+  },
+  {
+   "concept":"Typing filters the options",
+   "contract":"showSearch",
+   "status":"renamed",
+   "name":"searchable",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/html/README.md","text":"`searchable`, `clearable`, `placeholder`"}]
+  },
+  {"concept":"A filter of the page","contract":"filterOption","status":"unknown","kind":"prop"},
+  {"concept":"Markup for one option","contract":"option","status":"unknown","kind":"slot"},
+  {"concept":"The options are on their way","contract":"loading","status":"unknown","kind":"prop"},
+  {"concept":"The typed search changed","contract":"search","status":"unknown","kind":"event"}
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":{

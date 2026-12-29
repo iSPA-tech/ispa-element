@@ -6,6 +6,7 @@ import { existsSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } 
 import path from 'node:path'
 import { adapterNotes, exampleOf, gateExamplesOf, sectionsOf, valueFacts } from './entry-facts.ts'
 import { loadContract } from './index.ts'
+import { loadMapping, mappedRows } from './mapping.ts'
 import { COMPONENT_GROUPS } from './registry-groups.ts'
 import { setupOf } from './registry-setup.ts'
 import { statesOf } from './registry-states.ts'
@@ -69,6 +70,8 @@ export function registryFiles(registry: { components: RegistryEntry[] } = buildR
       const parents = usedBy(component.name)
       const shown = how(adapter, component.name, place, packs[adapter], component.html_script.length > 0)
       const example = api.available ? exampleOf(component.name, adapter) : null
+      const signatures = component.signatures[adapter] ?? null
+      const mapping = mappedRows(loadMapping(component.name), adapter, { api, signature: signatures, source: place?.file ?? null, example, contract: component })
       files[`${adapter}/${component.name}.json`] = text({
         schema: 1,
         name: component.name,
@@ -79,10 +82,11 @@ export function registryFiles(registry: { components: RegistryEntry[] } = buildR
         ...shown,
         ...(adapter === 'html' && component.html_script.length && { script: component.html_script }),
         states: api.available
-          ? statesOf(adapter, component.name, { api, signature: component.signatures[adapter]!, import: [shown.import, shown.use, shown.styles ?? null], tested: example !== null, tag: Boolean(place && 'tag' in place && place.tag) })
+          ? statesOf(adapter, component.name, { api, signature: signatures!, import: [shown.import, shown.use, shown.styles ?? null], mapping, tested: example !== null, tag: Boolean(place && 'tag' in place && place.tag) })
           : { component: { state: 'unsupported', reason: api.reason } },
         // The names of `api` and `signatures` are those of this adapter; those of `contract` below are the names of the contract, which are the Vue names.
-        ...(api.available ? { source: place, api: { names_of: adapter, ...api }, signatures: component.signatures[adapter] } : { reason: api.reason }),
+        ...(api.available ? { source: place, api: { names_of: adapter, ...api }, signatures } : { reason: api.reason }),
+        ...(mapping && { mapping }),
         ...(adapter === 'vue' && { exports: component.exports.vue }),
         ...valueFacts(component.name, adapter, api.available ? place!.file : undefined, component.props),
         example,

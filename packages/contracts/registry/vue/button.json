@@ -15,6 +15,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"export":"IButton","file":"packages/vue/src/components/i-button.vue"},
@@ -75,6 +76,89 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The native type of the button",
+   "contract":"nativeType",
+   "status":"equivalent",
+   "name":"nativeType",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/button.md","text":"nativeType"}]
+  },
+  {
+   "concept":"The look of the button",
+   "contract":"variant",
+   "status":"equivalent",
+   "name":"variant",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/button.md","text":"variant"}]
+  },
+  {
+   "concept":"Busy",
+   "contract":"loading",
+   "status":"equivalent",
+   "name":"loading",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/button.md","text":"loading"}]
+  },
+  {
+   "concept":"A press",
+   "contract":"click",
+   "status":"equivalent",
+   "name":"click",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/button.md","text":"click"}]
+  },
+  {
+   "concept":"A link of the router",
+   "contract":"to",
+   "status":"equivalent",
+   "name":"to",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/button.md","text":"to"}]
+  },
+  {
+   "concept":"An icon before the label",
+   "contract":"icon",
+   "status":"equivalent",
+   "name":"icon",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/button.md","text":"icon"}]
+  },
+  {
+   "concept":"The glow",
+   "contract":"glow",
+   "status":"equivalent",
+   "name":"glow",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/button.md","text":"glow"}]
+  },
+  {
+   "concept":"The action is finished",
+   "contract":"done",
+   "status":"equivalent",
+   "name":"done",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/button.md","text":"done"}]
+  },
+  {
+   "concept":"The finished state changed",
+   "contract":"update:done",
+   "status":"equivalent",
+   "name":"update:done",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/button.md","text":"update:done"}]
+  }
+ ],
  "exports":[{"name":"IButton","kind":"component"}],
  "aliases":[
   {"prop":"variant","value":"default","same_as":"neutral"},

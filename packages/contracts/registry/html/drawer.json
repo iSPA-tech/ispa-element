@@ -16,6 +16,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 4 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "source":{"tag":"ispa-dialog","class":"ispa-drawer","file":"packages/html/demo/drawer.html"},
@@ -40,6 +41,51 @@
   "exposed":{"dialog":"HTMLDialogElement | null"},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"Open or closed",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"command",
+   "note":"The browser keeps the state.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/README.md","text":"`command=\"show-modal\"` opens the dialog"}]
+  },
+  {
+   "concept":"The person asked to close",
+   "contract":"close",
+   "status":"different",
+   "name":"cancel",
+   "note":"It closes by itself unless it is prevented.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/html/README.md","text":"send `cancel` to the dialog. `preventDefault()` there keeps it open."}]
+  },
+  {"concept":"The drawer has opened or closed","contract":"afterOpenChange","status":"unknown","kind":"event"},
+  {
+   "concept":"A press on the dark area closes",
+   "contract":"maskClosable",
+   "status":"different",
+   "name":"closedby",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/README.md","text":"`closedby=\"closerequest\"` leaves out the dark area, `closedby=\"none\"` leaves out Escape too."}]
+  },
+  {
+   "concept":"Escape closes",
+   "contract":"keyboard",
+   "status":"partial",
+   "name":"closedby",
+   "note":"Escape cannot be left out alone.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/README.md","text":"`closedby=\"none\"` leaves out Escape too."}]
+  },
+  {"concept":"The content leaves the page while it is closed","contract":"destroyOnClose","status":"unknown","kind":"prop"},
+  {"concept":"The edge","contract":"placement","status":"unknown","kind":"prop"},
+  {"concept":"The end of the header","contract":"extra","status":"unknown","kind":"slot"}
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":null,

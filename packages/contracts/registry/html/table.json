@@ -16,6 +16,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
+  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 3 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"tag":"ispa-table","class":"ispa-table","file":"packages/html/demo/table.html"},
@@ -43,6 +44,42 @@
   "exposed":{"refresh":"() => void","selected":"HTMLTableRowElement[]"},
   "not_read":[]
  },
+ "mapping":[
+  {"concept":"The page and its size","contract":"pagination","status":"unknown","kind":"prop"},
+  {
+   "concept":"A page, a size or an order was chosen",
+   "contract":"change",
+   "status":"different",
+   "name":"ispa:sort",
+   "note":"The order only.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/html/README.md","text":"`column` and `order`. `preventDefault()` for a page that sorts on the server."}]
+  },
+  {
+   "concept":"The order of a column",
+   "contract":"columns",
+   "status":"different",
+   "name":"data-sort",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/README.md","text":"On a header: `data-sort=\"number\"`."}]
+  },
+  {"concept":"Rows can be chosen","contract":"rowSelection","status":"unknown","kind":"prop"},
+  {
+   "concept":"The chosen rows changed",
+   "contract":null,
+   "status":"different",
+   "name":"ispa:select",
+   "kind":"behaviour",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/html/README.md","text":"`ispa:select` | `<ispa-table>`; `<ispa-tree>` | The chosen `rows`"}]
+  },
+  {"concept":"A cell with markup","contract":"bodyCell","status":"unknown","kind":"slot"},
+  {"concept":"A row that opens","contract":"expandedRowRender","status":"unknown","kind":"slot"},
+  {"concept":"The empty state","contract":"emptyText","status":"unknown","kind":"slot"},
+  {"concept":"The spinner over the rows","contract":"loading","status":"unknown","kind":"prop"}
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":{

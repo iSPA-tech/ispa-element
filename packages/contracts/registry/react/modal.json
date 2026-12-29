@@ -15,6 +15,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 10 concepts, 10 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"export":"IModal","file":"packages/react/src/components/i-modal.tsx"},
@@ -74,6 +75,108 @@
   "uses":{"components":["button"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"Open or closed",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"open",
+   "note":"The page keeps it.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/react/README.md",
+     "text":"`open` of a drawer and a modal, and `value` of a date picker, belong to the page: change them in `onClose` and `onChange`."
+    }
+   ]
+  },
+  {
+   "concept":"OK was pressed",
+   "contract":"ok",
+   "status":"renamed",
+   "name":"onOk",
+   "note":"A returned promise keeps the button busy.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-modal.tsx","text":"Closing is the page's work."}]
+  },
+  {
+   "concept":"The person asked to close",
+   "contract":"cancel",
+   "status":"renamed",
+   "name":"onCancel",
+   "note":"`onClose` is the same request.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[
+    {"file":"packages/react/src/components/i-modal.tsx","text":"The same request, under the name of the button."},
+    {"file":"packages/react/src/components/i-modal.tsx","text":"The page decides whether to close."}
+   ]
+  },
+  {
+   "concept":"The dialog has closed",
+   "contract":"afterClose",
+   "status":"different",
+   "name":"onAfterOpenChange",
+   "note":"It also tells of the opening: look at the argument.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-modal.tsx","text":"The modal has opened or closed, and the focus is where it belongs."}]
+  },
+  {
+   "concept":"OK is busy",
+   "contract":"confirmLoading",
+   "status":"different",
+   "name":"onOk",
+   "note":"Return a promise; there is no prop.",
+   "kind":"prop",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-modal.tsx","text":"While a returned promise runs, the button is busy and the person cannot close the dialog."}]
+  },
+  {
+   "concept":"A press on the dark area closes",
+   "contract":"maskClosable",
+   "status":"equivalent",
+   "name":"maskClosable",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-modal.tsx","text":"maskClosable?: boolean"}]
+  },
+  {
+   "concept":"Escape closes",
+   "contract":"keyboard",
+   "status":"equivalent",
+   "name":"keyboard",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-modal.tsx","text":"Escape asks to close."}]
+  },
+  {
+   "concept":"The look of OK",
+   "contract":"okType",
+   "status":"unsupported",
+   "note":"Write your own buttons in `footer`.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-modal.tsx","absent":"okType"}]
+  },
+  {
+   "concept":"The buttons",
+   "contract":"footer",
+   "status":"partial",
+   "name":"footer",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-modal.tsx","text":"`null` leaves the footer out; content replaces the two buttons."}]
+  },
+  {
+   "concept":"The content leaves the page while it is closed",
+   "contract":"destroyOnClose",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-modal.tsx","absent":"destroyOnClose"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":{

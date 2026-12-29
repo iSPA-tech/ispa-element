@@ -15,6 +15,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"export":"IForm","file":"packages/vue/src/components/i-form.vue"},
@@ -105,6 +106,71 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The rules of the fields",
+   "contract":"rules",
+   "status":"equivalent",
+   "name":"rules",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/form.md","text":"rules"}]
+  },
+  {
+   "concept":"The values of the form",
+   "contract":"model",
+   "status":"equivalent",
+   "name":"model",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/form.md","text":"model"}]
+  },
+  {
+   "concept":"The form passed its check",
+   "contract":"finish",
+   "status":"equivalent",
+   "name":"finish",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/form.md","text":"finish"}]
+  },
+  {
+   "concept":"The form failed its check",
+   "contract":"finishFailed",
+   "status":"equivalent",
+   "name":"finishFailed",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/form.md","text":"finishFailed"}]
+  },
+  {
+   "concept":"Labels above or beside the fields",
+   "contract":"layout",
+   "status":"equivalent",
+   "name":"layout",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/form.md","text":"layout"}]
+  },
+  {
+   "concept":"All fields off",
+   "contract":"disabled",
+   "status":"equivalent",
+   "name":"disabled",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/form.md","text":"disabled"}]
+  },
+  {
+   "concept":"A list of the errors at the top",
+   "contract":"errorSummary",
+   "status":"equivalent",
+   "name":"errorSummary",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/form.md","text":"errorSummary"}]
+  }
+ ],
  "exports":[{"name":"Form","kind":"object","members":["useForm"]},{"name":"IForm","kind":"component"},{"name":"useForm","kind":"function"}],
  "aliases":[],
  "unsupported_values":{},

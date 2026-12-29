@@ -15,6 +15,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"export":"IPagination","file":"packages/vue/src/components/i-pagination.vue"},
@@ -59,6 +60,72 @@
   "uses":{"components":["select"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The page",
+   "contract":"modelValue",
+   "status":"equivalent",
+   "name":"modelValue",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/pagination.md","text":"modelValue"}]
+  },
+  {
+   "concept":"A page or a size was chosen",
+   "contract":"change",
+   "status":"equivalent",
+   "name":"change",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/pagination.md","text":"change"}]
+  },
+  {
+   "concept":"A size was chosen",
+   "contract":"showSizeChange",
+   "status":"equivalent",
+   "name":"showSizeChange",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/pagination.md","text":"showSizeChange"}]
+  },
+  {
+   "concept":"The page after a new size",
+   "contract":null,
+   "status":"different",
+   "name":"pageSize",
+   "kind":"behaviour",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/pagination.md","text":"A new page size keeps the first item on screen: the page is the one that holds it."}]
+  },
+  {"concept":"The address of a page","contract":null,"status":"unknown","kind":"behaviour"},
+  {
+   "concept":"The list of sizes",
+   "contract":"showSizeChanger",
+   "status":"equivalent",
+   "name":"showSizeChanger",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/pagination.md","text":"showSizeChanger"}]
+  },
+  {
+   "concept":"A field for the page instead of the numbers",
+   "contract":"simple",
+   "status":"equivalent",
+   "name":"simple",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/pagination.md","text":"simple"}]
+  },
+  {
+   "concept":"The text before the pages",
+   "contract":"showTotal",
+   "status":"equivalent",
+   "name":"showTotal",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/pagination.md","text":"showTotal"}]
+  }
+ ],
  "exports":[{"name":"IPagination","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},

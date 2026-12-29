@@ -1,0 +1,85 @@
+{
+  "component": "input",
+  "rows": [
+    {
+      "concept": "The value of the field", "kind": "prop", "contract": "modelValue",
+      "adapters": {
+        "react": {"status": "different", "kind": "prop", "name": "value", "evidence": ["example: value={name} onChange={(event) => setName(event.target.value)}"], "note": "The page keeps the value and changes it in `onChange`."},
+        "svelte": {"status": "renamed", "kind": "binding", "name": "value", "evidence": ["example: bind:value={name}"]},
+        "html": {"status": "different", "kind": "attribute", "name": "value", "evidence": ["example: value=\"Ada\"", "readme: The value of a field is always that of its native control."], "note": "The first value only. Read the current one from the input."},
+        "astro": {"status": "different", "kind": "prop", "name": "value", "evidence": ["readme: A native control holds each value."], "note": "The first value only. Read the current one from the input."},
+        "blade": {"status": "different", "kind": "prop", "name": "modelValue", "evidence": ["usage: The field posts under `name` with no JavaScript, refills from `old()`"], "note": "The value that the server draws; the form posts the current one."}
+      }
+    },
+    {
+      "concept": "Each keystroke, with the native event", "kind": "event", "contract": "change",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onChange", "evidence": ["source: React then calls `onChange` as for a keystroke."]},
+        "svelte": {"status": "different", "kind": "native", "name": "oninput", "evidence": ["readme: A text field, a checkbox and a button keep the events of the browser."], "note": "The contract reports `change` on every keystroke; the browser's own `onchange` does not. Use `oninput`."},
+        "html": {"status": "different", "kind": "event", "name": "input", "evidence": ["readme: a page listens to the usual `input` and `change` events"], "note": "The contract reports `change` on every keystroke; the browser's own `change` does not. Use `input`."},
+        "astro": {"status": "different", "kind": "event", "name": "input", "evidence": ["readme: listen to `input` and `change`"], "note": "The contract reports `change` on every keystroke; the browser's own `change` does not. Use `input`."},
+        "blade": {"status": "unknown"}
+      }
+    },
+    {
+      "concept": "Enter was pressed", "kind": "event", "contract": "pressEnter",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onPressEnter", "evidence": ["source: onPressEnter?.(event)"]},
+        "svelte": {"status": "different", "kind": "event", "name": "onkeydown", "evidence": ["source: if (event.key === 'Enter' && !event.isComposing) find()"], "note": "There is no event for Enter alone: look at the key in `onkeydown`."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unknown"},
+        "blade": {"status": "unknown"}
+      }
+    },
+    {
+      "concept": "A search was asked for", "kind": "event", "contract": "search",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onSearch", "evidence": ["source: Enter, the search button or the clear button of a `type=\"search\"` field."]},
+        "svelte": {"status": "partial", "kind": "event", "name": "onsearch", "evidence": ["source: Enter, or the search button of `type=\"search\"`."], "note": "The clear button does not call it."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unknown"},
+        "blade": {"status": "equivalent", "kind": "event", "name": "search", "evidence": ["usage: the search button is a submit button and fires a `search` event with the text"]}
+      }
+    },
+    {
+      "concept": "A button that empties the field", "kind": "prop", "contract": "allowClear",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "allowClear", "evidence": ["source: A button that empties the field."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "allowClear", "evidence": ["source: A button that empties the field."]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "allowClear", "evidence": ["source: A button that empties the field."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "allowClear", "evidence": ["usage: with an optional clear button", "usage: maxlength, allowClear, showCount"]}
+      }
+    },
+    {
+      "concept": "Error or warning", "kind": "prop", "contract": "status",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "status", "evidence": ["source: `error` or `warning`."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "status", "evidence": ["source: `error` or `warning`."]},
+        "html": {"status": "partial", "kind": "attribute", "name": "aria-invalid", "evidence": ["readme: `aria-invalid=\"true\"` | The control of a field: `<input>`, `<textarea>`, `<select>` | Disabled, or a red edge"], "note": "The error state only."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "status", "evidence": ["source: `error` or `warning`."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "status", "evidence": ["usage: shows the error state of its name", "usage: addonAfter, status, suggest"]}
+      }
+    },
+    {
+      "concept": "Content inside the field, before the text", "kind": "slot", "contract": "prefix",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "slot", "name": "prefix", "evidence": ["source: prefix?: ReactNode"], "note": "A prop that takes React content."},
+        "svelte": {"status": "equivalent", "kind": "slot", "name": "prefix", "evidence": ["source: prefix?: string | Snippet"], "note": "A prop: a text or a snippet."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "slot", "name": "prefix", "evidence": ["source: <slot name=\"prefix\">{prefix}</slot>"]},
+        "blade": {"status": "equivalent", "kind": "slot", "name": "prefix", "evidence": ["usage: slots prefix, suffix, addonBefore, addonAfter"]}
+      }
+    },
+    {
+      "concept": "The nearest known mail domain", "kind": "prop", "contract": "suggest",
+      "adapters": {
+        "react": {"status": "unsupported", "evidence": ["absent: suggest"]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: suggest"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: suggest"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "suggest", "evidence": ["usage: With `type=\"email\"` and `suggest`, a line under the field offers the nearest known mail domain"]}
+      }
+    }
+  ]
+}

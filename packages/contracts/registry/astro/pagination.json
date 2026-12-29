@@ -15,6 +15,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"export":"IPagination","file":"packages/astro/src/components/i-pagination.astro"},
@@ -53,6 +54,66 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The page",
+   "contract":"modelValue",
+   "status":"renamed",
+   "name":"current",
+   "note":"The address says which page it is.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-pagination.astro","text":"The page, from 1."}]
+  },
+  {
+   "concept":"A page or a size was chosen",
+   "contract":"change",
+   "status":"unsupported",
+   "kind":"event",
+   "evidence":[{"file":"packages/astro/README.md","text":"`IPagination` has links only."}]
+  },
+  {
+   "concept":"A size was chosen",
+   "contract":"showSizeChange",
+   "status":"unsupported",
+   "kind":"event",
+   "evidence":[{"file":"packages/astro/README.md","text":"`IPagination` has links only."}]
+  },
+  {"concept":"The page after a new size","contract":null,"status":"unknown","kind":"behaviour"},
+  {
+   "concept":"The address of a page",
+   "contract":null,
+   "status":"different",
+   "name":"href",
+   "note":"It must be given.",
+   "kind":"behaviour",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-pagination.astro","text":"The address of a page."}]
+  },
+  {
+   "concept":"The list of sizes",
+   "contract":"showSizeChanger",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-pagination.astro","absent":"showSizeChanger"}]
+  },
+  {
+   "concept":"A field for the page instead of the numbers",
+   "contract":"simple",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-pagination.astro","absent":"simple"}]
+  },
+  {
+   "concept":"The text before the pages",
+   "contract":"showTotal",
+   "status":"equivalent",
+   "name":"showTotal",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-pagination.astro","text":"showTotal?: (total: number, range: [number, number]) => string"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":{

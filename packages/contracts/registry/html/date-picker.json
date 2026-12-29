@@ -16,6 +16,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
+  "mapping":{"state":"partial","reason":"written by hand for 10 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"tag":"ispa-picker","class":"ispa-date-picker","file":"packages/html/demo/date-picker.html"},
@@ -40,6 +41,67 @@
   "exposed":{"disabledDate":"((date: Date) => boolean) | null","refresh":"() => void"},
   "not_read":["props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The chosen date",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"value",
+   "note":"The string of the native input; the first value only.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/test/examples/date-picker.html","text":"type=\"date\" name=\"due\" value=\"2026-12-14\""}]
+  },
+  {
+   "concept":"The format of the value",
+   "contract":"valueFormat",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/html/README.md","text":"the form still sends `YYYY-MM-DD`"}]
+  },
+  {
+   "concept":"The format of the field",
+   "contract":"format",
+   "status":"equivalent",
+   "name":"format",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/html/README.md","text":"`format` (`DD/MM/YYYY`; the form still sends `YYYY-MM-DD`)"}]
+  },
+  {
+   "concept":"The date changed",
+   "contract":"change",
+   "status":"different",
+   "name":"change",
+   "note":"The native event: read the input.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/html/README.md","text":"a page listens to the usual `input` and `change` events"}]
+  },
+  {"concept":"A time was confirmed with OK","contract":"ok","status":"unknown","kind":"event"},
+  {"concept":"The panel opened or closed","contract":"openChange","status":"unknown","kind":"event"},
+  {"concept":"Dates that cannot be chosen","contract":"disabledDate","status":"unknown","kind":"prop"},
+  {
+   "concept":"A time beside the date",
+   "contract":"showTime",
+   "status":"different",
+   "name":"type",
+   "note":"`datetime-local`.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/README.md","text":"An `<input>` of the type `date`, `week`, `month`, `time` or `datetime-local`"}]
+  },
+  {
+   "concept":"Ready choices",
+   "contract":"presets",
+   "status":"different",
+   "name":"datalist",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/README.md","text":"the presets a `<datalist>`"}]
+  },
+  {"concept":"An icon of the page","contract":"suffixIcon","status":"unknown","kind":"slot"}
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":{

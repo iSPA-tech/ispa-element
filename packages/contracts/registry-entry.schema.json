@@ -172,6 +172,14 @@
        "$ref": "#/definitions/state"
       }
      ]
+    },
+    "mapping": {
+     "description": "`mapping`",
+     "allOf": [
+      {
+       "$ref": "#/definitions/state"
+      }
+     ]
     }
    }
   },
@@ -186,6 +194,103 @@
   },
   "signatures": {
    "$ref": "#/definitions/signature"
+  },
+  "mapping": {
+   "description": "How concepts of the contract are said in this adapter. Written by hand for some components; each name and each quote was looked up when this file was written.",
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "concept",
+     "contract",
+     "status",
+     "kind"
+    ],
+    "properties": {
+     "concept": {
+      "type": "string"
+     },
+     "contract": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "The name in the contract, which is the Vue name; null where the contract has none."
+     },
+     "kind": {
+      "enum": [
+       "prop",
+       "event",
+       "slot",
+       "behaviour"
+      ],
+      "description": "What it is in the contract."
+     },
+     "status": {
+      "enum": [
+       "equivalent",
+       "renamed",
+       "partial",
+       "different",
+       "unsupported",
+       "unknown"
+      ],
+      "description": "Against the contract. `equivalent`: the same name and meaning. `renamed`: the same meaning. `partial`: less of it. `different`: another value, another way or another moment; read `note`. `unsupported`: shown not to be there. `unknown`: not shown either way."
+     },
+     "name": {
+      "description": "What this adapter has.",
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "$ref": "#/definitions/names"
+       }
+      ]
+     },
+     "name_kind": {
+      "enum": [
+       "prop",
+       "event",
+       "slot",
+       "binding",
+       "native",
+       "browser_event",
+       "attribute"
+      ],
+      "description": "Where `name` is found: a list of `api` (`native` is `api.native_handlers`), an event of the browser, or an attribute or a property of a native element."
+     },
+     "note": {
+      "type": "string"
+     },
+     "evidence": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "file": {
+         "type": "string",
+         "description": "In the repository."
+        },
+        "text": {
+         "type": "string",
+         "description": "What the file says."
+        },
+        "absent": {
+         "type": "string",
+         "description": "A word that the file does not have."
+        },
+        "type": {
+         "type": "string",
+         "description": "A part of the type of `name` in `signatures`."
+        }
+       }
+      }
+     }
+    }
+   }
   },
   "exports": {
    "type": "array",

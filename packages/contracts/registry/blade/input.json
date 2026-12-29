@@ -15,6 +15,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"tag":"x-ispa::input","file":"packages/blade/resources/views/components/input.blade.php"},
@@ -78,6 +79,76 @@
   "slots":{"addonAfter":{},"addonBefore":{},"prefix":{},"suffix":{}},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The value of the field",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"modelValue",
+   "note":"The value that the server draws; the form posts the current one.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/input.blade.php","text":"The field posts under `name` with no JavaScript, refills from `old()`"}]
+  },
+  {"concept":"Each keystroke, with the native event","contract":"change","status":"unknown","kind":"event"},
+  {"concept":"Enter was pressed","contract":"pressEnter","status":"unknown","kind":"event"},
+  {
+   "concept":"A search was asked for",
+   "contract":"search",
+   "status":"equivalent",
+   "name":"search",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/blade/resources/views/components/input.blade.php","text":"the search button is a submit button and fires a `search` event with the text"}]
+  },
+  {
+   "concept":"A button that empties the field",
+   "contract":"allowClear",
+   "status":"equivalent",
+   "name":"allowClear",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/input.blade.php","text":"with an optional clear button"},
+    {"file":"packages/blade/resources/views/components/input.blade.php","text":"maxlength, allowClear, showCount"}
+   ]
+  },
+  {
+   "concept":"Error or warning",
+   "contract":"status",
+   "status":"equivalent",
+   "name":"status",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/input.blade.php","text":"shows the error state of its name"},
+    {"file":"packages/blade/resources/views/components/input.blade.php","text":"addonAfter, status, suggest"}
+   ]
+  },
+  {
+   "concept":"Content inside the field, before the text",
+   "contract":"prefix",
+   "status":"equivalent",
+   "name":"prefix",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/input.blade.php","text":"slots prefix, suffix, addonBefore, addonAfter"}]
+  },
+  {
+   "concept":"The nearest known mail domain",
+   "contract":"suggest",
+   "status":"equivalent",
+   "name":"suggest",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/input.blade.php",
+     "text":"With `type=\"email\"` and `suggest`, a line under the field offers the nearest known mail domain"
+    }
+   ]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":{"file":"packages/blade/tests/examples/input.blade.php","code":"<label for=\"name\">Name</label>\n<x-ispa::input id=\"name\" name=\"name\" value=\"Ada\" />\n"},

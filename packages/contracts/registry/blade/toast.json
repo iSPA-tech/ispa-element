@@ -15,6 +15,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"partial","reason":"not every name could be read, so a missing name may not be listed"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "source":{"tag":"x-ispa::toast","file":"packages/blade/resources/views/components/toast.blade.php"},

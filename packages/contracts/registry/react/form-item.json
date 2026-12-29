@@ -15,6 +15,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"export":"IFormItem","file":"packages/react/src/components/i-form-item.tsx"},
@@ -50,6 +51,61 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The id of the control",
+   "contract":"htmlFor",
+   "status":"equivalent",
+   "name":"htmlFor",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-form-item.tsx","text":"The id of the control, when the control has one of its own."}]
+  },
+  {
+   "concept":"The rules of the field",
+   "contract":"rules",
+   "status":"unsupported",
+   "note":"The page checks and gives `error`.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-form-item.tsx","text":"It checks nothing."}]
+  },
+  {
+   "concept":"The state of the field",
+   "contract":"validateStatus",
+   "status":"partial",
+   "name":"status",
+   "note":"There is no `validating`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-form-item.tsx","text":"`error`, `warning` or `success`."}]
+  },
+  {
+   "concept":"The line under the control",
+   "contract":"help",
+   "status":"different",
+   "name":"help",
+   "note":"In the contract `help` replaces the messages; here `error` replaces `help`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-form-item.tsx","text":"A line under the control, replaced by `error`."}]
+  },
+  {
+   "concept":"The star of a field that must be filled",
+   "contract":"required",
+   "status":"partial",
+   "name":"required",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-form-item.tsx","text":"Shows the star and says so to the control. It checks nothing."}]
+  },
+  {
+   "concept":"The columns of a horizontal item",
+   "contract":"labelCol",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-form-item.tsx","absent":"labelCol"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":{

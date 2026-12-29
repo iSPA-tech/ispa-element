@@ -15,6 +15,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"export":"IButton","file":"packages/react/src/components/i-button.tsx"},
@@ -52,6 +53,86 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The native type of the button",
+   "contract":"nativeType",
+   "status":"renamed",
+   "name":"type",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-button.tsx","text":"type?: 'button' | 'submit' | 'reset'"}]
+  },
+  {
+   "concept":"The look of the button",
+   "contract":"variant",
+   "status":"partial",
+   "name":"variant",
+   "note":"The other names of these looks work. The values that it does not draw are in `unsupported_values`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-button.tsx","text":"neutral: 'default', muted: 'ghost', secondary: 'ghost'"}]
+  },
+  {
+   "concept":"Busy",
+   "contract":"loading",
+   "status":"equivalent",
+   "name":"loading",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-button.tsx","text":"Busy: it keeps the focus and ignores presses."}]
+  },
+  {
+   "concept":"A press",
+   "contract":"click",
+   "status":"renamed",
+   "name":"onClick",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-button.tsx","text":"onClick?: (event: MouseEvent<HTMLButtonElement | HTMLAnchorElement>) => void"}]
+  },
+  {
+   "concept":"A link of the router",
+   "contract":"to",
+   "status":"partial",
+   "name":"href",
+   "note":"There is no router: `href` makes a plain link.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-button.tsx","text":"if (href !== undefined)"}]
+  },
+  {
+   "concept":"An icon before the label",
+   "contract":"icon",
+   "status":"equivalent",
+   "name":"icon",
+   "note":"React content where Vue takes a VNode or a component.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-button.tsx","text":"icon?: ReactNode"}]
+  },
+  {
+   "concept":"The glow",
+   "contract":"glow",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-button.tsx","absent":"glow"}]
+  },
+  {
+   "concept":"The action is finished",
+   "contract":"done",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-button.tsx","absent":"done"}]
+  },
+  {
+   "concept":"The finished state changed",
+   "contract":"update:done",
+   "status":"unsupported",
+   "kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-button.tsx","absent":"done"}]
+  }
+ ],
  "aliases":[
   {"prop":"variant","value":"neutral","same_as":"default"},
   {"prop":"variant","value":"muted","same_as":"ghost"},

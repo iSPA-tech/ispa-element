@@ -15,6 +15,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 4 concepts, 4 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"tag":"x-ispa::checkbox","file":"packages/blade/resources/views/components/checkbox.blade.php"},
@@ -47,6 +48,51 @@
   "slots":{"default":{}},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"Ticked or not",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"modelValue",
+   "note":"The state that the server draws; the form posts the current one.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/checkbox.blade.php","text":"refills from `old()`"},
+    {"file":"packages/blade/resources/views/components/checkbox.blade.php","text":"it posts `value` (or \"on\") under `name` only when ticked"}
+   ]
+  },
+  {
+   "concept":"The person ticked it, with the native event",
+   "contract":"change",
+   "status":"equivalent",
+   "name":"change",
+   "kind":"event",
+   "name_kind":"browser_event",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/checkbox.blade.php","text":"A native checkbox"},
+    {"file":"packages/blade/resources/views/components/checkbox.blade.php","text":"every other attribute goes to the input"}
+   ]
+  },
+  {
+   "concept":"Some, not all, are chosen",
+   "contract":"indeterminate",
+   "status":"equivalent",
+   "name":"indeterminate",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/checkbox.blade.php","text":"`indeterminate` shows a bar and `aria-checked=\"mixed\"`"}]
+  },
+  {
+   "concept":"The text beside the box",
+   "contract":"default",
+   "status":"equivalent",
+   "name":"default",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/checkbox.blade.php","text":"indeterminate, name; slots default"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":{

@@ -15,6 +15,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"export":"IFormItem","file":"packages/svelte/src/components/i-form-item.svelte"},
@@ -54,6 +55,66 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The id of the control",
+   "contract":"htmlFor",
+   "status":"renamed",
+   "name":"for",
+   "note":"The control must also name `<for>-help` and `<for>-extra` in `aria-describedby`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-form-item.svelte","text":"The id of the control."}]
+  },
+  {
+   "concept":"The rules of the field",
+   "contract":"rules",
+   "status":"different",
+   "name":"required",
+   "note":"Attributes of the control inside.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[
+    {"file":"packages/svelte/README.md","text":"`IForm` checks its fields with the rules of the browser"},
+    {"file":"packages/svelte/README.md","text":"type=\"email\" required"}
+   ]
+  },
+  {
+   "concept":"The state of the field",
+   "contract":"validateStatus",
+   "status":"partial",
+   "name":"status",
+   "note":"There is no `validating`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-form-item.svelte","text":"`error`, `warning` or `success`."}]
+  },
+  {
+   "concept":"The line under the control",
+   "contract":"help",
+   "status":"equivalent",
+   "name":"help",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-form-item.svelte","text":"The message under the field."}]
+  },
+  {
+   "concept":"The star of a field that must be filled",
+   "contract":"required",
+   "status":"partial",
+   "name":"required",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-form-item.svelte","text":"Shows the star. The control has `required` of its own."}]
+  },
+  {
+   "concept":"The columns of a horizontal item",
+   "contract":"labelCol",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-form-item.svelte","absent":"labelCol"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":{

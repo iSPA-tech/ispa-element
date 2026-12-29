@@ -15,6 +15,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"tag":"x-ispa::switch","file":"packages/blade/resources/views/components/switch.blade.php"},
@@ -76,6 +77,78 @@
   "models":[{"bind":"x-model"}],
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"On or off",
+   "contract":"modelValue",
+   "status":"equivalent",
+   "name":"modelValue",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/switch.blade.php","text":"the value binds with `x-model` on the tag"}]
+  },
+  {
+   "concept":"Values other than true and false",
+   "contract":"valueOn",
+   "status":"equivalent",
+   "name":"valueOn",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/switch.blade.php","text":"a hidden input posts `valueOn` or `valueOff`"}]
+  },
+  {
+   "concept":"The person toggled it: the new value, then the event",
+   "contract":"toggle",
+   "status":"different",
+   "name":"change",
+   "note":"The value is in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/blade/resources/views/components/switch.blade.php","text":"Alpine (`ispaSwitch`) toggles it, dispatches `change` with the value"}]
+  },
+  {
+   "concept":"A request is running",
+   "contract":"loading",
+   "status":"equivalent",
+   "name":"loading",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/switch.blade.php","text":"disabled, loading, colorOn"}]
+  },
+  {
+   "concept":"What a form sends",
+   "contract":null,
+   "status":"different",
+   "name":"name",
+   "note":"It posts in both states.",
+   "kind":"behaviour",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/switch.blade.php",
+     "text":"a hidden input posts `valueOn` or `valueOff` (`true` and `false` post as 1 and 0)"
+    }
+   ]
+  },
+  {
+   "concept":"The text of the state",
+   "contract":"textOn",
+   "status":"equivalent",
+   "name":"textOn",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/switch.blade.php","text":"valueOn, valueOff, textOn, textOff"}]
+  },
+  {
+   "concept":"A font icon on the knob",
+   "contract":"iconOn",
+   "status":"equivalent",
+   "name":"iconOn",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/switch.blade.php","text":"showIcon, iconOn, iconOff"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":{

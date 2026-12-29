@@ -15,6 +15,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"export":"ITable","file":"packages/react/src/components/i-table.tsx"},
@@ -75,6 +76,108 @@
   "uses":{"components":["checkbox","empty","pagination","spin"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The page and its size",
+   "contract":"pagination",
+   "status":"equivalent",
+   "name":"pagination",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/react/src/components/i-table.tsx",
+     "text":"`false` shows every row. A `total` above the number of records means that the records are one page of a server."
+    }
+   ]
+  },
+  {
+   "concept":"A page, a size or an order was chosen",
+   "contract":"change",
+   "status":"renamed",
+   "name":"onChange",
+   "note":"Without the fourth argument (`action`, `currentDataSource`).",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[
+    {
+     "file":"packages/react/src/components/i-table.tsx",
+     "text":"onChange?: (pagination: { current: number; pageSize: number; total: number }, filters: Record<string, never>, sorter: ITableSorter) => void"
+    }
+   ]
+  },
+  {
+   "concept":"The order of a column",
+   "contract":"columns",
+   "status":"equivalent",
+   "name":"columns",
+   "note":"`sorter` of a column.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-table.tsx","text":"A function sorts the rows here; `true` only reports, for a server that sorts."}]
+  },
+  {
+   "concept":"Rows can be chosen",
+   "contract":"rowSelection",
+   "status":"partial",
+   "name":"rowSelection",
+   "note":"Checkboxes only, with these two fields.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/react/src/components/i-table.tsx",
+     "text":"selectedRowKeys?: Array<string | number> onChange?: (keys: Array<string | number>, rows: Row[]) => void"
+    }
+   ]
+  },
+  {
+   "concept":"The chosen rows changed",
+   "contract":null,
+   "status":"different",
+   "name":"rowSelection",
+   "note":"`rowSelection.onChange`.",
+   "kind":"behaviour",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-table.tsx","text":"onChange?: (keys: Array<string | number>, rows: Row[]) => void"}]
+  },
+  {
+   "concept":"A cell with markup",
+   "contract":"bodyCell",
+   "status":"different",
+   "name":"columns",
+   "note":"`render` of the column.",
+   "kind":"slot",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-table.tsx","text":"render?: (value: unknown, record: Row, index: number) => ReactNode"}]
+  },
+  {
+   "concept":"A row that opens",
+   "contract":"expandedRowRender",
+   "status":"unsupported",
+   "kind":"slot",
+   "evidence":[{"file":"packages/react/src/components/i-table.tsx","absent":"expandedRowRender"}]
+  },
+  {
+   "concept":"The empty state",
+   "contract":"emptyText",
+   "status":"equivalent",
+   "name":"emptyText",
+   "note":"A prop that takes React content.",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/react/src/components/i-table.tsx","text":"emptyText?: ReactNode"}]
+  },
+  {
+   "concept":"The spinner over the rows",
+   "contract":"loading",
+   "status":"equivalent",
+   "name":"loading",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-table.tsx","text":"loading?: boolean"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":{

@@ -15,6 +15,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 10 concepts, 10 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"export":"IModal","file":"packages/vue/src/components/i-modal.vue"},
@@ -80,6 +81,98 @@
   "uses":{"components":["button"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"Open or closed",
+   "contract":"modelValue",
+   "status":"equivalent",
+   "name":"modelValue",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/modal.md","text":"modelValue"}]
+  },
+  {
+   "concept":"OK was pressed",
+   "contract":"ok",
+   "status":"equivalent",
+   "name":"ok",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/modal.md","text":"ok"}]
+  },
+  {
+   "concept":"The person asked to close",
+   "contract":"cancel",
+   "status":"equivalent",
+   "name":"cancel",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/modal.md","text":"cancel"}]
+  },
+  {
+   "concept":"The dialog has closed",
+   "contract":"afterClose",
+   "status":"equivalent",
+   "name":"afterClose",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/modal.md","text":"afterClose"}]
+  },
+  {
+   "concept":"OK is busy",
+   "contract":"confirmLoading",
+   "status":"equivalent",
+   "name":"confirmLoading",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/modal.md","text":"confirmLoading"}]
+  },
+  {
+   "concept":"A press on the dark area closes",
+   "contract":"maskClosable",
+   "status":"equivalent",
+   "name":"maskClosable",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/modal.md","text":"maskClosable"}]
+  },
+  {
+   "concept":"Escape closes",
+   "contract":"keyboard",
+   "status":"equivalent",
+   "name":"keyboard",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/modal.md","text":"keyboard"}]
+  },
+  {
+   "concept":"The look of OK",
+   "contract":"okType",
+   "status":"equivalent",
+   "name":"okType",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/modal.md","text":"okType"}]
+  },
+  {
+   "concept":"The buttons",
+   "contract":"footer",
+   "status":"equivalent",
+   "name":"footer",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/modal.md","text":"footer"}]
+  },
+  {
+   "concept":"The content leaves the page while it is closed",
+   "contract":"destroyOnClose",
+   "status":"equivalent",
+   "name":"destroyOnClose",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/modal.md","text":"destroyOnClose"}]
+  }
+ ],
  "exports":[{"name":"IModal","kind":"component"},{"name":"Modal","kind":"object","members":["confirm","info","success","warning","error"]}],
  "aliases":[],
  "unsupported_values":{},

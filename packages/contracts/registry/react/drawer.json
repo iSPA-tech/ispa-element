@@ -15,6 +15,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "source":{"export":"IDrawer","file":"packages/react/src/components/i-drawer.tsx"},
@@ -57,6 +58,92 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"Open or closed",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"open",
+   "note":"The page keeps it.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/react/README.md",
+     "text":"`open` of a drawer and a modal, and `value` of a date picker, belong to the page: change them in `onClose` and `onChange`."
+    }
+   ]
+  },
+  {
+   "concept":"The person asked to close",
+   "contract":"close",
+   "status":"renamed",
+   "name":"onClose",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[
+    {
+     "file":"packages/react/src/components/i-drawer.tsx",
+     "text":"The person asked to close: the close button, Escape or a press on the dark area. The page decides whether to close."
+    }
+   ]
+  },
+  {
+   "concept":"The drawer has opened or closed",
+   "contract":"afterOpenChange",
+   "status":"renamed",
+   "name":"onAfterOpenChange",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-drawer.tsx","text":"The drawer has opened or closed, and the focus is where it belongs."}]
+  },
+  {
+   "concept":"A press on the dark area closes",
+   "contract":"maskClosable",
+   "status":"equivalent",
+   "name":"maskClosable",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-drawer.tsx","text":"A press on the dark area asks to close."}]
+  },
+  {
+   "concept":"Escape closes",
+   "contract":"keyboard",
+   "status":"equivalent",
+   "name":"keyboard",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-drawer.tsx","text":"Escape asks to close."}]
+  },
+  {
+   "concept":"The content leaves the page while it is closed",
+   "contract":"destroyOnClose",
+   "status":"equivalent",
+   "name":"destroyOnClose",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-drawer.tsx","text":"Take the content out of the page while the drawer is closed."}]
+  },
+  {
+   "concept":"The edge",
+   "contract":"placement",
+   "status":"equivalent",
+   "name":"placement",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-drawer.tsx","text":"`right`, `left`, `top` or `bottom`; anything else is the right edge."}]
+  },
+  {
+   "concept":"The end of the header",
+   "contract":"extra",
+   "status":"equivalent",
+   "name":"extra",
+   "note":"A prop that takes React content.",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/react/src/components/i-drawer.tsx","text":"Content at the end of the header."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":null,

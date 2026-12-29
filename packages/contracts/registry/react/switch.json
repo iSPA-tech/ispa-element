@@ -15,6 +15,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"export":"ISwitch","file":"packages/react/src/components/i-switch.tsx"},
@@ -64,6 +65,72 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"On or off",
+   "contract":"modelValue",
+   "status":"renamed",
+   "name":"value",
+   "note":"The page keeps it.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/test/examples/switch.tsx","text":"value={on} onChange={setOn}"}]
+  },
+  {
+   "concept":"Values other than true and false",
+   "contract":"valueOn",
+   "status":"unsupported",
+   "note":"The value is a boolean.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-switch.tsx","text":"value?: boolean"}]
+  },
+  {
+   "concept":"The person toggled it: the new value, then the event",
+   "contract":"toggle",
+   "status":"renamed",
+   "name":"onChange",
+   "note":"`onToggle` of React is another event, of the browser.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-switch.tsx","text":"onChange?: (value: boolean, event: MouseEvent<HTMLButtonElement>) => void"}]
+  },
+  {
+   "concept":"A request is running",
+   "contract":"loading",
+   "status":"equivalent",
+   "name":"loading",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-switch.tsx","text":"A request is running: a ring shows on the knob and the switch cannot be toggled."}]
+  },
+  {
+   "concept":"What a form sends",
+   "contract":null,
+   "status":"different",
+   "name":"name",
+   "note":"Nothing while it is off.",
+   "kind":"behaviour",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-switch.tsx","text":"A form sends `on` under this name while the switch is on."}]
+  },
+  {
+   "concept":"The text of the state",
+   "contract":"textOn",
+   "status":"equivalent",
+   "name":"textOn",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-switch.tsx","text":"State text after the switch. With only `textOn`, it shows in both states."}]
+  },
+  {
+   "concept":"A font icon on the knob",
+   "contract":"iconOn",
+   "status":"unsupported",
+   "note":"`showIcon` draws a check or a cross.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-switch.tsx","absent":"iconOn"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":{

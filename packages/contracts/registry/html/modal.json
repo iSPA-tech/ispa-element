@@ -16,6 +16,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
+  "mapping":{"state":"partial","reason":"written by hand for 10 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"tag":"ispa-dialog","class":"ispa-modal","file":"packages/html/demo/modal.html"},
@@ -39,6 +40,81 @@
   "exposed":{"dialog":"HTMLDialogElement | null"},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"Open or closed",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"command",
+   "note":"The browser keeps the state.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/README.md","text":"`command=\"show-modal\"` opens the dialog, `command=\"close\"` closes it with the `value` of the button"}]
+  },
+  {
+   "concept":"OK was pressed",
+   "contract":"ok",
+   "status":"different",
+   "name":"value",
+   "note":"There is no event of its own: the button closes the dialog with this value.",
+   "kind":"event",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/test/examples/modal.html","text":"command=\"close\" value=\"ok\""}]
+  },
+  {
+   "concept":"The person asked to close",
+   "contract":"cancel",
+   "status":"different",
+   "name":"cancel",
+   "note":"It closes by itself unless it is prevented.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[
+    {
+     "file":"packages/html/README.md",
+     "text":"Escape, `request-close` and a press on the dark area send `cancel` to the dialog. `preventDefault()` there keeps it open."
+    }
+   ]
+  },
+  {"concept":"The dialog has closed","contract":"afterClose","status":"unknown","kind":"event"},
+  {"concept":"OK is busy","contract":"confirmLoading","status":"unknown","kind":"prop"},
+  {
+   "concept":"A press on the dark area closes",
+   "contract":"maskClosable",
+   "status":"different",
+   "name":"closedby",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/README.md","text":"`closedby=\"closerequest\"` leaves out the dark area, `closedby=\"none\"` leaves out Escape too."}]
+  },
+  {
+   "concept":"Escape closes",
+   "contract":"keyboard",
+   "status":"partial",
+   "name":"closedby",
+   "note":"Escape cannot be left out alone.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/README.md","text":"`closedby=\"none\"` leaves out Escape too."}]
+  },
+  {
+   "concept":"The look of OK",
+   "contract":"okType",
+   "status":"different",
+   "name":"class",
+   "note":"A class of the button.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[
+    {
+     "file":"packages/html/test/examples/modal.html",
+     "text":"class=\"ispa-button ispa-button--primary ispa-button--base\" commandfor=\"rename\" command=\"close\""
+    }
+   ]
+  },
+  {"concept":"The buttons","contract":"footer","status":"unknown","kind":"prop"},
+  {"concept":"The content leaves the page while it is closed","contract":"destroyOnClose","status":"unknown","kind":"prop"}
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":{

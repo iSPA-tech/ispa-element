@@ -15,6 +15,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"export":"ISelect","file":"packages/react/src/components/i-select.tsx"},
@@ -86,6 +87,87 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The chosen value",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"value",
+   "note":"The page keeps the value and changes it in `onChange`; with `defaultValue` the select keeps it.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-select.tsx","text":"value?: V | null; defaultValue?: V; onChange?: (value: V | undefined"}]
+  },
+  {
+   "concept":"The choice changed",
+   "contract":"change",
+   "status":"renamed",
+   "name":"onChange",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-select.tsx","text":"onChange?: (value: V | undefined, option: ISelectOption<V> | undefined) => void"}]
+  },
+  {
+   "concept":"Several values, and values that the person types",
+   "contract":"mode",
+   "status":"partial",
+   "name":"multiple",
+   "note":"Several values. There is no mode for typed values (`tags`).",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-select.tsx","text":"{ multiple: true; value?: V[];"}]
+  },
+  {
+   "concept":"The text of an empty list",
+   "contract":"notFoundContent",
+   "status":"renamed",
+   "name":"emptyText",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-select.tsx","text":"Shown when there is no option."}]
+  },
+  {
+   "concept":"Typing filters the options",
+   "contract":"showSearch",
+   "status":"equivalent",
+   "name":"showSearch",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-select.tsx","text":"Type in the field to filter the options."}]
+  },
+  {
+   "concept":"A filter of the page",
+   "contract":"filterOption",
+   "status":"unsupported",
+   "note":"The label alone is searched.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-select.tsx","text":"foldText(option.label).includes(words)"}]
+  },
+  {
+   "concept":"Markup for one option",
+   "contract":"option",
+   "status":"unsupported",
+   "note":"The label is a text.",
+   "kind":"slot",
+   "evidence":[{"file":"packages/react/src/components/i-select.tsx","text":"<span className={parts.label}>{option.label}</span>"}]
+  },
+  {
+   "concept":"The options are on their way",
+   "contract":"loading",
+   "status":"equivalent",
+   "name":"loading",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-select.tsx","text":"aria-busy={loading || undefined}"}]
+  },
+  {
+   "concept":"The typed search changed",
+   "contract":"search",
+   "status":"unsupported",
+   "kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-select.tsx","absent":"onSearch"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":{

@@ -15,6 +15,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"export":"ISwitch","file":"packages/svelte/src/components/i-switch.svelte"},
@@ -53,6 +54,72 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"On or off",
+   "contract":"modelValue",
+   "status":"renamed",
+   "name":"checked",
+   "kind":"prop",
+   "name_kind":"binding",
+   "evidence":[{"file":"packages/svelte/test/examples/switch.svelte","text":"bind:checked={on}"}]
+  },
+  {
+   "concept":"Values other than true and false",
+   "contract":"valueOn",
+   "status":"unsupported",
+   "note":"The state is `checked` of a native checkbox.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-switch.svelte","absent":"valueOn"}]
+  },
+  {
+   "concept":"The person toggled it: the new value, then the event",
+   "contract":"toggle",
+   "status":"different",
+   "name":"onchange",
+   "note":"The native event: read `checked`. `ontoggle` is another event, of the browser.",
+   "kind":"event",
+   "name_kind":"native",
+   "evidence":[{"file":"packages/svelte/src/components/i-switch.svelte","text":"every other attribute goes to the native checkbox."}]
+  },
+  {
+   "concept":"A request is running",
+   "contract":"loading",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-switch.svelte","absent":"loading"}]
+  },
+  {
+   "concept":"What a form sends",
+   "contract":null,
+   "status":"different",
+   "name":"name",
+   "note":"A native checkbox: nothing while it is off.",
+   "kind":"behaviour",
+   "name_kind":"attribute",
+   "evidence":[
+    {"file":"packages/svelte/src/components/i-switch.svelte","text":"every other attribute goes to the native checkbox."},
+    {"file":"packages/svelte/test/examples/switch.svelte","text":"name=\"two-step\""}
+   ]
+  },
+  {
+   "concept":"The text of the state",
+   "contract":"textOn",
+   "status":"equivalent",
+   "name":"textOn",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-switch.svelte","text":"The text after the switch. With only `textOn`, it shows in both states."}]
+  },
+  {
+   "concept":"A font icon on the knob",
+   "contract":"iconOn",
+   "status":"unsupported",
+   "note":"`showIcon` draws a check or a cross.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-switch.svelte","absent":"iconOn"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "example":{

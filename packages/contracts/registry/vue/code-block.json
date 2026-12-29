@@ -15,6 +15,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"partial","reason":"not every name could be read, so a missing name may not be listed"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "source":{"export":"ICodeBlock","file":"packages/vue/src/components/i-code-block.vue"},
