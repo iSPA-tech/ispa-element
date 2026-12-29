@@ -1,0 +1,263 @@
+/**
+ * A fake server: it answers after a delay, can fail on request, enforces the rules and keeps the data in the browser.
+ * `?simulate=fail-read|fail-write|slow|empty` starts in a mode.
+ */
+import { formatDay, now, today } from '../domain/dates'
+import {
+  availableCopies, bookRefusal, borrowDateRefusal, copiesRefusal, daysOverdue, deleteRefusal, dueDateRefusal, isOpen, isOverdue,
+  normalizeIsbn, openLoansOfReader, readerRefusal, renewed, renewRefusal, returned,
+} from '../domain/rules'
+import type { Book, BookInput, Library, Loan, Reader } from '../domain/types'
+import { load, save, type StorageLike } from './store'
+import { seed } from './seed'
+
+export const SIMULATE_LABELS = { normal: 'Normal', slow: 'Slow server', 'fail-read': 'Loading fails', 'fail-write': 'Saving fails', empty: 'Empty library' } as const
+export type SimulateMode = keyof typeof SIMULATE_LABELS
+
+export class ServerError extends Error {}
+/** A value the server refuses, per field. */
+export class FieldError extends Error {
+  constructor(readonly fields: Record<string, string>) {
+    super('Refused')
+  }
+}
+
+export const PAGE_SIZE = 10
+
+export interface BookRow extends Book { available: number; onLoan: number }
+export interface ReaderRow extends Reader { open: number; overdue: number }
+export interface LoanRow extends Loan { title: string; reader: string; card: string; overdueDays: number; renewRefusal: string | null }
+export interface Page<T> { rows: T[]; total: number; all: number }
+
+export type LoanView = 'open' | 'overdue' | 'due-today' | 'returned'
+
+const has = (needle: string, ...haystack: string[]) => {
+  const n = needle.trim().toLowerCase()
+  return !n || haystack.some((text) => text.toLowerCase().includes(n))
+}
+function paged<T>(all: T[], found: T[], page: number, size = PAGE_SIZE): Page<T> {
+  return { rows: found.slice((page - 1) * size, page * size), total: found.length, all: all.length }
+}
+
+export function createApi(storage: StorageLike, options: { delay?: number; mode?: SimulateMode } = {}) {
+  let { library, recovered } = load(storage)
+  let mode: SimulateMode = options.mode ?? 'normal'
+  const delay = options.delay ?? 250
+  const calls: string[] = []
+  const slowNext = new Map<string, number>()
+
+  const wait = (name: string) => {
+    calls.push(name)
+    const extra = slowNext.get(name)
+    slowNext.delete(name)
+    return new Promise((resolve) => setTimeout(resolve, extra ?? (mode === 'slow' ? 1500 : delay)))
+  }
+  async function read<T>(name: string, get: (data: Library) => T): Promise<T> {
+    await wait(name)
+    if (mode === 'fail-read') throw new ServerError('The server did not answer')
+    const data = mode === 'empty' ? { books: [], readers: [], loans: [], activity: [] } : library
+    // A copy, as from a real server: the screen cannot change the stored data.
+    return structuredClone(get(data))
+  }
+  async function write<T>(name: string, change: (draft: Library) => T): Promise<T> {
+    await wait(name)
+    if (mode === 'fail-write') throw new ServerError('The server could not save. Try again.')
+    const draft = structuredClone(library)
+    const result = change(draft)
+    library = draft
+    save(storage, library)
+    return structuredClone(result)
+  }
+
+  const note = (data: Library, text: string) => {
+    data.activity = [{ id: `a${now().getTime()}-${data.activity.length}`, at: now().toISOString(), text }, ...data.activity].slice(0, 30)
+  }
+  const find = <T extends { id: string }>(list: T[], id: string, what: string) => {
+    const found = list.find((item) => item.id === id)
+    if (!found) throw new ServerError(`This ${what} no longer exists`)
+    return found
+  }
+  const nextId = (prefix: string, list: Array<{ id: string }>) => `${prefix}${Math.max(0, ...list.map((i) => Number(i.id.slice(prefix.length)) || 0)) + 1}`
+
+  const bookRow = (data: Library, book: Book): BookRow => {
+    const available = availableCopies(book, data.loans)
+    return { ...book, available, onLoan: data.loans.filter((l) => l.bookId === book.id && isOpen(l)).length }
+  }
+  const readerRow = (data: Library, reader: Reader): ReaderRow => {
+    const open = openLoansOfReader(reader.id, data.loans)
+    return { ...reader, open: open.length, overdue: open.filter((l) => isOverdue(l, today())).length }
+  }
+  const loanRow = (data: Library, loan: Loan): LoanRow => {
+    const reader = data.readers.find((r) => r.id === loan.readerId)!
+    return {
+      ...loan,
+      title: data.books.find((b) => b.id === loan.bookId)?.title ?? 'Removed book',
+      reader: reader.name,
+      card: reader.card,
+      overdueDays: daysOverdue(loan, today()),
+      renewRefusal: renewRefusal(loan, reader, today()),
+    }
+  }
+  const byDue = (a: Loan, b: Loan) => a.due.localeCompare(b.due) || a.id.localeCompare(b.id)
+
+  return {
+    calls,
+    get mode() {
+      return mode
+    },
+    setMode: (next: SimulateMode) => void (mode = next),
+    /** Makes the next request of one kind slow, to test answers that arrive out of order. */
+    delayNext: (name: string, ms: number) => void slowNext.set(name, ms),
+    /** True once, when the stored data was damaged and replaced. */
+    takeRecovered: () => {
+      const was = recovered
+      recovered = false
+      return was
+    },
+    reset() {
+      library = seed()
+      save(storage, library)
+    },
+
+    dashboard: () =>
+      read('dashboard', (data) => {
+        const open = data.loans.filter(isOpen)
+        const rows = open.sort(byDue).map((l) => loanRow(data, l))
+        return {
+          titles: data.books.length,
+          copies: data.books.reduce((sum, b) => sum + b.copies, 0),
+          onLoan: open.length,
+          overdue: rows.filter((l) => l.overdueDays > 0),
+          dueToday: rows.filter((l) => l.due === today()),
+          activity: data.activity.slice(0, 6),
+        }
+      }),
+
+    books: (query: { q: string; category: string; availability: string; page: number }) =>
+      read('books', (data) => {
+        const found = data.books
+          .map((b) => bookRow(data, b))
+          .filter((b) => has(query.q, b.title, b.author) || (normalizeIsbn(query.q).length >= 3 && b.isbn.includes(normalizeIsbn(query.q))))
+          .filter((b) => !query.category || b.category === query.category)
+          .filter((b) => !query.availability || (query.availability === 'available' ? b.available > 0 : b.available === 0))
+          .sort((a, b) => a.title.localeCompare(b.title))
+        return paged(data.books as unknown as BookRow[], found, query.page)
+      }),
+
+    book: (id: string) => read('book', (data) => {
+      const book = data.books.find((b) => b.id === id)
+      return book ? bookRow(data, book) : null
+    }),
+
+    saveBook: (id: string | null, input: BookInput) =>
+      write('saveBook', (data) => {
+        const isbn = normalizeIsbn(input.isbn)
+        const fields: Record<string, string> = {}
+        const twin = data.books.find((b) => b.isbn === isbn && b.id !== id)
+        if (twin) fields.isbn = `“${twin.title}” already has this ISBN`
+        const copies = copiesRefusal(id ?? '', input.copies, data.loans)
+        if (copies) fields.copies = copies
+        if (Object.keys(fields).length) throw new FieldError(fields)
+        const book: Book = { ...input, title: input.title.trim(), author: input.author.trim(), isbn, id: id ?? nextId('b', data.books) }
+        if (id) Object.assign(find(data.books, id, 'book'), book)
+        else data.books.push(book)
+        note(data, `${id ? 'Edited' : 'Added'} “${book.title}”`)
+        return bookRow(data, book)
+      }),
+
+    removeBook: (id: string) =>
+      write('removeBook', (data) => {
+        const book = find(data.books, id, 'book')
+        const refusal = deleteRefusal(id, data.loans)
+        if (refusal) throw new ServerError(refusal)
+        data.books = data.books.filter((b) => b.id !== id)
+        note(data, `Deleted “${book.title}”`)
+      }),
+
+    readers: (query: { q: string; status: string; page: number }) =>
+      read('readers', (data) => {
+        const found = data.readers
+          .filter((r) => has(query.q, r.name, r.card, r.email))
+          .filter((r) => !query.status || r.status === query.status)
+          .map((r) => readerRow(data, r))
+          .sort((a, b) => a.name.localeCompare(b.name))
+        return paged(data.readers as unknown as ReaderRow[], found, query.page)
+      }),
+
+    reader: (id: string) =>
+      read('reader', (data) => {
+        const reader = data.readers.find((r) => r.id === id)
+        if (!reader) return null
+        const loans = data.loans.filter((l) => l.readerId === id)
+        return {
+          reader: readerRow(data, reader),
+          refusal: readerRefusal(reader, data.loans),
+          open: loans.filter(isOpen).sort(byDue).map((l) => loanRow(data, l)),
+          history: loans.filter((l) => !isOpen(l)).sort((a, b) => b.returned!.localeCompare(a.returned!)).map((l) => loanRow(data, l)),
+        }
+      }),
+
+    setReaderStatus: (id: string, status: Reader['status']) =>
+      write('setReaderStatus', (data) => {
+        const reader = find(data.readers, id, 'reader')
+        reader.status = status
+        note(data, `${status === 'blocked' ? 'Blocked' : 'Unblocked'} the account of ${reader.name}`)
+      }),
+
+    loans: (query: { q: string; view: LoanView; page: number }) =>
+      read('loans', (data) => {
+        const inView = data.loans.filter((l) =>
+          query.view === 'returned' ? !isOpen(l)
+          : query.view === 'overdue' ? isOverdue(l, today())
+          : query.view === 'due-today' ? isOpen(l) && l.due === today()
+          : isOpen(l))
+        const found = inView
+          .sort(query.view === 'returned' ? (a, b) => b.returned!.localeCompare(a.returned!) : byDue)
+          .map((l) => loanRow(data, l))
+          .filter((l) => has(query.q, l.reader, l.card, l.title, data.books.find((b) => b.id === l.bookId)?.isbn ?? ''))
+        return paged(data.loans as unknown as LoanRow[], found, query.page)
+      }),
+
+    lend: (input: { readerId: string; bookId: string; borrowed: string; due: string }) =>
+      write('lend', (data) => {
+        const reader = find(data.readers, input.readerId, 'reader')
+        const book = find(data.books, input.bookId, 'book')
+        const fields: Record<string, string> = {}
+        const readerWhy = readerRefusal(reader, data.loans)
+        if (readerWhy) fields.readerId = readerWhy
+        const bookWhy = bookRefusal(book, data.loans)
+        if (bookWhy) fields.bookId = bookWhy
+        const borrowedWhy = borrowDateRefusal(input.borrowed, today())
+        if (borrowedWhy) fields.borrowed = borrowedWhy
+        const dueWhy = dueDateRefusal(input.borrowed, input.due)
+        if (dueWhy) fields.due = dueWhy
+        if (Object.keys(fields).length) throw new FieldError(fields)
+        const loan: Loan = { ...input, id: nextId('l', data.loans), returned: null, renewals: 0 }
+        data.loans.push(loan)
+        note(data, `Lent “${book.title}” to ${reader.name}`)
+        return loan
+      }),
+
+    renew: (id: string) =>
+      write('renew', (data) => {
+        const loan = find(data.loans, id, 'loan')
+        const reader = find(data.readers, loan.readerId, 'reader')
+        const refusal = renewRefusal(loan, reader, today())
+        if (refusal) throw new ServerError(refusal)
+        const next = renewed(loan)
+        Object.assign(loan, next)
+        note(data, `${reader.name} renewed “${data.books.find((b) => b.id === loan.bookId)?.title}” until ${formatDay(next.due)}`)
+        return next
+      }),
+
+    returnLoan: (id: string) =>
+      write('returnLoan', (data) => {
+        const loan = find(data.loans, id, 'loan')
+        if (!isOpen(loan)) return loan
+        Object.assign(loan, returned(loan, today()))
+        note(data, `${data.readers.find((r) => r.id === loan.readerId)?.name} returned “${data.books.find((b) => b.id === loan.bookId)?.title}”`)
+        return loan
+      }),
+  }
+}
+export type Api = ReturnType<typeof createApi>
