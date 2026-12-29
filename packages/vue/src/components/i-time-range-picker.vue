@@ -88,6 +88,11 @@ const orderText = computed(() => (backwards(shown.value) ? t('ispa.timepicker.en
 // The line after the end field: the swap is said out loud, and an overnight end is named.
 const swapped = ref(false)
 const hintId = useId()
+// It is said of the pair in the fields: a value that goes away takes it along, also when the page took it.
+watch(
+  () => !committed.value[0] || !committed.value[1],
+  (gone) => gone && (swapped.value = false),
+)
 const hint = computed(() => {
   const [from, to] = shown.value
   if (!from || !to) return ''

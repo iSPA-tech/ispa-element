@@ -12,6 +12,8 @@ afterEach(() => void (document.body.innerHTML = ''))
 const at = (hours: number) => new Date(2026, 11, 14, hours)
 type Pair = [string, string]
 const OLD: Pair = ['08:00', '17:30']
+/** A refused pair: the form sends neither end. */
+const NONE: string[] = []
 
 async function make(options: { autoSwap?: boolean; allowOvernight?: boolean }, value: [Date, Date] | null = [at(8), new Date(2026, 11, 14, 17, 30)]) {
   const onchange = vi.fn()
@@ -43,23 +45,23 @@ async function make(options: { autoSwap?: boolean; allowOvernight?: boolean }, v
 
 const OPTIONS = { released: {}, swap: { autoSwap: true }, refuse: { autoSwap: false }, overnight: { allowOvernight: true, autoSwap: false } }
 type Mode = keyof typeof OPTIONS
-type Result = { sent: Pair; shown?: Pair; hint?: string; error?: string }
+type Result = { sent: Pair | string[]; shown?: Pair; hint?: string; error?: string }
 const PAST_MIDNIGHT: Record<Mode, Result> = {
   released: { sent: ['06:00', '22:00'] },
   swap: { sent: ['06:00', '22:00'], hint: 'Swapped' },
-  refuse: { sent: OLD, shown: ['22:00', '06:00'], error: 'The end is before the start' },
+  refuse: { sent: NONE, shown: ['22:00', '06:00'], error: 'The end is before the start' },
   overnight: { sent: ['22:00', '06:00'], hint: 'Next day' },
 }
 const ONE_END_OVER_OLD: Record<Mode, Result> = {
   released: { sent: ['17:30', '19:00'] },
   swap: { sent: ['17:30', '19:00'], hint: 'Swapped' },
-  refuse: { sent: OLD, shown: ['19:00', '17:30'], error: 'The end is before the start' },
+  refuse: { sent: NONE, shown: ['19:00', '17:30'], error: 'The end is before the start' },
   overnight: { sent: ['19:00', '17:30'], hint: 'Next day' },
 }
 
 describe.each(Object.keys(OPTIONS) as Mode[])('ITimeRangePicker, %s', (mode) => {
   describe.each(['Enter', 'Tab'])('with %s', (key) => {
-    const check = async (typed: (made: Awaited<ReturnType<typeof make>>) => void, { sent, shown = sent, hint = '', error = '' }: Result) => {
+    const check = async (typed: (made: Awaited<ReturnType<typeof make>>) => void, { sent, shown = sent as Pair, hint = '', error = '' }: Result) => {
       const made = await make(OPTIONS[mode])
       typed(made)
       expect(made.sent()).toEqual(sent)
@@ -79,7 +81,7 @@ describe.each(Object.keys(OPTIONS) as Mode[])('ITimeRangePicker, %s', (mode) => 
 })
 
 describe.each(Object.keys(OPTIONS) as Mode[])('ITimeRangePicker, %s, the rest of the matrix', (mode) => {
-  const run = async (typed: (made: Awaited<ReturnType<typeof make>>) => void, sent: Pair, shown: Pair = sent, value?: null) => {
+  const run = async (typed: (made: Awaited<ReturnType<typeof make>>) => void, sent: Pair | string[], shown: Pair = sent as Pair, value?: null) => {
     const made = await make(OPTIONS[mode], value)
     typed(made)
     expect(made.sent()).toEqual(sent)
@@ -91,7 +93,7 @@ describe.each(Object.keys(OPTIONS) as Mode[])('ITimeRangePicker, %s, the rest of
     it('one end typed into an empty pair is in the form alone', () => run((made) => made.put(made.start, '14:00', key, null), ['14:00', ''], ['14:00', ''], null))
     it('both ends typed in order', () => run((made) => made.both(['09:00', '12:00'], key), ['09:00', '12:00']))
     it('a pair that passes midnight typed into an empty pair', () => {
-      const [sent, shown] = mode === 'refuse' ? [['22:00', ''], ['22:00', '06:00']] : [PAST_MIDNIGHT[mode].sent, PAST_MIDNIGHT[mode].sent]
+      const [sent, shown] = mode === 'refuse' ? [NONE, ['22:00', '06:00']] : [PAST_MIDNIGHT[mode].sent, PAST_MIDNIGHT[mode].sent]
       return run((made) => made.both(['22:00', '06:00'], key), sent as Pair, shown as Pair, null)
     })
     it('text that is no time goes back', () => run((made) => made.put(made.start, '25:99', key, null), OLD))
@@ -107,8 +109,8 @@ describe.each(Object.keys(OPTIONS) as Mode[])('ITimeRangePicker, %s, the rest of
     made.start.blur()
     flushSync()
   }
-  const waiting: Pair = mode === 'overnight' ? ['19:00', '17:30'] : OLD
+  const waiting = mode === 'overnight' ? ['19:00', '17:30'] : mode === 'refuse' ? NONE : OLD
 
-  it('Escape after Enter drops the end that waits', () => run((made) => enter(made, 'Escape'), waiting))
-  it('a submit while the typed end waits sends the old pair', () => run((made) => enter(made), waiting, ['19:00', '17:30']))
+  it('Escape after Enter drops the end that waits', () => run((made) => enter(made, 'Escape'), mode === 'overnight' ? ['19:00', '17:30'] : OLD))
+  it('a submit while the typed end waits sends the old pair, or nothing where the shown pair is refused', () => run((made) => enter(made), waiting, ['19:00', '17:30']))
 })

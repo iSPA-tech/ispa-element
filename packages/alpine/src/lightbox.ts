@@ -1,4 +1,4 @@
-import { nextZoom, swipeDirection, wrapIndex } from '@ispa-tech/element-core'
+import { keepFocus, nextZoom, swipeDirection, wrapIndex } from '@ispa-tech/element-core'
 import { lockBodyScroll } from './dialog.ts'
 import { onEscape, openLayer } from './layers.ts'
 
@@ -15,6 +15,7 @@ export function ispaLightbox() {
   let root: HTMLElement | null = null
   let dialog: HTMLDialogElement | null = null
   let returnTo: HTMLElement | null = null
+  let giveBack: ReturnType<typeof keepFocus> | null = null
   let unlock: (() => void) | null = null
   let leaveLayer: (() => void) | null = null
   let start: { x: number; y: number } | null = null
@@ -71,7 +72,8 @@ export function ispaLightbox() {
       this.zoom = 1
       this.origin = '50% 50%'
       if (!dialog.hasAttribute('open')) {
-        returnTo ??= document.activeElement instanceof HTMLElement ? document.activeElement : null
+        giveBack = keepFocus(dialog, returnTo ?? undefined)
+        returnTo = null
         dialog.showModal()
         unlock = lockBodyScroll()
         // On the layer stack, so Escape closes the lightbox and not the modal it was opened from.
@@ -92,9 +94,8 @@ export function ispaLightbox() {
       leaveLayer?.()
       unlock?.()
       leaveLayer = unlock = null
-      const back = returnTo
-      returnTo = null
-      if (back?.isConnected) back.focus()
+      giveBack?.()
+      giveBack = null
       root?.dispatchEvent(new CustomEvent('ispa-close', { bubbles: true }))
     },
     move(this: { current: number | null; zoom: number; origin: string }, by: number) {
@@ -160,6 +161,8 @@ export function ispaLightbox() {
       leaveLayer?.()
       unlock?.()
       leaveLayer = unlock = null
+      giveBack?.(true)
+      giveBack = null
     },
   }
 }

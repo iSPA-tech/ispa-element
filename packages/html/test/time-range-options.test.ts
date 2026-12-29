@@ -8,6 +8,8 @@ vi.mock('@ispa-tech/element-core', async (original) => ({ ...(await original<typ
 type Pair = [string, string]
 const OLD: Pair = ['08:00', '17:30']
 const EMPTY: Pair = ['', '']
+/** A refused pair: the form sends neither of the two names. */
+const NONE = [null, null]
 
 const make = (tag = '', [from, to]: Pair = OLD, kind = 'time', more = '') => {
   document.body.innerHTML = `<form><ispa-picker class="ispa-picker ispa-picker--base ispa-picker--h-base" ${tag}><span class="ispa-picker__field"><input type="${kind}" name="from" value="${from}"><input type="${kind}" name="to" value="${to}"><span class="ispa-picker__suffix"><svg class="ispa-picker__icon"></svg></span></span></ispa-picker>${more}<button type="reset">Reset</button></form>`
@@ -45,7 +47,7 @@ afterEach(() => void (document.body.innerHTML = ''))
 
 const MODES = { released: '', swap: 'auto-swap', refuse: 'auto-swap="false"', overnight: 'allow-overnight', overnightOverRefuse: 'allow-overnight auto-swap="false"' }
 type Mode = keyof typeof MODES
-type Result = { sent: Pair; shown?: Pair; hint?: string; error?: string }
+type Result = { sent: Pair | typeof NONE; shown?: Pair; hint?: string; error?: string }
 const NEXT_DAY = 'Next day'
 const SWAPPED = 'Swapped'
 const REFUSED = 'The end is before the start'
@@ -55,7 +57,7 @@ const night: Result = { sent: ['22:00', '06:00'], hint: NEXT_DAY }
 const PAST_MIDNIGHT: Record<Mode, Result> = {
   released: { sent: ['06:00', '22:00'] },
   swap: { sent: ['06:00', '22:00'], hint: SWAPPED },
-  refuse: { sent: OLD, shown: ['22:00', '06:00'], error: REFUSED },
+  refuse: { sent: NONE, shown: ['22:00', '06:00'], error: REFUSED },
   overnight: night,
   overnightOverRefuse: night,
 }
@@ -63,13 +65,13 @@ const over: Result = { sent: ['19:00', '17:30'], hint: NEXT_DAY }
 const ONE_END_OVER_OLD: Record<Mode, Result> = {
   released: { sent: ['17:30', '19:00'] },
   swap: { sent: ['17:30', '19:00'], hint: SWAPPED },
-  refuse: { sent: OLD, shown: ['19:00', '17:30'], error: REFUSED },
+  refuse: { sent: NONE, shown: ['19:00', '17:30'], error: REFUSED },
   overnight: over,
   overnightOverRefuse: over,
 }
 const same = (sent: Pair): Record<Mode, Result> => ({ released: { sent }, swap: { sent }, refuse: { sent }, overnight: { sent }, overnightOverRefuse: { sent } })
 
-const check = (made: Made, { sent, shown = sent, hint = '', error = '' }: Result) => {
+const check = (made: Made, { sent, shown = sent as Pair, hint = '', error = '' }: Result) => {
   expect(made.sent()).toEqual(sent)
   expect(made.shown()).toEqual(shown)
   expect(made.hint()).toBe(hint)
@@ -108,8 +110,8 @@ describe.each(Object.keys(MODES) as Mode[])('time range, %s', (mode) => {
     it('a pair that passes midnight typed into an empty pair', () => {
       const made = make(tag, EMPTY)
       both(made, ['22:00', '06:00'], name)
-      // The start was a value before the end was typed, so a refused end leaves the start in the form.
-      check(made, mode === 'refuse' ? { sent: ['22:00', ''], shown: ['22:00', '06:00'], error: REFUSED } : PAST_MIDNIGHT[mode])
+      // The start was a value before the end was typed; the refused end takes both out of the form.
+      check(made, mode === 'refuse' ? { sent: NONE, shown: ['22:00', '06:00'], error: REFUSED } : PAST_MIDNIGHT[mode])
     })
 
     it('text that is no time goes back, and the form sends the old pair', () => {
@@ -146,12 +148,12 @@ describe.each(Object.keys(MODES) as Mode[])('time range, %s', (mode) => {
     check(made, mode.startsWith('overnight') ? over : { sent: OLD })
   })
 
-  it('a submit while a typed end waits in its field sends the old pair', () => {
+  it('a submit while a typed end waits in its field sends the old pair, or nothing where the shown pair is refused', () => {
     const made = make(tag)
     made.start.focus()
     made.start.value = '19:00'
     key(made.start, 'Enter')
-    expect(made.sent()).toEqual(mode.startsWith('overnight') ? ['19:00', '17:30'] : OLD)
+    expect(made.sent()).toEqual(mode.startsWith('overnight') ? ['19:00', '17:30'] : mode === 'refuse' ? NONE : OLD)
     expect(made.shown()).toEqual(['19:00', '17:30'])
   })
 })
@@ -178,10 +180,11 @@ describe('auto-swap="false"', () => {
     check(made, { sent: ['18:00', '20:00'] })
   })
 
-  it('from an empty pair leaves the start, which was a value before the end was typed, and no end', () => {
+  it('from an empty pair keeps the start in its native input and sends nothing while the end is refused', () => {
     const made = make(tag, EMPTY)
     both(made, ['18:00', '09:00'], 'Tab')
-    check(made, { sent: ['18:00', ''], shown: ['18:00', '09:00'], error: REFUSED })
+    check(made, { sent: NONE, shown: ['18:00', '09:00'], error: REFUSED })
+    expect(natives(made).map((native) => native.value)).toEqual(['18:00', ''])
   })
 
   it('OK in the panel is off for an end before the start', () => {
@@ -191,17 +194,51 @@ describe('auto-swap="false"', () => {
     const ok = made.el.querySelector<HTMLButtonElement>('[role="dialog"] button:last-of-type')!
     expect(ok.disabled).toBe(true)
     expect(made.error()).toBe(REFUSED)
-    expect(made.sent()).toEqual(OLD)
+    expect(made.sent()).toEqual(NONE)
+  })
+
+  const natives = (made: Made) => [...made.el.querySelectorAll<HTMLInputElement>('input:not([role])')]
+
+  it('keeps the old values in the native inputs, and gives them their names back with a pair in order', () => {
+    const made = make(tag)
+    both(made, ['18:00', '09:00'], 'Tab')
+    expect(natives(made).map((native) => [native.value, native.name, native.disabled])).toEqual([['08:00', '', false], ['17:30', '', false]])
+    expect([made.start.disabled, made.end.disabled]).toEqual([false, false])
+    put(made.end, '20:00', 'Enter', null)
+    expect(natives(made).map((native) => native.name)).toEqual(['from', 'to'])
+  })
+
+  it('withholds a name that the page writes while the pair is refused', async () => {
+    const made = make(tag)
+    both(made, ['18:00', '09:00'], 'Tab')
+    natives(made)[0]!.setAttribute('name', 'begin')
+    await Promise.resolve()
+    expect([...new FormData(made.form).keys()]).toEqual([])
+    put(made.end, '20:00', 'Enter', null)
+    expect([...new FormData(made.form).keys()]).toEqual(['begin', 'to'])
+  })
+
+  it('gives the names back when the tag is removed, and when it takes an option that accepts the pair', () => {
+    const made = make(tag, ['18:00', '09:00'])
+    expect(made.sent()).toEqual(NONE)
+    made.el.setAttribute('allow-overnight', '')
+    expect(made.sent()).toEqual(['18:00', '09:00'])
+    made.el.removeAttribute('allow-overnight')
+    expect(made.sent()).toEqual(NONE)
+    const inputs = natives(made)
+    made.el.remove()
+    expect(inputs.map((native) => native.name)).toEqual(['from', 'to'])
   })
 
   it('marks a value of the page in that order, and a preset in that order is not taken', () => {
-    check(make(tag, ['18:00', '09:00']), { sent: ['18:00', '09:00'], error: REFUSED })
+    check(make(tag, ['18:00', '09:00']), { sent: NONE, shown: ['18:00', '09:00'], error: REFUSED })
     document.body.innerHTML = ''
     const made = make(tag, OLD, 'time', '<datalist id="quick"><option value="22:00/06:00">Night</option></datalist>')
     made.el.querySelector('input[type="time"]')!.setAttribute('list', 'quick')
     made.start.click()
     ;[...document.querySelectorAll('button')].find((button) => button.textContent === 'Night')!.click()
-    check(made, { sent: OLD, shown: ['22:00', '06:00'], error: REFUSED })
+    check(made, { sent: NONE, shown: ['22:00', '06:00'], error: REFUSED })
+    expect(natives(made).map((native) => native.value)).toEqual(OLD)
   })
 
   it('a reset of the form drops the refused pair', async () => {
@@ -256,5 +293,28 @@ describe('the two options', () => {
     const made = make('auto-swap="false" allow-overnight', ['2030-03-01', '2030-03-31'], 'date')
     both(made, ['2030-06-30', '2030-06-01'], 'Tab')
     check(made, { sent: ['2030-06-01', '2030-06-30'] })
+  })
+})
+
+// A modal dialog that a script opens over the open panel is the layer on top: one Escape is for it alone.
+describe('Escape under a dialog', () => {
+  const panel = (made: Made) => made.el.querySelector('[role="dialog"]')
+
+  it('leaves the panel of the picker open, and closes it at the next Escape', () => {
+    const made = make()
+    made.start.focus()
+    made.start.click()
+    const dialog = document.body.appendChild(document.createElement('dialog'))
+    dialog.setAttribute('open', '')
+    const inside = dialog.appendChild(document.createElement('button'))
+    inside.focus()
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+    inside.dispatchEvent(escape)
+    expect(panel(made)).not.toBeNull()
+    expect(escape.defaultPrevented).toBe(false)
+    dialog.remove()
+    made.start.focus()
+    key(made.start, 'Escape')
+    expect(panel(made)).toBeNull()
   })
 })

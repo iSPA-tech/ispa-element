@@ -259,3 +259,46 @@ describe('ITimeRangePicker', () => {
     })
   })
 })
+
+// "Swapped" says what happened to the pair in the fields. It goes with that pair.
+describe('ITimeRangePicker with autoSwap, after the value is cleared', () => {
+  const hint = () => document.querySelector('[data-part="hint"]')!.textContent
+  const swap = () => {
+    end().focus()
+    type(end(), '07:00')
+    fireEvent.blur(end())
+    expect(hint()).toBe('Swapped')
+  }
+
+  it('the clear button takes "Swapped" away', () => {
+    mount({ autoSwap: true })
+    swap()
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
+    expect([start().value, end().value]).toEqual(['', ''])
+    expect(hint()).toBe('')
+  })
+
+  it('emptying both fields takes "Swapped" away', () => {
+    mount({ autoSwap: true })
+    swap()
+    fireEvent.change(start(), { target: { value: '' } })
+    fireEvent.change(end(), { target: { value: '' } })
+    fireEvent.keyDown(end(), { key: 'Enter' })
+    expect(hint()).toBe('')
+  })
+
+  it('a value that the page sets to null takes "Swapped" away, and a later value does not bring it back', () => {
+    let set!: (value: Range) => void
+    function Page() {
+      const [value, setValue] = useState<Range>([at(8), at(17)])
+      set = setValue
+      return <ITimeRangePicker format="HH:mm" autoSwap value={value} onChange={setValue} />
+    }
+    render(<Page />)
+    swap()
+    act(() => set(null))
+    expect(hint()).toBe('')
+    act(() => set([at(9), at(10)]))
+    expect(hint()).toBe('')
+  })
+})

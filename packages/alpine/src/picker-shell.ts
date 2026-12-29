@@ -52,8 +52,8 @@ export type Shell = {
   isOpen: () => boolean
   open: (focusIndex?: number) => void
   close: (refocus?: boolean) => void
-  /** The posted values, one for each input. */
-  writeValues: (values: string[]) => void
+  /** The posted values, one for each input. `withheld` takes all of them out of the form. */
+  writeValues: (values: string[], withheld?: boolean) => void
   setClearable: (has: boolean) => void
   destroy: () => void
 }
@@ -169,8 +169,13 @@ export function createShell(root: HTMLElement, options: ShellOptions): Shell | n
     isOpen: () => isOpen,
     open,
     close,
-    writeValues(values) {
-      hiddens.forEach((hidden, i) => hidden && (hidden.value = values[i] ?? ''))
+    writeValues(values, withheld = false) {
+      hiddens.forEach((hidden, i) => {
+        if (!hidden) return
+        hidden.value = values[i] ?? ''
+        // A form does not send a disabled control.
+        hidden.disabled = withheld
+      })
     },
     setClearable(has) {
       if (clear) clear.hidden = !has

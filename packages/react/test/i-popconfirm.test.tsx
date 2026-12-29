@@ -103,6 +103,18 @@ describe('IPopconfirm', () => {
     expect(panel()).toBeNull()
   })
 
+  it('stays open when onConfirm throws instead of returning a promise', async () => {
+    const onConfirm = vi.fn(() => {
+      throw new Error('no')
+    })
+    page({ onConfirm })
+    open()
+    await act(async () => void fireEvent.click(ok()))
+    expect(panel()).not.toBeNull()
+    expect(ok().getAttribute('aria-busy')).toBeNull()
+    expect(onConfirm).toHaveBeenCalledTimes(1)
+  })
+
   it('starts a destructive question on Cancel, and goes back to Cancel after a rejection', async () => {
     let reject!: (reason: Error) => void
     page({ danger: true, onConfirm: () => new Promise<void>((_, no) => (reject = no)) })

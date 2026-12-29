@@ -1,4 +1,4 @@
-import { keepFocus, lockBodyScroll, onDialogEscape } from '@ispa-tech/element-core'
+import { invoker, keepFocus, lockBodyScroll, onDialogEscape } from '@ispa-tech/element-core'
 import { Base } from './base.ts'
 
 /** Ask an open dialog to close: the page can refuse in the `cancel` event, as it can for the Escape key. */
@@ -13,7 +13,7 @@ const MASK = 'dialog, .ispa-drawer__wrap, .ispa-modal__wrap, .ispa-modal__layout
 /**
  * `<ispa-dialog>` around a `<dialog>`: a press on the dark area closes it, and the page behind does not scroll. The browser does the
  * rest: opening from a button, the Escape key, the focus. The focus is handed back here only where the browser loses it: when the
- * dialog closes under or together with another one, or leaves the page while it is open. `closedby` on the dialog says what may close
+ * dialog closes under or together with another one, leaves the page while it is open, or was opened by a press that gave the button no focus. `closedby` on the dialog says what may close
  * it, as in HTML: `any` (also when it is left out), `closerequest` (Escape, not the dark area) or `none`.
  *
  * Nothing is looked up when the tag connects: a script in the head runs before the parser has reached the content.
@@ -42,9 +42,9 @@ export class IspaDialog extends Base {
       const dialog = this.dialog!
       if ((dialog.getAttribute('closedby') ?? 'any') === 'any') requestClose(dialog)
     }
-    // Sent before the browser moves the focus into the dialog. A browser without it for a dialog keeps its own way of giving the focus back.
+    // Sent before the browser moves the focus into the dialog. Without it the button that was pressed is known all the same.
     const onBeforeToggle = (event: Event) => {
-      if (event.target === this.dialog && (event as ToggleEvent).newState === 'open') this.#opener = document.activeElement
+      if (event.target === this.dialog && (event as ToggleEvent).newState === 'open') this.#opener = invoker()
     }
     this.addEventListener('mousedown', onMousedown)
     this.addEventListener('click', onClick)
@@ -74,7 +74,7 @@ export class IspaDialog extends Base {
     const unlock = lockBodyScroll()
     // Not every browser knows `closedby`, so the key is taken here.
     const free = dialog.getAttribute('closedby') === 'none' ? onDialogEscape(dialog, () => {}) : null
-    const giveBack = keepFocus(dialog, this.#opener)
+    const giveBack = keepFocus(dialog, this.#opener ?? undefined)
     this.#opener = null
     this.#release = () => {
       unlock()

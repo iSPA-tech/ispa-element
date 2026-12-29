@@ -80,8 +80,9 @@ The component never closes itself: the close button, a click on the dark area an
   closed natively all the same (a second back gesture, a form with `method="dialog"`), the component asks to close, and
   shows the dialog again if the page keeps it open. The scroll lock is always released with the last close.
 - Escape closes one layer at a time: a panel, a popconfirm or a tooltip inside it closes first.
-- When it closes, the focus returns to the element that had it before. The page does not scroll behind it; nested
-  drawers and modals lock the page once.
+- When it closes, the focus returns to the control that opened it, and a drawer that lies under another dialog is `inert`,
+  both by the rules of the [modal](modal.md). The page does not scroll behind it; nested drawers and modals lock the page
+  once.
 - `bodyStyle` is an object of CSS properties set on the body element. `headerStyle`, `maskStyle` (the dark area) and
   `contentWrapperStyle` (the panel) work the same way on their parts, all with `important`; `headerStyle` of
   `{ display: 'none' }` hides the header. `rootClassName` is added to the root `<dialog>`.

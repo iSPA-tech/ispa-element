@@ -1,6 +1,6 @@
 ---
 // A panel that the page opens itself, and a dialog that opens over it.
-import { IModal, IPopover, ITooltip } from '../../../../src/index.ts'
+import { IModal, IPopover, ITimePicker, ITooltip } from '../../../../src/index.ts'
 ---
 <!doctype html>
 <html lang="en">
@@ -12,6 +12,7 @@ import { IModal, IPopover, ITooltip } from '../../../../src/index.ts'
     <main>
       <button type="button" id="open-panel">Panel</button>
       <IPopover id="panel" content="Panel text"><span>Beside</span></IPopover>
+      <ITimePicker aria-label="Hour" />
       <p><button type="button">Hint</button></p>
       <IModal id="dialog" title="Dialog">
         <input aria-label="Name" />

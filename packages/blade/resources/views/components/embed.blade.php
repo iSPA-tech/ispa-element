@@ -1,6 +1,6 @@
 {{--
   What it does: A video, a map or any page in a frame that keeps its box, with a poster and one button first for a video or a map, so nothing of a third party loads before the visitor asks.
-  How to use it: props src, title, ratio, height, facade, poster, youtubePoster; slots none; events none. Without a `poster` the picture of a YouTube video is loaded from i.ytimg.com with the page; `:youtube-poster="false"` leaves it out, and then nothing is asked of Google before the click. `src` takes a YouTube address of any form, a Vimeo page address, a Google Maps embed address or any `https:` page; anything else renders nothing. The script `ispaEmbed` swaps the facade for the frame; without it the facade is a link to the original address.
+  How to use it: props src, title, ratio, height, facade, poster, youtubePoster; slots none; events none. Without a `poster` the picture of a YouTube video is loaded from i.ytimg.com with the page; `:youtube-poster="false"` leaves it out, and then nothing is asked of Google before the click; the setting `ispa-element.embed.youtube_poster` = false does the same for every embed of the site, and the attribute on a tag wins over it. `src` takes a YouTube address of any form, a Vimeo page address, a Google Maps embed address or any `https:` page; anything else renders nothing. The script `ispaEmbed` swaps the facade for the frame; without it the facade is a link to the original address.
   Footprint: fluid, height set by ratio, or by height with ratio auto; the frame replaces the facade in the same box, so nothing shifts.
   Vue twin: i-embed.
 --}}
@@ -14,6 +14,8 @@
     'youtubePoster' => null,
 ])
 @php
+    // The tag wins; without it the site setting decides, which keeps the released picture unless a site changes it.
+    $youtubePoster ??= config('ispa-element.embed.youtube_poster', true);
     $embed = \IspaTech\Element\Blade\Embed::parse((string) $src);
     $kind = $embed['provider'];
     // Vimeo is a video too: the parser gives it an id.
@@ -21,7 +23,7 @@
     $facadeOn = $facade === null ? ($kind === 'map' || $video) : filter_var($facade, FILTER_VALIDATE_BOOLEAN);
     $name = $title !== '' ? (string) $title : ($video ? __('ispa-element::element.embed.video') : ($kind === 'map' ? __('ispa-element::element.embed.map') : __('ispa-element::element.embed.content')));
     $label = str_replace('{title}', $name, $kind === 'map' ? __('ispa-element::element.embed.show_map') : ($video ? __('ispa-element::element.embed.play') : __('ispa-element::element.embed.show')));
-    $posterSrc = $poster !== '' ? (string) $poster : ($kind === 'youtube' && isset($embed['id']) && ($youtubePoster === null || filter_var($youtubePoster, FILTER_VALIDATE_BOOLEAN)) ? \IspaTech\Element\Blade\Embed::poster($embed['id']) : '');
+    $posterSrc = $poster !== '' ? (string) $poster : ($kind === 'youtube' && isset($embed['id']) && filter_var($youtubePoster, FILTER_VALIDATE_BOOLEAN) ? \IspaTech\Element\Blade\Embed::poster($embed['id']) : '');
     $mapLink = $kind === 'map' ? \IspaTech\Element\Blade\Embed::mapLink($embed['src']) : '';
     $original = $kind === 'map' ? ($mapLink !== '' ? $mapLink : (string) $embed['src']) : trim((string) $src);
     $boxes = ['16/9' => 'aspect-video', '4/3' => 'aspect-4/3', '1/1' => 'aspect-square'];

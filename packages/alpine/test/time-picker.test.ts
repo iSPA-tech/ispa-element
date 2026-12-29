@@ -187,6 +187,8 @@ it('a time range is chosen by keyboard only, and typed field by field', async ()
 
 // The contract: an end before the start is refused and said, unless the page asks for the swap or for an end on the next day.
 describe('a time range with the end before the start', () => {
+  /** A refused pair: the form sends neither end. */
+  const NONE = [null, null]
   const lines = '<span data-part="hint" data-label-next-day="Next day" data-label-swapped="Swapped"></span><span id="t1-error" data-part="error" data-label-order="The end is before the start"></span>'
   const mountPair = async (config: Record<string, unknown>) => {
     const host = await mount(pair(config).replace(/<\/span>$/, `${lines}</span>`))
@@ -199,7 +201,8 @@ describe('a time range with the end before the start', () => {
       await flush()
     }
     const line = (name: string) => host.querySelector<HTMLElement>(`[data-part="${name}"]`)!.textContent
-    return { host, start, end, changes, type, line, posted: () => hidden(host).map((el) => el.value) }
+    // What a form would send of the two: a disabled input is not sent.
+    return { host, start, end, changes, type, line, posted: () => hidden(host).map((el) => (el.disabled ? null : el.value)) }
   }
 
   it('with autoSwap false stays in the fields, is marked with the reason, and is not posted', async () => {
@@ -207,7 +210,7 @@ describe('a time range with the end before the start', () => {
     await type(end, '07:00')
     expect(changes).toEqual([])
     expect([start.value, end.value]).toEqual(['08:00', '07:00'])
-    expect(posted()).toEqual(['08:00', '17:30'])
+    expect(posted()).toEqual(NONE)
     expect([start.getAttribute('aria-invalid'), end.getAttribute('aria-invalid')]).toEqual([null, 'true'])
     expect(line('error')).toBe('The end is before the start')
     end.click()
@@ -221,6 +224,19 @@ describe('a time range with the end before the start', () => {
     expect(posted()).toEqual(['08:00', '09:00'])
     expect(end.getAttribute('aria-invalid')).toBeNull()
     expect(line('error')).toBe('')
+  })
+
+  it('with autoSwap false a form sends neither end while the pair is refused, also a pair of the page', async () => {
+    const json = JSON.stringify({ range: true, format: 'HH:mm', valueFormat: 'HH:mm', value: ['18:00', '09:00'], allowClear: true, autoSwap: false })
+    await mount(`<form><input name="title" value="t">${pair({}).replace(/x-data='[^']*'/, `x-data='ispaTimePicker(${json})'`)}</form>`)
+    const form = document.querySelector('form')!
+    const sent = () => [...new FormData(form)]
+    expect(sent()).toEqual([['title', 't']])
+    const end = form.querySelector<HTMLInputElement>('input[data-part="end"]')!
+    end.value = '20:00'
+    key(end, 'Enter')
+    await flush()
+    expect(sent()).toEqual([['title', 't'], ['open[0]', '18:00'], ['open[1]', '20:00']])
   })
 
   it('with autoSwap swaps and says so', async () => {
@@ -271,7 +287,7 @@ describe('a time range with the end before the start', () => {
         const later = await mountPair({ ...config, value: OLD })
         await put(name, later.start, '14:00', later.end, opened)
         expect([later.start.value, later.end.value]).toEqual(['14:00', '10:00'])
-        expect(later.posted()).toEqual(OLD)
+        expect(later.posted()).toEqual(config.autoSwap === false ? NONE : OLD)
         await put(name, later.end, '16:00', null, opened)
         expect(later.posted()).toEqual(['14:00', '16:00'])
         expect(later.changes).toEqual([['14:00', '16:00']])
@@ -311,7 +327,7 @@ describe('a time range with the end before the start', () => {
       await put(name, start, '14:00', null)
       expect([start.value, end.value]).toEqual(['14:00', '10:00'])
       expect(end.getAttribute('aria-invalid')).toBe('true')
-      expect(posted()).toEqual(OLD)
+      expect(posted()).toEqual(NONE)
       expect(changes).toEqual([])
     })
 

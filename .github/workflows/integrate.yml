@@ -1,0 +1,34 @@
+name: Integrate
+
+# What a push to `v2` does, which is the merge of a pull request: check the merged commit, then update the two public outputs that
+# follow the branch. It publishes no package. That is release.yml, which a person starts, and which publishes only a commit that
+# passed `verify` here. It looks the run up by this file name, the branch and the job name "verify / verify" (scripts/lib/release.mjs).
+on:
+  push:
+    branches: [v2]
+
+permissions:
+  contents: read
+
+# No concurrency group: every commit on `v2` keeps its own answer, also when the next merge comes before it is finished.
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+
+  examples:
+    needs: verify
+    uses: ./.github/workflows/examples-pages.yml
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
+
+  blade:
+    needs: verify
+    uses: ./.github/workflows/split-blade.yml
+    permissions:
+      contents: read
+      actions: read
+    secrets:
+      ELEMENT_BLADE_DEPLOY_KEY: ${{ secrets.ELEMENT_BLADE_DEPLOY_KEY }}
