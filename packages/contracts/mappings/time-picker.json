@@ -8,7 +8,7 @@
         "svelte": {"status": "different", "kind": "binding", "name": "value", "evidence": ["source: Only the time of day counts. */ value?: Date | null"], "note": "A `Date`, not a string or dayjs; only the time of day counts."},
         "html": {"status": "different", "kind": "attribute", "name": "value", "evidence": ["packages/html/demo/time-picker.html: type=\"time\" name=\"opens\" value=\"08:30\""], "note": "The string of the native input; the first value only."},
         "astro": {"status": "unknown"},
-        "blade": {"status": "different", "kind": "prop", "name": "modelValue", "evidence": ["usage: Values are strings in `value-format` (default `HH:mm:ss`)"], "note": "A string; the first value only, the form posts the current one."}
+        "blade": {"status": "different", "kind": "prop", "name": "modelValue", "evidence": ["usage: Values are strings in `value-format` (default `HH:mm:ss`)"], "note": "A string, the first value; `x-model` on the tag binds the current one, and the form posts it."}
       }
     },
     {

@@ -90,7 +90,7 @@
    "contract":"modelValue",
    "status":"different",
    "name":"modelValue",
-   "note":"A string in `value-format`; the first value only, the form posts the current one.",
+   "note":"A string in `value-format`, the first value; `x-model` on the tag binds the current one, and the form posts it.",
    "kind":"prop",
    "name_kind":"prop",
    "evidence":[{"file":"packages/blade/resources/views/components/date-picker.blade.php","text":"Values are strings, no dayjs"}]

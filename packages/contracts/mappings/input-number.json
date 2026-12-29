@@ -8,7 +8,7 @@
         "svelte": {"status": "renamed", "kind": "binding", "name": "value", "evidence": ["source: value?: number | null","source: bind:value"], "note": "A number or `null`, no text."},
         "html": {"status": "different", "kind": "attribute", "name": "value", "evidence": ["packages/html/demo/input-number.html: value=\"12\"","readme: The value of a field is always that of its native control."], "note": "The first value only. Read the current one from the input."},
         "astro": {"status": "different", "kind": "prop", "name": "value", "evidence": ["source: value?: number | null","readme: A native control holds each value."], "note": "The first value only. Read the current one from the input."},
-        "blade": {"status": "different", "kind": "prop", "name": "modelValue", "evidence": ["usage: It posts its text under `name` with no JavaScript, refills from `old()`"], "note": "The value that the server draws; the form posts the current one."}
+        "blade": {"status": "different", "kind": "prop", "name": "modelValue", "evidence": ["usage: It posts its text under `name` with no JavaScript, refills from `old()`"], "note": "The value that the server draws; `x-model` on the tag binds the current one, and the form posts it."}
       }
     },
     {

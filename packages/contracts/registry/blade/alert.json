@@ -60,7 +60,7 @@
    "contract":"modelValue",
    "status":"different",
    "name":"modelValue",
-   "note":"False leaves it out of the page; `x-model` on the tag binds the current state.",
+   "note":"False leaves it out of the page; `x-model` on the tag binds the current state, only with `dismissible`.",
    "kind":"prop",
    "name_kind":"prop",
    "evidence":[

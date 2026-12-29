@@ -92,7 +92,7 @@
    "contract":"modelValue",
    "status":"different",
    "name":"modelValue",
-   "note":"The first value only; the form posts the current one.",
+   "note":"The first value; `x-model` on the tag binds the current one, and the form posts it.",
    "kind":"prop",
    "name_kind":"prop",
    "evidence":[

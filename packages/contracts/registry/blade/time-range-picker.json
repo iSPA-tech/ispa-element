@@ -90,7 +90,7 @@
    "contract":"modelValue",
    "status":"different",
    "name":"modelValue",
-   "note":"Two strings; the first value only, the form posts the current one.",
+   "note":"Two strings, the first value; `x-model` on the tag binds the current one, and the form posts it.",
    "kind":"prop",
    "name_kind":"prop",
    "evidence":[{"file":"packages/blade/resources/views/components/time-range-picker.blade.php","text":"Values are strings in `value-format` (default `HH:mm:ss`)"}]
@@ -155,8 +155,9 @@
   {
    "concept":"An end before the start is swapped",
    "contract":"autoSwap",
-   "status":"equivalent",
+   "status":"partial",
    "name":"autoSwap",
+   "note":"Left out, an end before the start is swapped without a word; write `:auto-swap=\"false\"` to refuse it as Vue does.",
    "kind":"prop",
    "name_kind":"prop",
    "evidence":[{"file":"packages/blade/resources/views/components/time-range-picker.blade.php","text":"`auto-swap` does the same and says \"Swapped\" after the end"}]

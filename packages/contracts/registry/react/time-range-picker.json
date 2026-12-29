@@ -124,7 +124,7 @@
    "contract":"ok",
    "status":"renamed",
    "name":"onOk",
-   "note":"With a `Date`.",
+   "note":"With a pair of `Date`.",
    "kind":"event",
    "name_kind":"event",
    "evidence":[{"file":"packages/react/src/components/i-time-range-picker.tsx","text":"The pair was confirmed with OK."}]
@@ -167,8 +167,9 @@
   {
    "concept":"An end before the start is swapped",
    "contract":"autoSwap",
-   "status":"equivalent",
+   "status":"partial",
    "name":"autoSwap",
+   "note":"Left out, an end before the start is swapped without a word; write `autoSwap={false}` to refuse it as Vue does.",
    "kind":"prop",
    "name_kind":"prop",
    "evidence":[

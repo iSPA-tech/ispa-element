@@ -528,6 +528,8 @@ function showOne(options, asked, proj, reg, shared) {
   if (options.field) return [d[options.field] === undefined ? `no field "${options.field}"` : JSON.stringify(d[options.field], null, 1)]
   const out = [...warnings, `${name} (${adapter}) ${d.status}, ${reg.version}`]
   const api = d.api ?? {}
+  const inPlugin = /the Alpine plugin has ([^)]+)/.exec(d.reason ?? api.reason ?? '')
+  if (inPlugin) return [...out, `NO TAG: ${adapter} has no ${name} component; the Alpine plugin has ${inPlugin[1]}. Use that, not a tag. How it is called: README.md and docs of the package, and \`contract ${name}\`.`]
   if (d.status === 'missing' || api.available === false || !d.api)
     return [...out, `MISSING: ${adapter} does not have ${name} (${d.reason ?? api.reason ?? 'no export'}). Do not write it; \`find "${name}"\` names what may do the job; else plain markup, and say so.`]
   const only = options.only?.split(',').map((g) => g.trim())

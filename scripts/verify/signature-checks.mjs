@@ -21,9 +21,9 @@ const pascal = (id) => id.split('-').map((part) => part[0].toUpperCase() + part.
 export const SIGNATURE_METHODS = {
   types: 'The text of the entry was compiled beside the packed package, and the compiler calls it the same type as the declared one.',
   runtime: 'The packed component was loaded, and its own options say the same, both ways.',
-  render: 'The packed component was rendered: leaving the prop out gives the same markup as the stated default, and another value gives other markup.',
+  render: 'The packed component was rendered: leaving the prop out gives the same markup as the stated default, and another value gives other markup. A default that the entry leaves out is not looked for.',
   php: 'PHP evaluated the `@props` of the view, and the names and the values are the same, both ways.',
-  script: 'The packed script was run in a page without a browser, and the element has these members.',
+  script: 'The packed script was run in a page without a browser, and the element has these members. A member that the entry leaves out is not looked for.',
   stylesheet: 'The packed stylesheet has the class of the component.',
 }
 
@@ -219,8 +219,13 @@ export function verifySignatures(details, evidence) {
       const marked = Object.entries(adapter === 'vue' ? evidence.markedInVue(name) : real.deprecated).filter(([prop]) => one.api.props.includes(prop))
       if (old.length || marked.length) put(where, 'deprecated', 'types', both(old.map(([prop, text]) => `${prop} (${text})`), marked.map(([prop, text]) => `${prop} (${text.replace(/\s+/g, ' ').trim()})`)))
       const models = signatures.models ?? []
-      if (adapter === 'svelte') put(where, 'models', 'types', both(models.map((model) => model.prop), real.bindings))
-      if (adapter === 'react' && models.length) put(where, 'models', 'types', models.flatMap(({ prop, uncontrolled }) => [prop, uncontrolled].filter((wanted) => !real.names.has(wanted)).map((wanted) => `${wanted} is not there`)))
+      if (adapter === 'svelte') put(where, 'models', 'types', both(models.map((model) => `${model.prop}/${model.bind}`), real.bindings.map((prop) => `${prop}/bind:${prop}`)))
+      if (adapter === 'react') {
+        // `defaultValue` beside `value`; an own prop such as `defaultExpandAll`, with no `expandAll` beside it, is none.
+        const pairs = one.api.props.filter((prop) => /^default[A-Z]/.test(prop)).map((prop) => [prop[7].toLowerCase() + prop.slice(8), prop])
+        const found = pairs.filter((pair) => pair.every((prop) => real.names.has(prop))).map((pair) => pair.join('/'))
+        if (models.length || found.length) put(where, 'models', 'types', both(models.map((model) => `${model.prop}/${model.uncontrolled}`), found))
+      }
     }
 
     if (adapter === 'vue') {
@@ -286,6 +291,8 @@ export const SIGNATURE_MUTATIONS = {
   'a two-way binding of Vue is gone': { entry: 'vue/table', change: (one) => delete one.signatures.models },
   'a two-way binding of Svelte is made up': { entry: 'svelte/button', change: (one) => (one.signatures.models = [{ prop: 'loading', bind: 'bind:loading' }]) },
   'the uncontrolled prop of React is made up': { entry: 'react/button', change: (one) => (one.signatures.models = [{ prop: 'loading', uncontrolled: 'defaultLoading' }]) },
+  'the binding of a Svelte prop is written wrong': { entry: 'svelte/input', change: (one) => (one.signatures.models[0].bind = 'bind:text') },
+  'an uncontrolled prop of React is left out': { entry: 'react/input', change: (one) => delete one.signatures.models },
   'an argument of an event is another type': { entry: 'react/pagination', change: (one) => (one.signatures.events.onChange.type = '(page: string, pageSize: number) => void') },
   'an argument of a Vue event is left out': { entry: 'vue/form', change: (one) => (one.signatures.events.finishFailed.type = '() => void') },
   'a slot of Vue hands over another name': { entry: 'vue/pricing-toggle', change: (one) => (one.signatures.slots.action.props = ['plan', 'index', 'period']) },

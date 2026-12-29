@@ -8,7 +8,7 @@
         "svelte": {"status": "renamed", "kind": "binding", "name": "open", "evidence": ["source: Shown or not. The dismiss button sets it to false."]},
         "html": {"status": "unknown"},
         "astro": {"status": "unsupported", "evidence": ["absent: open"], "note": "The page leaves the alert out."},
-        "blade": {"status": "different", "kind": "prop", "name": "modelValue", "evidence": ["usage: With `modelValue` false the alert is not rendered.","usage: the state binds with `x-model` on the tag"], "note": "False leaves it out of the page; `x-model` on the tag binds the current state."}
+        "blade": {"status": "different", "kind": "prop", "name": "modelValue", "evidence": ["usage: With `modelValue` false the alert is not rendered.","usage: the state binds with `x-model` on the tag"], "note": "False leaves it out of the page; `x-model` on the tag binds the current state, only with `dismissible`."}
       }
     },
     {

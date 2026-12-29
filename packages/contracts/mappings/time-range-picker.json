@@ -8,7 +8,7 @@
         "svelte": {"status": "different", "kind": "binding", "name": "value", "evidence": ["source: value?: [Date | null, Date | null] | null"], "note": "A pair of `Date`, not a string or dayjs; only the time of day counts."},
         "html": {"status": "different", "kind": "attribute", "name": "value", "evidence": ["packages/html/demo/time-picker.html: type=\"time\" name=\"hours\" value=\"08:30\""], "note": "The string of the native input, on each of the two; the first value only."},
         "astro": {"status": "unknown"},
-        "blade": {"status": "different", "kind": "prop", "name": "modelValue", "evidence": ["usage: Values are strings in `value-format` (default `HH:mm:ss`)"], "note": "Two strings; the first value only, the form posts the current one."}
+        "blade": {"status": "different", "kind": "prop", "name": "modelValue", "evidence": ["usage: Values are strings in `value-format` (default `HH:mm:ss`)"], "note": "Two strings, the first value; `x-model` on the tag binds the current one, and the form posts it."}
       }
     },
     {
@@ -24,7 +24,7 @@
     {
       "concept": "Confirmed with OK", "kind": "event", "contract": "ok",
       "adapters": {
-        "react": {"status": "renamed", "kind": "event", "name": "onOk", "evidence": ["source: The pair was confirmed with OK."], "note": "With a `Date`."},
+        "react": {"status": "renamed", "kind": "event", "name": "onOk", "evidence": ["source: The pair was confirmed with OK."], "note": "With a pair of `Date`."},
         "svelte": {"status": "unsupported", "evidence": ["absent: onok"]},
         "html": {"status": "unknown"},
         "astro": {"status": "unknown"},
@@ -74,11 +74,11 @@
     {
       "concept": "An end before the start is swapped", "kind": "prop", "contract": "autoSwap",
       "adapters": {
-        "react": {"status": "equivalent", "kind": "prop", "name": "autoSwap", "evidence": ["source: An end before the start: `true` swaps the two and says \"Swapped\"; `false` keeps them in the fields, marks the end and gives no value. Left out, the two swap without a word."]},
-        "svelte": {"status": "equivalent", "kind": "prop", "name": "autoSwap", "evidence": ["source: An end before the start: `true` swaps the two and says \"Swapped\"; `false` refuses the pair and says why. Left out, the two swap without a word."]},
-        "html": {"status": "equivalent", "kind": "attribute", "name": "auto-swap", "evidence": ["readme: `auto-swap` (swap an end before the start and say so)"]},
-        "astro": {"status": "equivalent", "kind": "prop", "name": "autoSwap", "evidence": ["source: An end before the start: `true` swaps the two and says \"Swapped\"; `false` refuses the pair and says why. Left out, the two swap without a word."]},
-        "blade": {"status": "equivalent", "kind": "prop", "name": "autoSwap", "evidence": ["usage: `auto-swap` does the same and says \"Swapped\" after the end"]}
+        "react": {"status": "partial", "kind": "prop", "name": "autoSwap", "evidence": ["source: An end before the start: `true` swaps the two and says \"Swapped\"; `false` keeps them in the fields, marks the end and gives no value. Left out, the two swap without a word."], "note": "Left out, an end before the start is swapped without a word; write `autoSwap={false}` to refuse it as Vue does."},
+        "svelte": {"status": "partial", "kind": "prop", "name": "autoSwap", "evidence": ["source: An end before the start: `true` swaps the two and says \"Swapped\"; `false` refuses the pair and says why. Left out, the two swap without a word."], "note": "Left out, an end before the start is swapped without a word; write `autoSwap={false}` to refuse it as Vue does."},
+        "html": {"status": "partial", "kind": "attribute", "name": "auto-swap", "evidence": ["readme: `auto-swap` (swap an end before the start and say so)"], "note": "Left out, an end before the start is swapped without a word; write `auto-swap=\"false\"` to refuse it as Vue does."},
+        "astro": {"status": "partial", "kind": "prop", "name": "autoSwap", "evidence": ["source: An end before the start: `true` swaps the two and says \"Swapped\"; `false` refuses the pair and says why. Left out, the two swap without a word."], "note": "Left out, an end before the start is swapped without a word; write `autoSwap={false}` to refuse it as Vue does."},
+        "blade": {"status": "partial", "kind": "prop", "name": "autoSwap", "evidence": ["usage: `auto-swap` does the same and says \"Swapped\" after the end"], "note": "Left out, an end before the start is swapped without a word; write `:auto-swap=\"false\"` to refuse it as Vue does."}
       }
     },
     {

@@ -92,11 +92,11 @@
    "concept":"The ticked nodes",
    "contract":"checkedKeys",
    "status":"different",
-   "name":"checkbox",
-   "note":"The native `checked` of the box in each item.",
+   "name":"type",
+   "note":"The page writes an `<input type=\"checkbox\">` in each item; its native `checked` holds the state.",
    "kind":"prop",
    "name_kind":"attribute",
-   "evidence":[{"file":"packages/html/README.md","text":"A nested `<ul>`, with a checkbox in each item for a tree with boxes"}]
+   "evidence":[{"file":"packages/html/demo/tree-check.html","text":"<li data-open><label><input type=\"checkbox\" name=\"rights\" value=\"posts\">"}]
   },
   {
    "concept":"A node was chosen",
@@ -142,11 +142,11 @@
    "concept":"Boxes",
    "contract":"checkable",
    "status":"different",
-   "name":"checkbox",
+   "name":"type",
    "note":"The page writes an `<input type=\"checkbox\">` in each item.",
    "kind":"prop",
    "name_kind":"attribute",
-   "evidence":[{"file":"packages/html/README.md","text":"A nested `<ul>`, with a checkbox in each item for a tree with boxes"}]
+   "evidence":[{"file":"packages/html/demo/tree-check.html","text":"<li data-open><label><input type=\"checkbox\" name=\"rights\" value=\"posts\">"}]
   },
   {"concept":"No choice of a node","contract":"selectable","status":"unknown","kind":"prop"},
   {

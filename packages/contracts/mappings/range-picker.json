@@ -8,7 +8,7 @@
         "svelte": {"status": "different", "kind": "binding", "name": "value", "evidence": ["source: The start and the end.", "source: value?: [Date | null, Date | null] | null"], "note": "A pair of `Date`, not of strings or dayjs."},
         "html": {"status": "different", "kind": "attribute", "name": "value", "evidence": ["readme: The value of a field is always that of its native control."], "note": "Each of the two inputs has its own."},
         "astro": {"status": "different", "kind": "prop", "name": "value", "evidence": ["type: [ string, string ]"], "note": "The strings of the native inputs; the first value only."},
-        "blade": {"status": "different", "kind": "prop", "name": "modelValue", "evidence": ["usage: Values are strings in `value-format`, as in date-picker: `model-value` is `['2026-12-01', '2026-12-09']`"], "note": "The first value only; the form posts the current one."}
+        "blade": {"status": "different", "kind": "prop", "name": "modelValue", "evidence": ["usage: Values are strings in `value-format`, as in date-picker: `model-value` is `['2026-12-01', '2026-12-09']`"], "note": "The first value; `x-model` on the tag binds the current one, and the form posts it."}
       }
     },
     {

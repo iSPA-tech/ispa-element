@@ -89,7 +89,7 @@
    "contract":"modelValue",
    "status":"different",
    "name":"modelValue",
-   "note":"The value that the server draws; the form posts the current one.",
+   "note":"The value that the server draws; `x-model` on the tag binds the current one, and the form posts it.",
    "kind":"prop",
    "name_kind":"prop",
    "evidence":[

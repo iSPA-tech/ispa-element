@@ -81,8 +81,9 @@
   {
    "concept":"An end before the start is swapped",
    "contract":"autoSwap",
-   "status":"equivalent",
+   "status":"partial",
    "name":"auto-swap",
+   "note":"Left out, an end before the start is swapped without a word; write `auto-swap=\"false\"` to refuse it as Vue does.",
    "kind":"prop",
    "name_kind":"attribute",
    "evidence":[{"file":"packages/html/README.md","text":"`auto-swap` (swap an end before the start and say so)"}]

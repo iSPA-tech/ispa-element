@@ -3,12 +3,12 @@
  "methods": {
   "declarations": "The names were compared both ways with the TypeScript declarations of the packed package.",
   "events": "Each event was seen while the tests of the package ran its scripts, and no other event was seen from them.",
-  "package": "The import, the tag, the class and the stylesheet were looked up in the packed package and in its sample pages.",
+  "package": "The import, the tag, the class and the stylesheet were looked up in the packed package and in the sample pages of the repository.",
   "types": "The text of the entry was compiled beside the packed package, and the compiler calls it the same type as the declared one.",
   "runtime": "The packed component was loaded, and its own options say the same, both ways.",
-  "render": "The packed component was rendered: leaving the prop out gives the same markup as the stated default, and another value gives other markup.",
+  "render": "The packed component was rendered: leaving the prop out gives the same markup as the stated default, and another value gives other markup. A default that the entry leaves out is not looked for.",
   "php": "PHP evaluated the `@props` of the view, and the names and the values are the same, both ways.",
-  "script": "The packed script was run in a page without a browser, and the element has these members.",
+  "script": "The packed script was run in a page without a browser, and the element has these members. A member that the entry leaves out is not looked for.",
   "stylesheet": "The packed stylesheet has the class of the component."
  },
  "entries": {

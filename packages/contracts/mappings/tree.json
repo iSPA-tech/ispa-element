@@ -36,7 +36,7 @@
       "adapters": {
         "react": {"status": "equivalent", "kind": "prop", "name": "checkedKeys", "evidence": ["source: Each of the three key lists is the page's or, when it is left out, kept here."], "note": "The page changes it in `onCheck`."},
         "svelte": {"status": "renamed", "kind": "binding", "name": "checked", "evidence": ["source: The keys of the nodes that are open, chosen and ticked."]},
-        "html": {"status": "different", "kind": "attribute", "name": "checkbox", "evidence": ["readme: A nested `<ul>`, with a checkbox in each item for a tree with boxes"], "note": "The native `checked` of the box in each item."},
+        "html": {"status": "different", "kind": "attribute", "name": "type", "evidence": ["packages/html/demo/tree-check.html: <li data-open><label><input type=\"checkbox\" name=\"rights\" value=\"posts\">"], "note": "The page writes an `<input type=\"checkbox\">` in each item; its native `checked` holds the state."},
         "astro": {"status": "different", "kind": "prop", "name": "checked", "evidence": ["source: The keys of the nodes that are open, chosen and ticked at first."], "note": "The first state only."},
         "blade": {"status": "different", "kind": "prop", "name": "checkedKeys", "evidence": ["usage: with `name`, one hidden `name[]` input per node that posts when the node is checked","absent: modelable"], "note": "The first state only; read the current one from the event `check`."}
       }
@@ -86,7 +86,7 @@
       "adapters": {
         "react": {"status": "equivalent", "kind": "prop", "name": "checkable", "evidence": ["source: checkable?: boolean"]},
         "svelte": {"status": "equivalent", "kind": "prop", "name": "checkable", "evidence": ["source: A box in each node. The boxes are sent with a form under `name`."]},
-        "html": {"status": "different", "kind": "attribute", "name": "checkbox", "evidence": ["readme: A nested `<ul>`, with a checkbox in each item for a tree with boxes"], "note": "The page writes an `<input type=\"checkbox\">` in each item."},
+        "html": {"status": "different", "kind": "attribute", "name": "type", "evidence": ["packages/html/demo/tree-check.html: <li data-open><label><input type=\"checkbox\" name=\"rights\" value=\"posts\">"], "note": "The page writes an `<input type=\"checkbox\">` in each item."},
         "astro": {"status": "equivalent", "kind": "prop", "name": "checkable", "evidence": ["source: A box in each node. The boxes are sent with a form under `name`."]},
         "blade": {"status": "equivalent", "kind": "prop", "name": "checkable", "evidence": ["source: 'checkable' => false"]}
       }
