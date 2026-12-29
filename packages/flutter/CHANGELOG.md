@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.21
+
+No change since 2026.12.20.
+
 ## 2026.12.20
 
 - `IList` and `IListItem`: rows for settings, choices and records. A row has a mark, a title, a description and something at the end, and is one button as a whole.

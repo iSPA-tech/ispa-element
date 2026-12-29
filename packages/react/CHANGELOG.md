@@ -1,5 +1,62 @@
 # @ispa-tech/element-react
 
+## 2026.12.21
+
+### Patch Changes
+
+- 92a5d64: `IActionBar` in React, Svelte and Blade: while it shows, `--ispa-action-bar-offset` on the root element holds its height and gap, so what is fixed to the bottom of the window can stack above it. When it closes with the focus inside, the focus goes back to where it came from.
+- 4b0c7ad: On a development server, `IButton` now says in the console when it gets a `variant` or a `size` it does not know: which value, what is drawn instead, and the supported values. Each wrong value is said once. The button looks as it did before. Test runs (`NODE_ENV=test`), production builds and pages without a bundler stay silent, and no prop type changed.
+- 4015219: One Escape closes the layer on top only. A popover, a dropdown or the panel of a picker that is still open under a modal dialog no longer takes the key: the dialog closes first and the panel at the next Escape. A panel inside the dialog still closes before it. In HTML, Svelte and Astro this concerns a popover that opens on hover, on focus or from a script. New in the core package: `isUnderDialog`.
+- 6183c3a: `IDatePicker` and `ITimePicker`: Escape drops the text that was typed, as the Vue pickers and the contract do. Before, the field kept it and committed it when the focus left.
+- 7815db0: A dialog that was opened with the mouse gives the focus back to the button that was pressed in Safari too, where a press does not give a button the focus: it used to end on the page, and the next Tab started from the top. The same holds in every browser for a click that a script sends. When the last press was with a pointer, the button shows no focus ring. The lightbox and the command palette of Alpine and Blade now follow the same rules as the other dialogs when their opener is gone or cannot take the focus. New in the core: `invoker(dialog?)`, the control that opens a dialog now, and `enterStack(dialog)`, which keeps the dialogs under this one inert for a dialog that does not use `keepFocus`.
+- 9e5d4e2: A dialog opened from an item of a dropdown, or from a button in a popover or a popconfirm, gives the focus back to the trigger of that panel when the panel has closed meanwhile. The focus used to be lost. This holds for every modal, drawer, lightbox and confirm, also in Svelte, Astro and Blade. New in the core: `ownPanel(panel, trigger)`.
+- 69ecada: One rule says where the focus goes after a dialog: to the control that opened it, else to the button of the menu or panel that control was in, else the same for the dialog under it. A dialog that a script opened over another one while nothing had the focus, and in plain HTML a dialog that opens in the task in which the one under it closes, no longer leave the focus on the body. An action bar, an alert and a banner that close with the focus inside follow the same rule: when the control that had the focus before is loading, disabled or hidden, the focus waits beside it and moves on to it. This also holds in Svelte, Astro and Blade.
+- 101761f: While the focus waits on an area around a control that cannot take it after a dialog closed, no focus ring is drawn around that whole area. The next Tab shows one on a control.
+- 7925ccb: A dialog that closes while the button that opened it cannot take the focus (its area starts to load, it is disabled, or it is taken off the page) no longer leaves the focus on the body. The focus waits on the nearest element around the button, which carries `tabindex="-1"` for that time, and goes on to the button as soon as it can take the focus, unless the person has moved on. When the button is gone for good the focus stays there, so Tab goes on from that place. This holds for every modal, drawer, lightbox and confirm, also in Svelte, Astro and Blade.
+- 54f41c3: Under Windows forced colours (high contrast), buttons, text fields, textareas, selects and dialogs keep their edges. A disabled
+  button or field is drawn in `GrayText`, an invalid field has a thicker edge, a link button has the colour of a link, the spinner of
+  a busy button keeps its gap, and the list of a select shows its edge, the row of the keyboard and a disabled row. Nothing changes
+  outside forced colours.
+  
+  New in the core package: `BUTTON_FORCED` and `BUTTON_FORCED_LINK`, the classes of these edges.
+- 7102414: Windows forced colours (high contrast): checkbox, radio, switch, slider, line progress, tabs and segmented keep their states visible. Chosen, on and filled parts use the system highlight colour, disabled parts use the system grey, and controls that were drawn with shadows get a border. Nothing changes in normal colours.
+- 7815db0: With dialogs over one another (modal, drawer, confirm, lightbox, command palette), each one under the top one now has the `inert` attribute until it is on top again. In Safari the Tab key could walk into the modal underneath and Enter could press its OK, and a dialog that closed in the middle of a stack could take the focus out of the one on top. An `inert` that the page has set before the dialog came under another one is kept; one that the page sets while the dialog is already under another one is taken away when the dialog is on top again. This also holds in Blade. A test that uses Playwright to press something inside a dialog that is written inside the markup of another one has to press with `page.mouse`: Playwright takes everything inside an inert element for inert, and the browser does not.
+- b7e20a9: React: `ITree` takes `empty` and says "No data" when it has no nodes. `ITimeRangePicker` takes `allowOvernight`, which keeps an end before the start and says "Next day", and `autoSwap`: true swaps the two and says "Swapped", false refuses the pair and says why. Without either prop the two still swap without a word.
+  
+  A tree whose nodes arrive later shows "No data" until they do. Pass `empty` for what should show meanwhile (`empty=""` for nothing), and move a message of the page's own for an empty tree into it, or the page shows two.
+- de5ba94: `IDatePicker`, `ITimePicker`, `IRangePicker` and `ITimeRangePicker` take a `ref`: it gives the first field, so a form can move the focus to it.
+  
+  The four are now `forwardRef` components, so `typeof IDatePicker` is `'object'` and no longer `'function'`. Code that calls one of them as a function, or checks for a function, has to render it as an element instead.
+- 875bb2f: `IPopconfirm` with `danger`: the focus starts on Cancel, so a second Enter does not delete, as the contract says and as the Vue component does. It started on OK. After a rejected `onConfirm` the focus goes back to the answer the panel started on.
+- 4245292: `IPopconfirm`: when the promise of `onConfirm` rejects, the panel stays open, OK stops being busy and the focus goes back to the answer the panel started on (OK, or Cancel for a destructive question), so the person can try again, as the contract says and as the Vue component does. It used to close. The same holds when `onConfirm` throws without returning a promise. An answer that comes after the panel was closed no longer closes a panel that was opened again.
+- 77a7af5: `IRangePicker`: a new range typed over an old one keeps both dates, with Enter and with Tab. A start after the old end (or an end before the old start) swapped at once, so the old date took the place of the typed one. The first date now waits in its field for the second one; Escape in the open panel drops it, and leaving the control commits the pair in order.
+- f8e3bec: Rating summary: English says "1 star" and "1 review", not "1 stars" and "1 reviews", as the Vue component already did. The Blade component does the same.
+  
+  The two texts have keys of their own: `ispa.rating-summary.star` (`{n} star`) and `ispa.rating-summary.review` (`{count} review`). A page that gives its own texts should add both, beside `ispa.rating-summary.stars` and `ispa.rating-summary.reviews`. Without them the one-star row, and the count when there is one review, show the English text, as for every other key that a page does not translate. React Native with a `vi` locale has both in Vietnamese.
+- 82f4fc7: A disabled React `ISelect` looks disabled: the sunken fill, the faint text, the calm edge and the `not-allowed` cursor, as in Vue and Blade, and its box carries `aria-disabled` as in Vue. It kept the look of an enabled field.
+- 3fd8e4c: A modal, drawer, lightbox or Vue confirm over another one: when both close in one update, or the lower one closes first, the focus goes back to the control of the page that opened the lower one, in any order of the markup. It used to be lost. The focus also goes back when the page removes an open dialog instead of closing it. New in the core: `keepFocus(dialog)`.
+- aa697e1: A loading switch keeps the keyboard focus and is announced as busy; it no longer carries the `disabled` attribute. It has `aria-disabled="true"` and `aria-busy="true"`, as a loading button has, looks the same, and no press toggles it. A page that styles or looks up `[disabled]` on a loading switch must use `[aria-busy="true"]`. What a form sends is unchanged: a named switch sends its current value while it is loading, and nothing when it is disabled. The Blade switch changes the same way.
+- b7eabf9: `ITimeRangePicker` with `autoSwap` no longer says "Swapped" after the value is cleared, by the clear button, by emptying both fields or by the page.
+- 24baa04: `ITimeRangePicker`: a new range typed over an old one keeps both times, with Enter and with Tab. A start after the old end (or an end before the old start) swapped at once, so the old time took the place of the typed one. The first time now waits in its field for the second one; leaving the control commits the pair in order, or refuses it with `autoSwap={false}`. In `ITimeRangePicker` and `IRangePicker`, Escape in the open panel now drops the typed text and a waiting or refused end; the text came back and was committed when the field was left.
+- Updated dependencies [4b0c7ad]
+- Updated dependencies [4015219]
+- Updated dependencies [7815db0]
+- Updated dependencies [9e5d4e2]
+- Updated dependencies [69ecada]
+- Updated dependencies [101761f]
+- Updated dependencies [7925ccb]
+- Updated dependencies [54f41c3]
+- Updated dependencies [7102414]
+- Updated dependencies [7815db0]
+- Updated dependencies [d9733e0]
+- Updated dependencies [b7e20a9]
+- Updated dependencies [82f4fc7]
+- Updated dependencies [3fd8e4c]
+- Updated dependencies [aa697e1]
+- Updated dependencies [5778e33]
+  - @ispa-tech/element-core@2026.12.21
+  - @ispa-tech/element-css@2026.12.21
+
 ## 2026.12.19
 
 ### Patch Changes

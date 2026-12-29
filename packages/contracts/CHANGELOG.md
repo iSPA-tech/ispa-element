@@ -1,5 +1,20 @@
 # @ispa-tech/element-contracts
 
+## 2026.12.21
+
+### Patch Changes
+
+- 0ed9ec0: The action bar contract no longer lists an `update:modelValue` event: no adapter ever sent one, and the bar never changes `modelValue` itself. Nothing changes at run time. `v-model` on the Vue `i-action-bar` stays valid.
+- afcc251: New file `adapter-status.json`, with its schema `adapter-status.schema.json`: the implementation, the closeness to the contract and the release state of a component in one adapter. It is separate from the contracts, so a reader of them is not affected. It lists ten components so far; nothing is `stable` or `full`, and no maintainer is named.
+- f0c235e: The `embed` contract now says how Blade differs: its released default shows the YouTube picture, and a page opts out with `youtube-poster` set to false on the tag or with the site setting `ispa-element.embed.youtube_poster`. No default changes. `ispa-tech/element-blade` is released by version tag, not by this changeset.
+- 71aef7c: The contracts say three things the components already do: a popconfirm whose confirm was rejected puts the focus back on the button it started on (Cancel for a destructive action); dialogs over one another return the focus to the control of the page that opened the first one, in whatever order they close; and a typed end of a range that is out of order with an end that was not changed waits until the other end is typed or the focus leaves the control, in the date and in the time range picker. Also written down: where the focus goes when the control that opened a dialog is gone or cannot take it, and that a loading switch keeps the focus.
+- af1d538: The contract of the form says what happens when a submit overlaps a `validate()`, a newer submit, a reset or the removal of the form, which values `finish` and `finishFailed` carry, when a submit checks every field again, that `validate()` resolves with the values of the model at that moment, what a validator receives, how often a submit repeats its rules, that the page must show a message for a `finishFailed` with `outOfDate: true`, what the form cannot see, which cycles of validations the form stops, and that the request after `finish` belongs to the page. The registry leaves out a Vue prop that its source marks as `@internal`.
+- 7815db0: The contract of the modal says that the focus returns to the control that opened the dialog, not to whatever had the focus before, what happens when that control cannot take it, that the focus stays in the dialog on top, and that the dialogs under it are `inert`. The drawer and the confirm refer to it.
+- f505201: The registry of the eight core components can be written as files and ships with the package in `registry/`: a small `index.json` (which adapter has which component, how to install each adapter) and one `<adapter>/<component>.json` with the import line, the adapter's own names for props, events and slots, and what it lacks. New commands: `contracts registry --dir <dir>`, `--check <dir>` (fails when the stored files are out of date) and `--manifest <file>` (versions, commit and a hash of each file).
+- ffb621d: The contracts of list, list-item, card, segmented, chip-group, date-picker, time-picker, lightbox and spin say what the Flutter package draws and where it differs from the web.
+- 1a7de77: The component registry now covers `tag`, and each entry carries an example that the package's own tests run, the `variant` names of the button that draw the same, the values a package does not draw, and what the contract says about that package. The packed package ships `registry/` with `registry-manifest.json` (package versions, source commit, a hash of each file), exported as `@ispa-tech/element-contracts/registry/*` and `/registry-manifest.json`.
+- bf9e4b8: The contracts no longer ask for `aria-required` on a checkbox group or a chip group: ARIA does not allow it on `group`, and no adapter set it. They now say what each adapter does with a required form item. Nothing changes at run time.
+
 ## 2026.12.19
 
 First stable release under the shared CalVer number; no change since 2026.12.18.
