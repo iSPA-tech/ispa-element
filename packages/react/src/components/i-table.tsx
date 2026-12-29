@@ -137,6 +137,7 @@ export function ITable<Row>({
                   {rowSelection && (
                     <th className={choice.head} scope="col">
                       <ICheckbox
+                        style={{ verticalAlign: 'middle' }}
                         aria-label={t('ispa.table.selectAll', 'Select all')}
                         disabled={!pageKeys.length}
                         checked={pageKeys.length > 0 && marked === pageKeys.length}
@@ -178,6 +179,7 @@ export function ITable<Row>({
                       {rowSelection && (
                         <td className={choice.cell}>
                           <ICheckbox
+                            style={{ verticalAlign: 'middle' }}
                             aria-label={rowName(record)}
                             checked={selected}
                             onChange={(event) => select(event.target.checked ? [...chosen, key] : chosen.filter((own) => own !== key))}
