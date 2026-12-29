@@ -58,7 +58,7 @@
   {"query": "toast", "adapter": "react", "kind": "absent", "absent": "toast", "instead": ["alert"]},
   {"query": "form validation", "adapter": "react", "kind": "absent", "absent": "form", "instead": ["form-item"]},
   {"query": "dropdown menu", "adapter": "react", "kind": "absent", "absent": "dropdown", "instead": ["popover"]},
-  {"query": "navigation sidebar", "adapter": "react", "kind": "absent", "absent": "menu", "instead": []},
+  {"query": "navigation sidebar", "adapter": "react", "kind": "composed", "from": ["drawer"]},
   {"query": "line chart", "adapter": "react", "kind": "absent", "absent": "chart", "instead": []}
 ],
 "heldOut": [

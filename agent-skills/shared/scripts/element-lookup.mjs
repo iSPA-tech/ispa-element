@@ -2,6 +2,7 @@
 // Looks up the iSPA Element API of the version that a project has installed. Node 20 or later, no dependencies, reads only.
 import { existsSync, readdirSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
+import { rank, vocabulary } from './find.mjs'
 import { baseName, closure, declared, exportsOf, importLine, namedIn, origin, outside, printTypes, SHORT, sized, typeLine } from './named-types.mjs'
 import { findUp, pathArg, shownPath, textOf } from './paths.mjs'
 
@@ -10,6 +11,7 @@ const HELP = `element-lookup <command> [options]
   adapters                        frameworks, installed @ispa-tech packages and the registry that matches them
   setup                           install and configuration steps of one adapter (newer registries)
   list [--group g] [--grep word]  components: names by group, or one line each for a group or a search
+  find "<need>"                   components for a need in English or Vietnamese, what the adapter has, and what to use when it has none
   map <component> [name] --from a --to b
                                   what a name of one adapter is called in another, from the registry's mapping only
   show <component...>             the adapter's own API. --compact, --only props,events,slots,methods,functions,models,types,import,examples,
@@ -288,6 +290,55 @@ function list(options, proj, reg) {
     if (rest.length) lines.push(options.all || grep ? `contract only (no registry entry; see \`contract\`): ${rest.join(' ')}` : `${rest.length} more components have only a contract (--all or --grep shows them).`)
   }
   return lines.join('\n')
+}
+
+const needs = () => readJson(new URL('../data/needs.json', import.meta.url))
+
+/** Whether an adapter has a component: true, false, or null when nothing here says so. The installed files win over contracts of another number. */
+function availability(proj, reg, adapter) {
+  const files = installedComponents(proj)[adapter]
+  const listed = new Map(reg.dir && !reg.mismatch(adapter) ? components(reg).map((c) => [c.name, Boolean(c.adapters[adapter]) && !['missing', 'unavailable'].includes(c.adapters[adapter])]) : [])
+  return (name) => listed.get(name) ?? (files?.length ? files.includes(name) : null)
+}
+
+function find(options, proj, reg) {
+  const question = options._.slice(1).join(' ')
+  if (!question.trim()) throw new Fail('find needs a need, such as find "confirm delete"')
+  const adapter = adapterOf(options, proj)
+  const data = needs()
+  const inRegistry = new Map(reg.dir ? components(reg).map((c) => [c.name, c]) : [])
+  const names = reg.dir ? [...new Set([...inRegistry.keys(), ...reg.contracts()])] : Object.keys(data.components)
+  const words = (c) => [c?.aliases, c?.lookup_aliases, c?.keywords, c?.capabilities].flat(2).filter((x) => typeof x === 'string')
+  const result = rank(question, vocabulary(data, names.map((name) => ({ name, summary: inRegistry.get(name)?.summary, extra: words(inRegistry.get(name)) }))))
+  const has = availability(proj, reg, adapter)
+  const known = new Set(names)
+  const line = (f) => `  ${f.name}${f.summary ? `: ${f.summary}` : ''}${has(f.name) === null ? ` (whether ${adapter} has it is unknown here: \`types ${f.name}\`)` : ''}`
+  const functionsFor = (name) => Object.entries(reg.lookup()?.names ?? {}).filter(([, hits]) => hits.some((h) => h.component === name && h.is === 'function' && h.in?.split(' ').includes(adapter))).map(([text]) => text)
+  const absentLine = (f) => {
+    const calls = functionsFor(f.name)
+    if (calls.length) return `  ${f.name}: no component, but ${adapter} has ${calls.join(', ')} for scripts (\`show '${calls[0]}'\`)`
+    const usable = (f.own.instead ?? []).filter((alt) => alt.components.every((c) => has(c)))
+    return `  ${f.name}: ${usable.length ? `instead ${usable.map((alt) => (alt.components.length ? `${alt.components.join(' + ')} (${alt.how})` : alt.how)).join('; or ')}` : 'no substitute is known in the library'}`
+  }
+  const out = [...versionWarnings(reg, proj, adapter), `find "${question}" (${adapter}${reg.version ? `, ${reg.version}` : ', from the installed files'})`]
+  const fits = result.fits.filter((f) => has(f.name) !== false).slice(0, 5)
+  const lacking = result.fits.filter((f) => has(f.name) === false).slice(0, 5)
+  const near = result.near.filter((f) => has(f.name) !== false).slice(0, 4)
+  if (fits.length) out.push(fits.length > 1 ? 'several fit; choose by what each is for:' : 'fits:', ...fits.map(line))
+  if (lacking.length) out.push(`NOT IN ${adapter}: do not write ${lacking.length > 1 ? 'these' : 'it'}`, ...lacking.map(absentLine))
+  for (const need of result.none) {
+    const own = need.components.filter((c) => known.has(c) && has(c) !== false)
+    const not = need.components.filter((c) => !own.includes(c))
+    out.push(`NO COMPONENT for "${need.by}" in any adapter. ${need.how}`, ...(own.length ? [`  build it from: ${own.join(', ')}${not.length ? ` (not in ${adapter}: ${not.join(', ')})` : ''}`] : []))
+  }
+  if (near.length) out.push(`${fits.length || lacking.length ? 'also near' : 'NOTHING FITS WELL; closest'}${result.unmatched.length ? ` (no component knows "${result.unmatched.join(' ')}")` : ''}, read before you use one:`, ...near.map(line))
+  if (!fits.length && !lacking.length && !result.none.length && !near.length)
+    out.push('NOTHING FITS: no component is known for this need. Try other words or `list`; otherwise use plain markup or a library of the project, and say so. Do not invent a component.')
+  const printed = new Set([...fits, ...near, ...lacking].map((f) => f.name))
+  const related = [...new Set(fits.slice(0, 2).flatMap((f) => f.own.related ?? []))].filter((name) => known.has(name) && has(name) !== false && !printed.has(name))
+  if (related.length) out.push(`related: ${related.join(', ')}`)
+  if (fits.length) out.push(`next: show ${fits.slice(0, 3).map((f) => f.name).join(' ')}`)
+  return out.join('\n')
 }
 
 function eventName(event, adapter, model) {
@@ -1119,7 +1170,7 @@ export function run(argv) {
   const options = parseArgs(argv)
   const command = options._[0]
   if (!command || options.help) return { text: HELP, code: 0 }
-  const commands = { setup, list, map, show, type, types, contract, check }
+  const commands = { setup, list, find, map, show, type, types, contract, check }
   if (command !== 'adapters' && !commands[command]) throw new Fail(`unknown command "${command}"\n${HELP}`)
   const proj = project(options)
   if (command === 'adapters') return { text: showAdapters(options, proj), code: 0 }
