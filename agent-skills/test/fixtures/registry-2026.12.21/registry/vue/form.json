@@ -1,0 +1,175 @@
+{
+  "schema": 1,
+  "name": "form",
+  "adapter": "vue",
+  "status": "available",
+  "package": "@ispa-tech/element-vue",
+  "import": "import { IForm } from '@ispa-tech/element-vue'",
+  "use": "<IForm>",
+  "source": {
+    "export": "IForm",
+    "file": "packages/vue/src/components/i-form.vue"
+  },
+  "api": {
+    "available": true,
+    "sources": [
+      "packages/vue/src/components/i-form.vue"
+    ],
+    "event_model": "emit",
+    "props": [
+      "colon",
+      "disabled",
+      "errorSummary",
+      "labelAlign",
+      "labelCol",
+      "labelSpacing",
+      "layout",
+      "model",
+      "name",
+      "rules",
+      "validateTrigger",
+      "wrapperCol"
+    ],
+    "events": [
+      "finish",
+      "finishFailed",
+      "submit"
+    ],
+    "slots": [
+      "default"
+    ],
+    "inherited": [],
+    "bindable": [],
+    "missing": {
+      "props": [],
+      "events": [],
+      "slots": []
+    },
+    "unverified": false,
+    "notes": []
+  },
+  "exports": [
+    {
+      "name": "Form",
+      "kind": "object",
+      "members": [
+        "useForm"
+      ]
+    },
+    {
+      "name": "IForm",
+      "kind": "component"
+    }
+  ],
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/vue/test/examples/form.vue",
+    "code": "<script setup lang=\"ts\">\nimport { IButton, IForm, IFormItem, IInput } from '@ispa-tech/element-vue'\nimport { reactive } from 'vue'\n\nconst model = reactive({ name: '' })\n</script>\n\n<template>\n  <IForm :model=\"model\">\n    <IFormItem label=\"Name\" name=\"name\" :rules=\"[{ required: true, message: 'Enter a name' }]\">\n      <IInput v-model=\"model.name\" />\n    </IFormItem>\n    <IButton native-type=\"submit\" variant=\"primary\">Save</IButton>\n  </IForm>\n</template>\n"
+  },
+  "contract": {
+    "file": "packages/contracts/components/form.md",
+    "summary": "A form that validates its i-form-item fields against rules, with horizontal, vertical and inline layouts and validation methods.",
+    "props": {
+      "model": {
+        "type": "object"
+      },
+      "rules": {
+        "type": "object"
+      },
+      "layout": {
+        "type": "string",
+        "default": "horizontal",
+        "values": [
+          "horizontal",
+          "vertical",
+          "inline"
+        ]
+      },
+      "labelCol": {
+        "type": "object"
+      },
+      "wrapperCol": {
+        "type": "object"
+      },
+      "labelAlign": {
+        "type": "string",
+        "default": "right",
+        "values": [
+          "right",
+          "left"
+        ]
+      },
+      "colon": {
+        "type": "boolean",
+        "default": true
+      },
+      "labelSpacing": {
+        "type": "string",
+        "default": "default",
+        "values": [
+          "default",
+          "tight",
+          "none"
+        ]
+      },
+      "disabled": {
+        "type": "boolean",
+        "default": false
+      },
+      "validateTrigger": {
+        "type": "string | array"
+      },
+      "name": {
+        "type": "string"
+      },
+      "errorSummary": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "events": [
+      "submit",
+      "finish",
+      "finishFailed"
+    ],
+    "slots": [
+      "default"
+    ],
+    "keyboard": [
+      {
+        "keys": [
+          "Enter"
+        ],
+        "action": "in a text field, submits the form (native form submit)"
+      },
+      {
+        "keys": [
+          "Enter"
+        ],
+        "action": "a failed submit moves the focus to the first field in error, or to the error summary heading when errorSummary is on"
+      },
+      {
+        "keys": [
+          "Enter"
+        ],
+        "action": "a link of the error summary moves the focus to its field, after opening the section or tab that holds it"
+      }
+    ],
+    "adapter_notes": [
+      "`validate(names?)` and `validateFields(names?)` run the rules of the named fields, or of every field. They resolve with the values of those fields (`{ title, address: { city } }`) and reject with `{ values, errorFields: [{ name, errors, warnings }], outOfDate }`. `outOfDate` is true when a newer validation started before this one ended. In Vue it is also true when one of the fields was reset, or the form removed, before the rules answered, and when the form stopped a cycle (see Submit); the call is then answered at once. Code after `await validate()` does not run then, so catch the rejection, and show no \"check the form\" message for one with `outOfDate: true`. Known limit in Vue: a call resolves with the values that the model holds when it resolves. A value that was typed or written during the check is among them and was not checked. `finish` has no such values, so save those of `finish`.",
+      "In Vue a submit is answered once, when the newest check of every field has answered. It emits nothing when a newer submit, `resetFields()` or the removal of the form ended it first.",
+      "An instance that Vue does not make reactive (a `File`, one marked with `markRaw`, any instance in a model that is not reactive) is the same as long as it is the same object. What is changed inside it is not seen, and it is handed over as it is.",
+      "With `errorSummary`, a failed submit puts a box at the top of the form. Its heading (`ispa.form.error-summary`, `tabindex=\"-1\"`) takes the focus, so a screen reader reads it first. Under it each field in error is a link: the label of its item, then the first message. A link focuses the control of its field. It also shows the field first: the control raises a bubbling `ispa:reveal` event, a closed `collapse` panel and an inactive tab (`tabs`, in Vue and Alpine) that hold it open or choose themselves when they hear it, and any other container can listen for it. A field must be in the page to be listed, so a panel that holds a form item needs `forceRender`, and a tab needs to have been shown once. A control without an id gets `<form name, or ispa-form>-<path of the field>` when its link is used.",
+      "In Vue a validator gets the value in the model. For a submit, and for a `validate()` while one waits, each validator, also one inside `fields` or `defaultField`, gets its own copy of a list, a plain object or a date. What it changes in the copy is lost: it reaches neither the model, nor the next rule, nor `finish`, which has the value of the model that all rules judged. To correct a value, write it to the model (`model.name = value.trim()`). A `transform` gets a copy too and changes only what its own rule judges; inside `fields` and `defaultField` also what the rules after it in the same list judge. A `Map`, a `Set` and an instance of a class are not copied: a validator that changes one changes the model, which causes a new round, so it runs again on its own change."
+    ]
+  },
+  "deprecated": [],
+  "dependencies": [
+    {
+      "adapter": null,
+      "needs": "form-item",
+      "source": "packages/contracts/components/form.md"
+    }
+  ]
+}

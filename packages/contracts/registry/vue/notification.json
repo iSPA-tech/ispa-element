@@ -1,0 +1,105 @@
+{
+ "schema":1,
+ "name":"notification",
+ "adapter":"vue",
+ "group":"Feedback",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue"],
+ "import":"import { INotification } from '@ispa-tech/element-vue'",
+ "use":"<INotification>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"INotification","file":"packages/vue/src/components/i-notification.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-notification.vue"],
+  "event_model":"emit",
+  "props":[],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "functions":{
+   "notification":{
+    "type":"NotificationApi",
+    "doc":"Raise a notification from anywhere. Same call signatures as the 0.x `notification`: `open|success|error|warning|info({ message, description, duration, key, placement, btn, onClose })`, `close(key)` and `destroy()`. Needs one `<i-notification />` in the application."
+   },
+   "notificationQueue":{"type":"() => ToastQueue<NotificationContent>","doc":"The page's notification queue. `i-notification` subscribes to it; `notification` pushes to it."}
+  },
+  "types":{
+   "NotificationApi":"{ open: NotificationMethod; success: NotificationMethod; error: NotificationMethod; warning: NotificationMethod; info: NotificationMethod; /** Close the notification with this key. */ close: (key: string) => void; /** Close every notification (or the one with this key). */ destroy: (key?: string) => void; }",
+   "NotificationConfig":"{ /** The title. */ message: ToastContent; description?: ToastContent; /** Seconds on screen, default 4.5 (an error stays); 0 or null keeps the notification until it is closed. */ duration?: number | null; /** A second call with the same key replaces the notification in place. */ key?: string; placement?: NotificationPlacement; /** An action under the description. */ btn?: ToastContent | (() => VNode); onClose?: () => void; /** `false` keeps a repeated notification as its own instead of counting it on the first. */ merge?: boolean; }",
+   "NotificationContent":"{ type: NotificationType; title: ToastContent; description?: ToastContent; placement: NotificationPlacement; btn?: ToastContent | (() => VNode); }",
+   "NotificationMethod":"(config: NotificationConfig) => void",
+   "NotificationPlacement":"'top' | 'topLeft' | 'topRight' | 'bottom' | 'bottomLeft' | 'bottomRight'",
+   "NotificationType":"'default' | 'info' | 'success' | 'warning' | 'danger'",
+   "Toast<C>":"ToastInput<C> & { id: string; paused: boolean; count?: number; }",
+   "ToastAction":"{ label: string; onClick?: () => void; event?: string; }",
+   "ToastContent":"string | VNode",
+   "ToastHold":"'pointer' | 'focus'",
+   "ToastInput<C>":"{ content: C; variant: ToastVariant; /** Seconds on screen; 0 keeps the toast until it is dismissed. */ duration: number; /** A text button shown before the dismiss button. Activating it runs the action (see `runToastAction`) and dismisses the toast. */ action?: ToastAction; /** Pushing a key that is already in the queue replaces that toast in place. */ key?: string; /** A push without a `key` whose `mergeKey` equals a toast here counts on that toast instead of adding one. */ mergeKey?: string; /** Called once when the toast leaves: dismissed, timed out, cleared or pushed out. Not called when it is replaced by key. */ onClose?: () => void; }",
+   "ToastQueue<C>":"{ /** Add a toast, or replace the one with the same key. Returns its id (the key when there is one). */ push(toast: ToastInput<C>): string; dismiss(id: string): void; /** Change the limit. With `wait`, the newest toasts that nothing holds go back to wait, or waiting ones show. */ setMax(max: number): void; /** Remove every toast. */ clear(): void; /** Stop a toast's timer. `reason` says what holds it; the pointer and the focus hold it independently. */ pause(id: string, reason?: ToastHold): void; /** Drop one reason; with none left the timer restarts with the time that was left. */ resume(id: string, reason?: ToastHold): void; /** `fn` is called at once with the current list, then on every change. Returns the unsubscribe function. */ subscribe(fn: (list: Toast<C>[]) => void): () => void; }",
+   "ToastVariant":"'info' | 'success' | 'warning' | 'danger' | 'loading'"
+  },
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[
+  {"name":"INotification","kind":"component"},
+  {"name":"notification","kind":"object","members":["open","success","error","warning","info","close","destroy"]},
+  {"name":"notificationQueue","kind":"function"}
+ ],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/notification/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/notification.md",
+  "published":"components/notification.md",
+  "status":"beta",
+  "sections":["Set up","Raise a notification","Behavior","Accessibility","Expressive"],
+  "summary":"Host for notifications with a title, a description and an optional action, raised from code and stacked in a corner of the screen.",
+  "props":{},
+  "events":[],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Tab"],"action":"move to a notification's action and dismiss button"},
+   {"keys":["Escape"],"action":"dismiss the notification that holds the focus"},
+   {"keys":["Enter","Space"],"action":"dismiss with the focused dismiss button"}
+  ],
+  "aria":{"role":"status","attributes":["aria-live","aria-atomic","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

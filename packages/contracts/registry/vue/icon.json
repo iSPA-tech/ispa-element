@@ -1,0 +1,93 @@
+{
+ "schema":1,
+ "name":"icon",
+ "adapter":"vue",
+ "group":"General",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","blade"],
+ "import":"import { IIcon } from '@ispa-tech/element-vue'",
+ "use":"<IIcon>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IIcon","file":"packages/vue/src/components/i-icon.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-icon.vue"],
+  "event_model":"emit",
+  "props":["icon","label","path","size"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "icon":{"type":"string","default":"'reload-alert'"},
+   "label":{"type":"string","default":"''","doc":"What the icon means, when no text beside it says so. Without it the icon is hidden from screen readers."},
+   "path":{"type":"string","default":"undefined"},
+   "size":{"type":"string | number","default":"undefined"}
+  },
+  "messages":[
+   {
+    "kind":"warn",
+    "text":"[ispa-element] Unknown icon \"${props.icon}\". Register it through the plugin's icons option.",
+    "file":"packages/vue/src/components/i-icon.vue"
+   }
+  ],
+  "not_read":[]
+ },
+ "exports":[{"name":"IIcon","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/icon/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/icon.md",
+  "published":"components/icon.md",
+  "status":"beta",
+  "sections":["Resolving the path","Size","Accessibility"],
+  "summary":"Single-path SVG icon, looked up by name in the icon registry or drawn from a raw path.",
+  "props":{
+   "icon":{"type":"string","default":"reload-alert"},
+   "path":{"type":"string","since":"2.0.0"},
+   "size":{"type":"string | number","since":"2.0.0"},
+   "label":{"type":"string","default":""}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[],
+  "aria":{"attributes":["aria-hidden","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["pricing-toggle","empty","stat-tile","timeline-item","copy-button","float-button"]
+}

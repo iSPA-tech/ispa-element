@@ -1,0 +1,101 @@
+{
+ "schema":1,
+ "name":"radio-group",
+ "adapter":"astro",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IRadioGroup } from '@ispa-tech/element-astro'",
+ "use":"<IRadioGroup>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IRadioGroup","file":"packages/astro/src/components/i-radio-group.astro"},
+ "api":{
+  "names_of":"astro",
+  "available":true,
+  "sources":["packages/astro/src/components/i-radio-group.astro"],
+  "event_model":"dom",
+  "props":["class","cols","data-message","data-value-missing","disabled","layout","look","name","options","required","style","value"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue","optionType","buttonStyle","size"],"events":["update:modelValue"],"slots":["default"]},
+  "unknown":{"events":["change"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"`required` and the two messages of `IForm` go to the radios; every other attribute goes to the group.",
+  "props":{
+   "class":{"type":"string | undefined | null"},
+   "cols":{"type":"number","default":"1","doc":"Cards: columns from 640px up."},
+   "data-message":{"type":"string"},
+   "data-value-missing":{"type":"string"},
+   "disabled":{"type":"boolean"},
+   "layout":{"type":"string","default":"'row'","doc":"`row` or `column`."},
+   "look":{"type":"'default' | 'card'","doc":"`default` or `card`."},
+   "name":{"type":"string","default":"`ispa-radio-${newId(Astro)}`","doc":"The name the radios share. One is made up when the page gives none."},
+   "options":{"type":"IRadioOption[]","required":true},
+   "required":{"type":"boolean"},
+   "style":{"type":"string | CSSProperties | undefined | null"},
+   "value":{"type":"string | number | null"}
+  },
+  "types":{
+   "IRadioOption":"{ value: string | number; label?: string; disabled?: boolean; /** Cards only: a second line, and a text at the end. */ description?: string; extra?: string; /** Every other attribute goes to this radio. */ [attribute: `data-${string}`]: string | undefined; }"
+  },
+  "uses":{"components":["radio"],"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
+ "example":null,
+ "examples":{"tested":null,"gate":null,"documentation":[],"missing":true},
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/radio-group.md",
+  "published":"components/radio-group.md",
+  "status":"beta",
+  "sections":["Keyboard"],
+  "summary":"Set of radios or joined button segments that holds the one chosen value.",
+  "props":{
+   "modelValue":{"type":"string | number | boolean","default":null},
+   "options":{"type":"array","default":[]},
+   "disabled":{"type":"boolean","default":false},
+   "name":{"type":"string","default":""},
+   "optionType":{"type":"string","default":"default","values":["default","button","card"]},
+   "buttonStyle":{"type":"string","default":"outline","values":["outline","solid"]},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "cols":{"type":"number","default":1}
+  },
+  "events":["update:modelValue","change"],
+  "slots":["default"],
+  "keyboard":[
+   {"keys":["ArrowDown","ArrowRight"],"action":"go to the next enabled radio and choose it","wraps":true},
+   {"keys":["ArrowUp","ArrowLeft"],"action":"go to the previous enabled radio and choose it","wraps":true},
+   {"keys":["Tab"],"action":"enter and leave the group: it is one tab stop"},
+   {"keys":["Space"],"action":"choose the focused radio"}
+  ],
+  "aria":{"role":"radiogroup","item_role":"radio","attributes":["aria-label","aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"radio, radio-button","source":"packages/contracts/components/radio-group.md"}]
+}

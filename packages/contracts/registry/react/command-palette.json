@@ -1,0 +1,44 @@
+{
+ "schema":1,
+ "name":"command-palette",
+ "adapter":"react",
+ "group":"Navigation",
+ "status":"missing",
+ "package":"@ispa-tech/element-react",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":null,
+ "states":{"component":{"state":"unsupported","reason":"packages/react/src/index.ts exports no ICommandPalette"}},
+ "reason":"packages/react/src/index.ts exports no ICommandPalette",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/command-palette.md",
+  "published":"components/command-palette.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A search box in a dialog that finds a page or an action as you type and runs it with the keyboard.",
+  "props":{
+   "modelValue":{"type":"boolean","default":false},
+   "items":{"type":"array","default":[]},
+   "placeholder":{"type":"string","default":""},
+   "hotkey":{"type":"string","default":"mod+k"},
+   "label":{"type":"string","default":""}
+  },
+  "events":["update:modelValue","select"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Ctrl+K","Cmd+K"],"action":"open or close the palette (the `hotkey`)"},
+   {"keys":["ArrowDown","ArrowUp"],"action":"move the active result, wrapping at the ends"},
+   {"keys":["Home","End"],"action":"first or last result"},
+   {"keys":["Enter"],"action":"run the active result: emit select, close, and go to its href"},
+   {"keys":["Escape"],"action":"close and give the focus back"}
+  ],
+  "aria":{"role":"dialog, combobox, listbox, group, option","attributes":["aria-label","aria-expanded","aria-controls","aria-activedescendant","aria-selected"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

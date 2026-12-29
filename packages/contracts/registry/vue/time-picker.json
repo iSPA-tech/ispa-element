@@ -1,0 +1,130 @@
+{
+ "schema":1,
+ "name":"time-picker",
+ "adapter":"vue",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ITimePicker } from '@ispa-tech/element-vue'",
+ "use":"<ITimePicker>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ITimePicker","file":"packages/vue/src/components/i-time-picker.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-time-picker.vue"],
+  "event_model":"emit",
+  "props":["allowClear","disabled","format","hourStep","minuteStep","modelValue","placeholder","secondStep","size","status","use12Hours","valueFormat"],
+  "events":["blur","change","focus","ok","openChange","update:modelValue"],
+  "slots":["suffixIcon"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "allowClear":{"type":"boolean","default":"true"},
+   "disabled":{"type":"boolean","default":"false"},
+   "format":{"type":"string","default":"'HH:mm:ss'"},
+   "hourStep":{"type":"number","default":"1"},
+   "minuteStep":{"type":"number","default":"1"},
+   "modelValue":{"type":"string | number | object | null","default":"null"},
+   "placeholder":{"type":"string","default":"''"},
+   "secondStep":{"type":"number","default":"1"},
+   "size":{"type":"string","default":"'base'"},
+   "status":{"type":"string","default":"''"},
+   "use12Hours":{"type":"boolean","default":"false"},
+   "valueFormat":{"type":"string","default":"''"}
+  },
+  "events":{
+   "blur":{"calls":["(event: FocusEvent)"]},
+   "change":{"calls":["(value: unknown, string)"]},
+   "focus":{"calls":["($event)"]},
+   "ok":{"calls":["(value: Date)"]},
+   "openChange":{"calls":["(next: boolean)"]},
+   "update:modelValue":{"calls":["(value: unknown)"]}
+  },
+  "slots":{"suffixIcon":{}},
+  "exposed":{"blur":"() => void | undefined","close":"() => void","focus":"() => void | undefined","input":"HTMLInputElement | null","open":"() => void"},
+  "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"ITimePicker","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/time-picker/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/time-picker.md",
+  "published":"components/time-picker.md",
+  "status":"beta",
+  "sections":["Draft, commit and cancel","Value","Keyboard","Typing","Flutter","Expressive"],
+  "summary":"Field that chooses a time of day with hour, minute and second columns, a 12 or 24 hour clock and steps.",
+  "props":{
+   "modelValue":{"type":"string | number | object","default":null},
+   "valueFormat":{"type":"string","default":""},
+   "format":{"type":"string","default":"HH:mm:ss"},
+   "use12Hours":{"type":"boolean","default":false},
+   "hourStep":{"type":"number","default":1},
+   "minuteStep":{"type":"number","default":1},
+   "secondStep":{"type":"number","default":1},
+   "allowClear":{"type":"boolean","default":true},
+   "placeholder":{"type":"string","default":""},
+   "disabled":{"type":"boolean","default":false},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "status":{"type":"string","default":"","values":["","error","warning"]}
+  },
+  "events":["update:modelValue","change","openChange","ok","focus","blur"],
+  "slots":["suffixIcon"],
+  "keyboard":[
+   {"keys":["ArrowDown"],"action":"in the field: open the panel and move into it, to the chosen day or the first enabled one"},
+   {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
+   {"keys":["Escape"],"action":"close the panel, drop the draft and return to the field"},
+   {
+    "keys":["Tab","Shift+Tab"],
+    "action":"in the field: close the panel and move on. In the panel: go to the next or previous stop (each column, Now, OK); past the last or the first one the panel closes and the focus goes on from the field"
+   },
+   {"keys":["ArrowUp","ArrowDown"],"action":"in a column: move to the previous or next option","wraps":false},
+   {"keys":["ArrowLeft","ArrowRight"],"action":"move to the previous or next column"},
+   {"keys":["Home","End"],"action":"in a column: first and last option"},
+   {"keys":["Enter","Space"],"action":"choose the focused option"}
+  ],
+  "aria":{
+   "role":"combobox",
+   "item_role":"option",
+   "attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected","aria-activedescendant","aria-orientation"]
+  },
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["time-range-picker"]
+}

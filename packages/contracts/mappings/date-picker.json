@@ -1,0 +1,105 @@
+{
+  "component": "date-picker",
+  "rows": [
+    {
+      "concept": "The chosen date", "kind": "prop", "contract": "modelValue",
+      "adapters": {
+        "react": {"status": "different", "kind": "prop", "name": "value", "evidence": ["type: Date | null", "readme: `value` of a date picker, belong to the page"], "note": "A `Date`, not a string or dayjs. The page keeps it."},
+        "svelte": {"status": "different", "kind": "binding", "name": "value", "evidence": ["type: Date | null"], "note": "A `Date`, not a string or dayjs."},
+        "html": {"status": "different", "kind": "attribute", "name": "value", "evidence": ["example: type=\"date\" name=\"due\" value=\"2026-12-14\""], "note": "The string of the native input; the first value only."},
+        "astro": {"status": "different", "kind": "prop", "name": "value", "evidence": ["source: extends PickerProps", "example: value=\"2026-12-14\""], "note": "The string of the native input; the first value only."},
+        "blade": {"status": "different", "kind": "prop", "name": "modelValue", "evidence": ["usage: Values are strings, no dayjs"], "note": "A string in `value-format`; the first value only, the form posts the current one."}
+      }
+    },
+    {
+      "concept": "The format of the value", "kind": "prop", "contract": "valueFormat",
+      "adapters": {
+        "react": {"status": "unsupported", "evidence": ["absent: valueFormat"], "note": "The value is a `Date`."},
+        "svelte": {"status": "unsupported", "evidence": ["absent: valueFormat"], "note": "The value is a `Date`."},
+        "html": {"status": "unsupported", "evidence": ["readme: the form still sends `YYYY-MM-DD`"]},
+        "astro": {"status": "unsupported", "evidence": ["absent: valueFormat"], "note": "The value is the string of the native input."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "valueFormat", "evidence": ["usage: is the format of `model-value` and of the value that is posted"]}
+      }
+    },
+    {
+      "concept": "The format of the field", "kind": "prop", "contract": "format",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "format", "evidence": ["example: format=\"DD/MM/YYYY\""]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "format", "evidence": ["packages/svelte/src/picker.svelte.ts: What the field shows, for example `DD/MM/YYYY`."]},
+        "html": {"status": "equivalent", "kind": "prop", "name": "format", "evidence": ["readme: `format` (`DD/MM/YYYY`; the form still sends `YYYY-MM-DD`)"]},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "format", "evidence": ["example: format=\"DD/MM/YYYY\""]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "format", "evidence": ["usage: `format` is what the field shows"]}
+      }
+    },
+    {
+      "concept": "The date changed", "kind": "event", "contract": "change",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onChange", "evidence": ["source: onChange?: (value: Date | null, text: string) => void"]},
+        "svelte": {"status": "renamed", "kind": "event", "name": "onchange", "evidence": ["source: onchange?: (value: Date | null) => void"], "note": "Without the text of the field."},
+        "html": {"status": "different", "kind": "event", "name": "change", "evidence": ["readme: a page listens to the usual `input` and `change` events"], "note": "The native event: read the input."},
+        "astro": {"status": "different", "kind": "event", "name": "change", "evidence": ["readme: listen to `input` and `change`"], "note": "The native event: read the input."},
+        "blade": {"status": "different", "kind": "event", "name": "change", "evidence": ["packages/alpine/src/date-picker.ts: new CustomEvent('change', { bubbles: true, detail: model })"], "note": "The value, as a string or a pair of strings, is in `$event.detail`."}
+      }
+    },
+    {
+      "concept": "A time was confirmed with OK", "kind": "event", "contract": "ok",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onOk", "evidence": ["source: A value with a time was confirmed."]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: onok"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unknown"},
+        "blade": {"status": "different", "kind": "event", "name": "ok", "evidence": ["packages/alpine/src/date-picker.ts: new CustomEvent('ok', { bubbles: true, detail: modelOf(committed) })"], "note": "The value is in `$event.detail`."}
+      }
+    },
+    {
+      "concept": "The panel opened or closed", "kind": "event", "contract": "openChange",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onOpenChange", "evidence": ["source: onOpenChange?: (open: boolean) => void"]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: onopenchange"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unknown"},
+        "blade": {"status": "different", "kind": "event", "name": "open-change", "evidence": ["packages/alpine/src/date-picker.ts: new CustomEvent('open-change', { bubbles: true, detail: open })"], "note": "The state is in `$event.detail`."}
+      }
+    },
+    {
+      "concept": "Dates that cannot be chosen", "kind": "prop", "contract": "disabledDate",
+      "adapters": {
+        "react": {"status": "different", "kind": "prop", "name": "disabledDate", "evidence": ["source: disabledDate?: (date: Date) => boolean"], "note": "It receives a `Date`, not dayjs."},
+        "svelte": {"status": "different", "kind": "prop", "name": "disabledDate", "evidence": ["source: Dates that cannot be chosen, beside those outside `min` and `max`.", "source: disabledDate?: (date: Date) => boolean"], "note": "It receives a `Date`, not dayjs."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unknown"},
+        "blade": {"status": "different", "kind": "prop", "name": "disabledDates", "evidence": ["usage: `disabledDate` of the Vue twin is `:disabled-dates` (ISO dates, or `[from, to]` ranges of them) plus `min` and `max`: Blade cannot pass a function."]}
+      }
+    },
+    {
+      "concept": "A time beside the date", "kind": "prop", "contract": "showTime",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "showTime", "evidence": ["source: showTime?: boolean | IDatePickerTime"]},
+        "svelte": {"status": "partial", "kind": "prop", "name": "showTime", "evidence": ["source: showTime?: boolean"], "note": "On or off, without the options of the columns."},
+        "html": {"status": "different", "kind": "attribute", "name": "type", "evidence": ["readme: An `<input>` of the type `date`, `week`, `month`, `time` or `datetime-local`"], "note": "`datetime-local`."},
+        "astro": {"status": "partial", "kind": "prop", "name": "showTime", "evidence": ["source: showTime?: boolean"], "note": "On or off, without the options of the columns."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "showTime", "evidence": ["usage: with `show-time` `YYYY-MM-DD HH:mm:ss`"]}
+      }
+    },
+    {
+      "concept": "Ready choices", "kind": "prop", "contract": "presets",
+      "adapters": {
+        "react": {"status": "different", "kind": "prop", "name": "presets", "evidence": ["source: presets?: Array<{ label: string; value: Date }>"], "note": "The value is a `Date`."},
+        "svelte": {"status": "different", "kind": "prop", "name": "presets", "evidence": ["source: presets?: Array<{ label: string; value: Date }>"], "note": "The value is a `Date`."},
+        "html": {"status": "different", "kind": "attribute", "name": "datalist", "evidence": ["readme: the presets a `<datalist>`"]},
+        "astro": {"status": "different", "kind": "prop", "name": "presets", "evidence": ["type: value: string"], "note": "The value is the string of the native input."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "presets", "evidence": ["usage: allowClear, placeholder, presets, disabled"]}
+      }
+    },
+    {
+      "concept": "An icon of the page", "kind": "slot", "contract": "suffixIcon",
+      "adapters": {
+        "react": {"status": "unsupported", "evidence": ["readme: `IDatePicker` has no custom icon"]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: suffixIcon"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: suffixIcon"]},
+        "blade": {"status": "equivalent", "kind": "slot", "name": "suffixIcon", "evidence": ["usage: slot suffixIcon (`<x-slot:suffixIcon>`)"]}
+      }
+    }
+  ]
+}

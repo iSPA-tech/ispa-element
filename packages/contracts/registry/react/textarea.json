@@ -1,0 +1,117 @@
+{
+ "schema":1,
+ "name":"textarea",
+ "adapter":"react",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ITextarea } from '@ispa-tech/element-react'",
+ "use":"<ITextarea>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"partial","reason":"callbacks that the framework alone declares are in `api.native_handlers`, not in `events`"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"export":"ITextarea","file":"packages/react/src/components/i-textarea.tsx"},
+ "api":{
+  "names_of":"react",
+  "available":true,
+  "sources":["packages/react/src/components/i-textarea.tsx"],
+  "event_model":"callback",
+  "props":["autoSize","className","defaultValue","disabled","maxLength","rows","showCount","status","style","value"],
+  "events":["onChange","onKeyDown","onPressEnter"],
+  "slots":[],
+  "inherited":["placeholder"],
+  "bindable":[],
+  "missing":{"props":["modelValue","readonly","maxlength"],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["input","focus","blur"]},
+  "native_handlers":["onBlur","onFocus","onInput"],
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"A native textarea with a look: `className` and `style` go to the root, `ref` and every other attribute to the textarea.",
+  "props":{
+   "autoSize":{"type":"boolean | { minRows?: number; maxRows?: number; }","doc":"Grow with the text: `true`, or bounds in rows."},
+   "className":{"type":"string"},
+   "defaultValue":{"type":"string | number | readonly string[]"},
+   "disabled":{"type":"boolean"},
+   "maxLength":{"type":"number"},
+   "rows":{"type":"number","default":"2"},
+   "showCount":{"type":"boolean"},
+   "status":{"type":"string","doc":"`error` or `warning`."},
+   "style":{"type":"CSSProperties"},
+   "value":{"type":"string | readonly string[] | number"}
+  },
+  "events":{
+   "onChange":{"type":"ChangeEventHandler<HTMLTextAreaElement, HTMLTextAreaElement>"},
+   "onKeyDown":{"type":"KeyboardEventHandler<HTMLTextAreaElement>"},
+   "onPressEnter":{"type":"(event: KeyboardEvent<HTMLTextAreaElement>) => void"}
+  },
+  "exposed":{"ref":"Ref<HTMLTextAreaElement>"},
+  "models":[{"prop":"value","uncontrolled":"defaultValue"}],
+  "renamed":{"maxlength":"maxLength","readonly":"readOnly"},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
+ "example":{
+  "file":"packages/react/test/examples/textarea.tsx",
+  "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/textarea.css'\nimport { ITextarea } from '@ispa-tech/element-react'\n\nexport default function Example() {\n  return <ITextarea defaultValue=\"Call first\" aria-label=\"Note\" autoSize={{ minRows: 2, maxRows: 5 }} />\n}\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/react/test/examples/textarea.tsx"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/react/textarea/basic.tsx"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/textarea.md",
+  "published":"components/textarea.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Multi-line text field that can grow with its text and show a character count.",
+  "props":{
+   "modelValue":{"type":"string | number","default":null},
+   "defaultValue":{"type":"string | number","default":null},
+   "rows":{"type":"number | string","default":2},
+   "autoSize":{"type":"boolean | object","default":false},
+   "placeholder":{"type":"string","default":""},
+   "disabled":{"type":"boolean","default":false},
+   "readonly":{"type":"boolean","default":false},
+   "maxlength":{"type":"number | string","default":null},
+   "showCount":{"type":"boolean","default":false},
+   "status":{"type":"string","default":"","values":["","error","warning"]}
+  },
+  "events":["update:modelValue","change","input","pressEnter","focus","blur"],
+  "slots":[],
+  "keyboard":[{"keys":["Enter"],"action":"add a line and emit pressEnter"}],
+  "aria":{"attributes":["aria-invalid","aria-describedby","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/textarea.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-textarea.tsx"
+  }
+ ]
+}

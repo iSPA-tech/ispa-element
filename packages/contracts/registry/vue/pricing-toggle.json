@@ -1,0 +1,107 @@
+{
+ "schema":1,
+ "name":"pricing-toggle",
+ "adapter":"vue",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","blade"],
+ "import":"import { IPricingToggle } from '@ispa-tech/element-vue'",
+ "use":"<IPricingToggle>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IPricingToggle","file":"packages/vue/src/components/i-pricing-toggle.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-pricing-toggle.vue"],
+  "event_model":"emit",
+  "props":["currency","cycle","name","plan","plans","yearlyNote"],
+  "events":["change","update:cycle","update:plan"],
+  "slots":["action"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "currency":{"type":"string","default":"'VND'","doc":"ISO 4217 currency code of the prices."},
+   "cycle":{"type":"Cycle","default":"'monthly'","doc":"`monthly` or `yearly` (`v-model:cycle`)."},
+   "name":{"type":"string","default":"''","doc":"Name of the plan radio buttons in a form. Empty gives a generated one."},
+   "plan":{"type":"number","default":"0","doc":"Index of the chosen plan (`v-model:plan`)."},
+   "plans":{"type":"Plan[]","default":"[]"},
+   "yearlyNote":{"type":"string","default":"''","doc":"Short tag beside the billing switch, for example \"2 months free\"."}
+  },
+  "events":{
+   "change":{"calls":["({ plan: number; cycle: Cycle; })","({ plan: number; cycle: string; })"]},
+   "update:cycle":{"calls":["(next: \"monthly\" | \"yearly\")"]},
+   "update:plan":{"calls":["(index: number)"]}
+  },
+  "slots":{"action":{"props":["plan","index","cycle"]}},
+  "models":[{"prop":"cycle","bind":"v-model:cycle","event":"update:cycle"},{"prop":"plan","bind":"v-model:plan","event":"update:plan"}],
+  "types":{
+   "Cycle":"'monthly' | 'yearly'",
+   "Plan":"{ name: string; hint?: string; /** Price per month when paying monthly. */ monthly: number; /** Price per month when paying yearly. */ yearly: number; features?: string[]; recommended?: boolean; }"
+  },
+  "uses":{"components":["count","icon","segmented"],"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IPricingToggle","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/pricing-toggle/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/pricing-toggle.md",
+  "published":"components/pricing-toggle.md",
+  "status":"beta",
+  "sections":["Plans","Behavior","Events","Accessibility","Reduced motion"],
+  "summary":"Plan picker with a monthly or yearly billing switch, prices that roll like an odometer, and the feature list of the chosen plan.",
+  "props":{
+   "plans":{"type":"array","default":[]},
+   "plan":{"type":"number","default":0},
+   "cycle":{"type":"string","default":"monthly","values":["monthly","yearly"]},
+   "currency":{"type":"string","default":"VND"},
+   "yearlyNote":{"type":"string","default":""},
+   "name":{"type":"string","default":""}
+  },
+  "events":["update:plan","update:cycle","change"],
+  "slots":["action"],
+  "keyboard":[
+   {"keys":["ArrowRight","ArrowDown"],"action":"in the billing switch or the plan list, choose and focus the next option","wraps":true},
+   {"keys":["ArrowLeft","ArrowUp"],"action":"in the billing switch or the plan list, choose and focus the previous option","wraps":true},
+   {"keys":["Tab"],"action":"move from the billing switch to the chosen plan, then to the action"}
+  ],
+  "aria":{"attributes":["aria-label","aria-checked","aria-live","aria-hidden"]},
+  "adapter_notes":[
+   "The `action` slot sits under the features. In Vue it receives `plan` (the chosen plan object), `index` and `cycle`. In Blade it is inside the Alpine component, so it can read `selected`, `plan`, `cycle` and `yearly`."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"segmented, count, icon","source":"packages/contracts/components/pricing-toggle.md"}]
+}

@@ -1,0 +1,114 @@
+{
+ "schema":1,
+ "name":"image",
+ "adapter":"vue",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","blade"],
+ "import":"import { IImage } from '@ispa-tech/element-vue'",
+ "use":"<IImage>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IImage","file":"packages/vue/src/components/i-image.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-image.vue"],
+  "event_model":"emit",
+  "props":["alt","blur","fallback","fit","height","placeholder","priority","ratio","sizes","src","srcset","width"],
+  "events":["error","load"],
+  "slots":["fallback"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "alt":{"type":"string","default":"''","doc":"What the picture shows; `''` for a purely decorative picture."},
+   "blur":{"type":"string","default":"''","doc":"Tiny data URI shown behind the picture for `placeholder=\"blur\"`."},
+   "fallback":{"type":"string","default":"''","doc":"Text shown when the file fails. Falls back to the string `ispa.image.error`."},
+   "fit":{"type":"string","default":"'cover'","doc":"`cover` or `contain`."},
+   "height":{"type":"number","default":"undefined","doc":"Pixel height of the file."},
+   "placeholder":{"type":"string","default":"'skeleton'","doc":"`none`, `skeleton` or `blur`."},
+   "priority":{"type":"boolean","default":"false","doc":"The largest thing on first paint: loads eager with high fetch priority, no placeholder."},
+   "ratio":{"type":"string","default":"''","doc":"Aspect ratio such as `16/9`; wins over `width` and `height` for the box."},
+   "sizes":{"type":"string","default":"''"},
+   "src":{"type":"string","default":"''","doc":"The file."},
+   "srcset":{"type":"string","default":"''"},
+   "width":{"type":"number","default":"undefined","doc":"Pixel width of the file; with `height` it reserves the space."}
+  },
+  "events":{"error":{"type":"() => void"},"load":{"type":"() => void"}},
+  "slots":{"fallback":{}},
+  "messages":[
+   {
+    "kind":"warn",
+    "text":"[ispa-element] i-image needs width and height, or ratio: without them the page jumps when the picture arrives.",
+    "file":"packages/vue/src/components/i-image.vue"
+   }
+  ],
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IImage","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/image/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/image.md",
+  "published":"components/image.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A picture that reserves its space before it loads, so the page never jumps, with a placeholder, an error fallback and the right loading priority.",
+  "props":{
+   "src":{"type":"string","default":""},
+   "alt":{"type":"string","default":""},
+   "width":{"type":"number"},
+   "height":{"type":"number"},
+   "ratio":{"type":"string","default":""},
+   "srcset":{"type":"string","default":""},
+   "sizes":{"type":"string","default":""},
+   "priority":{"type":"boolean","default":false},
+   "placeholder":{"type":"string","default":"skeleton","values":["none","skeleton","blur"]},
+   "blur":{"type":"string","default":""},
+   "fit":{"type":"string","default":"cover","values":["cover","contain"]},
+   "fallback":{"type":"string","default":""}
+  },
+  "events":["load","error"],
+  "slots":["fallback"],
+  "keyboard":[],
+  "aria":{"attributes":[]},
+  "adapter_notes":[
+   "**Size is required.** Give `width` and `height` (the file's own pixel size), or a `ratio` such as `16/9`. Without one of them the component cannot reserve space: Vue warns in development and Blade throws an `InvalidArgumentException`."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["lightbox","testimonial"]
+}

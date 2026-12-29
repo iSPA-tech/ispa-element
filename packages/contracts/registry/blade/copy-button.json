@@ -1,0 +1,103 @@
+{
+ "schema":1,
+ "name":"copy-button",
+ "adapter":"blade",
+ "group":"General",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":null,
+ "use":"<x-ispa::copy-button>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":"x-ispa::copy-button","file":"packages/blade/resources/views/components/copy-button.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/copy-button.blade.php","packages/alpine/src/copy-button.ts"],
+  "event_model":"dom",
+  "props":["copiedLabel","disabled","failedLabel","label","size","target","timeout","value","variant"],
+  "events":["ispa-copy","ispa-copy-error"],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unknown":{"events":["error"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: A button that copies a value or the text of another element to the clipboard, then says so for a moment with a check mark and a spoken confirmation. How to use it: props value, target, variant, size, label, copiedLabel, failedLabel, timeout, disabled; slots default; events ispa-copy and ispa-copy-error (raised on the wrapper by the script). Footprint: fluid, the height of the chosen button size. Vue twin: i-copy-button.",
+  "props":{
+   "copiedLabel":{"default":"''"},
+   "disabled":{"default":"false"},
+   "failedLabel":{"default":"''"},
+   "label":{"default":"''"},
+   "size":{"default":"'sm'"},
+   "target":{"default":"''"},
+   "timeout":{"default":"2000"},
+   "value":{"default":"''"},
+   "variant":{"default":"'default'"}
+  },
+  "events":{
+   "ispa-copy":{"calls":["new CustomEvent('ispa-copy', { detail: { text }, bubbles: true })"]},
+   "ispa-copy-error":{"calls":["new CustomEvent('ispa-copy-error', { bubbles: true })"]}
+  },
+  "slots":{"default":{}},
+  "uses":{"components":["button"]},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/copy-button/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/copy-button.md",
+  "published":"components/copy-button.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A button that copies a value or the text of another element to the clipboard, then says so for a moment with a check mark and a spoken confirmation.",
+  "props":{
+   "value":{"type":"string","default":""},
+   "target":{"type":"string","default":""},
+   "variant":{"type":"string","default":"default","values":["default","primary","ghost"]},
+   "size":{"type":"string","default":"sm","values":["xs","sm","base","md","lg"]},
+   "label":{"type":"string","default":""},
+   "copiedLabel":{"type":"string","default":""},
+   "failedLabel":{"type":"string","default":""},
+   "timeout":{"type":"number","default":2000},
+   "disabled":{"type":"boolean","default":false}
+  },
+  "events":["copy","error"],
+  "slots":["default"],
+  "keyboard":[{"keys":["Enter","Space"],"action":"copy"}],
+  "aria":{"attributes":["aria-live"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"button, icon","source":"packages/contracts/components/copy-button.md"}],
+ "used_by":["code-block","share-button"]
+}

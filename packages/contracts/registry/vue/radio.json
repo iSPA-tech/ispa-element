@@ -1,0 +1,80 @@
+{
+ "schema":1,
+ "name":"radio",
+ "adapter":"vue",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IRadio } from '@ispa-tech/element-vue'",
+ "use":"<IRadio>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IRadio","file":"packages/vue/src/components/i-radio.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-radio.vue"],
+  "event_model":"emit",
+  "props":["checked","disabled","value"],
+  "events":["change"],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "checked":{"type":"boolean","default":"false","doc":"Outside a group: whether the radio is chosen."},
+   "disabled":{"type":"boolean","default":"false"},
+   "value":{"type":"ChoiceValue | null","default":"null","doc":"The value the group takes when this radio is chosen."}
+  },
+  "events":{"change":{"calls":["(event: Event)"]}},
+  "slots":{"default":{}},
+  "exposed":{"blur":"() => void | undefined","focus":"() => void | undefined","input":"HTMLInputElement | null"},
+  "types":{"ChoiceValue":"string | number | boolean"},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IRadio","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{"tested":null,"gate":null,"documentation":[],"missing":true},
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/radio.md",
+  "published":"components/radio.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"One choice of a radio group, drawn as a dot with a label.",
+  "props":{"value":{"type":"string | number | boolean","default":null},"disabled":{"type":"boolean","default":false},"checked":{"type":"boolean","default":false}},
+  "events":["change"],
+  "slots":["default"],
+  "keyboard":[{"keys":["Space"],"action":"choose the focused radio"}],
+  "aria":{"attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["radio-group","table"]
+}

@@ -1,0 +1,115 @@
+{
+ "schema":1,
+ "name":"calendar",
+ "adapter":"blade",
+ "group":"Data display",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":"<x-ispa::calendar>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"verified","by":"events"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":"x-ispa::calendar","file":"packages/blade/resources/views/components/calendar.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/calendar.blade.php","packages/alpine/src/calendar.ts"],
+  "event_model":"dom",
+  "props":["events","maxEvents","month","monthParam","selectable","selected","today","weekStart"],
+  "events":["calendar-month","calendar-select"],
+  "slots":["headerExtra"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":["update:month","update:selected","event-click"],"slots":["day"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: A month view of events with a fixed six-row grid, previous, next and today, and optional date selection from the keyboard. How to use it: props month, events, weekStart, selectable, selected, maxEvents, today, monthParam; slot header-extra; events (DOM) calendar-select and calendar-month. `month` is `YYYY-MM` (empty: the month of `today`). `events` is a list (or a Collection) of arrays, objects or models with `title`, `start` (`YYYY-MM-DD`, optionally `T` or a space and `HH:MM`), and optionally `end` (the last day, inclusive), `href` and `color` (a hex colour for the dot). The whole month is rendered on the server and previous, next and today are plain links that keep the other query parameters and set `?month=YYYY-MM` (the name is `monthParam`), so it works with no script. Below `md` the cells show dots and a list of the days with events sits under the grid. The Alpine data `ispaCalendar` adds the keyboard when `selectable` and raises `calendar-select` (`detail.date`) and `calendar-month` (`detail.month`, cancellable). Deviations from the Vue twin: no `day` slot, no `event-click` (a title is a link or plain text), and no v-model: the page reads `calendar-select` or sets `?month=` itself. Footprint: fluid, height fixed by six week rows: each row is h-12 below md and at least min-h-36 from md up; the list of days below md is extra and sits under the grid. Needs: none. Vue twin: i-calendar.",
+  "props":{
+   "events":{"default":"[]"},
+   "maxEvents":{"default":"3"},
+   "month":{"default":"''"},
+   "monthParam":{"default":"'month'"},
+   "selectable":{"default":"false"},
+   "selected":{"default":"''"},
+   "today":{"default":"''"},
+   "weekStart":{"default":"1"}
+  },
+  "events":{
+   "calendar-month":{
+    "calls":["emit('calendar-month', { month: link.dataset.month!, date: '' }, true)","emit('calendar-month', { month: target, date }, true)"],
+    "via":["new CustomEvent(name, { detail, bubbles: true, cancelable })"]
+   },
+   "calendar-select":{"calls":["emit('calendar-select', { date: button.dataset.date! })"],"via":["new CustomEvent(name, { detail, bubbles: true, cancelable })"]}
+  },
+  "slots":{"headerExtra":{}},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/calendar/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/calendar.md",
+  "published":"components/calendar.md",
+  "status":"beta",
+  "sections":["Stable size","Markup","Blade","Expressive"],
+  "summary":"A month view of events. The grid always has six rows, so moving to another month never changes its height. Previous, next and today are links in Blade, so the month works with no script.",
+  "props":{
+   "month":{"type":"string","default":""},
+   "events":{"type":"array","default":[]},
+   "weekStart":{"type":"number","default":1},
+   "selectable":{"type":"boolean","default":false},
+   "selected":{"type":"string","default":""},
+   "maxEvents":{"type":"number","default":3},
+   "today":{"type":"string","default":""},
+   "monthParam":{"type":"string","default":"month"}
+  },
+  "events":["update:month","update:selected","select","event-click"],
+  "slots":["day","header-extra"],
+  "keyboard":[
+   {"keys":["ArrowLeft","ArrowRight"],"action":"when selectable, on a date: move the focus one day back or forward"},
+   {"keys":["ArrowUp","ArrowDown"],"action":"when selectable, on a date: move the focus one week back or forward"},
+   {"keys":["Home","End"],"action":"when selectable, on a date: move the focus to the first or last day of the week"},
+   {"keys":["PageUp","PageDown"],"action":"when selectable, on a date: show the previous or next month and keep the focus on the same day of the month"},
+   {"keys":["Enter","Space"],"action":"when selectable, on a date: select it"},
+   {"keys":["Enter","Space"],"action":"on \"+N more\": show or hide the rest of the events of that day"}
+  ],
+  "aria":{"attributes":["aria-current","aria-pressed","aria-label","aria-live","aria-expanded"]},
+  "adapter_notes":[
+   "`maxEvents` is how many titles a cell shows before \"+N more\" (default 3). \"+N more\" is a button with `aria-expanded` (in Blade a native `<details>`, so it needs no script): it shows the rest of the day under it. Only an open day makes its row taller; another month starts closed.",
+   "`monthParam` is Blade only: the query parameter that previous, next and today set. The Vue adapter has no URL.",
+   "The title is the month and year in the page language (`Intl.DateTimeFormat` in Vue; the Blade view uses Carbon's translated format). The `<caption>` repeats it, visually hidden.",
+   "Vue slots: `day` (scoped `{ date, events, inMonth, isToday }`) replaces the events inside a cell; `header-extra` sits in the header, for a \"New event\" button. Blade has no `day` slot; its `header-extra` slot works the same.",
+   "`<x-ispa::calendar>` renders the whole month on the server. `events` can be a Collection, and its items arrays, objects or models; a date object is read as its date and time, and at midnight as an all-day date. Previous, next and today are plain links that keep the other query parameters and set `?month=YYYY-MM` (the name is `monthParam`), so the month works with no script. The Alpine data `ispaCalendar` adds the keyboard when `selectable` and raises the DOM events `calendar-select` (`detail.date`) and `calendar-month` (`detail.month`); `calendar-month` can be cancelled to handle the change in the page. Moving by keyboard to a month that is not in the grid loads that month through the same link.",
+   "The month helpers are shared with Vue: the PHP class `IspaTech\\Element\\Blade\\CalendarMonth` and the core module read the same cases (`packages/contracts/fixtures/calendar.json`) and give the same grid and the same events for each day."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

@@ -1,0 +1,85 @@
+{
+  "component": "range-picker",
+  "rows": [
+    {
+      "concept": "The start and the end", "kind": "prop", "contract": "modelValue",
+      "adapters": {
+        "react": {"status": "different", "kind": "prop", "name": "value", "evidence": ["type: Date | null"], "note": "A pair of `Date`, not of strings or dayjs. The page keeps it."},
+        "svelte": {"status": "different", "kind": "binding", "name": "value", "evidence": ["source: The start and the end.", "source: value?: [Date | null, Date | null] | null"], "note": "A pair of `Date`, not of strings or dayjs."},
+        "html": {"status": "different", "kind": "attribute", "name": "value", "evidence": ["readme: The value of a field is always that of its native control."], "note": "Each of the two inputs has its own."},
+        "astro": {"status": "different", "kind": "prop", "name": "value", "evidence": ["type: [ string, string ]"], "note": "The strings of the native inputs; the first value only."},
+        "blade": {"status": "different", "kind": "prop", "name": "modelValue", "evidence": ["usage: Values are strings in `value-format`, as in date-picker: `model-value` is `['2026-12-01', '2026-12-09']`"], "note": "The first value only; the form posts the current one."}
+      }
+    },
+    {
+      "concept": "The format of the value", "kind": "prop", "contract": "valueFormat",
+      "adapters": {
+        "react": {"status": "unsupported", "evidence": ["absent: valueFormat"], "note": "The value is a pair of `Date`."},
+        "svelte": {"status": "unsupported", "evidence": ["absent: valueFormat"], "note": "The value is a pair of `Date`."},
+        "html": {"status": "unsupported", "evidence": ["readme: the form still sends `YYYY-MM-DD`"]},
+        "astro": {"status": "unsupported", "evidence": ["absent: valueFormat"], "note": "The values are the strings of the native inputs."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "valueFormat", "evidence": ["usage: Values are strings in `value-format`"]}
+      }
+    },
+    {
+      "concept": "The range changed", "kind": "event", "contract": "change",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onChange", "evidence": ["source: onChange?: (value: [Date, Date] | null) => void"]},
+        "svelte": {"status": "different", "kind": "event", "name": "onchange", "evidence": ["source: onchange?: (value: [Date | null, Date | null] | null) => void"], "note": "By its type an end can be null."},
+        "html": {"status": "different", "kind": "event", "name": "change", "evidence": ["readme: a page listens to the usual `input` and `change` events"], "note": "The native event of one input."},
+        "astro": {"status": "different", "kind": "event", "name": "change", "evidence": ["readme: listen to `input` and `change`"], "note": "The native event of one input."},
+        "blade": {"status": "different", "kind": "event", "name": "change", "evidence": ["packages/alpine/src/date-picker.ts: new CustomEvent('change', { bubbles: true, detail: model })"], "note": "The value, as a string or a pair of strings, is in `$event.detail`."}
+      }
+    },
+    {
+      "concept": "A range with a time was confirmed with OK", "kind": "event", "contract": "ok",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onOk", "evidence": ["source: A range with a time was confirmed."]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: onok"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unknown"},
+        "blade": {"status": "different", "kind": "event", "name": "ok", "evidence": ["packages/alpine/src/date-picker.ts: new CustomEvent('ok', { bubbles: true, detail: modelOf(committed) })"], "note": "The value is in `$event.detail`."}
+      }
+    },
+    {
+      "concept": "The panel opened or closed", "kind": "event", "contract": "openChange",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onOpenChange", "evidence": ["source: onOpenChange?: (open: boolean) => void"]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: onopenchange"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unknown"},
+        "blade": {"status": "different", "kind": "event", "name": "open-change", "evidence": ["packages/alpine/src/date-picker.ts: new CustomEvent('open-change', { bubbles: true, detail: open })"], "note": "The state is in `$event.detail`."}
+      }
+    },
+    {
+      "concept": "Dates that cannot be chosen", "kind": "prop", "contract": "disabledDate",
+      "adapters": {
+        "react": {"status": "different", "kind": "prop", "name": "disabledDate", "evidence": ["source: disabledDate?: (date: Date) => boolean"], "note": "It receives a `Date`, not dayjs."},
+        "svelte": {"status": "different", "kind": "prop", "name": "disabledDate", "evidence": ["source: disabledDate?: (date: Date) => boolean"], "note": "It receives a `Date`, not dayjs."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unknown"},
+        "blade": {"status": "different", "kind": "prop", "name": "disabledDates", "evidence": ["usage: `disabledDate` of the Vue twin is `:disabled-dates`"]}
+      }
+    },
+    {
+      "concept": "Between the two fields", "kind": "prop", "contract": "separator",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "separator", "evidence": ["source: Between the two fields; an arrow when left out."]},
+        "svelte": {"status": "unsupported", "evidence": ["source: <span class={own.separator} aria-hidden=\"true\"><svg class={own.arrow}"], "note": "Always the arrow."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["packages/astro/src/picker-field.astro: <span class={range.separator} aria-hidden=\"true\"><svg class={range.arrow}"], "note": "Always the arrow."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "separator", "evidence": ["usage: placeholder (a pair), separator, presets"]}
+      }
+    },
+    {
+      "concept": "One end off", "kind": "prop", "contract": "disabled",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "disabled", "evidence": ["source: Both ends, or one of them."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "disabled", "evidence": ["source: Both ends, or one of them."]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "disabled", "evidence": ["type: [ boolean, boolean ]"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "disabled", "evidence": ["usage: disabled (a flag or a pair)"]}
+      }
+    }
+  ]
+}

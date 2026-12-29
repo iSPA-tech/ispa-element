@@ -1,0 +1,99 @@
+{
+ "schema":1,
+ "name":"menu",
+ "adapter":"vue",
+ "group":"Navigation",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","blade"],
+ "import":"import { IMenu } from '@ispa-tech/element-vue'",
+ "use":"<IMenu>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IMenu","file":"packages/vue/src/components/i-menu.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-menu.vue"],
+  "event_model":"emit",
+  "props":["mode","selectable","selectedKeys"],
+  "events":["click","select","update:selectedKeys"],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "mode":{"type":"'vertical' | 'inline'","default":"'vertical'"},
+   "selectable":{"type":"boolean","default":"true","doc":"A click chooses the item. Inside a dropdown it is off unless the page sets it."},
+   "selectedKeys":{"type":"string[]","default":"[]"}
+  },
+  "events":{
+   "click":{"type":"(payload: MenuClick) => void"},
+   "select":{"type":"(payload: MenuClick & { selectedKeys: string[]; }) => void"},
+   "update:selectedKeys":{"type":"(keys: string[]) => void"}
+  },
+  "slots":{"default":{}},
+  "models":[{"prop":"selectedKeys","bind":"v-model:selectedKeys","event":"update:selectedKeys"}],
+  "types":{"MenuClick":"{ key: string; keyPath: string[]; domEvent: Event; }"},
+  "uses":{"components":["menu-divider","menu-item"],"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IMenu","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/menu/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/menu.md",
+  "published":"components/menu.md",
+  "status":"beta",
+  "sections":["Behavior","Expressive"],
+  "summary":"List of actions or choices, with the keyboard behavior of a menu. Inside a dropdown it gets the dropdown look.",
+  "props":{
+   "selectedKeys":{"type":"array","default":[]},
+   "selectable":{"type":"boolean","default":true},
+   "mode":{"type":"string","default":"vertical","values":["vertical","inline"]}
+  },
+  "events":["click","select","update:selectedKeys"],
+  "slots":["default"],
+  "keyboard":[
+   {"keys":["ArrowDown","ArrowUp"],"action":"move to the next or previous enabled item","wraps":true},
+   {"keys":["Home","End"],"action":"move to the first or last enabled item"},
+   {"keys":["Enter","Space"],"action":"activate the focused item"},
+   {"keys":["a letter"],"action":"jump to the item whose text starts with the typed letters"}
+  ],
+  "aria":{"role":"menu","item_role":"menuitem","attributes":["aria-orientation","aria-disabled"]},
+  "adapter_notes":[
+   "Put `i-menu-item` and `i-menu-divider` elements in the slot. The menu reads them in order, so `v-for` and `v-if` work. The item key is the Vue `key` of the element (`key` in Blade). An item without one gets `item_<position>`, counted from 0 over the items and dividers; Vue itself gives an element with `v-if` a key."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"menu-item, menu-divider","source":"packages/contracts/components/menu.md"}]
+}

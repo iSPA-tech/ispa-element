@@ -1,0 +1,94 @@
+{
+ "schema":1,
+ "name":"skeleton",
+ "adapter":"blade",
+ "group":"Feedback",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":null,
+ "use":"<x-ispa::skeleton>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":"x-ispa::skeleton","file":"packages/blade/resources/views/components/skeleton.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/skeleton.blade.php"],
+  "event_model":"dom",
+  "props":["active","avatar","lines","loading","paragraph","rows","title"],
+  "events":[],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["silent"],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: Grey lines that stand in for text while it loads, replaced by the real content when it is ready. How to use it: props lines, avatar, loading, paragraph, title, rows, active; slots default (shown when `loading` is false). Vue twin: i-skeleton.",
+  "props":{
+   "active":{"default":"true"},
+   "avatar":{"default":"false"},
+   "lines":{"default":"3"},
+   "loading":{"default":"true"},
+   "paragraph":{"default":"null"},
+   "rows":{"default":"null"},
+   "title":{"default":"true"}
+  },
+  "slots":{"default":{}},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/skeleton/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/skeleton.md",
+  "published":"components/skeleton.md",
+  "status":"beta",
+  "sections":["Accessibility","Reduced motion"],
+  "summary":"Grey lines that stand in for text while it loads, replaced by the real content when it is ready.",
+  "props":{
+   "lines":{"type":"number","default":3},
+   "avatar":{"type":"boolean","default":false},
+   "loading":{"type":"boolean","default":true},
+   "paragraph":{"type":"object"},
+   "title":{"type":"boolean","default":true},
+   "rows":{"type":"number"},
+   "active":{"type":"boolean","default":true},
+   "silent":{"type":"boolean","default":false}
+  },
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"role":"status","attributes":["aria-busy"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["card"]
+}

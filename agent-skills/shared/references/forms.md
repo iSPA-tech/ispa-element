@@ -1,0 +1,44 @@
+# Forms
+
+Check `lookup show form`, `show form-item` and the field components first. The adapters differ most here.
+
+## Vue
+
+- `IForm` takes `model` and `rules`; `IFormItem` takes `name`, the path of the value in the model. An item without `name` is not validated. Send the values that `finish` gives, not the model object. [1][3]
+- Put `novalidate` on a form that has `type="email"` or `required` on a native control. Without it the browser shows its own message first, the form is not submitted, and `finishFailed` does not fire. [1]
+- From 2026.12.21, `finishFailed` can carry `outOfDate: true` with no field errors: handle it, or a submit seems to do nothing. Keep changing state (counters, times, "checking" flags) out of the model. [1]
+- `validate()` rejects on invalid fields, also with `outOfDate`; catch it. [2]
+- Versions 2026.12.11 to 2026.12.18: a rule that only says `required` refuses a number, boolean, list, date or object. Give the rule its `type`. [1]
+
+## React
+
+- There is no form component that checks fields. `IFormItem` shows the label, the hint and the `error` you give it, so use the project's form library or state. [4]
+- `IInput`, `ITextarea` and `ICheckbox` give the browser event to `onChange`; the other fields give the new value. [4]
+- A server action reads fields by `name`. [5]
+
+## Blade
+
+- `x-ispa::form` has no `model` or `rules`. Validate on the server (Laravel form request or `validate()`); `x-ispa::form-item` shows the first message of the error bag for its `name`. [6]
+- Give the form item `html-for` and the control the same `id`, so that the label is tied to the field. [6]
+- Give `method="put"` (or `patch`, `delete`) on `x-ispa::form`: it writes the CSRF token and the `_method` field itself, so do not add `@csrf` or `@method` again. [9]
+- Fields post under `name` without JavaScript and refill from `old()`. [6]
+
+## Svelte and Astro
+
+`IForm` checks with the rules of the browser and writes the message under the field; the message text goes in `data-value-missing` on the control. Fields send their value by `name`. [7][8]
+
+## Saving
+
+While a submit button of a Vue or React form is `loading`, the form is not sent again, also by Enter or `requestSubmit()`. Set `loading` when the request starts and clear it when it ends. On failure keep the typed values and show the error. [2][4]
+
+## Sources
+
+1. https://element.ispa.tech/guides/troubleshooting
+2. https://element.ispa.tech/getting-started/vue and `lookup show form --notes`
+3. packages/contracts/components/form-item.md (`lookup contract form-item --body`)
+4. https://element.ispa.tech/getting-started/react
+5. packages/react/README.md
+6. packages/blade/resources/views/components/form-item.blade.php and input.blade.php (`lookup types form-item`, `types input`)
+7. packages/svelte/README.md
+8. packages/astro/README.md
+9. packages/blade/resources/views/components/form.blade.php (`lookup types form`)

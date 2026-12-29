@@ -1,0 +1,44 @@
+{
+ "schema":1,
+ "name":"compare-slider",
+ "adapter":"react",
+ "group":"Data display",
+ "status":"missing",
+ "package":"@ispa-tech/element-react",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":null,
+ "states":{"component":{"state":"unsupported","reason":"packages/react/src/index.ts exports no ICompareSlider"}},
+ "reason":"packages/react/src/index.ts exports no ICompareSlider",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/compare-slider.md",
+  "published":"components/compare-slider.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"Two pictures of the same size laid over each other, with a handle the visitor drags or moves with the arrow keys to see the before and the after.",
+  "props":{
+   "before":{"type":"object","default":null},
+   "after":{"type":"object","default":null},
+   "ratio":{"type":"string","default":""},
+   "modelValue":{"type":"number","default":50},
+   "beforeLabel":{"type":"string","default":""},
+   "afterLabel":{"type":"string","default":""},
+   "label":{"type":"string","default":""}
+  },
+  "events":["update:modelValue","change"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["ArrowLeft","ArrowRight","ArrowDown","ArrowUp"],"action":"move the divider by 1%"},
+   {"keys":["PageDown","PageUp"],"action":"move the divider by 10%"},
+   {"keys":["Home","End"],"action":"move the divider to the left or right edge"}
+  ],
+  "aria":{"role":"slider (the native range input)","attributes":["aria-label","aria-valuetext"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

@@ -1,84 +1,94 @@
 {
-  "schema": 1,
-  "name": "tag",
-  "adapter": "astro",
-  "status": "available",
-  "package": "@ispa-tech/element-astro",
-  "import": "import { ITag } from '@ispa-tech/element-astro'",
-  "use": "<ITag>",
-  "source": {
-    "export": "ITag",
-    "file": "packages/astro/src/components/i-tag.astro"
+ "schema":1,
+ "name":"tag",
+ "adapter":"astro",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ITag } from '@ispa-tech/element-astro'",
+ "use":"<ITag>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"export":"ITag","file":"packages/astro/src/components/i-tag.astro"},
+ "api":{
+  "names_of":"astro",
+  "available":true,
+  "sources":["packages/astro/src/components/i-tag.astro"],
+  "event_model":"dom",
+  "props":["bordered","class","closable","color","style"],
+  "events":["ispa:dismiss"],
+  "slots":["default","icon"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unknown":{"events":["close"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"The slot `icon` stands before the text.",
+  "props":{
+   "bordered":{"type":"boolean","default":"true"},
+   "class":{"type":"string | undefined | null"},
+   "closable":{"type":"boolean","default":"false","doc":"End with a close button. It sends `ispa:dismiss`, which the page can prevent, and takes the tag away."},
+   "color":{"type":"string","default":"'default'","doc":"A state name, a palette name, an opaque hex or rgb colour (`#1e3a8a`), or `none` for a class of your own."},
+   "style":{"type":"string"}
   },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/astro/src/components/i-tag.astro"
-    ],
-    "event_model": "dom",
-    "props": [
-      "bordered",
-      "class",
-      "closable",
-      "color",
-      "style"
-    ],
-    "events": [],
-    "slots": [
-      "default",
-      "icon"
-    ],
-    "inherited": [],
-    "bindable": [],
-    "missing": {
-      "props": [],
-      "events": [],
-      "slots": []
-    },
-    "unverified": false,
-    "notes": []
-  },
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/astro/test/examples/tag.astro",
-    "code": "---\nimport { ITag } from '@ispa-tech/element-astro'\n---\n<ITag color=\"success\">Published</ITag>\n"
-  },
-  "contract": {
-    "file": "packages/contracts/components/tag.md",
-    "summary": "Small label for a category or a state, in a preset or a custom colour, with an optional close button.",
-    "props": {
-      "color": {
-        "type": "string",
-        "default": "default"
-      },
-      "closable": {
-        "type": "boolean",
-        "default": false
-      },
-      "bordered": {
-        "type": "boolean",
-        "default": true
-      }
-    },
-    "events": [
-      "close"
-    ],
-    "slots": [
-      "default",
-      "icon"
-    ],
-    "keyboard": [
-      {
-        "keys": [
-          "Enter",
-          "Space"
-        ],
-        "action": "close the tag with its close button"
-      }
-    ],
-    "adapter_notes": []
-  },
-  "deprecated": [],
-  "dependencies": []
+  "events":{"ispa:dismiss":{"calls":["new CustomEvent('ispa:dismiss', { bubbles: true, cancelable: true })"]}},
+  "slots":{"default":{},"icon":{}},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
+ "example":{
+  "file":"packages/astro/test/examples/tag.astro",
+  "code":"---\nimport { ITag } from '@ispa-tech/element-astro'\n---\n<ITag color=\"success\">Published</ITag>\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/astro/test/examples/tag.astro"},
+  "gate":null,
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-astro",
+    "path":"README.md",
+    "language":"astro",
+    "code":"<ITable rowKey=\"id\" dataSource={orders} columns={[{ key: 'id', title: 'Order', dataIndex: 'id' }, { key: 'state', title: 'State' }]}>\n  {(column, order) => column.key === 'state' && <ITag color=\"success\">{order.state}</ITag>}\n</ITable>"
+   }
+  ],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/tag.md",
+  "published":"components/tag.md",
+  "status":"beta",
+  "sections":["Colour","Closing","Expressive"],
+  "summary":"Small label for a category or a state, in a preset or a custom colour, with an optional close button.",
+  "props":{"color":{"type":"string","default":"default"},"closable":{"type":"boolean","default":false},"bordered":{"type":"boolean","default":true}},
+  "events":["close"],
+  "slots":["default","icon"],
+  "keyboard":[{"keys":["Enter","Space"],"action":"close the tag with its close button"}],
+  "aria":{"attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
 }

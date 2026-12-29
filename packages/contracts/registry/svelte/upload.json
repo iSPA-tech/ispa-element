@@ -1,0 +1,51 @@
+{
+ "schema":1,
+ "name":"upload",
+ "adapter":"svelte",
+ "group":"Data entry",
+ "status":"missing",
+ "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":null,
+ "states":{"component":{"state":"unsupported","reason":"packages/svelte/src/index.ts exports no IUpload"}},
+ "reason":"packages/svelte/src/index.ts exports no IUpload",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/upload.md",
+  "published":"components/upload.md",
+  "status":"beta",
+  "sections":["Files","Without an action in Blade","List","Drop zone","Announcements","Expressive"],
+  "summary":"Chooses files with a button or a drop zone, sends them to a server with progress, and lists them with their state.",
+  "props":{
+   "fileList":{"type":"array","default":null},
+   "action":{"type":"string","default":""},
+   "name":{"type":"string","default":"file"},
+   "data":{"type":"object | function","default":null},
+   "headers":{"type":"object","default":null},
+   "withCredentials":{"type":"boolean","default":false},
+   "accept":{"type":"string","default":""},
+   "multiple":{"type":"boolean","default":false},
+   "maxCount":{"type":"number","default":null},
+   "listType":{"type":"string","default":"text","values":["text","picture"]},
+   "showUploadList":{"type":"boolean","default":true},
+   "beforeUpload":{"type":"function","default":null},
+   "disabled":{"type":"boolean","default":false},
+   "dragger":{"type":"boolean","default":false}
+  },
+  "events":["update:fileList","change","remove","reject"],
+  "slots":["default"],
+  "keyboard":[
+   {"keys":["Enter","Space"],"action":"on the drop zone: open the file dialog"},
+   {"keys":["Enter","Space"],"action":"on the button in the default slot: its own click opens the file dialog"},
+   {"keys":["Tab"],"action":"the zone, then the remove button of each file"}
+  ],
+  "aria":{"role":"button","attributes":["aria-disabled","aria-describedby","aria-label","aria-live","aria-busy","aria-valuenow","aria-valuemin","aria-valuemax"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

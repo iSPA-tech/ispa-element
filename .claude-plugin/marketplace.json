@@ -1,0 +1,14 @@
+{
+  "name": "ispa-element",
+  "owner": {
+    "name": "iSPA"
+  },
+  "description": "Instructions and a lookup script that let a coding agent build UI with the installed version of iSPA Element.",
+  "plugins": [
+    {
+      "name": "ispa-element",
+      "source": "./agent-skills/claude/ispa-element",
+      "description": "Instructions and a lookup script that let a coding agent build UI with the installed version of iSPA Element."
+    }
+  ]
+}

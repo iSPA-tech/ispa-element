@@ -1,201 +1,212 @@
 {
-  "schema": 1,
-  "name": "input",
-  "adapter": "blade",
-  "status": "available",
-  "package": "ispa-tech/element-blade",
-  "import": null,
-  "use": "<x-ispa::input>",
-  "source": {
-    "tag": "x-ispa::input",
-    "file": "packages/blade/resources/views/components/input.blade.php"
+ "schema":1,
+ "name":"input",
+ "adapter":"blade",
+ "group":"Data entry",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":null,
+ "use":"<x-ispa::input>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"tag":"x-ispa::input","file":"packages/blade/resources/views/components/input.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/input.blade.php","packages/alpine/src/email-suggest.ts"],
+  "event_model":"dom",
+  "props":[
+   "addonAfter",
+   "addonBefore",
+   "allowClear",
+   "defaultValue",
+   "disabled",
+   "maxlength",
+   "modelValue",
+   "name",
+   "placeholder",
+   "readonly",
+   "showCount",
+   "size",
+   "status",
+   "suggest",
+   "suggestDomains",
+   "type",
+   "value",
+   "visibilityToggle"
+  ],
+  "events":["input","search"],
+  "slots":["addonAfter","addonBefore","prefix","suffix"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":["update:modelValue","pressEnter"],"slots":[]},
+  "unknown":{"events":["change","focus","blur"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: Single-line text field with an optional clear button, character count, password toggle, search button, and text attached before or after it. How to use it: props modelValue, defaultValue, name, value, type, size, placeholder, disabled, readonly, maxlength, allowClear, showCount, visibilityToggle, addonBefore, addonAfter, status, suggest, suggestDomains; slots prefix, suffix, addonBefore, addonAfter. `class` and `style` go to the root; every other attribute goes to the input. The field posts under `name` with no JavaScript, refills from `old()` and shows the error state of its name. Alpine (inline `x-data`, only when a live part is on) keeps the count, the clear button and the password toggle; the search button is a submit button and fires a `search` event with the text. The clear and password buttons wait for Alpine, because they do nothing without it. With `type=\"email\"` and `suggest`, a line under the field offers the nearest known mail domain after the field loses the focus (`ispaEmailSuggest`; `suggest-domains` replaces the list). It is empty and hidden until Alpine writes it, never an error. Vue twin: i-input.",
+  "props":{
+   "addonAfter":{"default":"''"},
+   "addonBefore":{"default":"''"},
+   "allowClear":{"default":"false"},
+   "defaultValue":{"default":"null"},
+   "disabled":{"default":"false"},
+   "maxlength":{"default":"null"},
+   "modelValue":{"default":"null"},
+   "name":{"default":"''"},
+   "placeholder":{"default":"''"},
+   "readonly":{"default":"false"},
+   "showCount":{"default":"false"},
+   "size":{"default":"'base'"},
+   "status":{"default":"''"},
+   "suggest":{"default":"false"},
+   "suggestDomains":{"default":"null"},
+   "type":{"default":"'text'"},
+   "value":{"default":"null"},
+   "visibilityToggle":{"default":"true"}
   },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/blade/resources/views/components/input.blade.php",
-      "packages/alpine/src/email-suggest.ts"
-    ],
-    "event_model": "dom",
-    "props": [
-      "addonAfter",
-      "addonBefore",
-      "allowClear",
-      "defaultValue",
-      "disabled",
-      "maxlength",
-      "modelValue",
-      "name",
-      "placeholder",
-      "readonly",
-      "showCount",
-      "size",
-      "status",
-      "suggest",
-      "suggestDomains",
-      "type",
-      "value",
-      "visibilityToggle"
-    ],
-    "events": [
-      "input"
-    ],
-    "slots": [
-      "addonAfter",
-      "addonBefore",
-      "prefix",
-      "suffix"
-    ],
-    "inherited": [],
-    "bindable": [],
-    "missing": {
-      "props": [],
-      "events": [],
-      "slots": []
-    },
-    "unverified": false,
-    "notes": []
+  "events":{"input":{"calls":["new Event('input', { bubbles: true })"]},"search":{"calls":["new CustomEvent('search', { detail: text, bubbles: true })"]}},
+  "slots":{"addonAfter":{},"addonBefore":{},"prefix":{},"suffix":{}},
+  "not_read":["exposed","props.type"]
+ },
+ "mapping":[
+  {
+   "concept":"The value of the field",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"modelValue",
+   "note":"The value that the server draws; the form posts the current one.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/input.blade.php","text":"The field posts under `name` with no JavaScript, refills from `old()`"}]
   },
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/blade/tests/examples/input.blade.php",
-    "code": "<label for=\"name\">Name</label>\n<x-ispa::input id=\"name\" name=\"name\" value=\"Ada\" />\n"
+  {"concept":"Each keystroke, with the native event","contract":"change","status":"unknown","kind":"event"},
+  {"concept":"Enter was pressed","contract":"pressEnter","status":"unknown","kind":"event"},
+  {
+   "concept":"A search was asked for",
+   "contract":"search",
+   "status":"equivalent",
+   "name":"search",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/blade/resources/views/components/input.blade.php","text":"the search button is a submit button and fires a `search` event with the text"}]
   },
-  "contract": {
-    "file": "packages/contracts/components/input.md",
-    "summary": "Single-line text field with an optional clear button, character count, password toggle, search button, and text attached before or after it.",
-    "props": {
-      "modelValue": {
-        "type": "string | number",
-        "default": null
-      },
-      "defaultValue": {
-        "type": "string | number",
-        "default": null
-      },
-      "type": {
-        "type": "string",
-        "default": "text",
-        "values": [
-          "text",
-          "password",
-          "search",
-          "email",
-          "url",
-          "tel",
-          "number"
-        ]
-      },
-      "size": {
-        "type": "string",
-        "default": "base",
-        "values": [
-          "xs",
-          "sm",
-          "base",
-          "md",
-          "lg"
-        ]
-      },
-      "placeholder": {
-        "type": "string",
-        "default": ""
-      },
-      "disabled": {
-        "type": "boolean",
-        "default": false
-      },
-      "readonly": {
-        "type": "boolean",
-        "default": false
-      },
-      "maxlength": {
-        "type": "number | string",
-        "default": null
-      },
-      "allowClear": {
-        "type": "boolean",
-        "default": false
-      },
-      "showCount": {
-        "type": "boolean",
-        "default": false
-      },
-      "visibilityToggle": {
-        "type": "boolean",
-        "default": true
-      },
-      "addonBefore": {
-        "type": "string",
-        "default": ""
-      },
-      "addonAfter": {
-        "type": "string",
-        "default": ""
-      },
-      "status": {
-        "type": "string",
-        "default": "",
-        "values": [
-          "",
-          "error",
-          "warning"
-        ]
-      },
-      "suggest": {
-        "type": "boolean",
-        "default": false
-      },
-      "suggestDomains": {
-        "type": "array"
-      }
-    },
-    "events": [
-      "update:modelValue",
-      "change",
-      "input",
-      "pressEnter",
-      "search",
-      "focus",
-      "blur"
-    ],
-    "slots": [
-      "prefix",
-      "suffix",
-      "addonBefore",
-      "addonAfter"
-    ],
-    "keyboard": [
-      {
-        "keys": [
-          "Enter"
-        ],
-        "action": "emit pressEnter; a search field also emits search with its text"
-      },
-      {
-        "keys": [
-          "Tab"
-        ],
-        "action": "move to the next field: the clear and search buttons are not tab stops"
-      },
-      {
-        "keys": [
-          "Enter",
-          "Space"
-        ],
-        "action": "on the show-password button: show or hide the password; the focus stays on the button"
-      },
-      {
-        "keys": [
-          "Enter",
-          "Space"
-        ],
-        "action": "with a suggestion shown, the focused address button puts it in the field"
-      }
-    ],
-    "adapter_notes": []
+  {
+   "concept":"A button that empties the field",
+   "contract":"allowClear",
+   "status":"equivalent",
+   "name":"allowClear",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/input.blade.php","text":"with an optional clear button"},
+    {"file":"packages/blade/resources/views/components/input.blade.php","text":"maxlength, allowClear, showCount"}
+   ]
   },
-  "deprecated": [],
-  "dependencies": []
+  {
+   "concept":"Error or warning",
+   "contract":"status",
+   "status":"equivalent",
+   "name":"status",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/input.blade.php","text":"shows the error state of its name"},
+    {"file":"packages/blade/resources/views/components/input.blade.php","text":"addonAfter, status, suggest"}
+   ]
+  },
+  {
+   "concept":"Content inside the field, before the text",
+   "contract":"prefix",
+   "status":"equivalent",
+   "name":"prefix",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/input.blade.php","text":"slots prefix, suffix, addonBefore, addonAfter"}]
+  },
+  {
+   "concept":"The nearest known mail domain",
+   "contract":"suggest",
+   "status":"equivalent",
+   "name":"suggest",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/input.blade.php",
+     "text":"With `type=\"email\"` and `suggest`, a line under the field offers the nearest known mail domain"
+    }
+   ]
+  }
+ ],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":{"file":"packages/blade/tests/examples/input.blade.php","code":"<label for=\"name\">Name</label>\n<x-ispa::input id=\"name\" name=\"name\" value=\"Ada\" />\n"},
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/blade/tests/examples/input.blade.php"},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/blade/input/basic.blade.php","apps/docs/src/blade/input/suggest.blade.php"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/input.md",
+  "published":"components/input.md",
+  "status":"beta",
+  "sections":["Value and events","Parts","Email suggestion","In a form","Attributes","Sizes","Expressive"],
+  "summary":"Single-line text field with an optional clear button, character count, password toggle, search button, and text attached before or after it.",
+  "props":{
+   "modelValue":{"type":"string | number","default":null},
+   "defaultValue":{"type":"string | number","default":null},
+   "type":{"type":"string","default":"text","values":["text","password","search","email","url","tel","number"]},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "placeholder":{"type":"string","default":""},
+   "disabled":{"type":"boolean","default":false},
+   "readonly":{"type":"boolean","default":false},
+   "maxlength":{"type":"number | string","default":null},
+   "allowClear":{"type":"boolean","default":false},
+   "showCount":{"type":"boolean","default":false},
+   "visibilityToggle":{"type":"boolean","default":true},
+   "addonBefore":{"type":"string","default":""},
+   "addonAfter":{"type":"string","default":""},
+   "status":{"type":"string","default":"","values":["","error","warning"]},
+   "suggest":{"type":"boolean","default":false},
+   "suggestDomains":{"type":"array"}
+  },
+  "events":["update:modelValue","change","input","pressEnter","search","focus","blur"],
+  "slots":["prefix","suffix","addonBefore","addonAfter"],
+  "keyboard":[
+   {"keys":["Enter"],"action":"emit pressEnter; a search field also emits search with its text"},
+   {"keys":["Tab"],"action":"move to the next field: the clear and search buttons are not tab stops"},
+   {"keys":["Enter","Space"],"action":"on the show-password button: show or hide the password; the focus stays on the button"},
+   {"keys":["Enter","Space"],"action":"with a suggestion shown, the focused address button puts it in the field"}
+  ],
+  "aria":{"attributes":["aria-invalid","aria-describedby","aria-label","aria-pressed","aria-live","aria-atomic"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
 }

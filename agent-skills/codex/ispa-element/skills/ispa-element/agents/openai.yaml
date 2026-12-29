@@ -1,0 +1,3 @@
+interface:
+  display_name: "iSPA Element"
+  short_description: "Build UI with the installed iSPA Element version"

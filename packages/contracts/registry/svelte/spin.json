@@ -1,0 +1,93 @@
+{
+ "schema":1,
+ "name":"spin",
+ "adapter":"svelte",
+ "group":"Feedback",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ISpin } from '@ispa-tech/element-svelte'",
+ "use":"<ISpin>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ISpin","file":"packages/svelte/src/components/i-spin.svelte"},
+ "api":{
+  "names_of":"svelte",
+  "available":true,
+  "sources":["packages/svelte/src/components/i-spin.svelte"],
+  "event_model":"callback",
+  "props":["children","class","indicator","size","spinning","tip"],
+  "events":[],
+  "slots":["children","indicator","tip"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "class":{"type":"ClassValue | undefined | null"},
+   "size":{"type":"string","doc":"`small`, `default` or `large`."},
+   "spinning":{"type":"boolean","default":"true","doc":"True when left out."}
+  },
+  "slots":{
+   "children":{"type":"Snippet","doc":"The content the ring stands over. Left out, the ring stands alone."},
+   "indicator":{"type":"Snippet","doc":"Replaces the ring."},
+   "tip":{"type":"string | Snippet","doc":"Text under the ring."}
+  },
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/svelte/spin/basic.svelte","apps/docs/src/svelte/spin/still.svelte"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/spin.md",
+  "published":"components/spin.md",
+  "status":"beta",
+  "sections":["Flutter"],
+  "summary":"Loading ring, alone or over a block of content that is being loaded.",
+  "props":{
+   "spinning":{"type":"boolean","default":true},
+   "tip":{"type":"string","default":""},
+   "size":{"type":"string","default":"default","values":["small","default","large"]},
+   "indicator":{"type":"object"}
+  },
+  "events":[],
+  "slots":["default","indicator"],
+  "keyboard":[],
+  "aria":{"role":"status","attributes":["aria-busy","aria-live"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["table"]
+}

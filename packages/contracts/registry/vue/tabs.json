@@ -1,0 +1,118 @@
+{
+ "schema":1,
+ "name":"tabs",
+ "adapter":"vue",
+ "group":"Navigation",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ITabs } from '@ispa-tech/element-vue'",
+ "use":"<ITabs>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"export":"ITabs","file":"packages/vue/src/components/i-tabs.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-tabs.vue"],
+  "event_model":"emit",
+  "props":["autoplay","interval","modelValue","size","type"],
+  "events":["change","update:modelValue"],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "autoplay":{
+    "type":"boolean",
+    "default":"false",
+    "doc":"Choose the next tab by itself. Off by default; a pause button is then always shown, and it never starts under reduced motion."
+   },
+   "interval":{"type":"number","default":"6000","doc":"Milliseconds each tab stays chosen under autoplay."},
+   "modelValue":{"type":"Key | undefined","default":"undefined","doc":"Key of the chosen panel. Without it the tabs keep their own choice."},
+   "size":{"type":"string","default":"'base'","doc":"The small, middle and large sizes of 0.x."},
+   "type":{"type":"string","default":"'line'"}
+  },
+  "events":{"change":{"calls":["(key: Key)"]},"update:modelValue":{"calls":["(key: Key)"]}},
+  "slots":{"default":{}},
+  "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
+  "types":{"Key":"string | number"},
+  "uses":{"components":["tab-panel"],"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"ITabs","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["packages/vue/README.md"]
+ },
+ "example":{
+  "file":"packages/vue/test/examples/tabs.vue",
+  "code":"<script setup lang=\"ts\">\nimport { ITabPanel, ITabs } from '@ispa-tech/element-vue'\nimport { ref } from 'vue'\n\nconst view = ref('details')\n</script>\n\n<template>\n  <ITabs v-model=\"view\" aria-label=\"Report\">\n    <ITabPanel key=\"overview\" tab=\"Overview\">Overview body.</ITabPanel>\n    <ITabPanel key=\"details\" tab=\"Details\">Details body.</ITabPanel>\n  </ITabs>\n</template>\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/vue/test/examples/tabs.vue"},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/examples/tabs/autoplay.vue","apps/docs/src/examples/tabs/basic.vue"]
+  },
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-contracts",
+    "path":"components/tabs.md",
+    "language":"vue",
+    "code":"<i-tabs v-model=\"tab\" @change=\"load\">\n  <i-tab-panel key=\"profile\" tab=\"Profile\">...</i-tab-panel>\n  <i-tab-panel key=\"billing\" tab=\"Billing\" disabled>...</i-tab-panel>\n</i-tabs>"
+   }
+  ],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/tabs.md",
+  "published":"components/tabs.md",
+  "status":"beta",
+  "sections":["Value","Panels","Size and type","Keyboard","Naming","Autoplay","Showing a field","Expressive"],
+  "summary":"Switch between panels of content that share one place on the page, with a bar of tabs on top.",
+  "props":{
+   "modelValue":{"type":"string | number"},
+   "size":{"type":"string","default":"base","values":["xs","base","lg"]},
+   "type":{"type":"string","default":"line","values":["line","card"]},
+   "autoplay":{"type":"boolean","default":false},
+   "interval":{"type":"number","default":6000}
+  },
+  "events":["update:modelValue","change"],
+  "slots":["default"],
+  "keyboard":[
+   {"keys":["ArrowRight","ArrowDown"],"action":"move the focus to the next enabled tab without choosing it","wraps":true},
+   {"keys":["ArrowLeft","ArrowUp"],"action":"move the focus to the previous enabled tab without choosing it","wraps":true},
+   {"keys":["Home"],"action":"move the focus to the first enabled tab"},
+   {"keys":["End"],"action":"move the focus to the last enabled tab"},
+   {"keys":["Enter","Space"],"action":"choose the focused tab"},
+   {"keys":["Tab"],"action":"enter the tab bar on the chosen tab, then move on to the pause button (with autoplay) and the panel"},
+   {"keys":["Enter","Space"],"action":"on the pause button: pause or resume autoplay"}
+  ],
+  "aria":{"role":"tablist","item_role":"tab","attributes":["aria-selected","aria-controls","aria-labelledby","aria-disabled","aria-orientation","aria-pressed"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"tab-panel","source":"packages/contracts/components/tabs.md"}]
+}

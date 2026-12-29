@@ -1,0 +1,87 @@
+{
+ "schema":1,
+ "name":"chip-group",
+ "adapter":"html",
+ "group":"Data entry",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":null,
+ "use":"class=\"ispa-chip-group\"",
+ "styles":"@ispa-tech/element-css/chip-group.css",
+ "states":{
+  "props":{"state":"not_applicable","reason":"the markup of the sample is the interface"},
+  "events":{"state":"not_applicable","reason":"no script raises an event for this markup; its own elements send those of the browser"},
+  "slots":{"state":"not_applicable","reason":"the content is your markup"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":null,"class":"ispa-chip-group","file":"packages/html/demo/chip-group.html"},
+ "api":{
+  "names_of":"html",
+  "available":true,
+  "sources":["packages/html/demo/chip-group.html"],
+  "event_model":"dom",
+  "props":[],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["change"]},
+  "unverified":true,
+  "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
+ },
+ "signatures":{"not_read":[]},
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-html"],
+  "code":[
+   "<link rel=\"stylesheet\" href=\"element.css\">\n<script src=\"element.iife.js\" defer></script>",
+   "import '@ispa-tech/element-html'\nimport '@ispa-tech/element-html/element.css'"
+  ],
+  "source":["packages/html/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/html/chip-group/basic.html"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/chip-group.md",
+  "published":"components/chip-group.md",
+  "status":"beta",
+  "sections":["Old input in Blade","Expressive"],
+  "summary":"A set of pills to pick one value or several, such as a category filter, made of native radios or checkboxes so a plain form works without script.",
+  "props":{
+   "modelValue":{"type":"string | number | array","default":null},
+   "options":{"type":"array","default":[]},
+   "multiple":{"type":"boolean","default":false},
+   "name":{"type":"string","default":""},
+   "label":{"type":"string"},
+   "hideLabel":{"type":"boolean","default":false},
+   "size":{"type":"string","default":"base","values":["sm","base"]},
+   "wrap":{"type":"boolean","default":true},
+   "autoSubmit":{"type":"boolean","default":false}
+  },
+  "events":["update:modelValue","change"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Tab"],"action":"multiple: move from chip to chip; single: enter and leave the group"},
+   {"keys":["Space"],"action":"multiple: toggle the focused chip"},
+   {"keys":["ArrowDown","ArrowRight","ArrowUp","ArrowLeft"],"action":"single: move to the next or previous chip and choose it (native radios)"}
+  ],
+  "aria":{"role":"group","attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

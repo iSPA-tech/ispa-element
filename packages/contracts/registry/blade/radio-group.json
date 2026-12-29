@@ -1,0 +1,105 @@
+{
+ "schema":1,
+ "name":"radio-group",
+ "adapter":"blade",
+ "group":"Data entry",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":null,
+ "use":"<x-ispa::radio-group>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":"x-ispa::radio-group","file":"packages/blade/resources/views/components/radio-group.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/radio-group.blade.php"],
+  "event_model":"dom",
+  "props":["buttonStyle","cols","disabled","modelValue","name","options","optionType","size"],
+  "events":[],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["change"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: Set of radios or joined button segments that holds the one chosen value. How to use it: props modelValue, options, disabled, name, optionType, buttonStyle, size, cols; slots default. `options` is a list of values, or of ['label' => ..., 'value' => ..., 'disabled' => ..., 'description' => ..., 'extra' => ...]. `option-type=\"card\"` draws each option as a bordered card (the whole card is the label); `cols` is the number of card columns from 640px up. Without options, put `x-ispa::radio` or `x-ispa::radio-button` elements in the slot and give the group a `name`. The radios are native: the arrow keys move and choose, the group posts `name` and refills from `old()`. The group is a `radiogroup` that carries the error state of the name. With no `name` a shared one is made up for `options`. Read the choice on the page with `x-on:change` on the group. Vue twin: i-radio-group.",
+  "props":{
+   "buttonStyle":{"default":"'outline'"},
+   "cols":{"default":"1"},
+   "disabled":{"default":"false"},
+   "modelValue":{"default":"null"},
+   "name":{"default":"''"},
+   "options":{"default":"[]"},
+   "optionType":{"default":"'default'"},
+   "size":{"default":"'base'"}
+  },
+  "slots":{"default":{}},
+  "uses":{"components":["radio","radio-button"]},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/blade/radio-group/basic.blade.php","apps/docs/src/blade/radio-group/card.blade.php"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/radio-group.md",
+  "published":"components/radio-group.md",
+  "status":"beta",
+  "sections":["Keyboard"],
+  "summary":"Set of radios or joined button segments that holds the one chosen value.",
+  "props":{
+   "modelValue":{"type":"string | number | boolean","default":null},
+   "options":{"type":"array","default":[]},
+   "disabled":{"type":"boolean","default":false},
+   "name":{"type":"string","default":""},
+   "optionType":{"type":"string","default":"default","values":["default","button","card"]},
+   "buttonStyle":{"type":"string","default":"outline","values":["outline","solid"]},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "cols":{"type":"number","default":1}
+  },
+  "events":["update:modelValue","change"],
+  "slots":["default"],
+  "keyboard":[
+   {"keys":["ArrowDown","ArrowRight"],"action":"go to the next enabled radio and choose it","wraps":true},
+   {"keys":["ArrowUp","ArrowLeft"],"action":"go to the previous enabled radio and choose it","wraps":true},
+   {"keys":["Tab"],"action":"enter and leave the group: it is one tab stop"},
+   {"keys":["Space"],"action":"choose the focused radio"}
+  ],
+  "aria":{"role":"radiogroup","item_role":"radio","attributes":["aria-label","aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"radio, radio-button","source":"packages/contracts/components/radio-group.md"}]
+}

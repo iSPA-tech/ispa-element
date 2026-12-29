@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { markRaw, reactive, ref, shallowRef } from 'vue'
 import { IForm, IFormItem } from '../src/index.ts'
 
@@ -13,16 +13,21 @@ type Validator = (value: any) => unknown
 type Field = { name: string | (string | number)[]; required?: boolean; rules?: unknown[] }
 
 const wrappers: Array<{ unmount(): void }> = []
+// The time of the rules and of the form goes on only when a test says so: the order of what a test does and what a rule answers never depends
+// on how busy the machine is. The event loop itself stays real.
+beforeEach(() => void vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] }))
 afterEach(() => {
   for (const w of wrappers.splice(0)) w.unmount()
   document.body.innerHTML = ''
+  vi.useRealTimers()
 })
+/** For a rule: it answers when the clock has come so far. */
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+/** For a test: the clock goes on, and everything that follows from it runs. */
+const pass = (ms: number) => vi.advanceTimersByTimeAsync(ms)
+/** Lets everything run that waits for no clock. */
 const settle = async () => {
-  for (let i = 0; i < 3; i++) {
-    await flushPromises()
-    await sleep(0)
-  }
+  for (let i = 0; i < 3; i++) await flushPromises()
 }
 
 /** A form with one field for each value but those of `loose`, which only the model has. */
@@ -59,9 +64,14 @@ function setup(initial: Values, validators: (tools: Tools) => Record<string, Val
     model, events, causes, runs, fields,
     form: () => form.value!,
     submit: () => void document.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true })),
-    async answered(count = 1, ms = 8000) {
-      for (const end = Date.now() + ms; Date.now() < end && events.length < count; ) await sleep(2)
+    /** The clock goes on until so many submits are answered, but not further than this: the form has to be ready by then. */
+    async answered(count = 1, ms = 5000) {
+      const end = Date.now() + ms
       await settle()
+      while (events.length < count && Date.now() < end && vi.getTimerCount()) {
+        await vi.advanceTimersToNextTimerAsync()
+        await settle()
+      }
     },
   }
 }
@@ -76,9 +86,9 @@ describe('IForm: a value that changes during a check and comes back', () => {
   it('while another check waits: no finish with the pair that the rules refuse', async () => {
     const f = setup({ password: 'old', confirm: 'new', slow: 1 }, ({ model }) => ({ password: () => true, confirm: compares(model), slow: () => sleep(60) }))
     f.submit()
-    await sleep(5)
+    await pass(5)
     f.model.password = 'new'
-    await sleep(35)
+    await pass(35)
     f.model.password = 'old'
     await f.answered()
     expect(f.events).toEqual([refused({ password: 'old', confirm: 'new', slow: 1 }, 'confirm', 'Differs')])
@@ -87,9 +97,9 @@ describe('IForm: a value that changes during a check and comes back', () => {
   it('the same, and the page validates the slow field after it came back', async () => {
     const f = setup({ password: 'old', confirm: 'new', slow: 1 }, ({ model }) => ({ password: () => true, confirm: compares(model), slow: () => sleep(60) }))
     f.submit()
-    await sleep(5)
+    await pass(5)
     f.model.password = 'new'
-    await sleep(35)
+    await pass(35)
     f.model.password = 'old'
     f.form().validate(['slow']).catch(() => {})
     await f.answered()
@@ -99,9 +109,9 @@ describe('IForm: a value that changes during a check and comes back', () => {
   it('a matching pair is not refused for what it was in between', async () => {
     const f = setup({ password: 'x', confirm: 'x', slow: 1 }, ({ model }) => ({ password: () => true, confirm: compares(model), slow: () => sleep(60) }))
     f.submit()
-    await sleep(5)
+    await pass(5)
     f.model.password = 'xy'
-    await sleep(35)
+    await pass(35)
     f.model.password = 'x'
     await f.answered()
     expect(f.events).toEqual([['finish', { password: 'x', confirm: 'x', slow: 1 }]])
@@ -117,9 +127,9 @@ describe('IForm: a value that changes during a check and comes back', () => {
       slow: () => sleep(60),
     }))
     f.submit()
-    await sleep(5)
+    await pass(5)
     f.model.rows.pop()
-    await sleep(35)
+    await pass(35)
     f.model.rows.push('b')
     await f.answered()
     expect(f.events).toEqual([refused({ rows: ['a', 'b'], total: 1, slow: 1 }, 'total', 'Wrong')])
@@ -238,7 +248,7 @@ describe('IForm: an object that is changed in place after its rule passed', () =
   ])('%s: the submit is refused', async (_, make, change, rule) => {
     const f = setup({ value: make(), slow: 1 }, () => ({ value: rule, slow: () => sleep(20) }))
     f.submit()
-    await sleep(5)
+    await pass(5)
     change(f.model.value)
     await f.answered()
     expect(f.events).toMatchObject([['finishFailed', { errorFields: [{ name: ['value'], errors: ['Bad'] }], outOfDate: false }]])
@@ -250,9 +260,9 @@ describe('IForm: an object that is changed in place after its rule passed', () =
       slow: () => sleep(40),
     }))
     f.submit()
-    await sleep(2)
+    await pass(2)
     f.model.value.n = 2
-    await sleep(25)
+    await pass(25)
     f.model.value.n = 1
     await f.answered()
     expect(f.events).toMatchObject([['finishFailed', { errorFields: [{ name: ['reads'], errors: ['Read 1'] }] }]])
@@ -268,10 +278,10 @@ describe('IForm: an object that is changed in place after its rule passed', () =
     }))
     f.submit()
     f.model.value = make()
-    await sleep(2)
+    await pass(2)
     const one = () => f.model.value[0] ?? f.model.value
     one().n = 2
-    await sleep(30)
+    await pass(30)
     one().n = 1
     await f.answered()
     expect(f.events).toMatchObject([['finishFailed', { errorFields: [{ name: ['reads'], errors: ['Read 1'] }] }]])
@@ -285,9 +295,9 @@ describe('IForm: an object that is changed in place after its rule passed', () =
     }))
     f.submit()
     f.model.value = [one]
-    await sleep(2)
+    await pass(2)
     f.model.value[0].n = 2
-    await sleep(30)
+    await pass(30)
     f.model.value[0].n = 1
     await f.answered()
     expect(f.events).toMatchObject([['finishFailed', { errorFields: [{ name: ['reads'], errors: ['Read 1'] }] }]])
@@ -348,7 +358,7 @@ describe('IForm: an object that is changed in place after its rule passed', () =
     const f = setup({ value: 1, slow: 1 }, () => ({ value: () => true, slow: () => sleep(20) }), { plain: true })
     f.submit()
     f.model.value = 2
-    await sleep(5)
+    await pass(5)
     f.model.value = 1
     await f.answered()
     expect(f.runs.value).toBe(1)
@@ -458,7 +468,7 @@ describe('IForm: values that go on changing', () => {
   it('typing for 2 s while a rule takes 50 ms: a few runs, and finish soon after the last key', async () => {
     const f = setup({ slug: 'a', note: '' }, () => ({ slug: () => sleep(50) }))
     f.submit()
-    for (const end = Date.now() + 2000; Date.now() < end; await sleep(20)) f.model.note += 'x'
+    for (const end = Date.now() + 2000; Date.now() < end; await pass(20)) f.model.note += 'x'
     const last = Date.now()
     await f.answered()
     expect(f.events).toEqual([['finish', { slug: 'a', note: f.model.note }]])
@@ -469,7 +479,7 @@ describe('IForm: values that go on changing', () => {
   it('typing for 7 s: the submit does not fail', async () => {
     const f = setup({ slug: 'a', note: '' }, () => ({ slug: () => sleep(20) }))
     f.submit()
-    for (const end = Date.now() + 7000; Date.now() < end; await sleep(10)) f.model.note += 'x'
+    for (const end = Date.now() + 7000; Date.now() < end; await pass(10)) f.model.note += 'x'
     await f.answered()
     expect(f.events).toEqual([['finish', { slug: 'a', note: f.model.note }]])
     expect(f.causes).toEqual([])
@@ -492,13 +502,8 @@ describe('IForm: values that go on changing', () => {
 })
 
 describe('IForm: how long a submit waits for the values to rest', () => {
-  afterEach(() => void vi.useRealTimers())
-  const pass = (ms: number) => vi.advanceTimersByTimeAsync(ms)
-  const later = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
-
   it('a field that the page writes for ever: the submit ends after 60 seconds of waiting, as out of date', async () => {
-    vi.useFakeTimers()
-    const f = setup({ clock: 0, slug: 'a' }, () => ({ slug: () => later(50) }))
+    const f = setup({ clock: 0, slug: 'a' }, () => ({ slug: () => sleep(50) }))
     f.submit()
     const timer = setInterval(() => f.model.clock++, 40)
     await pass(59_000)
@@ -513,8 +518,7 @@ describe('IForm: how long a submit waits for the values to rest', () => {
   })
 
   it('a person who types, rests for less than a round and types again, 30 times: the submit does not fail', async () => {
-    vi.useFakeTimers()
-    const f = setup({ note: '', slug: 'a' }, () => ({ slug: () => later(200) }))
+    const f = setup({ note: '', slug: 'a' }, () => ({ slug: () => sleep(200) }))
     f.submit()
     for (let i = 0; i < 30; i++) {
       for (let key = 0; key < 8; key++) (f.model.note += 'x'), await pass(100)
@@ -525,8 +529,7 @@ describe('IForm: how long a submit waits for the values to rest', () => {
   })
 
   it.each(['a reset', 'an unmount', 'a newer submit'])('%s ends a submit that waits for the values to rest, and its timer', async (how) => {
-    vi.useFakeTimers()
-    const f = setup({ slug: 'a', note: '' }, () => ({ slug: () => later(10) }))
+    const f = setup({ slug: 'a', note: '' }, () => ({ slug: () => sleep(10) }))
     f.submit()
     for (let i = 0; i < 6; i++) (f.model.note += 'x'), await pass(9)
     const runs = f.runs.slug!
@@ -540,8 +543,7 @@ describe('IForm: how long a submit waits for the values to rest', () => {
   })
 
   it.each([['some fields', ['other']], ['the whole form', undefined]])('a validate() of %s while the form waits for the values to rest: one more round, not two', async (_, names) => {
-    vi.useFakeTimers()
-    const f = setup({ note: '', slug: 'a', other: 1 }, () => ({ slug: () => later(250), other: () => true }))
+    const f = setup({ note: '', slug: 'a', other: 1 }, () => ({ slug: () => sleep(250), other: () => true }))
     f.submit()
     for (let i = 0; i < 20; i++) (f.model.note += 'x'), await pass(50)
     await pass(150)
@@ -556,8 +558,7 @@ describe('IForm: how long a submit waits for the values to rest', () => {
   })
 
   it('the time of the submit runs out while it waits for the values to rest: out of date', async () => {
-    vi.useFakeTimers()
-    const f = setup({ note: '', slug: 'a' }, () => ({ slug: () => later(10) }), { timeout: 200 })
+    const f = setup({ note: '', slug: 'a' }, () => ({ slug: () => sleep(10) }), { timeout: 200 })
     f.submit()
     // The last key comes before the form begins to wait, so nothing changes while it does.
     for (let i = 0; i < 4; i++) (f.model.note += 'x'), await pass(9)
@@ -568,7 +569,6 @@ describe('IForm: how long a submit waits for the values to rest', () => {
   })
 
   it('a rule that corrects a value, which makes another rule correct one: no timer, the page does not wait', async () => {
-    vi.useFakeTimers()
     const f = setup({ a: ' x', b: '' }, ({ model }) => ({ a: async (value) => void (model.a = value.trim()), b: async () => void (model.b = model.a) }))
     f.submit()
     for (let i = 0; i < 200; i++) await null
@@ -687,7 +687,7 @@ describe('IForm: other findings of the review', () => {
     const f = setup(Object.fromEntries(names.map((name) => [name, 1])), ({ form, model }) => Object.fromEntries(names.map((name) =>
       [name, async () => (await null, what && model[name]++, void form().validate().catch(() => {}))])))
     f.submit()
-    await f.answered(1, 25_000)
+    await f.answered()
     expect(f.causes).toEqual(['validation_limit'])
     expect(Object.values(f.runs).reduce((sum, n) => sum + n, 0)).toBeLessThan(most)
   }, 30_000)

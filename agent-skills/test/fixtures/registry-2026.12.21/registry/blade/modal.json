@@ -1,0 +1,191 @@
+{
+  "schema": 1,
+  "name": "modal",
+  "adapter": "blade",
+  "status": "available",
+  "package": "ispa-tech/element-blade",
+  "import": null,
+  "use": "<x-ispa::modal>",
+  "source": {
+    "tag": "x-ispa::modal",
+    "file": "packages/blade/resources/views/components/modal.blade.php"
+  },
+  "api": {
+    "available": true,
+    "sources": [
+      "packages/blade/resources/views/components/modal.blade.php",
+      "packages/alpine/src/dialog.ts"
+    ],
+    "event_model": "dom",
+    "props": [
+      "cancelText",
+      "centered",
+      "closable",
+      "confirmLoading",
+      "footer",
+      "fullscreen",
+      "id",
+      "keyboard",
+      "maskClosable",
+      "okButtonProps",
+      "okForm",
+      "okText",
+      "okType",
+      "open",
+      "title",
+      "width",
+      "wrapClassName"
+    ],
+    "events": [
+      "ispa-after-close",
+      "ispa-cancel",
+      "ispa-close",
+      "ispa-ok"
+    ],
+    "slots": [
+      "default",
+      "footer",
+      "title"
+    ],
+    "inherited": [],
+    "bindable": [],
+    "missing": {
+      "props": [
+        "modelValue",
+        "destroyOnClose",
+        "bodyStyle"
+      ],
+      "events": [],
+      "slots": []
+    },
+    "unverified": false,
+    "notes": []
+  },
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/blade/tests/examples/modal.blade.php",
+    "code": "<x-ispa::modal id=\"rename\" title=\"Rename the tag\" ok-text=\"Save\" :open=\"true\">\n    <p>The new name is shown at once.</p>\n</x-ispa::modal>\n"
+  },
+  "contract": {
+    "file": "packages/contracts/components/modal.md",
+    "summary": "Dialog over the page with a title, a body and OK and Cancel buttons, on a native modal dialog element.",
+    "props": {
+      "modelValue": {
+        "type": "boolean",
+        "default": false
+      },
+      "title": {
+        "type": "string",
+        "default": ""
+      },
+      "width": {
+        "type": "number | string",
+        "default": 520
+      },
+      "footer": {
+        "type": "string | boolean | null"
+      },
+      "okText": {
+        "type": "string",
+        "default": ""
+      },
+      "cancelText": {
+        "type": "string",
+        "default": ""
+      },
+      "okType": {
+        "type": "string",
+        "default": "primary",
+        "values": [
+          "primary",
+          "danger",
+          "default"
+        ]
+      },
+      "okButtonProps": {
+        "type": "object"
+      },
+      "confirmLoading": {
+        "type": "boolean",
+        "default": false
+      },
+      "maskClosable": {
+        "type": "boolean",
+        "default": true
+      },
+      "destroyOnClose": {
+        "type": "boolean",
+        "default": false
+      },
+      "centered": {
+        "type": "boolean",
+        "default": false
+      },
+      "fullscreen": {
+        "type": "boolean",
+        "default": false
+      },
+      "closable": {
+        "type": "boolean",
+        "default": true
+      },
+      "keyboard": {
+        "type": "boolean",
+        "default": true
+      },
+      "wrapClassName": {
+        "type": "string",
+        "default": ""
+      },
+      "bodyStyle": {
+        "type": "object"
+      }
+    },
+    "events": [
+      "ok",
+      "cancel",
+      "afterClose",
+      "update:modelValue"
+    ],
+    "slots": [
+      "default",
+      "title",
+      "footer"
+    ],
+    "keyboard": [
+      {
+        "keys": [
+          "Escape"
+        ],
+        "action": "emit cancel and ask to close, unless keyboard is false or confirmLoading is true"
+      },
+      {
+        "keys": [
+          "Tab",
+          "Shift+Tab"
+        ],
+        "action": "move between the controls of the dialog; the page behind is inert"
+      },
+      {
+        "keys": [
+          "Enter",
+          "Space"
+        ],
+        "action": "press the focused button, including the close button"
+      }
+    ],
+    "adapter_notes": [
+      "Blade: a listener of `ispa-ok` can call `event.detail.wait(promise)`, and the same holds until the promise settles; OK raises no second `ispa-ok`. When it fulfils the dialog closes, or the form of `okForm` is sent; when it rejects the dialog stays open, nothing is sent, and OK can be pressed again. A dialog that the page closed meanwhile is left alone, also when it was opened again. Without `wait` the dialog closes at once, and a submit OK sends its form at once.",
+      "`footer`: omitted, the footer is Cancel (default button) and OK (primary, spinning while `confirmLoading`), 8px apart, right aligned. `null` or `false` hides it (in Blade only `false`: `null` counts as left out); the `footer` slot replaces it."
+    ]
+  },
+  "deprecated": [],
+  "dependencies": [
+    {
+      "adapter": null,
+      "needs": "button",
+      "source": "packages/contracts/components/modal.md"
+    }
+  ]
+}

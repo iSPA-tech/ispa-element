@@ -1,0 +1,92 @@
+{
+ "schema":1,
+ "name":"lightbox",
+ "adapter":"svelte",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ILightbox } from '@ispa-tech/element-svelte'",
+ "use":"<ILightbox>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ILightbox","file":"packages/svelte/src/components/i-lightbox.svelte"},
+ "api":{
+  "names_of":"svelte",
+  "available":true,
+  "sources":["packages/svelte/src/components/i-lightbox.svelte"],
+  "event_model":"callback",
+  "props":["class","columns","gridStyle","items","ratio"],
+  "events":["onclose","onopen"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue"],"events":["update:modelValue"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "class":{"type":"ClassValue | undefined | null"},
+   "columns":{"type":"number","default":"3","doc":"Thumbnails per row from the small breakpoint: 2, 3 or 4."},
+   "gridStyle":{"type":"string","doc":"A `style` for the grid, for example its width."},
+   "items":{"type":"ILightboxItem[]","required":true},
+   "ratio":{"type":"string","default":"'4/3'","doc":"Shape of every thumbnail, such as `4/3`."}
+  },
+  "events":{"onclose":{"type":"() => void"},"onopen":{"type":"() => void"}},
+  "types":{"ILightboxItem":"{ src: string; thumb?: string; alt: string; caption?: string; width?: number; height?: number; }"},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/svelte/lightbox/basic.svelte"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/lightbox.md",
+  "published":"components/lightbox.md",
+  "status":"beta",
+  "sections":["Flutter","Expressive"],
+  "summary":"A grid of image thumbnails that open the full image in a dialog with previous and next, a counter, a caption, swipe and zoom.",
+  "props":{
+   "items":{"type":"array","default":[]},
+   "columns":{"type":"number","default":3,"values":[2,3,4]},
+   "ratio":{"type":"string","default":"4/3"},
+   "modelValue":{"type":"number","default":null}
+  },
+  "events":["update:modelValue","open","close"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Enter"],"action":"open the focused thumbnail"},
+   {"keys":["ArrowLeft","ArrowRight"],"action":"previous or next image, wrapping at the ends"},
+   {"keys":["+","-"],"action":"toggle zoom"},
+   {"keys":["Escape"],"action":"close and return focus to the thumbnail"}
+  ],
+  "aria":{"role":"dialog","attributes":["aria-label","aria-modal","aria-pressed"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"image","source":"packages/contracts/components/lightbox.md"}]
+}

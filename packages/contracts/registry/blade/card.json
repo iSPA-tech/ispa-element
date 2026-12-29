@@ -1,0 +1,98 @@
+{
+ "schema":1,
+ "name":"card",
+ "adapter":"blade",
+ "group":"Layout",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":null,
+ "use":"<x-ispa::card>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"tag":"x-ispa::card","file":"packages/blade/resources/views/components/card.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/card.blade.php","packages/alpine/src/spotlight.ts"],
+  "event_model":"dom",
+  "props":["bordered","extra","loading","size","spotlight","title"],
+  "events":[],
+  "slots":["default","extra","title"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: Bordered box that groups related content under an optional title bar. How to use it: props title, extra, size, bordered, loading, spotlight; slots default, title, extra. Footprint: fluid, bar at least 56px (38px small), padding 0 24px (0 12px small), title 16px semibold (14px small); body padding 24px (12px small); 8px radius, 1px border. Vue twin: i-card.",
+  "props":{
+   "bordered":{"default":"true"},
+   "extra":{"default":"''"},
+   "loading":{"default":"false"},
+   "size":{"default":"'default'"},
+   "spotlight":{"default":"false"},
+   "title":{"default":"''"}
+  },
+  "slots":{"default":{},"extra":{},"title":{}},
+  "uses":{"components":["skeleton"]},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":{
+  "file":"packages/blade/tests/examples/card.blade.php",
+  "code":"<x-ispa::card title=\"Delivery\">\n    <x-slot:extra><a href=\"#edit\">Edit</a></x-slot:extra>\n    Leave the parcel with the neighbour.\n</x-ispa::card>\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/blade/tests/examples/card.blade.php"},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/blade/card/basic.blade.php","apps/docs/src/blade/card/spotlight.blade.php"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/card.md",
+  "published":"components/card.md",
+  "status":"beta",
+  "sections":["Title bar","Size","Loading","Spotlight","Flutter","Expressive"],
+  "summary":"Bordered box that groups related content under an optional title bar.",
+  "props":{
+   "title":{"type":"string","default":""},
+   "extra":{"type":"string","default":""},
+   "size":{"type":"string","default":"default","values":["default","small"]},
+   "bordered":{"type":"boolean","default":true},
+   "loading":{"type":"boolean","default":false},
+   "spotlight":{"type":"boolean","default":false}
+  },
+  "events":[],
+  "slots":["default","title","extra"],
+  "keyboard":[],
+  "aria":{"attributes":["aria-busy"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"skeleton","source":"packages/contracts/components/card.md"}]
+}

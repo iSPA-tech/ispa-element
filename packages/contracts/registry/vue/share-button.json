@@ -1,0 +1,96 @@
+{
+ "schema":1,
+ "name":"share-button",
+ "adapter":"vue",
+ "group":"General",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","blade"],
+ "import":"import { IShareButton } from '@ispa-tech/element-vue'",
+ "use":"<IShareButton>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IShareButton","file":"packages/vue/src/components/i-share-button.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-share-button.vue"],
+  "event_model":"emit",
+  "props":["copy","label","native","targets","title","url"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "copy":{"type":"boolean","default":"true","doc":"Add a copy-link item to the menu."},
+   "label":{"type":"string","default":"''","doc":"The name of the button. Falls back to the string `ispa.share-button.label`."},
+   "native":{"type":"boolean","default":"true","doc":"Open the share sheet of the device where the browser has one."},
+   "targets":{"type":"ShareTarget[]","default":"['facebook', 'x', 'linkedin', 'email']","doc":"The services, in order: `facebook`, `x`, `linkedin`, `email`."},
+   "title":{"type":"string","default":"''","doc":"The text that goes with the link: the post text of X, the subject of an email."},
+   "url":{"type":"string","default":"''","doc":"The page to share. Left empty it is the current page."}
+  },
+  "types":{"ShareTarget":"'facebook' | 'x' | 'linkedin' | 'email'"},
+  "uses":{"components":["copy-button"],"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IShareButton","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/share-button/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/share-button.md",
+  "published":"components/share-button.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A button that opens the share sheet of the device, or a small menu of share links and a copy-link item when the device has none.",
+  "props":{
+   "url":{"type":"string","default":""},
+   "title":{"type":"string","default":""},
+   "targets":{"type":"array","default":["facebook","x","linkedin","email"]},
+   "native":{"type":"boolean","default":true},
+   "copy":{"type":"boolean","default":true},
+   "label":{"type":"string","default":""}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Enter","Space"],"action":"on the button: open the share sheet, or open and close the menu"},
+   {"keys":["ArrowDown","ArrowUp"],"action":"in the menu: move to the next or previous item","wraps":true},
+   {"keys":["Home","End"],"action":"in the menu: move to the first or last item"},
+   {"keys":["Escape"],"action":"close the menu and move the focus back to the button"}
+  ],
+  "aria":{"attributes":["aria-label"]},
+  "adapter_notes":["`url`: the page to share. Left empty it is the current page: `location.href` in Vue, `url()->current()` in Blade."]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"copy-button","source":"packages/contracts/components/share-button.md"}]
+}

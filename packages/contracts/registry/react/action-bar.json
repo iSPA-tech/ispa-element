@@ -1,0 +1,97 @@
+{
+ "schema":1,
+ "name":"action-bar",
+ "adapter":"react",
+ "group":"Layout",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IActionBar } from '@ispa-tech/element-react'",
+ "use":"<IActionBar>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IActionBar","file":"packages/react/src/components/i-action-bar.tsx"},
+ "api":{
+  "names_of":"react",
+  "available":true,
+  "sources":["packages/react/src/components/i-action-bar.tsx"],
+  "event_model":"callback",
+  "props":["actions","children","className","count","open","variant"],
+  "events":["onFocus"],
+  "slots":["actions","children"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue","message"],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "className":{"type":"string"},
+   "count":{"type":"number","default":"0","doc":"How many rows are selected; used by `bulk`."},
+   "open":{"type":"boolean","default":"false","doc":"Whether the bar is shown."},
+   "variant":{"type":"string","default":"'unsaved'","doc":"`unsaved` or `bulk`: which message is used when there are no children."}
+  },
+  "events":{"onFocus":{"type":"FocusEventHandler<HTMLDivElement>"}},
+  "slots":{"actions":{"type":"ReactNode","doc":"The buttons at the end."},"children":{"type":"ReactNode","fallback":["text"]}},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/react/action-bar/basic.tsx","apps/docs/src/react/action-bar/open.tsx"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/action-bar.md",
+  "published":"components/action-bar.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A bar pinned to the bottom of the window that offers the next step for unsaved changes or for the rows that are selected.",
+  "props":{
+   "modelValue":{"type":"boolean","default":false},
+   "variant":{"type":"string","default":"unsaved","values":["unsaved","bulk"]},
+   "count":{"type":"number","default":0},
+   "message":{"type":"string","default":""}
+  },
+  "events":[],
+  "slots":["default","actions"],
+  "keyboard":[{"keys":["Tab"],"action":"move through the buttons the page put in the bar"},{"keys":["Enter","Space"],"action":"press the focused button"}],
+  "aria":{"role":"status","attributes":["aria-live","inert"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/action-bar.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-action-bar.tsx"
+  }
+ ]
+}

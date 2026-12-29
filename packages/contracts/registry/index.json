@@ -1,307 +1,1429 @@
 {
-  "schema": 1,
-  "adapters": {
-    "vue": {
-      "package": "@ispa-tech/element-vue",
-      "manager": "npm",
-      "install": "npm install @ispa-tech/element-vue"
-    },
-    "react": {
-      "package": "@ispa-tech/element-react",
-      "manager": "npm",
-      "install": "npm install @ispa-tech/element-react"
-    },
-    "svelte": {
-      "package": "@ispa-tech/element-svelte",
-      "manager": "npm",
-      "install": "npm install @ispa-tech/element-svelte"
-    },
-    "html": {
-      "package": "@ispa-tech/element-html",
-      "manager": "npm",
-      "install": "npm install @ispa-tech/element-html"
-    },
-    "astro": {
-      "package": "@ispa-tech/element-astro",
-      "manager": "npm",
-      "install": "npm install @ispa-tech/element-astro"
-    },
-    "blade": {
-      "package": "ispa-tech/element-blade",
-      "manager": "composer",
-      "install": "composer require ispa-tech/element-blade"
-    }
+ "schema":1,
+ "adapters":{
+  "vue":{"package":"@ispa-tech/element-vue","manager":"npm","install":"npm install @ispa-tech/element-vue"},
+  "react":{"package":"@ispa-tech/element-react","manager":"npm","install":"npm install @ispa-tech/element-react"},
+  "svelte":{"package":"@ispa-tech/element-svelte","manager":"npm","install":"npm install @ispa-tech/element-svelte"},
+  "html":{"package":"@ispa-tech/element-html","manager":"npm","install":"npm install @ispa-tech/element-html"},
+  "astro":{"package":"@ispa-tech/element-astro","manager":"npm","install":"npm install @ispa-tech/element-astro"},
+  "blade":{"package":"ispa-tech/element-blade","manager":"composer","install":"composer require ispa-tech/element-blade"}
+ },
+ "components":[
+  {
+   "name":"auto-complete",
+   "summary":"Text field that suggests values while the person types; any text is allowed.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/auto-complete.json"},
+    "react":{"status":"missing","detail":"react/auto-complete.json"},
+    "svelte":{"status":"missing","detail":"svelte/auto-complete.json"},
+    "html":{"status":"missing","detail":"html/auto-complete.json"},
+    "astro":{"status":"missing","detail":"astro/auto-complete.json"},
+    "blade":{"status":"available","detail":"blade/auto-complete.json"}
+   }
   },
-  "components": [
-    {
-      "name": "button",
-      "summary": "Action button that also renders as a link, with colour variants, five sizes and a loading state.",
-      "adapters": {
-        "vue": {
-          "status": "available",
-          "detail": "vue/button.json"
-        },
-        "react": {
-          "status": "available",
-          "detail": "react/button.json"
-        },
-        "svelte": {
-          "status": "available",
-          "detail": "svelte/button.json"
-        },
-        "html": {
-          "status": "unverified",
-          "detail": "html/button.json"
-        },
-        "astro": {
-          "status": "available",
-          "detail": "astro/button.json"
-        },
-        "blade": {
-          "status": "available",
-          "detail": "blade/button.json"
-        }
-      }
-    },
-    {
-      "name": "input",
-      "summary": "Single-line text field with an optional clear button, character count, password toggle, search button, and text attached before or after it.",
-      "adapters": {
-        "vue": {
-          "status": "available",
-          "detail": "vue/input.json"
-        },
-        "react": {
-          "status": "available",
-          "detail": "react/input.json"
-        },
-        "svelte": {
-          "status": "available",
-          "detail": "svelte/input.json"
-        },
-        "html": {
-          "status": "unverified",
-          "detail": "html/input.json"
-        },
-        "astro": {
-          "status": "available",
-          "detail": "astro/input.json"
-        },
-        "blade": {
-          "status": "available",
-          "detail": "blade/input.json"
-        }
-      }
-    },
-    {
-      "name": "select",
-      "summary": "Field that chooses one or several options from a list, with search, tags, option groups and long lists.",
-      "adapters": {
-        "vue": {
-          "status": "available",
-          "detail": "vue/select.json"
-        },
-        "react": {
-          "status": "available",
-          "detail": "react/select.json"
-        },
-        "svelte": {
-          "status": "available",
-          "detail": "svelte/select.json"
-        },
-        "html": {
-          "status": "unverified",
-          "detail": "html/select.json"
-        },
-        "astro": {
-          "status": "available",
-          "detail": "astro/select.json"
-        },
-        "blade": {
-          "status": "available",
-          "detail": "blade/select.json"
-        }
-      }
-    },
-    {
-      "name": "table",
-      "summary": "A data table with a column API for sorting, row selection, expandable and tree rows, fixed columns, pagination.",
-      "adapters": {
-        "vue": {
-          "status": "available",
-          "detail": "vue/table.json"
-        },
-        "react": {
-          "status": "available",
-          "detail": "react/table.json"
-        },
-        "svelte": {
-          "status": "available",
-          "detail": "svelte/table.json"
-        },
-        "html": {
-          "status": "unverified",
-          "detail": "html/table.json"
-        },
-        "astro": {
-          "status": "available",
-          "detail": "astro/table.json"
-        },
-        "blade": {
-          "status": "available",
-          "detail": "blade/table.json"
-        }
-      }
-    },
-    {
-      "name": "form",
-      "summary": "A form that validates its i-form-item fields against rules, with horizontal, vertical and inline layouts and validation methods.",
-      "adapters": {
-        "vue": {
-          "status": "available",
-          "detail": "vue/form.json"
-        },
-        "react": {
-          "status": "missing",
-          "detail": "react/form.json"
-        },
-        "svelte": {
-          "status": "available",
-          "detail": "svelte/form.json"
-        },
-        "html": {
-          "status": "unverified",
-          "detail": "html/form.json"
-        },
-        "astro": {
-          "status": "available",
-          "detail": "astro/form.json"
-        },
-        "blade": {
-          "status": "available",
-          "detail": "blade/form.json"
-        }
-      }
-    },
-    {
-      "name": "form-item",
-      "summary": "One field of an i-form - the label, the control, its validation message and an extra line.",
-      "adapters": {
-        "vue": {
-          "status": "available",
-          "detail": "vue/form-item.json"
-        },
-        "react": {
-          "status": "available",
-          "detail": "react/form-item.json"
-        },
-        "svelte": {
-          "status": "available",
-          "detail": "svelte/form-item.json"
-        },
-        "html": {
-          "status": "unverified",
-          "detail": "html/form-item.json"
-        },
-        "astro": {
-          "status": "available",
-          "detail": "astro/form-item.json"
-        },
-        "blade": {
-          "status": "available",
-          "detail": "blade/form-item.json"
-        }
-      }
-    },
-    {
-      "name": "modal",
-      "summary": "Dialog over the page with a title, a body and OK and Cancel buttons, on a native modal dialog element.",
-      "adapters": {
-        "vue": {
-          "status": "available",
-          "detail": "vue/modal.json"
-        },
-        "react": {
-          "status": "available",
-          "detail": "react/modal.json"
-        },
-        "svelte": {
-          "status": "available",
-          "detail": "svelte/modal.json"
-        },
-        "html": {
-          "status": "unverified",
-          "detail": "html/modal.json"
-        },
-        "astro": {
-          "status": "available",
-          "detail": "astro/modal.json"
-        },
-        "blade": {
-          "status": "available",
-          "detail": "blade/modal.json"
-        }
-      }
-    },
-    {
-      "name": "pagination",
-      "summary": "Page numbers with previous and next buttons, an optional page size select and an optional total text.",
-      "adapters": {
-        "vue": {
-          "status": "available",
-          "detail": "vue/pagination.json"
-        },
-        "react": {
-          "status": "available",
-          "detail": "react/pagination.json"
-        },
-        "svelte": {
-          "status": "available",
-          "detail": "svelte/pagination.json"
-        },
-        "html": {
-          "status": "unverified",
-          "detail": "html/pagination.json"
-        },
-        "astro": {
-          "status": "available",
-          "detail": "astro/pagination.json"
-        },
-        "blade": {
-          "status": "available",
-          "detail": "blade/pagination.json"
-        }
-      }
-    },
-    {
-      "name": "tag",
-      "summary": "Small label for a category or a state, in a preset or a custom colour, with an optional close button.",
-      "adapters": {
-        "vue": {
-          "status": "available",
-          "detail": "vue/tag.json"
-        },
-        "react": {
-          "status": "available",
-          "detail": "react/tag.json"
-        },
-        "svelte": {
-          "status": "available",
-          "detail": "svelte/tag.json"
-        },
-        "html": {
-          "status": "unverified",
-          "detail": "html/tag.json"
-        },
-        "astro": {
-          "status": "available",
-          "detail": "astro/tag.json"
-        },
-        "blade": {
-          "status": "available",
-          "detail": "blade/tag.json"
-        }
-      }
-    }
-  ]
+  {
+   "name":"cascader",
+   "summary":"Field that chooses a path through a tree of options, one column per level, with search and several paths at once.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/cascader.json"},
+    "react":{"status":"missing","detail":"react/cascader.json"},
+    "svelte":{"status":"missing","detail":"svelte/cascader.json"},
+    "html":{"status":"missing","detail":"html/cascader.json"},
+    "astro":{"status":"missing","detail":"astro/cascader.json"},
+    "blade":{"status":"available","detail":"blade/cascader.json"}
+   }
+  },
+  {
+   "name":"checkbox",
+   "summary":"Box to tick, on its own for a yes or no, or inside a checkbox group for one of several values.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/checkbox.json"},
+    "react":{"status":"available","detail":"react/checkbox.json"},
+    "svelte":{"status":"available","detail":"svelte/checkbox.json"},
+    "html":{"status":"unverified","detail":"html/checkbox.json"},
+    "astro":{"status":"available","detail":"astro/checkbox.json"},
+    "blade":{"status":"available","detail":"blade/checkbox.json"}
+   }
+  },
+  {
+   "name":"checkbox-group",
+   "summary":"Set of checkboxes that holds the list of chosen values.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/checkbox-group.json"},
+    "react":{"status":"available","detail":"react/checkbox-group.json"},
+    "svelte":{"status":"available","detail":"svelte/checkbox-group.json"},
+    "html":{"status":"unverified","detail":"html/checkbox-group.json"},
+    "astro":{"status":"available","detail":"astro/checkbox-group.json"},
+    "blade":{"status":"available","detail":"blade/checkbox-group.json"}
+   }
+  },
+  {
+   "name":"chip-group",
+   "summary":"A set of pills to pick one value or several, such as a category filter, made of native radios or checkboxes so a plain form works without script.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/chip-group.json"},
+    "react":{"status":"available","detail":"react/chip-group.json"},
+    "svelte":{"status":"available","detail":"svelte/chip-group.json"},
+    "html":{"status":"unverified","detail":"html/chip-group.json"},
+    "astro":{"status":"available","detail":"astro/chip-group.json"},
+    "blade":{"status":"available","detail":"blade/chip-group.json"}
+   }
+  },
+  {
+   "name":"color-input",
+   "summary":"A colour field with a native colour swatch, a hex text box, optional preset swatches and an optional contrast check against a background.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/color-input.json"},
+    "react":{"status":"missing","detail":"react/color-input.json"},
+    "svelte":{"status":"missing","detail":"svelte/color-input.json"},
+    "html":{"status":"missing","detail":"html/color-input.json"},
+    "astro":{"status":"missing","detail":"astro/color-input.json"},
+    "blade":{"status":"available","detail":"blade/color-input.json"}
+   }
+  },
+  {
+   "name":"date-picker",
+   "summary":"Field that chooses a day, week, month, quarter or year from a calendar, with typing, presets and an optional time.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/date-picker.json"},
+    "react":{"status":"available","detail":"react/date-picker.json"},
+    "svelte":{"status":"available","detail":"svelte/date-picker.json"},
+    "html":{"status":"unverified","detail":"html/date-picker.json"},
+    "astro":{"status":"available","detail":"astro/date-picker.json"},
+    "blade":{"status":"available","detail":"blade/date-picker.json"}
+   }
+  },
+  {
+   "name":"editable-text",
+   "summary":"Text that turns into a field when the visitor presses its pencil, and is saved with Enter or the Save button.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/editable-text.json"},
+    "react":{"status":"available","detail":"react/editable-text.json"},
+    "svelte":{"status":"available","detail":"svelte/editable-text.json"},
+    "html":{"status":"unverified","detail":"html/editable-text.json"},
+    "astro":{"status":"available","detail":"astro/editable-text.json"},
+    "blade":{"status":"available","detail":"blade/editable-text.json"}
+   }
+  },
+  {
+   "name":"form",
+   "summary":"A form that validates its i-form-item fields against rules, with horizontal, vertical and inline layouts and validation methods.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/form.json"},
+    "react":{"status":"missing","detail":"react/form.json"},
+    "svelte":{"status":"available","detail":"svelte/form.json"},
+    "html":{"status":"unverified","detail":"html/form.json"},
+    "astro":{"status":"available","detail":"astro/form.json"},
+    "blade":{"status":"available","detail":"blade/form.json"}
+   }
+  },
+  {
+   "name":"form-item",
+   "summary":"One field of an i-form - the label, the control, its validation message and an extra line.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/form-item.json"},
+    "react":{"status":"available","detail":"react/form-item.json"},
+    "svelte":{"status":"available","detail":"svelte/form-item.json"},
+    "html":{"status":"unverified","detail":"html/form-item.json"},
+    "astro":{"status":"available","detail":"astro/form-item.json"},
+    "blade":{"status":"available","detail":"blade/form-item.json"}
+   }
+  },
+  {
+   "name":"input",
+   "summary":"Single-line text field with an optional clear button, character count, password toggle, search button, and text attached before or after it.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/input.json"},
+    "react":{"status":"available","detail":"react/input.json"},
+    "svelte":{"status":"available","detail":"svelte/input.json"},
+    "html":{"status":"unverified","detail":"html/input.json"},
+    "astro":{"status":"available","detail":"astro/input.json"},
+    "blade":{"status":"available","detail":"blade/input.json"}
+   }
+  },
+  {
+   "name":"input-number",
+   "summary":"Number field with limits, a step, fixed decimals, and a formatter for units or grouping.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/input-number.json"},
+    "react":{"status":"available","detail":"react/input-number.json"},
+    "svelte":{"status":"available","detail":"svelte/input-number.json"},
+    "html":{"status":"unverified","detail":"html/input-number.json"},
+    "astro":{"status":"available","detail":"astro/input-number.json"},
+    "blade":{"status":"available","detail":"blade/input-number.json"}
+   }
+  },
+  {
+   "name":"otp-input",
+   "summary":"One field for a verification code, drawn as separate boxes, that accepts typing, pasting and autofill.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/otp-input.json"},
+    "react":{"status":"missing","detail":"react/otp-input.json"},
+    "svelte":{"status":"missing","detail":"svelte/otp-input.json"},
+    "html":{"status":"missing","detail":"html/otp-input.json"},
+    "astro":{"status":"missing","detail":"astro/otp-input.json"},
+    "blade":{"status":"available","detail":"blade/otp-input.json"}
+   }
+  },
+  {
+   "name":"password-strength",
+   "summary":"A four-segment meter and a checklist that tell the visitor how strong the password they are typing is, without ever blocking the form.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/password-strength.json"},
+    "react":{"status":"missing","detail":"react/password-strength.json"},
+    "svelte":{"status":"missing","detail":"svelte/password-strength.json"},
+    "html":{"status":"missing","detail":"html/password-strength.json"},
+    "astro":{"status":"missing","detail":"astro/password-strength.json"},
+    "blade":{"status":"available","detail":"blade/password-strength.json"}
+   }
+  },
+  {
+   "name":"pricing-toggle",
+   "summary":"Plan picker with a monthly or yearly billing switch, prices that roll like an odometer, and the feature list of the chosen plan.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/pricing-toggle.json"},
+    "react":{"status":"missing","detail":"react/pricing-toggle.json"},
+    "svelte":{"status":"missing","detail":"svelte/pricing-toggle.json"},
+    "html":{"status":"missing","detail":"html/pricing-toggle.json"},
+    "astro":{"status":"missing","detail":"astro/pricing-toggle.json"},
+    "blade":{"status":"available","detail":"blade/pricing-toggle.json"}
+   }
+  },
+  {
+   "name":"radio",
+   "summary":"One choice of a radio group, drawn as a dot with a label.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/radio.json"},
+    "react":{"status":"available","detail":"react/radio.json"},
+    "svelte":{"status":"available","detail":"svelte/radio.json"},
+    "html":{"status":"unverified","detail":"html/radio.json"},
+    "astro":{"status":"available","detail":"astro/radio.json"},
+    "blade":{"status":"available","detail":"blade/radio.json"}
+   }
+  },
+  {
+   "name":"radio-button",
+   "summary":"One choice of a radio group, drawn as a segment of a joined row of buttons.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/radio-button.json"},
+    "react":{"status":"missing","detail":"react/radio-button.json"},
+    "svelte":{"status":"missing","detail":"svelte/radio-button.json"},
+    "html":{"status":"missing","detail":"html/radio-button.json"},
+    "astro":{"status":"missing","detail":"astro/radio-button.json"},
+    "blade":{"status":"available","detail":"blade/radio-button.json"}
+   }
+  },
+  {
+   "name":"radio-group",
+   "summary":"Set of radios or joined button segments that holds the one chosen value.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/radio-group.json"},
+    "react":{"status":"available","detail":"react/radio-group.json"},
+    "svelte":{"status":"available","detail":"svelte/radio-group.json"},
+    "html":{"status":"unverified","detail":"html/radio-group.json"},
+    "astro":{"status":"available","detail":"astro/radio-group.json"},
+    "blade":{"status":"available","detail":"blade/radio-group.json"}
+   }
+  },
+  {
+   "name":"range-picker",
+   "summary":"Pair of fields that choose a start day and an end day from one calendar, with typing, presets and an optional time.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/range-picker.json"},
+    "react":{"status":"available","detail":"react/range-picker.json"},
+    "svelte":{"status":"available","detail":"svelte/range-picker.json"},
+    "html":{"status":"unverified","detail":"html/range-picker.json"},
+    "astro":{"status":"available","detail":"astro/range-picker.json"},
+    "blade":{"status":"available","detail":"blade/range-picker.json"}
+   }
+  },
+  {
+   "name":"rate",
+   "summary":"Row of stars that shows a score, or lets a person give one, in whole or half steps.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/rate.json"},
+    "react":{"status":"available","detail":"react/rate.json"},
+    "svelte":{"status":"available","detail":"svelte/rate.json"},
+    "html":{"status":"unverified","detail":"html/rate.json"},
+    "astro":{"status":"available","detail":"astro/rate.json"},
+    "blade":{"status":"available","detail":"blade/rate.json"}
+   }
+  },
+  {
+   "name":"segmented",
+   "summary":"Switch between two to five options, with an indicator that slides to the chosen one.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/segmented.json"},
+    "react":{"status":"available","detail":"react/segmented.json"},
+    "svelte":{"status":"available","detail":"svelte/segmented.json"},
+    "html":{"status":"unverified","detail":"html/segmented.json"},
+    "astro":{"status":"available","detail":"astro/segmented.json"},
+    "blade":{"status":"available","detail":"blade/segmented.json"}
+   }
+  },
+  {
+   "name":"select",
+   "summary":"Field that chooses one or several options from a list, with search, tags, option groups and long lists.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/select.json"},
+    "react":{"status":"available","detail":"react/select.json"},
+    "svelte":{"status":"available","detail":"svelte/select.json"},
+    "html":{"status":"unverified","detail":"html/select.json"},
+    "astro":{"status":"available","detail":"astro/select.json"},
+    "blade":{"status":"available","detail":"blade/select.json"}
+   }
+  },
+  {
+   "name":"select-opt-group",
+   "summary":"Heading over a group of select options written as elements.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/select-opt-group.json"},
+    "react":{"status":"missing","detail":"react/select-opt-group.json"},
+    "svelte":{"status":"missing","detail":"svelte/select-opt-group.json"},
+    "html":{"status":"missing","detail":"html/select-opt-group.json"},
+    "astro":{"status":"missing","detail":"astro/select-opt-group.json"},
+    "blade":{"status":"available","detail":"blade/select-opt-group.json"}
+   }
+  },
+  {
+   "name":"select-option",
+   "summary":"One option of a select, written as an element instead of an entry of the options list.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/select-option.json"},
+    "react":{"status":"missing","detail":"react/select-option.json"},
+    "svelte":{"status":"missing","detail":"svelte/select-option.json"},
+    "html":{"status":"missing","detail":"html/select-option.json"},
+    "astro":{"status":"missing","detail":"astro/select-option.json"},
+    "blade":{"status":"available","detail":"blade/select-option.json"}
+   }
+  },
+  {
+   "name":"slider",
+   "summary":"Handle on a rail that chooses a number between a minimum and a maximum, by pointer or keyboard.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/slider.json"},
+    "react":{"status":"available","detail":"react/slider.json"},
+    "svelte":{"status":"available","detail":"svelte/slider.json"},
+    "html":{"status":"unverified","detail":"html/slider.json"},
+    "astro":{"status":"available","detail":"astro/slider.json"},
+    "blade":{"status":"available","detail":"blade/slider.json"}
+   }
+  },
+  {
+   "name":"sortable-list",
+   "summary":"A list whose items the visitor reorders with a handle, from the keyboard or with a pointer, with each step announced to screen readers.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/sortable-list.json"},
+    "react":{"status":"missing","detail":"react/sortable-list.json"},
+    "svelte":{"status":"missing","detail":"svelte/sortable-list.json"},
+    "html":{"status":"missing","detail":"html/sortable-list.json"},
+    "astro":{"status":"missing","detail":"astro/sortable-list.json"},
+    "blade":{"status":"available","detail":"blade/sortable-list.json"}
+   }
+  },
+  {
+   "name":"switch",
+   "summary":"On/off control with a sliding knob, optional state text, and an optional title and description beside it.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/switch.json"},
+    "react":{"status":"available","detail":"react/switch.json"},
+    "svelte":{"status":"available","detail":"svelte/switch.json"},
+    "html":{"status":"unverified","detail":"html/switch.json"},
+    "astro":{"status":"available","detail":"astro/switch.json"},
+    "blade":{"status":"available","detail":"blade/switch.json"}
+   }
+  },
+  {
+   "name":"textarea",
+   "summary":"Multi-line text field that can grow with its text and show a character count.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/textarea.json"},
+    "react":{"status":"available","detail":"react/textarea.json"},
+    "svelte":{"status":"available","detail":"svelte/textarea.json"},
+    "html":{"status":"unverified","detail":"html/textarea.json"},
+    "astro":{"status":"available","detail":"astro/textarea.json"},
+    "blade":{"status":"available","detail":"blade/textarea.json"}
+   }
+  },
+  {
+   "name":"theme-switch",
+   "summary":"Choose light, dark or the system theme, remembered in the browser; or one button that flips between light and dark.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/theme-switch.json"},
+    "react":{"status":"missing","detail":"react/theme-switch.json"},
+    "svelte":{"status":"missing","detail":"svelte/theme-switch.json"},
+    "html":{"status":"missing","detail":"html/theme-switch.json"},
+    "astro":{"status":"missing","detail":"astro/theme-switch.json"},
+    "blade":{"status":"available","detail":"blade/theme-switch.json"}
+   }
+  },
+  {
+   "name":"time-picker",
+   "summary":"Field that chooses a time of day with hour, minute and second columns, a 12 or 24 hour clock and steps.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/time-picker.json"},
+    "react":{"status":"available","detail":"react/time-picker.json"},
+    "svelte":{"status":"available","detail":"svelte/time-picker.json"},
+    "html":{"status":"unverified","detail":"html/time-picker.json"},
+    "astro":{"status":"available","detail":"astro/time-picker.json"},
+    "blade":{"status":"available","detail":"blade/time-picker.json"}
+   }
+  },
+  {
+   "name":"time-range-picker",
+   "summary":"Pair of fields that choose a start time and an end time of day, with the columns of the time picker.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/time-range-picker.json"},
+    "react":{"status":"available","detail":"react/time-range-picker.json"},
+    "svelte":{"status":"available","detail":"svelte/time-range-picker.json"},
+    "html":{"status":"unverified","detail":"html/time-range-picker.json"},
+    "astro":{"status":"available","detail":"astro/time-range-picker.json"},
+    "blade":{"status":"available","detail":"blade/time-range-picker.json"}
+   }
+  },
+  {
+   "name":"upload",
+   "summary":"Chooses files with a button or a drop zone, sends them to a server with progress, and lists them with their state.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/upload.json"},
+    "react":{"status":"missing","detail":"react/upload.json"},
+    "svelte":{"status":"missing","detail":"svelte/upload.json"},
+    "html":{"status":"missing","detail":"html/upload.json"},
+    "astro":{"status":"missing","detail":"astro/upload.json"},
+    "blade":{"status":"available","detail":"blade/upload.json"}
+   }
+  },
+  {
+   "name":"announcement-pill",
+   "summary":"A small rounded link with a short \"New\" chip and one line of text, for a release note or an announcement above a page headline.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/announcement-pill.json"},
+    "react":{"status":"missing","detail":"react/announcement-pill.json"},
+    "svelte":{"status":"missing","detail":"svelte/announcement-pill.json"},
+    "html":{"status":"missing","detail":"html/announcement-pill.json"},
+    "astro":{"status":"missing","detail":"astro/announcement-pill.json"},
+    "blade":{"status":"available","detail":"blade/announcement-pill.json"}
+   }
+  },
+  {
+   "name":"back-to-top",
+   "summary":"A round button that appears after the visitor has scrolled down and takes them back to the top of the page, with an optional ring showing how far they have read.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/back-to-top.json"},
+    "react":{"status":"missing","detail":"react/back-to-top.json"},
+    "svelte":{"status":"missing","detail":"svelte/back-to-top.json"},
+    "html":{"status":"missing","detail":"html/back-to-top.json"},
+    "astro":{"status":"missing","detail":"astro/back-to-top.json"},
+    "blade":{"status":"available","detail":"blade/back-to-top.json"}
+   }
+  },
+  {
+   "name":"breadcrumb",
+   "summary":"Trail of links from the home page to the current page, with the optional BreadcrumbList structured data for search engines.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/breadcrumb.json"},
+    "react":{"status":"available","detail":"react/breadcrumb.json"},
+    "svelte":{"status":"available","detail":"svelte/breadcrumb.json"},
+    "html":{"status":"unverified","detail":"html/breadcrumb.json"},
+    "astro":{"status":"available","detail":"astro/breadcrumb.json"},
+    "blade":{"status":"available","detail":"blade/breadcrumb.json"}
+   }
+  },
+  {
+   "name":"command-palette",
+   "summary":"A search box in a dialog that finds a page or an action as you type and runs it with the keyboard.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/command-palette.json"},
+    "react":{"status":"missing","detail":"react/command-palette.json"},
+    "svelte":{"status":"missing","detail":"svelte/command-palette.json"},
+    "html":{"status":"missing","detail":"html/command-palette.json"},
+    "astro":{"status":"missing","detail":"astro/command-palette.json"},
+    "blade":{"status":"available","detail":"blade/command-palette.json"}
+   }
+  },
+  {
+   "name":"dropdown",
+   "summary":"Menu or other panel that opens beside an element on hover, click or right click.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/dropdown.json"},
+    "react":{"status":"missing","detail":"react/dropdown.json"},
+    "svelte":{"status":"missing","detail":"svelte/dropdown.json"},
+    "html":{"status":"missing","detail":"html/dropdown.json"},
+    "astro":{"status":"missing","detail":"astro/dropdown.json"},
+    "blade":{"status":"available","detail":"blade/dropdown.json"}
+   }
+  },
+  {
+   "name":"language-switch",
+   "summary":"The languages of a site as links, each in its own name, in a row or behind one button.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/language-switch.json"},
+    "react":{"status":"missing","detail":"react/language-switch.json"},
+    "svelte":{"status":"missing","detail":"svelte/language-switch.json"},
+    "html":{"status":"missing","detail":"html/language-switch.json"},
+    "astro":{"status":"missing","detail":"astro/language-switch.json"},
+    "blade":{"status":"available","detail":"blade/language-switch.json"}
+   }
+  },
+  {
+   "name":"menu",
+   "summary":"List of actions or choices, with the keyboard behavior of a menu. Inside a dropdown it gets the dropdown look.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/menu.json"},
+    "react":{"status":"missing","detail":"react/menu.json"},
+    "svelte":{"status":"missing","detail":"svelte/menu.json"},
+    "html":{"status":"missing","detail":"html/menu.json"},
+    "astro":{"status":"missing","detail":"astro/menu.json"},
+    "blade":{"status":"available","detail":"blade/menu.json"}
+   }
+  },
+  {
+   "name":"menu-divider",
+   "summary":"Thin line between groups of menu items.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/menu-divider.json"},
+    "react":{"status":"missing","detail":"react/menu-divider.json"},
+    "svelte":{"status":"missing","detail":"svelte/menu-divider.json"},
+    "html":{"status":"missing","detail":"html/menu-divider.json"},
+    "astro":{"status":"missing","detail":"astro/menu-divider.json"},
+    "blade":{"status":"available","detail":"blade/menu-divider.json"}
+   }
+  },
+  {
+   "name":"menu-item",
+   "summary":"One entry of a menu.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/menu-item.json"},
+    "react":{"status":"missing","detail":"react/menu-item.json"},
+    "svelte":{"status":"missing","detail":"svelte/menu-item.json"},
+    "html":{"status":"missing","detail":"html/menu-item.json"},
+    "astro":{"status":"missing","detail":"astro/menu-item.json"},
+    "blade":{"status":"available","detail":"blade/menu-item.json"}
+   }
+  },
+  {
+   "name":"pagination",
+   "summary":"Page numbers with previous and next buttons, an optional page size select and an optional total text.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/pagination.json"},
+    "react":{"status":"available","detail":"react/pagination.json"},
+    "svelte":{"status":"available","detail":"svelte/pagination.json"},
+    "html":{"status":"unverified","detail":"html/pagination.json"},
+    "astro":{"status":"available","detail":"astro/pagination.json"},
+    "blade":{"status":"available","detail":"blade/pagination.json"}
+   }
+  },
+  {
+   "name":"steps",
+   "summary":"Row of numbered steps that shows how far a person is in a process, with the finished, current and coming steps told apart.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/steps.json"},
+    "react":{"status":"available","detail":"react/steps.json"},
+    "svelte":{"status":"available","detail":"svelte/steps.json"},
+    "html":{"status":"unverified","detail":"html/steps.json"},
+    "astro":{"status":"available","detail":"astro/steps.json"},
+    "blade":{"status":"available","detail":"blade/steps.json"}
+   }
+  },
+  {
+   "name":"tab-panel",
+   "summary":"One tab of a tabs element, with its label and its content.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/tab-panel.json"},
+    "react":{"status":"missing","detail":"react/tab-panel.json"},
+    "svelte":{"status":"missing","detail":"svelte/tab-panel.json"},
+    "html":{"status":"missing","detail":"html/tab-panel.json"},
+    "astro":{"status":"missing","detail":"astro/tab-panel.json"},
+    "blade":{"status":"available","detail":"blade/tab-panel.json"}
+   }
+  },
+  {
+   "name":"tabs",
+   "summary":"Switch between panels of content that share one place on the page, with a bar of tabs on top.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/tabs.json"},
+    "react":{"status":"available","detail":"react/tabs.json"},
+    "svelte":{"status":"available","detail":"svelte/tabs.json"},
+    "html":{"status":"unverified","detail":"html/tabs.json"},
+    "astro":{"status":"available","detail":"astro/tabs.json"},
+    "blade":{"status":"available","detail":"blade/tabs.json"}
+   }
+  },
+  {
+   "name":"toc",
+   "summary":"A table of contents for a long page, real links to its headings with the one being read marked as you scroll.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/toc.json"},
+    "react":{"status":"missing","detail":"react/toc.json"},
+    "svelte":{"status":"missing","detail":"svelte/toc.json"},
+    "html":{"status":"missing","detail":"html/toc.json"},
+    "astro":{"status":"missing","detail":"astro/toc.json"},
+    "blade":{"status":"available","detail":"blade/toc.json"}
+   }
+  },
+  {
+   "name":"action-bar",
+   "summary":"A bar pinned to the bottom of the window that offers the next step for unsaved changes or for the rows that are selected.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/action-bar.json"},
+    "react":{"status":"available","detail":"react/action-bar.json"},
+    "svelte":{"status":"available","detail":"svelte/action-bar.json"},
+    "html":{"status":"unverified","detail":"html/action-bar.json"},
+    "astro":{"status":"available","detail":"astro/action-bar.json"},
+    "blade":{"status":"available","detail":"blade/action-bar.json"}
+   }
+  },
+  {
+   "name":"backdrop",
+   "summary":"A decorative pattern behind a section, either a line grid, a dot grid or soft aurora colour, with an optional fade.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/backdrop.json"},
+    "react":{"status":"missing","detail":"react/backdrop.json"},
+    "svelte":{"status":"missing","detail":"svelte/backdrop.json"},
+    "html":{"status":"missing","detail":"html/backdrop.json"},
+    "astro":{"status":"missing","detail":"astro/backdrop.json"},
+    "blade":{"status":"available","detail":"blade/backdrop.json"}
+   }
+  },
+  {
+   "name":"box",
+   "summary":"Surface card that groups related content with a border, a soft shadow and even vertical spacing.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/box.json"},
+    "react":{"status":"missing","detail":"react/box.json"},
+    "svelte":{"status":"missing","detail":"svelte/box.json"},
+    "html":{"status":"missing","detail":"html/box.json"},
+    "astro":{"status":"missing","detail":"astro/box.json"},
+    "blade":{"status":"available","detail":"blade/box.json"}
+   }
+  },
+  {
+   "name":"card",
+   "summary":"Bordered box that groups related content under an optional title bar.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/card.json"},
+    "react":{"status":"available","detail":"react/card.json"},
+    "svelte":{"status":"available","detail":"svelte/card.json"},
+    "html":{"status":"unverified","detail":"html/card.json"},
+    "astro":{"status":"available","detail":"astro/card.json"},
+    "blade":{"status":"available","detail":"blade/card.json"}
+   }
+  },
+  {
+   "name":"collapse",
+   "summary":"Stack of panels whose headers open and close their content.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/collapse.json"},
+    "react":{"status":"available","detail":"react/collapse.json"},
+    "svelte":{"status":"available","detail":"svelte/collapse.json"},
+    "html":{"status":"unverified","detail":"html/collapse.json"},
+    "astro":{"status":"available","detail":"astro/collapse.json"},
+    "blade":{"status":"available","detail":"blade/collapse.json"}
+   }
+  },
+  {
+   "name":"collapse-panel",
+   "summary":"One section of a collapse, with a header and content.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/collapse-panel.json"},
+    "react":{"status":"missing","detail":"react/collapse-panel.json"},
+    "svelte":{"status":"missing","detail":"svelte/collapse-panel.json"},
+    "html":{"status":"missing","detail":"html/collapse-panel.json"},
+    "astro":{"status":"missing","detail":"astro/collapse-panel.json"},
+    "blade":{"status":"available","detail":"blade/collapse-panel.json"}
+   }
+  },
+  {
+   "name":"divider",
+   "summary":"Line between sections, optionally with a short text in it, or a vertical line between inline items.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/divider.json"},
+    "react":{"status":"available","detail":"react/divider.json"},
+    "svelte":{"status":"available","detail":"svelte/divider.json"},
+    "html":{"status":"unverified","detail":"html/divider.json"},
+    "astro":{"status":"available","detail":"astro/divider.json"},
+    "blade":{"status":"available","detail":"blade/divider.json"}
+   }
+  },
+  {
+   "name":"sticky-header",
+   "summary":"The site's header, stuck to the top of the window, that slides away while the visitor scrolls down and comes back as soon as they scroll up.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/sticky-header.json"},
+    "react":{"status":"missing","detail":"react/sticky-header.json"},
+    "svelte":{"status":"missing","detail":"svelte/sticky-header.json"},
+    "html":{"status":"missing","detail":"html/sticky-header.json"},
+    "astro":{"status":"missing","detail":"astro/sticky-header.json"},
+    "blade":{"status":"available","detail":"blade/sticky-header.json"}
+   }
+  },
+  {
+   "name":"avatar",
+   "summary":"Round or square picture of a person or an account, with a text or icon in its place when there is no picture.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/avatar.json"},
+    "react":{"status":"available","detail":"react/avatar.json"},
+    "svelte":{"status":"available","detail":"svelte/avatar.json"},
+    "html":{"status":"unverified","detail":"html/avatar.json"},
+    "astro":{"status":"available","detail":"astro/avatar.json"},
+    "blade":{"status":"available","detail":"blade/avatar.json"}
+   }
+  },
+  {
+   "name":"avatar-group",
+   "summary":"A row of overlapping avatars for the people on a task, a team or a thread, with one \"+N\" chip for the rest.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/avatar-group.json"},
+    "react":{"status":"available","detail":"react/avatar-group.json"},
+    "svelte":{"status":"available","detail":"svelte/avatar-group.json"},
+    "html":{"status":"unverified","detail":"html/avatar-group.json"},
+    "astro":{"status":"available","detail":"astro/avatar-group.json"},
+    "blade":{"status":"available","detail":"blade/avatar-group.json"}
+   }
+  },
+  {
+   "name":"badge",
+   "summary":"Small pill label in a status colour, with an optional leading dot and an optional remove button.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/badge.json"},
+    "react":{"status":"available","detail":"react/badge.json"},
+    "svelte":{"status":"available","detail":"svelte/badge.json"},
+    "html":{"status":"unverified","detail":"html/badge.json"},
+    "astro":{"status":"available","detail":"astro/badge.json"},
+    "blade":{"status":"available","detail":"blade/badge.json"}
+   }
+  },
+  {
+   "name":"badge-count",
+   "summary":"Count or dot on the corner of an element, or a status dot with a text.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/badge-count.json"},
+    "react":{"status":"available","detail":"react/badge-count.json"},
+    "svelte":{"status":"available","detail":"svelte/badge-count.json"},
+    "html":{"status":"unverified","detail":"html/badge-count.json"},
+    "astro":{"status":"available","detail":"astro/badge-count.json"},
+    "blade":{"status":"available","detail":"blade/badge-count.json"}
+   }
+  },
+  {
+   "name":"calendar",
+   "summary":"A month view of events. The grid always has six rows, so moving to another month never changes its height. Previous, next and today are links in Blade, so the month works with no script.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/calendar.json"},
+    "react":{"status":"missing","detail":"react/calendar.json"},
+    "svelte":{"status":"missing","detail":"svelte/calendar.json"},
+    "html":{"status":"missing","detail":"html/calendar.json"},
+    "astro":{"status":"missing","detail":"astro/calendar.json"},
+    "blade":{"status":"available","detail":"blade/calendar.json"}
+   }
+  },
+  {
+   "name":"chart",
+   "summary":"Themed ApexCharts chart for dashboards (trend, bars, donut and spark) that takes its colours from the chart tokens.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/chart.json"},
+    "react":{"status":"missing","detail":"react/chart.json"},
+    "svelte":{"status":"missing","detail":"svelte/chart.json"},
+    "html":{"status":"missing","detail":"html/chart.json"},
+    "astro":{"status":"missing","detail":"astro/chart.json"},
+    "blade":{"status":"missing","detail":"blade/chart.json"}
+   }
+  },
+  {
+   "name":"code-block",
+   "summary":"A block of code with a copy button, or several blocks as tabs (npm, pnpm, yarn) that keep the height of the tallest, so nothing below moves when the tab changes.",
+   "adapters":{
+    "vue":{"status":"unverified","detail":"vue/code-block.json"},
+    "react":{"status":"missing","detail":"react/code-block.json"},
+    "svelte":{"status":"missing","detail":"svelte/code-block.json"},
+    "html":{"status":"missing","detail":"html/code-block.json"},
+    "astro":{"status":"missing","detail":"astro/code-block.json"},
+    "blade":{"status":"unverified","detail":"blade/code-block.json"}
+   }
+  },
+  {
+   "name":"compare-slider",
+   "summary":"Two pictures of the same size laid over each other, with a handle the visitor drags or moves with the arrow keys to see the before and the after.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/compare-slider.json"},
+    "react":{"status":"missing","detail":"react/compare-slider.json"},
+    "svelte":{"status":"missing","detail":"svelte/compare-slider.json"},
+    "html":{"status":"missing","detail":"html/compare-slider.json"},
+    "astro":{"status":"missing","detail":"astro/compare-slider.json"},
+    "blade":{"status":"available","detail":"blade/compare-slider.json"}
+   }
+  },
+  {
+   "name":"count",
+   "summary":"Formatted number that animates to a new value, by counting up or by rolling its digits like an odometer.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/count.json"},
+    "react":{"status":"available","detail":"react/count.json"},
+    "svelte":{"status":"available","detail":"svelte/count.json"},
+    "html":{"status":"unverified","detail":"html/count.json"},
+    "astro":{"status":"available","detail":"astro/count.json"},
+    "blade":{"status":"available","detail":"blade/count.json"}
+   }
+  },
+  {
+   "name":"countdown",
+   "summary":"The time left until a date, in days, hours, minutes and seconds, ticking every second, with the date written below for visitors without JavaScript.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/countdown.json"},
+    "react":{"status":"available","detail":"react/countdown.json"},
+    "svelte":{"status":"available","detail":"svelte/countdown.json"},
+    "html":{"status":"unverified","detail":"html/countdown.json"},
+    "astro":{"status":"available","detail":"astro/countdown.json"},
+    "blade":{"status":"available","detail":"blade/countdown.json"}
+   }
+  },
+  {
+   "name":"descriptions",
+   "summary":"Read-only list of labels and values, laid out in a grid of columns.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/descriptions.json"},
+    "react":{"status":"available","detail":"react/descriptions.json"},
+    "svelte":{"status":"available","detail":"svelte/descriptions.json"},
+    "html":{"status":"unverified","detail":"html/descriptions.json"},
+    "astro":{"status":"available","detail":"astro/descriptions.json"},
+    "blade":{"status":"available","detail":"blade/descriptions.json"}
+   }
+  },
+  {
+   "name":"descriptions-item",
+   "summary":"One label and value pair of a descriptions list.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/descriptions-item.json"},
+    "react":{"status":"missing","detail":"react/descriptions-item.json"},
+    "svelte":{"status":"missing","detail":"svelte/descriptions-item.json"},
+    "html":{"status":"missing","detail":"html/descriptions-item.json"},
+    "astro":{"status":"missing","detail":"astro/descriptions-item.json"},
+    "blade":{"status":"available","detail":"blade/descriptions-item.json"}
+   }
+  },
+  {
+   "name":"embed",
+   "summary":"A video, a map or any page in a frame that keeps its box, with a poster and one button first for a video or a map, so nothing of a third party loads before the visitor asks (unless the page sets a remote poster or youtubePoster).",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/embed.json"},
+    "react":{"status":"missing","detail":"react/embed.json"},
+    "svelte":{"status":"missing","detail":"svelte/embed.json"},
+    "html":{"status":"missing","detail":"html/embed.json"},
+    "astro":{"status":"missing","detail":"astro/embed.json"},
+    "blade":{"status":"available","detail":"blade/embed.json"}
+   }
+  },
+  {
+   "name":"empty",
+   "summary":"Placeholder for a list or panel with nothing in it, with an icon, a title, a short explanation and one action.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/empty.json"},
+    "react":{"status":"available","detail":"react/empty.json"},
+    "svelte":{"status":"available","detail":"svelte/empty.json"},
+    "html":{"status":"unverified","detail":"html/empty.json"},
+    "astro":{"status":"available","detail":"astro/empty.json"},
+    "blade":{"status":"available","detail":"blade/empty.json"}
+   }
+  },
+  {
+   "name":"image",
+   "summary":"A picture that reserves its space before it loads, so the page never jumps, with a placeholder, an error fallback and the right loading priority.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/image.json"},
+    "react":{"status":"missing","detail":"react/image.json"},
+    "svelte":{"status":"missing","detail":"svelte/image.json"},
+    "html":{"status":"missing","detail":"html/image.json"},
+    "astro":{"status":"missing","detail":"astro/image.json"},
+    "blade":{"status":"available","detail":"blade/image.json"}
+   }
+  },
+  {
+   "name":"lightbox",
+   "summary":"A grid of image thumbnails that open the full image in a dialog with previous and next, a counter, a caption, swipe and zoom.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/lightbox.json"},
+    "react":{"status":"available","detail":"react/lightbox.json"},
+    "svelte":{"status":"available","detail":"svelte/lightbox.json"},
+    "html":{"status":"unverified","detail":"html/lightbox.json"},
+    "astro":{"status":"available","detail":"astro/lightbox.json"},
+    "blade":{"status":"available","detail":"blade/lightbox.json"}
+   }
+  },
+  {
+   "name":"list",
+   "summary":"Vertical list of records, each drawn by a slot, with lines between them.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/list.json"},
+    "react":{"status":"missing","detail":"react/list.json"},
+    "svelte":{"status":"missing","detail":"svelte/list.json"},
+    "html":{"status":"missing","detail":"html/list.json"},
+    "astro":{"status":"missing","detail":"astro/list.json"},
+    "blade":{"status":"available","detail":"blade/list.json"}
+   }
+  },
+  {
+   "name":"list-item",
+   "summary":"One record of a list, with its content, and an optional block of actions or extra content at the end.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/list-item.json"},
+    "react":{"status":"missing","detail":"react/list-item.json"},
+    "svelte":{"status":"missing","detail":"svelte/list-item.json"},
+    "html":{"status":"missing","detail":"html/list-item.json"},
+    "astro":{"status":"missing","detail":"astro/list-item.json"},
+    "blade":{"status":"available","detail":"blade/list-item.json"}
+   }
+  },
+  {
+   "name":"list-item-meta",
+   "summary":"Title and description of a list item, with an optional avatar before them.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/list-item-meta.json"},
+    "react":{"status":"missing","detail":"react/list-item-meta.json"},
+    "svelte":{"status":"missing","detail":"svelte/list-item-meta.json"},
+    "html":{"status":"missing","detail":"html/list-item-meta.json"},
+    "astro":{"status":"missing","detail":"astro/list-item-meta.json"},
+    "blade":{"status":"available","detail":"blade/list-item-meta.json"}
+   }
+  },
+  {
+   "name":"popover",
+   "summary":"Panel with a title and content that opens beside an element on hover, click or focus.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/popover.json"},
+    "react":{"status":"available","detail":"react/popover.json"},
+    "svelte":{"status":"available","detail":"svelte/popover.json"},
+    "html":{"status":"unverified","detail":"html/popover.json"},
+    "astro":{"status":"available","detail":"astro/popover.json"},
+    "blade":{"status":"available","detail":"blade/popover.json"}
+   }
+  },
+  {
+   "name":"qr-code",
+   "summary":"A QR code for a link or a short text, drawn as one SVG path that stays sharp at any size, with an optional centre icon and a download button.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/qr-code.json"},
+    "react":{"status":"available","detail":"react/qr-code.json"},
+    "svelte":{"status":"available","detail":"svelte/qr-code.json"},
+    "html":{"status":"unverified","detail":"html/qr-code.json"},
+    "astro":{"status":"available","detail":"astro/qr-code.json"},
+    "blade":{"status":"available","detail":"blade/qr-code.json"}
+   }
+  },
+  {
+   "name":"read-more",
+   "summary":"A block of text cut to a number of lines, with a button that shows the rest and takes it back.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/read-more.json"},
+    "react":{"status":"available","detail":"react/read-more.json"},
+    "svelte":{"status":"available","detail":"svelte/read-more.json"},
+    "html":{"status":"unverified","detail":"html/read-more.json"},
+    "astro":{"status":"available","detail":"astro/read-more.json"},
+    "blade":{"status":"available","detail":"blade/read-more.json"}
+   }
+  },
+  {
+   "name":"stat-strip",
+   "summary":"One bordered band of stat tiles separated by hairlines, for overview pages.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/stat-strip.json"},
+    "react":{"status":"available","detail":"react/stat-strip.json"},
+    "svelte":{"status":"available","detail":"svelte/stat-strip.json"},
+    "html":{"status":"missing","detail":"html/stat-strip.json"},
+    "astro":{"status":"available","detail":"astro/stat-strip.json"},
+    "blade":{"status":"available","detail":"blade/stat-strip.json"}
+   }
+  },
+  {
+   "name":"stat-tile",
+   "summary":"Dashboard figure with a sentence-case label, a value with a muted unit, and an optional trend pill, meter, badge and small chart.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/stat-tile.json"},
+    "react":{"status":"available","detail":"react/stat-tile.json"},
+    "svelte":{"status":"available","detail":"svelte/stat-tile.json"},
+    "html":{"status":"unverified","detail":"html/stat-tile.json"},
+    "astro":{"status":"available","detail":"astro/stat-tile.json"},
+    "blade":{"status":"available","detail":"blade/stat-tile.json"}
+   }
+  },
+  {
+   "name":"statistic",
+   "summary":"A number with a title, formatted for the locale, with an optional prefix and suffix.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/statistic.json"},
+    "react":{"status":"available","detail":"react/statistic.json"},
+    "svelte":{"status":"available","detail":"svelte/statistic.json"},
+    "html":{"status":"unverified","detail":"html/statistic.json"},
+    "astro":{"status":"available","detail":"astro/statistic.json"},
+    "blade":{"status":"available","detail":"blade/statistic.json"}
+   }
+  },
+  {
+   "name":"table",
+   "summary":"A data table with a column API for sorting, row selection, expandable and tree rows, fixed columns, pagination.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/table.json"},
+    "react":{"status":"available","detail":"react/table.json"},
+    "svelte":{"status":"available","detail":"svelte/table.json"},
+    "html":{"status":"unverified","detail":"html/table.json"},
+    "astro":{"status":"available","detail":"astro/table.json"},
+    "blade":{"status":"available","detail":"blade/table.json"}
+   }
+  },
+  {
+   "name":"tag",
+   "summary":"Small label for a category or a state, in a preset or a custom colour, with an optional close button.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/tag.json"},
+    "react":{"status":"available","detail":"react/tag.json"},
+    "svelte":{"status":"available","detail":"svelte/tag.json"},
+    "html":{"status":"unverified","detail":"html/tag.json"},
+    "astro":{"status":"available","detail":"astro/tag.json"},
+    "blade":{"status":"available","detail":"blade/tag.json"}
+   }
+  },
+  {
+   "name":"ticker",
+   "summary":"One line of short news items that scrolls slowly and always has a pause button, or a strip that scrolls by hand when the visitor asks for less motion.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/ticker.json"},
+    "react":{"status":"missing","detail":"react/ticker.json"},
+    "svelte":{"status":"missing","detail":"svelte/ticker.json"},
+    "html":{"status":"missing","detail":"html/ticker.json"},
+    "astro":{"status":"missing","detail":"astro/ticker.json"},
+    "blade":{"status":"available","detail":"blade/ticker.json"}
+   }
+  },
+  {
+   "name":"timeline",
+   "summary":"Vertical list of events in order, each with a coloured dot on a line.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/timeline.json"},
+    "react":{"status":"available","detail":"react/timeline.json"},
+    "svelte":{"status":"available","detail":"svelte/timeline.json"},
+    "html":{"status":"unverified","detail":"html/timeline.json"},
+    "astro":{"status":"available","detail":"astro/timeline.json"},
+    "blade":{"status":"available","detail":"blade/timeline.json"}
+   }
+  },
+  {
+   "name":"timeline-item",
+   "summary":"One event of a timeline, with its dot in a state or palette colour and its content beside the dot.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/timeline-item.json"},
+    "react":{"status":"available","detail":"react/timeline-item.json"},
+    "svelte":{"status":"available","detail":"svelte/timeline-item.json"},
+    "html":{"status":"unverified","detail":"html/timeline-item.json"},
+    "astro":{"status":"available","detail":"astro/timeline-item.json"},
+    "blade":{"status":"available","detail":"blade/timeline-item.json"}
+   }
+  },
+  {
+   "name":"tooltip",
+   "summary":"Short hint that appears beside an element on hover and on keyboard focus.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/tooltip.json"},
+    "react":{"status":"available","detail":"react/tooltip.json"},
+    "svelte":{"status":"available","detail":"svelte/tooltip.json"},
+    "html":{"status":"unverified","detail":"html/tooltip.json"},
+    "astro":{"status":"available","detail":"astro/tooltip.json"},
+    "blade":{"status":"available","detail":"blade/tooltip.json"}
+   }
+  },
+  {
+   "name":"tree",
+   "summary":"Expandable list of nested nodes, with selection, optional checkboxes, connecting lines and children that load when a node opens.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/tree.json"},
+    "react":{"status":"available","detail":"react/tree.json"},
+    "svelte":{"status":"available","detail":"svelte/tree.json"},
+    "html":{"status":"unverified","detail":"html/tree.json"},
+    "astro":{"status":"available","detail":"astro/tree.json"},
+    "blade":{"status":"available","detail":"blade/tree.json"}
+   }
+  },
+  {
+   "name":"alert",
+   "summary":"Inline message in a status colour, with an icon, an optional title and an optional dismiss button.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/alert.json"},
+    "react":{"status":"available","detail":"react/alert.json"},
+    "svelte":{"status":"available","detail":"svelte/alert.json"},
+    "html":{"status":"unverified","detail":"html/alert.json"},
+    "astro":{"status":"available","detail":"astro/alert.json"},
+    "blade":{"status":"available","detail":"blade/alert.json"}
+   }
+  },
+  {
+   "name":"attention-strip",
+   "summary":"Panel that lists what needs the operator, one row per item with a count, a label and a link to where it is handled.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/attention-strip.json"},
+    "react":{"status":"available","detail":"react/attention-strip.json"},
+    "svelte":{"status":"available","detail":"svelte/attention-strip.json"},
+    "html":{"status":"unverified","detail":"html/attention-strip.json"},
+    "astro":{"status":"available","detail":"astro/attention-strip.json"},
+    "blade":{"status":"available","detail":"blade/attention-strip.json"}
+   }
+  },
+  {
+   "name":"confirm",
+   "summary":"Host for confirmation dialogs raised from code, with a title, a message, and OK and Cancel buttons.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/confirm.json"},
+    "react":{"status":"missing","detail":"react/confirm.json"},
+    "svelte":{"status":"missing","detail":"svelte/confirm.json"},
+    "html":{"status":"missing","detail":"html/confirm.json"},
+    "astro":{"status":"missing","detail":"astro/confirm.json"},
+    "blade":{"status":"missing","detail":"blade/confirm.json"}
+   }
+  },
+  {
+   "name":"drawer",
+   "summary":"Panel that slides in from an edge of the screen over the page, with a title, a body and an optional footer, on a native modal dialog element.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/drawer.json"},
+    "react":{"status":"available","detail":"react/drawer.json"},
+    "svelte":{"status":"available","detail":"svelte/drawer.json"},
+    "html":{"status":"unverified","detail":"html/drawer.json"},
+    "astro":{"status":"available","detail":"astro/drawer.json"},
+    "blade":{"status":"available","detail":"blade/drawer.json"}
+   }
+  },
+  {
+   "name":"modal",
+   "summary":"Dialog over the page with a title, a body and OK and Cancel buttons, on a native modal dialog element.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/modal.json"},
+    "react":{"status":"available","detail":"react/modal.json"},
+    "svelte":{"status":"available","detail":"svelte/modal.json"},
+    "html":{"status":"unverified","detail":"html/modal.json"},
+    "astro":{"status":"available","detail":"astro/modal.json"},
+    "blade":{"status":"available","detail":"blade/modal.json"}
+   }
+  },
+  {
+   "name":"network-status",
+   "summary":"A small bar that says when the connection is lost and for a moment when it is back.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/network-status.json"},
+    "react":{"status":"missing","detail":"react/network-status.json"},
+    "svelte":{"status":"missing","detail":"svelte/network-status.json"},
+    "html":{"status":"missing","detail":"html/network-status.json"},
+    "astro":{"status":"missing","detail":"astro/network-status.json"},
+    "blade":{"status":"available","detail":"blade/network-status.json"}
+   }
+  },
+  {
+   "name":"notification",
+   "summary":"Host for notifications with a title, a description and an optional action, raised from code and stacked in a corner of the screen.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/notification.json"},
+    "react":{"status":"missing","detail":"react/notification.json"},
+    "svelte":{"status":"missing","detail":"svelte/notification.json"},
+    "html":{"status":"missing","detail":"html/notification.json"},
+    "astro":{"status":"missing","detail":"astro/notification.json"},
+    "blade":{"status":"missing","detail":"blade/notification.json"}
+   }
+  },
+  {
+   "name":"popconfirm",
+   "summary":"Small confirmation that opens beside the element that was clicked, with OK and Cancel.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/popconfirm.json"},
+    "react":{"status":"available","detail":"react/popconfirm.json"},
+    "svelte":{"status":"available","detail":"svelte/popconfirm.json"},
+    "html":{"status":"unverified","detail":"html/popconfirm.json"},
+    "astro":{"status":"available","detail":"astro/popconfirm.json"},
+    "blade":{"status":"available","detail":"blade/popconfirm.json"}
+   }
+  },
+  {
+   "name":"progress",
+   "summary":"How far a task has come, as a line or a ring, with the percentage beside it.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/progress.json"},
+    "react":{"status":"available","detail":"react/progress.json"},
+    "svelte":{"status":"available","detail":"svelte/progress.json"},
+    "html":{"status":"unverified","detail":"html/progress.json"},
+    "astro":{"status":"available","detail":"astro/progress.json"},
+    "blade":{"status":"available","detail":"blade/progress.json"}
+   }
+  },
+  {
+   "name":"reading-progress",
+   "summary":"A thin bar fixed to the top or bottom of the window that fills as the visitor reads down the page or through one article.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/reading-progress.json"},
+    "react":{"status":"missing","detail":"react/reading-progress.json"},
+    "svelte":{"status":"missing","detail":"svelte/reading-progress.json"},
+    "html":{"status":"missing","detail":"html/reading-progress.json"},
+    "astro":{"status":"missing","detail":"astro/reading-progress.json"},
+    "blade":{"status":"available","detail":"blade/reading-progress.json"}
+   }
+  },
+  {
+   "name":"result",
+   "summary":"Outcome of an action or a page state, with an icon, a title, a line of explanation and actions.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/result.json"},
+    "react":{"status":"available","detail":"react/result.json"},
+    "svelte":{"status":"available","detail":"svelte/result.json"},
+    "html":{"status":"unverified","detail":"html/result.json"},
+    "astro":{"status":"available","detail":"astro/result.json"},
+    "blade":{"status":"available","detail":"blade/result.json"}
+   }
+  },
+  {
+   "name":"save-status",
+   "summary":"A small line that says whether a form or document is saving, saved or failed, with a retry button after a failure.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/save-status.json"},
+    "react":{"status":"missing","detail":"react/save-status.json"},
+    "svelte":{"status":"missing","detail":"svelte/save-status.json"},
+    "html":{"status":"missing","detail":"html/save-status.json"},
+    "astro":{"status":"missing","detail":"astro/save-status.json"},
+    "blade":{"status":"available","detail":"blade/save-status.json"}
+   }
+  },
+  {
+   "name":"skeleton",
+   "summary":"Grey lines that stand in for text while it loads, replaced by the real content when it is ready.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/skeleton.json"},
+    "react":{"status":"available","detail":"react/skeleton.json"},
+    "svelte":{"status":"available","detail":"svelte/skeleton.json"},
+    "html":{"status":"unverified","detail":"html/skeleton.json"},
+    "astro":{"status":"available","detail":"astro/skeleton.json"},
+    "blade":{"status":"available","detail":"blade/skeleton.json"}
+   }
+  },
+  {
+   "name":"spin",
+   "summary":"Loading ring, alone or over a block of content that is being loaded.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/spin.json"},
+    "react":{"status":"available","detail":"react/spin.json"},
+    "svelte":{"status":"available","detail":"svelte/spin.json"},
+    "html":{"status":"unverified","detail":"html/spin.json"},
+    "astro":{"status":"available","detail":"astro/spin.json"},
+    "blade":{"status":"available","detail":"blade/spin.json"}
+   }
+  },
+  {
+   "name":"toast",
+   "summary":"Host for short messages that stack in a corner and leave by themselves, raised from code with message or useToast.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/toast.json"},
+    "react":{"status":"missing","detail":"react/toast.json"},
+    "svelte":{"status":"missing","detail":"svelte/toast.json"},
+    "html":{"status":"missing","detail":"html/toast.json"},
+    "astro":{"status":"missing","detail":"astro/toast.json"},
+    "blade":{"status":"unverified","detail":"blade/toast.json"}
+   }
+  },
+  {
+   "name":"usage-meter",
+   "summary":"One bar split into labelled parts that shows how much of a limit is used, with a legend and a plain-words warning when the limit is near or reached.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/usage-meter.json"},
+    "react":{"status":"available","detail":"react/usage-meter.json"},
+    "svelte":{"status":"available","detail":"svelte/usage-meter.json"},
+    "html":{"status":"unverified","detail":"html/usage-meter.json"},
+    "astro":{"status":"available","detail":"astro/usage-meter.json"},
+    "blade":{"status":"available","detail":"blade/usage-meter.json"}
+   }
+  },
+  {
+   "name":"add-to-calendar",
+   "summary":"A button that opens a small menu of links to add one event to Google Calendar, Outlook.com or any calendar app through an .ics file, with no request to a third party until the visitor chooses.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/add-to-calendar.json"},
+    "react":{"status":"missing","detail":"react/add-to-calendar.json"},
+    "svelte":{"status":"missing","detail":"svelte/add-to-calendar.json"},
+    "html":{"status":"missing","detail":"html/add-to-calendar.json"},
+    "astro":{"status":"missing","detail":"astro/add-to-calendar.json"},
+    "blade":{"status":"available","detail":"blade/add-to-calendar.json"}
+   }
+  },
+  {
+   "name":"app-download",
+   "summary":"Links to the App Store and Google Play for a mobile app, as plain text buttons that the site may swap for its own store badges, with an optional QR code on wide screens.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/app-download.json"},
+    "react":{"status":"missing","detail":"react/app-download.json"},
+    "svelte":{"status":"missing","detail":"svelte/app-download.json"},
+    "html":{"status":"missing","detail":"html/app-download.json"},
+    "astro":{"status":"missing","detail":"astro/app-download.json"},
+    "blade":{"status":"available","detail":"blade/app-download.json"}
+   }
+  },
+  {
+   "name":"button",
+   "summary":"Action button that also renders as a link, with colour variants, five sizes and a loading state.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/button.json"},
+    "react":{"status":"available","detail":"react/button.json"},
+    "svelte":{"status":"available","detail":"svelte/button.json"},
+    "html":{"status":"unverified","detail":"html/button.json"},
+    "astro":{"status":"available","detail":"astro/button.json"},
+    "blade":{"status":"available","detail":"blade/button.json"}
+   }
+  },
+  {
+   "name":"copy-button",
+   "summary":"A button that copies a value or the text of another element to the clipboard, then says so for a moment with a check mark and a spoken confirmation.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/copy-button.json"},
+    "react":{"status":"available","detail":"react/copy-button.json"},
+    "svelte":{"status":"available","detail":"svelte/copy-button.json"},
+    "html":{"status":"unverified","detail":"html/copy-button.json"},
+    "astro":{"status":"available","detail":"astro/copy-button.json"},
+    "blade":{"status":"available","detail":"blade/copy-button.json"}
+   }
+  },
+  {
+   "name":"float-button",
+   "summary":"Round buttons fixed to a corner of the screen for contact actions such as a call, a chat or an email, alone or behind one button that opens them.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/float-button.json"},
+    "react":{"status":"missing","detail":"react/float-button.json"},
+    "svelte":{"status":"missing","detail":"svelte/float-button.json"},
+    "html":{"status":"missing","detail":"html/float-button.json"},
+    "astro":{"status":"missing","detail":"astro/float-button.json"},
+    "blade":{"status":"available","detail":"blade/float-button.json"}
+   }
+  },
+  {
+   "name":"icon",
+   "summary":"Single-path SVG icon, looked up by name in the icon registry or drawn from a raw path.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/icon.json"},
+    "react":{"status":"missing","detail":"react/icon.json"},
+    "svelte":{"status":"missing","detail":"svelte/icon.json"},
+    "html":{"status":"missing","detail":"html/icon.json"},
+    "astro":{"status":"missing","detail":"astro/icon.json"},
+    "blade":{"status":"available","detail":"blade/icon.json"}
+   }
+  },
+  {
+   "name":"share-button",
+   "summary":"A button that opens the share sheet of the device, or a small menu of share links and a copy-link item when the device has none.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/share-button.json"},
+    "react":{"status":"missing","detail":"react/share-button.json"},
+    "svelte":{"status":"missing","detail":"svelte/share-button.json"},
+    "html":{"status":"missing","detail":"html/share-button.json"},
+    "astro":{"status":"missing","detail":"astro/share-button.json"},
+    "blade":{"status":"available","detail":"blade/share-button.json"}
+   }
+  },
+  {
+   "name":"text-effect",
+   "summary":"A headline or sentence whose words enter with a mask, a stagger, a sweeping highlight or a rotating keyword, while the full text stays in the page for readers, search engines and visitors without JavaScript.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/text-effect.json"},
+    "react":{"status":"missing","detail":"react/text-effect.json"},
+    "svelte":{"status":"missing","detail":"svelte/text-effect.json"},
+    "html":{"status":"missing","detail":"html/text-effect.json"},
+    "astro":{"status":"missing","detail":"astro/text-effect.json"},
+    "blade":{"status":"available","detail":"blade/text-effect.json"}
+   }
+  },
+  {
+   "name":"toggle-button",
+   "summary":"A button that stays pressed or not, such as a like or a save, with an icon that fills when pressed, an optional count and a loading state for a save in flight.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/toggle-button.json"},
+    "react":{"status":"available","detail":"react/toggle-button.json"},
+    "svelte":{"status":"available","detail":"svelte/toggle-button.json"},
+    "html":{"status":"unverified","detail":"html/toggle-button.json"},
+    "astro":{"status":"available","detail":"astro/toggle-button.json"},
+    "blade":{"status":"available","detail":"blade/toggle-button.json"}
+   }
+  },
+  {
+   "name":"banner",
+   "summary":"The shared frame for an announcement strip, a cookie or consent notice and a corner pop-up, fixed to the window and remembered once dismissed; it carries no legal text.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/banner.json"},
+    "react":{"status":"missing","detail":"react/banner.json"},
+    "svelte":{"status":"missing","detail":"svelte/banner.json"},
+    "html":{"status":"missing","detail":"html/banner.json"},
+    "astro":{"status":"missing","detail":"astro/banner.json"},
+    "blade":{"status":"available","detail":"blade/banner.json"}
+   }
+  },
+  {
+   "name":"carousel",
+   "summary":"A horizontal strip of slides that snap into place, with arrows, dots and an optional autoplay that can always be paused.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/carousel.json"},
+    "react":{"status":"missing","detail":"react/carousel.json"},
+    "svelte":{"status":"missing","detail":"svelte/carousel.json"},
+    "html":{"status":"missing","detail":"html/carousel.json"},
+    "astro":{"status":"missing","detail":"astro/carousel.json"},
+    "blade":{"status":"available","detail":"blade/carousel.json"}
+   }
+  },
+  {
+   "name":"carousel-item",
+   "summary":"One slide of a carousel, a group named by its place in the strip.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/carousel-item.json"},
+    "react":{"status":"missing","detail":"react/carousel-item.json"},
+    "svelte":{"status":"missing","detail":"svelte/carousel-item.json"},
+    "html":{"status":"missing","detail":"html/carousel-item.json"},
+    "astro":{"status":"missing","detail":"astro/carousel-item.json"},
+    "blade":{"status":"available","detail":"blade/carousel-item.json"}
+   }
+  },
+  {
+   "name":"logo-marquee",
+   "summary":"A row of customer or partner logos, a wrapped static grid by default and an endless slow loop when autoplay is on, always with a pause control.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/logo-marquee.json"},
+    "react":{"status":"missing","detail":"react/logo-marquee.json"},
+    "svelte":{"status":"missing","detail":"svelte/logo-marquee.json"},
+    "html":{"status":"missing","detail":"html/logo-marquee.json"},
+    "astro":{"status":"missing","detail":"astro/logo-marquee.json"},
+    "blade":{"status":"available","detail":"blade/logo-marquee.json"}
+   }
+  },
+  {
+   "name":"plan-compare",
+   "summary":"A table that compares plans feature by feature, with a \"differences only\" switch and an optional seat calculator.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/plan-compare.json"},
+    "react":{"status":"missing","detail":"react/plan-compare.json"},
+    "svelte":{"status":"missing","detail":"svelte/plan-compare.json"},
+    "html":{"status":"missing","detail":"html/plan-compare.json"},
+    "astro":{"status":"missing","detail":"astro/plan-compare.json"},
+    "blade":{"status":"available","detail":"blade/plan-compare.json"}
+   }
+  },
+  {
+   "name":"rating-summary",
+   "summary":"The average score, the number of reviews and a bar for each star level, optionally acting as a filter.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/rating-summary.json"},
+    "react":{"status":"available","detail":"react/rating-summary.json"},
+    "svelte":{"status":"available","detail":"svelte/rating-summary.json"},
+    "html":{"status":"unverified","detail":"html/rating-summary.json"},
+    "astro":{"status":"available","detail":"astro/rating-summary.json"},
+    "blade":{"status":"available","detail":"blade/rating-summary.json"}
+   }
+  },
+  {
+   "name":"testimonial",
+   "summary":"One customer quote with the person who said it, an optional photo and star rating, and optional Review structured data.",
+   "adapters":{
+    "vue":{"status":"available","detail":"vue/testimonial.json"},
+    "react":{"status":"missing","detail":"react/testimonial.json"},
+    "svelte":{"status":"missing","detail":"svelte/testimonial.json"},
+    "html":{"status":"missing","detail":"html/testimonial.json"},
+    "astro":{"status":"missing","detail":"astro/testimonial.json"},
+    "blade":{"status":"available","detail":"blade/testimonial.json"}
+   }
+  }
+ ]
 }

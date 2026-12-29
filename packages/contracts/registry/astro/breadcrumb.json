@@ -1,0 +1,84 @@
+{
+ "schema":1,
+ "name":"breadcrumb",
+ "adapter":"astro",
+ "group":"Navigation",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IBreadcrumb } from '@ispa-tech/element-astro'",
+ "use":"<IBreadcrumb>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"export":"IBreadcrumb","file":"packages/astro/src/components/i-breadcrumb.astro"},
+ "api":{
+  "names_of":"astro",
+  "available":true,
+  "sources":["packages/astro/src/components/i-breadcrumb.astro"],
+  "event_model":"dom",
+  "props":["class","items","label","separator"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["jsonLd","baseUrl"],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "class":{"type":"string | undefined | null"},
+   "items":{"type":"Crumb[]","required":true,"doc":"The trail from the home page down to the current page, which is shown as text."},
+   "label":{"type":"string","doc":"Accessible name of the navigation."},
+   "separator":{"type":"string","default":"'chevron'","doc":"`chevron` or `slash`."}
+  },
+  "types":{"Crumb":"{ label: string; href?: string; }"},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
+ "example":{
+  "file":"packages/astro/test/examples/breadcrumb.astro",
+  "code":"---\nimport { IBreadcrumb } from '@ispa-tech/element-astro'\n---\n<IBreadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Products', href: '/products' }, { label: 'Desk lamp' }]} />\n"
+ },
+ "examples":{"tested":{"code":"example","in_package":false,"file":"packages/astro/test/examples/breadcrumb.astro"},"gate":null,"documentation":[],"missing":false},
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/breadcrumb.md",
+  "published":"components/breadcrumb.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"Trail of links from the home page to the current page, with the optional BreadcrumbList structured data for search engines.",
+  "props":{
+   "items":{"type":"array","default":[]},
+   "separator":{"type":"string","default":"chevron","values":["chevron","slash"]},
+   "jsonLd":{"type":"boolean","default":false},
+   "baseUrl":{"type":"string","default":""},
+   "label":{"type":"string","default":""}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[{"keys":["Tab"],"action":"move through the links in order"}],
+  "aria":{"role":"navigation","attributes":["aria-label","aria-current"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

@@ -1,0 +1,96 @@
+{
+ "schema":1,
+ "name":"progress",
+ "adapter":"react",
+ "group":"Feedback",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IProgress } from '@ispa-tech/element-react'",
+ "use":"<IProgress>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IProgress","file":"packages/react/src/components/i-progress.tsx"},
+ "api":{
+  "names_of":"react",
+  "available":true,
+  "sources":["packages/react/src/components/i-progress.tsx"],
+  "event_model":"callback",
+  "props":["className","percent","showInfo","size","status","strokeColor","type"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "className":{"type":"string"},
+   "percent":{"type":"number","default":"0"},
+   "showInfo":{"type":"boolean","default":"true","doc":"Show the percentage."},
+   "size":{"type":"string","doc":"`default` or `small`."},
+   "status":{"type":"string","doc":"`normal`, `success` or `exception`."},
+   "strokeColor":{"type":"string","default":"''","doc":"`primary`, `success`, `warning`, `danger` or `info`; anything else is ignored."},
+   "type":{"type":"string","doc":"`line` or `circle`."}
+  },
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/react/progress/basic.tsx"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/progress.md",
+  "published":"components/progress.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"How far a task has come, as a line or a ring, with the percentage beside it.",
+  "props":{
+   "percent":{"type":"number","default":0},
+   "type":{"type":"string","default":"line","values":["line","circle"]},
+   "status":{"type":"string","default":"normal","values":["normal","active","success","exception"]},
+   "showInfo":{"type":"boolean","default":true},
+   "size":{"type":"string","default":"default","values":["default","small"]},
+   "strokeColor":{"type":"string","default":"","values":["","primary","success","warning","danger","info"]}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[],
+  "aria":{"role":"progressbar","attributes":["aria-valuenow","aria-valuemin","aria-valuemax","aria-valuetext","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/progress.css (line) or progress-ring.css (circle), and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-progress.tsx"
+  }
+ ]
+}

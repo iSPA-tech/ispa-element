@@ -1,0 +1,107 @@
+{
+ "schema":1,
+ "name":"rating-summary",
+ "adapter":"react",
+ "group":"Marketing",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IRatingSummary } from '@ispa-tech/element-react'",
+ "use":"<IRatingSummary>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IRatingSummary","file":"packages/react/src/components/i-rating-summary.tsx"},
+ "api":{
+  "names_of":"react",
+  "available":true,
+  "sources":["packages/react/src/components/i-rating-summary.tsx"],
+  "event_model":"callback",
+  "props":["average","className","count","distribution","filterable","itemReviewed","jsonLd","locale","max","value"],
+  "events":["onChange"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue"],"events":["update:modelValue"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "average":{"type":"number","default":"0","doc":"The average score."},
+   "className":{"type":"string"},
+   "count":{"type":"number","default":"0","doc":"The number of reviews."},
+   "distribution":{"type":"Record<string | number, number>","doc":"Review counts by star: `{ 5: 120, 4: 40 }`. A missing level counts as 0."},
+   "filterable":{"type":"boolean","doc":"Turn the rows into buttons that pick a star level."},
+   "itemReviewed":{"type":"{ name?: string; type?: string; } | null"},
+   "jsonLd":{"type":"boolean","doc":"Write `AggregateRating` structured data (needs `itemReviewed` and a count above 0)."},
+   "locale":{"type":"string","default":"'en-US'","doc":"BCP 47 locale for the numbers."},
+   "max":{"type":"number","default":"5","doc":"The best score; sets the number of stars."},
+   "value":{"type":"number | null","doc":"The star level picked as a filter, or `null`. Left out, the component keeps the choice itself."}
+  },
+  "events":{"onChange":{"type":"(star: number | null) => void"}},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/react/rating-summary/basic.tsx"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/rating-summary.md",
+  "published":"components/rating-summary.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"The average score, the number of reviews and a bar for each star level, optionally acting as a filter.",
+  "props":{
+   "average":{"type":"number","default":0},
+   "count":{"type":"number","default":0},
+   "distribution":{"type":"object","default":{}},
+   "max":{"type":"number","default":5},
+   "filterable":{"type":"boolean","default":false},
+   "modelValue":{"type":"number","default":null},
+   "jsonLd":{"type":"boolean","default":false},
+   "itemReviewed":{"type":"object","default":null},
+   "locale":{"type":"string","default":""}
+  },
+  "events":["update:modelValue"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Tab"],"action":"move between the star rows when they are filters"},
+   {"keys":["Enter","Space"],"action":"filter by this star level, or clear it when it is already the filter"}
+  ],
+  "aria":{"role":"img (the stars), button (a row, only when filterable)","attributes":["aria-label","aria-pressed"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {"adapter":null,"needs":"rate","source":"packages/contracts/components/rating-summary.md"},
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/rating-summary.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-rating-summary.tsx"
+  }
+ ]
+}

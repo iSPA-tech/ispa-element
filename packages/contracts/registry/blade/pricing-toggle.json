@@ -1,0 +1,100 @@
+{
+ "schema":1,
+ "name":"pricing-toggle",
+ "adapter":"blade",
+ "group":"Data entry",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":"<x-ispa::pricing-toggle>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"verified","by":"events"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":"x-ispa::pricing-toggle","file":"packages/blade/resources/views/components/pricing-toggle.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/pricing-toggle.blade.php","packages/alpine/src/pricing-toggle.ts"],
+  "event_model":"dom",
+  "props":["currency","cycle","name","plan","plans","yearlyNote"],
+  "events":["change"],
+  "slots":["action"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":["update:plan","update:cycle"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"Ported from Lucian UX/UI Prompt #056 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#056",
+  "props":{
+   "currency":{"default":"'VND'"},
+   "cycle":{"default":"'monthly'"},
+   "name":{"default":"''"},
+   "plan":{"default":"0"},
+   "plans":{"default":"[]"},
+   "yearlyNote":{"default":"''"}
+  },
+  "events":{"change":{"calls":["this.$dispatch('change', { plan: this.plan, cycle: this.cycle })"]}},
+  "slots":{"action":{}},
+  "models":[{"bind":"x-model"}],
+  "uses":{"components":["count","segmented"]},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/pricing-toggle/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/pricing-toggle.md",
+  "published":"components/pricing-toggle.md",
+  "status":"beta",
+  "sections":["Plans","Behavior","Events","Accessibility","Reduced motion"],
+  "summary":"Plan picker with a monthly or yearly billing switch, prices that roll like an odometer, and the feature list of the chosen plan.",
+  "props":{
+   "plans":{"type":"array","default":[]},
+   "plan":{"type":"number","default":0},
+   "cycle":{"type":"string","default":"monthly","values":["monthly","yearly"]},
+   "currency":{"type":"string","default":"VND"},
+   "yearlyNote":{"type":"string","default":""},
+   "name":{"type":"string","default":""}
+  },
+  "events":["update:plan","update:cycle","change"],
+  "slots":["action"],
+  "keyboard":[
+   {"keys":["ArrowRight","ArrowDown"],"action":"in the billing switch or the plan list, choose and focus the next option","wraps":true},
+   {"keys":["ArrowLeft","ArrowUp"],"action":"in the billing switch or the plan list, choose and focus the previous option","wraps":true},
+   {"keys":["Tab"],"action":"move from the billing switch to the chosen plan, then to the action"}
+  ],
+  "aria":{"attributes":["aria-label","aria-checked","aria-live","aria-hidden"]},
+  "adapter_notes":[
+   "The `action` slot sits under the features. In Vue it receives `plan` (the chosen plan object), `index` and `cycle`. In Blade it is inside the Alpine component, so it can read `selected`, `plan`, `cycle` and `yearly`.",
+   "`update:plan` and `update:cycle` carry the new value. `change` carries `{ plan, cycle }` after either changes. In Alpine, `change` is dispatched with the same detail, and `x-model` on the tag binds the plan index."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"segmented, count, icon","source":"packages/contracts/components/pricing-toggle.md"}]
+}

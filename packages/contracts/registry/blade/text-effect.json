@@ -1,0 +1,101 @@
+{
+ "schema":1,
+ "name":"text-effect",
+ "adapter":"blade",
+ "group":"General",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":"<x-ispa::text-effect>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":"x-ispa::text-effect","file":"packages/blade/resources/views/components/text-effect.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/text-effect.blade.php","packages/alpine/src/text-effect.ts"],
+  "event_model":"dom",
+  "props":["as","autoplay","color","effect","interval","mark","size","speed","text","words"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: A headline or sentence whose words enter with a mask, a stagger, a sweeping highlight or a rotating keyword, while the full text stays in the page for readers, search engines and visitors without JavaScript. How to use it: props text, effect, as, words, autoplay, interval, mark, color, size, speed; slots none; events none. Put it inside the heading: <h1><x-ispa::text-effect text=\"...\" /></h1>. The root carries x-ispa-reveal; the effects are expressive: utilities. Footprint: fluid, height the height of the text; the effect never changes it. Vue twin: i-text-effect.",
+  "props":{
+   "as":{"default":"'span'"},
+   "autoplay":{"default":"false"},
+   "color":{"default":"'primary'"},
+   "effect":{"default":"'words'"},
+   "interval":{"default":"2400"},
+   "mark":{"default":"'underline'"},
+   "size":{"default":"120"},
+   "speed":{"default":"'slow'"},
+   "text":{"default":"''"},
+   "words":{"default":"[]"}
+  },
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/blade/text-effect/annotate.blade.php","apps/docs/src/blade/text-effect/basic.blade.php","apps/docs/src/blade/text-effect/circle.blade.php"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/text-effect.md",
+  "published":"components/text-effect.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A headline or sentence whose words enter with a mask, a stagger, a sweeping highlight or a rotating keyword, while the full text stays in the page for readers, search engines and visitors without JavaScript.",
+  "props":{
+   "text":{"type":"string","default":""},
+   "effect":{"type":"string","default":"words","values":["mask","words","highlight","rotate","annotate","circle"]},
+   "as":{"type":"string","default":"span"},
+   "words":{"type":"array","default":[]},
+   "autoplay":{"type":"boolean","default":false},
+   "interval":{"type":"number","default":2400},
+   "mark":{"type":"string","default":"underline","values":["underline","circle","box","highlight"]},
+   "color":{"type":"string","default":"primary","values":["primary","warning","danger"]},
+   "size":{"type":"number","default":120},
+   "speed":{"type":"string","default":"slow","values":["none","slow","normal"]}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[{"keys":["Enter","Space"],"action":"pause or resume the rotating keyword (the control exists only with autoplay)"}],
+  "aria":{"attributes":["aria-hidden","aria-pressed"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

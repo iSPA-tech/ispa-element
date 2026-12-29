@@ -1,0 +1,150 @@
+{
+ "schema":1,
+ "name":"time-range-picker",
+ "adapter":"vue",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ITimeRangePicker } from '@ispa-tech/element-vue'",
+ "use":"<ITimeRangePicker>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ITimeRangePicker","file":"packages/vue/src/components/i-time-range-picker.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-time-range-picker.vue"],
+  "event_model":"emit",
+  "props":[
+   "allowClear",
+   "allowOvernight",
+   "autoSwap",
+   "disabled",
+   "format",
+   "hourStep",
+   "minuteStep",
+   "modelValue",
+   "placeholder",
+   "secondStep",
+   "separator",
+   "size",
+   "status",
+   "use12Hours",
+   "valueFormat"
+  ],
+  "events":["blur","change","focus","ok","openChange","update:modelValue"],
+  "slots":["suffixIcon"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "allowClear":{"type":"boolean","default":"true"},
+   "allowOvernight":{
+    "type":"boolean",
+    "default":"false",
+    "doc":"An end before the start is kept as entered and marked \"Next day\", for a shift over midnight. Without it the range is invalid."
+   },
+   "autoSwap":{"type":"boolean","default":"false","doc":"Swap an end before the start instead of refusing it. `allowOvernight` wins."},
+   "disabled":{"type":"boolean | boolean[]","default":"false"},
+   "format":{"type":"string","default":"'HH:mm:ss'"},
+   "hourStep":{"type":"number","default":"1"},
+   "minuteStep":{"type":"number","default":"1"},
+   "modelValue":{"type":"unknown[] | null","default":"null"},
+   "placeholder":{"type":"string[]","default":"[]"},
+   "secondStep":{"type":"number","default":"1"},
+   "separator":{"type":"string","default":"''"},
+   "size":{"type":"string","default":"'base'"},
+   "status":{"type":"string","default":"''"},
+   "use12Hours":{"type":"boolean","default":"false"},
+   "valueFormat":{"type":"string","default":"''"}
+  },
+  "events":{
+   "blur":{"calls":["(event: FocusEvent)"]},
+   "change":{"calls":["(null, string[])","(values: unknown[], string[])"]},
+   "focus":{"calls":["($event)"]},
+   "ok":{"calls":["(value: [Date | null, Date | null])"]},
+   "openChange":{"calls":["(next: boolean)"]},
+   "update:modelValue":{"calls":["(null)","(values: unknown[])"]}
+  },
+  "slots":{"suffixIcon":{}},
+  "exposed":{"blur":"() => void","close":"() => void","focus":"() => void","open":"() => void"},
+  "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"ITimeRangePicker","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/time-range-picker/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/time-range-picker.md",
+  "published":"components/time-range-picker.md",
+  "status":"beta",
+  "sections":["Draft, commit and cancel","Expressive"],
+  "summary":"Pair of fields that choose a start time and an end time of day, with the columns of the time picker.",
+  "props":{
+   "modelValue":{"type":"array","default":null},
+   "valueFormat":{"type":"string","default":""},
+   "format":{"type":"string","default":"HH:mm:ss"},
+   "use12Hours":{"type":"boolean","default":false},
+   "hourStep":{"type":"number","default":1},
+   "minuteStep":{"type":"number","default":1},
+   "secondStep":{"type":"number","default":1},
+   "allowClear":{"type":"boolean","default":true},
+   "placeholder":{"type":"array","default":[]},
+   "separator":{"type":"string","default":""},
+   "allowOvernight":{"type":"boolean","default":false},
+   "autoSwap":{"type":"boolean","default":false},
+   "disabled":{"type":"boolean | array","default":false},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "status":{"type":"string","default":"","values":["","error","warning"]}
+  },
+  "events":["update:modelValue","change","openChange","ok","focus","blur"],
+  "slots":["suffixIcon"],
+  "keyboard":[
+   {"keys":["ArrowDown"],"action":"in the field: open the panel and move into it, to the chosen day or the first enabled one"},
+   {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
+   {"keys":["Escape"],"action":"close the panel, drop the draft and return to the field"},
+   {
+    "keys":["Tab","Shift+Tab"],
+    "action":"in the field: close the panel and move on. In the panel: go to the next or previous stop (each column, OK); past the last or the first one the panel closes and the focus goes on from the field"
+   },
+   {"keys":["ArrowUp","ArrowDown"],"action":"in a column: move to the previous or next option","wraps":false},
+   {"keys":["ArrowLeft","ArrowRight"],"action":"move to the previous or next column"},
+   {"keys":["Enter","Space"],"action":"choose the focused option"}
+  ],
+  "aria":{"role":"combobox","item_role":"option","attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"time-picker","source":"packages/contracts/components/time-range-picker.md"}]
+}

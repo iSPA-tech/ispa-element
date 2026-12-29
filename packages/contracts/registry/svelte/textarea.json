@@ -1,0 +1,100 @@
+{
+ "schema":1,
+ "name":"textarea",
+ "adapter":"svelte",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ITextarea } from '@ispa-tech/element-svelte'",
+ "use":"<ITextarea>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"partial","reason":"callbacks that the framework alone declares are in `api.native_handlers`, not in `events`"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"export":"ITextarea","file":"packages/svelte/src/components/i-textarea.svelte"},
+ "api":{
+  "names_of":"svelte",
+  "available":true,
+  "sources":["packages/svelte/src/components/i-textarea.svelte"],
+  "event_model":"callback",
+  "props":["autoSize","class","rows","showCount","status","style","value"],
+  "events":[],
+  "slots":[],
+  "inherited":["defaultValue","disabled","maxlength","placeholder","readonly"],
+  "bindable":["value"],
+  "missing":{"props":["modelValue"],"events":["update:modelValue","pressEnter"],"slots":[]},
+  "unknown":{"events":["change","input","focus","blur"]},
+  "native_handlers":["onblur","onchange","onfocus","oninput"],
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"`class` and `style` go to the root; every other attribute goes to the textarea.",
+  "props":{
+   "autoSize":{"type":"boolean | { minRows?: number; maxRows?: number; }","doc":"Grow with the text: `true`, or bounds in rows."},
+   "class":{"type":"ClassValue | undefined | null"},
+   "rows":{"type":"number | undefined | null","default":"2"},
+   "showCount":{"type":"boolean"},
+   "status":{"type":"string","doc":"`error` or `warning`."},
+   "style":{"type":"string | undefined | null"},
+   "value":{"type":"string | null","fallback":["''"]}
+  },
+  "models":[{"prop":"value","bind":"bind:value"}],
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
+ "example":{
+  "file":"packages/svelte/test/examples/textarea.svelte",
+  "code":"<script lang=\"ts\">\n  import { ITextarea } from '@ispa-tech/element-svelte'\n\n  let note = $state('Call first')\n</script>\n\n<ITextarea bind:value={note} name=\"note\" aria-label=\"Note\" autoSize={{ minRows: 2, maxRows: 5 }} />\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/svelte/test/examples/textarea.svelte"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/svelte/textarea/basic.svelte"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/textarea.md",
+  "published":"components/textarea.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Multi-line text field that can grow with its text and show a character count.",
+  "props":{
+   "modelValue":{"type":"string | number","default":null},
+   "defaultValue":{"type":"string | number","default":null},
+   "rows":{"type":"number | string","default":2},
+   "autoSize":{"type":"boolean | object","default":false},
+   "placeholder":{"type":"string","default":""},
+   "disabled":{"type":"boolean","default":false},
+   "readonly":{"type":"boolean","default":false},
+   "maxlength":{"type":"number | string","default":null},
+   "showCount":{"type":"boolean","default":false},
+   "status":{"type":"string","default":"","values":["","error","warning"]}
+  },
+  "events":["update:modelValue","change","input","pressEnter","focus","blur"],
+  "slots":[],
+  "keyboard":[{"keys":["Enter"],"action":"add a line and emit pressEnter"}],
+  "aria":{"attributes":["aria-invalid","aria-describedby","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

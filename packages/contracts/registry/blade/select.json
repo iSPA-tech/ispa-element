@@ -1,251 +1,282 @@
 {
-  "schema": 1,
-  "name": "select",
-  "adapter": "blade",
-  "status": "available",
-  "package": "ispa-tech/element-blade",
-  "import": null,
-  "use": "<x-ispa::select>",
-  "source": {
-    "tag": "x-ispa::select",
-    "file": "packages/blade/resources/views/components/select.blade.php"
+ "schema":1,
+ "name":"select",
+ "adapter":"blade",
+ "group":"Data entry",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":null,
+ "use":"<x-ispa::select>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"tag":"x-ispa::select","file":"packages/blade/resources/views/components/select.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/select.blade.php","packages/alpine/src/select.ts"],
+  "event_model":"dom",
+  "props":[
+   "allowClear",
+   "disabled",
+   "loading",
+   "mode",
+   "modelValue",
+   "multiple",
+   "name",
+   "notFoundContent",
+   "optionFilterProp",
+   "options",
+   "placeholder",
+   "showSearch",
+   "size",
+   "status",
+   "tokenSeparators",
+   "value"
+  ],
+  "events":["change","search"],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{
+   "props":["fieldNames","filterOption","maxTagCount","labelInValue"],
+   "events":["update:modelValue","deselect","clear","dropdownVisibleChange"],
+   "slots":["option","tagRender","notFoundContent"]
   },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/blade/resources/views/components/select.blade.php",
-      "packages/alpine/src/select.ts"
-    ],
-    "event_model": "dom",
-    "props": [
-      "allowClear",
-      "disabled",
-      "loading",
-      "mode",
-      "modelValue",
-      "multiple",
-      "name",
-      "notFoundContent",
-      "optionFilterProp",
-      "options",
-      "placeholder",
-      "showSearch",
-      "size",
-      "status",
-      "tokenSeparators",
-      "value"
-    ],
-    "events": [
-      "change",
-      "search"
-    ],
-    "slots": [
-      "default"
-    ],
-    "inherited": [],
-    "bindable": [],
-    "missing": {
-      "props": [
-        "fieldNames",
-        "filterOption",
-        "maxTagCount",
-        "labelInValue"
-      ],
-      "events": [],
-      "slots": [
-        "option",
-        "tagRender",
-        "notFoundContent"
-      ]
-    },
-    "unverified": false,
-    "notes": []
+  "unknown":{"events":["select","focus","blur"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: Field that chooses one or several options from a list, with search, tags, option groups and long lists. How to use it: props name, value (or modelValue), options, mode, multiple, placeholder, disabled, allowClear, showSearch, optionFilterProp, loading, notFoundContent, tokenSeparators, size, status; slots default (`<x-ispa::select-option>`, `<x-ispa::select-opt-group>`). `options` is a list of ['label' => ..., 'value' => ..., 'disabled' => ...], of groups ['label' => ..., 'options' => [...]], or of plain values. Without `show-search`, `multiple` and `mode=\"tags\"` it draws a native `<select>` (it posts under `name`, no JavaScript, the phone's own picker); with any of them it draws the combobox, which Alpine (`ispaSelect`) drives, and one hidden input per value (`name=\"tags[]\"` for several). Both are in their final state without Alpine. `class` and `style` go to the root, `x-*` and `@*` attributes to the root of the combobox, every other attribute to the control. An option of the `options` array may carry `description` (a second line) and `avatar` (an image URL, or '' for initials): the combobox draws it as a two-line row with a 24px picture, shows the small picture in a tag, and its search also matches the label and the description. The native `<select>` shows the label only. A value that is not in the list shows as itself. Not supported: fieldNames, filterOption as a function, labelInValue, maxTagCount, slots option, tagRender and notFoundContent, events (Alpine dispatches `change` and `search` on the root). Footprint: fluid, min-width 120px; full width inside a form item (no minimum there), height 24px xs, 28px sm, 32px base, 36px md, 40px lg; multiple grows with its tags. Vue twin: i-select.",
+  "props":{
+   "allowClear":{"default":"false"},
+   "disabled":{"default":"false"},
+   "loading":{"default":"false"},
+   "mode":{"default":"''"},
+   "modelValue":{"default":"null"},
+   "multiple":{"default":"false"},
+   "name":{"default":"null"},
+   "notFoundContent":{"default":"''"},
+   "optionFilterProp":{"default":"'value'"},
+   "options":{"default":"null"},
+   "placeholder":{"default":"''"},
+   "showSearch":{"default":"false"},
+   "size":{"default":"'base'"},
+   "status":{"default":"''"},
+   "tokenSeparators":{"default":"[]"},
+   "value":{"default":"null"}
   },
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/blade/tests/examples/select.blade.php",
-    "code": "<x-ispa::select name=\"city\" value=\"hue\" aria-label=\"City\" :options=\"[['value' => 'hue', 'label' => 'Hue'], ['value' => 'hanoi', 'label' => 'Hanoi']]\" />\n"
+  "events":{"change":{"calls":["self.$dispatch('change', multiple ? values : (values[0] ?? null))"]},"search":{"calls":["self?.$dispatch('search', text)"]}},
+  "slots":{"default":{}},
+  "models":[{"bind":"x-model"}],
+  "not_read":["exposed","props.type"]
+ },
+ "mapping":[
+  {
+   "concept":"The chosen value",
+   "contract":"modelValue",
+   "status":"different",
+   "name":["modelValue","value"],
+   "note":"The value that the server draws; the form posts the current one.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/select.blade.php","text":"props name, value (or modelValue)"},
+    {"file":"packages/blade/resources/views/components/select.blade.php","text":"it posts under `name`"}
+   ]
   },
-  "contract": {
-    "file": "packages/contracts/components/select.md",
-    "summary": "Field that chooses one or several options from a list, with search, tags, option groups and long lists.",
-    "props": {
-      "modelValue": {
-        "type": "string | number | boolean | object | array"
-      },
-      "options": {
-        "type": "array",
-        "default": null
-      },
-      "fieldNames": {
-        "type": "object",
-        "default": {}
-      },
-      "mode": {
-        "type": "string",
-        "default": "",
-        "values": [
-          "",
-          "multiple",
-          "tags"
-        ]
-      },
-      "placeholder": {
-        "type": "string",
-        "default": ""
-      },
-      "disabled": {
-        "type": "boolean",
-        "default": false
-      },
-      "allowClear": {
-        "type": "boolean",
-        "default": false
-      },
-      "showSearch": {
-        "type": "boolean",
-        "default": false
-      },
-      "filterOption": {
-        "type": "boolean | function",
-        "default": true
-      },
-      "optionFilterProp": {
-        "type": "string",
-        "default": "value"
-      },
-      "loading": {
-        "type": "boolean",
-        "default": false
-      },
-      "notFoundContent": {
-        "type": "string",
-        "default": ""
-      },
-      "maxTagCount": {
-        "type": "number",
-        "default": null
-      },
-      "labelInValue": {
-        "type": "boolean",
-        "default": false
-      },
-      "tokenSeparators": {
-        "type": "array",
-        "default": []
-      },
-      "size": {
-        "type": "string",
-        "default": "base",
-        "values": [
-          "xs",
-          "sm",
-          "base",
-          "md",
-          "lg"
-        ]
-      },
-      "status": {
-        "type": "string",
-        "default": "",
-        "values": [
-          "",
-          "error",
-          "warning"
-        ]
-      }
-    },
-    "events": [
-      "update:modelValue",
-      "change",
-      "search",
-      "select",
-      "deselect",
-      "clear",
-      "dropdownVisibleChange",
-      "focus",
-      "blur"
-    ],
-    "slots": [
-      "default",
-      "option",
-      "tagRender",
-      "notFoundContent"
-    ],
-    "keyboard": [
-      {
-        "keys": [
-          "ArrowDown",
-          "ArrowUp"
-        ],
-        "action": "open the list; move to the next or previous enabled option",
-        "wraps": true
-      },
-      {
-        "keys": [
-          "Enter"
-        ],
-        "action": "open the list; choose the active option. Enter never submits the form around the field"
-      },
-      {
-        "keys": [
-          "Space"
-        ],
-        "action": "open the list, when the field cannot be typed in"
-      },
-      {
-        "keys": [
-          "Escape"
-        ],
-        "action": "close the list and keep the value"
-      },
-      {
-        "keys": [
-          "Tab"
-        ],
-        "action": "close the list and move on"
-      },
-      {
-        "keys": [
-          "Home",
-          "End",
-          "PageUp",
-          "PageDown"
-        ],
-        "action": "jump in the list"
-      },
-      {
-        "keys": [
-          "Backspace"
-        ],
-        "action": "multiple and tags: remove the last chosen value when no text is typed"
-      },
-      {
-        "keys": [
-          "Backspace",
-          "Delete"
-        ],
-        "action": "one value with allowClear: clear it while the list is closed"
-      },
-      {
-        "keys": [
-          "a letter"
-        ],
-        "action": "without search: jump to the option that starts with the typed letters"
-      }
-    ],
-    "adapter_notes": [
-      "The highlighted option is named `label, description` (`aria-label` of the option, so `aria-activedescendant` reads both); the picture is decorative. The default filter also matches the label and the description of such an option, so typing a username finds the person. For the admin people picker: label is the person's name, description the username. The Blade `select` takes the same keys in its searchable and multiple form; the native `<select>` it draws without `show-search`, `multiple` or `mode=\"tags\"` shows the label only.",
-      "The Blade select with `multiple` or `mode=\"tags\"` posts nothing when it is empty, so an `x-ispa::form` that posts also sends the hidden field `_ispa_fields[]` with its name. After a failed request an absent value then means \"emptied\" only when that name is in the old input; when another form of the page was posted, the select keeps the value the page gives. A disabled select has no marker. A GET form and a `<form>` the page writes itself send nothing extra, and there an absent value keeps the value of the page. Server code that stores `$request->all()` should leave `_ispa_fields` out."
-    ]
+  {
+   "concept":"The choice changed",
+   "contract":"change",
+   "status":"different",
+   "name":"change",
+   "note":"The value without the option, in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/select.ts","text":"self.$dispatch('change', multiple ? values : (values[0] ?? null))"}]
   },
-  "deprecated": [],
-  "dependencies": [
+  {
+   "concept":"Several values, and values that the person types",
+   "contract":"mode",
+   "status":"equivalent",
+   "name":"mode",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/select.blade.php","text":"`multiple` and `mode=\"tags\"`"}]
+  },
+  {
+   "concept":"The text of an empty list",
+   "contract":"notFoundContent",
+   "status":"equivalent",
+   "name":"notFoundContent",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/select.blade.php","text":"optionFilterProp, loading, notFoundContent"}]
+  },
+  {
+   "concept":"Typing filters the options",
+   "contract":"showSearch",
+   "status":"equivalent",
+   "name":"showSearch",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
     {
-      "adapter": null,
-      "needs": "select-option, select-opt-group",
-      "source": "packages/contracts/components/select.md"
+     "file":"packages/blade/resources/views/components/select.blade.php",
+     "text":"Without `show-search`, `multiple` and `mode=\"tags\"` it draws a native `<select>`"
     }
+   ]
+  },
+  {
+   "concept":"A filter of the page",
+   "contract":"filterOption",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/select.blade.php",
+     "text":"Not supported: fieldNames, filterOption as a function, labelInValue, maxTagCount"
+    }
+   ]
+  },
+  {
+   "concept":"Markup for one option",
+   "contract":"option",
+   "status":"unsupported",
+   "note":"An option of the list may carry `description` and `avatar`.",
+   "kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/select.blade.php","text":"slots option, tagRender and notFoundContent"}]
+  },
+  {
+   "concept":"The options are on their way",
+   "contract":"loading",
+   "status":"equivalent",
+   "name":"loading",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/select.blade.php","text":"optionFilterProp, loading, notFoundContent"}]
+  },
+  {
+   "concept":"The typed search changed",
+   "contract":"search",
+   "status":"different",
+   "name":"search",
+   "note":"The text is in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/select.ts","text":"self?.$dispatch('search', text)"}]
+  }
+ ],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":{
+  "file":"packages/blade/tests/examples/select.blade.php",
+  "code":"<x-ispa::select name=\"city\" value=\"hue\" aria-label=\"City\" :options=\"[['value' => 'hue', 'label' => 'Hue'], ['value' => 'hanoi', 'label' => 'Hanoi']]\" />\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/blade/tests/examples/select.blade.php"},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/blade/select/basic.blade.php","apps/docs/src/blade/select/people.blade.php"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/select.md",
+  "published":"components/select.md",
+  "status":"beta",
+  "sections":[
+   "Options",
+   "Avatar and second line",
+   "Search",
+   "Several values",
+   "Nothing to choose",
+   "Value shape",
+   "Long lists",
+   "Keyboard and assistive technology",
+   "In a form",
+   "Expressive"
+  ],
+  "summary":"Field that chooses one or several options from a list, with search, tags, option groups and long lists.",
+  "props":{
+   "modelValue":{"type":"string | number | boolean | object | array"},
+   "options":{"type":"array","default":null},
+   "fieldNames":{"type":"object","default":{}},
+   "mode":{"type":"string","default":"","values":["","multiple","tags"]},
+   "placeholder":{"type":"string","default":""},
+   "disabled":{"type":"boolean","default":false},
+   "allowClear":{"type":"boolean","default":false},
+   "showSearch":{"type":"boolean","default":false},
+   "filterOption":{"type":"boolean | function","default":true},
+   "optionFilterProp":{"type":"string","default":"value"},
+   "loading":{"type":"boolean","default":false},
+   "notFoundContent":{"type":"string","default":""},
+   "maxTagCount":{"type":"number","default":null},
+   "labelInValue":{"type":"boolean","default":false},
+   "tokenSeparators":{"type":"array","default":[]},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "status":{"type":"string","default":"","values":["","error","warning"]}
+  },
+  "events":["update:modelValue","change","search","select","deselect","clear","dropdownVisibleChange","focus","blur"],
+  "slots":["default","option","tagRender","notFoundContent"],
+  "keyboard":[
+   {"keys":["ArrowDown","ArrowUp"],"action":"open the list; move to the next or previous enabled option","wraps":true},
+   {"keys":["Enter"],"action":"open the list; choose the active option. Enter never submits the form around the field"},
+   {"keys":["Space"],"action":"open the list, when the field cannot be typed in"},
+   {"keys":["Escape"],"action":"close the list and keep the value"},
+   {"keys":["Tab"],"action":"close the list and move on"},
+   {"keys":["Home","End","PageUp","PageDown"],"action":"jump in the list"},
+   {"keys":["Backspace"],"action":"multiple and tags: remove the last chosen value when no text is typed"},
+   {"keys":["Backspace","Delete"],"action":"one value with allowClear: clear it while the list is closed"},
+   {"keys":["a letter"],"action":"without search: jump to the option that starts with the typed letters"}
+  ],
+  "aria":{
+   "role":"combobox",
+   "item_role":"option",
+   "attributes":[
+    "aria-expanded",
+    "aria-controls",
+    "aria-activedescendant",
+    "aria-haspopup",
+    "aria-autocomplete",
+    "aria-describedby",
+    "aria-busy",
+    "aria-invalid",
+    "aria-selected",
+    "aria-disabled",
+    "aria-multiselectable",
+    "aria-setsize",
+    "aria-posinset",
+    "aria-label"
+   ]
+  },
+  "adapter_notes":[
+   "The highlighted option is named `label, description` (`aria-label` of the option, so `aria-activedescendant` reads both); the picture is decorative. The default filter also matches the label and the description of such an option, so typing a username finds the person. For the admin people picker: label is the person's name, description the username. The Blade `select` takes the same keys in its searchable and multiple form; the native `<select>` it draws without `show-search`, `multiple` or `mode=\"tags\"` shows the label only.",
+   "The Blade select with `multiple` or `mode=\"tags\"` posts nothing when it is empty, so an `x-ispa::form` that posts also sends the hidden field `_ispa_fields[]` with its name. After a failed request an absent value then means \"emptied\" only when that name is in the old input; when another form of the page was posted, the select keeps the value the page gives. A disabled select has no marker. A GET form and a `<form>` the page writes itself send nothing extra, and there an absent value keeps the value of the page. Server code that stores `$request->all()` should leave `_ispa_fields` out."
   ]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"select-option, select-opt-group","source":"packages/contracts/components/select.md"}],
+ "used_by":["pagination"]
 }

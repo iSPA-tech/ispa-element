@@ -1,0 +1,97 @@
+{
+ "schema":1,
+ "name":"badge-count",
+ "adapter":"vue",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IBadgeCount } from '@ispa-tech/element-vue'",
+ "use":"<IBadgeCount>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IBadgeCount","file":"packages/vue/src/components/i-badge-count.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-badge-count.vue"],
+  "event_model":"emit",
+  "props":["count","dot","label","numberStyle","offset","overflowCount","showZero","status","text"],
+  "events":[],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "count":{"type":"number | string | null","default":"null"},
+   "dot":{"type":"boolean","default":"false","doc":"A small dot in place of the number."},
+   "label":{"type":"string","default":"''","doc":"What a screen reader hears in place of the number or the dot, for example `3 unread messages`."},
+   "numberStyle":{"type":"CSSProperties","default":"undefined","doc":"Style of the count."},
+   "offset":{"type":"[ number, number ]","default":"undefined","doc":"`[x, y]` in pixels, from the top right corner."},
+   "overflowCount":{"type":"number","default":"99","doc":"Above this, the count shows as `99+`."},
+   "showZero":{"type":"boolean","default":"false"},
+   "status":{"type":"string","default":"''","doc":"A coloured dot before `text`, inline."},
+   "text":{"type":"string","default":"''"}
+  },
+  "slots":{"default":{}},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IBadgeCount","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/badge-count/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/badge-count.md",
+  "published":"components/badge-count.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"Count or dot on the corner of an element, or a status dot with a text.",
+  "props":{
+   "count":{"type":"number | string","default":null},
+   "dot":{"type":"boolean","default":false},
+   "overflowCount":{"type":"number","default":99},
+   "showZero":{"type":"boolean","default":false},
+   "status":{"type":"string","default":"","values":["","success","processing","default","error","warning"]},
+   "text":{"type":"string","default":""},
+   "numberStyle":{"type":"object"},
+   "offset":{"type":"array"},
+   "label":{"type":"string","default":""}
+  },
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"attributes":["aria-hidden"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

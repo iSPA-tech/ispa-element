@@ -44,7 +44,7 @@ The components have no state in the browser: they are the markup of [`@ispa-tech
 
 ## Content with markup
 
-The props have the names of `@ispa-tech/element-react`. Where React takes a node, a component here takes a string, or a slot of the same name. The parts of a list take their markup from the slot with the `key` of the entry:
+Many props have the same names as in `@ispa-tech/element-react`, but not all of them, and events differ. Before you move code from React, check the types of the component, or `registry/astro/<component>.json` in `@ispa-tech/element-contracts`. Where React takes a node, a component here takes a string, or a slot of the same name. The parts of a list take their markup from the slot with the `key` of the entry:
 
 ```astro
 <ICard>
@@ -87,6 +87,9 @@ Numbers and dates follow `locale` of the component, else the i18n routing of Ast
 
 - `IStatStrip` takes its tiles as `items`, and `ITimeline` with `progress` needs `progress` on each item too: an Astro component does not know what is around it.
 - `ITable` has no pages or loading state of its own, and `IPagination` has links only.
+- `ITable` has `selectable` in place of `rowSelection`, and reports sorting and the choice of rows with the events `ispa:sort` and `ispa:select`.
+- `IFormItem` takes `for` in place of `htmlFor`, and has no `error` prop: give the message as `help`, with `status="error"`.
+- `IModal` has `fullscreen`. It has no `open`, `maskClosable` or `keyboard` prop: a button or `showModal()` opens it, and the `closedby` attribute says what may close it.
 - `IDescriptions` takes a number of columns, not one for each screen width.
 
 ## Development

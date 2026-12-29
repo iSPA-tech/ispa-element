@@ -1,0 +1,105 @@
+{
+ "schema":1,
+ "name":"checkbox-group",
+ "adapter":"vue",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ICheckboxGroup } from '@ispa-tech/element-vue'",
+ "use":"<ICheckboxGroup>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ICheckboxGroup","file":"packages/vue/src/components/i-checkbox-group.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-checkbox-group.vue"],
+  "event_model":"emit",
+  "props":["disabled","look","max","modelValue","name","options"],
+  "events":["change","update:modelValue"],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "disabled":{"type":"boolean","default":"false"},
+   "look":{
+    "type":"string",
+    "default":"'default'",
+    "doc":"`default` (boxes) or `chip` (each option is a pill; a chosen pill fills with the primary colour and shows a tick)."
+   },
+   "max":{"type":"number","default":"0","doc":"The most boxes that can be chosen; 0 means no limit. Once reached the unchecked ones are disabled."},
+   "modelValue":{"type":"ChoiceValue[]","default":"[]"},
+   "name":{"type":"string","default":"''"},
+   "options":{
+    "type":"ChoiceOption[]",
+    "default":"[]",
+    "doc":"Values, or `{ label, value, disabled }`. Without options, put `i-checkbox` elements with a `value` in the slot."
+   }
+  },
+  "events":{"change":{"calls":["(next: ChoiceValue[])"]},"update:modelValue":{"calls":["(next: ChoiceValue[])"]}},
+  "slots":{"default":{}},
+  "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
+  "types":{
+   "ChoiceOption":"ChoiceValue | { label?: string; value: ChoiceValue; disabled?: boolean; description?: string; extra?: string; }",
+   "ChoiceValue":"string | number | boolean"
+  },
+  "uses":{"components":["checkbox"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"ICheckboxGroup","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/checkbox-group/chip.vue"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/checkbox-group.md",
+  "published":"components/checkbox-group.md",
+  "status":"beta",
+  "sections":["Old input in Blade"],
+  "summary":"Set of checkboxes that holds the list of chosen values.",
+  "props":{
+   "modelValue":{"type":"array","default":[]},
+   "options":{"type":"array","default":[]},
+   "disabled":{"type":"boolean","default":false},
+   "name":{"type":"string","default":""},
+   "look":{"type":"string","default":"default","values":["default","chip"]},
+   "max":{"type":"number","default":0}
+  },
+  "events":["update:modelValue","change"],
+  "slots":["default"],
+  "keyboard":[{"keys":["Tab"],"action":"move from box to box"},{"keys":["Space"],"action":"toggle the focused box"}],
+  "aria":{"role":"group","attributes":["aria-label","aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"checkbox","source":"packages/contracts/components/checkbox-group.md"}]
+}

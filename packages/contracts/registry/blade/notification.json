@@ -1,0 +1,42 @@
+{
+ "schema":1,
+ "name":"notification",
+ "adapter":"blade",
+ "group":"Feedback",
+ "status":"missing",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue"],
+ "import":null,
+ "use":null,
+ "states":{"component":{"state":"unsupported","reason":"no packages/blade view notification.blade.php; the Alpine plugin has $ispaNotify"}},
+ "reason":"no packages/blade view notification.blade.php; the Alpine plugin has $ispaNotify",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/notification/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/notification.md",
+  "published":"components/notification.md",
+  "status":"beta",
+  "sections":["Set up","Raise a notification","Behavior","Accessibility","Expressive"],
+  "summary":"Host for notifications with a title, a description and an optional action, raised from code and stacked in a corner of the screen.",
+  "props":{},
+  "events":[],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Tab"],"action":"move to a notification's action and dismiss button"},
+   {"keys":["Escape"],"action":"dismiss the notification that holds the focus"},
+   {"keys":["Enter","Space"],"action":"dismiss with the focused dismiss button"}
+  ],
+  "aria":{"role":"status","attributes":["aria-live","aria-atomic","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

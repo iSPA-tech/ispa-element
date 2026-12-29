@@ -1,0 +1,227 @@
+{
+ "schema":1,
+ "name":"range-picker",
+ "adapter":"svelte",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IRangePicker } from '@ispa-tech/element-svelte'",
+ "use":"<IRangePicker>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"partial","reason":"callbacks that the framework alone declares are in `api.native_handlers`, not in `events`"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"export":"IRangePicker","file":"packages/svelte/src/components/i-range-picker.svelte"},
+ "api":{
+  "names_of":"svelte",
+  "available":true,
+  "sources":["packages/svelte/src/components/i-range-picker.svelte"],
+  "event_model":"callback",
+  "props":[
+   "allowClear",
+   "aria-label",
+   "class",
+   "disabled",
+   "disabledDate",
+   "format",
+   "id",
+   "list",
+   "locale",
+   "picker",
+   "placeholder",
+   "presets",
+   "rootId",
+   "showTime",
+   "size",
+   "status",
+   "style",
+   "value",
+   "weekStart"
+  ],
+  "events":["onchange"],
+  "slots":[],
+  "inherited":[],
+  "bindable":["value"],
+  "missing":{"props":["modelValue","valueFormat","separator"],"events":["update:modelValue","openChange","ok"],"slots":["suffixIcon"]},
+  "unknown":{"events":["focus","blur"]},
+  "native_handlers":["onblur","onfocus"],
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"`class` and `style` go to the root; every other attribute goes to both inputs, `id` and `list` to the first.",
+  "props":{
+   "allowClear":{"type":"boolean"},
+   "aria-label":{"type":"[ string, string ]","doc":"The names of the two inputs."},
+   "class":{"type":"ClassValue | undefined | null"},
+   "disabled":{"type":"boolean | [ boolean, boolean ]","doc":"Both ends, or one of them."},
+   "disabledDate":{"type":"(date: Date) => boolean","doc":"Dates that cannot be chosen, beside those outside `min` and `max`."},
+   "format":{"type":"string","doc":"What the field shows, for example `DD/MM/YYYY`."},
+   "id":{"type":"string | undefined | null"},
+   "list":{"type":"string | undefined | null"},
+   "locale":{"type":"string"},
+   "picker":{"type":"'date' | 'week' | 'month'","default":"'date'"},
+   "placeholder":{"type":"[ string, string ]"},
+   "presets":{"type":"Array<{ label: string; value: [ Date, Date ]; }>"},
+   "rootId":{"type":"string","doc":"The id of the tag, for a script of the page. The attribute `id` goes to the input."},
+   "showTime":{"type":"boolean"},
+   "size":{"type":"string","doc":"`xs`, `sm`, `base`, `md` or `lg`."},
+   "status":{"type":"string","doc":"`error` or `warning`."},
+   "style":{"type":"string | undefined | null"},
+   "value":{"type":"[ Date | null, Date | null ] | null","doc":"The start and the end."},
+   "weekStart":{"type":"number","doc":"0 Sunday to 6 Saturday; the default comes from the locale."}
+  },
+  "events":{"onchange":{"type":"(value: [ Date | null, Date | null ] | null) => void"}},
+  "models":[{"prop":"value","bind":"bind:value"}],
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "mapping":[
+  {
+   "concept":"The start and the end",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"value",
+   "note":"A pair of `Date`, not of strings or dayjs.",
+   "kind":"prop",
+   "name_kind":"binding",
+   "evidence":[
+    {"file":"packages/svelte/src/components/i-range-picker.svelte","text":"The start and the end."},
+    {"file":"packages/svelte/src/components/i-range-picker.svelte","text":"value?: [Date | null, Date | null] | null"}
+   ]
+  },
+  {
+   "concept":"The format of the value",
+   "contract":"valueFormat",
+   "status":"unsupported",
+   "note":"The value is a pair of `Date`.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-range-picker.svelte","absent":"valueFormat"}]
+  },
+  {
+   "concept":"The range changed",
+   "contract":"change",
+   "status":"different",
+   "name":"onchange",
+   "note":"By its type an end can be null.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-range-picker.svelte","text":"onchange?: (value: [Date | null, Date | null] | null) => void"}]
+  },
+  {
+   "concept":"A range with a time was confirmed with OK",
+   "contract":"ok",
+   "status":"unsupported",
+   "kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-range-picker.svelte","absent":"onok"}]
+  },
+  {
+   "concept":"The panel opened or closed",
+   "contract":"openChange",
+   "status":"unsupported",
+   "kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-range-picker.svelte","absent":"onopenchange"}]
+  },
+  {
+   "concept":"Dates that cannot be chosen",
+   "contract":"disabledDate",
+   "status":"different",
+   "name":"disabledDate",
+   "note":"It receives a `Date`, not dayjs.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-range-picker.svelte","text":"disabledDate?: (date: Date) => boolean"}]
+  },
+  {
+   "concept":"Between the two fields",
+   "contract":"separator",
+   "status":"unsupported",
+   "note":"Always the arrow.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-range-picker.svelte","text":"<span class={own.separator} aria-hidden=\"true\"><svg class={own.arrow}"}]
+  },
+  {
+   "concept":"One end off",
+   "contract":"disabled",
+   "status":"equivalent",
+   "name":"disabled",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-range-picker.svelte","text":"Both ends, or one of them."}]
+  }
+ ],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
+ "example":{
+  "file":"packages/svelte/test/examples/range-picker.svelte",
+  "code":"<script lang=\"ts\">\n  import { IRangePicker } from '@ispa-tech/element-svelte'\n\n  let stay = $state<[Date | null, Date | null] | null>([new Date(2026, 11, 10), new Date(2026, 11, 14)])\n</script>\n\n<IRangePicker bind:value={stay} name=\"stay\" format=\"DD/MM/YYYY\" aria-label={['Arrival', 'Departure']} />\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/svelte/test/examples/range-picker.svelte"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/svelte/range-picker/basic.svelte"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/range-picker.md",
+  "published":"components/range-picker.md",
+  "status":"beta",
+  "sections":["Draft, commit and cancel","Expressive"],
+  "summary":"Pair of fields that choose a start day and an end day from one calendar, with typing, presets and an optional time.",
+  "props":{
+   "modelValue":{"type":"array","default":null},
+   "valueFormat":{"type":"string","default":""},
+   "format":{"type":"string","default":""},
+   "picker":{"type":"string","default":"date","values":["date","week","month","quarter","year"]},
+   "disabledDate":{"type":"function","default":null},
+   "showTime":{"type":"boolean | object","default":false},
+   "allowClear":{"type":"boolean","default":true},
+   "placeholder":{"type":"array","default":[]},
+   "separator":{"type":"string","default":""},
+   "presets":{"type":"array","default":[]},
+   "disabled":{"type":"boolean | array","default":false},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "status":{"type":"string","default":"","values":["","error","warning"]}
+  },
+  "events":["update:modelValue","change","openChange","ok","focus","blur"],
+  "slots":["suffixIcon"],
+  "keyboard":[
+   {"keys":["ArrowDown"],"action":"in the field: open the panel and move into it, to the chosen day or the first enabled one"},
+   {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
+   {"keys":["Escape"],"action":"close the panel, drop the draft and return to the field"},
+   {
+    "keys":["Tab","Shift+Tab"],
+    "action":"in the field: close the panel and move on. In the panel: go to the next or previous stop (the presets, the header buttons, the grid, each time column, the footer buttons); past the last or the first one the panel closes and the focus goes on from the field"
+   },
+   {"keys":["ArrowLeft","ArrowRight"],"action":"move one day"},
+   {"keys":["ArrowUp","ArrowDown"],"action":"move one week"},
+   {"keys":["PageUp","PageDown"],"action":"move one month, one year with Shift"},
+   {"keys":["Home","End"],"action":"go to the start and the end of the week"},
+   {"keys":["Enter","Space"],"action":"choose the focused day; a disabled day cannot be chosen"}
+  ],
+  "aria":{
+   "role":"combobox",
+   "item_role":"gridcell",
+   "attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected","aria-disabled","aria-current","aria-labelledby","aria-live"]
+  },
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"date-picker","source":"packages/contracts/components/range-picker.md"}]
+}

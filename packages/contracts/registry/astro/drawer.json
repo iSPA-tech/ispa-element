@@ -1,0 +1,194 @@
+{
+ "schema":1,
+ "name":"drawer",
+ "adapter":"astro",
+ "group":"Feedback",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IDrawer } from '@ispa-tech/element-astro'",
+ "use":"<IDrawer>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"export":"IDrawer","file":"packages/astro/src/components/i-drawer.astro"},
+ "api":{
+  "names_of":"astro",
+  "available":true,
+  "sources":["packages/astro/src/components/i-drawer.astro"],
+  "event_model":"dom",
+  "props":["class","closable","closedby","extra","footer","height","id","placement","title","width"],
+  "events":["cancel"],
+  "slots":["default","extra","footer","title"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{
+   "props":["modelValue","maskClosable","destroyOnClose","keyboard","bodyStyle","headerStyle","maskStyle","contentWrapperStyle","rootClassName"],
+   "events":["afterOpenChange","update:modelValue"],
+   "slots":[]
+  },
+  "unknown":{"events":["close"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"Every other attribute goes to the `<dialog>`, for example `closedby`: `closerequest` leaves out the dark area, `none` leaves out Escape too.",
+  "props":{
+   "class":{"type":"string | undefined | null"},
+   "closable":{"type":"boolean","default":"true"},
+   "closedby":{"type":"'none' | 'closerequest' | 'any' | undefined | null"},
+   "extra":{"type":"string"},
+   "footer":{"type":"string"},
+   "height":{"type":"number | string","default":"378","doc":"Height on the top and bottom."},
+   "id":{"type":"string","required":true},
+   "placement":{"type":"string","doc":"`right`, `left`, `top` or `bottom`."},
+   "title":{"type":"string","doc":"The slots `title`, `extra` (the end of the header) and `footer` take markup."},
+   "width":{"type":"number | string","default":"378","doc":"Width on the left and right."}
+  },
+  "events":{"cancel":{"calls":["new Event('cancel', { cancelable: true })"]}},
+  "slots":{"default":{},"extra":{},"footer":{},"title":{}},
+  "exposed":{"dialog":"HTMLDialogElement | null"},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "mapping":[
+  {
+   "concept":"Open or closed",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"command",
+   "note":"The browser keeps the state.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[
+    {
+     "file":"packages/astro/README.md",
+     "text":"A button opens one with `commandfor=\"<id>\"` and `command=\"show-modal\"`; a script does it with `dialog.showModal()`."
+    }
+   ]
+  },
+  {
+   "concept":"The person asked to close",
+   "contract":"close",
+   "status":"different",
+   "name":"cancel",
+   "note":"It closes by itself unless it is prevented.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/html/README.md","text":"send `cancel` to the dialog. `preventDefault()` there keeps it open."}]
+  },
+  {"concept":"The drawer has opened or closed","contract":"afterOpenChange","status":"unknown","kind":"event"},
+  {
+   "concept":"A press on the dark area closes",
+   "contract":"maskClosable",
+   "status":"different",
+   "name":"closedby",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[
+    {
+     "file":"packages/astro/src/components/i-drawer.astro",
+     "text":"for example `closedby`: `closerequest` leaves out the dark area, `none` leaves out Escape too."
+    }
+   ]
+  },
+  {
+   "concept":"Escape closes",
+   "contract":"keyboard",
+   "status":"partial",
+   "name":"closedby",
+   "note":"Escape cannot be left out alone.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[
+    {
+     "file":"packages/astro/src/components/i-drawer.astro",
+     "text":"for example `closedby`: `closerequest` leaves out the dark area, `none` leaves out Escape too."
+    }
+   ]
+  },
+  {
+   "concept":"The content leaves the page while it is closed",
+   "contract":"destroyOnClose",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-drawer.astro","absent":"destroyOnClose"}]
+  },
+  {
+   "concept":"The edge",
+   "contract":"placement",
+   "status":"equivalent",
+   "name":"placement",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-drawer.astro","text":"`right`, `left`, `top` or `bottom`."}]
+  },
+  {
+   "concept":"The end of the header",
+   "contract":"extra",
+   "status":"equivalent",
+   "name":"extra",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/astro/src/components/i-drawer.astro","text":"The slots `title`, `extra` (the end of the header) and `footer` take markup."}]
+  }
+ ],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
+ "example":{
+  "file":"packages/astro/test/examples/drawer.astro",
+  "code":"---\nimport { IButton, IDrawer } from '@ispa-tech/element-astro'\n---\n\n<IButton commandfor=\"edit\" command=\"show-modal\">Edit post</IButton>\n<IDrawer id=\"edit\" title=\"Edit post\" width={480}>\n  <p>The page behind waits.</p>\n</IDrawer>\n"
+ },
+ "examples":{"tested":{"code":"example","in_package":false,"file":"packages/astro/test/examples/drawer.astro"},"gate":null,"documentation":[],"missing":false},
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/drawer.md",
+  "published":"components/drawer.md",
+  "status":"beta",
+  "sections":["Behavior","Motion"],
+  "summary":"Panel that slides in from an edge of the screen over the page, with a title, a body and an optional footer, on a native modal dialog element.",
+  "props":{
+   "modelValue":{"type":"boolean","default":false},
+   "title":{"type":"string","default":""},
+   "placement":{"type":"string","default":"right","values":["right","left","top","bottom"]},
+   "width":{"type":"number | string","default":378},
+   "height":{"type":"number | string","default":378},
+   "footer":{"type":"string","default":""},
+   "closable":{"type":"boolean","default":true},
+   "maskClosable":{"type":"boolean","default":true},
+   "destroyOnClose":{"type":"boolean","default":false},
+   "keyboard":{"type":"boolean","default":true},
+   "bodyStyle":{"type":"object"},
+   "headerStyle":{"type":"object"},
+   "maskStyle":{"type":"object"},
+   "contentWrapperStyle":{"type":"object"},
+   "rootClassName":{"type":"string","default":""}
+  },
+  "events":["close","afterOpenChange","update:modelValue"],
+  "slots":["default","title","extra","footer"],
+  "keyboard":[
+   {"keys":["Escape"],"action":"emit close and ask to close, unless keyboard is false"},
+   {"keys":["Tab","Shift+Tab"],"action":"move between the controls of the drawer; the page behind is inert"},
+   {"keys":["Enter","Space"],"action":"press the focused button, including the close button"}
+  ],
+  "aria":{"role":"dialog","attributes":["aria-modal","aria-labelledby","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

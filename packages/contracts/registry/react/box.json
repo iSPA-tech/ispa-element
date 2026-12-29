@@ -1,0 +1,32 @@
+{
+ "schema":1,
+ "name":"box",
+ "adapter":"react",
+ "group":"Layout",
+ "status":"missing",
+ "package":"@ispa-tech/element-react",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":null,
+ "states":{"component":{"state":"unsupported","reason":"packages/react/src/index.ts exports no IBox"}},
+ "reason":"packages/react/src/index.ts exports no IBox",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/box.md",
+  "published":"components/box.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"Surface card that groups related content with a border, a soft shadow and even vertical spacing.",
+  "props":{},
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"attributes":[]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

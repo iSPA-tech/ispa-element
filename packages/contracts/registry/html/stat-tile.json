@@ -1,0 +1,98 @@
+{
+ "schema":1,
+ "name":"stat-tile",
+ "adapter":"html",
+ "group":"Data display",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":null,
+ "use":"class=\"ispa-stat-tile\"",
+ "styles":"@ispa-tech/element-css/stat-tile.css",
+ "states":{
+  "props":{"state":"not_applicable","reason":"the markup of the sample is the interface"},
+  "events":{"state":"not_applicable","reason":"no script raises an event for this markup; its own elements send those of the browser"},
+  "slots":{"state":"not_applicable","reason":"the content is your markup"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":null,"class":"ispa-stat-tile","file":"packages/html/demo/stat-tile.html"},
+ "api":{
+  "names_of":"html",
+  "available":true,
+  "sources":["packages/html/demo/stat-tile.html"],
+  "event_model":"dom",
+  "props":[],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
+ },
+ "signatures":{"not_read":[]},
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-html"],
+  "code":[
+   "<link rel=\"stylesheet\" href=\"element.css\">\n<script src=\"element.iife.js\" defer></script>",
+   "import '@ispa-tech/element-html'\nimport '@ispa-tech/element-html/element.css'"
+  ],
+  "source":["packages/html/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/html/stat-tile/band.html","apps/docs/src/html/stat-tile/figures.html","apps/docs/src/html/stat-tile/loading.html"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/stat-tile.md",
+  "published":"components/stat-tile.md",
+  "status":"beta",
+  "sections":["Root element","Value","Count-up","Trend","Small chart","In a strip","Expressive"],
+  "summary":"Dashboard figure with a sentence-case label, a value with a muted unit, and an optional trend pill, meter, badge and small chart.",
+  "props":{
+   "label":{"type":"string","default":""},
+   "description":{"type":"string","default":""},
+   "as":{"type":"string","default":"","values":["","button"]},
+   "value":{"type":"number | string","default":0},
+   "delta":{"type":"number","default":null},
+   "previous":{"type":"number","default":null},
+   "reverse":{"type":"boolean","default":false},
+   "format":{"type":"string","default":"number","values":["number","currency","percent"]},
+   "fractionDigits":{"type":"number","default":0},
+   "currency":{"type":"string","default":"VND"},
+   "compact":{"type":"boolean","default":true},
+   "to":{"type":"object | string","default":null},
+   "suffix":{"type":"string","default":""},
+   "meter":{"type":"number","default":null},
+   "badge":{"type":"string","default":""},
+   "tone":{"type":"string","default":"default","values":["default","success","warning","danger","info","processing","error"]},
+   "loading":{"type":"boolean","default":false},
+   "spark":{"type":"array","default":null},
+   "sparkSlot":{"type":"number","default":1,"values":[1,2,3,4,5]},
+   "valueTone":{"type":"string","default":"","values":["","success","warning","danger"]}
+  },
+  "events":[],
+  "slots":["description"],
+  "keyboard":[{"keys":["Enter","Space"],"action":"activate the tile when it is a button"},{"keys":["Enter"],"action":"follow the link when the tile has a target"}],
+  "aria":{"attributes":["aria-busy","aria-hidden"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"icon, chart","source":"packages/contracts/components/stat-tile.md"}],
+ "used_by":["stat-strip"]
+}

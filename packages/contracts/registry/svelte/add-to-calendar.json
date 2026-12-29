@@ -1,0 +1,51 @@
+{
+ "schema":1,
+ "name":"add-to-calendar",
+ "adapter":"svelte",
+ "group":"General",
+ "status":"missing",
+ "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":null,
+ "states":{"component":{"state":"unsupported","reason":"packages/svelte/src/index.ts exports no IAddToCalendar"}},
+ "reason":"packages/svelte/src/index.ts exports no IAddToCalendar",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/add-to-calendar.md",
+  "published":"components/add-to-calendar.md",
+  "status":"beta",
+  "sections":["The menu","The .ics file","Blade","Expressive"],
+  "summary":"A button that opens a small menu of links to add one event to Google Calendar, Outlook.com or any calendar app through an .ics file, with no request to a third party until the visitor chooses.",
+  "props":{
+   "title":{"type":"string","default":""},
+   "start":{"type":"string","default":""},
+   "end":{"type":"string","default":""},
+   "location":{"type":"string","default":""},
+   "description":{"type":"string","default":""},
+   "url":{"type":"string","default":""},
+   "repeat":{"type":"string","default":"none","values":["none","daily","weekly","monthly","yearly"]},
+   "until":{"type":"string","default":""},
+   "label":{"type":"string","default":""},
+   "filename":{"type":"string","default":"event.ics"},
+   "variant":{"type":"string","default":"default"},
+   "size":{"type":"string","default":"md","values":["xs","sm","base","md","lg"]}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Enter","Space","ArrowDown"],"action":"on the button: open the menu and move the focus to the first link"},
+   {"keys":["ArrowDown","ArrowUp"],"action":"in the menu: move to the next or previous link","wraps":true},
+   {"keys":["Home","End"],"action":"in the menu: move to the first or last link"},
+   {"keys":["Escape"],"action":"close the menu and move the focus back to the button"},
+   {"keys":["Tab"],"action":"close the menu and move on"}
+  ],
+  "aria":{"attributes":["aria-haspopup","aria-expanded","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"button, dropdown","source":"packages/contracts/components/add-to-calendar.md"}]
+}

@@ -1,0 +1,105 @@
+{
+ "schema":1,
+ "name":"plan-compare",
+ "adapter":"vue",
+ "group":"Marketing",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","blade"],
+ "import":"import { IPlanCompare } from '@ispa-tech/element-vue'",
+ "use":"<IPlanCompare>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IPlanCompare","file":"packages/vue/src/components/i-plan-compare.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-plan-compare.vue"],
+  "event_model":"emit",
+  "props":["currency","differencesOnly","features","label","locale","plans","seats","values"],
+  "events":["update:differencesOnly","update:seats"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "currency":{"type":"string","default":"'USD'","doc":"ISO 4217 code of the prices."},
+   "differencesOnly":{"type":"boolean","default":"false","doc":"Hide the rows where every plan has the same value. Works with `v-model:differences-only`."},
+   "features":{"type":"Feature[]","default":"[]","doc":"The features, one row each, in the order to show them."},
+   "label":{"type":"string","default":"''","doc":"Accessible name of the scroll region."},
+   "locale":{"type":"string","default":"''","doc":"BCP 47 locale for the numbers; empty takes the app locale."},
+   "plans":{"type":"Plan[]","default":"[]","doc":"The plans, one column each."},
+   "seats":{"type":"number","default":"null","doc":"Number of seats; `null` hides the calculator. Works with `v-model:seats`."},
+   "values":{"type":"Record<string, Record<string, Cell>>","default":"{}","doc":"`values[featureId][planId]`: `true`, `false`, or a text or number."}
+  },
+  "events":{"update:differencesOnly":{"type":"(value: boolean) => void"},"update:seats":{"type":"(value: number) => void"}},
+  "models":[{"prop":"differencesOnly","bind":"v-model:differencesOnly","event":"update:differencesOnly"},{"prop":"seats","bind":"v-model:seats","event":"update:seats"}],
+  "types":{
+   "Cell":"boolean | string | number | undefined",
+   "Feature":"{ id: string | number; label: string; group?: string; }",
+   "Plan":"{ id: string | number; name: string; price: number | string | null; priceLabel?: string; period?: string; description?: string; highlight?: boolean; seatPrice?: number | string; ctaLabel?: string; ctaHref?: string; }"
+  },
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IPlanCompare","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/plan-compare/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/plan-compare.md",
+  "published":"components/plan-compare.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"A table that compares plans feature by feature, with a \"differences only\" switch and an optional seat calculator.",
+  "props":{
+   "plans":{"type":"array","default":[]},
+   "features":{"type":"array","default":[]},
+   "values":{"type":"object","default":{}},
+   "differencesOnly":{"type":"boolean","default":false},
+   "seats":{"type":"number","default":null},
+   "currency":{"type":"string","default":"USD"},
+   "locale":{"type":"string","default":""},
+   "label":{"type":"string","default":""}
+  },
+  "events":["update:differencesOnly","update:seats"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Tab"],"action":"reach the scroll region, the switch, the seat field and the plan buttons"},
+   {"keys":["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"],"action":"scroll the focused region"},
+   {"keys":["Space"],"action":"toggle \"Show differences only\""}
+  ],
+  "aria":{"role":"region (the scroll area), table","attributes":["aria-label","scope"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

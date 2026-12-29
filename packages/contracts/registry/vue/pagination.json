@@ -1,151 +1,192 @@
 {
-  "schema": 1,
-  "name": "pagination",
-  "adapter": "vue",
-  "status": "available",
-  "package": "@ispa-tech/element-vue",
-  "import": "import { IPagination } from '@ispa-tech/element-vue'",
-  "use": "<IPagination>",
-  "source": {
-    "export": "IPagination",
-    "file": "packages/vue/src/components/i-pagination.vue"
+ "schema":1,
+ "name":"pagination",
+ "adapter":"vue",
+ "group":"Navigation",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IPagination } from '@ispa-tech/element-vue'",
+ "use":"<IPagination>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"export":"IPagination","file":"packages/vue/src/components/i-pagination.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-pagination.vue"],
+  "event_model":"emit",
+  "props":["disabled","modelValue","pageSize","pageSizeOptions","showLessItems","showSizeChanger","showTotal","simple","size","total"],
+  "events":["change","showSizeChange","update:modelValue","update:pageSize"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "disabled":{"type":"boolean","default":"false"},
+   "modelValue":{"type":"number","default":"undefined","doc":"The page, from 1 (`v-model:current`). Left out, the component keeps the page itself."},
+   "pageSize":{"type":"number","default":"10","doc":"Items on a page (`v-model:page-size`)."},
+   "pageSizeOptions":{"type":"Array<string | number>","default":"['10', '20', '50', '100']"},
+   "showLessItems":{"type":"boolean","default":"false","doc":"One page less on each side of the current page, and jumps of three pages."},
+   "showSizeChanger":{"type":"boolean","default":"undefined","doc":"The page size select. Left out, it shows when there are more than 50 items."},
+   "showTotal":{
+    "type":"(total: number, range: [ number, number ]) => string",
+    "default":"undefined",
+    "doc":"The text before the pages, from the total and the first and last item number of the page."
+   },
+   "simple":{"type":"boolean","default":"false","doc":"Previous, a page input and next, nothing else."},
+   "size":{"type":"'base' | 'xs'","default":"'base'","doc":"`xs` is the 0.x small."},
+   "total":{"type":"number","default":"0"}
   },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/vue/src/components/i-pagination.vue"
-    ],
-    "event_model": "emit",
-    "props": [
-      "disabled",
-      "modelValue",
-      "pageSize",
-      "pageSizeOptions",
-      "showLessItems",
-      "showSizeChanger",
-      "showTotal",
-      "simple",
-      "size",
-      "total"
-    ],
-    "events": [
-      "change",
-      "showSizeChange",
-      "update:modelValue",
-      "update:pageSize"
-    ],
-    "slots": [],
-    "inherited": [],
-    "bindable": [],
-    "missing": {
-      "props": [],
-      "events": [],
-      "slots": []
-    },
-    "unverified": false,
-    "notes": []
+  "events":{
+   "change":{"calls":["(next: number, value: number)","(page: number, next: number)"]},
+   "showSizeChange":{"calls":["(page: number, next: number)"]},
+   "update:modelValue":{"calls":["(next: number)","(page: number)"]},
+   "update:pageSize":{"calls":["(next: number)"]}
   },
-  "exports": [
-    {
-      "name": "IPagination",
-      "kind": "component"
-    }
+  "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"},{"prop":"pageSize","bind":"v-model:pageSize","event":"update:pageSize"}],
+  "uses":{"components":["select"],"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "mapping":[
+  {
+   "concept":"The page",
+   "contract":"modelValue",
+   "status":"equivalent",
+   "name":"modelValue",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/pagination.md","text":"modelValue"}]
+  },
+  {
+   "concept":"A page or a size was chosen",
+   "contract":"change",
+   "status":"equivalent",
+   "name":"change",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/pagination.md","text":"change"}]
+  },
+  {
+   "concept":"A size was chosen",
+   "contract":"showSizeChange",
+   "status":"equivalent",
+   "name":"showSizeChange",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/pagination.md","text":"showSizeChange"}]
+  },
+  {
+   "concept":"The page after a new size",
+   "contract":null,
+   "status":"different",
+   "name":"pageSize",
+   "kind":"behaviour",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/pagination.md","text":"A new page size keeps the first item on screen: the page is the one that holds it."}]
+  },
+  {"concept":"The address of a page","contract":null,"status":"unknown","kind":"behaviour"},
+  {
+   "concept":"The list of sizes",
+   "contract":"showSizeChanger",
+   "status":"equivalent",
+   "name":"showSizeChanger",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/pagination.md","text":"showSizeChanger"}]
+  },
+  {
+   "concept":"A field for the page instead of the numbers",
+   "contract":"simple",
+   "status":"equivalent",
+   "name":"simple",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/pagination.md","text":"simple"}]
+  },
+  {
+   "concept":"The text before the pages",
+   "contract":"showTotal",
+   "status":"equivalent",
+   "name":"showTotal",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/pagination.md","text":"showTotal"}]
+  }
+ ],
+ "exports":[{"name":"IPagination","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
   ],
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/vue/test/examples/pagination.vue",
-    "code": "<script setup lang=\"ts\">\nimport { IPagination } from '@ispa-tech/element-vue'\nimport { ref } from 'vue'\n\nconst page = ref(2)\n</script>\n\n<template>\n  <IPagination v-model=\"page\" :total=\"50\" :page-size=\"10\" />\n</template>\n"
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["packages/vue/README.md"]
+ },
+ "example":{
+  "file":"packages/vue/test/examples/pagination.vue",
+  "code":"<script setup lang=\"ts\">\nimport { IPagination } from '@ispa-tech/element-vue'\nimport { ref } from 'vue'\n\nconst page = ref(2)\n</script>\n\n<template>\n  <IPagination v-model=\"page\" :total=\"50\" :page-size=\"10\" />\n</template>\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/vue/test/examples/pagination.vue"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/pagination/basic.vue"]},
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-contracts",
+    "path":"components/pagination.md",
+    "language":"vue",
+    "code":"<i-pagination v-model=\"page\" v-model:page-size=\"perPage\" :total=\"total\" show-size-changer size=\"small\" @change=\"load\" />"
+   }
+  ],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/pagination.md",
+  "published":"components/pagination.md",
+  "status":"beta",
+  "sections":["Page list","Behavior","Expressive"],
+  "summary":"Page numbers with previous and next buttons, an optional page size select and an optional total text.",
+  "props":{
+   "modelValue":{"type":"number"},
+   "pageSize":{"type":"number","default":10},
+   "total":{"type":"number","default":0},
+   "size":{"type":"string","default":"base","values":["base","xs"]},
+   "showSizeChanger":{"type":"boolean"},
+   "pageSizeOptions":{"type":"array","default":["10","20","50","100"]},
+   "showLessItems":{"type":"boolean","default":false},
+   "simple":{"type":"boolean","default":false},
+   "showTotal":{"type":"function"},
+   "disabled":{"type":"boolean","default":false}
   },
-  "contract": {
-    "file": "packages/contracts/components/pagination.md",
-    "summary": "Page numbers with previous and next buttons, an optional page size select and an optional total text.",
-    "props": {
-      "modelValue": {
-        "type": "number"
-      },
-      "pageSize": {
-        "type": "number",
-        "default": 10
-      },
-      "total": {
-        "type": "number",
-        "default": 0
-      },
-      "size": {
-        "type": "string",
-        "default": "base",
-        "values": [
-          "base",
-          "xs"
-        ]
-      },
-      "showSizeChanger": {
-        "type": "boolean"
-      },
-      "pageSizeOptions": {
-        "type": "array",
-        "default": [
-          "10",
-          "20",
-          "50",
-          "100"
-        ]
-      },
-      "showLessItems": {
-        "type": "boolean",
-        "default": false
-      },
-      "simple": {
-        "type": "boolean",
-        "default": false
-      },
-      "showTotal": {
-        "type": "function"
-      },
-      "disabled": {
-        "type": "boolean",
-        "default": false
-      }
-    },
-    "events": [
-      "update:modelValue",
-      "update:pageSize",
-      "change",
-      "showSizeChange"
-    ],
-    "slots": [],
-    "keyboard": [
-      {
-        "keys": [
-          "Tab"
-        ],
-        "action": "move between the page buttons"
-      },
-      {
-        "keys": [
-          "Enter",
-          "Space"
-        ],
-        "action": "go to the focused page, or jump five (three with showLessItems) pages"
-      },
-      {
-        "keys": [
-          "Enter"
-        ],
-        "action": "in simple mode, go to the typed page"
-      }
-    ],
-    "adapter_notes": [
-      "Previous, the pages and next stay on one line. When the total does not fit beside them it takes a line of its own, and the size select wraps as a whole. This measure and the simple form for a narrow place are in Vue; the other web adapters wrap item by item."
-    ]
-  },
-  "deprecated": [],
-  "dependencies": [
-    {
-      "adapter": null,
-      "needs": "select, select-option",
-      "source": "packages/contracts/components/pagination.md"
-    }
+  "events":["update:modelValue","update:pageSize","change","showSizeChange"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Tab"],"action":"move between the page buttons"},
+   {"keys":["Enter","Space"],"action":"go to the focused page, or jump five (three with showLessItems) pages"},
+   {"keys":["Enter"],"action":"in simple mode, go to the typed page"}
+  ],
+  "aria":{"role":"navigation","attributes":["aria-current","aria-label","aria-disabled"]},
+  "adapter_notes":[
+   "Previous, the pages and next stay on one line. When the total does not fit beside them it takes a line of its own, and the size select wraps as a whole. This measure and the simple form for a narrow place are in Vue; the other web adapters wrap item by item."
   ]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"select, select-option","source":"packages/contracts/components/pagination.md"}],
+ "used_by":["table"]
 }

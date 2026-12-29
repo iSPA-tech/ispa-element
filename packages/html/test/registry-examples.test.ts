@@ -7,6 +7,10 @@ import path from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import '../src/index.ts'
 
+// Without a layout there is no place to find, and the search for one is slow here: each style that it reads of the open panel makes jsdom
+// work out hundreds of others.
+vi.mock('@ispa-tech/element-core', async (original) => ({ ...(await original<typeof import('@ispa-tech/element-core')>()), anchorTo: () => () => {} }))
+
 const dir = path.join(import.meta.dirname, 'examples')
 const load = (name: string) => (document.body.innerHTML = readFileSync(path.join(dir, `${name}.html`), 'utf8'))
 const registered = (tag: string) => expect(document.querySelector(tag)!.constructor).toBe(customElements.get(tag))
@@ -34,6 +38,27 @@ const shows: Record<string, () => void> = {
   },
   pagination: () => expect(document.querySelector('[aria-current="page"]')!.textContent).toBe('2'),
   tag: () => expect(document.querySelector('.ispa-tag')!.textContent).toBe('Published'),
+  checkbox: () => expect(document.querySelector<HTMLInputElement>('input[type="checkbox"]')!.checked).toBe(true),
+  switch: () => expect(document.querySelector('[role="switch"]')!.closest('.ispa-switch')!.textContent).toContain('Two-step sign-in'),
+  textarea: () => expect(document.querySelector('textarea')!.value).toBe('Call first'),
+  'date-picker': () => expect(document.querySelector<HTMLInputElement>('input[aria-label="Due date"]')!.value).toBe('2026-12-14'),
+  tabs: () => expect(document.querySelector('[role="tab"][aria-selected="true"]')!.textContent).toBe('Overview'),
+  breadcrumb: () => expect(document.querySelector('[aria-current="page"]')!.textContent!.trim()).toBe('Desk lamp'),
+  card: () => expect(document.querySelector('a[href="#edit"]')!.textContent).toBe('Edit'),
+  drawer: () => {
+    registered('ispa-dialog')
+    const dialog = document.querySelector('dialog')!
+    expect(dialog.getAttribute('aria-labelledby')).toBe(dialog.querySelector('h2')!.id)
+  },
+  popconfirm: () => {
+    registered('ispa-popconfirm')
+    document.querySelector('button')!.click()
+    expect(document.querySelector('ispa-popconfirm')!.textContent).toContain('Delete this tag?')
+  },
+  'range-picker': () => {
+    registered('ispa-picker')
+    expect([...document.querySelectorAll<HTMLInputElement>('input[name="stay"]')].map((one) => one.value)).toEqual(['2026-12-10', '2026-12-14'])
+  },
 }
 
 afterEach(() => {

@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { reactive, ref } from 'vue'
 import { IForm, IFormItem } from '../src/index.ts'
 
@@ -12,16 +12,21 @@ type Tools = { model: Values; form: () => FormApi; submit: () => void }
 type Validator = (value: any) => unknown
 
 const wrappers: Array<{ unmount(): void }> = []
+// The time of the rules and of the form goes on only when a test says so: the order of what a test does and what a rule answers never depends
+// on how busy the machine is. The event loop itself stays real.
+beforeEach(() => void vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] }))
 afterEach(() => {
   for (const w of wrappers.splice(0)) w.unmount()
   document.body.innerHTML = ''
+  vi.useRealTimers()
 })
+/** For a rule: it answers when the clock has come so far. */
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+/** For a test: the clock goes on, and everything that follows from it runs. */
+const pass = (ms: number) => vi.advanceTimersByTimeAsync(ms)
+/** Lets everything run that waits for no clock. */
 const settle = async () => {
-  for (let i = 0; i < 3; i++) {
-    await flushPromises()
-    await sleep(0)
-  }
+  for (let i = 0; i < 3; i++) await flushPromises()
 }
 
 function setup(initial: Values, validators: (tools: Tools) => Record<string, Validator>, options: { onSubmit?: (model: Values) => unknown; timeout?: number } = {}) {
@@ -57,9 +62,14 @@ function setup(initial: Values, validators: (tools: Tools) => Record<string, Val
     model, events, causes, runs, submit,
     form: () => form.value!,
     shown: () => [...document.querySelectorAll('.i-form-item')].map((el) => [el.getAttribute('data-status'), el.querySelector('[data-part="help"]')?.textContent ?? '']),
+    /** The clock goes on until the submit is answered, but not further than 5 seconds: the form has to be ready by then. */
     async answered() {
-      for (let i = 0; i < 4000 && !events.length; i++) await sleep(2)
+      const end = Date.now() + 5000
       await settle()
+      while (!events.length && Date.now() < end && vi.getTimerCount()) {
+        await vi.advanceTimersToNextTimerAsync()
+        await settle()
+      }
     },
   }
 }
@@ -74,7 +84,7 @@ describe('IForm: a value that differs from the checked one when every check has 
   it('typed while the rule of another field waits: no finish with a pair that never was', async () => {
     const f = setup({ password: 'old', confirm: 'new' }, ({ model }) => ({ password: () => true, confirm: compares(model) }))
     f.submit()
-    await sleep(5)
+    await pass(5)
     f.model.password = 'new'
     await f.answered()
     expect(f.events).toEqual([['finish', { password: 'new', confirm: 'new' }]])
@@ -99,7 +109,7 @@ describe('IForm: a value that differs from the checked one when every check has 
   it('no refusal of a pair that never was: finishFailed has the pair that the rule judged', async () => {
     const f = setup({ password: 'x', confirm: 'x' }, ({ model }) => ({ password: () => true, confirm: compares(model) }))
     f.submit()
-    await sleep(5)
+    await pass(5)
     f.model.password = 'xy'
     await f.answered()
     expect(f.events).toEqual([['finishFailed', { values: { password: 'xy', confirm: 'x' }, errorFields: [{ name: ['confirm'], errors: ['Differs'], warnings: [] }], outOfDate: false }]])
@@ -108,7 +118,7 @@ describe('IForm: a value that differs from the checked one when every check has 
   it('a refusal that the person corrects while another check waits: finish', async () => {
     const f = setup({ title: '', slow: 1 }, () => ({ title: (value) => !!value || new Error('Needed'), slow: () => sleep(20) }))
     f.submit()
-    await sleep(5)
+    await pass(5)
     f.model.title = 'typed'
     await f.answered()
     expect(f.events).toEqual([['finish', { title: 'typed', slow: 1 }]])
@@ -200,10 +210,10 @@ describe('IForm: what a submit reads of the model', () => {
       return { list: all, b: all, c: all }
     })
     f.submit()
-    for (let i = 0; i < 2000 && !f.events.length; i++) await sleep(0)
+    for (let i = 0; i < 2000 && !f.events.length; i++) await vi.advanceTimersToNextTimerAsync()
     const atEvent = reads.n
     const calls = f.runs.b!
-    await sleep(50)
+    await pass(50)
     expect(calls).toBeGreaterThan(50)
     expect(reads.n).toBe(atEvent)
     // Who looks at the values of a refused call still gets them.

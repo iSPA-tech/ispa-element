@@ -1,185 +1,232 @@
 {
-  "schema": 1,
-  "name": "modal",
-  "adapter": "astro",
-  "status": "available",
-  "package": "@ispa-tech/element-astro",
-  "import": "import { IModal } from '@ispa-tech/element-astro'",
-  "use": "<IModal>",
-  "source": {
-    "export": "IModal",
-    "file": "packages/astro/src/components/i-modal.astro"
+ "schema":1,
+ "name":"modal",
+ "adapter":"astro",
+ "group":"Feedback",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IModal } from '@ispa-tech/element-astro'",
+ "use":"<IModal>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"verified","by":"events"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 10 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"export":"IModal","file":"packages/astro/src/components/i-modal.astro"},
+ "api":{
+  "names_of":"astro",
+  "available":true,
+  "sources":["packages/astro/src/components/i-modal.astro"],
+  "event_model":"dom",
+  "props":["cancelText","centered","class","closable","footer","fullscreen","id","okText","title","width"],
+  "events":["cancel"],
+  "slots":["default","footer","title"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{
+   "props":["modelValue","okType","okButtonProps","confirmLoading","maskClosable","destroyOnClose","keyboard","wrapClassName","bodyStyle"],
+   "events":["ok","afterClose","update:modelValue"],
+   "slots":[]
   },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/astro/src/components/i-modal.astro"
-    ],
-    "event_model": "dom",
-    "props": [
-      "cancelText",
-      "centered",
-      "class",
-      "closable",
-      "footer",
-      "fullscreen",
-      "id",
-      "okText",
-      "title",
-      "width"
-    ],
-    "events": [
-      "cancel"
-    ],
-    "slots": [
-      "default",
-      "footer",
-      "title"
-    ],
-    "inherited": [],
-    "bindable": [],
-    "missing": {
-      "props": [
-        "modelValue",
-        "okType",
-        "okButtonProps",
-        "confirmLoading",
-        "maskClosable",
-        "destroyOnClose",
-        "keyboard",
-        "wrapClassName",
-        "bodyStyle"
-      ],
-      "events": [],
-      "slots": []
-    },
-    "unverified": false,
-    "notes": []
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"Every other attribute goes to the `<dialog>`, for example `closedby`: `closerequest` leaves out the dark area, `none` leaves out Escape too.",
+  "props":{
+   "cancelText":{"type":"string"},
+   "centered":{"type":"boolean","default":"false"},
+   "class":{"type":"string | undefined | null"},
+   "closable":{"type":"boolean","default":"true","doc":"False leaves the button in the corner out."},
+   "footer":{
+    "type":"boolean",
+    "default":"true",
+    "doc":"The two buttons. False leaves them out, and the slot `footer` takes your own. OK closes the dialog with the value `ok`."
+   },
+   "fullscreen":{"type":"boolean","default":"false"},
+   "id":{"type":"string","required":true},
+   "okText":{"type":"string"},
+   "title":{"type":"string","doc":"The slot `title` takes markup."},
+   "width":{"type":"string | number","default":"520"}
   },
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/astro/test/examples/modal.astro",
-    "code": "---\nimport { IButton, IModal } from '@ispa-tech/element-astro'\n---\n<IButton commandfor=\"rename\" command=\"show-modal\">Rename tag</IButton>\n<IModal id=\"rename\" title=\"Rename the tag\" okText=\"Save\">\n  <p>The new name is shown at once.</p>\n</IModal>\n"
-  },
-  "contract": {
-    "file": "packages/contracts/components/modal.md",
-    "summary": "Dialog over the page with a title, a body and OK and Cancel buttons, on a native modal dialog element.",
-    "props": {
-      "modelValue": {
-        "type": "boolean",
-        "default": false
-      },
-      "title": {
-        "type": "string",
-        "default": ""
-      },
-      "width": {
-        "type": "number | string",
-        "default": 520
-      },
-      "footer": {
-        "type": "string | boolean | null"
-      },
-      "okText": {
-        "type": "string",
-        "default": ""
-      },
-      "cancelText": {
-        "type": "string",
-        "default": ""
-      },
-      "okType": {
-        "type": "string",
-        "default": "primary",
-        "values": [
-          "primary",
-          "danger",
-          "default"
-        ]
-      },
-      "okButtonProps": {
-        "type": "object"
-      },
-      "confirmLoading": {
-        "type": "boolean",
-        "default": false
-      },
-      "maskClosable": {
-        "type": "boolean",
-        "default": true
-      },
-      "destroyOnClose": {
-        "type": "boolean",
-        "default": false
-      },
-      "centered": {
-        "type": "boolean",
-        "default": false
-      },
-      "fullscreen": {
-        "type": "boolean",
-        "default": false
-      },
-      "closable": {
-        "type": "boolean",
-        "default": true
-      },
-      "keyboard": {
-        "type": "boolean",
-        "default": true
-      },
-      "wrapClassName": {
-        "type": "string",
-        "default": ""
-      },
-      "bodyStyle": {
-        "type": "object"
-      }
-    },
-    "events": [
-      "ok",
-      "cancel",
-      "afterClose",
-      "update:modelValue"
-    ],
-    "slots": [
-      "default",
-      "title",
-      "footer"
-    ],
-    "keyboard": [
-      {
-        "keys": [
-          "Escape"
-        ],
-        "action": "emit cancel and ask to close, unless keyboard is false or confirmLoading is true"
-      },
-      {
-        "keys": [
-          "Tab",
-          "Shift+Tab"
-        ],
-        "action": "move between the controls of the dialog; the page behind is inert"
-      },
-      {
-        "keys": [
-          "Enter",
-          "Space"
-        ],
-        "action": "press the focused button, including the close button"
-      }
-    ],
-    "adapter_notes": [
-      "HTML and Astro have no waiting state: OK closes the dialog at once."
-    ]
-  },
-  "deprecated": [],
-  "dependencies": [
+  "events":{"cancel":{"calls":["new Event('cancel', { cancelable: true })"]}},
+  "slots":{"default":{},"footer":{},"title":{}},
+  "exposed":{"dialog":"HTMLDialogElement | null"},
+  "uses":{"components":["button"],"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "mapping":[
+  {
+   "concept":"Open or closed",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"command",
+   "note":"The browser keeps the state.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[
     {
-      "adapter": null,
-      "needs": "button",
-      "source": "packages/contracts/components/modal.md"
+     "file":"packages/astro/README.md",
+     "text":"A button opens one with `commandfor=\"<id>\"` and `command=\"show-modal\"`; a script does it with `dialog.showModal()`."
     }
-  ]
+   ]
+  },
+  {
+   "concept":"OK was pressed",
+   "contract":"ok",
+   "status":"different",
+   "name":"returnValue",
+   "note":"There is no event of its own: the dialog closes by itself.",
+   "kind":"event",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/astro/README.md","text":"The OK button closes a modal with the `returnValue` `ok`."}]
+  },
+  {
+   "concept":"The person asked to close",
+   "contract":"cancel",
+   "status":"different",
+   "name":"cancel",
+   "note":"It closes by itself unless it is prevented.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[
+    {
+     "file":"packages/html/README.md",
+     "text":"Escape, `request-close` and a press on the dark area send `cancel` to the dialog. `preventDefault()` there keeps it open."
+    }
+   ]
+  },
+  {"concept":"The dialog has closed","contract":"afterClose","status":"unknown","kind":"event"},
+  {
+   "concept":"OK is busy",
+   "contract":"confirmLoading",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-modal.astro","absent":"confirmLoading"}]
+  },
+  {
+   "concept":"A press on the dark area closes",
+   "contract":"maskClosable",
+   "status":"different",
+   "name":"closedby",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[
+    {
+     "file":"packages/astro/src/components/i-modal.astro",
+     "text":"for example `closedby`: `closerequest` leaves out the dark area, `none` leaves out Escape too."
+    }
+   ]
+  },
+  {
+   "concept":"Escape closes",
+   "contract":"keyboard",
+   "status":"partial",
+   "name":"closedby",
+   "note":"Escape cannot be left out alone.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[
+    {
+     "file":"packages/astro/src/components/i-modal.astro",
+     "text":"for example `closedby`: `closerequest` leaves out the dark area, `none` leaves out Escape too."
+    }
+   ]
+  },
+  {
+   "concept":"The look of OK",
+   "contract":"okType",
+   "status":"unsupported",
+   "note":"Write your own buttons in `footer`.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-modal.astro","absent":"okType"}]
+  },
+  {
+   "concept":"The buttons",
+   "contract":"footer",
+   "status":"different",
+   "name":"footer",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-modal.astro","text":"The two buttons. False leaves them out, and the slot `footer` takes your own."}]
+  },
+  {
+   "concept":"The content leaves the page while it is closed",
+   "contract":"destroyOnClose",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-modal.astro","absent":"destroyOnClose"}]
+  }
+ ],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
+ "example":{
+  "file":"packages/astro/test/examples/modal.astro",
+  "code":"---\nimport { IButton, IModal } from '@ispa-tech/element-astro'\n---\n<IButton commandfor=\"rename\" command=\"show-modal\">Rename tag</IButton>\n<IModal id=\"rename\" title=\"Rename the tag\" okText=\"Save\">\n  <p>The new name is shown at once.</p>\n</IModal>\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/astro/test/examples/modal.astro"},
+  "gate":null,
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-astro",
+    "path":"README.md",
+    "language":"astro",
+    "code":"---\nimport { IButton, IModal, ISelect } from '@ispa-tech/element-astro'\n---\n<html lang=\"en\" data-theme=\"light\">\n  <ISelect name=\"city\" aria-label=\"City\" showSearch options={[{ value: 'hue', label: 'Hue' }, { value: 'hanoi', label: 'Hanoi' }]} />\n  <IButton commandfor=\"terms\" command=\"show-modal\">Terms</IButton>\n  <IModal id=\"terms\" title=\"Terms\">Orders are sent on weekdays.</IModal>\n</html>"
+   }
+  ],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/modal.md",
+  "published":"components/modal.md",
+  "status":"beta",
+  "sections":["Behavior","Expressive"],
+  "summary":"Dialog over the page with a title, a body and OK and Cancel buttons, on a native modal dialog element.",
+  "props":{
+   "modelValue":{"type":"boolean","default":false},
+   "title":{"type":"string","default":""},
+   "width":{"type":"number | string","default":520},
+   "footer":{"type":"string | boolean | null"},
+   "okText":{"type":"string","default":""},
+   "cancelText":{"type":"string","default":""},
+   "okType":{"type":"string","default":"primary","values":["primary","danger","default"]},
+   "okButtonProps":{"type":"object"},
+   "confirmLoading":{"type":"boolean","default":false},
+   "maskClosable":{"type":"boolean","default":true},
+   "destroyOnClose":{"type":"boolean","default":false},
+   "centered":{"type":"boolean","default":false},
+   "fullscreen":{"type":"boolean","default":false},
+   "closable":{"type":"boolean","default":true},
+   "keyboard":{"type":"boolean","default":true},
+   "wrapClassName":{"type":"string","default":""},
+   "bodyStyle":{"type":"object"}
+  },
+  "events":["ok","cancel","afterClose","update:modelValue"],
+  "slots":["default","title","footer"],
+  "keyboard":[
+   {"keys":["Escape"],"action":"emit cancel and ask to close, unless keyboard is false or confirmLoading is true"},
+   {"keys":["Tab","Shift+Tab"],"action":"move between the controls of the dialog; the page behind is inert"},
+   {"keys":["Enter","Space"],"action":"press the focused button, including the close button"}
+  ],
+  "aria":{"role":"dialog","attributes":["aria-modal","aria-labelledby","aria-label"]},
+  "adapter_notes":["HTML and Astro have no waiting state: OK closes the dialog at once."]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"button","source":"packages/contracts/components/modal.md"}]
 }

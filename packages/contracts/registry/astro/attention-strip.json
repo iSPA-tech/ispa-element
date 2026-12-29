@@ -1,0 +1,77 @@
+{
+ "schema":1,
+ "name":"attention-strip",
+ "adapter":"astro",
+ "group":"Feedback",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IAttentionStrip } from '@ispa-tech/element-astro'",
+ "use":"<IAttentionStrip>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IAttentionStrip","file":"packages/astro/src/components/i-attention-strip.astro"},
+ "api":{
+  "names_of":"astro",
+  "available":true,
+  "sources":["packages/astro/src/components/i-attention-strip.astro"],
+  "event_model":"dom",
+  "props":["class","items","max","title"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "class":{"type":"string | undefined | null"},
+   "items":{"type":"AttentionItem[]","required":true},
+   "max":{"type":"number","default":"6","doc":"Maximum number of rows shown."},
+   "title":{"type":"string"}
+  },
+  "types":{
+   "AttentionItem":"{ key: string; /** `true` marks a yes/no condition, shown as \"!\". A row with 0 or `false` is not shown. */ count: number | boolean; label: string; description?: string; /** Text of the link. */ action?: string; /** `danger`; anything else is a warning. */ tone?: string; primary?: boolean; /** Gives the row a link. */ href?: string; /** Shows the link as a disabled button. */ disabled?: boolean; }"
+  },
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
+ "example":null,
+ "examples":{"tested":null,"gate":null,"documentation":[],"missing":true},
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/attention-strip.md",
+  "published":"components/attention-strip.md",
+  "status":"beta",
+  "sections":["Item","Which rows show","Strings","Links","Accessibility"],
+  "summary":"Panel that lists what needs the operator, one row per item with a count, a label and a link to where it is handled.",
+  "props":{"items":{"type":"array","default":[]},"max":{"type":"number","default":6}},
+  "events":[],
+  "slots":[],
+  "keyboard":[{"keys":["Tab"],"action":"move to the next row's action link"},{"keys":["Enter"],"action":"follow the action link; on \"Show N more\": show the other rows"}],
+  "aria":{"role":"list","item_role":"listitem","attributes":["aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

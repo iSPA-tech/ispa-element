@@ -71,7 +71,7 @@ Import component theo tên giúp bundle nhỏ. `app.use(IspaElement)` đăng ký
 | Dự án của bạn | Cài đặt | Component | Hướng dẫn |
 | --- | --- | --- | --- |
 | Vue 3 | `npm install @ispa-tech/element-vue @ispa-tech/element-tokens` | Đủ mọi component | [Vue](https://element.ispa.tech/vi/getting-started/vue) |
-| Laravel Blade | `composer require ispa-tech/element-blade` và `npm install @ispa-tech/element-alpine @ispa-tech/element-tokens` | Đủ, trừ chart, hộp thoại confirm và notification | [Blade](https://element.ispa.tech/vi/getting-started/blade) |
+| Laravel Blade | `composer require ispa-tech/element-blade` và `npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens` | Đủ, trừ chart, hộp thoại confirm và notification | [Blade](https://element.ispa.tech/vi/getting-started/blade) |
 | React, Next.js | `npm install @ispa-tech/element-react @ispa-tech/element-css` | Hơn 60 component thường dùng nhất | [React](https://element.ispa.tech/vi/getting-started/react) |
 | Trang không dùng framework | `npm install @ispa-tech/element-html`, hoặc nạp hai file từ CDN | Hơn 60 component thường dùng nhất | [HTML thuần](https://element.ispa.tech/vi/getting-started/html) |
 | Astro | `npm install @ispa-tech/element-astro` | Hơn 60 component thường dùng nhất | [Astro](https://element.ispa.tech/vi/getting-started/astro) |

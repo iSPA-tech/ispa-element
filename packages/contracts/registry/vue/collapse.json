@@ -1,0 +1,102 @@
+{
+ "schema":1,
+ "name":"collapse",
+ "adapter":"vue",
+ "group":"Layout",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ICollapse } from '@ispa-tech/element-vue'",
+ "use":"<ICollapse>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ICollapse","file":"packages/vue/src/components/i-collapse.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-collapse.vue"],
+  "event_model":"emit",
+  "props":["accordion","bordered","ghost","modelValue","size"],
+  "events":["change","update:modelValue"],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "accordion":{"type":"boolean","default":"false"},
+   "bordered":{"type":"boolean","default":"true"},
+   "ghost":{"type":"boolean","default":"false"},
+   "modelValue":{"type":"Model","default":"undefined","doc":"Keys of the open panels: an array, or one key. With `accordion` the value is one key."},
+   "size":{"type":"string","default":"'base'"}
+  },
+  "events":{"change":{"calls":["(value: string | string[])"]},"update:modelValue":{"calls":["(value: string | string[])"]}},
+  "slots":{"default":{}},
+  "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
+  "types":{"Key":"string | number","Model":"Key | Key[] | undefined"},
+  "uses":{"components":["collapse-panel"],"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"ICollapse","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/collapse/basic.vue"]},
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-contracts",
+    "path":"components/collapse.md",
+    "language":"vue",
+    "code":"<i-collapse v-model=\"open\" accordion>\n  <i-collapse-panel key=\"a\" header=\"Shipping\">...</i-collapse-panel>\n  <i-collapse-panel key=\"b\" header=\"Billing\">...</i-collapse-panel>\n</i-collapse>"
+   }
+  ],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/collapse.md",
+  "published":"components/collapse.md",
+  "status":"beta",
+  "sections":["Value","Looks","Size","Keyboard","Showing a field","Expressive"],
+  "summary":"Stack of panels whose headers open and close their content.",
+  "props":{
+   "modelValue":{"type":"string | number | array"},
+   "accordion":{"type":"boolean","default":false},
+   "bordered":{"type":"boolean","default":true},
+   "ghost":{"type":"boolean","default":false},
+   "size":{"type":"string","default":"base","values":["xs","base","lg"]}
+  },
+  "events":["update:modelValue","change"],
+  "slots":["default"],
+  "keyboard":[
+   {"keys":["Enter","Space"],"action":"open or close the panel of the focused header"},
+   {"keys":["Tab"],"action":"move between the headers, and into any content that is open"}
+  ],
+  "aria":{"role":"button","item_role":"region","attributes":["aria-expanded","aria-controls","aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"collapse-panel","source":"packages/contracts/components/collapse.md"}]
+}

@@ -1,0 +1,83 @@
+{
+ "schema":1,
+ "name":"skeleton",
+ "adapter":"astro",
+ "group":"Feedback",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ISkeleton } from '@ispa-tech/element-astro'",
+ "use":"<ISkeleton>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ISkeleton","file":"packages/astro/src/components/i-skeleton.astro"},
+ "api":{
+  "names_of":"astro",
+  "available":true,
+  "sources":["packages/astro/src/components/i-skeleton.astro"],
+  "event_model":"dom",
+  "props":["avatar","class","lines"],
+  "events":[],
+  "slots":[],
+  "inherited":["title"],
+  "bindable":[],
+  "missing":{"props":["loading","paragraph","rows","active","silent"],"events":[],"slots":["default"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "avatar":{"type":"boolean","default":"false","doc":"Round block before the lines."},
+   "class":{"type":"string | undefined | null"},
+   "lines":{"type":"number","default":"3","doc":"Number of text lines; the last one is shorter."}
+  },
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
+ "example":null,
+ "examples":{"tested":null,"gate":null,"documentation":[],"missing":true},
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/skeleton.md",
+  "published":"components/skeleton.md",
+  "status":"beta",
+  "sections":["Accessibility","Reduced motion"],
+  "summary":"Grey lines that stand in for text while it loads, replaced by the real content when it is ready.",
+  "props":{
+   "lines":{"type":"number","default":3},
+   "avatar":{"type":"boolean","default":false},
+   "loading":{"type":"boolean","default":true},
+   "paragraph":{"type":"object"},
+   "title":{"type":"boolean","default":true},
+   "rows":{"type":"number"},
+   "active":{"type":"boolean","default":true},
+   "silent":{"type":"boolean","default":false}
+  },
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"role":"status","attributes":["aria-busy"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["card"]
+}

@@ -1,0 +1,45 @@
+{
+  "component": "checkbox",
+  "rows": [
+    {
+      "concept": "Ticked or not", "kind": "prop", "contract": "modelValue",
+      "adapters": {
+        "react": {"status": "different", "kind": "attribute", "name": "defaultChecked", "evidence": ["example: defaultChecked", "source: every other attribute to the native checkbox"], "note": "Those of the native checkbox: `checked` with `onChange`, or `defaultChecked`."},
+        "svelte": {"status": "renamed", "kind": "binding", "name": "checked", "evidence": ["example: bind:checked={agreed}"]},
+        "html": {"status": "different", "kind": "attribute", "name": "checked", "evidence": ["example: name=\"terms\" checked"], "note": "The first state only. Read the current one from the checkbox."},
+        "astro": {"status": "different", "kind": "attribute", "name": "checked", "evidence": ["example: name=\"terms\" checked"], "note": "The first state only. Read the current one from the checkbox."},
+        "blade": {"status": "different", "kind": "prop", "name": "modelValue", "evidence": ["usage: refills from `old()`", "usage: it posts `value` (or \"on\") under `name` only when ticked"], "note": "The state that the server draws; the form posts the current one."}
+      }
+    },
+    {
+      "concept": "The person ticked it, with the native event", "kind": "event", "contract": "change",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "native", "name": "onChange", "evidence": ["source: every other attribute to the native checkbox"]},
+        "svelte": {"status": "renamed", "kind": "native", "name": "onchange", "evidence": ["readme: A text field, a checkbox and a button keep the events of the browser."]},
+        "html": {"status": "equivalent", "kind": "browser_event", "name": "change", "evidence": ["readme: a page listens to the usual `input` and `change` events"]},
+        "astro": {"status": "equivalent", "kind": "browser_event", "name": "change", "evidence": ["readme: listen to `input` and `change`"]},
+        "blade": {"status": "equivalent", "kind": "browser_event", "name": "change", "evidence": ["usage: A native checkbox", "usage: every other attribute goes to the input"]}
+      }
+    },
+    {
+      "concept": "Some, not all, are chosen", "kind": "prop", "contract": "indeterminate",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "indeterminate", "evidence": ["source: Some, not all, of what the box stands for is chosen: it shows a bar and is announced as mixed."]},
+        "svelte": {"status": "equivalent", "kind": "binding", "name": "indeterminate", "evidence": ["source: Some, not all, of what the box stands for is chosen."]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: indeterminate"], "note": "A script of the page sets `indeterminate` of the native checkbox."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "indeterminate", "evidence": ["usage: `indeterminate` shows a bar and `aria-checked=\"mixed\"`"]}
+      }
+    },
+    {
+      "concept": "The text beside the box", "kind": "slot", "contract": "default",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "slot", "name": "children", "evidence": ["source: The text beside the box."]},
+        "svelte": {"status": "renamed", "kind": "slot", "name": "children", "evidence": ["source: The children are the text beside the box."]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "slot", "name": "default", "evidence": ["source: The default slot is the text beside the box."]},
+        "blade": {"status": "equivalent", "kind": "slot", "name": "default", "evidence": ["usage: indeterminate, name; slots default"]}
+      }
+    }
+  ]
+}

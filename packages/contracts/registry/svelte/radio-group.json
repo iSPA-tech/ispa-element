@@ -1,0 +1,111 @@
+{
+ "schema":1,
+ "name":"radio-group",
+ "adapter":"svelte",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IRadioGroup } from '@ispa-tech/element-svelte'",
+ "use":"<IRadioGroup>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IRadioGroup","file":"packages/svelte/src/components/i-radio-group.svelte"},
+ "api":{
+  "names_of":"svelte",
+  "available":true,
+  "sources":["packages/svelte/src/components/i-radio-group.svelte"],
+  "event_model":"callback",
+  "props":["class","cols","data-message","data-value-missing","disabled","layout","look","name","options","required","style","value"],
+  "events":["onchange"],
+  "slots":[],
+  "inherited":[],
+  "bindable":["value"],
+  "missing":{"props":["modelValue","optionType","buttonStyle","size"],"events":["update:modelValue"],"slots":["default"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"`required` and the two messages of `IForm` go to the radios; every other attribute goes to the group.",
+  "props":{
+   "class":{"type":"ClassValue | undefined | null"},
+   "cols":{"type":"number","default":"1","doc":"Cards: columns from 640px up."},
+   "data-message":{"type":"string"},
+   "data-value-missing":{"type":"string"},
+   "disabled":{"type":"boolean"},
+   "layout":{"type":"string","default":"'row'","doc":"`row` or `column`."},
+   "look":{"type":"'default' | 'card'","doc":"`default` or `card`."},
+   "name":{"type":"string","default":"`ispa-radio-${id}`","doc":"The name the radios share. One is made up when the page gives none."},
+   "options":{"type":"IRadioOption[]","required":true},
+   "required":{"type":"boolean"},
+   "style":{"type":"string | undefined | null"},
+   "value":{"type":"string | number | null"}
+  },
+  "events":{"onchange":{"type":"(value: string | number) => void"}},
+  "models":[{"prop":"value","bind":"bind:value"}],
+  "types":{
+   "IRadioOption":"{ value: string | number; label?: string; disabled?: boolean; /** Cards only: a second line, and a text at the end. */ description?: string; extra?: string; /** Any `data-…` attribute of this radio. */ [attribute: `data-${string}`]: string | undefined; }"
+  },
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/svelte/radio-group/card.svelte","apps/docs/src/svelte/radio-group/row.svelte"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/radio-group.md",
+  "published":"components/radio-group.md",
+  "status":"beta",
+  "sections":["Keyboard"],
+  "summary":"Set of radios or joined button segments that holds the one chosen value.",
+  "props":{
+   "modelValue":{"type":"string | number | boolean","default":null},
+   "options":{"type":"array","default":[]},
+   "disabled":{"type":"boolean","default":false},
+   "name":{"type":"string","default":""},
+   "optionType":{"type":"string","default":"default","values":["default","button","card"]},
+   "buttonStyle":{"type":"string","default":"outline","values":["outline","solid"]},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "cols":{"type":"number","default":1}
+  },
+  "events":["update:modelValue","change"],
+  "slots":["default"],
+  "keyboard":[
+   {"keys":["ArrowDown","ArrowRight"],"action":"go to the next enabled radio and choose it","wraps":true},
+   {"keys":["ArrowUp","ArrowLeft"],"action":"go to the previous enabled radio and choose it","wraps":true},
+   {"keys":["Tab"],"action":"enter and leave the group: it is one tab stop"},
+   {"keys":["Space"],"action":"choose the focused radio"}
+  ],
+  "aria":{"role":"radiogroup","item_role":"radio","attributes":["aria-label","aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"radio, radio-button","source":"packages/contracts/components/radio-group.md"}]
+}

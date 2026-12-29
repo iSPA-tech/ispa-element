@@ -1,0 +1,110 @@
+{
+ "schema":1,
+ "name":"auto-complete",
+ "adapter":"blade",
+ "group":"Data entry",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":"<x-ispa::auto-complete>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":"x-ispa::auto-complete","file":"packages/blade/resources/views/components/auto-complete.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/auto-complete.blade.php","packages/alpine/src/auto-complete.ts"],
+  "event_model":"dom",
+  "props":["allowClear","disabled","filterOption","modelValue","name","options","placeholder","size","status","value"],
+  "events":["change","search"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":["update:modelValue","clear","dropdownVisibleChange"],"slots":[]},
+  "unknown":{"events":["select","focus","blur"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: Text field that suggests values while the person types; any text is allowed. How to use it: props name, value (or modelValue), options, placeholder, disabled, allowClear, filterOption, size, status. `options` is a list of plain values or of ['value' => ..., 'label' => ..., 'disabled' => ...]; choosing one puts its value in the field. The field posts the typed text under `name` with no JavaScript. Alpine (`ispaAutoComplete`) filters the suggestions, which are in the document and closed, and drives the keys. `class` and `style` go to the root, `x-*` and `@*` attributes to the root, every other attribute to the input. Not supported: filterOption as a function (`false` keeps every suggestion), events (Alpine dispatches `change` and `search` on the root). Footprint: fluid, height 24px xs, 28px sm, 32px base, 36px md, 40px lg. Vue twin: i-auto-complete.",
+  "props":{
+   "allowClear":{"default":"false"},
+   "disabled":{"default":"false"},
+   "filterOption":{"default":"true"},
+   "modelValue":{"default":"null"},
+   "name":{"default":"null"},
+   "options":{"default":"[]"},
+   "placeholder":{"default":"''"},
+   "size":{"default":"'base'"},
+   "status":{"default":"''"},
+   "value":{"default":"null"}
+  },
+  "events":{"change":{"calls":["self.$dispatch('change', value)"]},"search":{"calls":["self.$dispatch('search', value)"]}},
+  "models":[{"bind":"x-model"}],
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/auto-complete/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/auto-complete.md",
+  "published":"components/auto-complete.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Text field that suggests values while the person types; any text is allowed.",
+  "props":{
+   "modelValue":{"type":"string | number","default":""},
+   "options":{"type":"array","default":[]},
+   "placeholder":{"type":"string","default":""},
+   "disabled":{"type":"boolean","default":false},
+   "allowClear":{"type":"boolean","default":false},
+   "filterOption":{"type":"boolean | function","default":true},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "status":{"type":"string","default":"","values":["","error","warning"]}
+  },
+  "events":["update:modelValue","change","search","select","clear","dropdownVisibleChange","focus","blur"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["ArrowDown","ArrowUp"],"action":"open the suggestions; move to the next or previous one","wraps":true},
+   {
+    "keys":["Enter"],
+    "action":"put the active suggestion in the field, without submitting the form; with none active or the list closed, Enter is left to the form"
+   },
+   {"keys":["Escape"],"action":"close the suggestions and keep the text"},
+   {"keys":["Tab"],"action":"close the suggestions and move on"}
+  ],
+  "aria":{
+   "role":"combobox",
+   "item_role":"option",
+   "attributes":["aria-expanded","aria-controls","aria-activedescendant","aria-autocomplete","aria-haspopup","aria-invalid","aria-describedby","aria-selected","aria-label"]
+  },
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

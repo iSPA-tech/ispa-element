@@ -1,0 +1,245 @@
+{
+ "schema":1,
+ "name":"range-picker",
+ "adapter":"blade",
+ "group":"Data entry",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":null,
+ "use":"<x-ispa::range-picker>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"tag":"x-ispa::range-picker","file":"packages/blade/resources/views/components/range-picker.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/range-picker.blade.php","packages/alpine/src/date-picker.ts"],
+  "event_model":"dom",
+  "props":[
+   "allowClear",
+   "disabled",
+   "disabledDate",
+   "disabledDates",
+   "format",
+   "max",
+   "min",
+   "modelValue",
+   "name",
+   "picker",
+   "placeholder",
+   "presets",
+   "separator",
+   "showTime",
+   "size",
+   "status",
+   "value",
+   "valueFormat"
+  ],
+  "events":["change","ok","open-change"],
+  "slots":["suffixIcon"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["focus","blur"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: Pair of fields that choose a start day and an end day from one calendar, with typing, presets and an optional time. How to use it: props modelValue (a pair), valueFormat, format, picker, showTime, allowClear, placeholder (a pair), separator, presets, disabled (a flag or a pair), size, status; also name, value, disabledDates, min, max; slot suffixIcon; events (Alpine, on the root) change, open-change, ok. Footprint: fluid, min-width 288px by default; a width class on the root changes it, height 24px xs, 28px sm, 32px base, 36px md, 40px lg. Needs: Alpine (`ispaDatePicker` with `range`) for the panel; the fields work without it. Values are strings in `value-format`, as in date-picker: `model-value` is `['2026-12-01', '2026-12-09']`, a preset value is a pair too. How it posts. Without JavaScript the two fields are text inputs holding the dates in `format`, named `name[0]` and `name[1]`: the server parses them with that format (they refill from `old()`, and an error on `name`, `name.0` or `name.1` marks them). With Alpine the visible inputs lose their names and two hidden inputs take them, posting the dates in `value-format`. Choosing the first day sets the start and moves to the end; if the end is before the start the two swap, so the start is never after the end. `disabledDate` of the Vue twin is `:disabled-dates` (ISO dates, or `[from, to]` ranges of them) plus `min` and `max`: Blade cannot pass a function. `class`, `style` and `x-*` attributes go to the root, every other attribute to the first input. Vue twin: i-range-picker.",
+  "props":{
+   "allowClear":{"default":"true"},
+   "disabled":{"default":"false"},
+   "disabledDate":{"default":"null"},
+   "disabledDates":{"default":"[]"},
+   "format":{"default":"''"},
+   "max":{"default":"null"},
+   "min":{"default":"null"},
+   "modelValue":{"default":"null"},
+   "name":{"default":"''"},
+   "picker":{"default":"'date'"},
+   "placeholder":{"default":"[]"},
+   "presets":{"default":"[]"},
+   "separator":{"default":"''"},
+   "showTime":{"default":"false"},
+   "size":{"default":"'base'"},
+   "status":{"default":"''"},
+   "value":{"default":"null"},
+   "valueFormat":{"default":"''"}
+  },
+  "events":{
+   "change":{"calls":["new CustomEvent('change', { bubbles: true, detail: model })"]},
+   "ok":{"calls":["new CustomEvent('ok', { bubbles: true, detail: modelOf(committed) })"]},
+   "open-change":{"calls":["new CustomEvent('open-change', { bubbles: true, detail: open })"]}
+  },
+  "slots":{"suffixIcon":{}},
+  "models":[{"bind":"x-model"}],
+  "not_read":["exposed","props.type"]
+ },
+ "mapping":[
+  {
+   "concept":"The start and the end",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"modelValue",
+   "note":"The first value only; the form posts the current one.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/range-picker.blade.php",
+     "text":"Values are strings in `value-format`, as in date-picker: `model-value` is `['2026-12-01', '2026-12-09']`"
+    }
+   ]
+  },
+  {
+   "concept":"The format of the value",
+   "contract":"valueFormat",
+   "status":"equivalent",
+   "name":"valueFormat",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/range-picker.blade.php","text":"Values are strings in `value-format`"}]
+  },
+  {
+   "concept":"The range changed",
+   "contract":"change",
+   "status":"different",
+   "name":"change",
+   "note":"The value, as a string or a pair of strings, is in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/date-picker.ts","text":"new CustomEvent('change', { bubbles: true, detail: model })"}]
+  },
+  {
+   "concept":"A range with a time was confirmed with OK",
+   "contract":"ok",
+   "status":"different",
+   "name":"ok",
+   "note":"The value is in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/date-picker.ts","text":"new CustomEvent('ok', { bubbles: true, detail: modelOf(committed) })"}]
+  },
+  {
+   "concept":"The panel opened or closed",
+   "contract":"openChange",
+   "status":"different",
+   "name":"open-change",
+   "note":"The state is in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/date-picker.ts","text":"new CustomEvent('open-change', { bubbles: true, detail: open })"}]
+  },
+  {
+   "concept":"Dates that cannot be chosen",
+   "contract":"disabledDate",
+   "status":"different",
+   "name":"disabledDates",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/range-picker.blade.php","text":"`disabledDate` of the Vue twin is `:disabled-dates`"}]
+  },
+  {
+   "concept":"Between the two fields",
+   "contract":"separator",
+   "status":"equivalent",
+   "name":"separator",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/range-picker.blade.php","text":"placeholder (a pair), separator, presets"}]
+  },
+  {
+   "concept":"One end off",
+   "contract":"disabled",
+   "status":"equivalent",
+   "name":"disabled",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/range-picker.blade.php","text":"disabled (a flag or a pair)"}]
+  }
+ ],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":{
+  "file":"packages/blade/tests/examples/range-picker.blade.php",
+  "code":"<x-ispa::range-picker name=\"stay\" :model-value=\"['2026-12-10', '2026-12-14']\" format=\"DD/MM/YYYY\" aria-label=\"Stay\" />\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/blade/tests/examples/range-picker.blade.php"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/range-picker/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/range-picker.md",
+  "published":"components/range-picker.md",
+  "status":"beta",
+  "sections":["Draft, commit and cancel","Expressive"],
+  "summary":"Pair of fields that choose a start day and an end day from one calendar, with typing, presets and an optional time.",
+  "props":{
+   "modelValue":{"type":"array","default":null},
+   "valueFormat":{"type":"string","default":""},
+   "format":{"type":"string","default":""},
+   "picker":{"type":"string","default":"date","values":["date","week","month","quarter","year"]},
+   "disabledDate":{"type":"function","default":null},
+   "showTime":{"type":"boolean | object","default":false},
+   "allowClear":{"type":"boolean","default":true},
+   "placeholder":{"type":"array","default":[]},
+   "separator":{"type":"string","default":""},
+   "presets":{"type":"array","default":[]},
+   "disabled":{"type":"boolean | array","default":false},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "status":{"type":"string","default":"","values":["","error","warning"]}
+  },
+  "events":["update:modelValue","change","openChange","ok","focus","blur"],
+  "slots":["suffixIcon"],
+  "keyboard":[
+   {"keys":["ArrowDown"],"action":"in the field: open the panel and move into it, to the chosen day or the first enabled one"},
+   {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
+   {"keys":["Escape"],"action":"close the panel, drop the draft and return to the field"},
+   {
+    "keys":["Tab","Shift+Tab"],
+    "action":"in the field: close the panel and move on. In the panel: go to the next or previous stop (the presets, the header buttons, the grid, each time column, the footer buttons); past the last or the first one the panel closes and the focus goes on from the field"
+   },
+   {"keys":["ArrowLeft","ArrowRight"],"action":"move one day"},
+   {"keys":["ArrowUp","ArrowDown"],"action":"move one week"},
+   {"keys":["PageUp","PageDown"],"action":"move one month, one year with Shift"},
+   {"keys":["Home","End"],"action":"go to the start and the end of the week"},
+   {"keys":["Enter","Space"],"action":"choose the focused day; a disabled day cannot be chosen"}
+  ],
+  "aria":{
+   "role":"combobox",
+   "item_role":"gridcell",
+   "attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected","aria-disabled","aria-current","aria-labelledby","aria-live"]
+  },
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {"adapter":null,"needs":"date-picker","source":"packages/contracts/components/range-picker.md"},
+  {
+   "adapter":"blade",
+   "needs":"Alpine (`ispaDatePicker` with `range`) for the panel; the fields work without it. Values are strings in `value-format`, as in date-picker: `model-value` is `['2026-12-01', '2026-12-09']`, a preset value is a pair too. How it posts. Without JavaScript the two fields are text inputs holding the dates in `format`, named `name[0]` and `name[1]`: the server parses them with that format (they refill from `old()`, and an error on `name`, `name.0` or `name.1` marks them). With Alpine the visible inputs lose their names and two hidden inputs take them, posting the dates in `value-format`. Choosing the first day sets the start and moves to the end; if the end is before the start the two swap, so the start is never after the end. `disabledDate` of the Vue twin is `:disabled-dates` (ISO dates, or `[from, to]` ranges of them) plus `min` and `max`: Blade cannot pass a function. `class`, `style` and `x-*` attributes go to the root, every other attribute to the first input",
+   "source":"packages/blade/resources/views/components/range-picker.blade.php"
+  }
+ ]
+}

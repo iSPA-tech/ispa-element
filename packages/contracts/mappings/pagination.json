@@ -1,0 +1,87 @@
+{
+  "component": "pagination",
+  "rows": [
+    {
+      "concept": "The page", "kind": "prop", "contract": "modelValue",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "prop", "name": "current", "evidence": ["source: The page, from 1. Left out, the component keeps it."], "note": "The page changes it in `onChange`."},
+        "svelte": {"status": "renamed", "kind": "binding", "name": "current", "evidence": ["example: bind:current"]},
+        "html": {"status": "different", "kind": "attribute", "name": "aria-current", "evidence": ["readme: `aria-current=\"page\"`, `aria-disabled=\"true\"` | A link of the pagination | The page shown, or no link"]},
+        "astro": {"status": "renamed", "kind": "prop", "name": "current", "evidence": ["source: The page, from 1."], "note": "The address says which page it is."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "modelValue", "evidence": ["usage: The current page is the `model-value`, else the `page` param of the request"]}
+      }
+    },
+    {
+      "concept": "A page or a size was chosen", "kind": "event", "contract": "change",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onChange", "evidence": ["source: onChange?: (page: number, pageSize: number) => void"]},
+        "svelte": {"status": "renamed", "kind": "event", "name": "onchange", "evidence": ["source: onchange?: (page: number, pageSize: number) => void"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["readme: `IPagination` has links only."]},
+        "blade": {"status": "unsupported", "evidence": ["usage: It draws links to the same page with `?page=N` (other query params kept) and works with no JavaScript."], "note": "Each page is a request."}
+      }
+    },
+    {
+      "concept": "A size was chosen", "kind": "event", "contract": "showSizeChange",
+      "adapters": {
+        "react": {"status": "different", "kind": "event", "name": "onChange", "evidence": ["source: onChange?.(kept, next)"], "note": "The same callback as for a page."},
+        "svelte": {"status": "different", "kind": "event", "name": "onchange", "evidence": ["source: onchange?.(kept, next)"], "note": "The same callback as for a page."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["readme: `IPagination` has links only."]},
+        "blade": {"status": "different", "kind": "prop", "name": "sizeParam", "evidence": ["usage: the size select posts a GET form under `size-param` (default `per_page`)"], "note": "There is no event."}
+      }
+    },
+    {
+      "concept": "The page after a new size", "kind": "behaviour", "contract": null,
+      "adapters": {
+        "vue": {"status": "different", "kind": "prop", "name": "pageSize", "evidence": ["contract: A new page size keeps the first item on screen: the page is the one that holds it."]},
+        "react": {"status": "different", "kind": "prop", "name": "pageSize", "evidence": ["source: The page stays when it still exists; with fewer pages it moves to the last one."], "note": "Not as in Vue: the number of the page stays, not the item."},
+        "svelte": {"status": "different", "kind": "binding", "name": "pageSize", "evidence": ["source: The page stays when it still exists; with fewer pages it moves to the last one."], "note": "Not as in Vue: the number of the page stays, not the item."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unknown"},
+        "blade": {"status": "unknown"}
+      }
+    },
+    {
+      "concept": "The address of a page", "kind": "behaviour", "contract": null,
+      "adapters": {
+        "vue": {"status": "unknown"},
+        "react": {"status": "different", "kind": "prop", "name": "getHref", "evidence": ["source: Pages are then links to these addresses."]},
+        "svelte": {"status": "different", "kind": "prop", "name": "href", "evidence": ["source: The address of a page. With it the pages are links."]},
+        "html": {"status": "different", "kind": "attribute", "name": "href", "evidence": ["example: href=\"?page=1\""]},
+        "astro": {"status": "different", "kind": "prop", "name": "href", "evidence": ["source: The address of a page."], "note": "It must be given."},
+        "blade": {"status": "different", "kind": "prop", "name": "param", "evidence": ["usage: else the `page` param of the request (`param` renames it)"], "note": "The other query parameters stay."}
+      }
+    },
+    {
+      "concept": "The list of sizes", "kind": "prop", "contract": "showSizeChanger",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "showSizeChanger", "evidence": ["source: Left out, the page size list shows when there are more than 50 items."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "showSizeChanger", "evidence": ["source: Left out, the page size list shows when there are more than 50 items."]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: showSizeChanger"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "showSizeChanger", "evidence": ["usage: size, showSizeChanger, pageSizeOptions"]}
+      }
+    },
+    {
+      "concept": "A field for the page instead of the numbers", "kind": "prop", "contract": "simple",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "simple", "evidence": ["source: Previous, a page field and next, nothing else."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "simple", "evidence": ["source: Previous, a page field and next, nothing else."]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: simple"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "simple", "evidence": ["usage: `simple` posts the typed page in a GET form."]}
+      }
+    },
+    {
+      "concept": "The text before the pages", "kind": "prop", "contract": "showTotal",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "showTotal", "evidence": ["source: showTotal?: (total: number, range: [number, number]) => ReactNode"]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "showTotal", "evidence": ["source: showTotal?: (total: number, range: [number, number]) => string"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "showTotal", "evidence": ["source: showTotal?: (total: number, range: [number, number]) => string"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "showTotal", "evidence": ["usage: `show-total` is a closure `fn ($total, $range) => ...` or a string with `:from`, `:to` and `:total`."]}
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+ "schema":1,
+ "name":"testimonial",
+ "adapter":"html",
+ "group":"Marketing",
+ "status":"missing",
+ "package":"@ispa-tech/element-html",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":null,
+ "states":{"component":{"state":"unsupported","reason":"no sample in packages/html/demo"}},
+ "reason":"no sample in packages/html/demo",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/testimonial.md",
+  "published":"components/testimonial.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"One customer quote with the person who said it, an optional photo and star rating, and optional Review structured data.",
+  "props":{
+   "quote":{"type":"string","default":""},
+   "author":{"type":"string","default":""},
+   "role":{"type":"string","default":""},
+   "avatar":{"type":"string","default":""},
+   "rating":{"type":"number","default":0},
+   "jsonLd":{"type":"boolean","default":false},
+   "itemReviewed":{"type":"object","default":null}
+  },
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"attributes":[]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"image, rate","source":"packages/contracts/components/testimonial.md"}]
+}

@@ -1,0 +1,82 @@
+{
+ "schema":1,
+ "name":"attention-strip",
+ "adapter":"svelte",
+ "group":"Feedback",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IAttentionStrip } from '@ispa-tech/element-svelte'",
+ "use":"<IAttentionStrip>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IAttentionStrip","file":"packages/svelte/src/components/i-attention-strip.svelte"},
+ "api":{
+  "names_of":"svelte",
+  "available":true,
+  "sources":["packages/svelte/src/components/i-attention-strip.svelte"],
+  "event_model":"callback",
+  "props":["class","items","max","title"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "class":{"type":"ClassValue | undefined | null"},
+   "items":{"type":"AttentionItem[]","required":true},
+   "max":{"type":"number","default":"6","doc":"Maximum number of rows shown."},
+   "title":{"type":"string"}
+  },
+  "types":{
+   "AttentionItem":"{ key: string; /** `true` marks a yes/no condition, shown as \"!\". A row with 0 or `false` is not shown. */ count: number | boolean; label: string; description?: string; /** Text of the link or button. */ action?: string; /** `danger`; anything else is a warning. */ tone?: string; primary?: boolean; /** Gives the row a link. */ href?: string; /** Without `href`, gives the row a button. */ onaction?: () => void; disabled?: boolean; }"
+  },
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/svelte/attention-strip/basic.svelte"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/attention-strip.md",
+  "published":"components/attention-strip.md",
+  "status":"beta",
+  "sections":["Item","Which rows show","Strings","Links","Accessibility"],
+  "summary":"Panel that lists what needs the operator, one row per item with a count, a label and a link to where it is handled.",
+  "props":{"items":{"type":"array","default":[]},"max":{"type":"number","default":6}},
+  "events":[],
+  "slots":[],
+  "keyboard":[{"keys":["Tab"],"action":"move to the next row's action link"},{"keys":["Enter"],"action":"follow the action link; on \"Show N more\": show the other rows"}],
+  "aria":{"role":"list","item_role":"listitem","attributes":["aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

@@ -1,0 +1,101 @@
+{
+ "schema":1,
+ "name":"tooltip",
+ "adapter":"vue",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ITooltip } from '@ispa-tech/element-vue'",
+ "use":"<ITooltip>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ITooltip","file":"packages/vue/src/components/i-tooltip.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-tooltip.vue"],
+  "event_model":"emit",
+  "props":["mouseEnterDelay","open","placement","title"],
+  "events":["openChange","update:open"],
+  "slots":["default","title"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "mouseEnterDelay":{"type":"number","default":"0.1","doc":"Seconds the pointer rests on the trigger before the tooltip opens."},
+   "open":{"type":"boolean","default":"undefined","doc":"Controls the tooltip from outside (`v-model:open`). Left out, the tooltip opens and closes by itself."},
+   "placement":{"type":"Placement","default":"'top'"},
+   "title":{"type":"string","default":"''","doc":"The hint. The `title` slot overrides it."}
+  },
+  "events":{"openChange":{"calls":["(next: boolean)"]},"update:open":{"calls":["(next: boolean)"]}},
+  "slots":{"default":{},"title":{}},
+  "models":[{"prop":"open","bind":"v-model:open","event":"update:open"}],
+  "types":{"Placement":"FloatingPlacement | 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight' | 'leftTop' | 'leftBottom' | 'rightTop' | 'rightBottom'"},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"ITooltip","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/tooltip/basic.vue"]},
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-contracts",
+    "path":"components/tooltip.md",
+    "language":"vue",
+    "code":"<i-tooltip title=\"Copy the link\">\n  <i-button aria-label=\"Copy the link\"><template #icon><i-icon icon=\"content-copy\" /></template></i-button>\n</i-tooltip>"
+   }
+  ],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/tooltip.md",
+  "published":"components/tooltip.md",
+  "status":"beta",
+  "sections":["Behavior","Disabled trigger","Accessibility","Expressive"],
+  "summary":"Short hint that appears beside an element on hover and on keyboard focus.",
+  "props":{
+   "title":{"type":"string","default":""},
+   "placement":{
+    "type":"string",
+    "default":"top",
+    "values":["top","topLeft","topRight","bottom","bottomLeft","bottomRight","left","leftTop","leftBottom","right","rightTop","rightBottom"]
+   },
+   "open":{"type":"boolean"},
+   "mouseEnterDelay":{"type":"number","default":0.1}
+  },
+  "events":["update:open","openChange"],
+  "slots":["default","title"],
+  "keyboard":[{"keys":["Tab"],"action":"focus the trigger, which opens the tooltip"},{"keys":["Escape"],"action":"close the tooltip"}],
+  "aria":{"role":"tooltip","attributes":["aria-describedby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

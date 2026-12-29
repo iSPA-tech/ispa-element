@@ -1,0 +1,214 @@
+{
+ "schema":1,
+ "name":"drawer",
+ "adapter":"react",
+ "group":"Feedback",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IDrawer } from '@ispa-tech/element-react'",
+ "use":"<IDrawer>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"export":"IDrawer","file":"packages/react/src/components/i-drawer.tsx"},
+ "api":{
+  "names_of":"react",
+  "available":true,
+  "sources":["packages/react/src/components/i-drawer.tsx"],
+  "event_model":"callback",
+  "props":["children","className","closable","destroyOnClose","extra","footer","height","keyboard","maskClosable","open","placement","title","width"],
+  "events":["onAfterOpenChange","onClose"],
+  "slots":["children","extra","footer","title"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue","bodyStyle","headerStyle","maskStyle","contentWrapperStyle","rootClassName"],"events":["update:modelValue"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "className":{"type":"string"},
+   "closable":{"type":"boolean","default":"true","doc":"Show the close button."},
+   "destroyOnClose":{"type":"boolean","default":"false","doc":"Take the content out of the page while the drawer is closed."},
+   "height":{"type":"number | string","default":"378","doc":"Height on the top and bottom."},
+   "keyboard":{"type":"boolean","default":"true","doc":"Escape asks to close."},
+   "maskClosable":{"type":"boolean","default":"true","doc":"A press on the dark area asks to close."},
+   "open":{"type":"boolean","required":true},
+   "placement":{"type":"string","doc":"`right`, `left`, `top` or `bottom`; anything else is the right edge."},
+   "width":{"type":"number | string","default":"378","doc":"Width on the left and right: a number is pixels; a string is any CSS length."}
+  },
+  "events":{
+   "onAfterOpenChange":{"type":"(open: boolean) => void","doc":"The drawer has opened or closed, and the focus is where it belongs."},
+   "onClose":{"type":"() => void","doc":"The person asked to close: the close button, Escape or a press on the dark area. The page decides whether to close."}
+  },
+  "slots":{
+   "children":{"type":"ReactNode"},
+   "extra":{"type":"ReactNode","doc":"Content at the end of the header."},
+   "footer":{"type":"ReactNode"},
+   "title":{"type":"ReactNode"}
+  },
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "mapping":[
+  {
+   "concept":"Open or closed",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"open",
+   "note":"The page keeps it.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/react/README.md",
+     "text":"`open` of a drawer and a modal, and `value` of a date picker, belong to the page: change them in `onClose` and `onChange`."
+    }
+   ]
+  },
+  {
+   "concept":"The person asked to close",
+   "contract":"close",
+   "status":"renamed",
+   "name":"onClose",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[
+    {
+     "file":"packages/react/src/components/i-drawer.tsx",
+     "text":"The person asked to close: the close button, Escape or a press on the dark area. The page decides whether to close."
+    }
+   ]
+  },
+  {
+   "concept":"The drawer has opened or closed",
+   "contract":"afterOpenChange",
+   "status":"renamed",
+   "name":"onAfterOpenChange",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-drawer.tsx","text":"The drawer has opened or closed, and the focus is where it belongs."}]
+  },
+  {
+   "concept":"A press on the dark area closes",
+   "contract":"maskClosable",
+   "status":"equivalent",
+   "name":"maskClosable",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-drawer.tsx","text":"A press on the dark area asks to close."}]
+  },
+  {
+   "concept":"Escape closes",
+   "contract":"keyboard",
+   "status":"equivalent",
+   "name":"keyboard",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-drawer.tsx","text":"Escape asks to close."}]
+  },
+  {
+   "concept":"The content leaves the page while it is closed",
+   "contract":"destroyOnClose",
+   "status":"equivalent",
+   "name":"destroyOnClose",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-drawer.tsx","text":"Take the content out of the page while the drawer is closed."}]
+  },
+  {
+   "concept":"The edge",
+   "contract":"placement",
+   "status":"equivalent",
+   "name":"placement",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-drawer.tsx","text":"`right`, `left`, `top` or `bottom`; anything else is the right edge."}]
+  },
+  {
+   "concept":"The end of the header",
+   "contract":"extra",
+   "status":"equivalent",
+   "name":"extra",
+   "note":"A prop that takes React content.",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/react/src/components/i-drawer.tsx","text":"Content at the end of the header."}]
+  }
+ ],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
+ "example":{
+  "file":"packages/react/test/examples/drawer.tsx",
+  "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/drawer.css'\nimport { IDrawer } from '@ispa-tech/element-react'\nimport { useState } from 'react'\n\nexport default function Example() {\n  const [open, setOpen] = useState(true)\n  return (\n    <IDrawer open={open} title=\"Edit post\" width={480} onClose={() => setOpen(false)}>\n      <p>The page behind waits.</p>\n    </IDrawer>\n  )\n}\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/react/test/examples/drawer.tsx"},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/react/drawer/basic.tsx","apps/docs/src/react/drawer/open.tsx"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/drawer.md",
+  "published":"components/drawer.md",
+  "status":"beta",
+  "sections":["Behavior","Motion"],
+  "summary":"Panel that slides in from an edge of the screen over the page, with a title, a body and an optional footer, on a native modal dialog element.",
+  "props":{
+   "modelValue":{"type":"boolean","default":false},
+   "title":{"type":"string","default":""},
+   "placement":{"type":"string","default":"right","values":["right","left","top","bottom"]},
+   "width":{"type":"number | string","default":378},
+   "height":{"type":"number | string","default":378},
+   "footer":{"type":"string","default":""},
+   "closable":{"type":"boolean","default":true},
+   "maskClosable":{"type":"boolean","default":true},
+   "destroyOnClose":{"type":"boolean","default":false},
+   "keyboard":{"type":"boolean","default":true},
+   "bodyStyle":{"type":"object"},
+   "headerStyle":{"type":"object"},
+   "maskStyle":{"type":"object"},
+   "contentWrapperStyle":{"type":"object"},
+   "rootClassName":{"type":"string","default":""}
+  },
+  "events":["close","afterOpenChange","update:modelValue"],
+  "slots":["default","title","extra","footer"],
+  "keyboard":[
+   {"keys":["Escape"],"action":"emit close and ask to close, unless keyboard is false"},
+   {"keys":["Tab","Shift+Tab"],"action":"move between the controls of the drawer; the page behind is inert"},
+   {"keys":["Enter","Space"],"action":"press the focused button, including the close button"}
+  ],
+  "aria":{"role":"dialog","attributes":["aria-modal","aria-labelledby","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/drawer.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-drawer.tsx"
+  }
+ ]
+}
