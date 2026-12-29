@@ -449,7 +449,7 @@
         "release": "beta",
         "differences": [
           "Contract props with no name of their own in this adapter: rowClassName, customRow, locale, expandable, rowExpandable, rowLabel.",
-          "Contract slots with no name of their own in this adapter: bodyCell, headerCell, emptyText, expandedRowRender.",
+          "Contract slots with no name of their own in this adapter: bodyCell, headerCell, expandedRowRender.",
           "Contract events with no name of their own in this adapter: expand, expandedRowsChange, update:expandedRowKeys."
         ],
         "maintainers": []
@@ -550,7 +550,6 @@
         "compatibility": "partial",
         "release": "beta",
         "differences": [
-          "Contract slots with no name of their own in this adapter: title, description.",
           "Contract events with no name of their own in this adapter: update:open."
         ],
         "maintainers": []

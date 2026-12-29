@@ -527,7 +527,7 @@
               "$ref": "#/definitions/names"
             },
             "unknown": {
-              "description": "Contract events that the component does not raise itself, while the browser or the framework has an event of that name. Whether a page gets one that means the same was not read: test it before use.",
+              "description": "Contract events that the component does not raise itself, while the browser or the framework has an event of that name. Whether a page gets one that means the same was not read: test it before use. `slots`: contract slots that the source neither names nor rules out, such as a slot whose name the page chooses.",
               "type": "object",
               "additionalProperties": false,
               "required": [
@@ -535,6 +535,9 @@
               ],
               "properties": {
                 "events": {
+                  "$ref": "#/definitions/names"
+                },
+                "slots": {
                   "$ref": "#/definitions/names"
                 }
               }

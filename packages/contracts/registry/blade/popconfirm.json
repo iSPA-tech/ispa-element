@@ -27,10 +27,10 @@
   "event_model":"dom",
   "props":["cancelText","description","disabled","okButtonProps","okText","okType","open","placement","title"],
   "events":["cancel","confirm","open-change"],
-  "slots":["default"],
+  "slots":["default","description","title"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":["update:open"],"slots":["title","description"]},
+  "missing":{"props":[],"events":["update:open"],"slots":[]},
   "unverified":false,
   "notes":[]
  },
@@ -52,7 +52,7 @@
    "confirm":{"calls":["new CustomEvent<ConfirmDetail>('confirm', { cancelable: true, detail: { wait: (work) => void pending.push(work), submitter: target } })"]},
    "open-change":{"calls":["new CustomEvent('open-change', { bubbles: true, detail: now })"]}
   },
-  "slots":{"default":{}},
+  "slots":{"default":{},"description":{},"title":{}},
   "models":[{"bind":"x-model"}],
   "uses":{"components":["button"]},
   "not_read":["exposed","props.type"]

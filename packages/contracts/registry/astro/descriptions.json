@@ -11,7 +11,7 @@
  "states":{
   "props":{"state":"extracted"},
   "events":{"state":"extracted"},
-  "slots":{"state":"extracted"},
+  "slots":{"state":"partial","reason":"the source neither names nor rules out default; see `api.unknown`"},
   "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
@@ -30,7 +30,8 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":["default"]},
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unknown":{"events":[],"slots":["default"]},
   "unverified":false,
   "notes":[]
  },
@@ -50,7 +51,7 @@
    "IDescriptionsItem":"{ /** The slot of this name takes a value with markup, and the slot `<key>-label` a label with markup. */ key?: string; label?: string; value?: string | number; /** How many columns the pair takes. */ span?: number; }"
   },
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
-  "not_read":[]
+  "not_read":["slots"]
  },
  "aliases":[],
  "unsupported_values":{},

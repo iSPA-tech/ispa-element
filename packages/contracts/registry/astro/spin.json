@@ -27,10 +27,10 @@
   "event_model":"dom",
   "props":["class","size","spinning","tip"],
   "events":[],
-  "slots":["default"],
+  "slots":["default","indicator","tip"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":["indicator"],"events":[],"slots":["indicator"]},
+  "missing":{"props":["indicator"],"events":[],"slots":[]},
   "unverified":false,
   "notes":[]
  },
@@ -42,7 +42,7 @@
    "spinning":{"type":"boolean","default":"true","doc":"True when left out."},
    "tip":{"type":"string","doc":"Text under the ring. The slot `tip` takes markup."}
   },
-  "slots":{"default":{}},
+  "slots":{"default":{},"indicator":{},"tip":{}},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },

@@ -254,7 +254,7 @@ describe('the states of an entry', () => {
         if (unread.some((part: string) => part === kind || (part.startsWith(`${kind}.`) && part !== 'props.type'))) expect(one.states[group].state, `${name} ${group}`).toBe('partial')
       if (unread.includes('exposed')) expect(one.states.methods.state, name).toBe('unknown')
       // Nothing listed and nothing checked: the reader is told.
-      if (!one.api.events.length && one.api.unknown) expect(one.states.events.reason, name).toBeTruthy()
+      if (!one.api.events.length && one.api.unknown?.events.length) expect(one.states.events.reason, name).toBeTruthy()
     }
   })
 
@@ -297,5 +297,74 @@ describe('the props, slots and members', () => {
     expect(json('blade/modal').signatures.doc).toContain('ispa-dialog-open')
     expect(json('blade/date-picker').signatures.doc).toContain('disabled-dates')
     for (const [name, one] of present) if (name.startsWith('blade/')) expect(read(one.source.file).replace(/\s+/g, ' '), name).toContain((one.signatures.doc ?? '').slice(0, 200))
+  })
+})
+
+describe('the slots of an entry', () => {
+  const missing = (one: { api: { missing: { slots: string[] } } }) => one.api.missing.slots
+  const camel = (name: string) => name.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())
+  /** What the comment of a component calls its slots, on any number of lines and without what it puts in brackets. */
+  const stated = (file: string) => {
+    let text = read(file).match(/How to use it:([\s\S]*?)(?:--\}\}|-->)/)?.[1] ?? ''
+    while (/\([^()]*\)/.test(text)) text = text.replace(/\([^()]*\)/g, '')
+    const clause = text.match(/(?:^|[.;])\s*slots?\s+([^.;]*)/)?.[1] ?? ''
+    return clause.replace(/\band so on\b/, '').split(/,|\band\b/).flatMap((part) => part.trim().match(/^(?!none\b)[a-zA-Z][\w-]*/)?.[0] ?? []).map(camel)
+  }
+
+  it('have the slots of a Vue child that its parent draws', () => {
+    for (const [name, slots, parent] of [['tab-panel', ['default', 'tab'], 'tabs'], ['collapse-panel', ['default', 'extra', 'header'], 'collapse'], ['descriptions-item', ['default', 'label'], 'descriptions']] as const) {
+      const one = json(`vue/${name}`)
+      expect(one.api.slots, name).toEqual(slots)
+      expect(missing(one), name).toEqual([])
+      expect(one.api.sources, name).toContain(`packages/vue/src/components/i-${parent}.vue`)
+      expect(Object.keys(one.signatures.slots), name).toEqual(slots)
+      // The types of the package do not have them, so nothing but the source shows them.
+      expect(one.states.slots.state, name).toBe('extracted')
+    }
+  })
+
+  it('have the named slots of a Blade view, also where its comment runs over a line', () => {
+    expect(json('blade/popover').api.slots).toEqual(['content', 'default', 'title'])
+    expect(json('blade/popconfirm').api.slots).toEqual(['default', 'description', 'title'])
+    expect(json('blade/tree').api.slots).toEqual(['empty'])
+    for (const name of ['popover', 'popconfirm']) expect(missing(json(`blade/${name}`)), name).toEqual([])
+    expect(missing(json('blade/tree'))).toEqual(['title'])
+  })
+
+  it('have a slot of Astro that is only rendered from the script', () => {
+    expect(json('astro/spin').api.slots).toEqual(['default', 'indicator', 'tip'])
+    expect(missing(json('astro/spin'))).toEqual([])
+  })
+
+  it('are all those that the comment of a Vue component or a Blade view names', () => {
+    let seen = 0
+    for (const [name, one] of present) {
+      if (!/^(vue|blade)\//.test(name)) continue
+      const names = stated(one.source.file)
+      seen += names.length
+      expect(one.api.slots.map(camel), name).toEqual(expect.arrayContaining(names))
+    }
+    expect(seen).toBeGreaterThan(150)
+  })
+
+  it('are unknown, not missing, where the source leaves it open', () => {
+    // The view prints `$emptyText`, a prop: a slot of that name would fill it, and nothing says that it may.
+    expect(json('blade/table').api.unknown.slots).toEqual(['emptyText'])
+    expect(missing(json('blade/table'))).not.toContain('emptyText')
+    // The page chooses these names with the keys of its items.
+    for (const name of ['collapse', 'descriptions', 'stat-strip', 'tabs']) expect(json(`astro/${name}`).api.unknown.slots, name).toEqual(['default'])
+    expect(json('astro/tree').api.unknown.slots).toEqual(['title'])
+    for (const name of ['astro/steps', 'blade/code-block']) expect(json(name).states.slots, name).toMatchObject({ state: 'partial' })
+    for (const [name, one] of present) {
+      const open: string[] = one.api.unknown?.slots ?? []
+      if (open.length) expect(one.states.slots, name).toMatchObject({ state: 'partial', reason: expect.stringContaining(open[0]!) })
+      for (const slot of open) expect([...one.api.slots, ...missing(one)], name).not.toContain(slot)
+    }
+  })
+
+  it('stay missing where the comment says so or gives another name', () => {
+    expect(missing(json('blade/select'))).toEqual(['option', 'tagRender', 'notFoundContent'])
+    expect(missing(json('blade/app-download'))).toEqual(['ios', 'android'])
+    expect(missing(json('blade/table'))).toEqual(['bodyCell', 'headerCell', 'expandedRowRender'])
   })
 })

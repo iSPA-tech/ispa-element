@@ -3,7 +3,7 @@
  "name":"code-block",
  "adapter":"blade",
  "group":"Data display",
- "status":"available",
+ "status":"unverified",
  "package":"ispa-tech/element-blade",
  "adapters":["vue","blade"],
  "import":null,
@@ -11,11 +11,11 @@
  "states":{
   "props":{"state":"extracted","reason":"the names; the source gives them no types"},
   "events":{"state":"extracted"},
-  "slots":{"state":"extracted"},
+  "slots":{"state":"partial","reason":"not read: slots"},
   "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
-  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "comparison":{"state":"partial","reason":"not every name could be read, so a missing name may not be listed"},
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
@@ -31,15 +31,15 @@
   "inherited":[],
   "bindable":[],
   "missing":{"props":[],"events":[],"slots":[]},
-  "unverified":false,
-  "notes":[]
+  "unverified":true,
+  "notes":["a slot name is built at run time"]
  },
  "signatures":{
   "doc":"What it does: A block of code with a copy button, or several blocks as tabs (npm, pnpm, yarn) that keep the height of the tallest, so nothing below moves when the tab changes. How to use it: props code, items, language, group, copy, wrap; slots `<x-slot:panel-0>`, `<x-slot:panel-1>` and so on (a panel's own markup, for example highlighted code); events none. `items` is a list of `['label' => ..., 'code' => ...]`. Alpine (`ispaCodeBlock`) switches the tabs, restores the stored tab of the group and follows the other blocks of the group. Footprint: fluid, height header 40px (none without tabs, language or copy button), then the tallest panel plus 16px above and below; the same for every tab. Vue twin: i-code-block.",
   "props":{"code":{"default":"''"},"copy":{"default":"true"},"group":{"default":"''"},"items":{"default":"[]"},"language":{"default":"''"},"wrap":{"default":"false"}},
   "events":{"ispa-code-block-group":{"calls":["new CustomEvent(CODE_GROUP_EVENT, { detail: { group, label, source } })"]}},
   "uses":{"components":["copy-button"]},
-  "not_read":["exposed","props.type"]
+  "not_read":["exposed","props.type","slots"]
  },
  "aliases":[],
  "unsupported_values":{},

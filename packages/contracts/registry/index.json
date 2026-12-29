@@ -738,7 +738,7 @@
     "svelte":{"status":"missing","detail":"svelte/code-block.json"},
     "html":{"status":"missing","detail":"html/code-block.json"},
     "astro":{"status":"missing","detail":"astro/code-block.json"},
-    "blade":{"status":"available","detail":"blade/code-block.json"}
+    "blade":{"status":"unverified","detail":"blade/code-block.json"}
    }
   },
   {

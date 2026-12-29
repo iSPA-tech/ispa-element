@@ -11,7 +11,7 @@
  "states":{
   "props":{"state":"extracted"},
   "events":{"state":"verified","by":"events"},
-  "slots":{"state":"extracted"},
+  "slots":{"state":"partial","reason":"the source neither names nor rules out title; see `api.unknown`"},
   "methods":{"state":"extracted"},
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
@@ -33,8 +33,9 @@
   "missing":{
    "props":["treeData","fieldNames","blockNode","showLine","defaultExpandAll","expandedKeys","selectedKeys","checkedKeys","selectable","loadData"],
    "events":["update:expandedKeys","update:selectedKeys","update:checkedKeys","expand","check"],
-   "slots":["title"]
+   "slots":[]
   },
+  "unknown":{"events":[],"slots":["title"]},
   "unverified":false,
   "notes":[]
  },
@@ -70,7 +71,7 @@
   "exposed":{"refresh":"() => void"},
   "types":{"ITreeItem":"{ key: string; title?: string; children?: ITreeItem[]; disabled?: boolean; /** The children load when the node opens. */ lazy?: boolean; }"},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
-  "not_read":[]
+  "not_read":["slots"]
  },
  "aliases":[],
  "unsupported_values":{},

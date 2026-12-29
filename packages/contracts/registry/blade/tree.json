@@ -41,10 +41,10 @@
    "treeData"
   ],
   "events":["check","expand","select"],
-  "slots":[],
+  "slots":["empty"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":["selectable","loadData"],"events":["update:expandedKeys","update:selectedKeys","update:checkedKeys"],"slots":["title","empty"]},
+  "missing":{"props":["selectable","loadData"],"events":["update:expandedKeys","update:selectedKeys","update:checkedKeys"],"slots":["title"]},
   "unverified":false,
   "notes":[]
  },
@@ -70,6 +70,7 @@
    "expand":{"calls":["emit('expand', [...next])"],"via":["new CustomEvent(name, { detail, bubbles: true })"]},
    "select":{"calls":["emit('select', selected)"],"via":["new CustomEvent(name, { detail, bubbles: true })"]}
   },
+  "slots":{"empty":{}},
   "messages":[
    {"kind":"throw","text":"HTTP ${response.status}","file":"packages/alpine/src/tree.ts"},
    {"kind":"throw","text":"Invalid response","file":"packages/alpine/src/tree.ts"},
