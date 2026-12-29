@@ -203,10 +203,11 @@ test('examples are named by kind, and repository files are never given as files 
   assert.match(full, /^tested example, .* in the repository, not in the package:$/m)
 })
 
-test('a slot that the contract names and the registry did not find is unknown, an invented one is an error', () => {
+test('a slot that a parent renders for its child is a slot of the child, an invented one is an error', () => {
   put(vue, 'S.vue', '<template>\n<ITabPanel><template #tab>A</template></ITabPanel>\n<ITabPanel><template #heading>A</template></ITabPanel>\n</template>\n')
   const { out } = lookup(vue, 'check', 'S.vue')
-  assert.match(out, /S\.vue:2 UNKNOWN <ITabPanel> lists no slot "tab"/)
+  // The tab panel's `tab` slot is drawn by the tabs around it, and the registry lists it.
+  assert.doesNotMatch(out, /S\.vue:2 /)
   assert.match(out, /S\.vue:3 ERROR <ITabPanel> lists no slot "heading"/)
 })
 
