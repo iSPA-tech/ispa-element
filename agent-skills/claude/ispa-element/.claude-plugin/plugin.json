@@ -1,0 +1,6 @@
+{
+  "name": "ispa-element",
+  "description": "Instructions and a lookup script that let a coding agent build UI with the installed version of iSPA Element.",
+  "license": "MIT",
+  "homepage": "https://element.ispa.tech"
+}
