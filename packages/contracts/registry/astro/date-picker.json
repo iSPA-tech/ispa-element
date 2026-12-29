@@ -41,7 +41,10 @@
  },
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/astro/test/examples/date-picker.astro",
+  "code":"---\nimport { IDatePicker } from '@ispa-tech/element-astro'\n---\n<IDatePicker name=\"due\" value=\"2026-12-14\" format=\"DD/MM/YYYY\" aria-label=\"Due date\" />\n"
+ },
  "contract":{
   "file":"packages/contracts/components/date-picker.md",
   "published":"components/date-picker.md",

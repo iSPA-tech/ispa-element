@@ -14,10 +14,10 @@
   "event_model":"emit",
   "props":["accordion","bordered","ghost","modelValue","size"],
   "events":["change","update:modelValue"],
-  "slots":[],
+  "slots":["default"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":["default"]},
+  "missing":{"props":[],"events":[],"slots":[]},
   "unverified":false,
   "notes":[]
  },
@@ -33,7 +33,7 @@
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{"Key":"string | number","Model":"Key | Key[] | undefined"},
   "uses":{"components":["collapse-panel"],"imports":["@ispa-tech/element-core"]},
-  "not_read":[]
+  "not_read":["slots.default"]
  },
  "exports":[{"name":"ICollapse","kind":"component"}],
  "aliases":[],

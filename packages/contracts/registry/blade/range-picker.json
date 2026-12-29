@@ -123,7 +123,7 @@
   {"adapter":null,"needs":"date-picker","source":"packages/contracts/components/range-picker.md"},
   {
    "adapter":"blade",
-   "needs":"Alpine (`ispaDatePicker` with `range`) for the panel; the fields work without it",
+   "needs":"Alpine (`ispaDatePicker` with `range`) for the panel; the fields work without it. Values are strings in `value-format`, as in date-picker: `model-value` is `['2026-12-01', '2026-12-09']`, a preset value is a pair too. How it posts. Without JavaScript the two fields are text inputs holding the dates in `format`, named `name[0]` and `name[1]`: the server parses them with that format (they refill from `old()`, and an error on `name`, `name.0` or `name.1` marks them). With Alpine the visible inputs lose their names and two hidden inputs take them, posting the dates in `value-format`. Choosing the first day sets the start and moves to the end; if the end is before the start the two swap, so the start is never after the end. `disabledDate` of the Vue twin is `:disabled-dates` (ISO dates, or `[from, to]` ranges of them) plus `min` and `max`: Blade cannot pass a function. `class`, `style` and `x-*` attributes go to the root, every other attribute to the first input",
    "source":"packages/blade/resources/views/components/range-picker.blade.php"
   }
  ]

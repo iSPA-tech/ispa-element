@@ -37,7 +37,10 @@
  },
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/svelte/test/examples/checkbox.svelte",
+  "code":"<script lang=\"ts\">\n  import { ICheckbox } from '@ispa-tech/element-svelte'\n\n  let agreed = $state(true)\n</script>\n\n<ICheckbox bind:checked={agreed} name=\"terms\">I agree to the terms</ICheckbox>\n"
+ },
  "gate_examples":["apps/docs/src/svelte/checkbox/basic.svelte"],
  "contract":{
   "file":"packages/contracts/components/checkbox.md",

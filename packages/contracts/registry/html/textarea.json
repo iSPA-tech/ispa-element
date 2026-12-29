@@ -25,7 +25,10 @@
  "signatures":{"not_read":[]},
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/html/test/examples/textarea.html",
+  "code":"<span class=\"ispa-textarea ispa-textarea--default ispa-textarea--grow\">\n  <span class=\"ispa-textarea__field ispa-textarea__field--default\">\n    <textarea class=\"ispa-textarea__input ispa-textarea__input--grow\" rows=\"2\" name=\"note\" aria-label=\"Note\" style=\"min-height: 54px; max-height: 120px\">Call first</textarea>\n  </span>\n</span>\n"
+ },
  "gate_examples":["apps/docs/src/html/textarea/basic.html"],
  "contract":{
   "file":"packages/contracts/components/textarea.md",

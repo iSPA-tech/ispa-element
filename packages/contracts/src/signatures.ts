@@ -44,7 +44,26 @@ function reader(built: TS.Program) {
   const named = new Set<string>()
   const unread = new Set<string>()
   const print = (node: TS.Node) => oneLine(uncommented(printer.printNode(ts.EmitHint.Unspecified, node, node.getSourceFile())))
-  const printed = (type: TS.Type) => checker.typeToString(type, undefined, ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.InTypeAlias)
+  // The checker keeps the members of a union in the order in which it met them, so another file could change the text: they are sorted here.
+  const last = (text: string) => (text === 'undefined' ? 2 : text === 'null' ? 1 : 0)
+  const printed = (type: TS.Type, flags = ts.NodeBuilderFlags.NoTruncation): string => {
+    const node = checker.typeToTypeNode(type, undefined, flags)
+    if (!node) return checker.typeToString(type, undefined, ts.TypeFormatFlags.NoTruncation)
+    const nowhere = ts.createSourceFile('type.ts', '', ts.ScriptTarget.ESNext)
+    const textOf = (one: TS.Node) => oneLine(printer.printNode(ts.EmitHint.Unspecified, one, nowhere))
+    const { transformed } = ts.transform(node, [
+      (context) => (top) => {
+        const visit = (one: TS.Node): TS.Node => {
+          const inner = ts.visitEachChild(one, visit, context)
+          if (!ts.isUnionTypeNode(inner)) return inner
+          const members = inner.types.map((member) => ({ member, text: textOf(member) })).sort((a, b) => last(a.text) - last(b.text) || (a.text < b.text ? -1 : 1))
+          return context.factory.createUnionTypeNode(members.map((one) => one.member))
+        }
+        return visit(top) as TS.TypeNode
+      },
+    ])
+    return textOf(transformed[0]!)
+  }
 
   const resolved = (node: TS.Node) => {
     const symbol = checker.getSymbolAtLocation(node)
@@ -72,7 +91,7 @@ function reader(built: TS.Program) {
       } else {
         // `(typeof SIZES)[number]` says nothing to a reader: the checker writes such a type out.
         const computed = /\b(typeof|keyof)\b/.test(declaration.type.getText())
-        types.set(title, computed ? printed(checker.getTypeAtLocation(declaration.name)) : ts.isTypeLiteralNode(declaration.type) ? members(declaration.type.members) : print(declaration.type))
+        types.set(title, computed ? printed(checker.getTypeAtLocation(declaration.name), ts.NodeBuilderFlags.NoTruncation | ts.NodeBuilderFlags.InTypeAlias) : ts.isTypeLiteralNode(declaration.type) ? members(declaration.type.members) : print(declaration.type))
         if (!computed) collect(declaration.type)
       }
     })
@@ -103,7 +122,7 @@ function reader(built: TS.Program) {
       // The names in a printed type carry their symbols, so they are written out like those in the source.
       const node = checker.typeToTypeNode(type, undefined, ts.NodeBuilderFlags.NoTruncation)
       if (node) collect(node, (name) => (name as TS.Identifier & { symbol?: TS.Symbol }).symbol)
-      return oneLine(checker.typeToString(type, undefined, ts.TypeFormatFlags.NoTruncation))
+      return printed(type)
     },
     /** A default as the source writes it; the name of a constant is replaced by its value when that is short. */
     value(node: TS.Expression): string {

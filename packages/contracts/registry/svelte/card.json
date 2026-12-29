@@ -38,7 +38,10 @@
  },
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/svelte/test/examples/card.svelte",
+  "code":"<script lang=\"ts\">\n  import { ICard } from '@ispa-tech/element-svelte'\n</script>\n\n<ICard title=\"Delivery\">\n  {#snippet extra()}<a href=\"#edit\">Edit</a>{/snippet}\n  Leave the parcel with the neighbour.\n</ICard>\n"
+ },
  "gate_examples":["apps/docs/src/svelte/card/basic.svelte","apps/docs/src/svelte/card/sizes.svelte"],
  "contract":{
   "file":"packages/contracts/components/card.md",

@@ -127,7 +127,7 @@
   {"adapter":null,"needs":"time-picker","source":"packages/contracts/components/time-range-picker.md"},
   {
    "adapter":"react",
-   "needs":"from @ispa-tech/element-css: picker.css, picker-panel.css, picker-time.css, picker-option.css,",
+   "needs":"from @ispa-tech/element-css: picker.css, picker-panel.css, picker-time.css, picker-option.css, time-range-picker.css, and once per page tokens.css",
    "source":"packages/react/src/components/i-time-range-picker.tsx"
   }
  ]

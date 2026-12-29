@@ -73,7 +73,10 @@
  },
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/svelte/test/examples/date-picker.svelte",
+  "code":"<script lang=\"ts\">\n  import { IDatePicker } from '@ispa-tech/element-svelte'\n\n  let due = $state<Date | null>(new Date(2026, 11, 14))\n</script>\n\n<IDatePicker bind:value={due} name=\"due\" format=\"DD/MM/YYYY\" aria-label=\"Due date\" />\n"
+ },
  "gate_examples":["apps/docs/src/svelte/date-picker/basic.svelte"],
  "contract":{
   "file":"packages/contracts/components/date-picker.md",

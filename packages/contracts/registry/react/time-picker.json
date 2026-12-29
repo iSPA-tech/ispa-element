@@ -119,7 +119,7 @@
  "dependencies":[
   {
    "adapter":"react",
-   "needs":"from @ispa-tech/element-css: picker.css, picker-panel.css, picker-time.css, picker-option.css, time-picker.css,",
+   "needs":"from @ispa-tech/element-css: picker.css, picker-panel.css, picker-time.css, picker-option.css, time-picker.css, and once per page tokens.css",
    "source":"packages/react/src/components/i-time-picker.tsx"
   }
  ],

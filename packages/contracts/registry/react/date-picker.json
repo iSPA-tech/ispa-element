@@ -77,7 +77,10 @@
  },
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/react/test/examples/date-picker.tsx",
+  "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/picker.css'\nimport '@ispa-tech/element-css/picker-panel.css'\nimport '@ispa-tech/element-css/picker-calendar.css'\nimport '@ispa-tech/element-css/picker-cell.css'\nimport '@ispa-tech/element-css/date-picker.css'\nimport { IDatePicker } from '@ispa-tech/element-react'\nimport { useState } from 'react'\n\nexport default function Example() {\n  const [due, setDue] = useState<Date | null>(new Date(2026, 11, 14))\n  return <IDatePicker value={due} onChange={setDue} format=\"DD/MM/YYYY\" aria-label=\"Due date\" />\n}\n"
+ },
  "gate_examples":["apps/docs/src/react/date-picker/basic.tsx"],
  "contract":{
   "file":"packages/contracts/components/date-picker.md",
@@ -127,7 +130,7 @@
  "dependencies":[
   {
    "adapter":"react",
-   "needs":"from @ispa-tech/element-css: picker.css, picker-panel.css, picker-calendar.css, picker-cell.css, date-picker.css,",
+   "needs":"from @ispa-tech/element-css: picker.css, picker-panel.css, picker-calendar.css, picker-cell.css, date-picker.css, with `showTime` also picker-time.css and picker-option.css, and once per page tokens.css",
    "source":"packages/react/src/components/i-date-picker.tsx"
   }
  ],

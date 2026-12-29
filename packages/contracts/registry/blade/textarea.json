@@ -40,7 +40,10 @@
  },
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/blade/tests/examples/textarea.blade.php",
+  "code":"<x-ispa::textarea name=\"note\" value=\"Call first\" aria-label=\"Note\" :auto-size=\"['minRows' => 2, 'maxRows' => 5]\" />\n"
+ },
  "gate_examples":["apps/docs/src/blade/textarea/basic.blade.php"],
  "contract":{
   "file":"packages/contracts/components/textarea.md",

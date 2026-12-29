@@ -65,7 +65,10 @@
  },
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/blade/tests/examples/switch.blade.php",
+  "code":"<x-ispa::switch name=\"two_step\" :model-value=\"true\" title=\"Two-step sign-in\" desc=\"Ask for a code after the password.\" />\n"
+ },
  "gate_examples":["apps/docs/src/blade/switch/basic.blade.php"],
  "contract":{
   "file":"packages/contracts/components/switch.md",

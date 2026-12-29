@@ -258,7 +258,7 @@ function vue(source: Source, contract: Contract): AdapterApi {
   const slotTags = matches(template, /<slot\b((?:[^>"]|"[^"]*")*?)\/?>/g)
   if (slotTags.some((tag) => /(^|\s):name=/.test(tag))) notes.push('a slot name is built at run time')
   // A slot drawn by a render function is read from what `useSlots()` returned.
-  const holder = code.match(/const (\w+) = useSlots\(\)/)?.[1]
+  const holder = code.match(/const (\w+) = useSlots\(\)/)?.[1] ?? (/\bsetup\([^)]*\{[^}]*\bslots\b/.test(code) ? 'slots' : undefined)
   const called = holder ? matches(code.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ''), new RegExp(`(?<![.\\w])${holder}\\.([a-zA-Z]+)`, 'g')) : []
   const slots = sorted([...slotTags.map((tag) => tag.match(/(?:^|\s)name="([^"]+)"/)?.[1] ?? 'default'), ...called])
   const props = sorted(found.defineProps ?? [])
@@ -317,7 +317,7 @@ function blade(source: Source, contract: Contract): AdapterApi {
   const code = text.replace(/\{\{--[\s\S]*?--\}\}/g, '')
   const clause = text.match(/How to use it:[^\n]*?\bslots? ([^\n]*)/)?.[1]?.replace(/\([^)]*\)/g, '').split(/[.;]/)[0] ?? ''
   const listed = clause.split(',').flatMap((part) => part.trim().match(/^(?!none\b)[a-zA-Z][a-zA-Z-]*/)?.[0].replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase()) ?? [])
-  const tested = matches(code, /isset\(\$([a-zA-Z]+)\)/g).filter((name) => !new RegExp(`\\$${name}\\s*=[^=]`).test(code))
+  const tested = matches(code, /isset\(\$([a-zA-Z]+)\)/g).filter((name) => name !== 'slot' && !new RegExp(`\\$${name}\\s*=[^=]`).test(code))
   const looped = /\bas \$slot\b/.test(code)
   const used = (slot: string) => !(slot === 'default' && looped) && new RegExp(`\\$${slot === 'default' ? 'slot' : slot}\\b`).test(code)
   const unused = listed.filter((slot) => !used(slot))

@@ -14,7 +14,7 @@
   "event_model":"dom",
   "props":["checked","disabled","modelValue","name","value"],
   "events":[],
-  "slots":["default","slot"],
+  "slots":["default"],
   "inherited":[],
   "bindable":[],
   "missing":{"props":[],"events":[],"slots":[]},
@@ -23,7 +23,7 @@
  },
  "signatures":{
   "props":{"checked":{"default":"false"},"disabled":{"default":"false"},"modelValue":{"default":"null"},"name":{"default":"''"},"value":{"default":"null"}},
-  "slots":{"default":{},"slot":{}},
+  "slots":{"default":{}},
   "not_read":["exposed","props.type"]
  },
  "aliases":[],

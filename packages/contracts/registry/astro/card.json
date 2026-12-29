@@ -36,7 +36,10 @@
  },
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/astro/test/examples/card.astro",
+  "code":"---\nimport { ICard } from '@ispa-tech/element-astro'\n---\n<ICard title=\"Delivery\">\n  <a slot=\"extra\" href=\"#edit\">Edit</a>\n  Leave the parcel with the neighbour.\n</ICard>\n"
+ },
  "contract":{
   "file":"packages/contracts/components/card.md",
   "published":"components/card.md",

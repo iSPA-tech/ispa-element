@@ -113,10 +113,12 @@ function htmlProvider(name: string, dependsOn: string[]): RegistryEntry['availab
   return { tag, class: usesClass.test(page) ? own : null, file }
 }
 
-/** The "Needs:" line of the first comment of a component file. */
+/** The "Needs:" part of the first comment of a component file. */
 function needs(file: string): string | null {
   const comment = read(file).match(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|\{\{--[\s\S]*?--\}\}/)?.[0]
-  const line = comment?.match(/^\s*(?:\*\s*)?Needs:\s*(.+?)\.?\s*$/m)?.[1]
+  // It goes on until the next part, such as "Docs:", or the end of the comment.
+  const part = comment?.match(/^\s*(?:\*\s*)?Needs:\s*([\s\S]+?)\s*(?=\n\s*(?:\*\s*)?(?:[A-Z][\w ]*:|\*?\/|-->|--\}\})|\n\s*\*?\s*\n)/m)?.[1]
+  const line = part?.replace(/\s*\n\s*(?:\*\s*)?/g, ' ').replace(/\.$/, '')
   return line && line !== 'none' ? line : null
 }
 

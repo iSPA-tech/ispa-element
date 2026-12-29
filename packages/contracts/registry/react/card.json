@@ -38,7 +38,10 @@
  },
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/react/test/examples/card.tsx",
+  "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/card.css'\nimport { ICard } from '@ispa-tech/element-react'\n\nexport default function Example() {\n  return (\n    <ICard title=\"Delivery\" extra={<a href=\"#edit\">Edit</a>}>\n      Leave the parcel with the neighbour.\n    </ICard>\n  )\n}\n"
+ },
  "gate_examples":["apps/docs/src/react/card/basic.tsx","apps/docs/src/react/card/sizes.tsx"],
  "contract":{
   "file":"packages/contracts/components/card.md",

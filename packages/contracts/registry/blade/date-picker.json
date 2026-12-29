@@ -70,7 +70,10 @@
  },
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/blade/tests/examples/date-picker.blade.php",
+  "code":"<x-ispa::date-picker name=\"due\" model-value=\"2026-12-14\" format=\"DD/MM/YYYY\" aria-label=\"Due date\" />\n"
+ },
  "gate_examples":["apps/docs/src/blade/date-picker/basic.blade.php","apps/docs/src/blade/date-picker/vi.blade.php"],
  "contract":{
   "file":"packages/contracts/components/date-picker.md",
@@ -120,7 +123,7 @@
  "dependencies":[
   {
    "adapter":"blade",
-   "needs":"Alpine (`ispaDatePicker`) for the panel; the field itself works without it",
+   "needs":"Alpine (`ispaDatePicker`) for the panel; the field itself works without it. Values are strings, no dayjs: `value-format` (default `YYYY-MM-DD`, with `show-time` `YYYY-MM-DD HH:mm:ss`) is the format of `model-value` and of the value that is posted; `format` is what the field shows (default `YYYY-MM-DD`; `DD/MM/YYYY` on a Vietnamese page). A `week`, `month`, `quarter` or `year` value is the first day of that period. How it posts. Without JavaScript the field is a text input holding the value in `format`, named `name`: the server parses it with that format (it refills from `old()` and shows the error state of its name). With Alpine the visible text input loses its `name` and a hidden input takes it, posting the value in `value-format`. So `name` carries the display text without JavaScript and the `value-format` value with it; pass the same `format` and `value-format` (the default for a vi page differs) when the server must read both the same way. `disabledDate` of the Vue twin is `:disabled-dates` (ISO dates, or `[from, to]` ranges of them) plus `min` and `max`: Blade cannot pass a function. `class` and `style` go to the root, `x-*` attributes too (`x-model` binds the value); every other attribute goes to the input. The panel is in the component (closed, `hidden`), placed by Alpine under the field like a select's list",
    "source":"packages/blade/resources/views/components/date-picker.blade.php"
   }
  ],

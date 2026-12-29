@@ -56,7 +56,10 @@
  "exports":[{"name":"ITextarea","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/vue/test/examples/textarea.vue",
+  "code":"<script setup lang=\"ts\">\nimport { ITextarea } from '@ispa-tech/element-vue'\nimport { ref } from 'vue'\n\nconst note = ref('Call first')\n</script>\n\n<template>\n  <ITextarea v-model=\"note\" aria-label=\"Note\" :auto-size=\"{ minRows: 2, maxRows: 5 }\" />\n</template>\n"
+ },
  "gate_examples":["apps/docs/src/examples/textarea/basic.vue"],
  "contract":{
   "file":"packages/contracts/components/textarea.md",

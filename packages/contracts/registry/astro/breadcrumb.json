@@ -34,7 +34,10 @@
  },
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/astro/test/examples/breadcrumb.astro",
+  "code":"---\nimport { IBreadcrumb } from '@ispa-tech/element-astro'\n---\n<IBreadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Products', href: '/products' }, { label: 'Desk lamp' }]} />\n"
+ },
  "contract":{
   "file":"packages/contracts/components/breadcrumb.md",
   "published":"components/breadcrumb.md",

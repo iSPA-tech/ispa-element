@@ -34,7 +34,10 @@
  },
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/react/test/examples/breadcrumb.tsx",
+  "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/breadcrumb.css'\nimport { IBreadcrumb } from '@ispa-tech/element-react'\n\nconst items = [{ label: 'Home', href: '/' }, { label: 'Products', href: '/products' }, { label: 'Desk lamp' }]\n\nexport default function Example() {\n  return <IBreadcrumb items={items} />\n}\n"
+ },
  "gate_examples":["apps/docs/src/react/breadcrumb/basic.tsx"],
  "contract":{
   "file":"packages/contracts/components/breadcrumb.md",

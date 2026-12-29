@@ -14,10 +14,10 @@
   "event_model":"emit",
   "props":["bordered","column","size"],
   "events":[],
-  "slots":[],
+  "slots":["default"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":["default"]},
+  "missing":{"props":[],"events":[],"slots":[]},
   "unverified":false,
   "notes":[]
  },
@@ -27,9 +27,9 @@
    "column":{"type":"Column","default":"{ ...DEFAULT_COLUMN }","doc":"A number, or a number for each screen width: `{ xs: 1, sm: 2, md: 3 }`."},
    "size":{"type":"string","default":"'default'","doc":"The 0.x names."}
   },
-  "types":{"Column":"number | Partial<Record<Screen, number>>","Screen":"\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"xxl\""},
+  "types":{"Column":"number | Partial<Record<Screen, number>>","Screen":"\"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\" | \"xxl\""},
   "uses":{"components":["descriptions-item"],"imports":["@ispa-tech/element-core"]},
-  "not_read":[]
+  "not_read":["slots.default"]
  },
  "exports":[{"name":"IDescriptions","kind":"component"}],
  "aliases":[],

@@ -37,7 +37,10 @@
  "exports":[{"name":"ICard","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/vue/test/examples/card.vue",
+  "code":"<script setup lang=\"ts\">\nimport { ICard } from '@ispa-tech/element-vue'\n</script>\n\n<template>\n  <ICard title=\"Delivery\">\n    <template #extra><a href=\"#edit\">Edit</a></template>\n    Leave the parcel with the neighbour.\n  </ICard>\n</template>\n"
+ },
  "gate_examples":["apps/docs/src/examples/card/basic.vue","apps/docs/src/examples/card/spotlight.vue"],
  "contract":{
   "file":"packages/contracts/components/card.md",

@@ -36,7 +36,10 @@
  },
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/react/test/examples/checkbox.tsx",
+  "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/checkbox.css'\nimport { ICheckbox } from '@ispa-tech/element-react'\n\nexport default function Example() {\n  return <ICheckbox defaultChecked>I agree to the terms</ICheckbox>\n}\n"
+ },
  "gate_examples":["apps/docs/src/react/checkbox/basic.tsx"],
  "contract":{
   "file":"packages/contracts/components/checkbox.md",

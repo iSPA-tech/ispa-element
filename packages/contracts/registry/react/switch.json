@@ -54,7 +54,10 @@
  },
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/react/test/examples/switch.tsx",
+  "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/switch.css'\nimport { ISwitch } from '@ispa-tech/element-react'\nimport { useState } from 'react'\n\nexport default function Example() {\n  const [on, setOn] = useState(true)\n  return <ISwitch value={on} onChange={setOn} title=\"Two-step sign-in\" desc=\"Ask for a code after the password.\" />\n}\n"
+ },
  "gate_examples":["apps/docs/src/react/switch/basic.tsx","apps/docs/src/react/switch/labels.tsx","apps/docs/src/react/switch/states.tsx"],
  "contract":{
   "file":"packages/contracts/components/switch.md",

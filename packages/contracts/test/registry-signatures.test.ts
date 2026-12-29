@@ -36,6 +36,10 @@ describe('the signatures of a registry entry', () => {
     expect(signature('svelte/table').types['RowKey<T>']).toContain('record: T')
   })
 
+  it('prints a computed union in one order, whatever file the checker reads first', () => {
+    expect(signature('vue/table').types.Screen).toBe('"lg" | "md" | "sm" | "xl" | "xs" | "xxl"')
+  })
+
   it('says which props are required', () => {
     expect(signature('astro/pagination').props.href.required).toBe(true)
     expect(signature('react/segmented').props.options.required).toBeUndefined()
@@ -103,6 +107,11 @@ describe('the signatures of a registry entry', () => {
     for (const [file, { signatures }] of details) expect(JSON.stringify(signatures ?? {}), file).not.toContain('@internal')
   })
 
+  it('finds the default slot of a render function and of a view, under its own name', () => {
+    for (const name of ['tabs', 'collapse', 'descriptions']) expect(json(`vue/${name}.json`).api, name).toMatchObject({ slots: ['default'], missing: { slots: [] } })
+    expect(json('blade/checkbox.json').api.slots).toEqual(['default'])
+  })
+
   it('names a prop that is only spelled another way', () => {
     expect(signature('react/input').renamed).toEqual({ maxlength: 'maxLength', readonly: 'readOnly' })
     expect(json('react/modal.json').api.missing.props).toContain('modelValue')
@@ -156,6 +165,10 @@ describe('the rest of an entry', () => {
   it('points at the pages that the browser gate runs, by adapter', () => {
     expect(json('react/steps.json').gate_examples).toEqual(['apps/docs/src/react/steps/basic.tsx'])
     for (const [file, detail] of details) for (const page of detail.gate_examples ?? []) expect(existsSync(path.join(root, page)), `${file}: ${page}`).toBe(true)
+  })
+
+  it('quotes the whole of what a component needs, over more than one line', () => {
+    expect(json('react/date-picker.json').dependencies.map((one: { needs: string }) => one.needs).join()).toContain('tokens.css')
   })
 
   it('names the components that depend on it', () => {

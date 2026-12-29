@@ -36,7 +36,10 @@
  "exports":[{"name":"IBreadcrumb","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/vue/test/examples/breadcrumb.vue",
+  "code":"<script setup lang=\"ts\">\nimport { IBreadcrumb } from '@ispa-tech/element-vue'\n\nconst items = [{ label: 'Home', href: '/' }, { label: 'Products', href: '/products' }, { label: 'Desk lamp' }]\n</script>\n\n<template>\n  <IBreadcrumb :items=\"items\" />\n</template>\n"
+ },
  "gate_examples":["apps/docs/src/examples/breadcrumb/basic.vue"],
  "contract":{
   "file":"packages/contracts/components/breadcrumb.md",

@@ -43,7 +43,10 @@
  },
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/svelte/test/examples/switch.svelte",
+  "code":"<script lang=\"ts\">\n  import { ISwitch } from '@ispa-tech/element-svelte'\n\n  let on = $state(true)\n</script>\n\n<ISwitch bind:checked={on} name=\"two-step\" title=\"Two-step sign-in\" desc=\"Ask for a code after the password.\" />\n"
+ },
  "gate_examples":["apps/docs/src/svelte/switch/native.svelte"],
  "contract":{
   "file":"packages/contracts/components/switch.md",

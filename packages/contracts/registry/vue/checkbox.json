@@ -40,7 +40,10 @@
  "exports":[{"name":"ICheckbox","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/vue/test/examples/checkbox.vue",
+  "code":"<script setup lang=\"ts\">\nimport { ICheckbox } from '@ispa-tech/element-vue'\nimport { ref } from 'vue'\n\nconst agreed = ref(true)\n</script>\n\n<template>\n  <ICheckbox v-model=\"agreed\">I agree to the terms</ICheckbox>\n</template>\n"
+ },
  "gate_examples":["apps/docs/src/examples/checkbox/basic.vue"],
  "contract":{
   "file":"packages/contracts/components/checkbox.md",

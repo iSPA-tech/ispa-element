@@ -75,7 +75,7 @@
    "blur":{"calls":["(event: FocusEvent)"]},
    "change":{
     "calls":[
-     "(value: string | number | boolean | { value: SelectValue; label: string; } | (string | number | boolean | { value: SelectValue; label: string; })[] | undefined, option: Record<string, unknown> | Record<string, unknown>[] | undefined)"
+     "(value: (boolean | number | string | { value: SelectValue; label: string; })[] | boolean | number | string | { value: SelectValue; label: string; } | undefined, option: Record<string, unknown> | Record<string, unknown>[] | undefined)"
     ]
    },
    "clear":{"calls":["()"]},
@@ -86,7 +86,7 @@
    "select":{"calls":["(value: SelectValue, raw: Record<string, unknown>)"]},
    "update:modelValue":{
     "calls":[
-     "(value: string | number | boolean | { value: SelectValue; label: string; } | (string | number | boolean | { value: SelectValue; label: string; })[] | undefined)"
+     "(value: (boolean | number | string | { value: SelectValue; label: string; })[] | boolean | number | string | { value: SelectValue; label: string; } | undefined)"
     ]
    }
   },

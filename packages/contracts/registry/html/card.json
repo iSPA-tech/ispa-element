@@ -25,7 +25,10 @@
  "signatures":{"not_read":[]},
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/html/test/examples/card.html",
+  "code":"<div class=\"ispa-card ispa-card--default ispa-card--bordered\">\n  <div class=\"ispa-card__head ispa-card__head--default\">\n    <div class=\"ispa-card__title ispa-card__title--default\">Delivery</div>\n    <div class=\"ispa-card__extra\"><a href=\"#edit\">Edit</a></div>\n  </div>\n  <div class=\"ispa-card__body ispa-card__body--default\">Leave the parcel with the neighbour.</div>\n</div>\n"
+ },
  "gate_examples":["apps/docs/src/html/card/basic.html","apps/docs/src/html/card/sizes.html"],
  "contract":{
   "file":"packages/contracts/components/card.md",

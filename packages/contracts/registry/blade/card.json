@@ -36,7 +36,10 @@
  },
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/blade/tests/examples/card.blade.php",
+  "code":"<x-ispa::card title=\"Delivery\">\n    <x-slot:extra><a href=\"#edit\">Edit</a></x-slot:extra>\n    Leave the parcel with the neighbour.\n</x-ispa::card>\n"
+ },
  "gate_examples":["apps/docs/src/blade/card/basic.blade.php","apps/docs/src/blade/card/spotlight.blade.php"],
  "contract":{
   "file":"packages/contracts/components/card.md",

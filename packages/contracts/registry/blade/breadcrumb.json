@@ -27,7 +27,10 @@
  },
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/blade/tests/examples/breadcrumb.blade.php",
+  "code":"<x-ispa::breadcrumb :items=\"[['label' => 'Home', 'href' => '/'], ['label' => 'Products', 'href' => '/products'], ['label' => 'Desk lamp']]\" />\n"
+ },
  "gate_examples":["apps/docs/src/blade/breadcrumb/basic.blade.php"],
  "contract":{
   "file":"packages/contracts/components/breadcrumb.md",

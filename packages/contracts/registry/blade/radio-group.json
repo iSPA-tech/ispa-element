@@ -14,7 +14,7 @@
   "event_model":"dom",
   "props":["buttonStyle","cols","disabled","modelValue","name","options","optionType","size"],
   "events":[],
-  "slots":["default","slot"],
+  "slots":["default"],
   "inherited":[],
   "bindable":[],
   "missing":{"props":[],"events":[],"slots":[]},
@@ -32,7 +32,7 @@
    "optionType":{"default":"'default'"},
    "size":{"default":"'base'"}
   },
-  "slots":{"default":{},"slot":{}},
+  "slots":{"default":{}},
   "uses":{"components":["radio","radio-button"]},
   "not_read":["exposed","props.type"]
  },

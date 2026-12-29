@@ -14,7 +14,7 @@
   "event_model":"dom",
   "props":["disabled","indeterminate","look","marker","modelValue","name","value"],
   "events":[],
-  "slots":["default","slot"],
+  "slots":["default"],
   "inherited":[],
   "bindable":[],
   "missing":{"props":[],"events":[],"slots":[]},
@@ -31,12 +31,15 @@
    "name":{"default":"''"},
    "value":{"default":"null"}
   },
-  "slots":{"default":{},"slot":{}},
+  "slots":{"default":{}},
   "not_read":["exposed","props.type"]
  },
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/blade/tests/examples/checkbox.blade.php",
+  "code":"<x-ispa::checkbox name=\"terms\" :model-value=\"true\">I agree to the terms</x-ispa::checkbox>\n"
+ },
  "gate_examples":["apps/docs/src/blade/checkbox/basic.blade.php"],
  "contract":{
   "file":"packages/contracts/components/checkbox.md",

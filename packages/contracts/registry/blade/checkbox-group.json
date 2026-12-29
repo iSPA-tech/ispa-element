@@ -14,7 +14,7 @@
   "event_model":"dom",
   "props":["disabled","look","max","modelValue","name","options"],
   "events":[],
-  "slots":["default","slot"],
+  "slots":["default"],
   "inherited":[],
   "bindable":[],
   "missing":{"props":[],"events":[],"slots":[]},
@@ -30,7 +30,7 @@
    "name":{"default":"''"},
    "options":{"default":"[]"}
   },
-  "slots":{"default":{},"slot":{}},
+  "slots":{"default":{}},
   "uses":{"components":["checkbox"]},
   "not_read":["exposed","props.type"]
  },

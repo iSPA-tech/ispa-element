@@ -42,7 +42,10 @@
  },
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/astro/test/examples/switch.astro",
+  "code":"---\nimport { ISwitch } from '@ispa-tech/element-astro'\n---\n<ISwitch name=\"two-step\" checked title=\"Two-step sign-in\" desc=\"Ask for a code after the password.\" />\n"
+ },
  "contract":{
   "file":"packages/contracts/components/switch.md",
   "published":"components/switch.md",

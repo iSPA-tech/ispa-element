@@ -37,7 +37,10 @@
  },
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/blade/tests/examples/tabs.blade.php",
+  "code":"<x-ispa::tabs model-value=\"details\" aria-label=\"Report\">\n    <x-ispa::tab-panel key=\"overview\" tab=\"Overview\">Overview body.</x-ispa::tab-panel>\n    <x-ispa::tab-panel key=\"details\" tab=\"Details\">Details body.</x-ispa::tab-panel>\n</x-ispa::tabs>\n"
+ },
  "gate_examples":["apps/docs/src/blade/tabs/autoplay.blade.php","apps/docs/src/blade/tabs/basic.blade.php"],
  "contract":{
   "file":"packages/contracts/components/tabs.md",

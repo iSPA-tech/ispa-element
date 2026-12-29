@@ -41,7 +41,10 @@
  },
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/react/test/examples/tabs.tsx",
+  "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/tabs.css'\nimport { ITabs } from '@ispa-tech/element-react'\n\nconst items = [{ key: 'overview', label: 'Overview', children: 'Overview body.' }, { key: 'details', label: 'Details', children: 'Details body.' }]\n\nexport default function Example() {\n  return <ITabs items={items} defaultActiveKey=\"details\" aria-label=\"Report\" />\n}\n"
+ },
  "gate_examples":["apps/docs/src/react/tabs/basic.tsx"],
  "contract":{
   "file":"packages/contracts/components/tabs.md",

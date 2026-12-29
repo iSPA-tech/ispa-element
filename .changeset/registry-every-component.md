@@ -1,0 +1,5 @@
+---
+"@ispa-tech/element-contracts": patch
+---
+
+The component registry covers all 118 components in the six web adapters. A detail file (`registry/<adapter>/<component>.json`) now also has `signatures`: the type, the default and the comment of each prop, the signature of each event or the arguments at the places that raise it, what a slot hands over, what a component exposes, its two-way bindings, props that are only spelled another way (`readonly`, `readOnly`), the messages the source prints, and `not_read` for what could not be read. It names its group, the sections of the contract, the ARIA roles and the components that depend on it. `registry/catalog.json` is new and is the file to read first: every component by group with the adapters that have it, and the install commands and the setup of each package, quoted from the README files. `registry-entry.schema.json` describes a detail file. Every field of `index.json` and of a detail file is as before; the files are written with fewer line breaks. An entry has no `example` where no test of the package runs one.

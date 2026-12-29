@@ -30,7 +30,10 @@
  },
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/html/test/examples/tabs.html",
+  "code":"<ispa-tabs class=\"ispa-tabs ispa-tabs--line ispa-tabs--base\">\n  <div class=\"ispa-tabs__list ispa-tabs__list--line\" role=\"tablist\" aria-label=\"Report\">\n    <button type=\"button\" class=\"ispa-tabs__tab ispa-tabs__tab--line ispa-tabs__tab--base\" role=\"tab\" aria-selected=\"true\">Overview</button>\n    <button type=\"button\" class=\"ispa-tabs__tab ispa-tabs__tab--line ispa-tabs__tab--base\" role=\"tab\" aria-selected=\"false\">Details</button>\n  </div>\n  <div class=\"ispa-tabs__panel\" role=\"tabpanel\">Overview body.</div>\n  <div class=\"ispa-tabs__panel\" role=\"tabpanel\" hidden>Details body.</div>\n</ispa-tabs>\n"
+ },
  "gate_examples":["apps/docs/src/html/tabs/basic.html","apps/docs/src/html/tabs/looks.html"],
  "contract":{
   "file":"packages/contracts/components/tabs.md",

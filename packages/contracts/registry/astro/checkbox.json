@@ -30,7 +30,10 @@
  },
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/astro/test/examples/checkbox.astro",
+  "code":"---\nimport { ICheckbox } from '@ispa-tech/element-astro'\n---\n<ICheckbox name=\"terms\" checked>I agree to the terms</ICheckbox>\n"
+ },
  "contract":{
   "file":"packages/contracts/components/checkbox.md",
   "published":"components/checkbox.md",

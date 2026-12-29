@@ -10,7 +10,7 @@ const root = path.resolve(import.meta.dirname, '../../..')
 const files = registryFiles()
 const json = (name: string) => JSON.parse(files[name]!)
 /** These have an example in every package that has the component. */
-const WITH_EXAMPLE = ['button', 'input', 'select', 'table', 'form', 'form-item', 'modal', 'pagination', 'tag']
+const WITH_EXAMPLE = ['button', 'input', 'select', 'table', 'form', 'form-item', 'modal', 'pagination', 'tag', 'checkbox', 'switch', 'textarea', 'date-picker', 'tabs', 'breadcrumb', 'card']
 const ADAPTERS = ['vue', 'react', 'svelte', 'html', 'astro', 'blade']
 
 describe('what a registry entry tells a reader', () => {

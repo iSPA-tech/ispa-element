@@ -130,7 +130,7 @@
   {"adapter":null,"needs":"date-picker","source":"packages/contracts/components/range-picker.md"},
   {
    "adapter":"react",
-   "needs":"from @ispa-tech/element-css: picker.css, picker-panel.css, picker-calendar.css, picker-cell.css, range-picker.css,",
+   "needs":"from @ispa-tech/element-css: picker.css, picker-panel.css, picker-calendar.css, picker-cell.css, range-picker.css, with `showTime` also picker-time.css and picker-option.css, and once per page tokens.css",
    "source":"packages/react/src/components/i-range-picker.tsx"
   }
  ]

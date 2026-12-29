@@ -38,7 +38,10 @@
  },
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/svelte/test/examples/tabs.svelte",
+  "code":"<script lang=\"ts\">\n  import { ITabs } from '@ispa-tech/element-svelte'\n\n  const items = [{ key: 'overview', label: 'Overview', content: 'Overview body.' }, { key: 'details', label: 'Details', content: 'Details body.' }]\n</script>\n\n<ITabs {items} active=\"details\" label=\"Report\" />\n"
+ },
  "gate_examples":["apps/docs/src/svelte/tabs/basic.svelte","apps/docs/src/svelte/tabs/looks.svelte"],
  "contract":{
   "file":"packages/contracts/components/tabs.md",

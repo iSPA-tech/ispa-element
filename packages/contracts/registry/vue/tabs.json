@@ -14,10 +14,10 @@
   "event_model":"emit",
   "props":["autoplay","interval","modelValue","size","type"],
   "events":["change","update:modelValue"],
-  "slots":[],
+  "slots":["default"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":["default"]},
+  "missing":{"props":[],"events":[],"slots":[]},
   "unverified":false,
   "notes":[]
  },
@@ -37,12 +37,15 @@
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{"Key":"string | number"},
   "uses":{"components":["tab-panel"],"imports":["@ispa-tech/element-core"]},
-  "not_read":[]
+  "not_read":["slots.default"]
  },
  "exports":[{"name":"ITabs","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/vue/test/examples/tabs.vue",
+  "code":"<script setup lang=\"ts\">\nimport { ITabPanel, ITabs } from '@ispa-tech/element-vue'\nimport { ref } from 'vue'\n\nconst view = ref('details')\n</script>\n\n<template>\n  <ITabs v-model=\"view\" aria-label=\"Report\">\n    <ITabPanel key=\"overview\" tab=\"Overview\">Overview body.</ITabPanel>\n    <ITabPanel key=\"details\" tab=\"Details\">Details body.</ITabPanel>\n  </ITabs>\n</template>\n"
+ },
  "gate_examples":["apps/docs/src/examples/tabs/autoplay.vue","apps/docs/src/examples/tabs/basic.vue"],
  "contract":{
   "file":"packages/contracts/components/tabs.md",

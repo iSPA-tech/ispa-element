@@ -53,7 +53,10 @@
  "exports":[{"name":"ISwitch","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "example":{
+  "file":"packages/vue/test/examples/switch.vue",
+  "code":"<script setup lang=\"ts\">\nimport { ISwitch } from '@ispa-tech/element-vue'\nimport { ref } from 'vue'\n\nconst on = ref(true)\n</script>\n\n<template>\n  <ISwitch v-model=\"on\" title=\"Two-step sign-in\" desc=\"Ask for a code after the password.\" />\n</template>\n"
+ },
  "gate_examples":["apps/docs/src/examples/switch/basic.vue","apps/docs/src/examples/switch/labels.vue"],
  "contract":{
   "file":"packages/contracts/components/switch.md",
