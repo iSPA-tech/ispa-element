@@ -9,6 +9,12 @@ export type FormLayout = 'horizontal' | 'vertical' | 'inline'
 /** Space under a label in the vertical layout: 8px, 4px, or none. */
 export type LabelSpacing = 'default' | 'tight' | 'none'
 
+/**
+ * How a submit has the functions of a rule called: each gets a value of its own from `copy`, so what one changes in it reaches no other
+ * rule. `before` is called just before each function and `after` just after it, when what it left waiting is in the promise queue.
+ */
+export type RuleCalls = { copy: () => unknown; before: () => void; after: () => void }
+
 /** What an `i-form-item` gives its form, keyed by the item. */
 export type FormFieldEntry = {
   name: () => NameSegment[]
@@ -16,11 +22,8 @@ export type FormFieldEntry = {
   id: () => string | undefined
   hasRules: () => boolean
   required: () => boolean
-  /**
-   * Run the item's rules; no trigger runs them all. Checks `value`, or what the model holds. Updates what the item shows. `before` is
-   * called just before each validator.
-   */
-  validate: (trigger?: string, value?: unknown, before?: () => void) => Promise<RuleResult & { name: NameSegment[] }>
+  /** Run the item's rules; no trigger runs them all. Checks `value`, or what the model holds. Updates what the item shows. */
+  validate: (trigger?: string, value?: unknown, submit?: RuleCalls) => Promise<RuleResult & { name: NameSegment[] }>
   reset: () => void
   clear: () => void
   /** Ends a check that has not answered: its result is not shown, nor that it runs. */
@@ -66,9 +69,10 @@ export type ValidateErrorInfo = {
 
 /**
  * @internal Not part of the public API: unstable, and may change or go without a release note. Why a submit ended without `finish` although
- * no rule refused it: a newer submit replaced it, a rule never settled, its time was up, or a reset, an unmount or a missing model ended it.
+ * no rule refused it: a newer submit replaced it, its values or its rules never settled, its time was up, a value could
+ * not be read, or a reset, an unmount or a missing model ended it.
  */
-export type SubmitEndCause = 'superseded' | 'validation_limit' | 'timeout' | 'cancelled'
+export type SubmitEndCause = 'superseded' | 'validation_limit' | 'timeout' | 'error' | 'cancelled'
 
 export const FORM: InjectionKey<FormContext> = Symbol('ispa-form')
 /** The form item around a control. `null` is provided where a control must not link to an outer item. */

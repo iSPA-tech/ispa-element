@@ -15,11 +15,21 @@ class Held {
 const prototypeOf = (value: object) => Object.getPrototypeOf(toRaw(value)) as unknown
 const isPlain = (value: object) => Array.isArray(value) || prototypeOf(value) === Object.prototype
 
-/** A value of a date library (`dayjs`, `moment`): its time and how it is written. Its fields hold caches, so they say nothing. */
+/**
+ * A value of a date library (`dayjs`, `moment`): its time and how it is written. Its fields hold caches, so they say nothing. An object with
+ * an `isSame()` that has neither a time nor a `format()` is no date (an amount of money).
+ */
 function momentOf(value: object): string | undefined {
   const date = value as { isSame?: unknown; format?: unknown }
   if (typeof date.isSame !== 'function') return undefined
-  return `${Number(value)} ${typeof date.format === 'function' ? (date.format as () => string)() : ''}`
+  const written = typeof date.format === 'function'
+  let time = NaN
+  try {
+    time = Number(value)
+  } catch {
+    // An object without `valueOf()` and `toString()` has no number.
+  }
+  return written || Number.isFinite(time) ? `${time} ${written ? (date.format as () => string)() : ''}` : undefined
 }
 
 /**
@@ -36,36 +46,60 @@ function entriesOf(value: object): Array<[unknown, unknown]> | undefined {
 }
 
 /** What one copy meets. `blind`: something that Vue does not follow. */
-type Walk = { seen: Map<object, Held>; blind: boolean }
+type Walk = { blind: boolean }
 
-/** A copy to compare with later, to the full depth. */
-export function noteValue(value: unknown, walk: Walk = { seen: new Map(), blind: false }): unknown {
-  if (!value || typeof value !== 'object') return value
-  if (!isReactive(value)) walk.blind = true
-  if (value instanceof Date) return cloneValue(value)
-  if (Array.isArray(value)) return value.map((one) => noteValue(one, walk))
-  if (isPlain(value)) {
-    const copy: Record<string, unknown> = {}
-    // The call tells Vue that the keys are read. The keys themselves come much faster from the object behind the proxy.
-    Reflect.ownKeys(value)
-    for (const key of Object.keys(toRaw(value))) {
-      const one = noteValue((value as Record<string, unknown>)[key], walk)
-      if (key === '__proto__') Object.defineProperty(copy, key, { value: one, enumerable: true, configurable: true, writable: true })
-      else copy[key] = one
-    }
+/**
+ * The objects that one value may consist of. More than a form holds: a value beyond it has no end, because a getter makes a new object at each
+ * read. No walk here calls itself, so the depth of a value has no limit.
+ */
+const MAX_OBJECTS = 1_000_000
+function count(objects: number) {
+  if (objects > MAX_OBJECTS) throw new RangeError('The value of a field is too large to compare, or has no end')
+}
+
+/** The copies that are found in more than one place of a value. Every value that leads back to itself goes through one. */
+const shared = new WeakSet<object>()
+
+/** A copy to compare with later, to the full depth. Throws when the value cannot be read. */
+export function noteValue(value: unknown, walk: Walk = { blind: false }): unknown {
+  const seen = new Map<object, object>()
+  // The objects whose content is not noted yet, each before its copy.
+  const todo: object[] = []
+  const one = (found: unknown): unknown => {
+    if (!found || typeof found !== 'object') return found
+    if (!isReactive(found)) walk.blind = true
+    if (found instanceof Date) return cloneValue(found)
+    const object = toRaw(found)
+    const known = seen.get(object)
+    if (known) return shared.add(known), known
+    const copy = Array.isArray(found) ? [] : isPlain(found) ? {} : new Held(found, momentOf(found))
+    seen.set(object, copy)
+    count(seen.size)
+    if (!(copy instanceof Held) || copy.moment === undefined) todo.push(found, copy)
     return copy
   }
-  const known = walk.seen.get(toRaw(value))
-  if (known) return known
-  const held = new Held(value, momentOf(value))
-  // Before its content, which can refer to it.
-  walk.seen.set(held.object, held)
-  if (held.moment === undefined) held.entries = entriesOf(value)?.map(([key, one]) => [noteValue(key, walk), noteValue(one, walk)])
-  return held
+  const noted = one(value)
+  while (todo.length) {
+    const [copy, from] = [todo.pop()!, todo.pop()!]
+    if (copy instanceof Held) copy.entries = entriesOf(from)?.map(([key, found]) => [one(key), one(found)])
+    else if (Array.isArray(from)) {
+      ;(copy as unknown[]).length = from.length
+      from.forEach((found, i) => ((copy as unknown[])[i] = one(found)))
+    } else {
+      // The call tells Vue that the keys are read. The keys themselves come much faster from the object behind the proxy.
+      Reflect.ownKeys(from)
+      for (const key of Object.keys(toRaw(from))) {
+        const found = one((from as Record<string, unknown>)[key])
+        if (key === '__proto__') Object.defineProperty(copy, key, { value: found, enumerable: true, configurable: true, writable: true })
+        else (copy as Record<string, unknown>)[key] = found
+      }
+    }
+  }
+  return noted
 }
 
 /** The value that was noted, as `cloneValue` copies it: what that keeps by reference is the object itself. */
-function copyOf(noted: unknown): unknown {
+export function copyOf(noted: unknown): unknown {
   if (!noted || typeof noted !== 'object') return noted
   if (noted instanceof Held) return noted.value
   if (Array.isArray(noted)) return noted.map(copyOf)
@@ -73,32 +107,87 @@ function copyOf(noted: unknown): unknown {
   return Object.fromEntries(Object.entries(noted).map(([key, one]) => [key, copyOf(one)]))
 }
 
-/** `now` has the content that was noted. Two different instances are the same when their class and all their fields are, and they have some. */
-export function sameValue(noted: unknown, now: unknown, seen = new Map<Held, Set<object>>()): boolean {
-  if (Object.is(noted, now)) return true
-  if (!noted || !now || typeof noted !== 'object' || typeof now !== 'object') return false
-  if (noted instanceof Held) return sameObject(noted, now, seen)
-  if (noted instanceof Date) return now instanceof Date && Object.is(noted.getTime(), now.getTime())
-  if (!isPlain(now) || Array.isArray(noted) !== Array.isArray(now)) return false
-  const [x, y] = [noted as Record<string, unknown>, now as Record<string, unknown>]
-  const keys = Object.keys(x)
-  return keys.length === Object.keys(y).length && keys.every((key) => key in y && sameValue(x[key], y[key], seen))
+/** Remembers that these two were compared. True when they were already, or are being compared further out. */
+function compared(pairs: Map<object, Set<object>>, noted: object, now: object): boolean {
+  const others = pairs.get(noted) ?? new Set()
+  if (others.has(now)) return true
+  pairs.set(noted, others.add(now))
+  return false
 }
 
-function sameObject(noted: Held, now: object, seen: Map<Held, Set<object>>): boolean {
-  const object = toRaw(now)
-  if (prototypeOf(object) !== prototypeOf(noted.object)) return false
-  if (noted.moment !== undefined) return noted.moment === momentOf(now)
-  const entries = entriesOf(now)
-  if (!noted.entries || !entries) return object === noted.object
-  if (entries.length !== noted.entries.length) return false
+/** `now` has the content that was noted. Two different instances are the same when their class and all their fields are, and they have some. */
+export function sameValue(noted: unknown, now: unknown): boolean {
+  const pairs = new Map<object, Set<object>>()
+  const todo = [noted, now]
+  for (let objects = 0; todo.length; ) {
+    const [value, was] = [todo.pop(), todo.pop()]
+    if (Object.is(was, value)) continue
+    if (!was || !value || typeof was !== 'object' || typeof value !== 'object') return false
+    count(++objects)
+    if (was instanceof Date) {
+      if (!(value instanceof Date) || !Object.is(was.getTime(), value.getTime())) return false
+      continue
+    }
+    if (shared.has(was) && compared(pairs, was, toRaw(value))) continue
+    if (was instanceof Held) {
+      const object = toRaw(value)
+      if (prototypeOf(object) !== prototypeOf(was.object)) return false
+      if (was.moment !== undefined) {
+        if (was.moment !== momentOf(value)) return false
+        continue
+      }
+      const entries = entriesOf(value)
+      if (!holds(was, object, entries?.length)) return false
+      if (was.entries && entries) was.entries.forEach(([key, one], i) => todo.push(key, entries[i]![0], one, entries[i]![1]))
+      continue
+    }
+    if (!isPlain(value) || Array.isArray(was) !== Array.isArray(value)) return false
+    const [x, y] = [was as Record<string, unknown>, value as Record<string, unknown>]
+    const keys = Object.keys(x)
+    if (keys.length !== Object.keys(y).length) return false
+    for (const key of keys) {
+      if (!(key in y)) return false
+      todo.push(x[key], y[key])
+    }
+  }
+  return true
+}
+
+/** An object of the same class as the noted one, with so many entries, can have the same content. */
+function holds(noted: Held, object: object, entries: number | undefined): boolean {
+  if (!noted.entries || entries === undefined) return object === noted.object
+  if (entries !== noted.entries.length) return false
   // Nothing to compare in an instance without fields.
-  if (!entries.length) return object === noted.object || now instanceof Map || now instanceof Set || prototypeOf(object) === null
-  // Compared already, or being compared further out.
-  const pairs = seen.get(noted) ?? new Set()
-  if (pairs.has(object)) return true
-  seen.set(noted, pairs.add(object))
-  return noted.entries.every(([key, one], i) => sameValue(key, entries[i]![0], seen) && sameValue(one, entries[i]![1], seen))
+  return !!entries || object === noted.object || object instanceof Map || object instanceof Set || prototypeOf(object) === null
+}
+
+/** Two noted values are the same, apart from what they hold. */
+function sameShell(x: unknown, y: unknown): boolean {
+  if (Object.is(x, y)) return true
+  if (!x || !y || typeof x !== 'object' || typeof y !== 'object') return false
+  if (x instanceof Date) return y instanceof Date && Object.is(x.getTime(), y.getTime())
+  if (x instanceof Held) return y instanceof Held && prototypeOf(x.object) === prototypeOf(y.object) && x.moment === y.moment && (x.moment !== undefined || holds(x, y.object, y.entries?.length))
+  if (y instanceof Date || y instanceof Held || Array.isArray(x) !== Array.isArray(y)) return false
+  const keys = Object.keys(x)
+  return keys.length === Object.keys(y).length && keys.every((key) => key in y)
+}
+
+/**
+ * The value is another one than it was. `now` and `again` are noted one after the other: a part that differs between them is different at
+ * each read, as what a getter makes can be, and says nothing. The parts beside it count.
+ */
+function changedBetween(was: unknown, now: unknown, again: unknown): boolean {
+  const pairs = new Map<object, Set<object>>()
+  const todo = [was, now, again]
+  while (todo.length) {
+    const [z, y, x] = [todo.pop(), todo.pop(), todo.pop()]
+    if (!sameShell(y, z)) continue
+    if (!sameShell(x, y)) return true
+    if (!x || typeof x !== 'object' || x instanceof Date || (shared.has(x) && compared(pairs, x, y as object))) continue
+    if (x instanceof Held) x.entries?.forEach((entry, i) => [0, 1].forEach((side) => todo.push(entry[side], (y as Held).entries![i]![side], (z as Held).entries![i]![side])))
+    else for (const key of Object.keys(x)) todo.push(...[x, y, z].map((one) => (one as Record<string, unknown>)[key]))
+  }
+  return false
 }
 
 /**
@@ -115,12 +204,16 @@ export function followValues<K>(read: (key: K) => unknown) {
   const written = new Set<K>()
   const differed = new Set<K>()
 
-  /** The value of `key` is another one now. One that is different at each read, as a getter that makes an object can be, did not change. */
+  /** The value of `key` is another one now, or cannot be read: then the next note of it fails, where the submit can answer. */
   function moved(key: K): boolean {
     const note = notes.get(key)
     if (!note) return false
-    const now = read(key)
-    return !sameValue(note.value, now) && sameValue(noteValue(now), read(key))
+    try {
+      const now = read(key)
+      return !sameValue(note.value, now) && changedBetween(note.value, noteValue(now), noteValue(read(key)))
+    } catch {
+      return true
+    }
   }
   function drop(key: K) {
     const note = notes.get(key)
@@ -133,7 +226,7 @@ export function followValues<K>(read: (key: K) => unknown) {
     let walk!: Walk
     let value: unknown
     const reader = effect(() => {
-      walk = { seen: new Map(), blind: false }
+      walk = { blind: false }
       value = noteValue(read(key), walk)
     }, {
       scheduler: () => {
@@ -153,9 +246,16 @@ export function followValues<K>(read: (key: K) => unknown) {
     const keys = [...written]
     written.clear()
     for (const key of keys) {
-      if (moved(key)) differed.add(key)
+      if (moved(key)) {
+        differed.add(key)
+        continue
+      }
       // An equal value can consist of new objects, which nobody follows yet.
-      else notes.get(key)?.reader()
+      try {
+        notes.get(key)?.reader()
+      } catch {
+        differed.add(key)
+      }
     }
   }
 
@@ -170,8 +270,8 @@ export function followValues<K>(read: (key: K) => unknown) {
       for (const key of [...notes.keys()]) if (!wanted.has(key) || differed.has(key) || (notes.get(key)!.blind && moved(key))) drop(key)
       for (const key of keys) if (!notes.has(key)) add(key)
     },
-    /** A new copy of the noted value. */
-    copy: (key: K) => copyOf(notes.get(key)?.value),
+    /** The noted value. Nobody changes it; `copyOf` makes a value of it. */
+    noted: (key: K) => notes.get(key)?.value,
     /** The keys whose value differed at some time. When there is none, everything is compared with the values of now. */
     changed(): K[] {
       look()
