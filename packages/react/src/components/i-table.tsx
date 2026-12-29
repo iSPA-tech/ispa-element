@@ -95,6 +95,15 @@ export function ITable<Row>({
     report(current, pageSize, next)
   }
 
+  // The first column that has a field names the row, so that no two checkboxes of a list say the same.
+  const nameField = columns.find((column) => column.dataIndex !== undefined)?.dataIndex
+  function rowName(record: Row) {
+    const label = t('ispa.table.selectRow', 'Select row')
+    const value = cellValue(record, nameField)
+    const name = typeof value === 'string' || typeof value === 'number' ? String(value).trim() : ''
+    return name ? `${label}: ${name}` : label
+  }
+
   const look = (column?: ITableColumn<Row>, sortedColumn = false) =>
     bemClasses(tableRecipe, {
       size,
@@ -169,7 +178,7 @@ export function ITable<Row>({
                       {rowSelection && (
                         <td className={choice.cell}>
                           <ICheckbox
-                            aria-label={t('ispa.table.selectRow', 'Select row')}
+                            aria-label={rowName(record)}
                             checked={selected}
                             onChange={(event) => select(event.target.checked ? [...chosen, key] : chosen.filter((own) => own !== key))}
                           />

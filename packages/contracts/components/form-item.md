@@ -69,6 +69,11 @@ when the value changes, a blur when the focus leaves the whole control. A switch
   `aria-labelledby`: radio group, checkbox group, slider, rate, a checkbox with an empty slot, a switch without a `title`, the drop
   zone of an upload (the label, then the words in the zone) and the root of an upload with a button (`role="group"`). An
   `aria-label` or `aria-labelledby` of the page wins. A chip group is always named by its own legend.
+- Outside an `i-form`, a Vue item ties its label to its control too. One element control inside gets a generated id, also in a
+  component of the page, or keeps the `id` it has; the label points at it. Several controls are a group named by the label
+  (`role="group"`), and each needs a name of its own (`aria-label`); the label points at none of them. The server writes the link
+  when the slot itself shows one control; behind a component of the page it comes when the page has started. A native `<input>`
+  needs its own `id` and `htmlFor`.
 - A click on the label focuses the control, also when it is a button.
 - `aria-invalid` is on the control itself: a radio group on its root, a checkbox group and chips with `multiple` on each box.
 - In Blade an item cannot tell a rendered control its label. When the slot has no field with an id, the label is a `<span>` and the

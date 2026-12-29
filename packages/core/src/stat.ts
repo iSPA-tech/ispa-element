@@ -23,13 +23,14 @@ export function formatStat(n: number, { locale, format, fractionDigits, currency
 
 /**
  * A formatted value split into the figure and its unit (currency symbol or %), which is drawn muted.
- * `before` says the locale writes the unit in front of the figure, so it is drawn there.
+ * `before` says the locale writes the unit in front of the figure, so it is drawn there. A minus in front of the symbol (`-$5`)
+ * keeps the text whole, because the unit would stand between the minus and the figure.
  */
 export function splitStatUnit(text: string): { main: string; unit: string; before: boolean } {
   const after = text.match(/^(.*?)\s*(₫|\$|€|%|VND|đ)$/u)
   if (after) return { main: after[1]!, unit: after[2]!, before: false }
-  const front = text.match(/^(-?)(₫|\$|€)\s*(.*)$/u)
-  if (front) return { main: front[1]! + front[3]!, unit: front[2]!, before: true }
+  const front = text.match(/^(₫|\$|€)\s*(.*)$/u)
+  if (front) return { main: front[2]!, unit: front[1]!, before: true }
   return { main: text, unit: '', before: false }
 }
 

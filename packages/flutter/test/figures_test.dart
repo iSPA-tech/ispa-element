@@ -118,6 +118,14 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('stat tile: the currency sign is on the side the locale writes it', (tester) async {
+    await pumpIspa(tester, const IStatTile(label: 'Revenue', value: 1200, format: IStatFormat.currency, currency: 'USD'));
+    expect(find.text(r'$1,200', findRichText: true), findsOneWidget);
+    await pumpIspa(tester, const IStatTile(label: 'Rate', value: 12, format: IStatFormat.percent));
+    await tester.pumpAndSettle();
+    expect(find.text('12 %', findRichText: true), findsOneWidget);
+  });
+
   testWidgets('stat tile: full value and change for a screen reader, press', (tester) async {
     final semantics = tester.ensureSemantics();
     var presses = 0;

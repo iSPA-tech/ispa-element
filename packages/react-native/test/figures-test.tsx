@@ -241,11 +241,13 @@ describe('IReadMore', () => {
 describe('IStatTile and IStatStrip', () => {
   it('gives a screen reader the full value and marks only a figure that needs someone', async () => {
     const view = await show(<IStatTile label="Revenue" value={128400000} format="currency" currency="USD" previous={100000000} tone="warning" />)
-    expect(screen.getByLabelText('$128,400,000')).toHaveTextContent('128.4M $')
+    expect(screen.getByLabelText('$128,400,000')).toHaveTextContent('$128.4M')
     expect(screen.getByText('+28.4%')).toBeTruthy()
     expect(screen.getByTestId('ispa-stat-dot')).toBeTruthy()
     await view.rerender(<IStatTile label="Returns" value={0} tone="warning" />)
     expect(screen.queryByTestId('ispa-stat-dot')).toBeNull()
+    await show(<IStatTile label="Revenue" value={1200} format="currency" currency="VND" locale="vi-VN" />)
+    expect(screen.getByLabelText('1.200\u00a0₫')).toHaveTextContent('1.200 ₫')
   })
 
   it('is a button with a press, and shows a block while it loads', async () => {

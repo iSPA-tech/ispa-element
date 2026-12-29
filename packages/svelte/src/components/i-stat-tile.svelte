@@ -142,8 +142,8 @@
       <!-- While a count runs, the visible parts are hidden from a screen reader and the last span holds the final text. -->
       <span class={parts.value} title={finalText === fullText ? undefined : fullText}>
         <!-- A new line between the two would show as a space. -->
-        <span class={parts.figure} aria-hidden={moving === null ? undefined : 'true'}>{figure.main}</span
-        >{#if figure.unit}<span class={parts.unit} aria-hidden={moving === null ? undefined : 'true'}>{figure.unit}</span>{/if}
+        {#if figure.unit && figure.before}<span class={parts['unit-before']} aria-hidden={moving === null ? undefined : 'true'}>{figure.unit}</span>{/if}<span class={parts.figure} aria-hidden={moving === null ? undefined : 'true'}>{figure.main}</span
+        >{#if figure.unit && !figure.before}<span class={parts.unit} aria-hidden={moving === null ? undefined : 'true'}>{figure.unit}</span>{/if}
         {#if moving !== null}<span class={parts.final}>{finalText}</span>{/if}
       </span>
       {#if suffix}<span class={parts.suffix}>{suffix}</span>{/if}
