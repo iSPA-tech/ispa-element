@@ -27,10 +27,10 @@
   "event_model":"dom",
   "props":["modelValue","overlayClassName","overlayInnerStyle","overlayStyle","placement","title","trigger"],
   "events":["open-change"],
-  "slots":["default"],
+  "slots":["content","default","title"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":["update:modelValue"],"slots":["title","content"]},
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
   "unverified":false,
   "notes":[]
  },
@@ -46,7 +46,7 @@
    "trigger":{"default":"'click'"}
   },
   "events":{"open-change":{"calls":["new CustomEvent('open-change', { bubbles: true, detail: now })"]}},
-  "slots":{"default":{}},
+  "slots":{"content":{},"default":{},"title":{}},
   "models":[{"bind":"x-model"}],
   "not_read":["exposed","props.type"]
  },

@@ -30,6 +30,7 @@ export function statesOf(adapter: Adapter, name: string, { api, signature, impor
   const page = adapter === 'html' && !tag
   const dom = adapter === 'html' || adapter === 'astro' || adapter === 'blade'
   const native = api.unknown?.events ?? []
+  const open = api.unknown?.slots ?? []
 
   let events = read('events')
   if (page && !api.events.length) events = { state: 'not_applicable', reason: 'no script raises an event for this markup; its own elements send those of the browser' }
@@ -40,7 +41,9 @@ export function statesOf(adapter: Adapter, name: string, { api, signature, impor
   return {
     props: page ? { state: 'not_applicable', reason: 'the markup of the sample is the interface' } : unread.includes('props.type') ? { ...read('props'), reason: 'the names; the source gives them no types' } : read('props'),
     events,
-    slots: adapter === 'html' ? { state: 'not_applicable', reason: 'the content is your markup' } : read('slots'),
+    slots: adapter === 'html' ? { state: 'not_applicable', reason: 'the content is your markup' }
+      : open.length ? { state: 'partial', reason: `the source neither names nor rules out ${open.join(', ')}; see \`api.unknown\`` }
+      : read('slots'),
     methods:
       adapter === 'blade' ? { state: 'unknown', reason: 'what the Alpine data of the view offers a page was not read' }
       : page || (adapter === 'astro' && !signature.exposed) ? { state: 'not_applicable', reason: 'there is no custom element with methods of its own' }

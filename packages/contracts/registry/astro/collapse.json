@@ -11,7 +11,7 @@
  "states":{
   "props":{"state":"extracted"},
   "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
-  "slots":{"state":"extracted"},
+  "slots":{"state":"partial","reason":"the source neither names nor rules out default; see `api.unknown`"},
   "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
@@ -30,8 +30,8 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":["modelValue"],"events":["update:modelValue"],"slots":["default"]},
-  "unknown":{"events":["change"]},
+  "missing":{"props":["modelValue"],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["change"],"slots":["default"]},
   "unverified":false,
   "notes":[]
  },
@@ -49,7 +49,7 @@
    "ICollapseItem":"{ /** The slot of this name is the content. The slots `<key>-header` and `<key>-extra` take markup. */ key: string; header?: string; /** At the end of the header. */ extra?: string; content?: string; }"
   },
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
-  "not_read":[]
+  "not_read":["slots"]
  },
  "aliases":[],
  "unsupported_values":{},

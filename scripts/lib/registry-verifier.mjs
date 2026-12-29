@@ -87,6 +87,8 @@ function declarations(folder, components) {
       const list = members(type)
       out[`${adapter}/${name}`] = {
         taken: takenIn(fileOf.get(key)),
+        // Two components of one file share what `taken` found.
+        alone: [...fileOf.values()].filter((file) => file === fileOf.get(key)).length === 1,
         own: [...new Set(list.filter(shipped).map((one) => one.name))], native: [...new Set(list.filter((one) => !shipped(one)).map((one) => one.name))],
       }
     }
@@ -144,9 +146,45 @@ export function collect(folder, recorded, details) {
     script: readFileSync(path.join(modules, 'element-html/dist/element.js'), 'utf8'),
     sheets: new Set(globSync('dist/*.css', { cwd: path.join(modules, 'element-css') }).map((file) => path.basename(file, '.css'))),
     samples: samples(),
+    toldSlots: toldSlots(details),
     readmeEvents: new Set([...readme.matchAll(/^\| ((?:`ispa:[a-z-]+`(?:, )?)+) \|/gm)].flatMap((row) => [...row[1].matchAll(/`([^`]+)`/g)].map((one) => one[1]))),
     recorded,
   }
+}
+
+/**
+ * The slots that people were told about or that another component draws, found without the reader of the registry: the comment of a Vue
+ * component, a Blade view or an Astro component, and `panel.slots.tab()` in the Vue component that draws its children. The types of a
+ * package cannot show these: Vue makes them from the template of the child alone.
+ */
+function toldSlots(details) {
+  const parents = globSync('packages/vue/src/components/*.vue', { cwd: root }).map((file) => readFileSync(path.join(root, file), 'utf8'))
+  const out = {}
+  for (const [where, one] of Object.entries(details)) {
+    const [adapter, name] = where.split('/')
+    if (one.status === 'missing' || !['vue', 'blade', 'astro'].includes(adapter)) continue
+    const text = readFileSync(path.join(root, one.source.file), 'utf8')
+    const told = new Set()
+    if (adapter === 'astro') {
+      for (const [, names] of text.matchAll(/\bslots? ((?:`[a-zA-Z-]+`(?:, | and )?)+)/g)) for (const [, slot] of names.matchAll(/`([^`]+)`/g)) told.add(slot)
+    } else {
+      // One character after the other, so that brackets inside brackets do not end the list.
+      let [depth, plainText] = [0, '']
+      for (const char of (text.split('How to use it:')[1] ?? '').split(/--\}\}|-->/)[0]) {
+        if (char === '(') depth++
+        if (!depth) plainText += char
+        if (char === ')') depth--
+      }
+      const sentence = plainText.split(/[.;]/).map((part) => part.trim()).find((part) => /^slots?\s/.test(part)) ?? ''
+      for (const slot of sentence.replace(/^slots?\s+|\s+and so on\b/g, '').split(/\s*,\s*|\s+and\s+/)) if (slot && !slot.startsWith('none')) told.add(slot.split(/\s/)[0])
+    }
+    if (adapter === 'vue') {
+      const child = `I${name.split('-').map((part) => part[0].toUpperCase() + part.slice(1)).join('')}`
+      for (const parent of parents) if (new RegExp(`type === ${child}\\b`).test(parent)) for (const [, slot] of parent.matchAll(/\b(?:panel|node)\.slots\.(\w+)/g)) told.add(slot)
+    }
+    out[where] = [...told]
+  }
+  return out
 }
 
 const list = (names) => [...names].sort().join(', ')
@@ -170,6 +208,15 @@ export function verify(details, evidence) {
     const { api, signatures } = one
     const unread = new Set(signatures.not_read)
     const types = evidence.types[where]
+    const spelled = (slot) => slot.replace(/-/g, '').toLowerCase()
+    const have = new Set(api.slots.map(spelled))
+    const told = (evidence.toldSlots[where] ?? []).filter((slot) => !have.has(spelled(slot)))
+    // `<x-slot:panel-0>` and so on: names that the page counts, which the entry has to call not read.
+    if (told.length && !(unread.has('slots') && told.every((slot) => slot.startsWith('`<x-slot:')))) failures.push(`${where} slots: the comment or the parent has ${list(told)}, the entry does not`)
+    // What an entry calls missing must not be in the types either, under any spelling. The default slot of React and Svelte is `children`.
+    const typed = new Set((adapter === 'vue' ? types.slots : types ? [...types.own, ...(types.alone && types.taken.has('children') ? ['children'] : [])] : []).map(spelled))
+    const there = api.missing.slots.filter((slot) => typed.has(spelled(slot === 'default' && adapter !== 'vue' ? 'children' : slot)))
+    if (there.length) failures.push(`${where} slots: called missing, and the types have ${list(there)}`)
     if (adapter === 'vue') {
       const names = new Set(types.names)
       // A prop and an event that share a letter case, such as `onOk`, both show as `ok`.
@@ -271,6 +318,11 @@ export const MUTATIONS = {
   'the stylesheet is gone': { entry: 'html/checkbox-group', change: (one) => (one.styles = null) },
   'a stylesheet is made up': { entry: 'html/select', change: (one) => (one.styles = '@ispa-tech/element-css/select-box.css') },
   'a slot with a name of the run time is the default slot': { entry: 'vue/code-block', change: (one) => Object.assign(one, { api: { ...one.api, slots: ['default'] }, signatures: { ...one.signatures, not_read: [] } }) },
+  'a slot that the parent draws is missing': { entry: 'vue/tab-panel', change: (one) => Object.assign(one.api, { slots: ['default'], missing: { ...one.api.missing, slots: ['tab'] } }) },
+  'a slot that the comment of a view names is missing': { entry: 'blade/popover', change: (one) => Object.assign(one.api, { slots: ['default'], missing: { ...one.api.missing, slots: ['title', 'content'] } }) },
+  'a slot that only a script of Astro renders is missing': { entry: 'astro/spin', change: (one) => Object.assign(one.api, { slots: ['default'], missing: { ...one.api.missing, slots: ['indicator'] } }) },
+  'the counted slots of a view are not mentioned': { entry: 'blade/code-block', change: (one) => (one.signatures.not_read = one.signatures.not_read.filter((name) => name !== 'slots')) },
+  'a slot of the types is missing': { entry: 'react/drawer', change: (one) => (one.api.missing.slots = ['extra']) },
   'a prop is gone': { entry: 'react/modal', change: (one) => (one.api.props = one.api.props.filter((prop) => prop !== 'open')) },
   'a member is made up': { entry: 'vue/select', change: (one) => (one.signatures.exposed = { ...one.signatures.exposed, reset: '() => void' }) },
 }

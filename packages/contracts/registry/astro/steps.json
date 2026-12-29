@@ -11,7 +11,7 @@
  "states":{
   "props":{"state":"extracted"},
   "events":{"state":"extracted"},
-  "slots":{"state":"extracted"},
+  "slots":{"state":"partial","reason":"not read: slots"},
   "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
@@ -46,7 +46,7 @@
    "IStep":"{ /** The slot of this name takes a description with markup. */ key?: string; title?: string; subTitle?: string; description?: string; /** `wait`, `process`, `finish` or `error`. Left out, it follows from `current`. */ status?: string; }"
   },
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
-  "not_read":[]
+  "not_read":["slots"]
  },
  "aliases":[],
  "unsupported_values":{},

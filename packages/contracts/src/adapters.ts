@@ -7,7 +7,7 @@ import type * as TS from 'typescript'
 import { documentListeners, readDom, type DomFacts, type Listener } from './dom-reader.ts'
 import type { Contract } from './index.ts'
 import { signatureOf, type Signature } from './signatures.ts'
-import { abs, read, ROOT } from './workspace.ts'
+import { abs, find, read, ROOT } from './workspace.ts'
 
 export const loadTs = () => createRequire(import.meta.url)('typescript') as typeof TS
 
@@ -27,8 +27,11 @@ export type AdapterApi =
       bindable: string[]
       /** Contract names the adapter has no name of the same spelling for. */
       missing: Names
-      /** Contract events that nothing here raises under that name, but the browser has an event of it, so a page may still get one. */
-      unknown?: { events: string[] }
+      /**
+       * Contract events that nothing here raises under that name, but the browser has an event of it, so a page may still get one;
+       * contract slots that the source neither names nor rules out.
+       */
+      unknown?: { events: string[]; slots?: string[] }
       /** Handlers of the framework that share a name with a contract event. Nothing in the component calls them. */
       native_handlers?: string[]
       unverified: boolean
@@ -36,6 +39,9 @@ export type AdapterApi =
     })
 
 export type Source = { adapter: Adapter; name: string; file: string | null; absent: string; tag?: string | null; functions?: { name: string; file: string }[] }
+
+/** `api.unknown`, left out when nothing is open. */
+const unknownOf = (events: string[], slots: string[]) => ((events.length || slots.length) && { unknown: { events, ...(slots.length && { slots }) } })
 
 export const sorted = (list: Iterable<string>) => [...new Set(list)].sort((a, b) => a.localeCompare(b, 'en'))
 const plain = (name: string) => name.replace(/-/g, '').toLowerCase()
@@ -176,7 +182,7 @@ function typed(source: Source, contract: Contract, built: TS.Program): AdapterAp
   if (adapter === 'astro') {
     events = sorted(dom!.events.keys())
     notes.push(...unfollowed(dom!))
-    slots = sorted([...matches(text, /<slot\s+name="([^"]+)"/g), ...(/<slot\s*\/?>|slots\.(render|has)\('default'/.test(text) ? ['default'] : [])])
+    slots = sorted([...matches(text, /<slot\s+name="([^"]+)"/g), ...matches(text, /Astro\.slots\.render\('([^']+)'/g), ...(/<slot\s*\/?>|slots\.(render|has)\('default'/.test(text) ? ['default'] : [])])
   } else {
     events = sorted(own.filter(isEvent))
     const declared = symbols.filter(local).filter((symbol) =>
@@ -191,6 +197,9 @@ function typed(source: Source, contract: Contract, built: TS.Program): AdapterAp
   const native = adapter === 'astro' ? [] : contract.api.events.flatMap((event) => (events.includes(handler(event) ?? '') ? [] : (handler(event) ?? [])))
   const known = new Set([...slots, ...(adapter === 'astro' ? [] : own)].map(plain))
   const props = Object.keys(contract.api.props)
+  const slotless = contract.api.slots.filter((slot) => !known.has(plain(slot === 'default' && adapter !== 'astro' ? 'children' : slot)))
+  // The keys of the items name slots at run time: any name can be one of them.
+  const keyed = adapter === 'astro' && keyedSlots(text)
   const absent =
     adapter === 'astro'
       ? unraised(source.name, contract, events, dom!)
@@ -207,14 +216,17 @@ function typed(source: Source, contract: Contract, built: TS.Program): AdapterAp
     missing: {
       props: unverified || open ? [] : props.filter((name) => !all.has(name)),
       events: absent.missing,
-      slots: contract.api.slots.filter((slot) => !known.has(plain(slot === 'default' && adapter !== 'astro' ? 'children' : slot))),
+      slots: keyed ? [] : slotless,
     },
-    ...(absent.unknown.length && { unknown: { events: absent.unknown } }),
+    ...unknownOf(absent.unknown, keyed ? slotless : []),
     ...(native.length && { native_handlers: sorted(native) }),
     unverified,
     notes,
   }
 }
+
+/** Whether an Astro component draws slots whose names are made at run time. */
+export const keyedSlots = (text: string) => /Astro\.slots\.render\((?!')/.test(text)
 
 const unfollowed = ({ open }: DomFacts) => sorted(open.events).map((call) => `an event name was not followed: ${call}`)
 /** Events that a browser raises by itself. */
@@ -302,6 +314,19 @@ export function eventOf(member: TS.TypeElement): string | undefined {
   return first && ts.isLiteralTypeNode(first) && ts.isStringLiteral(first.literal) ? first.literal.text : undefined
 }
 
+/**
+ * The components that draw the slots of a child: `readPanels(…, (type) => type === ITabPanel)` gives the parent the nodes of the child,
+ * and `panel.slots.tab()` draws one. The template of the child does not name that slot.
+ */
+export function vueParents(name: string): { file: string; code: string; slots: string[] }[] {
+  const child = `I${name.replace(/(^|-)([a-z])/g, (_, __, letter: string) => letter.toUpperCase())}`
+  return find('packages/vue/src/components/*.vue').flatMap((file) => {
+    const code = (script(file) ?? '').replace(/\/\*[\s\S]*?\*\/|(?<=^|\s)\/\/.*$/gm, '')
+    const slots = new RegExp(`\\btype === ${child}\\b`).test(code) ? matches(code, /\w\.slots\.([a-zA-Z]+)/g) : []
+    return slots.length ? [{ file, code, slots }] : []
+  })
+}
+
 function vue(source: Source, contract: Contract): AdapterApi {
   const ts = loadTs()
   const file = source.file!
@@ -328,13 +353,14 @@ function vue(source: Source, contract: Contract): AdapterApi {
   // A slot drawn by a render function is read from what `useSlots()` returned.
   const holder = code.match(/const (\w+) = useSlots\(\)/)?.[1] ?? (/\bsetup\([^)]*\{[^}]*\bslots\b/.test(code) ? 'slots' : undefined)
   const called = holder ? matches(code.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ''), new RegExp(`(?<![.\\w])${holder}\\.([a-zA-Z]+)`, 'g')) : []
-  const slots = sorted([...slotTags.filter((tag) => !/(^|\s):name=/.test(tag)).map((tag) => tag.match(/(?:^|\s)name="([^"]+)"/)?.[1] ?? 'default'), ...called])
+  const parents = vueParents(source.name)
+  const slots = sorted([...slotTags.filter((tag) => !/(^|\s):name=/.test(tag)).map((tag) => tag.match(/(?:^|\s)name="([^"]+)"/)?.[1] ?? 'default'), ...called, ...parents.flatMap((one) => one.slots)])
   const props = sorted(found.defineProps ?? [])
   const events = sorted(found.defineEmits ?? [])
   const lacking = (wanted: string[], have: string[]) => wanted.filter((name) => !have.includes(name))
   return {
     available: true,
-    sources: [file],
+    sources: [file, ...parents.map((one) => one.file)],
     event_model: 'emit',
     props,
     events,
@@ -375,6 +401,9 @@ export function bladeProps(view: string): Map<string, string | undefined> | null
   return out
 }
 
+/** Whether a view draws slots whose names are made at run time: `$__data['panel'.$index]`. */
+export const keyedView = (view: string) => /\$__data\['[^']*'\s*\./.test(view)
+
 function blade(source: Source, contract: Contract, built: TS.Program): AdapterApi {
   const file = source.file!
   const text = read(file)
@@ -383,14 +412,22 @@ function blade(source: Source, contract: Contract, built: TS.Program): AdapterAp
   const notes: string[] = declared ? [] : ['the @props list was not read']
 
   const code = text.replace(/\{\{--[\s\S]*?--\}\}/g, '')
-  const clause = text.match(/How to use it:[^\n]*?\bslots? ([^\n]*)/)?.[1]?.replace(/\([^)]*\)/g, '').split(/[.;]/)[0] ?? ''
-  const listed = clause.split(',').flatMap((part) => part.trim().match(/^(?!none\b)[a-zA-Z][a-zA-Z-]*/)?.[0].replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase()) ?? [])
+  // The first list of slots after "How to use it:", over as many lines as it takes and without what stands in brackets.
+  let usage = text.match(/How to use it:([\s\S]*?)--\}\}/)?.[1] ?? ''
+  while (/\([^()]*\)/.test(usage)) usage = usage.replace(/\([^()]*\)/g, '')
+  const clause = usage.match(/(?:^|[.;])\s*slots?\s+([^.;]*)/)?.[1] ?? ''
+  if (keyedView(code)) notes.push('a slot name is built at run time')
+  const listed = clause.replace(/\band so on\b/, '').split(/,|\band\b/).flatMap((part) => part.trim().match(/^(?!none\b)[a-zA-Z][a-zA-Z-]*/)?.[0].replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase()) ?? [])
   const tested = matches(code, /isset\(\$([a-zA-Z]+)\)/g).filter((name) => name !== 'slot' && !new RegExp(`\\$${name}\\s*=[^=]`).test(code))
   const looped = /\bas \$slot\b/.test(code)
   const used = (slot: string) => !(slot === 'default' && looped) && new RegExp(`\\$${slot === 'default' ? 'slot' : slot}\\b`).test(code)
   const unused = listed.filter((slot) => !used(slot))
   if (unused.length) notes.push(`slots named only in the comment: ${unused.join(', ')}`)
   const slots = sorted([...listed.filter(used), ...tested.filter((name) => !props.includes(name)), ...(!looped && /\$slot\b/.test(code) ? ['default'] : [])])
+
+  const slotless = contract.api.slots.filter((slot) => !slots.map(plain).includes(plain(slot)))
+  // A view that prints a prop as content prints a slot of that name too, because Blade puts both in one variable. Nothing says that it may.
+  const open = slotless.filter((slot) => new RegExp(`(?<!["'])\\{\\{ \\$${slot}\\b`).test(code))
 
   const dom = bladeDom(source, built)
   const scripts = bladeScripts(file)
@@ -410,9 +447,9 @@ function blade(source: Source, contract: Contract, built: TS.Program): AdapterAp
     missing: {
       props: !declared ? [] : Object.keys(contract.api.props).filter((name) => ![...props, ...forwarded].map(plain).includes(plain(name))),
       events: absent.missing,
-      slots: contract.api.slots.filter((slot) => !slots.map(plain).includes(plain(slot))),
+      slots: slotless.filter((slot) => !open.includes(slot)),
     },
-    ...(absent.unknown.length && { unknown: { events: absent.unknown } }),
+    ...unknownOf(absent.unknown, open),
     unverified: notes.length > 0,
     notes,
   }
@@ -434,7 +471,7 @@ function html(source: Source, contract: Contract, built: TS.Program): AdapterApi
     inherited: [],
     bindable: [],
     missing: { props: [], events: absent.missing, slots: [] },
-    ...(absent.unknown.length && { unknown: { events: absent.unknown } }),
+    ...unknownOf(absent.unknown, []),
     unverified: true,
     notes: [
       source.tag

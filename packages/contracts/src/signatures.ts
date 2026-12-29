@@ -1,7 +1,7 @@
 // What the names of an adapter mean: types, defaults, event signatures, what a slot hands over and what a component exposes.
 // Everything is quoted from the source or printed by the type checker. What cannot be read is named in `not_read`, never guessed.
 import type * as TS from 'typescript'
-import { astroDom, astroMarkup, bladeDom, bladeProps, elementFiles, eventOf, htmlDom, isLocal, loadTs, sorted, typedProps, virtualName, vueDeclarations, walk, type AdapterApi, type Source } from './adapters.ts'
+import { astroDom, astroMarkup, bladeDom, bladeProps, elementFiles, eventOf, htmlDom, isLocal, keyedSlots, keyedView, loadTs, sorted, typedProps, virtualName, vueDeclarations, vueParents, walk, type AdapterApi, type Source } from './adapters.ts'
 import { bracketed, type DomFacts } from './dom-reader.ts'
 import { read } from './workspace.ts'
 
@@ -300,6 +300,12 @@ function vueSignature(source: Source, api: Available, tools: Reader, built: TS.P
     const [first, ...rest] = node.arguments
     give(node.expression.name.text, rest.length ? null : first ? handed(first) : { props: [], spread: [] })
   })
+  // The slots of a child that its parent draws: `panel.slots.tab()` in the tabs.
+  for (const { file, code } of vueParents(source.name))
+    walk(ts.createSourceFile(`${file}.ts`, code, ts.ScriptTarget.ESNext, true), (node) => {
+      if (!ts.isCallExpression(node) || !ts.isPropertyAccessExpression(node.expression) || !/^\w+\.slots$/.test(node.expression.expression.getText())) return
+      give(node.expression.name.text, node.arguments.length ? null : { props: [], spread: [] })
+    })
   for (const slot of api.slots) {
     const one = drawn.get(slot)
     if (one) slots[slot] = { ...(one.props.length && { props: one.props }), ...(one.spread.length && { spread: one.spread }) }
@@ -383,6 +389,7 @@ function typedSignature(source: Source, api: Available, tools: Reader, built: TS
     }
     if (ts.isCallExpression(node) && node.expression.getText(tree) === 'useImperativeHandle') unread.add('exposed')
   })
+  if (isAstro && keyedSlots(read(source.file!))) unread.add('slots')
   const spelled = (name: string) => name.replace(/-/g, '').toLowerCase()
   const renamed = Object.fromEntries(
     api.missing.props.flatMap((prop) => {
@@ -480,6 +487,7 @@ function bladeSignature(source: Source, api: Available, tools: Reader, built: TS
   // PHP gives the props no type, and what Alpine adds to the page is not a method of the component.
   if (api.props.length) tools.unread.add('props.type')
   tools.unread.add('exposed')
+  if (keyedView(view)) tools.unread.add('slots')
   const bound = /x-modelable(?:="|'\s*=>\s*')/.test(view)
   return {
     props,

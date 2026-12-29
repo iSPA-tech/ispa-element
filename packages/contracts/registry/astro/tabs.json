@@ -11,7 +11,7 @@
  "states":{
   "props":{"state":"extracted"},
   "events":{"state":"verified","by":"events"},
-  "slots":{"state":"extracted"},
+  "slots":{"state":"partial","reason":"the source neither names nor rules out default; see `api.unknown`"},
   "methods":{"state":"extracted"},
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
@@ -30,7 +30,8 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":["modelValue","autoplay","interval"],"events":["update:modelValue"],"slots":["default"]},
+  "missing":{"props":["modelValue","autoplay","interval"],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":[],"slots":["default"]},
   "unverified":false,
   "notes":[]
  },
@@ -47,7 +48,7 @@
   "exposed":{"list":"HTMLElement | null","panels":"HTMLElement[]","refresh":"() => void","select":"(index: number) => void","tabs":"HTMLElement[]"},
   "types":{"ITab":"{ /** The slot of this name is the panel. The slot `<key>-label` takes a label with markup. */ key: string; label?: string; disabled?: boolean; }"},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
-  "not_read":[]
+  "not_read":["slots"]
  },
  "aliases":[],
  "unsupported_values":{},

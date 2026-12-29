@@ -11,7 +11,7 @@
  "states":{
   "props":{"state":"extracted","reason":"the names; the source gives them no types"},
   "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
-  "slots":{"state":"extracted"},
+  "slots":{"state":"partial","reason":"the source neither names nor rules out emptyText; see `api.unknown`"},
   "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
@@ -52,9 +52,9 @@
   "missing":{
    "props":["rowClassName","customRow","locale","expandable","rowExpandable","rowLabel"],
    "events":["expand","expandedRowsChange","update:expandedRowKeys"],
-   "slots":["bodyCell","headerCell","emptyText","expandedRowRender"]
+   "slots":["bodyCell","headerCell","expandedRowRender"]
   },
-  "unknown":{"events":["change"]},
+  "unknown":{"events":["change"],"slots":["emptyText"]},
   "unverified":false,
   "notes":[]
  },
