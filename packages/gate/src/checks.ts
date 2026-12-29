@@ -219,17 +219,23 @@ export async function checkNoConsoleErrors(page: Page, example: string, actions:
  * the page's own markup, styled with utilities the host page does not have, so it is replaced by plain text.
  */
 export async function checkHostile(page: Page, example: string, theme: 'light' | 'dark') {
+  // The family is inherited by design, so it is the one thing both pages are given alike. They have it before anything is drawn: a new
+  // family on a page that is drawn already repaints only the boxes of its texts, and the edge of such a box leaves other pixels in what
+  // lies over it (the focus ring of a close button). Whether that happens depends on how far an opening animation has got.
+  await page.addInitScript(() => {
+    const sheet = new CSSStyleSheet()
+    sheet.replaceSync('body { font-family: sans-serif !important }')
+    document.adoptedStyleSheets = [sheet]
+  })
   const picture = async (hostile: boolean) => {
     await openExample(page, example, theme, hostile)
     const sizes = await page.evaluate(async () => {
-      // The family is inherited by design, so it is the one thing both pages are given alike.
-      document.body.style.fontFamily = 'sans-serif'
       const targets = [...document.querySelectorAll<HTMLElement>('[data-gate-target]')]
       for (const target of targets) for (const content of target.querySelectorAll('[data-part="content"]')) content.textContent = 'Content of the page'
       document.body.style.visibility = 'hidden'
       document.documentElement.style.background = 'none'
       for (const el of targets) el.style.cssText += ';visibility:visible;position:fixed;margin:0;left:0;top:0'
-      // A panel beside its trigger goes back to its place (`anchorTo`) when the font above gives it another size. Here it stays where it is put.
+      // A panel beside its trigger goes back to its place (`anchorTo`) when a style below gives it another size. Here it stays where it is put.
       for (const el of targets) el.style.setProperty = () => {}
       // Out of the flow, an element is as wide as its content: a picture that is still on its way has no width yet.
       for (const image of targets.flatMap((el) => [...el.querySelectorAll('img')])) {
