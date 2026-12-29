@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { customRef, reactive, ref } from 'vue'
 import { IForm, IFormItem } from '../src/index.ts'
 
@@ -12,14 +12,28 @@ type Rules = Validator | Validator[]
 
 const STOP = 1000
 const wrappers: Array<{ unmount(): void }> = []
+// The time of the rules and of the form goes on only when a test says so, so no result depends on how busy the machine is, and the rests that a
+// late round waits for cost nothing. The event loop itself stays real.
+beforeEach(() => void vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] }))
 afterEach(() => {
   for (const w of wrappers.splice(0)) w.unmount()
   document.body.innerHTML = ''
+  vi.useRealTimers()
 })
+/** Three turns of the event loop, each a millisecond of the clock. */
 const settle = async () => {
   for (let i = 0; i < 3; i++) {
     await flushPromises()
-    await new Promise((r) => setTimeout(r, 0))
+    await vi.advanceTimersByTimeAsync(1)
+  }
+}
+/** The clock goes on until this is so, but not further than 5 seconds: the form has to be ready by then. */
+const until = async (done: () => boolean) => {
+  const end = Date.now() + 5000
+  await settle()
+  while (!done() && Date.now() < end && vi.getTimerCount()) {
+    await vi.advanceTimersToNextTimerAsync()
+    await settle()
   }
 }
 
@@ -111,7 +125,7 @@ describe.each(WHEN)('IForm: a rule writes another field without validate(), %s',
     const f = setup(reactive<Values>(Object.fromEntries(names.map((name) => [name, 0]))), ({ model }) =>
       Object.fromEntries(names.map((name, i) => [name, writes(when, () => names[i + 1] && (model[names[i + 1]!] = 1))])))
     await f.submit()
-    for (let i = 0; i < 20 && !f.events.length; i++) await settle()
+    await until(() => f.events.length > 0)
     expect(names.map((name) => f.seen[name]!.length)).toEqual(names.map(() => 2))
     expect(f.events).toEqual([['finish', Object.fromEntries(names.map((name, i) => [name, i ? 1 : 0]))]])
   })
@@ -119,7 +133,7 @@ describe.each(WHEN)('IForm: a rule writes another field without validate(), %s',
   it('a new value each time: the submit is given up, once', async () => {
     const f = setup(reactive<Values>({ stamp: 0, kind: 1 }), ({ model }) => ({ stamp: () => true, kind: writes(when, () => model.stamp++) }))
     await f.submit()
-    for (let i = 0; i < 2000 && !f.events.length; i++) await settle()
+    await until(() => f.events.length > 0)
     expect(f.seen.kind!.length).toBeLessThan(200)
     expect(f.events).toHaveLength(1)
     expect(f.events[0]).toMatchObject(['finishFailed', { errorFields: [], outOfDate: true }])
@@ -190,10 +204,11 @@ describe('IForm: other ways a value changes while a submit is checked', () => {
     await f.submit()
     // Two messages: turns of the event loop with nothing between them, not even a timer.
     const { port1, port2 } = new MessageChannel()
-    port1.onmessage = ({ data }) => (data === 'write' ? (f.model.city = 'typed') : answer())
+    const answered = new Promise<void>((resolve) => (port1.onmessage = ({ data }) => (data === 'write' ? void (f.model.city = 'typed') : (answer(), resolve()))))
     port2.postMessage('write')
     port2.postMessage('answer')
-    await new Promise((r) => setTimeout(r, 20))
+    await answered
+    await settle()
     port1.close()
     expect(f.events).toEqual([])
     answer()

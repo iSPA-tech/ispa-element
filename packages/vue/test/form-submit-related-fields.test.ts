@@ -1,6 +1,6 @@
 import type { FormRule, NamePath } from '@ispa-tech/element-core'
 import { flushPromises, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick, reactive, ref } from 'vue'
 import { IForm, IFormItem } from '../src/index.ts'
 
@@ -13,14 +13,19 @@ type Field = { name: NamePath; rules?: FormRule[] }
 type Tools = { form: () => FormApi; model: Values }
 
 const wrappers: Array<{ unmount(): void }> = []
+// The time of the rules and of the form goes on only when a test says so, so no result depends on how busy the machine is, and the rests that a
+// late round waits for cost nothing. The event loop itself stays real.
+beforeEach(() => void vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] }))
 afterEach(() => {
   for (const w of wrappers.splice(0)) w.unmount()
   document.body.innerHTML = ''
+  vi.useRealTimers()
 })
+/** Three turns of the event loop, each a millisecond of the clock. */
 const settle = async () => {
   for (let i = 0; i < 3; i++) {
     await flushPromises()
-    await new Promise((r) => setTimeout(r, 0))
+    await vi.advanceTimersByTimeAsync(1)
   }
 }
 
@@ -189,7 +194,11 @@ describe('IForm: a rule that validates another field ends', () => {
     ])
     await f.submit()
     // The submit compares the values when all have answered, so the slow field has to answer in each round.
-    for (let i = 0; i < 2000 && !f.events.length; i++) await f.answer()
+    // Not further than 5 seconds of the clock: the form has to give up by then.
+    for (const end = Date.now() + 5000; Date.now() < end && !f.events.length; ) {
+      await f.answer()
+      await vi.advanceTimersToNextTimerAsync()
+    }
     expect(runs).toBeLessThan(200)
     expect(f.events).toHaveLength(1)
     expect(f.events[0]).toMatchObject(['finishFailed', { errorFields: [], outOfDate: true }])
