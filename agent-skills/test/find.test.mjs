@@ -13,7 +13,7 @@ const catalog = read('packages/contracts/registry/catalog.json')
 const inAdapters = Object.fromEntries(Object.values(catalog.groups).flatMap((g) => Object.entries(g).map(([name, e]) => [name, e.in.split(' ')])))
 const ADAPTERS = ['vue', 'react', 'svelte', 'html', 'astro', 'blade']
 /** How many of the held-out queries were right on the first run (GOAL-v4.2-AGENT-SKILLS.md). */
-const REPORTED = 0
+const REPORTED = 46
 const roots = Object.fromEntries(ADAPTERS.map((a) => [a, a === 'blade' ? project({ blade: version }) : project({ adapters: { [a]: version } })]))
 
 const ask = (query, adapter, root = roots[adapter]) => {

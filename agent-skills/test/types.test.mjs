@@ -120,6 +120,7 @@ test('importing: the installed package proves it, and without a package it is un
   put(root, index, "export * from './components/index';\nexport { type FormLayout } from './form';\n")
   put(root, 'node_modules/@ispa-tech/element-vue/dist/components/index.d.ts', "export { default as IForm } from './i-form.vue';\n")
   assert.match(ok(root, 'type', 'FormRule'), /^CANNOT BE IMPORTED: @ispa-tech\/element-vue .* does not export FormRule\./m)
+  assert.match(ok(root, 'type', 'FormRule'), /InstanceType<typeof IForm>\['\$props'\]\['rules'\]/)
   assert.match(ok(root, 'type', 'FormLayout'), /^import type \{ FormLayout \} from '@ispa-tech\/element-vue'$/m)
   // A re-export of another package cannot be followed for sure.
   put(root, index, "export * from 'elsewhere';\n")

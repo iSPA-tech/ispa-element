@@ -4,7 +4,9 @@ import { existsSync, readdirSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { rank, vocabulary } from './find.mjs'
 import { baseName, closure, declared, exportsOf, importLine, namedIn, origin, outside, printTypes, SHORT, sized, typeLine } from './named-types.mjs'
+import { parsedTags } from './parsers.mjs'
 import { findUp, pathArg, shownPath, textOf } from './paths.mjs'
+import { projectFindings } from './project-check.mjs'
 
 const HELP = `element-lookup <command> [options]
 
@@ -20,7 +22,9 @@ const HELP = `element-lookup <command> [options]
   type <Name> [component]         one named type, what it refers to, and whether it can be imported. --all lifts the size limit
   types <component>               the props as the installed package declares them
   contract <component> [--body]   the component contract, which describes the Vue API
-  check <file...>                 names and values in a source file, as error, warning or unknown
+  check <file...>                 names, values, imports and events in source files, and the styles and scripts of the project, as error,
+                                  warning, suggestion or unknown. --scan does not use the project's own compiler
+  mistakes [component|id]         known mistakes of the adapter; with an id the wrong and the right example
 
 Options: --adapter vue|react|svelte|html|astro|blade   --root <project folder>   --contracts <element-contracts folder>`
 
@@ -697,6 +701,8 @@ function map(options, proj, reg) {
   return [...warnings, head, ...rows.map(line)].join('\n')
 }
 
+const usesType = (d, key) => Object.entries(d?.signatures?.props ?? {}).find(([, p]) => namedIn({ [key]: '' }, [p.type]).length)?.[0]
+
 /** One named type of the adapter. The registry answers for the installed number only; else the declarations of the package do. */
 function type(options, proj, reg) {
   const [, asked, component] = options._
@@ -733,7 +739,9 @@ function type(options, proj, reg) {
     if (all.length > 1) out.push(`of ${of.join(', ')}:`)
     out.push(...printTypes(types, keys, { all: options.all, how: typeCommand(of[0], options) }), ...outsideLine(proj, adapter, types, keys, []))
   }
-  return [...out, importLine(proj, adapter, name)].join('\n')
+  // Vue: a type that is not exported can still be named through the prop that has it.
+  const owner = adapter === 'vue' && all[0].owners.find((o) => usesType(reg.detail(o, adapter), all[0].key))
+  return [...out, importLine(proj, adapter, name, owner && { component: pascal(`i-${owner}`), prop: usesType(reg.detail(owner, adapter), all[0].key) })].join('\n')
 }
 
 function walk(dir, fileName) {
@@ -842,7 +850,7 @@ function knowledge(reg, proj, name, adapter) {
     if (d.api.unverified || d.status === 'unverified') return { unreadable: 'the registry marks this API unverified' }
     return { props: d.api.props ?? [], events: d.api.events ?? [], slots: d.api.slots ?? [], inherited: d.api.inherited ?? [], missing: d.api.missing ?? {},
       values: d.contract?.props ?? {}, aliases: d.aliases ?? [], unsupported: d.unsupported_values ?? {}, renamed: d.signatures?.renamed ?? {}, weak: mismatch,
-      signatures: d.signatures, sure: Object.fromEntries(['props', 'events', 'slots'].map((g) => [g, trusted(d, g)])), shaky: ['partial', 'unknown'].includes(stateOf(d, 'props')),
+      signatures: d.signatures, deprecated: d.deprecated ?? [], mapping: d.mapping ?? [], entry: d, propsVerified: stateOf(d, 'props') === 'verified', sure: Object.fromEntries(['props', 'events', 'slots'].map((g) => [g, trusted(d, g)])), shaky: ['partial', 'unknown'].includes(stateOf(d, 'props')),
       unknownEvents: d.api.unknown?.events ?? [], nativeHandlers: d.api.native_handlers ?? [],
       mappedNative: (d.mapping ?? []).filter((r) => r.name_kind === 'native').flatMap((r) => r.name) }
   }
@@ -928,34 +936,60 @@ function importsOf(text) {
     if (rest?.startsWith('*')) found.set(rest.split(/\s+/).at(-1), { name: '*', from, line })
     else for (const part of rest?.slice(1, -1).split(',') ?? []) {
       const [name, local = name] = part.trim().replace(/^type\s+/, '').split(/\s+as\s+/)
-      if (name) found.set(local, { name, from, line })
+      if (name) found.set(local, { name, from, line, type: /^type\s/.test(part.trim()) || /^\s*import\s+type\b/.test(m[0]) })
     }
   }
+  // `const Btn = IButton` is the same component under another name.
+  for (const [, alias, name] of text.matchAll(/^\s*const\s+([A-Z][\w$]*)\s*=\s*([A-Z][\w$]*)\s*;?\s*$/gm)) if (found.has(name) && !found.has(alias)) found.set(alias, { ...found.get(name), alias: true })
   return found
 }
 
+/** What the script part of a file shows without a compiler: what it imports, and rules whose validator has too narrow a type. */
+function checkScript(text, imports, adapter, proj, reg, report) {
+  for (const { name, from, line, type, alias } of imports.values()) {
+    const source = libraryOf(from)
+    if (!source || alias) continue
+    const p = proj.installed[source]
+    const others = Object.keys(proj.installed).filter((a) => a !== source)
+    if (!p && others.length) report(line, 'WARN', `${from} is not installed here (installed: ${others.join(', ')})`, 'adapter-package-mismatch')
+    else if (['vue', 'svelte'].includes(adapter) && source !== adapter) report(line, 'WARN', `${from} is the package of another framework than this file`, 'adapter-package-mismatch')
+    const names = name !== '*' && p?.dir && exportsOf(p.dir, source)
+    if (!names || names.has(name) || name === 'default') continue
+    const component = /^I[A-Z]/.test(name) && !type ? componentName(name) : null
+    if (component && reg.dir && !reg.mismatch(source) && reg.detail(component, source)?.status === 'missing')
+      report(line, 'ERROR', `${from} ${p.version} does not export "${name}": ${source} does not have ${component}; \`find ${component}\` names what to use`, source === 'react' && component === 'form' ? 'react-form-missing' : undefined)
+    else report(line, 'ERROR', `${from} ${p.version} does not export "${name}"${type || declared(proj, source, name) ? `; \`type ${name}\` prints it` : ''}`, type || !component ? 'type-not-exported' : undefined)
+  }
+  if (adapter === 'react' || adapter === 'svelte' || !proj.installed.vue || reg.mismatch('vue')) return
+  // Only when the registry says that the value is `unknown`.
+  if (!/validator\?: \(\w+: FormRule, value: unknown/.test(reg.dir ? reg.detail('form', 'vue')?.signatures?.types?.FormRule ?? '' : '')) return
+  for (const m of text.matchAll(/\bvalidator\s*:?\s*(?:async\s*)?\(\s*[\w$]+\s*(?::[^,)]+)?,\s*[\w$]+\s*:\s*([^,)=]+?)\s*[,)]/g))
+    if (!['unknown', 'any'].includes(m[1])) report(text.slice(0, m.index).split('\n').length, 'WARN', `the value of a rule's validator is \`unknown\`, not \`${m[1]}\`: the type check refuses the narrower type`, 'rule-validator-value')
+}
+
+const libraryOf = (from) => from.match(/^@ispa-tech\/element-(vue|react|svelte|astro)$/)?.[1]
+
 const adapterOfFile = (file) => file.endsWith('.blade.php') ? 'blade' : ({ vue: 'vue', tsx: 'react', jsx: 'react', svelte: 'svelte', astro: 'astro', html: 'html' })[file.split('.').pop()] ?? null
 
-function checkFile(file, adapter, proj, reg) {
+function checkFile(file, adapter, proj, reg, options, used) {
   const found = []
-  const report = (line, level, text) => found.push({ level, text: `${file}:${line} ${level} ${text}` })
+  const report = (line, level, text, id) => found.push({ level, text: `${file}:${line} ${level} ${text}${id ? ` [${id}]` : ''}` })
+  const original = textOf(file)
   // Comments are blanked, not removed, so that line numbers stay. `image/*` is not the start of one.
-  const text = textOf(file).replace(/<!--[\s\S]*?-->|\{\{--[\s\S]*?--\}\}|(?<=^|[\s{;(,])\/\*[\s\S]*?\*\/|^[ \t]*\/\/.*$/gm, (c) => c.replace(/[^\n]/g, ' '))
-  if (adapter === 'html') return checkHtml(text, proj, report, found)
+  const text = original.replace(/<!--[\s\S]*?-->|\{\{--[\s\S]*?--\}\}|(?<=^|[\s{;(,])\/\*[\s\S]*?\*\/|^[ \t]*\/\/.*$/gm, (c) => c.replace(/[^\n]/g, ' '))
+  if (adapter === 'html') return checkHtml(text, proj, report, found, used)
   const imports = adapter === 'blade' ? new Map() : importsOf(text)
-  const library = (from) => from.match(/^@ispa-tech\/element-(vue|react|svelte|astro)$/)?.[1]
-  for (const { name, from, line } of imports.values()) {
-    const source = library(from)
-    const names = source && name !== '*' && proj.installed[source] && exportsOf(proj.installed[source].dir, source)
-    if (names && !names.has(name)) report(line, 'ERROR', `${from} ${proj.installed[source].version} does not export "${name}"`)
-  }
+  const library = libraryOf
+  if (adapter !== 'blade') checkScript(text, imports, adapter, proj, reg, report)
+  if (adapter === 'script') return { found, checked: imports.size, by: 'imports and form rules only' }
+  const parsed = options.scan ? null : parsedTags(proj.root, adapter, file, original)
   const once = new Set()
   const unknown = (line, key, message) => { if (!once.has(key)) { once.add(key); report(line, 'UNKNOWN', message) } }
   const exists = (name) => reg.contracts().includes(name) || ADAPTERS.some((a) => reg.detail(name, a))
   const stack = []
   let checked = 0
   const fileAdapter = adapter
-  for (const { tag, attrs, closing, selfClosing, line } of tags(text)) {
+  for (const { tag, attrs, closing, selfClosing, line } of parsed?.tags ?? tags(text)) {
     adapter = fileAdapter
     let exportedByLibrary = false
     if (closing) { const at = stack.map((s) => s.tag).lastIndexOf(tag); if (at >= 0) stack.length = at; continue }
@@ -997,16 +1031,59 @@ function checkFile(file, adapter, proj, reg) {
       const api = knowledge(reg, proj, name, adapter)
       if (api?.unavailable) report(line, adapter === 'blade' ? 'UNKNOWN' : sure ? 'ERROR' : 'WARN', `<${tag}> is not available on ${adapter}: ${api.unavailable}`)
       else if (api?.unreadable) unknown(line, tag, `<${tag}>: ${api.unreadable}; read \`types ${name}\``)
-      else if (api) { known = { ...api, tag }; checked++ }
+      else if (api) { known = { ...api, tag, name }; checked++; used.set(name, api.entry) }
       else if (!reg.dir) unknown(line, tag, `<${tag}>: no evidence without the contracts; rely on the type check`)
       else if (exists(name)) unknown(line, tag, `<${tag}>: no registry entry for ${adapter} in ${reg.version}; rely on the type check or read \`types ${name}\``)
       else if (exportedByLibrary) unknown(line, tag, `<${tag}> is exported by the package and has no registry entry: rely on the type check`)
       else report(line, adapter === 'blade' ? 'UNKNOWN' : sure && !reg.mismatch(adapter) ? 'ERROR' : 'WARN', `<${tag}> is not a component of ${reg.version}`)
     }
-    if (known) for (const attr of attrs) checkAttribute(attr, known, adapter, report)
+    if (known) {
+      for (const attr of attrs) checkAttribute(attr, known, adapter, report)
+      checkTag(known, attrs, adapter, line, text, report)
+    }
     if (!selfClosing && !VOID.has(tag.toLowerCase())) stack.push({ tag, known })
   }
-  return { found, checked }
+  return { found, checked, by: parsed?.by ?? 'text scanner' }
+}
+
+/** What one tag as a whole shows: a dialog that nobody closes, a failed submit that is half handled. */
+function checkTag(known, attrs, adapter, line, text, report) {
+  const { tag, name } = known
+  const has = (...names) => attrs.some((a) => names.includes(a.name))
+  if (has('{spread}', 'v-bind', 'v-on')) return
+  if (adapter === 'react' && ['modal', 'drawer'].includes(name) && has('open') && !has('onClose', 'onCancel'))
+    report(line, 'WARN', `<${tag}> has "open" and no "onClose": the dialog does not close itself`, 'react-dialog-never-closes')
+  if (adapter === 'vue' && name === 'form' && has('@finish-failed', '@finishFailed') && /outOfDate/.test(known.signatures?.types?.ValidateErrorInfo ?? '') && !/outOfDate/.test(text))
+    report(line, 'SUGGESTION', `<${tag}> handles finishFailed and this file never reads \`outOfDate\`: such a submit has no field errors to show`, 'form-out-of-date')
+  if (adapter === 'blade' && name === 'form') {
+    const body = text.split('\n').slice(line - 1).join('\n').split(/<\/x-ispa::form>/)[0]
+    if (/@csrf\b|@method\(/.test(body)) report(line, 'SUGGESTION', `<${tag}> writes the CSRF token and the _method field itself: @csrf and @method are not needed`, 'blade-double-csrf')
+  }
+}
+
+/** The kinds of value a declared type takes, or null when that cannot be told from its text. */
+function kindsOf(type, types = {}, depth = 0) {
+  if (!type || depth > 4) return null
+  const members = []
+  let at = 0
+  let level = 0
+  const clean = type.replace(/\/\*[\s\S]*?\*\//g, '').trim()
+  for (let i = 0; i <= clean.length; i++) {
+    if ('({[<'.includes(clean[i] ?? ' ')) level++
+    else if (')}]'.includes(clean[i] ?? ' ') || (clean[i] === '>' && clean[i - 1] !== '=')) level--
+    else if (i === clean.length || (clean[i] === '|' && level === 0)) { members.push(clean.slice(at, i).trim()); at = i + 1 }
+  }
+  const kinds = { texts: [], other: [] }
+  for (const member of members.filter(Boolean)) {
+    if (/^'[^']*'$|^"[^"]*"$/.test(member)) kinds.texts.push(member.slice(1, -1))
+    else if (/^(true|false|boolean)$/.test(member)) kinds.other.push('boolean')
+    else if (/^(number|-?\d+(\.\d+)?)$/.test(member)) kinds.other.push('number')
+    else if (member === 'Date') kinds.other.push('Date')
+    else if (/^(null|undefined)$/.test(member)) continue
+    else if (/^[A-Z]\w*$/.test(member) && types[member]) { const inner = kindsOf(types[member], types, depth + 1); if (!inner) return null; kinds.texts.push(...inner.texts); kinds.other.push(...inner.other) }
+    else return null
+  }
+  return kinds
 }
 
 /** The text of a value that is written in the file, also as `:x="'a'"` or `x={'a'}`; null when it is computed. */
@@ -1017,6 +1094,9 @@ function literalOf({ value, expr, literal }, bound) {
 
 function checkAttribute(attr, known, adapter, report) {
   const { name: raw, value, expr, line } = attr
+  const names = known.mapping?.filter((row) => row.contract && row.status !== 'unsupported' && row.name)
+  /** What the registry's mapping calls a contract name here. */
+  const ownName = (contract) => { const row = names?.find((x) => x.contract === contract); return row ? `; here ${row.status === 'different' || row.status === 'partial' ? 'the job is done by' : 'it is'} ${[row.name].flat().map((n) => `"${n}"`).join(' or ')}` : '' }
   const { tag, props, events, slots, inherited, missing, values, aliases, unsupported, renamed, weak } = known
   const vue = adapter === 'vue'
   const blade = adapter === 'blade'
@@ -1037,7 +1117,7 @@ function checkAttribute(attr, known, adapter, report) {
     // The mapping may name the native handler as the way to do the job (a press of a Svelte button): that one is right.
     if (native && known.mappedNative.includes(native)) return
     if (native)
-      return report(line, 'UNKNOWN', `<${tag}> "${raw}" is a native handler of the framework, not an event of the component: it may not fire for what the component does`)
+      return report(line, 'UNKNOWN', `<${tag}> "${raw}" is a native handler of the framework, not an event of the component: it may not fire for what the component does${known.name === 'select' && bare === 'select' ? '. The choice is reported by "onChange"' : ''}`, known.name === 'select' && bare.toLowerCase() === 'select' ? 'select-onselect' : undefined)
     if (!events?.includes(listener) && known.unknownEvents?.some((u) => u.toLowerCase() === bare.toLowerCase()))
       return report(line, 'UNKNOWN', `<${tag}> "${raw}": the registry does not establish this event for ${adapter}; test it`)
   }
@@ -1049,6 +1129,8 @@ function checkAttribute(attr, known, adapter, report) {
     if (blade) {
       const custom = raw.match(/^(?:x-on:|@)(ispa-[\w-]+)/)?.[1]
       if (custom && events && !events.includes(custom)) report(line, eventError, `<${tag}> lists no "${custom}" event; listed: ${events.join(' ') || 'none'}${notConfirmed(eventError)}`)
+      const event = raw.match(/^(?:x-on:|@)([a-z][\w-]*)/)?.[1]
+      if (event && !events?.includes(event) && events?.includes(`ispa-${event}`)) report(line, 'WARN', `<${tag}> sends "ispa-${event}", not "${event}"`, 'blade-event-prefix')
       if (/^(x-|wire:|@|::|\$|\{)/.test(raw)) return
     }
     if (vue) {
@@ -1075,11 +1157,19 @@ function checkAttribute(attr, known, adapter, report) {
   } else if (/^(data-|aria-|on:|use:|transition:|client:|set:|class:|style:)/.test(name)) return
   else if (name.startsWith('bind:')) { name = name.slice(5); bound = true; if (name === 'this') return }
   if (/^(x-ispa::|i-|I)[Bb]utton$/.test(tag) && name === 'type' && literalOf(attr, bound) !== null && !['button', 'submit', 'reset'].includes(literalOf(attr, bound)))
-    return report(line, error, `<${tag}> type="${literalOf(attr, bound)}": type is not the look; use variant`)
+    return report(line, error, `<${tag}> type="${literalOf(attr, bound)}": type is not the look; use variant`, 'type-is-not-the-look')
   if (renamed[name]) return report(line, 'WARN', `<${tag}> "${raw}" is written "${renamed[name]}" in the ${adapter} package`)
   const old = Object.entries(values ?? {}).find(([, spec]) => spec.deprecated_alias === name)?.[0]
-  if (old) report(line, 'WARN', `<${tag}> "${raw}" is deprecated; use ${old}`)
+  if (old) report(line, 'WARN', `<${tag}> "${raw}" is deprecated; use ${old}`, 'deprecated-api')
   const isProp = props.includes(name)
+  const given = literalOf(attr, bound)
+  const dead = known.deprecated?.find((x) => x.prop === name && (x.value === undefined ? isProp && !old : x.value === given))
+  if (dead) report(line, 'WARN', `<${tag}> ${dead.value === undefined ? `"${raw}"` : `${name}="${dead.value}"`} is deprecated${dead.since ? ` since ${dead.since}` : ''}; use ${dead.value === undefined ? '' : 'the prop '}"${dead.replacement}"`, 'deprecated-api')
+  if (known.signatures?.props?.[name]?.deprecated && !dead && !old) report(line, 'WARN', `<${tag}> "${raw}" is deprecated: ${known.signatures.props[name].deprecated}`, 'deprecated-api')
+  if (!isProp && ((name === 'className' && adapter !== 'react') || (raw === 'class' && adapter === 'react')))
+    return report(line, 'WARN', `<${tag}> "${raw}" is written "${adapter === 'react' ? 'className' : 'class'}" in ${adapter}`, 'class-attribute-name')
+  if (vue && name === 'value' && !isProp && props.includes('modelValue'))
+    return report(line, 'WARN', `<${tag}> has no prop "value": the value of the field is v-model`, 'vue-value-without-model')
   const isEvent = !dom && events?.includes(name)
   const isSlot = !dom && slots?.includes(name)
   if (!isProp && !isEvent && !isSlot) {
@@ -1089,7 +1179,7 @@ function checkAttribute(attr, known, adapter, report) {
     const absent = [...(missing.props ?? []), ...(missing.events ?? []), ...(missing.slots ?? [])]
     if (absent.includes(name) || (handler && absent.includes(name.replace(/^on([A-Z])/, (_, c) => c.toLowerCase())))) {
       const level = handler || missing.events?.includes(name) ? eventError : propError
-      return report(line, level, `<${tag}> "${raw}" is a contract (Vue) name that the ${adapter} package does not use; find its own name with \`types\`${notConfirmed(level)}`)
+      return report(line, level, `<${tag}> "${raw}" is a contract (Vue) name that the ${adapter} package does not use${ownName(absent.includes(name) ? name : name.replace(/^on([A-Z])/, (_, c) => c.toLowerCase())) || '; find its own name with `types`'}${notConfirmed(level)}`, vue ? undefined : 'vue-name-in-other-adapter')
     }
     // Typed adapters also take the attributes of their root element, which no list here holds: a warning, and the type check decides.
     if (handler) return report(line, known.sure.events ? 'WARN' : 'UNKNOWN', `<${tag}> "${raw}" is not a listed event (${events?.join(' ') || 'none'}); confirm with \`types\``)
@@ -1097,7 +1187,23 @@ function checkAttribute(attr, known, adapter, report) {
     return report(line, level, `<${tag}> has no prop "${raw}"${level === 'ERROR' ? ' (it would only be written to the root element)' : '; confirm with `types`'}${notConfirmed(level)}`)
   }
   const allowed = values?.[name]?.values
-  const text = literalOf(attr, bound)
+  const text = given
+  if (adapter === 'react' && isEvent && expr) checkReactHandler(tag, name, expr, known, line, report)
+  // The declared type of the adapter itself says more than the contract's list.
+  const kinds = isProp && text ? kindsOf(known.signatures?.props?.[name]?.type, known.signatures?.types) : null
+  if (kinds && !blade && (kinds.texts.length || kinds.other.length)) {
+    if (kinds.texts.includes(text)) return
+    const sure = known.propsVerified ? error : 'WARN'
+    const old = aliases.some((a) => a.prop === name && a.value === text)
+    if (!kinds.texts.length && !kinds.other.includes('boolean') && kinds.other.includes('number') && text.trim() !== '' && !Number.isNaN(Number(text)))
+      return report(line, 'WARN', `<${tag}> ${name}="${text}" is a text; the ${adapter} package takes a number: bind the value`)
+    if (kinds.other.includes('boolean') && !kinds.texts.length) {
+      // `disabled="disabled"` is true in a template of Vue.
+      if (vue && kebab(name) === kebab(text)) return
+      return report(line, sure, `<${tag}> ${name}="${text}" is a text, and a text counts as true: bind the value`, 'boolean-as-text')
+    }
+    if (!old) return report(line, sure, `<${tag}> ${name}="${text}" is not ${kinds.texts.length ? `one of ${kinds.texts.join(', ')}` : `a ${kinds.other.join(' or ')}`}`, kinds.other.includes('Date') ? 'react-date-as-text' : undefined)
+  }
   const computed = text === null && (bound || expr !== null || Boolean(value?.includes('{{')))
   if (allowed && computed) return unknown(`the computed value of "${name}" (allowed: ${allowed.join(', ')})`)
   // Outside Vue the list of values is the contract's, which another adapter need not follow to the letter.
@@ -1112,8 +1218,20 @@ function checkAttribute(attr, known, adapter, report) {
   if (text !== null && unsupported[name]?.includes?.(text)) report(line, error, `<${tag}> ${name}="${text}" is not drawn by the ${adapter} package`)
 }
 
+/** `onChange={setName}` on a field that gives the browser event, and `e.target` on one that gives the value. */
+function checkReactHandler(tag, name, expr, known, line, report) {
+  const type = known.signatures?.events?.[name]?.type ?? ''
+  if (name !== 'onChange' || !type) return
+  const [, first, body] = expr.match(/^\s*(?:async\s*)?\(?\s*([\w$]+)\s*(?::[^)]*)?\)?\s*=>\s*([\s\S]*)$/) ?? []
+  if (/ChangeEventHandler|ChangeEvent</.test(type)) {
+    if (/^\s*set[A-Z]\w*\s*$/.test(expr) || (first && new RegExp(`^set[A-Z]\\w*\\(\\s*${first.replace(/\$/g, '\\$&')}\\s*\\)$`).test(body.trim())))
+      report(line, 'WARN', `<${tag}> gives the browser event to ${name}, not the value: read event.target.value`, 'react-event-as-value')
+  } else if (first && /^\(+\s*\w+: (?!\w*Event)/.test(type) && new RegExp(`\\b${first.replace(/\$/g, '\\$&')}\\??\\.(?:target|currentTarget)\\b`).test(body))
+    report(line, 'WARN', `<${tag}> gives the value to ${name}, not an event: \`${first}.target\` does not exist`, 'react-value-as-event')
+}
+
 /** Plain HTML has no types. The class names are in the shipped CSS, the tags in the package README. Attributes are not read. */
-function checkHtml(text, proj, report, found) {
+function checkHtml(text, proj, report, found, used) {
   const html = proj.installed.html?.dir
   const css = proj.npmDir('@ispa-tech/element-css')
   const sheets = [html && join(html, 'dist/element.css'), ...(css && existsSync(join(css, 'dist')) ? readdirSync(join(css, 'dist')).filter((f) => f.endsWith('.css')).map((f) => join(css, 'dist', f)) : [])]
@@ -1122,12 +1240,14 @@ function checkHtml(text, proj, report, found) {
   const known = new Set([...readme.matchAll(/<(ispa-[a-z-]+)/g)].map((m) => m[1]))
   if (!classes.size) {
     report(1, 'UNKNOWN', 'neither element-html nor element-css is installed with its dist folder: ispa- classes and tags are not checked')
+    for (const { tag, closing } of tags(text)) if (!closing && tag.startsWith('ispa-')) used.set(tag, null)
     return { found, checked: 0 }
   }
   let checked = 0
   for (const { tag, attrs, closing, line } of tags(text)) {
     if (closing) continue
     if (tag.startsWith('ispa-')) {
+      used.set(tag, null)
       checked++
       if (known.size && !known.has(tag)) report(line, 'UNKNOWN', `<${tag}> is not a tag that the element-html README names`)
     }
@@ -1143,34 +1263,62 @@ function checkHtml(text, proj, report, found) {
   return { found, checked, note: 'attributes of the tags and ispa: events (compare with `show <component> --example` and the README)' }
 }
 
+const LEVELS = { ERROR: 'errors', WARN: 'warnings', SUGGESTION: 'suggestions', UNKNOWN: 'unknown' }
+
 function check(options, proj, reg) {
   const files = options._.slice(1)
   if (!files.length) throw new Fail('check needs at least one file')
   const out = []
   let errors = 0
+  const byAdapter = new Map()
   for (const given of files) {
     const file = resolve(pathArg(options.root) ?? '.', pathArg(given))
     if (!existsSync(file)) throw new Fail(`no file ${file}`)
-    const adapter = options.adapter ?? adapterOfFile(file)
+    const script = /\.(js|mjs|ts|mts)$/.test(file)
+    const adapter = script ? 'script' : options.adapter ?? adapterOfFile(file)
     if (!adapter) { out.push(`${given}: not checked (unknown kind of file; pass --adapter)`); continue }
-    out.push(...versionWarnings(reg, proj, adapter).map((w) => w.split('\n')[0]))
+    if (!byAdapter.has(adapter)) out.push(...versionWarnings(reg, proj, adapter).map((w) => w.split('\n')[0]))
+    if (!byAdapter.has(adapter)) byAdapter.set(adapter, new Map())
     if (!reg.dir) out.push(`no contracts installed: only imports${adapter === 'blade' ? ' and the installed views' : ''} can be checked.`)
-    const result = checkFile(file, adapter, proj, reg)
+    const result = checkFile(file, adapter, proj, reg, options, byAdapter.get(adapter))
     const count = (level) => result.found.filter((f) => f.level === level).length
     errors += count('ERROR')
     out.push(...result.found.map((f) => f.text.replace(file, () => given)))
-    out.push(`${given}: ${result.checked} ${adapter === 'html' ? 'tags and classes' : 'component tags'} checked (${adapter}); ${count('ERROR')} errors, ${count('WARN')} warnings, ${count('UNKNOWN')} unknown`)
+    const what = { html: 'tags and classes', script: 'imports' }[adapter] ?? 'component tags'
+    out.push(`${given}: ${result.checked} ${what} checked (${adapter}${result.by && !script ? `, read with ${result.by}` : ''}); ${Object.entries(LEVELS).filter(([level]) => level !== 'SUGGESTION' || count(level)).map(([level, word]) => `${count(level)} ${word}`).join(', ')}`)
     if (result.note) out.push(`  not checked: ${result.note}`)
   }
-  out.push('ERROR: not in the installed version. WARN: likely wrong. UNKNOWN: cannot be told from the text. A scanner, not a compiler: run the type check, the build and the browser too.')
+  // The styles and scripts belong to the project, so they are looked for once, after the files.
+  for (const [adapter, used] of byAdapter) for (const { level, text, id } of projectFindings(adapter, used, proj)) out.push(`project ${level} ${text} [${id}]`)
+  if (out.some((l) => /\[[a-z-]+\]$/.test(l))) out.push('[id]: `mistakes <id>` prints the wrong and the right example.')
+  out.push('ERROR: not in the installed version. WARN: likely wrong. UNKNOWN: cannot be told from the text. This is no type check: run that, the build and the browser too.')
   return { text: out.join('\n'), code: errors ? 1 : 0 }
+}
+
+/** The recorded mistakes: the list of an adapter or component, or one record with its examples. */
+function mistakes(options, proj, reg) {
+  const asked = options._[1]
+  const all = readJson(new URL('../data/mistakes.json', import.meta.url)).mistakes
+  const one = all.find((m) => m.id === asked)
+  if (one) {
+    const example = (word) => Object.entries(one[word]).flatMap(([path, text], i) => [`${i ? 'with' : word}, ${path}:`, text.trimEnd()])
+    return [`${one.id} (${one.adapters.join(', ')}${one.component ? `; ${one.component}` : ''}), ${one.severity}, confidence ${one.confidence}`, one.description,
+      ...example('wrong'), ...example('right'), `found by: ${one.detection.by === 'check' ? `check, as ${one.detection.level}` : one.detection.note}`,
+      `source: ${one.evidence.map((e) => e.file ?? e.package).join(', ')}`].join('\n')
+  }
+  const adapter = options.adapter ?? (Object.keys(proj.installed).length === 1 ? Object.keys(proj.installed)[0] : null)
+  const name = asked && resolveName(reg, asked, adapter)
+  if (asked && !all.some((m) => m.component === name) && reg.dir && !reg.contracts().includes(name)) throw new Fail(`no mistake or component "${asked}"`)
+  const list = all.filter((m) => (!adapter || m.adapters.includes(adapter)) && (!name || m.component === name))
+  if (!list.length) return `no mistake is recorded for ${name ?? adapter}${name && adapter ? ` on ${adapter}` : ''}`
+  return [...list.map((m) => `${m.id}${m.component && !name ? ` (${m.component})` : name ? ` (${name})` : ''}: ${m.description}`), 'mistakes <id> prints the wrong and the right example.'].join('\n')
 }
 
 export function run(argv) {
   const options = parseArgs(argv)
   const command = options._[0]
   if (!command || options.help) return { text: HELP, code: 0 }
-  const commands = { setup, list, find, map, show, type, types, contract, check }
+  const commands = { setup, list, find, map, show, type, types, contract, check, mistakes }
   if (command !== 'adapters' && !commands[command]) throw new Fail(`unknown command "${command}"\n${HELP}`)
   const proj = project(options)
   if (command === 'adapters') return { text: showAdapters(options, proj), code: 0 }
