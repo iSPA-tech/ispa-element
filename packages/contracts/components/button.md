@@ -78,7 +78,7 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
   that fills on hover): kept for existing call sites.
 - `link`: text in the brand colour, no fill. `text`: the full text colour, no edge, a soft fill on hover.
   `dashed`: a neutral button with a dashed edge.
-- An unknown variant renders as `gray`.
+- An unknown variant renders as `gray` in Vue and Blade, and as `default` in React, Svelte and Astro.
 
 `danger` (boolean) is the way to mark a destructive action. It turns a `primary`, `default`, `dashed`, `ghost`, `text` or
 `link` button red in its own style: filled, outlined or text. `ghost` removes the fill of a `primary`, `default` or `dashed` button and keeps the edge and text, for a
