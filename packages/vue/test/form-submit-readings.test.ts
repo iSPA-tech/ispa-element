@@ -360,7 +360,7 @@ describe('IForm: the fields of a new round', () => {
   const needed = [{ required: true, message: 'Needed' }]
 
   it('a required field that appears with a changed value is checked', async () => {
-    const f = setup({ type: 'p', slow: 1, tax: '' }, () => ({ slow: () => sleep(20) }), { loose: ['tax'] })
+    const f = setup({ type: 'p', slow: 1, tax: '' }, () => ({ slow: () => sleep(150) }), { loose: ['tax'] })
     f.submit()
     await settle()
     f.model.type = 'company'
@@ -370,7 +370,7 @@ describe('IForm: the fields of a new round', () => {
   })
 
   it('a row that is added without any changed value is checked and is in finish', async () => {
-    const f = setup({ rows: [{ n: 'a' }, { n: 'b' }], slow: 1 }, () => ({ slow: () => sleep(20) }), { loose: ['rows'] })
+    const f = setup({ rows: [{ n: 'a' }, { n: 'b' }], slow: 1 }, () => ({ slow: () => sleep(150) }), { loose: ['rows'] })
     f.fields.value = [...f.fields.value, { name: ['rows', 0, 'n'], rules: needed }]
     await settle()
     f.submit()
@@ -394,7 +394,7 @@ describe('IForm: the fields of a new round', () => {
   })
 
   it('a field that is gone is not in finish, and its refusal does not count', async () => {
-    const f = setup({ a: 1, slow: 1, b: '' }, () => ({ slow: () => sleep(20), b: () => new Error('Bad') }))
+    const f = setup({ a: 1, slow: 1, b: '' }, () => ({ slow: () => sleep(150), b: () => new Error('Bad') }))
     f.submit()
     await settle()
     f.fields.value = f.fields.value.slice(0, 2)
@@ -412,7 +412,7 @@ describe('IForm: the fields of a new round', () => {
   })
 
   it('a field that gets another name is in finish under the new one', async () => {
-    const f = setup({ a: 1, slow: 1, b: 2, c: 9 }, () => ({ slow: () => sleep(20) }), { loose: ['c'] })
+    const f = setup({ a: 1, slow: 1, b: 2, c: 9 }, () => ({ slow: () => sleep(150) }), { loose: ['c'] })
     f.submit()
     await settle()
     f.fields.value = [...f.fields.value.slice(0, 2), { name: 'c' }]
@@ -421,7 +421,7 @@ describe('IForm: the fields of a new round', () => {
   })
 
   it('a field that appears and is validated by the page is followed from then on', async () => {
-    const f = setup({ slow: 1, tax: 'x' }, () => ({ slow: () => sleep(20) }), { loose: ['tax'] })
+    const f = setup({ slow: 1, tax: 'x' }, () => ({ slow: () => sleep(150) }), { loose: ['tax'] })
     f.submit()
     await settle()
     f.fields.value = [...f.fields.value, { name: 'tax', rules: needed }]
@@ -434,7 +434,7 @@ describe('IForm: the fields of a new round', () => {
 
   it('a field with rules that becomes required during the check: the same', async () => {
     const rules = [{ validator: () => true }]
-    const f = setup({ slow: 1, b: '' }, () => ({ slow: () => sleep(20) }))
+    const f = setup({ slow: 1, b: '' }, () => ({ slow: () => sleep(150) }))
     f.fields.value = [f.fields.value[0]!, { name: 'b', rules }]
     await settle()
     f.submit()
@@ -445,7 +445,7 @@ describe('IForm: the fields of a new round', () => {
   })
 
   it('a field that becomes required during the check is checked for it', async () => {
-    const f = setup({ slow: 1, b: '' }, () => ({ slow: () => sleep(20) }))
+    const f = setup({ slow: 1, b: '' }, () => ({ slow: () => sleep(150) }))
     f.submit()
     await settle()
     f.fields.value = [f.fields.value[0]!, { name: 'b', required: true }]
