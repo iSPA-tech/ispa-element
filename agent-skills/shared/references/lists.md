@@ -1,6 +1,6 @@
 # Lists: table, filters, pagination
 
-Check `lookup show table` and `show pagination` first. Column and pagination features differ a lot between adapters: read the "NOT in" line before you design the screen. The column object is not in the registry; read it with `lookup types table` or `lookup contract table --body`.
+Check `lookup show table` and `show pagination` first. Column and pagination features differ a lot between adapters: read the "NO <adapter> NAME" line before you design the screen. The column object is not in the registry; read it with `lookup types table` or `lookup contract table --body`.
 
 ## Behavior a list screen needs
 

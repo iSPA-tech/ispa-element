@@ -1,6 +1,6 @@
 # Setup, per adapter
 
-Do this once per project. Most "unstyled component" faults are here. Sources are listed at the end.
+Do this once per project. With a newer registry, `lookup setup` prints the steps of the installed version; they win over this page. Most "unstyled component" faults are here. Sources are listed at the end.
 
 ## Vue (Vue 3.5 or later, Tailwind CSS 4.2 or later)
 

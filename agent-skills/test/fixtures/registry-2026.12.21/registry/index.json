@@ -1,0 +1,307 @@
+{
+  "schema": 1,
+  "adapters": {
+    "vue": {
+      "package": "@ispa-tech/element-vue",
+      "manager": "npm",
+      "install": "npm install @ispa-tech/element-vue"
+    },
+    "react": {
+      "package": "@ispa-tech/element-react",
+      "manager": "npm",
+      "install": "npm install @ispa-tech/element-react"
+    },
+    "svelte": {
+      "package": "@ispa-tech/element-svelte",
+      "manager": "npm",
+      "install": "npm install @ispa-tech/element-svelte"
+    },
+    "html": {
+      "package": "@ispa-tech/element-html",
+      "manager": "npm",
+      "install": "npm install @ispa-tech/element-html"
+    },
+    "astro": {
+      "package": "@ispa-tech/element-astro",
+      "manager": "npm",
+      "install": "npm install @ispa-tech/element-astro"
+    },
+    "blade": {
+      "package": "ispa-tech/element-blade",
+      "manager": "composer",
+      "install": "composer require ispa-tech/element-blade"
+    }
+  },
+  "components": [
+    {
+      "name": "button",
+      "summary": "Action button that also renders as a link, with colour variants, five sizes and a loading state.",
+      "adapters": {
+        "vue": {
+          "status": "available",
+          "detail": "vue/button.json"
+        },
+        "react": {
+          "status": "available",
+          "detail": "react/button.json"
+        },
+        "svelte": {
+          "status": "available",
+          "detail": "svelte/button.json"
+        },
+        "html": {
+          "status": "unverified",
+          "detail": "html/button.json"
+        },
+        "astro": {
+          "status": "available",
+          "detail": "astro/button.json"
+        },
+        "blade": {
+          "status": "available",
+          "detail": "blade/button.json"
+        }
+      }
+    },
+    {
+      "name": "input",
+      "summary": "Single-line text field with an optional clear button, character count, password toggle, search button, and text attached before or after it.",
+      "adapters": {
+        "vue": {
+          "status": "available",
+          "detail": "vue/input.json"
+        },
+        "react": {
+          "status": "available",
+          "detail": "react/input.json"
+        },
+        "svelte": {
+          "status": "available",
+          "detail": "svelte/input.json"
+        },
+        "html": {
+          "status": "unverified",
+          "detail": "html/input.json"
+        },
+        "astro": {
+          "status": "available",
+          "detail": "astro/input.json"
+        },
+        "blade": {
+          "status": "available",
+          "detail": "blade/input.json"
+        }
+      }
+    },
+    {
+      "name": "select",
+      "summary": "Field that chooses one or several options from a list, with search, tags, option groups and long lists.",
+      "adapters": {
+        "vue": {
+          "status": "available",
+          "detail": "vue/select.json"
+        },
+        "react": {
+          "status": "available",
+          "detail": "react/select.json"
+        },
+        "svelte": {
+          "status": "available",
+          "detail": "svelte/select.json"
+        },
+        "html": {
+          "status": "unverified",
+          "detail": "html/select.json"
+        },
+        "astro": {
+          "status": "available",
+          "detail": "astro/select.json"
+        },
+        "blade": {
+          "status": "available",
+          "detail": "blade/select.json"
+        }
+      }
+    },
+    {
+      "name": "table",
+      "summary": "A data table with a column API for sorting, row selection, expandable and tree rows, fixed columns, pagination.",
+      "adapters": {
+        "vue": {
+          "status": "available",
+          "detail": "vue/table.json"
+        },
+        "react": {
+          "status": "available",
+          "detail": "react/table.json"
+        },
+        "svelte": {
+          "status": "available",
+          "detail": "svelte/table.json"
+        },
+        "html": {
+          "status": "unverified",
+          "detail": "html/table.json"
+        },
+        "astro": {
+          "status": "available",
+          "detail": "astro/table.json"
+        },
+        "blade": {
+          "status": "available",
+          "detail": "blade/table.json"
+        }
+      }
+    },
+    {
+      "name": "form",
+      "summary": "A form that validates its i-form-item fields against rules, with horizontal, vertical and inline layouts and validation methods.",
+      "adapters": {
+        "vue": {
+          "status": "available",
+          "detail": "vue/form.json"
+        },
+        "react": {
+          "status": "missing",
+          "detail": "react/form.json"
+        },
+        "svelte": {
+          "status": "available",
+          "detail": "svelte/form.json"
+        },
+        "html": {
+          "status": "unverified",
+          "detail": "html/form.json"
+        },
+        "astro": {
+          "status": "available",
+          "detail": "astro/form.json"
+        },
+        "blade": {
+          "status": "available",
+          "detail": "blade/form.json"
+        }
+      }
+    },
+    {
+      "name": "form-item",
+      "summary": "One field of an i-form - the label, the control, its validation message and an extra line.",
+      "adapters": {
+        "vue": {
+          "status": "available",
+          "detail": "vue/form-item.json"
+        },
+        "react": {
+          "status": "available",
+          "detail": "react/form-item.json"
+        },
+        "svelte": {
+          "status": "available",
+          "detail": "svelte/form-item.json"
+        },
+        "html": {
+          "status": "unverified",
+          "detail": "html/form-item.json"
+        },
+        "astro": {
+          "status": "available",
+          "detail": "astro/form-item.json"
+        },
+        "blade": {
+          "status": "available",
+          "detail": "blade/form-item.json"
+        }
+      }
+    },
+    {
+      "name": "modal",
+      "summary": "Dialog over the page with a title, a body and OK and Cancel buttons, on a native modal dialog element.",
+      "adapters": {
+        "vue": {
+          "status": "available",
+          "detail": "vue/modal.json"
+        },
+        "react": {
+          "status": "available",
+          "detail": "react/modal.json"
+        },
+        "svelte": {
+          "status": "available",
+          "detail": "svelte/modal.json"
+        },
+        "html": {
+          "status": "unverified",
+          "detail": "html/modal.json"
+        },
+        "astro": {
+          "status": "available",
+          "detail": "astro/modal.json"
+        },
+        "blade": {
+          "status": "available",
+          "detail": "blade/modal.json"
+        }
+      }
+    },
+    {
+      "name": "pagination",
+      "summary": "Page numbers with previous and next buttons, an optional page size select and an optional total text.",
+      "adapters": {
+        "vue": {
+          "status": "available",
+          "detail": "vue/pagination.json"
+        },
+        "react": {
+          "status": "available",
+          "detail": "react/pagination.json"
+        },
+        "svelte": {
+          "status": "available",
+          "detail": "svelte/pagination.json"
+        },
+        "html": {
+          "status": "unverified",
+          "detail": "html/pagination.json"
+        },
+        "astro": {
+          "status": "available",
+          "detail": "astro/pagination.json"
+        },
+        "blade": {
+          "status": "available",
+          "detail": "blade/pagination.json"
+        }
+      }
+    },
+    {
+      "name": "tag",
+      "summary": "Small label for a category or a state, in a preset or a custom colour, with an optional close button.",
+      "adapters": {
+        "vue": {
+          "status": "available",
+          "detail": "vue/tag.json"
+        },
+        "react": {
+          "status": "available",
+          "detail": "react/tag.json"
+        },
+        "svelte": {
+          "status": "available",
+          "detail": "svelte/tag.json"
+        },
+        "html": {
+          "status": "unverified",
+          "detail": "html/tag.json"
+        },
+        "astro": {
+          "status": "available",
+          "detail": "astro/tag.json"
+        },
+        "blade": {
+          "status": "available",
+          "detail": "blade/tag.json"
+        }
+      }
+    }
+  ]
+}
