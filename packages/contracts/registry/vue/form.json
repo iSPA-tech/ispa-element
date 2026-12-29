@@ -106,10 +106,10 @@
    "ErrorField":true,
    "FormCol":true,
    "FormLayout":true,
-   "FormRule":false,
+   "FormRule":true,
    "LabelSpacing":false,
    "Model":false,
-   "NamePath":false,
+   "NamePath":true,
    "NameSegment":false,
    "ValidateErrorInfo":true
   },

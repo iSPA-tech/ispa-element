@@ -57,7 +57,7 @@
   "slots":{"default":{}},
   "models":[{"prop":"selectedKeys","bind":"v-model:selectedKeys","event":"update:selectedKeys"}],
   "types":{"MenuClick":"{ key: string; keyPath: string[]; domEvent: Event; }"},
-  "importable":{"MenuClick":false},
+  "importable":{"MenuClick":true},
   "uses":{"components":["menu-divider","menu-item"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

@@ -127,7 +127,7 @@
    "SortOrder":"'ascend' | 'descend' | null",
    "TableColumn":"{ title?: unknown; dataIndex?: string | number | Array<string | number>; key?: Key; width?: number | string; fixed?: boolean | 'left' | 'right'; align?: 'left' | 'center' | 'right'; /** A column of numbers: right aligned (an `align` wins) with digits of one width. */ numeric?: boolean; ellipsis?: boolean; sorter?: boolean | ((a: Row, b: Row) => number); sortOrder?: SortOrder; defaultSortOrder?: SortOrder; sortDirections?: SortOrder[]; customRender?: (info: { text: unknown; value: unknown; record: Row; index: number; column: TableColumn; }) => VNodeChild; responsive?: Screen[]; className?: string; class?: string; /** Columns under this one: it becomes a header group. */ children?: TableColumn[]; [extra: string]: unknown; }"
   },
-  "importable":{"Expandable":false,"Key":false,"Pagination":false,"Row":false,"RowSelection":false,"Screen":false,"SortOrder":false,"TableColumn":false},
+  "importable":{"Expandable":false,"Key":false,"Pagination":false,"Row":false,"RowSelection":false,"Screen":false,"SortOrder":false,"TableColumn":true},
   "uses":{"components":["checkbox","empty","pagination","radio","skeleton","spin"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

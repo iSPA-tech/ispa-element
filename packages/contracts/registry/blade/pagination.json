@@ -181,7 +181,9 @@
    {"keys":["Enter"],"action":"in simple mode, go to the typed page"}
   ],
   "aria":{"role":"navigation","attributes":["aria-current","aria-label","aria-disabled"]},
-  "adapter_notes":[]
+  "adapter_notes":[
+   "**Blade** sends the new size with the page of the request. The view shows the last page for a number past the end, but the query of the application gets the number that was sent: limit it to the last page, or the list is empty."
+  ]
  },
  "deprecated":[],
  "dependencies":[{"adapter":null,"needs":"select, select-option","source":"packages/contracts/components/pagination.md"}],

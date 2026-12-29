@@ -84,7 +84,7 @@
    "NamePath":"NameSegment | NameSegment[]",
    "NameSegment":"string | number"
   },
-  "importable":{"FormCol":true,"FormRule":false,"LabelSpacing":false,"NamePath":false,"NameSegment":false},
+  "importable":{"FormCol":true,"FormRule":true,"LabelSpacing":false,"NamePath":true,"NameSegment":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
@@ -161,7 +161,11 @@
  },
  "examples":{
   "tested":{"code":"example","in_package":false,"file":"packages/vue/test/examples/form-item.vue"},
-  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/form-item/basic.vue"]},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/examples/form-item/alone.vue","apps/docs/src/examples/form-item/basic.vue"]
+  },
   "documentation":[
    {
     "package":"@ispa-tech/element-contracts",
@@ -201,7 +205,8 @@
   "keyboard":[{"keys":["Click"],"action":"clicking the label focuses the control"}],
   "aria":{"role":"group","attributes":["for","aria-live","aria-invalid","aria-required","aria-labelledby","aria-describedby"]},
   "adapter_notes":[
-   "In Vue and React a required item sets `aria-required=\"true\"` on the control, where the role of the control allows it. A radio group and a segmented control (`radiogroup`) carry it on their root. A checkbox group and a chip group carry it nowhere: ARIA does not allow `aria-required` on `group`, and on a box it would say that this box must be ticked. So assistive technology is not told that such a group is required (the star is hidden from it); a page that has to say it writes it in the words of the group's name."
+   "In Vue and React a required item sets `aria-required=\"true\"` on the control, where the role of the control allows it. A radio group and a segmented control (`radiogroup`) carry it on their root. A checkbox group and a chip group carry it nowhere: ARIA does not allow `aria-required` on `group`, and on a box it would say that this box must be ticked. So assistive technology is not told that such a group is required (the star is hidden from it); a page that has to say it writes it in the words of the group's name.",
+   "Outside an `i-form`, a Vue item ties its label to its control too. One element control inside gets a generated id, also in a component of the page, or keeps the `id` it has; the label points at it. Several controls are a group named by the label (`role=\"group\"`), and each needs a name of its own (`aria-label`); the label points at none of them. The server writes the link when the slot itself shows one control; behind a component of the page it comes when the page has started. A native `<input>` needs its own `id` and `htmlFor`."
   ]
  },
  "deprecated":[],

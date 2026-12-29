@@ -208,7 +208,9 @@
    {"keys":["Enter"],"action":"in simple mode, go to the typed page"}
   ],
   "aria":{"role":"navigation","attributes":["aria-current","aria-label","aria-disabled"]},
-  "adapter_notes":[]
+  "adapter_notes":[
+   "**React, Svelte, React Native and Flutter** keep the number of the page, and a number past the new end becomes the last page. The example gives page 5, which starts at item 81. React, Svelte and React Native report both in one `onChange(page, pageSize)`; Flutter calls `onPageSizeChanged`, then `onChanged` if the page changed."
+  ]
  },
  "deprecated":[],
  "dependencies":[
