@@ -1,6 +1,6 @@
 /**
  * A fake server: it answers after a delay, can fail on request, enforces the rules and keeps the data in the browser.
- * `?simulate=fail-read|fail-write|slow|empty` starts in a mode.
+ * `?simulate=fail-read|fail-write|slow` starts in a mode.
  */
 import { formatDay, now, today } from '../domain/dates'
 import {
@@ -11,7 +11,7 @@ import type { Book, BookInput, Library, Loan, Reader } from '../domain/types'
 import { load, save, type StorageLike } from './store'
 import { seed } from './seed'
 
-export const SIMULATE_LABELS = { normal: 'Normal', slow: 'Slow server', 'fail-read': 'Loading fails', 'fail-write': 'Saving fails', empty: 'Empty library' } as const
+export const SIMULATE_LABELS = { normal: 'Normal', slow: 'Slow server', 'fail-read': 'Loading fails', 'fail-write': 'Saving fails' } as const
 export type SimulateMode = keyof typeof SIMULATE_LABELS
 
 export class ServerError extends Error {}
@@ -31,16 +31,37 @@ export interface Page<T> { rows: T[]; total: number; all: number }
 
 export type LoanView = 'open' | 'overdue' | 'due-today' | 'returned'
 
+/** Accents, typographic apostrophes and case do not count in a search. */
+const fold = (text: string) => text.normalize('NFKD').replace(/\p{M}/gu, '').replace(/[‘’]/g, "'").toLowerCase()
 const has = (needle: string, ...haystack: string[]) => {
-  const n = needle.trim().toLowerCase()
-  return !n || haystack.some((text) => text.toLowerCase().includes(n))
+  const n = fold(needle.trim())
+  return !n || haystack.some((text) => fold(text).includes(n))
 }
 function paged<T>(all: T[], found: T[], page: number, size = PAGE_SIZE): Page<T> {
   return { rows: found.slice((page - 1) * size, page * size), total: found.length, all: all.length }
 }
 
 export function createApi(storage: StorageLike, options: { delay?: number; mode?: SimulateMode } = {}) {
-  let { library, recovered } = load(storage)
+  let library: Library
+  let recovered = false
+  /** False when the browser refuses storage: the data then lives only in this page. */
+  let persistent = true
+  try {
+    ;({ library, recovered } = load(storage))
+  } catch {
+    persistent = false
+    library = seed()
+  }
+  /** Another tab may have written since: every request starts from what is stored. */
+  const refresh = () => void (persistent && ({ library } = load(storage)))
+  const keep = (next: Library) => {
+    try {
+      if (persistent) save(storage, next)
+    } catch {
+      throw new ServerError('The server could not save. Try again.')
+    }
+    library = next
+  }
   let mode: SimulateMode = options.mode ?? 'normal'
   const delay = options.delay ?? 250
   const calls: string[] = []
@@ -55,17 +76,17 @@ export function createApi(storage: StorageLike, options: { delay?: number; mode?
   async function read<T>(name: string, get: (data: Library) => T): Promise<T> {
     await wait(name)
     if (mode === 'fail-read') throw new ServerError('The server did not answer')
-    const data = mode === 'empty' ? { books: [], readers: [], loans: [], activity: [] } : library
+    refresh()
     // A copy, as from a real server: the screen cannot change the stored data.
-    return structuredClone(get(data))
+    return structuredClone(get(library))
   }
   async function write<T>(name: string, change: (draft: Library) => T): Promise<T> {
     await wait(name)
     if (mode === 'fail-write') throw new ServerError('The server could not save. Try again.')
+    refresh()
     const draft = structuredClone(library)
     const result = change(draft)
-    library = draft
-    save(storage, library)
+    keep(draft)
     return structuredClone(result)
   }
 
@@ -114,10 +135,11 @@ export function createApi(storage: StorageLike, options: { delay?: number; mode?
       recovered = false
       return was
     },
-    reset() {
-      library = seed()
-      save(storage, library)
+    get persistent() {
+      return persistent
     },
+    reset: () => keep(seed()),
+    empty: () => keep({ books: [], readers: library.readers, loans: [], activity: [] }),
 
     dashboard: () =>
       read('dashboard', (data) => {
@@ -158,7 +180,7 @@ export function createApi(storage: StorageLike, options: { delay?: number; mode?
         const copies = copiesRefusal(id ?? '', input.copies, data.loans)
         if (copies) fields.copies = copies
         if (Object.keys(fields).length) throw new FieldError(fields)
-        const book: Book = { ...input, title: input.title.trim(), author: input.author.trim(), isbn, id: id ?? nextId('b', data.books) }
+        const book: Book = { ...input, title: input.title.trim(), author: input.author.trim(), isbn, id: id ?? nextId('b', [...data.books, ...data.loans.map((l) => ({ id: l.bookId }))]) }
         if (id) Object.assign(find(data.books, id, 'book'), book)
         else data.books.push(book)
         note(data, `${id ? 'Edited' : 'Added'} “${book.title}”`)
@@ -229,7 +251,7 @@ export function createApi(storage: StorageLike, options: { delay?: number; mode?
         if (bookWhy) fields.bookId = bookWhy
         const borrowedWhy = borrowDateRefusal(input.borrowed, today())
         if (borrowedWhy) fields.borrowed = borrowedWhy
-        const dueWhy = dueDateRefusal(input.borrowed, input.due)
+        const dueWhy = dueDateRefusal(input.borrowed, input.due, today())
         if (dueWhy) fields.due = dueWhy
         if (Object.keys(fields).length) throw new FieldError(fields)
         const loan: Loan = { ...input, id: nextId('l', data.loans), returned: null, renewals: 0 }
@@ -238,9 +260,11 @@ export function createApi(storage: StorageLike, options: { delay?: number; mode?
         return loan
       }),
 
-    renew: (id: string) =>
+    /** `due` is the date the person saw: a loan renewed meanwhile is not renewed a second time. */
+    renew: (id: string, due: string) =>
       write('renew', (data) => {
         const loan = find(data.loans, id, 'loan')
+        if (loan.due !== due) throw new ServerError('This loan was already renewed')
         const reader = find(data.readers, loan.readerId, 'reader')
         const refusal = renewRefusal(loan, reader, today())
         if (refusal) throw new ServerError(refusal)

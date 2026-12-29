@@ -67,10 +67,10 @@ describe('borrowing', () => {
   })
 
   it('needs a due date after the borrow date, and no borrow date in the future', () => {
-    expect(dueDateRefusal('2026-03-01', '2026-03-01')).toContain('after')
-    expect(dueDateRefusal('2026-03-01', '2026-02-28')).toContain('after')
-    expect(dueDateRefusal('2026-03-01', '2026-03-02')).toBeNull()
-    expect(dueDateRefusal('2026-03-01', undefined)).not.toBeNull()
+    expect(dueDateRefusal('2026-03-01', '2026-03-01', '2026-03-01')).toContain('after')
+    expect(dueDateRefusal('2026-03-01', '2026-02-28', '2026-03-01')).toContain('after')
+    expect(dueDateRefusal('2026-03-01', '2026-03-02', '2026-03-01')).toBeNull()
+    expect(dueDateRefusal('2026-03-01', undefined, '2026-03-01')).not.toBeNull()
     expect(borrowDateRefusal('2026-03-02', '2026-03-01')).toContain('future')
     expect(borrowDateRefusal('2026-03-01', '2026-03-01')).toBeNull()
     expect(dueDateFor('2026-03-01')).toBe('2026-03-15')

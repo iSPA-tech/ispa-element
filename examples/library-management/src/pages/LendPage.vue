@@ -3,7 +3,7 @@
 import { IAlert, IButton, ICard, IDatePicker, IEmpty, IForm, IFormItem, ISelect, message, type ValidateErrorInfo } from '@ispa-tech/element-vue'
 import dayjs, { type Dayjs } from 'dayjs'
 import { computed, nextTick, reactive, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { api } from '../api'
 import DueDate from '../components/DueDate.vue'
 import LoadError from '../components/LoadError.vue'
@@ -12,13 +12,23 @@ import PageHeader from '../components/PageHeader.vue'
 import { FieldError } from '../data/api'
 import { formatDay, today } from '../domain/dates'
 import { borrowDateRefusal, dueDateFor, dueDateRefusal, LOAN_DAYS, LOAN_LIMIT } from '../domain/rules'
+import { keepFocus } from '../keep-focus'
 import { useLoader } from '../use-loader'
+import { currentDay } from '../use-today'
 
 const route = useRoute()
+const router = useRouter()
 const preset = (key: string) => (typeof route.query[key] === 'string' ? (route.query[key] as string) : undefined)
 
 const model = reactive({ readerId: preset('reader'), bookId: preset('book'), borrowed: today(), due: dueDateFor(today()) })
-watch(() => model.borrowed, (day) => day && (model.due = dueDateFor(day)))
+// The due date follows the borrow date until the person chooses another one.
+watch(() => model.borrowed, (day, before) => {
+  if (day && (!before || model.due === dueDateFor(before))) model.due = dueDateFor(day)
+})
+// An untouched borrow date is today, also after midnight.
+watch(currentDay, (day, before) => model.borrowed === before && (model.borrowed = day))
+// The address keeps the choice, so it is still there after a visit elsewhere.
+watch(() => [model.readerId, model.bookId], ([reader, book]) => router.replace({ query: { reader, book } }))
 
 // Searches on the server. `useLoader` drops the answer of an older search.
 const readerText = ref('')
@@ -69,7 +79,7 @@ const rules = computed(() => ({
     { validator: async () => { if (bookTaken.value) throw new Error(bookTaken.value) } },
   ],
   borrowed: [{ validator: async (_: unknown, value: unknown) => { const why = borrowDateRefusal(value, today()); if (why) throw new Error(why) } }],
-  due: [{ validator: async (_: unknown, value: unknown) => { const why = dueDateRefusal(model.borrowed, value); if (why) throw new Error(why) } }],
+  due: [{ validator: async (_: unknown, value: unknown) => { const why = dueDateRefusal(model.borrowed, value, today()); if (why) throw new Error(why) } }],
 }))
 
 /** What pressing the button will do, or why it will not. */
@@ -88,8 +98,16 @@ for (const key of ['readerId', 'bookId', 'borrowed', 'due'] as const) watch(() =
 
 async function lend(values: Record<string, unknown>) {
   if (sending) return
-  sending = saving.value = true
+  sending = true
   saveError.value = ''
+  await nextTick()
+  // The picker does not tell the form about text it could not read: the form still holds the old date.
+  if (form.value?.querySelector('#lend_borrowed[aria-invalid="true"], #lend_due[aria-invalid="true"]')) {
+    saveError.value = 'Correct the date marked in red first.'
+    sending = false
+    return
+  }
+  saving.value = true
   refused.value = {}
   const input = values as { readerId: string; bookId: string; borrowed: string; due: string }
   const title = chosenBook.value?.title
@@ -98,11 +116,15 @@ async function lend(values: Record<string, unknown>) {
     await api.lend(input)
     message.success(`Lent “${title}” to ${name}`)
     // The reader stays, for the next book of the same person.
-    model.bookId = undefined
-    bookText.value = ''
+    // Unless the next book was already chosen while this one was saved.
+    const next = model.bookId === input.bookId
+    if (next) {
+      model.bookId = undefined
+      bookText.value = ''
+    }
     await Promise.all([reader.reload({ quiet: true }), books.reload({ quiet: true }), readers.reload({ quiet: true })])
     await nextTick()
-    form.value?.querySelector<HTMLElement>('#lend_bookId')?.focus()
+    if (next) form.value?.querySelector<HTMLElement>('#lend_bookId')?.focus()
   } catch (error) {
     if (error instanceof FieldError) {
       refused.value = { ...error.fields }
@@ -118,12 +140,11 @@ function failed(info: ValidateErrorInfo) {
 }
 
 const borrowedDisabled = (day: Dayjs | Date) => dayjs(day).format('YYYY-MM-DD') > today()
-const dueDisabled = (day: Dayjs | Date) => dayjs(day).format('YYYY-MM-DD') <= model.borrowed
+const dueDisabled = (day: Dayjs | Date) => dayjs(day).format('YYYY-MM-DD') <= model.borrowed || dayjs(day).format('YYYY-MM-DD') < today()
 const panel = ref<HTMLElement>()
 async function returnedFromPanel() {
   await Promise.all([reader.reload({ quiet: true }), books.reload({ quiet: true }), book.reload({ quiet: true })])
-  // The button that asked may be gone with its loan.
-  panel.value?.focus()
+  keepFocus(() => panel.value)
 }
 </script>
 
@@ -166,10 +187,10 @@ async function returnedFromPanel() {
           </i-form-item>
           <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
             <i-form-item label="Borrow date" name="borrowed" required :help="refused.borrowed" :validate-status="refused.borrowed ? 'error' : undefined">
-              <i-date-picker v-model="model.borrowed" class="w-full" value-format="YYYY-MM-DD" format="D MMM YYYY" :allow-clear="false" :disabled-date="borrowedDisabled" />
+              <i-date-picker v-model="model.borrowed" class="w-full" value-format="YYYY-MM-DD" format="DD/MM/YYYY" :allow-clear="false" :disabled-date="borrowedDisabled" />
             </i-form-item>
             <i-form-item label="Due date" name="due" required :extra="`Loans run ${LOAN_DAYS} days`" :help="refused.due" :validate-status="refused.due ? 'error' : undefined">
-              <i-date-picker v-model="model.due" class="w-full" value-format="YYYY-MM-DD" format="D MMM YYYY" :allow-clear="false" :disabled-date="dueDisabled" />
+              <i-date-picker v-model="model.due" class="w-full" value-format="YYYY-MM-DD" format="DD/MM/YYYY" :allow-clear="false" :disabled-date="dueDisabled" />
             </i-form-item>
           </div>
           <div class="flex flex-col gap-3 border-t border-border pt-4">

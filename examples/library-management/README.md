@@ -37,7 +37,7 @@ They are plain functions in `src/domain/rules.ts`; the screens ask them and the 
 2. A book with open loans cannot be deleted, and its copies cannot be set below the open loans.
 3. A blocked reader cannot borrow. A blocked reader can still return books.
 4. A reader has at most 5 open loans.
-5. The due date is after the borrow date. A loan runs 14 days unless the librarian changes the date. The borrow date is not in the future.
+5. The due date is after the borrow date and not before today. Dates are typed as DD/MM/YYYY, and a date that cannot be read stops the loan. A loan runs 14 days unless the librarian changes the date. The borrow date is not in the future.
 6. A renewal adds 14 days to the due date, not to today. A loan can be renewed twice. An overdue loan cannot be renewed. A blocked reader's loans cannot be renewed either (a choice of this application).
 7. A loan is overdue from the day after its due date. "Today" comes from one clock function (`src/domain/dates.ts`) that tests can set.
 8. Returning a returned book changes nothing.
@@ -46,7 +46,7 @@ Dates are calendar days (`YYYY-MM-DD` text). The arithmetic runs in UTC, so a ti
 
 ## Trying failures
 
-**Demo tools** at the bottom of the sidebar (in the menu on a phone) make the server slow, fail to load, fail to save, or hold no data, and reset the demo data after a question. `?simulate=fail-read` (or `slow`, `fail-write`, `empty`) starts in a mode. Data that cannot be read, or has another version number, is replaced by the demo data and the screen says so.
+**Demo tools** at the bottom of the sidebar (in the menu on a phone) make the server slow, fail to load or fail to save, empty the library (books and loans go, readers stay) and reset the demo data, the last two after a question. `?simulate=fail-read` (or `slow`, `fail-write`) starts in a mode. Data that cannot be read, or has another version number, is replaced by the demo data and the screen says so.
 
 ## Layout on a phone
 
@@ -55,6 +55,7 @@ A table keeps two columns: the record and its actions. What the hidden columns s
 ## Known limits
 
 - Readers cannot be added or edited; the desk only blocks and unblocks accounts.
-- One librarian, one tab: there is no handling of two windows writing at once.
+- One librarian. Each request starts from what is stored, so two tabs do not overwrite each other, but a tab does not redraw when another one writes.
+- When the browser refuses storage, the application works in memory and says that changes are not kept. The development server of vue-router reads `localStorage` itself, so a browser that throws on the property works with the built application only.
 - The lists of books and readers on the lending desk show the first 10 matches; typing narrows them.
 - English only. The browser tests run in Chromium only; screen readers, Safari and Firefox were not tried.

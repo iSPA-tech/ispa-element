@@ -9,6 +9,7 @@ import PageHeader from '../components/PageHeader.vue'
 import SearchInput from '../components/SearchInput.vue'
 import { PAGE_SIZE, type LoanView } from '../data/api'
 import { useListQuery } from '../use-list-query'
+import { keepFocus } from '../keep-focus'
 import { useLoader } from '../use-loader'
 
 const VIEWS = [
@@ -25,8 +26,7 @@ keepInRange(data)
 const region = useTemplateRef<HTMLElement>('region')
 async function changed() {
   await reload({ quiet: true })
-  // The button that asked may be gone with its row.
-  region.value?.focus()
+  keepFocus(() => region.value)
 }
 </script>
 

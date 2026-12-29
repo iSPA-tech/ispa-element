@@ -16,7 +16,7 @@ async function run(kind: 'renew' | 'return') {
   busy.value = kind
   try {
     if (kind === 'renew') {
-      const next = await api.renew(props.loan.id)
+      const next = await api.renew(props.loan.id, props.loan.due)
       message.success(`Renewed until ${formatDay(next.due)}`)
     } else {
       await api.returnLoan(props.loan.id)
@@ -25,6 +25,8 @@ async function run(kind: 'renew' | 'return') {
     emit('changed')
   } catch (error) {
     message.error((error as Error).message)
+    // The row may be out of date: that can be why it was refused.
+    emit('changed')
   } finally {
     busy.value = ''
   }

@@ -24,6 +24,19 @@ function simulate(next: unknown) {
   api.setMode(mode.value)
   emit('changed')
 }
+function empty() {
+  confirm({
+    title: 'Empty the library?',
+    content: 'Every book and loan is removed. Readers stay. Reset demo data brings the starting data back.',
+    okText: 'Empty',
+    okType: 'danger',
+    onOk: () => {
+      api.empty()
+      message.success('Library emptied')
+      emit('changed')
+    },
+  })
+}
 function reset() {
   confirm({
     title: 'Reset the demo data?',
@@ -61,6 +74,7 @@ function reset() {
     <section aria-label="Demo tools" class="mt-auto space-y-2 border-t border-border px-2 pt-4">
       <p class="text-xs font-semibold text-ink-muted">Demo tools</p>
       <i-select class="w-full" aria-label="Simulated server" :model-value="mode" :options="modes" @update:model-value="simulate" />
+      <i-button block @click="empty">Empty the library</i-button>
       <i-button block @click="reset">Reset demo data</i-button>
     </section>
   </div>

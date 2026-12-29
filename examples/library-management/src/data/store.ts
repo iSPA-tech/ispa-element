@@ -17,9 +17,9 @@ function isLibrary(data: unknown): data is Library {
   const d = data as Library | undefined
   return (
     !!d &&
-    rows(d.books, (b) => texts(b, 'id', 'title', 'author', 'isbn') && CATEGORIES.includes(b.category as never) && Number.isInteger(b.copies) && Number.isInteger(b.year)) &&
+    rows(d.books, (b) => texts(b, 'id', 'title', 'author', 'isbn') && CATEGORIES.includes(b.category as never) && Number.isInteger(b.copies) && (b.copies as number) >= 0 && Number.isInteger(b.year)) &&
     rows(d.readers, (r) => texts(r, 'id', 'card', 'name', 'email') && isDay(r.joined) && (r.status === 'active' || r.status === 'blocked')) &&
-    rows(d.loans, (l) => texts(l, 'id', 'bookId', 'readerId') && isDay(l.borrowed) && isDay(l.due) && (l.returned === null || isDay(l.returned)) && Number.isInteger(l.renewals)) &&
+    rows(d.loans, (l) => texts(l, 'id', 'bookId', 'readerId') && isDay(l.borrowed) && isDay(l.due) && (l.returned === null || isDay(l.returned)) && Number.isInteger(l.renewals) && d.readers.some((r) => r.id === l.readerId)) &&
     rows(d.activity, (a) => texts(a, 'id', 'at', 'text') && !Number.isNaN(Date.parse(a.at as string)))
   )
 }

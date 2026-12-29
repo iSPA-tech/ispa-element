@@ -48,9 +48,10 @@ export function borrowDateRefusal(borrowed: unknown, today: Day): string | null 
   return borrowed > today ? 'The borrow date cannot be in the future' : null
 }
 
-export function dueDateRefusal(borrowed: unknown, due: unknown): string | null {
+export function dueDateRefusal(borrowed: unknown, due: unknown, today: Day): string | null {
   if (!isDay(due)) return 'Choose the due date'
-  return isDay(borrowed) && due <= borrowed ? 'The due date must be after the borrow date' : null
+  if (isDay(borrowed) && due <= borrowed) return 'The due date must be after the borrow date'
+  return due < today ? 'The due date cannot be in the past' : null
 }
 
 export function renewRefusal(loan: Loan, reader: Reader, today: Day): string | null {

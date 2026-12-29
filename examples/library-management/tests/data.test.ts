@@ -91,8 +91,10 @@ describe('the server enforces the rules', () => {
 
   it('refuses to renew an overdue loan', async () => {
     const { api } = fresh()
-    await expect(api.renew('l1')).rejects.toThrow('Overdue')
-    await expect(api.renew('l2')).resolves.toMatchObject({ due: '2026-07-07', renewals: 1 })
+    const open = (await api.reader('r1'))!.open
+    const due = (id: string) => open.find((l) => l.id === id)!.due
+    await expect(api.renew('l1', due('l1'))).rejects.toThrow('Overdue')
+    await expect(api.renew('l2', due('l2'))).resolves.toMatchObject({ due: '2026-07-07', renewals: 1 })
   })
 
   it('changes nothing when saving fails', async () => {

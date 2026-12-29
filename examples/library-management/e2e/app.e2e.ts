@@ -29,7 +29,9 @@ test.describe('today', () => {
   })
 
   test('has empty states', async ({ page }) => {
-    await page.goto('/?simulate=empty')
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Empty the library' }).click()
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Empty' }).click()
     await expect(page.getByText('Nothing is late')).toBeVisible()
     await expect(page.getByText('No activity yet')).toBeVisible()
   })

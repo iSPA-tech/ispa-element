@@ -23,7 +23,7 @@ const refused = ref<Record<string, string>>({})
 const root = ref<HTMLElement>()
 let sending = false
 
-const { mayLeave } = useUnsaved(() => dirty.value)
+const { mayLeave } = useUnsaved(() => dirty.value, () => sending)
 async function close() {
   // While a save runs its answer is still on the way.
   if (!sending && (await mayLeave())) emit('close')

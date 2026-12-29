@@ -45,6 +45,7 @@ const recovered = ref(api.takeRecovered())
     <main id="main" tabindex="-1" class="py-6 outline-none lg:py-8">
       <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <i-alert v-if="recovered" variant="warning" dismissible class="mb-4" message="The saved data was damaged and has been replaced with the demo data." @close="recovered = false" />
+        <i-alert v-if="!api.persistent" variant="warning" class="mb-4" message="Changes are not kept: this browser does not allow storage." />
         <RouterView :key="`${route.path}:${generation}`" />
       </div>
     </main>

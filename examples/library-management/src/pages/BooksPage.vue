@@ -12,6 +12,7 @@ import { PAGE_SIZE, type BookRow } from '../data/api'
 import { CATEGORIES } from '../domain/types'
 import { PlusIcon } from '../icons'
 import { useListQuery } from '../use-list-query'
+import { keepFocus } from '../keep-focus'
 import { useLoader } from '../use-loader'
 
 const { query, apply, keepInRange } = useListQuery({ q: '', category: '', availability: '' })
@@ -32,6 +33,8 @@ async function saved() {
   editing.value = undefined
   // Quiet, so the row that has the focus stays in place.
   await reload({ quiet: true })
+  // The edited book may no longer match the search.
+  keepFocus(() => region.value)
 }
 
 function remove(book: BookRow) {

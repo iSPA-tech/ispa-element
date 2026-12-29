@@ -1,4 +1,5 @@
 import { onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import { currentDay } from './use-today'
 
 /**
  * Loads data for `key` and loads again when the key changes. Only the newest request is heard: the answer of an
@@ -27,6 +28,8 @@ export function useLoader<T>(key: () => string, load: () => Promise<T>) {
   }
 
   watch(key, () => void reload(), { immediate: true })
+  // What is late or due today changes with the day.
+  watch(currentDay, () => void reload({ quiet: true }))
   onBeforeUnmount(() => latest++)
   return { data, loading, failed, reload }
 }

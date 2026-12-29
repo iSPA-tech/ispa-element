@@ -8,6 +8,7 @@ import LoadError from '../components/LoadError.vue'
 import LoansTable from '../components/LoansTable.vue'
 import PageHeader from '../components/PageHeader.vue'
 import { LendIcon } from '../icons'
+import { keepFocus } from '../keep-focus'
 import { useLoader } from '../use-loader'
 
 const router = useRouter()
@@ -18,7 +19,7 @@ const attention = computed(() => [...(data.value?.overdue ?? []), ...(data.value
 const region = useTemplateRef<HTMLElement>('region')
 async function changed() {
   await reload({ quiet: true })
-  region.value?.focus()
+  keepFocus(() => region.value)
 }
 const when = (at: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(at))
 </script>
@@ -42,7 +43,10 @@ const when = (at: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', 
     <section ref="region" aria-labelledby="attention" tabindex="-1">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="attention" class="text-base font-semibold">Overdue and due today</h2>
-        <RouterLink v-if="attention.length > SHOWN" to="/loans?view=overdue" class="text-sm underline underline-offset-2">All {{ data.overdue.length }} overdue loans</RouterLink>
+        <p v-if="attention.length > SHOWN" class="flex flex-wrap gap-x-4 text-sm">
+          <RouterLink v-if="data.overdue.length > SHOWN" to="/loans?view=overdue" class="underline underline-offset-2">All {{ data.overdue.length }} overdue loans</RouterLink>
+          <RouterLink v-if="data.dueToday.length" to="/loans?view=due-today" class="underline underline-offset-2">All {{ data.dueToday.length }} loans due today</RouterLink>
+        </p>
       </div>
       <LoansTable class="mt-3" :rows="attention.slice(0, SHOWN)" show-reader @changed="changed">
         <template #empty><i-empty title="Nothing is late" description="No loan is overdue or due today." /></template>

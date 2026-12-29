@@ -13,6 +13,6 @@ const router = useRouter()
   <div class="flex flex-wrap gap-2">
     <i-button size="sm" :disabled="!book.available" :aria-label="`Lend ${book.title}`" @click="router.push({ path: '/lend', query: { book: book.id } })">Lend</i-button>
     <i-button size="sm" :aria-label="`Edit ${book.title}`" @click="$emit('edit')">Edit</i-button>
-    <i-button size="sm" danger :aria-label="`Delete ${book.title}`" @click="$emit('remove')">Delete</i-button>
+    <i-button size="sm" :aria-label="`Delete ${book.title}`" @click="$emit('remove')">Delete</i-button>
   </div>
 </template>
