@@ -3,6 +3,10 @@ export { ISPA_ELEMENT_CONFIG, useIspaConfig, textsOf, type IspaElementOptions } 
 export { useFormField, type FormField, type FormFieldContext } from './form-field'
 export { FORM, FORM_ITEM, type ErrorField, type FormCol, type FormLayout, type ValidateErrorInfo } from './form-context'
 export { Form, useForm } from './use-form'
+// Types that a page writes out for a prop, an event or a method. Each comes from its one source.
+export type { FormRule, NamePath } from '@ispa-tech/element-core'
+export type { MenuClick } from './overlays-menu'
+export type { TableColumn } from './components/i-table.vue'
 export { CONTROL_HEIGHT_PX, type ControlSize } from './control-size'
 export { IspaElementResolver, type ComponentResolver, type ResolvedComponent } from './resolver'
 export * from './components/index'
