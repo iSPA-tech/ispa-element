@@ -368,3 +368,52 @@ describe('the slots of an entry', () => {
     expect(missing(json('blade/table'))).toEqual(['bodyCell', 'headerCell', 'expandedRowRender'])
   })
 })
+
+// Findings F17 to F19 of the review of 2026-12-29, and the licence line of the pricing toggle.
+describe('the words that an entry takes from a text', () => {
+  const notes = (name: string): string[] => json(name).contract.adapter_notes
+
+  it('leave out a paragraph that names the package only to compare another one with it', () => {
+    expect(notes('vue/switch')).toEqual([])
+    expect(notes('blade/switch')).toHaveLength(1)
+    expect(notes('vue/count').join(' ')).not.toContain('differs from the Vue component')
+    expect(notes('vue/calendar').join(' ')).not.toContain('shared with Vue')
+    // A paragraph that says something about both stays with both.
+    for (const name of ['vue/compare-slider', 'blade/compare-slider']) expect(notes(name).join(' '), name).toContain('Without it Vue warns in development and Blade throws')
+    for (const name of ['react/button', 'svelte/button', 'astro/button']) expect(notes(name).join(' '), name).toContain('as `default` in React, Svelte and Astro')
+  })
+
+  it('have the usage of a Blade view, not the licence line that stands before it', () => {
+    const { doc } = json('blade/pricing-toggle').signatures
+    expect(doc).not.toContain('MIT License')
+    expect(doc).toContain('How to use it: props plans, plan, cycle')
+    for (const [name, one] of present) if (name.startsWith('blade/') && read(one.source.file).includes('How to use it:')) expect(one.signatures.doc, name).toContain('How to use it:')
+  })
+})
+
+describe('a native attribute with the name of a contract prop', () => {
+  it('is not the prop when it takes another kind of value', () => {
+    for (const adapter of ['react', 'svelte', 'astro']) {
+      const { api, contract } = json(`${adapter}/skeleton`)
+      expect(contract.props.title.type).toBe('boolean')
+      expect(api.inherited, adapter).not.toContain('title')
+      expect(api.native_props, adapter).toEqual(['title'])
+      expect(api.missing.props, adapter).toContain('title')
+      expect(json(`${adapter}/skeleton`).signatures.renamed?.title, adapter).toBeUndefined()
+      // The title of a button is the tooltip in the contract too.
+      expect(json(`${adapter}/button`).api, adapter).toMatchObject({ inherited: ['title'] })
+      expect(json(`${adapter}/button`).api.native_props, adapter).toBeUndefined()
+    }
+    expect(json('svelte/slider').api.inherited).toEqual(['disabled', 'max', 'min', 'step'])
+  })
+})
+
+describe('a default', () => {
+  it('names no private constant', () => {
+    expect(json('vue/descriptions').signatures.props.column.default).toBe('{ xxl: 3, xl: 3, lg: 3, md: 3, sm: 2, xs: 1 }')
+    expect(json('astro/empty').signatures.props.icon.default).toMatch(/^'.*…'$/)
+    for (const [name, one] of present)
+      for (const [prop, { default: value }] of Object.entries<{ default?: string }>(one.signatures.props ?? {}))
+        if (value) expect(value.replace(/'(?:\\.|[^'\\])*'/g, '').match(/(?<![.\w])[A-Z][A-Z_]{2,}\b/)?.[0] ?? 'INF', `${name} ${prop}`).toBe('INF')
+  })
+})

@@ -100,6 +100,22 @@ function reader(built: TS.Program) {
     })
   }
 
+  /** A default as the source writes it; the name of a constant is replaced by its value, and a long text is cut. */
+  const value = (node: TS.Expression): string => {
+    // `{ ...DEFAULT_COLUMN }` is a copy of the constant.
+    const [only, ...more] = ts.isObjectLiteralExpression(node) ? node.properties : []
+    if (only && !more.length && ts.isSpreadAssignment(only) && ts.isIdentifier(only.expression)) return value(only.expression)
+    if (ts.isIdentifier(node) && node.text !== 'undefined') {
+      const declaration = resolved(node)?.declarations?.[0]
+      if (declaration && ts.isVariableDeclaration(declaration) && declaration.initializer && isLocal(declaration)) {
+        const text = print(declaration.initializer).replace(/ as const$/, '')
+        if (text.length <= LONG) return text
+        if (ts.isStringLiteral(declaration.initializer)) return `'${declaration.initializer.text.slice(0, 40)}…'`
+      }
+    }
+    return print(node)
+  }
+
   return {
     ts,
     checker,
@@ -127,17 +143,7 @@ function reader(built: TS.Program) {
       if (node) collect(node, (name) => (name as TS.Identifier & { symbol?: TS.Symbol }).symbol)
       return printed(type)
     },
-    /** A default as the source writes it; the name of a constant is replaced by its value when that is short. */
-    value(node: TS.Expression): string {
-      if (ts.isIdentifier(node) && node.text !== 'undefined') {
-        const declaration = resolved(node)?.declarations?.[0]
-        if (declaration && ts.isVariableDeclaration(declaration) && declaration.initializer && isLocal(declaration)) {
-          const text = print(declaration.initializer).replace(/ as const$/, '')
-          if (text.length <= LONG) return text
-        }
-      }
-      return print(node)
-    },
+    value,
     /** The text of `@deprecated`; an empty text when the tag stands alone. */
     deprecated(node: TS.Node | undefined): { deprecated?: string } {
       const tag = node && ts.getJSDocDeprecatedTag(node)
@@ -393,7 +399,7 @@ function typedSignature(source: Source, api: Available, tools: Reader, built: TS
   const spelled = (name: string) => name.replace(/-/g, '').toLowerCase()
   const renamed = Object.fromEntries(
     api.missing.props.flatMap((prop) => {
-      const own = [...symbols.map((symbol) => symbol.name), ...taken.keys()].find((name) => spelled(name) === spelled(prop))
+      const own = [...symbols.map((symbol) => symbol.name), ...taken.keys()].find((name) => name !== prop && spelled(name) === spelled(prop))
       return own ? [[prop, own]] : []
     }),
   )
@@ -478,8 +484,11 @@ function elementMembers(files: string[], tools: Reader, built: TS.Program): { ex
   return { exposed, ...(docs.length && { doc: docs.join(' ') }) }
 }
 
-/** The first comment of a view after its summary: how it is used, what it raises and what it leaves out. */
-const usageOf = (view: string) => view.match(/^\{\{--([\s\S]*?)--\}\}/)?.[1]?.replace(/\s+/g, ' ').trim()
+/** The comment at the top of a view that says how it is used, what it raises and what it leaves out. A licence line can stand before it. */
+const usageOf = (view: string) => {
+  const comments = [...(view.match(/^(?:\s*\{\{--[\s\S]*?--\}\})+/)?.[0] ?? '').matchAll(/\{\{--([\s\S]*?)--\}\}/g)].map((one) => one[1]!.replace(/\s+/g, ' ').trim())
+  return comments.find((one) => one.includes('How to use it:')) ?? comments[0]
+}
 
 function bladeSignature(source: Source, api: Available, tools: Reader, built: TS.Program): Partial<Signature> {
   const view = read(source.file!).replace(/\{\{--[\s\S]*?--\}\}/g, '')
