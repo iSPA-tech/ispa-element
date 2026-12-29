@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 14 concepts, 14 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{
@@ -95,6 +95,142 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The nodes",
+   "contract":"treeData",
+   "status":"equivalent",
+   "name":"treeData",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-tree.tsx","text":"`{ key, title, children, isLeaf, disabled }`. A change shows only with a new array."}]
+  },
+  {
+   "concept":"The open nodes",
+   "contract":"expandedKeys",
+   "status":"equivalent",
+   "name":"expandedKeys",
+   "note":"The page changes it in `onExpand`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-tree.tsx","text":"Each of the three key lists is the page's or, when it is left out, kept here."}]
+  },
+  {
+   "concept":"The chosen nodes",
+   "contract":"selectedKeys",
+   "status":"equivalent",
+   "name":"selectedKeys",
+   "note":"The page changes it in `onSelect`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-tree.tsx","text":"Each of the three key lists is the page's or, when it is left out, kept here."}]
+  },
+  {
+   "concept":"The ticked nodes",
+   "contract":"checkedKeys",
+   "status":"equivalent",
+   "name":"checkedKeys",
+   "note":"The page changes it in `onCheck`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-tree.tsx","text":"Each of the three key lists is the page's or, when it is left out, kept here."}]
+  },
+  {
+   "concept":"A node was chosen",
+   "contract":"select",
+   "status":"renamed",
+   "name":"onSelect",
+   "note":"Not the native `onSelect`, which is about selected text.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-tree.tsx","text":"onSelect?: (keys: TreeKey[], info: ITreeSelectInfo) => void"}]
+  },
+  {
+   "concept":"A node was opened or closed",
+   "contract":"expand",
+   "status":"renamed",
+   "name":"onExpand",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-tree.tsx","text":"onExpand?: (keys: TreeKey[], info: ITreeExpandInfo) => void"}]
+  },
+  {
+   "concept":"A box was ticked or cleared",
+   "contract":"check",
+   "status":"renamed",
+   "name":"onCheck",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-tree.tsx","text":"onCheck?: (keys: TreeKey[], info: ITreeCheckInfo) => void"}]
+  },
+  {
+   "concept":"Children that load when a node opens",
+   "contract":"loadData",
+   "status":"equivalent",
+   "name":"loadData",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/react/src/components/i-tree.tsx",
+     "text":"Called once when a node without children opens. The node closes again when the promise is rejected."
+    }
+   ]
+  },
+  {
+   "concept":"Boxes",
+   "contract":"checkable",
+   "status":"equivalent",
+   "name":"checkable",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-tree.tsx","text":"checkable?: boolean"}]
+  },
+  {
+   "concept":"No choice of a node",
+   "contract":"selectable",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-tree.tsx","absent":"selectable"}]
+  },
+  {
+   "concept":"Lines between the levels",
+   "contract":"showLine",
+   "status":"equivalent",
+   "name":"showLine",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-tree.tsx","text":"showLine?: boolean"}]
+  },
+  {
+   "concept":"A node takes the whole row",
+   "contract":"blockNode",
+   "status":"equivalent",
+   "name":"blockNode",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-tree.tsx","text":"blockNode?: boolean"}]
+  },
+  {
+   "concept":"A title with markup",
+   "contract":"title",
+   "status":"renamed",
+   "name":"renderTitle",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/react/src/components/i-tree.tsx","text":"renderTitle?: (node: ITreeNodeInfo) => ReactNode"}]
+  },
+  {
+   "concept":"Shown while there are no nodes",
+   "contract":"empty",
+   "status":"equivalent",
+   "name":"empty",
+   "note":"A prop that takes React content.",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/react/src/components/i-tree.tsx","text":"Shown while there are no nodes; \"No data\" when left out."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

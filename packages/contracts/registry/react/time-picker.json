@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{
@@ -89,6 +89,80 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The chosen time",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"value",
+   "note":"A `Date`, not a string or dayjs. The page changes it in `onChange`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-time-picker.tsx","text":"value?: Date | null"}]
+  },
+  {
+   "concept":"The time changed",
+   "contract":"change",
+   "status":"different",
+   "name":"onChange",
+   "note":"A `Date`, without the text of the field.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-time-picker.tsx","text":"onChange?: (value: Date | null) => void"}]
+  },
+  {
+   "concept":"Confirmed with OK",
+   "contract":"ok",
+   "status":"renamed",
+   "name":"onOk",
+   "note":"With a `Date`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-time-picker.tsx","text":"The time was confirmed with OK."}]
+  },
+  {
+   "concept":"The panel opened or closed",
+   "contract":"openChange",
+   "status":"renamed",
+   "name":"onOpenChange",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-time-picker.tsx","text":"onOpenChange?: (open: boolean) => void"}]
+  },
+  {
+   "concept":"The format of the value",
+   "contract":"valueFormat",
+   "status":"unsupported",
+   "note":"The value is a `Date`.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-time-picker.tsx","absent":"valueFormat"}]
+  },
+  {
+   "concept":"The minutes between two choices",
+   "contract":"minuteStep",
+   "status":"equivalent",
+   "name":"minuteStep",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-time-picker.tsx","text":"minuteStep?: number"}]
+  },
+  {
+   "concept":"A clock of 12 hours",
+   "contract":"use12Hours",
+   "status":"equivalent",
+   "name":"use12Hours",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-time-picker.tsx","text":"use12Hours?: boolean"}]
+  },
+  {
+   "concept":"An icon of the page",
+   "contract":"suffixIcon",
+   "status":"unsupported",
+   "kind":"slot",
+   "evidence":[{"file":"packages/react/src/components/i-time-picker.tsx","absent":"suffixIcon"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

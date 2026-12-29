@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"render"},"event_signatures":{"by":"types"},"prop_types":{"by":"types"},"required":{"by":"types"},"slot_signatures":{"by":"types"}},
@@ -56,6 +56,79 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"Shown or not",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"open",
+   "note":"With `open` the page hides it in `onDismiss`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-alert.tsx","text":"Shown or not. Left out, the alert hides by itself when it is dismissed."}]
+  },
+  {
+   "concept":"A button that takes it away",
+   "contract":"dismissible",
+   "status":"equivalent",
+   "name":"dismissible",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-alert.tsx","text":"End with a button that takes the alert away."}]
+  },
+  {
+   "concept":"It was dismissed",
+   "contract":"close",
+   "status":"renamed",
+   "name":"onDismiss",
+   "note":"With the click event. `preventDefault()` does not keep the alert.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-alert.tsx","text":"onDismiss?.(event)"}]
+  },
+  {
+   "concept":"The variant",
+   "contract":"variant",
+   "status":"equivalent",
+   "name":"variant",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/react/src/components/i-alert.tsx",
+     "text":"`default`, `info`, `success`, `warning`, `danger` (`error` is the same), or `none` for a class of your own"
+    }
+   ]
+  },
+  {
+   "concept":"The message as a text",
+   "contract":"message",
+   "status":"unsupported",
+   "note":"The children are the message.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-alert.tsx","text":"<div className={parts.message} data-part=\"message\"> {children}"}]
+  },
+  {
+   "concept":"A heading with markup",
+   "contract":"title",
+   "status":"equivalent",
+   "name":"title",
+   "note":"A prop that takes React content.",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/react/src/components/i-alert.tsx","text":"title?: ReactNode"}]
+  },
+  {
+   "concept":"Content at the end",
+   "contract":"action",
+   "status":"equivalent",
+   "name":"action",
+   "note":"A prop that takes React content.",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/react/src/components/i-alert.tsx","text":"Content at the end, such as a button."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

@@ -16,7 +16,7 @@
   "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{
@@ -57,6 +57,62 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The hint",
+   "contract":"title",
+   "status":"equivalent",
+   "name":"title",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/tooltip.md","text":"title"}]
+  },
+  {
+   "concept":"A hint with markup",
+   "contract":"title",
+   "status":"equivalent",
+   "name":"title",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/contracts/components/tooltip.md","text":"title"}]
+  },
+  {
+   "concept":"Open or not, from the page",
+   "contract":"open",
+   "status":"equivalent",
+   "name":"open",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/tooltip.md","text":"open"}]
+  },
+  {
+   "concept":"It opened or closed",
+   "contract":"openChange",
+   "status":"equivalent",
+   "name":"openChange",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/tooltip.md","text":"openChange"}]
+  },
+  {
+   "concept":"The wait before it opens",
+   "contract":"mouseEnterDelay",
+   "status":"equivalent",
+   "name":"mouseEnterDelay",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/tooltip.md","text":"mouseEnterDelay"}]
+  },
+  {
+   "concept":"The side",
+   "contract":"placement",
+   "status":"equivalent",
+   "name":"placement",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/tooltip.md","text":"placement"}]
+  }
+ ],
  "exports":[{"name":"ITooltip","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},

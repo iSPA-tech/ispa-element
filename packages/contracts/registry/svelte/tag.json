@@ -16,7 +16,7 @@
   "models":{"state":"verified","by":"types"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 5 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "checks":{
@@ -57,6 +57,60 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"A close button",
+   "contract":"closable",
+   "status":"equivalent",
+   "name":"closable",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-tag.svelte","text":"End with a close button."}]
+  },
+  {
+   "concept":"The close button was pressed; preventing it keeps the tag",
+   "contract":"close",
+   "status":"renamed",
+   "name":"onclose",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-tag.svelte","text":"The close button was pressed. The tag hides itself unless this calls `preventDefault`."}]
+  },
+  {
+   "concept":"Shown or not, from the page",
+   "contract":null,
+   "status":"different",
+   "name":"open",
+   "note":"Only this adapter has it.",
+   "kind":"prop",
+   "name_kind":"binding",
+   "evidence":[{"file":"packages/svelte/src/components/i-tag.svelte","text":"Shown or not. The close button sets it to false."}]
+  },
+  {
+   "concept":"The colour",
+   "contract":"color",
+   "status":"equivalent",
+   "name":"color",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/svelte/src/components/i-tag.svelte",
+     "text":"A state name, a palette name, an opaque hex or rgb colour (`#1e3a8a`), or `none` for a class of your own."
+    }
+   ]
+  },
+  {
+   "concept":"An icon before the text",
+   "contract":"icon",
+   "status":"equivalent",
+   "name":"icon",
+   "note":"A prop: a snippet.",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/svelte/src/components/i-tag.svelte","text":"icon?: Snippet"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

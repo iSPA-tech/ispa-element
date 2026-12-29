@@ -16,7 +16,7 @@
   "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 14 concepts, 14 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{
@@ -75,6 +75,134 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The nodes",
+   "contract":"treeData",
+   "status":"equivalent",
+   "name":"treeData",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/tree.md","text":"treeData"}]
+  },
+  {
+   "concept":"The open nodes",
+   "contract":"expandedKeys",
+   "status":"equivalent",
+   "name":"expandedKeys",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/tree.md","text":"expandedKeys"}]
+  },
+  {
+   "concept":"The chosen nodes",
+   "contract":"selectedKeys",
+   "status":"equivalent",
+   "name":"selectedKeys",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/tree.md","text":"selectedKeys"}]
+  },
+  {
+   "concept":"The ticked nodes",
+   "contract":"checkedKeys",
+   "status":"equivalent",
+   "name":"checkedKeys",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/tree.md","text":"checkedKeys"}]
+  },
+  {
+   "concept":"A node was chosen",
+   "contract":"select",
+   "status":"equivalent",
+   "name":"select",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/tree.md","text":"select"}]
+  },
+  {
+   "concept":"A node was opened or closed",
+   "contract":"expand",
+   "status":"equivalent",
+   "name":"expand",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/tree.md","text":"expand"}]
+  },
+  {
+   "concept":"A box was ticked or cleared",
+   "contract":"check",
+   "status":"equivalent",
+   "name":"check",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/tree.md","text":"check"}]
+  },
+  {
+   "concept":"Children that load when a node opens",
+   "contract":"loadData",
+   "status":"equivalent",
+   "name":"loadData",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/tree.md","text":"loadData"}]
+  },
+  {
+   "concept":"Boxes",
+   "contract":"checkable",
+   "status":"equivalent",
+   "name":"checkable",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/tree.md","text":"checkable"}]
+  },
+  {
+   "concept":"No choice of a node",
+   "contract":"selectable",
+   "status":"equivalent",
+   "name":"selectable",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/tree.md","text":"selectable"}]
+  },
+  {
+   "concept":"Lines between the levels",
+   "contract":"showLine",
+   "status":"equivalent",
+   "name":"showLine",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/tree.md","text":"showLine"}]
+  },
+  {
+   "concept":"A node takes the whole row",
+   "contract":"blockNode",
+   "status":"equivalent",
+   "name":"blockNode",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/tree.md","text":"blockNode"}]
+  },
+  {
+   "concept":"A title with markup",
+   "contract":"title",
+   "status":"equivalent",
+   "name":"title",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/contracts/components/tree.md","text":"title"}]
+  },
+  {
+   "concept":"Shown while there are no nodes",
+   "contract":"empty",
+   "status":"equivalent",
+   "name":"empty",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/contracts/components/tree.md","text":"empty"}]
+  }
+ ],
  "exports":[{"name":"ITree","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},

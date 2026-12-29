@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
+  "mapping":{"state":"partial","reason":"written by hand for 11 concepts, 10 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
@@ -146,6 +146,17 @@
    "name_kind":"prop",
    "evidence":[{"file":"packages/blade/resources/views/components/table.blade.php","text":"a plain form posts the checked keys"}]
   },
+  {
+   "concept":"One row at a time",
+   "contract":null,
+   "status":"different",
+   "name":"rowSelection",
+   "note":"`type` is `radio` in `row-selection`.",
+   "kind":"behaviour",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/table.blade.php","text":"`row-selection` is `true` or an array (`type` checkbox|radio"}]
+  },
+  {"concept":"A row that cannot be chosen","contract":null,"status":"unknown","kind":"behaviour"},
   {
    "concept":"A cell with markup",
    "contract":"bodyCell",

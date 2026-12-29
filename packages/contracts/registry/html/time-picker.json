@@ -17,7 +17,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 3 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"exposed":{"by":"script"},"stylesheet":{"by":"stylesheet"}},
@@ -43,6 +43,43 @@
   "exposed":{"disabledDate":"((date: Date) => boolean) | null","refresh":"() => void"},
   "not_read":["props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The chosen time",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"value",
+   "note":"The string of the native input; the first value only.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/demo/time-picker.html","text":"type=\"time\" name=\"opens\" value=\"08:30\""}]
+  },
+  {
+   "concept":"The time changed",
+   "contract":"change",
+   "status":"different",
+   "name":"change",
+   "note":"The native event: read the input.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/html/README.md","text":"a page listens to the usual `input` and `change` events"}]
+  },
+  {"concept":"Confirmed with OK","contract":"ok","status":"unknown","kind":"event"},
+  {"concept":"The panel opened or closed","contract":"openChange","status":"unknown","kind":"event"},
+  {"concept":"The format of the value","contract":"valueFormat","status":"unknown","kind":"prop"},
+  {
+   "concept":"The minutes between two choices",
+   "contract":"minuteStep",
+   "status":"different",
+   "name":"step",
+   "note":"Seconds, in the native attribute: `step=\"900\"` is a quarter of an hour.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/README.md","text":"The limits are `min`, `max` and `step` of the input"}]
+  },
+  {"concept":"A clock of 12 hours","contract":"use12Hours","status":"unknown","kind":"prop"},
+  {"concept":"An icon of the page","contract":"suffixIcon","status":"unknown","kind":"slot"}
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

@@ -16,7 +16,7 @@
   "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "checks":{"defaults":{"by":"runtime"},"importable":{"by":"types"},"models":{"by":"runtime"},"prop_types":{"by":"types"},"required":{"by":"types"}},
@@ -48,6 +48,60 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The crumbs",
+   "contract":"items",
+   "status":"equivalent",
+   "name":"items",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/breadcrumb.md","text":"items"}]
+  },
+  {
+   "concept":"A crumb that runs code",
+   "contract":null,
+   "status":"unsupported",
+   "kind":"behaviour",
+   "evidence":[{"file":"packages/vue/src/components/i-breadcrumb.vue","text":"type Crumb = { label: string; href?: string; to?: string }"}]
+  },
+  {
+   "concept":"The separator",
+   "contract":"separator",
+   "status":"equivalent",
+   "name":"separator",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/breadcrumb.md","text":"separator"}]
+  },
+  {
+   "concept":"The name of the navigation",
+   "contract":"label",
+   "status":"equivalent",
+   "name":"label",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/breadcrumb.md","text":"label"}]
+  },
+  {
+   "concept":"Structured data for search engines",
+   "contract":"jsonLd",
+   "status":"equivalent",
+   "name":"jsonLd",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/breadcrumb.md","text":"jsonLd"}]
+  },
+  {
+   "concept":"The origin in front of the addresses of that data",
+   "contract":"baseUrl",
+   "status":"equivalent",
+   "name":"baseUrl",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/breadcrumb.md","text":"baseUrl"}]
+  }
+ ],
  "exports":[{"name":"IBreadcrumb","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},

@@ -16,7 +16,7 @@
   "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 3 concepts, 3 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{
@@ -57,6 +57,35 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"Chosen or not",
+   "contract":"checked",
+   "status":"equivalent",
+   "name":"checked",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/radio.md","text":"checked"}]
+  },
+  {
+   "concept":"The person chose it, with the native event",
+   "contract":"change",
+   "status":"equivalent",
+   "name":"change",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/radio.md","text":"change"}]
+  },
+  {
+   "concept":"The text beside the dot",
+   "contract":"default",
+   "status":"equivalent",
+   "name":"default",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/contracts/components/radio.md","text":"default"}]
+  }
+ ],
  "exports":[{"name":"IRadio","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},

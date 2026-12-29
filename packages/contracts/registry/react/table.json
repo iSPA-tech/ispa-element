@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
+  "mapping":{"state":"partial","reason":"written by hand for 11 concepts, 11 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "checks":{
@@ -150,6 +150,20 @@
    "kind":"behaviour",
    "name_kind":"prop",
    "evidence":[{"file":"packages/react/src/components/i-table.tsx","text":"onChange?: (keys: Array<string | number>, rows: Row[]) => void"}]
+  },
+  {
+   "concept":"One row at a time",
+   "contract":null,
+   "status":"unsupported",
+   "kind":"behaviour",
+   "evidence":[{"file":"packages/react/src/components/i-table.tsx","absent":"radio"}]
+  },
+  {
+   "concept":"A row that cannot be chosen",
+   "contract":null,
+   "status":"unsupported",
+   "kind":"behaviour",
+   "evidence":[{"file":"packages/react/src/components/i-table.tsx","absent":"getCheckboxProps"}]
   },
   {
    "concept":"A cell with markup",

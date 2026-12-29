@@ -16,7 +16,7 @@
   "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{
@@ -71,6 +71,80 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The chosen time",
+   "contract":"modelValue",
+   "status":"equivalent",
+   "name":"modelValue",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/time-picker.md","text":"modelValue"}]
+  },
+  {
+   "concept":"The time changed",
+   "contract":"change",
+   "status":"equivalent",
+   "name":"change",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/time-picker.md","text":"change"}]
+  },
+  {
+   "concept":"Confirmed with OK",
+   "contract":"ok",
+   "status":"equivalent",
+   "name":"ok",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/time-picker.md","text":"ok"}]
+  },
+  {
+   "concept":"The panel opened or closed",
+   "contract":"openChange",
+   "status":"equivalent",
+   "name":"openChange",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/time-picker.md","text":"openChange"}]
+  },
+  {
+   "concept":"The format of the value",
+   "contract":"valueFormat",
+   "status":"equivalent",
+   "name":"valueFormat",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/time-picker.md","text":"valueFormat"}]
+  },
+  {
+   "concept":"The minutes between two choices",
+   "contract":"minuteStep",
+   "status":"equivalent",
+   "name":"minuteStep",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/time-picker.md","text":"minuteStep"}]
+  },
+  {
+   "concept":"A clock of 12 hours",
+   "contract":"use12Hours",
+   "status":"equivalent",
+   "name":"use12Hours",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/time-picker.md","text":"use12Hours"}]
+  },
+  {
+   "concept":"An icon of the page",
+   "contract":"suffixIcon",
+   "status":"equivalent",
+   "name":"suffixIcon",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/contracts/components/time-picker.md","text":"suffixIcon"}]
+  }
+ ],
  "exports":[{"name":"ITimePicker","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},

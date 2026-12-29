@@ -16,7 +16,7 @@
   "models":{"state":"verified","by":"types"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{
@@ -64,6 +64,76 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The chosen value",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"value",
+   "note":"The page changes it in `onChange`; `defaultValue` is the first choice of a group that keeps its own.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/react/src/components/i-radio.tsx","text":"value?: V | null"},
+    {"file":"packages/react/src/components/i-radio.tsx","text":"defaultValue?: V"}
+   ]
+  },
+  {
+   "concept":"Another radio was chosen",
+   "contract":"change",
+   "status":"different",
+   "name":"onChange",
+   "note":"The value itself, not an event: no `target.value`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-radio.tsx","text":"onChange?: (value: V) => void"}]
+  },
+  {
+   "concept":"The choices",
+   "contract":"options",
+   "status":"partial",
+   "name":"options",
+   "note":"Each option is an object, and the value is a text or a number.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-radio.tsx","text":"export interface IRadioOption<V extends string | number = string | number> { value: V"}]
+  },
+  {
+   "concept":"Dots, joined buttons or cards",
+   "contract":"optionType",
+   "status":"partial",
+   "name":"look",
+   "note":"Dots or cards, no joined buttons.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-radio.tsx","text":"look?: 'default' | 'card'"}]
+  },
+  {
+   "concept":"The look of the joined buttons",
+   "contract":"buttonStyle",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-radio.tsx","absent":"buttonStyle"}]
+  },
+  {
+   "concept":"Columns of cards",
+   "contract":"cols",
+   "status":"equivalent",
+   "name":"cols",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-radio.tsx","text":"Cards: columns from 640px up."}]
+  },
+  {
+   "concept":"The name the radios share",
+   "contract":"name",
+   "status":"equivalent",
+   "name":"name",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-radio.tsx","text":"The name the radios share. One is made up when the page gives none."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

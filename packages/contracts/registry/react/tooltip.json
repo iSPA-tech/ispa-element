@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{
@@ -55,6 +55,65 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The hint",
+   "contract":"title",
+   "status":"equivalent",
+   "name":"title",
+   "note":"Text or React content.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-tooltip.tsx","text":"The hint. Empty, there is no tooltip."}]
+  },
+  {
+   "concept":"A hint with markup",
+   "contract":"title",
+   "status":"equivalent",
+   "name":"title",
+   "note":"A prop that takes React content.",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/react/src/components/i-tooltip.tsx","text":"title?: ReactNode"}]
+  },
+  {
+   "concept":"Open or not, from the page",
+   "contract":"open",
+   "status":"equivalent",
+   "name":"open",
+   "note":"The page changes it in `onOpenChange`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-tooltip.tsx","text":"Open or not. Left out, the tooltip opens and closes by itself."}]
+  },
+  {
+   "concept":"It opened or closed",
+   "contract":"openChange",
+   "status":"renamed",
+   "name":"onOpenChange",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-tooltip.tsx","text":"onOpenChange?: (open: boolean) => void"}]
+  },
+  {
+   "concept":"The wait before it opens",
+   "contract":"mouseEnterDelay",
+   "status":"equivalent",
+   "name":"mouseEnterDelay",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-tooltip.tsx","text":"Seconds the pointer rests on the trigger before the tooltip opens."}]
+  },
+  {
+   "concept":"The side",
+   "contract":"placement",
+   "status":"equivalent",
+   "name":"placement",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-tooltip.tsx","text":"placement = 'top'"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

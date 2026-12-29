@@ -17,7 +17,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"exposed":{"by":"script"},"stylesheet":{"by":"stylesheet"}},
@@ -41,6 +41,60 @@
   "exposed":{"hide":"() => void","show":"() => void"},
   "not_read":["props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The hint",
+   "contract":"title",
+   "status":"renamed",
+   "name":"text",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/README.md","text":"`text`, `placement` (`top`), `delay` in milliseconds (100)."}]
+  },
+  {
+   "concept":"A hint with markup",
+   "contract":"title",
+   "status":"different",
+   "name":"popover",
+   "note":"An element of the page inside the tag.",
+   "kind":"slot",
+   "name_kind":"attribute",
+   "evidence":[
+    {
+     "file":"packages/html/README.md",
+     "text":"For a hint with markup, leave out `text` and add `<div class=\"ispa-tooltip\" role=\"tooltip\" popover=\"manual\">`."
+    }
+   ]
+  },
+  {
+   "concept":"Open or not, from the page",
+   "contract":"open",
+   "status":"unsupported",
+   "note":"A script calls `show()` and `hide()` of the tag.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/html/README.md","text":"Methods `show()` and `hide()`."}]
+  },
+  {"concept":"It opened or closed","contract":"openChange","status":"unknown","kind":"event"},
+  {
+   "concept":"The wait before it opens",
+   "contract":"mouseEnterDelay",
+   "status":"different",
+   "name":"delay",
+   "note":"Milliseconds, not seconds.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/README.md","text":"`delay` in milliseconds (100)"}]
+  },
+  {
+   "concept":"The side",
+   "contract":"placement",
+   "status":"equivalent",
+   "name":"placement",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/README.md","text":"`placement` (`top`)"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

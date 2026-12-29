@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
@@ -42,6 +42,62 @@
   "slots":{"default":{},"icon":{}},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The key of the item",
+   "contract":null,
+   "status":"different",
+   "name":"key",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/menu-item.blade.php","text":"`key` is a prop (Vue reads the vnode key)"}]
+  },
+  {
+   "concept":"The item was pressed",
+   "contract":"click",
+   "status":"unsupported",
+   "note":"Listen on the menu: attributes on the item have no element to land on.",
+   "kind":"event",
+   "evidence":[{"file":"packages/blade/resources/views/components/menu-item.blade.php","text":"the menu reports the click as `menu-click` with the `key`"}]
+  },
+  {
+   "concept":"The item is a link",
+   "contract":null,
+   "status":"different",
+   "name":"href",
+   "note":"Only this adapter has it.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/menu-item.blade.php","text":"`href` makes the item a link"}]
+  },
+  {
+   "concept":"A dangerous action",
+   "contract":"danger",
+   "status":"equivalent",
+   "name":"danger",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/menu-item.blade.php","text":"props danger, disabled, key, href"}]
+  },
+  {
+   "concept":"An item that cannot be pressed",
+   "contract":"disabled",
+   "status":"equivalent",
+   "name":"disabled",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/menu-item.blade.php","text":"a disabled item is never a link"}]
+  },
+  {
+   "concept":"An icon before the text",
+   "contract":"icon",
+   "status":"equivalent",
+   "name":"icon",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/menu-item.blade.php","text":"slots default, icon (`<x-slot:icon>`)"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

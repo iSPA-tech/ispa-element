@@ -16,7 +16,7 @@
   "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
+  "mapping":{"state":"partial","reason":"written by hand for 11 concepts, 11 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "checks":{
@@ -177,6 +177,26 @@
    "kind":"behaviour",
    "name_kind":"prop",
    "evidence":[{"file":"packages/contracts/components/table.md","text":"`onChange(keys, rows)` reports rows from every page seen"}]
+  },
+  {
+   "concept":"One row at a time",
+   "contract":null,
+   "status":"different",
+   "name":"rowSelection",
+   "note":"`type: 'radio'` in `rowSelection`.",
+   "kind":"behaviour",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/vue/src/components/i-table.vue","text":"selection.value?.type === 'radio'"}]
+  },
+  {
+   "concept":"A row that cannot be chosen",
+   "contract":null,
+   "status":"different",
+   "name":"rowSelection",
+   "note":"`getCheckboxProps` in `rowSelection`.",
+   "kind":"behaviour",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/vue/src/components/i-table.vue","text":"getCheckboxProps?: (record: Row) => { disabled?: boolean"}]
   },
   {
    "concept":"A cell with markup",

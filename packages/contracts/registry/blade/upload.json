@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 10 concepts, 10 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
@@ -67,6 +67,116 @@
   "slots":{"default":{}},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The files",
+   "contract":"fileList",
+   "status":"different",
+   "name":"fileList",
+   "note":"The files that exist at first. Follow `change` for the current ones.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/upload.blade.php",
+     "text":"`fileList` as a two-way binding (Alpine dispatches `change` with `{ file, fileList }`"
+    },
+    {
+     "file":"packages/blade/resources/views/components/upload.blade.php",
+     "text":"`fileList` is a list of files that exist already: ['name' => ..., 'url' => ..., 'value' => what posts"
+    }
+   ]
+  },
+  {
+   "concept":"A file was added, moved on or left",
+   "contract":"change",
+   "status":"different",
+   "name":"change",
+   "note":"`{ file, fileList }` is in `$event.detail`, without `originFileObj`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/upload.ts","text":"dispatch('change', { file: snapshot(item), fileList: items.map(snapshot) })"}]
+  },
+  {
+   "concept":"A file is about to leave",
+   "contract":"remove",
+   "status":"different",
+   "name":"remove",
+   "note":"The file is in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/upload.ts","text":"dispatch('remove', snapshot(item))"}]
+  },
+  {
+   "concept":"Files were refused",
+   "contract":"reject",
+   "status":"partial",
+   "name":"reject",
+   "note":"Only for `accept`, without the reasons; a file over `maxCount` is dropped without the event.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/blade/resources/views/components/upload.blade.php","text":"`reject` with `{ files }` for what `accept` turned away"}]
+  },
+  {
+   "concept":"A check before a file is sent",
+   "contract":"beforeUpload",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/upload.blade.php","text":"Not supported from Blade: `beforeUpload` (a function cannot cross)"}]
+  },
+  {
+   "concept":"Data sent with the file",
+   "contract":"data",
+   "status":"partial",
+   "name":"data",
+   "note":"A list of values, not a function of the file.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/upload.blade.php","text":"`data` as a function"}]
+  },
+  {
+   "concept":"The CSRF token",
+   "contract":null,
+   "status":"different",
+   "name":"csrf",
+   "note":"Only this adapter has it, and it is sent without asking.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/upload.blade.php",
+     "text":"the CSRF token of `<meta name=\"csrf-token\">` as `X-CSRF-TOKEN` unless the `csrf` prop gives one or `headers` has one"
+    }
+   ]
+  },
+  {
+   "concept":"A zone to drop files on",
+   "contract":"dragger",
+   "status":"equivalent",
+   "name":"dragger",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/upload.blade.php","text":"the a-upload-dragger as `dragger`"}]
+  },
+  {
+   "concept":"Which files are taken",
+   "contract":"accept",
+   "status":"equivalent",
+   "name":"accept",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/upload.blade.php","text":"a file that `accept` or `maxCount` leaves out is not posted"}]
+  },
+  {
+   "concept":"What opens the dialog",
+   "contract":"default",
+   "status":"equivalent",
+   "name":"default",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/upload.blade.php","text":"slots default (a button, or the content of the drop zone)"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

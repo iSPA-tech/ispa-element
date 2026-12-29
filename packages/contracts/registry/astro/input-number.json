@@ -16,7 +16,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "source":{"export":"IInputNumber","file":"packages/astro/src/components/i-input-number.astro"},
@@ -53,6 +53,77 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The number",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"value",
+   "note":"The first value only. Read the current one from the input.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/astro/src/components/i-input-number.astro","text":"value?: number | null"},
+    {"file":"packages/astro/README.md","text":"A native control holds each value."}
+   ]
+  },
+  {
+   "concept":"The number changed",
+   "contract":"change",
+   "status":"different",
+   "name":"input",
+   "note":"The native event: read the input. The contract reports each number while it is typed, which is `input`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/astro/README.md","text":"listen to `input` and `change`"}]
+  },
+  {"concept":"A step up or down","contract":"step","status":"unknown","kind":"event"},
+  {"concept":"Enter was pressed","contract":"pressEnter","status":"unknown","kind":"event"},
+  {
+   "concept":"A fixed number of decimals",
+   "contract":"precision",
+   "status":"unsupported",
+   "note":"The input takes the native `step`.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-input-number.astro","absent":"precision"}]
+  },
+  {
+   "concept":"A unit or grouping in the field",
+   "contract":"formatter",
+   "status":"unsupported",
+   "note":"Put a unit in `addonAfter`.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-input-number.astro","absent":"formatter"}]
+  },
+  {
+   "concept":"The buttons",
+   "contract":"controls",
+   "status":"equivalent",
+   "name":"controls",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-input-number.astro","text":"The up and down buttons."}]
+  },
+  {
+   "concept":"A row of a minus button, the field and a plus button",
+   "contract":"look",
+   "status":"equivalent",
+   "name":"look",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-input-number.astro","text":"`stepper` is a row of a minus button, the field and a plus button."}]
+  },
+  {
+   "concept":"Content after the field",
+   "contract":"addonAfter",
+   "status":"equivalent",
+   "name":"addon-after",
+   "note":"The slot is in kebab case; the prop `addonAfter` takes a text.",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/astro/src/components/i-input-number.astro","text":"The slots `addon-before` and `addon-after` take markup."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

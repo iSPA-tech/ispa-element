@@ -16,7 +16,7 @@
   "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{
@@ -72,6 +72,71 @@
   "uses":{"components":["radio","radio-button"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The chosen value",
+   "contract":"modelValue",
+   "status":"equivalent",
+   "name":"modelValue",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/radio-group.md","text":"modelValue"}]
+  },
+  {
+   "concept":"Another radio was chosen",
+   "contract":"change",
+   "status":"equivalent",
+   "name":"change",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/radio-group.md","text":"change"}]
+  },
+  {
+   "concept":"The choices",
+   "contract":"options",
+   "status":"equivalent",
+   "name":"options",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/radio-group.md","text":"options"}]
+  },
+  {
+   "concept":"Dots, joined buttons or cards",
+   "contract":"optionType",
+   "status":"equivalent",
+   "name":"optionType",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/radio-group.md","text":"optionType"}]
+  },
+  {
+   "concept":"The look of the joined buttons",
+   "contract":"buttonStyle",
+   "status":"equivalent",
+   "name":"buttonStyle",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/radio-group.md","text":"buttonStyle"}]
+  },
+  {
+   "concept":"Columns of cards",
+   "contract":"cols",
+   "status":"equivalent",
+   "name":"cols",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/radio-group.md","text":"cols"}]
+  },
+  {
+   "concept":"The name the radios share",
+   "contract":"name",
+   "status":"equivalent",
+   "name":"name",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/radio-group.md","text":"name"}]
+  }
+ ],
  "exports":[{"name":"IRadioGroup","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},

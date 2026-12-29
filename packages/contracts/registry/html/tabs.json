@@ -17,7 +17,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 3 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "checks":{"exposed":{"by":"script"},"stylesheet":{"by":"stylesheet"}},
@@ -42,6 +42,44 @@
   "exposed":{"list":"HTMLElement | null","panels":"HTMLElement[]","refresh":"() => void","select":"(index: number) => void","tabs":"HTMLElement[]"},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The chosen tab",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"aria-selected",
+   "note":"On the tab that is open at first. A script calls `select(index)`.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[
+    {"file":"packages/html/src/tabs.ts","text":"tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true')"},
+    {"file":"packages/html/README.md","text":"Method `select(index)`"}
+   ]
+  },
+  {
+   "concept":"Another tab was chosen",
+   "contract":"change",
+   "status":"different",
+   "name":"ispa:change",
+   "note":"`event.detail` has the index and the elements, not a key.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/html/README.md","text":"| `ispa:change` | `<ispa-tabs>` | `index`, `tab` and `panel` |"}]
+  },
+  {
+   "concept":"The panels",
+   "contract":"default",
+   "status":"different",
+   "name":"role",
+   "note":"The page writes the tabs and an element with `role=\"tabpanel\"` for each, in the same order.",
+   "kind":"slot",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/README.md","text":"A `[role=\"tablist\"]` and its panels"}]
+  },
+  {"concept":"Lines or boxes","contract":"type","status":"unknown","kind":"prop"},
+  {"concept":"The next tab is chosen by itself","contract":"autoplay","status":"unknown","kind":"prop"},
+  {"concept":"The name of the row of tabs","contract":null,"status":"unknown","kind":"behaviour"}
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

@@ -16,7 +16,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
+  "mapping":{"state":"partial","reason":"written by hand for 11 concepts, 11 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"export":"ITable","file":"packages/astro/src/components/i-table.astro"},
@@ -131,6 +131,20 @@
    "kind":"behaviour",
    "name_kind":"event",
    "evidence":[{"file":"packages/html/README.md","text":"`ispa:select` | `<ispa-table>`; `<ispa-tree>` | The chosen `rows`"}]
+  },
+  {
+   "concept":"One row at a time",
+   "contract":null,
+   "status":"unsupported",
+   "kind":"behaviour",
+   "evidence":[{"file":"packages/astro/src/components/i-table.astro","absent":"radio"}]
+  },
+  {
+   "concept":"A row that cannot be chosen",
+   "contract":null,
+   "status":"unsupported",
+   "kind":"behaviour",
+   "evidence":[{"file":"packages/astro/src/components/i-table.astro","absent":"getCheckboxProps"}]
   },
   {
    "concept":"A cell with markup",

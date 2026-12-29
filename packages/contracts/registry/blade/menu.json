@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
@@ -46,6 +46,78 @@
   "models":[{"bind":"x-model"}],
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The chosen keys",
+   "contract":"selectedKeys",
+   "status":"different",
+   "name":"selectedKeys",
+   "note":"The first choice; `x-model` on the tag binds the current one.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/menu.blade.php","text":"`x-model` on the tag binds the chosen keys"}]
+  },
+  {
+   "concept":"An item was pressed",
+   "contract":"click",
+   "status":"different",
+   "name":"menu-click",
+   "note":"`{ key, keyPath, domEvent }` is in `$event.detail`. A listener for `click` gets the click of the browser.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/menu.blade.php",
+     "text":"the events are `menu-click` and `menu-select` (`click` and `select` are browser events)"
+    },
+    {"file":"packages/alpine/src/menu.ts","text":"const detail = { key, keyPath: [key], domEvent: event }"}
+   ]
+  },
+  {
+   "concept":"An item was chosen",
+   "contract":"select",
+   "status":"different",
+   "name":"menu-select",
+   "note":"The detail of `menu-click` with `selectedKeys`, in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/menu.blade.php",
+     "text":"the events are `menu-click` and `menu-select` (`click` and `select` are browser events)"
+    },
+    {"file":"packages/alpine/src/menu.ts","text":"this.$dispatch('menu-select', { ...detail, selectedKeys: [key] })"}
+   ]
+  },
+  {
+   "concept":"A press chooses the item",
+   "contract":"selectable",
+   "status":"partial",
+   "name":"selectable",
+   "note":"Inside a dropdown nothing turns it on.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/menu.blade.php","text":"inside a dropdown a click does not choose an item"}]
+  },
+  {
+   "concept":"The look of the list",
+   "contract":"mode",
+   "status":"equivalent",
+   "name":"mode",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/menu.blade.php","text":"'mode' => 'vertical'"}]
+  },
+  {
+   "concept":"The items",
+   "contract":"default",
+   "status":"equivalent",
+   "name":"default",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/menu.blade.php","text":"slots default (menu-item and menu-divider)"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

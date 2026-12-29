@@ -24,7 +24,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 4 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"stylesheet":{"by":"stylesheet"}},
@@ -45,6 +45,61 @@
   "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
  },
  "signatures":{"events":{"change":{"calls":["new Event('change', { bubbles: true })"]},"input":{"calls":["new Event('input', { bubbles: true })"]}},"not_read":[]},
+ "mapping":[
+  {
+   "concept":"The number",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"value",
+   "note":"The first value only. Read the current one from the input.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[
+    {"file":"packages/html/demo/input-number.html","text":"value=\"12\""},
+    {"file":"packages/html/README.md","text":"The value of a field is always that of its native control."}
+   ]
+  },
+  {
+   "concept":"The number changed",
+   "contract":"change",
+   "status":"different",
+   "name":"input",
+   "note":"The native event: read the input. The contract reports each number while it is typed, which is `input`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/html/README.md","text":"a page listens to the usual `input` and `change` events"}]
+  },
+  {"concept":"A step up or down","contract":"step","status":"unknown","kind":"event"},
+  {"concept":"Enter was pressed","contract":"pressEnter","status":"unknown","kind":"event"},
+  {"concept":"A fixed number of decimals","contract":"precision","status":"unknown","kind":"prop"},
+  {"concept":"A unit or grouping in the field","contract":"formatter","status":"unknown","kind":"prop"},
+  {"concept":"The buttons","contract":"controls","status":"unknown","kind":"prop"},
+  {
+   "concept":"A row of a minus button, the field and a plus button",
+   "contract":"look",
+   "status":"different",
+   "name":"class",
+   "note":"The page writes the row.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[
+    {
+     "file":"packages/html/demo/input-number.html",
+     "text":"<span class=\"ispa-input-number ispa-input-number--base ispa-input-number--default ispa-input-number--stepper"
+    }
+   ]
+  },
+  {
+   "concept":"Content after the field",
+   "contract":"addonAfter",
+   "status":"different",
+   "name":"class",
+   "note":"The page writes the element.",
+   "kind":"slot",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/demo/input-number.html","text":"<span class=\"ispa-input-number__addon-after ispa-input-number__addon-after--base\">kg</span>"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

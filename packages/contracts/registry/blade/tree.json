@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 14 concepts, 14 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
@@ -79,6 +79,154 @@
   ],
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The nodes",
+   "contract":"treeData",
+   "status":"equivalent",
+   "name":"treeData",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/tree.blade.php",
+     "text":"`treeData` is a list of ['key' => ..., 'title' => ..., 'children' => [...], 'isLeaf' => ..., 'disabled' => ...] (`fieldNames` renames them)."
+    }
+   ]
+  },
+  {
+   "concept":"The open nodes",
+   "contract":"expandedKeys",
+   "status":"different",
+   "name":"expandedKeys",
+   "note":"The first state only; read the current one from the event `expand`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/tree.blade.php","text":"The server writes the final state"},
+    {"file":"packages/blade/resources/views/components/tree.blade.php","absent":"modelable"}
+   ]
+  },
+  {
+   "concept":"The chosen nodes",
+   "contract":"selectedKeys",
+   "status":"different",
+   "name":"selectedKeys",
+   "note":"The first state only; read the current one from the event `select`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/tree.blade.php","text":"The server writes the final state"},
+    {"file":"packages/blade/resources/views/components/tree.blade.php","absent":"modelable"}
+   ]
+  },
+  {
+   "concept":"The ticked nodes",
+   "contract":"checkedKeys",
+   "status":"different",
+   "name":"checkedKeys",
+   "note":"The first state only; read the current one from the event `check`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/tree.blade.php",
+     "text":"with `name`, one hidden `name[]` input per node that posts when the node is checked"
+    },
+    {"file":"packages/blade/resources/views/components/tree.blade.php","absent":"modelable"}
+   ]
+  },
+  {
+   "concept":"A node was chosen",
+   "contract":"select",
+   "status":"partial",
+   "name":"select",
+   "note":"The keys are in `$event.detail`, without the node.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/tree.ts","text":"emit('select', selected)"}]
+  },
+  {
+   "concept":"A node was opened or closed",
+   "contract":"expand",
+   "status":"partial",
+   "name":"expand",
+   "note":"The keys are in `$event.detail`, without the node.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/tree.ts","text":"emit('expand', [...next])"}]
+  },
+  {
+   "concept":"A box was ticked or cleared",
+   "contract":"check",
+   "status":"partial",
+   "name":"check",
+   "note":"The keys are in `$event.detail`, without the node.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/tree.ts","text":"emit('check', checked)"}]
+  },
+  {
+   "concept":"Children that load when a node opens",
+   "contract":"loadData",
+   "status":"different",
+   "name":"loadUrl",
+   "note":"An address, not a function.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/tree.blade.php","text":"(GET `?key=<node key>`, a JSON list of child nodes)"}]
+  },
+  {
+   "concept":"Boxes",
+   "contract":"checkable",
+   "status":"equivalent",
+   "name":"checkable",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/tree.blade.php","text":"'checkable' => false"}]
+  },
+  {
+   "concept":"No choice of a node",
+   "contract":"selectable",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/tree.blade.php","absent":"selectable"}]
+  },
+  {
+   "concept":"Lines between the levels",
+   "contract":"showLine",
+   "status":"equivalent",
+   "name":"showLine",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/tree.blade.php","text":"'showLine' => false"}]
+  },
+  {
+   "concept":"A node takes the whole row",
+   "contract":"blockNode",
+   "status":"equivalent",
+   "name":"blockNode",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/tree.blade.php","text":"'blockNode' => false"}]
+  },
+  {
+   "concept":"A title with markup",
+   "contract":"title",
+   "status":"unsupported",
+   "kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/tree.blade.php","text":"The Vue `loadData` function and `title` slot cannot cross from Blade"}]
+  },
+  {
+   "concept":"Shown while there are no nodes",
+   "contract":"empty",
+   "status":"equivalent",
+   "name":"empty",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/tree.blade.php","text":"slot empty (shown while there are no nodes; the text \"No data\" without it)"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

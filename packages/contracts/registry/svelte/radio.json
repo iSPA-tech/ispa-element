@@ -16,7 +16,7 @@
   "models":{"state":"verified","by":"types"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 3 concepts, 3 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"models":{"by":"types"},"prop_types":{"by":"types"},"required":{"by":"types"},"slot_signatures":{"by":"types"}},
@@ -45,6 +45,35 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"Chosen or not",
+   "contract":"checked",
+   "status":"equivalent",
+   "name":"checked",
+   "kind":"prop",
+   "name_kind":"binding",
+   "evidence":[{"file":"packages/svelte/src/components/i-radio.svelte","text":"checked = $bindable()"}]
+  },
+  {
+   "concept":"The person chose it, with the native event",
+   "contract":"change",
+   "status":"renamed",
+   "name":"onchange",
+   "kind":"event",
+   "name_kind":"native",
+   "evidence":[{"file":"packages/svelte/src/components/i-radio.svelte","text":"every other attribute goes to the native radio"}]
+  },
+  {
+   "concept":"The text beside the dot",
+   "contract":"default",
+   "status":"renamed",
+   "name":"children",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/svelte/src/components/i-radio.svelte","text":"The children are the text beside the dot."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

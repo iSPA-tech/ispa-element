@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 10 concepts, 10 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
@@ -84,6 +84,102 @@
   "models":[{"bind":"x-model"}],
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The chosen times",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"modelValue",
+   "note":"Two strings; the first value only, the form posts the current one.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/time-range-picker.blade.php","text":"Values are strings in `value-format` (default `HH:mm:ss`)"}]
+  },
+  {
+   "concept":"The times changed",
+   "contract":"change",
+   "status":"different",
+   "name":"change",
+   "note":"The value is in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/time-picker.ts","text":"new CustomEvent('change', { bubbles: true, detail: model })"}]
+  },
+  {
+   "concept":"Confirmed with OK",
+   "contract":"ok",
+   "status":"different",
+   "name":"ok",
+   "note":"The value is in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/time-picker.ts","text":"new CustomEvent('ok', { bubbles: true, detail: modelOf(committed) })"}]
+  },
+  {
+   "concept":"The panel opened or closed",
+   "contract":"openChange",
+   "status":"different",
+   "name":"open-change",
+   "note":"The state is in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/time-picker.ts","text":"new CustomEvent('open-change', { bubbles: true, detail: open })"}]
+  },
+  {
+   "concept":"The format of the value",
+   "contract":"valueFormat",
+   "status":"equivalent",
+   "name":"valueFormat",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/time-range-picker.blade.php","text":"Values are strings in `value-format` (default `HH:mm:ss`)"}]
+  },
+  {
+   "concept":"The minutes between two choices",
+   "contract":"minuteStep",
+   "status":"equivalent",
+   "name":"minuteStep",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/time-range-picker.blade.php","text":"'minuteStep' => 1"}]
+  },
+  {
+   "concept":"A clock of 12 hours",
+   "contract":"use12Hours",
+   "status":"equivalent",
+   "name":"use12Hours",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/time-range-picker.blade.php","text":"'use12Hours' => false"}]
+  },
+  {
+   "concept":"An end before the start is swapped",
+   "contract":"autoSwap",
+   "status":"equivalent",
+   "name":"autoSwap",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/time-range-picker.blade.php","text":"`auto-swap` does the same and says \"Swapped\" after the end"}]
+  },
+  {
+   "concept":"A shift over midnight",
+   "contract":"allowOvernight",
+   "status":"equivalent",
+   "name":"allowOvernight",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/time-range-picker.blade.php","text":"`allow-overnight` keeps the pair and says \"Next day\"; it wins."}]
+  },
+  {
+   "concept":"An icon of the page",
+   "contract":"suffixIcon",
+   "status":"equivalent",
+   "name":"suffixIcon",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/time-range-picker.blade.php","text":"slot suffixIcon"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

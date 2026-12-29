@@ -16,7 +16,7 @@
   "models":{"state":"verified","by":"types"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "checks":{
@@ -61,6 +61,70 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The chosen tab",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"activeKey",
+   "note":"With `activeKey` the page changes it in `onChange`. Without it the tabs keep their own choice, from `defaultActiveKey`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/react/src/components/i-tabs.tsx","text":"item.key === (activeKey ?? own)"},
+    {"file":"packages/react/src/components/i-tabs.tsx","text":"A key that matches no tab shows the first enabled one."}
+   ]
+  },
+  {
+   "concept":"Another tab was chosen",
+   "contract":"change",
+   "status":"renamed",
+   "name":"onChange",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-tabs.tsx","text":"onChange?: (key: string) => void"}]
+  },
+  {
+   "concept":"The panels",
+   "contract":"default",
+   "status":"different",
+   "name":"items",
+   "note":"A list, not elements in a slot: `children` of an item is its panel.",
+   "kind":"slot",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/react/src/components/i-tabs.tsx",
+     "text":"export interface ITabItem { key: string label: ReactNode children?: ReactNode disabled?: boolean }"
+    }
+   ]
+  },
+  {
+   "concept":"Lines or boxes",
+   "contract":"type",
+   "status":"equivalent",
+   "name":"type",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-tabs.tsx","text":"type?: 'line' | 'card'"}]
+  },
+  {
+   "concept":"The next tab is chosen by itself",
+   "contract":"autoplay",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-tabs.tsx","absent":"autoplay"}]
+  },
+  {
+   "concept":"The name of the row of tabs",
+   "contract":null,
+   "status":"equivalent",
+   "name":"aria-label",
+   "kind":"behaviour",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-tabs.tsx","text":"`aria-label` and `aria-labelledby` name the tab bar; every other attribute goes to the root."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 5 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
@@ -42,6 +42,52 @@
   "slots":{"default":{},"icon":{}},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"A close button",
+   "contract":"closable",
+   "status":"equivalent",
+   "name":"closable",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/tag.blade.php","text":"props color, closable, bordered"}]
+  },
+  {
+   "concept":"The close button was pressed; preventing it keeps the tag",
+   "contract":"close",
+   "status":"equivalent",
+   "name":"close",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/blade/resources/views/components/tag.blade.php","text":"The close button fires a cancelable `close` event on the tag"}]
+  },
+  {
+   "concept":"Shown or not, from the page",
+   "contract":null,
+   "status":"unsupported",
+   "note":"The page leaves the tag out.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/tag.blade.php","absent":"modelable"}]
+  },
+  {
+   "concept":"The colour",
+   "contract":"color",
+   "status":"equivalent",
+   "name":"color",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/tag.blade.php","text":"in a preset or a custom colour"}]
+  },
+  {
+   "concept":"An icon before the text",
+   "contract":"icon",
+   "status":"equivalent",
+   "name":"icon",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/tag.blade.php","text":"slots default, icon."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

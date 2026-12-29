@@ -16,7 +16,7 @@
   "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{
@@ -51,6 +51,61 @@
   "importable":{"MenuClick":false},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The key of the item",
+   "contract":null,
+   "status":"different",
+   "name":"key",
+   "note":"The Vue `key` of the element.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/contracts/components/menu-item.md","text":"Set the item key with `key`."}]
+  },
+  {
+   "concept":"The item was pressed",
+   "contract":"click",
+   "status":"equivalent",
+   "name":"click",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/menu-item.md","text":"click"}]
+  },
+  {
+   "concept":"The item is a link",
+   "contract":null,
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/menu-item.md","text":"In Blade an item may take an `href`"}]
+  },
+  {
+   "concept":"A dangerous action",
+   "contract":"danger",
+   "status":"equivalent",
+   "name":"danger",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/menu-item.md","text":"danger"}]
+  },
+  {
+   "concept":"An item that cannot be pressed",
+   "contract":"disabled",
+   "status":"equivalent",
+   "name":"disabled",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/menu-item.md","text":"disabled"}]
+  },
+  {
+   "concept":"An icon before the text",
+   "contract":"icon",
+   "status":"equivalent",
+   "name":"icon",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/contracts/components/menu-item.md","text":"icon"}]
+  }
+ ],
  "exports":[{"name":"IMenuItem","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},
