@@ -376,8 +376,9 @@ describe('i-stat-strip', () => {
 
 describe('i-stat-tile figures', () => {
   it('draws the currency symbol on the side the locale writes it', () => {
-    const value = (locale: string, currency: string) => mountTile({ value: 1234, format: 'currency', currency }, locale).get('[data-testid="stat-tile-value"]').text()
+    const value = (locale: string, currency: string, amount = 1234) => mountTile({ value: amount, format: 'currency', currency }, locale).get('[data-testid="stat-tile-value"]').text()
     expect(value('en-US', 'USD')).toBe('$1,234')
+    expect(value('en-US', 'USD', -1234)).toBe('-$1,234')
     expect(value('vi-VN', 'VND').replace(/\s/g, '')).toBe('1.234₫')
   })
 
