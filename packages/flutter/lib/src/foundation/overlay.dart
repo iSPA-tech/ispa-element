@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../theme/theme.dart';
@@ -58,6 +60,15 @@ class IspaPanelRoute<T> extends PopupRoute<T> {
 
   bool _dragged = false;
 
+  /// The panel on the screen, once it stands. Null when it cannot be dragged.
+  BuildContext? _panel;
+
+  /// The list in the panel that the finger took at its top: until the finger is up, a drag down moves the panel and not the list.
+  ScrollPosition? _list;
+  _PanelPhysics? _physics;
+
+  Size get _size => (_panel!.findRenderObject()! as RenderBox).size;
+
   @override
   Color get barrierColor => theme.scrim;
   @override
@@ -72,15 +83,13 @@ class IspaPanelRoute<T> extends PopupRoute<T> {
   Axis get _axis => side == IspaSide.left || side == IspaSide.right ? Axis.horizontal : Axis.vertical;
   double get _sign => side == IspaSide.bottom || side == IspaSide.right ? 1 : -1;
 
-  void _drag(DragUpdateDetails details, Size size) {
+  void _drag(double delta) {
     _dragged = true;
-    final extent = _axis == Axis.vertical ? size.height : size.width;
-    controller!.value -= details.primaryDelta! * _sign / extent;
+    controller!.value -= delta * _sign / (_axis == Axis.vertical ? _size.height : _size.width);
   }
 
-  void _drop(DragEndDetails details, Size size) {
-    final extent = _axis == Axis.vertical ? size.height : size.width;
-    final speed = details.primaryVelocity! * _sign / extent;
+  void _drop(double velocity) {
+    final speed = velocity * _sign / (_axis == Axis.vertical ? _size.height : _size.width);
     if (speed > 1.2 || (speed > -1.2 && controller!.value < 0.6)) {
       navigator?.pop();
     } else {
@@ -88,17 +97,62 @@ class IspaPanelRoute<T> extends PopupRoute<T> {
     }
   }
 
+  bool _onScrollStart(ScrollStartNotification notification) {
+    // The wheels of a time picker turn at their first value too, and a list inside a list is not the body of the panel.
+    if (notification.dragDetails == null || notification.depth > 0 || notification.metrics.axis != Axis.vertical) return false;
+    final atTop = notification.metrics.extentBefore <= 0 && notification.metrics is! FixedExtentMetrics;
+    _list = atTop ? Scrollable.maybeOf(notification.context!)?.position : null;
+    return false;
+  }
+
+  /// What the panel takes of a drag of [delta] on [position]; the rest is for the list.
+  double _takeDrag(ScrollMetrics position, double delta) {
+    if (!identical(position, _list) || _panel == null) return 0;
+    final moved = (1 - controller!.value) * _size.height;
+    // Down: what is left when the list is at its top. Back up: until the panel is where it was.
+    final taken = delta < 0 ? math.max(delta, -moved) : math.max(0.0, delta - position.extentBefore);
+    if (taken != 0) _drag(taken);
+    return taken;
+  }
+
+  /// Whether the end of a drag on [position] is one of the panel.
+  bool _takeDrop(ScrollMetrics position, double velocity) {
+    if (!identical(position, _list)) return false;
+    _list = null;
+    if (_panel == null || controller!.value == 1) return false;
+    _drop(velocity);
+    return true;
+  }
+
   @override
   Widget buildPage(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) {
     final panel = themes.wrap(
       Builder(
-        builder: (context) => DefaultTextStyle(
-          style: theme.text(16, height: 1.5),
-          child: IconTheme(
-            data: IconThemeData(color: theme.colors.ink, size: 20),
-            child: Semantics(scopesRoute: true, namesRoute: label != null, explicitChildNodes: true, label: label, child: builder(context)),
-          ),
-        ),
+        builder: (context) {
+          final page = DefaultTextStyle(
+            style: theme.text(16, height: 1.5),
+            child: IconTheme(
+              data: IconThemeData(color: theme.colors.ink, size: 20),
+              child: Semantics(
+                scopesRoute: true,
+                namesRoute: label != null,
+                explicitChildNodes: true,
+                label: label,
+                child: builder(context),
+              ),
+            ),
+          );
+          if (!dismissible || side != IspaSide.bottom) return page;
+          final behavior = ScrollConfiguration.of(context);
+          return NotificationListener<ScrollStartNotification>(
+            onNotification: _onScrollStart,
+            child: ScrollConfiguration(
+              // One object for the life of the panel: a list whose physics change starts again in the middle of a drag.
+              behavior: behavior.copyWith(physics: _physics ??= _PanelPhysics(this, parent: behavior.getScrollPhysics(context))),
+              child: page,
+            ),
+          );
+        },
       ),
     );
     return PopScope(canPop: dismissible, child: panel);
@@ -139,20 +193,42 @@ class IspaPanelRoute<T> extends PopupRoute<T> {
           ? sliding
           : Builder(
               builder: (inner) {
-                Size size() => (inner.findRenderObject()! as RenderBox).size;
-                // A list inside takes a drag that starts on it, so this one gets the header, the handle and content that does not scroll.
+                _panel = inner;
+                // A list inside takes a drag that starts on it (see _PanelPhysics), so this one gets the header, the handle and content that
+                // does not scroll.
                 return GestureDetector(
                   excludeFromSemantics: true,
-                  onVerticalDragUpdate: _axis == Axis.vertical ? (d) => _drag(d, size()) : null,
-                  onVerticalDragEnd: _axis == Axis.vertical ? (d) => _drop(d, size()) : null,
-                  onHorizontalDragUpdate: _axis == Axis.horizontal ? (d) => _drag(d, size()) : null,
-                  onHorizontalDragEnd: _axis == Axis.horizontal ? (d) => _drop(d, size()) : null,
+                  onVerticalDragUpdate: _axis == Axis.vertical ? (d) => _drag(d.primaryDelta!) : null,
+                  onVerticalDragEnd: _axis == Axis.vertical ? (d) => _drop(d.primaryVelocity!) : null,
+                  onHorizontalDragUpdate: _axis == Axis.horizontal ? (d) => _drag(d.primaryDelta!) : null,
+                  onHorizontalDragEnd: _axis == Axis.horizontal ? (d) => _drop(d.primaryVelocity!) : null,
                   child: sliding,
                 );
               },
             ),
     );
   }
+}
+
+/// Gives the drag of a list to the panel around it while the panel is what has to move: a sheet closes from its list as from its handle.
+class _PanelPhysics extends ScrollPhysics {
+  const _PanelPhysics(this.route, {super.parent});
+
+  final IspaPanelRoute<Object?> route;
+
+  @override
+  _PanelPhysics applyTo(ScrollPhysics? ancestor) => _PanelPhysics(route, parent: buildParent(ancestor));
+
+  @override
+  double applyPhysicsToUserOffset(ScrollMetrics position, double offset) {
+    final rest = offset - route._takeDrag(position, offset);
+    return rest == 0 ? 0 : super.applyPhysicsToUserOffset(position, rest);
+  }
+
+  // The finger is up. A velocity down the screen is a negative one of the list.
+  @override
+  Simulation? createBallisticSimulation(ScrollMetrics position, double velocity) =>
+      route._takeDrop(position, -velocity) ? null : super.createBallisticSimulation(position, velocity);
 }
 
 /// The surface of a sheet from the bottom: round corners at the top, a handle, a title with a close button, a body that scrolls and a footer

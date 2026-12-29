@@ -1,5 +1,9 @@
 # @ispa-tech/element-tokens
 
+## 2026.12.21
+
+First stable release under the shared CalVer number; no change since 2026.12.19.
+
 ## 2026.12.19
 
 First stable release under the shared CalVer number; no change since 2026.12.18.

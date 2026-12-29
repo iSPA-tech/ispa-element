@@ -74,7 +74,11 @@ Through a template ref:
 - `validate(names?)` and `validateFields(names?)` run the rules of the named fields, or of every field. They resolve
   with the values of those fields (`{ title, address: { city } }`) and reject with
   `{ values, errorFields: [{ name, errors, warnings }], outOfDate }`. `outOfDate` is true when a newer validation
-  started before this one ended.
+  started before this one ended. In Vue it is also true when one of the fields was reset, or the form removed, before the rules
+  answered, and when the form stopped a cycle (see Submit); the call is then answered at once. Code after `await validate()` does not run then, so catch the rejection, and show no "check the form"
+  message for one with `outOfDate: true`.
+  Known limit in Vue: a call resolves with the values that the model holds when it resolves. A value that was typed or written during the
+  check is among them and was not checked. `finish` has no such values, so save those of `finish`.
 - `resetFields(names?)` puts back the value each field had when it mounted and clears its message.
 - `clearValidate(names?)` clears the messages.
 - `scrollToField(name)` scrolls the field into view.
@@ -88,6 +92,83 @@ The form handles its native `submit`: it emits `submit(event)`, validates every 
 or `finishFailed(info)` and moves the focus to the first field in error. The focus goes to the control with the field's id, else
 to the first text field, box or slider of the item, else to its first button: a switch and the button of an upload take the focus
 as an input does.
+
+In Vue a submit is answered once, when the newest check of every field has answered. It emits nothing when a newer submit,
+`resetFields()` or the removal of the form ended it first.
+
+What overlaps a submit that waits:
+
+- A `validate()` of every field replaces the checks of the submit. A `validate(names)` replaces those of its fields; when one of them has a
+  new value, the submit checks every field again. The caller hears only of the fields it named. A blur or a change replaces nothing.
+- A newer submit replaces the one that waits. `resetFields()`, also for some fields or in the `submit` handler, and removing the form
+  end it. A submit that was replaced or ended emits nothing, and no field stays in the validating state. A page that sets a loading state in `submit` and
+  clears it in `finish` and `finishFailed` must therefore clear it itself when it resets the form. A `validate()` of the page
+  that still runs when a newer submit replaces the older one answers its caller as usual, but the fields may not show what it finds.
+
+`finish` and a `finishFailed` with refused fields carry values that all rules judged together. A round notes the values of all fields of the form
+and starts their rules. When all have answered and a value differed from the noted one at any time in between, a rule may have read it beside
+older ones, so the form emits nothing yet and starts a new round with the values of now. That is so also when the value is back, and whoever
+wrote it: the person who types on, the page, an async `submit` handler, a rule that writes another field, or a rule that corrects its own
+(`model.name = value.trim()`). What a consumer notices:
+
+- Every rule of the form can run twice or more in one submit, also one that asks a server, and the event comes after the last round.
+- A new round takes the fields that the form has then. A field that appeared during a submit, that has another name, or that became
+  required causes a new round too. A field that is gone is left out: the submit does not wait for its rules, and what they refused does not count.
+  `finish` has every field of the form and no other.
+- The first two extra rounds start at once. From the third on the form first waits until the values rest: for 300 ms, or for as long as the rules
+  took (10 seconds at most), and longer when that was not enough. So a person who types on after the submit, also with pauses, causes a few rounds
+  and not one for each key. A value that changes while the form waits was not written by a rule, and the rounds that it causes do not count towards the limit.
+- A submit always ends when its rules answer. It repeats its rules in 10 more rounds at most, not counting those of typing, and waits 60 seconds in all for the values
+  to rest; the time that the rules take comes on top. Then it gives up and emits `finishFailed` with `outOfDate: true`. So a rule may write a value when it differs from the one there, but not a new value each
+  time (a counter, the time), nor change a field for the time of its check in every round (`status = 'checking'`): keep such a state out of the fields.
+- **The page must handle `outOfDate: true` in `finishFailed`.** It says that the form gave up, not that a rule refused the values. `errorFields` is `[]`, or has what rules
+  had refused by then. With `[]` the form shows no message, the error summary stays empty and the focus does not move, so without the page the person sees nothing. End the loading state and say, for example, "The form was changing while it was checked. Please save again."
+- When a value cannot be read or compared, because a getter or a `format()` in it throws, or a getter makes new objects without end, the submit ends in the same way, and the console names the error.
+- Keep the progress of an upload out of the fields too: a submit waits until the values of its fields rest. What is only in the model is not followed.
+
+What counts as a change:
+
+- Text, numbers, lists, plain objects, dates, a `Map`, a `Set` and objects without a prototype are compared by their content, to the full depth.
+- A value of a date library (an object with `isSame()` and with a time or a `format()`, as of `dayjs` and `moment`) is compared by its time and by what `format()` gives.
+  An object with an `isSame()` whose `format()` throws without an argument cannot be compared, so a form with one in a field cannot be submitted.
+- An instance of another class is compared by its class and its own fields, private `#fields` excepted, when the model is reactive. Two instances
+  without fields are different.
+- An instance that Vue does not make reactive (a `File`, one marked with `markRaw`, any instance in a model that is not reactive) is the same as long as
+  it is the same object. What is changed inside it is not seen, and it is handed over as it is.
+- A value that is changed and put back before other code can run is no change.
+- A part of a value that is another one at each read (a getter that gives `Math.random()`) is no change. The parts beside it are compared.
+
+What the form cannot see:
+
+- A value that a rule reads but that is no field of the form, such as `model.limit` without a form item. When it changes during a submit, the rule does
+  not run again. Give it a form item, with `noStyle` if it has no control, or validate again.
+- In a model that is not reactive, and for a date that is changed in place (`date.setTime()`), a value that is back when all rules have answered.
+- A value that one piece of code changes and another one puts back, when both, and a rule that reads it between them, wait for the same promise object (for
+  example one cached request): they go on directly after each other. For the form this is the same as a value that one piece of code changes and puts back at once.
+  Rules that each have their own `await` are told apart, up to ten in a row after the rule started.
+- Rules that change during a submit. Only a field that becomes required, or no longer is, or that gets its first rules or loses all, causes a new round. When
+  a `min` or a `validator` changes, the submit answers with what the rules said that ran.
+- What a getter gives when it is another value at each read, also when a rule reads it.
+
+A rule must always answer, and a page should not call `validate()` in a loop: the submit waits for both, without a time limit. A rule may
+validate another field, any number of fields may validate the same one, and one rule may validate a field for each row of a list. Only a validation that comes back to a field because of that field,
+again and again, has no end. All that one submit or one `validate()` causes until no check waits any more is one cycle, and the form stops a cycle:
+
+- after a field was validated 1000 times while no value changed, or 100 times when the calls follow from each other or name many fields (at least 20 times).
+  For each field that a call leaves out, up to ten more are allowed, because those fields can make it without coming back;
+- after 100 calls that rules make inside each other at once and that come back;
+- after 1000 calls of `validate()` in all, or more in the same way when they name few fields of a large form; fewer when a call names more than 50 fields
+  (100 calls from 500 fields on), which is also the limit for calls that bring a new value to a submit that waits; and after 1000 submits or resets while older checks wait.
+
+The submit then emits `finishFailed` with `outOfDate: true`, which a submit has only for a stopped cycle, for the limits of the rounds and for a value that cannot be read (see above); every `validate()` that waits rejects with
+`outOfDate: true`, and no field stays in the validating state. Until the checks of that cycle have answered, the form is submitted again or the fields that wait are reset, more calls are
+refused in the same way. So a check that never answers can, after about 1000 other calls (fewer when they name many fields), have the next ones refused. A development build names the fields in the console.
+
+### What the form does not do
+
+The form manages the validation and the submit until its answer. The request after `finish` belongs to the page: it sends it, shows that it
+is loading, blocks another submit until the result is known, and tries again. The form does not know of that request and accepts the next
+submit at any time. Whether a request that arrives twice is carried out once is for the server to ensure (idempotency).
 
 ## Error summary
 
@@ -119,6 +200,12 @@ on blur, and also on change once the item shows a message. `${label}` in a messa
 A `validator` answers in one of three ways: it calls the callback (with nothing, a string or an Error), it returns a promise (the
 reason of a rejection is the message), or it returns at once: `true` passes; `false`, an Error or a list of errors fails. `false`
 without a `message` says `ispa.form.invalid`. A validator that returns nothing must call the callback, or the validation never ends.
+
+In Vue a validator gets the value in the model. For a submit, and for a `validate()` while one waits, each validator, also one inside `fields` or `defaultField`, gets its own copy of a list, a plain object
+or a date. What it changes in the copy is lost: it reaches neither the model, nor the next rule, nor `finish`, which has the value of the model that all rules judged. To correct a
+value, write it to the model (`model.name = value.trim()`). A `transform` gets a copy too and changes only what its own rule judges; inside `fields` and `defaultField`
+also what the rules after it in the same list judge.
+A `Map`, a `Set` and an instance of a class are not copied: a validator that changes one changes the model, which causes a new round, so it runs again on its own change.
 
 The other built-in rules name the field by the label of its item too ("Phone must be at least 3 characters"), or by its `name`
 without a label. Their texts are the `ispa.form.*` strings above, one for each rule (`string-min`, `number-range`, `email`), so a

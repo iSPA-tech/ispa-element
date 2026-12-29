@@ -50,7 +50,15 @@ export const BUTTON_LOOK_OFF = {
   'tone-info': 'bg-info-soft text-info-ink inset-ring-transparent',
 }
 
-export const BUTTON_DISABLED = 'pointer-events-none select-none opacity-50 cursor-not-allowed!'
+// Forced colours removes the inset ring and replaces the fill, which leaves bare text: every button but a link gets a border, and a
+// link button the colour of a link. A dashed button has its outline already.
+export const BUTTON_FORCED = 'forced-colors:border forced-colors:border-[ButtonText]'
+export const BUTTON_FORCED_LINK = 'forced-colors:text-[LinkText]'
+
+// GrayText says disabled in forced colours, at full strength: faded grey is hard to read there.
+export const BUTTON_DISABLED =
+  'pointer-events-none select-none opacity-50 cursor-not-allowed! ' +
+  'forced-colors:opacity-100 forced-colors:border-[GrayText] forced-colors:outline-[GrayText] forced-colors:text-[GrayText]'
 // Without `pointer-events-none`, so a tooltip on it still opens.
 export const BUTTON_BUSY = 'select-none cursor-not-allowed!'
 /** A look without what answers the pointer, for a busy button: it keeps its colour, the spinner says it is busy. */
@@ -65,6 +73,7 @@ const EDGE = 'inset-ring shadow-none transition-all duration-150'
 const lively = (look: Look) => (look === 'link' || look === 'text' ? '' : BUTTON_PRESS)
 const filled = (look: Look) => (look === 'primary' ? BUTTON_DEPTH : '')
 const compose = (...classes: string[]) => classes.filter(Boolean).join(' ')
+const forced = (look: Look) => (look === 'link' ? BUTTON_FORCED_LINK : look === 'dashed' ? '' : BUTTON_FORCED)
 
 /** The name in the class, and the entry of the tables it draws. */
 const LOOKS: Record<string, Look> = {
@@ -75,8 +84,8 @@ const DANGERS: Record<string, keyof typeof BUTTON_LOOK_DANGER> = {
   'default-danger': 'neutral', 'primary-danger': 'primary', 'dashed-danger': 'dashed', 'ghost-danger': 'ghost', 'text-danger': 'text', 'link-danger': 'link',
 }
 const looks: Record<string, string> = {
-  ...Object.fromEntries(Object.entries(LOOKS).map(([name, look]) => [name, compose(EDGE, BUTTON_LOOK[look], lively(look), filled(look))])),
-  ...Object.fromEntries(Object.entries(DANGERS).map(([name, look]) => [name, compose(EDGE, BUTTON_LOOK_DANGER[look], lively(look), filled(look))])),
+  ...Object.fromEntries(Object.entries(LOOKS).map(([name, look]) => [name, compose(EDGE, BUTTON_LOOK[look], lively(look), filled(look), forced(look))])),
+  ...Object.fromEntries(Object.entries(DANGERS).map(([name, look]) => [name, compose(EDGE, BUTTON_LOOK_DANGER[look], lively(look), filled(look), forced(look))])),
 }
 const off = (state: (look: Look) => string) => Object.fromEntries(Object.entries({ ...LOOKS, ...DANGERS }).map(([name, look]) => [name, compose(EDGE, state(look))]))
 // The text colours of a look once more for a link: a host theme colours `a:hover`, which is stronger than one class.
@@ -90,7 +99,7 @@ export const buttonRecipe: Recipe = {
   parts: {
     icon: { base: 'size-4 shrink-0' },
     // motion-reduce: an endless spin never settles under the clamp of the tokens; the ring is static there.
-    spinner: { base: 'size-3 shrink-0 rounded-full border-2 border-current border-r-transparent animate-spin motion-reduce:animate-none' },
+    spinner: { base: 'size-3 shrink-0 rounded-full border-2 border-current border-r-transparent animate-spin motion-reduce:animate-none forced-colors:border-r-[ButtonFace]' },
   },
   variants: {
     look: looks,

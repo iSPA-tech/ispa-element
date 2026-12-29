@@ -37,7 +37,9 @@ export type ShellOptions = {
   /** One flag for each text input. A disabled input posts nothing and does not open the panel. */
   disabled: boolean[]
   /** The person leaves the field or the panel (Tab, a press outside), before the panel closes: read the text typed so far. */
-  onLeave: () => void
+  onLeave: (refocus: boolean) => void
+  /** Escape, before the panel closes. */
+  onEscape?: () => void
   /** After the panel opened or closed. */
   onToggle: (open: boolean) => void
   /** A press on the clear button. */
@@ -50,8 +52,8 @@ export type Shell = {
   isOpen: () => boolean
   open: (focusIndex?: number) => void
   close: (refocus?: boolean) => void
-  /** The posted values, one for each input. */
-  writeValues: (values: string[]) => void
+  /** The posted values, one for each input. `withheld` takes all of them out of the form. */
+  writeValues: (values: string[], withheld?: boolean) => void
   setClearable: (has: boolean) => void
   destroy: () => void
 }
@@ -111,7 +113,7 @@ export function createShell(root: HTMLElement, options: ShellOptions): Shell | n
     } else if (root.contains(document.activeElement)) leave(false)
   }
   function leave(refocus: boolean) {
-    options.onLeave()
+    options.onLeave(refocus)
     close(refocus)
   }
   // A press in the panel keeps the focus where it is, so the field does not blur and re-read its text.
@@ -125,7 +127,10 @@ export function createShell(root: HTMLElement, options: ShellOptions): Shell | n
     root.setAttribute('data-open', '')
     for (const input of inputs) input.setAttribute('aria-expanded', 'true')
     releaseLayer = openLayer(panel)
-    stopEscape = onEscape(panel, () => close(true))
+    stopEscape = onEscape(panel, () => {
+      options.onEscape?.()
+      close(true)
+    })
     document.addEventListener('pointerdown', onOutside, true)
     document.addEventListener('keydown', onTab, true)
     panel.addEventListener('mousedown', keepFocus)
@@ -164,8 +169,13 @@ export function createShell(root: HTMLElement, options: ShellOptions): Shell | n
     isOpen: () => isOpen,
     open,
     close,
-    writeValues(values) {
-      hiddens.forEach((hidden, i) => hidden && (hidden.value = values[i] ?? ''))
+    writeValues(values, withheld = false) {
+      hiddens.forEach((hidden, i) => {
+        if (!hidden) return
+        hidden.value = values[i] ?? ''
+        // A form does not send a disabled control.
+        hidden.disabled = withheld
+      })
     },
     setClearable(has) {
       if (clear) clear.hidden = !has

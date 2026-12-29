@@ -72,7 +72,9 @@ export function IRatingSummary({ average = 0, count = 0, distribution, max = 5, 
               </View>
             ))}
           </View>
-          <Text style={textStyle(theme, 15, { color: 'inkMuted' })}>{t('ispa.rating-summary.reviews', '{count} reviews', { count: write(total) })}</Text>
+          <Text style={textStyle(theme, 15, { color: 'inkMuted' })}>
+            {total === 1 ? t('ispa.rating-summary.review', '{count} review', { count: write(total) }) : t('ispa.rating-summary.reviews', '{count} reviews', { count: write(total) })}
+          </Text>
         </View>
       </View>
       <View style={{ gap: filterable ? 0 : 4 }}>
@@ -81,7 +83,7 @@ export function IRatingSummary({ average = 0, count = 0, distribution, max = 5, 
           const line = (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
               <Text style={[textStyle(theme, 14, { color: on ? 'ink' : 'inkMuted', tabular: true }), { minWidth: 58 * fontScale }]}>
-                {t('ispa.rating-summary.stars', '{n} stars', { n: write(star) })}
+                {star === 1 ? t('ispa.rating-summary.star', '{n} star', { n: write(star) }) : t('ispa.rating-summary.stars', '{n} stars', { n: write(star) })}
               </Text>
               {/* In the dark the sunken colour is that of the page, and the track would not show. */}
               <View style={{ flex: 1, height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: theme.dark ? (on ? colors.borderStrong : colors.border) : on ? colors.border : colors.surfaceSunken }}>

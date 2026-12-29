@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { floatTarget } from '../overlays-float'
-import { anchorTo, popconfirmRecipe, recipeClasses, type Placement } from '@ispa-tech/element-core'
+import { anchorTo, ownPanel, popconfirmRecipe, recipeClasses, type Placement } from '@ispa-tech/element-core'
 import { computed, getCurrentInstance, nextTick, onBeforeUnmount, ref, useId, useSlots, watch, type PropType } from 'vue'
 import { useTriggerElement } from '../composables/trigger'
 import { useIspaConfig } from '../config'
@@ -95,7 +95,10 @@ watch(
     if (now) {
       document.addEventListener('pointerdown', onOutside, true)
       await nextTick()
-      if (el && panel) stopAnchor = anchorTo(el, panel, { placement: props.placement, offset: 8 })
+      if (el && panel) {
+        stopAnchor = anchorTo(el, panel, { placement: props.placement, offset: 8 })
+        ownPanel(panel, el)
+      }
       focusAnswer()
       // The button is disabled: the panel takes the focus, so Escape and Tab still reach it.
       if (panel && !panel.contains(document.activeElement)) panel.focus()
@@ -109,6 +112,10 @@ watch(
   },
   { flush: 'post' },
 )
+
+// How often the panel has closed: an answer that comes late is not for a panel that was opened again. Counted at once, not after the render.
+let closes = 0
+watch(shown, (now) => void (now || closes++), { flush: 'sync' })
 
 onBeforeUnmount(() => {
   stopAnchor?.()
@@ -146,6 +153,7 @@ async function ok(event: MouseEvent) {
   if (loading.value) return
   // The listener is called directly, not through emit, because its return value matters: a promise keeps OK
   // busy until it settles.
+  const before = closes
   const listener = instance?.vnode.props?.onConfirm as ((e: MouseEvent) => unknown) | Array<(e: MouseEvent) => unknown> | undefined
   try {
     const results = (Array.isArray(listener) ? listener : listener ? [listener] : []).map((fn) => fn(event))
@@ -155,6 +163,8 @@ async function ok(event: MouseEvent) {
       await Promise.all(pending)
     }
   } catch {
+    // Closed while it waited: the answer is not for the panel that may be open now.
+    if (closes !== before) return
     // The page reports its own error. The panel stays open, as a confirm dialog does, so a failure does not look like success.
     loading.value = false
     await nextTick()
@@ -162,7 +172,7 @@ async function ok(event: MouseEvent) {
     return
   }
   // Closed while it waited: the person has moved on, and so has the focus.
-  if (!shown.value) return
+  if (closes !== before || !shown.value) return
   set(false)
   trigger()?.focus()
 }

@@ -211,6 +211,7 @@ defineExpose({
         :readonly="readonly"
         :maxlength="maxlength ?? undefined"
         :aria-invalid="state === 'error' ? 'true' : undefined"
+        :aria-required="($attrs['aria-required'] as 'true' | 'false' | undefined) ?? field.required()"
         :aria-describedby="field.describedBy(attrs['aria-describedby'])"
         @input="onInput"
         @compositionstart="composing = true"

@@ -1,0 +1,270 @@
+{
+  "schema": 1,
+  "name": "button",
+  "adapter": "blade",
+  "status": "available",
+  "package": "ispa-tech/element-blade",
+  "import": null,
+  "use": "<x-ispa::button>",
+  "source": {
+    "tag": "x-ispa::button",
+    "file": "packages/blade/resources/views/components/button.blade.php"
+  },
+  "api": {
+    "available": true,
+    "sources": [
+      "packages/blade/resources/views/components/button.blade.php",
+      "packages/alpine/src/button-done.ts"
+    ],
+    "event_model": "dom",
+    "props": [
+      "ariaLabel",
+      "as",
+      "block",
+      "danger",
+      "disabled",
+      "done",
+      "doneFor",
+      "ghost",
+      "glow",
+      "href",
+      "icon",
+      "loading",
+      "nativeType",
+      "shape",
+      "size",
+      "title",
+      "to",
+      "variant"
+    ],
+    "events": [
+      "ispa-button-done"
+    ],
+    "slots": [
+      "default",
+      "icon",
+      "left",
+      "right"
+    ],
+    "inherited": [],
+    "bindable": [],
+    "missing": {
+      "props": [],
+      "events": [],
+      "slots": []
+    },
+    "unverified": false,
+    "notes": []
+  },
+  "aliases": [
+    {
+      "prop": "variant",
+      "value": "default",
+      "same_as": "neutral"
+    },
+    {
+      "prop": "variant",
+      "value": "muted",
+      "same_as": "ghost"
+    },
+    {
+      "prop": "variant",
+      "value": "secondary",
+      "same_as": "ghost"
+    },
+    {
+      "prop": "variant",
+      "value": "success",
+      "same_as": "tone-success"
+    },
+    {
+      "prop": "variant",
+      "value": "warning",
+      "same_as": "tone-warning"
+    },
+    {
+      "prop": "variant",
+      "value": "danger",
+      "same_as": "tone-danger"
+    },
+    {
+      "prop": "variant",
+      "value": "info",
+      "same_as": "tone-info"
+    }
+  ],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/blade/tests/examples/button.blade.php",
+    "code": "<x-ispa::button variant=\"primary\">Save</x-ispa::button>\n"
+  },
+  "contract": {
+    "file": "packages/contracts/components/button.md",
+    "summary": "Action button that also renders as a link, with colour variants, five sizes and a loading state.",
+    "props": {
+      "variant": {
+        "type": "string",
+        "default": "default",
+        "values": [
+          "default",
+          "neutral",
+          "primary",
+          "ghost",
+          "muted",
+          "secondary",
+          "link",
+          "text",
+          "dashed",
+          "success",
+          "warning",
+          "danger",
+          "info",
+          "tone-success",
+          "tone-warning",
+          "tone-danger",
+          "tone-info",
+          "gray",
+          "red",
+          "yellow",
+          "green",
+          "blue",
+          "indigo",
+          "purple",
+          "pink",
+          "solid-green",
+          "solid-cyan",
+          "solid-yellow",
+          "solid-indigo",
+          "outline-green",
+          "outline-cyan"
+        ]
+      },
+      "shape": {
+        "type": "string",
+        "default": "default",
+        "values": [
+          "default",
+          "flat",
+          "circle"
+        ]
+      },
+      "size": {
+        "type": "string",
+        "default": "base",
+        "values": [
+          "xs",
+          "sm",
+          "base",
+          "md",
+          "lg"
+        ]
+      },
+      "loading": {
+        "type": "boolean",
+        "default": false
+      },
+      "disabled": {
+        "type": "boolean",
+        "default": false
+      },
+      "block": {
+        "type": "boolean",
+        "default": false
+      },
+      "as": {
+        "type": "string",
+        "default": "button",
+        "values": [
+          "button",
+          "a",
+          "router-link"
+        ]
+      },
+      "to": {
+        "type": "string | object | array",
+        "default": null
+      },
+      "href": {
+        "type": "string",
+        "default": ""
+      },
+      "nativeType": {
+        "type": "string",
+        "default": "button",
+        "values": [
+          "button",
+          "submit",
+          "reset"
+        ]
+      },
+      "ariaLabel": {
+        "type": "string",
+        "default": ""
+      },
+      "title": {
+        "type": "string",
+        "default": ""
+      },
+      "danger": {
+        "type": "boolean",
+        "default": false
+      },
+      "ghost": {
+        "type": "boolean",
+        "default": false
+      },
+      "icon": {
+        "type": "object | function",
+        "default": null
+      },
+      "glow": {
+        "type": "boolean",
+        "default": false
+      },
+      "done": {
+        "type": "boolean"
+      },
+      "doneFor": {
+        "type": "number",
+        "default": 0
+      }
+    },
+    "events": [
+      "click",
+      "update:done"
+    ],
+    "slots": [
+      "icon",
+      "left",
+      "default",
+      "right"
+    ],
+    "keyboard": [
+      {
+        "keys": [
+          "Enter",
+          "Space"
+        ],
+        "action": "activate the button; nothing while loading"
+      },
+      {
+        "keys": [
+          "Enter"
+        ],
+        "action": "follow the link when rendered as a link"
+      }
+    ],
+    "adapter_notes": [
+      "With both, `disabled` decides the focus. An adapter has to stop the click itself, before any other listener on the button. In Blade the Alpine plugin does that for the whole page."
+    ]
+  },
+  "deprecated": [
+    {
+      "prop": "variant",
+      "value": "danger",
+      "replacement": "danger",
+      "since": "2026.12.17"
+    }
+  ],
+  "dependencies": []
+}

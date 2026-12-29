@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch, type FunctionalComponent, type VNode } from 'vue'
-import { lockBodyScroll, onDialogEscape } from '../composables/modal-dialog'
+import { keepFocus, lockBodyScroll, onDialogEscape } from '../composables/modal-dialog'
 import { useIspaConfig } from '../config'
 import { CONFIRM_POP, GLASS } from '../expressive-classes'
 import { confirmStore, type ConfirmEntry } from '../confirm'
@@ -45,7 +45,7 @@ let dialog: HTMLDialogElement | null = null
 const setDialog = (el: unknown) => {
   dialog = el as HTMLDialogElement | null
 }
-let returnTo: HTMLElement | null = null
+let giveBack: ReturnType<typeof keepFocus> | null = null
 let unsubscribe: (() => void) | null = null
 let stopEscape: (() => void) | null = null
 let unlock: (() => void) | null = null
@@ -77,7 +77,7 @@ watch(
     if (!dialog) return
     if (now !== null) {
       if (!dialog.open) {
-        returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null
+        giveBack = keepFocus(dialog)
         dialog.showModal()
         unlock = lockBodyScroll()
         stopEscape = onDialogEscape(dialog, cancel)
@@ -92,9 +92,8 @@ watch(
       unlock?.()
       unlock = null
       if (dialog.open) dialog.close()
-      const back = returnTo
-      returnTo = null
-      if (back?.isConnected) back.focus()
+      giveBack?.()
+      giveBack = null
     }
   },
   { flush: 'post' },
@@ -114,7 +113,8 @@ onBeforeUnmount(() => {
   unlock = null
   if (dialog?.open) dialog.close()
   dialog = null
-  returnTo = null
+  giveBack?.(true)
+  giveBack = null
 })
 
 // The browser can close the dialog in spite of `cancel.prevent` (a second back gesture). An entry that is still there,

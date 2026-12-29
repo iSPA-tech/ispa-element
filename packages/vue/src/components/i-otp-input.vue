@@ -128,6 +128,7 @@ watch(value, (next) => {
       :name="props.name || undefined"
       :aria-label="name"
       :aria-invalid="bad ? 'true' : undefined"
+      :aria-required="($attrs['aria-required'] as 'true' | 'false' | undefined) ?? field.required()"
       :aria-describedby="field.describedBy($attrs['aria-describedby'])"
       :disabled="off"
       @input="onInput"

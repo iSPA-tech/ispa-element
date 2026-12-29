@@ -1,13 +1,23 @@
 name: CI
 
+# The job name `verify` is the required check of the branch protection on `v2`; do not rename it.
+# For a push to `v2`, integrate.yml calls this file, so that push is not listed here: it would run the same checks twice.
 on:
   pull_request:
   push:
-    branches: [v2, main]
+    branches: [main]
+  workflow_call:
+
+# The checks run the code of every dependency. Without this key they would get the default of the repository, and a token that may write
+# may also start release.yml.
+permissions:
+  contents: read
 
 jobs:
   verify:
     runs-on: ubuntu-latest
+    # A hung browser or server ends here and not after the six hours a job may run.
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -19,6 +29,13 @@ jobs:
       - run: pnpm lint
       # The tokens and texts of the Flutter and the React Native package come from this repository.
       - run: node scripts/native.mjs --check
+      # The stored registry of packages/contracts follows the contracts and the adapters.
+      - run: pnpm registry:check
+      # The browsers of Playwright, by the version in the lockfile. The install below still runs: it adds the system packages.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
       # Chromium before the unit tests: apps/docs/test/ticker-pause-cascade.test.ts checks the cascade in a real browser.
       - run: pnpm --filter @ispa-tech/element-gate exec playwright install --with-deps chromium
       # Before the unit tests: the Svelte and the Shopify tests use the compiled styles of packages/css.
@@ -36,3 +53,43 @@ jobs:
       - run: composer test
         working-directory: packages/blade
       - run: pnpm gate:blade
+      # What only a real browser shows. No retries: a case that fails once fails the job. After a failure the failed cases run
+      # once more so that the log says whether they fail again; the job stays red either way.
+      - run: pnpm gate:behaviour
+        id: behaviour
+      - name: Run the failed behaviour cases again (report only)
+        if: failure() && steps.behaviour.outcome == 'failure'
+        continue-on-error: true
+        env:
+          GATE_ADAPTER: behaviour
+        run: |
+          cp -R packages/gate/output/results packages/gate/output/first-failure
+          pnpm --filter @ispa-tech/element-gate gate --last-failed
+      - run: pnpm gate:forced-colors
+        id: forced-colors
+      - name: Run the failed forced-colours cases again (report only)
+        if: failure() && steps.forced-colors.outcome == 'failure'
+        continue-on-error: true
+        env:
+          GATE_ADAPTER: forced-colors
+        run: |
+          cp -R packages/gate/output/results packages/gate/output/first-failure
+          pnpm --filter @ispa-tech/element-gate gate --last-failed
+      - run: pnpm gate:stacked-modal
+        id: stacked-modal
+      - name: Run the failed stacked-modal cases again (report only)
+        if: failure() && steps.stacked-modal.outcome == 'failure'
+        continue-on-error: true
+        env:
+          GATE_ADAPTER: stacked-modal
+        run: |
+          cp -R packages/gate/output/results packages/gate/output/first-failure
+          pnpm --filter @ispa-tech/element-gate gate --last-failed
+      # Traces and screenshots of failed cases, of whichever gate stopped the job.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: gate-failures-${{ github.run_attempt }}
+          path: packages/gate/output/
+          if-no-files-found: ignore
+          retention-days: 7

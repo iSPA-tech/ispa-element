@@ -1,4 +1,4 @@
-import { formatDate } from '@ispa-tech/element-core'
+import { awaitsOtherEnd, formatDate, secondOfDay as seconds } from '@ispa-tech/element-core'
 import { createShell, pageLocale, readFormatted, timeColumns, type Shell, type TimeColumns } from './picker-shell.ts'
 import type { Magics } from './types.ts'
 
@@ -16,12 +16,14 @@ export type TimePickerOptions = {
   hourStep?: number
   minuteStep?: number
   secondStep?: number
+  /** Of a range: keep an end before the start as entered and say "Next day". Wins over `autoSwap`. */
+  allowOvernight?: boolean
+  /** An end before the start: `true` swaps the two and says so; `false` keeps them in the fields, marked, gives no value and takes both out of the form. Left out, the two swap without a word. */
+  autoSwap?: boolean
 }
 
 type Pair = [Date | null, Date | null]
 type Self = Magics & { model: string | null | Array<string | null> }
-
-const seconds = (d: Date) => d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()
 
 /**
  * `x-data="ispaTimePicker({ range, format, valueFormat, value, ... })"` on the root of the time picker and the time range
@@ -31,7 +33,8 @@ const seconds = (d: Date) => d.getHours() * 3600 + d.getMinutes() * 60 + d.getSe
  * field and builds the hour, minute and second columns in it.
  *
  * Parts, by `data-part`: `input` (or `start` and `end`), `clear`, `icon`, `panel` (with `data-label-hour|minute|second|period`
- * and the `data-cls-*` classes), `time` (the columns go here), `now`, `ok`. A `change` event carries the value (a string, or
+ * and the `data-cls-*` classes), `time` (the columns go here), `now`, `ok`; of a range also `hint` (`data-label-next-day`, `data-label-swapped`) and
+ * `error` (`data-label-order`), each with its classes in `data-cls-on` and `data-cls-off`. A `change` event carries the value (a string, or
  * the pair); bind it with `x-modelable="model"`. Typing: Enter and leaving the field read the text, and text that does not
  * fit goes back.
  */
@@ -55,6 +58,12 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
   let typed: Pair | null = null
   let active = 0
   let stopListening: Array<() => void> = []
+  let swapped = false
+  const reversed = ([from, to]: Pair) => range && !!from && !!to && seconds(from) > seconds(to)
+  /** An end before the start that the page does not want: it stays as entered and is not a value. */
+  const refused = (pair: Pair) => options.allowOvernight !== true && options.autoSwap === false && reversed(pair)
+  // What the server said about the end, before the script.
+  let ownInvalid: string | null = null
 
   const show = (d: Date | null) => (d ? formatDate(d, format, locale) : '')
   const readValue = (v: unknown): Date | null => readFormatted(v, valueFormat) ?? readFormatted(v, format)
@@ -76,12 +85,14 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
     shell.inputs.forEach((input, i) => {
       input.value = show(pair[i] ?? null)
     })
-    shell.writeValues(written(committed))
+    // While the fields show a refused pair, the form must not send the earlier one in its place.
+    shell.writeValues(written(committed), refused(pair))
+    paintOrder(pair)
     shell.setClearable(allowClear && committed.slice(0, count).some(Boolean))
     if (isOpen()) {
       // OK confirms the field being chosen: with no time in it (or, for an end, no start before it) there is nothing to confirm.
       const ok = shell.panel.querySelector<HTMLButtonElement>('[data-part="ok"]')
-      if (ok) ok.disabled = !pending[active] || (range && active === 1 && !pending[0])
+      if (ok) ok.disabled = !pending[active] || (range && active === 1 && (!pending[0] || refused(pending)))
       columns?.update(pending[active] ?? null)
       shell.inputs.forEach((input, i) => {
         for (const c of (shell.panel.dataset.clsActiveInput ?? '').split(/\s+/).filter(Boolean)) input.classList.toggle(c, range && i === active)
@@ -89,9 +100,35 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
     }
   }
 
+  /** The line after the end (`hint`), and the reason under the field when the end is before the start (`error`). */
+  function paintOrder(pair: Pair) {
+    if (!range) return
+    const line = (name: string, text: string) => {
+      const el = root.querySelector<HTMLElement>(`[data-part="${name}"]`)
+      if (!el) return
+      if (el.textContent !== text) el.textContent = text
+      el.className = (text ? el.dataset.clsOn : el.dataset.clsOff) ?? ''
+    }
+    const label = (part: string, name: string) => root.querySelector<HTMLElement>(`[data-part="${part}"]`)?.dataset[name] ?? ''
+    line('hint', options.allowOvernight === true ? (reversed(pair) ? label('hint', 'labelNextDay') : '') : options.autoSwap === true && swapped ? label('hint', 'labelSwapped') : '')
+    const wrong = refused(pair)
+    line('error', wrong ? label('error', 'labelOrder') : '')
+    root.toggleAttribute('data-reversed', wrong)
+    const end = shell.inputs[1]
+    if (wrong) end?.setAttribute('aria-invalid', 'true')
+    else if (ownInvalid === null) end?.removeAttribute('aria-invalid')
+    else end?.setAttribute('aria-invalid', ownInvalid)
+  }
+
   function commit(pair: Pair | null) {
+    if (pair && refused(pair)) {
+      typed = pending = pair
+      paint()
+      return
+    }
+    swapped = !!pair && options.allowOvernight !== true && reversed(pair)
     if (!pair) committed = [null, null]
-    else committed = range && pair[0] && pair[1] && seconds(pair[0]) > seconds(pair[1]) ? [pair[1], pair[0]] : pair
+    else committed = swapped ? [pair[1], pair[0]] : pair
     pending = [...committed]
     typed = null
     const model = modelOf(committed)
@@ -114,15 +151,23 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
       if (date) {
         const next: Pair = [...shown()]
         next[i] = date
-        if (count === 1 || (next[0] && next[1])) {
+        if (count === 1 || (next[0] && next[1] && (options.allowOvernight === true || !awaitsOtherEnd(next, committed, i === 0 ? 0 : 1, seconds)))) {
           commit(next)
-        } else typed = pending = next
+        } else {
+          swapped = false
+          typed = pending = next
+        }
       }
     }
     paint()
   }
   const changedText = (i: number) => shell.inputs[i]!.value.trim() !== show(shown()[i] ?? null)
   const readChanged = () => shell.inputs.forEach((_, i) => changedText(i) && readText(i))
+  /** The focus leaves the control: a pair that waited for its other end is the value now. */
+  const commitTyped = () => {
+    if (typed?.[0] && typed[1]) commit(typed)
+  }
+  const isField = (target: EventTarget | null) => shell.inputs.includes(target as HTMLInputElement)
 
   function confirm() {
     if (!pending[active]) return
@@ -134,7 +179,7 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
       if (focused) columns?.focus()
       return
     }
-    if (range && !pending[0]) return
+    if (range && (!pending[0] || refused(pending))) return
     commit(pending)
     root.dispatchEvent(new CustomEvent('ok', { bubbles: true, detail: modelOf(committed) }))
     shell.close(true)
@@ -154,9 +199,15 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
       committed = toPair(this.model)
       const created = createShell(root, {
         disabled,
-        onLeave: readChanged,
+        onLeave(refocus) {
+          readChanged()
+          // A press outside while the focus is in the panel: no field will blur.
+          if (!refocus && !isField(document.activeElement)) commitTyped()
+        },
+        onEscape: () => (typed = null),
         onToggle(open) {
           if (open) {
+            swapped = false
             pending = [...(typed ?? committed)]
             columns?.update(pending[active] ?? null)
           }
@@ -170,6 +221,7 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
       })
       if (!created) return
       shell = created
+      ownInvalid = refused(committed) ? null : (shell.inputs[1]?.getAttribute('aria-invalid') ?? null)
       const host = shell.panel.querySelector<HTMLElement>('[data-part="time"]')
       if (host) columns = timeColumns(host, shell.panel, { format, use12Hours: options.use12Hours === true, ...steps }, (date) => {
         pending = pending.slice() as Pair
@@ -206,6 +258,7 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
         listen(input, 'blur', (event: FocusEvent) => {
           if (shell.panel.contains(event.relatedTarget as Node | null)) return
           if (changedText(i)) readText(i)
+          if (!isField(event.relatedTarget)) commitTyped()
         })
       })
       const now = shell.panel.querySelector<HTMLElement>('[data-part="now"]')

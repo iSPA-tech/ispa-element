@@ -1,3 +1,4 @@
+import { FIELD_DISABLED, selectRecipe } from '@ispa-tech/element-core'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { createRef, StrictMode, useState } from 'react'
 import { renderToString } from 'react-dom/server'
@@ -104,6 +105,21 @@ describe('the native controls', () => {
 })
 
 describe('ISelect', () => {
+  // The look comes from the style sheet: each rule of the recipe for a disabled field is asked whether it reaches this field.
+  it.each([{}, { multiple: true as const, defaultValue: ['apple'] }, { showSearch: true }])('looks disabled as the Vue select does (%o)', (props) => {
+    const look = (disabled: boolean) => {
+      cleanup()
+      const { container } = render(<ISelect {...(props as object)} aria-label="Fruit" options={FRUIT} disabled={disabled} />)
+      expect((screen.getByRole('combobox') as HTMLInputElement).disabled).toBe(disabled)
+      const field = container.querySelector('[data-part="field"]')!
+      // The faint text is not the input itself, so the box says that it is off.
+      expect(field.getAttribute('aria-disabled')).toBe(disabled ? 'true' : null)
+      return selectRecipe.states!.filter((state) => state.part === 'field' && field.matches(state.selector)).flatMap((state) => state.styles['']!.split(' '))
+    }
+    expect(look(true)).toEqual(expect.arrayContaining(FIELD_DISABLED.split(' ').filter((name) => !name.startsWith('hover:'))))
+    expect(look(false)).toEqual([])
+  })
+
   it('chooses with the keys and keeps Escape to itself while open', () => {
     const onChange = vi.fn()
     const outside = vi.fn()
@@ -157,6 +173,20 @@ describe('IFormItem', () => {
     expect(screen.getByRole('group', { name: 'Fruit' })).toBeTruthy()
     expect(screen.getByRole('checkbox', { name: 'Apple' }).getAttribute('aria-describedby')).toBeNull()
     expect(document.querySelector('label[for]:not(:has(input))')).toBeNull()
+  })
+
+  // Contract form-item.md: ARIA allows `aria-required` on `radiogroup`, not on `group`.
+  it('marks a required radio group, and neither a checkbox group, a chip group nor their boxes', () => {
+    render(
+      <>
+        <IFormItem label="One" required><IRadioGroup options={FRUIT} /></IFormItem>
+        <IFormItem label="Many" required><ICheckboxGroup options={FRUIT} /></IFormItem>
+        <IFormItem label="Chip" required><IChipGroup label="Chip" options={FRUIT} /></IFormItem>
+        <IFormItem label="Chips" required><IChipGroup label="Chips" multiple options={FRUIT} /></IFormItem>
+      </>,
+    )
+    expect([...document.querySelectorAll('[aria-required]')].map((el) => el.getAttribute('role'))).toEqual(['radiogroup'])
+    expect(document.querySelectorAll('[data-part="required"]')).toHaveLength(4)
   })
 
   const text = (ids: string | null) => (ids ?? '').split(' ').map((id) => document.getElementById(id)?.textContent).join(' ')

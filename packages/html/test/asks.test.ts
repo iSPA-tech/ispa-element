@@ -24,6 +24,14 @@ describe('ispa-popconfirm', () => {
   }
   const panel = () => document.querySelector<HTMLElement>('[role="dialog"]')
 
+  it('draws the markup of `<template data-part>` for the question and the line under it, and names the panel by them', () => {
+    const tag = make('description="Unused"')
+    tag.insertAdjacentHTML('afterbegin', '<template data-part="title">Delete <b>3</b> posts?</template><template data-part="description"><em>For good.</em></template>')
+    button('Remove').click()
+    expect(document.getElementById(panel()!.getAttribute('aria-labelledby')!)!.innerHTML).toBe('Delete <b>3</b> posts?')
+    expect(document.getElementById(panel()!.getAttribute('aria-describedby')!)!.innerHTML).toBe('<em>For good.</em>')
+  })
+
   it('asks first, and OK lets the press of the button through', async () => {
     make('description="For good."')
     button('Remove').click()
@@ -61,16 +69,42 @@ describe('ispa-popconfirm', () => {
     let settle!: { resolve: () => void; reject: () => void }
     el.addEventListener('ispa:confirm', (event) => (event as CustomEvent).detail.wait(new Promise<void>((resolve, reject) => (settle = { resolve, reject }))))
     button('Remove').click()
+    // A destructive question starts on Cancel, so a second Enter does not delete.
+    expect(document.activeElement).toBe(button('Cancel'))
     button('Delete').click()
     expect(button('Delete').getAttribute('aria-busy')).toBe('true')
     expect(button('Cancel').disabled).toBe(true)
+    panel()!.focus()
     settle.reject()
-    await vi.waitFor(() => expect(panel()).toBeNull())
-    expect(done).not.toHaveBeenCalled()
-    button('Remove').click()
+    // A rejection is not an answer: the panel stays, OK is ready again and has the focus, and the press went nowhere.
+    await vi.waitFor(() => expect(button('Delete').getAttribute('aria-busy')).toBeNull())
+    expect(panel()).not.toBeNull()
+    expect([button('Delete').getAttribute('aria-disabled'), button('Delete').querySelector('span'), button('Cancel').disabled]).toEqual([null, null, false])
+    expect(document.activeElement).toBe(button('Cancel'))
+    expect([sent, done].map((fn) => fn.mock.calls.length)).toEqual([0, 0])
     button('Delete').click()
+    expect(button('Delete').getAttribute('aria-busy')).toBe('true')
     settle.resolve()
     await vi.waitFor(() => expect(done).toHaveBeenCalledTimes(1))
+    expect(panel()).toBeNull()
+
+    // An answer that comes after the panel was closed and opened again is not for the new panel.
+    for (const how of ['resolve', 'reject'] as const) {
+      done.mockClear()
+      button('Remove').click()
+      button('Delete').click()
+      const late = settle
+      press('Escape')
+      button('Remove').click()
+      const second = panel()!
+      second.focus()
+      late[how]()
+      await new Promise((resolve) => setTimeout(resolve))
+      expect([panel(), document.activeElement]).toEqual([second, second])
+      expect(button('Delete').getAttribute('aria-busy')).toBeNull()
+      expect(done).not.toHaveBeenCalled()
+      press('Escape')
+    }
 
     const other = make()
     other.addEventListener('ispa:confirm', (event) => event.preventDefault())
@@ -123,6 +157,21 @@ describe('ispa-lightbox', () => {
     links()[0]!.dispatchEvent(event)
     expect(prevented).toBe(false)
     expect(document.querySelector('dialog')).toBeNull()
+  })
+
+  it('over a modal, makes that one inert until it closes', async () => {
+    const modal = Object.assign(document.createElement('ispa-dialog'), { innerHTML: '<dialog id="modal"></dialog>' })
+    document.body.append(modal)
+    const under = document.querySelector<HTMLDialogElement>('#modal')!
+    under.append(el())
+    under.showModal()
+    await new Promise((resolve) => setTimeout(resolve))
+    links()[0]!.click()
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(under.hasAttribute('inert')).toBe(true)
+    button('Close').click()
+    expect(under.hasAttribute('inert')).toBe(false)
+    expect(document.activeElement).toBe(links()[0])
   })
 
   it('takes its dialog along when it goes', () => {

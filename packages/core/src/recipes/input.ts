@@ -34,7 +34,8 @@ export const inputRecipe: Recipe = {
     search: {
       base:
         '-ml-px flex aspect-square h-full shrink-0 cursor-pointer items-center justify-center rounded-r-md bg-surface text-ink-muted inset-ring inset-ring-border-strong ' +
-        'hover:text-primary-ink hover:inset-ring-ink-faint/60 disabled:cursor-not-allowed disabled:bg-surface-sunken disabled:text-ink-faint',
+        'hover:text-primary-ink hover:inset-ring-ink-faint/60 disabled:cursor-not-allowed disabled:bg-surface-sunken disabled:text-ink-faint ' +
+        'forced-colors:border forced-colors:border-[CanvasText] forced-colors:disabled:border-[GrayText] forced-colors:disabled:text-[GrayText]',
       reset: 'button',
     },
     'search-icon': { base: 'size-4' },
@@ -48,7 +49,7 @@ export const inputRecipe: Recipe = {
   flags: { full: 'w-full', 'joined-start': { parts: { field: 'rounded-l-none' } }, 'joined-end': { parts: { field: 'rounded-r-none' } } },
   states: [
     { part: 'field', selector: ':has(> input[readonly])', styles: { '': 'bg-surface-sunken' } },
-    { part: 'field', selector: ':has(> [aria-invalid="true"])', styles: { '': 'inset-ring inset-ring-danger' } },
-    { part: 'field', selector: ':has(> :disabled)', styles: { '': 'bg-surface-sunken text-ink-faint cursor-not-allowed inset-ring inset-ring-border-strong' } },
+    { part: 'field', selector: ':has(> [aria-invalid="true"])', styles: { '': 'inset-ring inset-ring-danger forced-colors:border-2' } },
+    { part: 'field', selector: ':has(> :disabled)', styles: { '': 'bg-surface-sunken text-ink-faint cursor-not-allowed inset-ring inset-ring-border-strong forced-colors:border-[GrayText] forced-colors:text-[GrayText]' } },
   ],
 }

@@ -218,7 +218,7 @@ function Select<V extends ISelectValue>(props: ISelectProps<V>, ref: Ref<HTMLInp
       data-clearable={allowClear && chosen.length && !disabled ? '' : undefined}
       data-size={size ?? 'base'}
     >
-      <span ref={box} className={parts.field} data-part="field" onMouseDown={fieldDown}>
+      <span ref={box} className={parts.field} aria-disabled={disabled || undefined} data-part="field" onMouseDown={fieldDown}>
         {multiple &&
           selected.map((option) => (
             <span key={option.value} className={parts.tag} data-part="tag">

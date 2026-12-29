@@ -13,6 +13,9 @@ export const timeRangePickerRecipe: Recipe = {
     body: datePickerRecipe.parts.main!,
     footer: rangePickerRecipe.parts.footer!,
     ok: datePickerRecipe.parts.ok!,
+    // The line after the end ("Next day", "Swapped"), and the reason under the field when the end is before the start.
+    hint: { base: 'shrink-0 text-xs whitespace-nowrap text-ink-muted' },
+    error: { base: 'basis-full pt-1 text-xs text-danger-ink' },
   },
   variants: {},
   defaults: {},

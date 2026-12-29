@@ -48,7 +48,7 @@ class IDescriptions extends StatelessWidget {
         final columns = column != null && column! > 0 ? column! : (width >= 768 ? 3 : (width >= 576 ? 2 : 1));
         final rows = descriptionRows(items, columns, (item) => item.span);
         // Where a pair gets too narrow for the text size, the label goes above its value.
-        final least = MediaQuery.textScalerOf(context).scale(240);
+        final least = IspaTheme.textScalerOf(context).scale(240);
 
         Widget line(List<({IDescriptionsItem item, int span})> row) {
           final stacked = row.any((cell) => width * cell.span / columns < least);

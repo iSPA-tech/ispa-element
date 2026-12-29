@@ -90,13 +90,13 @@ DateTime openingDate(DateTime? min, DateTime? max) {
 }
 
 /// Opens the sheet of a picker and completes when it is closed.
-Future<void> showPickerSheet(
+Future<T?> showPickerSheet<T>(
   BuildContext context, {
   required String? title,
   required Widget Function(BuildContext context) body,
   required Widget? Function(BuildContext context) footer,
   required Listenable changes,
-}) => showIspaPanel<void>(
+}) => showIspaPanel<T>(
   context,
   label: title,
   builder: (context) => ListenableBuilder(
@@ -218,7 +218,7 @@ class RangeTabs extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: LayoutBuilder(
-        builder: (context, constraints) => constraints.maxWidth < MediaQuery.textScalerOf(context).scale(280)
+        builder: (context, constraints) => constraints.maxWidth < IspaTheme.textScalerOf(context).scale(280)
             ? Column(spacing: 8, children: [tab(0), tab(1)])
             : Row(
                 spacing: 8,
@@ -346,7 +346,7 @@ class _CalendarPanelState extends State<CalendarPanel> {
     return LayoutBuilder(
       builder: (context, constraints) {
         // A narrow sheet or large text leaves no room for the year arrows beside the month arrows; the year button reaches any year.
-        final jumps = _mode != _Mode.days || constraints.maxWidth >= MediaQuery.textScalerOf(context).scale(330);
+        final jumps = _mode != _Mode.days || constraints.maxWidth >= IspaTheme.textScalerOf(context).scale(330);
         return Row(
           children: [
             if (jumps) arrow(back2, yearBack, () => _step(_mode == _Mode.days ? -12 : -1)),
@@ -386,7 +386,7 @@ class _CalendarPanelState extends State<CalendarPanel> {
     final to = widget.rangeEnd;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final narrow = constraints.maxWidth / 7 < MediaQuery.textScalerOf(context).scale(36);
+        final narrow = constraints.maxWidth / 7 < IspaTheme.textScalerOf(context).scale(36);
         final names = weekdayNames(locale, weekStart, narrow: narrow);
         return Column(
           children: [
@@ -448,7 +448,7 @@ class _CalendarPanelState extends State<CalendarPanel> {
         onPressed: () => widget.onPick(_pickedOf(day)),
         builder: (context, state) => ExcludeSemantics(
           child: SizedBox(
-            height: math.max(48, MediaQuery.textScalerOf(context).scale(24)),
+            height: math.max(48, IspaTheme.textScalerOf(context).scale(24)),
             child: Stack(
               alignment: Alignment.center,
               children: [
@@ -662,7 +662,7 @@ class TimeSpec {
 }
 
 /// Wheels for the hour, the minute, the second and AM or PM, with a band over the chosen row.
-class TimeWheels extends StatelessWidget {
+class TimeWheels extends StatefulWidget {
   const TimeWheels({super.key, required this.spec, required this.value, required this.onChanged, this.rows = 5});
 
   final TimeSpec spec;
@@ -673,12 +673,31 @@ class TimeWheels extends StatelessWidget {
   final int rows;
 
   @override
+  State<TimeWheels> createState() => _TimeWheelsState();
+}
+
+class _TimeWheelsState extends State<TimeWheels> {
+  // Two wheels can turn before the next build. Each changes its own part of this and leaves the part of the other.
+  late ITime _latest = widget.value;
+
+  @override
+  void didUpdateWidget(TimeWheels old) {
+    super.didUpdateWidget(old);
+    _latest = widget.value;
+  }
+
+  void _turned(String name, int i) {
+    _latest = widget.spec._wheels(_latest).firstWhere((wheel) => wheel.name == name).at(i);
+    widget.onChanged(_latest);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = IspaTheme.of(context);
     final texts = IspaTheme.textsOf(context);
-    final scaler = MediaQuery.textScalerOf(context);
+    final scaler = IspaTheme.textScalerOf(context);
     final extent = math.max(44.0, scaler.scale(20) * 1.6);
-    final wheels = spec._wheels(value);
+    final wheels = widget.spec._wheels(widget.value);
     final labels = {
       'hour': texts('ispa.timepicker.hour', 'Hour'),
       'minute': texts('ispa.timepicker.minute', 'Minute'),
@@ -689,7 +708,7 @@ class TimeWheels extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.ltr,
       child: SizedBox(
-        height: extent * (scaler.scale(1) > 1.4 ? math.min(rows, 3) : rows),
+        height: extent * (scaler.scale(1) > 1.4 ? math.min(widget.rows, 3) : widget.rows),
         child: Stack(
           children: [
             Center(
@@ -709,7 +728,7 @@ class TimeWheels extends StatelessWidget {
                       options: wheel.options,
                       index: wheel.index,
                       extent: extent,
-                      onChanged: (i) => onChanged(wheel.at(i)),
+                      onChanged: (i) => _turned(wheel.name, i),
                     ),
                   ),
               ],

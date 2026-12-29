@@ -11,13 +11,18 @@ composer require ispa-tech/element-blade
 npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens
 ```
 
-The service provider is discovered automatically. In the CSS entry, add the tokens and let Tailwind read the views (the path is relative to that CSS file):
+The service provider is discovered automatically. In the CSS entry, add the tokens, and let Tailwind read the views and the class list of the Alpine plugin (the paths are relative to that CSS file):
 
 ```css
 @import "tailwindcss";
 @import "@ispa-tech/element-tokens";
-@source "../vendor/ispa-tech/element-blade/resources/views";
+@source "../../vendor/ispa-tech/element-blade/resources/views";
+@source "../../node_modules/@ispa-tech/element-alpine/dist/classes.txt";
 ```
+
+The second `@source` line covers the interface that the Alpine plugin builds from JavaScript. Keep it even though the Blade views contain most of the same classes: without it the dialog of `$ispaConfirm` and `x-ispa-confirm` opens in the top left corner of the page, only as wide as its text, over a much fainter backdrop.
+
+A path is worked out from the folder of the CSS file that holds the `@source` line. From `resources/css/app.css`, the project root is two levels up, hence `../../`. If your CSS file is `resources/app.css`, the root is one level up, so write `../vendor/...` and `../node_modules/...` instead. A path that points nowhere does not fail the build. The components just come out unstyled.
 
 Put `<x-ispa::strings />` once in the layout (anywhere in the page): it writes the texts that JavaScript-built UI needs (the OK and Cancel of `$ispaConfirm`, the dismiss button of `$ispaNotify`) in the application language. Without it those texts are English.
 
@@ -61,6 +66,10 @@ Every element component except `chart` (run `php bin/check-parity.php` to list e
 - There is no router: `to` (a string) and `href` on `button` and `stat-tile` make a plain link.
 - A cascader posts its path in two shapes (a string such as `2/22` without JavaScript, `name[]` parts with Alpine): read either with `\IspaTech\Element\Blade\Support::cascaderPath($request->input('area'))`, which returns the array of values (pass `true` as the second argument for `multiple`).
 - Not in Blade: `chart`, and the small chart of the stat tile (`spark`, `spark-slot`), which needs it. Props that take a function in Vue (`rowClassName`, `filterOption`, `disabledDate`, `loadData`, ...) have a Blade form: `cells` closures on `table`, `load-url` on `tree`, `disabled-dates` on the pickers; each component's header comment says which.
+
+## Embeds and the YouTube picture
+
+`<x-ispa::embed>` creates the player only after the visitor presses it. A YouTube embed without a `poster` still loads the picture of the video from `i.ytimg.com` with the page. To ask nothing of Google before the press, see [docs/embed-privacy-migration.md](docs/embed-privacy-migration.md).
 
 ## Language, numbers and icons
 

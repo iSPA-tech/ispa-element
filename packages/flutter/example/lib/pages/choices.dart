@@ -187,6 +187,36 @@ final choicesEntries = <GalleryEntry>[
     ),
   ),
   GalleryEntry(
+    'Segmented over the full width, and one that scrolls',
+    (context) => Column(
+      spacing: 12,
+      children: [
+        Holds(
+          'list',
+          (context, value, set) => ISegmented<String>(
+            label: 'Show orders as',
+            block: true,
+            value: value,
+            onChanged: set,
+            options: const [
+              ISegmentedOption(value: 'list', label: 'List', icon: IIcon(IspaIcons.list)),
+              ISegmentedOption(value: 'calendar', label: 'Calendar', icon: IIcon(IspaIcons.calendar)),
+            ],
+          ),
+        ),
+        Holds(
+          4,
+          (context, value, set) => ISegmented<int>(
+            label: 'Week',
+            value: value,
+            onChanged: set,
+            options: [for (var week = 1; week <= 8; week++) ISegmentedOption(value: week, label: 'Week $week')],
+          ),
+        ),
+      ],
+    ),
+  ),
+  GalleryEntry(
     'Chip group, one choice',
     (context) =>
         Holds('coffee', (context, value, set) => IChipGroup<String>(label: 'Category', options: _categories, value: value, onChanged: set)),

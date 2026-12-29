@@ -184,3 +184,192 @@ it('a time range is chosen by keyboard only, and typed field by field', async ()
   expect(hidden(typed).map((h) => h.value)).toEqual(['08:00', '17:30'])
   expect(end.isConnected).toBe(false)
 })
+
+// The contract: an end before the start is refused and said, unless the page asks for the swap or for an end on the next day.
+describe('a time range with the end before the start', () => {
+  /** A refused pair: the form sends neither end. */
+  const NONE = [null, null]
+  const lines = '<span data-part="hint" data-label-next-day="Next day" data-label-swapped="Swapped"></span><span id="t1-error" data-part="error" data-label-order="The end is before the start"></span>'
+  const mountPair = async (config: Record<string, unknown>) => {
+    const host = await mount(pair(config).replace(/<\/span>$/, `${lines}</span>`))
+    const [start, end] = [...host.querySelectorAll<HTMLInputElement>('input[type="text"]')] as [HTMLInputElement, HTMLInputElement]
+    const changes: unknown[] = []
+    host.addEventListener('change', (event) => event instanceof CustomEvent && changes.push(event.detail))
+    const type = async (input: HTMLInputElement, text: string) => {
+      input.value = text
+      key(input, 'Enter')
+      await flush()
+    }
+    const line = (name: string) => host.querySelector<HTMLElement>(`[data-part="${name}"]`)!.textContent
+    // What a form would send of the two: a disabled input is not sent.
+    return { host, start, end, changes, type, line, posted: () => hidden(host).map((el) => (el.disabled ? null : el.value)) }
+  }
+
+  it('with autoSwap false stays in the fields, is marked with the reason, and is not posted', async () => {
+    const { host, start, end, changes, type, line, posted } = await mountPair({ autoSwap: false, value: ['08:00', '17:30'] })
+    await type(end, '07:00')
+    expect(changes).toEqual([])
+    expect([start.value, end.value]).toEqual(['08:00', '07:00'])
+    expect(posted()).toEqual(NONE)
+    expect([start.getAttribute('aria-invalid'), end.getAttribute('aria-invalid')]).toEqual([null, 'true'])
+    expect(line('error')).toBe('The end is before the start')
+    end.click()
+    await flush()
+    const ok = host.querySelector<HTMLButtonElement>('[data-part="ok"]')!
+    expect(ok.disabled).toBe(true)
+    await choose(host, 'hour', '9')
+    expect(ok.disabled).toBe(false)
+    ok.click()
+    await flush()
+    expect(posted()).toEqual(['08:00', '09:00'])
+    expect(end.getAttribute('aria-invalid')).toBeNull()
+    expect(line('error')).toBe('')
+  })
+
+  it('with autoSwap false a form sends neither end while the pair is refused, also a pair of the page', async () => {
+    const json = JSON.stringify({ range: true, format: 'HH:mm', valueFormat: 'HH:mm', value: ['18:00', '09:00'], allowClear: true, autoSwap: false })
+    await mount(`<form><input name="title" value="t">${pair({}).replace(/x-data='[^']*'/, `x-data='ispaTimePicker(${json})'`)}</form>`)
+    const form = document.querySelector('form')!
+    const sent = () => [...new FormData(form)]
+    expect(sent()).toEqual([['title', 't']])
+    const end = form.querySelector<HTMLInputElement>('input[data-part="end"]')!
+    end.value = '20:00'
+    key(end, 'Enter')
+    await flush()
+    expect(sent()).toEqual([['title', 't'], ['open[0]', '18:00'], ['open[1]', '20:00']])
+  })
+
+  it('with autoSwap swaps and says so', async () => {
+    const { end, type, line, posted } = await mountPair({ autoSwap: true, value: ['08:00', '17:30'] })
+    await type(end, '07:00')
+    end.dispatchEvent(new FocusEvent('blur'))
+    expect(posted()).toEqual(['07:00', '08:00'])
+    expect(line('hint')).toBe('Swapped')
+  })
+
+  it('with allowOvernight keeps the two as entered, says "Next day" and wins over autoSwap', async () => {
+    const { start, type, line, posted } = await mountPair({ allowOvernight: true, autoSwap: true, value: ['08:00', '17:30'] })
+    expect(line('hint')).toBe('')
+    await type(start, '22:00')
+    expect(posted()).toEqual(['22:00', '17:30'])
+    expect(line('hint')).toBe('Next day')
+  })
+
+  it.each([{}, { autoSwap: true }])('%o: Enter alone gives nothing and keeps the typed end in its field', async (config) => {
+    const { start, end, type, changes, posted } = await mountPair({ ...config, value: ['08:00', '17:30'] })
+    end.focus()
+    await type(end, '07:00')
+    expect(changes).toEqual([])
+    expect(posted()).toEqual(['08:00', '17:30'])
+    expect([start.value, end.value]).toEqual(['08:00', '07:00'])
+    end.blur()
+    expect(changes).toEqual([['07:00', '08:00']])
+  })
+
+  describe('a new range typed over an old one', () => {
+    const OLD = ['08:00', '10:00']
+    const put = async (name: string, input: HTMLInputElement, text: string, next: HTMLInputElement | null, opened = false) => {
+      input.focus()
+      if (opened) {
+        input.click()
+        await flush()
+      }
+      input.value = text
+      key(input, name)
+      if (next) next.focus()
+      else input.blur()
+      await flush()
+    }
+    const KEYS = [['Enter', false], ['Enter', true], ['Tab', false], ['Tab', true]] as const
+
+    describe.each([{}, { autoSwap: true }, { autoSwap: false }])('%o', (config) => {
+      it.each(KEYS)('with %s keeps both times (panel open: %s)', async (name, opened) => {
+        const later = await mountPair({ ...config, value: OLD })
+        await put(name, later.start, '14:00', later.end, opened)
+        expect([later.start.value, later.end.value]).toEqual(['14:00', '10:00'])
+        expect(later.posted()).toEqual(config.autoSwap === false ? NONE : OLD)
+        await put(name, later.end, '16:00', null, opened)
+        expect(later.posted()).toEqual(['14:00', '16:00'])
+        expect(later.changes).toEqual([['14:00', '16:00']])
+        later.host.remove()
+        const earlier = await mountPair({ ...config, value: OLD })
+        await put(name, earlier.end, '06:00', earlier.start, opened)
+        expect(earlier.changes).toEqual([])
+        await put(name, earlier.start, '05:00', null, opened)
+        expect(earlier.changes).toEqual([['05:00', '06:00']])
+      })
+
+      it.each([true, false])('Escape in the open panel drops the typed end (read by Enter before: %s)', async (read) => {
+        const { start, end, posted, changes } = await mountPair({ ...config, value: OLD })
+        start.focus()
+        start.click()
+        await flush()
+        start.value = '14:00'
+        if (read) key(start, 'Enter')
+        key(start, 'Escape')
+        await flush()
+        start.blur()
+        expect([start.value, end.value]).toEqual(OLD)
+        expect(posted()).toEqual(OLD)
+        expect(changes).toEqual([])
+      })
+    })
+
+    it.each(['Enter', 'Tab'])('one typed end, then leaving with %s: swapped, or refused with autoSwap false', async (name) => {
+      for (const config of [{}, { autoSwap: true }]) {
+        const { host, start, changes, posted } = await mountPair({ ...config, value: OLD })
+        await put(name, start, '14:00', null)
+        expect(posted()).toEqual(['10:00', '14:00'])
+        expect(changes).toHaveLength(1)
+        host.remove()
+      }
+      const { start, end, posted, changes } = await mountPair({ autoSwap: false, value: OLD })
+      await put(name, start, '14:00', null)
+      expect([start.value, end.value]).toEqual(['14:00', '10:00'])
+      expect(end.getAttribute('aria-invalid')).toBe('true')
+      expect(posted()).toEqual(NONE)
+      expect(changes).toEqual([])
+    })
+
+    it('a press outside commits the typed end when no field has the focus', async () => {
+      const { start, changes, posted } = await mountPair({ value: OLD })
+      start.click()
+      await flush()
+      start.value = '14:00'
+      key(start, 'Enter')
+      expect(changes).toEqual([])
+      document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+      expect(posted()).toEqual(['10:00', '14:00'])
+    })
+
+    it('swaps two typed ends, and does not say so while a new end waits', async () => {
+      const { start, end, posted, line } = await mountPair({ autoSwap: true, value: OLD })
+      await put('Enter', start, '16:00', end)
+      await put('Enter', end, '14:00', start)
+      expect(posted()).toEqual(['14:00', '16:00'])
+      expect(line('hint')).toBe('Swapped')
+      await put('Enter', start, '18:00', end)
+      expect(line('hint')).toBe('')
+      expect(posted()).toEqual(['14:00', '16:00'])
+    })
+
+    it.each(['Enter', 'Tab'])('with no old value %s waits for the other end', async (name) => {
+      const { start, end, changes } = await mountPair({})
+      await put(name, start, '14:00', end)
+      expect(changes).toEqual([])
+      await put(name, end, '16:00', null)
+      expect(changes).toEqual([['14:00', '16:00']])
+    })
+
+    it.each(['Enter', 'Tab'])('allowOvernight keeps each end where it was typed with %s', async (name) => {
+      const both = await mountPair({ allowOvernight: true, value: OLD })
+      await put(name, both.start, '14:00', both.end)
+      await put(name, both.end, '16:00', null)
+      expect(both.posted()).toEqual(['14:00', '16:00'])
+      both.host.remove()
+      const one = await mountPair({ allowOvernight: true, value: OLD })
+      await put(name, one.start, '14:00', null)
+      expect(one.changes).toEqual([['14:00', '10:00']])
+    })
+  })
+})

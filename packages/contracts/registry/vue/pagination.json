@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "name": "pagination",
+  "adapter": "vue",
+  "status": "available",
+  "package": "@ispa-tech/element-vue",
+  "import": "import { IPagination } from '@ispa-tech/element-vue'",
+  "use": "<IPagination>",
+  "source": {
+    "export": "IPagination",
+    "file": "packages/vue/src/components/i-pagination.vue"
+  },
+  "api": {
+    "available": true,
+    "sources": [
+      "packages/vue/src/components/i-pagination.vue"
+    ],
+    "event_model": "emit",
+    "props": [
+      "disabled",
+      "modelValue",
+      "pageSize",
+      "pageSizeOptions",
+      "showLessItems",
+      "showSizeChanger",
+      "showTotal",
+      "simple",
+      "size",
+      "total"
+    ],
+    "events": [
+      "change",
+      "showSizeChange",
+      "update:modelValue",
+      "update:pageSize"
+    ],
+    "slots": [],
+    "inherited": [],
+    "bindable": [],
+    "missing": {
+      "props": [],
+      "events": [],
+      "slots": []
+    },
+    "unverified": false,
+    "notes": []
+  },
+  "exports": [
+    {
+      "name": "IPagination",
+      "kind": "component"
+    }
+  ],
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/vue/test/examples/pagination.vue",
+    "code": "<script setup lang=\"ts\">\nimport { IPagination } from '@ispa-tech/element-vue'\nimport { ref } from 'vue'\n\nconst page = ref(2)\n</script>\n\n<template>\n  <IPagination v-model=\"page\" :total=\"50\" :page-size=\"10\" />\n</template>\n"
+  },
+  "contract": {
+    "file": "packages/contracts/components/pagination.md",
+    "summary": "Page numbers with previous and next buttons, an optional page size select and an optional total text.",
+    "props": {
+      "modelValue": {
+        "type": "number"
+      },
+      "pageSize": {
+        "type": "number",
+        "default": 10
+      },
+      "total": {
+        "type": "number",
+        "default": 0
+      },
+      "size": {
+        "type": "string",
+        "default": "base",
+        "values": [
+          "base",
+          "xs"
+        ]
+      },
+      "showSizeChanger": {
+        "type": "boolean"
+      },
+      "pageSizeOptions": {
+        "type": "array",
+        "default": [
+          "10",
+          "20",
+          "50",
+          "100"
+        ]
+      },
+      "showLessItems": {
+        "type": "boolean",
+        "default": false
+      },
+      "simple": {
+        "type": "boolean",
+        "default": false
+      },
+      "showTotal": {
+        "type": "function"
+      },
+      "disabled": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "events": [
+      "update:modelValue",
+      "update:pageSize",
+      "change",
+      "showSizeChange"
+    ],
+    "slots": [],
+    "keyboard": [
+      {
+        "keys": [
+          "Tab"
+        ],
+        "action": "move between the page buttons"
+      },
+      {
+        "keys": [
+          "Enter",
+          "Space"
+        ],
+        "action": "go to the focused page, or jump five (three with showLessItems) pages"
+      },
+      {
+        "keys": [
+          "Enter"
+        ],
+        "action": "in simple mode, go to the typed page"
+      }
+    ],
+    "adapter_notes": [
+      "Previous, the pages and next stay on one line. When the total does not fit beside them it takes a line of its own, and the size select wraps as a whole. This measure and the simple form for a narrow place are in Vue; the other web adapters wrap item by item."
+    ]
+  },
+  "deprecated": [],
+  "dependencies": [
+    {
+      "adapter": null,
+      "needs": "select, select-option",
+      "source": "packages/contracts/components/pagination.md"
+    }
+  ]
+}

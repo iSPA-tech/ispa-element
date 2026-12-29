@@ -1,0 +1,4 @@
+@import "tailwindcss";
+@import "@ispa-tech/element-tokens";
+/* The components carry their classes as Tailwind utilities, so Tailwind has to scan the package. */
+@source "../node_modules/@ispa-tech/element-vue/dist";

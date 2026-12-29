@@ -1,4 +1,4 @@
-import { anchorTo, type Placement } from '@ispa-tech/element-core'
+import { anchorTo, isUnderDialog, ownPanel, type Placement } from '@ispa-tech/element-core'
 import { computed, nextTick, onBeforeUnmount, ref, watch, type ComputedRef } from 'vue'
 import { useTriggerElement } from './composables/trigger'
 
@@ -172,6 +172,8 @@ export function useFloatingPanel(options: FloatOptions) {
   }
   const onKey = (event: KeyboardEvent) => {
     if (event.key === 'Escape') {
+      // A dialog over the panel is the layer on top: the key is for it.
+      if (panel && isUnderDialog(panel, event)) return
       event.preventDefault()
       event.stopPropagation()
       // The focus goes back only when it was here: a panel opened by the pointer must not take it from another field.
@@ -198,6 +200,7 @@ export function useFloatingPanel(options: FloatOptions) {
         await nextTick()
         const anchor = point ?? el
         if (anchor && panel) {
+          ownPanel(panel, el)
           if (options.matchWidth && el) panel.style.setProperty('min-width', `${el.getBoundingClientRect().width}px`, 'important')
           stopAnchor = anchorTo(anchor, panel, { placement: props.placement, offset: options.offset, fitHeight: options.fitHeight })
           options.afterOpen?.(how, panel)

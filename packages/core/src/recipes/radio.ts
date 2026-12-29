@@ -2,10 +2,13 @@ import { CHOICE_FOCUS, CHOICE_RESET, CHOICE_ROW } from './checkbox.ts'
 import type { Recipe, RecipeState } from './types.ts'
 
 // The dot is an inset ring that grows: 1px of border when off, 5px of the primary colour around a white centre when on. Each state says the
-// width and the colour, because the compiled CSS cannot take one of them from another state.
+// width and the colour, because the compiled CSS cannot take one of them from another state. Forced colours removes the ring, so a real
+// border draws the same dot there.
 const DOT =
   'size-4 shrink-0 cursor-[inherit] appearance-none rounded-full bg-surface inset-ring inset-ring-border-strong transition-[box-shadow] duration-fast ease-standard ' +
   'checked:bg-white checked:inset-ring-[5px] checked:inset-ring-primary-mark disabled:bg-surface-sunken disabled:checked:inset-ring-[5px] disabled:checked:inset-ring-border-strong motion-reduce:transition-none ' +
+  'forced-colors:border forced-colors:border-[CanvasText] forced-colors:checked:border-[5px] forced-colors:checked:border-[Highlight] ' +
+  'forced-colors:disabled:border-[GrayText] forced-colors:disabled:checked:border-[GrayText] ' +
   CHOICE_RESET
 // Said again for the focus, where many host themes give an input a shadow.
 const FOCUS_RING: RecipeState[] = [

@@ -52,6 +52,11 @@
     $dimensions = $sizes[$size] ?? $sizes['default'];
     $on = $tones[$colorOn] ?? $tones['success'];
     $off = $tones[$colorOff] ?? $tones['default'];
+    // Forced colours replaces the colours of the track and the white knob: a border and system colours tell on from off.
+    $on['track'] .= ' forced-colors:border-[Highlight] forced-colors:bg-[Highlight]';
+    $off['track'] .= ' forced-colors:border-[CanvasText]';
+    $on['icon'] .= ' forced-colors:text-[Highlight]';
+    $off['icon'] .= ' forced-colors:text-[Canvas]';
     $tone = $checked ? $on : $off;
     $hasText = filled($title) || filled($desc);
     // With only `textOn`, it shows in both states.
@@ -65,7 +70,8 @@
     $config = \Illuminate\Support\Js::from(['value' => $checked ? $valueOn : $valueOff, 'on' => $valueOn, 'off' => $valueOff]);
     $describedby = $attributes->get('aria-describedby') ?? (filled($desc) ? "{$id}-desc" : null);
     $describedby = collect([$describedby, $field['describedby']])->filter()->implode(' ') ?: null;
-    $knobOn = 'translate-x-5 rtl:-translate-x-5';
+    $knobOn = 'translate-x-5 rtl:-translate-x-5 forced-colors:bg-[HighlightText]';
+    $knobOff = 'forced-colors:bg-[CanvasText]';
 @endphp
 <div {{ $attributes->whereDoesntStartWith('aria-')->class(['i-switch items-center justify-between', $hasText ? 'flex' : 'inline-flex'])->merge(['x-data' => "ispaSwitch({$config})", 'x-modelable' => 'value']) }}>
     @if ($name !== '')
@@ -81,8 +87,9 @@
             @endif
         </span>
     @endif
-    {{-- A native button: Space and Enter toggle it, and `disabled` takes it out of the tab order. --}}
-    <button {{ $attributes->whereStartsWith('aria-')->except('aria-describedby')->class(['relative inline-flex shrink-0 cursor-pointer rounded-full disabled:cursor-not-allowed disabled:opacity-50', $dimensions['control'], 'mr-auto' => ! $hasLabel])->merge([
+    {{-- A native button: Space and Enter toggle it, and `disabled` takes it out of the tab order. Loading does not: the element plugin stops
+         the press of a button that is `aria-disabled` and `aria-busy`. --}}
+    <button {{ $attributes->whereStartsWith('aria-')->except('aria-describedby')->class(['relative inline-flex shrink-0 cursor-pointer rounded-full disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 forced-colors:aria-disabled:text-[GrayText]', $dimensions['control'], 'mr-auto' => ! $hasLabel])->merge([
         'id' => "{$id}-control",
         'type' => 'button',
         'role' => 'switch',
@@ -91,25 +98,26 @@
         'aria-describedby' => $describedby,
         'aria-invalid' => $field['invalid'] ? 'true' : null,
         'aria-busy' => $loading ? 'true' : null,
-        'disabled' => $disabled || $loading,
+        'aria-disabled' => $loading && ! $disabled ? 'true' : null,
+        'disabled' => $disabled,
     ]) }}>
         <span
-            class="absolute rounded-full transition-colors duration-base ease-standard motion-reduce:transition-none {{ $dimensions['track'] }} {{ $tone['track'] }}"
+            class="absolute rounded-full transition-colors duration-base ease-standard motion-reduce:transition-none forced-colors:border {{ $dimensions['track'] }} {{ $tone['track'] }}"
             aria-hidden="true"
             data-part="track"
             data-class-on="{{ $on['track'] }}"
             data-class-off="{{ $off['track'] }}"
         ></span>
         <span
-            class="absolute rounded-full bg-white shadow transition-[translate] duration-base ease-spring motion-reduce:transition-none {{ $dimensions['knob'] }} {{ $checked ? $knobOn : '' }}"
+            class="absolute rounded-full bg-white shadow transition-[translate] duration-base ease-spring motion-reduce:transition-none {{ $dimensions['knob'] }} {{ $checked ? $knobOn : $knobOff }}"
             aria-hidden="true"
             data-part="knob"
             data-class-on="{{ $knobOn }}"
-            data-class-off=""
+            data-class-off="{{ $knobOff }}"
         >
             @if ($loading)
                 {{-- motion-reduce: an endless turn never settles under the tokens clamp; the ring stands still there. --}}
-                <span class="absolute inset-1 animate-spin rounded-full border-2 border-current border-r-transparent text-ink-faint motion-reduce:animate-none" aria-hidden="true" data-part="spinner"></span>
+                <span class="absolute inset-1 animate-spin rounded-full border-2 border-current border-r-transparent text-ink-faint motion-reduce:animate-none forced-colors:text-[GrayText] forced-colors:border-r-transparent {{ $checked ? 'forced-colors:border-[Highlight]' : 'forced-colors:border-[Canvas]' }}" aria-hidden="true" data-part="spinner" data-class-on="forced-colors:border-[Highlight]" data-class-off="forced-colors:border-[Canvas]"></span>
             @elseif ($showIcon)
                 <span
                     class="absolute inset-0 flex items-center justify-center transition-opacity duration-base ease-standard motion-reduce:transition-none {{ $tone['icon'] }} {{ $checked ? 'opacity-0' : 'opacity-100' }}"

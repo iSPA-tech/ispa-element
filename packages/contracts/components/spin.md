@@ -46,3 +46,7 @@ A loading spinner.
 
 A screen reader is told "Loading" (the string `ispa.spin.loading`, or `tip`) once, politely. Under reduced
 motion the ring does not turn.
+
+## Flutter
+
+Over content a ring with a `tip` stands on a small surface of its own, so that the tip can be read over text.

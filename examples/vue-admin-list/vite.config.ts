@@ -7,8 +7,5 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./tests/setup.ts'],
-    // Without this, form rules fail in tests with "Schema is not a constructor": Node loads the CommonJS
-    // default export of async-validator differently from a Vite build.
-    server: { deps: { inline: [/@ispa-tech/] } },
   },
 })

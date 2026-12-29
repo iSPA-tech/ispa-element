@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "name": "tag",
+  "adapter": "html",
+  "status": "unverified",
+  "package": "@ispa-tech/element-html",
+  "import": null,
+  "use": "class=\"ispa-tag\"",
+  "styles": "@ispa-tech/element-css/tag.css",
+  "source": {
+    "tag": null,
+    "class": "ispa-tag",
+    "file": "packages/html/demo/tag.html"
+  },
+  "api": {
+    "available": true,
+    "sources": [
+      "packages/html/demo/tag.html"
+    ],
+    "event_model": "dom",
+    "props": [],
+    "events": [],
+    "slots": [],
+    "inherited": [],
+    "bindable": [],
+    "missing": {
+      "props": [],
+      "events": [],
+      "slots": []
+    },
+    "unverified": true,
+    "notes": [
+      "styled markup without an element of its own: no prop API to read, contract names are not matched"
+    ]
+  },
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/html/test/examples/tag.html",
+    "code": "<span class=\"ispa-tag ispa-tag--success\">Published</span>\n"
+  },
+  "contract": {
+    "file": "packages/contracts/components/tag.md",
+    "summary": "Small label for a category or a state, in a preset or a custom colour, with an optional close button.",
+    "props": {
+      "color": {
+        "type": "string",
+        "default": "default"
+      },
+      "closable": {
+        "type": "boolean",
+        "default": false
+      },
+      "bordered": {
+        "type": "boolean",
+        "default": true
+      }
+    },
+    "events": [
+      "close"
+    ],
+    "slots": [
+      "default",
+      "icon"
+    ],
+    "keyboard": [
+      {
+        "keys": [
+          "Enter",
+          "Space"
+        ],
+        "action": "close the tag with its close button"
+      }
+    ],
+    "adapter_notes": []
+  },
+  "deprecated": [],
+  "dependencies": []
+}

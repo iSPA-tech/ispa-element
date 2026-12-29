@@ -7,9 +7,9 @@
  * Docs: https://element.ispa.tech/components/time-picker
  */
 import { bemClasses, formatDate, parseDate, pickerRecipe, timePickerRecipe } from '@ispa-tech/element-core'
-import { useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent } from 'react'
+import { forwardRef, useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type Ref } from 'react'
 import { useIspaConfig } from '../config'
-import { useField } from '../field'
+import { useField, useForwarded } from '../field'
 import { PickerShell, setsWidth } from '../pickers/picker-shell'
 import { TimePanel } from '../pickers/time-panel'
 
@@ -44,14 +44,14 @@ export interface ITimePickerProps extends Omit<InputHTMLAttributes<HTMLInputElem
 
 const valid = (date: Date | null | undefined): Date | null => (date && !Number.isNaN(date.getTime()) ? new Date(date) : null)
 
-export function ITimePicker({
+export const ITimePicker = forwardRef(function ITimePicker({
   value, onChange, format = 'HH:mm:ss', use12Hours = false, hourStep = 1, minuteStep = 1, secondStep = 1, allowClear = true, placeholder, disabled = false,
   readOnly = false, size, status, locale = 'en-US', onOpenChange, onOk, onFocus, onBlur, className, style, onClick, onKeyDown, ...rest
-}: ITimePickerProps) {
+}: ITimePickerProps, ref: Ref<HTMLInputElement>) {
   const { t } = useIspaConfig()
   const panelId = useId()
   const field = useField({ ...rest, status })
-  const input = useRef<HTMLInputElement>(null)
+  const [input, setInput] = useForwarded(ref)
   const committed = valid(value)
   const show = (date: Date | null) => (date ? formatDate(date, format, locale) : '')
   const shown = show(committed)
@@ -82,6 +82,11 @@ export function ITimePicker({
   const close = () => {
     setOpen(false)
     input.current?.focus()
+  }
+  // Escape drops the typed text, so that leaving the field afterwards does not read it. The draft starts over at the next opening.
+  const escape = () => {
+    setText(shown)
+    close()
   }
   function commit(date: Date | null) {
     setDraft(date) // text read while the panel is open: OK must not bring the old draft back
@@ -139,7 +144,7 @@ export function ITimePicker({
       panelId={panelId}
       panelLabel={t('ispa.timepicker.panel', 'Time')}
       onClose={() => setOpen(false)}
-      onEscape={close}
+      onEscape={escape}
       onLeave={close}
       onClear={() => {
         commit(null)
@@ -171,7 +176,7 @@ export function ITimePicker({
       <input
         {...rest}
         {...field.aria}
-        ref={input}
+        ref={setInput}
         className={bemClasses(pickerRecipe).parts.input}
         value={text}
         type="text"
@@ -195,4 +200,4 @@ export function ITimePicker({
       />
     </PickerShell>
   )
-}
+})

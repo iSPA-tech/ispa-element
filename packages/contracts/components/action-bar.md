@@ -10,7 +10,7 @@ api:
     count: { type: number, default: 0 }
     message: { type: string, default: '' }
   slots: [default, actions]
-  events: [update:modelValue]
+  events: []
 states: [closed, open]
 keyboard:
   - { keys: [Tab], action: move through the buttons the page put in the bar }
@@ -34,7 +34,8 @@ A bar that appears when there is something to act on: the form has unsaved chang
 selected (`bulk`). The page decides when it is open and supplies the buttons in the `actions` slot.
 
 - `modelValue` (Vue `v-model`, Blade `open`) is whether the bar is shown. Closed, it is `hidden` and `inert`, so it
-  cannot be reached with the keyboard.
+  cannot be reached with the keyboard. The bar never changes `modelValue` itself and sends no event: the page's own
+  buttons close it.
 - The message is a polite live region. `unsaved` says "You have unsaved changes"; `bulk` says "{n} selected" from
   `count` (`0` reads "0 selected"). `message` or the default slot replaces the text.
 - While it shows it sets `--ispa-action-bar-offset`, so the offline bar, the float buttons and the messages stack above

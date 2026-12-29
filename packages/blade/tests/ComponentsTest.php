@@ -23,22 +23,12 @@ class ComponentsTest extends TestCase
         'badge-count' => [
             'label' => 'Names the count for a screen reader. Vue only for now (design review of December 2026); the Blade port follows once the shared behaviour is settled.',
         ],
-        'icon' => [
-            'label' => 'Names an icon that carries meaning. Vue only for now (design review of December 2026); the Blade port follows once the shared behaviour is settled.',
-        ],
         'timeline-item' => [
             'label' => 'Names the state that the dot colour shows. Vue only for now (design review of December 2026); the Blade port follows once the shared behaviour is settled.',
             'icon' => 'Draws an icon in the dot for a state. Vue only for now (design review of December 2026); the Blade port follows once the shared behaviour is settled.',
         ],
         'statistic' => [
             'compact' => 'Shortens a large number and shows the full one on focus. Vue only for now (design review of December 2026); the Blade port follows once the shared behaviour is settled.',
-        ],
-        'embed' => [
-            'youtubePoster' => 'Shows a poster and loads the player on a click. Vue only for now (design review of December 2026); the Blade port follows once the shared behaviour is settled.',
-        ],
-        'time-range-picker' => [
-            'allowOvernight' => 'Lets a range end on the next day. Vue only for now (design review of December 2026); the Blade port follows once the shared behaviour is settled.',
-            'autoSwap' => 'Swaps an end that is before the start instead of refusing it. Vue only for now (design review of December 2026); the Blade port follows once the shared behaviour is settled.',
         ],
         'list' => [
             'dataSource' => 'Blade lists loop over their records with @foreach and write one list-item for each, so there is no data prop.',

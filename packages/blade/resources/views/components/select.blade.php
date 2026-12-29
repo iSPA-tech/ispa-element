@@ -251,11 +251,11 @@
         @endif
         <div
             id="{{ $listId }}"
-            class="i-select-list fixed top-0 left-0 z-2100 max-h-64 animate-fade-in overflow-y-auto not-data-placement:invisible rounded-lg bg-surface p-1 text-sm text-ink shadow-lg inset-ring inset-ring-border expressive:animate-pop-in expressive:[animation-duration:160ms] expressive:data-[placement^=top]:origin-bottom expressive:data-[placement^=bottom]:origin-top expressive:data-[placement^=left]:origin-right expressive:data-[placement^=right]:origin-left depth:bg-glass depth:backdrop-blur-md depth:inset-ring-glass-line depth:shadow-lift"
+            class="i-select-list fixed top-0 left-0 z-2100 max-h-64 animate-fade-in overflow-y-auto not-data-placement:invisible rounded-lg bg-surface p-1 text-sm text-ink shadow-lg inset-ring inset-ring-border forced-colors:border forced-colors:border-[CanvasText] expressive:animate-pop-in expressive:[animation-duration:160ms] expressive:data-[placement^=top]:origin-bottom expressive:data-[placement^=bottom]:origin-top expressive:data-[placement^=left]:origin-right expressive:data-[placement^=right]:origin-left depth:bg-glass depth:backdrop-blur-md depth:inset-ring-glass-line depth:shadow-lift"
             role="listbox"
             @if ($several) aria-multiselectable="true" @endif
             @if (filled($attributes->get('aria-label') ?? $placeholder)) aria-label="{{ $attributes->get('aria-label') ?? $placeholder }}" @endif
-            data-class-active="bg-surface-sunken"
+            data-class-active="bg-surface-sunken forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]"
             data-class-chosen="bg-primary-soft font-semibold"
             hidden
         >
@@ -272,7 +272,7 @@
                     @php $isChosen = in_array($entry['value'], $chosen, true); @endphp
                     <div
                         id="{{ $listId }}-option-{{ $index }}"
-                        @class([$rowBase, 'cursor-not-allowed text-ink-faint' => $entry['disabled'], 'bg-primary-soft font-semibold' => $isChosen, 'pl-6' => $entry['group'] !== '', $stagger => $index < 8])
+                        @class([$rowBase, 'cursor-not-allowed text-ink-faint forced-colors:text-[GrayText]' => $entry['disabled'], 'bg-primary-soft font-semibold' => $isChosen, 'pl-6' => $entry['group'] !== '', $stagger => $index < 8])
                         @if ($index < 8) style="--i: {{ $index }}" @endif
                         role="option"
                         aria-selected="{{ $isChosen ? 'true' : 'false' }}"

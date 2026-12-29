@@ -64,6 +64,27 @@ describe('ISwitch', () => {
     expect(labelled.emitted('update:modelValue')).toBeUndefined()
   })
 
+  it('loading keeps the focus, tells it is busy, and gives the page no click', async () => {
+    const outer = vi.fn()
+    const w = mount({ components: { ISwitch }, props: ['loading'], setup: () => ({ outer }), template: '<div @click="outer"><ISwitch :model-value="false" text-on="On" :loading="loading" /></div>' }, { attachTo: document.body, props: { loading: false } })
+    const button = w.get('button')
+    button.element.focus()
+    await w.setProps({ loading: true })
+    expect(document.activeElement).toBe(button.element)
+    expect(button.attributes()).toMatchObject({ 'aria-busy': 'true', 'aria-disabled': 'true' })
+    // The label presses the button too.
+    button.element.click()
+    w.get('label').element.click()
+    expect(w.getComponent(ISwitch).emitted('update:modelValue')).toBeUndefined()
+    // The click of the label itself is one of the page.
+    expect(outer).toHaveBeenCalledOnce()
+    await w.setProps({ loading: false })
+    expect(button.attributes('aria-disabled')).toBeUndefined()
+    // Disabled stays disabled, also while it is loading.
+    expect(control(mountSwitch({ disabled: true, loading: true })).attributes('disabled')).toBeDefined()
+    w.unmount()
+  })
+
   it('aria-checked follows value', async () => {
     const w = mountSwitch({ modelValue: true })
     expect(control(w).attributes('aria-checked')).toBe('true')

@@ -2,6 +2,7 @@ import 'package:ispa_element/src/components/i_date_picker.dart';
 import 'package:ispa_element/src/components/i_range_picker.dart';
 import 'package:ispa_element/src/components/i_time_picker.dart';
 import 'package:ispa_element/src/components/i_time_range_picker.dart';
+import 'package:ispa_element/src/foundation/calendar_panel.dart';
 
 import 'harness.dart';
 
@@ -308,6 +309,37 @@ void main() {
     });
   });
 
+  group('TimeWheels', () {
+    testWidgets('two wheels that turn before the next frame both keep their place', (tester) async {
+      var time = const ITime(7, 30);
+      await pumpIspa(
+        tester,
+        StatefulBuilder(
+          builder: (context, setState) => TimeWheels(
+            spec: const TimeSpec(format: 'HH:mm'),
+            value: time,
+            onChanged: (value) => setState(() => time = value),
+          ),
+        ),
+      );
+      final wheels = find.byType(ListWheelScrollView);
+      final hour = await tester.startGesture(tester.getCenter(wheels.first));
+      final minute = await tester.startGesture(tester.getCenter(wheels.last));
+      for (var i = 0; i < 5; i++) {
+        await hour.moveBy(const Offset(0, -20));
+        await minute.moveBy(const Offset(0, -20));
+      }
+      await tester.pump();
+      final both = time;
+      expect(both.hour, greaterThan(7));
+      expect(both.minute, greaterThan(30));
+      await hour.up();
+      await minute.up();
+      await tester.pumpAndSettle();
+      expect((time.hour, time.minute), (both.hour, both.minute));
+    });
+  });
+
   group('IRangePicker', () {
     testWidgets('two taps make a range, swapped when the second is earlier, and OK gives it', (tester) async {
       final semantics = tester.ensureSemantics();
@@ -439,6 +471,74 @@ void main() {
       await _open(tester, find.byType(ITimeRangePicker));
       expect(tester.takeException(), isNull);
       semantics.dispose();
+    });
+  });
+
+  group('a picker without a field', () {
+    /// Opens what [pick] opens from a plain button and keeps its answers.
+    Future<List<Object?>> opener(WidgetTester tester, Future<Object?> Function(BuildContext context) pick) async {
+      final answers = <Object?>[];
+      await pumpIspa(
+        tester,
+        Builder(
+          builder: (context) => GestureDetector(onTap: () async => answers.add(await pick(context)), child: const Text('open')),
+        ),
+      );
+      await _open(tester, find.text('open'));
+      return answers;
+    }
+
+    testWidgets('gives the chosen day; days outside min and max do nothing', (tester) async {
+      final answers = await opener(
+        tester,
+        (context) => showIspaDatePicker(
+          context,
+          title: 'First day',
+          value: DateTime(2026, 12, 10),
+          min: DateTime(2026, 12, 5),
+          max: DateTime(2026, 12, 20),
+          disabledDate: (day) => day.day == 12,
+        ),
+      );
+      expect(find.text('First day'), findsOneWidget);
+      for (final blocked in ['2026-12-04', '2026-12-12', '2026-12-21']) {
+        await _tap(tester, _day(blocked));
+      }
+      expect(answers, isEmpty);
+      await _tap(tester, _day('2026-12-15'));
+      expect(answers, [DateTime(2026, 12, 15)]);
+      expect(find.text('First day'), findsNothing);
+    });
+
+    testWidgets('gives null when the sheet is closed', (tester) async {
+      final answers = await opener(tester, (context) => showIspaDatePicker(context, value: DateTime(2026, 12, 10)));
+      expect(find.text('Select date'), findsOneWidget);
+      await _tap(tester, find.bySemanticsLabel('Close').last);
+      expect(answers, [null]);
+    });
+
+    testWidgets('gives a day with its time after OK', (tester) async {
+      final answers = await opener(
+        tester,
+        (context) => showIspaDatePicker(context, value: DateTime(2026, 12, 10, 9, 30), showTime: true, timeFormat: 'HH:mm'),
+      );
+      await _tap(tester, _day('2026-12-11'));
+      expect(answers, isEmpty);
+      await _tap(tester, find.text('OK'));
+      expect(answers, [DateTime(2026, 12, 11, 9, 30)]);
+    });
+
+    testWidgets('gives the time after OK, and null when it is closed', (tester) async {
+      Future<Object?> pick(BuildContext context) =>
+          showIspaTimePicker(context, value: const ITime(6, 15), title: 'Remind at', format: 'HH:mm');
+      var answers = await opener(tester, pick);
+      expect(find.text('Remind at'), findsOneWidget);
+      await _tap(tester, find.text('OK'));
+      expect(answers, [const ITime(6, 15)]);
+
+      answers = await opener(tester, pick);
+      await _tap(tester, find.bySemanticsLabel('Close').last);
+      expect(answers, [null]);
     });
   });
 }

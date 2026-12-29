@@ -173,6 +173,7 @@ const describedby = computed(() => field.describedBy(attrs['aria-describedby'], 
           :disabled="off"
           :aria-label="config.t('ispa.color-input.hex', 'Hex color code')"
           :aria-invalid="invalid || state === 'error' ? 'true' : undefined"
+          :aria-required="($attrs['aria-required'] as 'true' | 'false' | undefined) ?? field.required()"
           :aria-describedby="describedby"
           @input="invalid = false"
           @blur="commitText(); field.onFieldBlur()"

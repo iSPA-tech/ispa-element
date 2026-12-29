@@ -7,7 +7,7 @@ import type * as TS from 'typescript'
 import { adapterApis, type Adapter as ApiAdapter, type AdapterApi, type Source } from './adapters.ts'
 import { DEFAULT_DIR, loadContract, type Contract } from './index.ts'
 
-export const REGISTRY_COMPONENTS = ['button', 'input', 'select', 'table', 'form', 'form-item', 'modal', 'pagination']
+export const REGISTRY_COMPONENTS = ['button', 'input', 'select', 'table', 'form', 'form-item', 'modal', 'pagination', 'tag']
 
 const ROOT = path.resolve(DEFAULT_DIR, '../../..')
 const abs = (file: string) => path.join(ROOT, file)

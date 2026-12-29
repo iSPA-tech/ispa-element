@@ -286,7 +286,7 @@ describe('i-button', () => {
     expect(w.get('button').attributes('class')).toBe(
       'inline-flex items-center justify-center gap-1.5 font-normal inset-ring transition-all ' +
         'bg-surface text-ink inset-ring-border-strong hover:bg-surface-hover h-(--control-h) px-3 text-sm rounded-md ' +
-        'expressive:active:scale-[.97] expressive:active:duration-120 expressive:hover:-translate-y-px ml-2',
+        'expressive:active:scale-[.97] expressive:active:duration-120 expressive:hover:-translate-y-px forced-colors:border forced-colors:border-[ButtonText] ml-2',
     )
   })
 

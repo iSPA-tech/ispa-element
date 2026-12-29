@@ -336,6 +336,20 @@ class ChoiceControlsTest extends TestCase
         $this->assertSame('agree', $item->query('//input[@type="checkbox"]')->item(0)->getAttribute('name'));
     }
 
+    public function test_loading_switch_keeps_the_focus_and_posts_its_value(): void
+    {
+        $dom = $this->dom($this->render('<x-ispa::switch name="notify" :model-value="true" :loading="true" />'));
+        $button = $dom->query('//*[@role="switch"]')->item(0);
+        $this->assertFalse($button->hasAttribute('disabled'));
+        $this->assertSame(['true', 'true'], [$button->getAttribute('aria-busy'), $button->getAttribute('aria-disabled')]);
+        $input = $dom->query('//input[@type="hidden"]')->item(0);
+        $this->assertFalse($input->hasAttribute('disabled'));
+        $this->assertSame('1', $input->getAttribute('value'));
+
+        $both = $this->dom($this->render('<x-ispa::switch disabled :loading="true" />'))->query('//*[@role="switch"]')->item(0);
+        $this->assertTrue($both->hasAttribute('disabled'));
+    }
+
     public function test_switch_with_a_name_posts_its_value(): void
     {
         $state = function (string $attributes): array {

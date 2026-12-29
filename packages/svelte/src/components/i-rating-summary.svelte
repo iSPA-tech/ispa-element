@@ -81,7 +81,7 @@
           {/each}
         </span>
       </div>
-      <p class={parts.count}>{text('ispa.rating-summary.reviews', '{count} reviews').replace('{count}', fmt(total))}</p>
+      <p class={parts.count}>{(total === 1 ? text('ispa.rating-summary.review', '{count} review') : text('ispa.rating-summary.reviews', '{count} reviews')).replace('{count}', fmt(total))}</p>
     </div>
   </div>
   <ul class={parts.rows}>
@@ -92,7 +92,7 @@
           {...filterable ? { type: 'button', 'aria-pressed': value === row.star ? 'true' : 'false', onclick: () => pick(row.star) } : {}}
           class={parts.row}
         >
-          <span class={parts.label}>{text('ispa.rating-summary.stars', '{n} stars').replace('{n}', fmt(row.star))}</span>
+          <span class={parts.label}>{(row.star === 1 ? text('ispa.rating-summary.star', '{n} star') : text('ispa.rating-summary.stars', '{n} stars')).replace('{n}', fmt(row.star))}</span>
           <span class={parts.track} aria-hidden="true"><span class={parts.fill} style={`--pct: ${row.pct}`}></span></span>
           <span class={parts['row-count']}>{fmt(row.n)}</span>
         </svelte:element>

@@ -1,0 +1,97 @@
+// The facts of a registry entry that are not names: value aliases and unsupported values (read from the source that draws them),
+// what the contract says about one package, and the example of that package.
+import { existsSync, readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import path from 'node:path'
+import matter from 'gray-matter'
+import type * as TS from 'typescript'
+import type { Adapter } from './adapters.ts'
+import { DEFAULT_DIR, type Contract } from './index.ts'
+
+const ROOT = path.resolve(DEFAULT_DIR, '../../..')
+const read = (file: string) => readFileSync(path.join(ROOT, file), 'utf8')
+
+export type Alias = { prop: string; value: string; same_as: string }
+export type ValueFacts = { aliases: Alias[]; unsupported_values: Record<string, string[]> }
+
+/** The keys and string values of the object literal a variable is set to. Spread entries are not followed. */
+function literal(file: string, variable: string): Record<string, string> {
+  const ts = createRequire(import.meta.url)('typescript') as typeof TS
+  const code = file.endsWith('.vue') ? [...read(file).matchAll(/^<script\b[^>]*>\n([\s\S]*?)^<\/script>/gm)].map((one) => one[1]).join('\n') : read(file)
+  const tree = ts.createSourceFile(`${file}.ts`, code, ts.ScriptTarget.ESNext, true)
+  let found: Record<string, string> | undefined
+  const visit = (node: TS.Node) => {
+    if (ts.isVariableDeclaration(node) && node.name.getText(tree) === variable && node.initializer && ts.isObjectLiteralExpression(node.initializer))
+      found = Object.fromEntries(
+        node.initializer.properties.flatMap((one) =>
+          ts.isPropertyAssignment(one) ? [[one.name.getText(tree).replace(/^['"]|['"]$/g, ''), ts.isStringLiteralLike(one.initializer) ? one.initializer.text : '']] : [],
+        ),
+      )
+    node.forEachChild(visit)
+  }
+  visit(tree)
+  if (!found) throw new Error(`${file}: no object literal "${variable}"`)
+  return found
+}
+
+/** The entries of a `$name = [ 'key' => …, ];` array of a Blade view. */
+function phpArray(file: string, variable: string): Record<string, string> {
+  const body = read(file).match(new RegExp(`\\$${variable} = \\[\\n([\\s\\S]*?)\\n\\s*\\];`))?.[1]
+  if (!body) throw new Error(`${file}: no array "$${variable}"`)
+  return Object.fromEntries([...body.matchAll(/^\s*'([^']+)' => (?:'([^']*)')?/gm)].map((one) => [one[1]!, one[2] ?? '']))
+}
+
+const CORE_BUTTON = 'packages/core/src/recipes/button.ts'
+
+/** The `variant` names a button draws, and those that draw the same as another. */
+function buttonVariants(adapter: Adapter, file: string): { drawn: string[]; aliases: [string, string][] } | null {
+  if (adapter === 'vue') {
+    const aliases = literal(file, 'variantKeyMap')
+    const drawn = [...Object.keys(literal(CORE_BUTTON, 'BUTTON_LOOK')), ...Object.keys(literal(file, 'variantEnabledClasses')), ...Object.keys(aliases)]
+    return { drawn, aliases: Object.entries(aliases) }
+  }
+  if (adapter === 'blade') {
+    const aliases = phpArray(file, 'aliases')
+    return { drawn: [...Object.keys(phpArray(file, 'enabled')), ...Object.keys(aliases)], aliases: Object.entries(aliases) }
+  }
+  if (adapter === 'html') return null
+  // React, Svelte and Astro draw the look of the shared recipe; only React maps other names to it first.
+  const aliases = adapter === 'react' ? literal(file, 'ALIASES') : {}
+  return { drawn: [...Object.keys(literal(CORE_BUTTON, 'LOOKS')), ...Object.keys(aliases)], aliases: Object.entries(aliases) }
+}
+
+/** Only the button's `variant` is read so far; no other value list is claimed. */
+export function valueFacts(component: string, adapter: Adapter, file: string | undefined, contract: Contract['api']['props']): ValueFacts {
+  const found = component === 'button' && file ? buttonVariants(adapter, file) : null
+  if (!found) return { aliases: [], unsupported_values: {} }
+  const missing = (contract.variant?.values as string[]).filter((value) => !found.drawn.includes(value))
+  return {
+    aliases: found.aliases.map(([value, same_as]) => ({ prop: 'variant', value, same_as })),
+    unsupported_values: missing.length ? { variant: missing } : {},
+  }
+}
+
+const NAMED: Record<Adapter, RegExp> = {
+  vue: /\bVue\b/, react: /\bReact\b/, svelte: /\bSvelte\b/, astro: /\bAstro\b/, blade: /\b(?:Blade|Alpine)\b/, html: /\bplain HTML\b|\bHTML and \w+\b|\bin HTML\b/i,
+}
+
+/** The paragraphs and list items of the contract that name the package, as written. */
+export function adapterNotes(component: string, adapter: Adapter): string[] {
+  const body = matter(read(`packages/contracts/components/${component}.md`)).content
+  return body
+    .replace(/^```[\s\S]*?^```$/gm, '')
+    .split(/\n\s*\n|\n(?=\s*[-*] )/)
+    .map((block) => block.replace(/\s*\n\s*/g, ' ').trim().replace(/^[-*] /, ''))
+    .filter((block) => block && !block.startsWith('#') && !block.startsWith('|') && NAMED[adapter].test(block))
+}
+
+const EXAMPLE: Record<Adapter, [folder: string, ending: string]> = {
+  vue: ['vue/test', 'vue'], react: ['react/test', 'tsx'], svelte: ['svelte/test', 'svelte'], astro: ['astro/test', 'astro'], html: ['html/test', 'html'], blade: ['blade/tests', 'blade.php'],
+}
+
+/** The example that the package's own test runs, or null. */
+export function exampleOf(component: string, adapter: Adapter): { file: string; code: string } | null {
+  const [folder, ending] = EXAMPLE[adapter]
+  const file = `packages/${folder}/examples/${component}.${ending}`
+  return existsSync(path.join(ROOT, file)) ? { file, code: read(file) } : null
+}

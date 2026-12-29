@@ -1,4 +1,4 @@
-import { addDays, addMonths, addYears, compareDay, dayKey, formatDate, isSameDay, monthGrid, monthNames, moveDay, quarterOf, startOfDay, weekdayNames, weekStartOf, type Picker } from '@ispa-tech/element-core'
+import { addDays, addMonths, addYears, awaitsOtherEnd, compareDay, dayKey, formatDate, isSameDay, monthGrid, monthNames, moveDay, quarterOf, startOfDay, weekdayNames, weekStartOf, type Picker } from '@ispa-tech/element-core'
 import { clsOf, createShell, focusWhenShown, make, pageLocale, readFormatted, timeColumns, toggleClasses, type Shell, type TimeColumns } from './picker-shell.ts'
 import type { Magics } from './types.ts'
 
@@ -385,7 +385,7 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
       if (date && !blocked(date) && !(count === 1 && committed[0] && date.getTime() === committed[0].getTime())) {
         const next: Pair = [...shown()]
         next[i] = date
-        if (count === 1 || (next[0] && next[1])) {
+        if (count === 1 || (next[0] && next[1] && !awaitsOtherEnd(next, committed, i === 0 ? 0 : 1))) {
           commit(next)
         } else typed = pending = next
       }
@@ -394,6 +394,11 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
   }
   const changedText = (i: number) => shell.inputs[i]!.value.trim() !== show(shown()[i] ?? null)
   const readChanged = () => shell.inputs.forEach((_, i) => changedText(i) && readText(i))
+  /** The focus leaves the control: a pair that waited for its other end is the value now. */
+  const commitTyped = () => {
+    if (typed?.[0] && typed[1]) commit(typed)
+  }
+  const isField = (target: EventTarget | null) => shell.inputs.includes(target as HTMLInputElement)
 
   function listen(target: EventTarget, type: string, handler: (event: any) => void) {
     target.addEventListener(type, handler)
@@ -423,10 +428,20 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
       locale = pageLocale()
       weekStart = weekStartOf(locale)
       committed = toPair(this.model)
-      const created = createShell(root, { disabled, onLeave: readChanged, onToggle: onOpen, onClear: () => {
-        commit(null)
-        shell.close(true)
-      } })
+      const created = createShell(root, {
+        disabled,
+        onLeave(refocus) {
+          readChanged()
+          // A press outside while the focus is in the panel: no field will blur.
+          if (!refocus && !isField(document.activeElement)) commitTyped()
+        },
+        onEscape: () => (typed = null),
+        onToggle: onOpen,
+        onClear() {
+          commit(null)
+          shell.close(true)
+        },
+      })
       const gridEl = created?.panel.querySelector<HTMLElement>('[data-part="grid"]')
       if (!created || !gridEl) return
       shell = created
@@ -476,6 +491,7 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
         listen(input, 'blur', (event: FocusEvent) => {
           if (shell.panel.contains(event.relatedTarget as Node | null)) return
           if (changedText(i)) readText(i)
+          if (!isField(event.relatedTarget)) commitTyped()
         })
       })
 

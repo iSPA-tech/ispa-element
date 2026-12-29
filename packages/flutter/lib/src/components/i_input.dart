@@ -217,7 +217,7 @@ class _IInputState extends State<IInput> {
         },
         child: Semantics(
           label: field.label,
-          hint: field.message ?? widget.placeholder,
+          hint: field.message ?? (widget.placeholder == field.label ? null : widget.placeholder),
           isRequired: field.required ? true : null,
           validationResult: field.validation,
           child: Padding(

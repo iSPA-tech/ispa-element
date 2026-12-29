@@ -1,3 +1,4 @@
+import { ownPanel } from '@ispa-tech/element-core'
 import { placeFloating, type Placement } from './floating.ts'
 import { onEscape, openLayer } from './layers.ts'
 import type { Magics } from './types.ts'
@@ -143,6 +144,7 @@ export function floatingPanel(root: HTMLElement, config: PanelConfig, hooks: Pan
     if (config.haspopup && exposes) trigger.setAttribute('aria-expanded', String(now))
     if (now) {
       panel.hidden = false
+      ownPanel(panel, trigger)
       releaseLayer = openLayer(panel)
       stopEscape = onEscape(panel, () => {
         // The focus goes back only when it was here: a panel opened by the pointer must not take it from another field.

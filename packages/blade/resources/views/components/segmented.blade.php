@@ -48,7 +48,7 @@
         <button
             type="button"
             role="radio"
-            class="relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md font-medium whitespace-nowrap text-ink-muted transition-colors duration-base ease-standard motion-reduce:transition-none hover:text-ink aria-checked:text-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:text-ink-muted {{ $sizeClass['option'] }}"
+            class="relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md font-medium whitespace-nowrap text-ink-muted transition-colors duration-base ease-standard motion-reduce:transition-none hover:text-ink aria-checked:text-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:text-ink-muted forced-colors:aria-checked:forced-color-adjust-none forced-colors:aria-checked:bg-[Highlight] forced-colors:aria-checked:text-[HighlightText] forced-colors:aria-checked:outline-[CanvasText] {{ $sizeClass['option'] }}"
             aria-checked="{{ $index === $selected ? 'true' : 'false' }}"
             @if ($option['disabled']) aria-disabled="true" @endif
             tabindex="{{ $index === $tabStop ? 0 : -1 }}"

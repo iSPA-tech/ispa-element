@@ -9,16 +9,25 @@ export type FormLayout = 'horizontal' | 'vertical' | 'inline'
 /** Space under a label in the vertical layout: 8px, 4px, or none. */
 export type LabelSpacing = 'default' | 'tight' | 'none'
 
+/**
+ * What a submit does around each function of a rule: `before` just before it, and `after` just after it, when what it left waiting is in the
+ * promise queue.
+ */
+export type RuleCalls = { before: () => void; after: () => void }
+
 /** What an `i-form-item` gives its form, keyed by the item. */
 export type FormFieldEntry = {
   name: () => NameSegment[]
   /** Element id of the control (the label's `for`). */
   id: () => string | undefined
   hasRules: () => boolean
-  /** Run the item's rules; no trigger runs them all. Updates what the item shows. */
-  validate: (trigger?: string) => Promise<RuleResult & { name: NameSegment[] }>
+  required: () => boolean
+  /** Run the item's rules; no trigger runs them all. Checks `value`, or what the model holds. Updates what the item shows. */
+  validate: (trigger?: string, value?: unknown, submit?: RuleCalls) => Promise<RuleResult & { name: NameSegment[] }>
   reset: () => void
   clear: () => void
+  /** Ends a check that has not answered: its result is not shown, nor that it runs. */
+  cancel?: () => void
   /** What the item shows as its error now (empty when it passes). Read in a computed, it re-runs when the errors change. */
   errors: () => string[]
   /** The name path joined with `-`. A string, so a page that writes the name as an array literal does not make a reader of it update on every render. */
@@ -47,7 +56,23 @@ export type FormContext = {
 
 export type ErrorField = { name: NameSegment[]; errors: string[]; warnings: string[] }
 /** What a failed validation rejects with: the values, the fields in error, and whether it is stale. */
-export type ValidateErrorInfo = { values: Record<string, unknown>; errorFields: ErrorField[]; outOfDate: boolean }
+export type ValidateErrorInfo = {
+  values: Record<string, unknown>
+  errorFields: ErrorField[]
+  outOfDate: boolean
+  /**
+   * @internal Not part of the public API: unstable, and may change or go without a release note. Only there when a submit ran out of the
+   * internal `submitTimeout`; `errorFields` then holds what was refused so far and can be empty.
+   */
+  reason?: 'timeout'
+}
+
+/**
+ * @internal Not part of the public API: unstable, and may change or go without a release note. Why a submit ended without `finish` although
+ * no rule refused it: a newer submit replaced it, its values or its rules never settled, its time was up, a value could
+ * not be read, or a reset, an unmount or a missing model ended it.
+ */
+export type SubmitEndCause = 'superseded' | 'validation_limit' | 'timeout' | 'error' | 'cancelled'
 
 export const FORM: InjectionKey<FormContext> = Symbol('ispa-form')
 /** The form item around a control. `null` is provided where a control must not link to an outer item. */

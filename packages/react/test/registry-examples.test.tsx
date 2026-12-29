@@ -1,0 +1,53 @@
+/// <reference types="vite/client" />
+// The examples the component registry hands to a reader (test/examples/<component>.tsx) are rendered here, as written.
+// jsdom has no open dialogs; the same stand-in as the plain HTML tests use.
+import '../../html/test/setup.ts'
+import { cleanup, render } from '@testing-library/react'
+import { IButton } from '../src'
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+import type { ComponentType } from 'react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+const examples = import.meta.glob<{ default: ComponentType }>('./examples/*.tsx', { eager: true })
+
+// React has no form component, so there is no `form` here.
+const shows: Record<string, () => void> = {
+  button: () => expect(document.querySelector('button')!.textContent).toContain('Save'),
+  input: () => expect((document.querySelector('label[for="name"]') && document.querySelector<HTMLInputElement>('input#name'))!.value).toBe('Ada'),
+  select: () => expect(document.body.innerHTML).toContain('aria-label="City"'),
+  table: () => expect([...document.querySelectorAll('tbody td')].map((cell) => cell.textContent!.trim())).toEqual(['Ada', 'Grace']),
+  'form-item': () => expect(document.querySelector('label')!.textContent).toContain('Name'),
+  modal: () => expect(document.querySelector('dialog')!.textContent).toContain('Rename the tag'),
+  pagination: () => expect(document.querySelector('[aria-current="page"]')!.textContent!.trim()).toBe('2'),
+  tag: () => expect(document.body.textContent).toContain('Published'),
+}
+
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
+
+describe('the examples of the registry', () => {
+  it('are one for every component the React package has', () => {
+    expect(Object.keys(examples).map((file) => file.slice('./examples/'.length, -'.tsx'.length)).sort()).toEqual(Object.keys(shows).sort())
+  })
+
+  it.each(Object.entries(shows))('%s runs without a warning', (name, check) => {
+    const said = [vi.spyOn(console, 'warn'), vi.spyOn(console, 'error')]
+    const Example = examples[`./examples/${name}.tsx`]!.default
+    render(<Example />)
+    check()
+    expect(said.flatMap((spy) => spy.mock.calls)).toEqual([])
+  })
+})
+
+describe('what the registry says about the button', () => {
+  const { aliases } = JSON.parse(readFileSync(path.resolve(import.meta.dirname, '../../contracts/registry/react/button.json'), 'utf8')) as { aliases: { value: string; same_as: string }[] }
+  const drawn = (variant: string) => render(<IButton variant={variant} />).container.firstElementChild!.className
+
+  it('draws each alias as the variant it names', () => {
+    expect(aliases.length).toBeGreaterThan(0)
+    for (const { value, same_as } of aliases) expect(drawn(value), value).toBe(drawn(same_as))
+  })
+})

@@ -1,3 +1,6 @@
+import { keepFocus } from './keep-focus.ts'
+import { knowsModal } from './top-dialog.ts'
+
 type Saved = Array<[name: string, value: string, priority: string]>
 
 // The page behind a dialog must not scroll. Every open modal and drawer asks for the lock, but the page is locked
@@ -77,6 +80,17 @@ export function onDialogEscape(dialog: HTMLDialogElement, close: () => void): ()
   }
 }
 
+/**
+ * Whether a modal dialog lies over `layer` (a popover, a dropdown, the panel of a picker) as `event`, an Escape, arrives. The key is then
+ * for the dialog: the layer neither closes nor uses it up. A layer inside the dialog on top is over it, and closes first. The dialog the
+ * key was pressed in counts; pressed on the body, the last one that took Escape does. Framework-free.
+ */
+export function isUnderDialog(layer: Element, event: Event): boolean {
+  const at = event.target instanceof Element ? event.target.closest(knowsModal() ? 'dialog:modal' : 'dialog[open]') : null
+  const over = at ?? escapeStack[escapeStack.length - 1]
+  return !!over && !over.contains(layer)
+}
+
 export type ModalDialogOptions = {
   open: () => boolean
   keyboard: () => boolean
@@ -98,7 +112,7 @@ export type ModalDialogOptions = {
  */
 export function modalDialog(options: ModalDialogOptions) {
   let dialog: HTMLDialogElement | null = null
-  let returnTo: HTMLElement | null = null
+  let giveBack: ReturnType<typeof keepFocus> | null = null
   let unlock: (() => void) | null = null
   let stopEscape: (() => void) | null = null
   let pressed: EventTarget | null = null
@@ -122,7 +136,7 @@ export function modalDialog(options: ModalDialogOptions) {
         return
       }
       shown = true
-      returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null
+      giveBack = keepFocus(dialog)
       dialog.showModal()
       unlock = lockBodyScroll()
       stopEscape = onDialogEscape(dialog, ask)
@@ -131,9 +145,8 @@ export function modalDialog(options: ModalDialogOptions) {
       shown = false
       if (dialog.hasAttribute('open')) dialog.close()
       release()
-      const back = returnTo
-      returnTo = null
-      if (back?.isConnected) back.focus()
+      giveBack?.()
+      giveBack = null
       options.changed(false)
     }
   }
@@ -154,7 +167,9 @@ export function modalDialog(options: ModalDialogOptions) {
     release()
     dialog?.removeEventListener('close', onNativeClose)
     dialog = null
-    returnTo = null
+    // Also when the page takes an open dialog away; a page that has moved the focus itself keeps it.
+    giveBack?.(true)
+    giveBack = null
   }
 
   function ask() {

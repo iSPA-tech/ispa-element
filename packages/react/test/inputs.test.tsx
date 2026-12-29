@@ -95,6 +95,22 @@ describe('ISwitch', () => {
     expect(onChange).not.toHaveBeenCalled()
   })
 
+  it('keeps the focus while loading, and sends its value in a form', () => {
+    const page = (loading: boolean) => (
+      <form>
+        <ISwitch loading={loading} value name="notify" aria-label="Save" />
+      </form>
+    )
+    const { rerender, container } = render(page(false))
+    const button = screen.getByRole('switch', { name: 'Save' })
+    button.focus()
+    rerender(page(true))
+    expect(document.activeElement).toBe(button)
+    expect(button.hasAttribute('disabled')).toBe(false)
+    expect(button.getAttribute('aria-disabled')).toBe('true')
+    expect(new FormData(container.querySelector('form')!).getAll('notify')).toEqual(['on'])
+  })
+
   it('draws an unknown size and tone as the defaults', () => {
     render(<ISwitch value size="huge" colorOn="nope" aria-label="x" data-testid="root" />)
     expect(screen.getByTestId('root').className).toContain('ispa-switch--medium ispa-switch--success')

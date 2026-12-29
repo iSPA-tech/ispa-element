@@ -85,11 +85,63 @@ describe('IPopconfirm', () => {
     expect(ok().getAttribute('aria-busy')).toBeNull()
   })
 
-  it('closes when the promise is rejected', async () => {
-    page({ onConfirm: () => Promise.reject(new Error('no')) })
+  it('stays open after a rejection, with OK no longer busy and focused, and the next OK closes it', async () => {
+    let settle!: { resolve: () => void; reject: (reason: Error) => void }
+    const onConfirm = vi.fn(() => new Promise<void>((resolve, reject) => (settle = { resolve, reject })))
+    page({ onConfirm })
+    open()
+    fireEvent.click(ok())
+    panel()!.focus()
+    await act(async () => settle.reject(new Error('no')))
+    expect(panel()).not.toBeNull()
+    expect(ok().getAttribute('aria-busy')).toBeNull()
+    expect((cancel() as HTMLButtonElement).disabled).toBe(false)
+    expect(document.activeElement).toBe(ok())
+    fireEvent.click(ok())
+    expect(onConfirm).toHaveBeenCalledTimes(2)
+    await act(async () => settle.resolve())
+    expect(panel()).toBeNull()
+  })
+
+  it('stays open when onConfirm throws instead of returning a promise', async () => {
+    const onConfirm = vi.fn(() => {
+      throw new Error('no')
+    })
+    page({ onConfirm })
     open()
     await act(async () => void fireEvent.click(ok()))
+    expect(panel()).not.toBeNull()
+    expect(ok().getAttribute('aria-busy')).toBeNull()
+    expect(onConfirm).toHaveBeenCalledTimes(1)
+  })
+
+  it('starts a destructive question on Cancel, and goes back to Cancel after a rejection', async () => {
+    let reject!: (reason: Error) => void
+    page({ danger: true, onConfirm: () => new Promise<void>((_, no) => (reject = no)) })
+    open()
+    expect(document.activeElement).toBe(cancel())
+    fireEvent.click(ok())
+    panel()!.focus()
+    await act(async () => reject(new Error('no')))
+    expect(panel()).not.toBeNull()
+    expect(document.activeElement).toBe(cancel())
+  })
+
+  it.each(['resolve', 'reject'] as const)('an answer that comes after the panel was closed and opened again leaves the new panel alone (%s)', async (how) => {
+    let settle!: { resolve: () => void; reject: (reason: Error) => void }
+    const onConfirm = vi.fn(() => new Promise<void>((resolve, reject) => (settle = { resolve, reject })))
+    page({ onConfirm })
+    open()
+    fireEvent.click(ok())
+    press('Escape')
     expect(panel()).toBeNull()
+    open()
+    panel()!.focus()
+    await act(async () => settle[how](new Error('no')))
+    expect(panel()).not.toBeNull()
+    expect(document.activeElement).toBe(panel())
+    expect(ok().getAttribute('aria-busy')).toBeNull()
+    expect(onConfirm).toHaveBeenCalledTimes(1)
   })
 
   it('gives the panel the focus when OK is disabled, and opens nothing when disabled', () => {

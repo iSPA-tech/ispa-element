@@ -168,6 +168,115 @@ describe('<ispa-picker>', () => {
     expect([native.value, last.value]).toEqual(['2026-12-16', '2026-12-30'])
   })
 
+  describe('a new range typed over an old one', () => {
+    const setup = (kind: string, from: string, to: string) => {
+      const made = make(`<input type="${kind}" name="from" value="${from}"><input type="${kind}" name="to" value="${to}">`)
+      return { ...made, values: () => [made.native.value, made.last.value] }
+    }
+    const DATES = ['date', '2030-03-01', '2030-03-31', [['start', '2030-06-01', '2030-06-30'], ['end', '2030-01-01', '2030-01-31']]] as const
+    const TIMES = ['time', '08:00', '10:00', [['start', '14:00', '16:00'], ['end', '05:00', '06:00']]] as const
+
+    it.each([
+      ['Enter', false, ...DATES], ['Enter', true, ...DATES], ['Tab', false, ...DATES], ['Tab', true, ...DATES],
+      ['Enter', false, ...TIMES], ['Enter', true, ...TIMES], ['Tab', false, ...TIMES], ['Tab', true, ...TIMES],
+    ] as const)('with %s keeps both ends (panel open: %s, %s)', (name, opened, kind, from, to, orders) => {
+      for (const [first, start, last] of orders) {
+        const { input, end, values, heard } = setup(kind, from, to)
+        const order = first === 'start' ? ([[input, start, end], [end, last, null]] as const) : ([[end, last, input], [input, start, null]] as const)
+        for (const [field, text, next] of order) {
+          field.focus()
+          if (opened) field.click()
+          field.value = text
+          key(field, name)
+          if (next) next.focus()
+          else field.blur()
+          if (!next) continue
+          expect(field.value).toBe(text)
+          expect(values()).toEqual([from, to])
+          expect(heard).not.toHaveBeenCalled()
+        }
+        expect(values()).toEqual([start, last])
+      }
+    })
+
+    it('Escape in the open panel drops the typed end, and so does a value the page sets', () => {
+      const { el, input, end, native, last, values } = setup('date', '2030-03-01', '2030-03-31')
+      input.focus()
+      input.click()
+      type(input, '2030-06-01')
+      key(input, 'Escape')
+      input.blur()
+      expect(values()).toEqual(['2030-03-01', '2030-03-31'])
+      type(input, '2030-06-01')
+      native.value = '2031-01-01'
+      last.value = '2031-01-31'
+      el.refresh()
+      expect([input.value, end.value]).toEqual(['2031-01-01', '2031-01-31'])
+      input.focus()
+      input.blur()
+      expect(values()).toEqual(['2031-01-01', '2031-01-31'])
+    })
+
+    it('a typed end time: Enter alone changes nothing and keeps it in its field, leaving swaps', () => {
+      const { end, input, values, heard } = setup('time', '08:00', '17:30')
+      end.focus()
+      type(end, '07:00')
+      expect([input.value, end.value]).toEqual(['08:00', '07:00'])
+      expect(values()).toEqual(['08:00', '17:30'])
+      expect(heard).not.toHaveBeenCalled()
+      end.blur()
+      expect(values()).toEqual(['07:00', '08:00'])
+    })
+
+    it('two times: Escape drops the typed end, leaving commits it in order, and with no old value nothing is swapped', () => {
+      for (const read of [true, false]) {
+        const drop = setup('time', '08:00', '10:00')
+        drop.input.focus()
+        drop.input.click()
+        drop.input.value = '14:00'
+        if (read) key(drop.input, 'Enter')
+        key(drop.input, 'Escape')
+        drop.input.blur()
+        expect([drop.input.value, drop.end.value]).toEqual(['08:00', '10:00'])
+        expect(drop.values()).toEqual(['08:00', '10:00'])
+      }
+      for (const name of ['Enter', 'Tab']) {
+        const one = setup('time', '08:00', '10:00')
+        one.input.focus()
+        one.input.value = '14:00'
+        key(one.input, name)
+        one.input.blur()
+        expect(one.values()).toEqual(['10:00', '14:00'])
+        const none = setup('time', '', '')
+        none.input.focus()
+        none.input.value = '14:00'
+        key(none.input, name)
+        none.end.focus()
+        none.end.value = '16:00'
+        key(none.end, name)
+        none.end.blur()
+        expect(none.values()).toEqual(['14:00', '16:00'])
+      }
+    })
+
+    it('two typed ends in the wrong order swap, and one typed end is committed when the focus leaves the control', () => {
+      const both = setup('date', '2030-03-01', '2030-03-31')
+      type(both.input, '2030-06-30')
+      type(both.end, '2030-06-01')
+      expect(both.values()).toEqual(['2030-06-01', '2030-06-30'])
+      for (const opened of [false, true]) {
+        const one = setup('date', '2030-03-01', '2030-03-31')
+        one.input.focus()
+        if (opened) one.input.click()
+        type(one.input, '2030-06-01')
+        expect(one.values()).toEqual(['2030-03-01', '2030-03-31'])
+        if (opened) document.body.dispatchEvent(new Event('pointerdown', { bubbles: true, composed: true }))
+        one.input.blur()
+        expect(one.values()).toEqual(['2030-03-31', '2030-06-01'])
+      }
+    })
+  })
+
   it('takes presets from the datalist, for a range as start/end', () => {
     const { input, native, last } = make('<input type="date" list="quick"><input type="date"><datalist id="quick"><option value="2026-12-01/2026-12-07">First week</option></datalist>')
     input.click()

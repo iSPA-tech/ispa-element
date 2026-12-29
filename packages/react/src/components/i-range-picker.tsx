@@ -6,11 +6,11 @@
  * with `showTime` also picker-time.css and picker-option.css, and once per page tokens.css.
  * Docs: https://element.ispa.tech/components/range-picker
  */
-import { addDays, bemClasses, formatDate, parseDate, pickerRecipe, rangePickerRecipe, startOfDay, weekStartOf, type Picker } from '@ispa-tech/element-core'
-import { useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'
+import { addDays, awaitsOtherEnd, bemClasses, formatDate, parseDate, pickerRecipe, rangePickerRecipe, startOfDay, weekStartOf, type Picker } from '@ispa-tech/element-core'
+import { forwardRef, useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from 'react'
 import { useIspaConfig } from '../config'
 import { cx } from '../cx'
-import { useField } from '../field'
+import { useField, useForwarded } from '../field'
 import { CalendarPanel } from '../pickers/calendar-panel'
 import { PickerShell, setsWidth } from '../pickers/picker-shell'
 import { TimePanel } from '../pickers/time-panel'
@@ -68,16 +68,23 @@ function useLive<T>(initial: T) {
   return [state, now, set] as const
 }
 
-export function IRangePicker({
+export const IRangePicker = forwardRef(function IRangePicker({
   value, onChange, format, picker = 'date', showTime = false, allowClear = true, placeholder, separator, presets = [], disabledDate, disabled = false, readOnly = false,
   size, status, locale = 'en-US', weekStart, onOpenChange, onOk, onFocus, onBlur, className, style, onClick, onKeyDown, ...rest
-}: IRangePickerProps) {
+}: IRangePickerProps, ref: Ref<HTMLInputElement>) {
   const { t } = useIspaConfig()
   const panelId = useId()
   const field = useField({ ...rest, status })
   // The id and the page's own attributes belong to the first field; the state and the message of the item to both.
   const second = { ...useField({ status }).aria, id: undefined }
   const inputs = useRef<Array<HTMLInputElement | null>>([null, null])
+  // Two callbacks that stay the same: a new one at each render would empty the ref of the page in between.
+  const [, setFirst] = useForwarded(ref)
+  const [setStart] = useState(() => (el: HTMLInputElement | null) => {
+    inputs.current[0] = el
+    setFirst(el)
+  })
+  const [setEnd] = useState(() => (el: HTMLInputElement | null) => void (inputs.current[1] = el))
   const firstDay = weekStart ?? weekStartOf(locale)
   const time = showTime && picker === 'date' ? { format: 'HH:mm:ss', ...(typeof showTime === 'object' ? showTime : {}) } : null
   const displayFormat = format || (time ? `YYYY-MM-DD ${time.format}` : (DEFAULT_FORMAT[picker] ?? DEFAULT_FORMAT.date))
@@ -197,13 +204,18 @@ export function IRangePicker({
     setEdit(null)
     if (!date || blocked(date)) return
     next[end] = date
-    if (next[0] && next[1]) commit([next[0], next[1]])
+    if (next[0] && next[1] && !awaitsOtherEnd(next, committed, end)) commit([next[0], next[1]])
     else {
       setTyped({ key: committedKey, pair: next })
       setPending(next)
     }
   }
   const changedText = (end: End) => textsNow()[end].trim() !== show(shownNow()[end])
+  /** The focus leaves the control: a pair that waited for its other end is the value now. */
+  function commitTyped() {
+    const [from, to] = typedNow.current?.key === committedKey ? typedNow.current.pair : [null, null]
+    if (from && to) commit([from, to])
+  }
   // Closing shows the value again, so the text typed so far is read first.
   function dismiss() {
     if (!readOnly) for (const end of ENDS) if (changedText(end)) readText(end)
@@ -225,6 +237,7 @@ export function IRangePicker({
   function blur(event: FocusEvent<HTMLInputElement>, end: End) {
     if ((event.relatedTarget as HTMLElement | null)?.closest('.ispa-picker-panel')) return
     if (!readOnly && changedText(end)) readText(end)
+    if (!inputs.current.includes(event.relatedTarget as HTMLInputElement | null)) commitTyped()
     onBlur?.(event)
   }
 
@@ -246,8 +259,16 @@ export function IRangePicker({
       clearLabel={t('ispa.datepicker.clear', 'Clear')}
       panelId={panelId}
       panelLabel={t('ispa.datepicker.calendar', 'Calendar')}
-      onClose={dismiss}
-      onEscape={close}
+      onClose={() => {
+        dismiss()
+        // A press outside while the focus is in the panel: no field will blur.
+        if (!inputs.current.includes(document.activeElement as HTMLInputElement | null)) commitTyped()
+      }}
+      onEscape={() => {
+        setTyped(null)
+        setEdit(null)
+        close()
+      }}
       onLeave={() => {
         dismiss()
         inputs.current[activeNow.current]?.focus()
@@ -310,7 +331,7 @@ export function IRangePicker({
         <input
           key={end}
           {...(end === 0 ? { ...rest, ...field.aria } : second)}
-          ref={(el) => void (inputs.current[end] = el)}
+          ref={end ? setEnd : setStart}
           className={cx(inputClass, isOpen && active === end && look.current)}
           value={texts[end]}
           type="text"
@@ -340,4 +361,4 @@ export function IRangePicker({
       ])}
     </PickerShell>
   )
-}
+})

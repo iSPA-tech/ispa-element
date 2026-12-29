@@ -1,0 +1,155 @@
+{
+  "schema": 1,
+  "name": "form-item",
+  "adapter": "vue",
+  "status": "available",
+  "package": "@ispa-tech/element-vue",
+  "import": "import { IFormItem } from '@ispa-tech/element-vue'",
+  "use": "<IFormItem>",
+  "source": {
+    "export": "IFormItem",
+    "file": "packages/vue/src/components/i-form-item.vue"
+  },
+  "api": {
+    "available": true,
+    "sources": [
+      "packages/vue/src/components/i-form-item.vue"
+    ],
+    "event_model": "emit",
+    "props": [
+      "colon",
+      "extra",
+      "help",
+      "htmlFor",
+      "label",
+      "labelCol",
+      "labelSpacing",
+      "name",
+      "noStyle",
+      "required",
+      "rules",
+      "validateFirst",
+      "validateStatus",
+      "validateTrigger",
+      "wrapperCol"
+    ],
+    "events": [],
+    "slots": [
+      "default",
+      "extra",
+      "help",
+      "label"
+    ],
+    "inherited": [],
+    "bindable": [],
+    "missing": {
+      "props": [],
+      "events": [],
+      "slots": []
+    },
+    "unverified": false,
+    "notes": []
+  },
+  "exports": [
+    {
+      "name": "IFormItem",
+      "kind": "component"
+    }
+  ],
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/vue/test/examples/form-item.vue",
+    "code": "<script setup lang=\"ts\">\nimport { IFormItem, IInput } from '@ispa-tech/element-vue'\n</script>\n\n<template>\n  <IFormItem label=\"Name\" help=\"As on the card\" required>\n    <IInput />\n  </IFormItem>\n</template>\n"
+  },
+  "contract": {
+    "file": "packages/contracts/components/form-item.md",
+    "summary": "One field of an i-form - the label, the control, its validation message and an extra line.",
+    "props": {
+      "name": {
+        "type": "string | number | array"
+      },
+      "label": {
+        "type": "string"
+      },
+      "rules": {
+        "type": "object | array"
+      },
+      "required": {
+        "type": "boolean"
+      },
+      "help": {
+        "type": "string"
+      },
+      "extra": {
+        "type": "string"
+      },
+      "validateStatus": {
+        "type": "string",
+        "values": [
+          "error",
+          "warning",
+          "success",
+          "validating"
+        ]
+      },
+      "labelCol": {
+        "type": "object"
+      },
+      "wrapperCol": {
+        "type": "object"
+      },
+      "colon": {
+        "type": "boolean"
+      },
+      "labelSpacing": {
+        "type": "string",
+        "values": [
+          "default",
+          "tight",
+          "none"
+        ]
+      },
+      "htmlFor": {
+        "type": "string"
+      },
+      "noStyle": {
+        "type": "boolean",
+        "default": false
+      },
+      "validateFirst": {
+        "type": "boolean",
+        "default": false
+      },
+      "validateTrigger": {
+        "type": "string | array"
+      }
+    },
+    "events": [],
+    "slots": [
+      "default",
+      "label",
+      "help",
+      "extra"
+    ],
+    "keyboard": [
+      {
+        "keys": [
+          "Click"
+        ],
+        "action": "clicking the label focuses the control"
+      }
+    ],
+    "adapter_notes": [
+      "In Vue and React a required item sets `aria-required=\"true\"` on the control, where the role of the control allows it. A radio group and a segmented control (`radiogroup`) carry it on their root. A checkbox group and a chip group carry it nowhere: ARIA does not allow `aria-required` on `group`, and on a box it would say that this box must be ticked. So assistive technology is not told that such a group is required (the star is hidden from it); a page that has to say it writes it in the words of the group's name."
+    ]
+  },
+  "deprecated": [],
+  "dependencies": [
+    {
+      "adapter": null,
+      "needs": "form",
+      "source": "packages/contracts/components/form-item.md"
+    }
+  ]
+}

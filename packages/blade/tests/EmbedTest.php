@@ -171,4 +171,17 @@ class EmbedTest extends TestCase
     {
         $this->assertStringContainsString('data-allow="autoplay;', $this->render('<x-ispa::embed src="https://vimeo.com/76979871" title="Film" />'));
     }
+
+    public function test_without_youtube_poster_nothing_is_asked_of_google_before_the_click(): void
+    {
+        $html = $this->render('<x-ispa::embed src="https://youtu.be/dQw4w9WgXcQ" title="Welcome film" :youtube-poster="false" />');
+        $this->assertStringNotContainsString('ytimg.com', $html);
+        $this->assertSame(0, $this->dom($html)->query('//*[@data-part="poster"]')->length);
+        $this->assertSame('', $this->root($html)->getAttribute('youtube-poster'));
+
+        // The page's own picture, and the picture of the video when asked for.
+        $own = $this->dom($this->render('<x-ispa::embed src="https://youtu.be/dQw4w9WgXcQ" poster="/film.jpg" :youtube-poster="false" />'));
+        $this->assertSame('/film.jpg', $own->query('//*[@data-part="poster"]')->item(0)->getAttribute('src'));
+        $this->assertStringContainsString('i.ytimg.com', $this->render('<x-ispa::embed src="https://youtu.be/dQw4w9WgXcQ" youtube-poster />'));
+    }
 }

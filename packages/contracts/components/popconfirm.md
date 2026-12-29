@@ -60,6 +60,8 @@ the trigger opens nothing. Use `confirm()` (the modal dialog) when the question 
 - Escape, Cancel and a click outside close it. Cancel emits `cancel`; Escape and a click outside only close.
 - OK emits `confirm`. When the listener returns a promise, OK shows a spinner until it settles, then the
   popconfirm closes; when it rejects, the rejection is handled, the spinner stops and the popconfirm stays open.
+  The focus then goes back to the button it started on: OK, or Cancel for a destructive action, so a second Enter
+  after a failed delete does not delete again.
 - When it closes, the focus returns to the trigger, unless it was closed by a press outside while the promise was pending:
   the person has moved on, and the focus stays where it is.
 - Inside a dialog Escape closes the popconfirm only, not the dialog.

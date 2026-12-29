@@ -73,6 +73,7 @@ It is the time picker twice.
 - An end before the start is an invalid range: both times stay as entered, the end is marked invalid with `ispa.timepicker.end_before_start` under the field, **OK** on the end is off, and nothing is emitted, typed or chosen. Equal times are valid. A bound value in that order is marked the same way.
 - `autoSwap` swaps the two instead, and the line after the end field says "Swapped".
 - `allowOvernight` keeps the two as entered and the line says "Next day". It wins over `autoSwap`.
+- A typed end that is out of order with an end that was not changed waits in its field, and nothing is emitted, until the other end is typed or the focus leaves the control. Then `autoSwap` decides whether the pair is swapped or refused. Escape in the open panel drops it. With `allowOvernight` nothing waits.
 
 ## Draft, commit and cancel
 

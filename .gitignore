@@ -3,6 +3,8 @@
 node_modules/
 dist/
 packages/gate/output/
+# Written when the contracts package is packed.
+packages/contracts/registry-manifest.json
 coverage/
 *.log
 .env

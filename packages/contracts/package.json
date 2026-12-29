@@ -1,17 +1,25 @@
 {
   "name": "@ispa-tech/element-contracts",
-  "version": "2026.12.19",
+  "version": "2026.12.21",
   "description": "iSPA Element behavior contracts: schema, loader, header renderer and CLI.",
   "license": "MIT",
   "type": "module",
   "files": [
     "dist",
     "schema.json",
-    "components"
+    "components",
+    "registry",
+    "registry-manifest.json",
+    "adapter-status.json",
+    "adapter-status.schema.json"
   ],
   "exports": {
     ".": "./src/index.ts",
-    "./schema.json": "./schema.json"
+    "./schema.json": "./schema.json",
+    "./registry/*": "./registry/*",
+    "./registry-manifest.json": "./registry-manifest.json",
+    "./adapter-status.json": "./adapter-status.json",
+    "./adapter-status.schema.json": "./adapter-status.schema.json"
   },
   "bin": {
     "contracts": "./src/cli.ts"
@@ -23,7 +31,11 @@
         "types": "./dist/index.d.ts",
         "import": "./dist/index.js"
       },
-      "./schema.json": "./schema.json"
+      "./schema.json": "./schema.json",
+      "./registry/*": "./registry/*",
+      "./registry-manifest.json": "./registry-manifest.json",
+      "./adapter-status.json": "./adapter-status.json",
+      "./adapter-status.schema.json": "./adapter-status.schema.json"
     },
     "bin": {
       "contracts": "./dist/cli.js"
@@ -37,6 +49,7 @@
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "test": "vitest run",
+    "prepack": "node src/cli.ts registry --manifest registry-manifest.json",
     "lint": "tsc --noEmit && node src/cli.ts headers --check \"../vue/src/components/*.vue\""
   },
   "dependencies": {

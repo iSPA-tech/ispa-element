@@ -61,8 +61,6 @@ export const en = {
     discard: 'Discard',
     keep: 'Keep editing',
   },
-  /** Strings built into the library, keyed as the components ask for them. */
-  library: {} as Record<string, string>,
 }
 
 export type Messages = typeof en

@@ -1,13 +1,15 @@
 {{--
   What it does: Pair of fields that choose a start time and an end time of day, with the columns of the time picker.
-  How to use it: props modelValue (a pair), valueFormat, format, use12Hours, hourStep, minuteStep, secondStep, allowClear, placeholder (a pair), separator, disabled (a flag or a pair), size, status; also name, value; slot suffixIcon; events (Alpine, on the root) change, open-change, ok.
+  How to use it: props modelValue (a pair), valueFormat, format, use12Hours, hourStep, minuteStep, secondStep, allowClear, placeholder (a pair), separator, allowOvernight, autoSwap, disabled (a flag or a pair), size, status; also name, value; slot suffixIcon; events (Alpine, on the root) change, open-change, ok.
   Footprint: fluid, min-width 240px by default; a width class on the root changes it, height 24px xs, 28px sm, 32px base, 36px md, 40px lg.
   Needs: Alpine (`ispaTimePicker` with `range`) for the panel; the fields work without it.
   Values are strings in `value-format` (default `HH:mm:ss`): `model-value` is `['08:00:00', '17:30:00']`.
   How it posts. Without JavaScript the two fields are text inputs holding the times in `format`, named `name[0]` and `name[1]`: the server parses them
   with that format (they refill from `old()`, and an error on `name`, `name.0` or `name.1` marks them). With Alpine the visible inputs lose their names and two
   hidden inputs take them, posting the times in `value-format`. OK commits the start and moves to the end; OK on the end commits the pair, and if the end is
-  before the start the two swap.
+  before the start the two swap. `auto-swap` does the same and says "Swapped" after the end; `:auto-swap="false"` refuses such a pair: both times stay in the
+  fields, the end is marked with the reason, OK is off, and the script posts neither end (the hidden inputs are disabled until the pair is in order). `allow-overnight` keeps the pair and says "Next day"; it wins.
+  Without JavaScript the pair is posted as typed, so the server checks the order too.
   `class`, `style` and `x-*` attributes go to the root, every other attribute to the first input.
   The panel has no Vue twin label string for its dialog name: it takes the start time text.
   Vue twin: i-time-range-picker.
@@ -23,6 +25,8 @@
     'allowClear' => true,
     'placeholder' => [],
     'separator' => '',
+    'allowOvernight' => false,
+    'autoSwap' => null,
     'disabled' => false,
     'size' => 'base',
     'status' => '',
@@ -54,7 +58,20 @@
     $isRoot = fn ($v, $k) => $k === 'class' || $k === 'style' || str_starts_with((string) $k, 'x-') || str_starts_with((string) $k, '@');
     $describe = fn ($i) => collect([$i === 0 ? $attributes->get('aria-describedby') : null, $ends[$i]['describedby'] ?? null, $base['describedby']])->filter()->unique()->implode(' ') ?: null;
     $hasValue = $current[0]['value'] !== '' || $current[1]['value'] !== '';
-    $config = json_encode([
+    $overnight = Pickers::on($allowOvernight);
+    // Null: the two swap without a word, as they did before the prop came.
+    $swap = $autoSwap === null ? null : Pickers::on($autoSwap);
+    $refuses = ! $overnight && $swap === false;
+    // `HH:mm:ss` and every other 24 hour format compare as text; the seconds of the day do for all of them.
+    $clock = fn (string $value) => $value === '' ? null : Pickers::text($value, $postFormat, 'HH:mm:ss')['text'];
+    [$from, $to] = [$clock($current[0]['value']), $clock($current[1]['value'])];
+    $reversed = $from !== null && $to !== null && $from > $to;
+    $refused = $refuses && $reversed;
+    $hintText = $overnight && $reversed ? __('ispa-element::element.timepicker.next_day') : '';
+    $hintOn = 'shrink-0 text-xs whitespace-nowrap text-ink-muted';
+    $errorOn = 'basis-full pt-1 text-xs text-danger-ink';
+    $order = array_filter(['allowOvernight' => $overnight ?: null, 'autoSwap' => $swap], fn ($v) => $v !== null);
+    $config = json_encode($order + [
         'range' => true,
         'format' => $display,
         'valueFormat' => $postFormat,
@@ -68,8 +85,8 @@
     ], JSON_UNESCAPED_UNICODE);
     $inputClass = 'h-full min-w-0 flex-1 bg-transparent p-0 text-inherit outline-none placeholder:text-ink-faint disabled:cursor-not-allowed';
 @endphp
-<span {{ $attributes->filter($isRoot)->class(['i-picker group/picker relative inline-flex min-w-0 max-w-full items-center align-middle', Support::CONTROL_HEIGHT[$s], Support::FIELD_TEXT[$s], Pickers::width($pageClass, 'w-60')])->merge(['x-data' => "ispaTimePicker({$config})", 'x-modelable' => 'model']) }} data-size="{{ $s }}">
-    <span class="flex h-full min-w-0 flex-1 items-center gap-1 {{ Support::FIELD_BOX }} {{ Support::FIELD_RADIUS[$s] }} {{ Pickers::PADDING[$s] }} {{ $tone }} {{ $allDisabled ? Support::FIELD_DISABLED : '' }}" data-part="field" data-focus-ring @if ($allDisabled) aria-disabled="true" @endif>
+<span {{ $attributes->filter($isRoot)->class(['i-picker group/picker relative inline-flex min-w-0 max-w-full items-center align-middle', $refuses ? 'flex-wrap' : Support::CONTROL_HEIGHT[$s], Support::FIELD_TEXT[$s], Pickers::width($pageClass, 'w-60')])->merge(['x-data' => "ispaTimePicker({$config})", 'x-modelable' => 'model']) }} data-size="{{ $s }}">
+    <span class="flex {{ $refuses ? Support::CONTROL_HEIGHT[$s].' has-[[data-part=end][aria-invalid=true]]:inset-ring-danger' : 'h-full' }} min-w-0 flex-1 items-center gap-1 {{ Support::FIELD_BOX }} {{ Support::FIELD_RADIUS[$s] }} {{ Pickers::PADDING[$s] }} {{ $tone }} {{ $allDisabled ? Support::FIELD_DISABLED : '' }}" data-part="field" data-focus-ring @if ($allDisabled) aria-disabled="true" @endif>
         @foreach ([0, 1] as $i)
             @if ($i === 1)
                 <span class="flex shrink-0 items-center text-ink-faint" aria-hidden="true" data-part="separator">
@@ -89,12 +106,18 @@
                 'aria-label' => $hint($i),
                 'disabled' => $off[$i],
                 'autocomplete' => 'off',
-                'aria-invalid' => $state === 'error' ? 'true' : null,
-                'aria-describedby' => $describe($i),
+                'aria-invalid' => $state === 'error' || ($i === 1 && $refused) ? 'true' : null,
+                'aria-describedby' => trim(implode(' ', array_filter([$describe($i), $i === 1 && ($overnight || $swap === true) ? $id.'-hint' : null, $i === 1 && $refuses ? $id.'-error' : null]))) ?: null,
                 'data-part' => $i === 0 ? 'start' : 'end',
             ], fn ($v) => $v !== null && $v !== false)) }} />
         @endforeach
+        @if ($overnight || $swap === true)
+            <span id="{{ $id }}-hint" class="{{ $hintText !== '' ? $hintOn : 'sr-only' }}" aria-live="polite" data-part="hint" data-label-next-day="{{ __('ispa-element::element.timepicker.next_day') }}" data-label-swapped="{{ __('ispa-element::element.timepicker.swapped') }}" data-cls-on="{{ $hintOn }}" data-cls-off="sr-only">{{ $hintText }}</span>
+        @endif
         {!! Pickers::partial('suffix', ['canClear' => $allowClear && ! $allDisabled, 'icon' => 'clock', 'suffix' => $suffixIcon ?? null, 'clearLabel' => __('ispa-element::element.timepicker.clear')]) !!}
     </span>
+    @if ($refuses)
+        <span id="{{ $id }}-error" class="{{ $refused ? $errorOn : 'sr-only' }}" aria-live="polite" data-part="error" data-label-order="{{ __('ispa-element::element.timepicker.end_before_start') }}" data-cls-on="{{ $errorOn }}" data-cls-off="sr-only">{{ $refused ? __('ispa-element::element.timepicker.end_before_start') : '' }}</span>
+    @endif
     {!! Pickers::partial('time', ['panelId' => $panelId, 'label' => $hint(0), 'now' => false]) !!}
 </span>

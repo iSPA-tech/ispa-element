@@ -243,6 +243,8 @@ class FloatingTest extends TestCase
         $this->assertSame('Keep', trim($dom->query('//button[@data-part="cancel"]')->item(0)->textContent));
         $this->assertStringContainsString('text-danger-ink', $dom->query('//button[@data-part="ok"]')->item(0)->getAttribute('class'));
         $this->assertStringContainsString('text-danger', $dom->query('//*[@data-part="icon"]')->item(0)->getAttribute('class'));
+        // The script starts a destructive question on Cancel: it is told so.
+        $this->assertStringContainsString('"danger":true', $dom->query('//*[@x-data]')->item(0)->getAttribute('x-data'));
     }
 
     public function test_popconfirm_without_a_description_has_no_description_id(): void

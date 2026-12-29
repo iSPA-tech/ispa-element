@@ -41,6 +41,17 @@ class _HeldState<T> extends State<_Held<T>> {
 String _shown(WidgetTester tester) => tester.widget<EditableText>(find.byType(EditableText)).controller.text;
 
 void main() {
+  testWidgets('a placeholder that repeats the name of its field is not read again', (tester) async {
+    for (final (field, name) in [
+      (const IInput(label: 'Name', placeholder: 'Name'), 'IInput'),
+      (const ITextarea(label: 'Name', placeholder: 'Name'), 'ITextarea'),
+    ]) {
+      await pumpIspa(tester, KeyedSubtree(key: ValueKey(name), child: field));
+      final data = tester.getSemantics(find.byType(EditableText)).getSemanticsData();
+      expect((data.label, data.hint), ('Name', ''), reason: name);
+    }
+  });
+
   testWidgets('textarea grows with its text and counts what a person sees', (tester) async {
     final changes = <String>[];
     await pumpIspa(

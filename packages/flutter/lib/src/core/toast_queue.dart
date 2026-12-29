@@ -49,7 +49,7 @@ class ToastInput<C> {
 
 /// A toast in the queue.
 class Toast<C> extends ToastInput<C> {
-  Toast._(ToastInput<C> input, {required this.id, required super.duration, required this.paused})
+  Toast._(ToastInput<C> input, {required this.id, required super.duration, required this.paused, required this.push})
     : super(content: input.content, variant: input.variant, action: input.action, key: input.key, onClose: input.onClose);
 
   /// Identifies it; the key when there is one.
@@ -58,7 +58,10 @@ class Toast<C> extends ToastInput<C> {
   /// Its timer is held.
   final bool paused;
 
-  Toast<C> _withPaused(bool value) => Toast._(this, id: id, duration: duration, paused: value);
+  /// Which push it came with. The same text under the same key is news again, and this says so.
+  final int push;
+
+  Toast<C> _withPaused(bool value) => Toast._(this, id: id, duration: duration, paused: value, push: push);
 }
 
 class _Clock {
@@ -78,6 +81,7 @@ class ToastQueue<C> {
   final DateTime Function() _now;
   List<Toast<C>> _list = [];
   int _serial = 0;
+  int _pushes = 0;
   final Set<void Function(List<Toast<C>> list)> _subscribers = {};
   final Map<String, _Clock> _clocks = {};
   // Kept when a toast is replaced by key, because the pointer or the focus is still there.
@@ -122,7 +126,7 @@ class ToastQueue<C> {
   String push(ToastInput<C> input) {
     final id = input.key ?? 'toast-${++_serial}';
     final duration = input.action != null && input.duration > 0 ? math.max(input.duration, toastActionMinSeconds) : input.duration;
-    final toast = Toast<C>._(input, id: id, duration: duration, paused: _holds[id]?.isNotEmpty ?? false);
+    final toast = Toast<C>._(input, id: id, duration: duration, paused: _holds[id]?.isNotEmpty ?? false, push: ++_pushes);
     _forget(id);
     _clocks[id] = _Clock(Duration(microseconds: duration.isFinite ? (duration * 1000000).round() : 0));
     final at = _list.indexWhere((t) => t.id == id);

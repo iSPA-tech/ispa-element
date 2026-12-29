@@ -72,19 +72,19 @@ final class Support
 
     public const FIELD_RADIUS = ['xs' => 'rounded-md', 'sm' => 'rounded-md', 'base' => 'rounded-lg', 'md' => 'rounded-lg', 'lg' => 'rounded-lg'];
 
-    public const FIELD_BOX = 'bg-surface text-ink inset-ring transition-[box-shadow,background-color] duration-fast ease-standard motion-reduce:transition-none '
+    public const FIELD_BOX = 'bg-surface text-ink inset-ring forced-colors:border forced-colors:border-[CanvasText] transition-[box-shadow,background-color] duration-fast ease-standard motion-reduce:transition-none '
         .'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus '
         .'expressive:transition-[box-shadow,background-color,outline-width,outline-offset] expressive:duration-fast';
 
     public const FIELD_TONE = [
         'default' => 'inset-ring-border-strong hover:inset-ring-primary has-[:focus-visible]:inset-ring-primary',
-        'error' => 'inset-ring-danger',
+        'error' => 'inset-ring-danger forced-colors:border-2',
         'warning' => 'inset-ring-warning',
     ];
 
     public const NATIVE_CONTROL_RESET = 'border-0 bg-none text-[length:inherit] focus:ring-0 focus:ring-offset-0';
 
-    public const FIELD_DISABLED = 'bg-surface-sunken text-ink-faint cursor-not-allowed hover:inset-ring-border-strong';
+    public const FIELD_DISABLED = 'bg-surface-sunken text-ink-faint cursor-not-allowed hover:inset-ring-border-strong forced-colors:border-[GrayText] forced-colors:text-[GrayText]';
 
     /** The size to render: an unknown name falls back to `base`. */
     public static function controlSize(string $size): string

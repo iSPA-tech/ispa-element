@@ -1,0 +1,51 @@
+// @vitest-environment jsdom
+// The markup the component registry hands to a reader (test/examples/<component>.html), with the script of the package where the
+// registry says to import it.
+import './setup.ts'
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import '../src/index.ts'
+
+const dir = path.join(import.meta.dirname, 'examples')
+const load = (name: string) => (document.body.innerHTML = readFileSync(path.join(dir, `${name}.html`), 'utf8'))
+const registered = (tag: string) => expect(document.querySelector(tag)!.constructor).toBe(customElements.get(tag))
+
+const shows: Record<string, () => void> = {
+  button: () => expect(document.querySelector('button.ispa-button')!.textContent).toContain('Save'),
+  input: () => expect(document.querySelector<HTMLInputElement>('input#name')!.value).toBe('Ada'),
+  select: () => {
+    registered('ispa-select')
+    expect(document.querySelector('select')!.value).toBe('hue')
+  },
+  table: () => {
+    registered('ispa-table')
+    expect([...document.querySelectorAll('tbody td')].map((cell) => cell.textContent)).toEqual(['Ada', 'Grace'])
+  },
+  form: () => {
+    registered('ispa-form')
+    expect(document.querySelector('form')!.checkValidity()).toBe(false)
+  },
+  'form-item': () => expect(document.querySelector('input')!.getAttribute('aria-describedby')).toBe(document.querySelector('.ispa-form-item__help')!.id),
+  modal: () => {
+    registered('ispa-dialog')
+    const dialog = document.querySelector('dialog')!
+    expect(dialog.getAttribute('aria-labelledby')).toBe(dialog.querySelector('h2')!.id)
+  },
+  pagination: () => expect(document.querySelector('[aria-current="page"]')!.textContent).toBe('2'),
+  tag: () => expect(document.querySelector('.ispa-tag')!.textContent).toBe('Published'),
+}
+
+afterEach(() => {
+  document.body.innerHTML = ''
+  vi.restoreAllMocks()
+})
+
+describe('the examples of the registry', () => {
+  it.each(Object.entries(shows))('%s runs without a warning', (name, check) => {
+    const said = [vi.spyOn(console, 'warn'), vi.spyOn(console, 'error')]
+    load(name)
+    check()
+    expect(said.flatMap((spy) => spy.mock.calls)).toEqual([])
+  })
+})

@@ -46,7 +46,12 @@ For a filter bar or a short pick-list: categories, tags, a type of place, a time
 - A chosen chip shows a check mark before its label, so the state does not rely on colour alone.
 - `size`: `base` (32px high, the control height; 44px on a touch screen) or `sm` (28px; 36px on a touch screen, with the hit area padded to 44px).
 - `wrap` off puts the chips on one row that scrolls sideways with scroll snap; use it for a category bar on a phone.
+- Flutter: that one row brings the chosen value into view, at first and when it changes. `clipBehavior: Clip.none` lets the row go on over
+  the padding of the page, up to the edge of the screen.
 - `autoSubmit` submits the closest form on every change (`requestSubmit()`). It needs script.
+- Required: in both modes the group has no `required` prop, and neither the group nor its chips gets `aria-required`, also inside a required
+  form item. ARIA does not allow it on `group`, and on one chip it would say that this chip must be ticked. A page that has to
+  tell assistive technology writes it in the words of `label`.
 - Vue emits `update:modelValue`, then `change`, with the new value. Blade raises the native `change` event from the
   inputs; it bubbles to the group.
 - Blade takes `value` (a value, or a list in `multiple` mode) and refills from `old()` after a failed request.

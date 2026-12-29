@@ -88,6 +88,11 @@ stop closes the panel and goes on from the field. A value between the steps sele
 Enter or leaving the field reads the text with `format`; text that does not fit or a time that does not exist (`10:75`) stays in the field,
 marked invalid, with `ispa.timepicker.invalid` under it. Text typed while the panel is open is read the same way when Tab closes the panel.
 
+## Flutter
+
+`showIspaTimePicker` opens the wheels from anything that can be pressed and gives the time that OK confirms, or null
+when it was closed.
+
 ## Expressive
 
 The panel pops in from the field and takes the frosted surface under the opt-in switches.

@@ -4,18 +4,18 @@ export const progressRecipe: Recipe = {
   block: 'ispa-progress',
   root: 'flex items-center gap-2',
   parts: {
-    track: { base: 'min-w-0 flex-1 overflow-hidden rounded-full bg-track' },
+    track: { base: 'min-w-0 flex-1 overflow-hidden rounded-full bg-track forced-colors:border forced-colors:border-[CanvasText]' },
     // As wide as the track and slid back by `--gap`, the part not done; RTL slides the other way.
     bar: { base: 'h-full w-full rounded-full -translate-x-(--gap) rtl:translate-x-(--gap) transition-[translate] duration-slow ease-smooth motion-reduce:transition-none' },
     info: { base: 'min-w-10 shrink-0 text-right text-sm text-ink-muted tabular-nums' },
   },
   variants: {
     tone: {
-      primary: { parts: { bar: 'bg-primary-mark' } },
-      success: { parts: { bar: 'bg-success-mark' } },
-      warning: { parts: { bar: 'bg-warning-mark' } },
-      danger: { parts: { bar: 'bg-danger-mark' } },
-      info: { parts: { bar: 'bg-info-mark' } },
+      primary: { parts: { bar: 'bg-primary-mark forced-colors:bg-[Highlight]' } },
+      success: { parts: { bar: 'bg-success-mark forced-colors:bg-[Highlight]' } },
+      warning: { parts: { bar: 'bg-warning-mark forced-colors:bg-[Highlight]' } },
+      danger: { parts: { bar: 'bg-danger-mark forced-colors:bg-[Highlight]' } },
+      info: { parts: { bar: 'bg-info-mark forced-colors:bg-[Highlight]' } },
     },
     size: { default: { parts: { track: 'h-2' } }, small: { parts: { track: 'h-1.5' } } },
   },

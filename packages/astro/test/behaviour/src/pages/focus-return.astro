@@ -1,0 +1,37 @@
+---
+// Dialogs opened from a panel that closes, and one that closes as the area of its button starts to load.
+import { IButton, IModal, IPopconfirm, IPopover } from '../../../../src/index.ts'
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>iSPA Element behaviour page (Astro focus return)</title>
+  </head>
+  <body>
+    <main>
+      <button type="button">Elsewhere</button>
+      <IPopover id="panel" trigger="click">
+        <button type="button" popovertarget="panel">Panel</button>
+        <Fragment slot="content">
+          <button type="button" id="close-and-open">Close and open</button>
+          <button type="button" id="open-over">Open over it</button>
+        </Fragment>
+      </IPopover>
+      <IPopconfirm title="Really?"><button type="button" id="question">Question</button></IPopconfirm>
+      <section aria-label="Area"><div id="area"></div></section>
+      <IModal id="dialog" title="Dialog">
+        <input aria-label="Name" />
+        <Fragment slot="footer"><IButton size="base" variant="primary" data-ok>OK</IButton></Fragment>
+      </IModal>
+      <IModal id="save" title="Save">
+        <input aria-label="Reason" />
+        <Fragment slot="footer"><IButton size="base" variant="primary" data-ok>OK</IButton></Fragment>
+      </IModal>
+    </main>
+    <script>
+      import { bindFocusReturn } from '../../../../../../apps/docs/src/behaviour/focus-return-native.ts'
+      bindFocusReturn()
+    </script>
+  </body>
+</html>

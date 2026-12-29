@@ -1,0 +1,55 @@
+# The slower checks, outside the pull request. Started by hand only: a schedule is a decision of the owner (there is no
+# `schedule:` trigger on purpose). Each gate is its own job, so that one failure does not hide the others.
+name: Nightly checks
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { script: 'gate:html', browser: chromium }
+          - { script: 'gate:svelte', browser: chromium }
+          - { script: 'gate:shopify', browser: chromium }
+          - { script: 'gate:forced-colors:cross', browser: firefox }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ matrix.browser }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - run: pnpm --filter @ispa-tech/element-gate exec playwright install --with-deps ${{ matrix.browser }}
+      - run: pnpm build
+      # The forced-colours page has a Blade variant, which PHP renders.
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl
+      - run: composer install --no-interaction --no-progress
+        working-directory: packages/blade
+      - run: pnpm ${{ matrix.script }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: gate-failures-${{ strategy.job-index }}-${{ github.run_attempt }}
+          path: packages/gate/output/
+          if-no-files-found: ignore
+          retention-days: 7

@@ -124,6 +124,11 @@ from the field.
 
 The panel is one calendar wide (about 17rem) and is kept inside the viewport, so it fits a 320px screen.
 
+## Flutter
+
+`showIspaDatePicker` opens the calendar from anything that can be pressed, such as a row of a list, and gives the
+chosen day, or null when it was closed.
+
 ## Expressive
 
 The panel pops in from the field and takes the frosted surface under the opt-in switches; nothing changes without them.

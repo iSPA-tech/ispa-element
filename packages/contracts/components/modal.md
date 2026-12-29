@@ -86,7 +86,26 @@ the modal works.
   shows the dialog again if the page keeps it open. The scroll lock is always released with the last close.
 - Escape closes one layer at a time: a panel, a popconfirm or a tooltip inside it closes first.
 - When it opens the browser moves the focus to the first control inside; when it closes the focus returns to the
-  element that had it before.
+  control that opened it, also when that was pressed with the mouse in a browser that gives a pressed button no focus
+  (Safari). That control is what had the focus as the dialog opened; when nothing had it, or only something around the
+  button, it is the button that was pressed last. When the page opens the dialog by itself and nothing was pressed, the
+  focus goes nowhere in particular. A button that gets the focus back after a press with a pointer shows no focus ring;
+  after a key it shows what the browser shows.
+- When the control that opened it is not there or cannot take the focus:
+  - it was in a menu or panel that has closed: the button of that menu or panel gets the focus;
+  - it was in a dialog that has closed too: the control that opened that dialog, and so on. With dialogs over one
+    another, the focus therefore ends on the control of the page that opened the first one, in whatever order they
+    close, and also when an open dialog leaves the page;
+  - it is gone or cannot take the focus, and the dialog it is in is still open: that dialog gets the focus;
+  - otherwise (loading, disabled, hidden or removed) the focus waits on the nearest element around it and moves on to it
+    as soon as it can, unless the person has moved on.
+- The focus never goes into a dialog that has closed, and never leaves the dialog on top: one that closes under it, or
+  as it opens, leaves the focus where it is.
+- Only the modal, drawer, confirm, lightbox or command palette on top can be used. Each one under it has the `inert`
+  attribute until it is on top again: Tab, Enter, a press and a screen reader do not reach it. An `inert` that the page
+  has set before the dialog came under another one stays as it was; one that the page sets while the dialog is already
+  under another one is taken away when the dialog is on top again. The panels of the dialog on top (a popover, a select, a date or time picker) are drawn
+  inside that dialog and can be used. A `<dialog>` that the page opens without these components is not part of this.
 - The page does not scroll behind the dialog. Nested modals lock the page once and release it when the last one closes.
 - `afterClose` is emitted once the dialog has closed.
 - `footer`: omitted, the footer is Cancel (default button) and OK (primary, spinning while `confirmLoading`), 8px apart,

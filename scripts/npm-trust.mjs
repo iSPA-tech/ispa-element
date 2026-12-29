@@ -4,8 +4,11 @@
  * arguments. For a person with 2FA, in a terminal: npm opens a page for the second factor, where "skip for the next
  * 5 minutes" lets the other packages through.
  *
- * Run it shortly before a release: npm drops an entry that has no successful publish within 2 days. A dropped entry
- * still occupies the package; --renew removes the old entry first.
+ * Needed once per package, so before a release only when there is a new one. A package whose newest version came from
+ * the workflow is left alone without a login; with nothing else to do the script ends there.
+ *
+ * Run it shortly before the first release of a package: npm drops an entry that has no successful publish within
+ * 2 days. A dropped entry still occupies the package; --renew removes the old entry first.
  *
  * Usage: node scripts/npm-trust.mjs [--renew] [package...]
  */
@@ -19,6 +22,12 @@ const npm = (args, stdio) => spawnSync('npx', ['--yes', 'npm@11.21.3', 'trust', 
 const shown = (args) => npm(args, 'inherit').status === 0
 const listed = (name) => npm(['list', name, '--json'], ['ignore', 'pipe', 'ignore'])
 
+// The registry says without a login who published a version.
+const published = async (name) => {
+  const response = await fetch(`https://registry.npmjs.org/${name}/latest`)
+  return response.ok && Boolean((await response.json())._npmUser?.trustedPublisher)
+}
+
 const args = process.argv.slice(2)
 const renew = args.includes('--renew')
 const named = args.filter((arg) => arg !== '--renew')
@@ -30,8 +39,17 @@ const names = readdirSync(root)
   .filter((json) => !json.private && (!named.length || named.includes(json.name)))
   .map((json) => json.name)
 
+const done = renew ? [] : (await Promise.all(names.map(async (name) => ((await published(name)) ? name : null)))).filter(Boolean)
+for (const name of done) console.log(`${name}: published by the workflow, nothing to do`)
+const open = names.filter((name) => !done.includes(name))
+if (names.length && !open.length) process.exit(0)
+if (open.length && spawnSync('npm', ['whoami'], { stdio: 'ignore' }).status !== 0) {
+  console.error(`\nnpm is not signed in on this machine. Run "npm login" first, then this script again for: ${open.join(', ')}`)
+  process.exit(1)
+}
+
 const failed = []
-for (const name of names) {
+for (const name of open) {
   // npm asks for the second factor only when it owns the terminal, so a refused silent call is repeated in the open.
   let list = listed(name)
   if (list.status !== 0 && shown(['list', name])) list = listed(name)
@@ -47,7 +65,7 @@ for (const name of names) {
   await sleep(2000) // npm asks for a pause between calls
 }
 
-console.log(`\n${names.length - failed.length} of ${names.length} packages have an entry. npm drops a new one without a release within 2 days.`)
+console.log(`\n${open.length - failed.length} of ${open.length} packages have an entry. npm drops a new one without a release within 2 days.`)
 if (failed.length || !names.length) {
   console.error(`Not done: ${failed.join(', ') || 'no package matches'}`)
   process.exit(1)

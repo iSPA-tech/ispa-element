@@ -122,7 +122,7 @@ final name = await showIspaPanel<String>(
     child: ITable<Order>(scrolls: true, pageSize: 0, data: orders, columns: columns), // 0 is all records without pages
   )
   ```
-- `ITable`, `IDescriptions`, `ISteps`, `IStatStrip`, `IAttentionStrip`, `IPagination`, `IReadMore`, the cards of an `IRadioGroup` and an `IFormItem` with `horizontal` lay themselves out by the width they get. Flutter cannot tell the natural size of such a widget, so they cannot stand inside an `IntrinsicWidth` or `IntrinsicHeight`, which an `AlertDialog` and a `MenuAnchor` of Material use too. The same goes for an `ITree` with `scrolls`. In an `IModal` they can. Every other component stands in both.
+- `ITable`, `IDescriptions`, `ISteps`, `IStatStrip`, `IAttentionStrip`, `IPagination`, `IReadMore`, the cards of an `IRadioGroup` and an `IFormItem` with `horizontal` lay themselves out by the width they get. Flutter cannot tell the natural size of such a widget, so they cannot stand inside an `IntrinsicWidth` or `IntrinsicHeight`, which an `AlertDialog` and a `MenuAnchor` of Material use too. The same goes for an `ITree` with `scrolls` and an `ISegmented` with `block`. In an `IModal` they can. Every other component stands in both.
 
 ## Components
 
@@ -130,9 +130,9 @@ final name = await showIspaPanel<String>(
 |---|---|
 | Actions | `IButton`, `ICopyButton`, `IToggleButton`, `ISegmented`, `IActionBar` |
 | Fields | `IFormItem`, `IInput`, `ITextarea`, `IInputNumber`, `ISelect`, `IEditableText`, `ICheckbox`, `ICheckboxGroup`, `IRadio`, `IRadioGroup`, `ISwitch`, `ISlider`, `IRate`, `IChipGroup` |
-| Dates and times | `IDatePicker`, `IRangePicker`, `ITimePicker`, `ITimeRangePicker` |
+| Dates and times | `IDatePicker`, `IRangePicker`, `ITimePicker`, `ITimeRangePicker`, `showIspaDatePicker`, `showIspaTimePicker` |
 | Dialogs and messages | `IModal`, `IDrawer`, `IPopover`, `ITooltip`, `IPopconfirm`, `ILightbox`, `IToast`, `IAlert`, `IAttentionStrip`, `IResult` |
-| Data | `ITable`, `ITree`, `IDescriptions`, `IPagination`, `ITimeline`, `ISteps`, `IQrCode` |
+| Data | `IList`, `IListItem`, `ITable`, `ITree`, `IDescriptions`, `IPagination`, `ITimeline`, `ISteps`, `IQrCode` |
 | Figures | `IStatistic`, `IStatTile`, `IStatStrip`, `ICount`, `ICountdown`, `IUsageMeter`, `IRatingSummary`, `IProgress` |
 | Display | `IBadge`, `IBadgeCount`, `ITag`, `IAvatar`, `IAvatarGroup`, `ICard`, `IDivider`, `IEmpty`, `ISkeleton`, `ISpin`, `IReadMore` |
 | Navigation | `ITabs`, `ICollapse`, `IBreadcrumb` |

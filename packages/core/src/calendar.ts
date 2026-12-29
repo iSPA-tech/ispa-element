@@ -179,6 +179,21 @@ export function parseDate(text: string, format: string, base: Date = new Date())
   return exact && !Number.isNaN(out.getTime()) ? out : null
 }
 
+/** The second of the day, to put two times in order whatever their dates. */
+export const secondOfDay = (date: Date): number => date.getHours() * 3600 + date.getMinutes() * 60 + date.getSeconds()
+
+/**
+ * Whether `end` of a range was typed past the other end while that one still has its old value: a new range is being typed.
+ * The pair then waits in its fields for the other end. Swapping at once would put the old value where nobody typed it.
+ * `order` gives what is compared: the moment for dates, `secondOfDay` for times.
+ */
+export function awaitsOtherEnd(pair: readonly [Date | null, Date | null], old: readonly [Date | null, Date | null], end: 0 | 1, order: (date: Date) => number = Number): boolean {
+  const [from, to] = pair
+  const other = end === 0 ? 1 : 0
+  const was = old[other]
+  return !!from && !!to && !!was && order(from) > order(to) && order(pair[other]!) === order(was)
+}
+
 /**
  * Tab inside an open picker panel: move the focus to the next stop (the previous one with `back`) and say whether there
  * was one. The stops are the enabled buttons, and one place in each grid of days and each time column. When it returns

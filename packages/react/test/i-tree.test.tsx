@@ -226,4 +226,20 @@ describe('ITree', () => {
     const html = renderToString(<ITree treeData={DATA} defaultExpandAll />)
     expect(html).toContain('data-key="a21"')
   })
+
+  it('says that there is no data, or draws `empty`, and shows the nodes when they arrive', () => {
+    const { rerender, container } = render(<ITree treeData={[]} aria-label="Files" className="mine" />)
+    const empty = () => container.querySelector<HTMLElement>('[data-part="empty"]')
+    expect(empty()!.textContent).toBe('No data')
+    expect(empty()!.className).toBe('ispa-tree__empty mine')
+    // A tree without nodes is not a tree for a screen reader.
+    expect(container.querySelector('[role="tree"]')).toBeNull()
+    rerender(<ITree treeData={[]} empty={<b>Nothing here</b>} />)
+    expect(empty()!.innerHTML).toBe('<b>Nothing here</b>')
+    rerender(<IspaProvider t={(key, fallback) => (key === 'ispa.tree.empty' ? 'Không có dữ liệu' : fallback)}><ITree treeData={[]} /></IspaProvider>)
+    expect(empty()!.textContent).toBe('Không có dữ liệu')
+    rerender(<ITree treeData={DATA} empty="Nothing" />)
+    expect(empty()).toBeNull()
+    expect(keys()).toEqual(['a', 'b', 'c'])
+  })
 })

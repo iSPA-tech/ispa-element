@@ -1,0 +1,35 @@
+---
+// <IPopconfirm> around the submit button of a form, with an OK that waits. OK lets the press through when the promise fulfils.
+import { IPopconfirm } from '../../../../src/index.ts'
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>iSPA Element behaviour page (Astro popconfirm)</title>
+  </head>
+  <body>
+    <main>
+      <form action="/behaviour-sent" target="sink">
+        <input name="title" aria-label="Title" />
+        <IPopconfirm title="Delete this post?"><button type="submit">Delete</button></IPopconfirm>
+      </form>
+      <!-- A destructive question, outside the form. -->
+      <IPopconfirm title="Remove this post?" danger><button type="button">Remove</button></IPopconfirm>
+      <p>OK answered: <output>0</output></p>
+    </main>
+    <!-- The form is really sent, to this frame, so that the page stays. -->
+    <iframe name="sink" title="Answer of the form" hidden></iframe>
+    <script>
+      const output = document.querySelector('output')!
+      const waiting: { fulfil: () => void; reject: (reason: Error) => void }[] = []
+      // Both questions wait: the one in the form, and the destructive one outside it.
+      document.querySelector('main')!.addEventListener('ispa:confirm', (event) => {
+        output.textContent = String(Number(output.textContent) + 1)
+        ;(event as CustomEvent<{ wait: (work: Promise<unknown>) => void }>).detail.wait(new Promise<void>((fulfil, reject) => waiting.push({ fulfil, reject })))
+      })
+      // The test answers the oldest OK that still waits.
+      Object.assign(window, { answerOk: () => waiting.shift()!.fulfil(), rejectOk: () => waiting.shift()!.reject(new Error('Not deleted')) })
+    </script>
+  </body>
+</html>

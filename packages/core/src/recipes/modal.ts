@@ -15,7 +15,7 @@ export const modalRecipe: Recipe = {
   parts: {
     wrap: { base: 'h-full overflow-y-auto' },
     layout: { base: 'flex min-h-full justify-center' },
-    panel: { base: 'relative min-w-0 bg-surface p-6 text-sm leading-[1.5715] text-ink shadow-lg inset-ring inset-ring-border expressive:animate-pop-in expressive:[animation-duration:220ms]' },
+    panel: { base: 'relative min-w-0 bg-surface p-6 text-sm leading-[1.5715] text-ink shadow-lg inset-ring inset-ring-border forced-colors:border forced-colors:border-[CanvasText] expressive:animate-pop-in expressive:[animation-duration:220ms]' },
     header: { base: 'mb-2 shrink-0 pe-8' },
     title: { base: 'm-0 text-base leading-normal font-semibold wrap-break-word text-ink', reset: 'text' },
     body: { base: 'wrap-break-word' },

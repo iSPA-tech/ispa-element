@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { IButton, IForm, IFormItem, IInput, ISelect } from '@ispa-tech/element-vue'
 import { computed, reactive, watch } from 'vue'
 import { ClearIcon, SearchIcon } from '../icons'
 import type { Messages } from '../locales/en'

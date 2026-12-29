@@ -448,7 +448,7 @@ class _ITableState<T> extends State<ITable<T>> {
     final colors = theme.colors;
     final texts = IspaTheme.textsOf(context);
     // Large text makes the columns wider, not only taller.
-    final scale = math.max(1.0, MediaQuery.textScalerOf(context).scale(15) / 15);
+    final scale = math.max(1.0, IspaTheme.textScalerOf(context).scale(15) / 15);
     final box = widget.selectable ? _choice : 0.0;
     var fixed = box;
     var shares = 0;

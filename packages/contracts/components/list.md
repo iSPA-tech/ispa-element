@@ -36,6 +36,12 @@ returns an `i-list-item`.
 - Anything put in the default slot is shown after the records, so a page can also write its `i-list-item` elements by hand.
 - Not supported: `header`, `footer`, `grid`, `loadMore`, `pagination`.
 
+## Flutter
+
+`IList` takes `children`, which are `IListItem`s or other widgets, with an optional `title` and `action`
+above the box. `bordered: false` leaves the box out and `split: false` the lines. It builds every row, so
+a long list belongs in a `ListView.builder` with `IListItem`s of its own.
+
 ## Expressive
 
 No expressive effect of its own.

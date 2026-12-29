@@ -1,0 +1,259 @@
+{
+  "schema": 1,
+  "name": "button",
+  "adapter": "astro",
+  "status": "available",
+  "package": "@ispa-tech/element-astro",
+  "import": "import { IButton } from '@ispa-tech/element-astro'",
+  "use": "<IButton>",
+  "source": {
+    "export": "IButton",
+    "file": "packages/astro/src/components/i-button.astro"
+  },
+  "api": {
+    "available": true,
+    "sources": [
+      "packages/astro/src/components/i-button.astro"
+    ],
+    "event_model": "dom",
+    "props": [
+      "block",
+      "class",
+      "danger",
+      "disabled",
+      "href",
+      "icon",
+      "loading",
+      "shape",
+      "size",
+      "spinner",
+      "type",
+      "variant"
+    ],
+    "events": [],
+    "slots": [
+      "default",
+      "icon"
+    ],
+    "inherited": [
+      "title"
+    ],
+    "bindable": [],
+    "missing": {
+      "props": [
+        "as",
+        "to",
+        "nativeType",
+        "ariaLabel",
+        "ghost",
+        "glow",
+        "done",
+        "doneFor"
+      ],
+      "events": [],
+      "slots": [
+        "left",
+        "right"
+      ]
+    },
+    "unverified": false,
+    "notes": []
+  },
+  "aliases": [],
+  "unsupported_values": {
+    "variant": [
+      "neutral",
+      "muted",
+      "secondary",
+      "tone-success",
+      "tone-warning",
+      "tone-danger",
+      "tone-info",
+      "gray",
+      "red",
+      "yellow",
+      "green",
+      "blue",
+      "indigo",
+      "purple",
+      "pink",
+      "solid-green",
+      "solid-cyan",
+      "solid-yellow",
+      "solid-indigo",
+      "outline-green",
+      "outline-cyan"
+    ]
+  },
+  "example": {
+    "file": "packages/astro/test/examples/button.astro",
+    "code": "---\nimport { IButton } from '@ispa-tech/element-astro'\n---\n<IButton variant=\"primary\">Save</IButton>\n"
+  },
+  "contract": {
+    "file": "packages/contracts/components/button.md",
+    "summary": "Action button that also renders as a link, with colour variants, five sizes and a loading state.",
+    "props": {
+      "variant": {
+        "type": "string",
+        "default": "default",
+        "values": [
+          "default",
+          "neutral",
+          "primary",
+          "ghost",
+          "muted",
+          "secondary",
+          "link",
+          "text",
+          "dashed",
+          "success",
+          "warning",
+          "danger",
+          "info",
+          "tone-success",
+          "tone-warning",
+          "tone-danger",
+          "tone-info",
+          "gray",
+          "red",
+          "yellow",
+          "green",
+          "blue",
+          "indigo",
+          "purple",
+          "pink",
+          "solid-green",
+          "solid-cyan",
+          "solid-yellow",
+          "solid-indigo",
+          "outline-green",
+          "outline-cyan"
+        ]
+      },
+      "shape": {
+        "type": "string",
+        "default": "default",
+        "values": [
+          "default",
+          "flat",
+          "circle"
+        ]
+      },
+      "size": {
+        "type": "string",
+        "default": "base",
+        "values": [
+          "xs",
+          "sm",
+          "base",
+          "md",
+          "lg"
+        ]
+      },
+      "loading": {
+        "type": "boolean",
+        "default": false
+      },
+      "disabled": {
+        "type": "boolean",
+        "default": false
+      },
+      "block": {
+        "type": "boolean",
+        "default": false
+      },
+      "as": {
+        "type": "string",
+        "default": "button",
+        "values": [
+          "button",
+          "a",
+          "router-link"
+        ]
+      },
+      "to": {
+        "type": "string | object | array",
+        "default": null
+      },
+      "href": {
+        "type": "string",
+        "default": ""
+      },
+      "nativeType": {
+        "type": "string",
+        "default": "button",
+        "values": [
+          "button",
+          "submit",
+          "reset"
+        ]
+      },
+      "ariaLabel": {
+        "type": "string",
+        "default": ""
+      },
+      "title": {
+        "type": "string",
+        "default": ""
+      },
+      "danger": {
+        "type": "boolean",
+        "default": false
+      },
+      "ghost": {
+        "type": "boolean",
+        "default": false
+      },
+      "icon": {
+        "type": "object | function",
+        "default": null
+      },
+      "glow": {
+        "type": "boolean",
+        "default": false
+      },
+      "done": {
+        "type": "boolean"
+      },
+      "doneFor": {
+        "type": "number",
+        "default": 0
+      }
+    },
+    "events": [
+      "click",
+      "update:done"
+    ],
+    "slots": [
+      "icon",
+      "left",
+      "default",
+      "right"
+    ],
+    "keyboard": [
+      {
+        "keys": [
+          "Enter",
+          "Space"
+        ],
+        "action": "activate the button; nothing while loading"
+      },
+      {
+        "keys": [
+          "Enter"
+        ],
+        "action": "follow the link when rendered as a link"
+      }
+    ],
+    "adapter_notes": []
+  },
+  "deprecated": [
+    {
+      "prop": "variant",
+      "value": "danger",
+      "replacement": "danger",
+      "since": "2026.12.17"
+    }
+  ],
+  "dependencies": []
+}

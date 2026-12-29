@@ -164,8 +164,11 @@
         'expressive:active:scale-[.97] expressive:active:duration-120 expressive:hover:-translate-y-px' => $lively,
         'depth:shadow-soft depth:hover:shadow-lift' => $filled,
         'depth:relative' => $glowing,
+        // Forced colours: an edge, or the colour of a link; a dashed button has its outline. A disabled link is grey there.
+        'forced-colors:border forced-colors:border-[ButtonText]' => ! in_array($key, ['link', 'dashed'], true),
+        'forced-colors:text-[LinkText]' => $key === 'link' && ! $disabled,
         'w-full' => $block,
-        'pointer-events-none select-none opacity-40 cursor-not-allowed!' => $disabled,
+        'pointer-events-none select-none opacity-40 cursor-not-allowed! forced-colors:opacity-100 forced-colors:border-[GrayText] forced-colors:outline-[GrayText] forced-colors:text-[GrayText]' => $disabled,
         // Without `pointer-events-none`, so a tooltip on it still opens.
         'select-none opacity-40 cursor-not-allowed!' => $loading && ! $disabled,
     ];
@@ -193,6 +196,6 @@
         default => 'h-4 overflow-hidden transition-[width,margin] duration-base ease-smooth w-0 -me-1.5 [[data-state=done]>&]:me-0 [[data-state=done]>&]:w-4',
     };
     $doneCheck = '<svg class="size-4 expressive:animate-icon-pop"'.($isDone ? '' : ' hidden').' x-bind:hidden="!done" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-part="done-icon"><path d="M3.5 8.5l3 3 6-6.5" /></svg>';
-    $spinner = (in_array($size, ['md', 'lg'], true) ? 'h-4 w-4' : 'h-3 w-3').' rounded-full border-2 border-current border-r-transparent animate-spin motion-reduce:animate-none';
+    $spinner = (in_array($size, ['md', 'lg'], true) ? 'h-4 w-4' : 'h-3 w-3').' rounded-full border-2 border-current border-r-transparent animate-spin motion-reduce:animate-none forced-colors:border-r-[ButtonFace]';
 @endphp
 <{{ $tag }} {{ $attributes->class($classes)->merge($bindings) }}@if ($doneKnown) x-data="ispaButtonDone({{ $doneConfig }})" @endif>@if ($glowing)<span data-part="glow" class="{{ $glowRing }}" aria-hidden="true"><span data-part="glow-sweep" class="{{ $glowSweep }}"></span></span>@endif @if ($doneKnown)<span class="{{ $slotClass }}" data-part="icon-slot"><span @if ($isDone) hidden @endif x-bind:hidden="done" data-part="icon">@if ($loading)<span class="i-button__icon {{ $spinner }}" aria-hidden="true"></span>@else{{ is_string($icon) || $icon instanceof \Illuminate\Contracts\Support\Htmlable ? $icon : '' }}@endif</span>{!! $doneCheck !!}</span>@elseif ($loading)<span class="i-button__icon {{ $spinner }}" aria-hidden="true"></span>@else{{ is_string($icon) || $icon instanceof \Illuminate\Contracts\Support\Htmlable ? $icon : '' }}@endif{{ $left ?? '' }}{{ $slot }}{{ $right ?? '' }}@if ($doneKnown)<span class="sr-only" data-part="done-text"@if (! $isDone) hidden @endif x-bind:hidden="!done">{{ __('ispa-element::element.button.done') }}</span>@endif</{{ $tag }}>

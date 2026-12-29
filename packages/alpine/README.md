@@ -35,11 +35,13 @@ Every page is readable and usable before Alpine starts: markup is rendered in it
 
 ## Tailwind
 
-The plugin adds a few classes from JavaScript (odometer columns, the visually hidden final number). Sites that do not use the Blade package add them as a source:
+The plugin adds classes from JavaScript (odometer columns, the visually hidden final number, the confirm dialog, the notifications). Tailwind does not read them from the package's code, so add the class list as a source. Sites that use the Blade package need it too: its views do not contain every class of the confirm dialog.
 
 ```css
 @source "../node_modules/@ispa-tech/element-alpine/dist/classes.txt";
 ```
+
+The path is worked out from the folder of the CSS file that holds the line. The one above suits a CSS file one folder below the project root, such as `src/app.css`. In a Laravel application with `resources/css/app.css`, the root is two levels up, so write `../../node_modules/...`. A path that points nowhere does not fail the build. The classes are just missing.
 
 ## License
 

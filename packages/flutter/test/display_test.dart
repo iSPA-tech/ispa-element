@@ -377,6 +377,27 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('the tip stands on a surface', (tester) async {
+      Finder grounds() => find.ancestor(
+        of: find.text('Saving'),
+        matching: find.descendant(of: find.byType(ISpin), matching: find.byType(DecoratedBox)),
+      );
+      for (final dark in [false, true]) {
+        await pumpIspa(
+          tester,
+          const ISpin(tip: 'Saving', child: Text('A page of text behind the ring')),
+          dark: dark,
+          reducedMotion: true,
+        );
+        final colors = IspaTheme.of(tester.element(find.byType(ISpin))).colors;
+        final fill = tester.widget<DecoratedBox>(grounds()).decoration as BoxDecoration;
+        expect(fill.color, colors.surface);
+      }
+      // On its own there is nothing behind the text.
+      await pumpIspa(tester, const ISpin(tip: 'Saving'), reducedMotion: true);
+      expect(grounds(), findsNothing);
+    });
+
     testWidgets('accessible', (tester) async {
       await expectAccessible(
         tester,

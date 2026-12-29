@@ -23,6 +23,7 @@
   import { bemClasses, treeRecipe } from '@ispa-tech/element-core'
   import type { HTMLAttributes } from 'svelte/elements'
   import { behave, keepInStep, type Tag } from '../behaviour.svelte.ts'
+  import { getTexts } from '../texts.ts'
 
   interface Props extends Omit<HTMLAttributes<HTMLElement>, 'onselect' | 'children'> {
     /** A change shows only with a new array: the tree is then drawn again. */
@@ -43,11 +44,14 @@
     oncheck?: (keys: string[]) => void
     /** A lazy node without children opened. The page gives new `items`. The node closes again when the promise is rejected. */
     loadData?: (node: ITreeItem) => unknown
+    /** Shown while there are no nodes; "No data" when left out. */
+    empty?: string | Snippet
   }
   let {
-    items, open = $bindable([]), selected = $bindable([]), checked = $bindable([]), checkable = false, name, lines, block, onexpand, onselect, oncheck, loadData, class: className, ...rest
+    items, open = $bindable([]), selected = $bindable([]), checked = $bindable([]), checkable = false, name, lines, block, onexpand, onselect, oncheck, loadData, empty, class: className, ...rest
   }: Props = $props()
-  const { root } = bemClasses(treeRecipe)
+  const { root, parts } = bemClasses(treeRecipe)
+  const text = getTexts()
   let tag = $state<Tag>()
   behave()
   const seen = keepInStep(() => tag, () => JSON.stringify([open, selected, checked]))
@@ -113,6 +117,11 @@
   </ul>
 {/snippet}
 
-{#key items}
-  <ispa-tree {...rest} class={[root, className]} lines={flag(lines)} block={flag(block)} bind:this={tag} {...heard}>{@render level(items)}</ispa-tree>
-{/key}
+{#if !items.length}
+  <!-- A tree role without tree items is an error for a screen reader, so the text stands alone. -->
+  <div {...rest} class={[parts.empty, className]} data-part="empty">{#if typeof empty === 'function'}{@render empty()}{:else}{empty ?? text('ispa.tree.empty', 'No data')}{/if}</div>
+{:else}
+  {#key items}
+    <ispa-tree {...rest} class={[root, className]} lines={flag(lines)} block={flag(block)} bind:this={tag} {...heard}>{@render level(items)}</ispa-tree>
+  {/key}
+{/if}

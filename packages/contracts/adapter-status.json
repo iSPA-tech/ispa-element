@@ -1,0 +1,518 @@
+{
+  "$schema": "./adapter-status.schema.json",
+  "schema": 1,
+  "components": {
+    "button": {
+      "vue": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      },
+      "react": {
+        "implementation": "implemented",
+        "compatibility": "partial",
+        "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: as, to, nativeType, ariaLabel, ghost, glow, done, doneFor.",
+          "Contract events with no name of their own in this adapter: update:done.",
+          "Contract slots with no name of their own in this adapter: left, right."
+        ],
+        "maintainers": []
+      },
+      "svelte": {
+        "implementation": "implemented",
+        "compatibility": "partial",
+        "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: as, to, nativeType, ariaLabel, ghost, glow, done, doneFor.",
+          "Contract events with no name of their own in this adapter: update:done.",
+          "Contract slots with no name of their own in this adapter: left, right."
+        ],
+        "maintainers": []
+      },
+      "astro": {
+        "implementation": "implemented",
+        "compatibility": "partial",
+        "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: as, to, nativeType, ariaLabel, ghost, glow, done, doneFor.",
+          "Contract slots with no name of their own in this adapter: left, right."
+        ],
+        "maintainers": []
+      },
+      "html": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      },
+      "blade": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      }
+    },
+    "form": {
+      "vue": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      },
+      "react": {
+        "implementation": "missing",
+        "compatibility": "unverified",
+        "release": "planned",
+        "maintainers": []
+      },
+      "svelte": {
+        "implementation": "implemented",
+        "compatibility": "partial",
+        "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: model, rules, layout, labelCol, wrapperCol, labelAlign, colon, labelSpacing, disabled, validateTrigger, errorSummary.",
+          "Contract events with no name of their own in this adapter: finish, finishFailed."
+        ],
+        "maintainers": []
+      },
+      "astro": {
+        "implementation": "implemented",
+        "compatibility": "partial",
+        "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: model, rules, layout, labelCol, wrapperCol, labelAlign, colon, labelSpacing, disabled, validateTrigger, errorSummary."
+        ],
+        "maintainers": []
+      },
+      "html": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      },
+      "blade": {
+        "implementation": "implemented",
+        "compatibility": "partial",
+        "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: model, rules, validateTrigger, name."
+        ],
+        "maintainers": []
+      }
+    },
+    "form-item": {
+      "vue": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      },
+      "react": {
+        "implementation": "implemented",
+        "compatibility": "partial",
+        "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: name, rules, validateStatus, labelCol, wrapperCol, colon, labelSpacing, noStyle, validateFirst, validateTrigger."
+        ],
+        "maintainers": []
+      },
+      "svelte": {
+        "implementation": "implemented",
+        "compatibility": "partial",
+        "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: name, rules, validateStatus, labelCol, wrapperCol, colon, labelSpacing, htmlFor, noStyle, validateFirst, validateTrigger."
+        ],
+        "maintainers": []
+      },
+      "astro": {
+        "implementation": "implemented",
+        "compatibility": "partial",
+        "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: name, rules, validateStatus, labelCol, wrapperCol, colon, labelSpacing, htmlFor, noStyle, validateFirst, validateTrigger."
+        ],
+        "maintainers": []
+      },
+      "html": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      },
+      "blade": {
+        "implementation": "implemented",
+        "compatibility": "partial",
+        "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: rules, validateFirst, validateTrigger."
+        ],
+        "maintainers": []
+      }
+    },
+    "input": {
+      "vue": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      },
+      "react": {
+        "implementation": "implemented",
+        "compatibility": "partial",
+        "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: modelValue, readonly, maxlength, suggest, suggestDomains.",
+          "Contract events with no name of their own in this adapter: update:modelValue."
+        ],
+        "maintainers": []
+      },
+      "svelte": {
+        "implementation": "implemented",
+        "compatibility": "partial",
+        "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: modelValue, suggest, suggestDomains.",
+          "Contract events with no name of their own in this adapter: update:modelValue, pressEnter."
+        ],
+        "maintainers": []
+      },
+      "astro": {
+        "implementation": "implemented",
+        "compatibility": "partial",
+        "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: modelValue, defaultValue, suggest, suggestDomains."
+        ],
+        "maintainers": []
+      },
+      "html": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      },
+      "blade": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      }
+    },
+    "modal": {
+      "vue": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      },
+      "react": {
+        "implementation": "implemented",
+        "compatibility": "partial",
+        "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: modelValue, okType, okButtonProps, confirmLoading, destroyOnClose, fullscreen, wrapClassName, bodyStyle.",
+          "Contract events with no name of their own in this adapter: afterClose, update:modelValue."
+        ],
+        "maintainers": []
+      },
+      "svelte": {
+        "implementation": "implemented",
+        "compatibility": "partial",
+        "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: modelValue, okType, okButtonProps, maskClosable, destroyOnClose, keyboard, wrapClassName, bodyStyle.",
+          "Contract events with no name of their own in this adapter: afterClose, update:modelValue."
+        ],
+        "maintainers": []
+      },
+      "astro": {
+        "implementation": "implemented",
+        "compatibility": "partial",
+        "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: modelValue, okType, okButtonProps, confirmLoading, maskClosable, destroyOnClose, keyboard, wrapClassName, bodyStyle."
+        ],
+        "maintainers": []
+      },
+      "html": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      },
+      "blade": {
+        "implementation": "implemented",
+        "compatibility": "partial",
+        "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: modelValue, destroyOnClose, bodyStyle."
+        ],
+        "maintainers": []
+      }
+    },
+    "pagination": {
+      "vue": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      },
+      "react": {
+        "implementation": "implemented",
+        "compatibility": "partial",
+        "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: modelValue.",
+          "Contract events with no name of their own in this adapter: update:modelValue, update:pageSize, showSizeChange."
+        ],
+        "maintainers": []
+      },
+      "svelte": {
+        "implementation": "implemented",
+        "compatibility": "partial",
+        "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: modelValue.",
+          "Contract events with no name of their own in this adapter: update:modelValue, update:pageSize, showSizeChange."
+        ],
+        "maintainers": []
+      },
+      "astro": {
+        "implementation": "implemented",
+        "compatibility": "partial",
+        "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: modelValue, showSizeChanger, pageSizeOptions, simple."
+        ],
+        "maintainers": []
+      },
+      "html": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      },
+      "blade": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      }
+    },
+    "select": {
+      "vue": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      },
+      "react": {
+        "implementation": "implemented",
+        "compatibility": "partial",
+        "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: modelValue, fieldNames, mode, filterOption, optionFilterProp, notFoundContent, maxTagCount, labelInValue, tokenSeparators.",
+          "Contract events with no name of their own in this adapter: update:modelValue, search, deselect, clear, dropdownVisibleChange.",
+          "Contract slots with no name of their own in this adapter: default, option, tagRender, notFoundContent."
+        ],
+        "maintainers": []
+      },
+      "svelte": {
+        "implementation": "implemented",
+        "compatibility": "partial",
+        "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: modelValue, fieldNames, mode, filterOption, optionFilterProp, loading, notFoundContent, maxTagCount, labelInValue, tokenSeparators.",
+          "Contract events with no name of their own in this adapter: update:modelValue, search, deselect, clear, dropdownVisibleChange.",
+          "Contract slots with no name of their own in this adapter: option, tagRender, notFoundContent."
+        ],
+        "maintainers": []
+      },
+      "astro": {
+        "implementation": "implemented",
+        "compatibility": "partial",
+        "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: modelValue, fieldNames, mode, filterOption, optionFilterProp, loading, notFoundContent, maxTagCount, labelInValue, tokenSeparators.",
+          "Contract slots with no name of their own in this adapter: option, tagRender, notFoundContent."
+        ],
+        "maintainers": []
+      },
+      "html": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      },
+      "blade": {
+        "implementation": "implemented",
+        "compatibility": "partial",
+        "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: fieldNames, filterOption, maxTagCount, labelInValue.",
+          "Contract slots with no name of their own in this adapter: option, tagRender, notFoundContent."
+        ],
+        "maintainers": []
+      }
+    },
+    "table": {
+      "vue": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      },
+      "react": {
+        "implementation": "implemented",
+        "compatibility": "partial",
+        "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: scroll, rowClassName, customRow, locale, showHeader, expandable, expandedRowKeys, defaultExpandedRowKeys, defaultExpandAllRows, rowExpandable, rowLabel.",
+          "Contract events with no name of their own in this adapter: expand, expandedRowsChange, update:expandedRowKeys.",
+          "Contract slots with no name of their own in this adapter: bodyCell, headerCell, expandedRowRender."
+        ],
+        "maintainers": []
+      },
+      "svelte": {
+        "implementation": "implemented",
+        "compatibility": "partial",
+        "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: scroll, rowSelection, rowClassName, customRow, locale, showHeader, expandable, expandedRowKeys, defaultExpandedRowKeys, defaultExpandAllRows, rowExpandable.",
+          "Contract events with no name of their own in this adapter: expand, expandedRowsChange, update:expandedRowKeys.",
+          "Contract slots with no name of their own in this adapter: bodyCell, headerCell, expandedRowRender."
+        ],
+        "maintainers": []
+      },
+      "astro": {
+        "implementation": "implemented",
+        "compatibility": "partial",
+        "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: pagination, loading, scroll, rowSelection, rowClassName, customRow, locale, showHeader, expandable, expandedRowKeys, defaultExpandedRowKeys, defaultExpandAllRows, rowExpandable.",
+          "Contract slots with no name of their own in this adapter: bodyCell, headerCell, expandedRowRender."
+        ],
+        "maintainers": []
+      },
+      "html": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      },
+      "blade": {
+        "implementation": "implemented",
+        "compatibility": "partial",
+        "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: rowClassName, customRow, locale, expandable, rowExpandable, rowLabel.",
+          "Contract slots with no name of their own in this adapter: bodyCell, headerCell, emptyText, expandedRowRender."
+        ],
+        "maintainers": []
+      }
+    },
+    "tag": {
+      "vue": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      },
+      "react": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      },
+      "svelte": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      },
+      "astro": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      },
+      "html": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      },
+      "blade": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      }
+    },
+    "popconfirm": {
+      "vue": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      },
+      "react": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      },
+      "svelte": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      },
+      "astro": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      },
+      "html": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      },
+      "alpine": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      },
+      "blade": {
+        "implementation": "implemented",
+        "compatibility": "unverified",
+        "release": "beta",
+        "maintainers": []
+      },
+      "flutter": {
+        "implementation": "implemented",
+        "compatibility": "partial",
+        "release": "beta",
+        "differences": [
+          "A rejected confirm closes the sheet. The contract keeps the popconfirm open."
+        ],
+        "maintainers": []
+      },
+      "react-native": {
+        "implementation": "implemented",
+        "compatibility": "partial",
+        "release": "beta",
+        "differences": [
+          "A rejected confirm closes the sheet. The contract keeps the popconfirm open."
+        ],
+        "maintainers": []
+      }
+    }
+  }
+}

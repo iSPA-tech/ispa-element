@@ -329,6 +329,73 @@ describe('the keyboard through the panel, and typed text', () => {
     }
   })
 
+  describe('a new range typed over an old one', () => {
+    const setup = async () => {
+      const host = await mount(range({ value: ['2030-03-01', '2030-03-31'] }))
+      const [start, end] = [...host.querySelectorAll<HTMLInputElement>('input[data-part="start"], input[data-part="end"]')] as [HTMLInputElement, HTMLInputElement]
+      const posted = () => hidden(host).map((h) => h.value)
+      const changes = vi.fn()
+      host.addEventListener('change', (event) => event instanceof CustomEvent && changes(event.detail))
+      return { host, start, end, posted, changes }
+    }
+
+    it.each([['Enter', false], ['Enter', true], ['Tab', false], ['Tab', true]] as const)('with %s keeps both dates (panel open: %s)', async (name, opened) => {
+      for (const [first, dates] of [['start', ['2030-06-01', '2030-06-30']], ['end', ['2030-01-01', '2030-01-31']]] as const) {
+        const { host, start, end, posted, changes } = await setup()
+        const order = first === 'start' ? ([[start, dates[0], end], [end, dates[1], null]] as const) : ([[end, dates[1], start], [start, dates[0], null]] as const)
+        for (const [field, text, next] of order) {
+          field.focus()
+          if (opened) await open(host, `input[data-part="${field.dataset.part}"]`)
+          field.value = text
+          if (name === 'Enter') key(field, 'Enter')
+          else if (opened) press('Tab')
+          leave(field, next ?? undefined)
+          if (!next) continue
+          expect(field.value).toBe(text)
+          expect(posted()).toEqual(['2030-03-01', '2030-03-31'])
+        }
+        expect(posted()).toEqual(dates)
+        expect(changes).toHaveBeenCalledTimes(1)
+        host.remove()
+      }
+    })
+
+    it('Escape in the open panel drops the typed end, a press outside commits it', async () => {
+      const { host, start, end, posted, changes } = await setup()
+      start.focus()
+      await open(host, 'input[data-part="start"]')
+      start.value = '2030-06-01'
+      key(start, 'Enter')
+      press('Escape')
+      leave(start)
+      expect([start.value, end.value]).toEqual(['2030-03-01', '2030-03-31'])
+      expect(changes).not.toHaveBeenCalled()
+      start.blur()
+      await open(host, 'input[data-part="start"]')
+      start.value = '2030-06-01'
+      key(start, 'Enter')
+      outside() // no field has the focus, so none will blur
+      expect(posted()).toEqual(['2030-03-31', '2030-06-01'])
+    })
+
+    it('two typed ends in the wrong order swap, and one typed end is committed when the focus leaves the control', async () => {
+      const both = await setup()
+      both.start.value = '2030-06-30'
+      key(both.start, 'Enter')
+      both.end.value = '2030-06-01'
+      key(both.end, 'Enter')
+      expect(both.posted()).toEqual(['2030-06-01', '2030-06-30'])
+      both.host.remove()
+      const one = await setup()
+      one.start.value = '2030-06-01'
+      key(one.start, 'Enter')
+      expect(one.changes).not.toHaveBeenCalled()
+      leave(one.start)
+      expect(one.posted()).toEqual(['2030-03-31', '2030-06-01'])
+      expect(one.changes).toHaveBeenCalledTimes(1)
+    })
+  })
+
   it('reads typed text as leniently as the Vue picker', async () => {
     const host = await mount(single({ format: 'M/D/YYYY' }))
     const input = visible(host)

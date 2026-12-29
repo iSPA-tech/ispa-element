@@ -177,13 +177,22 @@ describe('ispaPopconfirm', () => {
       expect(panelOf(host).hidden).toBe(true)
     })
 
-    it('does not send the form when the promise rejects, and closes', async () => {
+    it('does not send the form when the promise rejects, and stays open with OK ready and focused; the next OK sends it', async () => {
       const { host, submits, settle } = await pressOk()
       settle.reject()
       await flush()
       expect(submits).toEqual([])
-      expect(panelOf(host).hidden).toBe(true)
+      expect(panelOf(host).hidden).toBe(false)
       expect(part(host, 'ok').hasAttribute('aria-busy')).toBe(false)
+      expect([part(host, 'ok'), part(host, 'cancel')].map((el) => el.hasAttribute('disabled'))).toEqual([false, false])
+      expect(document.activeElement).toBe(part(host, 'ok'))
+      part(host, 'ok').click()
+      await flush()
+      expect(part(host, 'ok').getAttribute('aria-busy')).toBe('true')
+      settle.resolve()
+      await flush()
+      expect(submits).toEqual(['t1'])
+      expect(panelOf(host).hidden).toBe(true)
     })
 
     it('does not send the form when the panel was dismissed while it waited', async () => {
@@ -196,18 +205,65 @@ describe('ispaPopconfirm', () => {
       expect(submits).toEqual([])
     })
 
-    it('leaves a panel that was dismissed and opened again open, and does not send the form', async () => {
+    it.each(['resolve', 'reject'] as const)('leaves a panel that was dismissed and opened again open and its focus in place, and does not send the form (%s)', async (how) => {
       const { host, submits, settle } = await pressOk()
       press(document.body, 'Escape')
       await flush()
       host.querySelector<HTMLElement>('#t1')!.click()
       await flush()
-      settle.resolve()
+      host.querySelector<HTMLElement>('#t1')!.focus()
+      settle[how]()
       await flush()
       expect(submits).toEqual([])
       expect(panelOf(host).hidden).toBe(false)
+      expect(document.activeElement).toBe(host.querySelector('#t1'))
       expect(part(host, 'ok').hasAttribute('disabled')).toBe(false)
     })
+  })
+
+  it.each(['resolve', 'reject'] as const)('a panel that was dismissed while busy and opened again is ready, and its own wait outlasts the late answer (%s)', async (how) => {
+    const host = await mount(popconfirm())
+    const settle: Array<{ resolve: () => void; reject: () => void }> = []
+    host.querySelector('[data-root]')!.addEventListener('confirm', (e) =>
+      (e as CustomEvent).detail.wait(new Promise<void>((resolve, reject) => settle.push({ resolve, reject }))),
+    )
+    const trigger = host.querySelector<HTMLElement>('#t1')!
+    trigger.click()
+    await flush()
+    part(host, 'ok').click()
+    await flush()
+    press(document.body, 'Escape')
+    await flush()
+    trigger.click()
+    await flush()
+    // The new panel does not inherit the busy state of the one before it.
+    expect([part(host, 'ok'), part(host, 'cancel')].map((el) => el.hasAttribute('disabled'))).toEqual([false, false])
+    expect(document.activeElement).toBe(part(host, 'ok'))
+    part(host, 'ok').click()
+    await flush()
+    expect(settle.length).toBe(2)
+    settle[0]![how]()
+    await flush()
+    expect(panelOf(host).hidden).toBe(false)
+    expect(part(host, 'ok').getAttribute('aria-busy')).toBe('true')
+    settle[1]!.resolve()
+    await flush()
+    expect(panelOf(host).hidden).toBe(true)
+  })
+
+  it('a destructive popconfirm starts on Cancel, and goes back to Cancel after a rejection', async () => {
+    const host = await mount(popconfirm(1, { danger: true }))
+    let reject = () => {}
+    host.querySelector('[data-root]')!.addEventListener('confirm', (e) => (e as CustomEvent).detail.wait(new Promise<void>((_, no) => (reject = no))))
+    host.querySelector<HTMLElement>('#t1')!.click()
+    await flush()
+    expect(document.activeElement).toBe(part(host, 'cancel'))
+    part(host, 'ok').click()
+    await flush()
+    reject()
+    await flush()
+    expect(panelOf(host).hidden).toBe(false)
+    expect(document.activeElement).toBe(part(host, 'cancel'))
   })
 
   it('a disabled popconfirm opens nothing', async () => {

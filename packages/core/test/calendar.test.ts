@@ -1,8 +1,31 @@
 import { describe, expect, it } from 'vitest'
-import { addMonths, formatDate, monthGrid, monthNames, moveDay, movePanelFocus, parseDate, weekdayNames, weekStartOf } from '../src/index.ts'
+import { addMonths, awaitsOtherEnd, formatDate, monthGrid, monthNames, moveDay, movePanelFocus, parseDate, secondOfDay, weekdayNames, weekStartOf } from '../src/index.ts'
 
 const d = (y: number, m: number, day: number) => new Date(y, m - 1, day)
 const key = (k: string, init: KeyboardEventInit = {}) => new KeyboardEvent('keydown', { key: k, ...init })
+
+describe('awaitsOtherEnd', () => {
+  const day = (n: number) => new Date(2030, 2, n)
+  const time = (hours: number, date = 1) => new Date(2030, 2, date, hours)
+  it('is true for a typed end out of order with the old value of the other end', () => {
+    const old = [day(10), day(20)] as const
+    expect(awaitsOtherEnd([day(25), day(20)], old, 0)).toBe(true)
+    expect(awaitsOtherEnd([day(10), day(5)], old, 1)).toBe(true)
+    expect(awaitsOtherEnd([day(15), day(20)], old, 0)).toBe(false)
+    expect(awaitsOtherEnd([day(20), day(20)], old, 0)).toBe(false)
+  })
+  it('is false when the other end is new too, is missing or had no value', () => {
+    expect(awaitsOtherEnd([day(25), day(22)], [day(10), day(20)], 1)).toBe(false)
+    expect(awaitsOtherEnd([day(25), null], [day(10), null], 0)).toBe(false)
+    expect(awaitsOtherEnd([day(25), day(20)], [null, null], 0)).toBe(false)
+  })
+  it('compares two times by the time of day', () => {
+    const old = [time(8, 3), time(10, 3)] as const
+    expect(awaitsOtherEnd([time(14), time(10, 3)], old, 0, secondOfDay)).toBe(true)
+    expect(awaitsOtherEnd([time(9, 5), time(10, 3)], old, 0, secondOfDay)).toBe(false)
+    expect(secondOfDay(new Date(2030, 0, 1, 1, 2, 3))).toBe(3723)
+  })
+})
 
 describe('calendar', () => {
   it('monthGrid has six weeks and starts on the week start', () => {

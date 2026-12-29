@@ -34,7 +34,7 @@ class ITimelineItem extends StatelessWidget {
               };
     final last = scope?.last ?? true;
     // The middle of the first line of text.
-    final middle = MediaQuery.textScalerOf(context).scale(15) * 1.45 / 2;
+    final middle = IspaTheme.textScalerOf(context).scale(15) * 1.45 / 2;
     return Semantics(
       container: true,
       role: SemanticsRole.listItem,

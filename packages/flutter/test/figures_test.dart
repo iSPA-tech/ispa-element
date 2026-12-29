@@ -219,6 +219,16 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('one star is singular in English', (tester) async {
+    await pumpIspa(tester, const IRatingSummary(average: 1, count: 1, distribution: {1: 1}));
+    expect(find.text('1 star'), findsOneWidget);
+    expect(find.text('2 stars'), findsOneWidget);
+    expect(find.text('1 review'), findsOneWidget);
+    await pumpIspa(tester, const IRatingSummary(average: 1, count: 2), locale: const Locale('vi', 'VN'));
+    expect(find.text('1 sao'), findsOneWidget);
+    expect(find.text('2 đánh giá'), findsOneWidget);
+  });
+
   testWidgets('descriptions: one column on a phone, more on a wide screen', (tester) async {
     final semantics = tester.ensureSemantics();
     Widget build(bool bordered) => IDescriptions(

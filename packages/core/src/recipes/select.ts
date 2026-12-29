@@ -13,6 +13,8 @@ const size = (name: Size): RecipeStyle => ({
 })
 const tone = (name: string): RecipeStyle => ({ parts: { field: `inset-ring ${FIELD_TONE[name]}` } })
 
+const DISABLED = 'bg-surface-sunken text-ink-faint cursor-not-allowed inset-ring inset-ring-border-strong forced-colors:border-[GrayText] forced-colors:text-[GrayText]'
+
 /** The field of a select. Either a native `select` lies in it (`native`), or a text input that filters a list of our own. */
 export const selectRecipe: Recipe = {
   block: 'ispa-select',
@@ -43,7 +45,7 @@ export const selectRecipe: Recipe = {
     'clear-icon': { base: 'size-3.5' },
     list: {
       base:
-        'fixed top-0 left-0 z-(--z-tip) m-0 max-h-64 animate-fade-in overflow-y-auto not-data-placement:invisible rounded-lg border-0 bg-surface p-1 text-sm text-ink shadow-lg inset-ring inset-ring-border ' +
+        'fixed top-0 left-0 z-(--z-tip) m-0 max-h-64 animate-fade-in overflow-y-auto not-data-placement:invisible rounded-lg border-0 bg-surface p-1 text-sm text-ink shadow-lg inset-ring inset-ring-border forced-colors:border forced-colors:border-[CanvasText] ' +
         `${PANEL_POP} ${GLASS}`,
     },
     group: { base: 'flex h-8 items-center px-3 text-xs text-ink-faint' },
@@ -64,9 +66,9 @@ export const selectRecipe: Recipe = {
     faint: { parts: { value: 'text-ink-faint' } },
     fixed: { parts: { input: 'caret-transparent' } },
     // The ring marks the row the keyboard is on: the fill alone is nearly invisible on the list.
-    active: { parts: { option: 'bg-surface-sunken inset-ring-2 inset-ring-focus' } },
+    active: { parts: { option: 'bg-surface-sunken inset-ring-2 inset-ring-focus forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]' } },
     chosen: { parts: { option: 'bg-primary-soft font-semibold' } },
-    off: { parts: { option: 'cursor-not-allowed text-ink-faint' } },
+    off: { parts: { option: 'cursor-not-allowed text-ink-faint forced-colors:text-[GrayText]' } },
     child: { parts: { option: 'pl-6' } },
   },
   nested: [
@@ -76,8 +78,10 @@ export const selectRecipe: Recipe = {
     { parent: '[data-clearable]', part: 'arrow', apply: '[@media(hover:none)]:hidden', utility: '[@media(hover:none)]:hidden', deep: true },
   ],
   states: [
-    { part: 'field', selector: ':has(> [aria-invalid="true"])', styles: { '': 'inset-ring inset-ring-danger' } },
+    { part: 'field', selector: ':has(> [aria-invalid="true"])', styles: { '': 'inset-ring inset-ring-danger forced-colors:border-2' } },
+    // The text input of a list of our own is one step further in, where the rule below does not reach.
+    { part: 'field', selector: ':has([role="combobox"]:disabled)', styles: { '': DISABLED } },
     // Only the select itself: an option can be disabled too.
-    { part: 'field', selector: ':has(> :disabled)', styles: { '': 'bg-surface-sunken text-ink-faint cursor-not-allowed inset-ring inset-ring-border-strong' } },
+    { part: 'field', selector: ':has(> :disabled)', styles: { '': DISABLED } },
   ],
 }

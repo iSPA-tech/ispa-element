@@ -1,0 +1,200 @@
+{
+  "schema": 1,
+  "name": "table",
+  "adapter": "svelte",
+  "status": "available",
+  "package": "@ispa-tech/element-svelte",
+  "import": "import { ITable } from '@ispa-tech/element-svelte'",
+  "use": "<ITable>",
+  "source": {
+    "export": "ITable",
+    "file": "packages/svelte/src/components/i-table.svelte"
+  },
+  "api": {
+    "available": true,
+    "sources": [
+      "packages/svelte/src/components/i-table.svelte"
+    ],
+    "event_model": "callback",
+    "props": [
+      "cell",
+      "class",
+      "columns",
+      "current",
+      "dataSource",
+      "emptyText",
+      "loading",
+      "name",
+      "pageSize",
+      "pagination",
+      "rowKey",
+      "rowLabel",
+      "selectable",
+      "selected",
+      "size",
+      "sort"
+    ],
+    "events": [
+      "onchange",
+      "onselect"
+    ],
+    "slots": [
+      "cell",
+      "emptyText"
+    ],
+    "inherited": [],
+    "bindable": [
+      "current",
+      "pageSize",
+      "selected",
+      "sort"
+    ],
+    "missing": {
+      "props": [
+        "scroll",
+        "rowSelection",
+        "rowClassName",
+        "customRow",
+        "locale",
+        "showHeader",
+        "expandable",
+        "expandedRowKeys",
+        "defaultExpandedRowKeys",
+        "defaultExpandAllRows",
+        "rowExpandable"
+      ],
+      "events": [
+        "expand",
+        "expandedRowsChange",
+        "update:expandedRowKeys"
+      ],
+      "slots": [
+        "bodyCell",
+        "headerCell",
+        "expandedRowRender"
+      ]
+    },
+    "unverified": false,
+    "notes": []
+  },
+  "aliases": [],
+  "unsupported_values": {},
+  "example": {
+    "file": "packages/svelte/test/examples/table.svelte",
+    "code": "<script lang=\"ts\">\n  import { ITable } from '@ispa-tech/element-svelte'\n  const columns = [{ key: 'name', title: 'Name', dataIndex: 'name' }]\n  const rows = [{ id: 1, name: 'Ada' }, { id: 2, name: 'Grace' }]\n</script>\n\n<ITable {columns} dataSource={rows} rowKey=\"id\" />\n"
+  },
+  "contract": {
+    "file": "packages/contracts/components/table.md",
+    "summary": "A data table with a column API for sorting, row selection, expandable and tree rows, fixed columns, pagination.",
+    "props": {
+      "columns": {
+        "type": "array",
+        "default": []
+      },
+      "dataSource": {
+        "type": "array",
+        "default": []
+      },
+      "rowKey": {
+        "type": "string | function",
+        "default": "key"
+      },
+      "pagination": {
+        "type": "object | boolean"
+      },
+      "loading": {
+        "type": "boolean | object",
+        "default": false
+      },
+      "size": {
+        "type": "string",
+        "default": "large",
+        "values": [
+          "large",
+          "middle",
+          "small"
+        ]
+      },
+      "scroll": {
+        "type": "object"
+      },
+      "rowSelection": {
+        "type": "object"
+      },
+      "rowClassName": {
+        "type": "string | function"
+      },
+      "customRow": {
+        "type": "function"
+      },
+      "locale": {
+        "type": "object"
+      },
+      "showHeader": {
+        "type": "boolean",
+        "default": true
+      },
+      "expandable": {
+        "type": "object"
+      },
+      "expandedRowKeys": {
+        "type": "array"
+      },
+      "defaultExpandedRowKeys": {
+        "type": "array"
+      },
+      "defaultExpandAllRows": {
+        "type": "boolean",
+        "default": false
+      },
+      "rowExpandable": {
+        "type": "function"
+      },
+      "rowLabel": {
+        "type": "string | function"
+      }
+    },
+    "events": [
+      "change",
+      "expand",
+      "expandedRowsChange",
+      "update:expandedRowKeys"
+    ],
+    "slots": [
+      "bodyCell",
+      "headerCell",
+      "emptyText",
+      "expandedRowRender"
+    ],
+    "keyboard": [
+      {
+        "keys": [
+          "Tab"
+        ],
+        "action": "reaches the sort button of each sortable header, then the checkboxes and buttons of the rows"
+      },
+      {
+        "keys": [
+          "Enter",
+          "Space"
+        ],
+        "action": "on a sort button, sorts ascending, then descending, then not at all"
+      },
+      {
+        "keys": [
+          "Space"
+        ],
+        "action": "on a row checkbox, selects the row"
+      }
+    ],
+    "adapter_notes": []
+  },
+  "deprecated": [],
+  "dependencies": [
+    {
+      "adapter": null,
+      "needs": "checkbox, radio, empty, pagination, spin",
+      "source": "packages/contracts/components/table.md"
+    }
+  ]
+}

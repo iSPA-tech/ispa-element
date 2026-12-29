@@ -30,6 +30,7 @@ export 'src/components/i_form_item.dart';
 export 'src/components/i_input.dart';
 export 'src/components/i_input_number.dart';
 export 'src/components/i_lightbox.dart';
+export 'src/components/i_list.dart';
 export 'src/components/i_modal.dart';
 export 'src/components/i_pagination.dart';
 export 'src/components/i_popconfirm.dart';

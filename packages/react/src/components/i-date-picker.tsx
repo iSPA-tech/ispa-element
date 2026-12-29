@@ -7,9 +7,9 @@
  * Docs: https://element.ispa.tech/components/date-picker
  */
 import { addDays, bemClasses, datePickerRecipe, formatDate, parseDate, pickerRecipe, startOfDay, weekStartOf, type Picker } from '@ispa-tech/element-core'
-import { useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent } from 'react'
+import { forwardRef, useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type Ref } from 'react'
 import { useIspaConfig } from '../config'
-import { useField } from '../field'
+import { useField, useForwarded } from '../field'
 import { CalendarPanel } from '../pickers/calendar-panel'
 import { PickerShell, setsWidth } from '../pickers/picker-shell'
 import { TimePanel } from '../pickers/time-panel'
@@ -58,14 +58,14 @@ const DEFAULT_FORMAT: Record<Picker, string> = { date: 'YYYY-MM-DD', week: 'GGGG
 const valid = (date: Date | null | undefined): Date | null => (date && !Number.isNaN(date.getTime()) ? new Date(date) : null)
 const withTime = (day: Date, from: Date | null) => new Date(day.getFullYear(), day.getMonth(), day.getDate(), from?.getHours() ?? 0, from?.getMinutes() ?? 0, from?.getSeconds() ?? 0)
 
-export function IDatePicker({
+export const IDatePicker = forwardRef(function IDatePicker({
   value, onChange, format, picker = 'date', showTime = false, allowClear = true, placeholder, presets = [], disabledDate, disabled = false, readOnly = false,
   size, status, locale = 'en-US', weekStart, onOpenChange, onOk, onFocus, onBlur, className, style, onClick, onKeyDown, ...rest
-}: IDatePickerProps) {
+}: IDatePickerProps, ref: Ref<HTMLInputElement>) {
   const { t } = useIspaConfig()
   const panelId = useId()
   const field = useField({ ...rest, status })
-  const input = useRef<HTMLInputElement>(null)
+  const [input, setInput] = useForwarded(ref)
   const committed = valid(value)
   const firstDay = weekStart ?? weekStartOf(locale)
   const time = showTime && picker === 'date' ? { format: 'HH:mm:ss', ...(typeof showTime === 'object' ? showTime : {}) } : null
@@ -102,6 +102,11 @@ export function IDatePicker({
   const close = () => {
     setOpen(false)
     input.current?.focus()
+  }
+  // Escape drops the typed text, so that leaving the field afterwards does not read it. The draft starts over at the next opening.
+  const escape = () => {
+    setText(shown)
+    close()
   }
 
   function commit(date: Date | null) {
@@ -184,7 +189,7 @@ export function IDatePicker({
       panelId={panelId}
       panelLabel={t('ispa.datepicker.calendar', 'Calendar')}
       onClose={() => setOpen(false)}
-      onEscape={close}
+      onEscape={escape}
       onLeave={close}
       onClear={() => {
         commit(null)
@@ -235,7 +240,7 @@ export function IDatePicker({
       <input
         {...rest}
         {...field.aria}
-        ref={input}
+        ref={setInput}
         className={bemClasses(pickerRecipe).parts.input}
         value={text}
         type="text"
@@ -259,4 +264,4 @@ export function IDatePicker({
       />
     </PickerShell>
   )
-}
+})

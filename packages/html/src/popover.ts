@@ -1,4 +1,4 @@
-import { anchorTo, type Placement } from '@ispa-tech/element-core'
+import { anchorTo, isUnderDialog, ownPanel, type Placement } from '@ispa-tech/element-core'
 import { Base } from './base.ts'
 
 const DELAY = 100
@@ -60,6 +60,7 @@ export class IspaPopover extends Base {
     if (event.newState === 'closed') return this.#leave()
     const trigger = this.firstElementChild
     if (this.#unplace || !trigger || trigger === panel) return
+    ownPanel(panel, trigger)
     const unplace = anchorTo(trigger, panel, { placement: (this.getAttribute('placement') ?? 'bottom-start') as Placement, offset: 8 })
     if (panel.popover === 'manual') document.addEventListener('keydown', this.#onKey)
     this.#unplace = () => {
@@ -69,7 +70,8 @@ export class IspaPopover extends Base {
   }
 
   #onKey = (event: KeyboardEvent): void => {
-    if (event.key !== 'Escape' || event.defaultPrevented) return
+    // A dialog over the panel is the layer on top: the key is for it.
+    if (event.key !== 'Escape' || event.defaultPrevented || isUnderDialog(this.panel!, event)) return
     // Used up here, so a dialog around the trigger stays open: the next Escape is for the dialog.
     event.preventDefault()
     this.#show(false)

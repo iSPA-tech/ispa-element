@@ -1,4 +1,4 @@
-import { STATUS_ICONS } from '@ispa-tech/element-core'
+import { keepFocus, STATUS_ICONS } from '@ispa-tech/element-core'
 import type { DirectiveCallback } from 'alpinejs'
 import { onEscape, openLayer, isTopmost } from './layers.ts'
 import { bringHostsHome } from './message-host.ts'
@@ -54,7 +54,6 @@ const SVG = 'http://www.w3.org/2000/svg'
 export function confirmDialog(options: ConfirmOptions = {}): Promise<boolean> {
   return new Promise((resolve) => {
     const id = `ispa-confirm-${++serial}`
-    const returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null
     const part = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, name?: string) => {
       const el = document.createElement(tag)
       el.className = className
@@ -140,7 +139,7 @@ export function confirmDialog(options: ConfirmOptions = {}): Promise<boolean> {
       if (dialog.hasAttribute('open')) dialog.close()
       bringHostsHome(dialog)
       dialog.remove()
-      if (returnTo?.isConnected) returnTo.focus()
+      giveBack()
       resolve(answer)
     }
 
@@ -166,6 +165,7 @@ export function confirmDialog(options: ConfirmOptions = {}): Promise<boolean> {
     })
     // The browser closed it in spite of that: the answer is no.
     dialog.addEventListener('close', () => settle(false))
+    const giveBack = keepFocus(dialog)
     dialog.showModal()
     release = openLayer(dialog)
     stopEscape = onEscape(dialog, () => settle(false))

@@ -70,14 +70,14 @@ const Row = (filterable ? 'button' : 'div') as 'button'
           ))}
         </span>
       </div>
-      <p class={parts.count}>{textOf(Astro, 'ispa.rating-summary.reviews', '{count} reviews').replace('{count}', fmt(total))}</p>
+      <p class={parts.count}>{(total === 1 ? textOf(Astro, 'ispa.rating-summary.review', '{count} review') : textOf(Astro, 'ispa.rating-summary.reviews', '{count} reviews')).replace('{count}', fmt(total))}</p>
     </div>
   </div>
   <ul class={parts.rows}>
     {rows.map((row) => (
       <li class={parts.item}>
         <Row type={filterable ? 'button' : undefined} aria-pressed={filterable ? (value === row.star ? 'true' : 'false') : undefined} class={parts.row}>
-          <span class={parts.label}>{textOf(Astro, 'ispa.rating-summary.stars', '{n} stars').replace('{n}', fmt(row.star))}</span>
+          <span class={parts.label}>{(row.star === 1 ? textOf(Astro, 'ispa.rating-summary.star', '{n} star') : textOf(Astro, 'ispa.rating-summary.stars', '{n} stars')).replace('{n}', fmt(row.star))}</span>
           <span class={parts.track} aria-hidden="true"><span class={parts.fill} style={`--pct: ${row.pct}`} /></span>
           <span class={parts['row-count']}>{fmt(row.n)}</span>
         </Row>

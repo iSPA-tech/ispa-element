@@ -2,6 +2,7 @@ import 'dart:ui' show SemanticsRole;
 
 import 'package:flutter/widgets.dart';
 
+import '../foundation/edge_fade.dart';
 import '../foundation/icon.dart';
 import '../foundation/pressable.dart';
 import '../foundation/size.dart';
@@ -184,7 +185,7 @@ class _ITabsState<T> extends State<ITabs<T>> with SingleTickerProviderStateMixin
     final colors = theme.colors;
     final texts = IspaTheme.textsOf(context);
     // The bar is measured again when the text grows.
-    MediaQuery.textScalerOf(context);
+    IspaTheme.textScalerOf(context);
     final items = widget.items;
     final active = _active;
     while (_nodes.length < items.length) {
@@ -345,7 +346,10 @@ class _ITabsState<T> extends State<ITabs<T>> with SingleTickerProviderStateMixin
             Row(
               children: [
                 Expanded(
-                  child: Align(alignment: AlignmentDirectional.centerStart, child: bar),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: IspaEdgeFade(child: bar),
+                  ),
                 ),
                 if (_plays)
                   IspaIconButton(

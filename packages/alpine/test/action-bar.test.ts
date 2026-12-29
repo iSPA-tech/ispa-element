@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flush, mount } from './alpine.ts'
 
 afterEach(() => {
@@ -32,6 +32,29 @@ describe('ispaActionBar', () => {
     send({ open: true, count: 0 })
     await flush()
     expect(host.querySelector('[data-part="message"]')!.textContent).toBe('0 selected')
+  })
+
+  it('publishes the height it takes and hands the focus back when it closes', async () => {
+    const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.isConnected && !this.hidden ? 60 : 0
+    })
+    const offset = () => document.documentElement.style.getPropertyValue('--ispa-action-bar-offset')
+    const host = await mount(`<button id="row">Row</button>${html().replace('</p>', '</p><button id="save">Save</button>')}`)
+    expect(offset()).toBe('')
+    send({ open: true })
+    await flush()
+    expect(offset()).toBe('72px')
+    document.getElementById('row')!.focus()
+    document.getElementById('save')!.focus()
+    send({ open: false })
+    await flush()
+    expect(document.activeElement!.id).toBe('row')
+    send({ open: true })
+    await flush()
+    host.remove()
+    await flush()
+    expect(offset()).toBe('')
+    height.mockRestore()
   })
 
   it('ignores an event meant for another bar', async () => {

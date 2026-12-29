@@ -43,5 +43,116 @@ const pages: Record<string, () => Promise<unknown>> = {
     document.documentElement.dataset.ready = ''
   },
   'svelte-modal': () => mountSvelte('./modal.svelte'),
+  // The same question in each adapter: a popconfirm around "Delete" in a form, with an OK that waits until the test answers it.
+  async 'vue-popconfirm'() {
+    const [{ createApp }, page] = await Promise.all([import('vue'), import('./popconfirm.vue')])
+    createApp(page.default).mount(target)
+  },
+  // A form with a required name and a required email. `&lang=vi` uses the Vietnamese texts, `&native=off` adds `novalidate`.
+  async 'vue-validation'() {
+    const [{ createApp }, { IspaElement, textsOf }, page] = await Promise.all([import('vue'), import('@ispa-tech/element-vue'), import('./validation.vue')])
+    const vietnamese = new URLSearchParams(location.search).get('lang') === 'vi'
+    if (vietnamese) document.documentElement.lang = 'vi'
+    const texts = vietnamese ? textsOf((await import('@ispa-tech/element-vue/locale/vi')).default) : undefined
+    createApp(page.default).use(IspaElement, texts ? { locale: () => 'vi-VN', t: texts } : {}).mount(target)
+  },
+  async 'react-popconfirm'() {
+    const [{ createElement, StrictMode }, { createRoot }, page] = await Promise.all([import('react'), import('react-dom/client'), import('./popconfirm.tsx')])
+    createRoot(target).render(createElement(StrictMode, null, createElement(page.default)))
+  },
+  async 'html-popconfirm'() {
+    await import('@ispa-tech/element-html')
+    ;(await import('./popconfirm-html.ts')).default(target)
+  },
+  async 'html-build-popconfirm'() {
+    // The file as it is published, run as a plain script.
+    const load = import.meta.glob<string>('../../../../packages/html/dist/element.iife.js', { query: '?raw', import: 'default' })
+    const script = document.createElement('script')
+    script.textContent = await Object.values(load)[0]!()
+    document.head.append(script)
+    ;(await import('./popconfirm-html.ts')).default(target)
+  },
+  'alpine-popconfirm': () => import('./popconfirm-alpine.ts').then((page) => page.default(target)),
+  async 'svelte-popconfirm'() {
+    await mountSvelte('./popconfirm.svelte')
+    await customElements.whenDefined('ispa-popconfirm')
+    document.documentElement.dataset.ready = ''
+  },
+  // A form whose checks answer when the test says so, for a submit that overlaps other validations.
+  async 'vue-overlap'() {
+    const [{ createApp }, page] = await Promise.all([import('vue'), import('./overlap.vue')])
+    createApp(page.default).mount(target)
+  },
+  // For packages/gate/src/stacked-modal.spec.ts: modal A opens modal B. `&order=ba` puts B first.
+  async 'vue-stacked-modal'() {
+    const [{ createApp }, page] = await Promise.all([import('vue'), import('./stacked-modal.vue')])
+    createApp(page.default).mount(target)
+  },
+  async 'react-stacked-modal'() {
+    const [{ createElement, StrictMode }, { createRoot }, page] = await Promise.all([import('react'), import('react-dom/client'), import('./stacked-modal.tsx')])
+    createRoot(target).render(createElement(StrictMode, null, createElement(page.default)))
+  },
+  'svelte-stacked-modal': () => mountSvelte('./stacked-modal.svelte'),
+  async 'html-stacked-modal'() {
+    await import('@ispa-tech/element-html')
+    ;(await import('./stacked-modal-html.ts')).default(target)
+  },
+  // For packages/gate/src/focus-return.spec.ts: dialogs opened from panels that close, and one that closes as its area starts to load.
+  async 'vue-focus-return'() {
+    const [{ createApp }, page] = await Promise.all([import('vue'), import('./focus-return.vue')])
+    createApp(page.default).mount(target)
+  },
+  async 'react-focus-return'() {
+    const [{ createElement, StrictMode }, { createRoot }, page] = await Promise.all([import('react'), import('react-dom/client'), import('./focus-return.tsx')])
+    createRoot(target).render(createElement(StrictMode, null, createElement(page.default)))
+  },
+  'svelte-focus-return': () => mountSvelte('./focus-return.svelte'),
+  async 'html-focus-return'() {
+    await import('@ispa-tech/element-html')
+    ;(await import('./focus-return-html.ts')).default(target)
+  },
+  // For packages/gate/src/dialog-stack.spec.ts: three dialogs on top of each other, and an action bar.
+  async 'vue-dialog-stack'() {
+    const [{ createApp }, page] = await Promise.all([import('vue'), import('./dialog-stack.vue')])
+    createApp(page.default).mount(target)
+  },
+  async 'react-dialog-stack'() {
+    const [{ createElement, StrictMode }, { createRoot }, page] = await Promise.all([import('react'), import('react-dom/client'), import('./dialog-stack.tsx')])
+    createRoot(target).render(createElement(StrictMode, null, createElement(page.default)))
+  },
+  'svelte-dialog-stack': () => mountSvelte('./dialog-stack.svelte'),
+  async 'html-dialog-stack'() {
+    await import('@ispa-tech/element-html')
+    ;(await import('./dialog-stack-html.ts')).default(target)
+  },
+  // A time range that refuses an end before the start, in a form that is really sent.
+  async 'html-time-range'() {
+    await import('@ispa-tech/element-html')
+    ;(await import('./time-range-html.ts')).default(target)
+  },
+  async 'html-build-time-range'() {
+    // The file as it is published, run as a plain script.
+    const load = import.meta.glob<string>('../../../../packages/html/dist/element.iife.js', { query: '?raw', import: 'default' })
+    const script = document.createElement('script')
+    script.textContent = await Object.values(load)[0]!()
+    document.head.append(script)
+    ;(await import('./time-range-html.ts')).default(target)
+  },
+  'alpine-time-range': () => import('./time-range-alpine.ts').then((page) => page.default(target)),
+  'svelte-time-range': () => mountSvelte('./time-range.svelte'),
+  // For packages/gate/src/escape-order.spec.ts: panels, and a dialog that opens over them.
+  async 'vue-escape-order'() {
+    const [{ createApp }, page] = await Promise.all([import('vue'), import('./escape-order.vue')])
+    createApp(page.default).mount(target)
+  },
+  async 'react-escape-order'() {
+    const [{ createElement, StrictMode }, { createRoot }, page] = await Promise.all([import('react'), import('react-dom/client'), import('./escape-order.tsx')])
+    createRoot(target).render(createElement(StrictMode, null, createElement(page.default)))
+  },
+  'svelte-escape-order': () => mountSvelte('./escape-order.svelte'),
+  async 'html-escape-order'() {
+    await import('@ispa-tech/element-html')
+    ;(await import('./escape-order-html.ts')).default(target)
+  },
 }
 await pages[new URLSearchParams(location.search).get('page') ?? '']?.()
