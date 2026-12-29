@@ -12,6 +12,8 @@ export const script = join(repo, 'agent-skills/shared/scripts/element-lookup.mjs
 export const current = join(repo, 'packages/contracts')
 /** Files copied from the published `@ispa-tech/element-contracts` 2026.12.21: index.json only, nine components. */
 export const published = join(repo, 'agent-skills/test/fixtures/registry-2026.12.21')
+/** The number of that fixture. A project that has it installs the adapters of the same number, whatever the library is at now. */
+export const publishedVersion = '2026.12.21'
 export const version = JSON.parse(readFileSync(join(current, 'package.json'), 'utf8')).version
 
 const scratch = mkdtempSync(join(tmpdir(), 'skill-lookup-'))
