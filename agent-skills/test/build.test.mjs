@@ -40,7 +40,8 @@ test('SKILL.md is short, has only the portable frontmatter and fills its placeho
   for (const [path, text] of Object.entries(render(root)).filter(([p]) => p.endsWith('SKILL.md'))) {
     assert.ok(text.split('\n').length < 150, path)
     const front = text.match(/^---\n([\s\S]*?)\n---\n/)[1].split('\n').map((l) => l.split(':')[0])
-    assert.deepEqual(front, ['name', 'description'], path)
+    // `metadata` is in the Agent Skills format; both tools listed the skill with it.
+    assert.deepEqual(front, ['name', 'description', 'metadata', '  version'], path)
     assert.ok(!text.includes('{{'), path)
     assert.ok(text.match(/^description: (.*)$/m)[1].length <= 1024, path)
     // An unquoted YAML value cannot hold ': ' or ' #'; Codex drops such a skill without a word.
@@ -76,10 +77,19 @@ test('a new library number makes the plugins stale until the build runs, and the
   const base = copy('release')
   const file = join(base, '../packages/contracts/package.json')
   writeFileSync(file, readFileSync(file, 'utf8').replace(libraryVersion(root), '2099.1.0'))
-  assert.deepEqual(stale(base).sort(), ['differs: claude/ispa-element/.claude-plugin/plugin.json', 'differs: codex/ispa-element/.codex-plugin/plugin.json'])
+  assert.deepEqual(stale(base).sort(), ['claude', 'codex'].flatMap((tool) => [`differs: ${tool}/ispa-element/.${tool}-plugin/plugin.json`, `differs: ${tool}/ispa-element/skills/ispa-element/SKILL.md`]))
   build(base)
   assert.deepEqual(stale(base), [])
   assert.match(readFileSync(resolve(root, '../scripts/release-calver.mjs'), 'utf8'), /execFileSync\('node', \['agent-skills\/build\.mjs'\]/)
+})
+
+test('each generated SKILL.md says its name, description and number, as a copy of the folder has no manifest', () => {
+  for (const tool of ['claude', 'codex']) {
+    const front = readFileSync(join(root, tool, 'ispa-element/skills/ispa-element/SKILL.md'), 'utf8').match(/^---\n([\s\S]*?)\n---\n/)[1]
+    assert.match(front, /^name: ispa-element$/m)
+    assert.match(front, /^description: \S/m)
+    assert.ok(front.includes(`\nmetadata:\n  version: "${libraryVersion(root)}"`), front)
+  }
 })
 
 test('each marketplace at the root of the repository points at a plugin that is there', () => {

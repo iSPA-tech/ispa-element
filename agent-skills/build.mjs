@@ -27,7 +27,8 @@ export function render(base = here) {
   const shared = join(base, 'shared')
   const sources = Object.fromEntries(filesUnder(shared).map((f) => [relative(shared, f), textOf(f)]))
   const skill = (skillDir, extra) => sources['SKILL.md']
-    .replace(/^(---\n[\s\S]*?\n---\n)/, `$1\n${NOTE}\n`)
+    // A copied skill folder has no manifest beside it: the file itself says which number it is.
+    .replace(/^(---\n[\s\S]*?\n)---\n/, `$1metadata:\n  version: "${version}"\n---\n\n${NOTE}\n`)
     .replace('{{SKILL_DIR}}', skillDir)
     .replace("node \"$LOOKUP\" adapters\n```\n", `node "$LOOKUP" adapters\n\`\`\`\n${extra}`)
   const out = {}
