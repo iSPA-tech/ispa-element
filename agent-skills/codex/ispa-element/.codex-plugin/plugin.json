@@ -1,0 +1,11 @@
+{
+  "name": "ispa-element",
+  "version": "2026.12.21",
+  "description": "Instructions and a lookup script that let a coding agent build UI with the installed version of iSPA Element.",
+  "author": {
+    "name": "iSPA"
+  },
+  "license": "MIT",
+  "homepage": "https://element.ispa.tech",
+  "skills": "./skills/"
+}
