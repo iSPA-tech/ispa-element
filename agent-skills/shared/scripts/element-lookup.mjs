@@ -5,6 +5,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { rank, vocabulary } from './find.mjs'
 import { baseName, closure, declared, exportsOf, importLine, namedIn, origin, outside, printTypes, SHORT, sized, typeLine } from './named-types.mjs'
 import { parsedTags } from './parsers.mjs'
+import { pattern } from './patterns.mjs'
 import { findUp, pathArg, shownPath, textOf } from './paths.mjs'
 import { projectFindings } from './project-check.mjs'
 
@@ -14,6 +15,8 @@ const HELP = `element-lookup <command> [options]
   setup                           install and configuration steps of one adapter (newer registries)
   list [--group g] [--grep word]  components: names by group, or one line each for a group or a search
   find "<need>"                   components for a need in English or Vietnamese, what the adapter has, and what to use when it has none
+  pattern [id|"<need>"]           tested source to copy for a screen behaviour (login, record dialog, filters); with an id and
+                                  --adapter vue|react|blade prints the source
   map <component> [name] --from a --to b
                                   what a name of one adapter is called in another, from the registry's mapping only
   show <component...>             the adapter's own API. --compact, --only props,events,slots,methods,functions,models,types,import,examples,
@@ -1319,9 +1322,11 @@ export function run(argv) {
   const command = options._[0]
   if (!command || options.help) return { text: HELP, code: 0 }
   const commands = { setup, list, find, map, show, type, types, contract, check, mistakes }
-  if (command !== 'adapters' && !commands[command]) throw new Fail(`unknown command "${command}"\n${HELP}`)
+  if (command !== 'adapters' && command !== 'pattern' && !commands[command]) throw new Fail(`unknown command "${command}"\n${HELP}`)
   const proj = project(options)
   if (command === 'adapters') return { text: showAdapters(options, proj), code: 0 }
+  // Reads only its own files: no registry and no installed package is needed.
+  if (command === 'pattern') return { text: pattern(options._.slice(1), options.adapter, (a) => proj.installed[a]?.version), code: 0 }
   const reg = registry(options, proj)
   const result = commands[command](options, proj, reg)
   return typeof result === 'string' ? { text: result, code: 0 } : result
