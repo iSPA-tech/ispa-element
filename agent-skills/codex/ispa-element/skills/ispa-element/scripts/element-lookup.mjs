@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Looks up the iSPA Element API of the version that a project has installed. Node 20 or later, no dependencies, reads only.
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
+import { findUp, pathArg, shownPath, textOf } from './paths.mjs'
 
 const HELP = `element-lookup <command> [options]
 
@@ -36,7 +37,7 @@ const VOID = new Set('area base br col embed hr img input link meta source track
 
 class Fail extends Error {}
 
-const json = (file) => JSON.parse(readFileSync(file, 'utf8'))
+const json = (file) => JSON.parse(textOf(file))
 const readJson = (file) => (existsSync(file) ? json(file) : null)
 const camel = (name) => name.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase())
 const kebab = (name) => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
@@ -60,16 +61,8 @@ function parseArgs(argv) {
   return options
 }
 
-/** The folder of a file or package, searched in `from` and every folder above it. */
-function findUp(from, path) {
-  for (let dir = from; ; dir = dirname(dir)) {
-    if (existsSync(join(dir, path))) return join(dir, path)
-    if (dirname(dir) === dir) return null
-  }
-}
-
 function project(options) {
-  const root = resolve(options.root ?? '.')
+  const root = resolve(pathArg(options.root) ?? '.')
   const packageFile = findUp(root, 'package.json')
   const composerFile = findUp(root, 'composer.json')
   const pkg = packageFile ? json(packageFile) : {}
@@ -113,7 +106,7 @@ function declarations(proj, adapter, name) {
 
 /** The contracts package of the project, or what to do when it is not there. Nothing is read before it is asked for. */
 function registry(options, proj) {
-  const given = options.contracts ?? process.env.ISPA_ELEMENT_CONTRACTS
+  const given = pathArg(options.contracts ?? process.env.ISPA_ELEMENT_CONTRACTS)
   const dir = given ? resolve(given) : proj.npmDir('@ispa-tech/element-contracts')
   if (given && !existsSync(join(dir, 'package.json'))) throw new Fail(`no @ispa-tech/element-contracts at ${dir}`)
   const once = (read) => { let value; return () => (value === undefined ? (value = read()) : value) }
@@ -518,7 +511,7 @@ function show(options, proj, reg) {
   if (ctx.extracted) out.push('extracted = read from the source, not confirmed another way: build or type-check.')
   if (ctx.read.length) {
     const file = declarations(proj, adapter, name)
-    out.push(`READ FIRST (${ctx.read.join(', ')}): ${file.startsWith(`${proj.root}/`) ? relative(proj.root, file) : file} before you use any of these.`)
+    out.push(`READ FIRST (${ctx.read.join(', ')}): ${shownPath(proj.root, file)} before you use any of these.`)
   }
   const extra = Object.keys(d).filter((k) => !KNOWN_FIELDS.has(k))
   if (extra.length && !only) out.push(`more: --field ${extra.join('|')}`)
@@ -564,7 +557,7 @@ function walk(dir, fileName) {
 
 /** The props of a Blade view: the only check that exists for a Blade tag, since PHP has no types for it. */
 function bladeProps(file) {
-  const text = readFileSync(file, 'utf8')
+  const text = textOf(file)
   const block = text.match(/@props\(\[([\s\S]*?)\n?\]\)/)?.[1]
   if (block === undefined) return null
   const names = [...block.matchAll(/(?:^|[,\[\n])\s*'([A-Za-z][\w-]*)'\s*(?==>|,|$)/g)].map((m) => m[1])
@@ -599,7 +592,7 @@ function types(options, proj, reg) {
   const [folder, suffix] = SUFFIX[adapter]
   const file = walk(join(installed.dir, folder), `${base}${suffix}`)
   if (!file) throw new Fail(`${installed.name} ${installed.version} has no component file ${base}${suffix}: this adapter does not have "${name}" under that name.`)
-  let text = readFileSync(file, 'utf8')
+  let text = textOf(file)
   if (adapter === 'astro') text = text.match(/^---\n([\s\S]*?)\nconst /m)?.[1] ?? text.split('\n---')[0]
   let lines = text.split('\n').filter((l) => !/^\s*(import |\/\/# sourceMapping)/.test(l))
   if (adapter === 'vue') lines = shortenVue(lines)
@@ -612,7 +605,7 @@ function contract(options, proj, reg) {
   const name = resolveName(reg, options._[1] ?? '')
   const file = join(reg.dir, 'components', `${name}.md`)
   if (!name || !existsSync(file)) throw unknownComponent(reg, name)
-  const [, front = '', body = ''] = readFileSync(file, 'utf8').match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/) ?? []
+  const [, front = '', body = ''] = textOf(file).match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/) ?? []
   if (options.body) return body.trim()
   // Without the blocks that describe the look and the quality gate.
   const kept = []
@@ -629,7 +622,7 @@ function contractApi(reg, name) {
   if (!reg.dir) return null
   const file = join(reg.dir, 'components', `${name}.md`)
   if (!existsSync(file)) return null
-  const front = readFileSync(file, 'utf8').split('\n---\n')[0]
+  const front = textOf(file).split('\n---\n')[0]
   const props = {}
   const block = front.match(/\n  props:\n((?: {4}.*\n?)+)/)?.[1] ?? ''
   for (const m of block.matchAll(/^ {4}(\w+): (.*)$/gm)) props[m[1]] = { values: m[2].match(/values: \[([^\]]*)\]/)?.[1].split(',').map((v) => v.trim().replace(/^'|'$/g, '')), deprecated_alias: m[2].match(/deprecated_alias: (\w+)/)?.[1] }
@@ -754,7 +747,7 @@ function exportsOf(dir, adapter) {
   const entry = join(dir, adapter === 'astro' ? 'src/index.ts' : 'dist/index.d.ts')
   if (!existsSync(entry)) return null
   const names = new Set()
-  const text = readFileSync(entry, 'utf8')
+  const text = textOf(entry)
   for (const m of text.matchAll(/export\s+(?:type\s+)?\{([^}]*)\}/g))
     for (const part of m[1].split(',')) { const name = part.trim().replace(/^type\s+/, '').split(/\s+as\s+/).at(-1); if (name) names.add(name) }
   for (const m of text.matchAll(/export\s+(?:declare\s+)?(?:default\s+)?(?:const|function|class|interface|type)\s+(\w+)/g)) names.add(m[1])
@@ -767,7 +760,7 @@ function checkFile(file, adapter, proj, reg) {
   const found = []
   const report = (line, level, text) => found.push({ level, text: `${file}:${line} ${level} ${text}` })
   // Comments are blanked, not removed, so that line numbers stay. `image/*` is not the start of one.
-  const text = readFileSync(file, 'utf8').replace(/<!--[\s\S]*?-->|\{\{--[\s\S]*?--\}\}|(?<=^|[\s{;(,])\/\*[\s\S]*?\*\/|^[ \t]*\/\/.*$/gm, (c) => c.replace(/[^\n]/g, ' '))
+  const text = textOf(file).replace(/<!--[\s\S]*?-->|\{\{--[\s\S]*?--\}\}|(?<=^|[\s{;(,])\/\*[\s\S]*?\*\/|^[ \t]*\/\/.*$/gm, (c) => c.replace(/[^\n]/g, ' '))
   if (adapter === 'html') return checkHtml(text, proj, report, found)
   const imports = adapter === 'blade' ? new Map() : importsOf(text)
   const library = (from) => from.match(/^@ispa-tech\/element-(vue|react|svelte|astro)$/)?.[1]
@@ -944,8 +937,8 @@ function checkHtml(text, proj, report, found) {
   const html = proj.installed.html?.dir
   const css = proj.npmDir('@ispa-tech/element-css')
   const sheets = [html && join(html, 'dist/element.css'), ...(css && existsSync(join(css, 'dist')) ? readdirSync(join(css, 'dist')).filter((f) => f.endsWith('.css')).map((f) => join(css, 'dist', f)) : [])]
-  const classes = new Set(sheets.filter((f) => f && existsSync(f)).flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/\.(ispa-[\w-]+)/g)].map((m) => m[1])))
-  const readme = html && existsSync(join(html, 'README.md')) ? readFileSync(join(html, 'README.md'), 'utf8') : ''
+  const classes = new Set(sheets.filter((f) => f && existsSync(f)).flatMap((f) => [...textOf(f).matchAll(/\.(ispa-[\w-]+)/g)].map((m) => m[1])))
+  const readme = html && existsSync(join(html, 'README.md')) ? textOf(join(html, 'README.md')) : ''
   const known = new Set([...readme.matchAll(/<(ispa-[a-z-]+)/g)].map((m) => m[1]))
   if (!classes.size) {
     report(1, 'UNKNOWN', 'neither element-html nor element-css is installed with its dist folder: ispa- classes and tags are not checked')
@@ -976,7 +969,7 @@ function check(options, proj, reg) {
   const out = []
   let errors = 0
   for (const given of files) {
-    const file = resolve(options.root ?? '.', given)
+    const file = resolve(pathArg(options.root) ?? '.', pathArg(given))
     if (!existsSync(file)) throw new Fail(`no file ${file}`)
     const adapter = options.adapter ?? adapterOfFile(file)
     if (!adapter) { out.push(`${given}: not checked (unknown kind of file; pass --adapter)`); continue }
@@ -985,7 +978,7 @@ function check(options, proj, reg) {
     const result = checkFile(file, adapter, proj, reg)
     const count = (level) => result.found.filter((f) => f.level === level).length
     errors += count('ERROR')
-    out.push(...result.found.map((f) => f.text.replace(file, given)))
+    out.push(...result.found.map((f) => f.text.replace(file, () => given)))
     out.push(`${given}: ${result.checked} ${adapter === 'html' ? 'tags and classes' : 'component tags'} checked (${adapter}); ${count('ERROR')} errors, ${count('WARN')} warnings, ${count('UNKNOWN')} unknown`)
     if (result.note) out.push(`  not checked: ${result.note}`)
   }

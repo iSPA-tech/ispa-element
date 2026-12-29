@@ -46,11 +46,11 @@ export function project({ adapters = {}, contracts = current, blade } = {}) {
     put(root, `node_modules/${name}/package.json`, JSON.stringify({ name, version: number }))
     for (const [path, text] of Object.entries(DECLARATIONS[adapter] ?? {})) put(root, `node_modules/${name}/${path}`, text)
   }
-  if (contracts) symlinkSync(contracts, join(root, 'node_modules/@ispa-tech/element-contracts'), 'dir')
+  if (contracts) symlinkSync(contracts, join(root, 'node_modules/@ispa-tech/element-contracts'), 'junction')
   put(root, 'package.json', JSON.stringify({ dependencies }))
   if (blade) {
     mkdirSync(join(root, 'vendor/ispa-tech'), { recursive: true })
-    symlinkSync(join(repo, 'packages/blade'), join(root, 'vendor/ispa-tech/element-blade'), 'dir')
+    symlinkSync(join(repo, 'packages/blade'), join(root, 'vendor/ispa-tech/element-blade'), 'junction')
     put(root, 'composer.json', JSON.stringify({ require: { 'laravel/framework': '^12.0', 'ispa-tech/element-blade': '*' } }))
     put(root, 'composer.lock', JSON.stringify({ packages: [{ name: 'ispa-tech/element-blade', version: `v${blade}` }] }))
   }
@@ -73,6 +73,14 @@ export const withoutStates = (...paths) => contractsCopy((dir) => {
     writeFileSync(file, JSON.stringify(rest))
   }
 })
+
+/** A node_modules folder that holds the packages of this repository as a project would have them after an install. */
+export function builtModules() {
+  const modules = join(scratch, `built${++projects}`, 'node_modules')
+  mkdirSync(join(modules, '@ispa-tech'), { recursive: true })
+  for (const name of ['contracts', 'vue', 'react']) symlinkSync(join(repo, 'packages', name), join(modules, '@ispa-tech', `element-${name}`), 'junction')
+  return modules
+}
 
 export function lookup(root, ...args) {
   const env = { ...process.env }

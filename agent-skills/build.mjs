@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Writes the Claude Code and Codex wrappers from shared/. `--check` writes nothing and fails when a committed file differs.
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
+import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join, normalize, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { textOf } from './shared/scripts/paths.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const NAME = 'ispa-element'
@@ -17,14 +18,14 @@ const filesUnder = (dir) => !existsSync(dir) ? [] : readdirSync(dir, { withFileT
 const asJson = (value) => `${JSON.stringify(value, null, 2)}\n`
 
 /** The number all public packages of the library share; the plugins carry it, so no number is written by hand. */
-export const libraryVersion = (base = here) => JSON.parse(readFileSync(join(base, '../packages/contracts/package.json'), 'utf8')).version
+export const libraryVersion = (base = here) => JSON.parse(textOf(join(base, '../packages/contracts/package.json'))).version
 
 /** Every generated file, by its path under `base`. The two marketplace files are at the root of the repository, where the tools look. */
 export function render(base = here) {
   const version = libraryVersion(base)
   const repoPath = (path) => `./agent-skills/${path}`
   const shared = join(base, 'shared')
-  const sources = Object.fromEntries(filesUnder(shared).map((f) => [relative(shared, f), readFileSync(f, 'utf8')]))
+  const sources = Object.fromEntries(filesUnder(shared).map((f) => [relative(shared, f), textOf(f)]))
   const skill = (skillDir, extra) => sources['SKILL.md']
     .replace(/^(---\n[\s\S]*?\n---\n)/, `$1\n${NOTE}\n`)
     .replace('{{SKILL_DIR}}', skillDir)
@@ -47,7 +48,8 @@ export function render(base = here) {
   out[join(codex, 'agents/openai.yaml')] = `interface:\n  display_name: "iSPA Element"\n  short_description: "Build UI with the installed iSPA Element version"\n`
   const description = sources['SKILL.md'].match(/^description: (.*)$/m)[1]
   out['codex/AGENTS.snippet.md'] = `## iSPA Element\n\n${description}\n\nBefore such work, read the \`${NAME}\` skill (installed as the \`${NAME}\` plugin, or in \`.agents/skills/${NAME}/\`) and follow it. Never write a component, prop, event or slot of the library that its lookup script does not show.\n`
-  return out
+  // The keys above are written with `/`; a comparison with `relative` needs the separator of the system.
+  return Object.fromEntries(Object.entries(out).map(([path, text]) => [normalize(path), text]))
 }
 
 /** The differences between what `render` gives and what is on disk. */
@@ -57,7 +59,7 @@ export function stale(base = here) {
   for (const [path, text] of Object.entries(wanted)) {
     const file = join(base, path)
     if (!existsSync(file)) problems.push(`missing: ${path}`)
-    else if (readFileSync(file, 'utf8') !== text) problems.push(`differs: ${path}`)
+    else if (textOf(file) !== text) problems.push(`differs: ${path}`)
   }
   for (const dir of OWNED) for (const file of filesUnder(join(base, dir))) if (!(relative(base, file) in wanted)) problems.push(`not generated: ${relative(base, file)}`)
   return problems

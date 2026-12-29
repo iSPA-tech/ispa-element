@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { test } from 'node:test'
-import { contractsCopy, current, lookup, project, published, put, version, withoutStates } from './helpers.mjs'
+import { contractsCopy, current, lookup, project, published, put, version, withoutStates, builtModules, repo } from './helpers.mjs'
 
 const ok = (root, ...args) => {
   const result = lookup(root, ...args)
@@ -301,15 +301,20 @@ test('a wrong command, component or file ends with code 2', () => {
   assert.match(unknown.err, /no component/)
 })
 
-// --- Against the packages of a real release, when ISPA_TEST_NODE_MODULES names its node_modules folder ---
+// --- Against real packages: those this repository has built, or those of a release when ISPA_TEST_NODE_MODULES names its node_modules ---
 
-const released = process.env.ISPA_TEST_NODE_MODULES && resolve(process.env.ISPA_TEST_NODE_MODULES)
-const skip = !released && 'ISPA_TEST_NODE_MODULES is not set'
-
-test('released packages: declarations, exports and the HTML stylesheet', { skip }, () => {
+test('built packages: declarations and exports', (t) => {
+  let released = process.env.ISPA_TEST_NODE_MODULES && resolve(process.env.ISPA_TEST_NODE_MODULES)
+  if (!released) {
+    const unbuilt = ['vue', 'react'].filter((adapter) => !existsSync(join(repo, 'packages', adapter, 'dist/index.d.ts')))
+    // CI builds before this step, so there a skip would hide the only run against real declarations.
+    if (unbuilt.length && process.env.CI) assert.fail(`packages/${unbuilt.join(' and packages/')} not built (no dist/index.d.ts): run \`pnpm build\` before \`pnpm skills:test\``)
+    if (unbuilt.length) return t.skip('the packages are not built (pnpm build), and ISPA_TEST_NODE_MODULES is not set')
+    released = builtModules()
+  }
   const root = resolve(released, '..')
-  assert.ok(existsSync(join(released, '@ispa-tech/element-contracts')))
   const contracts = join(released, '@ispa-tech/element-contracts')
+  assert.ok(existsSync(contracts), `no @ispa-tech/element-contracts under ${released}`)
   assert.match(ok(root, 'show', 'modal', '--adapter', 'vue', '--contracts', contracts), /^modal \(vue\) available/m)
   assert.match(ok(root, 'types', 'modal', '--adapter', 'react'), /onOk\?: \(\) => void \| Promise<unknown>/)
   assert.match(ok(root, 'types', 'form-item', '--adapter', 'vue'), /validateStatus/)
