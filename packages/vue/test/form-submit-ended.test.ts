@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { reactive, ref } from 'vue'
 import { IForm, IFormItem } from '../src/index.ts'
 
@@ -8,14 +8,28 @@ import { IForm, IFormItem } from '../src/index.ts'
 type FormApi = { validate(names?: string[]): Promise<unknown>; resetFields(names?: string[]): void }
 
 const wrappers: Array<{ unmount(): void }> = []
+// The time of the rules and of the form goes on only when a test says so, so no result depends on how busy the machine is, and the rests that a
+// late round waits for cost nothing. The event loop itself stays real.
+beforeEach(() => void vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] }))
 afterEach(() => {
   for (const w of wrappers.splice(0)) w.unmount()
   document.body.innerHTML = ''
+  vi.useRealTimers()
 })
+/** Three turns of the event loop, each a millisecond of the clock. */
 const settle = async () => {
   for (let i = 0; i < 3; i++) {
     await flushPromises()
-    await new Promise((r) => setTimeout(r, 0))
+    await vi.advanceTimersByTimeAsync(1)
+  }
+}
+/** The clock goes on until this is so, but not further than 5 seconds: the form has to be ready by then. */
+const until = async (done: () => boolean) => {
+  const end = Date.now() + 5000
+  await settle()
+  while (!done() && Date.now() < end && vi.getTimerCount()) {
+    await vi.advanceTimersToNextTimerAsync()
+    await settle()
   }
 }
 
@@ -85,7 +99,7 @@ describe('IForm: the internal cause of a submit that ended without finish', () =
   it('timeout: the cause comes before the event', async () => {
     const f = setup({ timeout: 5 })
     f.submit()
-    await new Promise((r) => setTimeout(r, 20))
+    await vi.advanceTimersByTimeAsync(20)
     expect(f.log).toEqual([ended('timeout'), ['finishFailed', { values: VALUES, errorFields: [], outOfDate: false, reason: 'timeout' }]])
   })
 
@@ -99,7 +113,7 @@ describe('IForm: the internal cause of a submit that ended without finish', () =
       },
     })
     f.submit()
-    for (let i = 0; i < 2000 && !f.log.length; i++) await settle()
+    await until(() => f.log.length > 0)
     expect(f.log).toEqual([ended('validation_limit'), ['finishFailed', { values: { title: expect.any(Number), note: 1 }, errorFields: [], outOfDate: true }]])
   })
 

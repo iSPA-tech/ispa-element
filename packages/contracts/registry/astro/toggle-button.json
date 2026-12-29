@@ -1,0 +1,87 @@
+{
+ "schema":1,
+ "name":"toggle-button",
+ "adapter":"astro",
+ "group":"General",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IToggleButton } from '@ispa-tech/element-astro'",
+ "use":"<IToggleButton>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IToggleButton","file":"packages/astro/src/components/i-toggle-button.astro"},
+ "api":{
+  "names_of":"astro",
+  "available":true,
+  "sources":["packages/astro/src/components/i-toggle-button.astro"],
+  "event_model":"dom",
+  "props":["class","count","icon","label","loading","pressed","size"],
+  "events":["ispa:toggle"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":["update:pressed"],"slots":[]},
+  "unknown":{"events":["change"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"Every attribute goes to the button.",
+  "props":{
+   "class":{"type":"string | undefined | null"},
+   "count":{"type":"number | null","default":"null","doc":"A number shown after the label."},
+   "icon":{"type":"string","default":"'heart'","doc":"`heart`, `bookmark` or `star`."},
+   "label":{"type":"string","default":"''","doc":"The name of the button. It never changes with the state."},
+   "loading":{"type":"boolean","default":"false","doc":"A save is in flight."},
+   "pressed":{"type":"boolean","default":"false"},
+   "size":{"type":"string"}
+  },
+  "events":{"ispa:toggle":{"calls":["new CustomEvent('ispa:toggle', { bubbles: true, cancelable: true, detail: next })"]}},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
+ "example":null,
+ "examples":{"tested":null,"gate":null,"documentation":[],"missing":true},
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/toggle-button.md",
+  "published":"components/toggle-button.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A button that stays pressed or not, such as a like or a save, with an icon that fills when pressed, an optional count and a loading state for a save in flight.",
+  "props":{
+   "pressed":{"type":"boolean","default":false},
+   "label":{"type":"string","default":""},
+   "icon":{"type":"string","default":"heart","values":["heart","bookmark","star"]},
+   "count":{"type":"number","default":null},
+   "loading":{"type":"boolean","default":false},
+   "size":{"type":"string","default":"sm","values":["xs","sm","base","md","lg"]}
+  },
+  "events":["update:pressed","change"],
+  "slots":[],
+  "keyboard":[{"keys":["Enter","Space"],"action":"toggle"}],
+  "aria":{"attributes":["aria-pressed","aria-busy","aria-disabled"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"button","source":"packages/contracts/components/toggle-button.md"}]
+}

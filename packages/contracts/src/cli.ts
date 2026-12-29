@@ -82,8 +82,9 @@ function registry(out?: string, mode = '--out'): number {
     return 1
   }
   if (mode === '--dir') {
-    writeRegistry(out!)
-    console.log(`${Object.keys(registryFiles()).length} registry file(s) written to ${out}`)
+    const files = registryFiles()
+    writeRegistry(out!, files)
+    console.log(`${Object.keys(files).length} registry file(s) written to ${out}`)
     return 0
   }
   if (mode === '--check') {

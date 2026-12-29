@@ -1,0 +1,92 @@
+{
+ "schema":1,
+ "name":"logo-marquee",
+ "adapter":"vue",
+ "group":"Marketing",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","blade"],
+ "import":"import { ILogoMarquee } from '@ispa-tech/element-vue'",
+ "use":"<ILogoMarquee>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ILogoMarquee","file":"packages/vue/src/components/i-logo-marquee.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-logo-marquee.vue"],
+  "event_model":"emit",
+  "props":["autoplay","direction","duration","label","pauseLabel","pauseOnHover","playLabel"],
+  "events":[],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "autoplay":{"type":"boolean","default":"false","doc":"Run the endless loop. Off by default: the logos then show as a wrapped grid."},
+   "direction":{"type":"string","default":"'left'","doc":"`left` or `right`."},
+   "duration":{"type":"number","default":"40","doc":"Seconds one full loop takes."},
+   "label":{"type":"string","default":"''","doc":"Accessible name of the region."},
+   "pauseLabel":{"type":"string","default":"''","doc":"Name of the pause button. Falls back to the string `ispa.logo-marquee.pause`."},
+   "pauseOnHover":{"type":"boolean","default":"true","doc":"Pause while the pointer is over the track."},
+   "playLabel":{"type":"string","default":"''","doc":"Name of the button while paused. Falls back to the string `ispa.logo-marquee.play`."}
+  },
+  "slots":{"default":{}},
+  "not_read":[]
+ },
+ "exports":[{"name":"ILogoMarquee","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/logo-marquee/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/logo-marquee.md",
+  "published":"components/logo-marquee.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A row of customer or partner logos, a wrapped static grid by default and an endless slow loop when autoplay is on, always with a pause control.",
+  "props":{
+   "autoplay":{"type":"boolean","default":false},
+   "duration":{"type":"number","default":40},
+   "direction":{"type":"string","default":"left","values":["left","right"]},
+   "pauseOnHover":{"type":"boolean","default":true},
+   "label":{"type":"string","default":""},
+   "pauseLabel":{"type":"string","default":""},
+   "playLabel":{"type":"string","default":""}
+  },
+  "events":[],
+  "slots":["default"],
+  "keyboard":[{"keys":["Enter","Space"],"action":"pause or play the loop"}],
+  "aria":{"attributes":["aria-label","aria-hidden"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

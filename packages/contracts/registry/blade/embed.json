@@ -1,0 +1,94 @@
+{
+ "schema":1,
+ "name":"embed",
+ "adapter":"blade",
+ "group":"Data display",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":"<x-ispa::embed>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":"x-ispa::embed","file":"packages/blade/resources/views/components/embed.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/embed.blade.php","packages/alpine/src/embed.ts"],
+  "event_model":"dom",
+  "props":["facade","height","poster","ratio","src","title","youtubePoster"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: A video, a map or any page in a frame that keeps its box, with a poster and one button first for a video or a map, so nothing of a third party loads before the visitor asks. How to use it: props src, title, ratio, height, facade, poster, youtubePoster; slots none; events none. Without a `poster` the picture of a YouTube video is loaded from i.ytimg.com with the page; `:youtube-poster=\"false\"` leaves it out, and then nothing is asked of Google before the click; the setting `ispa-element.embed.youtube_poster` = false does the same for every embed of the site, and the attribute on a tag wins over it. `src` takes a YouTube address of any form, a Vimeo page address, a Google Maps embed address or any `https:` page; anything else renders nothing. The script `ispaEmbed` swaps the facade for the frame; without it the facade is a link to the original address. Footprint: fluid, height set by ratio, or by height with ratio auto; the frame replaces the facade in the same box, so nothing shifts. Vue twin: i-embed.",
+  "props":{
+   "facade":{"default":"null"},
+   "height":{"default":"360"},
+   "poster":{"default":"''"},
+   "ratio":{"default":"'16/9'"},
+   "src":{"default":"''"},
+   "title":{"default":"''"},
+   "youtubePoster":{"default":"null"}
+  },
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/embed/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/embed.md",
+  "published":"components/embed.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A video, a map or any page in a frame that keeps its box, with a poster and one button first for a video or a map, so nothing of a third party loads before the visitor asks (unless the page sets a remote poster or youtubePoster).",
+  "props":{
+   "src":{"type":"string"},
+   "title":{"type":"string","default":""},
+   "ratio":{"type":"string","default":"16/9","values":["16/9","4/3","1/1","auto"]},
+   "height":{"type":"number","default":360},
+   "facade":{"type":"boolean"},
+   "poster":{"type":"string","default":""},
+   "youtubePoster":{"type":"boolean","default":false}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[{"keys":["Enter","Space"],"action":"on the facade: load the frame and move the focus into it"}],
+  "aria":{"attributes":["aria-label"]},
+  "adapter_notes":[
+   "`src`: the address. A YouTube address of any form (`watch?v=`, `youtu.be/`, `/live/`, `/shorts/`, `/embed/`) becomes the cookie-free embed address; a Vimeo page address becomes its player address; a `google.com/maps/embed` address is kept as it is. Any other `https:` address is kept as it is. An address with any other scheme, or text that is not an address, renders nothing. Blade also refuses an address with a control character, a space in the host or a backslash before the query, which PHP would read differently from a browser.",
+   "`poster`: an image address. Without one the facade is a neutral panel. `youtubePoster` shows a YouTube video's own picture instead (`i.ytimg.com`, a plain image with no script or cookie, but still a request to Google). In Blade the released default differs: the picture is shown unless the page opts out, with `:youtube-poster=\"false\"` on the tag, or for every embed of the site with the setting `ispa-element.embed.youtube_poster` = `false` (`config/ispa-element.php`). The attribute on a tag wins over the setting. In Vue the picture is off unless the page sets `youtubePoster`, and Vue has no site setting."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

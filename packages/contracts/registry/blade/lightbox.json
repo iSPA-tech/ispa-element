@@ -1,0 +1,89 @@
+{
+ "schema":1,
+ "name":"lightbox",
+ "adapter":"blade",
+ "group":"Data display",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":null,
+ "use":"<x-ispa::lightbox>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"verified","by":"events"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":"x-ispa::lightbox","file":"packages/blade/resources/views/components/lightbox.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/lightbox.blade.php","packages/alpine/src/lightbox.ts"],
+  "event_model":"dom",
+  "props":["columns","items","modelValue","ratio"],
+  "events":["ispa-close","ispa-open"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: A grid of image thumbnails that open the full image in a dialog with previous and next, a counter, a caption, swipe and zoom. How to use it: props items (a list of ['src' => ..., 'thumb' => ..., 'alt' => ..., 'caption' => ..., 'width' => ..., 'height' => ...]), columns, ratio, modelValue (kept for the Vue twin; the Blade lightbox starts closed). Each thumbnail is a real link to the full file, so it works without JavaScript; the script `ispaLightbox` opens the dialog. Footprint: fluid, rows of the chosen ratio; the dialog never changes the page height. Vue twin: i-lightbox.",
+  "props":{"columns":{"default":"3"},"items":{"default":"[]"},"modelValue":{"default":"null"},"ratio":{"default":"'4/3'"}},
+  "events":{
+   "ispa-close":{"calls":["new CustomEvent('ispa-close', { bubbles: true })"]},
+   "ispa-open":{"calls":["new CustomEvent('ispa-open', { detail: { index }, bubbles: true })"]}
+  },
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/lightbox/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/lightbox.md",
+  "published":"components/lightbox.md",
+  "status":"beta",
+  "sections":["Flutter","Expressive"],
+  "summary":"A grid of image thumbnails that open the full image in a dialog with previous and next, a counter, a caption, swipe and zoom.",
+  "props":{
+   "items":{"type":"array","default":[]},
+   "columns":{"type":"number","default":3,"values":[2,3,4]},
+   "ratio":{"type":"string","default":"4/3"},
+   "modelValue":{"type":"number","default":null}
+  },
+  "events":["update:modelValue","open","close"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Enter"],"action":"open the focused thumbnail"},
+   {"keys":["ArrowLeft","ArrowRight"],"action":"previous or next image, wrapping at the ends"},
+   {"keys":["+","-"],"action":"toggle zoom"},
+   {"keys":["Escape"],"action":"close and return focus to the thumbnail"}
+  ],
+  "aria":{"role":"dialog","attributes":["aria-label","aria-modal","aria-pressed"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"image","source":"packages/contracts/components/lightbox.md"}]
+}

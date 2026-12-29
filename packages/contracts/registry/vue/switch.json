@@ -1,0 +1,183 @@
+{
+ "schema":1,
+ "name":"switch",
+ "adapter":"vue",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ISwitch } from '@ispa-tech/element-vue'",
+ "use":"<ISwitch>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"export":"ISwitch","file":"packages/vue/src/components/i-switch.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-switch.vue"],
+  "event_model":"emit",
+  "props":["colorOff","colorOn","desc","disabled","float","iconOff","iconOn","loading","modelValue","showIcon","size","textOff","textOn","title","valueOff","valueOn"],
+  "events":["change","toggle","update:modelValue"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "colorOff":{"type":"string","default":"'default'"},
+   "colorOn":{"type":"string","default":"'success'","doc":"Track tone when on and when off."},
+   "desc":{"type":"string","default":"''"},
+   "disabled":{"type":"boolean","default":"false"},
+   "float":{"type":"string","default":"'left'","doc":"`right` lets the title block take the free space."},
+   "iconOff":{"type":"string","default":"''","deprecated":"Font-icon class used instead of the drawn cross."},
+   "iconOn":{"type":"string","default":"''","deprecated":"Font-icon class used instead of the drawn check."},
+   "loading":{"type":"boolean","default":"false","doc":"A request is running: a ring shows on the knob and the switch cannot be toggled."},
+   "modelValue":{"type":"Value | null","default":"null"},
+   "showIcon":{"type":"boolean","default":"false","doc":"Check or cross on the knob."},
+   "size":{"type":"string","default":"'default'"},
+   "textOff":{"type":"string","default":"''"},
+   "textOn":{"type":"string","default":"''","doc":"State text after the switch. With only `textOn`, it shows in both states."},
+   "title":{"type":"string","default":"''","doc":"Heading and help line before the switch."},
+   "valueOff":{"type":"Value","default":"false"},
+   "valueOn":{"type":"Value","default":"true"}
+  },
+  "events":{
+   "change":{"calls":["(event: MouseEvent, next: Value)"]},
+   "toggle":{"calls":["(next: Value, event: MouseEvent)"]},
+   "update:modelValue":{"calls":["(next: Value)","(valueOff: Value)"]}
+  },
+  "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
+  "types":{"Value":"boolean | string | number"},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "mapping":[
+  {
+   "concept":"On or off",
+   "contract":"modelValue",
+   "status":"equivalent",
+   "name":"modelValue",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/switch.md","text":"modelValue"}]
+  },
+  {
+   "concept":"Values other than true and false",
+   "contract":"valueOn",
+   "status":"equivalent",
+   "name":"valueOn",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/switch.md","text":"valueOn"}]
+  },
+  {
+   "concept":"The person toggled it: the new value, then the event",
+   "contract":"toggle",
+   "status":"equivalent",
+   "name":"toggle",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/switch.md","text":"toggle"}]
+  },
+  {
+   "concept":"A request is running",
+   "contract":"loading",
+   "status":"equivalent",
+   "name":"loading",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/switch.md","text":"loading"}]
+  },
+  {"concept":"What a form sends","contract":null,"status":"unknown","kind":"behaviour"},
+  {
+   "concept":"The text of the state",
+   "contract":"textOn",
+   "status":"equivalent",
+   "name":"textOn",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/switch.md","text":"textOn"}]
+  },
+  {
+   "concept":"A font icon on the knob",
+   "contract":"iconOn",
+   "status":"equivalent",
+   "name":"iconOn",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/switch.md","text":"iconOn"}]
+  }
+ ],
+ "exports":[{"name":"ISwitch","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["packages/vue/README.md"]
+ },
+ "example":{
+  "file":"packages/vue/test/examples/switch.vue",
+  "code":"<script setup lang=\"ts\">\nimport { ISwitch } from '@ispa-tech/element-vue'\nimport { ref } from 'vue'\n\nconst on = ref(true)\n</script>\n\n<template>\n  <ISwitch v-model=\"on\" title=\"Two-step sign-in\" desc=\"Ask for a code after the password.\" />\n</template>\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/vue/test/examples/switch.vue"},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/examples/switch/basic.vue","apps/docs/src/examples/switch/labels.vue"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/switch.md",
+  "published":"components/switch.md",
+  "status":"beta",
+  "sections":["Value","In a form","Text","Name","Colours","Icon","Sizes","Replacing 0.x","Loading","Expressive"],
+  "summary":"On/off control with a sliding knob, optional state text, and an optional title and description beside it.",
+  "props":{
+   "modelValue":{"type":"boolean | string | number | null","default":null},
+   "valueOn":{"type":"boolean | string | number","default":true},
+   "valueOff":{"type":"boolean | string | number","default":false},
+   "textOn":{"type":"string","default":""},
+   "textOff":{"type":"string","default":""},
+   "title":{"type":"string","default":""},
+   "desc":{"type":"string","default":""},
+   "size":{"type":"string","default":"default","values":["small","default","big"]},
+   "disabled":{"type":"boolean","default":false},
+   "loading":{"type":"boolean","default":false},
+   "colorOn":{"type":"string","default":"success","values":["default","secondary","primary","success","warning","danger","info"]},
+   "colorOff":{"type":"string","default":"default","values":["default","secondary","primary","success","warning","danger","info"]},
+   "showIcon":{"type":"boolean","default":false},
+   "iconOn":{"type":"string","default":""},
+   "iconOff":{"type":"string","default":""},
+   "float":{"type":"string","default":"left","values":["left","right"]}
+  },
+  "events":["update:modelValue","change","toggle"],
+  "slots":[],
+  "keyboard":[{"keys":["Space","Enter"],"action":"toggle"}],
+  "aria":{"role":"switch","attributes":["aria-checked","aria-labelledby","aria-describedby","aria-label"]},
+  "adapter_notes":[
+   "In Blade, `name` makes the switch a form field: a hidden input posts `valueOn` or `valueOff` in both states (`true` and `false` post as `1` and `0`), Alpine keeps it in step, `old()` refills it, and the button carries `aria-invalid` and the id of the message. It always posts, so it needs no `_ispa_fields[]` marker; a disabled switch posts nothing. With a `name` the value is compared with `valueOn` as text, so the `1` of a database column is on. Without a `name` it posts nothing and compares with the type, as in Vue."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

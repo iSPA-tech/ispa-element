@@ -1,0 +1,108 @@
+{
+ "schema":1,
+ "name":"chip-group",
+ "adapter":"react",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IChipGroup } from '@ispa-tech/element-react'",
+ "use":"<IChipGroup>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IChipGroup","file":"packages/react/src/components/i-chip-group.tsx"},
+ "api":{
+  "names_of":"react",
+  "available":true,
+  "sources":["packages/react/src/components/i-chip-group.tsx"],
+  "event_model":"callback",
+  "props":["autoSubmit","className","hideLabel","label","multiple","name","options","size","value","wrap"],
+  "events":["onChange"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue"],"events":["update:modelValue"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "autoSubmit":{"type":"boolean","doc":"Submit the closest form on every change."},
+   "className":{"type":"string"},
+   "hideLabel":{"type":"boolean","doc":"Keep the label for screen readers only."},
+   "label":{"type":"string","required":true,"doc":"The name of the group."},
+   "multiple":{"type":"boolean","default":"false","doc":"Checkboxes and a list value instead of radios and one value."},
+   "name":{"type":"string","doc":"The form field name; `name[]` in multiple mode."},
+   "options":{"type":"IChipOption[]","default":"[]"},
+   "size":{"type":"string","fallback":["'base'"],"doc":"`base` (44px) or `sm` (36px, hit area padded to 44px)."},
+   "value":{"type":"IChipValue | IChipValue[] | null","default":"null","doc":"The chosen value, or the list of chosen values when `multiple`."},
+   "wrap":{"type":"boolean","default":"true","doc":"`false` keeps one row that scrolls sideways."}
+  },
+  "events":{"onChange":{"type":"(value: IChipValue | IChipValue[]) => void"}},
+  "types":{"IChipOption":"{ value: IChipValue; label: string; count?: number; disabled?: boolean; }","IChipValue":"string | number"},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/react/chip-group/basic.tsx"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/chip-group.md",
+  "published":"components/chip-group.md",
+  "status":"beta",
+  "sections":["Old input in Blade","Expressive"],
+  "summary":"A set of pills to pick one value or several, such as a category filter, made of native radios or checkboxes so a plain form works without script.",
+  "props":{
+   "modelValue":{"type":"string | number | array","default":null},
+   "options":{"type":"array","default":[]},
+   "multiple":{"type":"boolean","default":false},
+   "name":{"type":"string","default":""},
+   "label":{"type":"string"},
+   "hideLabel":{"type":"boolean","default":false},
+   "size":{"type":"string","default":"base","values":["sm","base"]},
+   "wrap":{"type":"boolean","default":true},
+   "autoSubmit":{"type":"boolean","default":false}
+  },
+  "events":["update:modelValue","change"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Tab"],"action":"multiple: move from chip to chip; single: enter and leave the group"},
+   {"keys":["Space"],"action":"multiple: toggle the focused chip"},
+   {"keys":["ArrowDown","ArrowRight","ArrowUp","ArrowLeft"],"action":"single: move to the next or previous chip and choose it (native radios)"}
+  ],
+  "aria":{"role":"group","attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"from @ispa-tech/element-css: chip-group.css, chip-group-item.css, and once per page tokens.css",
+   "source":"packages/react/src/components/i-chip-group.tsx"
+  }
+ ]
+}

@@ -1,0 +1,110 @@
+{
+ "schema":1,
+ "name":"countdown",
+ "adapter":"vue",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ICountdown } from '@ispa-tech/element-vue'",
+ "use":"<ICountdown>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ICountdown","file":"packages/vue/src/components/i-countdown.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-countdown.vue"],
+  "event_model":"emit",
+  "props":["label","locale","look","showDate","to","units"],
+  "events":["finish"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "label":{"type":"string","default":"''","doc":"Accessible name. Falls back to the string `ispa.countdown.label`."},
+   "locale":{"type":"string","default":"''","doc":"BCP 47 locale for the date and the words; empty takes the app locale."},
+   "look":{
+    "type":"'default' | 'flip'",
+    "default":"'default'",
+    "doc":"`default` shows plain number boxes; `flip` shows each unit as a card with two digits, and a changed digit turns under the expressive preset."
+   },
+   "showDate":{"type":"boolean","default":"true","doc":"Write the target date under the boxes."},
+   "to":{"type":"string | number | Date","required":true,"doc":"The moment to count down to: an ISO 8601 string with an offset, epoch ms or a Date. Required."},
+   "units":{"type":"CountdownUnit[]","default":"['days', 'hours', 'minutes', 'seconds']","doc":"The boxes to show. The largest one listed takes the remainder."}
+  },
+  "events":{"finish":{"calls":["()"]}},
+  "types":{"CountdownUnit":"'days' | 'hours' | 'minutes' | 'seconds'"},
+  "messages":[
+   {
+    "kind":"warn",
+    "text":"[ispa-element] i-countdown needs `to` to be an ISO 8601 date with an offset, epoch ms or a Date; it shows the ended state.",
+    "file":"packages/vue/src/components/i-countdown.vue"
+   }
+  ],
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"ICountdown","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/examples/countdown/basic.vue","apps/docs/src/examples/countdown/flip.vue","apps/docs/src/examples/countdown/past.vue"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/countdown.md",
+  "published":"components/countdown.md",
+  "status":"beta",
+  "sections":["Flip look","Expressive"],
+  "summary":"The time left until a date, in days, hours, minutes and seconds, ticking every second, with the date written below for visitors without JavaScript.",
+  "props":{
+   "to":{"type":"string | number"},
+   "units":{"type":"array","default":["days","hours","minutes","seconds"]},
+   "label":{"type":"string","default":""},
+   "showDate":{"type":"boolean","default":true},
+   "locale":{"type":"string","default":""},
+   "look":{"type":"string","default":"default","values":["default","flip"]}
+  },
+  "events":["finish"],
+  "slots":[],
+  "keyboard":[],
+  "aria":{"role":"timer","attributes":["aria-label","aria-hidden"]},
+  "adapter_notes":[
+   "`to` is required: an ISO 8601 string with an offset (`2027-03-01T00:00:00+07:00`) or epoch milliseconds. The Blade view also takes a `DateTimeInterface`. A value that is not a time makes the Blade view throw; the Vue component warns in development and shows the ended state.",
+   "`finish` fires once, when the time runs out while the page is open. The Blade view raises `ispa-countdown-finish` on the root. In Vue the string `ispa.countdown.ended` is also said once in a polite status."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

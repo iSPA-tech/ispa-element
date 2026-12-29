@@ -1,0 +1,97 @@
+{
+ "schema":1,
+ "name":"copy-button",
+ "adapter":"svelte",
+ "group":"General",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ICopyButton } from '@ispa-tech/element-svelte'",
+ "use":"<ICopyButton>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ICopyButton","file":"packages/svelte/src/components/i-copy-button.svelte"},
+ "api":{
+  "names_of":"svelte",
+  "available":true,
+  "sources":["packages/svelte/src/components/i-copy-button.svelte"],
+  "event_model":"callback",
+  "props":["copiedLabel","disabled","failedLabel","iconOnly","label","size","target","timeout","value","variant"],
+  "events":["oncopy","onerror"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":["default"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "copiedLabel":{"type":"string"},
+   "disabled":{"type":"boolean"},
+   "failedLabel":{"type":"string"},
+   "iconOnly":{"type":"boolean","doc":"The label is read out but not shown."},
+   "label":{"type":"string","doc":"Visible label and accessible name."},
+   "size":{"type":"string","doc":"`xs`, `sm`, `base`, `md` or `lg`."},
+   "target":{"type":"string","doc":"CSS selector of an element whose text is copied when there is no `value`."},
+   "timeout":{"type":"number","doc":"Milliseconds the copied state stays."},
+   "value":{"type":"string","doc":"The text to copy."},
+   "variant":{"type":"string","doc":"`default`, `primary`, `ghost`, `text` or `link`."}
+  },
+  "events":{"oncopy":{"type":"(text: string) => void"},"onerror":{"type":"() => void"}},
+  "uses":{"imports":["@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/svelte/copy-button/basic.svelte"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/copy-button.md",
+  "published":"components/copy-button.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A button that copies a value or the text of another element to the clipboard, then says so for a moment with a check mark and a spoken confirmation.",
+  "props":{
+   "value":{"type":"string","default":""},
+   "target":{"type":"string","default":""},
+   "variant":{"type":"string","default":"default","values":["default","primary","ghost"]},
+   "size":{"type":"string","default":"sm","values":["xs","sm","base","md","lg"]},
+   "label":{"type":"string","default":""},
+   "copiedLabel":{"type":"string","default":""},
+   "failedLabel":{"type":"string","default":""},
+   "timeout":{"type":"number","default":2000},
+   "disabled":{"type":"boolean","default":false}
+  },
+  "events":["copy","error"],
+  "slots":["default"],
+  "keyboard":[{"keys":["Enter","Space"],"action":"copy"}],
+  "aria":{"attributes":["aria-live"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"button, icon","source":"packages/contracts/components/copy-button.md"}],
+ "used_by":["code-block","share-button"]
+}

@@ -1,0 +1,153 @@
+{
+ "schema":1,
+ "name":"time-range-picker",
+ "adapter":"blade",
+ "group":"Data entry",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":null,
+ "use":"<x-ispa::time-range-picker>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":"x-ispa::time-range-picker","file":"packages/blade/resources/views/components/time-range-picker.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/time-range-picker.blade.php","packages/alpine/src/time-picker.ts"],
+  "event_model":"dom",
+  "props":[
+   "allowClear",
+   "allowOvernight",
+   "autoSwap",
+   "disabled",
+   "format",
+   "hourStep",
+   "minuteStep",
+   "modelValue",
+   "name",
+   "placeholder",
+   "secondStep",
+   "separator",
+   "size",
+   "status",
+   "use12Hours",
+   "value",
+   "valueFormat"
+  ],
+  "events":["change","ok","open-change"],
+  "slots":["suffixIcon"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["focus","blur"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: Pair of fields that choose a start time and an end time of day, with the columns of the time picker. How to use it: props modelValue (a pair), valueFormat, format, use12Hours, hourStep, minuteStep, secondStep, allowClear, placeholder (a pair), separator, allowOvernight, autoSwap, disabled (a flag or a pair), size, status; also name, value; slot suffixIcon; events (Alpine, on the root) change, open-change, ok. Footprint: fluid, min-width 240px by default; a width class on the root changes it, height 24px xs, 28px sm, 32px base, 36px md, 40px lg. Needs: Alpine (`ispaTimePicker` with `range`) for the panel; the fields work without it. Values are strings in `value-format` (default `HH:mm:ss`): `model-value` is `['08:00:00', '17:30:00']`. How it posts. Without JavaScript the two fields are text inputs holding the times in `format`, named `name[0]` and `name[1]`: the server parses them with that format (they refill from `old()`, and an error on `name`, `name.0` or `name.1` marks them). With Alpine the visible inputs lose their names and two hidden inputs take them, posting the times in `value-format`. OK commits the start and moves to the end; OK on the end commits the pair, and if the end is before the start the two swap. `auto-swap` does the same and says \"Swapped\" after the end; `:auto-swap=\"false\"` refuses such a pair: both times stay in the fields, the end is marked with the reason, OK is off, and the script posts neither end (the hidden inputs are disabled until the pair is in order). `allow-overnight` keeps the pair and says \"Next day\"; it wins. Without JavaScript the pair is posted as typed, so the server checks the order too. `class`, `style` and `x-*` attributes go to the root, every other attribute to the first input. The panel has no Vue twin label string for its dialog name: it takes the start time text. Vue twin: i-time-range-picker.",
+  "props":{
+   "allowClear":{"default":"true"},
+   "allowOvernight":{"default":"false"},
+   "autoSwap":{"default":"null"},
+   "disabled":{"default":"false"},
+   "format":{"default":"'HH:mm:ss'"},
+   "hourStep":{"default":"1"},
+   "minuteStep":{"default":"1"},
+   "modelValue":{"default":"null"},
+   "name":{"default":"''"},
+   "placeholder":{"default":"[]"},
+   "secondStep":{"default":"1"},
+   "separator":{"default":"''"},
+   "size":{"default":"'base'"},
+   "status":{"default":"''"},
+   "use12Hours":{"default":"false"},
+   "value":{"default":"null"},
+   "valueFormat":{"default":"''"}
+  },
+  "events":{
+   "change":{"calls":["new CustomEvent('change', { bubbles: true, detail: model })"]},
+   "ok":{"calls":["new CustomEvent('ok', { bubbles: true, detail: modelOf(committed) })"]},
+   "open-change":{"calls":["new CustomEvent('open-change', { bubbles: true, detail: open })"]}
+  },
+  "slots":{"suffixIcon":{}},
+  "models":[{"bind":"x-model"}],
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/time-range-picker/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/time-range-picker.md",
+  "published":"components/time-range-picker.md",
+  "status":"beta",
+  "sections":["Draft, commit and cancel","Expressive"],
+  "summary":"Pair of fields that choose a start time and an end time of day, with the columns of the time picker.",
+  "props":{
+   "modelValue":{"type":"array","default":null},
+   "valueFormat":{"type":"string","default":""},
+   "format":{"type":"string","default":"HH:mm:ss"},
+   "use12Hours":{"type":"boolean","default":false},
+   "hourStep":{"type":"number","default":1},
+   "minuteStep":{"type":"number","default":1},
+   "secondStep":{"type":"number","default":1},
+   "allowClear":{"type":"boolean","default":true},
+   "placeholder":{"type":"array","default":[]},
+   "separator":{"type":"string","default":""},
+   "allowOvernight":{"type":"boolean","default":false},
+   "autoSwap":{"type":"boolean","default":false},
+   "disabled":{"type":"boolean | array","default":false},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "status":{"type":"string","default":"","values":["","error","warning"]}
+  },
+  "events":["update:modelValue","change","openChange","ok","focus","blur"],
+  "slots":["suffixIcon"],
+  "keyboard":[
+   {"keys":["ArrowDown"],"action":"in the field: open the panel and move into it, to the chosen day or the first enabled one"},
+   {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
+   {"keys":["Escape"],"action":"close the panel, drop the draft and return to the field"},
+   {
+    "keys":["Tab","Shift+Tab"],
+    "action":"in the field: close the panel and move on. In the panel: go to the next or previous stop (each column, OK); past the last or the first one the panel closes and the focus goes on from the field"
+   },
+   {"keys":["ArrowUp","ArrowDown"],"action":"in a column: move to the previous or next option","wraps":false},
+   {"keys":["ArrowLeft","ArrowRight"],"action":"move to the previous or next column"},
+   {"keys":["Enter","Space"],"action":"choose the focused option"}
+  ],
+  "aria":{"role":"combobox","item_role":"option","attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {"adapter":null,"needs":"time-picker","source":"packages/contracts/components/time-range-picker.md"},
+  {
+   "adapter":"blade",
+   "needs":"Alpine (`ispaTimePicker` with `range`) for the panel; the fields work without it. Values are strings in `value-format` (default `HH:mm:ss`): `model-value` is `['08:00:00', '17:30:00']`. How it posts. Without JavaScript the two fields are text inputs holding the times in `format`, named `name[0]` and `name[1]`: the server parses them with that format (they refill from `old()`, and an error on `name`, `name.0` or `name.1` marks them). With Alpine the visible inputs lose their names and two hidden inputs take them, posting the times in `value-format`. OK commits the start and moves to the end; OK on the end commits the pair, and if the end is before the start the two swap. `auto-swap` does the same and says \"Swapped\" after the end; `:auto-swap=\"false\"` refuses such a pair: both times stay in the fields, the end is marked with the reason, OK is off, and the script posts neither end (the hidden inputs are disabled until the pair is in order). `allow-overnight` keeps the pair and says \"Next day\"; it wins. Without JavaScript the pair is posted as typed, so the server checks the order too. `class`, `style` and `x-*` attributes go to the root, every other attribute to the first input",
+   "source":"packages/blade/resources/views/components/time-range-picker.blade.php"
+  }
+ ]
+}

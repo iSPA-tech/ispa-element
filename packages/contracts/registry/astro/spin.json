@@ -1,0 +1,82 @@
+{
+ "schema":1,
+ "name":"spin",
+ "adapter":"astro",
+ "group":"Feedback",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ISpin } from '@ispa-tech/element-astro'",
+ "use":"<ISpin>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ISpin","file":"packages/astro/src/components/i-spin.astro"},
+ "api":{
+  "names_of":"astro",
+  "available":true,
+  "sources":["packages/astro/src/components/i-spin.astro"],
+  "event_model":"dom",
+  "props":["class","size","spinning","tip"],
+  "events":[],
+  "slots":["default","indicator","tip"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["indicator"],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"The default slot is the content the ring stands over; left out, the ring stands alone. The slot `indicator` replaces the ring.",
+  "props":{
+   "class":{"type":"string | undefined | null"},
+   "size":{"type":"string","doc":"`small`, `default` or `large`."},
+   "spinning":{"type":"boolean","default":"true","doc":"True when left out."},
+   "tip":{"type":"string","doc":"Text under the ring. The slot `tip` takes markup."}
+  },
+  "slots":{"default":{},"indicator":{},"tip":{}},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
+ "example":null,
+ "examples":{"tested":null,"gate":null,"documentation":[],"missing":true},
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/spin.md",
+  "published":"components/spin.md",
+  "status":"beta",
+  "sections":["Flutter"],
+  "summary":"Loading ring, alone or over a block of content that is being loaded.",
+  "props":{
+   "spinning":{"type":"boolean","default":true},
+   "tip":{"type":"string","default":""},
+   "size":{"type":"string","default":"default","values":["small","default","large"]},
+   "indicator":{"type":"object"}
+  },
+  "events":[],
+  "slots":["default","indicator"],
+  "keyboard":[],
+  "aria":{"role":"status","attributes":["aria-busy","aria-live"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["table"]
+}

@@ -1,0 +1,77 @@
+{
+ "schema":1,
+ "name":"stat-strip",
+ "adapter":"astro",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","astro","blade"],
+ "import":"import { IStatStrip } from '@ispa-tech/element-astro'",
+ "use":"<IStatStrip>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"partial","reason":"the source neither names nor rules out default; see `api.unknown`"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IStatStrip","file":"packages/astro/src/components/i-stat-strip.astro"},
+ "api":{
+  "names_of":"astro",
+  "available":true,
+  "sources":["packages/astro/src/components/i-stat-strip.astro"],
+  "event_model":"dom",
+  "props":["class","cols","items","locale"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unknown":{"events":[],"slots":["default"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"The tiles come as a list: an Astro component cannot tell the tiles in its slot that they are cells of a band.",
+  "props":{
+   "class":{"type":"string | undefined | null"},
+   "cols":{"type":"number","default":"6","doc":"Columns at the widest breakpoint (2-6); match the number of tiles so no empty cell shows."},
+   "items":{"type":"IStatStripItem[]","required":true},
+   "locale":{"type":"string","doc":"BCP 47 locale for the numbers of the tiles; a tile's own wins."}
+  },
+  "types":{"IStatStripItem":"any"},
+  "uses":{"components":["stat-tile"],"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":["slots"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
+ "example":null,
+ "examples":{"tested":null,"gate":null,"documentation":[],"missing":true},
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/stat-strip.md",
+  "published":"components/stat-strip.md",
+  "status":"beta",
+  "sections":["Columns"],
+  "summary":"One bordered band of stat tiles separated by hairlines, for overview pages.",
+  "props":{"cols":{"type":"number","default":6,"values":[2,3,4,5,6]}},
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"attributes":[]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"stat-tile","source":"packages/contracts/components/stat-strip.md"}]
+}

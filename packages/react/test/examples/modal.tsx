@@ -1,4 +1,5 @@
 import '@ispa-tech/element-css/tokens.css'
+import '@ispa-tech/element-css/button.css'
 import '@ispa-tech/element-css/modal.css'
 import { IModal } from '@ispa-tech/element-react'
 import { useState } from 'react'

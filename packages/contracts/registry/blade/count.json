@@ -1,0 +1,86 @@
+{
+ "schema":1,
+ "name":"count",
+ "adapter":"blade",
+ "group":"Data display",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":null,
+ "use":"<x-ispa::count>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":"x-ispa::count","file":"packages/blade/resources/views/components/count.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/count.blade.php"],
+  "event_model":"dom",
+  "props":["duration","format","mode","placeholder","value"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["compact"],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: Formatted number that counts up when it scrolls into view, by counting or by rolling its digits like an odometer. How to use it: props value, mode, format, placeholder, duration; slots none. The number is formatted on the server for the application language; Alpine (`x-ispa-count`) moves it. To follow an Alpine value, put `x-ispa-count=\"expression\"` on the tag: it replaces the fixed value. Vue twin: i-count.",
+  "props":{"duration":{"default":"'base'"},"format":{"default":"[]"},"mode":{"default":"'countup'"},"placeholder":{"default":"'—'"},"value":{"default":"null"}},
+  "functions":{"x-ispa-count":{"type":"Alpine directive"}},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/count/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/count.md",
+  "published":"components/count.md",
+  "status":"beta",
+  "sections":["When it animates","Modes","Duration","Accessibility","Reduced motion","On site pages (Alpine and Blade)","Expressive"],
+  "summary":"Formatted number that animates to a new value, by counting up or by rolling its digits like an odometer.",
+  "props":{
+   "value":{"type":"number | null","default":null},
+   "mode":{"type":"string","default":"countup","values":["countup","odometer"]},
+   "format":{"type":"object","default":{}},
+   "placeholder":{"type":"string","default":"—"},
+   "duration":{"type":"string","default":"base","values":["instant","fast","base","slow","slower","slowest"]},
+   "compact":{"type":"boolean","default":false}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[],
+  "aria":{"attributes":["aria-hidden"]},
+  "adapter_notes":[
+   "The Blade component renders the final number on the server, and the `x-ispa-count` directive moves it. One rule differs from the Vue component: a number that is below the fold when the page starts counts up from zero when it scrolls into view. A number already on screen at the start does not count, because that would replace a value the visitor is reading with zero. Under reduced motion nothing counts."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["pricing-toggle","statistic"]
+}

@@ -1,0 +1,88 @@
+{
+ "schema":1,
+ "name":"result",
+ "adapter":"svelte",
+ "group":"Feedback",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IResult } from '@ispa-tech/element-svelte'",
+ "use":"<IResult>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IResult","file":"packages/svelte/src/components/i-result.svelte"},
+ "api":{
+  "names_of":"svelte",
+  "available":true,
+  "sources":["packages/svelte/src/components/i-result.svelte"],
+  "event_model":"callback",
+  "props":["children","class","extra","icon","status","subTitle","title"],
+  "events":[],
+  "slots":["children","extra","icon","subTitle","title"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "class":{"type":"ClassValue | undefined | null"},
+   "status":{"type":"string","default":"'info'","doc":"`success`, `error`, `warning`, `info`, `404`, `403` or `500`; anything else renders as `info`."}
+  },
+  "slots":{
+   "children":{"type":"import('svelte').Snippet"},
+   "extra":{"type":"Snippet","doc":"Actions under the text."},
+   "icon":{"type":"Snippet","doc":"In place of the status icon."},
+   "subTitle":{"type":"string | Snippet","doc":"One line of explanation."},
+   "title":{"type":"string | Snippet","doc":"The outcome."}
+  },
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/svelte/result/basic.svelte"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/result.md",
+  "published":"components/result.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"Outcome of an action or a page state, with an icon, a title, a line of explanation and actions.",
+  "props":{
+   "status":{"type":"string","default":"info","values":["success","error","info","warning","404","403","500"]},
+   "title":{"type":"string","default":""},
+   "subTitle":{"type":"string","default":""}
+  },
+  "events":[],
+  "slots":["default","icon","title","subTitle","extra"],
+  "keyboard":[],
+  "aria":{"attributes":["aria-hidden"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

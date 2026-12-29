@@ -1,0 +1,102 @@
+{
+ "schema":1,
+ "name":"text-effect",
+ "adapter":"vue",
+ "group":"General",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","blade"],
+ "import":"import { ITextEffect } from '@ispa-tech/element-vue'",
+ "use":"<ITextEffect>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ITextEffect","file":"packages/vue/src/components/i-text-effect.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-text-effect.vue"],
+  "event_model":"emit",
+  "props":["as","autoplay","color","effect","interval","mark","size","speed","text","words"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "as":{"type":"string","default":"'span'","doc":"Tag of the root."},
+   "autoplay":{"type":"boolean","default":"false","doc":"Rotate the keyword on its own; shows a pause button."},
+   "color":{"type":"string","default":"'primary'","doc":"The colour of `annotate`: `primary`, `warning` or `danger`."},
+   "effect":{"type":"string","default":"'words'","doc":"`mask`, `words`, `highlight`, `rotate`, `annotate` or `circle`."},
+   "interval":{"type":"number","default":"2400","doc":"Milliseconds a keyword stays."},
+   "mark":{"type":"string","default":"'underline'","doc":"The shape of `annotate`: `underline`, `circle`, `box` or `highlight`."},
+   "size":{"type":"number","default":"120","doc":"`circle`: the width of the ring in px."},
+   "speed":{"type":"string","default":"'slow'","doc":"`circle`: how fast the ring turns under the expressive motion preset: `none`, `slow` or `normal`."},
+   "text":{"type":"string","default":"''","doc":"The text. For `rotate`, the sentence with `{word}` where the keyword goes."},
+   "words":{"type":"string[]","default":"[]","doc":"The keywords of `rotate`."}
+  },
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"ITextEffect","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/examples/text-effect/annotate.vue","apps/docs/src/examples/text-effect/basic.vue","apps/docs/src/examples/text-effect/circle.vue"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/text-effect.md",
+  "published":"components/text-effect.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A headline or sentence whose words enter with a mask, a stagger, a sweeping highlight or a rotating keyword, while the full text stays in the page for readers, search engines and visitors without JavaScript.",
+  "props":{
+   "text":{"type":"string","default":""},
+   "effect":{"type":"string","default":"words","values":["mask","words","highlight","rotate","annotate","circle"]},
+   "as":{"type":"string","default":"span"},
+   "words":{"type":"array","default":[]},
+   "autoplay":{"type":"boolean","default":false},
+   "interval":{"type":"number","default":2400},
+   "mark":{"type":"string","default":"underline","values":["underline","circle","box","highlight"]},
+   "color":{"type":"string","default":"primary","values":["primary","warning","danger"]},
+   "size":{"type":"number","default":120},
+   "speed":{"type":"string","default":"slow","values":["none","slow","normal"]}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[{"keys":["Enter","Space"],"action":"pause or resume the rotating keyword (the control exists only with autoplay)"}],
+  "aria":{"attributes":["aria-hidden","aria-pressed"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

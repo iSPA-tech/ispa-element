@@ -1,0 +1,174 @@
+{
+ "schema":1,
+ "name":"switch",
+ "adapter":"astro",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ISwitch } from '@ispa-tech/element-astro'",
+ "use":"<ISwitch>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"export":"ISwitch","file":"packages/astro/src/components/i-switch.astro"},
+ "api":{
+  "names_of":"astro",
+  "available":true,
+  "sources":["packages/astro/src/components/i-switch.astro"],
+  "event_model":"dom",
+  "props":["class","colorOff","colorOn","desc","float","showIcon","size","style","textOff","textOn","title"],
+  "events":[],
+  "slots":["text-off","text-on"],
+  "inherited":["disabled"],
+  "bindable":[],
+  "missing":{"props":["modelValue","valueOn","valueOff","loading","iconOn","iconOff"],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["change","toggle"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"`class` and `style` go to the root; every other attribute goes to the native checkbox.",
+  "props":{
+   "class":{"type":"string | undefined | null"},
+   "colorOff":{"type":"string"},
+   "colorOn":{"type":"string","doc":"Track tone when on and when off."},
+   "desc":{"type":"string"},
+   "float":{"type":"'left' | 'right'","default":"'left'","doc":"`right` lets the title block take the free space."},
+   "showIcon":{"type":"boolean","default":"false","doc":"Check or cross on the knob."},
+   "size":{"type":"string","doc":"`small`, `default` or `big`."},
+   "style":{"type":"string | CSSProperties | undefined | null"},
+   "textOff":{"type":"string"},
+   "textOn":{"type":"string","doc":"The text after the switch. With only `textOn`, it shows in both states. The slots `text-on` and `text-off` take markup."},
+   "title":{"type":"string","doc":"Heading and help line before the switch."}
+  },
+  "slots":{"text-off":{},"text-on":{}},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "mapping":[
+  {
+   "concept":"On or off",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"checked",
+   "note":"The first state only. Read the current one from the checkbox.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[
+    {"file":"packages/astro/test/examples/switch.astro","text":"checked title="},
+    {"file":"packages/astro/README.md","text":"A native control holds each value."}
+   ]
+  },
+  {
+   "concept":"Values other than true and false",
+   "contract":"valueOn",
+   "status":"unsupported",
+   "note":"The state is `checked` of a native checkbox.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-switch.astro","absent":"valueOn"}]
+  },
+  {
+   "concept":"The person toggled it: the new value, then the event",
+   "contract":"toggle",
+   "status":"different",
+   "name":"change",
+   "note":"The native event of the checkbox.",
+   "kind":"event",
+   "name_kind":"browser_event",
+   "evidence":[{"file":"packages/astro/README.md","text":"listen to `input` and `change`"}]
+  },
+  {
+   "concept":"A request is running",
+   "contract":"loading",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-switch.astro","absent":"loading"}]
+  },
+  {
+   "concept":"What a form sends",
+   "contract":null,
+   "status":"different",
+   "name":"name",
+   "note":"A native checkbox: nothing while it is off.",
+   "kind":"behaviour",
+   "name_kind":"attribute",
+   "evidence":[
+    {"file":"packages/astro/src/components/i-switch.astro","text":"every other attribute goes to the native checkbox."},
+    {"file":"packages/astro/test/examples/switch.astro","text":"name=\"two-step\""}
+   ]
+  },
+  {
+   "concept":"The text of the state",
+   "contract":"textOn",
+   "status":"equivalent",
+   "name":"textOn",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-switch.astro","text":"The text after the switch. With only `textOn`, it shows in both states."}]
+  },
+  {
+   "concept":"A font icon on the knob",
+   "contract":"iconOn",
+   "status":"unsupported",
+   "note":"`showIcon` draws a check or a cross.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-switch.astro","absent":"iconOn"}]
+  }
+ ],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
+ "example":{
+  "file":"packages/astro/test/examples/switch.astro",
+  "code":"---\nimport { ISwitch } from '@ispa-tech/element-astro'\n---\n<ISwitch name=\"two-step\" checked title=\"Two-step sign-in\" desc=\"Ask for a code after the password.\" />\n"
+ },
+ "examples":{"tested":{"code":"example","in_package":false,"file":"packages/astro/test/examples/switch.astro"},"gate":null,"documentation":[],"missing":false},
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/switch.md",
+  "published":"components/switch.md",
+  "status":"beta",
+  "sections":["Value","In a form","Text","Name","Colours","Icon","Sizes","Replacing 0.x","Loading","Expressive"],
+  "summary":"On/off control with a sliding knob, optional state text, and an optional title and description beside it.",
+  "props":{
+   "modelValue":{"type":"boolean | string | number | null","default":null},
+   "valueOn":{"type":"boolean | string | number","default":true},
+   "valueOff":{"type":"boolean | string | number","default":false},
+   "textOn":{"type":"string","default":""},
+   "textOff":{"type":"string","default":""},
+   "title":{"type":"string","default":""},
+   "desc":{"type":"string","default":""},
+   "size":{"type":"string","default":"default","values":["small","default","big"]},
+   "disabled":{"type":"boolean","default":false},
+   "loading":{"type":"boolean","default":false},
+   "colorOn":{"type":"string","default":"success","values":["default","secondary","primary","success","warning","danger","info"]},
+   "colorOff":{"type":"string","default":"default","values":["default","secondary","primary","success","warning","danger","info"]},
+   "showIcon":{"type":"boolean","default":false},
+   "iconOn":{"type":"string","default":""},
+   "iconOff":{"type":"string","default":""},
+   "float":{"type":"string","default":"left","values":["left","right"]}
+  },
+  "events":["update:modelValue","change","toggle"],
+  "slots":[],
+  "keyboard":[{"keys":["Space","Enter"],"action":"toggle"}],
+  "aria":{"role":"switch","attributes":["aria-checked","aria-labelledby","aria-describedby","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

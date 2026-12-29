@@ -1,0 +1,106 @@
+{
+ "schema":1,
+ "name":"countdown",
+ "adapter":"react",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ICountdown } from '@ispa-tech/element-react'",
+ "use":"<ICountdown>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ICountdown","file":"packages/react/src/components/i-countdown.tsx"},
+ "api":{
+  "names_of":"react",
+  "available":true,
+  "sources":["packages/react/src/components/i-countdown.tsx"],
+  "event_model":"callback",
+  "props":["className","label","locale","look","showDate","to","units"],
+  "events":["onFinish"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "className":{"type":"string"},
+   "label":{"type":"string","doc":"Accessible name."},
+   "locale":{"type":"string","default":"'en-US'","doc":"BCP 47 locale for the date and the words."},
+   "look":{"type":"string","fallback":["'default'"],"doc":"`default` or `flip`: each unit as a card with two digits."},
+   "showDate":{"type":"boolean","default":"true","doc":"Write the target date under the boxes."},
+   "to":{
+    "type":"string | number | Date",
+    "required":true,
+    "doc":"The moment to count down to: an ISO 8601 string with an offset, epoch ms or a Date. Anything else shows the ended state."
+   },
+   "units":{"type":"CountdownUnit[]","default":"['days', 'hours', 'minutes', 'seconds']","doc":"The boxes to show. The largest one listed takes the remainder."}
+  },
+  "events":{"onFinish":{"type":"() => void","doc":"The time ran out while the page was open."}},
+  "types":{"CountdownUnit":"'days' | 'hours' | 'minutes' | 'seconds'"},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/react/countdown/basic.tsx","apps/docs/src/react/countdown/flip.tsx","apps/docs/src/react/countdown/past.tsx"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/countdown.md",
+  "published":"components/countdown.md",
+  "status":"beta",
+  "sections":["Flip look","Expressive"],
+  "summary":"The time left until a date, in days, hours, minutes and seconds, ticking every second, with the date written below for visitors without JavaScript.",
+  "props":{
+   "to":{"type":"string | number"},
+   "units":{"type":"array","default":["days","hours","minutes","seconds"]},
+   "label":{"type":"string","default":""},
+   "showDate":{"type":"boolean","default":true},
+   "locale":{"type":"string","default":""},
+   "look":{"type":"string","default":"default","values":["default","flip"]}
+  },
+  "events":["finish"],
+  "slots":[],
+  "keyboard":[],
+  "aria":{"role":"timer","attributes":["aria-label","aria-hidden"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/countdown.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-countdown.tsx"
+  }
+ ]
+}

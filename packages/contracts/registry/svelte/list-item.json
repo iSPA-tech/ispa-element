@@ -1,0 +1,33 @@
+{
+ "schema":1,
+ "name":"list-item",
+ "adapter":"svelte",
+ "group":"Data display",
+ "status":"missing",
+ "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":null,
+ "states":{"component":{"state":"unsupported","reason":"packages/svelte/src/index.ts exports no IListItem"}},
+ "reason":"packages/svelte/src/index.ts exports no IListItem",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/list-item.md",
+  "published":"components/list-item.md",
+  "status":"beta",
+  "sections":["Flutter","Expressive"],
+  "summary":"One record of a list, with its content, and an optional block of actions or extra content at the end.",
+  "props":{},
+  "events":[],
+  "slots":["default","actions","extra"],
+  "keyboard":[],
+  "aria":{"role":"listitem","attributes":[]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["list"]
+}

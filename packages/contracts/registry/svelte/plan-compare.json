@@ -1,0 +1,45 @@
+{
+ "schema":1,
+ "name":"plan-compare",
+ "adapter":"svelte",
+ "group":"Marketing",
+ "status":"missing",
+ "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":null,
+ "states":{"component":{"state":"unsupported","reason":"packages/svelte/src/index.ts exports no IPlanCompare"}},
+ "reason":"packages/svelte/src/index.ts exports no IPlanCompare",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/plan-compare.md",
+  "published":"components/plan-compare.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"A table that compares plans feature by feature, with a \"differences only\" switch and an optional seat calculator.",
+  "props":{
+   "plans":{"type":"array","default":[]},
+   "features":{"type":"array","default":[]},
+   "values":{"type":"object","default":{}},
+   "differencesOnly":{"type":"boolean","default":false},
+   "seats":{"type":"number","default":null},
+   "currency":{"type":"string","default":"USD"},
+   "locale":{"type":"string","default":""},
+   "label":{"type":"string","default":""}
+  },
+  "events":["update:differencesOnly","update:seats"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Tab"],"action":"reach the scroll region, the switch, the seat field and the plan buttons"},
+   {"keys":["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"],"action":"scroll the focused region"},
+   {"keys":["Space"],"action":"toggle \"Show differences only\""}
+  ],
+  "aria":{"role":"region (the scroll area), table","attributes":["aria-label","scope"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

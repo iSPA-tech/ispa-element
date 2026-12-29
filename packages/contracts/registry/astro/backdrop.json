@@ -1,0 +1,36 @@
+{
+ "schema":1,
+ "name":"backdrop",
+ "adapter":"astro",
+ "group":"Layout",
+ "status":"missing",
+ "package":"@ispa-tech/element-astro",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":null,
+ "states":{"component":{"state":"unsupported","reason":"packages/astro/src/index.ts exports no IBackdrop"}},
+ "reason":"packages/astro/src/index.ts exports no IBackdrop",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/backdrop.md",
+  "published":"components/backdrop.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A decorative pattern behind a section, either a line grid, a dot grid or soft aurora colour, with an optional fade.",
+  "props":{
+   "variant":{"type":"string","default":"grid","values":["grid","dots","aurora"]},
+   "fade":{"type":"string","default":"radial","values":["none","bottom","radial"]},
+   "color":{"type":"string","default":"neutral","values":["primary","neutral"]}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[],
+  "aria":{"attributes":["aria-hidden"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

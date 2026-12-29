@@ -1,0 +1,85 @@
+{
+ "schema":1,
+ "name":"app-download",
+ "adapter":"blade",
+ "group":"General",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":"<x-ispa::app-download>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":"x-ispa::app-download","file":"packages/blade/resources/views/components/app-download.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/app-download.blade.php","packages/alpine/src/app-download.ts"],
+  "event_model":"dom",
+  "props":["android","appName","ios","qr","size"],
+  "events":[],
+  "slots":["androidBadge","iosBadge"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":["ios","android"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: Links to the App Store and Google Play for a mobile app, as plain text buttons that the site may swap for its own store badges, with an optional QR code on wide screens. How to use it: props ios, android, appName, qr, size; slots ios-badge, android-badge (named so because `ios` and `android` are the address attributes here). The links are plain `href`s. The script `ispaAppDownload` writes the platform to `data-platform`, and only the colours of the visitor's own store link change; the QR block shows from md by CSS alone. Footprint: fluid, min-width the longest store text on one line at 320px, or the links stack, height one row of 44px, 48px or 56px links; the QR block (120px plus caption) shows from md and sits beside the links. Vue twin: i-app-download (its slots are named `ios` and `android`).",
+  "props":{"android":{"default":"''"},"appName":{"default":"''"},"ios":{"default":"''"},"qr":{"default":"''"},"size":{"default":"'base'"}},
+  "slots":{"androidBadge":{},"iosBadge":{}},
+  "uses":{"components":["qr-code"]},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/app-download/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/app-download.md",
+  "published":"components/app-download.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Links to the App Store and Google Play for a mobile app, as plain text buttons that the site may swap for its own store badges, with an optional QR code on wide screens.",
+  "props":{
+   "ios":{"type":"string","default":""},
+   "android":{"type":"string","default":""},
+   "appName":{"type":"string","default":""},
+   "qr":{"type":"string","default":""},
+   "size":{"type":"string","default":"base","values":["sm","base","lg"]}
+  },
+  "events":[],
+  "slots":["ios","android"],
+  "keyboard":[{"keys":["Tab"],"action":"move from link to link"},{"keys":["Enter"],"action":"open the store page"}],
+  "aria":{"role":"group","attributes":["aria-label"]},
+  "adapter_notes":[
+   "The links carry no Apple or Google artwork. Each is a button with a small decorative glyph and the store text. The site may put its own badge in the slot `ios` or `android`; it replaces the glyph and the text inside the same link, and the badge's own text or image `alt` names the link. In Blade the slots are named `ios-badge` and `android-badge`, because `ios` and `android` are the address attributes there."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"qr-code","source":"packages/contracts/components/app-download.md"}]
+}

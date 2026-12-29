@@ -1,145 +1,164 @@
 {
-  "schema": 1,
-  "name": "pagination",
-  "adapter": "astro",
-  "status": "available",
-  "package": "@ispa-tech/element-astro",
-  "import": "import { IPagination } from '@ispa-tech/element-astro'",
-  "use": "<IPagination>",
-  "source": {
-    "export": "IPagination",
-    "file": "packages/astro/src/components/i-pagination.astro"
+ "schema":1,
+ "name":"pagination",
+ "adapter":"astro",
+ "group":"Navigation",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IPagination } from '@ispa-tech/element-astro'",
+ "use":"<IPagination>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"export":"IPagination","file":"packages/astro/src/components/i-pagination.astro"},
+ "api":{
+  "names_of":"astro",
+  "available":true,
+  "sources":["packages/astro/src/components/i-pagination.astro"],
+  "event_model":"dom",
+  "props":["aria-label","class","current","disabled","href","pageSize","showLessItems","showTotal","size","total"],
+  "events":[],
+  "slots":["total"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue","showSizeChanger","pageSizeOptions","simple"],"events":["update:modelValue","update:pageSize","showSizeChange"],"slots":[]},
+  "unknown":{"events":["change"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "aria-label":{"type":"string | undefined | null"},
+   "class":{"type":"string | undefined | null"},
+   "current":{"type":"number","default":"1","doc":"The page, from 1."},
+   "disabled":{"type":"boolean","default":"false"},
+   "href":{"type":"(page: number) => string","required":true,"doc":"The address of a page."},
+   "pageSize":{"type":"number","default":"10","doc":"Items on a page."},
+   "showLessItems":{"type":"boolean","default":"false","doc":"One page less on each side of the current page, and jumps of three pages."},
+   "showTotal":{
+    "type":"(total: number, range: [ number, number ]) => string",
+    "doc":"The text before the pages, from the total and the first and last item number of the page. The slot `total` takes markup."
+   },
+   "size":{"type":"'base' | 'xs'","doc":"`base` or `xs`."},
+   "total":{"type":"number","default":"0"}
   },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/astro/src/components/i-pagination.astro"
-    ],
-    "event_model": "dom",
-    "props": [
-      "aria-label",
-      "class",
-      "current",
-      "disabled",
-      "href",
-      "pageSize",
-      "showLessItems",
-      "showTotal",
-      "size",
-      "total"
-    ],
-    "events": [],
-    "slots": [
-      "total"
-    ],
-    "inherited": [],
-    "bindable": [],
-    "missing": {
-      "props": [
-        "modelValue",
-        "showSizeChanger",
-        "pageSizeOptions",
-        "simple"
-      ],
-      "events": [],
-      "slots": []
-    },
-    "unverified": false,
-    "notes": []
+  "slots":{"total":{}},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "mapping":[
+  {
+   "concept":"The page",
+   "contract":"modelValue",
+   "status":"renamed",
+   "name":"current",
+   "note":"The address says which page it is.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-pagination.astro","text":"The page, from 1."}]
   },
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/astro/test/examples/pagination.astro",
-    "code": "---\nimport { IPagination } from '@ispa-tech/element-astro'\n---\n<IPagination current={2} total={50} pageSize={10} href={(page) => `?page=${page}`} />\n"
+  {
+   "concept":"A page or a size was chosen",
+   "contract":"change",
+   "status":"unsupported",
+   "kind":"event",
+   "evidence":[{"file":"packages/astro/README.md","text":"`IPagination` has links only."}]
   },
-  "contract": {
-    "file": "packages/contracts/components/pagination.md",
-    "summary": "Page numbers with previous and next buttons, an optional page size select and an optional total text.",
-    "props": {
-      "modelValue": {
-        "type": "number"
-      },
-      "pageSize": {
-        "type": "number",
-        "default": 10
-      },
-      "total": {
-        "type": "number",
-        "default": 0
-      },
-      "size": {
-        "type": "string",
-        "default": "base",
-        "values": [
-          "base",
-          "xs"
-        ]
-      },
-      "showSizeChanger": {
-        "type": "boolean"
-      },
-      "pageSizeOptions": {
-        "type": "array",
-        "default": [
-          "10",
-          "20",
-          "50",
-          "100"
-        ]
-      },
-      "showLessItems": {
-        "type": "boolean",
-        "default": false
-      },
-      "simple": {
-        "type": "boolean",
-        "default": false
-      },
-      "showTotal": {
-        "type": "function"
-      },
-      "disabled": {
-        "type": "boolean",
-        "default": false
-      }
-    },
-    "events": [
-      "update:modelValue",
-      "update:pageSize",
-      "change",
-      "showSizeChange"
-    ],
-    "slots": [],
-    "keyboard": [
-      {
-        "keys": [
-          "Tab"
-        ],
-        "action": "move between the page buttons"
-      },
-      {
-        "keys": [
-          "Enter",
-          "Space"
-        ],
-        "action": "go to the focused page, or jump five (three with showLessItems) pages"
-      },
-      {
-        "keys": [
-          "Enter"
-        ],
-        "action": "in simple mode, go to the typed page"
-      }
-    ],
-    "adapter_notes": []
+  {
+   "concept":"A size was chosen",
+   "contract":"showSizeChange",
+   "status":"unsupported",
+   "kind":"event",
+   "evidence":[{"file":"packages/astro/README.md","text":"`IPagination` has links only."}]
   },
-  "deprecated": [],
-  "dependencies": [
-    {
-      "adapter": null,
-      "needs": "select, select-option",
-      "source": "packages/contracts/components/pagination.md"
-    }
-  ]
+  {"concept":"The page after a new size","contract":null,"status":"unknown","kind":"behaviour"},
+  {
+   "concept":"The address of a page",
+   "contract":null,
+   "status":"different",
+   "name":"href",
+   "note":"It must be given.",
+   "kind":"behaviour",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-pagination.astro","text":"The address of a page."}]
+  },
+  {
+   "concept":"The list of sizes",
+   "contract":"showSizeChanger",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-pagination.astro","absent":"showSizeChanger"}]
+  },
+  {
+   "concept":"A field for the page instead of the numbers",
+   "contract":"simple",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-pagination.astro","absent":"simple"}]
+  },
+  {
+   "concept":"The text before the pages",
+   "contract":"showTotal",
+   "status":"equivalent",
+   "name":"showTotal",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-pagination.astro","text":"showTotal?: (total: number, range: [number, number]) => string"}]
+  }
+ ],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
+ "example":{
+  "file":"packages/astro/test/examples/pagination.astro",
+  "code":"---\nimport { IPagination } from '@ispa-tech/element-astro'\n---\n<IPagination current={2} total={50} pageSize={10} href={(page) => `?page=${page}`} />\n"
+ },
+ "examples":{"tested":{"code":"example","in_package":false,"file":"packages/astro/test/examples/pagination.astro"},"gate":null,"documentation":[],"missing":false},
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/pagination.md",
+  "published":"components/pagination.md",
+  "status":"beta",
+  "sections":["Page list","Behavior","Expressive"],
+  "summary":"Page numbers with previous and next buttons, an optional page size select and an optional total text.",
+  "props":{
+   "modelValue":{"type":"number"},
+   "pageSize":{"type":"number","default":10},
+   "total":{"type":"number","default":0},
+   "size":{"type":"string","default":"base","values":["base","xs"]},
+   "showSizeChanger":{"type":"boolean"},
+   "pageSizeOptions":{"type":"array","default":["10","20","50","100"]},
+   "showLessItems":{"type":"boolean","default":false},
+   "simple":{"type":"boolean","default":false},
+   "showTotal":{"type":"function"},
+   "disabled":{"type":"boolean","default":false}
+  },
+  "events":["update:modelValue","update:pageSize","change","showSizeChange"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Tab"],"action":"move between the page buttons"},
+   {"keys":["Enter","Space"],"action":"go to the focused page, or jump five (three with showLessItems) pages"},
+   {"keys":["Enter"],"action":"in simple mode, go to the typed page"}
+  ],
+  "aria":{"role":"navigation","attributes":["aria-current","aria-label","aria-disabled"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"select, select-option","source":"packages/contracts/components/pagination.md"}],
+ "used_by":["table"]
 }

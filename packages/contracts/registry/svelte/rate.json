@@ -1,0 +1,97 @@
+{
+ "schema":1,
+ "name":"rate",
+ "adapter":"svelte",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IRate } from '@ispa-tech/element-svelte'",
+ "use":"<IRate>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IRate","file":"packages/svelte/src/components/i-rate.svelte"},
+ "api":{
+  "names_of":"svelte",
+  "available":true,
+  "sources":["packages/svelte/src/components/i-rate.svelte"],
+  "event_model":"callback",
+  "props":["allowClear","allowHalf","class","count","disabled","name","required","value"],
+  "events":["onchange"],
+  "slots":[],
+  "inherited":[],
+  "bindable":["value"],
+  "missing":{"props":["modelValue"],"events":["update:modelValue","hoverChange"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"Every other attribute goes to the row of stars.",
+  "props":{
+   "allowClear":{"type":"boolean","default":"true","doc":"The same score again clears it."},
+   "allowHalf":{"type":"boolean","default":"false"},
+   "class":{"type":"ClassValue | undefined | null"},
+   "count":{"type":"number","default":"5"},
+   "disabled":{"type":"boolean","default":"false","doc":"Shows the score as an image with a name."},
+   "name":{"type":"string","default":"`ispa-rate-${id}`","doc":"A form sends the score under this name. One is made up when the page gives none."},
+   "required":{"type":"boolean"},
+   "value":{"type":"number","fallback":["0"]}
+  },
+  "events":{"onchange":{"type":"(value: number) => void"}},
+  "models":[{"prop":"value","bind":"bind:value"}],
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/svelte/rate/basic.svelte"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/rate.md",
+  "published":"components/rate.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Row of stars that shows a score, or lets a person give one, in whole or half steps.",
+  "props":{
+   "modelValue":{"type":"number","default":0},
+   "count":{"type":"number","default":5},
+   "allowHalf":{"type":"boolean","default":false},
+   "allowClear":{"type":"boolean","default":true},
+   "disabled":{"type":"boolean","default":false}
+  },
+  "events":["update:modelValue","change","hoverChange"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["ArrowRight","ArrowUp"],"action":"one star more, half a star with allowHalf"},
+   {"keys":["ArrowLeft","ArrowDown"],"action":"one star less, half a star with allowHalf"},
+   {"keys":["Home","End"],"action":"no stars, all stars"}
+  ],
+  "aria":{"role":"slider","attributes":["aria-valuemin","aria-valuemax","aria-valuenow","aria-valuetext","aria-labelledby","aria-label","aria-readonly"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["rating-summary","testimonial"]
+}

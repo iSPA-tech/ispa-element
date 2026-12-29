@@ -1,0 +1,36 @@
+{
+ "schema":1,
+ "name":"save-status",
+ "adapter":"html",
+ "group":"Feedback",
+ "status":"missing",
+ "package":"@ispa-tech/element-html",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":null,
+ "states":{"component":{"state":"unsupported","reason":"no sample in packages/html/demo"}},
+ "reason":"no sample in packages/html/demo",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/save-status.md",
+  "published":"components/save-status.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A small line that says whether a form or document is saving, saved or failed, with a retry button after a failure.",
+  "props":{
+   "state":{"type":"string","default":"idle","values":["idle","saving","saved","error"]},
+   "savedAt":{"type":"string","default":""},
+   "locale":{"type":"string","default":""}
+  },
+  "events":["retry"],
+  "slots":[],
+  "keyboard":[{"keys":["Enter","Space"],"action":"press the Retry button"}],
+  "aria":{"role":"status","attributes":["aria-hidden"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

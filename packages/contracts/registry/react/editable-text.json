@@ -1,0 +1,107 @@
+{
+ "schema":1,
+ "name":"editable-text",
+ "adapter":"react",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IEditableText } from '@ispa-tech/element-react'",
+ "use":"<IEditableText>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IEditableText","file":"packages/react/src/components/i-editable-text.tsx"},
+ "api":{
+  "names_of":"react",
+  "available":true,
+  "sources":["packages/react/src/components/i-editable-text.tsx"],
+  "event_model":"callback",
+  "props":["as","className","error","label","maxLength","placeholder","readOnly","required","value"],
+  "events":["onCancel","onKeyDown","onSave"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue","maxlength"],"events":["update:modelValue"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "as":{"type":"string","default":"'span'","doc":"The element that shows the text: `span`, `p`, `div`, `strong` or `h1` to `h6`."},
+   "className":{"type":"string"},
+   "error":{"type":"string","default":"''","doc":"A message of the page, below the text."},
+   "label":{"type":"string","required":true,"doc":"The name of the field: it names the field and, in \"Edit {label}\", the pencil."},
+   "maxLength":{"type":"number","default":"0","doc":"Longest text in the field; 0 means no limit."},
+   "placeholder":{"type":"string","default":"''","doc":"Shown, muted, while the text is empty."},
+   "readOnly":{"type":"boolean","default":"false","doc":"The text without the pencil."},
+   "required":{"type":"boolean","default":"true","doc":"An empty text is refused with a message. Turn off to allow saving an empty text."},
+   "value":{"type":"string","default":"''","doc":"The text. A saved text stays shown until the page gives another one."}
+  },
+  "events":{
+   "onCancel":{"type":"() => void"},
+   "onKeyDown":{"type":"KeyboardEventHandler<HTMLDivElement>"},
+   "onSave":{"type":"(value: string) => unknown","doc":"A returned string, or a promise of one, is an error: the field opens again with it."}
+  },
+  "renamed":{"maxlength":"maxLength"},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/react/editable-text/basic.tsx"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/editable-text.md",
+  "published":"components/editable-text.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Text that turns into a field when the visitor presses its pencil, and is saved with Enter or the Save button.",
+  "props":{
+   "modelValue":{"type":"string","default":""},
+   "label":{"type":"string"},
+   "placeholder":{"type":"string","default":""},
+   "maxlength":{"type":"number","default":0},
+   "required":{"type":"boolean","default":true},
+   "as":{"type":"string","default":"span"}
+  },
+  "events":["update:modelValue","save","cancel"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Enter"],"action":"in the field: save the text"},
+   {"keys":["Escape"],"action":"in the field or on its buttons: close without saving and move the focus back to the pencil"}
+  ],
+  "aria":{"attributes":["aria-label","aria-invalid","aria-describedby","aria-busy","aria-disabled"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"from @ispa-tech/element-css: editable-text.css, and once per page tokens.css",
+   "source":"packages/react/src/components/i-editable-text.tsx"
+  }
+ ]
+}

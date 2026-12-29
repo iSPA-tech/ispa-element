@@ -1,0 +1,91 @@
+{
+ "schema":1,
+ "name":"action-bar",
+ "adapter":"vue",
+ "group":"Layout",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IActionBar } from '@ispa-tech/element-vue'",
+ "use":"<IActionBar>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IActionBar","file":"packages/vue/src/components/i-action-bar.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-action-bar.vue"],
+  "event_model":"emit",
+  "props":["count","message","modelValue","variant"],
+  "events":["update:modelValue"],
+  "slots":["actions","default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "count":{"type":"number","default":"0","doc":"How many rows are selected; used by `bulk`."},
+   "message":{"type":"string","default":"''","doc":"Replaces the default message."},
+   "modelValue":{"type":"boolean","default":"false","doc":"Whether the bar is shown. Works with `v-model`."},
+   "variant":{"type":"string","default":"'unsaved'","doc":"`unsaved` or `bulk`."}
+  },
+  "events":{"update:modelValue":{"type":"(open: boolean) => void"}},
+  "slots":{"actions":{},"default":{}},
+  "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IActionBar","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/action-bar/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/action-bar.md",
+  "published":"components/action-bar.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A bar pinned to the bottom of the window that offers the next step for unsaved changes or for the rows that are selected.",
+  "props":{
+   "modelValue":{"type":"boolean","default":false},
+   "variant":{"type":"string","default":"unsaved","values":["unsaved","bulk"]},
+   "count":{"type":"number","default":0},
+   "message":{"type":"string","default":""}
+  },
+  "events":[],
+  "slots":["default","actions"],
+  "keyboard":[{"keys":["Tab"],"action":"move through the buttons the page put in the bar"},{"keys":["Enter","Space"],"action":"press the focused button"}],
+  "aria":{"role":"status","attributes":["aria-live","inert"]},
+  "adapter_notes":[
+   "`modelValue` (Vue `v-model`, Blade `open`) is whether the bar is shown. Closed, it is `hidden` and `inert`, so it cannot be reached with the keyboard. The bar never changes `modelValue` itself and sends no event: the page's own buttons close it."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

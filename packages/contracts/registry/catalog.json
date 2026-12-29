@@ -1,0 +1,352 @@
+{
+ "schema":1,
+ "paths":{
+  "detail":"<adapter>/<component>.json",
+  "lookup":"lookup.json",
+  "groups":"groups.json",
+  "contract":"../components/<component>.md",
+  "entry_schema":"../registry-entry.schema.json",
+  "versions":"../registry-manifest.json"
+ },
+ "adapters":{
+  "vue":{
+   "package":"@ispa-tech/element-vue",
+   "setup":{
+    "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+    "code":[
+     "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+    ],
+    "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+    "source":["packages/vue/README.md"]
+   }
+  },
+  "react":{
+   "package":"@ispa-tech/element-react",
+   "setup":{
+    "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+    "code":[
+     "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+    ],
+    "peers":{"react":">=18","react-dom":">=18"},
+    "source":["packages/react/README.md"]
+   }
+  },
+  "svelte":{
+   "package":"@ispa-tech/element-svelte",
+   "setup":{
+    "install":["npm install @ispa-tech/element-svelte"],
+    "code":[],
+    "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+    "peers":{"svelte":"^5.57.1"},
+    "source":["packages/svelte/README.md"]
+   }
+  },
+  "html":{
+   "package":"@ispa-tech/element-html",
+   "setup":{
+    "install":["npm install @ispa-tech/element-html"],
+    "code":[
+     "<link rel=\"stylesheet\" href=\"element.css\">\n<script src=\"element.iife.js\" defer></script>",
+     "import '@ispa-tech/element-html'\nimport '@ispa-tech/element-html/element.css'"
+    ],
+    "source":["packages/html/README.md"]
+   }
+  },
+  "astro":{
+   "package":"@ispa-tech/element-astro",
+   "setup":{
+    "install":["npm install @ispa-tech/element-astro"],
+    "code":[],
+    "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+    "peers":{"astro":">=5"},
+    "source":["packages/astro/README.md"]
+   }
+  },
+  "blade":{
+   "package":"ispa-tech/element-blade",
+   "setup":{
+    "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+    "code":[
+     "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+     "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+    ],
+    "source":["packages/blade/README.md"]
+   }
+  }
+ },
+ "groups":{
+  "Data entry":{
+   "auto-complete":{"summary":"Text field that suggests values while the person types; any text is allowed.","in":"vue blade"},
+   "cascader":{"summary":"Field that chooses a path through a tree of options, one column per level, with search and several paths at once.","in":"vue blade"},
+   "checkbox":{"summary":"Box to tick, on its own for a yes or no, or inside a checkbox group for one of several values.","in":"vue react svelte html astro blade"},
+   "checkbox-group":{"summary":"Set of checkboxes that holds the list of chosen values.","in":"vue react svelte html astro blade"},
+   "chip-group":{
+    "summary":"A set of pills to pick one value or several, such as a category filter, made of native radios or checkboxes so a plain form works without script.",
+    "in":"vue react svelte html astro blade"
+   },
+   "color-input":{
+    "summary":"A colour field with a native colour swatch, a hex text box, optional preset swatches and an optional contrast check against a background.",
+    "in":"vue blade"
+   },
+   "date-picker":{
+    "summary":"Field that chooses a day, week, month, quarter or year from a calendar, with typing, presets and an optional time.",
+    "in":"vue react svelte html astro blade"
+   },
+   "editable-text":{
+    "summary":"Text that turns into a field when the visitor presses its pencil, and is saved with Enter or the Save button.",
+    "in":"vue react svelte html astro blade"
+   },
+   "form":{
+    "summary":"A form that validates its i-form-item fields against rules, with horizontal, vertical and inline layouts and validation methods.",
+    "in":"vue svelte html astro blade"
+   },
+   "form-item":{"summary":"One field of an i-form - the label, the control, its validation message and an extra line.","in":"vue react svelte html astro blade"},
+   "input":{
+    "summary":"Single-line text field with an optional clear button, character count, password toggle, search button, and text attached before or after it.",
+    "in":"vue react svelte html astro blade"
+   },
+   "input-number":{"summary":"Number field with limits, a step, fixed decimals, and a formatter for units or grouping.","in":"vue react svelte html astro blade"},
+   "otp-input":{"summary":"One field for a verification code, drawn as separate boxes, that accepts typing, pasting and autofill.","in":"vue blade"},
+   "password-strength":{
+    "summary":"A four-segment meter and a checklist that tell the visitor how strong the password they are typing is, without ever blocking the form.",
+    "in":"vue blade"
+   },
+   "pricing-toggle":{
+    "summary":"Plan picker with a monthly or yearly billing switch, prices that roll like an odometer, and the feature list of the chosen plan.",
+    "in":"vue blade"
+   },
+   "radio":{"summary":"One choice of a radio group, drawn as a dot with a label.","in":"vue react svelte html astro blade"},
+   "radio-button":{"summary":"One choice of a radio group, drawn as a segment of a joined row of buttons.","in":"vue blade"},
+   "radio-group":{"summary":"Set of radios or joined button segments that holds the one chosen value.","in":"vue react svelte html astro blade"},
+   "range-picker":{
+    "summary":"Pair of fields that choose a start day and an end day from one calendar, with typing, presets and an optional time.",
+    "in":"vue react svelte html astro blade"
+   },
+   "rate":{"summary":"Row of stars that shows a score, or lets a person give one, in whole or half steps.","in":"vue react svelte html astro blade"},
+   "segmented":{"summary":"Switch between two to five options, with an indicator that slides to the chosen one.","in":"vue react svelte html astro blade"},
+   "select":{
+    "summary":"Field that chooses one or several options from a list, with search, tags, option groups and long lists.",
+    "in":"vue react svelte html astro blade"
+   },
+   "select-opt-group":{"summary":"Heading over a group of select options written as elements.","in":"vue blade"},
+   "select-option":{"summary":"One option of a select, written as an element instead of an entry of the options list.","in":"vue blade"},
+   "slider":{"summary":"Handle on a rail that chooses a number between a minimum and a maximum, by pointer or keyboard.","in":"vue react svelte html astro blade"},
+   "sortable-list":{
+    "summary":"A list whose items the visitor reorders with a handle, from the keyboard or with a pointer, with each step announced to screen readers.",
+    "in":"vue blade"
+   },
+   "switch":{
+    "summary":"On/off control with a sliding knob, optional state text, and an optional title and description beside it.",
+    "in":"vue react svelte html astro blade"
+   },
+   "textarea":{"summary":"Multi-line text field that can grow with its text and show a character count.","in":"vue react svelte html astro blade"},
+   "theme-switch":{"summary":"Choose light, dark or the system theme, remembered in the browser; or one button that flips between light and dark.","in":"vue blade"},
+   "time-picker":{
+    "summary":"Field that chooses a time of day with hour, minute and second columns, a 12 or 24 hour clock and steps.",
+    "in":"vue react svelte html astro blade"
+   },
+   "time-range-picker":{"summary":"Pair of fields that choose a start time and an end time of day, with the columns of the time picker.","in":"vue react svelte html astro blade"},
+   "upload":{"summary":"Chooses files with a button or a drop zone, sends them to a server with progress, and lists them with their state.","in":"vue blade"}
+  },
+  "Navigation":{
+   "announcement-pill":{
+    "summary":"A small rounded link with a short \"New\" chip and one line of text, for a release note or an announcement above a page headline.",
+    "in":"vue blade"
+   },
+   "back-to-top":{
+    "summary":"A round button that appears after the visitor has scrolled down and takes them back to the top of the page, with an optional ring showing how far they have read.",
+    "in":"vue blade"
+   },
+   "breadcrumb":{
+    "summary":"Trail of links from the home page to the current page, with the optional BreadcrumbList structured data for search engines.",
+    "in":"vue react svelte html astro blade"
+   },
+   "command-palette":{"summary":"A search box in a dialog that finds a page or an action as you type and runs it with the keyboard.","in":"vue blade"},
+   "dropdown":{"summary":"Menu or other panel that opens beside an element on hover, click or right click.","in":"vue blade"},
+   "language-switch":{"summary":"The languages of a site as links, each in its own name, in a row or behind one button.","in":"vue blade"},
+   "menu":{"summary":"List of actions or choices, with the keyboard behavior of a menu. Inside a dropdown it gets the dropdown look.","in":"vue blade"},
+   "menu-divider":{"summary":"Thin line between groups of menu items.","in":"vue blade"},
+   "menu-item":{"summary":"One entry of a menu.","in":"vue blade"},
+   "pagination":{"summary":"Page numbers with previous and next buttons, an optional page size select and an optional total text.","in":"vue react svelte html astro blade"},
+   "steps":{
+    "summary":"Row of numbered steps that shows how far a person is in a process, with the finished, current and coming steps told apart.",
+    "in":"vue react svelte html astro blade"
+   },
+   "tab-panel":{"summary":"One tab of a tabs element, with its label and its content.","in":"vue blade"},
+   "tabs":{"summary":"Switch between panels of content that share one place on the page, with a bar of tabs on top.","in":"vue react svelte html astro blade"},
+   "toc":{"summary":"A table of contents for a long page, real links to its headings with the one being read marked as you scroll.","in":"vue blade"}
+  },
+  "Layout":{
+   "action-bar":{
+    "summary":"A bar pinned to the bottom of the window that offers the next step for unsaved changes or for the rows that are selected.",
+    "in":"vue react svelte html astro blade"
+   },
+   "backdrop":{"summary":"A decorative pattern behind a section, either a line grid, a dot grid or soft aurora colour, with an optional fade.","in":"vue blade"},
+   "box":{"summary":"Surface card that groups related content with a border, a soft shadow and even vertical spacing.","in":"vue blade"},
+   "card":{"summary":"Bordered box that groups related content under an optional title bar.","in":"vue react svelte html astro blade"},
+   "collapse":{"summary":"Stack of panels whose headers open and close their content.","in":"vue react svelte html astro blade"},
+   "collapse-panel":{"summary":"One section of a collapse, with a header and content.","in":"vue blade"},
+   "divider":{"summary":"Line between sections, optionally with a short text in it, or a vertical line between inline items.","in":"vue react svelte html astro blade"},
+   "sticky-header":{
+    "summary":"The site's header, stuck to the top of the window, that slides away while the visitor scrolls down and comes back as soon as they scroll up.",
+    "in":"vue blade"
+   }
+  },
+  "Data display":{
+   "avatar":{
+    "summary":"Round or square picture of a person or an account, with a text or icon in its place when there is no picture.",
+    "in":"vue react svelte html astro blade"
+   },
+   "avatar-group":{
+    "summary":"A row of overlapping avatars for the people on a task, a team or a thread, with one \"+N\" chip for the rest.",
+    "in":"vue react svelte html astro blade"
+   },
+   "badge":{"summary":"Small pill label in a status colour, with an optional leading dot and an optional remove button.","in":"vue react svelte html astro blade"},
+   "badge-count":{"summary":"Count or dot on the corner of an element, or a status dot with a text.","in":"vue react svelte html astro blade"},
+   "calendar":{
+    "summary":"A month view of events. The grid always has six rows, so moving to another month never changes its height. Previous, next and today are links in Blade, so the month works with no script.",
+    "in":"vue blade"
+   },
+   "chart":{"summary":"Themed ApexCharts chart for dashboards (trend, bars, donut and spark) that takes its colours from the chart tokens.","in":"vue"},
+   "code-block":{
+    "summary":"A block of code with a copy button, or several blocks as tabs (npm, pnpm, yarn) that keep the height of the tallest, so nothing below moves when the tab changes.",
+    "in":"vue blade"
+   },
+   "compare-slider":{
+    "summary":"Two pictures of the same size laid over each other, with a handle the visitor drags or moves with the arrow keys to see the before and the after.",
+    "in":"vue blade"
+   },
+   "count":{
+    "summary":"Formatted number that animates to a new value, by counting up or by rolling its digits like an odometer.",
+    "in":"vue react svelte html astro blade"
+   },
+   "countdown":{
+    "summary":"The time left until a date, in days, hours, minutes and seconds, ticking every second, with the date written below for visitors without JavaScript.",
+    "in":"vue react svelte html astro blade"
+   },
+   "descriptions":{"summary":"Read-only list of labels and values, laid out in a grid of columns.","in":"vue react svelte html astro blade"},
+   "descriptions-item":{"summary":"One label and value pair of a descriptions list.","in":"vue blade"},
+   "embed":{
+    "summary":"A video, a map or any page in a frame that keeps its box, with a poster and one button first for a video or a map, so nothing of a third party loads before the visitor asks (unless the page sets a remote poster or youtubePoster).",
+    "in":"vue blade"
+   },
+   "empty":{
+    "summary":"Placeholder for a list or panel with nothing in it, with an icon, a title, a short explanation and one action.",
+    "in":"vue react svelte html astro blade"
+   },
+   "image":{
+    "summary":"A picture that reserves its space before it loads, so the page never jumps, with a placeholder, an error fallback and the right loading priority.",
+    "in":"vue blade"
+   },
+   "lightbox":{
+    "summary":"A grid of image thumbnails that open the full image in a dialog with previous and next, a counter, a caption, swipe and zoom.",
+    "in":"vue react svelte html astro blade"
+   },
+   "list":{"summary":"Vertical list of records, each drawn by a slot, with lines between them.","in":"vue blade"},
+   "list-item":{"summary":"One record of a list, with its content, and an optional block of actions or extra content at the end.","in":"vue blade"},
+   "list-item-meta":{"summary":"Title and description of a list item, with an optional avatar before them.","in":"vue blade"},
+   "popover":{"summary":"Panel with a title and content that opens beside an element on hover, click or focus.","in":"vue react svelte html astro blade"},
+   "qr-code":{
+    "summary":"A QR code for a link or a short text, drawn as one SVG path that stays sharp at any size, with an optional centre icon and a download button.",
+    "in":"vue react svelte html astro blade"
+   },
+   "read-more":{"summary":"A block of text cut to a number of lines, with a button that shows the rest and takes it back.","in":"vue react svelte html astro blade"},
+   "stat-strip":{"summary":"One bordered band of stat tiles separated by hairlines, for overview pages.","in":"vue react svelte astro blade"},
+   "stat-tile":{
+    "summary":"Dashboard figure with a sentence-case label, a value with a muted unit, and an optional trend pill, meter, badge and small chart.",
+    "in":"vue react svelte html astro blade"
+   },
+   "statistic":{"summary":"A number with a title, formatted for the locale, with an optional prefix and suffix.","in":"vue react svelte html astro blade"},
+   "table":{
+    "summary":"A data table with a column API for sorting, row selection, expandable and tree rows, fixed columns, pagination.",
+    "in":"vue react svelte html astro blade"
+   },
+   "tag":{"summary":"Small label for a category or a state, in a preset or a custom colour, with an optional close button.","in":"vue react svelte html astro blade"},
+   "ticker":{
+    "summary":"One line of short news items that scrolls slowly and always has a pause button, or a strip that scrolls by hand when the visitor asks for less motion.",
+    "in":"vue blade"
+   },
+   "timeline":{"summary":"Vertical list of events in order, each with a coloured dot on a line.","in":"vue react svelte html astro blade"},
+   "timeline-item":{"summary":"One event of a timeline, with its dot in a state or palette colour and its content beside the dot.","in":"vue react svelte html astro blade"},
+   "tooltip":{"summary":"Short hint that appears beside an element on hover and on keyboard focus.","in":"vue react svelte html astro blade"},
+   "tree":{
+    "summary":"Expandable list of nested nodes, with selection, optional checkboxes, connecting lines and children that load when a node opens.",
+    "in":"vue react svelte html astro blade"
+   }
+  },
+  "Feedback":{
+   "alert":{"summary":"Inline message in a status colour, with an icon, an optional title and an optional dismiss button.","in":"vue react svelte html astro blade"},
+   "attention-strip":{
+    "summary":"Panel that lists what needs the operator, one row per item with a count, a label and a link to where it is handled.",
+    "in":"vue react svelte html astro blade"
+   },
+   "confirm":{"summary":"Host for confirmation dialogs raised from code, with a title, a message, and OK and Cancel buttons.","in":"vue"},
+   "drawer":{
+    "summary":"Panel that slides in from an edge of the screen over the page, with a title, a body and an optional footer, on a native modal dialog element.",
+    "in":"vue react svelte html astro blade"
+   },
+   "modal":{"summary":"Dialog over the page with a title, a body and OK and Cancel buttons, on a native modal dialog element.","in":"vue react svelte html astro blade"},
+   "network-status":{"summary":"A small bar that says when the connection is lost and for a moment when it is back.","in":"vue blade"},
+   "notification":{"summary":"Host for notifications with a title, a description and an optional action, raised from code and stacked in a corner of the screen.","in":"vue"},
+   "popconfirm":{"summary":"Small confirmation that opens beside the element that was clicked, with OK and Cancel.","in":"vue react svelte html astro blade"},
+   "progress":{"summary":"How far a task has come, as a line or a ring, with the percentage beside it.","in":"vue react svelte html astro blade"},
+   "reading-progress":{"summary":"A thin bar fixed to the top or bottom of the window that fills as the visitor reads down the page or through one article.","in":"vue blade"},
+   "result":{"summary":"Outcome of an action or a page state, with an icon, a title, a line of explanation and actions.","in":"vue react svelte html astro blade"},
+   "save-status":{"summary":"A small line that says whether a form or document is saving, saved or failed, with a retry button after a failure.","in":"vue blade"},
+   "skeleton":{"summary":"Grey lines that stand in for text while it loads, replaced by the real content when it is ready.","in":"vue react svelte html astro blade"},
+   "spin":{"summary":"Loading ring, alone or over a block of content that is being loaded.","in":"vue react svelte html astro blade"},
+   "toast":{"summary":"Host for short messages that stack in a corner and leave by themselves, raised from code with message or useToast.","in":"vue blade"},
+   "usage-meter":{
+    "summary":"One bar split into labelled parts that shows how much of a limit is used, with a legend and a plain-words warning when the limit is near or reached.",
+    "in":"vue react svelte html astro blade"
+   }
+  },
+  "General":{
+   "add-to-calendar":{
+    "summary":"A button that opens a small menu of links to add one event to Google Calendar, Outlook.com or any calendar app through an .ics file, with no request to a third party until the visitor chooses.",
+    "in":"vue blade"
+   },
+   "app-download":{
+    "summary":"Links to the App Store and Google Play for a mobile app, as plain text buttons that the site may swap for its own store badges, with an optional QR code on wide screens.",
+    "in":"vue blade"
+   },
+   "button":{"summary":"Action button that also renders as a link, with colour variants, five sizes and a loading state.","in":"vue react svelte html astro blade"},
+   "copy-button":{
+    "summary":"A button that copies a value or the text of another element to the clipboard, then says so for a moment with a check mark and a spoken confirmation.",
+    "in":"vue react svelte html astro blade"
+   },
+   "float-button":{
+    "summary":"Round buttons fixed to a corner of the screen for contact actions such as a call, a chat or an email, alone or behind one button that opens them.",
+    "in":"vue blade"
+   },
+   "icon":{"summary":"Single-path SVG icon, looked up by name in the icon registry or drawn from a raw path.","in":"vue blade"},
+   "share-button":{
+    "summary":"A button that opens the share sheet of the device, or a small menu of share links and a copy-link item when the device has none.",
+    "in":"vue blade"
+   },
+   "text-effect":{
+    "summary":"A headline or sentence whose words enter with a mask, a stagger, a sweeping highlight or a rotating keyword, while the full text stays in the page for readers, search engines and visitors without JavaScript.",
+    "in":"vue blade"
+   },
+   "toggle-button":{
+    "summary":"A button that stays pressed or not, such as a like or a save, with an icon that fills when pressed, an optional count and a loading state for a save in flight.",
+    "in":"vue react svelte html astro blade"
+   }
+  },
+  "Marketing":{
+   "banner":{
+    "summary":"The shared frame for an announcement strip, a cookie or consent notice and a corner pop-up, fixed to the window and remembered once dismissed; it carries no legal text.",
+    "in":"vue blade"
+   },
+   "carousel":{"summary":"A horizontal strip of slides that snap into place, with arrows, dots and an optional autoplay that can always be paused.","in":"vue blade"},
+   "carousel-item":{"summary":"One slide of a carousel, a group named by its place in the strip.","in":"vue blade"},
+   "logo-marquee":{
+    "summary":"A row of customer or partner logos, a wrapped static grid by default and an endless slow loop when autoplay is on, always with a pause control.",
+    "in":"vue blade"
+   },
+   "plan-compare":{"summary":"A table that compares plans feature by feature, with a \"differences only\" switch and an optional seat calculator.","in":"vue blade"},
+   "rating-summary":{"summary":"The average score, the number of reviews and a bar for each star level, optionally acting as a filter.","in":"vue react svelte html astro blade"},
+   "testimonial":{"summary":"One customer quote with the person who said it, an optional photo and star rating, and optional Review structured data.","in":"vue blade"}
+  }
+ }
+}

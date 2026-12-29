@@ -1,0 +1,85 @@
+{
+ "schema":1,
+ "name":"avatar",
+ "adapter":"blade",
+ "group":"Data display",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":null,
+ "use":"<x-ispa::avatar>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":"x-ispa::avatar","file":"packages/blade/resources/views/components/avatar.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/avatar.blade.php"],
+  "event_model":"dom",
+  "props":["alt","shape","size","src"],
+  "events":["error"],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: Round or square picture of a person or an account, with the initials of `alt` (or a slot, or a person icon) in its place when there is no picture. How to use it: props src, alt, size, shape; slots default. A picture that fails to load gives way to the fallback (needs Alpine) and the avatar fires an `error` event. Footprint: fixed, 32px default, 24px small, 40px large, or the number of pixels. Vue twin: i-avatar.",
+  "props":{"alt":{"default":"''"},"shape":{"default":"'circle'"},"size":{"default":"'default'"},"src":{"default":"''"}},
+  "events":{"error":{"calls":["new CustomEvent('error', { bubbles: true, detail: $event })","new Event('error')"]}},
+  "slots":{"default":{}},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/avatar/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/avatar.md",
+  "published":"components/avatar.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Round or square picture of a person or an account, with a text or icon in its place when there is no picture.",
+  "props":{
+   "src":{"type":"string","default":""},
+   "alt":{"type":"string","default":""},
+   "size":{"type":"string | number","default":"default","values":["small","default","large"]},
+   "shape":{"type":"string","default":"circle","values":["circle","square"]}
+  },
+  "events":["error"],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"role":"img","attributes":["aria-label"]},
+  "adapter_notes":[
+   "With a `src` it draws the picture; if the picture cannot load, or there is no `src`, it draws the default slot (initials, a short text) or, with no slot, a person icon. Blade draws the initials of `alt` before it falls back to the icon. A picture that failed before the script started counts as failed too."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["avatar-group"]
+}

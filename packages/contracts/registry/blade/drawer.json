@@ -1,0 +1,208 @@
+{
+ "schema":1,
+ "name":"drawer",
+ "adapter":"blade",
+ "group":"Feedback",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":null,
+ "use":"<x-ispa::drawer>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"verified","by":"events"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"tag":"x-ispa::drawer","file":"packages/blade/resources/views/components/drawer.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/drawer.blade.php","packages/alpine/src/dialog.ts"],
+  "event_model":"dom",
+  "props":["closable","footer","height","id","keyboard","maskClosable","open","placement","rootClassName","title","width"],
+  "events":["ispa-after-close","ispa-close"],
+  "slots":["default","extra","footer","title"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{
+   "props":["modelValue","destroyOnClose","bodyStyle","headerStyle","maskStyle","contentWrapperStyle"],
+   "events":["afterOpenChange","update:modelValue"],
+   "slots":[]
+  },
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: Panel that slides in from an edge of the screen over the page, with a title, a body and an optional footer, on a native modal dialog element. How to use it: props id, open, title, placement, width, height, footer, closable, maskClosable, keyboard, rootClassName; slots default, title, extra, footer. Footprint: fixed, min-width 378px wide on the left and right, at most the viewport width; the full height on the left and right, 378px on the top and bottom. Vue twin: i-drawer. Closed it is a closed <dialog>: nothing shows without JavaScript; `open` renders it open. Open it from any element with `$dispatch('ispa-dialog-open', { id: 'the-id' })`, close it with `ispa-dialog-close`. The close button, Escape and the dark area raise `ispa-close` on the dialog (cancelable: `.prevent` keeps it open); without that they close it. `style` and `class` go to the dialog. Not supported: destroyOnClose, bodyStyle, headerStyle, maskStyle, contentWrapperStyle (the markup is server rendered; use classes).",
+  "props":{
+   "closable":{"default":"true"},
+   "footer":{"default":"''"},
+   "height":{"default":"378"},
+   "id":{"default":"''"},
+   "keyboard":{"default":"true"},
+   "maskClosable":{"default":"true"},
+   "open":{"default":"false"},
+   "placement":{"default":"'right'"},
+   "rootClassName":{"default":"''"},
+   "title":{"default":"''"},
+   "width":{"default":"378"}
+  },
+  "events":{
+   "ispa-after-close":{"calls":["new CustomEvent('ispa-after-close', { bubbles: true })"]},
+   "ispa-close":{
+    "calls":["this.request('close', source)","this.request(request, event)","this.request(request, null)"],
+    "via":["new CustomEvent(`ispa-${name}`, { bubbles: true, cancelable: true, detail: { event: source } })"]
+   }
+  },
+  "slots":{"default":{},"extra":{},"footer":{},"title":{}},
+  "not_read":["exposed","props.type"]
+ },
+ "mapping":[
+  {
+   "concept":"Open or closed",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"open",
+   "note":"`open` is the first state only.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/drawer.blade.php","text":"`open` renders it open"},
+    {
+     "file":"packages/blade/resources/views/components/drawer.blade.php",
+     "text":"Open it from any element with `$dispatch('ispa-dialog-open', { id: 'the-id' })`"
+    }
+   ]
+  },
+  {
+   "concept":"The person asked to close",
+   "contract":"close",
+   "status":"different",
+   "name":"ispa-close",
+   "note":"It closes by itself unless it is prevented.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/drawer.blade.php",
+     "text":"raise `ispa-close` on the dialog (cancelable: `.prevent` keeps it open); without that they close it"
+    }
+   ]
+  },
+  {
+   "concept":"The drawer has opened or closed",
+   "contract":"afterOpenChange",
+   "status":"partial",
+   "name":"ispa-after-close",
+   "note":"Only after it has closed.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/dialog.ts","text":"unless stopped the dialog closes, then * `ispa-after-close` is raised"}]
+  },
+  {
+   "concept":"A press on the dark area closes",
+   "contract":"maskClosable",
+   "status":"equivalent",
+   "name":"maskClosable",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/drawer.blade.php","text":"closable, maskClosable, keyboard"}]
+  },
+  {
+   "concept":"Escape closes",
+   "contract":"keyboard",
+   "status":"equivalent",
+   "name":"keyboard",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/drawer.blade.php","text":"closable, maskClosable, keyboard"}]
+  },
+  {
+   "concept":"The content leaves the page while it is closed",
+   "contract":"destroyOnClose",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/drawer.blade.php","text":"Not supported: destroyOnClose, bodyStyle"}]
+  },
+  {
+   "concept":"The edge",
+   "contract":"placement",
+   "status":"equivalent",
+   "name":"placement",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/drawer.blade.php","text":"title, placement, width, height"}]
+  },
+  {
+   "concept":"The end of the header",
+   "contract":"extra",
+   "status":"equivalent",
+   "name":"extra",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/drawer.blade.php","text":"slots default, title, extra, footer"}]
+  }
+ ],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":{
+  "file":"packages/blade/tests/examples/drawer.blade.php",
+  "code":"<x-ispa::button x-data x-on:click=\"$dispatch('ispa-dialog-open', { id: 'edit' })\">Edit post</x-ispa::button>\n\n<x-ispa::drawer id=\"edit\" title=\"Edit post\" :width=\"480\">\n    <p>The page behind waits.</p>\n</x-ispa::drawer>\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/blade/tests/examples/drawer.blade.php"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/drawer/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/drawer.md",
+  "published":"components/drawer.md",
+  "status":"beta",
+  "sections":["Behavior","Motion"],
+  "summary":"Panel that slides in from an edge of the screen over the page, with a title, a body and an optional footer, on a native modal dialog element.",
+  "props":{
+   "modelValue":{"type":"boolean","default":false},
+   "title":{"type":"string","default":""},
+   "placement":{"type":"string","default":"right","values":["right","left","top","bottom"]},
+   "width":{"type":"number | string","default":378},
+   "height":{"type":"number | string","default":378},
+   "footer":{"type":"string","default":""},
+   "closable":{"type":"boolean","default":true},
+   "maskClosable":{"type":"boolean","default":true},
+   "destroyOnClose":{"type":"boolean","default":false},
+   "keyboard":{"type":"boolean","default":true},
+   "bodyStyle":{"type":"object"},
+   "headerStyle":{"type":"object"},
+   "maskStyle":{"type":"object"},
+   "contentWrapperStyle":{"type":"object"},
+   "rootClassName":{"type":"string","default":""}
+  },
+  "events":["close","afterOpenChange","update:modelValue"],
+  "slots":["default","title","extra","footer"],
+  "keyboard":[
+   {"keys":["Escape"],"action":"emit close and ask to close, unless keyboard is false"},
+   {"keys":["Tab","Shift+Tab"],"action":"move between the controls of the drawer; the page behind is inert"},
+   {"keys":["Enter","Space"],"action":"press the focused button, including the close button"}
+  ],
+  "aria":{"role":"dialog","attributes":["aria-modal","aria-labelledby","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

@@ -1,0 +1,87 @@
+{
+ "schema":1,
+ "name":"avatar-group",
+ "adapter":"vue",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IAvatarGroup } from '@ispa-tech/element-vue'",
+ "use":"<IAvatarGroup>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IAvatarGroup","file":"packages/vue/src/components/i-avatar-group.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-avatar-group.vue"],
+  "event_model":"emit",
+  "props":["items","label","max","size"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "items":{"type":"Person[]","default":"[]","doc":"The people: `{ name, src? }`. Without a `src` the initials of the name are drawn."},
+   "label":{"type":"string","default":"''","doc":"Names the group. Falls back to the string `ispa.avatar-group.label`."},
+   "max":{"type":"number","default":"4","doc":"How many avatars are shown; the rest are counted in one \"+N\" chip."},
+   "size":{"type":"string | number","default":"'default'","doc":"An `avatar` size: `small`, `default`, `large` or a number of pixels."}
+  },
+  "types":{"Person":"{ name: string; src?: string; }"},
+  "uses":{"components":["avatar","popover"],"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IAvatarGroup","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/avatar-group/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/avatar-group.md",
+  "published":"components/avatar-group.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A row of overlapping avatars for the people on a task, a team or a thread, with one \"+N\" chip for the rest.",
+  "props":{
+   "items":{"type":"array","default":[]},
+   "max":{"type":"number","default":4},
+   "size":{"type":"string | number","default":"default","values":["small","default","large"]},
+   "label":{"type":"string","default":""}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[{"keys":["Enter","Space"],"action":"on the \"+N\" button: open or close the list of the other names"}],
+  "aria":{"role":"group","attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"avatar, popover","source":"packages/contracts/components/avatar-group.md"}]
+}

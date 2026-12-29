@@ -1,0 +1,98 @@
+{
+ "schema":1,
+ "name":"countdown",
+ "adapter":"blade",
+ "group":"Data display",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":null,
+ "use":"<x-ispa::countdown>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"verified","by":"events"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":"x-ispa::countdown","file":"packages/blade/resources/views/components/countdown.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/countdown.blade.php","packages/alpine/src/countdown.ts"],
+  "event_model":"dom",
+  "props":["label","locale","look","showDate","to","units"],
+  "events":["ispa-countdown-finish"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: The time left until a date, in days, hours, minutes and seconds, ticking every second, with the date written below for visitors without JavaScript. How to use it: props to, units, label, showDate, locale, look; slots none; events ispa-countdown-finish (raised on the root by the script). `to` is an ISO 8601 date with an offset, epoch ms or a DateTimeInterface; anything else throws. The server writes `--` in every box and never the time left, so a cached page stays correct. Footprint: fluid, height the number boxes plus their unit words, and one line for the date; the same in the ended state. Vue twin: i-countdown.",
+  "props":{
+   "label":{"default":"''"},
+   "locale":{"default":"''"},
+   "look":{"default":"'default'"},
+   "showDate":{"default":"true"},
+   "to":{"default":"null"},
+   "units":{"default":"['days', 'hours', 'minutes', 'seconds']"}
+  },
+  "events":{"ispa-countdown-finish":{"calls":["new CustomEvent('ispa-countdown-finish', { bubbles: true })"]}},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/blade/countdown/basic.blade.php","apps/docs/src/blade/countdown/flip.blade.php","apps/docs/src/blade/countdown/past.blade.php"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/countdown.md",
+  "published":"components/countdown.md",
+  "status":"beta",
+  "sections":["Flip look","Expressive"],
+  "summary":"The time left until a date, in days, hours, minutes and seconds, ticking every second, with the date written below for visitors without JavaScript.",
+  "props":{
+   "to":{"type":"string | number"},
+   "units":{"type":"array","default":["days","hours","minutes","seconds"]},
+   "label":{"type":"string","default":""},
+   "showDate":{"type":"boolean","default":true},
+   "locale":{"type":"string","default":""},
+   "look":{"type":"string","default":"default","values":["default","flip"]}
+  },
+  "events":["finish"],
+  "slots":[],
+  "keyboard":[],
+  "aria":{"role":"timer","attributes":["aria-label","aria-hidden"]},
+  "adapter_notes":[
+   "`to` is required: an ISO 8601 string with an offset (`2027-03-01T00:00:00+07:00`) or epoch milliseconds. The Blade view also takes a `DateTimeInterface`. A value that is not a time makes the Blade view throw; the Vue component warns in development and shows the ended state.",
+   "`finish` fires once, when the time runs out while the page is open. The Blade view raises `ispa-countdown-finish` on the root. In Vue the string `ispa.countdown.ended` is also said once in a polite status.",
+   "A string is an ISO 8601 date or a string of digits (epoch ms). Always give a date with a time its offset or `Z`: without one the Blade view reads it in the application's time zone and the browser in each visitor's own, so they can disagree."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

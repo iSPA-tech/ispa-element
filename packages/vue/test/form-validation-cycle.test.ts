@@ -21,20 +21,31 @@ const LIMIT = 'validation_limit'
 let warn: MockInstance
 beforeEach(() => void (warn = vi.spyOn(console, 'warn').mockImplementation(() => {})))
 const wrappers: Array<{ unmount(): void }> = []
+// The time of the rules and of the form goes on only when a test says so, so no result depends on how busy the machine is, and the rests that a
+// late round waits for cost nothing. The event loop itself stays real.
+beforeEach(() => void vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] }))
 afterEach(() => {
   for (const w of wrappers.splice(0)) w.unmount()
   document.body.innerHTML = ''
+  vi.useRealTimers()
   warn.mockRestore()
   vi.unstubAllEnvs()
 })
+/** Three turns of the event loop, each a millisecond of the clock. */
 const settle = async () => {
   for (let i = 0; i < 3; i++) {
     await flushPromises()
-    await new Promise((r) => setTimeout(r, 0))
+    await vi.advanceTimersByTimeAsync(1)
   }
 }
+/** The clock goes on until this is so, but not further than 5 seconds: the form has to be ready by then. */
 const until = async (done: () => boolean) => {
-  for (let i = 0; i < 2000 && !done(); i++) await settle()
+  const end = Date.now() + 5000
+  await settle()
+  while (!done() && Date.now() < end && vi.getTimerCount()) {
+    await vi.advanceTimersToNextTimerAsync()
+    await settle()
+  }
 }
 
 function setup(initial: Values, validators: (tools: Tools) => Record<string, Validator>) {
@@ -398,7 +409,7 @@ describe('IForm: a chain that ended leaves nothing behind', () => {
   const switchable = () => {
     const state = { looping: true }
     const f = setup(VALUES, ({ form }) => {
-      const to = (name: string): Validator => async () => (await new Promise((r) => setTimeout(r, 0)), state.looping && void form().validate([name]).catch(() => {}))
+      const to = (name: string): Validator => async () => (await new Promise((r) => setImmediate(r)), state.looping && void form().validate([name]).catch(() => {}))
       return { a: to('b'), b: to('a') }
     })
     return { ...f, state }
@@ -536,6 +547,8 @@ describe('IForm: the development message for a chain without an end', () => {
   })
 
   it.each([['production', false], ['development', true]])('a %s bundle of a page contains it: %s', async (mode, there) => {
+    // The bundler has timers of its own.
+    vi.useRealTimers()
     const result = await build({
       configFile: false, logLevel: 'silent', mode,
       plugins: [vue()],

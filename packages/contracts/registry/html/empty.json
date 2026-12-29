@@ -1,0 +1,78 @@
+{
+ "schema":1,
+ "name":"empty",
+ "adapter":"html",
+ "group":"Data display",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":null,
+ "use":"class=\"ispa-empty\"",
+ "styles":"@ispa-tech/element-css/empty.css",
+ "states":{
+  "props":{"state":"not_applicable","reason":"the markup of the sample is the interface"},
+  "events":{"state":"not_applicable","reason":"no script raises an event for this markup; its own elements send those of the browser"},
+  "slots":{"state":"not_applicable","reason":"the content is your markup"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":null,"class":"ispa-empty","file":"packages/html/demo/empty.html"},
+ "api":{
+  "names_of":"html",
+  "available":true,
+  "sources":["packages/html/demo/empty.html"],
+  "event_model":"dom",
+  "props":[],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
+ },
+ "signatures":{"not_read":[]},
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-html"],
+  "code":[
+   "<link rel=\"stylesheet\" href=\"element.css\">\n<script src=\"element.iife.js\" defer></script>",
+   "import '@ispa-tech/element-html'\nimport '@ispa-tech/element-html/element.css'"
+  ],
+  "source":["packages/html/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/html/empty/basic.html"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/empty.md",
+  "published":"components/empty.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Placeholder for a list or panel with nothing in it, with an icon, a title, a short explanation and one action.",
+  "props":{
+   "icon":{"type":"string","default":"inbox-outline"},
+   "title":{"type":"string","default":""},
+   "description":{"type":"string","default":""},
+   "simple":{"type":"boolean","default":false}
+  },
+  "events":[],
+  "slots":["action"],
+  "keyboard":[],
+  "aria":{"attributes":[]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"icon","source":"packages/contracts/components/empty.md"}],
+ "used_by":["table"]
+}

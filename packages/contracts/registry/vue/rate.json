@@ -1,0 +1,95 @@
+{
+ "schema":1,
+ "name":"rate",
+ "adapter":"vue",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IRate } from '@ispa-tech/element-vue'",
+ "use":"<IRate>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IRate","file":"packages/vue/src/components/i-rate.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-rate.vue"],
+  "event_model":"emit",
+  "props":["allowClear","allowHalf","count","disabled","modelValue"],
+  "events":["change","hoverChange","update:modelValue"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "allowClear":{"type":"boolean","default":"true"},
+   "allowHalf":{"type":"boolean","default":"false"},
+   "count":{"type":"number","default":"5"},
+   "disabled":{"type":"boolean","default":"false"},
+   "modelValue":{"type":"number","default":"0"}
+  },
+  "events":{"change":{"calls":["(next: number)"]},"hoverChange":{"calls":["(value: number | undefined)"]},"update:modelValue":{"calls":["(next: number)"]}},
+  "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IRate","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/rate/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/rate.md",
+  "published":"components/rate.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Row of stars that shows a score, or lets a person give one, in whole or half steps.",
+  "props":{
+   "modelValue":{"type":"number","default":0},
+   "count":{"type":"number","default":5},
+   "allowHalf":{"type":"boolean","default":false},
+   "allowClear":{"type":"boolean","default":true},
+   "disabled":{"type":"boolean","default":false}
+  },
+  "events":["update:modelValue","change","hoverChange"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["ArrowRight","ArrowUp"],"action":"one star more, half a star with allowHalf"},
+   {"keys":["ArrowLeft","ArrowDown"],"action":"one star less, half a star with allowHalf"},
+   {"keys":["Home","End"],"action":"no stars, all stars"}
+  ],
+  "aria":{"role":"slider","attributes":["aria-valuemin","aria-valuemax","aria-valuenow","aria-valuetext","aria-labelledby","aria-label","aria-readonly"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["rating-summary","testimonial"]
+}

@@ -1,0 +1,49 @@
+{
+ "schema":1,
+ "name":"confirm",
+ "adapter":"blade",
+ "group":"Feedback",
+ "status":"missing",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue"],
+ "import":null,
+ "use":null,
+ "states":{"component":{"state":"unsupported","reason":"no packages/blade view confirm.blade.php; the Alpine plugin has x-ispa-confirm, $ispaConfirm"}},
+ "reason":"no packages/blade view confirm.blade.php; the Alpine plugin has x-ispa-confirm, $ispaConfirm",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/blade/confirm/basic.blade.php","apps/docs/src/blade/confirm/type-to-confirm.blade.php","apps/docs/src/blade/confirm/vi.blade.php"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/confirm.md",
+  "published":"components/confirm.md",
+  "status":"beta",
+  "sections":["Set up","Ask","Type to confirm","Behavior","Expressive"],
+  "summary":"Host for confirmation dialogs raised from code, with a title, a message, and OK and Cancel buttons.",
+  "props":{},
+  "events":[],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Escape"],"action":"cancel and close the dialog"},
+   {"keys":["Enter"],"action":"press the focused button; the focus starts on OK, or on Cancel when the action is destructive"},
+   {"keys":["Enter"],"action":"in the field of a dialog with confirmText: confirm only when the text matches, otherwise nothing"},
+   {"keys":["Tab"],"action":"move between Cancel and OK; the focus stays inside the dialog"}
+  ],
+  "aria":{"role":"alertdialog","attributes":["aria-labelledby","aria-describedby","aria-busy"]},
+  "adapter_notes":[
+   "With `confirmText` the dialog shows a text field under the message, labelled \"Type my-site to confirm\" (the string `ispa.confirm.type-to-confirm`, with the text in bold). The focus starts in the field instead of on OK. OK stays disabled until the field, trimmed at both ends, equals `confirmText` trimmed at both ends; the match is exact, including case. Enter in the field confirms only when the text matches and does nothing before. A `confirmText` that is empty after trimming asks for nothing. Each dialog starts with an empty field. In Alpine the option is the same: `$ispaConfirm({ ..., confirmText })`. The `danger` variant is the expected pairing."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"button","source":"packages/contracts/components/confirm.md"}]
+}

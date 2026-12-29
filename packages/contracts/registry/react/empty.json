@@ -1,0 +1,100 @@
+{
+ "schema":1,
+ "name":"empty",
+ "adapter":"react",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IEmpty } from '@ispa-tech/element-react'",
+ "use":"<IEmpty>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IEmpty","file":"packages/react/src/components/i-empty.tsx"},
+ "api":{
+  "names_of":"react",
+  "available":true,
+  "sources":["packages/react/src/components/i-empty.tsx"],
+  "event_model":"callback",
+  "props":["action","className","description","icon","simple","title"],
+  "events":[],
+  "slots":["action","description","icon","title"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{"className":{"type":"string"},"simple":{"type":"boolean","doc":"The small look of a table or a select."}},
+  "slots":{
+   "action":{"type":"ReactNode"},
+   "description":{"type":"ReactNode","doc":"One sentence on why it is empty or what to do next."},
+   "icon":{
+    "type":"ReactNode",
+    "fallback":["(<svg width={size} height={size} viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"> <path d={INBOX}/> </svg>)"],
+    "doc":"A picture for the circle, 24px (20px in the simple look). Left out, an inbox."
+   },
+   "title":{"type":"ReactNode","doc":"What is missing."}
+  },
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/react/empty/basic.tsx"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/empty.md",
+  "published":"components/empty.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Placeholder for a list or panel with nothing in it, with an icon, a title, a short explanation and one action.",
+  "props":{
+   "icon":{"type":"string","default":"inbox-outline"},
+   "title":{"type":"string","default":""},
+   "description":{"type":"string","default":""},
+   "simple":{"type":"boolean","default":false}
+  },
+  "events":[],
+  "slots":["action"],
+  "keyboard":[],
+  "aria":{"attributes":[]},
+  "adapter_notes":[
+   "`icon`: a name from the icon registry. The default, `inbox-outline`, is drawn without registration in Vue, React, Svelte and Astro, and an application that registers an icon under that name gets its own. Blade reads it from `config('ispa-element.icons')`, which ships with it."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {"adapter":null,"needs":"icon","source":"packages/contracts/components/empty.md"},
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/empty.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-empty.tsx"
+  }
+ ],
+ "used_by":["table"]
+}

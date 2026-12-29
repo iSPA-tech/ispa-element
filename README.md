@@ -69,7 +69,7 @@ Components imported by name keep the bundle small. `app.use(IspaElement)` regist
 | Your project | Install | Components | Guide |
 | --- | --- | --- | --- |
 | Vue 3 | `npm install @ispa-tech/element-vue @ispa-tech/element-tokens` | Every component | [Vue](https://element.ispa.tech/getting-started/vue) |
-| Laravel Blade | `composer require ispa-tech/element-blade` and `npm install @ispa-tech/element-alpine @ispa-tech/element-tokens` | All but the chart, the confirm dialog and the notification | [Blade](https://element.ispa.tech/getting-started/blade) |
+| Laravel Blade | `composer require ispa-tech/element-blade` and `npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens` | All but the chart, the confirm dialog and the notification | [Blade](https://element.ispa.tech/getting-started/blade) |
 | React, Next.js | `npm install @ispa-tech/element-react @ispa-tech/element-css` | Over 60, the ones most pages use | [React](https://element.ispa.tech/getting-started/react) |
 | A page without a framework | `npm install @ispa-tech/element-html`, or two files from a CDN | Over 60, the ones most pages use | [Plain HTML](https://element.ispa.tech/getting-started/html) |
 | Astro | `npm install @ispa-tech/element-astro` | Over 60, the ones most pages use | [Astro](https://element.ispa.tech/getting-started/astro) |

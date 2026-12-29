@@ -1,0 +1,134 @@
+{
+ "schema":1,
+ "name":"tree",
+ "adapter":"svelte",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ITree } from '@ispa-tech/element-svelte'",
+ "use":"<ITree>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ITree","file":"packages/svelte/src/components/i-tree.svelte"},
+ "api":{
+  "names_of":"svelte",
+  "available":true,
+  "sources":["packages/svelte/src/components/i-tree.svelte"],
+  "event_model":"callback",
+  "props":["block","checkable","checked","class","empty","items","lines","loadData","name","open","selected"],
+  "events":["oncheck","onexpand","onselect"],
+  "slots":["empty"],
+  "inherited":[],
+  "bindable":["checked","open","selected"],
+  "missing":{
+   "props":["treeData","fieldNames","blockNode","showLine","defaultExpandAll","expandedKeys","selectedKeys","checkedKeys","selectable"],
+   "events":["update:expandedKeys","update:selectedKeys","update:checkedKeys"],
+   "slots":["title"]
+  },
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "block":{"type":"boolean","doc":"A node takes the whole row."},
+   "checkable":{"type":"boolean","default":"false","doc":"A box in each node. The boxes are sent with a form under `name`."},
+   "checked":{"type":"string[]","default":"[]"},
+   "class":{"type":"ClassValue | undefined | null"},
+   "items":{"type":"ITreeItem[]","required":true,"doc":"A change shows only with a new array: the tree is then drawn again."},
+   "lines":{"type":"boolean","doc":"Lines that connect the levels."},
+   "loadData":{
+    "type":"(node: ITreeItem) => unknown",
+    "doc":"A lazy node without children opened. The page gives new `items`. The node closes again when the promise is rejected."
+   },
+   "name":{"type":"string"},
+   "open":{"type":"string[]","default":"[]","doc":"The keys of the nodes that are open, chosen and ticked."},
+   "selected":{"type":"string[]","default":"[]"}
+  },
+  "events":{"oncheck":{"type":"(keys: string[]) => void"},"onexpand":{"type":"(keys: string[]) => void"},"onselect":{"type":"(keys: string[]) => void"}},
+  "slots":{"empty":{"type":"string | Snippet","doc":"Shown while there are no nodes; \"No data\" when left out."}},
+  "models":[{"prop":"checked","bind":"bind:checked"},{"prop":"open","bind":"bind:open"},{"prop":"selected","bind":"bind:selected"}],
+  "types":{
+   "ITreeItem":"{ key: string; title?: string | Snippet; children?: ITreeItem[]; disabled?: boolean; /** The children load when the node opens. */ lazy?: boolean; }"
+  },
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/svelte/tree/basic.svelte"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/tree.md",
+  "published":"components/tree.md",
+  "status":"beta",
+  "sections":["Data","State","Loading","Keyboard","Lines and blocks","Expressive"],
+  "summary":"Expandable list of nested nodes, with selection, optional checkboxes, connecting lines and children that load when a node opens.",
+  "props":{
+   "treeData":{"type":"array","default":[]},
+   "fieldNames":{"type":"object","default":{}},
+   "blockNode":{"type":"boolean","default":false},
+   "showLine":{"type":"boolean | object","default":false},
+   "defaultExpandAll":{"type":"boolean","default":false},
+   "expandedKeys":{"type":"array","default":null},
+   "selectedKeys":{"type":"array","default":null},
+   "checkedKeys":{"type":"array","default":null},
+   "checkable":{"type":"boolean","default":false},
+   "selectable":{"type":"boolean","default":true},
+   "loadData":{"type":"function","default":null}
+  },
+  "events":["update:expandedKeys","update:selectedKeys","update:checkedKeys","expand","select","check"],
+  "slots":["title","empty"],
+  "keyboard":[
+   {"keys":["ArrowDown","ArrowUp"],"action":"move to the next or previous visible node","wraps":false},
+   {"keys":["ArrowRight"],"action":"on a closed parent: open it; on an open parent: move to its first child"},
+   {"keys":["ArrowLeft"],"action":"on an open parent: close it; on a child or a closed node: move to its parent"},
+   {"keys":["Home","End"],"action":"first and last visible node"},
+   {"keys":["Enter"],"action":"select the focused node; with checkable and selectable false, check it"},
+   {"keys":["Space"],"action":"toggle the check of the focused node; without checkable, select it"},
+   {"keys":["Tab"],"action":"one tab stop for the whole tree: the focused node"}
+  ],
+  "aria":{
+   "role":"tree",
+   "item_role":"treeitem",
+   "attributes":[
+    "aria-expanded",
+    "aria-selected",
+    "aria-checked",
+    "aria-level",
+    "aria-setsize",
+    "aria-posinset",
+    "aria-busy",
+    "aria-disabled",
+    "aria-label",
+    "aria-labelledby",
+    "aria-multiselectable"
+   ]
+  },
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

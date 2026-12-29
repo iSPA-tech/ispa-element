@@ -1,0 +1,33 @@
+{
+ "schema":1,
+ "name":"select-option",
+ "adapter":"svelte",
+ "group":"Data entry",
+ "status":"missing",
+ "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":null,
+ "states":{"component":{"state":"unsupported","reason":"packages/svelte/src/index.ts exports no ISelectOption"}},
+ "reason":"packages/svelte/src/index.ts exports no ISelectOption",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/select-option.md",
+  "published":"components/select-option.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"One option of a select, written as an element instead of an entry of the options list.",
+  "props":{"value":{"type":"string | number | boolean","default":null},"label":{"type":"string","default":""},"disabled":{"type":"boolean","default":false}},
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"attributes":[]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["select","pagination"]
+}

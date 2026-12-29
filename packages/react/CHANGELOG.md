@@ -1,5 +1,9 @@
 # @ispa-tech/element-react
 
+## 2026.12.22
+
+First stable release under the shared CalVer number; no change since 2026.12.21.
+
 ## 2026.12.21
 
 ### Patch Changes

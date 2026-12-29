@@ -1,0 +1,7 @@
+---
+import { ITabs } from '@ispa-tech/element-astro'
+---
+<ITabs items={[{ key: 'overview', label: 'Overview' }, { key: 'details', label: 'Details' }]} active="details" label="Report">
+  <p slot="overview">Overview body.</p>
+  <p slot="details">Details body.</p>
+</ITabs>

@@ -1,0 +1,82 @@
+{
+ "schema":1,
+ "name":"stat-strip",
+ "adapter":"react",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","astro","blade"],
+ "import":"import { IStatStrip } from '@ispa-tech/element-react'",
+ "use":"<IStatStrip>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IStatStrip","file":"packages/react/src/components/i-stat-strip.tsx"},
+ "api":{
+  "names_of":"react",
+  "available":true,
+  "sources":["packages/react/src/components/i-stat-strip.tsx"],
+  "event_model":"callback",
+  "props":["children","className","cols","locale"],
+  "events":[],
+  "slots":["children"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "className":{"type":"string"},
+   "cols":{"type":"number","default":"6","doc":"Columns at the widest breakpoint (2-6); match the number of tiles so no empty cell shows."},
+   "locale":{"type":"string","doc":"BCP 47 locale for the numbers of the tiles; a tile's own wins."}
+  },
+  "slots":{"children":{"type":"ReactNode"}},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
+ "example":null,
+ "examples":{"tested":null,"gate":null,"documentation":[],"missing":true},
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/stat-strip.md",
+  "published":"components/stat-strip.md",
+  "status":"beta",
+  "sections":["Columns"],
+  "summary":"One bordered band of stat tiles separated by hairlines, for overview pages.",
+  "props":{"cols":{"type":"number","default":6,"values":[2,3,4,5,6]}},
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"attributes":[]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {"adapter":null,"needs":"stat-tile","source":"packages/contracts/components/stat-strip.md"},
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/stat-strip.css and stat-tile.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-stat-strip.tsx"
+  }
+ ]
+}

@@ -1,0 +1,98 @@
+{
+ "schema":1,
+ "name":"editable-text",
+ "adapter":"svelte",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IEditableText } from '@ispa-tech/element-svelte'",
+ "use":"<IEditableText>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IEditableText","file":"packages/svelte/src/components/i-editable-text.svelte"},
+ "api":{
+  "names_of":"svelte",
+  "available":true,
+  "sources":["packages/svelte/src/components/i-editable-text.svelte"],
+  "event_model":"callback",
+  "props":["as","class","id","label","required","style","value"],
+  "events":["oncancel","onsave"],
+  "slots":[],
+  "inherited":["maxlength","placeholder"],
+  "bindable":["value"],
+  "missing":{"props":["modelValue"],"events":["update:modelValue"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"`id`, `class` and `style` go to the root; every other attribute goes to the input.",
+  "props":{
+   "as":{"type":"string","doc":"The element that shows the text: `span`, `p`, `strong` or `h1` to `h6`."},
+   "class":{"type":"ClassValue | undefined | null"},
+   "id":{"type":"string | undefined | null"},
+   "label":{"type":"string","required":true,"doc":"The name of the field: it names the field and the pencil."},
+   "required":{"type":"boolean","default":"true","doc":"An empty text is refused. Turn off to allow saving an empty text."},
+   "style":{"type":"string | undefined | null"},
+   "value":{"type":"string"}
+  },
+  "events":{
+   "oncancel":{"type":"() => void"},
+   "onsave":{"type":"(value: string) => unknown","doc":"A returned string, or a promise of one, is an error: the field stays open with it."}
+  },
+  "models":[{"prop":"value","bind":"bind:value"}],
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/svelte/editable-text/basic.svelte"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/editable-text.md",
+  "published":"components/editable-text.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Text that turns into a field when the visitor presses its pencil, and is saved with Enter or the Save button.",
+  "props":{
+   "modelValue":{"type":"string","default":""},
+   "label":{"type":"string"},
+   "placeholder":{"type":"string","default":""},
+   "maxlength":{"type":"number","default":0},
+   "required":{"type":"boolean","default":true},
+   "as":{"type":"string","default":"span"}
+  },
+  "events":["update:modelValue","save","cancel"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Enter"],"action":"in the field: save the text"},
+   {"keys":["Escape"],"action":"in the field or on its buttons: close without saving and move the focus back to the pencil"}
+  ],
+  "aria":{"attributes":["aria-label","aria-invalid","aria-describedby","aria-busy","aria-disabled"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

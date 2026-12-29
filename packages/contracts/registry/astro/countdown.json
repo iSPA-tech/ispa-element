@@ -1,0 +1,88 @@
+{
+ "schema":1,
+ "name":"countdown",
+ "adapter":"astro",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ICountdown } from '@ispa-tech/element-astro'",
+ "use":"<ICountdown>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"verified","by":"events"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ICountdown","file":"packages/astro/src/components/i-countdown.astro"},
+ "api":{
+  "names_of":"astro",
+  "available":true,
+  "sources":["packages/astro/src/components/i-countdown.astro"],
+  "event_model":"dom",
+  "props":["class","label","locale","look","showDate","to","units"],
+  "events":["ispa:finish"],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "class":{"type":"string | undefined | null"},
+   "label":{"type":"string","default":"textOf(Astro, 'ispa.countdown.label', '') || undefined","doc":"Accessible name."},
+   "locale":{"type":"string","default":"localeOf(Astro)","doc":"BCP 47 locale for the date and the words; else that of the page in the i18n routing of Astro."},
+   "look":{"type":"string","doc":"`default` or `flip`."},
+   "showDate":{"type":"boolean","default":"true","doc":"Write the target date under the boxes."},
+   "to":{"type":"string | number | Date","required":true,"doc":"The moment to count down to: an ISO 8601 string with an offset, epoch ms or a Date."},
+   "units":{"type":"CountdownUnit[]","doc":"The boxes to show."}
+  },
+  "events":{"ispa:finish":{"calls":["new CustomEvent('ispa:finish', { bubbles: true })"]}},
+  "slots":{"default":{}},
+  "exposed":{"refresh":"() => void"},
+  "types":{"CountdownUnit":"'days' | 'hours' | 'minutes' | 'seconds'"},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
+ "example":null,
+ "examples":{"tested":null,"gate":null,"documentation":[],"missing":true},
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/countdown.md",
+  "published":"components/countdown.md",
+  "status":"beta",
+  "sections":["Flip look","Expressive"],
+  "summary":"The time left until a date, in days, hours, minutes and seconds, ticking every second, with the date written below for visitors without JavaScript.",
+  "props":{
+   "to":{"type":"string | number"},
+   "units":{"type":"array","default":["days","hours","minutes","seconds"]},
+   "label":{"type":"string","default":""},
+   "showDate":{"type":"boolean","default":true},
+   "locale":{"type":"string","default":""},
+   "look":{"type":"string","default":"default","values":["default","flip"]}
+  },
+  "events":["finish"],
+  "slots":[],
+  "keyboard":[],
+  "aria":{"role":"timer","attributes":["aria-label","aria-hidden"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

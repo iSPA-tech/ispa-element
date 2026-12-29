@@ -2,6 +2,18 @@
 
 iSPA Element components for Vue 3 (`vue >= 3.5`, `tailwindcss >= 4.2`).
 
+## Install
+
+In a Vue 3 project that has Tailwind CSS 4:
+
+```bash
+npm install @ispa-tech/element-vue @ispa-tech/element-tokens
+```
+
+Then add the [Tailwind setup](#tailwind-setup) to your main CSS file. Without it the components have no styles.
+
+## Use
+
 Import the components by name in the component that uses them:
 
 ```vue

@@ -1,0 +1,102 @@
+{
+ "schema":1,
+ "name":"segmented",
+ "adapter":"vue",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ISegmented } from '@ispa-tech/element-vue'",
+ "use":"<ISegmented>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ISegmented","file":"packages/vue/src/components/i-segmented.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-segmented.vue"],
+  "event_model":"emit",
+  "props":["ariaLabel","modelValue","options","size"],
+  "events":["change","update:modelValue"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "ariaLabel":{"type":"string","default":"''","doc":"Name of the group for assistive technology."},
+   "modelValue":{"type":"Value | null","default":"null"},
+   "options":{"type":"Option[]","default":"[]","doc":"Two to five options."},
+   "size":{"type":"string","default":"'base'","doc":"`xs`, `sm`, `base`, `md` or `lg`."}
+  },
+  "events":{"change":{"calls":["(value: Value)"]},"update:modelValue":{"calls":["(value: Value)"]}},
+  "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
+  "types":{"Option":"{ label: string; value: Value; disabled?: boolean; }","Value":"string | number"},
+  "messages":[{"kind":"warn","text":"[ispa-element] i-segmented is meant for 2 to 5 options; it received ${count}.","file":"packages/vue/src/components/i-segmented.vue"}],
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"ISegmented","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/examples/segmented/basic.vue","apps/docs/src/examples/segmented/pricing.vue"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/segmented.md",
+  "published":"components/segmented.md",
+  "status":"beta",
+  "sections":["Options","Size","Value","Keyboard","Indicator","Naming","Flutter","Expressive"],
+  "summary":"Switch between two to five options, with an indicator that slides to the chosen one.",
+  "props":{
+   "modelValue":{"type":"string | number | null","default":null},
+   "options":{"type":"array","default":[]},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "ariaLabel":{"type":"string","default":""}
+  },
+  "events":["update:modelValue","change"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["ArrowRight","ArrowDown"],"action":"select and focus the next option","wraps":true},
+   {"keys":["ArrowLeft","ArrowUp"],"action":"select and focus the previous option","wraps":true},
+   {"keys":["Home"],"action":"select and focus the first option"},
+   {"keys":["End"],"action":"select and focus the last option"},
+   {"keys":["Space","Enter"],"action":"select the focused option"},
+   {"keys":["Tab"],"action":"enter the group on the selected option, then leave it"}
+  ],
+  "aria":{"role":"radiogroup","item_role":"radio","attributes":["aria-checked","aria-label","aria-disabled"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["pricing-toggle"]
+}

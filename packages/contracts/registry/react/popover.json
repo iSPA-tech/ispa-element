@@ -1,0 +1,115 @@
+{
+ "schema":1,
+ "name":"popover",
+ "adapter":"react",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IPopover } from '@ispa-tech/element-react'",
+ "use":"<IPopover>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IPopover","file":"packages/react/src/components/i-popover.tsx"},
+ "api":{
+  "names_of":"react",
+  "available":true,
+  "sources":["packages/react/src/components/i-popover.tsx"],
+  "event_model":"callback",
+  "props":["children","className","content","open","placement","title","trigger"],
+  "events":["onOpenChange"],
+  "slots":["children","content","title"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue","overlayClassName","overlayStyle","overlayInnerStyle"],"events":["update:modelValue"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "className":{"type":"string"},
+   "open":{"type":"boolean","fallback":["inner"],"doc":"Open or not. Left out, the popover opens and closes by itself."},
+   "placement":{"type":"Placement","default":"'top'"},
+   "trigger":{"type":"PopoverTrigger | PopoverTrigger[]","default":"'hover'","doc":"What opens it: one name or a list."}
+  },
+  "events":{"onOpenChange":{"type":"(open: boolean) => void"}},
+  "slots":{"children":{"type":"ReactNode","doc":"The element the panel opens beside."},"content":{"type":"ReactNode"},"title":{"type":"ReactNode"}},
+  "types":{
+   "Placement":"FloatingPlacement | 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight' | 'leftTop' | 'leftBottom' | 'rightTop' | 'rightBottom'",
+   "PopoverTrigger":"'hover' | 'click' | 'focus'"
+  },
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/react/popover/basic.tsx","apps/docs/src/react/popover/open.tsx"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/popover.md",
+  "published":"components/popover.md",
+  "status":"beta",
+  "sections":["Behavior","Expressive"],
+  "summary":"Panel with a title and content that opens beside an element on hover, click or focus.",
+  "props":{
+   "modelValue":{"type":"boolean"},
+   "title":{"type":"string","default":""},
+   "placement":{
+    "type":"string",
+    "default":"top",
+    "values":["top","topLeft","topRight","bottom","bottomLeft","bottomRight","left","leftTop","leftBottom","right","rightTop","rightBottom"]
+   },
+   "trigger":{"type":"string | array","default":"click","values":["hover","click","focus"]},
+   "overlayClassName":{"type":"string","default":""},
+   "overlayStyle":{"type":"object"},
+   "overlayInnerStyle":{"type":"object"}
+  },
+  "events":["update:modelValue","openChange"],
+  "slots":["default","title","content"],
+  "keyboard":[
+   {"keys":["Escape"],"action":"close the panel and return the focus to the trigger, unless the focus is in another field"},
+   {
+    "keys":["Tab"],
+    "action":"with trigger focus, focusing the trigger opens the panel and moving away closes it; with trigger click, Tab past either end of the panel closes it and goes back to the trigger"
+   }
+  ],
+  "aria":{"role":"dialog","attributes":["aria-labelledby","aria-expanded"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/popover.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-popover.tsx"
+  }
+ ],
+ "used_by":["avatar-group"]
+}

@@ -1,0 +1,128 @@
+{
+ "schema":1,
+ "name":"upload",
+ "adapter":"vue",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","blade"],
+ "import":"import { IUpload } from '@ispa-tech/element-vue'",
+ "use":"<IUpload>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IUpload","file":"packages/vue/src/components/i-upload.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-upload.vue"],
+  "event_model":"emit",
+  "props":["accept","action","beforeUpload","data","disabled","dragger","fileList","headers","listType","maxCount","multiple","name","showUploadList","withCredentials"],
+  "events":["change","reject","remove","update:fileList"],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "accept":{"type":"string","default":"''"},
+   "action":{"type":"string","default":"''"},
+   "beforeUpload":{"type":"((file: File, fileList: File[]) => boolean | Blob | Promise<boolean | Blob | void> | void) | null","default":"null"},
+   "data":{"type":"Record<string, unknown> | ((file: File) => Record<string, unknown>) | null","default":"null"},
+   "disabled":{"type":"boolean","default":"false"},
+   "dragger":{"type":"boolean","default":"false"},
+   "fileList":{"type":"UploadFile[] | null","default":"null"},
+   "headers":{"type":"Record<string, string> | null","default":"null"},
+   "listType":{"type":"string","default":"'text'"},
+   "maxCount":{"type":"number | null","default":"null"},
+   "multiple":{"type":"boolean","default":"false"},
+   "name":{"type":"string","default":"'file'"},
+   "showUploadList":{"type":"boolean","default":"true"},
+   "withCredentials":{"type":"boolean","default":"false"}
+  },
+  "events":{
+   "change":{
+    "calls":[
+     "({ file: UploadFile; fileList: UploadFile[]; })",
+     "({ file: { status: string; uid: string; name: string; size?: number | undefined; type?: string | undefined; percent?: number | undefined; response?: unknown; error?: unknown; originFileObj?: File | undefined; url?: string | undefined; thumbUrl?: string | undefined; }; fileList: { uid: string; name: string; size?: number | undefined; type?: string | undefined; status?: \"done\" | \"error\" | \"removed\" | \"uploading\" | undefined; percent?: number | undefined; response?: unknown; error?: unknown; originFileObj?: { readonly lastModified: number; readonly name: string; readonly webkitRelativePath: string; readonly size: number; readonly type: string; arrayBuffer: () => Promise<ArrayBuffer>; bytes: () => Promise<Uint8Array<ArrayBuffer>>; slice: (start?: number | undefined, end?: number | undefined, contentType?: string | undefined) => Blob; stream: () => ReadableStream<Uint8Array<ArrayBuffer>>; text: () => Promise<string>; } | undefined; url?: string | undefined; thumbUrl?: string | undefined; }[]; })",
+     "({ file: { uid: string; name: string; size?: number | undefined; type?: string | undefined; status?: \"done\" | \"error\" | \"removed\" | \"uploading\" | undefined; percent?: number | undefined; response?: unknown; error?: unknown; originFileObj?: File | undefined; url?: string | undefined; thumbUrl?: string | undefined; }; fileList: { uid: string; name: string; size?: number | undefined; type?: string | undefined; status?: \"done\" | \"error\" | \"removed\" | \"uploading\" | undefined; percent?: number | undefined; response?: unknown; error?: unknown; originFileObj?: { readonly lastModified: number; readonly name: string; readonly webkitRelativePath: string; readonly size: number; readonly type: string; arrayBuffer: () => Promise<ArrayBuffer>; bytes: () => Promise<Uint8Array<ArrayBuffer>>; slice: (start?: number | undefined, end?: number | undefined, contentType?: string | undefined) => Blob; stream: () => ReadableStream<Uint8Array<ArrayBuffer>>; text: () => Promise<string>; } | undefined; url?: string | undefined; thumbUrl?: string | undefined; }[]; })"
+    ]
+   },
+   "reject":{"calls":["(rejected: File[], reasons: (\"count\" | \"type\")[])"]},
+   "remove":{"calls":["(file: UploadFile)"]},
+   "update:fileList":{"calls":["(next: UploadFile[])"]}
+  },
+  "slots":{"default":{}},
+  "exposed":{"open":"() => void"},
+  "models":[{"prop":"fileList","bind":"v-model:fileList","event":"update:fileList"}],
+  "types":{
+   "UploadFile":"{ uid: string; name: string; size?: number; type?: string; status?: 'uploading' | 'done' | 'error' | 'removed'; percent?: number; response?: unknown; error?: unknown; originFileObj?: File; url?: string; thumbUrl?: string; }"
+  },
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IUpload","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/upload/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/upload.md",
+  "published":"components/upload.md",
+  "status":"beta",
+  "sections":["Files","Without an action in Blade","List","Drop zone","Announcements","Expressive"],
+  "summary":"Chooses files with a button or a drop zone, sends them to a server with progress, and lists them with their state.",
+  "props":{
+   "fileList":{"type":"array","default":null},
+   "action":{"type":"string","default":""},
+   "name":{"type":"string","default":"file"},
+   "data":{"type":"object | function","default":null},
+   "headers":{"type":"object","default":null},
+   "withCredentials":{"type":"boolean","default":false},
+   "accept":{"type":"string","default":""},
+   "multiple":{"type":"boolean","default":false},
+   "maxCount":{"type":"number","default":null},
+   "listType":{"type":"string","default":"text","values":["text","picture"]},
+   "showUploadList":{"type":"boolean","default":true},
+   "beforeUpload":{"type":"function","default":null},
+   "disabled":{"type":"boolean","default":false},
+   "dragger":{"type":"boolean","default":false}
+  },
+  "events":["update:fileList","change","remove","reject"],
+  "slots":["default"],
+  "keyboard":[
+   {"keys":["Enter","Space"],"action":"on the drop zone: open the file dialog"},
+   {"keys":["Enter","Space"],"action":"on the button in the default slot: its own click opens the file dialog"},
+   {"keys":["Tab"],"action":"the zone, then the remove button of each file"}
+  ],
+  "aria":{"role":"button","attributes":["aria-disabled","aria-describedby","aria-label","aria-live","aria-busy","aria-valuenow","aria-valuemin","aria-valuemax"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

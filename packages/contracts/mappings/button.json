@@ -1,0 +1,95 @@
+{
+  "component": "button",
+  "rows": [
+    {
+      "concept": "The native type of the button", "kind": "prop", "contract": "nativeType",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "prop", "name": "type", "evidence": ["source: type?: 'button' | 'submit' | 'reset'"]},
+        "svelte": {"status": "renamed", "kind": "prop", "name": "type", "evidence": ["source: type = 'button', href, disabled"]},
+        "html": {"status": "renamed", "kind": "attribute", "name": "type", "evidence": ["example: <button type=\"button\""]},
+        "astro": {"status": "renamed", "kind": "prop", "name": "type", "evidence": ["source: type?: 'button' | 'submit' | 'reset'"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "nativeType", "evidence": ["usage: props variant, shape, size, loading, disabled, block, as, to, href, nativeType"]}
+      }
+    },
+    {
+      "concept": "The look of the button", "kind": "prop", "contract": "variant",
+      "adapters": {
+        "react": {"status": "partial", "kind": "prop", "name": "variant", "evidence": ["source: neutral: 'default', muted: 'ghost', secondary: 'ghost'"], "note": "The other names of these looks work. The values that it does not draw are in `unsupported_values`."},
+        "svelte": {"status": "partial", "kind": "prop", "name": "variant", "evidence": ["source: `default`, `primary`, `ghost`, `success`, `warning`, `danger`, `info`, `link`, `text` or `dashed`."], "note": "The values that it does not draw are in `unsupported_values`."},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["example: class=\"ispa-button ispa-button--primary ispa-button--base\""], "note": "The look is a class of the button."},
+        "astro": {"status": "partial", "kind": "prop", "name": "variant", "evidence": ["source: `default`, `primary`, `ghost`, `success`, `warning`, `danger`, `info`, `link`, `text` or `dashed`."], "note": "The values that it does not draw are in `unsupported_values`."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "variant", "evidence": ["usage: props variant, shape"]}
+      }
+    },
+    {
+      "concept": "Busy", "kind": "prop", "contract": "loading",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "loading", "evidence": ["source: Busy: it keeps the focus and ignores presses."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "loading", "evidence": ["source: Busy: it keeps the focus and ignores presses."]},
+        "html": {"status": "different", "kind": "attribute", "name": "aria-busy", "evidence": ["readme: `aria-busy=\"true\" aria-disabled=\"true\"` | Button | Faded. It keeps the focus and ignores presses."], "note": "The page writes both attributes and the spinner itself."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "loading", "evidence": ["source: Busy: it keeps the focus and ignores presses."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "loading", "evidence": ["usage: five sizes and a loading state"]}
+      }
+    },
+    {
+      "concept": "A press", "kind": "event", "contract": "click",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onClick", "evidence": ["source: onClick?: (event: MouseEvent<HTMLButtonElement | HTMLAnchorElement>) => void"]},
+        "svelte": {"status": "renamed", "kind": "native", "name": "onclick", "evidence": ["readme: A text field, a checkbox and a button keep the events of the browser."]},
+        "html": {"status": "equivalent", "kind": "browser_event", "name": "click", "evidence": ["example: <button type=\"button\""], "note": "The event of the native element."},
+        "astro": {"status": "equivalent", "kind": "browser_event", "name": "click", "evidence": ["source: const Tag = (link ? 'a' : 'button') as 'button'"], "note": "The event of the native element."},
+        "blade": {"status": "equivalent", "kind": "browser_event", "name": "click", "evidence": ["usage: `x-on:click=\"show()\"` on the button"], "note": "The event of the native element."}
+      }
+    },
+    {
+      "concept": "A link of the router", "kind": "prop", "contract": "to",
+      "adapters": {
+        "react": {"status": "partial", "kind": "prop", "name": "href", "evidence": ["source: if (href !== undefined)"], "note": "There is no router: `href` makes a plain link."},
+        "svelte": {"status": "partial", "kind": "prop", "name": "href", "evidence": ["source: href !== undefined"], "note": "There is no router: `href` makes a plain link."},
+        "html": {"status": "partial", "kind": "attribute", "name": "href", "evidence": ["source: <a class=\"ispa-button ispa-button--default ispa-button--base\" href="], "note": "A plain link with the class."},
+        "astro": {"status": "partial", "kind": "prop", "name": "href", "evidence": ["source: href !== undefined"], "note": "There is no router: `href` makes a plain link."},
+        "blade": {"status": "partial", "kind": "prop", "name": "to", "evidence": ["usage: There is no router here: `to` (a string) and `href` both make a plain link."]}
+      }
+    },
+    {
+      "concept": "An icon before the label", "kind": "prop", "contract": "icon",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "icon", "evidence": ["source: icon?: ReactNode"], "note": "React content where Vue takes a VNode or a component."},
+        "svelte": {"status": "different", "kind": "prop", "name": "icon", "evidence": ["source: The path of an icon of 24 by 24, or a snippet, before the label."], "note": "A string is the path of an SVG, not a text."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "different", "kind": "prop", "name": "icon", "evidence": ["source: The path of an icon of 24 by 24, before the label. The slot `icon` takes any other."], "note": "A string is the path of an SVG, not a text."},
+        "blade": {"status": "different", "kind": "prop", "name": "icon", "evidence": ["usage: The `icon` prop is an Htmlable (`new HtmlString('<svg ...>')`); a plain string is printed as text."]}
+      }
+    },
+    {
+      "concept": "The glow", "kind": "prop", "contract": "glow",
+      "adapters": {
+        "react": {"status": "unsupported", "evidence": ["absent: glow"]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: glow"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: glow"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "glow", "evidence": ["usage: danger, ghost, icon, glow, done, doneFor"]}
+      }
+    },
+    {
+      "concept": "The action is finished", "kind": "prop", "contract": "done",
+      "adapters": {
+        "react": {"status": "unsupported", "evidence": ["absent: done"]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: done"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: done"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "done", "evidence": ["usage: `done` marks the action as finished"]}
+      }
+    },
+    {
+      "concept": "The finished state changed", "kind": "event", "contract": "update:done",
+      "adapters": {
+        "react": {"status": "unsupported", "evidence": ["absent: done"]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: done"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: done"]},
+        "blade": {"status": "renamed", "kind": "event", "name": "ispa-button-done", "evidence": ["usage: each change raises `ispa-button-done` with `{ done }`"]}
+      }
+    }
+  ]
+}

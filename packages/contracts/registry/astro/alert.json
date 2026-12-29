@@ -1,0 +1,88 @@
+{
+ "schema":1,
+ "name":"alert",
+ "adapter":"astro",
+ "group":"Feedback",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IAlert } from '@ispa-tech/element-astro'",
+ "use":"<IAlert>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IAlert","file":"packages/astro/src/components/i-alert.astro"},
+ "api":{
+  "names_of":"astro",
+  "available":true,
+  "sources":["packages/astro/src/components/i-alert.astro"],
+  "event_model":"dom",
+  "props":["accent","class","dismissible","showIcon","title","variant"],
+  "events":["ispa:dismiss"],
+  "slots":["action","default","title"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue","message","description"],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["close"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "accent":{"type":"boolean","default":"false","doc":"Left border in the colour of the variant."},
+   "class":{"type":"string | undefined | null"},
+   "dismissible":{"type":"boolean","default":"false","doc":"End with a button that takes the alert away. It sends `ispa:dismiss`, which the page can prevent."},
+   "showIcon":{"type":"boolean","default":"true","doc":"False leaves the icon out."},
+   "title":{"type":"string","doc":"A heading. It makes the box and the icon larger. The slot `title` takes markup."},
+   "variant":{"type":"string","doc":"`default`, `info`, `success`, `warning`, `danger` (`error` is the same), or `none` for a class of your own."}
+  },
+  "events":{"ispa:dismiss":{"calls":["new CustomEvent('ispa:dismiss', { bubbles: true, cancelable: true })"]}},
+  "slots":{"action":{},"default":{},"title":{}},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
+ "example":null,
+ "examples":{"tested":null,"gate":null,"documentation":[],"missing":true},
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/alert.md",
+  "published":"components/alert.md",
+  "status":"beta",
+  "sections":["Variants","Role","Visibility","Content","Spacing","Replacing 0.x"],
+  "summary":"Inline message in a status colour, with an icon, an optional title and an optional dismiss button.",
+  "props":{
+   "modelValue":{"type":"boolean","default":true},
+   "variant":{"type":"string","default":"default","values":["default","info","success","warning","danger","error","none"],"deprecated_alias":"type"},
+   "title":{"type":"string","default":""},
+   "dismissible":{"type":"boolean","default":false,"deprecated_alias":"dismiss"},
+   "accent":{"type":"boolean","default":false},
+   "message":{"type":"string","default":""},
+   "description":{"type":"string","default":""},
+   "showIcon":{"type":"boolean","default":true}
+  },
+  "events":["update:modelValue","close"],
+  "slots":["default","title","action"],
+  "keyboard":[{"keys":["Tab"],"action":"move to the dismiss button"},{"keys":["Enter","Space"],"action":"dismiss the alert"}],
+  "aria":{"role":"alert","attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[{"prop":"type","replacement":"variant"},{"prop":"dismiss","replacement":"dismissible"}],
+ "dependencies":[]
+}

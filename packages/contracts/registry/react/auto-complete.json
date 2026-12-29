@@ -1,0 +1,53 @@
+{
+ "schema":1,
+ "name":"auto-complete",
+ "adapter":"react",
+ "group":"Data entry",
+ "status":"missing",
+ "package":"@ispa-tech/element-react",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":null,
+ "states":{"component":{"state":"unsupported","reason":"packages/react/src/index.ts exports no IAutoComplete"}},
+ "reason":"packages/react/src/index.ts exports no IAutoComplete",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/auto-complete.md",
+  "published":"components/auto-complete.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Text field that suggests values while the person types; any text is allowed.",
+  "props":{
+   "modelValue":{"type":"string | number","default":""},
+   "options":{"type":"array","default":[]},
+   "placeholder":{"type":"string","default":""},
+   "disabled":{"type":"boolean","default":false},
+   "allowClear":{"type":"boolean","default":false},
+   "filterOption":{"type":"boolean | function","default":true},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "status":{"type":"string","default":"","values":["","error","warning"]}
+  },
+  "events":["update:modelValue","change","search","select","clear","dropdownVisibleChange","focus","blur"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["ArrowDown","ArrowUp"],"action":"open the suggestions; move to the next or previous one","wraps":true},
+   {
+    "keys":["Enter"],
+    "action":"put the active suggestion in the field, without submitting the form; with none active or the list closed, Enter is left to the form"
+   },
+   {"keys":["Escape"],"action":"close the suggestions and keep the text"},
+   {"keys":["Tab"],"action":"close the suggestions and move on"}
+  ],
+  "aria":{
+   "role":"combobox",
+   "item_role":"option",
+   "attributes":["aria-expanded","aria-controls","aria-activedescendant","aria-autocomplete","aria-haspopup","aria-invalid","aria-describedby","aria-selected","aria-label"]
+  },
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

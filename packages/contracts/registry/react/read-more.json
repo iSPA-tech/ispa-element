@@ -1,0 +1,86 @@
+{
+ "schema":1,
+ "name":"read-more",
+ "adapter":"react",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IReadMore } from '@ispa-tech/element-react'",
+ "use":"<IReadMore>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IReadMore","file":"packages/react/src/components/i-read-more.tsx"},
+ "api":{
+  "names_of":"react",
+  "available":true,
+  "sources":["packages/react/src/components/i-read-more.tsx"],
+  "event_model":"callback",
+  "props":["children","className","lessLabel","lines","moreLabel"],
+  "events":[],
+  "slots":["children","lessLabel","moreLabel"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{"className":{"type":"string"},"lines":{"type":"number","default":"3","doc":"How many lines show while collapsed."}},
+  "slots":{"children":{"type":"ReactNode"},"lessLabel":{"type":"ReactNode"},"moreLabel":{"type":"ReactNode"}},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/react/read-more/basic.tsx","apps/docs/src/react/read-more/lines.tsx"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/read-more.md",
+  "published":"components/read-more.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"A block of text cut to a number of lines, with a button that shows the rest and takes it back.",
+  "props":{"lines":{"type":"number","default":3},"moreLabel":{"type":"string","default":""},"lessLabel":{"type":"string","default":""}},
+  "events":[],
+  "slots":["default"],
+  "keyboard":[{"keys":["Enter","Space"],"action":"show the rest of the text or take it back"}],
+  "aria":{"attributes":["aria-expanded","aria-controls"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/read-more.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-read-more.tsx"
+  }
+ ]
+}

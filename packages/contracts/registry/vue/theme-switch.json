@@ -1,0 +1,91 @@
+{
+ "schema":1,
+ "name":"theme-switch",
+ "adapter":"vue",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","blade"],
+ "import":"import { IThemeSwitch } from '@ispa-tech/element-vue'",
+ "use":"<IThemeSwitch>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IThemeSwitch","file":"packages/vue/src/components/i-theme-switch.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-theme-switch.vue"],
+  "event_model":"emit",
+  "props":["label","variant"],
+  "events":["change"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "label":{"type":"string","default":"''","doc":"The name of the group. Falls back to the string `ispa.theme-switch.label`."},
+   "variant":{"type":"string","default":"'segmented'","doc":"`segmented` (Light, Dark, System) or `toggle` (one button for light and dark)."}
+  },
+  "events":{"change":{"type":"(choice: ThemeChoice) => void"}},
+  "types":{"ThemeChoice":"'light' | 'dark' | 'system'"},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IThemeSwitch","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/theme-switch/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/theme-switch.md",
+  "published":"components/theme-switch.md",
+  "status":"beta",
+  "sections":["First paint","Expressive"],
+  "summary":"Choose light, dark or the system theme, remembered in the browser; or one button that flips between light and dark.",
+  "props":{"variant":{"type":"string","default":"segmented","values":["segmented","toggle"]},"label":{"type":"string","default":""}},
+  "events":["change"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["ArrowRight","ArrowDown"],"action":"segmented: choose the next theme and move the focus to it","wraps":true},
+   {"keys":["ArrowLeft","ArrowUp"],"action":"segmented: choose the previous theme and move the focus to it","wraps":true},
+   {"keys":["Home"],"action":"segmented: choose the first theme"},
+   {"keys":["End"],"action":"segmented: choose the last theme"},
+   {"keys":["Space","Enter"],"action":"segmented: choose the focused theme; toggle: switch between light and dark"},
+   {"keys":["Tab"],"action":"segmented: enter the group on the chosen theme, then leave it"}
+  ],
+  "aria":{"role":"radiogroup","item_role":"radio","attributes":["aria-checked","aria-label","aria-pressed"]},
+  "adapter_notes":[
+   "Event `change` (Vue) carries the choice. Blade raises `change` on the root with the choice in `detail`.",
+   "Vue: call `applyTheme(readTheme())` (both from `@ispa-tech/element-core`) in the app entry, before `mount`."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

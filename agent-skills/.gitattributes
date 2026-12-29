@@ -1,0 +1,2 @@
+# The wrappers are compared as text with what the build writes, so every checkout has the same line ends.
+* text=auto eol=lf

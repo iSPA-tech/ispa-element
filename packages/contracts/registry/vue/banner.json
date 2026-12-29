@@ -1,0 +1,108 @@
+{
+ "schema":1,
+ "name":"banner",
+ "adapter":"vue",
+ "group":"Marketing",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","blade"],
+ "import":"import { IBanner } from '@ispa-tech/element-vue'",
+ "use":"<IBanner>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IBanner","file":"packages/vue/src/components/i-banner.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-banner.vue"],
+  "event_model":"emit",
+  "props":["dismissFor","dismissible","interval","label","messages","modelValue","placement","storageKey","variant"],
+  "events":["dismiss","update:modelValue"],
+  "slots":["actions","default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "dismissFor":{"type":"number","default":"0","doc":"Days to stay away after a dismissal; 0 means a year."},
+   "dismissible":{"type":"boolean","default":"true","doc":"Show a close button. A consent notice has none unless this is set: closing it records no choice."},
+   "interval":{"type":"number","default":"5000","doc":"Milliseconds each message stays; at least 1000."},
+   "label":{"type":"string","default":"''","doc":"Accessible name."},
+   "messages":{"type":"string[]","default":"[]","doc":"Plain-text messages that take the place of the default slot. Two or more rotate one at a time."},
+   "modelValue":{"type":"boolean","default":"true","doc":"Whether it is open. Works with `v-model`."},
+   "placement":{"type":"string","default":"''","doc":"`top`, `bottom`, `bottom-start` or `bottom-end`; empty takes the place of the variant."},
+   "storageKey":{"type":"string","default":"''","doc":"Remember a dismissal in `localStorage` under this key; empty stores nothing."},
+   "variant":{"type":"string","default":"'announcement'","doc":"`announcement`, `consent` or `popup`."}
+  },
+  "events":{"dismiss":{"type":"() => void"},"update:modelValue":{"type":"(open: boolean) => void"}},
+  "slots":{"actions":{"props":["close"]},"default":{}},
+  "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IBanner","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/examples/banner/basic.vue","apps/docs/src/examples/banner/rotating.vue"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/banner.md",
+  "published":"components/banner.md",
+  "status":"beta",
+  "sections":["Rotating messages","Expressive"],
+  "summary":"The shared frame for an announcement strip, a cookie or consent notice and a corner pop-up, fixed to the window and remembered once dismissed; it carries no legal text.",
+  "props":{
+   "variant":{"type":"string","default":"announcement","values":["announcement","consent","popup"]},
+   "placement":{"type":"string","default":"","values":["top","bottom","bottom-start","bottom-end"]},
+   "storageKey":{"type":"string","default":""},
+   "dismissible":{"type":"boolean","default":true},
+   "dismissFor":{"type":"number","default":0},
+   "modelValue":{"type":"boolean","default":true},
+   "label":{"type":"string","default":""},
+   "messages":{"type":"array","default":[]},
+   "interval":{"type":"number","default":5000}
+  },
+  "events":["update:modelValue","dismiss"],
+  "slots":["default","actions"],
+  "keyboard":[
+   {"keys":["Escape"],"action":"with the focus inside it, close an announcement or a popup (not a consent notice)"},
+   {"keys":["Enter","Space"],"action":"press the focused button: previous, pause or play, next, close or one of your own"}
+  ],
+  "aria":{"role":"region (announcement), dialog (consent, popup)","attributes":["aria-label","aria-modal","aria-live"]},
+  "adapter_notes":[
+   "`dismissible` adds a close button. A `consent` notice has none unless the page sets `dismissible` itself. The `actions` slot is for the site's own buttons; in Vue it receives `close()`, in Blade the markup can call `close()`."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

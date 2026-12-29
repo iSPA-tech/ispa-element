@@ -1,112 +1,50 @@
 {
-  "schema": 1,
-  "name": "form",
-  "adapter": "react",
-  "status": "missing",
-  "package": "@ispa-tech/element-react",
-  "import": null,
-  "use": null,
-  "reason": "packages/react/src/index.ts exports no IForm",
-  "aliases": [],
-  "unsupported_values": {},
-  "example": null,
-  "contract": {
-    "file": "packages/contracts/components/form.md",
-    "summary": "A form that validates its i-form-item fields against rules, with horizontal, vertical and inline layouts and validation methods.",
-    "props": {
-      "model": {
-        "type": "object"
-      },
-      "rules": {
-        "type": "object"
-      },
-      "layout": {
-        "type": "string",
-        "default": "horizontal",
-        "values": [
-          "horizontal",
-          "vertical",
-          "inline"
-        ]
-      },
-      "labelCol": {
-        "type": "object"
-      },
-      "wrapperCol": {
-        "type": "object"
-      },
-      "labelAlign": {
-        "type": "string",
-        "default": "right",
-        "values": [
-          "right",
-          "left"
-        ]
-      },
-      "colon": {
-        "type": "boolean",
-        "default": true
-      },
-      "labelSpacing": {
-        "type": "string",
-        "default": "default",
-        "values": [
-          "default",
-          "tight",
-          "none"
-        ]
-      },
-      "disabled": {
-        "type": "boolean",
-        "default": false
-      },
-      "validateTrigger": {
-        "type": "string | array"
-      },
-      "name": {
-        "type": "string"
-      },
-      "errorSummary": {
-        "type": "boolean",
-        "default": false
-      }
-    },
-    "events": [
-      "submit",
-      "finish",
-      "finishFailed"
-    ],
-    "slots": [
-      "default"
-    ],
-    "keyboard": [
-      {
-        "keys": [
-          "Enter"
-        ],
-        "action": "in a text field, submits the form (native form submit)"
-      },
-      {
-        "keys": [
-          "Enter"
-        ],
-        "action": "a failed submit moves the focus to the first field in error, or to the error summary heading when errorSummary is on"
-      },
-      {
-        "keys": [
-          "Enter"
-        ],
-        "action": "a link of the error summary moves the focus to its field, after opening the section or tab that holds it"
-      }
-    ],
-    "adapter_notes": []
+ "schema":1,
+ "name":"form",
+ "adapter":"react",
+ "group":"Data entry",
+ "status":"missing",
+ "package":"@ispa-tech/element-react",
+ "adapters":["vue","svelte","html","astro","blade"],
+ "import":null,
+ "use":null,
+ "states":{"component":{"state":"unsupported","reason":"packages/react/src/index.ts exports no IForm"}},
+ "reason":"packages/react/src/index.ts exports no IForm",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/form.md",
+  "published":"components/form.md",
+  "status":"beta",
+  "sections":["Methods","Submit","Error summary","Rules"],
+  "summary":"A form that validates its i-form-item fields against rules, with horizontal, vertical and inline layouts and validation methods.",
+  "props":{
+   "model":{"type":"object"},
+   "rules":{"type":"object"},
+   "layout":{"type":"string","default":"horizontal","values":["horizontal","vertical","inline"]},
+   "labelCol":{"type":"object"},
+   "wrapperCol":{"type":"object"},
+   "labelAlign":{"type":"string","default":"right","values":["right","left"]},
+   "colon":{"type":"boolean","default":true},
+   "labelSpacing":{"type":"string","default":"default","values":["default","tight","none"]},
+   "disabled":{"type":"boolean","default":false},
+   "validateTrigger":{"type":"string | array"},
+   "name":{"type":"string"},
+   "errorSummary":{"type":"boolean","default":false}
   },
-  "deprecated": [],
-  "dependencies": [
-    {
-      "adapter": null,
-      "needs": "form-item",
-      "source": "packages/contracts/components/form.md"
-    }
-  ]
+  "events":["submit","finish","finishFailed"],
+  "slots":["default"],
+  "keyboard":[
+   {"keys":["Enter"],"action":"in a text field, submits the form (native form submit)"},
+   {"keys":["Enter"],"action":"a failed submit moves the focus to the first field in error, or to the error summary heading when errorSummary is on"},
+   {"keys":["Enter"],"action":"a link of the error summary moves the focus to its field, after opening the section or tab that holds it"}
+  ],
+  "aria":{"role":"form","attributes":["aria-invalid","aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"form-item","source":"packages/contracts/components/form.md"}],
+ "used_by":["form-item"]
 }

@@ -1,0 +1,208 @@
+{
+ "schema":1,
+ "name":"switch",
+ "adapter":"blade",
+ "group":"Data entry",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":null,
+ "use":"<x-ispa::switch>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"tag":"x-ispa::switch","file":"packages/blade/resources/views/components/switch.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/switch.blade.php","packages/alpine/src/switch.ts"],
+  "event_model":"dom",
+  "props":[
+   "colorOff",
+   "colorOn",
+   "desc",
+   "disabled",
+   "float",
+   "iconOff",
+   "iconOn",
+   "loading",
+   "modelValue",
+   "name",
+   "showIcon",
+   "size",
+   "textOff",
+   "textOn",
+   "title",
+   "valueOff",
+   "valueOn"
+  ],
+  "events":["change"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["toggle"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: On/off control with a sliding knob, optional state text, and an optional title and description beside it. How to use it: props modelValue, name, valueOn, valueOff, textOn, textOff, title, desc, size, disabled, loading, colorOn, colorOff, showIcon, iconOn, iconOff, float; slots none. Alpine (`ispaSwitch`) toggles it, dispatches `change` with the value, and the value binds with `x-model` on the tag. `aria-*` attributes go to the button; every other attribute goes to the root. With a `name` it is a form field: a hidden input posts `valueOn` or `valueOff` (`true` and `false` post as 1 and 0), Alpine keeps it in step, it refills from `old()` and carries the error state of the name. The value is then compared as text, so the 1 of a database column is on. Without a `name` nothing is posted and the value must equal `valueOn` with its type. Vue twin: i-switch. `data-class-on` and `data-class-off` hold the classes Alpine swaps on a change.",
+  "props":{
+   "colorOff":{"default":"'default'"},
+   "colorOn":{"default":"'success'"},
+   "desc":{"default":"''"},
+   "disabled":{"default":"false"},
+   "float":{"default":"'left'"},
+   "iconOff":{"default":"''"},
+   "iconOn":{"default":"''"},
+   "loading":{"default":"false"},
+   "modelValue":{"default":"null"},
+   "name":{"default":"''"},
+   "showIcon":{"default":"false"},
+   "size":{"default":"'default'"},
+   "textOff":{"default":"''"},
+   "textOn":{"default":"''"},
+   "title":{"default":"''"},
+   "valueOff":{"default":"false"},
+   "valueOn":{"default":"true"}
+  },
+  "events":{"change":{"calls":["this.$dispatch('change', this.value)"]}},
+  "models":[{"bind":"x-model"}],
+  "not_read":["exposed","props.type"]
+ },
+ "mapping":[
+  {
+   "concept":"On or off",
+   "contract":"modelValue",
+   "status":"equivalent",
+   "name":"modelValue",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/switch.blade.php","text":"the value binds with `x-model` on the tag"}]
+  },
+  {
+   "concept":"Values other than true and false",
+   "contract":"valueOn",
+   "status":"equivalent",
+   "name":"valueOn",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/switch.blade.php","text":"a hidden input posts `valueOn` or `valueOff`"}]
+  },
+  {
+   "concept":"The person toggled it: the new value, then the event",
+   "contract":"toggle",
+   "status":"different",
+   "name":"change",
+   "note":"The value is in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/blade/resources/views/components/switch.blade.php","text":"Alpine (`ispaSwitch`) toggles it, dispatches `change` with the value"}]
+  },
+  {
+   "concept":"A request is running",
+   "contract":"loading",
+   "status":"equivalent",
+   "name":"loading",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/switch.blade.php","text":"disabled, loading, colorOn"}]
+  },
+  {
+   "concept":"What a form sends",
+   "contract":null,
+   "status":"different",
+   "name":"name",
+   "note":"It posts in both states.",
+   "kind":"behaviour",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/switch.blade.php",
+     "text":"a hidden input posts `valueOn` or `valueOff` (`true` and `false` post as 1 and 0)"
+    }
+   ]
+  },
+  {
+   "concept":"The text of the state",
+   "contract":"textOn",
+   "status":"equivalent",
+   "name":"textOn",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/switch.blade.php","text":"valueOn, valueOff, textOn, textOff"}]
+  },
+  {
+   "concept":"A font icon on the knob",
+   "contract":"iconOn",
+   "status":"equivalent",
+   "name":"iconOn",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/switch.blade.php","text":"showIcon, iconOn, iconOff"}]
+  }
+ ],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":{
+  "file":"packages/blade/tests/examples/switch.blade.php",
+  "code":"<x-ispa::switch name=\"two_step\" :model-value=\"true\" title=\"Two-step sign-in\" desc=\"Ask for a code after the password.\" />\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/blade/tests/examples/switch.blade.php"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/switch/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/switch.md",
+  "published":"components/switch.md",
+  "status":"beta",
+  "sections":["Value","In a form","Text","Name","Colours","Icon","Sizes","Replacing 0.x","Loading","Expressive"],
+  "summary":"On/off control with a sliding knob, optional state text, and an optional title and description beside it.",
+  "props":{
+   "modelValue":{"type":"boolean | string | number | null","default":null},
+   "valueOn":{"type":"boolean | string | number","default":true},
+   "valueOff":{"type":"boolean | string | number","default":false},
+   "textOn":{"type":"string","default":""},
+   "textOff":{"type":"string","default":""},
+   "title":{"type":"string","default":""},
+   "desc":{"type":"string","default":""},
+   "size":{"type":"string","default":"default","values":["small","default","big"]},
+   "disabled":{"type":"boolean","default":false},
+   "loading":{"type":"boolean","default":false},
+   "colorOn":{"type":"string","default":"success","values":["default","secondary","primary","success","warning","danger","info"]},
+   "colorOff":{"type":"string","default":"default","values":["default","secondary","primary","success","warning","danger","info"]},
+   "showIcon":{"type":"boolean","default":false},
+   "iconOn":{"type":"string","default":""},
+   "iconOff":{"type":"string","default":""},
+   "float":{"type":"string","default":"left","values":["left","right"]}
+  },
+  "events":["update:modelValue","change","toggle"],
+  "slots":[],
+  "keyboard":[{"keys":["Space","Enter"],"action":"toggle"}],
+  "aria":{"role":"switch","attributes":["aria-checked","aria-labelledby","aria-describedby","aria-label"]},
+  "adapter_notes":[
+   "In Blade, `name` makes the switch a form field: a hidden input posts `valueOn` or `valueOff` in both states (`true` and `false` post as `1` and `0`), Alpine keeps it in step, `old()` refills it, and the button carries `aria-invalid` and the id of the message. It always posts, so it needs no `_ispa_fields[]` marker; a disabled switch posts nothing. With a `name` the value is compared with `valueOn` as text, so the `1` of a database column is on. Without a `name` it posts nothing and compares with the type, as in Vue."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

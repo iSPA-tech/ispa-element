@@ -1,0 +1,99 @@
+{
+ "schema":1,
+ "name":"usage-meter",
+ "adapter":"react",
+ "group":"Feedback",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IUsageMeter } from '@ispa-tech/element-react'",
+ "use":"<IUsageMeter>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IUsageMeter","file":"packages/react/src/components/i-usage-meter.tsx"},
+ "api":{
+  "names_of":"react",
+  "available":true,
+  "sources":["packages/react/src/components/i-usage-meter.tsx"],
+  "event_model":"callback",
+  "props":["className","label","locale","max","segments","unit","warnAt"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "className":{"type":"string"},
+   "label":{"type":"string","doc":"The name of the meter."},
+   "locale":{"type":"string","default":"'en-US'","doc":"BCP 47 locale for the numbers."},
+   "max":{"type":"number","default":"100","doc":"The limit."},
+   "segments":{"type":"IUsageMeterSegment[]","default":"[]","doc":"The parts of the bar."},
+   "unit":{"type":"string","default":"''","doc":"Written after the numbers, for example `GB`."},
+   "warnAt":{"type":"number","default":"0.8","doc":"The share of `max` from which the meter warns, 0 to 1."}
+  },
+  "types":{
+   "IUsageMeterSegment":"{ label: string; value: number; /** `primary`, `info`, `success`, `warning`, `danger` or `neutral`. Another value, or none, takes the colour of the meter: primary, or warning and danger near and past the limit. */ color?: string; }"
+  },
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/react/usage-meter/basic.tsx"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/usage-meter.md",
+  "published":"components/usage-meter.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"One bar split into labelled parts that shows how much of a limit is used, with a legend and a plain-words warning when the limit is near or reached.",
+  "props":{
+   "segments":{"type":"array","default":[]},
+   "max":{"type":"number","default":100},
+   "unit":{"type":"string","default":""},
+   "warnAt":{"type":"number","default":0.8},
+   "label":{"type":"string","default":""},
+   "locale":{"type":"string","default":""}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[],
+  "aria":{"role":"meter (the track)","attributes":["aria-valuenow","aria-valuemin","aria-valuemax","aria-valuetext","aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/usage-meter.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-usage-meter.tsx"
+  }
+ ]
+}

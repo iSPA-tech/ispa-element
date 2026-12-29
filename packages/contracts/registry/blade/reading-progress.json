@@ -1,0 +1,79 @@
+{
+ "schema":1,
+ "name":"reading-progress",
+ "adapter":"blade",
+ "group":"Feedback",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":"<x-ispa::reading-progress>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":"x-ispa::reading-progress","file":"packages/blade/resources/views/components/reading-progress.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/reading-progress.blade.php","packages/alpine/src/reading-progress.ts"],
+  "event_model":"dom",
+  "props":["color","position","target"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: A thin bar fixed to the top or bottom of the window that fills as the visitor reads down the page or through one article. How to use it: props target (a CSS selector, empty for the whole page), position, color; slots none; events none. Put it once in the layout. Without JavaScript the bar stays empty. Footprint: fluid, height 4px. Vue twin: i-reading-progress.",
+  "props":{"color":{"default":"'primary'"},"position":{"default":"'top'"},"target":{"default":"''"}},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/reading-progress/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/reading-progress.md",
+  "published":"components/reading-progress.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"A thin bar fixed to the top or bottom of the window that fills as the visitor reads down the page or through one article.",
+  "props":{
+   "target":{"type":"string","default":""},
+   "position":{"type":"string","default":"top","values":["top","bottom"]},
+   "color":{"type":"string","default":"primary","values":["primary","info","success","warning","danger"]}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[],
+  "aria":{"attributes":["aria-hidden"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

@@ -1,0 +1,98 @@
+{
+ "schema":1,
+ "name":"toggle-button",
+ "adapter":"vue",
+ "group":"General",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IToggleButton } from '@ispa-tech/element-vue'",
+ "use":"<IToggleButton>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IToggleButton","file":"packages/vue/src/components/i-toggle-button.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-toggle-button.vue"],
+  "event_model":"emit",
+  "props":["count","icon","label","loading","pressed","size"],
+  "events":["change","update:pressed"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "count":{"type":"number | null","default":"null","doc":"A number shown after the label; `null` shows none. The page owns it."},
+   "icon":{"type":"string","default":"'heart'","doc":"`heart` (default), `bookmark` or `star`."},
+   "label":{"type":"string","default":"''","doc":"The name of the button. It never changes with the state."},
+   "loading":{"type":"boolean","default":"false","doc":"A save is in flight: presses are ignored and the button is busy."},
+   "pressed":{"type":"boolean","default":"false","doc":"On or off. Use `v-model:pressed`."},
+   "size":{"type":"string","default":"'sm'","doc":"A `button` size."}
+  },
+  "events":{"change":{"type":"(value: boolean) => void"},"update:pressed":{"type":"(value: boolean) => void"}},
+  "models":[{"prop":"pressed","bind":"v-model:pressed","event":"update:pressed"}],
+  "uses":{"components":["button"],"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IToggleButton","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/examples/toggle-button/basic.vue","apps/docs/src/examples/toggle-button/save-failed.vue"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/toggle-button.md",
+  "published":"components/toggle-button.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A button that stays pressed or not, such as a like or a save, with an icon that fills when pressed, an optional count and a loading state for a save in flight.",
+  "props":{
+   "pressed":{"type":"boolean","default":false},
+   "label":{"type":"string","default":""},
+   "icon":{"type":"string","default":"heart","values":["heart","bookmark","star"]},
+   "count":{"type":"number","default":null},
+   "loading":{"type":"boolean","default":false},
+   "size":{"type":"string","default":"sm","values":["xs","sm","base","md","lg"]}
+  },
+  "events":["update:pressed","change"],
+  "slots":[],
+  "keyboard":[{"keys":["Enter","Space"],"action":"toggle"}],
+  "aria":{"attributes":["aria-pressed","aria-busy","aria-disabled"]},
+  "adapter_notes":[
+   "A press flips the state at once. Vue emits `update:pressed` (use `v-model:pressed`) and `change` with the new value; Blade raises `ispa-toggle-button-change` with `detail: { pressed }`. The page owns the save and any revert: when the server refuses, set `pressed` and `count` back."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"button","source":"packages/contracts/components/toggle-button.md"}]
+}

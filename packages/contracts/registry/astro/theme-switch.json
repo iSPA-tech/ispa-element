@@ -1,0 +1,39 @@
+{
+ "schema":1,
+ "name":"theme-switch",
+ "adapter":"astro",
+ "group":"Data entry",
+ "status":"missing",
+ "package":"@ispa-tech/element-astro",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":null,
+ "states":{"component":{"state":"unsupported","reason":"packages/astro/src/index.ts exports no IThemeSwitch"}},
+ "reason":"packages/astro/src/index.ts exports no IThemeSwitch",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/theme-switch.md",
+  "published":"components/theme-switch.md",
+  "status":"beta",
+  "sections":["First paint","Expressive"],
+  "summary":"Choose light, dark or the system theme, remembered in the browser; or one button that flips between light and dark.",
+  "props":{"variant":{"type":"string","default":"segmented","values":["segmented","toggle"]},"label":{"type":"string","default":""}},
+  "events":["change"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["ArrowRight","ArrowDown"],"action":"segmented: choose the next theme and move the focus to it","wraps":true},
+   {"keys":["ArrowLeft","ArrowUp"],"action":"segmented: choose the previous theme and move the focus to it","wraps":true},
+   {"keys":["Home"],"action":"segmented: choose the first theme"},
+   {"keys":["End"],"action":"segmented: choose the last theme"},
+   {"keys":["Space","Enter"],"action":"segmented: choose the focused theme; toggle: switch between light and dark"},
+   {"keys":["Tab"],"action":"segmented: enter the group on the chosen theme, then leave it"}
+  ],
+  "aria":{"role":"radiogroup","item_role":"radio","attributes":["aria-checked","aria-label","aria-pressed"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

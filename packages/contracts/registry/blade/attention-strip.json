@@ -1,0 +1,75 @@
+{
+ "schema":1,
+ "name":"attention-strip",
+ "adapter":"blade",
+ "group":"Feedback",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":null,
+ "use":"<x-ispa::attention-strip>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":"x-ispa::attention-strip","file":"packages/blade/resources/views/components/attention-strip.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/attention-strip.blade.php"],
+  "event_model":"dom",
+  "props":["items","max"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: Panel that lists what needs the operator, one row per item with a count, a label and a link to where it is handled. How to use it: props items, max. An item is `['key' =>, 'route' =>, 'query' =>, 'count' =>, 'label' =>, 'description' =>, 'action' =>, 'tone' =>, 'primary' =>]`. `route` is a Laravel route name or a URL; `href` also works. Rows with a count of zero are left out and the panel is not rendered when nothing is left. Footprint: fluid. Vue twin: i-attention-strip.",
+  "props":{"items":{"default":"[]"},"max":{"default":"6"}},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/attention-strip/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/attention-strip.md",
+  "published":"components/attention-strip.md",
+  "status":"beta",
+  "sections":["Item","Which rows show","Strings","Links","Accessibility"],
+  "summary":"Panel that lists what needs the operator, one row per item with a count, a label and a link to where it is handled.",
+  "props":{"items":{"type":"array","default":[]},"max":{"type":"number","default":6}},
+  "events":[],
+  "slots":[],
+  "keyboard":[{"keys":["Tab"],"action":"move to the next row's action link"},{"keys":["Enter"],"action":"follow the action link; on \"Show N more\": show the other rows"}],
+  "aria":{"role":"list","item_role":"listitem","attributes":["aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

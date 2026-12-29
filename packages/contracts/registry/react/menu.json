@@ -1,0 +1,41 @@
+{
+ "schema":1,
+ "name":"menu",
+ "adapter":"react",
+ "group":"Navigation",
+ "status":"missing",
+ "package":"@ispa-tech/element-react",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":null,
+ "states":{"component":{"state":"unsupported","reason":"packages/react/src/index.ts exports no IMenu"}},
+ "reason":"packages/react/src/index.ts exports no IMenu",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/menu.md",
+  "published":"components/menu.md",
+  "status":"beta",
+  "sections":["Behavior","Expressive"],
+  "summary":"List of actions or choices, with the keyboard behavior of a menu. Inside a dropdown it gets the dropdown look.",
+  "props":{
+   "selectedKeys":{"type":"array","default":[]},
+   "selectable":{"type":"boolean","default":true},
+   "mode":{"type":"string","default":"vertical","values":["vertical","inline"]}
+  },
+  "events":["click","select","update:selectedKeys"],
+  "slots":["default"],
+  "keyboard":[
+   {"keys":["ArrowDown","ArrowUp"],"action":"move to the next or previous enabled item","wraps":true},
+   {"keys":["Home","End"],"action":"move to the first or last enabled item"},
+   {"keys":["Enter","Space"],"action":"activate the focused item"},
+   {"keys":["a letter"],"action":"jump to the item whose text starts with the typed letters"}
+  ],
+  "aria":{"role":"menu","item_role":"menuitem","attributes":["aria-orientation","aria-disabled"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"menu-item, menu-divider","source":"packages/contracts/components/menu.md"}]
+}

@@ -1,0 +1,65 @@
+{
+  "component": "form-item",
+  "rows": [
+    {
+      "concept": "The id of the control", "kind": "prop", "contract": "htmlFor",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "htmlFor", "evidence": ["source: The id of the control, when the control has one of its own."]},
+        "svelte": {"status": "renamed", "kind": "prop", "name": "for", "evidence": ["source: The id of the control."], "note": "The control must also name `<for>-help` and `<for>-extra` in `aria-describedby`."},
+        "html": {"status": "renamed", "kind": "attribute", "name": "for", "evidence": ["example: for=\"name\""]},
+        "astro": {"status": "renamed", "kind": "prop", "name": "for", "evidence": ["source: The id of the control."], "note": "The control must also name `<for>-help` and `<for>-extra` in `aria-describedby`."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "htmlFor", "evidence": ["usage: with `html-for`, or when the slot holds an input"]}
+      }
+    },
+    {
+      "concept": "The rules of the field", "kind": "prop", "contract": "rules",
+      "adapters": {
+        "react": {"status": "unsupported", "evidence": ["source: It checks nothing."], "note": "The page checks and gives `error`."},
+        "svelte": {"status": "different", "kind": "attribute", "name": "required", "evidence": ["readme: `IForm` checks its fields with the rules of the browser", "readme: type=\"email\" required"], "note": "Attributes of the control inside."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "different", "kind": "attribute", "name": "required", "evidence": ["readme: `IForm` checks its fields with the rules of the browser", "readme: type=\"email\" required"], "note": "Attributes of the control inside."},
+        "blade": {"status": "unsupported", "evidence": ["usage: Not supported: rules, validateFirst, validateTrigger (client-side validation)."], "note": "The message is the first error of the server's error bag for `name`."}
+      }
+    },
+    {
+      "concept": "The state of the field", "kind": "prop", "contract": "validateStatus",
+      "adapters": {
+        "react": {"status": "partial", "kind": "prop", "name": "status", "evidence": ["source: `error`, `warning` or `success`."], "note": "There is no `validating`."},
+        "svelte": {"status": "partial", "kind": "prop", "name": "status", "evidence": ["source: `error`, `warning` or `success`."], "note": "There is no `validating`."},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["example: class=\"ispa-form-item ispa-form-item--vertical ispa-form-item--default\""], "note": "A class of the item."},
+        "astro": {"status": "partial", "kind": "prop", "name": "status", "evidence": ["source: `error`, `warning` or `success`."], "note": "There is no `validating`."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "validateStatus", "evidence": ["usage: `validate-status` replaces the status the error bag gives"]}
+      }
+    },
+    {
+      "concept": "The line under the control", "kind": "prop", "contract": "help",
+      "adapters": {
+        "react": {"status": "different", "kind": "prop", "name": "help", "evidence": ["source: A line under the control, replaced by `error`."], "note": "In the contract `help` replaces the messages; here `error` replaces `help`."},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "help", "evidence": ["source: The message under the field."]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "help", "evidence": ["source: The message under the field."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "help", "evidence": ["usage: `help` replaces the message"]}
+      }
+    },
+    {
+      "concept": "The star of a field that must be filled", "kind": "prop", "contract": "required",
+      "adapters": {
+        "react": {"status": "partial", "kind": "prop", "name": "required", "evidence": ["source: Shows the star and says so to the control. It checks nothing."]},
+        "svelte": {"status": "partial", "kind": "prop", "name": "required", "evidence": ["source: Shows the star. The control has `required` of its own."]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "partial", "kind": "prop", "name": "required", "evidence": ["source: Shows the star. The control has `required` of its own."]},
+        "blade": {"status": "unknown"}
+      }
+    },
+    {
+      "concept": "The columns of a horizontal item", "kind": "prop", "contract": "labelCol",
+      "adapters": {
+        "react": {"status": "unsupported", "evidence": ["absent: labelCol"]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: labelCol"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: labelCol"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "labelCol", "evidence": ["usage: `label-col` and `wrapper-col` ({span, offset} out of 24, optional class) apply in the horizontal layout"]}
+      }
+    }
+  ]
+}

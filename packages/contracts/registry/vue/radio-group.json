@@ -1,0 +1,118 @@
+{
+ "schema":1,
+ "name":"radio-group",
+ "adapter":"vue",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IRadioGroup } from '@ispa-tech/element-vue'",
+ "use":"<IRadioGroup>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IRadioGroup","file":"packages/vue/src/components/i-radio-group.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-radio-group.vue"],
+  "event_model":"emit",
+  "props":["buttonStyle","cols","disabled","modelValue","name","options","optionType","size"],
+  "events":["change","update:modelValue"],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "buttonStyle":{"type":"string","default":"'outline'","doc":"Button segments: `outline` colours the edge of the chosen one, `solid` fills it."},
+   "cols":{"type":"number","default":"1","doc":"Cards: columns from 640px up; one column below."},
+   "disabled":{"type":"boolean","default":"false"},
+   "modelValue":{"type":"ChoiceValue | null","default":"null"},
+   "name":{"type":"string","default":"''","doc":"The name the radios share. One is made up when empty."},
+   "options":{
+    "type":"ChoiceOption[]",
+    "default":"[]",
+    "doc":"Values, or `{ label, value, disabled }`. Without options, put `i-radio` or `i-radio-button` elements in the slot."
+   },
+   "optionType":{
+    "type":"string",
+    "default":"'default'",
+    "doc":"How `options` render: `default` (radios), `button` (joined segments) or `card` (a bordered card for each option)."
+   },
+   "size":{"type":"string","default":"'base'","doc":"Height of button segments, on the control scale."}
+  },
+  "events":{"change":{"calls":["({ target: { value: ChoiceValue; checked: boolean; }; nativeEvent: Event; })"]},"update:modelValue":{"calls":["(value: ChoiceValue)"]}},
+  "slots":{"default":{}},
+  "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
+  "types":{
+   "ChoiceOption":"ChoiceValue | { label?: string; value: ChoiceValue; disabled?: boolean; description?: string; extra?: string; }",
+   "ChoiceValue":"string | number | boolean"
+  },
+  "uses":{"components":["radio","radio-button"],"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IRadioGroup","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/examples/radio-group/basic.vue","apps/docs/src/examples/radio-group/card.vue"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/radio-group.md",
+  "published":"components/radio-group.md",
+  "status":"beta",
+  "sections":["Keyboard"],
+  "summary":"Set of radios or joined button segments that holds the one chosen value.",
+  "props":{
+   "modelValue":{"type":"string | number | boolean","default":null},
+   "options":{"type":"array","default":[]},
+   "disabled":{"type":"boolean","default":false},
+   "name":{"type":"string","default":""},
+   "optionType":{"type":"string","default":"default","values":["default","button","card"]},
+   "buttonStyle":{"type":"string","default":"outline","values":["outline","solid"]},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "cols":{"type":"number","default":1}
+  },
+  "events":["update:modelValue","change"],
+  "slots":["default"],
+  "keyboard":[
+   {"keys":["ArrowDown","ArrowRight"],"action":"go to the next enabled radio and choose it","wraps":true},
+   {"keys":["ArrowUp","ArrowLeft"],"action":"go to the previous enabled radio and choose it","wraps":true},
+   {"keys":["Tab"],"action":"enter and leave the group: it is one tab stop"},
+   {"keys":["Space"],"action":"choose the focused radio"}
+  ],
+  "aria":{"role":"radiogroup","item_role":"radio","attributes":["aria-label","aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"radio, radio-button","source":"packages/contracts/components/radio-group.md"}]
+}

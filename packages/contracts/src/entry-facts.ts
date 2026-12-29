@@ -1,15 +1,12 @@
 // The facts of a registry entry that are not names: value aliases and unsupported values (read from the source that draws them),
 // what the contract says about one package, and the example of that package.
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import path from 'node:path'
 import matter from 'gray-matter'
 import type * as TS from 'typescript'
 import type { Adapter } from './adapters.ts'
-import { DEFAULT_DIR, type Contract } from './index.ts'
-
-const ROOT = path.resolve(DEFAULT_DIR, '../../..')
-const read = (file: string) => readFileSync(path.join(ROOT, file), 'utf8')
+import type { Contract } from './index.ts'
+import { abs, find, read } from './workspace.ts'
 
 export type Alias = { prop: string; value: string; same_as: string }
 export type ValueFacts = { aliases: Alias[]; unsupported_values: Record<string, string[]> }
@@ -85,6 +82,20 @@ export function adapterNotes(component: string, adapter: Adapter): string[] {
     .filter((block) => block && !block.startsWith('#') && !block.startsWith('|') && NAMED[adapter].test(block))
 }
 
+/** The headings of the contract, so a reader opens the file only for a part that it has. */
+export const sectionsOf = (component: string): string[] =>
+  [...matter(read(`packages/contracts/components/${component}.md`)).content.replace(/^```[\s\S]*?^```$/gm, '').matchAll(/^## (.+)$/gm)].map((one) => one[1]!.trim())
+
+const GATE: Record<Adapter, [folder: string, ending: string] | null> = {
+  vue: ['examples', 'vue'], react: ['react', 'tsx'], svelte: ['svelte', 'svelte'], html: ['html', 'html'], blade: ['blade', 'blade.php'], astro: null,
+}
+
+/** The pages of the documentation app that the browser gate opens for this component in this adapter. */
+export function gateExamplesOf(component: string, adapter: Adapter): string[] {
+  const place = GATE[adapter]
+  return place ? find(`apps/docs/src/${place[0]}/${component}/*.${place[1]}`) : []
+}
+
 const EXAMPLE: Record<Adapter, [folder: string, ending: string]> = {
   vue: ['vue/test', 'vue'], react: ['react/test', 'tsx'], svelte: ['svelte/test', 'svelte'], astro: ['astro/test', 'astro'], html: ['html/test', 'html'], blade: ['blade/tests', 'blade.php'],
 }
@@ -93,5 +104,35 @@ const EXAMPLE: Record<Adapter, [folder: string, ending: string]> = {
 export function exampleOf(component: string, adapter: Adapter): { file: string; code: string } | null {
   const [folder, ending] = EXAMPLE[adapter]
   const file = `packages/${folder}/examples/${component}.${ending}`
-  return existsSync(path.join(ROOT, file)) ? { file, code: read(file) } : null
+  return existsSync(abs(file)) ? { file, code: read(file) } : null
+}
+
+export type Snippet = { package: string; path: string; language: string; code: string }
+export type Examples = {
+  tested: { code: 'example'; in_package: false; file: string } | null
+  gate: { in_package: false; url: string; files: string[] } | null
+  documentation: Snippet[]
+  missing: boolean
+}
+/** The commit is `source.commit` of registry-manifest.json: a file here names no commit, or it would change with each one. */
+const REPOSITORY = 'https://github.com/iSPA-tech/ispa-element/blob/<commit>/'
+
+const fences = (file: string) => [...read(file).matchAll(/^```(\w+)\n([\s\S]*?)^```$/gm)].map((one) => ({ language: one[1]!, code: one[2]!.trimEnd() }))
+
+/** What shows the component at work, by how far it is proven: code that a test runs, a page that the browser gate opens, code that a text shows. */
+export function examplesOf(component: string, adapter: Adapter, pack: string, tested: { file: string } | null, mark: string | null): Examples {
+  const gate = gateExamplesOf(component, adapter)
+  // The code of a contract is a Vue template. That of a README is for its package; the component is in it when its tag or its class is.
+  const own = adapter === 'vue' ? fences(`packages/contracts/components/${component}.md`).filter((one) => one.language === 'vue') : []
+  const told = fences(`packages/${adapter}/README.md`).filter((one) => mark !== null && new RegExp(`(?<![\\w-])${mark.replace(/[$.]/g, '\\$&')}(?![\\w-])`).test(one.code.replace(/^import .*$/gm, '')))
+  const documentation = [
+    ...own.map((one) => ({ package: '@ispa-tech/element-contracts', path: `components/${component}.md`, ...one })),
+    ...told.map((one) => ({ package: pack, path: 'README.md', ...one })),
+  ]
+  return {
+    tested: tested && { code: 'example', in_package: false, file: tested.file },
+    gate: gate.length ? { in_package: false, url: REPOSITORY, files: gate } : null,
+    documentation,
+    missing: !tested && !gate.length && !documentation.length,
+  }
 }

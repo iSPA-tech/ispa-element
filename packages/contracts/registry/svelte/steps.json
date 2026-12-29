@@ -1,0 +1,88 @@
+{
+ "schema":1,
+ "name":"steps",
+ "adapter":"svelte",
+ "group":"Navigation",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ISteps } from '@ispa-tech/element-svelte'",
+ "use":"<ISteps>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ISteps","file":"packages/svelte/src/components/i-steps.svelte"},
+ "api":{
+  "names_of":"svelte",
+  "available":true,
+  "sources":["packages/svelte/src/components/i-steps.svelte"],
+  "event_model":"callback",
+  "props":["class","current","items","size","status"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "class":{"type":"ClassValue | undefined | null"},
+   "current":{"type":"number","default":"0","doc":"The zero based step being worked on."},
+   "items":{"type":"IStep[]","default":"[]"},
+   "size":{"type":"string","doc":"`default` or `small`."},
+   "status":{"type":"string","default":"'process'","doc":"The status of the current step."}
+  },
+  "types":{
+   "IStep":"{ key?: string; title?: string | Snippet; subTitle?: string | Snippet; description?: string | Snippet; /** `wait`, `process`, `finish` or `error`. Left out, it follows from `current`. */ status?: string; }"
+  },
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/svelte/steps/basic.svelte"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/steps.md",
+  "published":"components/steps.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Row of numbered steps that shows how far a person is in a process, with the finished, current and coming steps told apart.",
+  "props":{
+   "current":{"type":"number","default":0},
+   "items":{"type":"array","default":[]},
+   "size":{"type":"string","default":"default","values":["default","small"]},
+   "status":{"type":"string","default":"process","values":["wait","process","finish","error"]}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[],
+  "aria":{"role":"list","attributes":["aria-current","aria-label","aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

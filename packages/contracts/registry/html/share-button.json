@@ -1,0 +1,44 @@
+{
+ "schema":1,
+ "name":"share-button",
+ "adapter":"html",
+ "group":"General",
+ "status":"missing",
+ "package":"@ispa-tech/element-html",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":null,
+ "states":{"component":{"state":"unsupported","reason":"no sample in packages/html/demo"}},
+ "reason":"no sample in packages/html/demo",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/share-button.md",
+  "published":"components/share-button.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A button that opens the share sheet of the device, or a small menu of share links and a copy-link item when the device has none.",
+  "props":{
+   "url":{"type":"string","default":""},
+   "title":{"type":"string","default":""},
+   "targets":{"type":"array","default":["facebook","x","linkedin","email"]},
+   "native":{"type":"boolean","default":true},
+   "copy":{"type":"boolean","default":true},
+   "label":{"type":"string","default":""}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Enter","Space"],"action":"on the button: open the share sheet, or open and close the menu"},
+   {"keys":["ArrowDown","ArrowUp"],"action":"in the menu: move to the next or previous item","wraps":true},
+   {"keys":["Home","End"],"action":"in the menu: move to the first or last item"},
+   {"keys":["Escape"],"action":"close the menu and move the focus back to the button"}
+  ],
+  "aria":{"attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"copy-button","source":"packages/contracts/components/share-button.md"}]
+}

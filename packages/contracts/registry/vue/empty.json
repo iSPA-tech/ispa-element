@@ -1,0 +1,90 @@
+{
+ "schema":1,
+ "name":"empty",
+ "adapter":"vue",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IEmpty } from '@ispa-tech/element-vue'",
+ "use":"<IEmpty>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IEmpty","file":"packages/vue/src/components/i-empty.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-empty.vue"],
+  "event_model":"emit",
+  "props":["description","icon","simple","title"],
+  "events":[],
+  "slots":["action"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "description":{"type":"string","default":"''","doc":"One sentence on why it is empty or what to do next."},
+   "icon":{"type":"string","default":"'inbox-outline'","doc":"Name from the icon registry. The default needs no registration: an inbox is built in."},
+   "simple":{"type":"boolean","default":"false","doc":"The small look of a table or a select: a 40px image area, 70px high with a title only."},
+   "title":{"type":"string","default":"''","doc":"What is missing. Falls back to the string `ispa.empty.title`."}
+  },
+  "slots":{"action":{}},
+  "uses":{"components":["icon"],"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IEmpty","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/empty/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/empty.md",
+  "published":"components/empty.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Placeholder for a list or panel with nothing in it, with an icon, a title, a short explanation and one action.",
+  "props":{
+   "icon":{"type":"string","default":"inbox-outline"},
+   "title":{"type":"string","default":""},
+   "description":{"type":"string","default":""},
+   "simple":{"type":"boolean","default":false}
+  },
+  "events":[],
+  "slots":["action"],
+  "keyboard":[],
+  "aria":{"attributes":[]},
+  "adapter_notes":[
+   "`icon`: a name from the icon registry. The default, `inbox-outline`, is drawn without registration in Vue, React, Svelte and Astro, and an application that registers an icon under that name gets its own. Blade reads it from `config('ispa-element.icons')`, which ships with it."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"icon","source":"packages/contracts/components/empty.md"}],
+ "used_by":["table"]
+}

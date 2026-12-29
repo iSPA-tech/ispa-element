@@ -1,0 +1,38 @@
+{
+ "schema":1,
+ "name":"icon",
+ "adapter":"astro",
+ "group":"General",
+ "status":"missing",
+ "package":"@ispa-tech/element-astro",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":null,
+ "states":{"component":{"state":"unsupported","reason":"packages/astro/src/index.ts exports no IIcon"}},
+ "reason":"packages/astro/src/index.ts exports no IIcon",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/icon.md",
+  "published":"components/icon.md",
+  "status":"beta",
+  "sections":["Resolving the path","Size","Accessibility"],
+  "summary":"Single-path SVG icon, looked up by name in the icon registry or drawn from a raw path.",
+  "props":{
+   "icon":{"type":"string","default":"reload-alert"},
+   "path":{"type":"string","since":"2.0.0"},
+   "size":{"type":"string | number","since":"2.0.0"},
+   "label":{"type":"string","default":""}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[],
+  "aria":{"attributes":["aria-hidden","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["pricing-toggle","empty","stat-tile","timeline-item","copy-button","float-button"]
+}

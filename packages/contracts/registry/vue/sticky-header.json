@@ -1,0 +1,87 @@
+{
+ "schema":1,
+ "name":"sticky-header",
+ "adapter":"vue",
+ "group":"Layout",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","blade"],
+ "import":"import { IStickyHeader } from '@ispa-tech/element-vue'",
+ "use":"<IStickyHeader>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IStickyHeader","file":"packages/vue/src/components/i-sticky-header.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-sticky-header.vue"],
+  "event_model":"emit",
+  "props":["as","elevate","hide","offset"],
+  "events":[],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "as":{"type":"string","default":"'header'","doc":"The element to render."},
+   "elevate":{"type":"boolean","default":"true","doc":"A bottom border and soft shadow once the page has scrolled."},
+   "hide":{"type":"boolean","default":"true","doc":"Slide away while scrolling down and come back on the way up."},
+   "offset":{"type":"number","default":"64","doc":"Pixels from the top before hiding is allowed."}
+  },
+  "slots":{"default":{}},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IStickyHeader","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/sticky-header/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/sticky-header.md",
+  "published":"components/sticky-header.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"The site's header, stuck to the top of the window, that slides away while the visitor scrolls down and comes back as soon as they scroll up.",
+  "props":{
+   "hide":{"type":"boolean","default":true},
+   "offset":{"type":"number","default":64},
+   "elevate":{"type":"boolean","default":true},
+   "as":{"type":"string","default":"header"}
+  },
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"attributes":[]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}
