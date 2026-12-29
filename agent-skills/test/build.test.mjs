@@ -1,17 +1,21 @@
 import assert from 'node:assert/strict'
-import { appendFileSync, cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { appendFileSync, cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { after, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { build, render, stale } from '../build.mjs'
+import { build, libraryVersion, render, stale } from '../build.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const scratch = mkdtempSync(join(tmpdir(), 'skill-build-'))
 after(() => rmSync(scratch, { recursive: true, force: true }))
+// A copy stands in a folder of its own, with the one file of the repository that the build reads and room for the marketplace files.
 const copy = (name) => {
-  cpSync(root, join(scratch, name), { recursive: true })
-  return join(scratch, name)
+  const base = join(scratch, name, 'agent-skills')
+  cpSync(root, base, { recursive: true })
+  for (const file of ['packages/contracts/package.json', '.claude-plugin/marketplace.json', '.agents/plugins/marketplace.json'])
+    cpSync(join(root, '..', file), join(base, '..', file), { recursive: true })
+  return base
 }
 const read = (path) => readFileSync(join(root, path), 'utf8')
 
@@ -20,7 +24,7 @@ test('the committed wrappers match the shared source', () => assert.deepEqual(st
 test('a change of the shared source makes every wrapper stale', () => {
   const base = copy('source')
   appendFileSync(join(base, 'shared/references/forms.md'), 'One more line.\n')
-  assert.deepEqual(stale(base).sort(), ['differs: claude/ispa-element/skills/ispa-element/references/forms.md', 'differs: codex/skills/ispa-element/references/forms.md'])
+  assert.deepEqual(stale(base).sort(), ['differs: claude/ispa-element/skills/ispa-element/references/forms.md', 'differs: codex/ispa-element/skills/ispa-element/references/forms.md'])
   build(base)
   assert.deepEqual(stale(base), [])
 })
@@ -53,8 +57,42 @@ test('SKILL.md names no command that the script lacks, and no reference that is 
 
 test('every repository file that a reference cites exists', () => {
   const repo = resolve(root, '..')
-  for (const [path, text] of Object.entries(render(root)).filter(([p]) => p.startsWith('codex/skills') && p.includes('references'))) {
+  for (const [path, text] of Object.entries(render(root)).filter(([p]) => p.startsWith('codex/') && p.includes('references'))) {
     assert.match(text, /## Sources/, path)
     for (const [file] of text.matchAll(/\b(?:packages|examples)\/[\w./-]+\.(?:md|php|ts)/g)) assert.ok(existsSync(join(repo, file)), `${path}: ${file}`)
   }
+})
+
+test('the plugins carry the number that every public package of the library has', () => {
+  const repo = resolve(root, '..')
+  const version = libraryVersion(root)
+  const packages = readdirSync(join(repo, 'packages')).map((d) => join(repo, 'packages', d, 'package.json')).filter((f) => existsSync(f)).map((f) => JSON.parse(readFileSync(f, 'utf8'))).filter((p) => !p.private)
+  assert.ok(packages.length > 5)
+  for (const p of packages) assert.equal(p.version, version, p.name)
+  for (const file of ['claude/ispa-element/.claude-plugin/plugin.json', 'codex/ispa-element/.codex-plugin/plugin.json']) assert.equal(JSON.parse(read(file)).version, version, file)
+})
+
+test('a new library number makes the plugins stale until the build runs, and the release step runs it', () => {
+  const base = copy('release')
+  const file = join(base, '../packages/contracts/package.json')
+  writeFileSync(file, readFileSync(file, 'utf8').replace(libraryVersion(root), '2099.1.0'))
+  assert.deepEqual(stale(base).sort(), ['differs: claude/ispa-element/.claude-plugin/plugin.json', 'differs: codex/ispa-element/.codex-plugin/plugin.json'])
+  build(base)
+  assert.deepEqual(stale(base), [])
+  assert.match(readFileSync(resolve(root, '../scripts/release-calver.mjs'), 'utf8'), /execFileSync\('node', \['agent-skills\/build\.mjs'\]/)
+})
+
+test('each marketplace at the root of the repository points at a plugin that is there', () => {
+  const repo = resolve(root, '..')
+  const claude = JSON.parse(readFileSync(join(repo, '.claude-plugin/marketplace.json'), 'utf8')).plugins[0]
+  const codex = JSON.parse(readFileSync(join(repo, '.agents/plugins/marketplace.json'), 'utf8')).plugins[0]
+  assert.equal(claude.name, 'ispa-element')
+  assert.equal(codex.name, 'ispa-element')
+  assert.ok(existsSync(join(repo, claude.source, '.claude-plugin/plugin.json')))
+  assert.ok(existsSync(join(repo, codex.source.path, '.codex-plugin/plugin.json')))
+  assert.ok(existsSync(join(repo, codex.source.path, 'skills/ispa-element/SKILL.md')))
+})
+
+test('no generated file approves the run of a script in advance', () => {
+  for (const [path, text] of Object.entries(render(root))) if (/SKILL\.md$|\.json$|\.yaml$/.test(path)) assert.ok(!/allowed-tools|allowedTools/.test(text), path)
 })

@@ -9,7 +9,7 @@
  *   3. sets `version` of every public package to the CalVer number and renames the changelog heading Changesets
  *      wrote to it; a package without changes gets a short entry, because all packages share one number.
  *
- * The Shopify extension and the Flutter package, which are not on npm, get the number too.
+ * The Shopify extension and the Flutter package, which are not on npm, get the number too, and so do the agent plugins (agent-skills).
  *
  * It refuses a number that npm or pub.dev already has, or that is lower than a published one, before it changes a file.
  *
@@ -98,6 +98,9 @@ writeFileSync(
     : notes.replace('# Changelog\n', `# Changelog\n\n## ${version}\n\nNo change since ${last}.\n`),
 )
 console.log(`ispa_element: ${last} -> ${version}`)
+
+// The plugins of agent-skills carry the number of the library; its build reads it from the packages.
+if (existsSync(path.join(root, 'agent-skills/build.mjs'))) execFileSync('node', ['agent-skills/build.mjs'], { cwd: root, stdio: 'inherit' })
 
 stopOn(
   [...sourceProblems(root, version), ...pendingChangesets(root).map((file) => `${file} is still pending.`)],

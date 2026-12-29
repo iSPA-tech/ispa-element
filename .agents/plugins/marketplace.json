@@ -1,0 +1,20 @@
+{
+  "name": "ispa-element",
+  "interface": {
+    "displayName": "iSPA Element"
+  },
+  "plugins": [
+    {
+      "name": "ispa-element",
+      "source": {
+        "source": "local",
+        "path": "./agent-skills/codex/ispa-element"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}
