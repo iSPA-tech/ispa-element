@@ -1,0 +1,72 @@
+{
+ "schema":1,
+ "name":"collapse-panel",
+ "adapter":"blade",
+ "group":"Layout",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":"<x-ispa::collapse-panel>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":"x-ispa::collapse-panel","file":"packages/blade/resources/views/components/collapse-panel.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/collapse-panel.blade.php"],
+  "event_model":"dom",
+  "props":["forceRender","header","key"],
+  "events":[],
+  "slots":["default","extra","header"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: One section of a collapse, with a header and content. How to use it: props key, header, forceRender; slots default, header (`<x-slot:header>`), extra (`<x-slot:extra>`). Put it inside `<x-ispa::collapse>`, which draws the section as a `<details>`: the panel itself draws nothing, so attributes on it have no element to land on. `key` is the panel's id, as on `a-collapse-panel`; without one the position is the key. `forceRender` is accepted and does nothing: the content of every panel is always in the page. Footprint: fluid. Vue twin: i-collapse-panel.",
+  "props":{"forceRender":{"default":"false"},"header":{"default":"''"},"key":{"default":"null"}},
+  "slots":{"default":{},"extra":{},"header":{}},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":null,
+ "examples":{"tested":null,"gate":null,"documentation":[],"missing":true},
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/collapse-panel.md",
+  "published":"components/collapse-panel.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"One section of a collapse, with a header and content.",
+  "props":{"header":{"type":"string","default":""},"forceRender":{"type":"boolean","default":false}},
+  "events":[],
+  "slots":["default","header","extra"],
+  "keyboard":[],
+  "aria":{"attributes":[]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["collapse"]
+}

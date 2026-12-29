@@ -1,0 +1,37 @@
+{
+ "schema":1,
+ "name":"sticky-header",
+ "adapter":"svelte",
+ "group":"Layout",
+ "status":"missing",
+ "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":null,
+ "states":{"component":{"state":"unsupported","reason":"packages/svelte/src/index.ts exports no IStickyHeader"}},
+ "reason":"packages/svelte/src/index.ts exports no IStickyHeader",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/sticky-header.md",
+  "published":"components/sticky-header.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"The site's header, stuck to the top of the window, that slides away while the visitor scrolls down and comes back as soon as they scroll up.",
+  "props":{
+   "hide":{"type":"boolean","default":true},
+   "offset":{"type":"number","default":64},
+   "elevate":{"type":"boolean","default":true},
+   "as":{"type":"string","default":"header"}
+  },
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"attributes":[]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

@@ -1,0 +1,96 @@
+{
+  "component": "table",
+  "rows": [
+    {
+      "concept": "The page and its size", "kind": "prop", "contract": "pagination",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "pagination", "evidence": ["source: `false` shows every row. A `total` above the number of records means that the records are one page of a server."]},
+        "svelte": {"status": "partial", "kind": "prop", "name": "pagination", "evidence": ["source: Omit<ComponentProps<typeof IPagination>, 'current' | 'pageSize' | 'onchange'>"], "note": "`current` and `pageSize` are props of the table, and can be bound."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["readme: `ITable` has no pages or loading state of its own"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "pagination", "evidence": ["usage: Pagination: `false` for none; left out, ten a page; an array like Vue"], "note": "The page comes from the address (`?page=N`)."}
+      }
+    },
+    {
+      "concept": "A page, a size or an order was chosen", "kind": "event", "contract": "change",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onChange", "evidence": ["source: onChange?: (pagination: { current: number; pageSize: number; total: number }, filters: Record<string, never>, sorter: ITableSorter) => void"], "note": "Without the fourth argument (`action`, `currentDataSource`)."},
+        "svelte": {"status": "renamed", "kind": "event", "name": "onchange", "evidence": ["source: The page, the page size or the order changed."], "note": "Without the fourth argument (`action`, `currentDataSource`)."},
+        "html": {"status": "different", "kind": "event", "name": "ispa:sort", "evidence": ["readme: `column` and `order`. `preventDefault()` for a page that sorts on the server."], "note": "The order only."},
+        "astro": {"status": "different", "kind": "event", "name": "ispa:sort", "evidence": ["packages/html/README.md: `column` and `order`. `preventDefault()` for a page that sorts on the server."], "note": "The order only."},
+        "blade": {"status": "different", "kind": "prop", "name": ["sortParam", "orderParam"], "evidence": ["usage: Sorting is a link: a sortable header links to this page with `?sort=key&order=ascend|descend`"], "note": "There is no event: the server reads the address."}
+      }
+    },
+    {
+      "concept": "The order of a column", "kind": "prop", "contract": "columns",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "columns", "evidence": ["source: A function sorts the rows here; `true` only reports, for a server that sorts."], "note": "`sorter` of a column."},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "columns", "evidence": ["source: A function sorts the rows here; `true` only reports, for a server that sorts."], "note": "`sorter` of a column."},
+        "html": {"status": "different", "kind": "attribute", "name": "data-sort", "evidence": ["readme: On a header: `data-sort=\"number\"`."]},
+        "astro": {"status": "different", "kind": "prop", "name": "columns", "evidence": ["source: The rows sort by this column. A string is the kind of value, such as `number`."], "note": "`sort` of a column; there is no compare function."},
+        "blade": {"status": "partial", "kind": "prop", "name": "columns", "evidence": ["usage: `sorter` (`true` only)"], "note": "The server sorts."}
+      }
+    },
+    {
+      "concept": "Rows can be chosen", "kind": "prop", "contract": "rowSelection",
+      "adapters": {
+        "react": {"status": "partial", "kind": "prop", "name": "rowSelection", "evidence": ["source: selectedRowKeys?: Array<string | number> onChange?: (keys: Array<string | number>, rows: Row[]) => void"], "note": "Checkboxes only, with these two fields."},
+        "svelte": {"status": "different", "kind": "prop", "name": ["selectable", "selected"], "evidence": ["source: A column of checkboxes.", "source: The keys of the chosen rows."], "note": "`selected` can be bound."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "different", "kind": "prop", "name": "selectable", "evidence": ["source: A column of checkboxes. A box has the key of its row as its value, and `name` when it is given."], "note": "A form sends the keys."},
+        "blade": {"status": "partial", "kind": "prop", "name": "rowSelection", "evidence": ["usage: `row-selection` is `true` or an array (`type` checkbox|radio, `selectedRowKeys`, `hideSelectAll`, `columnWidth`, `fixed`)"], "note": "A form posts the keys under `row-selection-name`."}
+      }
+    },
+    {
+      "concept": "The chosen rows changed", "kind": "behaviour", "contract": null,
+      "adapters": {
+        "vue": {"status": "different", "kind": "prop", "name": "rowSelection", "evidence": ["contract: `onChange(keys, rows)` reports rows from every page seen"], "note": "`rowSelection.onChange`."},
+        "react": {"status": "different", "kind": "prop", "name": "rowSelection", "evidence": ["source: onChange?: (keys: Array<string | number>, rows: Row[]) => void"], "note": "`rowSelection.onChange`."},
+        "svelte": {"status": "different", "kind": "event", "name": "onselect", "evidence": ["source: onselect?: (keys: Key[], rows: any[]) => void"]},
+        "html": {"status": "different", "kind": "event", "name": "ispa:select", "evidence": ["readme: `ispa:select` | `<ispa-table>`; `<ispa-tree>` | The chosen `rows`"]},
+        "astro": {"status": "different", "kind": "event", "name": "ispa:select", "evidence": ["packages/html/README.md: `ispa:select` | `<ispa-table>`; `<ispa-tree>` | The chosen `rows`"]},
+        "blade": {"status": "different", "kind": "prop", "name": "rowSelectionName", "evidence": ["usage: a plain form posts the checked keys"], "note": "There is no event."}
+      }
+    },
+    {
+      "concept": "A cell with markup", "kind": "slot", "contract": "bodyCell",
+      "adapters": {
+        "react": {"status": "different", "kind": "prop", "name": "columns", "evidence": ["source: render?: (value: unknown, record: Row, index: number) => ReactNode"], "note": "`render` of the column."},
+        "svelte": {"status": "different", "kind": "slot", "name": "cell", "evidence": ["source: A cell with markup. It draws every cell, so it writes the plain value of the others."], "note": "In the contract an empty slot leaves the plain value."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "different", "kind": "slot", "name": "default", "evidence": ["source: `(column, row) => markup` for a cell with markup; when it gives nothing, the plain value stands there."], "note": "The slot is a function."},
+        "blade": {"status": "different", "kind": "prop", "name": "cells", "evidence": ["usage: a Blade slot is rendered once, before the component runs, and cannot take arguments, so the Vue `bodyCell`"]}
+      }
+    },
+    {
+      "concept": "A row that opens", "kind": "slot", "contract": "expandedRowRender",
+      "adapters": {
+        "react": {"status": "unsupported", "evidence": ["absent: expandedRowRender"]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: expandedRowRender"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: expandedRowRender"]},
+        "blade": {"status": "different", "kind": "prop", "name": "expandedRowRender", "evidence": ["usage: expandedRowRender, cells, sortParam"], "note": "A prop, not a slot."}
+      }
+    },
+    {
+      "concept": "The empty state", "kind": "slot", "contract": "emptyText",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "slot", "name": "emptyText", "evidence": ["source: emptyText?: ReactNode"], "note": "A prop that takes React content."},
+        "svelte": {"status": "equivalent", "kind": "slot", "name": "emptyText", "evidence": ["source: emptyText?: string | Snippet"], "note": "A prop: a text or a snippet."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "slot", "name": "emptyText", "evidence": ["source: The slot `emptyText` takes markup."]},
+        "blade": {"status": "renamed", "kind": "slot", "name": "empty", "evidence": ["usage: slots empty (replaces the empty state)"]}
+      }
+    },
+    {
+      "concept": "The spinner over the rows", "kind": "prop", "contract": "loading",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "loading", "evidence": ["source: loading?: boolean"]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "loading", "evidence": ["source: loading?: boolean"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["readme: `ITable` has no pages or loading state of its own"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "loading", "evidence": ["usage: rowKey, pagination, loading, size"]}
+      }
+    }
+  ]
+}

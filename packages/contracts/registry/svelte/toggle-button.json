@@ -1,0 +1,92 @@
+{
+ "schema":1,
+ "name":"toggle-button",
+ "adapter":"svelte",
+ "group":"General",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IToggleButton } from '@ispa-tech/element-svelte'",
+ "use":"<IToggleButton>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IToggleButton","file":"packages/svelte/src/components/i-toggle-button.svelte"},
+ "api":{
+  "names_of":"svelte",
+  "available":true,
+  "sources":["packages/svelte/src/components/i-toggle-button.svelte"],
+  "event_model":"callback",
+  "props":["class","count","icon","label","loading","pressed","size"],
+  "events":["onchange"],
+  "slots":[],
+  "inherited":[],
+  "bindable":["pressed"],
+  "missing":{"props":[],"events":["update:pressed"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"Every attribute goes to the button.",
+  "props":{
+   "class":{"type":"ClassValue | undefined | null"},
+   "count":{"type":"number | null","default":"null","doc":"A number shown after the label. The page owns it."},
+   "icon":{"type":"string","default":"'heart'","doc":"`heart`, `bookmark` or `star`."},
+   "label":{"type":"string","default":"''","doc":"The name of the button. It never changes with the state."},
+   "loading":{"type":"boolean","default":"false","doc":"A save is in flight: presses are ignored and the button is busy."},
+   "pressed":{"type":"boolean"},
+   "size":{"type":"string"}
+  },
+  "events":{"onchange":{"type":"(pressed: boolean) => void"}},
+  "models":[{"prop":"pressed","bind":"bind:pressed"}],
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/svelte/toggle-button/basic.svelte"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/toggle-button.md",
+  "published":"components/toggle-button.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A button that stays pressed or not, such as a like or a save, with an icon that fills when pressed, an optional count and a loading state for a save in flight.",
+  "props":{
+   "pressed":{"type":"boolean","default":false},
+   "label":{"type":"string","default":""},
+   "icon":{"type":"string","default":"heart","values":["heart","bookmark","star"]},
+   "count":{"type":"number","default":null},
+   "loading":{"type":"boolean","default":false},
+   "size":{"type":"string","default":"sm","values":["xs","sm","base","md","lg"]}
+  },
+  "events":["update:pressed","change"],
+  "slots":[],
+  "keyboard":[{"keys":["Enter","Space"],"action":"toggle"}],
+  "aria":{"attributes":["aria-pressed","aria-busy","aria-disabled"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"button","source":"packages/contracts/components/toggle-button.md"}]
+}

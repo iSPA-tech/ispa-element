@@ -1,0 +1,87 @@
+{
+ "schema":1,
+ "name":"tooltip",
+ "adapter":"blade",
+ "group":"Data display",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":null,
+ "use":"<x-ispa::tooltip>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"verified","by":"events"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":"x-ispa::tooltip","file":"packages/blade/resources/views/components/tooltip.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/tooltip.blade.php","packages/alpine/src/popover.ts"],
+  "event_model":"dom",
+  "props":["mouseEnterDelay","open","placement","title"],
+  "events":["open-change"],
+  "slots":["default","title"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":["update:open"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: Short hint that appears beside an element on hover and on keyboard focus. How to use it: props title, placement, open, mouseEnterDelay; slots default (the trigger), title (`<x-slot:title>`). Alpine (`ispaPopover`, with the hover and focus triggers) shows it after the delay on hover and at once on focus, hides it on leave, blur and Escape, and keeps it open while the pointer is on it. `open-change` carries the state. How it is linked: the hint is in the markup (`role=\"tooltip\"`, hidden, with a generated id) and Alpine sets `aria-describedby` on the trigger. A disabled control is wrapped in the focusable span `data-part=\"trigger\"`, which then takes the events and the `aria-describedby`. Deviation from the Vue twin: the root is an `inline-flex` element around the trigger (attributes land on it). Footprint: fixed, min-width the text, at most 320px. Vue twin: i-tooltip.",
+  "props":{"mouseEnterDelay":{"default":"0.1"},"open":{"default":"null"},"placement":{"default":"'top'"},"title":{"default":"''"}},
+  "events":{"open-change":{"calls":["new CustomEvent('open-change', { bubbles: true, detail: now })"]}},
+  "slots":{"default":{},"title":{}},
+  "models":[{"bind":"x-model"}],
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/tooltip/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/tooltip.md",
+  "published":"components/tooltip.md",
+  "status":"beta",
+  "sections":["Behavior","Disabled trigger","Accessibility","Expressive"],
+  "summary":"Short hint that appears beside an element on hover and on keyboard focus.",
+  "props":{
+   "title":{"type":"string","default":""},
+   "placement":{
+    "type":"string",
+    "default":"top",
+    "values":["top","topLeft","topRight","bottom","bottomLeft","bottomRight","left","leftTop","leftBottom","right","rightTop","rightBottom"]
+   },
+   "open":{"type":"boolean"},
+   "mouseEnterDelay":{"type":"number","default":0.1}
+  },
+  "events":["update:open","openChange"],
+  "slots":["default","title"],
+  "keyboard":[{"keys":["Tab"],"action":"focus the trigger, which opens the tooltip"},{"keys":["Escape"],"action":"close the tooltip"}],
+  "aria":{"role":"tooltip","attributes":["aria-describedby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

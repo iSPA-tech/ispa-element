@@ -1,0 +1,80 @@
+{
+ "schema":1,
+ "name":"result",
+ "adapter":"blade",
+ "group":"Feedback",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":null,
+ "use":"<x-ispa::result>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":"x-ispa::result","file":"packages/blade/resources/views/components/result.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/result.blade.php"],
+  "event_model":"dom",
+  "props":["status","subTitle","title"],
+  "events":[],
+  "slots":["default","extra","icon","subTitle","title"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: Outcome of an action or a page state, with an icon, a title, a line of explanation and actions. How to use it: props status, title, sub-title; slots default, icon, title, subTitle, extra. Footprint: fluid. Vue twin: i-result.",
+  "props":{"status":{"default":"'info'"},"subTitle":{"default":"''"},"title":{"default":"''"}},
+  "slots":{"default":{},"extra":{},"icon":{},"subTitle":{},"title":{}},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/result/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/result.md",
+  "published":"components/result.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"Outcome of an action or a page state, with an icon, a title, a line of explanation and actions.",
+  "props":{
+   "status":{"type":"string","default":"info","values":["success","error","info","warning","404","403","500"]},
+   "title":{"type":"string","default":""},
+   "subTitle":{"type":"string","default":""}
+  },
+  "events":[],
+  "slots":["default","icon","title","subTitle","extra"],
+  "keyboard":[],
+  "aria":{"attributes":["aria-hidden"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

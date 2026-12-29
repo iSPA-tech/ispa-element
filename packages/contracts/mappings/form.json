@@ -1,0 +1,68 @@
+{
+  "component": "form",
+  "rows": [
+    {
+      "concept": "The rules of the fields", "kind": "prop", "contract": "rules",
+      "adapters": {
+        "svelte": {"status": "different", "kind": "attribute", "name": "required", "evidence": ["readme: `IForm` checks its fields with the rules of the browser and writes the message under the field", "example: name=\"name\" required"], "note": "Attributes of each control, not rules of the form."},
+        "html": {"status": "different", "kind": "attribute", "name": "data-value-missing", "evidence": ["readme: On a control: `data-value-missing=\"Enter your name\"`, a name of `ValidityState`"], "note": "Attributes of each control, not rules of the form."},
+        "astro": {"status": "different", "kind": "attribute", "name": "required", "evidence": ["readme: `IForm` checks its fields with the rules of the browser and writes the message under the field", "example: name=\"name\" required"], "note": "Attributes of each control, not rules of the form."},
+        "blade": {"status": "unsupported", "evidence": ["usage: Not supported: model, rules, validateTrigger, name"], "note": "The server checks the fields; its error bag shows under them."}
+      }
+    },
+    {
+      "concept": "The values of the form", "kind": "prop", "contract": "model",
+      "adapters": {
+        "svelte": {"status": "different", "kind": "attribute", "name": "name", "evidence": ["readme: Every field sends its value by `name`"], "note": "There is no object of the values: the form sends its fields."},
+        "html": {"status": "different", "kind": "attribute", "name": "name", "evidence": ["example: name=\"name\"", "readme: A form sends it, and a page listens"], "note": "There is no object of the values: the form sends its fields."},
+        "astro": {"status": "different", "kind": "attribute", "name": "name", "evidence": ["readme: Read the form with `new FormData(form)`", "example: name=\"name\""], "note": "There is no object of the values: the form sends its fields."},
+        "blade": {"status": "unsupported", "evidence": ["usage: Not supported: model, rules, validateTrigger, name"], "note": "The form posts its fields to the server."}
+      }
+    },
+    {
+      "concept": "The form passed its check", "kind": "event", "contract": "finish",
+      "adapters": {
+        "svelte": {"status": "unknown"},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unknown"},
+        "blade": {"status": "unsupported", "evidence": ["usage: the submit/finish events and the validate methods (they need a client-side validator; the server validates)"]}
+      }
+    },
+    {
+      "concept": "The form failed its check", "kind": "event", "contract": "finishFailed",
+      "adapters": {
+        "svelte": {"status": "unknown"},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unknown"},
+        "blade": {"status": "unsupported", "evidence": ["usage: the submit/finish events and the validate methods (they need a client-side validator; the server validates)"]}
+      }
+    },
+    {
+      "concept": "Labels above or beside the fields", "kind": "prop", "contract": "layout",
+      "adapters": {
+        "svelte": {"status": "unsupported", "evidence": ["absent: layout"], "note": "Each `IFormItem` has its own `layout`."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: layout"], "note": "Each `IFormItem` has its own `layout`."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "layout", "evidence": ["usage: Layouts: horizontal, vertical and inline."]}
+      }
+    },
+    {
+      "concept": "All fields off", "kind": "prop", "contract": "disabled",
+      "adapters": {
+        "svelte": {"status": "unsupported", "evidence": ["absent: disabled"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: disabled"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "disabled", "evidence": ["usage: label-spacing, disabled, error-summary"]}
+      }
+    },
+    {
+      "concept": "A list of the errors at the top", "kind": "prop", "contract": "errorSummary",
+      "adapters": {
+        "svelte": {"status": "unsupported", "evidence": ["absent: errorSummary"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: errorSummary"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "errorSummary", "evidence": ["usage: With `error-summary` a box at the top lists every field of the error bag as a link to its control"]}
+      }
+    }
+  ]
+}

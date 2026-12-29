@@ -1,0 +1,106 @@
+{
+ "schema":1,
+ "name":"color-input",
+ "adapter":"blade",
+ "group":"Data entry",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":"<x-ispa::color-input>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"verified","by":"events"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":"x-ispa::color-input","file":"packages/blade/resources/views/components/color-input.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/color-input.blade.php","packages/alpine/src/color-input.ts"],
+  "event_model":"dom",
+  "props":["contrastWith","disabled","modelValue","name","placeholder","presets","size","status","value"],
+  "events":["change","ispa-color-change"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: A colour field with a native colour swatch, a hex text box, optional preset swatches and an optional contrast check against a background. How to use it: props modelValue (or value), presets, contrastWith, name, disabled, size, placeholder, status; slots none. The page listens for `ispa-color-change` (detail.value) on the root. Without JavaScript the hex box alone posts its value under `name`; Alpine (`ispaColorInput`) wires the swatch, the presets, the live contrast line and the error message. Footprint: fluid, height 28px sm, 32px base, 36px md, plus one row of 32px presets when given, plus one text line for the contrast. Vue twin: i-color-input.",
+  "props":{
+   "contrastWith":{"default":"''"},
+   "disabled":{"default":"false"},
+   "modelValue":{"default":"null"},
+   "name":{"default":"''"},
+   "placeholder":{"default":"'#000000'"},
+   "presets":{"default":"[]"},
+   "size":{"default":"'base'"},
+   "status":{"default":"''"},
+   "value":{"default":"null"}
+  },
+  "events":{
+   "change":{"calls":["new Event('change', { bubbles: true })"]},
+   "ispa-color-change":{"calls":["new CustomEvent('ispa-color-change', { detail: { value }, bubbles: true })"]}
+  },
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/color-input/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/color-input.md",
+  "published":"components/color-input.md",
+  "status":"beta",
+  "sections":["Value","Parts","Without script (Blade)","Expressive"],
+  "summary":"A colour field with a native colour swatch, a hex text box, optional preset swatches and an optional contrast check against a background.",
+  "props":{
+   "modelValue":{"type":"string","default":""},
+   "presets":{"type":"array","default":[]},
+   "contrastWith":{"type":"string","default":""},
+   "name":{"type":"string","default":""},
+   "disabled":{"type":"boolean","default":false},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "placeholder":{"type":"string","default":"#000000"},
+   "status":{"type":"string","default":"","values":["","error"]}
+  },
+  "events":["update:modelValue","change"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Enter"],"action":"in the hex box: take the typed colour when it is valid, otherwise show the error"},
+   {"keys":["Tab"],"action":"move from the swatch to the hex box to the presets (one tab stop for the whole preset group)"},
+   {"keys":["ArrowRight","ArrowDown","ArrowLeft","ArrowUp"],"action":"in the presets: move to the next or previous preset and choose it"},
+   {"keys":["Home","End"],"action":"in the presets: choose the first or the last preset"},
+   {"keys":["Space","Enter"],"action":"on a preset: choose it"}
+  ],
+  "aria":{"role":"radiogroup","attributes":["aria-label","aria-checked","aria-invalid","aria-describedby","aria-live"]},
+  "adapter_notes":[
+   "The hex box alone posts its value. The swatch, the presets, the live contrast line and the error message are wired by Alpine (`ispaColorInput`); the first render already shows the contrast line and the checked preset. The root raises the DOM event `ispa-color-change` with `detail.value`, for each step while the picker is dragged; the hex box gets one native `change` when it closes."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

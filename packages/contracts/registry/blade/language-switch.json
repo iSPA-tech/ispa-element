@@ -1,0 +1,89 @@
+{
+ "schema":1,
+ "name":"language-switch",
+ "adapter":"blade",
+ "group":"Navigation",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":"<x-ispa::language-switch>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":"x-ispa::language-switch","file":"packages/blade/resources/views/components/language-switch.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/language-switch.blade.php","packages/alpine/src/menu.ts"],
+  "event_model":"dom",
+  "props":["items","label","look"],
+  "events":["menu-click","menu-select"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: The languages of a site as links, each in its own name, in a row or behind one button. How to use it: props items, look, label; slots none; events none. The `list` look needs no JavaScript; the `menu` look is a `dropdown` (Alpine `ispaDropdown`) that holds a `menu` (Alpine `ispaMenu`). Footprint: fluid, height one row of 32px; the menu panel floats and adds nothing to the page height. Vue twin: i-language-switch.",
+  "props":{"items":{"default":"[]"},"label":{"default":"''"},"look":{"default":"'list'"}},
+  "events":{
+   "menu-click":{"calls":["this.$dispatch('menu-click', detail)"]},
+   "menu-select":{"calls":["this.$dispatch('menu-select', { ...detail, selectedKeys: [key] })"]}
+  },
+  "uses":{"components":["dropdown"]},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/blade/language-switch/basic.blade.php","apps/docs/src/blade/language-switch/menu.blade.php"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/language-switch.md",
+  "published":"components/language-switch.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"The languages of a site as links, each in its own name, in a row or behind one button.",
+  "props":{"items":{"type":"array","default":[]},"look":{"type":"string","default":"list","values":["list","menu"]},"label":{"type":"string","default":""}},
+  "events":[],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Enter","Space","ArrowDown"],"action":"menu look, on the button: open the panel and move the focus to the first item"},
+   {"keys":["ArrowDown","ArrowUp"],"action":"menu look, in the panel: move to the next or previous item","wraps":true},
+   {"keys":["Home","End"],"action":"menu look, in the panel: move to the first or last item"},
+   {"keys":["Escape"],"action":"menu look: close the panel and return the focus to the button"}
+  ],
+  "aria":{"role":"navigation","attributes":["aria-label","aria-current","aria-haspopup","aria-expanded"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"dropdown","source":"packages/contracts/components/language-switch.md"}]
+}

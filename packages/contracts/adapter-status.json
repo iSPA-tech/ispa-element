@@ -37,20 +37,27 @@
         "release": "beta",
         "differences": [
           "Contract props with no name of their own in this adapter: as, to, nativeType, ariaLabel, ghost, glow, done, doneFor.",
-          "Contract slots with no name of their own in this adapter: left, right."
+          "Contract slots with no name of their own in this adapter: left, right.",
+          "Contract events with no name of their own in this adapter: update:done."
         ],
         "maintainers": []
       },
       "html": {
         "implementation": "implemented",
-        "compatibility": "unverified",
+        "compatibility": "partial",
         "release": "beta",
+        "differences": [
+          "Contract events with no name of their own in this adapter: update:done."
+        ],
         "maintainers": []
       },
       "blade": {
         "implementation": "implemented",
-        "compatibility": "unverified",
+        "compatibility": "partial",
         "release": "beta",
+        "differences": [
+          "Contract events with no name of their own in this adapter: update:done."
+        ],
         "maintainers": []
       }
     },
@@ -82,14 +89,18 @@
         "compatibility": "partial",
         "release": "beta",
         "differences": [
-          "Contract props with no name of their own in this adapter: model, rules, layout, labelCol, wrapperCol, labelAlign, colon, labelSpacing, disabled, validateTrigger, errorSummary."
+          "Contract props with no name of their own in this adapter: model, rules, layout, labelCol, wrapperCol, labelAlign, colon, labelSpacing, disabled, validateTrigger, errorSummary.",
+          "Contract events with no name of their own in this adapter: finish, finishFailed."
         ],
         "maintainers": []
       },
       "html": {
         "implementation": "implemented",
-        "compatibility": "unverified",
+        "compatibility": "partial",
         "release": "beta",
+        "differences": [
+          "Contract events with no name of their own in this adapter: finish, finishFailed."
+        ],
         "maintainers": []
       },
       "blade": {
@@ -97,7 +108,8 @@
         "compatibility": "partial",
         "release": "beta",
         "differences": [
-          "Contract props with no name of their own in this adapter: model, rules, validateTrigger, name."
+          "Contract props with no name of their own in this adapter: model, rules, validateTrigger, name.",
+          "Contract events with no name of their own in this adapter: finish, finishFailed."
         ],
         "maintainers": []
       }
@@ -184,20 +196,27 @@
         "compatibility": "partial",
         "release": "beta",
         "differences": [
-          "Contract props with no name of their own in this adapter: modelValue, defaultValue, suggest, suggestDomains."
+          "Contract props with no name of their own in this adapter: modelValue, defaultValue, suggest, suggestDomains.",
+          "Contract events with no name of their own in this adapter: update:modelValue, pressEnter, search."
         ],
         "maintainers": []
       },
       "html": {
         "implementation": "implemented",
-        "compatibility": "unverified",
+        "compatibility": "partial",
         "release": "beta",
+        "differences": [
+          "Contract events with no name of their own in this adapter: update:modelValue, pressEnter, search."
+        ],
         "maintainers": []
       },
       "blade": {
         "implementation": "implemented",
-        "compatibility": "unverified",
+        "compatibility": "partial",
         "release": "beta",
+        "differences": [
+          "Contract events with no name of their own in this adapter: update:modelValue, pressEnter."
+        ],
         "maintainers": []
       }
     },
@@ -233,14 +252,18 @@
         "compatibility": "partial",
         "release": "beta",
         "differences": [
-          "Contract props with no name of their own in this adapter: modelValue, okType, okButtonProps, confirmLoading, maskClosable, destroyOnClose, keyboard, wrapClassName, bodyStyle."
+          "Contract props with no name of their own in this adapter: modelValue, okType, okButtonProps, confirmLoading, maskClosable, destroyOnClose, keyboard, wrapClassName, bodyStyle.",
+          "Contract events with no name of their own in this adapter: ok, afterClose, update:modelValue."
         ],
         "maintainers": []
       },
       "html": {
         "implementation": "implemented",
-        "compatibility": "unverified",
+        "compatibility": "partial",
         "release": "beta",
+        "differences": [
+          "Contract events with no name of their own in this adapter: ok, afterClose, update:modelValue."
+        ],
         "maintainers": []
       },
       "blade": {
@@ -248,7 +271,8 @@
         "compatibility": "partial",
         "release": "beta",
         "differences": [
-          "Contract props with no name of their own in this adapter: modelValue, destroyOnClose, bodyStyle."
+          "Contract props with no name of their own in this adapter: modelValue, destroyOnClose, bodyStyle.",
+          "Contract events with no name of their own in this adapter: update:modelValue."
         ],
         "maintainers": []
       }
@@ -285,20 +309,27 @@
         "compatibility": "partial",
         "release": "beta",
         "differences": [
-          "Contract props with no name of their own in this adapter: modelValue, showSizeChanger, pageSizeOptions, simple."
+          "Contract props with no name of their own in this adapter: modelValue, showSizeChanger, pageSizeOptions, simple.",
+          "Contract events with no name of their own in this adapter: update:modelValue, update:pageSize, showSizeChange."
         ],
         "maintainers": []
       },
       "html": {
         "implementation": "implemented",
-        "compatibility": "unverified",
+        "compatibility": "partial",
         "release": "beta",
+        "differences": [
+          "Contract events with no name of their own in this adapter: update:modelValue, update:pageSize, showSizeChange."
+        ],
         "maintainers": []
       },
       "blade": {
         "implementation": "implemented",
-        "compatibility": "unverified",
+        "compatibility": "partial",
         "release": "beta",
+        "differences": [
+          "Contract events with no name of their own in this adapter: update:modelValue, update:pageSize, showSizeChange."
+        ],
         "maintainers": []
       }
     },
@@ -337,14 +368,18 @@
         "release": "beta",
         "differences": [
           "Contract props with no name of their own in this adapter: modelValue, fieldNames, mode, filterOption, optionFilterProp, loading, notFoundContent, maxTagCount, labelInValue, tokenSeparators.",
-          "Contract slots with no name of their own in this adapter: option, tagRender, notFoundContent."
+          "Contract slots with no name of their own in this adapter: option, tagRender, notFoundContent.",
+          "Contract events with no name of their own in this adapter: update:modelValue, search, deselect, clear, dropdownVisibleChange."
         ],
         "maintainers": []
       },
       "html": {
         "implementation": "implemented",
-        "compatibility": "unverified",
+        "compatibility": "partial",
         "release": "beta",
+        "differences": [
+          "Contract events with no name of their own in this adapter: update:modelValue, search, deselect, clear, dropdownVisibleChange."
+        ],
         "maintainers": []
       },
       "blade": {
@@ -353,7 +388,8 @@
         "release": "beta",
         "differences": [
           "Contract props with no name of their own in this adapter: fieldNames, filterOption, maxTagCount, labelInValue.",
-          "Contract slots with no name of their own in this adapter: option, tagRender, notFoundContent."
+          "Contract slots with no name of their own in this adapter: option, tagRender, notFoundContent.",
+          "Contract events with no name of their own in this adapter: update:modelValue, deselect, clear, dropdownVisibleChange."
         ],
         "maintainers": []
       }
@@ -393,14 +429,18 @@
         "release": "beta",
         "differences": [
           "Contract props with no name of their own in this adapter: pagination, loading, scroll, rowSelection, rowClassName, customRow, locale, showHeader, expandable, expandedRowKeys, defaultExpandedRowKeys, defaultExpandAllRows, rowExpandable.",
-          "Contract slots with no name of their own in this adapter: bodyCell, headerCell, expandedRowRender."
+          "Contract slots with no name of their own in this adapter: bodyCell, headerCell, expandedRowRender.",
+          "Contract events with no name of their own in this adapter: expand, expandedRowsChange, update:expandedRowKeys."
         ],
         "maintainers": []
       },
       "html": {
         "implementation": "implemented",
-        "compatibility": "unverified",
+        "compatibility": "partial",
         "release": "beta",
+        "differences": [
+          "Contract events with no name of their own in this adapter: expand, expandedRowsChange, update:expandedRowKeys."
+        ],
         "maintainers": []
       },
       "blade": {
@@ -409,7 +449,8 @@
         "release": "beta",
         "differences": [
           "Contract props with no name of their own in this adapter: rowClassName, customRow, locale, expandable, rowExpandable, rowLabel.",
-          "Contract slots with no name of their own in this adapter: bodyCell, headerCell, emptyText, expandedRowRender."
+          "Contract slots with no name of their own in this adapter: bodyCell, headerCell, emptyText, expandedRowRender.",
+          "Contract events with no name of their own in this adapter: expand, expandedRowsChange, update:expandedRowKeys."
         ],
         "maintainers": []
       }
@@ -461,26 +502,41 @@
       },
       "react": {
         "implementation": "implemented",
-        "compatibility": "unverified",
+        "compatibility": "partial",
         "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: okType, okButtonProps.",
+          "Contract events with no name of their own in this adapter: update:open."
+        ],
         "maintainers": []
       },
       "svelte": {
         "implementation": "implemented",
-        "compatibility": "unverified",
+        "compatibility": "partial",
         "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: okType, okButtonProps, open.",
+          "Contract events with no name of their own in this adapter: openChange, update:open."
+        ],
         "maintainers": []
       },
       "astro": {
         "implementation": "implemented",
-        "compatibility": "unverified",
+        "compatibility": "partial",
         "release": "beta",
+        "differences": [
+          "Contract props with no name of their own in this adapter: okType, okButtonProps, open.",
+          "Contract events with no name of their own in this adapter: openChange, update:open."
+        ],
         "maintainers": []
       },
       "html": {
         "implementation": "implemented",
-        "compatibility": "unverified",
+        "compatibility": "partial",
         "release": "beta",
+        "differences": [
+          "Contract events with no name of their own in this adapter: openChange, update:open."
+        ],
         "maintainers": []
       },
       "alpine": {
@@ -491,8 +547,12 @@
       },
       "blade": {
         "implementation": "implemented",
-        "compatibility": "unverified",
+        "compatibility": "partial",
         "release": "beta",
+        "differences": [
+          "Contract slots with no name of their own in this adapter: title, description.",
+          "Contract events with no name of their own in this adapter: update:open."
+        ],
         "maintainers": []
       },
       "flutter": {

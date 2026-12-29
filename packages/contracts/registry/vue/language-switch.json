@@ -1,0 +1,94 @@
+{
+ "schema":1,
+ "name":"language-switch",
+ "adapter":"vue",
+ "group":"Navigation",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","blade"],
+ "import":"import { ILanguageSwitch } from '@ispa-tech/element-vue'",
+ "use":"<ILanguageSwitch>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ILanguageSwitch","file":"packages/vue/src/components/i-language-switch.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-language-switch.vue"],
+  "event_model":"emit",
+  "props":["items","label","look"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "items":{
+    "type":"LanguageItem[]",
+    "default":"[]",
+    "doc":"The languages: the code, the language's own name, the same page in that language, and whether it is the current one."
+   },
+   "label":{"type":"string","default":"''","doc":"The name of the navigation. Falls back to the string `ispa.language-switch.label`."},
+   "look":{"type":"string","default":"'list'","doc":"`list` (a row of links) or `menu` (one button that opens the links)."}
+  },
+  "types":{"LanguageItem":"{ code: string; label: string; href: string; current?: boolean; }"},
+  "uses":{"components":["dropdown"],"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"ILanguageSwitch","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/examples/language-switch/basic.vue","apps/docs/src/examples/language-switch/menu.vue"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/language-switch.md",
+  "published":"components/language-switch.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"The languages of a site as links, each in its own name, in a row or behind one button.",
+  "props":{"items":{"type":"array","default":[]},"look":{"type":"string","default":"list","values":["list","menu"]},"label":{"type":"string","default":""}},
+  "events":[],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Enter","Space","ArrowDown"],"action":"menu look, on the button: open the panel and move the focus to the first item"},
+   {"keys":["ArrowDown","ArrowUp"],"action":"menu look, in the panel: move to the next or previous item","wraps":true},
+   {"keys":["Home","End"],"action":"menu look, in the panel: move to the first or last item"},
+   {"keys":["Escape"],"action":"menu look: close the panel and return the focus to the button"}
+  ],
+  "aria":{"role":"navigation","attributes":["aria-label","aria-current","aria-haspopup","aria-expanded"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"dropdown","source":"packages/contracts/components/language-switch.md"}]
+}

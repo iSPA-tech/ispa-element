@@ -1,0 +1,82 @@
+{
+ "schema":1,
+ "name":"timeline",
+ "adapter":"blade",
+ "group":"Data display",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":null,
+ "use":"<x-ispa::timeline>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":"x-ispa::timeline","file":"packages/blade/resources/views/components/timeline.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/timeline.blade.php","packages/alpine/src/timeline.ts"],
+  "event_model":"dom",
+  "props":["mode","progress"],
+  "events":[],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: Vertical list of events in order, each with a coloured dot on a line. How to use it: props mode, progress; slots default (`<x-ispa::timeline-item>`s). `mode=\"left\"` is the only layout, so the prop is accepted and nothing reads it. With `progress` the line fills and the items light up as the page is read (Alpine `ispaTimeline`, under the expressive motion switch and not under reduced motion). The markup is always lit and full, so without the switch, under reduced motion and without JavaScript nothing is hidden. A timeline without `progress` inside an item of one with it needs `:progress=\"false\"`, because Blade hands the setting down to every item below. Footprint: fluid. Vue twin: i-timeline.",
+  "props":{"mode":{"default":"'left'"},"progress":{"default":"false"}},
+  "slots":{"default":{}},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/blade/timeline/basic.blade.php","apps/docs/src/blade/timeline/progress.blade.php"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/timeline.md",
+  "published":"components/timeline.md",
+  "status":"beta",
+  "sections":["Progress","Expressive"],
+  "summary":"Vertical list of events in order, each with a coloured dot on a line.",
+  "props":{"mode":{"type":"string","default":"left","values":["left"]},"progress":{"type":"boolean","default":false}},
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"role":"list","attributes":[]},
+  "adapter_notes":[
+   "A timeline may sit inside an item of another one; each keeps its own lines, colours and states. In Blade the setting `progress` reaches every item below it, so a plain timeline inside a timeline with `progress` says `:progress=\"false\"`."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"timeline-item","source":"packages/contracts/components/timeline.md"}]
+}

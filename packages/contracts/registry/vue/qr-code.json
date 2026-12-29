@@ -1,0 +1,97 @@
+{
+ "schema":1,
+ "name":"qr-code",
+ "adapter":"vue",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IQrCode } from '@ispa-tech/element-vue'",
+ "use":"<IQrCode>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IQrCode","file":"packages/vue/src/components/i-qr-code.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-qr-code.vue"],
+  "event_model":"emit",
+  "props":["color","download","ecc","icon","label","size","value"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "color":{"type":"string","default":"'ink'","doc":"Colour of the dark squares: `ink` or `primary`."},
+   "download":{"type":"boolean","default":"false","doc":"Show a button that saves the code as `qr-code.svg`."},
+   "ecc":{"type":"string","default":"'M'","doc":"Error correction level: `L`, `M`, `Q` or `H`. Forced to `H` when `icon` is set."},
+   "icon":{"type":"string","default":"''","doc":"An image URL drawn in the centre, at most 20% of the width."},
+   "label":{"type":"string","default":"''","doc":"Accessible name of the image. Falls back to the string `ispa.qr-code.label`."},
+   "size":{"type":"number","default":"160","doc":"Side of the code in pixels."},
+   "value":{"type":"string","required":true,"doc":"The text or link to encode. Required."}
+  },
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IQrCode","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/examples/qr-code/basic.vue","apps/docs/src/examples/qr-code/too-long.vue"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/qr-code.md",
+  "published":"components/qr-code.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"A QR code for a link or a short text, drawn as one SVG path that stays sharp at any size, with an optional centre icon and a download button.",
+  "props":{
+   "value":{"type":"string"},
+   "size":{"type":"number","default":160},
+   "ecc":{"type":"string","default":"M","values":["L","M","Q","H"]},
+   "icon":{"type":"string","default":""},
+   "label":{"type":"string","default":""},
+   "download":{"type":"boolean","default":false},
+   "color":{"type":"string","default":"ink","values":["ink","primary"]}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[{"keys":["Enter","Space"],"action":"press the Download button"}],
+  "aria":{"role":"img","attributes":["aria-label","viewBox"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["app-download"]
+}

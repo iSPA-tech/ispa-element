@@ -1,0 +1,109 @@
+{
+ "schema":1,
+ "name":"add-to-calendar",
+ "adapter":"vue",
+ "group":"General",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","blade"],
+ "import":"import { IAddToCalendar } from '@ispa-tech/element-vue'",
+ "use":"<IAddToCalendar>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IAddToCalendar","file":"packages/vue/src/components/i-add-to-calendar.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-add-to-calendar.vue"],
+  "event_model":"emit",
+  "props":["description","end","filename","label","location","repeat","size","start","title","until","url","variant"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "description":{"type":"string","default":"''"},
+   "end":{"type":"string","default":"''","doc":"Same forms. Default: an hour after the start; for an all-day event the last day."},
+   "filename":{"type":"string","default":"'event.ics'","doc":"The name of the downloaded file."},
+   "label":{"type":"string","default":"''","doc":"The name of the button. Falls back to the string `ispa.add-to-calendar.label`."},
+   "location":{"type":"string","default":"''"},
+   "repeat":{"type":"CalendarRepeat","default":"'none'"},
+   "size":{"type":"string","default":"'md'"},
+   "start":{"type":"string","default":"''","doc":"An ISO string: with an offset or `Z` a fixed moment, with no offset floating local time, a date alone all-day."},
+   "title":{"type":"string","default":"''","doc":"The name of the event. Required: without it nothing is rendered."},
+   "until":{"type":"string","default":"''","doc":"The last day of the repetition, inclusive."},
+   "url":{"type":"string","default":"''","doc":"Added to the end of the description."},
+   "variant":{"type":"string","default":"'default'","doc":"Passed to the button."}
+  },
+  "types":{"CalendarRepeat":"'none' | 'daily' | 'weekly' | 'monthly' | 'yearly'"},
+  "uses":{"components":["button","dropdown"],"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IAddToCalendar","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/add-to-calendar/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/add-to-calendar.md",
+  "published":"components/add-to-calendar.md",
+  "status":"beta",
+  "sections":["The menu","The .ics file","Blade","Expressive"],
+  "summary":"A button that opens a small menu of links to add one event to Google Calendar, Outlook.com or any calendar app through an .ics file, with no request to a third party until the visitor chooses.",
+  "props":{
+   "title":{"type":"string","default":""},
+   "start":{"type":"string","default":""},
+   "end":{"type":"string","default":""},
+   "location":{"type":"string","default":""},
+   "description":{"type":"string","default":""},
+   "url":{"type":"string","default":""},
+   "repeat":{"type":"string","default":"none","values":["none","daily","weekly","monthly","yearly"]},
+   "until":{"type":"string","default":""},
+   "label":{"type":"string","default":""},
+   "filename":{"type":"string","default":"event.ics"},
+   "variant":{"type":"string","default":"default"},
+   "size":{"type":"string","default":"md","values":["xs","sm","base","md","lg"]}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Enter","Space","ArrowDown"],"action":"on the button: open the menu and move the focus to the first link"},
+   {"keys":["ArrowDown","ArrowUp"],"action":"in the menu: move to the next or previous link","wraps":true},
+   {"keys":["Home","End"],"action":"in the menu: move to the first or last link"},
+   {"keys":["Escape"],"action":"close the menu and move the focus back to the button"},
+   {"keys":["Tab"],"action":"close the menu and move on"}
+  ],
+  "aria":{"attributes":["aria-haspopup","aria-expanded","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"button, dropdown","source":"packages/contracts/components/add-to-calendar.md"}]
+}

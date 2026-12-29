@@ -1,189 +1,277 @@
 {
-  "schema": 1,
-  "name": "table",
-  "adapter": "vue",
-  "status": "available",
-  "package": "@ispa-tech/element-vue",
-  "import": "import { ITable } from '@ispa-tech/element-vue'",
-  "use": "<ITable>",
-  "source": {
-    "export": "ITable",
-    "file": "packages/vue/src/components/i-table.vue"
-  },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/vue/src/components/i-table.vue"
-    ],
-    "event_model": "emit",
-    "props": [
-      "columns",
-      "customRow",
-      "dataSource",
-      "defaultExpandAllRows",
-      "defaultExpandedRowKeys",
-      "expandable",
-      "expandedRowKeys",
-      "loading",
-      "locale",
-      "pagination",
-      "rowClassName",
-      "rowExpandable",
-      "rowKey",
-      "rowLabel",
-      "rowSelection",
-      "scroll",
-      "showHeader",
-      "size"
-    ],
-    "events": [
-      "change",
-      "expand",
-      "expandedRowsChange",
-      "update:expandedRowKeys"
-    ],
-    "slots": [
-      "bodyCell",
-      "emptyText",
-      "expandedRowRender",
-      "headerCell"
-    ],
-    "inherited": [],
-    "bindable": [],
-    "missing": {
-      "props": [],
-      "events": [],
-      "slots": []
-    },
-    "unverified": false,
-    "notes": []
-  },
-  "exports": [
-    {
-      "name": "ITable",
-      "kind": "component"
-    }
+ "schema":1,
+ "name":"table",
+ "adapter":"vue",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ITable } from '@ispa-tech/element-vue'",
+ "use":"<ITable>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"export":"ITable","file":"packages/vue/src/components/i-table.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-table.vue"],
+  "event_model":"emit",
+  "props":[
+   "columns",
+   "customRow",
+   "dataSource",
+   "defaultExpandAllRows",
+   "defaultExpandedRowKeys",
+   "expandable",
+   "expandedRowKeys",
+   "loading",
+   "locale",
+   "pagination",
+   "rowClassName",
+   "rowExpandable",
+   "rowKey",
+   "rowLabel",
+   "rowSelection",
+   "scroll",
+   "showHeader",
+   "size"
   ],
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/vue/test/examples/table.vue",
-    "code": "<script setup lang=\"ts\">\nimport { ITable } from '@ispa-tech/element-vue'\nconst columns = [{ key: 'name', title: 'Name', dataIndex: 'name' }]\nconst rows = [{ id: 1, name: 'Ada' }, { id: 2, name: 'Grace' }]\n</script>\n\n<template>\n  <ITable :columns=\"columns\" :data-source=\"rows\" row-key=\"id\" :pagination=\"false\" />\n</template>\n"
+  "events":["change","expand","expandedRowsChange","update:expandedRowKeys"],
+  "slots":["bodyCell","emptyText","expandedRowRender","headerCell"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "columns":{"type":"TableColumn[]","default":"[]"},
+   "customRow":{
+    "type":"(record: Row, index: number) => Record<string, unknown>",
+    "default":"undefined",
+    "doc":"Attributes and listeners of a row: `(record, index) => ({ onClick })`."
+   },
+   "dataSource":{"type":"readonly object[]","default":"[]","doc":"The records. Any object type: a row typed with an `interface` has no index signature and is taken too."},
+   "defaultExpandAllRows":{"type":"boolean","default":"false"},
+   "defaultExpandedRowKeys":{"type":"Key[]","default":"undefined"},
+   "expandable":{"type":"Expandable","default":"undefined"},
+   "expandedRowKeys":{"type":"Key[]","default":"undefined"},
+   "loading":{"type":"boolean | { spinning?: boolean; }","default":"false"},
+   "locale":{"type":"{ emptyText?: string; }","default":"undefined"},
+   "pagination":{"type":"Pagination | false","default":"undefined","doc":"The pagination object, or `false` for none. Left out, ten records a page."},
+   "rowClassName":{"type":"string | ((record: Row, index: number) => string)","default":"undefined"},
+   "rowExpandable":{"type":"(record: Row) => boolean","default":"undefined"},
+   "rowKey":{
+    "type":"string | ((record: Row, index: number) => Key)",
+    "default":"'key'",
+    "doc":"The field that identifies a record, or a function of the record and its index."
+   },
+   "rowLabel":{
+    "type":"string | ((record: Row, index: number) => unknown)",
+    "default":"undefined",
+    "doc":"What names a row to a screen reader, on its checkbox and expander: a field or a function. Left out, the first column's text."
+   },
+   "rowSelection":{"type":"RowSelection","default":"undefined"},
+   "scroll":{
+    "type":"{ x?: number | string | boolean; y?: number | string; }",
+    "default":"undefined",
+    "doc":"`x` scrolls sideways past that width (`'max-content'` fits the content); `y` caps the body height."
+   },
+   "showHeader":{"type":"boolean","default":"true"},
+   "size":{"type":"'large' | 'middle' | 'small'","default":"'large'"}
   },
-  "contract": {
-    "file": "packages/contracts/components/table.md",
-    "summary": "A data table with a column API for sorting, row selection, expandable and tree rows, fixed columns, pagination.",
-    "props": {
-      "columns": {
-        "type": "array",
-        "default": []
-      },
-      "dataSource": {
-        "type": "array",
-        "default": []
-      },
-      "rowKey": {
-        "type": "string | function",
-        "default": "key"
-      },
-      "pagination": {
-        "type": "object | boolean"
-      },
-      "loading": {
-        "type": "boolean | object",
-        "default": false
-      },
-      "size": {
-        "type": "string",
-        "default": "large",
-        "values": [
-          "large",
-          "middle",
-          "small"
-        ]
-      },
-      "scroll": {
-        "type": "object"
-      },
-      "rowSelection": {
-        "type": "object"
-      },
-      "rowClassName": {
-        "type": "string | function"
-      },
-      "customRow": {
-        "type": "function"
-      },
-      "locale": {
-        "type": "object"
-      },
-      "showHeader": {
-        "type": "boolean",
-        "default": true
-      },
-      "expandable": {
-        "type": "object"
-      },
-      "expandedRowKeys": {
-        "type": "array"
-      },
-      "defaultExpandedRowKeys": {
-        "type": "array"
-      },
-      "defaultExpandAllRows": {
-        "type": "boolean",
-        "default": false
-      },
-      "rowExpandable": {
-        "type": "function"
-      },
-      "rowLabel": {
-        "type": "string | function"
-      }
-    },
-    "events": [
-      "change",
-      "expand",
-      "expandedRowsChange",
-      "update:expandedRowKeys"
-    ],
-    "slots": [
-      "bodyCell",
-      "headerCell",
-      "emptyText",
-      "expandedRowRender"
-    ],
-    "keyboard": [
-      {
-        "keys": [
-          "Tab"
-        ],
-        "action": "reaches the sort button of each sortable header, then the checkboxes and buttons of the rows"
-      },
-      {
-        "keys": [
-          "Enter",
-          "Space"
-        ],
-        "action": "on a sort button, sorts ascending, then descending, then not at all"
-      },
-      {
-        "keys": [
-          "Space"
-        ],
-        "action": "on a row checkbox, selects the row"
-      }
-    ],
-    "adapter_notes": [
-      "**Row key.** `rowKey` names the field (or, in Vue, is a function) that identifies a record. Set it whenever rows can be selected, expanded, sorted or paged: without it the position over all pages is the key (`0-1` for a child in a tree), and a position belongs to another record after a sort or a reload."
+  "events":{
+   "change":{
+    "calls":[
+     "({ current: number; pageSize: number; total: number; defaultCurrent?: number | undefined; defaultPageSize?: number | undefined; showSizeChanger?: boolean | undefined; pageSizeOptions?: (number | string)[] | undefined; showTotal?: ((total: number, range: [number, number]) => string) | undefined; showLessItems?: boolean | undefined; hideOnSinglePage?: boolean | undefined; simple?: boolean | undefined; disabled?: boolean | undefined; size?: string | undefined; position?: string[] | undefined; onChange?: ((page: number, pageSize: number) => void) | undefined; onShowSizeChange?: ((current: number, size: number) => void) | undefined; } | {}, {}, { column: TableColumn | undefined; columnKey: Key | undefined; field: (number | string)[] | number | string | undefined; order: \"ascend\" | \"descend\" | undefined; }, { action: \"paginate\" | \"sort\"; currentDataSource: Row[]; })"
     ]
+   },
+   "expand":{"calls":["(open: boolean, record: Row)"]},
+   "expandedRowsChange":{"calls":["(next: Key[])"]},
+   "update:expandedRowKeys":{"calls":["(next: Key[])"]}
   },
-  "deprecated": [],
-  "dependencies": [
-    {
-      "adapter": null,
-      "needs": "checkbox, radio, empty, pagination, spin",
-      "source": "packages/contracts/components/table.md"
-    }
+  "slots":{
+   "bodyCell":{"props":["column","record","index","text","value"]},
+   "emptyText":{},
+   "expandedRowRender":{"props":["record","index","indent","expanded"]},
+   "headerCell":{"props":["column","title","index"]}
+  },
+  "exposed":{"selectedRowKeys":"Key[]"},
+  "models":[{"prop":"expandedRowKeys","bind":"v-model:expandedRowKeys","event":"update:expandedRowKeys"}],
+  "types":{
+   "Expandable":"{ expandedRowKeys?: Key[]; defaultExpandedRowKeys?: Key[]; defaultExpandAllRows?: boolean; rowExpandable?: (record: Row) => boolean; expandedRowRender?: (info: { record: Row; index: number; indent: number; expanded: boolean; }) => VNodeChild; childrenColumnName?: string; }",
+   "Key":"string | number",
+   "Pagination":"{ current?: number; pageSize?: number; total?: number; defaultCurrent?: number; defaultPageSize?: number; showSizeChanger?: boolean; pageSizeOptions?: Array<string | number>; showTotal?: (total: number, range: [ number, number ]) => string; showLessItems?: boolean; hideOnSinglePage?: boolean; simple?: boolean; disabled?: boolean; size?: string; position?: string[]; onChange?: (page: number, pageSize: number) => void; onShowSizeChange?: (current: number, size: number) => void; [extra: string]: unknown; }",
+   "Row":"Record<string, unknown>",
+   "RowSelection":"{ type?: 'checkbox' | 'radio'; selectedRowKeys?: Key[]; onChange?: (keys: Key[], rows: Row[]) => void; onSelect?: (record: Row, selected: boolean, rows: Row[], event: Event) => void; onSelectAll?: (selected: boolean, rows: Row[], changeRows: Row[]) => void; getCheckboxProps?: (record: Row) => { disabled?: boolean; [extra: string]: unknown; }; hideSelectAll?: boolean; columnWidth?: number | string; fixed?: boolean; }",
+   "Screen":"\"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\" | \"xxl\"",
+   "SortOrder":"'ascend' | 'descend' | null",
+   "TableColumn":"{ title?: unknown; dataIndex?: string | number | Array<string | number>; key?: Key; width?: number | string; fixed?: boolean | 'left' | 'right'; align?: 'left' | 'center' | 'right'; /** A column of numbers: right aligned (an `align` wins) with digits of one width. */ numeric?: boolean; ellipsis?: boolean; sorter?: boolean | ((a: Row, b: Row) => number); sortOrder?: SortOrder; defaultSortOrder?: SortOrder; sortDirections?: SortOrder[]; customRender?: (info: { text: unknown; value: unknown; record: Row; index: number; column: TableColumn; }) => VNodeChild; responsive?: Screen[]; className?: string; class?: string; /** Columns under this one: it becomes a header group. */ children?: TableColumn[]; [extra: string]: unknown; }"
+  },
+  "uses":{"components":["checkbox","empty","pagination","radio","skeleton","spin"],"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "mapping":[
+  {
+   "concept":"The page and its size",
+   "contract":"pagination",
+   "status":"equivalent",
+   "name":"pagination",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/table.md","text":"pagination"}]
+  },
+  {
+   "concept":"A page, a size or an order was chosen",
+   "contract":"change",
+   "status":"equivalent",
+   "name":"change",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/table.md","text":"change"}]
+  },
+  {
+   "concept":"The order of a column",
+   "contract":"columns",
+   "status":"equivalent",
+   "name":"columns",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/table.md","text":"columns"}]
+  },
+  {
+   "concept":"Rows can be chosen",
+   "contract":"rowSelection",
+   "status":"equivalent",
+   "name":"rowSelection",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/table.md","text":"rowSelection"}]
+  },
+  {
+   "concept":"The chosen rows changed",
+   "contract":null,
+   "status":"different",
+   "name":"rowSelection",
+   "note":"`rowSelection.onChange`.",
+   "kind":"behaviour",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/table.md","text":"`onChange(keys, rows)` reports rows from every page seen"}]
+  },
+  {
+   "concept":"A cell with markup",
+   "contract":"bodyCell",
+   "status":"equivalent",
+   "name":"bodyCell",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/contracts/components/table.md","text":"bodyCell"}]
+  },
+  {
+   "concept":"A row that opens",
+   "contract":"expandedRowRender",
+   "status":"equivalent",
+   "name":"expandedRowRender",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/contracts/components/table.md","text":"expandedRowRender"}]
+  },
+  {
+   "concept":"The empty state",
+   "contract":"emptyText",
+   "status":"equivalent",
+   "name":"emptyText",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/contracts/components/table.md","text":"emptyText"}]
+  },
+  {
+   "concept":"The spinner over the rows",
+   "contract":"loading",
+   "status":"equivalent",
+   "name":"loading",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/table.md","text":"loading"}]
+  }
+ ],
+ "exports":[{"name":"ITable","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
+ "example":{
+  "file":"packages/vue/test/examples/table.vue",
+  "code":"<script setup lang=\"ts\">\nimport { ITable } from '@ispa-tech/element-vue'\nconst columns = [{ key: 'name', title: 'Name', dataIndex: 'name' }]\nconst rows = [{ id: 1, name: 'Ada' }, { id: 2, name: 'Grace' }]\n</script>\n\n<template>\n  <ITable :columns=\"columns\" :data-source=\"rows\" row-key=\"id\" :pagination=\"false\" />\n</template>\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/vue/test/examples/table.vue"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/table/basic.vue"]},
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-contracts",
+    "path":"components/table.md",
+    "language":"vue",
+    "code":"<i-table\n  :columns=\"columns\"\n  :data-source=\"rows\"\n  row-key=\"uuid\"\n  size=\"small\"\n  :pagination=\"{ current: page, pageSize: 20, total, showSizeChanger: true }\"\n  :row-selection=\"{ selectedRowKeys: chosen, onChange: (keys) => (chosen = keys) }\"\n  :scroll=\"{ x: 960 }\"\n  :loading=\"loading\"\n  @change=\"(pagination, filters, sorter) => load(pagination.current, sorter)\"\n>\n  <template #bodyCell=\"{ column, record }\">\n    <template v-if=\"column.key === 'name'\"><a :href=\"record.url\">{{ record.name }}</a></template>\n  </template>\n</i-table>"
+   }
+  ],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/table.md",
+  "published":"components/table.md",
+  "status":"beta",
+  "sections":["Columns","Behaviour","Expressive"],
+  "summary":"A data table with a column API for sorting, row selection, expandable and tree rows, fixed columns, pagination.",
+  "props":{
+   "columns":{"type":"array","default":[]},
+   "dataSource":{"type":"array","default":[]},
+   "rowKey":{"type":"string | function","default":"key"},
+   "pagination":{"type":"object | boolean"},
+   "loading":{"type":"boolean | object","default":false},
+   "size":{"type":"string","default":"large","values":["large","middle","small"]},
+   "scroll":{"type":"object"},
+   "rowSelection":{"type":"object"},
+   "rowClassName":{"type":"string | function"},
+   "customRow":{"type":"function"},
+   "locale":{"type":"object"},
+   "showHeader":{"type":"boolean","default":true},
+   "expandable":{"type":"object"},
+   "expandedRowKeys":{"type":"array"},
+   "defaultExpandedRowKeys":{"type":"array"},
+   "defaultExpandAllRows":{"type":"boolean","default":false},
+   "rowExpandable":{"type":"function"},
+   "rowLabel":{"type":"string | function"}
+  },
+  "events":["change","expand","expandedRowsChange","update:expandedRowKeys"],
+  "slots":["bodyCell","headerCell","emptyText","expandedRowRender"],
+  "keyboard":[
+   {"keys":["Tab"],"action":"reaches the sort button of each sortable header, then the checkboxes and buttons of the rows"},
+   {"keys":["Enter","Space"],"action":"on a sort button, sorts ascending, then descending, then not at all"},
+   {"keys":["Space"],"action":"on a row checkbox, selects the row"}
+  ],
+  "aria":{"role":"table","attributes":["aria-sort","aria-selected","aria-expanded","aria-label"]},
+  "adapter_notes":[
+   "**Row key.** `rowKey` names the field (or, in Vue, is a function) that identifies a record. Set it whenever rows can be selected, expanded, sorted or paged: without it the position over all pages is the key (`0-1` for a child in a tree), and a position belongs to another record after a sort or a reload."
   ]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"checkbox, radio, empty, pagination, spin","source":"packages/contracts/components/table.md"}]
 }

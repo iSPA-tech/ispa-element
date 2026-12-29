@@ -1,0 +1,92 @@
+{
+ "schema":1,
+ "name":"badge",
+ "adapter":"vue",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IBadge } from '@ispa-tech/element-vue'",
+ "use":"<IBadge>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IBadge","file":"packages/vue/src/components/i-badge.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-badge.vue"],
+  "event_model":"emit",
+  "props":["dismiss","dismissible","dot","size","type","variant"],
+  "events":["click","dismiss"],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "dismiss":{"type":"boolean","default":"false","deprecated":"0.x name of `dismissible`."},
+   "dismissible":{"type":"boolean","default":"false","doc":"End with a remove button."},
+   "dot":{"type":"boolean","default":"false","doc":"Leading dot in the text colour."},
+   "size":{"type":"string","default":"'md'"},
+   "type":{"type":"string","default":"undefined","deprecated":"0.x name of `variant`."},
+   "variant":{"type":"string","default":"null","doc":"Null: the 0.x `type` when it is given, else `default`."}
+  },
+  "events":{"click":{"calls":["(event: MouseEvent)"]},"dismiss":{"calls":["(event: MouseEvent)"]}},
+  "slots":{"default":{}},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IBadge","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/badge/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/badge.md",
+  "published":"components/badge.md",
+  "status":"beta",
+  "sections":["Variants","Remove button","Sizes","Replacing 0.x"],
+  "summary":"Small pill label in a status colour, with an optional leading dot and an optional remove button.",
+  "props":{
+   "variant":{"type":"string","default":null,"values":["default","primary","secondary","success","warning","danger","info","none"],"deprecated_alias":"type"},
+   "size":{"type":"string","default":"md","values":["sm","md","lg"]},
+   "dot":{"type":"boolean","default":false},
+   "dismissible":{"type":"boolean","default":false,"deprecated_alias":"dismiss"}
+  },
+  "events":["click","dismiss"],
+  "slots":["default"],
+  "keyboard":[{"keys":["Tab"],"action":"move to the remove button"},{"keys":["Enter","Space"],"action":"remove"}],
+  "aria":{"attributes":["aria-label"]},
+  "adapter_notes":[
+   "In the component adapters (Vue, React) `click` is an event of the remove button only: a click on the label does not emit it, and a `click` listener on a badge without `dismissible` never fires, as in 0.x. A badge is a label, not a button. In Blade there are no component events: the button dispatches a bubbling `dismiss`, and a `click` listener on the tag is the browser's own, so it hears a click anywhere on the badge. Use `dismiss` for the button in every adapter."
+  ]
+ },
+ "deprecated":[{"prop":"type","replacement":"variant"},{"prop":"dismiss","replacement":"dismissible"}],
+ "dependencies":[]
+}

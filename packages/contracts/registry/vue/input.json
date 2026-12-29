@@ -1,210 +1,236 @@
 {
-  "schema": 1,
-  "name": "input",
-  "adapter": "vue",
-  "status": "available",
-  "package": "@ispa-tech/element-vue",
-  "import": "import { IInput } from '@ispa-tech/element-vue'",
-  "use": "<IInput>",
-  "source": {
-    "export": "IInput",
-    "file": "packages/vue/src/components/i-input.vue"
-  },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/vue/src/components/i-input.vue"
-    ],
-    "event_model": "emit",
-    "props": [
-      "addonAfter",
-      "addonBefore",
-      "allowClear",
-      "defaultValue",
-      "disabled",
-      "maxlength",
-      "modelValue",
-      "placeholder",
-      "readonly",
-      "showCount",
-      "size",
-      "status",
-      "suggest",
-      "suggestDomains",
-      "type",
-      "visibilityToggle"
-    ],
-    "events": [
-      "blur",
-      "change",
-      "focus",
-      "input",
-      "pressEnter",
-      "search",
-      "update:modelValue"
-    ],
-    "slots": [
-      "addonAfter",
-      "addonBefore",
-      "prefix",
-      "suffix"
-    ],
-    "inherited": [],
-    "bindable": [],
-    "missing": {
-      "props": [],
-      "events": [],
-      "slots": []
-    },
-    "unverified": false,
-    "notes": []
-  },
-  "exports": [
-    {
-      "name": "IInput",
-      "kind": "component"
-    }
+ "schema":1,
+ "name":"input",
+ "adapter":"vue",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IInput } from '@ispa-tech/element-vue'",
+ "use":"<IInput>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"export":"IInput","file":"packages/vue/src/components/i-input.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-input.vue"],
+  "event_model":"emit",
+  "props":[
+   "addonAfter",
+   "addonBefore",
+   "allowClear",
+   "defaultValue",
+   "disabled",
+   "maxlength",
+   "modelValue",
+   "placeholder",
+   "readonly",
+   "showCount",
+   "size",
+   "status",
+   "suggest",
+   "suggestDomains",
+   "type",
+   "visibilityToggle"
   ],
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/vue/test/examples/input.vue",
-    "code": "<script setup lang=\"ts\">\nimport { IInput } from '@ispa-tech/element-vue'\nimport { ref } from 'vue'\n\nconst name = ref('Ada')\n</script>\n\n<template>\n  <label for=\"name\">Name</label>\n  <IInput id=\"name\" v-model=\"name\" />\n</template>\n"
+  "events":["blur","change","focus","input","pressEnter","search","update:modelValue"],
+  "slots":["addonAfter","addonBefore","prefix","suffix"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "addonAfter":{"type":"string","default":"''","doc":"Text attached after the field. The `addonAfter` slot overrides it."},
+   "addonBefore":{"type":"string","default":"''","doc":"Text attached before the field. The `addonBefore` slot overrides it."},
+   "allowClear":{"type":"boolean","default":"false","doc":"A button that empties the field, shown while it has a value."},
+   "defaultValue":{"type":"string | number | null","default":"null","doc":"The value to start from when `modelValue` is not bound."},
+   "disabled":{"type":"boolean","default":"false"},
+   "maxlength":{"type":"number | string | null","default":"null"},
+   "modelValue":{"type":"string | number | null","default":"null"},
+   "placeholder":{"type":"string","default":"''"},
+   "readonly":{"type":"boolean","default":"false"},
+   "showCount":{"type":"boolean","default":"false","doc":"The number of characters, and the limit when `maxlength` is set."},
+   "size":{"type":"string","default":"'base'"},
+   "status":{"type":"string","default":"''","doc":"`error` or `warning`. Inside a form item, the item's state applies when this is empty."},
+   "suggest":{
+    "type":"boolean",
+    "default":"false",
+    "doc":"With `type=\"email\"`: on blur, offer the nearest known mail domain when the typed one looks like a typo. Never an error, never blocks."
+   },
+   "suggestDomains":{"type":"string[]","default":"undefined","doc":"The domains `suggest` compares with, instead of the built-in list."},
+   "type":{"type":"string","default":"'text'","doc":"`text`, `password` (with a show and hide button), `search` (with a search button) or another input type."},
+   "visibilityToggle":{"type":"boolean","default":"true","doc":"With `type=\"password\"`: false leaves the show and hide button out."}
   },
-  "contract": {
-    "file": "packages/contracts/components/input.md",
-    "summary": "Single-line text field with an optional clear button, character count, password toggle, search button, and text attached before or after it.",
-    "props": {
-      "modelValue": {
-        "type": "string | number",
-        "default": null
-      },
-      "defaultValue": {
-        "type": "string | number",
-        "default": null
-      },
-      "type": {
-        "type": "string",
-        "default": "text",
-        "values": [
-          "text",
-          "password",
-          "search",
-          "email",
-          "url",
-          "tel",
-          "number"
-        ]
-      },
-      "size": {
-        "type": "string",
-        "default": "base",
-        "values": [
-          "xs",
-          "sm",
-          "base",
-          "md",
-          "lg"
-        ]
-      },
-      "placeholder": {
-        "type": "string",
-        "default": ""
-      },
-      "disabled": {
-        "type": "boolean",
-        "default": false
-      },
-      "readonly": {
-        "type": "boolean",
-        "default": false
-      },
-      "maxlength": {
-        "type": "number | string",
-        "default": null
-      },
-      "allowClear": {
-        "type": "boolean",
-        "default": false
-      },
-      "showCount": {
-        "type": "boolean",
-        "default": false
-      },
-      "visibilityToggle": {
-        "type": "boolean",
-        "default": true
-      },
-      "addonBefore": {
-        "type": "string",
-        "default": ""
-      },
-      "addonAfter": {
-        "type": "string",
-        "default": ""
-      },
-      "status": {
-        "type": "string",
-        "default": "",
-        "values": [
-          "",
-          "error",
-          "warning"
-        ]
-      },
-      "suggest": {
-        "type": "boolean",
-        "default": false
-      },
-      "suggestDomains": {
-        "type": "array"
-      }
-    },
-    "events": [
-      "update:modelValue",
-      "change",
-      "input",
-      "pressEnter",
-      "search",
-      "focus",
-      "blur"
-    ],
-    "slots": [
-      "prefix",
-      "suffix",
-      "addonBefore",
-      "addonAfter"
-    ],
-    "keyboard": [
-      {
-        "keys": [
-          "Enter"
-        ],
-        "action": "emit pressEnter; a search field also emits search with its text"
-      },
-      {
-        "keys": [
-          "Tab"
-        ],
-        "action": "move to the next field: the clear and search buttons are not tab stops"
-      },
-      {
-        "keys": [
-          "Enter",
-          "Space"
-        ],
-        "action": "on the show-password button: show or hide the password; the focus stays on the button"
-      },
-      {
-        "keys": [
-          "Enter",
-          "Space"
-        ],
-        "action": "with a suggestion shown, the focused address button puts it in the field"
-      }
-    ],
-    "adapter_notes": []
+  "events":{
+   "blur":{"calls":["(event: FocusEvent)"]},
+   "change":{"calls":["(event: Event)"]},
+   "focus":{"calls":["($event)"]},
+   "input":{"calls":["(event: Event)"]},
+   "pressEnter":{"calls":["(event: KeyboardEvent)"]},
+   "search":{"calls":["('', event: MouseEvent)","(text, $event)","(value: string, event: KeyboardEvent)"]},
+   "update:modelValue":{"calls":["(value: string)"]}
   },
-  "deprecated": [],
-  "dependencies": []
+  "slots":{"addonAfter":{},"addonBefore":{},"prefix":{},"suffix":{}},
+  "exposed":{"blur":"() => void | undefined","focus":"() => void | undefined","input":"HTMLInputElement | null","select":"() => void | undefined"},
+  "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "mapping":[
+  {
+   "concept":"The value of the field",
+   "contract":"modelValue",
+   "status":"equivalent",
+   "name":"modelValue",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/input.md","text":"modelValue"}]
+  },
+  {
+   "concept":"Each keystroke, with the native event",
+   "contract":"change",
+   "status":"equivalent",
+   "name":"change",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/input.md","text":"change"}]
+  },
+  {
+   "concept":"Enter was pressed",
+   "contract":"pressEnter",
+   "status":"equivalent",
+   "name":"pressEnter",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/input.md","text":"pressEnter"}]
+  },
+  {
+   "concept":"A search was asked for",
+   "contract":"search",
+   "status":"equivalent",
+   "name":"search",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/input.md","text":"search"}]
+  },
+  {
+   "concept":"A button that empties the field",
+   "contract":"allowClear",
+   "status":"equivalent",
+   "name":"allowClear",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/input.md","text":"allowClear"}]
+  },
+  {
+   "concept":"Error or warning",
+   "contract":"status",
+   "status":"equivalent",
+   "name":"status",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/input.md","text":"status"}]
+  },
+  {
+   "concept":"Content inside the field, before the text",
+   "contract":"prefix",
+   "status":"equivalent",
+   "name":"prefix",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/contracts/components/input.md","text":"prefix"}]
+  },
+  {
+   "concept":"The nearest known mail domain",
+   "contract":"suggest",
+   "status":"equivalent",
+   "name":"suggest",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/input.md","text":"suggest"}]
+  }
+ ],
+ "exports":[{"name":"IInput","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
+ "example":{
+  "file":"packages/vue/test/examples/input.vue",
+  "code":"<script setup lang=\"ts\">\nimport { IInput } from '@ispa-tech/element-vue'\nimport { ref } from 'vue'\n\nconst name = ref('Ada')\n</script>\n\n<template>\n  <label for=\"name\">Name</label>\n  <IInput id=\"name\" v-model=\"name\" />\n</template>\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/vue/test/examples/input.vue"},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/examples/input/basic.vue","apps/docs/src/examples/input/suggest.vue"]
+  },
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-vue",
+    "path":"README.md",
+    "language":"vue",
+    "code":"<script setup lang=\"ts\">\nimport { IButton, IInput } from '@ispa-tech/element-vue'\nimport { ref } from 'vue'\n\nconst name = ref('')\n</script>\n\n<template>\n  <IInput v-model=\"name\" placeholder=\"Type a name\" />\n  <IButton variant=\"primary\">Save</IButton>\n</template>"
+   }
+  ],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/input.md",
+  "published":"components/input.md",
+  "status":"beta",
+  "sections":["Value and events","Parts","Email suggestion","In a form","Attributes","Sizes","Expressive"],
+  "summary":"Single-line text field with an optional clear button, character count, password toggle, search button, and text attached before or after it.",
+  "props":{
+   "modelValue":{"type":"string | number","default":null},
+   "defaultValue":{"type":"string | number","default":null},
+   "type":{"type":"string","default":"text","values":["text","password","search","email","url","tel","number"]},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "placeholder":{"type":"string","default":""},
+   "disabled":{"type":"boolean","default":false},
+   "readonly":{"type":"boolean","default":false},
+   "maxlength":{"type":"number | string","default":null},
+   "allowClear":{"type":"boolean","default":false},
+   "showCount":{"type":"boolean","default":false},
+   "visibilityToggle":{"type":"boolean","default":true},
+   "addonBefore":{"type":"string","default":""},
+   "addonAfter":{"type":"string","default":""},
+   "status":{"type":"string","default":"","values":["","error","warning"]},
+   "suggest":{"type":"boolean","default":false},
+   "suggestDomains":{"type":"array"}
+  },
+  "events":["update:modelValue","change","input","pressEnter","search","focus","blur"],
+  "slots":["prefix","suffix","addonBefore","addonAfter"],
+  "keyboard":[
+   {"keys":["Enter"],"action":"emit pressEnter; a search field also emits search with its text"},
+   {"keys":["Tab"],"action":"move to the next field: the clear and search buttons are not tab stops"},
+   {"keys":["Enter","Space"],"action":"on the show-password button: show or hide the password; the focus stays on the button"},
+   {"keys":["Enter","Space"],"action":"with a suggestion shown, the focused address button puts it in the field"}
+  ],
+  "aria":{"attributes":["aria-invalid","aria-describedby","aria-label","aria-pressed","aria-live","aria-atomic"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
 }

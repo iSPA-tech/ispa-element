@@ -1,0 +1,94 @@
+{
+ "schema":1,
+ "name":"avatar-group",
+ "adapter":"react",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IAvatarGroup } from '@ispa-tech/element-react'",
+ "use":"<IAvatarGroup>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IAvatarGroup","file":"packages/react/src/components/i-avatar-group.tsx"},
+ "api":{
+  "names_of":"react",
+  "available":true,
+  "sources":["packages/react/src/components/i-avatar-group.tsx"],
+  "event_model":"callback",
+  "props":["className","items","label","max","size"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "className":{"type":"string"},
+   "items":{"type":"IAvatarGroupItem[]","default":"[]","doc":"The people. Without a `src` the initials of the name are drawn."},
+   "label":{"type":"string","doc":"Names the group."},
+   "max":{"type":"number","default":"4","doc":"How many avatars are shown; the rest are counted in one \"+N\" chip."},
+   "size":{"type":"string | number","default":"'default'","doc":"An avatar size: `small`, `default`, `large` or a number of pixels."}
+  },
+  "types":{"IAvatarGroupItem":"{ name: string; src?: string; }"},
+  "uses":{"components":["avatar"],"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/react/avatar-group/basic.tsx"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/avatar-group.md",
+  "published":"components/avatar-group.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A row of overlapping avatars for the people on a task, a team or a thread, with one \"+N\" chip for the rest.",
+  "props":{
+   "items":{"type":"array","default":[]},
+   "max":{"type":"number","default":4},
+   "size":{"type":"string | number","default":"default","values":["small","default","large"]},
+   "label":{"type":"string","default":""}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[{"keys":["Enter","Space"],"action":"on the \"+N\" button: open or close the list of the other names"}],
+  "aria":{"role":"group","attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {"adapter":null,"needs":"avatar, popover","source":"packages/contracts/components/avatar-group.md"},
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/avatar-group.css and avatar.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-avatar-group.tsx"
+  }
+ ]
+}

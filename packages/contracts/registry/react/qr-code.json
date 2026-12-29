@@ -1,0 +1,103 @@
+{
+ "schema":1,
+ "name":"qr-code",
+ "adapter":"react",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IQrCode } from '@ispa-tech/element-react'",
+ "use":"<IQrCode>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IQrCode","file":"packages/react/src/components/i-qr-code.tsx"},
+ "api":{
+  "names_of":"react",
+  "available":true,
+  "sources":["packages/react/src/components/i-qr-code.tsx"],
+  "event_model":"callback",
+  "props":["className","color","download","ecc","icon","label","size","value"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "className":{"type":"string"},
+   "color":{"type":"string","doc":"Colour of the dark squares: `ink` or `primary`."},
+   "download":{"type":"boolean","doc":"Show a button that saves the code as `qr-code.svg`."},
+   "ecc":{"type":"string","default":"'M'","doc":"Error correction level: `L`, `M`, `Q` or `H`. Forced to `H` when `icon` is set."},
+   "icon":{"type":"string","doc":"An image URL drawn in the centre."},
+   "label":{"type":"string","doc":"Accessible name of the image."},
+   "size":{"type":"number","default":"160","doc":"Side of the code in pixels."},
+   "value":{"type":"string","required":true,"doc":"The text or link to encode."}
+  },
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/react/qr-code/basic.tsx","apps/docs/src/react/qr-code/too-long.tsx"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/qr-code.md",
+  "published":"components/qr-code.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"A QR code for a link or a short text, drawn as one SVG path that stays sharp at any size, with an optional centre icon and a download button.",
+  "props":{
+   "value":{"type":"string"},
+   "size":{"type":"number","default":160},
+   "ecc":{"type":"string","default":"M","values":["L","M","Q","H"]},
+   "icon":{"type":"string","default":""},
+   "label":{"type":"string","default":""},
+   "download":{"type":"boolean","default":false},
+   "color":{"type":"string","default":"ink","values":["ink","primary"]}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[{"keys":["Enter","Space"],"action":"press the Download button"}],
+  "aria":{"role":"img","attributes":["aria-label","viewBox"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/qr-code.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-qr-code.tsx"
+  }
+ ],
+ "used_by":["app-download"]
+}

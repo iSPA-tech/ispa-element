@@ -1,0 +1,90 @@
+{
+ "schema":1,
+ "name":"rate",
+ "adapter":"astro",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IRate } from '@ispa-tech/element-astro'",
+ "use":"<IRate>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IRate","file":"packages/astro/src/components/i-rate.astro"},
+ "api":{
+  "names_of":"astro",
+  "available":true,
+  "sources":["packages/astro/src/components/i-rate.astro"],
+  "event_model":"dom",
+  "props":["allowHalf","class","count","disabled","name","required","value"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue","allowClear"],"events":["update:modelValue","hoverChange"],"slots":[]},
+  "unknown":{"events":["change"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"Every other attribute goes to the row of stars.",
+  "props":{
+   "allowHalf":{"type":"boolean","default":"false"},
+   "class":{"type":"string | undefined | null"},
+   "count":{"type":"number","default":"5"},
+   "disabled":{"type":"boolean","default":"false","doc":"Shows the score as an image with a name."},
+   "name":{"type":"string","default":"`ispa-rate-${newId(Astro)}`","doc":"A form sends the score under this name. One is made up when the page gives none."},
+   "required":{"type":"boolean"},
+   "value":{"type":"number","default":"0"}
+  },
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
+ "example":null,
+ "examples":{"tested":null,"gate":null,"documentation":[],"missing":true},
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/rate.md",
+  "published":"components/rate.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Row of stars that shows a score, or lets a person give one, in whole or half steps.",
+  "props":{
+   "modelValue":{"type":"number","default":0},
+   "count":{"type":"number","default":5},
+   "allowHalf":{"type":"boolean","default":false},
+   "allowClear":{"type":"boolean","default":true},
+   "disabled":{"type":"boolean","default":false}
+  },
+  "events":["update:modelValue","change","hoverChange"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["ArrowRight","ArrowUp"],"action":"one star more, half a star with allowHalf"},
+   {"keys":["ArrowLeft","ArrowDown"],"action":"one star less, half a star with allowHalf"},
+   {"keys":["Home","End"],"action":"no stars, all stars"}
+  ],
+  "aria":{"role":"slider","attributes":["aria-valuemin","aria-valuemax","aria-valuenow","aria-valuetext","aria-labelledby","aria-label","aria-readonly"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["rating-summary","testimonial"]
+}

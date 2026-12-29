@@ -1,0 +1,89 @@
+{
+ "schema":1,
+ "name":"action-bar",
+ "adapter":"svelte",
+ "group":"Layout",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IActionBar } from '@ispa-tech/element-svelte'",
+ "use":"<IActionBar>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IActionBar","file":"packages/svelte/src/components/i-action-bar.svelte"},
+ "api":{
+  "names_of":"svelte",
+  "available":true,
+  "sources":["packages/svelte/src/components/i-action-bar.svelte"],
+  "event_model":"callback",
+  "props":["actions","children","class","count","open","variant"],
+  "events":[],
+  "slots":["actions","children"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue","message"],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "class":{"type":"ClassValue | undefined | null"},
+   "count":{"type":"number","default":"0","doc":"How many rows are selected; used by `bulk`."},
+   "open":{"type":"boolean","default":"false","doc":"Whether the bar is shown."},
+   "variant":{"type":"string","default":"'unsaved'","doc":"`unsaved` or `bulk`: which message is used when there are no children."}
+  },
+  "slots":{"actions":{"type":"Snippet","doc":"The buttons at the end."},"children":{"type":"import('svelte').Snippet"}},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/svelte/action-bar/basic.svelte","apps/docs/src/svelte/action-bar/open.svelte"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/action-bar.md",
+  "published":"components/action-bar.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A bar pinned to the bottom of the window that offers the next step for unsaved changes or for the rows that are selected.",
+  "props":{
+   "modelValue":{"type":"boolean","default":false},
+   "variant":{"type":"string","default":"unsaved","values":["unsaved","bulk"]},
+   "count":{"type":"number","default":0},
+   "message":{"type":"string","default":""}
+  },
+  "events":[],
+  "slots":["default","actions"],
+  "keyboard":[{"keys":["Tab"],"action":"move through the buttons the page put in the bar"},{"keys":["Enter","Space"],"action":"press the focused button"}],
+  "aria":{"role":"status","attributes":["aria-live","inert"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

@@ -1,204 +1,184 @@
 {
-  "schema": 1,
-  "name": "input",
-  "adapter": "astro",
-  "status": "available",
-  "package": "@ispa-tech/element-astro",
-  "import": "import { IInput } from '@ispa-tech/element-astro'",
-  "use": "<IInput>",
-  "source": {
-    "export": "IInput",
-    "file": "packages/astro/src/components/i-input.astro"
+ "schema":1,
+ "name":"input",
+ "adapter":"astro",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IInput } from '@ispa-tech/element-astro'",
+ "use":"<IInput>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"export":"IInput","file":"packages/astro/src/components/i-input.astro"},
+ "api":{
+  "names_of":"astro",
+  "available":true,
+  "sources":["packages/astro/src/components/i-input.astro"],
+  "event_model":"dom",
+  "props":["addonAfter","addonBefore","allowClear","class","full","placeholder","prefix","showCount","size","status","style","suffix","type","value","visibilityToggle"],
+  "events":["change","input"],
+  "slots":["addon-after","addon-before","prefix","suffix"],
+  "inherited":["disabled","maxlength","readonly"],
+  "bindable":[],
+  "missing":{"props":["modelValue","defaultValue","suggest","suggestDomains"],"events":["update:modelValue","pressEnter","search"],"slots":[]},
+  "unknown":{"events":["focus","blur"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"`class` and `style` go to the root; every other attribute goes to the input.",
+  "props":{
+   "addonAfter":{"type":"string"},
+   "addonBefore":{"type":"string","doc":"Attached outside the field. The slots `addon-before` and `addon-after` take markup."},
+   "allowClear":{"type":"boolean","doc":"A button that empties the field."},
+   "class":{"type":"string | undefined | null"},
+   "full":{"type":"boolean","fallback":["!(className || style)"],"doc":"Its own width: false leaves it to the page."},
+   "placeholder":{"type":"string | undefined | null"},
+   "prefix":{"type":"string","doc":"Inside the field, before and after the text. The slots of the same names take markup."},
+   "showCount":{"type":"boolean"},
+   "size":{"type":"string","doc":"`xs`, `sm`, `base`, `md` or `lg`."},
+   "status":{"type":"string","doc":"`error` or `warning`."},
+   "style":{"type":"string | CSSProperties | undefined | null"},
+   "suffix":{"type":"string"},
+   "type":{"type":"HTMLInputTypeAttribute | undefined | null","default":"'text'"},
+   "value":{"type":"string | number | null","fallback":["''"]},
+   "visibilityToggle":{"type":"boolean","default":"true","doc":"With `type=\"password\"`: false leaves the show and hide button out."}
   },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/astro/src/components/i-input.astro"
-    ],
-    "event_model": "dom",
-    "props": [
-      "addonAfter",
-      "addonBefore",
-      "allowClear",
-      "class",
-      "full",
-      "placeholder",
-      "prefix",
-      "showCount",
-      "size",
-      "status",
-      "style",
-      "suffix",
-      "type",
-      "value",
-      "visibilityToggle"
-    ],
-    "events": [],
-    "slots": [
-      "addon-after",
-      "addon-before",
-      "prefix",
-      "suffix"
-    ],
-    "inherited": [
-      "disabled",
-      "maxlength",
-      "readonly"
-    ],
-    "bindable": [],
-    "missing": {
-      "props": [
-        "modelValue",
-        "defaultValue",
-        "suggest",
-        "suggestDomains"
-      ],
-      "events": [],
-      "slots": []
-    },
-    "unverified": false,
-    "notes": []
+  "events":{"change":{"calls":["new Event('change', { bubbles: true })"]},"input":{"calls":["new Event('input', { bubbles: true })"]}},
+  "slots":{"addon-after":{},"addon-before":{},"prefix":{},"suffix":{}},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "mapping":[
+  {
+   "concept":"The value of the field",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"value",
+   "note":"The first value only. Read the current one from the input.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/README.md","text":"A native control holds each value."}]
   },
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/astro/test/examples/input.astro",
-    "code": "---\nimport { IInput } from '@ispa-tech/element-astro'\n---\n<label for=\"name\">Name</label>\n<IInput id=\"name\" value=\"Ada\" />\n"
+  {
+   "concept":"Each keystroke, with the native event",
+   "contract":"change",
+   "status":"different",
+   "name":"input",
+   "note":"The contract reports `change` on every keystroke; the browser's own `change` does not. Use `input`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/astro/README.md","text":"listen to `input` and `change`"}]
   },
-  "contract": {
-    "file": "packages/contracts/components/input.md",
-    "summary": "Single-line text field with an optional clear button, character count, password toggle, search button, and text attached before or after it.",
-    "props": {
-      "modelValue": {
-        "type": "string | number",
-        "default": null
-      },
-      "defaultValue": {
-        "type": "string | number",
-        "default": null
-      },
-      "type": {
-        "type": "string",
-        "default": "text",
-        "values": [
-          "text",
-          "password",
-          "search",
-          "email",
-          "url",
-          "tel",
-          "number"
-        ]
-      },
-      "size": {
-        "type": "string",
-        "default": "base",
-        "values": [
-          "xs",
-          "sm",
-          "base",
-          "md",
-          "lg"
-        ]
-      },
-      "placeholder": {
-        "type": "string",
-        "default": ""
-      },
-      "disabled": {
-        "type": "boolean",
-        "default": false
-      },
-      "readonly": {
-        "type": "boolean",
-        "default": false
-      },
-      "maxlength": {
-        "type": "number | string",
-        "default": null
-      },
-      "allowClear": {
-        "type": "boolean",
-        "default": false
-      },
-      "showCount": {
-        "type": "boolean",
-        "default": false
-      },
-      "visibilityToggle": {
-        "type": "boolean",
-        "default": true
-      },
-      "addonBefore": {
-        "type": "string",
-        "default": ""
-      },
-      "addonAfter": {
-        "type": "string",
-        "default": ""
-      },
-      "status": {
-        "type": "string",
-        "default": "",
-        "values": [
-          "",
-          "error",
-          "warning"
-        ]
-      },
-      "suggest": {
-        "type": "boolean",
-        "default": false
-      },
-      "suggestDomains": {
-        "type": "array"
-      }
-    },
-    "events": [
-      "update:modelValue",
-      "change",
-      "input",
-      "pressEnter",
-      "search",
-      "focus",
-      "blur"
-    ],
-    "slots": [
-      "prefix",
-      "suffix",
-      "addonBefore",
-      "addonAfter"
-    ],
-    "keyboard": [
-      {
-        "keys": [
-          "Enter"
-        ],
-        "action": "emit pressEnter; a search field also emits search with its text"
-      },
-      {
-        "keys": [
-          "Tab"
-        ],
-        "action": "move to the next field: the clear and search buttons are not tab stops"
-      },
-      {
-        "keys": [
-          "Enter",
-          "Space"
-        ],
-        "action": "on the show-password button: show or hide the password; the focus stays on the button"
-      },
-      {
-        "keys": [
-          "Enter",
-          "Space"
-        ],
-        "action": "with a suggestion shown, the focused address button puts it in the field"
-      }
-    ],
-    "adapter_notes": []
+  {"concept":"Enter was pressed","contract":"pressEnter","status":"unknown","kind":"event"},
+  {"concept":"A search was asked for","contract":"search","status":"unknown","kind":"event"},
+  {
+   "concept":"A button that empties the field",
+   "contract":"allowClear",
+   "status":"equivalent",
+   "name":"allowClear",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-input.astro","text":"A button that empties the field."}]
   },
-  "deprecated": [],
-  "dependencies": []
+  {
+   "concept":"Error or warning",
+   "contract":"status",
+   "status":"equivalent",
+   "name":"status",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-input.astro","text":"`error` or `warning`."}]
+  },
+  {
+   "concept":"Content inside the field, before the text",
+   "contract":"prefix",
+   "status":"equivalent",
+   "name":"prefix",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/astro/src/components/i-input.astro","text":"<slot name=\"prefix\">{prefix}</slot>"}]
+  },
+  {
+   "concept":"The nearest known mail domain",
+   "contract":"suggest",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-input.astro","absent":"suggest"}]
+  }
+ ],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
+ "example":{
+  "file":"packages/astro/test/examples/input.astro",
+  "code":"---\nimport { IInput } from '@ispa-tech/element-astro'\n---\n<label for=\"name\">Name</label>\n<IInput id=\"name\" value=\"Ada\" />\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/astro/test/examples/input.astro"},
+  "gate":null,
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-astro",
+    "path":"README.md",
+    "language":"astro",
+    "code":"<IForm>\n  <IFormItem for=\"mail\" label=\"Email\" required help=\"\">\n    <IInput id=\"mail\" name=\"email\" type=\"email\" required data-value-missing=\"Enter your email\" />\n  </IFormItem>\n  <IButton type=\"submit\" variant=\"primary\">Send</IButton>\n</IForm>"
+   }
+  ],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/input.md",
+  "published":"components/input.md",
+  "status":"beta",
+  "sections":["Value and events","Parts","Email suggestion","In a form","Attributes","Sizes","Expressive"],
+  "summary":"Single-line text field with an optional clear button, character count, password toggle, search button, and text attached before or after it.",
+  "props":{
+   "modelValue":{"type":"string | number","default":null},
+   "defaultValue":{"type":"string | number","default":null},
+   "type":{"type":"string","default":"text","values":["text","password","search","email","url","tel","number"]},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "placeholder":{"type":"string","default":""},
+   "disabled":{"type":"boolean","default":false},
+   "readonly":{"type":"boolean","default":false},
+   "maxlength":{"type":"number | string","default":null},
+   "allowClear":{"type":"boolean","default":false},
+   "showCount":{"type":"boolean","default":false},
+   "visibilityToggle":{"type":"boolean","default":true},
+   "addonBefore":{"type":"string","default":""},
+   "addonAfter":{"type":"string","default":""},
+   "status":{"type":"string","default":"","values":["","error","warning"]},
+   "suggest":{"type":"boolean","default":false},
+   "suggestDomains":{"type":"array"}
+  },
+  "events":["update:modelValue","change","input","pressEnter","search","focus","blur"],
+  "slots":["prefix","suffix","addonBefore","addonAfter"],
+  "keyboard":[
+   {"keys":["Enter"],"action":"emit pressEnter; a search field also emits search with its text"},
+   {"keys":["Tab"],"action":"move to the next field: the clear and search buttons are not tab stops"},
+   {"keys":["Enter","Space"],"action":"on the show-password button: show or hide the password; the focus stays on the button"},
+   {"keys":["Enter","Space"],"action":"with a suggestion shown, the focused address button puts it in the field"}
+  ],
+  "aria":{"attributes":["aria-invalid","aria-describedby","aria-label","aria-pressed","aria-live","aria-atomic"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
 }

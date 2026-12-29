@@ -1,0 +1,82 @@
+{
+ "schema":1,
+ "name":"descriptions",
+ "adapter":"blade",
+ "group":"Data display",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":null,
+ "use":"<x-ispa::descriptions>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":"x-ispa::descriptions","file":"packages/blade/resources/views/components/descriptions.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/descriptions.blade.php"],
+  "event_model":"dom",
+  "props":["bordered","column","size"],
+  "events":[],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: Read-only list of labels and values, laid out in a grid of columns. How to use it: props column, bordered, size; slots default (`<x-ispa::descriptions-item>`s). `column` is a number, which draws the same `<table>` as i-descriptions, or a map of screen name (xs, sm, md, lg, xl, xxl) to a number, `['xs' => 1, 'sm' => 2, 'md' => 3]`, which draws a `<dl>` in a CSS grid. Both lay the pairs out on the server by this rule: a pair that does not fit starts a new row, the last pair of a row fills it. Footprint: fluid, bordered cell padding 16px 24px (12px 24px middle, 8px 16px small); plain item gap 16px (12px, 8px); 14px text; 8px radius. Vue twin: i-descriptions.",
+  "props":{"bordered":{"default":"false"},"column":{"default":"['xxl' => 3, 'xl' => 3, 'lg' => 3, 'md' => 3, 'sm' => 2, 'xs' => 1]"},"size":{"default":"'default'"}},
+  "slots":{"default":{}},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/descriptions/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/descriptions.md",
+  "published":"components/descriptions.md",
+  "status":"beta",
+  "sections":["Columns","Markup","Size","Not supported"],
+  "summary":"Read-only list of labels and values, laid out in a grid of columns.",
+  "props":{
+   "column":{"type":"number | object","default":{"xxl":3,"xl":3,"lg":3,"md":3,"sm":2,"xs":1}},
+   "bordered":{"type":"boolean","default":false},
+   "size":{"type":"string","default":"default","values":["default","middle","small"]}
+  },
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"role":"table","item_role":"row","attributes":["scope"]},
+  "adapter_notes":[
+   "The bordered form is a real `<table>`; without `bordered`, Vue draws a `<dl>` in a CSS grid. (In Blade, a `column` map by screen width draws a `<dl>` in a CSS grid instead, because the server does not know the width; a number draws the table.) In the bordered form each pair is a row header (`<th scope=\"row\">`, the label) and a cell (the value), so a screen reader reads label and value together. Without a border each pair is one cell with the label, a colon and the value. When a bordered table is wider than its box it scrolls sideways inside itself."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"descriptions-item","source":"packages/contracts/components/descriptions.md"}]
+}

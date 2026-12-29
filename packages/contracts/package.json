@@ -10,6 +10,7 @@
     "components",
     "registry",
     "registry-manifest.json",
+    "registry-entry.schema.json",
     "adapter-status.json",
     "adapter-status.schema.json"
   ],
@@ -18,6 +19,7 @@
     "./schema.json": "./schema.json",
     "./registry/*": "./registry/*",
     "./registry-manifest.json": "./registry-manifest.json",
+    "./registry-entry.schema.json": "./registry-entry.schema.json",
     "./adapter-status.json": "./adapter-status.json",
     "./adapter-status.schema.json": "./adapter-status.schema.json"
   },
@@ -34,6 +36,7 @@
       "./schema.json": "./schema.json",
       "./registry/*": "./registry/*",
       "./registry-manifest.json": "./registry-manifest.json",
+      "./registry-entry.schema.json": "./registry-entry.schema.json",
       "./adapter-status.json": "./adapter-status.json",
       "./adapter-status.schema.json": "./adapter-status.schema.json"
     },

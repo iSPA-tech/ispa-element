@@ -1,259 +1,272 @@
 {
-  "schema": 1,
-  "name": "button",
-  "adapter": "astro",
-  "status": "available",
-  "package": "@ispa-tech/element-astro",
-  "import": "import { IButton } from '@ispa-tech/element-astro'",
-  "use": "<IButton>",
-  "source": {
-    "export": "IButton",
-    "file": "packages/astro/src/components/i-button.astro"
+ "schema":1,
+ "name":"button",
+ "adapter":"astro",
+ "group":"General",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IButton } from '@ispa-tech/element-astro'",
+ "use":"<IButton>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"export":"IButton","file":"packages/astro/src/components/i-button.astro"},
+ "api":{
+  "names_of":"astro",
+  "available":true,
+  "sources":["packages/astro/src/components/i-button.astro"],
+  "event_model":"dom",
+  "props":["block","class","danger","disabled","href","icon","loading","shape","size","spinner","type","variant"],
+  "events":[],
+  "slots":["default","icon"],
+  "inherited":["title"],
+  "bindable":[],
+  "missing":{"props":["as","to","nativeType","ariaLabel","ghost","glow","done","doneFor"],"events":["update:done"],"slots":["left","right"]},
+  "unknown":{"events":["click"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "block":{"type":"boolean"},
+   "class":{"type":"string | undefined | null"},
+   "danger":{"type":"boolean","doc":"A destructive action, red in the style of the variant."},
+   "disabled":{"type":"boolean | string | undefined | null"},
+   "href":{"type":"string | URL | undefined | null"},
+   "icon":{"type":"string","doc":"The path of an icon of 24 by 24, before the label. The slot `icon` takes any other."},
+   "loading":{"type":"boolean","default":"false","doc":"Busy: it keeps the focus and ignores presses."},
+   "shape":{"type":"string","doc":"`default`, `flat` or `circle`."},
+   "size":{"type":"string","doc":"`xs`, `sm`, `base`, `md` or `lg`."},
+   "spinner":{"type":"boolean","default":"false","doc":"Have the spinner in the markup, hidden, for a script that makes the button busy."},
+   "type":{"type":"'button' | 'submit' | 'reset'","default":"'button'"},
+   "variant":{"type":"string","default":"'default'","doc":"`default`, `primary`, `ghost`, `success`, `warning`, `danger`, `info`, `link`, `text` or `dashed`."}
   },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/astro/src/components/i-button.astro"
-    ],
-    "event_model": "dom",
-    "props": [
-      "block",
-      "class",
-      "danger",
-      "disabled",
-      "href",
-      "icon",
-      "loading",
-      "shape",
-      "size",
-      "spinner",
-      "type",
-      "variant"
-    ],
-    "events": [],
-    "slots": [
-      "default",
-      "icon"
-    ],
-    "inherited": [
-      "title"
-    ],
-    "bindable": [],
-    "missing": {
-      "props": [
-        "as",
-        "to",
-        "nativeType",
-        "ariaLabel",
-        "ghost",
-        "glow",
-        "done",
-        "doneFor"
-      ],
-      "events": [],
-      "slots": [
-        "left",
-        "right"
-      ]
-    },
-    "unverified": false,
-    "notes": []
+  "slots":{"default":{},"icon":{}},
+  "renamed":{"ariaLabel":"aria-label"},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "mapping":[
+  {
+   "concept":"The native type of the button",
+   "contract":"nativeType",
+   "status":"renamed",
+   "name":"type",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-button.astro","text":"type?: 'button' | 'submit' | 'reset'"}]
   },
-  "aliases": [],
-  "unsupported_values": {
-    "variant": [
-      "neutral",
-      "muted",
-      "secondary",
-      "tone-success",
-      "tone-warning",
-      "tone-danger",
-      "tone-info",
-      "gray",
-      "red",
-      "yellow",
-      "green",
-      "blue",
-      "indigo",
-      "purple",
-      "pink",
-      "solid-green",
-      "solid-cyan",
-      "solid-yellow",
-      "solid-indigo",
-      "outline-green",
-      "outline-cyan"
-    ]
-  },
-  "example": {
-    "file": "packages/astro/test/examples/button.astro",
-    "code": "---\nimport { IButton } from '@ispa-tech/element-astro'\n---\n<IButton variant=\"primary\">Save</IButton>\n"
-  },
-  "contract": {
-    "file": "packages/contracts/components/button.md",
-    "summary": "Action button that also renders as a link, with colour variants, five sizes and a loading state.",
-    "props": {
-      "variant": {
-        "type": "string",
-        "default": "default",
-        "values": [
-          "default",
-          "neutral",
-          "primary",
-          "ghost",
-          "muted",
-          "secondary",
-          "link",
-          "text",
-          "dashed",
-          "success",
-          "warning",
-          "danger",
-          "info",
-          "tone-success",
-          "tone-warning",
-          "tone-danger",
-          "tone-info",
-          "gray",
-          "red",
-          "yellow",
-          "green",
-          "blue",
-          "indigo",
-          "purple",
-          "pink",
-          "solid-green",
-          "solid-cyan",
-          "solid-yellow",
-          "solid-indigo",
-          "outline-green",
-          "outline-cyan"
-        ]
-      },
-      "shape": {
-        "type": "string",
-        "default": "default",
-        "values": [
-          "default",
-          "flat",
-          "circle"
-        ]
-      },
-      "size": {
-        "type": "string",
-        "default": "base",
-        "values": [
-          "xs",
-          "sm",
-          "base",
-          "md",
-          "lg"
-        ]
-      },
-      "loading": {
-        "type": "boolean",
-        "default": false
-      },
-      "disabled": {
-        "type": "boolean",
-        "default": false
-      },
-      "block": {
-        "type": "boolean",
-        "default": false
-      },
-      "as": {
-        "type": "string",
-        "default": "button",
-        "values": [
-          "button",
-          "a",
-          "router-link"
-        ]
-      },
-      "to": {
-        "type": "string | object | array",
-        "default": null
-      },
-      "href": {
-        "type": "string",
-        "default": ""
-      },
-      "nativeType": {
-        "type": "string",
-        "default": "button",
-        "values": [
-          "button",
-          "submit",
-          "reset"
-        ]
-      },
-      "ariaLabel": {
-        "type": "string",
-        "default": ""
-      },
-      "title": {
-        "type": "string",
-        "default": ""
-      },
-      "danger": {
-        "type": "boolean",
-        "default": false
-      },
-      "ghost": {
-        "type": "boolean",
-        "default": false
-      },
-      "icon": {
-        "type": "object | function",
-        "default": null
-      },
-      "glow": {
-        "type": "boolean",
-        "default": false
-      },
-      "done": {
-        "type": "boolean"
-      },
-      "doneFor": {
-        "type": "number",
-        "default": 0
-      }
-    },
-    "events": [
-      "click",
-      "update:done"
-    ],
-    "slots": [
-      "icon",
-      "left",
-      "default",
-      "right"
-    ],
-    "keyboard": [
-      {
-        "keys": [
-          "Enter",
-          "Space"
-        ],
-        "action": "activate the button; nothing while loading"
-      },
-      {
-        "keys": [
-          "Enter"
-        ],
-        "action": "follow the link when rendered as a link"
-      }
-    ],
-    "adapter_notes": []
-  },
-  "deprecated": [
+  {
+   "concept":"The look of the button",
+   "contract":"variant",
+   "status":"partial",
+   "name":"variant",
+   "note":"The values that it does not draw are in `unsupported_values`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
     {
-      "prop": "variant",
-      "value": "danger",
-      "replacement": "danger",
-      "since": "2026.12.17"
+     "file":"packages/astro/src/components/i-button.astro",
+     "text":"`default`, `primary`, `ghost`, `success`, `warning`, `danger`, `info`, `link`, `text` or `dashed`."
     }
+   ]
+  },
+  {
+   "concept":"Busy",
+   "contract":"loading",
+   "status":"equivalent",
+   "name":"loading",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-button.astro","text":"Busy: it keeps the focus and ignores presses."}]
+  },
+  {
+   "concept":"A press",
+   "contract":"click",
+   "status":"equivalent",
+   "name":"click",
+   "note":"The event of the native element.",
+   "kind":"event",
+   "name_kind":"browser_event",
+   "evidence":[{"file":"packages/astro/src/components/i-button.astro","text":"const Tag = (link ? 'a' : 'button') as 'button'"}]
+  },
+  {
+   "concept":"A link of the router",
+   "contract":"to",
+   "status":"partial",
+   "name":"href",
+   "note":"There is no router: `href` makes a plain link.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-button.astro","text":"href !== undefined"}]
+  },
+  {
+   "concept":"An icon before the label",
+   "contract":"icon",
+   "status":"different",
+   "name":"icon",
+   "note":"A string is the path of an SVG, not a text.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-button.astro","text":"The path of an icon of 24 by 24, before the label. The slot `icon` takes any other."}]
+  },
+  {
+   "concept":"The glow",
+   "contract":"glow",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-button.astro","absent":"glow"}]
+  },
+  {
+   "concept":"The action is finished",
+   "contract":"done",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-button.astro","absent":"done"}]
+  },
+  {
+   "concept":"The finished state changed",
+   "contract":"update:done",
+   "status":"unsupported",
+   "kind":"event",
+   "evidence":[{"file":"packages/astro/src/components/i-button.astro","absent":"done"}]
+  }
+ ],
+ "aliases":[],
+ "unsupported_values":{
+  "variant":[
+   "neutral",
+   "muted",
+   "secondary",
+   "tone-success",
+   "tone-warning",
+   "tone-danger",
+   "tone-info",
+   "gray",
+   "red",
+   "yellow",
+   "green",
+   "blue",
+   "indigo",
+   "purple",
+   "pink",
+   "solid-green",
+   "solid-cyan",
+   "solid-yellow",
+   "solid-indigo",
+   "outline-green",
+   "outline-cyan"
+  ]
+ },
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
+ "example":{
+  "file":"packages/astro/test/examples/button.astro",
+  "code":"---\nimport { IButton } from '@ispa-tech/element-astro'\n---\n<IButton variant=\"primary\">Save</IButton>\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/astro/test/examples/button.astro"},
+  "gate":null,
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-astro",
+    "path":"README.md",
+    "language":"astro",
+    "code":"---\nimport { IButton, IModal, ISelect } from '@ispa-tech/element-astro'\n---\n<html lang=\"en\" data-theme=\"light\">\n  <ISelect name=\"city\" aria-label=\"City\" showSearch options={[{ value: 'hue', label: 'Hue' }, { value: 'hanoi', label: 'Hanoi' }]} />\n  <IButton commandfor=\"terms\" command=\"show-modal\">Terms</IButton>\n  <IModal id=\"terms\" title=\"Terms\">Orders are sent on weekdays.</IModal>\n</html>"
+   },
+   {
+    "package":"@ispa-tech/element-astro",
+    "path":"README.md",
+    "language":"astro",
+    "code":"<IForm>\n  <IFormItem for=\"mail\" label=\"Email\" required help=\"\">\n    <IInput id=\"mail\" name=\"email\" type=\"email\" required data-value-missing=\"Enter your email\" />\n  </IFormItem>\n  <IButton type=\"submit\" variant=\"primary\">Send</IButton>\n</IForm>"
+   }
   ],
-  "dependencies": []
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/button.md",
+  "published":"components/button.md",
+  "status":"beta",
+  "sections":["Variants","Size","Icon","Done","Rendered element","Disabled and loading","Focus","Slots","Glow","Expressive"],
+  "summary":"Action button that also renders as a link, with colour variants, five sizes and a loading state.",
+  "props":{
+   "variant":{
+    "type":"string",
+    "default":"default",
+    "values":[
+     "default",
+     "neutral",
+     "primary",
+     "ghost",
+     "muted",
+     "secondary",
+     "link",
+     "text",
+     "dashed",
+     "success",
+     "warning",
+     "danger",
+     "info",
+     "tone-success",
+     "tone-warning",
+     "tone-danger",
+     "tone-info",
+     "gray",
+     "red",
+     "yellow",
+     "green",
+     "blue",
+     "indigo",
+     "purple",
+     "pink",
+     "solid-green",
+     "solid-cyan",
+     "solid-yellow",
+     "solid-indigo",
+     "outline-green",
+     "outline-cyan"
+    ]
+   },
+   "shape":{"type":"string","default":"default","values":["default","flat","circle"]},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "loading":{"type":"boolean","default":false},
+   "disabled":{"type":"boolean","default":false},
+   "block":{"type":"boolean","default":false},
+   "as":{"type":"string","default":"button","values":["button","a","router-link"]},
+   "to":{"type":"string | object | array","default":null},
+   "href":{"type":"string","default":""},
+   "nativeType":{"type":"string","default":"button","values":["button","submit","reset"]},
+   "ariaLabel":{"type":"string","default":""},
+   "title":{"type":"string","default":""},
+   "danger":{"type":"boolean","default":false},
+   "ghost":{"type":"boolean","default":false},
+   "icon":{"type":"object | function","default":null},
+   "glow":{"type":"boolean","default":false},
+   "done":{"type":"boolean"},
+   "doneFor":{"type":"number","default":0}
+  },
+  "events":["click","update:done"],
+  "slots":["icon","left","default","right"],
+  "keyboard":[{"keys":["Enter","Space"],"action":"activate the button; nothing while loading"},{"keys":["Enter"],"action":"follow the link when rendered as a link"}],
+  "aria":{"role":"button","attributes":["aria-disabled","aria-busy","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[{"prop":"variant","value":"danger","replacement":"danger","since":"2026.12.17"}],
+ "dependencies":[],
+ "used_by":["confirm","modal","popconfirm","add-to-calendar","copy-button","toggle-button"]
 }

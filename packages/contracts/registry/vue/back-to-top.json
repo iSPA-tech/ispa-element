@@ -1,0 +1,86 @@
+{
+ "schema":1,
+ "name":"back-to-top",
+ "adapter":"vue",
+ "group":"Navigation",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","blade"],
+ "import":"import { IBackToTop } from '@ispa-tech/element-vue'",
+ "use":"<IBackToTop>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IBackToTop","file":"packages/vue/src/components/i-back-to-top.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-back-to-top.vue"],
+  "event_model":"emit",
+  "props":["label","position","progress","threshold"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "label":{"type":"string","default":"''","doc":"Accessible name. Falls back to the string `ispa.back-to-top.label`."},
+   "position":{"type":"string","default":"'end'","doc":"`end` or `start`: the side of the corner, in the reading direction."},
+   "progress":{"type":"boolean","default":"false","doc":"Draw a ring that fills with the page progress."},
+   "threshold":{"type":"number","default":"400","doc":"Pixels the visitor scrolls before the button appears."}
+  },
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IBackToTop","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/back-to-top/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/back-to-top.md",
+  "published":"components/back-to-top.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"A round button that appears after the visitor has scrolled down and takes them back to the top of the page, with an optional ring showing how far they have read.",
+  "props":{
+   "threshold":{"type":"number","default":400},
+   "progress":{"type":"boolean","default":false},
+   "position":{"type":"string","default":"end","values":["end","start"]},
+   "label":{"type":"string","default":""}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[{"keys":["Enter","Space"],"action":"scroll to the top and move focus into the page"}],
+  "aria":{"attributes":["aria-label","aria-hidden"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

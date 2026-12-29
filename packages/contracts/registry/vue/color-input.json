@@ -1,0 +1,102 @@
+{
+ "schema":1,
+ "name":"color-input",
+ "adapter":"vue",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","blade"],
+ "import":"import { IColorInput } from '@ispa-tech/element-vue'",
+ "use":"<IColorInput>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IColorInput","file":"packages/vue/src/components/i-color-input.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-color-input.vue"],
+  "event_model":"emit",
+  "props":["contrastWith","disabled","modelValue","name","placeholder","presets","size","status"],
+  "events":["change","update:modelValue"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "contrastWith":{"type":"string","default":"''","doc":"A background colour: when it is valid, the contrast of the value on it is shown."},
+   "disabled":{"type":"boolean","default":"false"},
+   "modelValue":{"type":"string","default":"''","doc":"The colour as `#rrggbb`, or an empty string for no colour. Works with `v-model`."},
+   "name":{"type":"string","default":"''","doc":"The name of the hex box, so a plain form posts the value."},
+   "placeholder":{"type":"string","default":"'#000000'"},
+   "presets":{"type":"string[]","default":"[]","doc":"Preset colours, as hex text."},
+   "size":{"type":"string","default":"'base'","doc":"`xs`, `sm`, `base`, `md` or `lg`."},
+   "status":{"type":"string","default":"''","doc":"`error`. Inside a form item, the item's state applies when this is empty."}
+  },
+  "events":{"change":{"type":"(value: string) => void"},"update:modelValue":{"type":"(value: string) => void"}},
+  "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IColorInput","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/color-input/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/color-input.md",
+  "published":"components/color-input.md",
+  "status":"beta",
+  "sections":["Value","Parts","Without script (Blade)","Expressive"],
+  "summary":"A colour field with a native colour swatch, a hex text box, optional preset swatches and an optional contrast check against a background.",
+  "props":{
+   "modelValue":{"type":"string","default":""},
+   "presets":{"type":"array","default":[]},
+   "contrastWith":{"type":"string","default":""},
+   "name":{"type":"string","default":""},
+   "disabled":{"type":"boolean","default":false},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "placeholder":{"type":"string","default":"#000000"},
+   "status":{"type":"string","default":"","values":["","error"]}
+  },
+  "events":["update:modelValue","change"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Enter"],"action":"in the hex box: take the typed colour when it is valid, otherwise show the error"},
+   {"keys":["Tab"],"action":"move from the swatch to the hex box to the presets (one tab stop for the whole preset group)"},
+   {"keys":["ArrowRight","ArrowDown","ArrowLeft","ArrowUp"],"action":"in the presets: move to the next or previous preset and choose it"},
+   {"keys":["Home","End"],"action":"in the presets: choose the first or the last preset"},
+   {"keys":["Space","Enter"],"action":"on a preset: choose it"}
+  ],
+  "aria":{"role":"radiogroup","attributes":["aria-label","aria-checked","aria-invalid","aria-describedby","aria-live"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

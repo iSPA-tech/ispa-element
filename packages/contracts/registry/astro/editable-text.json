@@ -1,0 +1,97 @@
+{
+ "schema":1,
+ "name":"editable-text",
+ "adapter":"astro",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IEditableText } from '@ispa-tech/element-astro'",
+ "use":"<IEditableText>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"verified","by":"events"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IEditableText","file":"packages/astro/src/components/i-editable-text.astro"},
+ "api":{
+  "names_of":"astro",
+  "available":true,
+  "sources":["packages/astro/src/components/i-editable-text.astro"],
+  "event_model":"dom",
+  "props":["as","class","id","label","required","style"],
+  "events":["change","input","ispa:cancel","ispa:save"],
+  "slots":[],
+  "inherited":["maxlength","placeholder"],
+  "bindable":[],
+  "missing":{"props":["modelValue"],"events":["update:modelValue"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"`id`, `class` and `style` go to the root; every other attribute goes to the input.",
+  "props":{
+   "as":{"type":"string","doc":"The element that shows the text: `span`, `p`, `strong` or `h1` to `h6`."},
+   "class":{"type":"string | undefined | null"},
+   "id":{"type":"string | undefined | null"},
+   "label":{"type":"string","required":true,"doc":"The name of the field: it names the field and the pencil."},
+   "required":{"type":"boolean","default":"true","doc":"An empty text is refused. Turn off to allow saving an empty text."},
+   "style":{"type":"string | CSSProperties | undefined | null"}
+  },
+  "events":{
+   "change":{"calls":["new Event('change', { bubbles: true })"]},
+   "input":{"calls":["new Event('input', { bubbles: true })"]},
+   "ispa:cancel":{"calls":["new CustomEvent('ispa:cancel', { bubbles: true })"]},
+   "ispa:save":{
+    "calls":["ask(this, 'ispa:save', { value: next })"],
+    "via":["new CustomEvent(name, { bubbles: true, cancelable: true, detail: { ...detail, wait: (promise: Promise<unknown>) => void (answer = promise) } })"]
+   }
+  },
+  "exposed":{"refresh":"() => void"},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
+ "example":null,
+ "examples":{"tested":null,"gate":null,"documentation":[],"missing":true},
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/editable-text.md",
+  "published":"components/editable-text.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Text that turns into a field when the visitor presses its pencil, and is saved with Enter or the Save button.",
+  "props":{
+   "modelValue":{"type":"string","default":""},
+   "label":{"type":"string"},
+   "placeholder":{"type":"string","default":""},
+   "maxlength":{"type":"number","default":0},
+   "required":{"type":"boolean","default":true},
+   "as":{"type":"string","default":"span"}
+  },
+  "events":["update:modelValue","save","cancel"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Enter"],"action":"in the field: save the text"},
+   {"keys":["Escape"],"action":"in the field or on its buttons: close without saving and move the focus back to the pencil"}
+  ],
+  "aria":{"attributes":["aria-label","aria-invalid","aria-describedby","aria-busy","aria-disabled"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

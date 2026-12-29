@@ -1,0 +1,33 @@
+{
+ "schema":1,
+ "name":"tab-panel",
+ "adapter":"react",
+ "group":"Navigation",
+ "status":"missing",
+ "package":"@ispa-tech/element-react",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":null,
+ "states":{"component":{"state":"unsupported","reason":"packages/react/src/index.ts exports no ITabPanel"}},
+ "reason":"packages/react/src/index.ts exports no ITabPanel",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/tab-panel.md",
+  "published":"components/tab-panel.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"One tab of a tabs element, with its label and its content.",
+  "props":{"tab":{"type":"string","default":""},"disabled":{"type":"boolean","default":false}},
+  "events":[],
+  "slots":["default","tab"],
+  "keyboard":[],
+  "aria":{"attributes":[]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["tabs"]
+}

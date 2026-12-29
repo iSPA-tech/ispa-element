@@ -1,0 +1,110 @@
+{
+ "schema":1,
+ "name":"segmented",
+ "adapter":"react",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ISegmented } from '@ispa-tech/element-react'",
+ "use":"<ISegmented>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ISegmented","file":"packages/react/src/components/i-segmented.tsx"},
+ "api":{
+  "names_of":"react",
+  "available":true,
+  "sources":["packages/react/src/components/i-segmented.tsx"],
+  "event_model":"callback",
+  "props":["className","disabled","name","options","size","tabIndex","value"],
+  "events":["onChange"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue","ariaLabel"],"events":["update:modelValue"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"`tabIndex` goes to the one option that is a tab stop; every other attribute goes to the group.",
+  "props":{
+   "className":{"type":"string"},
+   "disabled":{"type":"boolean","default":"false"},
+   "name":{"type":"string","doc":"A form sends the chosen value under this name."},
+   "options":{"type":"ISegmentedOption[]","default":"[]","doc":"Two to five options."},
+   "size":{"type":"string","doc":"`sm` or `md`."},
+   "tabIndex":{"type":"number","default":"0"},
+   "value":{"type":"string | number | null","default":"null","doc":"Compared as text; `onChange` gives the option's own value."}
+  },
+  "events":{"onChange":{"type":"(value: string | number) => void"}},
+  "types":{"ISegmentedOption":"{ label: ReactNode; value: string | number; disabled?: boolean; }"},
+  "renamed":{"ariaLabel":"aria-label"},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/react/segmented/basic.tsx","apps/docs/src/react/segmented/pricing.tsx","apps/docs/src/react/segmented/states.tsx"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/segmented.md",
+  "published":"components/segmented.md",
+  "status":"beta",
+  "sections":["Options","Size","Value","Keyboard","Indicator","Naming","Flutter","Expressive"],
+  "summary":"Switch between two to five options, with an indicator that slides to the chosen one.",
+  "props":{
+   "modelValue":{"type":"string | number | null","default":null},
+   "options":{"type":"array","default":[]},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "ariaLabel":{"type":"string","default":""}
+  },
+  "events":["update:modelValue","change"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["ArrowRight","ArrowDown"],"action":"select and focus the next option","wraps":true},
+   {"keys":["ArrowLeft","ArrowUp"],"action":"select and focus the previous option","wraps":true},
+   {"keys":["Home"],"action":"select and focus the first option"},
+   {"keys":["End"],"action":"select and focus the last option"},
+   {"keys":["Space","Enter"],"action":"select the focused option"},
+   {"keys":["Tab"],"action":"enter the group on the selected option, then leave it"}
+  ],
+  "aria":{"role":"radiogroup","item_role":"radio","attributes":["aria-checked","aria-label","aria-disabled"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/segmented.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-segmented.tsx"
+  }
+ ],
+ "used_by":["pricing-toggle"]
+}

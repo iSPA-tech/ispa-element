@@ -1,0 +1,93 @@
+{
+ "schema":1,
+ "name":"rating-summary",
+ "adapter":"astro",
+ "group":"Marketing",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IRatingSummary } from '@ispa-tech/element-astro'",
+ "use":"<IRatingSummary>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IRatingSummary","file":"packages/astro/src/components/i-rating-summary.astro"},
+ "api":{
+  "names_of":"astro",
+  "available":true,
+  "sources":["packages/astro/src/components/i-rating-summary.astro"],
+  "event_model":"dom",
+  "props":["average","class","count","distribution","filterable","itemReviewed","jsonLd","locale","max","value"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue"],"events":["update:modelValue"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "average":{"type":"number","default":"0","doc":"The average score."},
+   "class":{"type":"string | undefined | null"},
+   "count":{"type":"number","default":"0","doc":"The number of reviews."},
+   "distribution":{"type":"Record<string | number, number>","doc":"Review counts by star: `{ 5: 120, 4: 40 }`. A missing level counts as 0."},
+   "filterable":{"type":"boolean","default":"false","doc":"Turn the rows into buttons that pick a star level. A script of the page listens to them."},
+   "itemReviewed":{"type":"{ name?: string; type?: string; } | null"},
+   "jsonLd":{"type":"boolean","default":"false","doc":"Write `AggregateRating` structured data (needs `itemReviewed` and a count above 0)."},
+   "locale":{"type":"string","default":"localeOf(Astro) ?? 'en-US'","doc":"BCP 47 locale for the numbers; else that of the page in the i18n routing of Astro."},
+   "max":{"type":"number","default":"5","doc":"The best score; sets the number of stars."},
+   "value":{"type":"number | null","default":"null","doc":"The star level picked as a filter, or `null`."}
+  },
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
+ "example":null,
+ "examples":{"tested":null,"gate":null,"documentation":[],"missing":true},
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/rating-summary.md",
+  "published":"components/rating-summary.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"The average score, the number of reviews and a bar for each star level, optionally acting as a filter.",
+  "props":{
+   "average":{"type":"number","default":0},
+   "count":{"type":"number","default":0},
+   "distribution":{"type":"object","default":{}},
+   "max":{"type":"number","default":5},
+   "filterable":{"type":"boolean","default":false},
+   "modelValue":{"type":"number","default":null},
+   "jsonLd":{"type":"boolean","default":false},
+   "itemReviewed":{"type":"object","default":null},
+   "locale":{"type":"string","default":""}
+  },
+  "events":["update:modelValue"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Tab"],"action":"move between the star rows when they are filters"},
+   {"keys":["Enter","Space"],"action":"filter by this star level, or clear it when it is already the filter"}
+  ],
+  "aria":{"role":"img (the stars), button (a row, only when filterable)","attributes":["aria-label","aria-pressed"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"rate","source":"packages/contracts/components/rating-summary.md"}]
+}

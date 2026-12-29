@@ -1,0 +1,96 @@
+{
+ "schema":1,
+ "name":"chip-group",
+ "adapter":"astro",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IChipGroup } from '@ispa-tech/element-astro'",
+ "use":"<IChipGroup>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IChipGroup","file":"packages/astro/src/components/i-chip-group.astro"},
+ "api":{
+  "names_of":"astro",
+  "available":true,
+  "sources":["packages/astro/src/components/i-chip-group.astro"],
+  "event_model":"dom",
+  "props":["class","hideLabel","label","multiple","name","options","size","value","wrap"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue","autoSubmit"],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["change"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"Every other attribute goes to the fieldset.",
+  "props":{
+   "class":{"type":"string | undefined | null"},
+   "hideLabel":{"type":"boolean","doc":"Keep the label for screen readers only."},
+   "label":{"type":"string","required":true,"doc":"The name of the group."},
+   "multiple":{"type":"boolean","default":"false","doc":"Checkboxes and a list value instead of radios and one value."},
+   "name":{"type":"string","doc":"The form field name; `name[]` in multiple mode."},
+   "options":{"type":"IChipOption[]","default":"[]"},
+   "size":{"type":"string","doc":"`base` or `sm`."},
+   "value":{"type":"string | number | Array<string | number> | null","default":"null","doc":"The chosen value, or the list of chosen values when `multiple`."},
+   "wrap":{"type":"boolean","default":"true","doc":"`false` keeps one row that scrolls sideways."}
+  },
+  "types":{"IChipOption":"{ value: string | number; label: string; count?: number; disabled?: boolean; }"},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
+ "example":null,
+ "examples":{"tested":null,"gate":null,"documentation":[],"missing":true},
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/chip-group.md",
+  "published":"components/chip-group.md",
+  "status":"beta",
+  "sections":["Old input in Blade","Expressive"],
+  "summary":"A set of pills to pick one value or several, such as a category filter, made of native radios or checkboxes so a plain form works without script.",
+  "props":{
+   "modelValue":{"type":"string | number | array","default":null},
+   "options":{"type":"array","default":[]},
+   "multiple":{"type":"boolean","default":false},
+   "name":{"type":"string","default":""},
+   "label":{"type":"string"},
+   "hideLabel":{"type":"boolean","default":false},
+   "size":{"type":"string","default":"base","values":["sm","base"]},
+   "wrap":{"type":"boolean","default":true},
+   "autoSubmit":{"type":"boolean","default":false}
+  },
+  "events":["update:modelValue","change"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Tab"],"action":"multiple: move from chip to chip; single: enter and leave the group"},
+   {"keys":["Space"],"action":"multiple: toggle the focused chip"},
+   {"keys":["ArrowDown","ArrowRight","ArrowUp","ArrowLeft"],"action":"single: move to the next or previous chip and choose it (native radios)"}
+  ],
+  "aria":{"role":"group","attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

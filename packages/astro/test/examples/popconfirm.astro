@@ -1,0 +1,10 @@
+---
+import { IButton, IPopconfirm } from '@ispa-tech/element-astro'
+---
+
+<form action="/tags/7/delete" method="post">
+  <!-- OK lets the press through, so the button sends the form. -->
+  <IPopconfirm title="Delete this tag?" okText="Delete" danger>
+    <IButton type="submit" danger>Delete</IButton>
+  </IPopconfirm>
+</form>

@@ -1,0 +1,99 @@
+{
+ "schema":1,
+ "name":"command-palette",
+ "adapter":"blade",
+ "group":"Navigation",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":"<x-ispa::command-palette>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"verified","by":"events"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":"x-ispa::command-palette","file":"packages/blade/resources/views/components/command-palette.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/command-palette.blade.php","packages/alpine/src/command-palette.ts"],
+  "event_model":"dom",
+  "props":["hotkey","items","label","modelValue","open","placeholder"],
+  "events":["ispa-close","ispa-open","ispa-select"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: A search box in a dialog that finds a page or an action as you type and runs it with the keyboard. How to use it: props items (a list of ['id' => ..., 'label' => ..., 'group' => ..., 'hint' => ..., 'href' => ..., 'keywords' => [...]]), placeholder, hotkey (default mod+k, empty turns it off), label, open (opens it once the page is ready; modelValue is its Vue name). Open it from a button with $dispatch('ispa-command-palette', { open: true }). Listen for `ispa-select` (detail: id, label, href); a result with an href is also followed. Footprint: fixed, up to 36rem wide and 60% of the window high; the list scrolls. The root itself takes no room. Vue twin: i-command-palette.",
+  "props":{
+   "hotkey":{"default":"'mod+k'"},
+   "items":{"default":"[]"},
+   "label":{"default":"''"},
+   "modelValue":{"default":"false"},
+   "open":{"default":"false"},
+   "placeholder":{"default":"''"}
+  },
+  "events":{
+   "ispa-close":{"calls":["new CustomEvent('ispa-close', { bubbles: true })"]},
+   "ispa-open":{"calls":["new CustomEvent('ispa-open', { bubbles: true })"]},
+   "ispa-select":{"calls":["new CustomEvent('ispa-select', { detail: { id: el.dataset.id ?? '', label: el.dataset.label ?? '', href }, bubbles: true })"]}
+  },
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/command-palette/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/command-palette.md",
+  "published":"components/command-palette.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A search box in a dialog that finds a page or an action as you type and runs it with the keyboard.",
+  "props":{
+   "modelValue":{"type":"boolean","default":false},
+   "items":{"type":"array","default":[]},
+   "placeholder":{"type":"string","default":""},
+   "hotkey":{"type":"string","default":"mod+k"},
+   "label":{"type":"string","default":""}
+  },
+  "events":["update:modelValue","select"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Ctrl+K","Cmd+K"],"action":"open or close the palette (the `hotkey`)"},
+   {"keys":["ArrowDown","ArrowUp"],"action":"move the active result, wrapping at the ends"},
+   {"keys":["Home","End"],"action":"first or last result"},
+   {"keys":["Enter"],"action":"run the active result: emit select, close, and go to its href"},
+   {"keys":["Escape"],"action":"close and give the focus back"}
+  ],
+  "aria":{"role":"dialog, combobox, listbox, group, option","attributes":["aria-label","aria-expanded","aria-controls","aria-activedescendant","aria-selected"]},
+  "adapter_notes":["`modelValue` (Vue `v-model`, Blade `open`) is whether it is open."]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

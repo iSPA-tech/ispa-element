@@ -1,0 +1,96 @@
+{
+ "schema":1,
+ "name":"skeleton",
+ "adapter":"vue",
+ "group":"Feedback",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ISkeleton } from '@ispa-tech/element-vue'",
+ "use":"<ISkeleton>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ISkeleton","file":"packages/vue/src/components/i-skeleton.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-skeleton.vue"],
+  "event_model":"emit",
+  "props":["active","avatar","lines","loading","paragraph","rows","silent","title"],
+  "events":[],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "active":{"type":"boolean","default":"true","doc":"Accepted for pages from 0.x; the sweep always runs, except under reduced motion."},
+   "avatar":{"type":"boolean","default":"false","doc":"Round block before the lines."},
+   "lines":{"type":"number","default":"3","doc":"Number of text lines; the last one is shorter."},
+   "loading":{"type":"boolean","default":"true","doc":"False renders the default slot instead of the skeleton."},
+   "paragraph":{"type":"{ rows?: number; }","default":"undefined","doc":"The object form: `{ rows }` lines under a title line."},
+   "rows":{"type":"number","default":"undefined","doc":"A number of lines, without a title line."},
+   "silent":{"type":"boolean","default":"false","doc":"Say nothing to a screen reader: for one of many skeletons whose parent announces the loading once."},
+   "title":{"type":"boolean","default":"true","doc":"With `paragraph`: false leaves the title line out."}
+  },
+  "slots":{"default":{}},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"ISkeleton","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/skeleton/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/skeleton.md",
+  "published":"components/skeleton.md",
+  "status":"beta",
+  "sections":["Accessibility","Reduced motion"],
+  "summary":"Grey lines that stand in for text while it loads, replaced by the real content when it is ready.",
+  "props":{
+   "lines":{"type":"number","default":3},
+   "avatar":{"type":"boolean","default":false},
+   "loading":{"type":"boolean","default":true},
+   "paragraph":{"type":"object"},
+   "title":{"type":"boolean","default":true},
+   "rows":{"type":"number"},
+   "active":{"type":"boolean","default":true},
+   "silent":{"type":"boolean","default":false}
+  },
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"role":"status","attributes":["aria-busy"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["card"]
+}

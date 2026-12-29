@@ -1,0 +1,99 @@
+{
+ "schema":1,
+ "name":"code-block",
+ "adapter":"vue",
+ "group":"Data display",
+ "status":"unverified",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","blade"],
+ "import":"import { ICodeBlock } from '@ispa-tech/element-vue'",
+ "use":"<ICodeBlock>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"partial","reason":"not read: slots"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"partial","reason":"not every name could be read, so a missing name may not be listed"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ICodeBlock","file":"packages/vue/src/components/i-code-block.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-code-block.vue"],
+  "event_model":"emit",
+  "props":["code","copy","group","items","language","wrap"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":true,
+  "notes":["a slot name is built at run time"]
+ },
+ "signatures":{
+  "props":{
+   "code":{"type":"string","default":"''","doc":"The code of a single block."},
+   "copy":{"type":"boolean","default":"true","doc":"Show the copy button."},
+   "group":{"type":"string","default":"''","doc":"Blocks with the same group share the chosen tab on the page and in the browser."},
+   "items":{"type":"Array<{ label: string; code: string; }>","default":"[]","doc":"Tabs: a label and the code of each. Wins over `code`."},
+   "language":{"type":"string","default":"''","doc":"A short label for the header, such as `bash`."},
+   "wrap":{"type":"boolean","default":"false","doc":"Break long lines instead of scrolling them sideways."}
+  },
+  "uses":{"components":["copy-button"],"imports":["@ispa-tech/element-core"]},
+  "not_read":["slots"]
+ },
+ "exports":[{"name":"ICodeBlock","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/code-block/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/code-block.md",
+  "published":"components/code-block.md",
+  "status":"beta",
+  "sections":["Tabs","Group","Expressive"],
+  "summary":"A block of code with a copy button, or several blocks as tabs (npm, pnpm, yarn) that keep the height of the tallest, so nothing below moves when the tab changes.",
+  "props":{
+   "code":{"type":"string","default":""},
+   "items":{"type":"array","default":[]},
+   "language":{"type":"string","default":""},
+   "group":{"type":"string","default":""},
+   "copy":{"type":"boolean","default":true},
+   "wrap":{"type":"boolean","default":false}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[
+   {"keys":["ArrowRight","ArrowDown"],"action":"choose the next tab and move the focus to it","wraps":true},
+   {"keys":["ArrowLeft","ArrowUp"],"action":"choose the previous tab and move the focus to it","wraps":true},
+   {"keys":["Home"],"action":"choose the first tab"},
+   {"keys":["End"],"action":"choose the last tab"},
+   {"keys":["Tab"],"action":"enter the tab bar on the chosen tab, then move on to the copy button and the code, which scrolls with the arrow keys"},
+   {"keys":["Enter","Space"],"action":"press the copy button"}
+  ],
+  "aria":{"role":"tablist","item_role":"tab","attributes":["aria-selected","aria-controls","aria-labelledby","aria-hidden","aria-label"]},
+  "adapter_notes":[
+   "There is no syntax highlighting. A site that wants it fills the slot of a panel with its own highlighted markup: Vue slot `panel-0`, `panel-1`, and so on; Blade `<x-slot:panel-0>`. The copy button still copies the `code` of the item."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"copy-button","source":"packages/contracts/components/code-block.md"}]
+}

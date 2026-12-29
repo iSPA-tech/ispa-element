@@ -1,0 +1,46 @@
+{
+ "schema":1,
+ "name":"code-block",
+ "adapter":"react",
+ "group":"Data display",
+ "status":"missing",
+ "package":"@ispa-tech/element-react",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":null,
+ "states":{"component":{"state":"unsupported","reason":"packages/react/src/index.ts exports no ICodeBlock"}},
+ "reason":"packages/react/src/index.ts exports no ICodeBlock",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/code-block.md",
+  "published":"components/code-block.md",
+  "status":"beta",
+  "sections":["Tabs","Group","Expressive"],
+  "summary":"A block of code with a copy button, or several blocks as tabs (npm, pnpm, yarn) that keep the height of the tallest, so nothing below moves when the tab changes.",
+  "props":{
+   "code":{"type":"string","default":""},
+   "items":{"type":"array","default":[]},
+   "language":{"type":"string","default":""},
+   "group":{"type":"string","default":""},
+   "copy":{"type":"boolean","default":true},
+   "wrap":{"type":"boolean","default":false}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[
+   {"keys":["ArrowRight","ArrowDown"],"action":"choose the next tab and move the focus to it","wraps":true},
+   {"keys":["ArrowLeft","ArrowUp"],"action":"choose the previous tab and move the focus to it","wraps":true},
+   {"keys":["Home"],"action":"choose the first tab"},
+   {"keys":["End"],"action":"choose the last tab"},
+   {"keys":["Tab"],"action":"enter the tab bar on the chosen tab, then move on to the copy button and the code, which scrolls with the arrow keys"},
+   {"keys":["Enter","Space"],"action":"press the copy button"}
+  ],
+  "aria":{"role":"tablist","item_role":"tab","attributes":["aria-selected","aria-controls","aria-labelledby","aria-hidden","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"copy-button","source":"packages/contracts/components/code-block.md"}]
+}

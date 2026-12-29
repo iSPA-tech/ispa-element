@@ -1,0 +1,83 @@
+{
+ "schema":1,
+ "name":"attention-strip",
+ "adapter":"vue",
+ "group":"Feedback",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IAttentionStrip } from '@ispa-tech/element-vue'",
+ "use":"<IAttentionStrip>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IAttentionStrip","file":"packages/vue/src/components/i-attention-strip.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-attention-strip.vue"],
+  "event_model":"emit",
+  "props":["items","max"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "items":{"type":"AttentionItem[]","default":"[]","doc":"Rows that may need attention."},
+   "max":{"type":"number","default":"6","doc":"Rows shown before the \"Show N more\" button."}
+  },
+  "types":{
+   "AttentionItem":"{ /** Stable id; also the translation key suffix for the label. */ key: string; /** Route name, or a route location object (its query merges with `query`). */ route: string | RouteObject; query?: Record<string, unknown>; /** `true` marks a yes/no condition, shown as \"!\". */ count: number | boolean; label?: string; description?: string; action?: string; tone?: string; primary?: boolean; }",
+   "RouteObject":"{ query?: Record<string, unknown>; [key: string]: unknown; }"
+  },
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IAttentionStrip","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/attention-strip/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/attention-strip.md",
+  "published":"components/attention-strip.md",
+  "status":"beta",
+  "sections":["Item","Which rows show","Strings","Links","Accessibility"],
+  "summary":"Panel that lists what needs the operator, one row per item with a count, a label and a link to where it is handled.",
+  "props":{"items":{"type":"array","default":[]},"max":{"type":"number","default":6}},
+  "events":[],
+  "slots":[],
+  "keyboard":[{"keys":["Tab"],"action":"move to the next row's action link"},{"keys":["Enter"],"action":"follow the action link; on \"Show N more\": show the other rows"}],
+  "aria":{"role":"list","item_role":"listitem","attributes":["aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

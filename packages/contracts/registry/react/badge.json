@@ -1,0 +1,109 @@
+{
+ "schema":1,
+ "name":"badge",
+ "adapter":"react",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IBadge } from '@ispa-tech/element-react'",
+ "use":"<IBadge>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IBadge","file":"packages/react/src/components/i-badge.tsx"},
+ "api":{
+  "names_of":"react",
+  "available":true,
+  "sources":["packages/react/src/components/i-badge.tsx"],
+  "event_model":"callback",
+  "props":["children","className","dismissible","dot","size","variant"],
+  "events":["onClick","onDismiss"],
+  "slots":["children"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "className":{"type":"string"},
+   "dismissible":{"type":"boolean","doc":"End with a remove button."},
+   "dot":{"type":"boolean","doc":"Leading dot in the text colour."},
+   "size":{"type":"string","doc":"`sm`, `md` or `lg`; anything else renders as `md`."},
+   "variant":{
+    "type":"string",
+    "doc":"`default`, `secondary`, `primary`, `success`, `warning`, `danger`, `info`, or `none` for a class of your own; anything else renders as `default`."
+   }
+  },
+  "events":{
+   "onClick":{"type":"(event: MouseEvent<HTMLButtonElement>) => void","doc":"Also the remove button only, as in Vue: a badge itself is not a control."},
+   "onDismiss":{"type":"(event: MouseEvent<HTMLButtonElement>) => void","doc":"The remove button was pressed. The badge stays until the page takes it away."}
+  },
+  "slots":{"children":{"type":"ReactNode"}},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/react/badge/basic.tsx"]},
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-react",
+    "path":"README.md",
+    "language":"tsx",
+    "code":"import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+   }
+  ],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/badge.md",
+  "published":"components/badge.md",
+  "status":"beta",
+  "sections":["Variants","Remove button","Sizes","Replacing 0.x"],
+  "summary":"Small pill label in a status colour, with an optional leading dot and an optional remove button.",
+  "props":{
+   "variant":{"type":"string","default":null,"values":["default","primary","secondary","success","warning","danger","info","none"],"deprecated_alias":"type"},
+   "size":{"type":"string","default":"md","values":["sm","md","lg"]},
+   "dot":{"type":"boolean","default":false},
+   "dismissible":{"type":"boolean","default":false,"deprecated_alias":"dismiss"}
+  },
+  "events":["click","dismiss"],
+  "slots":["default"],
+  "keyboard":[{"keys":["Tab"],"action":"move to the remove button"},{"keys":["Enter","Space"],"action":"remove"}],
+  "aria":{"attributes":["aria-label"]},
+  "adapter_notes":[
+   "In the component adapters (Vue, React) `click` is an event of the remove button only: a click on the label does not emit it, and a `click` listener on a badge without `dismissible` never fires, as in 0.x. A badge is a label, not a button. In Blade there are no component events: the button dispatches a bubbling `dismiss`, and a `click` listener on the tag is the browser's own, so it hears a click anywhere on the badge. Use `dismiss` for the button in every adapter."
+  ]
+ },
+ "deprecated":[{"prop":"type","replacement":"variant"},{"prop":"dismiss","replacement":"dismissible"}],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/badge.css and, once per page, @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-badge.tsx"
+  }
+ ]
+}

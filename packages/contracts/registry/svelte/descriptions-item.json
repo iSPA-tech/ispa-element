@@ -1,0 +1,33 @@
+{
+ "schema":1,
+ "name":"descriptions-item",
+ "adapter":"svelte",
+ "group":"Data display",
+ "status":"missing",
+ "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":null,
+ "states":{"component":{"state":"unsupported","reason":"packages/svelte/src/index.ts exports no IDescriptionsItem"}},
+ "reason":"packages/svelte/src/index.ts exports no IDescriptionsItem",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/descriptions-item.md",
+  "published":"components/descriptions-item.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"One label and value pair of a descriptions list.",
+  "props":{"label":{"type":"string","default":""},"span":{"type":"number","default":1}},
+  "events":[],
+  "slots":["default","label"],
+  "keyboard":[],
+  "aria":{"attributes":[]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["descriptions"]
+}

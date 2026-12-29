@@ -1,0 +1,78 @@
+{
+ "schema":1,
+ "name":"stat-strip",
+ "adapter":"vue",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","astro","blade"],
+ "import":"import { IStatStrip } from '@ispa-tech/element-vue'",
+ "use":"<IStatStrip>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IStatStrip","file":"packages/vue/src/components/i-stat-strip.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-stat-strip.vue"],
+  "event_model":"emit",
+  "props":["cols"],
+  "events":[],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "cols":{
+    "type":"number",
+    "default":"6",
+    "doc":"Most columns at the widest breakpoint (2-6); with fewer tiles there are as many columns as tiles, so no empty cell shows."
+   }
+  },
+  "slots":{"default":{}},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IStatStrip","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{"tested":null,"gate":null,"documentation":[],"missing":true},
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/stat-strip.md",
+  "published":"components/stat-strip.md",
+  "status":"beta",
+  "sections":["Columns"],
+  "summary":"One bordered band of stat tiles separated by hairlines, for overview pages.",
+  "props":{"cols":{"type":"number","default":6,"values":[2,3,4,5,6]}},
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"attributes":[]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"stat-tile","source":"packages/contracts/components/stat-strip.md"}]
+}

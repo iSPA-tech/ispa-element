@@ -1,156 +1,182 @@
 {
-  "schema": 1,
-  "name": "form-item",
-  "adapter": "svelte",
-  "status": "available",
-  "package": "@ispa-tech/element-svelte",
-  "import": "import { IFormItem } from '@ispa-tech/element-svelte'",
-  "use": "<IFormItem>",
-  "source": {
-    "export": "IFormItem",
-    "file": "packages/svelte/src/components/i-form-item.svelte"
+ "schema":1,
+ "name":"form-item",
+ "adapter":"svelte",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IFormItem } from '@ispa-tech/element-svelte'",
+ "use":"<IFormItem>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"export":"IFormItem","file":"packages/svelte/src/components/i-form-item.svelte"},
+ "api":{
+  "names_of":"svelte",
+  "available":true,
+  "sources":["packages/svelte/src/components/i-form-item.svelte"],
+  "event_model":"callback",
+  "props":["children","class","extra","for","help","label","labelId","layout","required","status"],
+  "events":[],
+  "slots":["children","extra","help","label"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{
+   "props":["name","rules","validateStatus","labelCol","wrapperCol","colon","labelSpacing","htmlFor","noStyle","validateFirst","validateTrigger"],
+   "events":[],
+   "slots":[]
   },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/svelte/src/components/i-form-item.svelte"
-    ],
-    "event_model": "callback",
-    "props": [
-      "children",
-      "class",
-      "extra",
-      "for",
-      "help",
-      "label",
-      "labelId",
-      "layout",
-      "required",
-      "status"
-    ],
-    "events": [],
-    "slots": [
-      "children",
-      "extra",
-      "help",
-      "label"
-    ],
-    "inherited": [],
-    "bindable": [],
-    "missing": {
-      "props": [
-        "name",
-        "rules",
-        "validateStatus",
-        "labelCol",
-        "wrapperCol",
-        "colon",
-        "labelSpacing",
-        "htmlFor",
-        "noStyle",
-        "validateFirst",
-        "validateTrigger"
-      ],
-      "events": [],
-      "slots": []
-    },
-    "unverified": false,
-    "notes": []
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "class":{"type":"ClassValue | undefined | null"},
+   "for":{"type":"string","doc":"The id of the control. The message is `<for>-help` and the hint is `<for>-extra`: name them in `aria-describedby` of the control."},
+   "labelId":{"type":"string","doc":"For a group of radios or boxes: the id of the label, to name in `aria-labelledby` of the group."},
+   "layout":{"type":"string","doc":"`vertical` or `horizontal`."},
+   "required":{"type":"boolean","default":"false","doc":"Shows the star. The control has `required` of its own."},
+   "status":{"type":"string","doc":"`error`, `warning` or `success`."}
   },
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/svelte/test/examples/form-item.svelte",
-    "code": "<script lang=\"ts\">\n  import { IFormItem, IInput } from '@ispa-tech/element-svelte'\n</script>\n\n<IFormItem label=\"Name\" for=\"name\" help=\"As on the card\" required>\n  <IInput id=\"name\" />\n</IFormItem>\n"
+  "slots":{
+   "children":{"type":"import('svelte').Snippet"},
+   "extra":{"type":"string | Snippet","doc":"A hint that stays."},
+   "help":{"type":"string | Snippet","doc":"The message under the field. An empty one keeps a place for the messages of `IForm`."},
+   "label":{"type":"string | Snippet"}
   },
-  "contract": {
-    "file": "packages/contracts/components/form-item.md",
-    "summary": "One field of an i-form - the label, the control, its validation message and an extra line.",
-    "props": {
-      "name": {
-        "type": "string | number | array"
-      },
-      "label": {
-        "type": "string"
-      },
-      "rules": {
-        "type": "object | array"
-      },
-      "required": {
-        "type": "boolean"
-      },
-      "help": {
-        "type": "string"
-      },
-      "extra": {
-        "type": "string"
-      },
-      "validateStatus": {
-        "type": "string",
-        "values": [
-          "error",
-          "warning",
-          "success",
-          "validating"
-        ]
-      },
-      "labelCol": {
-        "type": "object"
-      },
-      "wrapperCol": {
-        "type": "object"
-      },
-      "colon": {
-        "type": "boolean"
-      },
-      "labelSpacing": {
-        "type": "string",
-        "values": [
-          "default",
-          "tight",
-          "none"
-        ]
-      },
-      "htmlFor": {
-        "type": "string"
-      },
-      "noStyle": {
-        "type": "boolean",
-        "default": false
-      },
-      "validateFirst": {
-        "type": "boolean",
-        "default": false
-      },
-      "validateTrigger": {
-        "type": "string | array"
-      }
-    },
-    "events": [],
-    "slots": [
-      "default",
-      "label",
-      "help",
-      "extra"
-    ],
-    "keyboard": [
-      {
-        "keys": [
-          "Click"
-        ],
-        "action": "clicking the label focuses the control"
-      }
-    ],
-    "adapter_notes": [
-      "In Blade, Svelte and Astro the item only draws the star: the control takes `required` from the page."
-    ]
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "mapping":[
+  {
+   "concept":"The id of the control",
+   "contract":"htmlFor",
+   "status":"renamed",
+   "name":"for",
+   "note":"The control must also name `<for>-help` and `<for>-extra` in `aria-describedby`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-form-item.svelte","text":"The id of the control."}]
   },
-  "deprecated": [],
-  "dependencies": [
-    {
-      "adapter": null,
-      "needs": "form",
-      "source": "packages/contracts/components/form-item.md"
-    }
-  ]
+  {
+   "concept":"The rules of the field",
+   "contract":"rules",
+   "status":"different",
+   "name":"required",
+   "note":"Attributes of the control inside.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[
+    {"file":"packages/svelte/README.md","text":"`IForm` checks its fields with the rules of the browser"},
+    {"file":"packages/svelte/README.md","text":"type=\"email\" required"}
+   ]
+  },
+  {
+   "concept":"The state of the field",
+   "contract":"validateStatus",
+   "status":"partial",
+   "name":"status",
+   "note":"There is no `validating`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-form-item.svelte","text":"`error`, `warning` or `success`."}]
+  },
+  {
+   "concept":"The line under the control",
+   "contract":"help",
+   "status":"equivalent",
+   "name":"help",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-form-item.svelte","text":"The message under the field."}]
+  },
+  {
+   "concept":"The star of a field that must be filled",
+   "contract":"required",
+   "status":"partial",
+   "name":"required",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-form-item.svelte","text":"Shows the star. The control has `required` of its own."}]
+  },
+  {
+   "concept":"The columns of a horizontal item",
+   "contract":"labelCol",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-form-item.svelte","absent":"labelCol"}]
+  }
+ ],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
+ "example":{
+  "file":"packages/svelte/test/examples/form-item.svelte",
+  "code":"<script lang=\"ts\">\n  import { IFormItem, IInput } from '@ispa-tech/element-svelte'\n</script>\n\n<IFormItem label=\"Name\" for=\"name\" help=\"As on the card\" required>\n  <IInput id=\"name\" />\n</IFormItem>\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/svelte/test/examples/form-item.svelte"},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/svelte/form-item/basic.svelte","apps/docs/src/svelte/form-item/check.svelte"]
+  },
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-svelte",
+    "path":"README.md",
+    "language":"svelte",
+    "code":"<IForm method=\"post\">\n  <IFormItem for=\"mail\" label=\"Email\" required help=\"\">\n    <IInput id=\"mail\" name=\"email\" type=\"email\" required data-value-missing=\"Enter your email\" />\n  </IFormItem>\n  <IButton type=\"submit\" variant=\"primary\">Send</IButton>\n</IForm>"
+   }
+  ],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/form-item.md",
+  "published":"components/form-item.md",
+  "status":"beta",
+  "sections":["Name and message of the control","Validation","Options","Layout"],
+  "summary":"One field of an i-form - the label, the control, its validation message and an extra line.",
+  "props":{
+   "name":{"type":"string | number | array"},
+   "label":{"type":"string"},
+   "rules":{"type":"object | array"},
+   "required":{"type":"boolean"},
+   "help":{"type":"string"},
+   "extra":{"type":"string"},
+   "validateStatus":{"type":"string","values":["error","warning","success","validating"]},
+   "labelCol":{"type":"object"},
+   "wrapperCol":{"type":"object"},
+   "colon":{"type":"boolean"},
+   "labelSpacing":{"type":"string","values":["default","tight","none"]},
+   "htmlFor":{"type":"string"},
+   "noStyle":{"type":"boolean","default":false},
+   "validateFirst":{"type":"boolean","default":false},
+   "validateTrigger":{"type":"string | array"}
+  },
+  "events":[],
+  "slots":["default","label","help","extra"],
+  "keyboard":[{"keys":["Click"],"action":"clicking the label focuses the control"}],
+  "aria":{"role":"group","attributes":["for","aria-live","aria-invalid","aria-required","aria-labelledby","aria-describedby"]},
+  "adapter_notes":["In Blade, Svelte and Astro the item only draws the star: the control takes `required` from the page."]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"form","source":"packages/contracts/components/form-item.md"}],
+ "used_by":["form"]
 }

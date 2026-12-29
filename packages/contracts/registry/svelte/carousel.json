@@ -1,0 +1,46 @@
+{
+ "schema":1,
+ "name":"carousel",
+ "adapter":"svelte",
+ "group":"Marketing",
+ "status":"missing",
+ "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":null,
+ "states":{"component":{"state":"unsupported","reason":"packages/svelte/src/index.ts exports no ICarousel"}},
+ "reason":"packages/svelte/src/index.ts exports no ICarousel",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/carousel.md",
+  "published":"components/carousel.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A horizontal strip of slides that snap into place, with arrows, dots and an optional autoplay that can always be paused.",
+  "props":{
+   "label":{"type":"string","default":""},
+   "modelValue":{"type":"number","default":0},
+   "perView":{"type":"number","default":1,"values":[1,2,3]},
+   "loop":{"type":"boolean","default":false},
+   "autoplay":{"type":"boolean","default":false},
+   "interval":{"type":"number","default":5000},
+   "arrows":{"type":"boolean","default":true},
+   "dots":{"type":"boolean","default":true},
+   "aspect":{"type":"string","default":""}
+  },
+  "events":["update:modelValue","change"],
+  "slots":["default"],
+  "keyboard":[
+   {"keys":["ArrowLeft","ArrowRight"],"action":"previous or next slide"},
+   {"keys":["Home","End"],"action":"first or last slide"},
+   {"keys":["Enter","Space"],"action":"press the focused arrow, dot or pause button"}
+  ],
+  "aria":{"role":"region","attributes":["aria-roledescription","aria-label","aria-current","aria-live"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"carousel-item","source":"packages/contracts/components/carousel.md"}]
+}

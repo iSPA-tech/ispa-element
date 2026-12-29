@@ -1,140 +1,188 @@
 {
-  "schema": 1,
-  "name": "pagination",
-  "adapter": "blade",
-  "status": "available",
-  "package": "ispa-tech/element-blade",
-  "import": null,
-  "use": "<x-ispa::pagination>",
-  "source": {
-    "tag": "x-ispa::pagination",
-    "file": "packages/blade/resources/views/components/pagination.blade.php"
+ "schema":1,
+ "name":"pagination",
+ "adapter":"blade",
+ "group":"Navigation",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":null,
+ "use":"<x-ispa::pagination>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"tag":"x-ispa::pagination","file":"packages/blade/resources/views/components/pagination.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/pagination.blade.php"],
+  "event_model":"dom",
+  "props":["disabled","modelValue","pageSize","pageSizeOptions","param","showLessItems","showSizeChanger","showTotal","simple","size","sizeParam","total"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":["update:modelValue","update:pageSize","showSizeChange"],"slots":[]},
+  "unknown":{"events":["change"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: Page numbers with previous and next buttons, an optional page size select and an optional total text. How to use it: props modelValue, pageSize, total, size, showSizeChanger, pageSizeOptions, showLessItems, simple, showTotal, disabled, param, sizeParam. It draws links to the same page with `?page=N` (other query params kept) and works with no JavaScript. The current page is the `model-value`, else the `page` param of the request (`param` renames it); `page-size` is the size the page is cut in, and the size select posts a GET form under `size-param` (default `per_page`), the page and the other params riding along as hidden inputs. `show-total` is a closure `fn ($total, $range) => ...` or a string with `:from`, `:to` and `:total`. `simple` posts the typed page in a GET form. Footprint: fluid, height 32px base, 24px xs (32px on a touch device). Vue twin: i-pagination.",
+  "props":{
+   "disabled":{"default":"false"},
+   "modelValue":{"default":"null"},
+   "pageSize":{"default":"10"},
+   "pageSizeOptions":{"default":"['10', '20', '50', '100']"},
+   "param":{"default":"'page'"},
+   "showLessItems":{"default":"false"},
+   "showSizeChanger":{"default":"null"},
+   "showTotal":{"default":"null"},
+   "simple":{"default":"false"},
+   "size":{"default":"'base'"},
+   "sizeParam":{"default":"'per_page'"},
+   "total":{"default":"0"}
   },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/blade/resources/views/components/pagination.blade.php"
-    ],
-    "event_model": "dom",
-    "props": [
-      "disabled",
-      "modelValue",
-      "pageSize",
-      "pageSizeOptions",
-      "param",
-      "showLessItems",
-      "showSizeChanger",
-      "showTotal",
-      "simple",
-      "size",
-      "sizeParam",
-      "total"
-    ],
-    "events": [],
-    "slots": [],
-    "inherited": [],
-    "bindable": [],
-    "missing": {
-      "props": [],
-      "events": [],
-      "slots": []
-    },
-    "unverified": false,
-    "notes": []
-  },
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/blade/tests/examples/pagination.blade.php",
-    "code": "<x-ispa::pagination :model-value=\"2\" :total=\"50\" :page-size=\"10\" />\n"
-  },
-  "contract": {
-    "file": "packages/contracts/components/pagination.md",
-    "summary": "Page numbers with previous and next buttons, an optional page size select and an optional total text.",
-    "props": {
-      "modelValue": {
-        "type": "number"
-      },
-      "pageSize": {
-        "type": "number",
-        "default": 10
-      },
-      "total": {
-        "type": "number",
-        "default": 0
-      },
-      "size": {
-        "type": "string",
-        "default": "base",
-        "values": [
-          "base",
-          "xs"
-        ]
-      },
-      "showSizeChanger": {
-        "type": "boolean"
-      },
-      "pageSizeOptions": {
-        "type": "array",
-        "default": [
-          "10",
-          "20",
-          "50",
-          "100"
-        ]
-      },
-      "showLessItems": {
-        "type": "boolean",
-        "default": false
-      },
-      "simple": {
-        "type": "boolean",
-        "default": false
-      },
-      "showTotal": {
-        "type": "function"
-      },
-      "disabled": {
-        "type": "boolean",
-        "default": false
-      }
-    },
-    "events": [
-      "update:modelValue",
-      "update:pageSize",
-      "change",
-      "showSizeChange"
-    ],
-    "slots": [],
-    "keyboard": [
-      {
-        "keys": [
-          "Tab"
-        ],
-        "action": "move between the page buttons"
-      },
-      {
-        "keys": [
-          "Enter",
-          "Space"
-        ],
-        "action": "go to the focused page, or jump five (three with showLessItems) pages"
-      },
-      {
-        "keys": [
-          "Enter"
-        ],
-        "action": "in simple mode, go to the typed page"
-      }
-    ],
-    "adapter_notes": []
-  },
-  "deprecated": [],
-  "dependencies": [
+  "uses":{"components":["select"]},
+  "not_read":["exposed","props.type"]
+ },
+ "mapping":[
+  {
+   "concept":"The page",
+   "contract":"modelValue",
+   "status":"equivalent",
+   "name":"modelValue",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
     {
-      "adapter": null,
-      "needs": "select, select-option",
-      "source": "packages/contracts/components/pagination.md"
+     "file":"packages/blade/resources/views/components/pagination.blade.php",
+     "text":"The current page is the `model-value`, else the `page` param of the request"
     }
-  ]
+   ]
+  },
+  {
+   "concept":"A page or a size was chosen",
+   "contract":"change",
+   "status":"unsupported",
+   "note":"Each page is a request.",
+   "kind":"event",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/pagination.blade.php",
+     "text":"It draws links to the same page with `?page=N` (other query params kept) and works with no JavaScript."
+    }
+   ]
+  },
+  {
+   "concept":"A size was chosen",
+   "contract":"showSizeChange",
+   "status":"different",
+   "name":"sizeParam",
+   "note":"There is no event.",
+   "kind":"event",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/pagination.blade.php","text":"the size select posts a GET form under `size-param` (default `per_page`)"}]
+  },
+  {"concept":"The page after a new size","contract":null,"status":"unknown","kind":"behaviour"},
+  {
+   "concept":"The address of a page",
+   "contract":null,
+   "status":"different",
+   "name":"param",
+   "note":"The other query parameters stay.",
+   "kind":"behaviour",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/pagination.blade.php","text":"else the `page` param of the request (`param` renames it)"}]
+  },
+  {
+   "concept":"The list of sizes",
+   "contract":"showSizeChanger",
+   "status":"equivalent",
+   "name":"showSizeChanger",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/pagination.blade.php","text":"size, showSizeChanger, pageSizeOptions"}]
+  },
+  {
+   "concept":"A field for the page instead of the numbers",
+   "contract":"simple",
+   "status":"equivalent",
+   "name":"simple",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/pagination.blade.php","text":"`simple` posts the typed page in a GET form."}]
+  },
+  {
+   "concept":"The text before the pages",
+   "contract":"showTotal",
+   "status":"equivalent",
+   "name":"showTotal",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/pagination.blade.php",
+     "text":"`show-total` is a closure `fn ($total, $range) => ...` or a string with `:from`, `:to` and `:total`."
+    }
+   ]
+  }
+ ],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":{"file":"packages/blade/tests/examples/pagination.blade.php","code":"<x-ispa::pagination :model-value=\"2\" :total=\"50\" :page-size=\"10\" />\n"},
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/blade/tests/examples/pagination.blade.php"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/pagination/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/pagination.md",
+  "published":"components/pagination.md",
+  "status":"beta",
+  "sections":["Page list","Behavior","Expressive"],
+  "summary":"Page numbers with previous and next buttons, an optional page size select and an optional total text.",
+  "props":{
+   "modelValue":{"type":"number"},
+   "pageSize":{"type":"number","default":10},
+   "total":{"type":"number","default":0},
+   "size":{"type":"string","default":"base","values":["base","xs"]},
+   "showSizeChanger":{"type":"boolean"},
+   "pageSizeOptions":{"type":"array","default":["10","20","50","100"]},
+   "showLessItems":{"type":"boolean","default":false},
+   "simple":{"type":"boolean","default":false},
+   "showTotal":{"type":"function"},
+   "disabled":{"type":"boolean","default":false}
+  },
+  "events":["update:modelValue","update:pageSize","change","showSizeChange"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Tab"],"action":"move between the page buttons"},
+   {"keys":["Enter","Space"],"action":"go to the focused page, or jump five (three with showLessItems) pages"},
+   {"keys":["Enter"],"action":"in simple mode, go to the typed page"}
+  ],
+  "aria":{"role":"navigation","attributes":["aria-current","aria-label","aria-disabled"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"select, select-option","source":"packages/contracts/components/pagination.md"}],
+ "used_by":["table"]
 }

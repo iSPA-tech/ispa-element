@@ -1,0 +1,245 @@
+{
+ "schema":1,
+ "name":"date-picker",
+ "adapter":"svelte",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IDatePicker } from '@ispa-tech/element-svelte'",
+ "use":"<IDatePicker>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"partial","reason":"callbacks that the framework alone declares are in `api.native_handlers`, not in `events`"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 10 concepts, 10 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"export":"IDatePicker","file":"packages/svelte/src/components/i-date-picker.svelte"},
+ "api":{
+  "names_of":"svelte",
+  "available":true,
+  "sources":["packages/svelte/src/components/i-date-picker.svelte"],
+  "event_model":"callback",
+  "props":[
+   "allowClear",
+   "aria-label",
+   "class",
+   "disabled",
+   "disabledDate",
+   "format",
+   "list",
+   "locale",
+   "picker",
+   "placeholder",
+   "presets",
+   "rootId",
+   "showTime",
+   "size",
+   "status",
+   "style",
+   "value",
+   "weekStart"
+  ],
+  "events":["onchange"],
+  "slots":[],
+  "inherited":[],
+  "bindable":["value"],
+  "missing":{"props":["modelValue","valueFormat"],"events":["update:modelValue","openChange","ok"],"slots":["suffixIcon"]},
+  "unknown":{"events":["focus","blur"]},
+  "native_handlers":["onblur","onfocus"],
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"`class` and `style` go to the root; every other attribute goes to the input.",
+  "props":{
+   "allowClear":{"type":"boolean"},
+   "aria-label":{"type":"string"},
+   "class":{"type":"ClassValue | undefined | null"},
+   "disabled":{"type":"boolean"},
+   "disabledDate":{"type":"(date: Date) => boolean","doc":"Dates that cannot be chosen, beside those outside `min` and `max`."},
+   "format":{"type":"string","doc":"What the field shows, for example `DD/MM/YYYY`."},
+   "list":{"type":"string | undefined | null"},
+   "locale":{"type":"string"},
+   "picker":{"type":"'date' | 'week' | 'month' | 'quarter' | 'year'","default":"'date'","doc":"`date`, `week`, `month`, `quarter` or `year`."},
+   "placeholder":{"type":"string"},
+   "presets":{"type":"Array<{ label: string; value: Date; }>"},
+   "rootId":{"type":"string","doc":"The id of the tag, for a script of the page. The attribute `id` goes to the input."},
+   "showTime":{"type":"boolean"},
+   "size":{"type":"string","doc":"`xs`, `sm`, `base`, `md` or `lg`."},
+   "status":{"type":"string","doc":"`error` or `warning`."},
+   "style":{"type":"string | undefined | null"},
+   "value":{"type":"Date | null"},
+   "weekStart":{"type":"number","doc":"0 Sunday to 6 Saturday; the default comes from the locale."}
+  },
+  "events":{"onchange":{"type":"(value: Date | null) => void"}},
+  "models":[{"prop":"value","bind":"bind:value"}],
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "mapping":[
+  {
+   "concept":"The chosen date",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"value",
+   "note":"A `Date`, not a string or dayjs.",
+   "kind":"prop",
+   "name_kind":"binding",
+   "evidence":[{"type":"Date | null"}]
+  },
+  {
+   "concept":"The format of the value",
+   "contract":"valueFormat",
+   "status":"unsupported",
+   "note":"The value is a `Date`.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-date-picker.svelte","absent":"valueFormat"}]
+  },
+  {
+   "concept":"The format of the field",
+   "contract":"format",
+   "status":"equivalent",
+   "name":"format",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/picker.svelte.ts","text":"What the field shows, for example `DD/MM/YYYY`."}]
+  },
+  {
+   "concept":"The date changed",
+   "contract":"change",
+   "status":"renamed",
+   "name":"onchange",
+   "note":"Without the text of the field.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-date-picker.svelte","text":"onchange?: (value: Date | null) => void"}]
+  },
+  {
+   "concept":"A time was confirmed with OK",
+   "contract":"ok",
+   "status":"unsupported",
+   "kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-date-picker.svelte","absent":"onok"}]
+  },
+  {
+   "concept":"The panel opened or closed",
+   "contract":"openChange",
+   "status":"unsupported",
+   "kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-date-picker.svelte","absent":"onopenchange"}]
+  },
+  {
+   "concept":"Dates that cannot be chosen",
+   "contract":"disabledDate",
+   "status":"different",
+   "name":"disabledDate",
+   "note":"It receives a `Date`, not dayjs.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/svelte/src/components/i-date-picker.svelte","text":"Dates that cannot be chosen, beside those outside `min` and `max`."},
+    {"file":"packages/svelte/src/components/i-date-picker.svelte","text":"disabledDate?: (date: Date) => boolean"}
+   ]
+  },
+  {
+   "concept":"A time beside the date",
+   "contract":"showTime",
+   "status":"partial",
+   "name":"showTime",
+   "note":"On or off, without the options of the columns.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-date-picker.svelte","text":"showTime?: boolean"}]
+  },
+  {
+   "concept":"Ready choices",
+   "contract":"presets",
+   "status":"different",
+   "name":"presets",
+   "note":"The value is a `Date`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-date-picker.svelte","text":"presets?: Array<{ label: string; value: Date }>"}]
+  },
+  {
+   "concept":"An icon of the page",
+   "contract":"suffixIcon",
+   "status":"unsupported",
+   "kind":"slot",
+   "evidence":[{"file":"packages/svelte/src/components/i-date-picker.svelte","absent":"suffixIcon"}]
+  }
+ ],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
+ "example":{
+  "file":"packages/svelte/test/examples/date-picker.svelte",
+  "code":"<script lang=\"ts\">\n  import { IDatePicker } from '@ispa-tech/element-svelte'\n\n  let due = $state<Date | null>(new Date(2026, 11, 14))\n</script>\n\n<IDatePicker bind:value={due} name=\"due\" format=\"DD/MM/YYYY\" aria-label=\"Due date\" />\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/svelte/test/examples/date-picker.svelte"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/svelte/date-picker/basic.svelte"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/date-picker.md",
+  "published":"components/date-picker.md",
+  "status":"beta",
+  "sections":["Value","Draft, commit and cancel","Panel","Focus in the panel","Blade","Panel width","Flutter","Expressive"],
+  "summary":"Field that chooses a day, week, month, quarter or year from a calendar, with typing, presets and an optional time.",
+  "props":{
+   "modelValue":{"type":"string | number | object","default":null},
+   "valueFormat":{"type":"string","default":""},
+   "format":{"type":"string","default":""},
+   "picker":{"type":"string","default":"date","values":["date","week","month","quarter","year"]},
+   "disabledDate":{"type":"function","default":null},
+   "showTime":{"type":"boolean | object","default":false},
+   "allowClear":{"type":"boolean","default":true},
+   "placeholder":{"type":"string","default":""},
+   "presets":{"type":"array","default":[]},
+   "disabled":{"type":"boolean","default":false},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "status":{"type":"string","default":"","values":["","error","warning"]}
+  },
+  "events":["update:modelValue","change","openChange","ok","focus","blur"],
+  "slots":["suffixIcon"],
+  "keyboard":[
+   {"keys":["ArrowDown"],"action":"in the field: open the panel and move into it, to the chosen day or the first enabled one"},
+   {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
+   {"keys":["Escape"],"action":"close the panel, drop the draft and return to the field"},
+   {
+    "keys":["Tab","Shift+Tab"],
+    "action":"in the field: close the panel and move on. In the panel: go to the next or previous stop (the presets, the header buttons, the grid, each time column, the footer buttons); past the last or the first one the panel closes and the focus goes on from the field"
+   },
+   {"keys":["ArrowLeft","ArrowRight"],"action":"move one day"},
+   {"keys":["ArrowUp","ArrowDown"],"action":"move one week"},
+   {"keys":["PageUp","PageDown"],"action":"move one month, one year with Shift"},
+   {"keys":["Home","End"],"action":"go to the start and the end of the week"},
+   {"keys":["Enter","Space"],"action":"choose the focused day; a disabled day cannot be chosen; on a button of the panel: press it"},
+   {"keys":["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"],"action":"month, quarter and year grids: move one cell, three with up and down"}
+  ],
+  "aria":{
+   "role":"combobox",
+   "item_role":"gridcell",
+   "attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected","aria-disabled","aria-current","aria-labelledby","aria-live"]
+  },
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["range-picker"]
+}

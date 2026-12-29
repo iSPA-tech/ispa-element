@@ -1,0 +1,94 @@
+{
+ "schema":1,
+ "name":"checkbox-group",
+ "adapter":"blade",
+ "group":"Data entry",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":null,
+ "use":"<x-ispa::checkbox-group>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":"x-ispa::checkbox-group","file":"packages/blade/resources/views/components/checkbox-group.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/checkbox-group.blade.php","packages/alpine/src/checkbox-group.ts"],
+  "event_model":"dom",
+  "props":["disabled","look","max","modelValue","name","options"],
+  "events":[],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["change"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: Set of checkboxes that holds the list of chosen values. How to use it: props modelValue, options, disabled, name, look, max; slots default. `options` is a list of values, or of ['label' => ..., 'value' => ..., 'disabled' => ...]. Without options, put `x-ispa::checkbox` elements with a `value` in the slot: they take the group's `name`, `disabled` and `modelValue`. The boxes post as `name[]`, refill from `old()`, and carry the error state of the name. Read the list on the page with `x-on:change` on the group (a native change event bubbles up from the boxes). `look=\"chip\"` draws each option as a pill. `max` is the most boxes that can be chosen: the script `ispaCheckboxGroup` disables the unchecked ones once reached and fills a polite live text that says why (the row is reserved). With a `name`, an `x-ispa::form` that posts sends one hidden `_ispa_fields[]` input for the group: after a failed request it tells an emptied group from a group of another form, which keeps its given value. Vue twin: i-checkbox-group.",
+  "props":{
+   "disabled":{"default":"false"},
+   "look":{"default":"'default'"},
+   "max":{"default":"0"},
+   "modelValue":{"default":"[]"},
+   "name":{"default":"''"},
+   "options":{"default":"[]"}
+  },
+  "slots":{"default":{}},
+  "uses":{"components":["checkbox"]},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/checkbox-group/chip.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/checkbox-group.md",
+  "published":"components/checkbox-group.md",
+  "status":"beta",
+  "sections":["Old input in Blade"],
+  "summary":"Set of checkboxes that holds the list of chosen values.",
+  "props":{
+   "modelValue":{"type":"array","default":[]},
+   "options":{"type":"array","default":[]},
+   "disabled":{"type":"boolean","default":false},
+   "name":{"type":"string","default":""},
+   "look":{"type":"string","default":"default","values":["default","chip"]},
+   "max":{"type":"number","default":0}
+  },
+  "events":["update:modelValue","change"],
+  "slots":["default"],
+  "keyboard":[{"keys":["Tab"],"action":"move from box to box"},{"keys":["Space"],"action":"toggle the focused box"}],
+  "aria":{"role":"group","attributes":["aria-label","aria-labelledby"]},
+  "adapter_notes":[
+   "In Blade, boxes in the slot take the group's `name` as `name[]`, its look and its `modelValue`, also when the group has no `modelValue`: then each box shows its own."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"checkbox","source":"packages/contracts/components/checkbox-group.md"}]
+}

@@ -1,0 +1,37 @@
+{
+ "schema":1,
+ "name":"float-button",
+ "adapter":"astro",
+ "group":"General",
+ "status":"missing",
+ "package":"@ispa-tech/element-astro",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":null,
+ "states":{"component":{"state":"unsupported","reason":"packages/astro/src/index.ts exports no IFloatButton"}},
+ "reason":"packages/astro/src/index.ts exports no IFloatButton",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/float-button.md",
+  "published":"components/float-button.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Round buttons fixed to a corner of the screen for contact actions such as a call, a chat or an email, alone or behind one button that opens them.",
+  "props":{
+   "items":{"type":"array","default":[]},
+   "position":{"type":"string","default":"end","values":["end","start"]},
+   "group":{"type":"boolean","default":false},
+   "label":{"type":"string","default":""}
+  },
+  "events":["select"],
+  "slots":[],
+  "keyboard":[{"keys":["Escape"],"action":"with group: close the stack and move the focus back to the main button"}],
+  "aria":{"attributes":["aria-label","aria-expanded","aria-controls","inert"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"icon","source":"packages/contracts/components/float-button.md"}]
+}

@@ -1,0 +1,138 @@
+{
+ "schema":1,
+ "name":"tree",
+ "adapter":"astro",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ITree } from '@ispa-tech/element-astro'",
+ "use":"<ITree>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"verified","by":"events"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ITree","file":"packages/astro/src/components/i-tree.astro"},
+ "api":{
+  "names_of":"astro",
+  "available":true,
+  "sources":["packages/astro/src/components/i-tree.astro"],
+  "event_model":"dom",
+  "props":["block","checkable","checked","class","items","lines","name","open","selected"],
+  "events":["change","input","ispa:load","ispa:select","ispa:toggle"],
+  "slots":["empty"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{
+   "props":["treeData","fieldNames","blockNode","showLine","defaultExpandAll","expandedKeys","selectedKeys","checkedKeys","selectable","loadData"],
+   "events":["update:expandedKeys","update:selectedKeys","update:checkedKeys","expand","check"],
+   "slots":["title"]
+  },
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "block":{"type":"boolean","doc":"A node takes the whole row."},
+   "checkable":{"type":"boolean","default":"false","doc":"A box in each node. The boxes are sent with a form under `name`."},
+   "checked":{"type":"string[]","default":"[]"},
+   "class":{"type":"string | undefined | null"},
+   "items":{"type":"ITreeItem[]","required":true},
+   "lines":{"type":"boolean","doc":"Lines that connect the levels."},
+   "name":{"type":"string"},
+   "open":{"type":"string[]","default":"[]","doc":"The keys of the nodes that are open, chosen and ticked at first."},
+   "selected":{"type":"string[]","default":"[]"}
+  },
+  "events":{
+   "change":{"calls":["new Event('change', { bubbles: true })"]},
+   "input":{"calls":["new Event('input', { bubbles: true })"]},
+   "ispa:load":{
+    "calls":["tell('load', node)"],
+    "via":["new CustomEvent(`ispa:${name}`, { bubbles: true, cancelable: true, detail: { key: node.key, item: raw(node).item } })"]
+   },
+   "ispa:select":{
+    "calls":["tell('select', node)"],
+    "via":["new CustomEvent(`ispa:${name}`, { bubbles: true, cancelable: true, detail: { key: node.key, item: raw(node).item } })"]
+   },
+   "ispa:toggle":{
+    "calls":["tell('toggle', node)"],
+    "via":["new CustomEvent(`ispa:${name}`, { bubbles: true, cancelable: true, detail: { key: node.key, item: raw(node).item } })"]
+   }
+  },
+  "slots":{"empty":{}},
+  "exposed":{"refresh":"() => void"},
+  "types":{"ITreeItem":"{ key: string; title?: string; children?: ITreeItem[]; disabled?: boolean; /** The children load when the node opens. */ lazy?: boolean; }"},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
+ "example":null,
+ "examples":{"tested":null,"gate":null,"documentation":[],"missing":true},
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/tree.md",
+  "published":"components/tree.md",
+  "status":"beta",
+  "sections":["Data","State","Loading","Keyboard","Lines and blocks","Expressive"],
+  "summary":"Expandable list of nested nodes, with selection, optional checkboxes, connecting lines and children that load when a node opens.",
+  "props":{
+   "treeData":{"type":"array","default":[]},
+   "fieldNames":{"type":"object","default":{}},
+   "blockNode":{"type":"boolean","default":false},
+   "showLine":{"type":"boolean | object","default":false},
+   "defaultExpandAll":{"type":"boolean","default":false},
+   "expandedKeys":{"type":"array","default":null},
+   "selectedKeys":{"type":"array","default":null},
+   "checkedKeys":{"type":"array","default":null},
+   "checkable":{"type":"boolean","default":false},
+   "selectable":{"type":"boolean","default":true},
+   "loadData":{"type":"function","default":null}
+  },
+  "events":["update:expandedKeys","update:selectedKeys","update:checkedKeys","expand","select","check"],
+  "slots":["title","empty"],
+  "keyboard":[
+   {"keys":["ArrowDown","ArrowUp"],"action":"move to the next or previous visible node","wraps":false},
+   {"keys":["ArrowRight"],"action":"on a closed parent: open it; on an open parent: move to its first child"},
+   {"keys":["ArrowLeft"],"action":"on an open parent: close it; on a child or a closed node: move to its parent"},
+   {"keys":["Home","End"],"action":"first and last visible node"},
+   {"keys":["Enter"],"action":"select the focused node; with checkable and selectable false, check it"},
+   {"keys":["Space"],"action":"toggle the check of the focused node; without checkable, select it"},
+   {"keys":["Tab"],"action":"one tab stop for the whole tree: the focused node"}
+  ],
+  "aria":{
+   "role":"tree",
+   "item_role":"treeitem",
+   "attributes":[
+    "aria-expanded",
+    "aria-selected",
+    "aria-checked",
+    "aria-level",
+    "aria-setsize",
+    "aria-posinset",
+    "aria-busy",
+    "aria-disabled",
+    "aria-label",
+    "aria-labelledby",
+    "aria-multiselectable"
+   ]
+  },
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

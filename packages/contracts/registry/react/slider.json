@@ -1,0 +1,114 @@
+{
+ "schema":1,
+ "name":"slider",
+ "adapter":"react",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ISlider } from '@ispa-tech/element-react'",
+ "use":"<ISlider>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ISlider","file":"packages/react/src/components/i-slider.tsx"},
+ "api":{
+  "names_of":"react",
+  "available":true,
+  "sources":["packages/react/src/components/i-slider.tsx"],
+  "event_model":"callback",
+  "props":["className","disabled","max","min","name","step","style","tabIndex","value"],
+  "events":["onBlur","onChange","onChangeEnd","onKeyDown","onKeyUp"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["modelValue"],"events":["update:modelValue","afterChange"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"`className` and `style` go to the root; every other attribute goes to the handle, which is the slider.",
+  "props":{
+   "className":{"type":"string"},
+   "disabled":{"type":"boolean","default":"false"},
+   "max":{"type":"number","default":"100"},
+   "min":{"type":"number","default":"0"},
+   "name":{"type":"string","doc":"A form sends the value under this name."},
+   "step":{"type":"number","default":"1"},
+   "style":{"type":"CSSProperties"},
+   "tabIndex":{"type":"number","default":"0"},
+   "value":{"type":"number","default":"0"}
+  },
+  "events":{
+   "onBlur":{"type":"FocusEventHandler<HTMLSpanElement>"},
+   "onChange":{"type":"(value: number) => void","doc":"Each new value, also while the pointer drags."},
+   "onChangeEnd":{"type":"(value: number) => void","doc":"The pointer or the key that changed the value was released."},
+   "onKeyDown":{"type":"KeyboardEventHandler<HTMLSpanElement>"},
+   "onKeyUp":{"type":"KeyboardEventHandler<HTMLSpanElement>"}
+  },
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/react/slider/basic.tsx","apps/docs/src/react/slider/states.tsx"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/slider.md",
+  "published":"components/slider.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Handle on a rail that chooses a number between a minimum and a maximum, by pointer or keyboard.",
+  "props":{
+   "modelValue":{"type":"number","default":0},
+   "min":{"type":"number","default":0},
+   "max":{"type":"number","default":100},
+   "step":{"type":"number","default":1},
+   "disabled":{"type":"boolean","default":false}
+  },
+  "events":["update:modelValue","change","afterChange"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["ArrowRight","ArrowUp"],"action":"one step more"},
+   {"keys":["ArrowLeft","ArrowDown"],"action":"one step less"},
+   {"keys":["PageUp","PageDown"],"action":"a tenth of the range more or less, never less than a step"},
+   {"keys":["Home","End"],"action":"the minimum and the maximum"}
+  ],
+  "aria":{"role":"slider","attributes":["aria-valuemin","aria-valuemax","aria-valuenow","aria-orientation","aria-disabled","aria-label","aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/slider.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-slider.tsx"
+  }
+ ]
+}

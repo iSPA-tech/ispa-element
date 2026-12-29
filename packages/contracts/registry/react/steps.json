@@ -1,0 +1,95 @@
+{
+ "schema":1,
+ "name":"steps",
+ "adapter":"react",
+ "group":"Navigation",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ISteps } from '@ispa-tech/element-react'",
+ "use":"<ISteps>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ISteps","file":"packages/react/src/components/i-steps.tsx"},
+ "api":{
+  "names_of":"react",
+  "available":true,
+  "sources":["packages/react/src/components/i-steps.tsx"],
+  "event_model":"callback",
+  "props":["className","current","items","size","status"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "className":{"type":"string"},
+   "current":{"type":"number","default":"0","doc":"The zero based step being worked on."},
+   "items":{"type":"IStep[]","default":"[]"},
+   "size":{"type":"string","doc":"`default` or `small`."},
+   "status":{"type":"string","default":"'process'","doc":"The status of the current step."}
+  },
+  "types":{
+   "IStep":"{ key?: string; title?: ReactNode; subTitle?: ReactNode; description?: ReactNode; /** `wait`, `process`, `finish` or `error`. Left out, it follows from `current`. */ status?: string; }"
+  },
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/react/steps/basic.tsx"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/steps.md",
+  "published":"components/steps.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Row of numbered steps that shows how far a person is in a process, with the finished, current and coming steps told apart.",
+  "props":{
+   "current":{"type":"number","default":0},
+   "items":{"type":"array","default":[]},
+   "size":{"type":"string","default":"default","values":["default","small"]},
+   "status":{"type":"string","default":"process","values":["wait","process","finish","error"]}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[],
+  "aria":{"role":"list","attributes":["aria-current","aria-label","aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/steps.css and step.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-steps.tsx"
+  }
+ ]
+}

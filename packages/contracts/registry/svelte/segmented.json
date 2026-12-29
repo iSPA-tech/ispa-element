@@ -1,0 +1,99 @@
+{
+ "schema":1,
+ "name":"segmented",
+ "adapter":"svelte",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ISegmented } from '@ispa-tech/element-svelte'",
+ "use":"<ISegmented>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ISegmented","file":"packages/svelte/src/components/i-segmented.svelte"},
+ "api":{
+  "names_of":"svelte",
+  "available":true,
+  "sources":["packages/svelte/src/components/i-segmented.svelte"],
+  "event_model":"callback",
+  "props":["class","disabled","name","options","size","value"],
+  "events":["onchange"],
+  "slots":[],
+  "inherited":[],
+  "bindable":["value"],
+  "missing":{"props":["modelValue","ariaLabel"],"events":["update:modelValue"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"Every other attribute goes to the group.",
+  "props":{
+   "class":{"type":"ClassValue | undefined | null"},
+   "disabled":{"type":"boolean"},
+   "name":{"type":"string","default":"`ispa-segmented-${id}`","doc":"A form sends the chosen value under this name. One is made up when the page gives none."},
+   "options":{"type":"ISegmentedOption[]","default":"[]","doc":"Two to five options."},
+   "size":{"type":"string","doc":"`sm` or `md`."},
+   "value":{"type":"string | number | null"}
+  },
+  "events":{"onchange":{"type":"(value: string | number) => void"}},
+  "models":[{"prop":"value","bind":"bind:value"}],
+  "types":{"ISegmentedOption":"{ label: string; value: string | number; disabled?: boolean; }"},
+  "renamed":{"ariaLabel":"aria-label"},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/svelte/segmented/basic.svelte"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/segmented.md",
+  "published":"components/segmented.md",
+  "status":"beta",
+  "sections":["Options","Size","Value","Keyboard","Indicator","Naming","Flutter","Expressive"],
+  "summary":"Switch between two to five options, with an indicator that slides to the chosen one.",
+  "props":{
+   "modelValue":{"type":"string | number | null","default":null},
+   "options":{"type":"array","default":[]},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "ariaLabel":{"type":"string","default":""}
+  },
+  "events":["update:modelValue","change"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["ArrowRight","ArrowDown"],"action":"select and focus the next option","wraps":true},
+   {"keys":["ArrowLeft","ArrowUp"],"action":"select and focus the previous option","wraps":true},
+   {"keys":["Home"],"action":"select and focus the first option"},
+   {"keys":["End"],"action":"select and focus the last option"},
+   {"keys":["Space","Enter"],"action":"select the focused option"},
+   {"keys":["Tab"],"action":"enter the group on the selected option, then leave it"}
+  ],
+  "aria":{"role":"radiogroup","item_role":"radio","attributes":["aria-checked","aria-label","aria-disabled"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["pricing-toggle"]
+}

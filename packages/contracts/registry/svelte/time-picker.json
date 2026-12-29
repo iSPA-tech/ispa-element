@@ -1,0 +1,127 @@
+{
+ "schema":1,
+ "name":"time-picker",
+ "adapter":"svelte",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ITimePicker } from '@ispa-tech/element-svelte'",
+ "use":"<ITimePicker>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"partial","reason":"callbacks that the framework alone declares are in `api.native_handlers`, not in `events`"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ITimePicker","file":"packages/svelte/src/components/i-time-picker.svelte"},
+ "api":{
+  "names_of":"svelte",
+  "available":true,
+  "sources":["packages/svelte/src/components/i-time-picker.svelte"],
+  "event_model":"callback",
+  "props":["allowClear","aria-label","class","disabled","format","list","locale","placeholder","rootId","size","status","style","value"],
+  "events":["onchange"],
+  "slots":[],
+  "inherited":[],
+  "bindable":["value"],
+  "missing":{
+   "props":["modelValue","valueFormat","use12Hours","hourStep","minuteStep","secondStep"],
+   "events":["update:modelValue","openChange","ok"],
+   "slots":["suffixIcon"]
+  },
+  "unknown":{"events":["focus","blur"]},
+  "native_handlers":["onblur","onfocus"],
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"`class` and `style` go to the root; every other attribute goes to the input. `step` is in seconds.",
+  "props":{
+   "allowClear":{"type":"boolean"},
+   "aria-label":{"type":"string"},
+   "class":{"type":"ClassValue | undefined | null"},
+   "disabled":{"type":"boolean"},
+   "format":{"type":"string","doc":"What the field shows, for example `DD/MM/YYYY`."},
+   "list":{"type":"string | undefined | null"},
+   "locale":{"type":"string"},
+   "placeholder":{"type":"string"},
+   "rootId":{"type":"string","doc":"The id of the tag, for a script of the page. The attribute `id` goes to the input."},
+   "size":{"type":"string","doc":"`xs`, `sm`, `base`, `md` or `lg`."},
+   "status":{"type":"string","doc":"`error` or `warning`."},
+   "style":{"type":"string | undefined | null"},
+   "value":{"type":"Date | null","doc":"Only the time of day counts."}
+  },
+  "events":{"onchange":{"type":"(value: Date | null) => void"}},
+  "models":[{"prop":"value","bind":"bind:value"}],
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/svelte/time-picker/basic.svelte"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/time-picker.md",
+  "published":"components/time-picker.md",
+  "status":"beta",
+  "sections":["Draft, commit and cancel","Value","Keyboard","Typing","Flutter","Expressive"],
+  "summary":"Field that chooses a time of day with hour, minute and second columns, a 12 or 24 hour clock and steps.",
+  "props":{
+   "modelValue":{"type":"string | number | object","default":null},
+   "valueFormat":{"type":"string","default":""},
+   "format":{"type":"string","default":"HH:mm:ss"},
+   "use12Hours":{"type":"boolean","default":false},
+   "hourStep":{"type":"number","default":1},
+   "minuteStep":{"type":"number","default":1},
+   "secondStep":{"type":"number","default":1},
+   "allowClear":{"type":"boolean","default":true},
+   "placeholder":{"type":"string","default":""},
+   "disabled":{"type":"boolean","default":false},
+   "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
+   "status":{"type":"string","default":"","values":["","error","warning"]}
+  },
+  "events":["update:modelValue","change","openChange","ok","focus","blur"],
+  "slots":["suffixIcon"],
+  "keyboard":[
+   {"keys":["ArrowDown"],"action":"in the field: open the panel and move into it, to the chosen day or the first enabled one"},
+   {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
+   {"keys":["Escape"],"action":"close the panel, drop the draft and return to the field"},
+   {
+    "keys":["Tab","Shift+Tab"],
+    "action":"in the field: close the panel and move on. In the panel: go to the next or previous stop (each column, Now, OK); past the last or the first one the panel closes and the focus goes on from the field"
+   },
+   {"keys":["ArrowUp","ArrowDown"],"action":"in a column: move to the previous or next option","wraps":false},
+   {"keys":["ArrowLeft","ArrowRight"],"action":"move to the previous or next column"},
+   {"keys":["Home","End"],"action":"in a column: first and last option"},
+   {"keys":["Enter","Space"],"action":"choose the focused option"}
+  ],
+  "aria":{
+   "role":"combobox",
+   "item_role":"option",
+   "attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected","aria-activedescendant","aria-orientation"]
+  },
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["time-range-picker"]
+}

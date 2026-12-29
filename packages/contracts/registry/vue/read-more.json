@@ -1,0 +1,81 @@
+{
+ "schema":1,
+ "name":"read-more",
+ "adapter":"vue",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IReadMore } from '@ispa-tech/element-vue'",
+ "use":"<IReadMore>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IReadMore","file":"packages/vue/src/components/i-read-more.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-read-more.vue"],
+  "event_model":"emit",
+  "props":["lessLabel","lines","moreLabel"],
+  "events":[],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "lessLabel":{"type":"string","default":"''","doc":"Button text while expanded. Falls back to `ispa.read-more.less`."},
+   "lines":{"type":"number","default":"3","doc":"How many lines show while collapsed."},
+   "moreLabel":{"type":"string","default":"''","doc":"Button text while collapsed. Falls back to the string `ispa.read-more.more`."}
+  },
+  "slots":{"default":{}},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IReadMore","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/read-more/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/read-more.md",
+  "published":"components/read-more.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"A block of text cut to a number of lines, with a button that shows the rest and takes it back.",
+  "props":{"lines":{"type":"number","default":3},"moreLabel":{"type":"string","default":""},"lessLabel":{"type":"string","default":""}},
+  "events":[],
+  "slots":["default"],
+  "keyboard":[{"keys":["Enter","Space"],"action":"show the rest of the text or take it back"}],
+  "aria":{"attributes":["aria-expanded","aria-controls"]},
+  "adapter_notes":["While the text is cut, a link on a hidden line is still in the tab order: in Vue, focus on it opens the text."]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

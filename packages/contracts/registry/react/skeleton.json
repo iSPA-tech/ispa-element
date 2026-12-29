@@ -1,0 +1,95 @@
+{
+ "schema":1,
+ "name":"skeleton",
+ "adapter":"react",
+ "group":"Feedback",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ISkeleton } from '@ispa-tech/element-react'",
+ "use":"<ISkeleton>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ISkeleton","file":"packages/react/src/components/i-skeleton.tsx"},
+ "api":{
+  "names_of":"react",
+  "available":true,
+  "sources":["packages/react/src/components/i-skeleton.tsx"],
+  "event_model":"callback",
+  "props":["avatar","className","lines"],
+  "events":[],
+  "slots":[],
+  "inherited":["title"],
+  "bindable":[],
+  "missing":{"props":["loading","paragraph","rows","active","silent"],"events":[],"slots":["default"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "avatar":{"type":"boolean","doc":"Round block before the lines."},
+   "className":{"type":"string"},
+   "lines":{"type":"number","default":"3","doc":"Number of text lines; the last one is shorter."}
+  },
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/react/skeleton/lines.tsx"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/skeleton.md",
+  "published":"components/skeleton.md",
+  "status":"beta",
+  "sections":["Accessibility","Reduced motion"],
+  "summary":"Grey lines that stand in for text while it loads, replaced by the real content when it is ready.",
+  "props":{
+   "lines":{"type":"number","default":3},
+   "avatar":{"type":"boolean","default":false},
+   "loading":{"type":"boolean","default":true},
+   "paragraph":{"type":"object"},
+   "title":{"type":"boolean","default":true},
+   "rows":{"type":"number"},
+   "active":{"type":"boolean","default":true},
+   "silent":{"type":"boolean","default":false}
+  },
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"role":"status","attributes":["aria-busy"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/skeleton.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-skeleton.tsx"
+  }
+ ],
+ "used_by":["card"]
+}

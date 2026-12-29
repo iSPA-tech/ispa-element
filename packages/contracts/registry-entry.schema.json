@@ -1,0 +1,1029 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "$id": "https://ispa.io/schemas/element-registry-entry.json",
+ "title": "One component in one adapter: registry/<adapter>/<component>.json",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "name",
+  "adapter",
+  "group",
+  "status",
+  "package",
+  "states",
+  "import",
+  "use",
+  "aliases",
+  "unsupported_values",
+  "example",
+  "contract",
+  "deprecated",
+  "dependencies"
+ ],
+ "properties": {
+  "schema": {
+   "type": "integer",
+   "const": 1
+  },
+  "name": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$"
+  },
+  "adapter": {
+   "enum": [
+    "vue",
+    "react",
+    "svelte",
+    "html",
+    "astro",
+    "blade"
+   ]
+  },
+  "group": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "status": {
+   "description": "`available`: found and its names were read. `unverified`: found, but not every name could be read. `missing`: the adapter has none (`reason`).",
+   "enum": [
+    "available",
+    "unverified",
+    "missing"
+   ]
+  },
+  "package": {
+   "type": "string"
+  },
+  "adapters": {
+   "description": "The adapters that have the component.",
+   "$ref": "#/definitions/names"
+  },
+  "import": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "use": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "styles": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "Plain HTML: the stylesheet of this component alone. `element.css` of `@ispa-tech/element-html` holds them all: use one or the other."
+  },
+  "script": {
+   "description": "Plain HTML: what the script does for the class of this component. Without the import the markup shows, and does none of this.",
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "does",
+     "source"
+    ],
+    "properties": {
+     "does": {
+      "type": "string"
+     },
+     "source": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "states": {
+   "description": "How far each group of this entry can be trusted. An empty list means what its state says, not that a feature is absent.",
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "component": {
+     "description": "Only where the adapter has no such component.",
+     "allOf": [
+      {
+       "$ref": "#/definitions/state"
+      }
+     ]
+    },
+    "props": {
+     "description": "`api.props` and `signatures.props`",
+     "allOf": [
+      {
+       "$ref": "#/definitions/state"
+      }
+     ]
+    },
+    "events": {
+     "description": "`api.events` and `signatures.events`",
+     "allOf": [
+      {
+       "$ref": "#/definitions/state"
+      }
+     ]
+    },
+    "slots": {
+     "description": "`api.slots` and `signatures.slots`",
+     "allOf": [
+      {
+       "$ref": "#/definitions/state"
+      }
+     ]
+    },
+    "methods": {
+     "description": "`signatures.exposed`",
+     "allOf": [
+      {
+       "$ref": "#/definitions/state"
+      }
+     ]
+    },
+    "models": {
+     "description": "`signatures.models`",
+     "allOf": [
+      {
+       "$ref": "#/definitions/state"
+      }
+     ]
+    },
+    "import": {
+     "description": "`import`, `use` and `styles`",
+     "allOf": [
+      {
+       "$ref": "#/definitions/state"
+      }
+     ]
+    },
+    "comparison": {
+     "description": "`api.missing`, `api.unknown` and `api.inherited`: this adapter against the contract",
+     "allOf": [
+      {
+       "$ref": "#/definitions/state"
+      }
+     ]
+    },
+    "example": {
+     "description": "`example`",
+     "allOf": [
+      {
+       "$ref": "#/definitions/state"
+      }
+     ]
+    },
+    "mapping": {
+     "description": "`mapping`",
+     "allOf": [
+      {
+       "$ref": "#/definitions/state"
+      }
+     ]
+    }
+   }
+  },
+  "reason": {
+   "type": "string"
+  },
+  "source": {
+   "type": "object"
+  },
+  "api": {
+   "$ref": "#/definitions/api"
+  },
+  "signatures": {
+   "$ref": "#/definitions/signature"
+  },
+  "mapping": {
+   "description": "How concepts of the contract are said in this adapter. Written by hand for some components; each name and each quote was looked up when this file was written.",
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "concept",
+     "contract",
+     "status",
+     "kind"
+    ],
+    "properties": {
+     "concept": {
+      "type": "string"
+     },
+     "contract": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "The name in the contract, which is the Vue name; null where the contract has none."
+     },
+     "kind": {
+      "enum": [
+       "prop",
+       "event",
+       "slot",
+       "behaviour"
+      ],
+      "description": "What it is in the contract."
+     },
+     "status": {
+      "enum": [
+       "equivalent",
+       "renamed",
+       "partial",
+       "different",
+       "unsupported",
+       "unknown"
+      ],
+      "description": "Against the contract. `equivalent`: the same name and meaning. `renamed`: the same meaning. `partial`: less of it. `different`: another value, another way or another moment; read `note`. `unsupported`: shown not to be there. `unknown`: not shown either way."
+     },
+     "name": {
+      "description": "What this adapter has.",
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "$ref": "#/definitions/names"
+       }
+      ]
+     },
+     "name_kind": {
+      "enum": [
+       "prop",
+       "event",
+       "slot",
+       "binding",
+       "native",
+       "browser_event",
+       "attribute"
+      ],
+      "description": "Where `name` is found: a list of `api` (`native` is `api.native_handlers`), an event of the browser, or an attribute or a property of a native element."
+     },
+     "note": {
+      "type": "string"
+     },
+     "evidence": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "file": {
+         "type": "string",
+         "description": "In the repository."
+        },
+        "text": {
+         "type": "string",
+         "description": "What the file says."
+        },
+        "absent": {
+         "type": "string",
+         "description": "A word that the file does not have."
+        },
+        "type": {
+         "type": "string",
+         "description": "A part of the type of `name` in `signatures`."
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "exports": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "kind"
+    ],
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "component",
+       "function",
+       "object"
+      ]
+     },
+     "members": {
+      "$ref": "#/definitions/names"
+     },
+     "unverified": {
+      "type": "boolean"
+     }
+    }
+   }
+  },
+  "aliases": {
+   "description": "Values that draw the same. Read for the `variant` of the button only.",
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "prop",
+     "value",
+     "same_as"
+    ],
+    "properties": {
+     "prop": {
+      "type": "string"
+     },
+     "value": {
+      "type": "string"
+     },
+     "same_as": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "unsupported_values": {
+   "description": "Contract values that the package does not draw. Read for the `variant` of the button only.",
+   "type": "object",
+   "additionalProperties": {
+    "$ref": "#/definitions/names"
+   }
+  },
+  "setup": {
+   "description": "What a page needs once, quoted from the README of the package; the same for each component of the adapter.",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "install",
+    "code",
+    "source"
+   ],
+   "properties": {
+    "install": {
+     "$ref": "#/definitions/names"
+    },
+    "code": {
+     "$ref": "#/definitions/names"
+    },
+    "note": {
+     "type": "string"
+    },
+    "peers": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     }
+    },
+    "source": {
+     "$ref": "#/definitions/names"
+    }
+   }
+  },
+  "example": {
+   "description": "Code that a test of the package runs, or null.",
+   "oneOf": [
+    {
+     "type": "null"
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "file",
+      "code"
+     ],
+     "properties": {
+      "file": {
+       "type": "string"
+      },
+      "code": {
+       "type": "string"
+      }
+     }
+    }
+   ]
+  },
+  "examples": {
+   "description": "What shows the component at work, by how far it is proven.",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "tested",
+    "gate",
+    "documentation",
+    "missing"
+   ],
+   "properties": {
+    "tested": {
+     "description": "A test of the package runs it. The code is in `example`; the file is in the repository only.",
+     "oneOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "code",
+        "in_package",
+        "file"
+       ],
+       "properties": {
+        "code": {
+         "const": "example"
+        },
+        "in_package": {
+         "const": false
+        },
+        "file": {
+         "type": "string"
+        }
+       }
+      }
+     ]
+    },
+    "gate": {
+     "description": "Pages that the browser gate opens. They are in the repository only: put a file behind `url`, with `source.commit` of registry-manifest.json for `<commit>`.",
+     "oneOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "in_package",
+        "url",
+        "files"
+       ],
+       "properties": {
+        "in_package": {
+         "const": false
+        },
+        "url": {
+         "type": "string"
+        },
+        "files": {
+         "$ref": "#/definitions/names"
+        }
+       }
+      }
+     ]
+    },
+    "documentation": {
+     "description": "Code that a text of a package shows. No test runs it, and it may leave out what is around it.",
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "package",
+       "path",
+       "language",
+       "code"
+      ],
+      "properties": {
+       "package": {
+        "type": "string"
+       },
+       "path": {
+        "type": "string",
+        "description": "In the installed package."
+       },
+       "language": {
+        "type": "string"
+       },
+       "code": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "missing": {
+     "type": "boolean",
+     "description": "There is none of the three."
+    }
+   }
+  },
+  "contract": {
+   "description": "The contract that all adapters share. Its names are the Vue names: use them to understand the component, and those of `api` and `signatures` to write code for this adapter.",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "names_of",
+    "file",
+    "published",
+    "status",
+    "sections",
+    "summary",
+    "props",
+    "events",
+    "slots",
+    "keyboard",
+    "aria",
+    "adapter_notes"
+   ],
+   "properties": {
+    "names_of": {
+     "const": "contract (as in Vue)",
+     "type": "string"
+    },
+    "file": {
+     "type": "string"
+    },
+    "published": {
+     "description": "The contract in this package: all behaviour, texts and motion.",
+     "type": "string"
+    },
+    "status": {
+     "enum": [
+      "stable",
+      "beta",
+      "planned"
+     ]
+    },
+    "sections": {
+     "description": "The headings of that file.",
+     "$ref": "#/definitions/names"
+    },
+    "summary": {
+     "type": "string"
+    },
+    "props": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "required": [
+       "type"
+      ],
+      "properties": {
+       "type": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "events": {
+     "$ref": "#/definitions/names"
+    },
+    "slots": {
+     "$ref": "#/definitions/names"
+    },
+    "keyboard": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "keys",
+       "action"
+      ],
+      "properties": {
+       "keys": {
+        "$ref": "#/definitions/names"
+       },
+       "action": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "aria": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "attributes"
+     ],
+     "properties": {
+      "role": {
+       "type": "string"
+      },
+      "item_role": {
+       "type": "string"
+      },
+      "attributes": {
+       "$ref": "#/definitions/names"
+      }
+     }
+    },
+    "adapter_notes": {
+     "description": "Paragraphs of the contract that name the package, as written.",
+     "$ref": "#/definitions/names"
+    }
+   }
+  },
+  "deprecated": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "prop",
+     "replacement"
+    ],
+    "properties": {
+     "prop": {
+      "type": "string"
+     },
+     "value": {},
+     "replacement": {
+      "type": "string"
+     },
+     "since": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "dependencies": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "adapter",
+     "needs",
+     "source"
+    ],
+    "properties": {
+     "adapter": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "needs": {
+      "type": "string"
+     },
+     "source": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "used_by": {
+   "description": "Components whose contract depends on this one.",
+   "$ref": "#/definitions/names"
+  }
+ },
+ "definitions": {
+  "names": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "api": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "names_of",
+    "available",
+    "sources",
+    "event_model",
+    "props",
+    "events",
+    "slots",
+    "inherited",
+    "bindable",
+    "missing",
+    "unverified",
+    "notes"
+   ],
+   "properties": {
+    "names_of": {
+     "description": "Whose names these are: this adapter's own. Write code with them.",
+     "enum": [
+      "vue",
+      "react",
+      "svelte",
+      "html",
+      "astro",
+      "blade"
+     ]
+    },
+    "available": {
+     "type": "boolean",
+     "const": true
+    },
+    "sources": {
+     "$ref": "#/definitions/names"
+    },
+    "event_model": {
+     "enum": [
+      "emit",
+      "callback",
+      "dom"
+     ]
+    },
+    "props": {
+     "$ref": "#/definitions/names"
+    },
+    "events": {
+     "$ref": "#/definitions/names"
+    },
+    "slots": {
+     "$ref": "#/definitions/names"
+    },
+    "inherited": {
+     "description": "Contract props accepted only as native attributes of the props type.",
+     "$ref": "#/definitions/names"
+    },
+    "bindable": {
+     "$ref": "#/definitions/names"
+    },
+    "missing": {
+     "description": "Contract names that nothing here has under that spelling. It does not say that the feature is absent: another name may do it. In plain HTML only the events are compared.",
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "props",
+      "events",
+      "slots"
+     ],
+     "properties": {
+      "props": {
+       "$ref": "#/definitions/names"
+      },
+      "events": {
+       "$ref": "#/definitions/names"
+      },
+      "slots": {
+       "$ref": "#/definitions/names"
+      }
+     }
+    },
+    "unverified": {
+     "type": "boolean"
+    },
+    "notes": {
+     "$ref": "#/definitions/names"
+    },
+    "unknown": {
+     "description": "Contract events that the component does not raise itself, while the browser or the framework has an event of that name. Whether a page gets one that means the same was not read: test it before use.",
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "events"
+     ],
+     "properties": {
+      "events": {
+       "$ref": "#/definitions/names"
+      }
+     }
+    },
+    "native_handlers": {
+     "description": "Handlers of the framework that share a name with a contract event. The component neither declares nor calls them: they answer the browser's event of its element. That may be what the contract means (a click on a button) or not (`onSelect` of a React select is about marked text, not about a choice).",
+     "$ref": "#/definitions/names"
+    }
+   }
+  },
+  "signature": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "not_read"
+   ],
+   "properties": {
+    "doc": {
+     "description": "The comment on the props type, on the class of the custom element, or at the top of the Blade view, as written.",
+     "type": "string"
+    },
+    "props": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "type": {
+        "description": "The type as the source writes it, or as the type checker prints it for an attribute of the framework.",
+        "type": "string"
+       },
+       "required": {
+        "type": "boolean",
+        "const": true
+       },
+       "default": {
+        "description": "The source text of the default. Absent: the component declares none where it takes the prop.",
+        "type": "string"
+       },
+       "fallback": {
+        "description": "What the body uses in place of a prop that is left out (`size ?? 'large'`), at each place that does. Only this form is read: another one is not listed.",
+        "$ref": "#/definitions/names"
+       },
+       "doc": {
+        "type": "string"
+       },
+       "deprecated": {
+        "description": "The text of the `@deprecated` tag in the source.",
+        "type": "string"
+       }
+      }
+     }
+    },
+    "events": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "type": {
+        "description": "The declared signature.",
+        "type": "string"
+       },
+       "calls": {
+        "description": "The event is declared by name only: the arguments (or the DOM event) at each place in the source that raises it.",
+        "$ref": "#/definitions/names"
+       },
+       "doc": {
+        "type": "string"
+       },
+       "via": {
+        "description": "The helper that makes the event, when `calls` hands it the name.",
+        "$ref": "#/definitions/names"
+       }
+      }
+     }
+    },
+    "slots": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "type": {
+        "type": "string"
+       },
+       "props": {
+        "description": "The names that the slot hands over.",
+        "$ref": "#/definitions/names"
+       },
+       "doc": {
+        "type": "string"
+       },
+       "required": {
+        "type": "boolean",
+        "const": true
+       },
+       "default": {
+        "type": "string"
+       },
+       "fallback": {
+        "$ref": "#/definitions/names"
+       },
+       "spread": {
+        "description": "Objects whose fields are handed over as well, as the source names them.",
+        "$ref": "#/definitions/names"
+       }
+      }
+     }
+    },
+    "exposed": {
+     "description": "What a ref to the component or the custom element gives a script, with its type. In Vue as a template ref gives it: an exposed ref is its value.",
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     }
+    },
+    "functions": {
+     "description": "What the package gives beside the component to use it from a script: exports, and magics and directives of Alpine.",
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "type"
+      ],
+      "properties": {
+       "type": {
+        "type": "string"
+       },
+       "doc": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "models": {
+     "description": "Two-way bindings (`bind`), and in React the prop that starts an uncontrolled value.",
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "prop": {
+        "type": "string"
+       },
+       "bind": {
+        "type": "string"
+       },
+       "event": {
+        "type": "string"
+       },
+       "uncontrolled": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "types": {
+     "description": "The types of the library that the signatures name, written out.",
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     }
+    },
+    "renamed": {
+     "description": "Contract props that this adapter spells another way. Only the spelling is compared: a prop with another word is in `api.missing.props`.",
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     }
+    },
+    "messages": {
+     "description": "What the source prints or throws when a component is used wrongly.",
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "kind",
+       "text",
+       "file"
+      ],
+      "properties": {
+       "kind": {
+        "enum": [
+         "warn",
+         "error",
+         "throw"
+        ]
+       },
+       "text": {
+        "type": "string"
+       },
+       "file": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "uses": {
+     "description": "What the source file itself imports; what that imports in turn is not followed.",
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "components": {
+       "$ref": "#/definitions/names"
+      },
+      "imports": {
+       "$ref": "#/definitions/names"
+      }
+     }
+    },
+    "not_read": {
+     "description": "What exists and could not be read. A part that is absent and not named here was read and is empty.",
+     "$ref": "#/definitions/names"
+    }
+   }
+  },
+  "state": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "state"
+   ],
+   "properties": {
+    "state": {
+     "description": "`verified`: read, and compared with something that the generator does not read (`by`). `extracted`: read from the source and not checked another way; good to use, with a type check after it. `partial`: a part was read, `reason` says which is not: read the declarations or the source of the package before you use a name that is not here. `unknown`: nothing is said about it, an empty list included: read the source. `unsupported`: the adapter does not have it. `not_applicable`: the question does not arise in this adapter.",
+     "enum": [
+      "verified",
+      "extracted",
+      "partial",
+      "unknown",
+      "unsupported",
+      "not_applicable"
+     ]
+    },
+    "by": {
+     "description": "`declarations`: the names, both ways, with the types of the packed package. `events`: every event was seen while the tests ran, and no other. `package`: looked up in the packed package and its samples. `tests`: a test of the package runs the example.",
+     "enum": [
+      "declarations",
+      "events",
+      "package",
+      "tests"
+     ]
+    },
+    "reason": {
+     "type": "string"
+    }
+   }
+  }
+ }
+}

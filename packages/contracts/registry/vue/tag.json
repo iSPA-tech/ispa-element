@@ -1,90 +1,85 @@
 {
-  "schema": 1,
-  "name": "tag",
-  "adapter": "vue",
-  "status": "available",
-  "package": "@ispa-tech/element-vue",
-  "import": "import { ITag } from '@ispa-tech/element-vue'",
-  "use": "<ITag>",
-  "source": {
-    "export": "ITag",
-    "file": "packages/vue/src/components/i-tag.vue"
+ "schema":1,
+ "name":"tag",
+ "adapter":"vue",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ITag } from '@ispa-tech/element-vue'",
+ "use":"<ITag>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"export":"ITag","file":"packages/vue/src/components/i-tag.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-tag.vue"],
+  "event_model":"emit",
+  "props":["bordered","closable","color"],
+  "events":["close"],
+  "slots":["default","icon"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "bordered":{"type":"boolean","default":"true"},
+   "closable":{"type":"boolean","default":"false","doc":"End with a close button."},
+   "color":{"type":"string","default":"'default'","doc":"A state name, a palette name, an opaque hex or rgb colour (`#1e3a8a`), or `none` for a class of your own."}
   },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/vue/src/components/i-tag.vue"
-    ],
-    "event_model": "emit",
-    "props": [
-      "bordered",
-      "closable",
-      "color"
-    ],
-    "events": [
-      "close"
-    ],
-    "slots": [
-      "default",
-      "icon"
-    ],
-    "inherited": [],
-    "bindable": [],
-    "missing": {
-      "props": [],
-      "events": [],
-      "slots": []
-    },
-    "unverified": false,
-    "notes": []
-  },
-  "exports": [
-    {
-      "name": "ITag",
-      "kind": "component"
-    }
+  "events":{"close":{"calls":["(event: MouseEvent)"]}},
+  "slots":{"default":{},"icon":{}},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"ITag","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
   ],
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/vue/test/examples/tag.vue",
-    "code": "<script setup lang=\"ts\">\nimport { ITag } from '@ispa-tech/element-vue'\n</script>\n\n<template>\n  <ITag color=\"success\">Published</ITag>\n</template>\n"
-  },
-  "contract": {
-    "file": "packages/contracts/components/tag.md",
-    "summary": "Small label for a category or a state, in a preset or a custom colour, with an optional close button.",
-    "props": {
-      "color": {
-        "type": "string",
-        "default": "default"
-      },
-      "closable": {
-        "type": "boolean",
-        "default": false
-      },
-      "bordered": {
-        "type": "boolean",
-        "default": true
-      }
-    },
-    "events": [
-      "close"
-    ],
-    "slots": [
-      "default",
-      "icon"
-    ],
-    "keyboard": [
-      {
-        "keys": [
-          "Enter",
-          "Space"
-        ],
-        "action": "close the tag with its close button"
-      }
-    ],
-    "adapter_notes": []
-  },
-  "deprecated": [],
-  "dependencies": []
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
+ "example":{
+  "file":"packages/vue/test/examples/tag.vue",
+  "code":"<script setup lang=\"ts\">\nimport { ITag } from '@ispa-tech/element-vue'\n</script>\n\n<template>\n  <ITag color=\"success\">Published</ITag>\n</template>\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/vue/test/examples/tag.vue"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/tag/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/tag.md",
+  "published":"components/tag.md",
+  "status":"beta",
+  "sections":["Colour","Closing","Expressive"],
+  "summary":"Small label for a category or a state, in a preset or a custom colour, with an optional close button.",
+  "props":{"color":{"type":"string","default":"default"},"closable":{"type":"boolean","default":false},"bordered":{"type":"boolean","default":true}},
+  "events":["close"],
+  "slots":["default","icon"],
+  "keyboard":[{"keys":["Enter","Space"],"action":"close the tag with its close button"}],
+  "aria":{"attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
 }

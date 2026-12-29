@@ -1,0 +1,89 @@
+{
+ "schema":1,
+ "name":"progress",
+ "adapter":"blade",
+ "group":"Feedback",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":null,
+ "use":"<x-ispa::progress>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":"x-ispa::progress","file":"packages/blade/resources/views/components/progress.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/progress.blade.php"],
+  "event_model":"dom",
+  "props":["percent","showInfo","size","status","strokeColor","type"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: How far a task has come, as a line or a ring, with the percentage beside it. How to use it: props percent, type, status, show-info, size, stroke-color. Name it with `aria-label`; without one it is called \"Progress\". Footprint: fluid, 8px line, 6px small line, 120px circle, 80px small circle. Vue twin: i-progress.",
+  "props":{
+   "percent":{"default":"0"},
+   "showInfo":{"default":"true"},
+   "size":{"default":"'default'"},
+   "status":{"default":"'normal'"},
+   "strokeColor":{"default":"''"},
+   "type":{"default":"'line'"}
+  },
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/progress/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/progress.md",
+  "published":"components/progress.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"How far a task has come, as a line or a ring, with the percentage beside it.",
+  "props":{
+   "percent":{"type":"number","default":0},
+   "type":{"type":"string","default":"line","values":["line","circle"]},
+   "status":{"type":"string","default":"normal","values":["normal","active","success","exception"]},
+   "showInfo":{"type":"boolean","default":true},
+   "size":{"type":"string","default":"default","values":["default","small"]},
+   "strokeColor":{"type":"string","default":"","values":["","primary","success","warning","danger","info"]}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[],
+  "aria":{"role":"progressbar","attributes":["aria-valuenow","aria-valuemin","aria-valuemax","aria-valuetext","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

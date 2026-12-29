@@ -1,0 +1,97 @@
+{
+ "schema":1,
+ "name":"toc",
+ "adapter":"vue",
+ "group":"Navigation",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","blade"],
+ "import":"import { IToc } from '@ispa-tech/element-vue'",
+ "use":"<IToc>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IToc","file":"packages/vue/src/components/i-toc.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-toc.vue"],
+  "event_model":"emit",
+  "props":["items","layout","modelValue","sticky","title"],
+  "events":["update:modelValue"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "items":{"type":"Item[]","default":"[]","doc":"The headings: `{ id, label, level? }`, `level` 2 (default) or 3."},
+   "layout":{"type":"string","default":"'list'","doc":"`list` (a column with a marker) or `chips` (one scrollable row of links)."},
+   "modelValue":{"type":"string","default":"null","doc":"The id of the heading being read. Works with `v-model`."},
+   "sticky":{"type":"boolean","default":"false","doc":"With `chips`: the row sticks to the top of the window. Give the headings `scroll-mt-*` so they stop below it."},
+   "title":{"type":"string","default":"''","doc":"Name of the navigation. Falls back to the string `ispa.toc.title`."}
+  },
+  "events":{"update:modelValue":{"type":"(id: string | null) => void"}},
+  "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
+  "types":{"Item":"{ id: string; label: string; level?: 2 | 3; }"},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IToc","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/examples/toc/basic.vue","apps/docs/src/examples/toc/chips.vue"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/toc.md",
+  "published":"components/toc.md",
+  "status":"beta",
+  "sections":["Chips","Expressive"],
+  "summary":"A table of contents for a long page, real links to its headings with the one being read marked as you scroll.",
+  "props":{
+   "items":{"type":"array","default":[]},
+   "title":{"type":"string","default":""},
+   "modelValue":{"type":"string","default":null},
+   "layout":{"type":"string","default":"list","values":["list","chips"]},
+   "sticky":{"type":"boolean","default":false}
+  },
+  "events":["update:modelValue"],
+  "slots":[],
+  "keyboard":[{"keys":["Enter"],"action":"go to the heading"},{"keys":["Enter","Space"],"action":"open or close the list on a narrow screen"}],
+  "aria":{"role":"navigation","attributes":["aria-label","aria-current","aria-expanded","aria-controls"]},
+  "adapter_notes":[
+   "On screens under 1024px the list sits behind a button (`aria-expanded`, `aria-controls`), closed at first (its text is the name of the list in Vue, `ispa.toc.toggle` in Blade); from 1024px it is always shown. Making it stick to the side is the page's job: pass `class=\"sticky top-4\"`."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

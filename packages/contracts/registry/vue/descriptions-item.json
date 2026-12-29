@@ -1,0 +1,75 @@
+{
+ "schema":1,
+ "name":"descriptions-item",
+ "adapter":"vue",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","blade"],
+ "import":"import { IDescriptionsItem } from '@ispa-tech/element-vue'",
+ "use":"<IDescriptionsItem>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IDescriptionsItem","file":"packages/vue/src/components/i-descriptions-item.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-descriptions-item.vue"],
+  "event_model":"emit",
+  "props":["label","span"],
+  "events":[],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":["label"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "label":{"type":"string","default":"''","doc":"The label as text; the `label` slot takes markup."},
+   "span":{"type":"number","default":"1","doc":"How many columns the pair takes."}
+  },
+  "slots":{"default":{}},
+  "not_read":[]
+ },
+ "exports":[{"name":"IDescriptionsItem","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{"tested":null,"gate":null,"documentation":[],"missing":true},
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/descriptions-item.md",
+  "published":"components/descriptions-item.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"One label and value pair of a descriptions list.",
+  "props":{"label":{"type":"string","default":""},"span":{"type":"number","default":1}},
+  "events":[],
+  "slots":["default","label"],
+  "keyboard":[],
+  "aria":{"attributes":[]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["descriptions"]
+}

@@ -1,155 +1,176 @@
 {
-  "schema": 1,
-  "name": "form-item",
-  "adapter": "astro",
-  "status": "available",
-  "package": "@ispa-tech/element-astro",
-  "import": "import { IFormItem } from '@ispa-tech/element-astro'",
-  "use": "<IFormItem>",
-  "source": {
-    "export": "IFormItem",
-    "file": "packages/astro/src/components/i-form-item.astro"
+ "schema":1,
+ "name":"form-item",
+ "adapter":"astro",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IFormItem } from '@ispa-tech/element-astro'",
+ "use":"<IFormItem>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"export":"IFormItem","file":"packages/astro/src/components/i-form-item.astro"},
+ "api":{
+  "names_of":"astro",
+  "available":true,
+  "sources":["packages/astro/src/components/i-form-item.astro"],
+  "event_model":"dom",
+  "props":["class","extra","for","help","label","labelId","layout","required","status"],
+  "events":[],
+  "slots":["default","extra","help","label"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{
+   "props":["name","rules","validateStatus","labelCol","wrapperCol","colon","labelSpacing","htmlFor","noStyle","validateFirst","validateTrigger"],
+   "events":[],
+   "slots":[]
   },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/astro/src/components/i-form-item.astro"
-    ],
-    "event_model": "dom",
-    "props": [
-      "class",
-      "extra",
-      "for",
-      "help",
-      "label",
-      "labelId",
-      "layout",
-      "required",
-      "status"
-    ],
-    "events": [],
-    "slots": [
-      "default",
-      "extra",
-      "help",
-      "label"
-    ],
-    "inherited": [],
-    "bindable": [],
-    "missing": {
-      "props": [
-        "name",
-        "rules",
-        "validateStatus",
-        "labelCol",
-        "wrapperCol",
-        "colon",
-        "labelSpacing",
-        "htmlFor",
-        "noStyle",
-        "validateFirst",
-        "validateTrigger"
-      ],
-      "events": [],
-      "slots": []
-    },
-    "unverified": false,
-    "notes": []
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "class":{"type":"string | undefined | null"},
+   "extra":{"type":"string","doc":"A hint that stays."},
+   "for":{"type":"string","doc":"The id of the control. The message is `<for>-help` and the hint is `<for>-extra`: name them in `aria-describedby` of the control."},
+   "help":{"type":"string","doc":"The message under the field. An empty one keeps a place for the messages of `IForm`."},
+   "label":{"type":"string","doc":"The slot `label` takes markup."},
+   "labelId":{"type":"string","doc":"For a group of radios or boxes: the id of the label, to name in `aria-labelledby` of the group."},
+   "layout":{"type":"string","doc":"`vertical` or `horizontal`."},
+   "required":{"type":"boolean","default":"false","doc":"Shows the star. The control has `required` of its own."},
+   "status":{"type":"string","doc":"`error`, `warning` or `success`."}
   },
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/astro/test/examples/form-item.astro",
-    "code": "---\nimport { IFormItem, IInput } from '@ispa-tech/element-astro'\n---\n<IFormItem label=\"Name\" for=\"name\" help=\"As on the card\" required>\n  <IInput id=\"name\" />\n</IFormItem>\n"
+  "slots":{"default":{},"extra":{},"help":{},"label":{}},
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "mapping":[
+  {
+   "concept":"The id of the control",
+   "contract":"htmlFor",
+   "status":"renamed",
+   "name":"for",
+   "note":"The control must also name `<for>-help` and `<for>-extra` in `aria-describedby`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-form-item.astro","text":"The id of the control."}]
   },
-  "contract": {
-    "file": "packages/contracts/components/form-item.md",
-    "summary": "One field of an i-form - the label, the control, its validation message and an extra line.",
-    "props": {
-      "name": {
-        "type": "string | number | array"
-      },
-      "label": {
-        "type": "string"
-      },
-      "rules": {
-        "type": "object | array"
-      },
-      "required": {
-        "type": "boolean"
-      },
-      "help": {
-        "type": "string"
-      },
-      "extra": {
-        "type": "string"
-      },
-      "validateStatus": {
-        "type": "string",
-        "values": [
-          "error",
-          "warning",
-          "success",
-          "validating"
-        ]
-      },
-      "labelCol": {
-        "type": "object"
-      },
-      "wrapperCol": {
-        "type": "object"
-      },
-      "colon": {
-        "type": "boolean"
-      },
-      "labelSpacing": {
-        "type": "string",
-        "values": [
-          "default",
-          "tight",
-          "none"
-        ]
-      },
-      "htmlFor": {
-        "type": "string"
-      },
-      "noStyle": {
-        "type": "boolean",
-        "default": false
-      },
-      "validateFirst": {
-        "type": "boolean",
-        "default": false
-      },
-      "validateTrigger": {
-        "type": "string | array"
-      }
-    },
-    "events": [],
-    "slots": [
-      "default",
-      "label",
-      "help",
-      "extra"
-    ],
-    "keyboard": [
-      {
-        "keys": [
-          "Click"
-        ],
-        "action": "clicking the label focuses the control"
-      }
-    ],
-    "adapter_notes": [
-      "In Blade, Svelte and Astro the item only draws the star: the control takes `required` from the page."
-    ]
+  {
+   "concept":"The rules of the field",
+   "contract":"rules",
+   "status":"different",
+   "name":"required",
+   "note":"Attributes of the control inside.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[
+    {"file":"packages/astro/README.md","text":"`IForm` checks its fields with the rules of the browser"},
+    {"file":"packages/astro/README.md","text":"type=\"email\" required"}
+   ]
   },
-  "deprecated": [],
-  "dependencies": [
-    {
-      "adapter": null,
-      "needs": "form",
-      "source": "packages/contracts/components/form-item.md"
-    }
-  ]
+  {
+   "concept":"The state of the field",
+   "contract":"validateStatus",
+   "status":"partial",
+   "name":"status",
+   "note":"There is no `validating`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-form-item.astro","text":"`error`, `warning` or `success`."}]
+  },
+  {
+   "concept":"The line under the control",
+   "contract":"help",
+   "status":"equivalent",
+   "name":"help",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-form-item.astro","text":"The message under the field."}]
+  },
+  {
+   "concept":"The star of a field that must be filled",
+   "contract":"required",
+   "status":"partial",
+   "name":"required",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-form-item.astro","text":"Shows the star. The control has `required` of its own."}]
+  },
+  {
+   "concept":"The columns of a horizontal item",
+   "contract":"labelCol",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-form-item.astro","absent":"labelCol"}]
+  }
+ ],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
+ "example":{
+  "file":"packages/astro/test/examples/form-item.astro",
+  "code":"---\nimport { IFormItem, IInput } from '@ispa-tech/element-astro'\n---\n<IFormItem label=\"Name\" for=\"name\" help=\"As on the card\" required>\n  <IInput id=\"name\" />\n</IFormItem>\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/astro/test/examples/form-item.astro"},
+  "gate":null,
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-astro",
+    "path":"README.md",
+    "language":"astro",
+    "code":"<IForm>\n  <IFormItem for=\"mail\" label=\"Email\" required help=\"\">\n    <IInput id=\"mail\" name=\"email\" type=\"email\" required data-value-missing=\"Enter your email\" />\n  </IFormItem>\n  <IButton type=\"submit\" variant=\"primary\">Send</IButton>\n</IForm>"
+   }
+  ],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/form-item.md",
+  "published":"components/form-item.md",
+  "status":"beta",
+  "sections":["Name and message of the control","Validation","Options","Layout"],
+  "summary":"One field of an i-form - the label, the control, its validation message and an extra line.",
+  "props":{
+   "name":{"type":"string | number | array"},
+   "label":{"type":"string"},
+   "rules":{"type":"object | array"},
+   "required":{"type":"boolean"},
+   "help":{"type":"string"},
+   "extra":{"type":"string"},
+   "validateStatus":{"type":"string","values":["error","warning","success","validating"]},
+   "labelCol":{"type":"object"},
+   "wrapperCol":{"type":"object"},
+   "colon":{"type":"boolean"},
+   "labelSpacing":{"type":"string","values":["default","tight","none"]},
+   "htmlFor":{"type":"string"},
+   "noStyle":{"type":"boolean","default":false},
+   "validateFirst":{"type":"boolean","default":false},
+   "validateTrigger":{"type":"string | array"}
+  },
+  "events":[],
+  "slots":["default","label","help","extra"],
+  "keyboard":[{"keys":["Click"],"action":"clicking the label focuses the control"}],
+  "aria":{"role":"group","attributes":["for","aria-live","aria-invalid","aria-required","aria-labelledby","aria-describedby"]},
+  "adapter_notes":["In Blade, Svelte and Astro the item only draws the star: the control takes `required` from the page."]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"form","source":"packages/contracts/components/form-item.md"}],
+ "used_by":["form"]
 }

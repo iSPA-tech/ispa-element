@@ -1,0 +1,98 @@
+{
+ "schema":1,
+ "name":"compare-slider",
+ "adapter":"blade",
+ "group":"Data display",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":"<x-ispa::compare-slider>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":"x-ispa::compare-slider","file":"packages/blade/resources/views/components/compare-slider.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/compare-slider.blade.php","packages/alpine/src/compare-slider.ts"],
+  "event_model":"dom",
+  "props":["after","afterLabel","before","beforeLabel","label","modelValue","ratio"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["change"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: Two pictures of the same size laid over each other, with a handle the visitor drags or moves with the arrow keys to see the before and the after. How to use it: props before and after (['src' => ..., 'alt' => ...]), ratio (required, e.g. 16/9: without it this throws), modelValue (0 to 100, default 50), beforeLabel, afterLabel, label; slots none; events none (the range input's own input and change events bubble). Without JavaScript it is a static 50/50 split. Footprint: fluid, height set by ratio; the box exists before the pictures arrive. Vue twin: i-compare-slider.",
+  "props":{
+   "after":{"default":"null"},
+   "afterLabel":{"default":"''"},
+   "before":{"default":"null"},
+   "beforeLabel":{"default":"''"},
+   "label":{"default":"''"},
+   "modelValue":{"default":"50"},
+   "ratio":{"default":"''"}
+  },
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/compare-slider/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/compare-slider.md",
+  "published":"components/compare-slider.md",
+  "status":"beta",
+  "sections":[],
+  "summary":"Two pictures of the same size laid over each other, with a handle the visitor drags or moves with the arrow keys to see the before and the after.",
+  "props":{
+   "before":{"type":"object","default":null},
+   "after":{"type":"object","default":null},
+   "ratio":{"type":"string","default":""},
+   "modelValue":{"type":"number","default":50},
+   "beforeLabel":{"type":"string","default":""},
+   "afterLabel":{"type":"string","default":""},
+   "label":{"type":"string","default":""}
+  },
+  "events":["update:modelValue","change"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["ArrowLeft","ArrowRight","ArrowDown","ArrowUp"],"action":"move the divider by 1%"},
+   {"keys":["PageDown","PageUp"],"action":"move the divider by 10%"},
+   {"keys":["Home","End"],"action":"move the divider to the left or right edge"}
+  ],
+  "aria":{"role":"slider (the native range input)","attributes":["aria-label","aria-valuetext"]},
+  "adapter_notes":[
+   "**`ratio` is required** (for example `16/9`), for the same reason as on `image`: the box needs its size before the files arrive. Without it Vue warns in development and Blade throws an `InvalidArgumentException`. Both pictures are `loading=\"lazy\"` with `decoding=\"async\"`, and carry `width` and `height` taken from the ratio."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

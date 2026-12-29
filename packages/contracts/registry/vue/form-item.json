@@ -1,155 +1,201 @@
 {
-  "schema": 1,
-  "name": "form-item",
-  "adapter": "vue",
-  "status": "available",
-  "package": "@ispa-tech/element-vue",
-  "import": "import { IFormItem } from '@ispa-tech/element-vue'",
-  "use": "<IFormItem>",
-  "source": {
-    "export": "IFormItem",
-    "file": "packages/vue/src/components/i-form-item.vue"
-  },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/vue/src/components/i-form-item.vue"
-    ],
-    "event_model": "emit",
-    "props": [
-      "colon",
-      "extra",
-      "help",
-      "htmlFor",
-      "label",
-      "labelCol",
-      "labelSpacing",
-      "name",
-      "noStyle",
-      "required",
-      "rules",
-      "validateFirst",
-      "validateStatus",
-      "validateTrigger",
-      "wrapperCol"
-    ],
-    "events": [],
-    "slots": [
-      "default",
-      "extra",
-      "help",
-      "label"
-    ],
-    "inherited": [],
-    "bindable": [],
-    "missing": {
-      "props": [],
-      "events": [],
-      "slots": []
-    },
-    "unverified": false,
-    "notes": []
-  },
-  "exports": [
-    {
-      "name": "IFormItem",
-      "kind": "component"
-    }
+ "schema":1,
+ "name":"form-item",
+ "adapter":"vue",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IFormItem } from '@ispa-tech/element-vue'",
+ "use":"<IFormItem>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"export":"IFormItem","file":"packages/vue/src/components/i-form-item.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-form-item.vue"],
+  "event_model":"emit",
+  "props":[
+   "colon",
+   "extra",
+   "help",
+   "htmlFor",
+   "label",
+   "labelCol",
+   "labelSpacing",
+   "name",
+   "noStyle",
+   "required",
+   "rules",
+   "validateFirst",
+   "validateStatus",
+   "validateTrigger",
+   "wrapperCol"
   ],
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/vue/test/examples/form-item.vue",
-    "code": "<script setup lang=\"ts\">\nimport { IFormItem, IInput } from '@ispa-tech/element-vue'\n</script>\n\n<template>\n  <IFormItem label=\"Name\" help=\"As on the card\" required>\n    <IInput />\n  </IFormItem>\n</template>\n"
+  "events":[],
+  "slots":["default","extra","help","label"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "colon":{"type":"boolean","default":"undefined"},
+   "extra":{"type":"string","default":"undefined","doc":"A grey line under the control."},
+   "help":{"type":"string","default":"undefined","doc":"A message shown instead of the validation errors."},
+   "htmlFor":{"type":"string","default":"undefined","doc":"The id the label points at. Defaults to the id the item gives its control."},
+   "label":{"type":"string","default":"undefined"},
+   "labelCol":{"type":"FormCol","default":"undefined"},
+   "labelSpacing":{"type":"LabelSpacing","default":"undefined","doc":"Space under the label in the vertical layout; the form's by default."},
+   "name":{"type":"NamePath","default":"undefined","doc":"Path of the value in the form's model: `'title'` or `['address', 'city']`. Without it nothing is validated."},
+   "noStyle":{"type":"boolean","default":"false","doc":"Only the control: no label, no message, no margin. The rules still run."},
+   "required":{"type":"boolean","default":"undefined","doc":"Shows the star; with a name and no required rule, adds one."},
+   "rules":{"type":"FormRule | FormRule[]","default":"undefined","doc":"Rules of this item. They replace the form's rules for the same name."},
+   "validateFirst":{"type":"boolean","default":"false","doc":"Stop at the first failing rule."},
+   "validateStatus":{"type":"string","default":"undefined","doc":"`error`, `warning`, `success` or `validating`, set by the page instead of the rules."},
+   "validateTrigger":{"type":"string | string[]","default":"undefined"},
+   "wrapperCol":{"type":"FormCol","default":"undefined"}
   },
-  "contract": {
-    "file": "packages/contracts/components/form-item.md",
-    "summary": "One field of an i-form - the label, the control, its validation message and an extra line.",
-    "props": {
-      "name": {
-        "type": "string | number | array"
-      },
-      "label": {
-        "type": "string"
-      },
-      "rules": {
-        "type": "object | array"
-      },
-      "required": {
-        "type": "boolean"
-      },
-      "help": {
-        "type": "string"
-      },
-      "extra": {
-        "type": "string"
-      },
-      "validateStatus": {
-        "type": "string",
-        "values": [
-          "error",
-          "warning",
-          "success",
-          "validating"
-        ]
-      },
-      "labelCol": {
-        "type": "object"
-      },
-      "wrapperCol": {
-        "type": "object"
-      },
-      "colon": {
-        "type": "boolean"
-      },
-      "labelSpacing": {
-        "type": "string",
-        "values": [
-          "default",
-          "tight",
-          "none"
-        ]
-      },
-      "htmlFor": {
-        "type": "string"
-      },
-      "noStyle": {
-        "type": "boolean",
-        "default": false
-      },
-      "validateFirst": {
-        "type": "boolean",
-        "default": false
-      },
-      "validateTrigger": {
-        "type": "string | array"
-      }
-    },
-    "events": [],
-    "slots": [
-      "default",
-      "label",
-      "help",
-      "extra"
-    ],
-    "keyboard": [
-      {
-        "keys": [
-          "Click"
-        ],
-        "action": "clicking the label focuses the control"
-      }
-    ],
-    "adapter_notes": [
-      "In Vue and React a required item sets `aria-required=\"true\"` on the control, where the role of the control allows it. A radio group and a segmented control (`radiogroup`) carry it on their root. A checkbox group and a chip group carry it nowhere: ARIA does not allow `aria-required` on `group`, and on a box it would say that this box must be ticked. So assistive technology is not told that such a group is required (the star is hidden from it); a page that has to say it writes it in the words of the group's name."
-    ]
+  "slots":{"default":{},"extra":{},"help":{},"label":{}},
+  "types":{
+   "FormCol":"{ span?: number | string; offset?: number | string; class?: unknown; style?: Record<string, string> | string; }",
+   "FormRule":"Omit<RuleItem, 'validator' | 'message'> & { message?: string; trigger?: string | string[]; warningOnly?: boolean; validator?: (rule: FormRule, value: unknown, callback: (error?: string | Error) => void) => unknown; }",
+   "LabelSpacing":"'default' | 'tight' | 'none'",
+   "NamePath":"NameSegment | NameSegment[]",
+   "NameSegment":"string | number"
   },
-  "deprecated": [],
-  "dependencies": [
-    {
-      "adapter": null,
-      "needs": "form",
-      "source": "packages/contracts/components/form-item.md"
-    }
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "mapping":[
+  {
+   "concept":"The id of the control",
+   "contract":"htmlFor",
+   "status":"equivalent",
+   "name":"htmlFor",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/form-item.md","text":"htmlFor"}]
+  },
+  {
+   "concept":"The rules of the field",
+   "contract":"rules",
+   "status":"equivalent",
+   "name":"rules",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/form-item.md","text":"rules"}]
+  },
+  {
+   "concept":"The state of the field",
+   "contract":"validateStatus",
+   "status":"equivalent",
+   "name":"validateStatus",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/form-item.md","text":"validateStatus"}]
+  },
+  {
+   "concept":"The line under the control",
+   "contract":"help",
+   "status":"equivalent",
+   "name":"help",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/form-item.md","text":"help"}]
+  },
+  {
+   "concept":"The star of a field that must be filled",
+   "contract":"required",
+   "status":"equivalent",
+   "name":"required",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/form-item.md","text":"required"}]
+  },
+  {
+   "concept":"The columns of a horizontal item",
+   "contract":"labelCol",
+   "status":"equivalent",
+   "name":"labelCol",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/form-item.md","text":"labelCol"}]
+  }
+ ],
+ "exports":[{"name":"IFormItem","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
+ "example":{
+  "file":"packages/vue/test/examples/form-item.vue",
+  "code":"<script setup lang=\"ts\">\nimport { IFormItem, IInput } from '@ispa-tech/element-vue'\n</script>\n\n<template>\n  <IFormItem label=\"Name\" help=\"As on the card\" required>\n    <IInput />\n  </IFormItem>\n</template>\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/vue/test/examples/form-item.vue"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/form-item/basic.vue"]},
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-contracts",
+    "path":"components/form-item.md",
+    "language":"vue",
+    "code":"<i-form-item label=\"Email\" name=\"email\" :rules=\"[{ required: true }, { type: 'email', message: 'Not an email' }]\" extra=\"We never share it.\">\n  <i-input v-model=\"form.email\" />\n</i-form-item>"
+   }
+  ],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/form-item.md",
+  "published":"components/form-item.md",
+  "status":"beta",
+  "sections":["Name and message of the control","Validation","Options","Layout"],
+  "summary":"One field of an i-form - the label, the control, its validation message and an extra line.",
+  "props":{
+   "name":{"type":"string | number | array"},
+   "label":{"type":"string"},
+   "rules":{"type":"object | array"},
+   "required":{"type":"boolean"},
+   "help":{"type":"string"},
+   "extra":{"type":"string"},
+   "validateStatus":{"type":"string","values":["error","warning","success","validating"]},
+   "labelCol":{"type":"object"},
+   "wrapperCol":{"type":"object"},
+   "colon":{"type":"boolean"},
+   "labelSpacing":{"type":"string","values":["default","tight","none"]},
+   "htmlFor":{"type":"string"},
+   "noStyle":{"type":"boolean","default":false},
+   "validateFirst":{"type":"boolean","default":false},
+   "validateTrigger":{"type":"string | array"}
+  },
+  "events":[],
+  "slots":["default","label","help","extra"],
+  "keyboard":[{"keys":["Click"],"action":"clicking the label focuses the control"}],
+  "aria":{"role":"group","attributes":["for","aria-live","aria-invalid","aria-required","aria-labelledby","aria-describedby"]},
+  "adapter_notes":[
+   "In Vue and React a required item sets `aria-required=\"true\"` on the control, where the role of the control allows it. A radio group and a segmented control (`radiogroup`) carry it on their root. A checkbox group and a chip group carry it nowhere: ARIA does not allow `aria-required` on `group`, and on a box it would say that this box must be ticked. So assistive technology is not told that such a group is required (the star is hidden from it); a page that has to say it writes it in the words of the group's name."
   ]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"form","source":"packages/contracts/components/form-item.md"}],
+ "used_by":["form"]
 }

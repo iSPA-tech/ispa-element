@@ -1,0 +1,47 @@
+{
+ "schema":1,
+ "name":"dropdown",
+ "adapter":"astro",
+ "group":"Navigation",
+ "status":"missing",
+ "package":"@ispa-tech/element-astro",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":null,
+ "states":{"component":{"state":"unsupported","reason":"packages/astro/src/index.ts exports no IDropdown"}},
+ "reason":"packages/astro/src/index.ts exports no IDropdown",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/dropdown.md",
+  "published":"components/dropdown.md",
+  "status":"beta",
+  "sections":["Behavior","Expressive"],
+  "summary":"Menu or other panel that opens beside an element on hover, click or right click.",
+  "props":{
+   "modelValue":{"type":"boolean"},
+   "trigger":{"type":"string | array","default":["hover"],"values":["hover","click","contextmenu"]},
+   "placement":{
+    "type":"string",
+    "default":"bottomLeft",
+    "values":["top","topLeft","topRight","bottom","bottomLeft","bottomRight","left","leftTop","leftBottom","right","rightTop","rightBottom"]
+   },
+   "disabled":{"type":"boolean","default":false}
+  },
+  "events":["update:modelValue","openChange"],
+  "slots":["default","overlay"],
+  "keyboard":[
+   {"keys":["Enter","Space","ArrowDown"],"action":"on the trigger, open the panel and move the focus to the first enabled menu item"},
+   {"keys":["ArrowDown"],"action":"on the trigger while it is open, move the focus into the menu"},
+   {"keys":["Escape"],"action":"close the panel and return the focus to the trigger"},
+   {"keys":["Tab"],"action":"close the panel and move on"}
+  ],
+  "aria":{"attributes":["aria-haspopup","aria-expanded"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["language-switch","add-to-calendar"]
+}

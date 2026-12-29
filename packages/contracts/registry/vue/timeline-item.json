@@ -1,0 +1,77 @@
+{
+ "schema":1,
+ "name":"timeline-item",
+ "adapter":"vue",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ITimelineItem } from '@ispa-tech/element-vue'",
+ "use":"<ITimelineItem>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ITimelineItem","file":"packages/vue/src/components/i-timeline-item.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-timeline-item.vue"],
+  "event_model":"emit",
+  "props":["color","icon","label"],
+  "events":[],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "color":{"type":"string","default":"'blue'","doc":"A state name, `blue`, `green`, `red`, `gray`, or a hex or rgb colour."},
+   "icon":{"type":"string","default":"''","doc":"An icon name drawn in place of the dot, so the state does not rest on colour alone."},
+   "label":{"type":"string","default":"''","doc":"The state in words, for example `Failed`, read before the content."}
+  },
+  "slots":{"default":{}},
+  "uses":{"components":["icon"],"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"ITimelineItem","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{"tested":null,"gate":null,"documentation":[],"missing":true},
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/timeline-item.md",
+  "published":"components/timeline-item.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"One event of a timeline, with its dot in a state or palette colour and its content beside the dot.",
+  "props":{"color":{"type":"string","default":"blue"},"label":{"type":"string","default":""},"icon":{"type":"string","default":""}},
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"role":"listitem","attributes":[]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"icon","source":"packages/contracts/components/timeline-item.md"}],
+ "used_by":["timeline"]
+}

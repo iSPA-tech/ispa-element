@@ -1,0 +1,95 @@
+{
+ "schema":1,
+ "name":"slider",
+ "adapter":"vue",
+ "group":"Data entry",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ISlider } from '@ispa-tech/element-vue'",
+ "use":"<ISlider>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ISlider","file":"packages/vue/src/components/i-slider.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-slider.vue"],
+  "event_model":"emit",
+  "props":["disabled","max","min","modelValue","step"],
+  "events":["afterChange","change","update:modelValue"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "disabled":{"type":"boolean","default":"false"},
+   "max":{"type":"number","default":"100"},
+   "min":{"type":"number","default":"0"},
+   "modelValue":{"type":"number","default":"0"},
+   "step":{"type":"number","default":"1"}
+  },
+  "events":{"afterChange":{"calls":["(next: number)","(value: number)"]},"change":{"calls":["(next: number)"]},"update:modelValue":{"calls":["(next: number)"]}},
+  "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"ISlider","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/slider/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/slider.md",
+  "published":"components/slider.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Handle on a rail that chooses a number between a minimum and a maximum, by pointer or keyboard.",
+  "props":{
+   "modelValue":{"type":"number","default":0},
+   "min":{"type":"number","default":0},
+   "max":{"type":"number","default":100},
+   "step":{"type":"number","default":1},
+   "disabled":{"type":"boolean","default":false}
+  },
+  "events":["update:modelValue","change","afterChange"],
+  "slots":[],
+  "keyboard":[
+   {"keys":["ArrowRight","ArrowUp"],"action":"one step more"},
+   {"keys":["ArrowLeft","ArrowDown"],"action":"one step less"},
+   {"keys":["PageUp","PageDown"],"action":"a tenth of the range more or less, never less than a step"},
+   {"keys":["Home","End"],"action":"the minimum and the maximum"}
+  ],
+  "aria":{"role":"slider","attributes":["aria-valuemin","aria-valuemax","aria-valuenow","aria-orientation","aria-disabled","aria-label","aria-labelledby"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

@@ -1,0 +1,97 @@
+{
+ "schema":1,
+ "name":"timeline-item",
+ "adapter":"react",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ITimelineItem } from '@ispa-tech/element-react'",
+ "use":"<ITimelineItem>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ITimelineItem","file":"packages/react/src/components/i-timeline.tsx"},
+ "api":{
+  "names_of":"react",
+  "available":true,
+  "sources":["packages/react/src/components/i-timeline.tsx"],
+  "event_model":"callback",
+  "props":["children","className","color"],
+  "events":[],
+  "slots":["children"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["label","icon"],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "className":{"type":"string"},
+   "color":{
+    "type":"string",
+    "doc":"`blue`, `green`, `red`, `gray`, `processing`, `success`, `warning`, `error`, or a hex or rgb colour; anything else renders as `blue`. Not used with `progress`."
+   }
+  },
+  "slots":{"children":{"type":"ReactNode"}},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":null,
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-react",
+    "path":"README.md",
+    "language":"tsx",
+    "code":"import '@ispa-tech/element-css/timeline.css'\nimport '@ispa-tech/element-css/timeline-item.css'\nimport { ITimeline, ITimelineItem } from '@ispa-tech/element-react'\n\n<ITimeline aria-label=\"Order history\">\n  <ITimelineItem color=\"success\">Payment received</ITimelineItem>\n  <ITimelineItem color=\"#7c3aed\">Shipped</ITimelineItem>\n</ITimeline>"
+   }
+  ],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/timeline-item.md",
+  "published":"components/timeline-item.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"One event of a timeline, with its dot in a state or palette colour and its content beside the dot.",
+  "props":{"color":{"type":"string","default":"blue"},"label":{"type":"string","default":""},"icon":{"type":"string","default":""}},
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"role":"listitem","attributes":[]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {"adapter":null,"needs":"icon","source":"packages/contracts/components/timeline-item.md"},
+  {
+   "adapter":"react",
+   "needs":"ITimelineItem; @ispa-tech/element-css/timeline.css and timeline-item.css and, once per page, tokens.css",
+   "source":"packages/react/src/components/i-timeline.tsx"
+  }
+ ],
+ "used_by":["timeline"]
+}

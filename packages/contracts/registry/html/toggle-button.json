@@ -1,0 +1,81 @@
+{
+ "schema":1,
+ "name":"toggle-button",
+ "adapter":"html",
+ "group":"General",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import '@ispa-tech/element-html'",
+ "use":"class=\"ispa-toggle-button\"",
+ "styles":"@ispa-tech/element-css/toggle-button.css",
+ "script":[{"does":"A button that stays pressed. The page can refuse in `ispa:toggle`, whose `detail` is the state to come.","source":"packages/html/src/clicks.ts"}],
+ "states":{
+  "props":{"state":"not_applicable","reason":"the markup of the sample is the interface"},
+  "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"not_applicable","reason":"the content is your markup"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":null,"class":"ispa-toggle-button","file":"packages/html/demo/toggle-button.html"},
+ "api":{
+  "names_of":"html",
+  "available":true,
+  "sources":["packages/html/demo/toggle-button.html","packages/html/src/clicks.ts"],
+  "event_model":"dom",
+  "props":[],
+  "events":["ispa:toggle"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":["update:pressed"],"slots":[]},
+  "unknown":{"events":["change"]},
+  "unverified":true,
+  "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
+ },
+ "signatures":{"events":{"ispa:toggle":{"calls":["new CustomEvent('ispa:toggle', { bubbles: true, cancelable: true, detail: next })"]}},"not_read":[]},
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-html"],
+  "code":[
+   "<link rel=\"stylesheet\" href=\"element.css\">\n<script src=\"element.iife.js\" defer></script>",
+   "import '@ispa-tech/element-html'\nimport '@ispa-tech/element-html/element.css'"
+  ],
+  "source":["packages/html/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/html/toggle-button/basic.html"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/toggle-button.md",
+  "published":"components/toggle-button.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A button that stays pressed or not, such as a like or a save, with an icon that fills when pressed, an optional count and a loading state for a save in flight.",
+  "props":{
+   "pressed":{"type":"boolean","default":false},
+   "label":{"type":"string","default":""},
+   "icon":{"type":"string","default":"heart","values":["heart","bookmark","star"]},
+   "count":{"type":"number","default":null},
+   "loading":{"type":"boolean","default":false},
+   "size":{"type":"string","default":"sm","values":["xs","sm","base","md","lg"]}
+  },
+  "events":["update:pressed","change"],
+  "slots":[],
+  "keyboard":[{"keys":["Enter","Space"],"action":"toggle"}],
+  "aria":{"attributes":["aria-pressed","aria-busy","aria-disabled"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"button","source":"packages/contracts/components/toggle-button.md"}]
+}

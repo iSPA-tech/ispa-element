@@ -1,0 +1,92 @@
+{
+ "schema":1,
+ "name":"logo-marquee",
+ "adapter":"blade",
+ "group":"Marketing",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":"<x-ispa::logo-marquee>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":"x-ispa::logo-marquee","file":"packages/blade/resources/views/components/logo-marquee.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/logo-marquee.blade.php","packages/alpine/src/marquee.ts"],
+  "event_model":"dom",
+  "props":["autoplay","direction","duration","label","pauseLabel","pauseOnHover","playLabel"],
+  "events":[],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: A row of customer or partner logos, a wrapped static grid by default and an endless slow loop when autoplay is on, always with a pause control. How to use it: props autoplay, duration, direction, pauseOnHover, label, pauseLabel, playLabel; slots default (the logos, each with real alt text); events none. The script `ispaMarquee` runs the pause button. Footprint: fluid, height the tallest logo; the loop never changes it. Vue twin: i-logo-marquee.",
+  "props":{
+   "autoplay":{"default":"false"},
+   "direction":{"default":"'left'"},
+   "duration":{"default":"40"},
+   "label":{"default":"''"},
+   "pauseLabel":{"default":"''"},
+   "pauseOnHover":{"default":"true"},
+   "playLabel":{"default":"''"}
+  },
+  "slots":{"default":{}},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/logo-marquee/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/logo-marquee.md",
+  "published":"components/logo-marquee.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A row of customer or partner logos, a wrapped static grid by default and an endless slow loop when autoplay is on, always with a pause control.",
+  "props":{
+   "autoplay":{"type":"boolean","default":false},
+   "duration":{"type":"number","default":40},
+   "direction":{"type":"string","default":"left","values":["left","right"]},
+   "pauseOnHover":{"type":"boolean","default":true},
+   "label":{"type":"string","default":""},
+   "pauseLabel":{"type":"string","default":""},
+   "playLabel":{"type":"string","default":""}
+  },
+  "events":[],
+  "slots":["default"],
+  "keyboard":[{"keys":["Enter","Space"],"action":"pause or play the loop"}],
+  "aria":{"attributes":["aria-label","aria-hidden"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

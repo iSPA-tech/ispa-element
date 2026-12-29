@@ -1,0 +1,155 @@
+{
+ "schema":1,
+ "name":"popconfirm",
+ "adapter":"html",
+ "group":"Feedback",
+ "status":"unverified",
+ "package":"@ispa-tech/element-html",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import '@ispa-tech/element-html'",
+ "use":"<ispa-popconfirm>",
+ "styles":"@ispa-tech/element-css/popconfirm.css",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"verified","by":"events"},
+  "slots":{"state":"not_applicable","reason":"the content is your markup"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 4 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"tag":"ispa-popconfirm","class":null,"file":"packages/html/demo/popconfirm.html"},
+ "api":{
+  "names_of":"html",
+  "available":true,
+  "sources":["packages/html/demo/popconfirm.html","packages/html/src/popconfirm.ts"],
+  "event_model":"dom",
+  "props":["cancel-text","danger","description","disabled","ok-text","placement","question"],
+  "events":["ispa:cancel","ispa:confirm"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":["openChange","update:open"],"slots":[]},
+  "unverified":true,
+  "notes":["props are the attributes <ispa-popconfirm> reads itself; contract names are not matched against the markup"]
+ },
+ "signatures":{
+  "doc":"`<ispa-popconfirm question=\"Delete this post?\">` around a button or a link: a press asks first, and OK lets the press through, so the button does what it always does: send its form, follow its link, run the script of the page. `<template data-part=\"title\">` and `<template data-part=\"description\">` in the tag take the question and the line under it as markup. Attributes: `description`, `ok-text`, `cancel-text`, `danger`, `placement` (`top` when left out), `disabled` (nothing is asked). Events: `ispa:confirm`, which the page can prevent, or answer later with `event.detail.wait(promise)`: OK is busy until then, and when the promise rejects the panel stays open; and `ispa:cancel`. Without the script nothing is asked: a page that cannot do without the question asks it on the server as well.",
+  "events":{
+   "ispa:cancel":{"calls":["new CustomEvent('ispa:cancel', { bubbles: true })"]},
+   "ispa:confirm":{
+    "calls":["ask(this, 'ispa:confirm')"],
+    "via":["new CustomEvent(name, { bubbles: true, cancelable: true, detail: { ...detail, wait: (promise: Promise<unknown>) => void (answer = promise) } })"]
+   }
+  },
+  "exposed":{"refresh":"() => void"},
+  "not_read":["props.type"]
+ },
+ "mapping":[
+  {
+   "concept":"The question",
+   "contract":"title",
+   "status":"renamed",
+   "name":"question",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/html/README.md","text":"`question`, `description`, `ok-text`, `cancel-text`"}]
+  },
+  {
+   "concept":"The action destroys something",
+   "contract":"okType",
+   "status":"partial",
+   "name":"danger",
+   "note":"A yes or no: the other looks of OK are not there.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/html/README.md","text":"`cancel-text`, `danger`, `placement`"}]
+  },
+  {
+   "concept":"OK was pressed",
+   "contract":"confirm",
+   "status":"different",
+   "name":"ispa:confirm",
+   "note":"Answer with `event.detail.wait(promise)`, not with a returned promise.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/html/README.md","text":"`<ispa-popconfirm>` | Can wait. When the promise fails, the press goes no further."}]
+  },
+  {
+   "concept":"Cancel was pressed",
+   "contract":"cancel",
+   "status":"renamed",
+   "name":"ispa:cancel",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/html/README.md","text":"`ispa:confirm`, `ispa:cancel` | `<ispa-popconfirm>`"}]
+  },
+  {"concept":"Open or closed","contract":"open","status":"unknown","kind":"prop"},
+  {"concept":"It has opened or closed","contract":"openChange","status":"unknown","kind":"event"},
+  {"concept":"OK is off","contract":"okButtonProps","status":"unknown","kind":"prop"}
+ ],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-html"],
+  "code":[
+   "<link rel=\"stylesheet\" href=\"element.css\">\n<script src=\"element.iife.js\" defer></script>",
+   "import '@ispa-tech/element-html'\nimport '@ispa-tech/element-html/element.css'"
+  ],
+  "source":["packages/html/README.md"]
+ },
+ "example":{
+  "file":"packages/html/test/examples/popconfirm.html",
+  "code":"<form action=\"/tags/7/delete\" method=\"post\">\n  <!-- OK lets the press through, so the button sends the form. -->\n  <ispa-popconfirm question=\"Delete this tag?\" ok-text=\"Delete\" danger>\n    <button type=\"submit\" class=\"ispa-button ispa-button--danger ispa-button--base\">Delete</button>\n  </ispa-popconfirm>\n</form>\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/html/test/examples/popconfirm.html"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/html/popconfirm/basic.html"]},
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-html",
+    "path":"README.md",
+    "language":"html",
+    "code":"<ispa-popconfirm question=\"Delete this post?\" danger>\n  <button type=\"submit\" class=\"ispa-button ispa-button--danger ispa-button--base\">Delete</button>\n</ispa-popconfirm>"
+   }
+  ],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/popconfirm.md",
+  "published":"components/popconfirm.md",
+  "status":"beta",
+  "sections":["Behavior","Expressive"],
+  "summary":"Small confirmation that opens beside the element that was clicked, with OK and Cancel.",
+  "props":{
+   "title":{"type":"string","default":""},
+   "description":{"type":"string","default":""},
+   "okText":{"type":"string","default":""},
+   "cancelText":{"type":"string","default":""},
+   "okType":{"type":"string","default":"primary","values":["primary","danger","default"]},
+   "okButtonProps":{"type":"object"},
+   "disabled":{"type":"boolean","default":false},
+   "placement":{
+    "type":"string",
+    "default":"top",
+    "values":["top","topLeft","topRight","bottom","bottomLeft","bottomRight","left","leftTop","leftBottom","right","rightTop","rightBottom"]
+   },
+   "open":{"type":"boolean"}
+  },
+  "events":["confirm","cancel","openChange","update:open"],
+  "slots":["default","title","description"],
+  "keyboard":[
+   {"keys":["Enter","Space"],"action":"on the trigger, open the confirmation"},
+   {"keys":["Enter"],"action":"press the focused button; the focus starts on OK, or on Cancel when the action is destructive"},
+   {"keys":["Escape"],"action":"close and return the focus to the trigger"},
+   {"keys":["Tab"],"action":"move between Cancel and OK; the focus stays inside"}
+  ],
+  "aria":{"role":"dialog","attributes":["aria-labelledby","aria-describedby","aria-haspopup","aria-expanded"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"button","source":"packages/contracts/components/popconfirm.md"}]
+}

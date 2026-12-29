@@ -1,0 +1,32 @@
+{
+ "schema":1,
+ "name":"announcement-pill",
+ "adapter":"astro",
+ "group":"Navigation",
+ "status":"missing",
+ "package":"@ispa-tech/element-astro",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":null,
+ "states":{"component":{"state":"unsupported","reason":"packages/astro/src/index.ts exports no IAnnouncementPill"}},
+ "reason":"packages/astro/src/index.ts exports no IAnnouncementPill",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/announcement-pill.md",
+  "published":"components/announcement-pill.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A small rounded link with a short \"New\" chip and one line of text, for a release note or an announcement above a page headline.",
+  "props":{"href":{"type":"string"},"badge":{"type":"string","default":""},"tone":{"type":"string","default":"primary","values":["primary","neutral"]}},
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"attributes":["aria-hidden"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

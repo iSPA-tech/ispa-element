@@ -1,0 +1,95 @@
+{
+ "schema":1,
+ "name":"share-button",
+ "adapter":"blade",
+ "group":"General",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":"<x-ispa::share-button>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":"x-ispa::share-button","file":"packages/blade/resources/views/components/share-button.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/share-button.blade.php","packages/alpine/src/share-button.ts"],
+  "event_model":"dom",
+  "props":["copy","label","native","targets","title","url"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: A button that opens the share sheet of the device, or a small menu of share links and a copy-link item when the device has none. How to use it: props url, title, targets, native, copy, label; slots none; events none. `url` empty is the current page without its query (`url()->current()`); `targets` are `facebook`, `x`, `linkedin`, `email`. The menu is a `<details>` in the server HTML, so the links work without JavaScript. Footprint: fluid, height one button row; the menu floats below it and adds nothing to the page height. Vue twin: i-share-button.",
+  "props":{
+   "copy":{"default":"true"},
+   "label":{"default":"''"},
+   "native":{"default":"true"},
+   "targets":{"default":"['facebook', 'x', 'linkedin', 'email']"},
+   "title":{"default":"''"},
+   "url":{"default":"''"}
+  },
+  "uses":{"components":["copy-button"]},
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/share-button/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/share-button.md",
+  "published":"components/share-button.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"A button that opens the share sheet of the device, or a small menu of share links and a copy-link item when the device has none.",
+  "props":{
+   "url":{"type":"string","default":""},
+   "title":{"type":"string","default":""},
+   "targets":{"type":"array","default":["facebook","x","linkedin","email"]},
+   "native":{"type":"boolean","default":true},
+   "copy":{"type":"boolean","default":true},
+   "label":{"type":"string","default":""}
+  },
+  "events":[],
+  "slots":[],
+  "keyboard":[
+   {"keys":["Enter","Space"],"action":"on the button: open the share sheet, or open and close the menu"},
+   {"keys":["ArrowDown","ArrowUp"],"action":"in the menu: move to the next or previous item","wraps":true},
+   {"keys":["Home","End"],"action":"in the menu: move to the first or last item"},
+   {"keys":["Escape"],"action":"close the menu and move the focus back to the button"}
+  ],
+  "aria":{"attributes":["aria-label"]},
+  "adapter_notes":["`url`: the page to share. Left empty it is the current page: `location.href` in Vue, `url()->current()` in Blade."]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"copy-button","source":"packages/contracts/components/share-button.md"}]
+}

@@ -1,0 +1,33 @@
+{
+ "schema":1,
+ "name":"list-item-meta",
+ "adapter":"svelte",
+ "group":"Data display",
+ "status":"missing",
+ "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":null,
+ "states":{"component":{"state":"unsupported","reason":"packages/svelte/src/index.ts exports no IListItemMeta"}},
+ "reason":"packages/svelte/src/index.ts exports no IListItemMeta",
+ "aliases":[],
+ "unsupported_values":{},
+ "example":null,
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/list-item-meta.md",
+  "published":"components/list-item-meta.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Title and description of a list item, with an optional avatar before them.",
+  "props":{"title":{"type":"string","default":""},"description":{"type":"string","default":""}},
+  "events":[],
+  "slots":["avatar","title","description"],
+  "keyboard":[],
+  "aria":{"role":"none","attributes":[]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["list"]
+}

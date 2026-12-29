@@ -1,0 +1,93 @@
+{
+ "schema":1,
+ "name":"dropdown",
+ "adapter":"blade",
+ "group":"Navigation",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","blade"],
+ "import":null,
+ "use":"<x-ispa::dropdown>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"tag":"x-ispa::dropdown","file":"packages/blade/resources/views/components/dropdown.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/dropdown.blade.php","packages/alpine/src/dropdown.ts"],
+  "event_model":"dom",
+  "props":["disabled","modelValue","placement","trigger"],
+  "events":["open-change"],
+  "slots":["default","overlay"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: Menu or other panel that opens beside an element on hover, click or right click. How to use it: props modelValue, trigger, placement, disabled; slots default (the trigger), overlay (`<x-slot:overlay>`, a `<x-ispa::menu>`). Alpine (`ispaDropdown`) opens it on hover, click, right click and Enter, Space or ArrowDown on the trigger, closes it on Escape (focus back on the trigger), on a press outside, on Tab and on a click on an item, and dispatches `open-change` (detail: the state); `x-model` on the tag binds the state. Where the panel lives: in the component, right after the trigger, never moved to the body. A panel in the body is hidden behind an open modal `<dialog>` (the dialog is in the top layer, above every z-index); a panel that stays inside the dialog is drawn with it, above its backdrop, and a fixed panel is still placed against the viewport. Without Alpine the panel stays closed (`hidden`, in the DOM); open from the server with `:model-value=\"true\"`. Deviations from the Vue twin: the root is an `inline-flex` element around the trigger and the panel (attributes land on it, not on the panel), and the panel carries the dropdown look (padding 4px, radius 8px, shadow) that Vue puts on the menu. Footprint: fixed, min-width the trigger, at most as wide as its content needs. Vue twin: i-dropdown.",
+  "props":{"disabled":{"default":"false"},"modelValue":{"default":"null"},"placement":{"default":"'bottomLeft'"},"trigger":{"default":"['hover']"}},
+  "events":{"open-change":{"calls":["new CustomEvent('open-change', { bubbles: true, detail: now })"]}},
+  "slots":{"default":{},"overlay":{}},
+  "models":[{"bind":"x-model"}],
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/dropdown/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/dropdown.md",
+  "published":"components/dropdown.md",
+  "status":"beta",
+  "sections":["Behavior","Expressive"],
+  "summary":"Menu or other panel that opens beside an element on hover, click or right click.",
+  "props":{
+   "modelValue":{"type":"boolean"},
+   "trigger":{"type":"string | array","default":["hover"],"values":["hover","click","contextmenu"]},
+   "placement":{
+    "type":"string",
+    "default":"bottomLeft",
+    "values":["top","topLeft","topRight","bottom","bottomLeft","bottomRight","left","leftTop","leftBottom","right","rightTop","rightBottom"]
+   },
+   "disabled":{"type":"boolean","default":false}
+  },
+  "events":["update:modelValue","openChange"],
+  "slots":["default","overlay"],
+  "keyboard":[
+   {"keys":["Enter","Space","ArrowDown"],"action":"on the trigger, open the panel and move the focus to the first enabled menu item"},
+   {"keys":["ArrowDown"],"action":"on the trigger while it is open, move the focus into the menu"},
+   {"keys":["Escape"],"action":"close the panel and return the focus to the trigger"},
+   {"keys":["Tab"],"action":"close the panel and move on"}
+  ],
+  "aria":{"attributes":["aria-haspopup","aria-expanded"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["language-switch","add-to-calendar"]
+}

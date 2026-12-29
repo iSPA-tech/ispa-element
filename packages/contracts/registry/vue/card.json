@@ -1,0 +1,105 @@
+{
+ "schema":1,
+ "name":"card",
+ "adapter":"vue",
+ "group":"Layout",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ICard } from '@ispa-tech/element-vue'",
+ "use":"<ICard>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"export":"ICard","file":"packages/vue/src/components/i-card.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-card.vue"],
+  "event_model":"emit",
+  "props":["bordered","extra","loading","size","spotlight","title"],
+  "events":[],
+  "slots":["default","extra","title"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "bordered":{"type":"boolean","default":"true"},
+   "extra":{"type":"string","default":"''","doc":"Text at the end of the title bar; the `extra` slot takes markup."},
+   "loading":{"type":"boolean","default":"false","doc":"Shows skeleton lines in place of the content."},
+   "size":{"type":"string","default":"'default'","doc":"The 0.x names."},
+   "spotlight":{"type":"boolean","default":"false","doc":"A soft light that follows the mouse over the card. Only with the expressive motion switch and a fine pointer."},
+   "title":{"type":"string","default":"''","doc":"Plain text. Put a heading element in the `title` slot when the card is a section of the page."}
+  },
+  "slots":{"default":{},"extra":{},"title":{}},
+  "uses":{"components":["skeleton"],"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"ICard","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
+ "example":{
+  "file":"packages/vue/test/examples/card.vue",
+  "code":"<script setup lang=\"ts\">\nimport { ICard } from '@ispa-tech/element-vue'\n</script>\n\n<template>\n  <ICard title=\"Delivery\">\n    <template #extra><a href=\"#edit\">Edit</a></template>\n    Leave the parcel with the neighbour.\n  </ICard>\n</template>\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/vue/test/examples/card.vue"},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/examples/card/basic.vue","apps/docs/src/examples/card/spotlight.vue"]
+  },
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-contracts",
+    "path":"components/card.md",
+    "language":"vue",
+    "code":"<i-card title=\"Delivery\" size=\"small\">\n  <template #extra><a href=\"#\">Edit</a></template>\n  ...\n</i-card>"
+   }
+  ],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/card.md",
+  "published":"components/card.md",
+  "status":"beta",
+  "sections":["Title bar","Size","Loading","Spotlight","Flutter","Expressive"],
+  "summary":"Bordered box that groups related content under an optional title bar.",
+  "props":{
+   "title":{"type":"string","default":""},
+   "extra":{"type":"string","default":""},
+   "size":{"type":"string","default":"default","values":["default","small"]},
+   "bordered":{"type":"boolean","default":true},
+   "loading":{"type":"boolean","default":false},
+   "spotlight":{"type":"boolean","default":false}
+  },
+  "events":[],
+  "slots":["default","title","extra"],
+  "keyboard":[],
+  "aria":{"attributes":["aria-busy"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"skeleton","source":"packages/contracts/components/card.md"}]
+}

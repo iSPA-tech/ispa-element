@@ -1,199 +1,248 @@
 {
-  "schema": 1,
-  "name": "modal",
-  "adapter": "react",
-  "status": "available",
-  "package": "@ispa-tech/element-react",
-  "import": "import { IModal } from '@ispa-tech/element-react'",
-  "use": "<IModal>",
-  "source": {
-    "export": "IModal",
-    "file": "packages/react/src/components/i-modal.tsx"
+ "schema":1,
+ "name":"modal",
+ "adapter":"react",
+ "group":"Feedback",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IModal } from '@ispa-tech/element-react'",
+ "use":"<IModal>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 10 concepts, 10 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"export":"IModal","file":"packages/react/src/components/i-modal.tsx"},
+ "api":{
+  "names_of":"react",
+  "available":true,
+  "sources":["packages/react/src/components/i-modal.tsx"],
+  "event_model":"callback",
+  "props":["cancelText","centered","children","className","closable","footer","keyboard","maskClosable","okText","open","title","width"],
+  "events":["onAfterOpenChange","onCancel","onClose","onOk"],
+  "slots":["cancelText","children","footer","okText","title"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{
+   "props":["modelValue","okType","okButtonProps","confirmLoading","destroyOnClose","fullscreen","wrapClassName","bodyStyle"],
+   "events":["afterClose","update:modelValue"],
+   "slots":[]
   },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/react/src/components/i-modal.tsx"
-    ],
-    "event_model": "callback",
-    "props": [
-      "cancelText",
-      "centered",
-      "children",
-      "className",
-      "closable",
-      "footer",
-      "keyboard",
-      "maskClosable",
-      "okText",
-      "open",
-      "title",
-      "width"
-    ],
-    "events": [
-      "onAfterOpenChange",
-      "onCancel",
-      "onClose",
-      "onOk"
-    ],
-    "slots": [
-      "cancelText",
-      "children",
-      "footer",
-      "okText",
-      "title"
-    ],
-    "inherited": [],
-    "bindable": [],
-    "missing": {
-      "props": [
-        "modelValue",
-        "okType",
-        "okButtonProps",
-        "confirmLoading",
-        "destroyOnClose",
-        "fullscreen",
-        "wrapClassName",
-        "bodyStyle"
-      ],
-      "events": [
-        "afterClose",
-        "update:modelValue"
-      ],
-      "slots": []
-    },
-    "unverified": false,
-    "notes": []
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "centered":{"type":"boolean"},
+   "className":{"type":"string"},
+   "closable":{"type":"boolean","default":"true"},
+   "keyboard":{"type":"boolean","default":"true","doc":"Escape asks to close."},
+   "maskClosable":{"type":"boolean","default":"true"},
+   "open":{"type":"boolean","required":true},
+   "width":{"type":"number | string","default":"520","doc":"A number is pixels; a string is any CSS length."}
   },
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/react/test/examples/modal.tsx",
-    "code": "import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/modal.css'\nimport { IModal } from '@ispa-tech/element-react'\nimport { useState } from 'react'\n\nexport default function Example() {\n  const [open, setOpen] = useState(true)\n  return (\n    <IModal open={open} title=\"Rename the tag\" okText=\"Save\" onOk={() => setOpen(false)} onClose={() => setOpen(false)}>\n      <p>The new name is shown at once.</p>\n    </IModal>\n  )\n}\n"
+  "events":{
+   "onAfterOpenChange":{"type":"(open: boolean) => void","doc":"The modal has opened or closed, and the focus is where it belongs."},
+   "onCancel":{"type":"() => void","doc":"The same request, under the name of the button."},
+   "onClose":{
+    "type":"() => void",
+    "doc":"The person asked to close: Cancel, the close button, Escape or a press on the dark area. The page decides whether to close. Not asked while OK is busy."
+   },
+   "onOk":{
+    "type":"() => void | Promise<unknown>",
+    "doc":"OK was pressed. While a returned promise runs, the button is busy and the person cannot close the dialog. Closing is the page's work."
+   }
   },
-  "contract": {
-    "file": "packages/contracts/components/modal.md",
-    "summary": "Dialog over the page with a title, a body and OK and Cancel buttons, on a native modal dialog element.",
-    "props": {
-      "modelValue": {
-        "type": "boolean",
-        "default": false
-      },
-      "title": {
-        "type": "string",
-        "default": ""
-      },
-      "width": {
-        "type": "number | string",
-        "default": 520
-      },
-      "footer": {
-        "type": "string | boolean | null"
-      },
-      "okText": {
-        "type": "string",
-        "default": ""
-      },
-      "cancelText": {
-        "type": "string",
-        "default": ""
-      },
-      "okType": {
-        "type": "string",
-        "default": "primary",
-        "values": [
-          "primary",
-          "danger",
-          "default"
-        ]
-      },
-      "okButtonProps": {
-        "type": "object"
-      },
-      "confirmLoading": {
-        "type": "boolean",
-        "default": false
-      },
-      "maskClosable": {
-        "type": "boolean",
-        "default": true
-      },
-      "destroyOnClose": {
-        "type": "boolean",
-        "default": false
-      },
-      "centered": {
-        "type": "boolean",
-        "default": false
-      },
-      "fullscreen": {
-        "type": "boolean",
-        "default": false
-      },
-      "closable": {
-        "type": "boolean",
-        "default": true
-      },
-      "keyboard": {
-        "type": "boolean",
-        "default": true
-      },
-      "wrapClassName": {
-        "type": "string",
-        "default": ""
-      },
-      "bodyStyle": {
-        "type": "object"
-      }
-    },
-    "events": [
-      "ok",
-      "cancel",
-      "afterClose",
-      "update:modelValue"
+  "slots":{
+   "cancelText":{"type":"ReactNode","fallback":["t('ispa.modal.cancel', 'Cancel')"]},
+   "children":{"type":"ReactNode"},
+   "footer":{
+    "type":"ReactNode",
+    "fallback":[
+     "(<> <IButton size=\"base\" disabled={busy} data-part=\"cancel\" onClick={cancel}> {cancelText ?? t('ispa.modal.cancel', 'Cancel')} </IButton> <IButton size=\"base\" variant=\"primary\" loading={busy} data-part=\"ok\" onClick={ok}> {okText ?? t('ispa.modal.ok', 'OK')} </IButton> </>)"
     ],
-    "slots": [
-      "default",
-      "title",
-      "footer"
-    ],
-    "keyboard": [
-      {
-        "keys": [
-          "Escape"
-        ],
-        "action": "emit cancel and ask to close, unless keyboard is false or confirmLoading is true"
-      },
-      {
-        "keys": [
-          "Tab",
-          "Shift+Tab"
-        ],
-        "action": "move between the controls of the dialog; the page behind is inert"
-      },
-      {
-        "keys": [
-          "Enter",
-          "Space"
-        ],
-        "action": "press the focused button, including the close button"
-      }
-    ],
-    "adapter_notes": [
-      "React and Svelte: `onOk` / `onok` may return a promise, and the same holds until it settles (in Svelte also while `confirmLoading` is true). After it settles, fulfilled or rejected, the person can close the dialog again. In Svelte the dialog closes when the promise fulfils, unless it gives `false`; in React closing is the page's work."
-    ]
+    "doc":"`null` leaves the footer out; content replaces the two buttons."
+   },
+   "okText":{"type":"ReactNode","fallback":["t('ispa.modal.ok', 'OK')"]},
+   "title":{"type":"ReactNode"}
   },
-  "deprecated": [],
-  "dependencies": [
+  "uses":{"components":["button"],"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "mapping":[
+  {
+   "concept":"Open or closed",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"open",
+   "note":"The page keeps it.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
     {
-      "adapter": null,
-      "needs": "button",
-      "source": "packages/contracts/components/modal.md"
-    },
-    {
-      "adapter": "react",
-      "needs": "from @ispa-tech/element-css: modal.css, button.css, and once per page tokens.css",
-      "source": "packages/react/src/components/i-modal.tsx"
+     "file":"packages/react/README.md",
+     "text":"`open` of a drawer and a modal, and `value` of a date picker, belong to the page: change them in `onClose` and `onChange`."
     }
+   ]
+  },
+  {
+   "concept":"OK was pressed",
+   "contract":"ok",
+   "status":"renamed",
+   "name":"onOk",
+   "note":"A returned promise keeps the button busy.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-modal.tsx","text":"Closing is the page's work."}]
+  },
+  {
+   "concept":"The person asked to close",
+   "contract":"cancel",
+   "status":"renamed",
+   "name":"onCancel",
+   "note":"`onClose` is the same request.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[
+    {"file":"packages/react/src/components/i-modal.tsx","text":"The same request, under the name of the button."},
+    {"file":"packages/react/src/components/i-modal.tsx","text":"The page decides whether to close."}
+   ]
+  },
+  {
+   "concept":"The dialog has closed",
+   "contract":"afterClose",
+   "status":"different",
+   "name":"onAfterOpenChange",
+   "note":"It also tells of the opening: look at the argument.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-modal.tsx","text":"The modal has opened or closed, and the focus is where it belongs."}]
+  },
+  {
+   "concept":"OK is busy",
+   "contract":"confirmLoading",
+   "status":"different",
+   "name":"onOk",
+   "note":"Return a promise; there is no prop.",
+   "kind":"prop",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-modal.tsx","text":"While a returned promise runs, the button is busy and the person cannot close the dialog."}]
+  },
+  {
+   "concept":"A press on the dark area closes",
+   "contract":"maskClosable",
+   "status":"equivalent",
+   "name":"maskClosable",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-modal.tsx","text":"maskClosable?: boolean"}]
+  },
+  {
+   "concept":"Escape closes",
+   "contract":"keyboard",
+   "status":"equivalent",
+   "name":"keyboard",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-modal.tsx","text":"Escape asks to close."}]
+  },
+  {
+   "concept":"The look of OK",
+   "contract":"okType",
+   "status":"unsupported",
+   "note":"Write your own buttons in `footer`.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-modal.tsx","absent":"okType"}]
+  },
+  {
+   "concept":"The buttons",
+   "contract":"footer",
+   "status":"partial",
+   "name":"footer",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-modal.tsx","text":"`null` leaves the footer out; content replaces the two buttons."}]
+  },
+  {
+   "concept":"The content leaves the page while it is closed",
+   "contract":"destroyOnClose",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-modal.tsx","absent":"destroyOnClose"}]
+  }
+ ],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
+ "example":{
+  "file":"packages/react/test/examples/modal.tsx",
+  "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/button.css'\nimport '@ispa-tech/element-css/modal.css'\nimport { IModal } from '@ispa-tech/element-react'\nimport { useState } from 'react'\n\nexport default function Example() {\n  const [open, setOpen] = useState(true)\n  return (\n    <IModal open={open} title=\"Rename the tag\" okText=\"Save\" onOk={() => setOpen(false)} onClose={() => setOpen(false)}>\n      <p>The new name is shown at once.</p>\n    </IModal>\n  )\n}\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/react/test/examples/modal.tsx"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/react/modal/basic.tsx"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/modal.md",
+  "published":"components/modal.md",
+  "status":"beta",
+  "sections":["Behavior","Expressive"],
+  "summary":"Dialog over the page with a title, a body and OK and Cancel buttons, on a native modal dialog element.",
+  "props":{
+   "modelValue":{"type":"boolean","default":false},
+   "title":{"type":"string","default":""},
+   "width":{"type":"number | string","default":520},
+   "footer":{"type":"string | boolean | null"},
+   "okText":{"type":"string","default":""},
+   "cancelText":{"type":"string","default":""},
+   "okType":{"type":"string","default":"primary","values":["primary","danger","default"]},
+   "okButtonProps":{"type":"object"},
+   "confirmLoading":{"type":"boolean","default":false},
+   "maskClosable":{"type":"boolean","default":true},
+   "destroyOnClose":{"type":"boolean","default":false},
+   "centered":{"type":"boolean","default":false},
+   "fullscreen":{"type":"boolean","default":false},
+   "closable":{"type":"boolean","default":true},
+   "keyboard":{"type":"boolean","default":true},
+   "wrapClassName":{"type":"string","default":""},
+   "bodyStyle":{"type":"object"}
+  },
+  "events":["ok","cancel","afterClose","update:modelValue"],
+  "slots":["default","title","footer"],
+  "keyboard":[
+   {"keys":["Escape"],"action":"emit cancel and ask to close, unless keyboard is false or confirmLoading is true"},
+   {"keys":["Tab","Shift+Tab"],"action":"move between the controls of the dialog; the page behind is inert"},
+   {"keys":["Enter","Space"],"action":"press the focused button, including the close button"}
+  ],
+  "aria":{"role":"dialog","attributes":["aria-modal","aria-labelledby","aria-label"]},
+  "adapter_notes":[
+   "React and Svelte: `onOk` / `onok` may return a promise, and the same holds until it settles (in Svelte also while `confirmLoading` is true). After it settles, fulfilled or rejected, the person can close the dialog again. In Svelte the dialog closes when the promise fulfils, unless it gives `false`; in React closing is the page's work."
   ]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {"adapter":null,"needs":"button","source":"packages/contracts/components/modal.md"},
+  {
+   "adapter":"react",
+   "needs":"from @ispa-tech/element-css: modal.css, button.css, and once per page tokens.css",
+   "source":"packages/react/src/components/i-modal.tsx"
+  }
+ ]
 }

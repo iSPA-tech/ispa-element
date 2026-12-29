@@ -1,0 +1,89 @@
+{
+ "schema":1,
+ "name":"app-download",
+ "adapter":"vue",
+ "group":"General",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","blade"],
+ "import":"import { IAppDownload } from '@ispa-tech/element-vue'",
+ "use":"<IAppDownload>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IAppDownload","file":"packages/vue/src/components/i-app-download.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-app-download.vue"],
+  "event_model":"emit",
+  "props":["android","appName","ios","qr","size"],
+  "events":[],
+  "slots":["android","ios"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "android":{"type":"string","default":"''","doc":"The Google Play address. Empty draws no link."},
+   "appName":{"type":"string","default":"''","doc":"The name of the app, used in the accessible names."},
+   "ios":{"type":"string","default":"''","doc":"The App Store address. Empty draws no link."},
+   "qr":{"type":"string","default":"''","doc":"The address to encode in the QR block. Empty draws none."},
+   "size":{"type":"string","default":"'base'","doc":"`sm`, `base` or `lg`."}
+  },
+  "slots":{"android":{},"ios":{}},
+  "uses":{"components":["qr-code"],"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IAppDownload","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/app-download/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/app-download.md",
+  "published":"components/app-download.md",
+  "status":"beta",
+  "sections":["Expressive"],
+  "summary":"Links to the App Store and Google Play for a mobile app, as plain text buttons that the site may swap for its own store badges, with an optional QR code on wide screens.",
+  "props":{
+   "ios":{"type":"string","default":""},
+   "android":{"type":"string","default":""},
+   "appName":{"type":"string","default":""},
+   "qr":{"type":"string","default":""},
+   "size":{"type":"string","default":"base","values":["sm","base","lg"]}
+  },
+  "events":[],
+  "slots":["ios","android"],
+  "keyboard":[{"keys":["Tab"],"action":"move from link to link"},{"keys":["Enter"],"action":"open the store page"}],
+  "aria":{"role":"group","attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"qr-code","source":"packages/contracts/components/app-download.md"}]
+}

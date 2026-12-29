@@ -1,200 +1,243 @@
 {
-  "schema": 1,
-  "name": "modal",
-  "adapter": "vue",
-  "status": "available",
-  "package": "@ispa-tech/element-vue",
-  "import": "import { IModal } from '@ispa-tech/element-vue'",
-  "use": "<IModal>",
-  "source": {
-    "export": "IModal",
-    "file": "packages/vue/src/components/i-modal.vue"
-  },
-  "api": {
-    "available": true,
-    "sources": [
-      "packages/vue/src/components/i-modal.vue"
-    ],
-    "event_model": "emit",
-    "props": [
-      "bodyStyle",
-      "cancelText",
-      "centered",
-      "closable",
-      "confirmLoading",
-      "destroyOnClose",
-      "footer",
-      "fullscreen",
-      "keyboard",
-      "maskClosable",
-      "modelValue",
-      "okButtonProps",
-      "okText",
-      "okType",
-      "title",
-      "width",
-      "wrapClassName"
-    ],
-    "events": [
-      "afterClose",
-      "cancel",
-      "ok",
-      "update:modelValue"
-    ],
-    "slots": [
-      "default",
-      "footer",
-      "title"
-    ],
-    "inherited": [],
-    "bindable": [],
-    "missing": {
-      "props": [],
-      "events": [],
-      "slots": []
-    },
-    "unverified": false,
-    "notes": []
-  },
-  "exports": [
-    {
-      "name": "IModal",
-      "kind": "component"
-    },
-    {
-      "name": "Modal",
-      "kind": "object",
-      "members": [
-        "confirm",
-        "info",
-        "success",
-        "warning",
-        "error"
-      ]
-    }
+ "schema":1,
+ "name":"modal",
+ "adapter":"vue",
+ "group":"Feedback",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IModal } from '@ispa-tech/element-vue'",
+ "use":"<IModal>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 10 concepts, 10 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"export":"IModal","file":"packages/vue/src/components/i-modal.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-modal.vue"],
+  "event_model":"emit",
+  "props":[
+   "bodyStyle",
+   "cancelText",
+   "centered",
+   "closable",
+   "confirmLoading",
+   "destroyOnClose",
+   "footer",
+   "fullscreen",
+   "keyboard",
+   "maskClosable",
+   "modelValue",
+   "okButtonProps",
+   "okText",
+   "okType",
+   "title",
+   "width",
+   "wrapClassName"
   ],
-  "aliases": [],
-  "unsupported_values": {},
-  "example": {
-    "file": "packages/vue/test/examples/modal.vue",
-    "code": "<script setup lang=\"ts\">\nimport { IModal } from '@ispa-tech/element-vue'\nimport { ref } from 'vue'\n\nconst open = ref(true)\n</script>\n\n<template>\n  <IModal v-model=\"open\" title=\"Rename the tag\" ok-text=\"Save\" @ok=\"open = false\">\n    <p>The new name is shown at once.</p>\n  </IModal>\n</template>\n"
+  "events":["afterClose","cancel","ok","update:modelValue"],
+  "slots":["default","footer","title"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "bodyStyle":{"type":"Record<string, string | number>","default":"undefined"},
+   "cancelText":{"type":"string","default":"''"},
+   "centered":{"type":"boolean","default":"false"},
+   "closable":{"type":"boolean","default":"true"},
+   "confirmLoading":{"type":"boolean","default":"false"},
+   "destroyOnClose":{"type":"boolean","default":"false"},
+   "footer":{
+    "type":"string | boolean | null | undefined",
+    "default":"undefined",
+    "doc":"Omitted: Cancel and OK. `null` or `false`: no footer. The `footer` slot replaces the buttons."
+   },
+   "fullscreen":{"type":"boolean","default":"false","doc":"The panel fills the viewport: no width, offset or radius, and the body takes the height and scrolls."},
+   "keyboard":{"type":"boolean","default":"true"},
+   "maskClosable":{"type":"boolean","default":"true"},
+   "modelValue":{"type":"boolean","default":"false"},
+   "okButtonProps":{"type":"{ danger?: boolean; disabled?: boolean; }","default":"undefined"},
+   "okText":{"type":"string","default":"''"},
+   "okType":{"type":"string","default":"'primary'","doc":"`danger` is the filled red button; `default` is a plain OK."},
+   "title":{"type":"string","default":"''"},
+   "width":{"type":"number | string","default":"520","doc":"A number is pixels; a string is any CSS length."},
+   "wrapClassName":{"type":"string","default":"''","doc":"Class for the dialog root."}
   },
-  "contract": {
-    "file": "packages/contracts/components/modal.md",
-    "summary": "Dialog over the page with a title, a body and OK and Cancel buttons, on a native modal dialog element.",
-    "props": {
-      "modelValue": {
-        "type": "boolean",
-        "default": false
-      },
-      "title": {
-        "type": "string",
-        "default": ""
-      },
-      "width": {
-        "type": "number | string",
-        "default": 520
-      },
-      "footer": {
-        "type": "string | boolean | null"
-      },
-      "okText": {
-        "type": "string",
-        "default": ""
-      },
-      "cancelText": {
-        "type": "string",
-        "default": ""
-      },
-      "okType": {
-        "type": "string",
-        "default": "primary",
-        "values": [
-          "primary",
-          "danger",
-          "default"
-        ]
-      },
-      "okButtonProps": {
-        "type": "object"
-      },
-      "confirmLoading": {
-        "type": "boolean",
-        "default": false
-      },
-      "maskClosable": {
-        "type": "boolean",
-        "default": true
-      },
-      "destroyOnClose": {
-        "type": "boolean",
-        "default": false
-      },
-      "centered": {
-        "type": "boolean",
-        "default": false
-      },
-      "fullscreen": {
-        "type": "boolean",
-        "default": false
-      },
-      "closable": {
-        "type": "boolean",
-        "default": true
-      },
-      "keyboard": {
-        "type": "boolean",
-        "default": true
-      },
-      "wrapClassName": {
-        "type": "string",
-        "default": ""
-      },
-      "bodyStyle": {
-        "type": "object"
-      }
-    },
-    "events": [
-      "ok",
-      "cancel",
-      "afterClose",
-      "update:modelValue"
-    ],
-    "slots": [
-      "default",
-      "title",
-      "footer"
-    ],
-    "keyboard": [
-      {
-        "keys": [
-          "Escape"
-        ],
-        "action": "emit cancel and ask to close, unless keyboard is false or confirmLoading is true"
-      },
-      {
-        "keys": [
-          "Tab",
-          "Shift+Tab"
-        ],
-        "action": "move between the controls of the dialog; the page behind is inert"
-      },
-      {
-        "keys": [
-          "Enter",
-          "Space"
-        ],
-        "action": "press the focused button, including the close button"
-      }
-    ],
-    "adapter_notes": []
+  "events":{"afterClose":{"calls":["()"]},"cancel":{"calls":["(event: Event | null)"]},"ok":{"calls":["($event)"]},"update:modelValue":{"calls":["(false)"]}},
+  "slots":{"default":{},"footer":{},"title":{}},
+  "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
+  "uses":{"components":["button"],"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "mapping":[
+  {
+   "concept":"Open or closed",
+   "contract":"modelValue",
+   "status":"equivalent",
+   "name":"modelValue",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/modal.md","text":"modelValue"}]
   },
-  "deprecated": [],
-  "dependencies": [
-    {
-      "adapter": null,
-      "needs": "button",
-      "source": "packages/contracts/components/modal.md"
-    }
-  ]
+  {
+   "concept":"OK was pressed",
+   "contract":"ok",
+   "status":"equivalent",
+   "name":"ok",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/modal.md","text":"ok"}]
+  },
+  {
+   "concept":"The person asked to close",
+   "contract":"cancel",
+   "status":"equivalent",
+   "name":"cancel",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/modal.md","text":"cancel"}]
+  },
+  {
+   "concept":"The dialog has closed",
+   "contract":"afterClose",
+   "status":"equivalent",
+   "name":"afterClose",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/modal.md","text":"afterClose"}]
+  },
+  {
+   "concept":"OK is busy",
+   "contract":"confirmLoading",
+   "status":"equivalent",
+   "name":"confirmLoading",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/modal.md","text":"confirmLoading"}]
+  },
+  {
+   "concept":"A press on the dark area closes",
+   "contract":"maskClosable",
+   "status":"equivalent",
+   "name":"maskClosable",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/modal.md","text":"maskClosable"}]
+  },
+  {
+   "concept":"Escape closes",
+   "contract":"keyboard",
+   "status":"equivalent",
+   "name":"keyboard",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/modal.md","text":"keyboard"}]
+  },
+  {
+   "concept":"The look of OK",
+   "contract":"okType",
+   "status":"equivalent",
+   "name":"okType",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/modal.md","text":"okType"}]
+  },
+  {
+   "concept":"The buttons",
+   "contract":"footer",
+   "status":"equivalent",
+   "name":"footer",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/modal.md","text":"footer"}]
+  },
+  {
+   "concept":"The content leaves the page while it is closed",
+   "contract":"destroyOnClose",
+   "status":"equivalent",
+   "name":"destroyOnClose",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/modal.md","text":"destroyOnClose"}]
+  }
+ ],
+ "exports":[{"name":"IModal","kind":"component"},{"name":"Modal","kind":"object","members":["confirm","info","success","warning","error"]}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
+ "example":{
+  "file":"packages/vue/test/examples/modal.vue",
+  "code":"<script setup lang=\"ts\">\nimport { IModal } from '@ispa-tech/element-vue'\nimport { ref } from 'vue'\n\nconst open = ref(true)\n</script>\n\n<template>\n  <IModal v-model=\"open\" title=\"Rename the tag\" ok-text=\"Save\" @ok=\"open = false\">\n    <p>The new name is shown at once.</p>\n  </IModal>\n</template>\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/vue/test/examples/modal.vue"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/modal/basic.vue"]},
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-contracts",
+    "path":"components/modal.md",
+    "language":"vue",
+    "code":"<i-modal v-model=\"open\" title=\"Rename the tag\" :confirm-loading=\"saving\" @ok=\"save\" @cancel=\"reset\">\n  <i-input v-model=\"name\" />\n</i-modal>"
+   }
+  ],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/modal.md",
+  "published":"components/modal.md",
+  "status":"beta",
+  "sections":["Behavior","Expressive"],
+  "summary":"Dialog over the page with a title, a body and OK and Cancel buttons, on a native modal dialog element.",
+  "props":{
+   "modelValue":{"type":"boolean","default":false},
+   "title":{"type":"string","default":""},
+   "width":{"type":"number | string","default":520},
+   "footer":{"type":"string | boolean | null"},
+   "okText":{"type":"string","default":""},
+   "cancelText":{"type":"string","default":""},
+   "okType":{"type":"string","default":"primary","values":["primary","danger","default"]},
+   "okButtonProps":{"type":"object"},
+   "confirmLoading":{"type":"boolean","default":false},
+   "maskClosable":{"type":"boolean","default":true},
+   "destroyOnClose":{"type":"boolean","default":false},
+   "centered":{"type":"boolean","default":false},
+   "fullscreen":{"type":"boolean","default":false},
+   "closable":{"type":"boolean","default":true},
+   "keyboard":{"type":"boolean","default":true},
+   "wrapClassName":{"type":"string","default":""},
+   "bodyStyle":{"type":"object"}
+  },
+  "events":["ok","cancel","afterClose","update:modelValue"],
+  "slots":["default","title","footer"],
+  "keyboard":[
+   {"keys":["Escape"],"action":"emit cancel and ask to close, unless keyboard is false or confirmLoading is true"},
+   {"keys":["Tab","Shift+Tab"],"action":"move between the controls of the dialog; the page behind is inert"},
+   {"keys":["Enter","Space"],"action":"press the focused button, including the close button"}
+  ],
+  "aria":{"role":"dialog","attributes":["aria-modal","aria-labelledby","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"button","source":"packages/contracts/components/modal.md"}]
 }

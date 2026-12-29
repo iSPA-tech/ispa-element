@@ -1,0 +1,109 @@
+{
+ "schema":1,
+ "name":"tabs",
+ "adapter":"blade",
+ "group":"Navigation",
+ "status":"available",
+ "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":null,
+ "use":"<x-ispa::tabs>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"verified","by":"events"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"tag":"x-ispa::tabs","file":"packages/blade/resources/views/components/tabs.blade.php"},
+ "api":{
+  "names_of":"blade",
+  "available":true,
+  "sources":["packages/blade/resources/views/components/tabs.blade.php","packages/alpine/src/tabs.ts"],
+  "event_model":"dom",
+  "props":["autoplay","interval","modelValue","query","size","type"],
+  "events":["change"],
+  "slots":["default"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"What it does: Switch between panels of content that share one place on the page, with a bar of tabs on top. How to use it: props modelValue, size, type, query, autoplay, interval; slots default (`<x-ispa::tab-panel>`s). `model-value` is the key of the chosen panel. With `query=\"tab\"` the chosen panel is read from the `?tab=` param of the request and each tab links to the same page with its own key in that param (other params kept), so the tabs switch with no JavaScript; without `query` a tab links to `#panel-id`. Every panel is in the page and the others keep `hidden`. Alpine (`ispaTabs`) takes over the switching, dispatches `change` with the key, and the value binds with `x-model` on the tag. Give the bar a name with `aria-label` or `aria-labelledby` on the tag. With `autoplay` (off by default) Alpine chooses the next tab every `interval` ms (default 6000): it shows a pause button after the bar and a timer under the chosen tab, stops for good on a click or key press on the bar, waits while the pointer or the focus is in a panel, and never runs under reduced motion (the button and timers stay hidden). Without JavaScript nothing moves and nothing extra shows. Footprint: fluid, height bar 12px above and below the label (16px large, 8px xs), 32px between tabs, 1px bar line, 2px ink under the chosen tab, 16px under the bar. Vue twin: i-tabs.",
+  "props":{
+   "autoplay":{"default":"false"},
+   "interval":{"default":"6000"},
+   "modelValue":{"default":"null"},
+   "query":{"default":"null"},
+   "size":{"default":"'base'"},
+   "type":{"default":"'line'"}
+  },
+  "events":{"change":{"calls":["this.$dispatch('change', next)"]}},
+  "slots":{"default":{}},
+  "models":[{"bind":"x-model"}],
+  "not_read":["exposed","props.type"]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":{
+  "file":"packages/blade/tests/examples/tabs.blade.php",
+  "code":"<x-ispa::tabs model-value=\"details\" aria-label=\"Report\">\n    <x-ispa::tab-panel key=\"overview\" tab=\"Overview\">Overview body.</x-ispa::tab-panel>\n    <x-ispa::tab-panel key=\"details\" tab=\"Details\">Details body.</x-ispa::tab-panel>\n</x-ispa::tabs>\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/blade/tests/examples/tabs.blade.php"},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/blade/tabs/autoplay.blade.php","apps/docs/src/blade/tabs/basic.blade.php"]
+  },
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/tabs.md",
+  "published":"components/tabs.md",
+  "status":"beta",
+  "sections":["Value","Panels","Size and type","Keyboard","Naming","Autoplay","Showing a field","Expressive"],
+  "summary":"Switch between panels of content that share one place on the page, with a bar of tabs on top.",
+  "props":{
+   "modelValue":{"type":"string | number"},
+   "size":{"type":"string","default":"base","values":["xs","base","lg"]},
+   "type":{"type":"string","default":"line","values":["line","card"]},
+   "autoplay":{"type":"boolean","default":false},
+   "interval":{"type":"number","default":6000}
+  },
+  "events":["update:modelValue","change"],
+  "slots":["default"],
+  "keyboard":[
+   {"keys":["ArrowRight","ArrowDown"],"action":"move the focus to the next enabled tab without choosing it","wraps":true},
+   {"keys":["ArrowLeft","ArrowUp"],"action":"move the focus to the previous enabled tab without choosing it","wraps":true},
+   {"keys":["Home"],"action":"move the focus to the first enabled tab"},
+   {"keys":["End"],"action":"move the focus to the last enabled tab"},
+   {"keys":["Enter","Space"],"action":"choose the focused tab"},
+   {"keys":["Tab"],"action":"enter the tab bar on the chosen tab, then move on to the pause button (with autoplay) and the panel"},
+   {"keys":["Enter","Space"],"action":"on the pause button: pause or resume autoplay"}
+  ],
+  "aria":{"role":"tablist","item_role":"tab","attributes":["aria-selected","aria-controls","aria-labelledby","aria-disabled","aria-orientation","aria-pressed"]},
+  "adapter_notes":[
+   "`v-model` holds the `key` of the chosen panel, in the type the page gave the key. Choosing a tab emits `update:modelValue`, then `change`, both with the key. Choosing the tab that is already chosen emits nothing. Keys are compared as text, so key `1` and model `'1'` match. Without `v-model` the tabs keep their own choice and start on the first enabled tab. A key that matches no panel (the panel was removed, or the key came from an old link) shows the first enabled tab, and nothing is emitted. In Blade with `query`, a key in the address that names a disabled tab is ignored in the same way.",
+   "Under `data-motion=\"expressive\"` (line type only) a line indicator slides under the chosen tab (`translate-x-(--x)`, `duration-base`) and replaces the tab's own underline. The line has the tab's real width (`w-(--w)`) and rests at scale 1, so it matches the tab at a fractional display scale (125%, 150%). The indicator is rendered only while the switch is on and the OS does not ask for reduced motion. Blade renders the indicator hidden in the bar (so the page is unchanged without the switch or without JavaScript); `ispaTabs` shows it under the same conditions and sets `data-sliding` on the bar, which drops the tabs' own underline."
+  ]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"tab-panel","source":"packages/contracts/components/tabs.md"}]
+}

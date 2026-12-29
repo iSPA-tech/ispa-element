@@ -1,0 +1,88 @@
+{
+ "schema":1,
+ "name":"descriptions",
+ "adapter":"svelte",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IDescriptions } from '@ispa-tech/element-svelte'",
+ "use":"<IDescriptions>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IDescriptions","file":"packages/svelte/src/components/i-descriptions.svelte"},
+ "api":{
+  "names_of":"svelte",
+  "available":true,
+  "sources":["packages/svelte/src/components/i-descriptions.svelte"],
+  "event_model":"callback",
+  "props":["bordered","class","column","items","size"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":["default"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "bordered":{"type":"boolean","default":"false"},
+   "class":{"type":"ClassValue | undefined | null"},
+   "column":{"type":"number | DescriptionsColumns","default":"{ md: 3, sm: 2, xs: 1 }","doc":"A number, or a number for each screen width."},
+   "items":{"type":"IDescriptionsItem[]","default":"[]"},
+   "size":{"type":"string","doc":"`default`, `middle` or `small`."}
+  },
+  "types":{
+   "DescriptionsColumns":"Partial<Record<'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl', number>>",
+   "IDescriptionsItem":"{ key?: string; label?: string | Snippet; value?: string | number | Snippet; /** How many columns the pair takes. */ span?: number; }"
+  },
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/svelte/descriptions/basic.svelte"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/descriptions.md",
+  "published":"components/descriptions.md",
+  "status":"beta",
+  "sections":["Columns","Markup","Size","Not supported"],
+  "summary":"Read-only list of labels and values, laid out in a grid of columns.",
+  "props":{
+   "column":{"type":"number | object","default":{"xxl":3,"xl":3,"lg":3,"md":3,"sm":2,"xs":1}},
+   "bordered":{"type":"boolean","default":false},
+   "size":{"type":"string","default":"default","values":["default","middle","small"]}
+  },
+  "events":[],
+  "slots":["default"],
+  "keyboard":[],
+  "aria":{"role":"table","item_role":"row","attributes":["scope"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[{"adapter":null,"needs":"descriptions-item","source":"packages/contracts/components/descriptions.md"}]
+}

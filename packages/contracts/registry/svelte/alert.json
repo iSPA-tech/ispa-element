@@ -1,0 +1,99 @@
+{
+ "schema":1,
+ "name":"alert",
+ "adapter":"svelte",
+ "group":"Feedback",
+ "status":"available",
+ "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IAlert } from '@ispa-tech/element-svelte'",
+ "use":"<IAlert>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"partial","reason":"callbacks that the framework alone declares are in `api.native_handlers`, not in `events`"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IAlert","file":"packages/svelte/src/components/i-alert.svelte"},
+ "api":{
+  "names_of":"svelte",
+  "available":true,
+  "sources":["packages/svelte/src/components/i-alert.svelte"],
+  "event_model":"callback",
+  "props":["accent","action","children","class","dismissible","open","showIcon","title","variant"],
+  "events":["ondismiss"],
+  "slots":["action","children","title"],
+  "inherited":[],
+  "bindable":["open"],
+  "missing":{"props":["modelValue","message","description"],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["close"]},
+  "native_handlers":["onclose"],
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "accent":{"type":"boolean","doc":"Left border in the colour of the variant."},
+   "class":{"type":"ClassValue | undefined | null"},
+   "dismissible":{"type":"boolean","doc":"End with a button that takes the alert away."},
+   "open":{"type":"boolean","default":"true","doc":"Shown or not. The dismiss button sets it to false."},
+   "showIcon":{"type":"boolean","default":"true","doc":"False leaves the icon out."},
+   "variant":{"type":"string","doc":"`default`, `info`, `success`, `warning`, `danger` (`error` is the same), or `none` for a class of your own."}
+  },
+  "events":{"ondismiss":{"type":"() => void"}},
+  "slots":{
+   "action":{"type":"Snippet","doc":"Content at the end, such as a button."},
+   "children":{"type":"import('svelte').Snippet"},
+   "title":{"type":"string | Snippet","doc":"A heading. It makes the box and the icon larger."}
+  },
+  "models":[{"prop":"open","bind":"bind:open"}],
+  "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/svelte/alert/basic.svelte"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/alert.md",
+  "published":"components/alert.md",
+  "status":"beta",
+  "sections":["Variants","Role","Visibility","Content","Spacing","Replacing 0.x"],
+  "summary":"Inline message in a status colour, with an icon, an optional title and an optional dismiss button.",
+  "props":{
+   "modelValue":{"type":"boolean","default":true},
+   "variant":{"type":"string","default":"default","values":["default","info","success","warning","danger","error","none"],"deprecated_alias":"type"},
+   "title":{"type":"string","default":""},
+   "dismissible":{"type":"boolean","default":false,"deprecated_alias":"dismiss"},
+   "accent":{"type":"boolean","default":false},
+   "message":{"type":"string","default":""},
+   "description":{"type":"string","default":""},
+   "showIcon":{"type":"boolean","default":true}
+  },
+  "events":["update:modelValue","close"],
+  "slots":["default","title","action"],
+  "keyboard":[{"keys":["Tab"],"action":"move to the dismiss button"},{"keys":["Enter","Space"],"action":"dismiss the alert"}],
+  "aria":{"role":"alert","attributes":["aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[{"prop":"type","replacement":"variant"},{"prop":"dismiss","replacement":"dismissible"}],
+ "dependencies":[]
+}

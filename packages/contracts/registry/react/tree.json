@@ -1,0 +1,164 @@
+{
+ "schema":1,
+ "name":"tree",
+ "adapter":"react",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { ITree } from '@ispa-tech/element-react'",
+ "use":"<ITree>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"ITree","file":"packages/react/src/components/i-tree.tsx"},
+ "api":{
+  "names_of":"react",
+  "available":true,
+  "sources":["packages/react/src/components/i-tree.tsx"],
+  "event_model":"callback",
+  "props":[
+   "blockNode",
+   "checkable",
+   "checkedKeys",
+   "className",
+   "defaultExpandAll",
+   "empty",
+   "expandedKeys",
+   "fieldNames",
+   "loadData",
+   "renderTitle",
+   "selectedKeys",
+   "showLine",
+   "treeData"
+  ],
+  "events":["onCheck","onExpand","onKeyDown","onSelect"],
+  "slots":["empty","renderTitle"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":["selectable"],"events":["update:expandedKeys","update:selectedKeys","update:checkedKeys"],"slots":["title"]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "blockNode":{"type":"boolean","default":"false"},
+   "checkable":{"type":"boolean","default":"false"},
+   "checkedKeys":{"type":"TreeKey[]","fallback":["checkedInner"]},
+   "className":{"type":"string"},
+   "defaultExpandAll":{"type":"boolean","default":"false","doc":"Open every parent of the first data the tree gets."},
+   "expandedKeys":{"type":"TreeKey[]","fallback":["expandedInner.keys"],"doc":"Each of the three key lists is the page's or, when it is left out, kept here."},
+   "fieldNames":{"type":"TreeFieldNames","default":"{}"},
+   "loadData":{
+    "type":"(node: ITreeNodeInfo) => Promise<unknown> | void",
+    "doc":"Called once when a node without children opens. The node closes again when the promise is rejected."
+   },
+   "selectedKeys":{"type":"TreeKey[]","fallback":["selectedInner"]},
+   "showLine":{"type":"boolean | { showLeafIcon?: boolean; }","default":"false"},
+   "treeData":{"type":"unknown[]","default":"[]","doc":"`{ key, title, children, isLeaf, disabled }`. A change shows only with a new array."}
+  },
+  "events":{
+   "onCheck":{"type":"(keys: TreeKey[], info: ITreeCheckInfo) => void"},
+   "onExpand":{"type":"(keys: TreeKey[], info: ITreeExpandInfo) => void"},
+   "onKeyDown":{"type":"KeyboardEventHandler<HTMLDivElement>"},
+   "onSelect":{"type":"(keys: TreeKey[], info: ITreeSelectInfo) => void"}
+  },
+  "slots":{
+   "empty":{"type":"ReactNode","fallback":["t('ispa.tree.empty', 'No data')"],"doc":"Shown while there are no nodes; \"No data\" when left out."},
+   "renderTitle":{"type":"(node: ITreeNodeInfo) => ReactNode"}
+  },
+  "types":{
+   "ITreeCheckInfo":"{ checked: boolean; node: ITreeNodeInfo; checkedNodes: ITreeNodeInfo[]; event: MouseEvent<HTMLSpanElement> | KeyboardEvent<HTMLDivElement>; }",
+   "ITreeExpandInfo":"{ expanded: boolean; node: ITreeNodeInfo; }",
+   "ITreeNodeInfo":"{ [field: string]: any; key: TreeKey; title: any; dataRef: any; expanded: boolean; selected: boolean; checked: boolean; loading: boolean; }",
+   "ITreeSelectInfo":"{ selected: boolean; node: ITreeNodeInfo; selectedNodes: ITreeNodeInfo[]; event: MouseEvent<HTMLDivElement> | KeyboardEvent<HTMLDivElement>; }",
+   "TreeFieldNames":"{ title?: string; key?: string; children?: string; }",
+   "TreeKey":"string | number"
+  },
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/react/tree/basic.tsx"]},
+  "documentation":[],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/tree.md",
+  "published":"components/tree.md",
+  "status":"beta",
+  "sections":["Data","State","Loading","Keyboard","Lines and blocks","Expressive"],
+  "summary":"Expandable list of nested nodes, with selection, optional checkboxes, connecting lines and children that load when a node opens.",
+  "props":{
+   "treeData":{"type":"array","default":[]},
+   "fieldNames":{"type":"object","default":{}},
+   "blockNode":{"type":"boolean","default":false},
+   "showLine":{"type":"boolean | object","default":false},
+   "defaultExpandAll":{"type":"boolean","default":false},
+   "expandedKeys":{"type":"array","default":null},
+   "selectedKeys":{"type":"array","default":null},
+   "checkedKeys":{"type":"array","default":null},
+   "checkable":{"type":"boolean","default":false},
+   "selectable":{"type":"boolean","default":true},
+   "loadData":{"type":"function","default":null}
+  },
+  "events":["update:expandedKeys","update:selectedKeys","update:checkedKeys","expand","select","check"],
+  "slots":["title","empty"],
+  "keyboard":[
+   {"keys":["ArrowDown","ArrowUp"],"action":"move to the next or previous visible node","wraps":false},
+   {"keys":["ArrowRight"],"action":"on a closed parent: open it; on an open parent: move to its first child"},
+   {"keys":["ArrowLeft"],"action":"on an open parent: close it; on a child or a closed node: move to its parent"},
+   {"keys":["Home","End"],"action":"first and last visible node"},
+   {"keys":["Enter"],"action":"select the focused node; with checkable and selectable false, check it"},
+   {"keys":["Space"],"action":"toggle the check of the focused node; without checkable, select it"},
+   {"keys":["Tab"],"action":"one tab stop for the whole tree: the focused node"}
+  ],
+  "aria":{
+   "role":"tree",
+   "item_role":"treeitem",
+   "attributes":[
+    "aria-expanded",
+    "aria-selected",
+    "aria-checked",
+    "aria-level",
+    "aria-setsize",
+    "aria-posinset",
+    "aria-busy",
+    "aria-disabled",
+    "aria-label",
+    "aria-labelledby",
+    "aria-multiselectable"
+   ]
+  },
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/tree.css and tree-node.css and, once per page, tokens.css",
+   "source":"packages/react/src/components/i-tree.tsx"
+  }
+ ]
+}

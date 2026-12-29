@@ -1,0 +1,219 @@
+{
+ "schema":1,
+ "name":"drawer",
+ "adapter":"vue",
+ "group":"Feedback",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IDrawer } from '@ispa-tech/element-vue'",
+ "use":"<IDrawer>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "source":{"export":"IDrawer","file":"packages/vue/src/components/i-drawer.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-drawer.vue"],
+  "event_model":"emit",
+  "props":[
+   "bodyStyle",
+   "closable",
+   "contentWrapperStyle",
+   "destroyOnClose",
+   "footer",
+   "headerStyle",
+   "height",
+   "keyboard",
+   "maskClosable",
+   "maskStyle",
+   "modelValue",
+   "placement",
+   "rootClassName",
+   "title",
+   "width"
+  ],
+  "events":["afterOpenChange","close","update:modelValue"],
+  "slots":["default","extra","footer","title"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "bodyStyle":{"type":"Record<string, string | number>","default":"undefined"},
+   "closable":{"type":"boolean","default":"true"},
+   "contentWrapperStyle":{"type":"Record<string, string | number>","default":"undefined"},
+   "destroyOnClose":{"type":"boolean","default":"false"},
+   "footer":{"type":"string","default":"''","doc":"Text for the footer. The `footer` slot overrides it."},
+   "headerStyle":{
+    "type":"Record<string, string | number>",
+    "default":"undefined",
+    "doc":"Styles for the header, the dark area (the dialog) and the panel, set with `important`."
+   },
+   "height":{"type":"number | string","default":"378","doc":"Height on the top and bottom."},
+   "keyboard":{"type":"boolean","default":"true"},
+   "maskClosable":{"type":"boolean","default":"true"},
+   "maskStyle":{"type":"Record<string, string | number>","default":"undefined"},
+   "modelValue":{"type":"boolean","default":"false"},
+   "placement":{"type":"string","default":"'right'","doc":"Where it comes from: `right`, `left`, `top` or `bottom`."},
+   "rootClassName":{"type":"string","default":"''","doc":"Class for the dialog root."},
+   "title":{"type":"string","default":"''"},
+   "width":{"type":"number | string","default":"378","doc":"Width on the left and right: a number is pixels; a string is any CSS length."}
+  },
+  "events":{"afterOpenChange":{"calls":["(open: boolean)"]},"close":{"calls":["(event: Event | null)"]},"update:modelValue":{"calls":["(false)"]}},
+  "slots":{"default":{},"extra":{},"footer":{},"title":{}},
+  "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "mapping":[
+  {
+   "concept":"Open or closed",
+   "contract":"modelValue",
+   "status":"equivalent",
+   "name":"modelValue",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/drawer.md","text":"modelValue"}]
+  },
+  {
+   "concept":"The person asked to close",
+   "contract":"close",
+   "status":"equivalent",
+   "name":"close",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/drawer.md","text":"close"}]
+  },
+  {
+   "concept":"The drawer has opened or closed",
+   "contract":"afterOpenChange",
+   "status":"equivalent",
+   "name":"afterOpenChange",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/drawer.md","text":"afterOpenChange"}]
+  },
+  {
+   "concept":"A press on the dark area closes",
+   "contract":"maskClosable",
+   "status":"equivalent",
+   "name":"maskClosable",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/drawer.md","text":"maskClosable"}]
+  },
+  {
+   "concept":"Escape closes",
+   "contract":"keyboard",
+   "status":"equivalent",
+   "name":"keyboard",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/drawer.md","text":"keyboard"}]
+  },
+  {
+   "concept":"The content leaves the page while it is closed",
+   "contract":"destroyOnClose",
+   "status":"equivalent",
+   "name":"destroyOnClose",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/drawer.md","text":"destroyOnClose"}]
+  },
+  {
+   "concept":"The edge",
+   "contract":"placement",
+   "status":"equivalent",
+   "name":"placement",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/drawer.md","text":"placement"}]
+  },
+  {
+   "concept":"The end of the header",
+   "contract":"extra",
+   "status":"equivalent",
+   "name":"extra",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/contracts/components/drawer.md","text":"extra"}]
+  }
+ ],
+ "exports":[{"name":"IDrawer","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
+ "example":{
+  "file":"packages/vue/test/examples/drawer.vue",
+  "code":"<script setup lang=\"ts\">\nimport { IDrawer } from '@ispa-tech/element-vue'\nimport { ref } from 'vue'\n\nconst open = ref(true)\n</script>\n\n<template>\n  <IDrawer v-model=\"open\" title=\"Edit post\" :width=\"480\">\n    <p>The page behind waits.</p>\n  </IDrawer>\n</template>\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/vue/test/examples/drawer.vue"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/drawer/basic.vue"]},
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-contracts",
+    "path":"components/drawer.md",
+    "language":"vue",
+    "code":"<i-drawer v-model=\"open\" title=\"Edit post\" :width=\"480\" @close=\"reset\">\n  <post-form />\n  <template #footer><i-button variant=\"primary\" @click=\"save\">Save</i-button></template>\n</i-drawer>"
+   }
+  ],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/drawer.md",
+  "published":"components/drawer.md",
+  "status":"beta",
+  "sections":["Behavior","Motion"],
+  "summary":"Panel that slides in from an edge of the screen over the page, with a title, a body and an optional footer, on a native modal dialog element.",
+  "props":{
+   "modelValue":{"type":"boolean","default":false},
+   "title":{"type":"string","default":""},
+   "placement":{"type":"string","default":"right","values":["right","left","top","bottom"]},
+   "width":{"type":"number | string","default":378},
+   "height":{"type":"number | string","default":378},
+   "footer":{"type":"string","default":""},
+   "closable":{"type":"boolean","default":true},
+   "maskClosable":{"type":"boolean","default":true},
+   "destroyOnClose":{"type":"boolean","default":false},
+   "keyboard":{"type":"boolean","default":true},
+   "bodyStyle":{"type":"object"},
+   "headerStyle":{"type":"object"},
+   "maskStyle":{"type":"object"},
+   "contentWrapperStyle":{"type":"object"},
+   "rootClassName":{"type":"string","default":""}
+  },
+  "events":["close","afterOpenChange","update:modelValue"],
+  "slots":["default","title","extra","footer"],
+  "keyboard":[
+   {"keys":["Escape"],"action":"emit close and ask to close, unless keyboard is false"},
+   {"keys":["Tab","Shift+Tab"],"action":"move between the controls of the drawer; the page behind is inert"},
+   {"keys":["Enter","Space"],"action":"press the focused button, including the close button"}
+  ],
+  "aria":{"role":"dialog","attributes":["aria-modal","aria-labelledby","aria-label"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[]
+}

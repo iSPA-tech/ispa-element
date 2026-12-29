@@ -1,0 +1,122 @@
+{
+ "schema":1,
+ "name":"popover",
+ "adapter":"vue",
+ "group":"Data display",
+ "status":"available",
+ "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import { IPopover } from '@ispa-tech/element-vue'",
+ "use":"<IPopover>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "source":{"export":"IPopover","file":"packages/vue/src/components/i-popover.vue"},
+ "api":{
+  "names_of":"vue",
+  "available":true,
+  "sources":["packages/vue/src/components/i-popover.vue"],
+  "event_model":"emit",
+  "props":["modelValue","overlayClassName","overlayInnerStyle","overlayStyle","placement","title","trigger"],
+  "events":["openChange","update:modelValue"],
+  "slots":["content","default","title"],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "modelValue":{"type":"boolean","default":"undefined","doc":"Controls the popover from outside (`v-model:open`). Left out, it opens and closes by itself."},
+   "overlayClassName":{"type":"string","default":"''","doc":"Class for the floating panel."},
+   "overlayInnerStyle":{"type":"Record<string, string | number>","default":"undefined"},
+   "overlayStyle":{
+    "type":"Record<string, string | number>",
+    "default":"undefined",
+    "doc":"Styles for the panel, set with `important`. The outer and inner styles are one panel here."
+   },
+   "placement":{"type":"Placement","default":"'top'"},
+   "title":{"type":"string","default":"''","doc":"The heading. The `title` slot overrides it."},
+   "trigger":{
+    "type":"string | string[]",
+    "default":"'click'",
+    "doc":"What opens it: `hover`, `click`, `focus`, one name or a list. The default is `click`, which the keyboard and a finger can reach; opened by a click, the focus moves to the first control of the panel and returns when it closes."
+   }
+  },
+  "events":{"openChange":{"calls":["(open: boolean)"]},"update:modelValue":{"calls":["(open: boolean)"]}},
+  "slots":{"content":{},"default":{},"title":{}},
+  "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
+  "types":{"Placement":"FloatingPlacement | 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight' | 'leftTop' | 'leftBottom' | 'rightTop' | 'rightBottom'"},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[{"name":"IPopover","kind":"component"}],
+ "aliases":[],
+ "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
+ "example":null,
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/popover/basic.vue"]},
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-contracts",
+    "path":"components/popover.md",
+    "language":"vue",
+    "code":"<i-popover v-model=\"open\" trigger=\"click\" placement=\"bottomRight\" title=\"Columns\">\n  <i-button>Columns</i-button>\n  <template #content>...</template>\n</i-popover>"
+   }
+  ],
+  "missing":false
+ },
+ "contract":{
+  "names_of":"contract (as in Vue)",
+  "file":"packages/contracts/components/popover.md",
+  "published":"components/popover.md",
+  "status":"beta",
+  "sections":["Behavior","Expressive"],
+  "summary":"Panel with a title and content that opens beside an element on hover, click or focus.",
+  "props":{
+   "modelValue":{"type":"boolean"},
+   "title":{"type":"string","default":""},
+   "placement":{
+    "type":"string",
+    "default":"top",
+    "values":["top","topLeft","topRight","bottom","bottomLeft","bottomRight","left","leftTop","leftBottom","right","rightTop","rightBottom"]
+   },
+   "trigger":{"type":"string | array","default":"click","values":["hover","click","focus"]},
+   "overlayClassName":{"type":"string","default":""},
+   "overlayStyle":{"type":"object"},
+   "overlayInnerStyle":{"type":"object"}
+  },
+  "events":["update:modelValue","openChange"],
+  "slots":["default","title","content"],
+  "keyboard":[
+   {"keys":["Escape"],"action":"close the panel and return the focus to the trigger, unless the focus is in another field"},
+   {
+    "keys":["Tab"],
+    "action":"with trigger focus, focusing the trigger opens the panel and moving away closes it; with trigger click, Tab past either end of the panel closes it and goes back to the trigger"
+   }
+  ],
+  "aria":{"role":"dialog","attributes":["aria-labelledby","aria-expanded"]},
+  "adapter_notes":[]
+ },
+ "deprecated":[],
+ "dependencies":[],
+ "used_by":["avatar-group"]
+}
