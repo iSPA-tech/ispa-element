@@ -1,5 +1,11 @@
 # @ispa-tech/element-astro
 
+## 2026.12.22
+
+### Patch Changes
+
+- 7b8b9ec: Documentation corrections. The Vue README has the install command. The Svelte and Astro READMEs no longer say that their props have the names of the React package, and name the differences of the table, the form item and the modal. The button contract says which adapters draw an unknown variant as `gray` and which as `default`.
+
 ## 2026.12.21
 
 ### Patch Changes
