@@ -78,6 +78,19 @@ export const FORM: InjectionKey<FormContext> = Symbol('ispa-form')
 /** The form item around a control. `null` is provided where a control must not link to an outer item. */
 export const FORM_ITEM: InjectionKey<FormFieldContext | null> = Symbol('ispa-form-item')
 
+/**
+ * A form item outside a form: it gives its id to one control and not to all of them, and knows how many there are, so its label never
+ * names the wrong one. Kept beside the context and not in it, because the context is public.
+ */
+export type LoneItem = {
+  /** The id for the control. Only the first one gets it. */
+  idFor: (control: symbol) => string | undefined
+  /** A control that asked for the id is on the page; `ownId` reads the id the page gave it. */
+  add: (control: symbol, ownId: () => string | undefined) => void
+  remove: (control: symbol) => void
+}
+export const loneItems = new WeakMap<FormFieldContext, LoneItem>()
+
 export const useFormContext = () => inject(FORM, null)
 
 export type { FormRule, NamePath }
