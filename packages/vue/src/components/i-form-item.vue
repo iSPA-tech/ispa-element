@@ -10,7 +10,8 @@ import { RULE_MESSAGES, cloneValue, focusTarget, getValue, rulesForTrigger, setV
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, provide, ref, useId, useSlots, watch, watchEffect, type PropType } from 'vue'
 import { applyImportant } from '../composables/modal-dialog'
 import { useIspaConfig } from '../config'
-import { FORM, FORM_ITEM, claimFieldId, releaseFieldId, type FormCol, type FormFieldEntry, type LabelSpacing } from '../form-context'
+import { FORM, FORM_ITEM, claimFieldId, releaseFieldId, type FormCol, type FormFieldEntry, type LabelSpacing, type RuleCalls } from '../form-context'
+import { forSubmit } from '../form-rule-calls'
 import type { FormFieldContext } from '../form-field'
 
 defineOptions({ name: 'IFormItem', inheritAttrs: false })
@@ -98,6 +99,8 @@ const errors = ref<string[]>([])
 const warnings = ref<string[]>([])
 const state = ref<string | undefined>(undefined)
 let run = 0
+// The run of every rule (a submit or `validate()`) that has not answered yet.
+let fullRun = -1
 // A reset writes the model; the change that write reports is not validated (the 0.x `validateDisabled`).
 let resetting = false
 
@@ -106,16 +109,23 @@ const labelText = computed(() => (typeof props.label === 'string' ? props.label 
 /** The built-in rule messages in the page's language: `ispa.form.email`, `ispa.form.string-min` and so on. */
 const ruleTexts = () => Object.fromEntries(Object.entries(RULE_MESSAGES).map(([key, text]) => [key, config.t(`ispa.form.${key}`, text)]))
 
-async function validate(triggerName?: string): Promise<RuleResult & { name: typeof namePath.value }> {
+/** `checked` is the value to check: for a submit the form gives the value that its round noted, so all its rules judge one and the same. */
+async function validate(triggerName?: string, checked: unknown = value.value, submit?: RuleCalls): Promise<RuleResult & { name: typeof namePath.value }> {
   const name = namePath.value
-  const rules = rulesForTrigger(mergedRules.value, triggerName, trigger.value)
+  let rules = rulesForTrigger(mergedRules.value, triggerName, trigger.value)
   if (!name.length || !rules.length) return { name, errors: [], warnings: [] }
+  // A blur or a change that replaces a run of every rule runs them all, or the item would lose what the other rules find.
+  const full = !triggerName || fullRun === run
+  if (full) rules = mergedRules.value
+  if (submit) rules = rules.map((rule) => forSubmit(rule, submit))
   const token = ++run
+  fullRun = full ? token : -1
   state.value = 'validating'
   errors.value = []
   const messages = { required: config.t('ispa.form.required', 'Please enter ${label}'), default: config.t('ispa.form.invalid', '${label} is not valid'), ...ruleTexts() }
-  const result = await validateValue(value.value, rules, { label: labelText.value, name, validateFirst: props.validateFirst, messages })
+  const result = await validateValue(checked, rules, { label: labelText.value, name, validateFirst: props.validateFirst, messages })
   if (token === run) {
+    fullRun = -1
     errors.value = result.errors
     warnings.value = result.warnings
     state.value = result.errors.length ? 'error' : 'success'
@@ -123,6 +133,13 @@ async function validate(triggerName?: string): Promise<RuleResult & { name: type
   }
   return { name, ...result }
 }
+
+/** Ends a check that has not answered: its result is not shown, and the item is not shown as being checked. */
+function cancel() {
+  run++
+  if (state.value === 'validating') state.value = undefined
+}
+onBeforeUnmount(cancel)
 
 function clear() {
   run++
@@ -170,9 +187,11 @@ const entry: FormFieldEntry = {
   name: () => namePath.value,
   id: () => fieldId.value,
   hasRules: () => mergedRules.value.length > 0,
+  required: () => isRequired.value,
   validate,
   reset,
   clear,
+  cancel,
   path: () => pathText.value,
   errors: () => errors.value,
   label: () => labelText.value,

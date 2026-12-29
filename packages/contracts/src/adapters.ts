@@ -183,6 +183,8 @@ function vue(source: Source, contract: Contract): AdapterApi {
   const tree = ts.createSourceFile(`${file}.ts`, code, ts.ScriptTarget.ESNext, true)
   const found: Record<string, string[]> = {}
   const notes: string[] = []
+  // A prop marked `@internal` is not part of the public API.
+  const isPublic = (one: TS.Node) => !ts.getJSDocTags(one).some((tag) => tag.tagName.text === 'internal')
   const key = (node: TS.Node) => node.getText(tree).replace(/^['"]|['"]$/g, '')
   walk(tree, (node) => {
     if (!ts.isCallExpression(node) || !/^define(Props|Emits)$/.test(node.expression.getText(tree))) return
@@ -190,9 +192,9 @@ function vue(source: Source, contract: Contract): AdapterApi {
     const [argument] = node.arguments
     const [generic] = node.typeArguments ?? []
     if (argument && ts.isObjectLiteralExpression(argument) && argument.properties.every((one) => one.name))
-      found[macro] = argument.properties.map((one) => key(one.name!))
+      found[macro] = argument.properties.filter(isPublic).map((one) => key(one.name!))
     else if (argument && ts.isArrayLiteralExpression(argument)) found[macro] = argument.elements.map(key)
-    else if (generic && ts.isTypeLiteralNode(generic) && generic.members.every((one) => one.name)) found[macro] = generic.members.map((one) => key(one.name!))
+    else if (generic && ts.isTypeLiteralNode(generic) && generic.members.every((one) => one.name)) found[macro] = generic.members.filter(isPublic).map((one) => key(one.name!))
     else notes.push(`${macro} is not a literal`)
   })
   const template = text.slice(text.indexOf('\n<template>')).replace(/<!--[\s\S]*?-->/g, '')

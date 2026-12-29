@@ -34,6 +34,13 @@ describe('what a registry entry tells a reader', () => {
     for (const adapter of ['svelte', 'astro']) expect(json(`${adapter}/button.json`).unsupported_values.variant).toEqual(expect.arrayContaining(['muted', 'neutral', 'tone-info', 'gray']))
   })
 
+  it('does not name a prop that its source marks as internal', () => {
+    // The source has it and marks it, or this test says nothing.
+    expect(readFileSync(path.join(root, 'packages/vue/src/components/i-form.vue'), 'utf8')).toMatch(/@internal[^/]*\*\/\s*submitTimeout:/)
+    expect(json('vue/form.json').api.props).toContain('errorSummary')
+    for (const adapter of ADAPTERS) expect(files[`${adapter}/form.json`], adapter).not.toMatch(/submitTimeout|'timeout'/)
+  })
+
   it('quotes what the contract says about that package', () => {
     expect(json('react/modal.json').contract.adapter_notes.join(' ')).toContain('onOk')
     expect(json('html/modal.json').contract.adapter_notes.join(' ')).toContain('no waiting state')
