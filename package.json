@@ -27,7 +27,9 @@
     "gate:forced-colors:cross": "GATE_BROWSER=firefox pnpm gate:forced-colors",
     "gate:stacked-modal": "pnpm --filter @ispa-tech/element-css build && pnpm --filter @ispa-tech/element-html build && pnpm --filter @ispa-tech/element-alpine build && php packages/blade/bin/render-examples.php && pnpm --filter @ispa-tech/element-astro behaviour && GATE_ADAPTER=stacked-modal pnpm --filter @ispa-tech/element-gate --if-present gate",
     "changeset": "changeset",
-    "release:rehearse": "node scripts/release-rehearsal.mjs"
+    "release:rehearse": "node scripts/release-rehearsal.mjs",
+    "skills:build": "node agent-skills/build.mjs",
+    "skills:test": "node --test agent-skills/test/*.test.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^3.2.0",

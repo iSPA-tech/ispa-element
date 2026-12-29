@@ -41,6 +41,8 @@ jobs:
       # Before the unit tests: the Svelte and the Shopify tests use the compiled styles of packages/css.
       - run: pnpm build
       - run: pnpm test
+      # The wrappers of the agent skill follow agent-skills/shared, and its lookup script reads the built packages.
+      - run: pnpm skills:test
       - run: pnpm --filter @ispa-tech/element-react-native test
       - run: pnpm gate
       - run: pnpm gate:react
