@@ -44,7 +44,7 @@ There is nothing else to set up. Each component brings its own stylesheet, and V
 
 ## Content with markup
 
-The props have the names of `@ispa-tech/element-react`. Where React takes a node, a component here takes a string or a snippet, and the main content is `children`. The cells of a table come from one snippet, which writes the plain value of the columns it does not change:
+Many props have the same names as in `@ispa-tech/element-react`, but not all of them, and events differ. Before you move code from React, check the types of the component, or `registry/svelte/<component>.json` in `@ispa-tech/element-contracts`. Where React takes a node, a component here takes a string or a snippet, and the main content is `children`. The cells of a table come from one snippet, which writes the plain value of the columns it does not change:
 
 ```svelte
 {#snippet cell(order, column, value)}
@@ -75,6 +75,9 @@ The parts that open in the browser, such as the calendar, read the same object a
 
 ## What is different from the React package
 
+- `ITable` has `selectable`, `selected` and `onselect` in place of `rowSelection`. It also has `current`, `pageSize` and `sort`, which can be bound.
+- `IFormItem` takes `for` in place of `htmlFor`, and has no `error` prop: give the message as `help`, with `status="error"`.
+- `IModal` has `fullscreen` and `confirmLoading`, and has no `maskClosable` or `keyboard`: the `closedby` attribute of the dialog says what may close it.
 - `IStatStrip` takes its tiles as `items`: on the server a component cannot count its children.
 - `rootId` is the id of the element around a date or time picker; `id` goes to its input.
 
