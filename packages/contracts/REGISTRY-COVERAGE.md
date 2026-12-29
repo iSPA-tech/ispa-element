@@ -272,7 +272,7 @@ Cells of the five adapters beside Vue, whose names are those of the contract.
 | switch | 7 | 9 | 3 |  | 11 | 8 | 4 |
 | textarea | 7 | 14 | 3 |  | 9 | 3 | 6 |
 | time-picker | 8 | 6 | 2 |  | 14 | 10 | 8 |
-| time-range-picker | 10 | 16 | 2 |  | 14 | 10 | 8 |
+| time-range-picker | 10 | 11 | 2 | 5 | 14 | 10 | 8 |
 | upload | 10 | 3 |  | 2 | 4 | 1 |  |
 | breadcrumb | 6 | 10 |  | 4 | 4 | 8 | 4 |
 | dropdown | 7 | 4 |  |  | 3 |  |  |
@@ -289,12 +289,12 @@ Cells of the five adapters beside Vue, whose names are those of the contract.
 | modal | 10 | 7 | 4 | 4 | 22 | 8 | 5 |
 | popconfirm | 7 | 9 | 7 | 5 | 5 | 6 | 3 |
 | button | 9 | 12 | 7 | 8 | 5 | 9 | 4 |
-| **Total** | 229 | 293 | 96 | 63 | 273 | 157 | 140 |
-| in react |  | 73 | 46 | 12 | 31 | 30 | 1 |
-| in svelte |  | 47 | 31 | 18 | 47 | 54 | 3 |
-| in html |  | 8 | 9 | 8 | 69 | 3 | 103 |
-| in astro |  | 45 | 7 | 13 | 56 | 53 | 26 |
-| in blade |  | 120 | 3 | 12 | 70 | 17 | 7 |
+| **Total** | 229 | 288 | 96 | 68 | 273 | 157 | 140 |
+| in react |  | 72 | 46 | 13 | 31 | 30 | 1 |
+| in svelte |  | 46 | 31 | 19 | 47 | 54 | 3 |
+| in html |  | 7 | 9 | 9 | 69 | 3 | 103 |
+| in astro |  | 44 | 7 | 14 | 56 | 53 | 26 |
+| in blade |  | 119 | 3 | 13 | 70 | 17 | 7 |
 
 Without a mapping: 88 components.
 
