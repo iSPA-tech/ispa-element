@@ -205,7 +205,8 @@ function exportedWithoutEntry(proj, adapter, asked) {
 }
 
 function unknownComponent(reg, name) {
-  const near = reg.contracts().filter((c) => c.includes(name) || name.includes(c))
+  const bare = (text) => text.replaceAll('-', '')
+  const near = reg.contracts().filter((c) => bare(c).includes(bare(name)) || bare(name).includes(bare(c))).sort((a, b) => bare(b).length - bare(a).length)
   return new Fail(`no component "${name}" in ${reg.version}${near.length ? `; close names: ${near.join(', ')}` : ''}. Search with \`list --grep\`.`)
 }
 
@@ -243,7 +244,10 @@ function setup(options, proj, reg) {
   const adapter = adapterOf(options, proj)
   const steps = reg.catalog()?.adapters?.[adapter]?.setup
   if (!steps) return `the registry of ${reg.version ?? 'this project'} has no setup steps; see references/setup.md`
-  return [...versionWarnings(reg, proj, adapter), ...(steps.install ?? []), ...(steps.code ?? []), `peers: ${Object.entries(steps.peers ?? {}).map(([k, v]) => `${k}@${v}`).join(' ') || 'none listed'}`, `source: ${[steps.source].flat().join(' ')}`].join('\n')
+  const dir = proj.installed[adapter]?.dir
+  const meta = dir && existsSync(join(dir, 'package.json')) ? json(join(dir, 'package.json')).peerDependenciesMeta : null
+  const optional = (name) => (meta?.[name]?.optional ? ' (optional)' : '')
+  return [...versionWarnings(reg, proj, adapter), ...(steps.install ?? []), ...(steps.code ?? []), `peers: ${Object.entries(steps.peers ?? {}).map(([k, v]) => `${k}@${v}${optional(k)}`).join(', ') || 'none listed'}`, `source: ${[steps.source].flat().join(' ')}`].join('\n')
 }
 
 /** Without contracts, the files of the installed packages are the list. */
@@ -461,7 +465,10 @@ function contractBlock(options, d, adapter) {
   const values = Object.entries(c.props ?? {}).filter(([, v]) => v.values).map(([k, v]) => `  ${k}: ${v.values.join(' | ')}`)
   if (options.contract) out.push(...values, ...(c.keyboard ?? []).map((k) => `  key ${k.keys.join('/')}: ${k.action}`),
     ...(d.deprecated ?? []).map((x) => `  deprecated: ${x.prop}${x.value === undefined ? '' : `=${x.value}`} -> ${x.replacement}`))
-  if (options.notes) out.push(...(c.adapter_notes ?? []).map((n) => `  note: ${n}`), ...Object.entries(d.signatures?.events ?? {}).filter(([, v]) => v.doc).map(([e, v]) => `event ${e}: ${v.doc}`))
+  if (options.notes) {
+    const notes = [...(c.adapter_notes ?? []).map((n) => `  note: ${n}`), ...Object.entries(d.signatures?.events ?? {}).filter(([, v]) => v.doc).map(([e, v]) => `event ${e}: ${v.doc}`)]
+    out.push(...(notes.length ? notes : ['  no behavior notes for this component']))
+  }
   return out
 }
 
@@ -1035,6 +1042,7 @@ function checkFile(file, adapter, proj, reg, options, used) {
       else if (!reg.dir) unknown(line, tag, `<${tag}>: no evidence without the contracts; rely on the type check`)
       else if (exists(name)) unknown(line, tag, `<${tag}>: no registry entry for ${adapter} in ${reg.version}; rely on the type check or read \`types ${name}\``)
       else if (exportedByLibrary) unknown(line, tag, `<${tag}> is exported by the package and has no registry entry: rely on the type check`)
+      else if (adapter === 'blade' && proj.installed.blade?.dir && existsSync(join(proj.installed.blade.dir, 'resources/views/components', `${name}.blade.php`))) unknown(line, tag, `<${tag}> is a view of the installed package without a registry entry: read the view`)
       else report(line, adapter === 'blade' ? 'UNKNOWN' : sure && !reg.mismatch(adapter) ? 'ERROR' : 'WARN', `<${tag}> is not a component of ${reg.version}`)
     }
     if (known) {
@@ -1204,6 +1212,9 @@ function checkAttribute(attr, known, adapter, report) {
     }
     if (!old) return report(line, sure, `<${tag}> ${name}="${text}" is not ${kinds.texts.length ? `one of ${kinds.texts.join(', ')}` : `a ${kinds.other.join(' or ')}`}`, kinds.other.includes('Date') ? 'react-date-as-text' : undefined)
   }
+  // `:cols="4"` is as plain as a text.
+  const number = text === null && (bound || expr !== null) ? /^\{?\s*(-?\d+(?:\.\d+)?)\s*\}?$/.exec(value ?? expr ?? '')?.[1] : undefined
+  if (allowed && number !== undefined && allowed.map(String).includes(number)) return
   const computed = text === null && (bound || expr !== null || Boolean(value?.includes('{{')))
   if (allowed && computed) return unknown(`the computed value of "${name}" (allowed: ${allowed.join(', ')})`)
   // Outside Vue the list of values is the contract's, which another adapter need not follow to the letter.

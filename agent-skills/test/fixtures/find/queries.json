@@ -1,6 +1,8 @@
 {
 "note": "Written and committed before any keyword existed. `tuned` may guide changes of the keywords; `heldOut` may not: its result is reported as it is. positive: `first` holds the accepted first answers. ambiguous: every name of `all` is among the first five. negative: nothing is said to fit. absent: the adapter lacks the component, which is said; `instead` is among the components named in its place.",
 "tuned": [
+  {"query": "choose a reader by typing a name", "adapter": "vue", "kind": "positive", "first": ["select"]},
+  {"query": "chọn độc giả bằng cách gõ tên", "adapter": "vue", "kind": "positive", "first": ["select"]},
   {"query": "select multiple users", "adapter": "vue", "kind": "positive", "first": ["select"]},
   {"query": "choose date range", "adapter": "vue", "kind": "positive", "first": ["range-picker"]},
   {"query": "chọn khoảng ngày", "adapter": "vue", "kind": "positive", "first": ["range-picker"]},
