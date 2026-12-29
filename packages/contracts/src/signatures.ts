@@ -294,7 +294,8 @@ function vueSignature(source: Source, api: Available, tools: Reader, built: TS.P
       continue
     }
     const name = attributes!.match(/(?:^|\s)name="([^"]+)"/)?.[1] ?? 'default'
-    const names = [...attributes!.matchAll(/(?:^|\s):([\w-]+)=/g)].map((one) => one[1]!).filter((one) => one !== 'name' && one !== 'key')
+    // Vue hands `:in-month` over as `inMonth`.
+    const names = [...attributes!.matchAll(/(?:^|\s):([\w-]+)=/g)].map((one) => one[1]!.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())).filter((one) => one !== 'name' && one !== 'key')
     const spread = attributes!.match(/v-bind="([^"]*)"/)?.[1]
     const literal = spread ? ts.createSourceFile('spread.ts', `(${spread})`, ts.ScriptTarget.ESNext, true).statements[0] : undefined
     const more = literal && ts.isExpressionStatement(literal) ? handed(literal.expression) : null

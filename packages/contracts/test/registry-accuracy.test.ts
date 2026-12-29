@@ -4,6 +4,7 @@ import { globSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { registryFiles } from '../src/registry-files.ts'
+import { checksOf } from '../src/registry-states.ts'
 
 const root = path.resolve(import.meta.dirname, '../../..')
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8')
@@ -213,6 +214,8 @@ describe('what a render function hands to a slot', () => {
       expandedRowRender: { props: ['record', 'index', 'indent', 'expanded'] },
     })
     expect(slots('select').option).toEqual({ props: ['value', 'label'], spread: ['p.entry.raw'] })
+    // `:in-month` on a `<slot>` arrives as `inMonth`.
+    expect(slots('calendar').day.props).toEqual(['date', 'events', 'inMonth', 'isToday'])
     // The slots of a panel are not those of the tabs.
     for (const name of ['tabs', 'collapse', 'descriptions', 'select']) expect(slots(name).default, name).toEqual({})
     expect(slots('tree').title.props).toEqual(expect.arrayContaining(['key', 'title', 'dataRef']))
@@ -235,16 +238,42 @@ describe('the states of an entry', () => {
   })
 
   it('say "verified" only for what the independent check stored, and only while the facts are the same', () => {
-    const { entries } = JSON.parse(read('packages/contracts/registry-verified.json'))
+    const { entries, checks } = JSON.parse(read('packages/contracts/registry-verified.json'))
     let checked = 0
     for (const [name, one] of present)
       for (const group of GROUPS) {
         if (one.states[group].state !== 'verified' || group === 'example') continue
-        expect(entries[name]?.[group], `${name} ${group}`).toMatch(new RegExp(`^${one.states[group].by}:`))
+        expect(entries[name]?.[group] ?? checks[name]?.[group], `${name} ${group}`).toMatch(new RegExp(`^${one.states[group].by}:`))
         checked++
       }
     expect(checked).toBeGreaterThan(900)
     for (const [name, one] of present) if (one.states.example.state === 'verified') expect(one.example, name).not.toBeNull()
+  })
+
+  it('have the facts behind the names that the independent check compared, and name what it could not compare', () => {
+    const PART: Record<string, string> = { prop_types: 'props', required: 'props', defaults: 'props', event_signatures: 'events', slot_signatures: 'slots', exposed: 'exposed', importable: 'importable' }
+    let left = 0
+    for (const [name, one] of present)
+      for (const [check, given] of Object.entries<{ by: string; left?: string[] }>(one.checks ?? {})) {
+        for (const open of given.left ?? []) expect(Object.keys(one.signatures[PART[check]!]), `${name} ${check}`).toContain(open)
+        left += given.left?.length ?? 0
+      }
+    expect(left).toBeGreaterThan(50)
+    // A type with a parameter means something only where it is declared.
+    expect(json('react/select').checks.prop_types).toEqual({ by: 'types', left: ['defaultValue', 'options', 'value'] })
+    expect(json('vue/pagination').checks.defaults).toEqual({ by: 'runtime' })
+    // No independent method exists for these: they stay as they were read.
+    for (const [name, one] of present) if (name.startsWith('astro/')) expect(one.checks, name).toBeUndefined()
+  })
+
+  it('lose a check when one of its facts changes', () => {
+    const { api, signatures, styles = null } = json('vue/pagination')
+    const checks = (signature: typeof signatures) => Object.keys(checksOf('vue', 'pagination', { api, signature, styles }))
+    expect(checks(signatures)).toContain('defaults')
+    const changed = structuredClone(signatures)
+    changed.props.pageSize.default = '20'
+    expect(checks(changed)).not.toContain('defaults')
+    expect(checks(changed)).toContain('required')
   })
 
   it('never let a gap look complete', () => {
