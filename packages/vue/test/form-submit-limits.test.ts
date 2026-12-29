@@ -223,8 +223,10 @@ describe('IForm: a submit is always answered', () => {
     n = 1
     constructor() { Object.defineProperty(this, 'bad', { enumerable: true, get: () => { if (broken) throw new Error('Broken'); return 1 } }) }
   }
+  // The form gives up after a million objects. Vue follows every instance, which takes seconds for a million of them, and up to a minute on a busy
+  // machine. It leaves frozen objects alone, so those make up most of the number: the value has no end and is 20,000 instances deep.
   class Endless {
-    constructor() { Object.defineProperty(this, 'more', { enumerable: true, get: () => new Endless() }) }
+    constructor() { Object.defineProperty(this, 'more', { enumerable: true, get: () => [new Endless(), ...Array.from({ length: 48 }, () => Object.freeze({}))] }) }
   }
   let broken = false
   it.each([
@@ -276,11 +278,12 @@ describe('IForm: a submit is always answered', () => {
   })
 
   it('a value without an end, whose getter makes a new object each time: finishFailed', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
     const f = setup({ value: new Endless(), slow: 1 }, () => ({ slow: () => true }))
     f.submit()
     await settle()
     expect(f.events).toMatchObject([['finishFailed', { values: { slow: 1 }, errorFields: [], outOfDate: true }]])
+    expect(error.mock.calls).toMatchObject([[expect.any(String), { message: expect.stringContaining('has no end') }]])
   }, 30_000)
 
   const selfish = () => {
