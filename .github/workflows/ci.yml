@@ -40,6 +40,11 @@ jobs:
       - run: pnpm --filter @ispa-tech/element-gate exec playwright install --with-deps chromium
       # Before the unit tests: the Svelte and the Shopify tests use the compiled styles of packages/css.
       - run: pnpm build
+      # The registry check below reads the props of the Blade views with PHP itself.
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl
       # The registry against the packed packages, their types and the events that run: `registry:check` compares its generator with itself.
       # About a minute; it downloads nothing.
       - run: pnpm registry:verify
@@ -50,10 +55,6 @@ jobs:
       - run: pnpm --filter @ispa-tech/element-react-native test
       - run: pnpm gate
       - run: pnpm gate:react
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.3'
-          extensions: intl
       - run: composer install --no-interaction --no-progress
         working-directory: packages/blade
       - run: composer test

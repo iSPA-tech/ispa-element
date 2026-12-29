@@ -114,7 +114,7 @@ test('one name with several meanings asks for the component', () => {
   assert.ok(!ok(root, 'type', 'Twice', 'input').includes('string'))
 })
 
-test('importing: the installed package proves it, and without a package it is unknown', () => {
+test('importing: the installed package proves it, without one the registry says it, and an old registry leaves it unknown', () => {
   const root = project({ adapters: { vue: version } })
   const index = 'node_modules/@ispa-tech/element-vue/dist/index.d.ts'
   put(root, index, "export * from './components/index';\nexport { type FormLayout } from './form';\n")
@@ -124,8 +124,16 @@ test('importing: the installed package proves it, and without a package it is un
   assert.match(ok(root, 'type', 'FormLayout'), /^import type \{ FormLayout \} from '@ispa-tech\/element-vue'$/m)
   // A re-export of another package cannot be followed for sure.
   put(root, index, "export * from 'elsewhere';\n")
-  assert.match(ok(root, 'type', 'FormRule'), /^import: unknown/m)
-  assert.match(ok(project({ adapters: {} }), 'type', 'FormRule', '--adapter', 'vue'), /^import: unknown/m)
+  const listed = /^import: the vue package of the registry's version (exports it|does NOT export it); not checked against an installed package\.$/m
+  assert.match(ok(root, 'type', 'FormRule'), listed)
+  assert.match(ok(project({ adapters: {} }), 'type', 'FormRule', '--adapter', 'vue'), listed)
+  const older = contractsCopy((dir) => {
+    const file = join(dir, 'registry/vue/form.json')
+    const detail = JSON.parse(readFileSync(file, 'utf8'))
+    delete detail.signatures.importable
+    writeFileSync(file, JSON.stringify(detail))
+  })
+  assert.match(ok(project({ adapters: {}, contracts: older }), 'type', 'FormRule', '--adapter', 'vue'), /^import: unknown/m)
 })
 
 test('a type that no registry has is read from the installed declarations, else it is unknown', () => {

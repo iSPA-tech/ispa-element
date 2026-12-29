@@ -128,10 +128,14 @@ export function exportsOf(dir, adapter) {
   return read(join(dir, adapter === 'astro' ? 'src/index.ts' : 'dist/index.d.ts')) ? names : null
 }
 
-/** Whether a project can import this type. Only the installed package proves it either way. `use`: a component and its prop of that type. */
-export function importLine(proj, adapter, name, use) {
+/**
+ * Whether a project can import this type. The installed package decides; without one the registry says what holds for its version.
+ * `use`: a component and its prop of that type. `listed`: true or false from a newer registry.
+ */
+export function importLine(proj, adapter, name, use, listed) {
   const p = proj.installed[adapter]
   const names = p?.dir && adapter !== 'blade' && adapter !== 'html' ? exportsOf(p.dir, adapter) : null
+  if (!names && typeof listed === 'boolean') return `import: the ${adapter} package of the registry's version ${listed ? 'exports it' : 'does NOT export it'}; not checked against an installed package.`
   if (!names) return `import: unknown (${p?.dir ? 'the exports of the installed package could not be read' : `no ${adapter} package is installed here`}); do not import it before you have checked.`
   if (names.has(name)) return `import type { ${name} } from '${p.name}'`
   return `CANNOT BE IMPORTED: ${p.name} ${p.version} does not export ${name}. ${use ? `Take it from the component, InstanceType<typeof ${use.component}>['$props']['${use.prop}'], or write` : 'Write'} the type out in the project, with only the fields you use.`

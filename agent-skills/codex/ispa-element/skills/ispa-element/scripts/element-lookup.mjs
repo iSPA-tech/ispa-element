@@ -751,7 +751,7 @@ function type(options, proj, reg) {
   }
   // Vue: a type that is not exported can still be named through the prop that has it.
   const owner = adapter === 'vue' && all[0].owners.find((o) => usesType(reg.detail(o, adapter), all[0].key))
-  return [...out, importLine(proj, adapter, name, owner && { component: pascal(`i-${owner}`), prop: usesType(reg.detail(owner, adapter), all[0].key) })].join('\n')
+  return [...out, importLine(proj, adapter, name, owner && { component: pascal(`i-${owner}`), prop: usesType(reg.detail(owner, adapter), all[0].key) }, reg.detail(all[0].owners[0], adapter)?.signatures?.importable?.[all[0].key])].join('\n')
 }
 
 function walk(dir, fileName) {
