@@ -1,0 +1,5 @@
+@import "tailwindcss";
+@import "@ispa-tech/element-tokens";
+@import "@ispa-tech/element-tokens/dark-variant.css";
+@source "../node_modules/@ispa-tech/element-vue/dist";
+@source "../../../agent-skills/shared/patterns";

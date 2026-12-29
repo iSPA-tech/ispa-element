@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "@ispa-tech/element-tokens";
+@import "@ispa-tech/element-tokens/dark-variant.css";
+@source "../vendor/ispa-tech/element-blade/resources/views";
+@source "../node_modules/@ispa-tech/element-alpine/dist/classes.txt";
+@source "../../../agent-skills/shared/patterns";

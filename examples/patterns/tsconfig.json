@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "skipLibCheck": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["vite/client", "node"],
+    "baseUrl": ".",
+    "paths": {
+      "@ispa-tech/element-vue": ["./node_modules/@ispa-tech/element-vue/dist/index.d.ts"],
+      "@ispa-tech/element-react": ["./node_modules/@ispa-tech/element-react/dist/index.d.ts"],
+      "vue": ["./node_modules/vue"],
+      "react": ["./node_modules/@types/react"],
+      "react/jsx-runtime": ["./node_modules/@types/react/jsx-runtime"]
+    }
+  },
+  "include": ["src", "tests", "../../agent-skills/shared/patterns/**/*.vue", "../../agent-skills/shared/patterns/**/*.tsx"]
+}

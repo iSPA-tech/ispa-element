@@ -1,0 +1,63 @@
+<?php
+
+// Renders the Blade patterns with the released package into public-blade/, one page for each state the tests look at.
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\MessageBag;
+use Illuminate\Support\ViewErrorBag;
+use IspaTech\Element\Blade\ElementServiceProvider;
+use Orchestra\Testbench\Foundation\Application;
+
+$root = dirname(__DIR__);
+require $root.'/vendor/autoload.php';
+
+$app = Application::create(options: ['extra' => ['providers' => [ElementServiceProvider::class]]]);
+$patterns = $root.'/../../agent-skills/shared/patterns';
+foreach (glob($patterns.'/*/blade') as $folder) {
+    Blade::anonymousComponentPath($folder);
+}
+@mkdir($root.'/public-blade');
+
+$people = array_map(fn (int $i) => ['name' => "Person {$i}", 'email' => "person{$i}@example.test"], range(1, 47));
+
+$page = function (string $name, string $blade, array $data = [], array $errors = [], array $old = [], string $url = '/') use ($app, $root): void {
+    $request = Request::create($url);
+    $session = $app['session']->driver('array');
+    $session->start();
+    $session->flashInput($old);
+    $request->setLaravelSession($session);
+    $app->instance('request', $request);
+    $app['view']->share('errors', (new ViewErrorBag)->put('default', new MessageBag($errors)));
+    $body = Blade::render($blade, $data);
+    $strings = Blade::render('<x-ispa::strings />');
+    file_put_contents($root."/public-blade/{$name}.html", <<<HTML
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Blade pattern: {$name}</title>
+        <script type="module" src="/src/blade-main.ts"></script>
+      </head>
+      <body class="bg-bg text-ink">
+        <main class="mx-auto max-w-3xl p-4">
+    {$body}
+        </main>
+    {$strings}
+      </body>
+    </html>
+    HTML);
+};
+
+$page('status-badge', '<div class="flex flex-col items-start gap-4">@foreach (["active", "invited", "blocked", "archived", ""] as $status)<x-status-badge :status="$status" />@endforeach</div>');
+$page('login', '<x-login-form action="/login" />');
+$page('login-failed', '<x-login-form action="/login" />', errors: ['email' => ['These credentials do not match our records.']], old: ['email' => 'ada@example.test', 'remember' => 'on']);
+$page('confirm-delete', '<div class="flex justify-between gap-2"><span>Ada Sample</span><x-delete-button action="/people/1" name="Ada Sample" /></div>');
+$list = '<x-paged-list :rows="$rows" :total="$total" :page="$page" />';
+$page('server-pagination', $list, ['rows' => array_slice($people, 10, 10), 'total' => 47, 'page' => 2], url: '/public-blade/server-pagination.html?page=2&q=a');
+$page('server-pagination-empty', $list, ['rows' => [], 'total' => 0, 'page' => 1]);
+$page('server-pagination-past', $list, ['rows' => [], 'total' => 47, 'page' => 9]);
+$page('server-errors', '<x-profile-form action="/profile" />', errors: ['email' => ['This email is already used.'], 'plan' => ['Your plan is full.']], old: ['name' => 'Ada', 'email' => 'taken@example.test']);
+
+echo "rendered\n";
